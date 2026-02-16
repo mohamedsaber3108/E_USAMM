@@ -1,0 +1,64 @@
+from .base import *
+
+INSTALLED_APPS += [
+    "django_extensions",
+    "silk",
+]
+
+MIDDLEWARE += [
+    "silk.middleware.SilkyMiddleware",
+]
+
+
+INTERNAL_IPS = [
+    "127.0.0.1",
+]
+
+
+DEBUG = True
+ALLOWED_HOSTS = ["*"]
+CORS_ALLOW_ALL_ORIGINS = True
+ACCOUNT_EMAIL_VERIFICATION = "none"
+CORS_ALLOW_CREDENTIALS = True
+
+# cookie in dev
+CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = False
+SIMPLE_JWT["AUTH_COOKIE_SECURE"] = False
+REST_AUTH["JWT_AUTH_SECURE"] = False
+
+# locmemcache for development
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-snowflake",
+    }
+}
+
+# DRF Throttling
+REST_FRAMEWORK.update(
+    {
+        "DEFAULT_THROTTLE_CLASSES": [
+            "rest_framework.throttling.AnonRateThrottle",
+            "rest_framework.throttling.UserRateThrottle",
+        ],
+        "DEFAULT_THROTTLE_RATES": {
+            "anon": "1000000000/day",
+            "user": "100000000000/day",
+            "forget_password": "1000000000/day",
+        },
+    }
+)
+
+# Email settings for MailHog
+# EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# EMAIL_HOST = "localhost"
+# EMAIL_PORT = 1025
+
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", f"no-reply@{ALLOWED_HOSTS[0]}")
+
+
+
+MEDIA_ROOT = BASE_DIR / "media"
