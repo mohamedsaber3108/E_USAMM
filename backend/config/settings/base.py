@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     # local apps
     "api.users",
     'api.core',
+    'api.courses',
 ]
 
 # Auth
@@ -255,8 +256,8 @@ ANYMAIL = {
 }
 
 UNFOLD = {
-    "SITE_TITLE": "Yumi Toys",
-    "SITE_HEADER": "Yumi Toys",
+    "SITE_TITLE": "E-USAM Admin",
+    "SITE_HEADER": "E-USAM Admin",
     "SITE_URL": os.getenv("FRONTEND_URL", "/"),
     "SHOW_LANGUAGES": False,
     "SHOW_COUNTS": True,
@@ -314,133 +315,47 @@ UNFOLD = {
                     {
                         "title": _("Dashboard"),
                         "icon": "dashboard",
-                        "link": reverse_lazy("admin:index"),
+                        # "link": reverse_lazy("admin:index"),
                         "permission": lambda request: request.user.is_superuser,
                     },
                 ],
             },
+            # Add to UNFOLD sidebar navigation:
             {
-                "title": _("Products"),
+                "title": _("Course Management"),
                 "separator": True,
                 "collapsible": True,
                 "items": [
                     {
-                        "title": _("Products"),
-                        "icon": "inventory",
-                        "link": reverse_lazy("admin:products_product_changelist"),
-                        "permission": lambda request: request.user.has_perm("products.view_product"),
+                        "title": _("All Courses"),
+                        "icon": "school",
+                        "link": reverse_lazy("admin:courses_course_changelist"),
+                        "permission": lambda request: request.user.has_perm("courses.view_course"),
                     },
                     {
                         "title": _("Categories"),
                         "icon": "category",
-                        "link": reverse_lazy("admin:products_category_changelist"),
-                        "permission": lambda request: request.user.has_perm("products.view_category"),
+                        "link": reverse_lazy("admin:courses_coursecategory_changelist"),
                     },
                     {
-                        "title": _("Collections"),
-                        "icon": "collections",
-                        "link": reverse_lazy("admin:products_collection_changelist"),
-                        "permission": lambda request: request.user.has_perm("products.view_collection"),
-                    },
-                ],
-            },
-            {
-                "title": _("Discounts"),
-                "separator": True,
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": _("Discounts"),
-                        "icon": "local_offer",
-                        "link": reverse_lazy("admin:discounts_discount_changelist"),
-                        "permission": lambda request: request.user.has_perm("discounts.view_discount"),
-                    },
-                ],
-            },
-            {
-                "title": _("Orders"),
-                "separator": True,
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": _("Orders"),
-                        "icon": "shopping_cart",
-                        "link": reverse_lazy("admin:orders_order_changelist"),
-                        "permission": lambda request: request.user.has_perm("orders.view_order"),
+                        "title": _("Cards"),
+                        "icon": "style",
+                        "link": reverse_lazy("admin:courses_card_changelist"),
                     },
                     {
-                        "title": _("Payment Statuses"),
-                        "icon": "payment",
-                        "link": reverse_lazy("admin:orders_paymentstatus_changelist"),
-                        "permission": lambda request: request.user.has_perm("orders.view_paymentstatus"),
+                        "title": _("Enrollments"),
+                        "icon": "how_to_reg",
+                        "link": reverse_lazy("admin:courses_courseenrollment_changelist"),
                     },
                     {
-                        "title": _("Order Statuses"),
-                        "icon": "assignment",
-                        "link": reverse_lazy("admin:orders_orderstatus_changelist"),
-                        "permission": lambda request: request.user.has_perm("orders.view_orderstatus"),
-                    },
-                ],
-            },
-            {
-                "title": _("Shipping"),
-                "separator": True,
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": _("States"),
-                        "icon": "location_on",
-                        "link": reverse_lazy("admin:shipments_state_changelist"),
-                        "permission": lambda request: request.user.has_perm("shipments.view_state"),
+                        "title": _("Reviews & Ratings"),
+                        "icon": "rate_review",
+                        "link": reverse_lazy("admin:courses_coursereview_changelist"),
                     },
                     {
-                        "title": _("Shipment Statuses"),
-                        "icon": "assignment",
-                        "link": reverse_lazy("admin:shipments_shipmentstatus_changelist"),
-                        "permission": lambda request: request.user.has_perm("shipments.view_shipmentstatus"),
-                    },
-                    {
-                        "title": _("Shipments"),
-                        "icon": "local_shipping",
-                        "link": reverse_lazy("admin:shipments_shipment_changelist"),
-                        "permission": lambda request: request.user.has_perm("shipments.view_shipment"),
-                    },
-                ],
-            },
-            {
-                "title": _("Content"),
-                "separator": True,
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": _("Carousel Pictures"),
-                        "icon": "article",
-                        "link": reverse_lazy("admin:content_carousel_changelist"),
-                        "permission": lambda request: request.user.has_perm("content.view_carousel"),
-                    },
-                    {
-                        "title": _("Contact Us Submissions"),
-                        "icon": "contact_mail",
-                        "link": reverse_lazy("admin:content_contactus_changelist"),
-                        "permission": lambda request: request.user.has_perm("content.view_contactus"),
-                    },
-                    {
-                        "title": _("About Us"),
-                        "icon": "info",
-                        "link": reverse_lazy("admin:content_aboutus_changelist"),
-                        "permission": lambda request: request.user.has_perm("content.view_aboutus"),
-                    },
-                    {
-                        "title": _("Site Configuration"),
-                        "icon": "settings",
-                        "link": reverse_lazy("admin:content_siteconfiguration_changelist"),
-                        "permission": lambda request: request.user.has_perm("content.view_siteconfiguration"),
-                    },
-                    {
-                        "title": _("Promo Banners"),
-                        "icon": "campaign",
-                        "link": reverse_lazy("admin:content_promotionbanner_changelist"),
-                        "permission": lambda request: request.user.has_perm("content.view_promotionbanner"),
+                        "title": _("Media Library"),
+                        "icon": "perm_media",
+                        "link": reverse_lazy("admin:courses_coursemedia_changelist"),
                     },
                 ],
             },
@@ -456,8 +371,8 @@ UNFOLD = {
                         "permission": lambda request: request.user.has_perm("users.view_user"),
                     },
                 ],
-            },{
-                "title" : _("Groups"),
+            }, {
+                "title": _("Groups"),
                 "separator": True,
                 "collapsible": True,
                 "items": [
@@ -481,4 +396,3 @@ RQ_QUEUES = {
 }
 
 RQ_SHOW_ADMIN_LINK = True
-

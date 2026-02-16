@@ -1,0 +1,318 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 180 15% 97%;
+    --foreground: 180 70% 13%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 180 70% 13%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 180 70% 13%;
+
+    --primary: 178 70% 13%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 15% 81%;
+    --secondary-foreground: 180 70% 13%;
+
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 45%;
+
+    --accent: 180 20% 81%;
+    --accent-foreground: 180 70% 13%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 160 84% 39%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 180 15% 85%;
+    --input: 180 15% 85%;
+    --ring: 178 70% 13%;
+
+    --radius: 0.75rem;
+
+    /* USAM Brand Colors */
+    --deep-teal: 178 70% 13%;
+    --light-gray: 0 0% 93%;
+    --pure-black: 0 0% 0%;
+    --medium-gray: 0 0% 78%;
+    --accent-teal: 180 20% 81%;
+
+    /* Card Colors */
+    --card-red: 0 84% 60%;
+    --card-green: 160 84% 39%;
+    --card-blue: 200 98% 39%;
+    --card-yellow: 45 93% 47%;
+    --card-black: 0 0% 10%;
+
+    --sidebar-background: 180 15% 97%;
+    --sidebar-foreground: 180 70% 13%;
+    --sidebar-primary: 178 70% 13%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 180 20% 81%;
+    --sidebar-accent-foreground: 180 70% 13%;
+    --sidebar-border: 180 15% 85%;
+    --sidebar-ring: 178 70% 13%;
+  }
+
+  .dark {
+    --background: 180 70% 8%;
+    --foreground: 0 0% 93%;
+
+    --card: 180 50% 12%;
+    --card-foreground: 0 0% 93%;
+
+    --popover: 180 50% 12%;
+    --popover-foreground: 0 0% 93%;
+
+    --primary: 180 20% 81%;
+    --primary-foreground: 180 70% 13%;
+
+    --secondary: 180 30% 20%;
+    --secondary-foreground: 0 0% 93%;
+
+    --muted: 180 30% 20%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 180 30% 25%;
+    --accent-foreground: 0 0% 93%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 93%;
+
+    --border: 180 30% 20%;
+    --input: 180 30% 20%;
+    --ring: 180 20% 81%;
+
+    --sidebar-background: 180 70% 8%;
+    --sidebar-foreground: 0 0% 93%;
+    --sidebar-primary: 180 20% 81%;
+    --sidebar-primary-foreground: 180 70% 13%;
+    --sidebar-accent: 180 30% 20%;
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 180 30% 20%;
+    --sidebar-ring: 180 20% 81%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-medium;
+  }
+}
+
+@layer components {
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(var(--accent-teal)) 100%);
+  }
+
+  .gradient-dark {
+    background: linear-gradient(90deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
+  }
+
+  .gradient-hero {
+    background: linear-gradient(180deg, hsl(var(--deep-teal)) 0%, hsl(180 50% 18%) 50%, hsl(var(--accent-teal) / 0.3) 100%);
+  }
+
+  /* Card Styles */
+  .game-card {
+    @apply relative w-full aspect-[2.5/3.5] rounded-xl cursor-pointer transition-all duration-300;
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+
+  .game-card.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-inner {
+    @apply relative w-full h-full transition-transform duration-500;
+    transform-style: preserve-3d;
+  }
+
+  .card-face {
+    @apply absolute inset-0 rounded-xl shadow-lg overflow-hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card-front {
+    transform: rotateY(180deg);
+  }
+
+  .card-back {
+    @apply flex items-center justify-center;
+    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
+  }
+
+  .card-back::before {
+    content: '';
+    @apply absolute inset-4 rounded-lg border-2 border-white/30;
+  }
+
+  /* Card Color Variants */
+  .card-red .card-front {
+    @apply bg-gradient-to-br from-red-500 to-red-600 text-white;
+  }
+
+  .card-green .card-front {
+    @apply bg-gradient-to-br from-emerald-500 to-emerald-600 text-white;
+  }
+
+  .card-blue .card-front {
+    @apply bg-gradient-to-br from-blue-500 to-blue-600 text-white;
+  }
+
+  .card-yellow .card-front {
+    @apply bg-gradient-to-br from-amber-400 to-amber-500 text-gray-900;
+  }
+
+  .card-black .card-front {
+    @apply bg-gradient-to-br from-gray-800 to-gray-900 text-white;
+  }
+
+  /* Card Hover Effects */
+  .game-card:hover {
+    @apply scale-105 z-10;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    @apply fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .modal-card {
+    @apply max-w-2xl w-full max-h-[90vh] overflow-auto rounded-2xl shadow-2xl;
+    animation: scaleIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Category Pills */
+  .category-pill {
+    @apply px-6 py-3 rounded-full font-medium transition-all duration-300 cursor-pointer;
+  }
+
+  .category-pill:hover {
+    @apply scale-105;
+  }
+
+  .category-pill.active {
+    @apply ring-2 ring-offset-2 ring-offset-background;
+  }
+
+  .category-pill-red {
+    @apply bg-red-500 text-white hover:bg-red-600;
+  }
+
+  .category-pill-red.active {
+    @apply ring-red-500;
+  }
+
+  .category-pill-green {
+    @apply bg-emerald-500 text-white hover:bg-emerald-600;
+  }
+
+  .category-pill-green.active {
+    @apply ring-emerald-500;
+  }
+
+  .category-pill-blue {
+    @apply bg-blue-500 text-white hover:bg-blue-600;
+  }
+
+  .category-pill-blue.active {
+    @apply ring-blue-500;
+  }
+
+  .category-pill-yellow {
+    @apply bg-amber-400 text-gray-900 hover:bg-amber-500;
+  }
+
+  .category-pill-yellow.active {
+    @apply ring-amber-400;
+  }
+
+  .category-pill-black {
+    @apply bg-gray-800 text-white hover:bg-gray-900;
+  }
+
+  .category-pill-black.active {
+    @apply ring-gray-800;
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    @apply h-2 rounded-full overflow-hidden bg-muted;
+  }
+
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-500 ease-out;
+    background: linear-gradient(90deg, hsl(var(--deep-teal)) 0%, hsl(var(--accent-teal)) 100%);
+  }
+
+  /* Points Badge */
+  .points-badge {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold;
+    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
+    @apply text-white shadow-lg;
+  }
+
+  /* Glass Effect */
+  .glass {
+    @apply bg-white/80 backdrop-blur-md border border-white/20;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .font-heading {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+  }
+
+  .font-body {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 200;
+  }
+
+  .font-body-regular {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+  }
+}

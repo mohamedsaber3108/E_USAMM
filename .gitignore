@@ -1,0 +1,12 @@
+.venv
+# Ignore all migration files
+**/migrations/*
+# But keep the package marker
+!**/migrations/__init__.py
+.env
+uv.lock
+__pycache__
+*.pyc
+logs/
+gcbm.js
+codebase
