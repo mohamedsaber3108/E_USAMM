@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { coursesApi, cardsApi, CardType, CourseContent } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -18,7 +18,7 @@ type FilterType = 'all' | 'knowledge' | 'quiz' | 'action' | 'discussion' | 'powe
 
 export default function CoursePlayer() {
   const { slug } = useParams<{ slug: string }>();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -64,12 +64,11 @@ export default function CoursePlayer() {
     return content.cards.filter(c => c.card_type === filter);
   }, [content?.cards, filter]);
 
-  if (!isAuthenticated) {
-    navigate(`/login?redirect=/player/${slug}`);
-    return null;
+  if (!isAuthenticated && !isLoading) {
+    return <Navigate to={`/login?redirect=/player/${slug}`} replace />;
   }
 
-  if (isLoading) return (
+  if (isLoading || isAuthLoading) return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {Array.from({ length: 12 }).map((_, i) => (

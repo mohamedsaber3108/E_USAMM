@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
+  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   timeout: 30000,
   withCredentials: true,
   headers: {
@@ -9,23 +9,35 @@ const client = axios.create({
   },
 });
 
+// Track if we're already refreshing to avoid infinite loops
+let isRefreshing = false;
+
 // Response interceptor for 401 handling
 client.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
-      // Try to refresh token
+    const originalRequest = error.config;
+
+    // Skip auth redirect for auth-check endpoints (user detail, refresh)
+    const isAuthCheck = originalRequest?.url?.includes('/auth/user') ||
+                        originalRequest?.url?.includes('/auth/token/refresh');
+
+    if (error.response?.status === 401 && !isAuthCheck && !originalRequest._retry && !isRefreshing) {
+      originalRequest._retry = true;
+      isRefreshing = true;
+
       try {
         await axios.post(
           `${client.defaults.baseURL}/auth/token/refresh/`,
           {},
           { withCredentials: true }
         );
+        isRefreshing = false;
         // Retry original request
-        return client(error.config);
+        return client(originalRequest);
       } catch {
-        // Refresh failed, redirect to login
-        window.location.href = '/login';
+        isRefreshing = false;
+        // Don't redirect — let the calling code handle it
       }
     }
     return Promise.reject(error);

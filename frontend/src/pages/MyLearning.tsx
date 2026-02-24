@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { enrollmentsApi, Enrollment, DashboardStats } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
 export default function MyLearning() {
-  const { user, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { data: enrollmentsData, isLoading: enrollLoading } = useQuery({
     queryKey: ['my-enrollments'],
@@ -20,9 +19,14 @@ export default function MyLearning() {
     enabled: isAuthenticated,
   });
 
+  if (authLoading) return (
+    <div className="container mx-auto px-4 py-16 text-center">
+      <div className="animate-pulse h-8 bg-gray-200 rounded w-64 mx-auto" />
+    </div>
+  );
+
   if (!isAuthenticated) {
-    navigate('/login?redirect=/my-learning');
-    return null;
+    return <Navigate to="/login?redirect=/my-learning" replace />;
   }
 
   const enrollments: Enrollment[] = enrollmentsData?.data?.results || [];
