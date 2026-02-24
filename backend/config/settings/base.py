@@ -246,9 +246,7 @@ STATICFILES_DIRS = [
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Crontab settings
-CRONJOBS = [
-    ("0 * * * *", "api.discounts.cron.deactivate_expired_discounts"),
-]
+CRONJOBS = []
 
 ANYMAIL = {
     "BREVO_API_KEY": os.getenv("BREVO_API_KEY"),

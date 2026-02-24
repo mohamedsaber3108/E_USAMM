@@ -10,8 +10,8 @@ urlpatterns = [
     # auth and user endpoints
     path("api/v1/auth/", include("api.users.urls")),
     path("api/v1/auth/register/", include("dj_rest_auth.registration.urls")),
-    # products and orders endpoints
-
+    # course endpoints
+    path("api/v1/", include("api.courses.urls")),
 ]
 
 # Protected endpoints - only accessible by Django admin users
