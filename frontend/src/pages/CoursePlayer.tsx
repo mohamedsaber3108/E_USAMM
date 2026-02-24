@@ -2,8 +2,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { coursesApi, cardsApi, CardType, CourseContent } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import Confetti from 'react-confetti';
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
@@ -25,6 +26,8 @@ export default function CoursePlayer() {
   const [expandedCard, setExpandedCard] = useState<CardType | null>(null);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [actionText, setActionText] = useState('');
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['course-content', slug],
@@ -45,6 +48,15 @@ export default function CoursePlayer() {
 
   const content: CourseContent | undefined = data?.data;
   const enrollment = content?.enrollment;
+
+  // Detect course completion
+  useEffect(() => {
+    if (enrollment && enrollment.progress_percentage >= 100 && enrollment.status === 'completed') {
+      setShowConfetti(true);
+      setShowCompletionModal(true);
+      setTimeout(() => setShowConfetti(false), 8000);
+    }
+  }, [enrollment?.status]);
 
   const filteredCards = useMemo(() => {
     if (!content?.cards) return [];
@@ -197,6 +209,31 @@ export default function CoursePlayer() {
           isCompleting={completeMutation.isPending}
           completionResult={completeMutation.data?.data}
         />
+      )}
+
+      {/* Confetti */}
+      {showConfetti && <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={500} />}
+
+      {/* Completion modal */}
+      {showCompletionModal && enrollment && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCompletionModal(false)} />
+          <div className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+            <div className="text-6xl mb-4">🎉</div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Course Completed!</h2>
+            <p className="text-gray-600 mb-6">
+              Congratulations! You've completed all {content?.total_cards} cards and earned {enrollment.points_earned} points!
+            </p>
+            <div className="flex gap-3 justify-center">
+              <Button onClick={() => { setShowCompletionModal(false); navigate(`/courses/${slug}`); }}>
+                Review Course
+              </Button>
+              <Button variant="outline" onClick={() => { setShowCompletionModal(false); navigate('/courses'); }}>
+                Browse More
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -153,7 +153,8 @@ class CardActionView(generics.GenericAPIView):
             progress.revealed_at = timezone.now()
             progress.save(update_fields=['is_revealed', 'revealed_at'])
 
-        # Progress update happens via signal
+        # Explicitly update progress
+        enrollment.update_progress()
         enrollment.refresh_from_db()
         return Response({
             'card_id': card.id,
@@ -194,6 +195,8 @@ class CardActionView(generics.GenericAPIView):
             progress.revealed_at = timezone.now()
         progress.save()
 
+        # Explicitly update progress
+        enrollment.update_progress()
         enrollment.refresh_from_db()
         return Response({
             'card_id': card.id,
