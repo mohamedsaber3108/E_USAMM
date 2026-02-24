@@ -13,7 +13,7 @@ git pull origin develop
 echo "📦 Backend: installing deps..."
 cd $PROJECT_DIR/backend
 export PATH="$HOME/.local/bin:$PATH"
-uv sync --no-dev 2>/dev/null || uv sync
+uv sync 2>/dev/null || uv sync
 
 echo "🔄 Running migrations..."
 uv run python manage.py migrate --noinput
