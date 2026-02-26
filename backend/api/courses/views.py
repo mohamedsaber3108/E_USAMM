@@ -16,6 +16,7 @@ from .serializers import (
     ReviewSerializer
 )
 from .permissions import IsEnrolledOrAdmin, IsOwnerOrReadOnly
+from .filters import CourseFilter
 
 
 class CourseCategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -33,7 +34,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     """
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'difficulty', 'pricing_type', 'is_featured']
+    filterset_class = CourseFilter
     search_fields = ['title', 'description', 'subtitle']
     ordering_fields = ['created_at', 'enrollment_count', 'average_rating', 'price']
     ordering = ['-is_featured', '-published_at']

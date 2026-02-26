@@ -89,7 +89,7 @@ export default function Landing() {
                 </Button>
               </Link>
               <Link to="/register">
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 px-8">
+                <Button size="lg" variant="outline" className="border-white text-white bg-transparent hover:bg-white/20 hover:text-white px-8">
                   Start Free
                 </Button>
               </Link>
