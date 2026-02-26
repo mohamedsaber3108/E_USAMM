@@ -60,7 +60,7 @@ export default function CourseCatalog() {
   });
 
   const params = useMemo(() => {
-    const p: Record<string, any> = {};
+    const p: Record<string, any> = { page_size: 100 };
     if (search) p.search = search;
     if (difficulty) p.difficulty = difficulty;
     if (categoryId) p.category = categoryId;
