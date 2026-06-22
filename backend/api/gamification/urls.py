@@ -7,6 +7,7 @@ from .views import (
     ChallengeViewSet,
     UserChallengeViewSet,
 )
+from .leaderboard_view import LeaderboardView
 
 router = DefaultRouter()
 router.register(r"badges", BadgeViewSet, basename="badge")
@@ -17,4 +18,5 @@ router.register(r"my-challenges", UserChallengeViewSet, basename="user-challenge
 
 urlpatterns = [
     path("", include(router.urls)),
+    path("leaderboard/", LeaderboardView.as_view(), name="leaderboard"),
 ]

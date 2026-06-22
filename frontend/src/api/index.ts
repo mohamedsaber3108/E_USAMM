@@ -479,4 +479,166 @@ export interface ChatResponse {
 export const aiCoachApi = {
   sendMessage: (request: ChatRequest) =>
     client.post<ChatResponse>('/ai-coach/chat/', request),
+
+  analyzeAssessment: (answers: Array<{ question_id: number; answer: string; correct: boolean; difficulty: string }>) =>
+    client.post<AssessmentAnalysisResponse>('/ai-coach/analyze/', { answers }),
+
+  getPathRecommendation: (data: PathRecommendationRequest) =>
+    client.post<PathRecommendationResponse>('/ai-coach/recommend/', data),
+
+  getTutorHelp: (data: TutorHelpRequest) =>
+    client.post<TutorHelpResponse>('/ai-coach/help/', data),
+
+  evaluateSubmission: (data: SubmissionEvaluationRequest) =>
+    client.post<SubmissionEvaluationResponse>('/ai-coach/evaluate/', data),
+};
+
+// Assessment Analysis types
+export interface AssessmentAnalysisResponse {
+  overall_level: 'beginner' | 'intermediate' | 'advanced';
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+}
+
+// Path Recommendation types
+export interface PathRecommendationRequest {
+  user_profile: {
+    time_commitment?: number;
+    current_skills?: string[];
+    preferred_learning_style?: string;
+  };
+  career_goal: string;
+  skill_level: 'beginner' | 'intermediate' | 'advanced';
+}
+
+export interface PathRecommendationResponse {
+  courses: Array<{
+    id: number;
+    title: string;
+    slug: string;
+  }>;
+  timeline_weeks: number;
+  sequence: string[];
+  milestones: string[];
+}
+
+// Tutor Help types
+export interface TutorHelpRequest {
+  question: string;
+  card_content: string;
+  context?: {
+    course_id?: number;
+    card_id?: number;
+  };
+}
+
+export interface TutorHelpResponse {
+  response: string;
+  related_concepts?: string[];
+}
+
+// Submission Evaluation types
+export interface SubmissionEvaluationRequest {
+  assignment_instructions: string;
+  submission_text: string;
+  rubric: {
+    criteria: string;
+    max_points: number;
+  }[];
+}
+
+export interface SubmissionEvaluationResponse {
+  score: number;
+  strengths: string[];
+  improvements: string[];
+  feedback: string;
+  criteria_scores?: Array<{
+    criteria: string;
+    score: number;
+    max_points: number;
+  }>;
+}
+
+// Analytics types
+export interface UserActivity {
+  id: number;
+  activity_type: string;
+  course?: {
+    id: number;
+    title: string;
+  };
+  card?: {
+    id: number;
+    title: string;
+  };
+  xp_earned: number;
+  created_at: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface UserLearningStats {
+  total_xp: number;
+  current_level: number;
+  level_name: string;
+  courses_completed: number;
+  cards_completed: number;
+  current_streak: number;
+  longest_streak: number;
+  total_learning_minutes: number;
+  badges_earned: number;
+}
+
+export const analyticsApi = {
+  getMyActivity: (params?: { activity_type?: string; limit?: number }) =>
+    client.get<PaginatedResponse<UserActivity>>('/analytics/activity/', { params }),
+
+  getMyStats: () =>
+    client.get<UserLearningStats>('/analytics/my-stats/'),
+};
+
+// Certificate types
+export interface Certificate {
+  id: number;
+  certificate_id: string;
+  user: {
+    id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+  };
+  course: {
+    id: number;
+    title: string;
+    slug: string;
+  };
+  completion_date: string;
+  final_score: number | null;
+  total_xp_earned: number;
+  time_spent_minutes: number;
+  pdf_file: string | null;
+  share_url: string;
+  verification_code: string;
+  created_at: string;
+}
+
+export interface CertificateVerification {
+  valid: boolean;
+  certificate?: Certificate;
+  message?: string;
+}
+
+export const certificatesApi = {
+  fetchAll: () =>
+    client.get<Certificate[]>('/certificates/'),
+
+  fetchById: (id: number) =>
+    client.get<Certificate>(`/certificates/${id}/`),
+
+  download: (id: number) =>
+    client.get<Blob>(`/certificates/${id}/download/`, { responseType: 'blob' }),
+
+  verify: (verificationCode: string) =>
+    client.get<CertificateVerification>(`/certificates/verify/${verificationCode}/`),
 };

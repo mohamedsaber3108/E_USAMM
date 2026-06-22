@@ -9,6 +9,7 @@ from .models import (
     CourseMedia,
     Certificate,
     CertificateTemplate,
+    Domain,
 )
 
 
@@ -474,3 +475,11 @@ class CertificateVerificationSerializer(serializers.ModelSerializer):
     def get_is_valid(self, obj):
         """Check if certificate is valid"""
         return not obj.is_revoked
+
+
+class DomainSerializer(serializers.ModelSerializer):
+    """Serializer for Domain"""
+
+    class Meta:
+        model = Domain
+        fields = ["id", "name", "slug", "icon"]

@@ -110,10 +110,12 @@ MIDDLEWARE = [
     ]
 ]
 
-# Email settings for production
-# =============================
-EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@eusam.com")
+# Email settings for production - Gmail OAuth2
+# =============================================
+EMAIL_BACKEND = "services.email_service.GmailOAuth2Backend"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "career@usamif.com")
+GMAIL_CLIENT_SECRETS_FILE = os.environ.get("GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json")
+GMAIL_SENDER_EMAIL = os.environ.get("GMAIL_SENDER_EMAIL", "career@usamif.com")
 
 # Throttling for production
 # =========================

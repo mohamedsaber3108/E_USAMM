@@ -58,8 +58,9 @@ services:
       - AWS_BEDROCK_REGION=${AWS_BEDROCK_REGION:-us-east-2}
       - AI_PROVIDER=${AI_PROVIDER:-bedrock}
       - AI_MODEL=${AI_MODEL:-meta.llama4-scout-17b-instruct-v1:0}
-      - BREVO_API_KEY=${BREVO_API_KEY:-}
-      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-noreply@eusam.com}
+      - GMAIL_CLIENT_SECRETS_FILE=${GMAIL_CLIENT_SECRETS_FILE:-gmail_credentials.json}
+      - GMAIL_SENDER_EMAIL=${GMAIL_SENDER_EMAIL:-career@usamif.com}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-career@usamif.com}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
       - SECURE_SSL_REDIRECT=${SECURE_SSL_REDIRECT:-False}
     volumes:

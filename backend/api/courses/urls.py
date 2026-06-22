@@ -9,12 +9,14 @@ from .views import (
     ReviewCreateView,
     CertificateViewSet,
     CertificateVerificationView,
+    DomainViewSet,
 )
 
 router = DefaultRouter()
 router.register(r"courses", CourseViewSet, basename="course")
 router.register(r"categories", CourseCategoryViewSet, basename="category")
 router.register(r"certificates", CertificateViewSet, basename="certificate")
+router.register(r"domains", DomainViewSet, basename="domain")
 
 urlpatterns = [
     path("", include(router.urls)),

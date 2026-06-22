@@ -50,6 +50,10 @@ class Badge(models.Model):
         ordering = ["badge_type", "title"]
         verbose_name = "Badge"
         verbose_name_plural = "Badges"
+        indexes = [
+            models.Index(fields=["badge_type"]),
+            models.Index(fields=["badge_type", "active"]),
+        ]
 
     def __str__(self):
         return self.title

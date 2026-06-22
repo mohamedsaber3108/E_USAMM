@@ -18,6 +18,7 @@ from .models import (
     CourseEnrollment,
     CardProgress,
     Certificate,
+    Domain,
 )
 from .serializers import (
     CourseListSerializer,
@@ -30,6 +31,7 @@ from .serializers import (
     CertificateListSerializer,
     CertificateDetailSerializer,
     CertificateVerificationSerializer,
+    DomainSerializer,
 )
 from .filters import CourseFilter
 
@@ -569,3 +571,12 @@ class CertificateVerificationView(generics.RetrieveAPIView):
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+
+class DomainViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for viewing domains."""
+
+    queryset = Domain.objects.filter(active=True)
+    serializer_class = DomainSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
