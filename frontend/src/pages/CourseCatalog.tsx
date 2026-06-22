@@ -5,15 +5,15 @@ import { Input } from '@/components/ui/input';
 import { useState, useMemo } from 'react';
 
 const difficultyColors: Record<string, string> = {
-  beginner: 'bg-green-100 text-green-800',
-  intermediate: 'bg-blue-100 text-blue-800',
-  advanced: 'bg-red-100 text-red-800',
+  beginner: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
+  intermediate: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  advanced: 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400',
 };
 
 function CourseCard({ course }: { course: CourseListItem }) {
   return (
     <Link to={`/courses/${course.slug}`} className="group block">
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+      <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
         <div className="aspect-video bg-gradient-to-br from-teal-600 to-teal-800 relative">
           {course.thumbnail ? (
             <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
@@ -27,19 +27,19 @@ function CourseCard({ course }: { course: CourseListItem }) {
           </span>
         </div>
         <div className="p-4">
-          <p className="text-xs text-teal-600 font-medium mb-1">{course.category_name}</p>
-          <h3 className="font-semibold text-gray-900 line-clamp-2 mb-2 group-hover:text-teal-700 transition">{course.title}</h3>
-          <p className="text-sm text-gray-500 mb-3">{course.instructor_name}</p>
-          <div className="flex items-center justify-between text-xs text-gray-500">
+          <p className="text-xs text-primary font-medium mb-1">{course.category_name}</p>
+          <h3 className="font-semibold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition">{course.title}</h3>
+          <p className="text-sm text-muted-foreground mb-3">{course.instructor_name}</p>
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{course.duration_hours}h · {course.total_cards} cards</span>
-            <span className="font-bold text-teal-700">{course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}</span>
+            <span className={`font-bold ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>{course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}</span>
           </div>
           {course.user_progress && (
             <div className="mt-3">
-              <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                <div className="h-full bg-teal-500 rounded-full" style={{ width: `${course.user_progress.progress_percentage}%` }} />
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-primary rounded-full" style={{ width: `${course.user_progress.progress_percentage}%` }} />
               </div>
-              <p className="text-xs text-gray-500 mt-1">{Math.round(course.user_progress.progress_percentage)}%</p>
+              <p className="text-xs text-muted-foreground mt-1">{Math.round(course.user_progress.progress_percentage)}%</p>
             </div>
           )}
         </div>
@@ -84,14 +84,14 @@ export default function CourseCatalog() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">Course Catalog</h1>
-      <p className="text-gray-600 mb-8">Browse and discover courses</p>
+      <h1 className="text-3xl font-bold text-foreground mb-2">Course Catalog</h1>
+      <p className="text-muted-foreground mb-8">Browse and discover courses</p>
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters sidebar */}
         <div className="lg:w-64 shrink-0 space-y-6">
           <div>
-            <h3 className="font-semibold text-sm text-gray-700 mb-2">Search</h3>
+            <h3 className="font-semibold text-sm text-foreground mb-2">Search</h3>
             <Input
               placeholder="Search courses..."
               value={search}
@@ -99,11 +99,12 @@ export default function CourseCatalog() {
                 setSearch(e.target.value);
                 updateFilter('search', e.target.value);
               }}
+              className="bg-background"
             />
           </div>
 
           <div>
-            <h3 className="font-semibold text-sm text-gray-700 mb-2">Difficulty</h3>
+            <h3 className="font-semibold text-sm text-foreground mb-2">Difficulty</h3>
             <div className="space-y-1">
               {['beginner', 'intermediate', 'advanced'].map(d => (
                 <label key={d} className="flex items-center gap-2 cursor-pointer">
@@ -112,13 +113,13 @@ export default function CourseCatalog() {
                     name="difficulty"
                     checked={difficulty === d}
                     onChange={() => updateFilter('difficulty', difficulty === d ? '' : d)}
-                    className="text-teal-600"
+                    className="text-primary accent-primary"
                   />
-                  <span className="text-sm capitalize">{d}</span>
+                  <span className="text-sm text-foreground capitalize">{d}</span>
                 </label>
               ))}
               {difficulty && (
-                <button className="text-xs text-teal-600 hover:underline" onClick={() => updateFilter('difficulty', '')}>
+                <button className="text-xs text-primary hover:underline" onClick={() => updateFilter('difficulty', '')}>
                   Clear
                 </button>
               )}
@@ -127,7 +128,7 @@ export default function CourseCatalog() {
 
           {categories.length > 0 && (
             <div>
-              <h3 className="font-semibold text-sm text-gray-700 mb-2">Category</h3>
+              <h3 className="font-semibold text-sm text-foreground mb-2">Category</h3>
               <div className="space-y-1">
                 {categories.map(cat => (
                   <div key={cat.id}>
@@ -137,9 +138,9 @@ export default function CourseCatalog() {
                         name="category"
                         checked={categoryId === String(cat.id)}
                         onChange={() => updateFilter('category', categoryId === String(cat.id) ? '' : String(cat.id))}
-                        className="text-teal-600"
+                        className="text-primary accent-primary"
                       />
-                      <span className="text-sm">{cat.name}</span>
+                      <span className="text-sm text-foreground">{cat.name}</span>
                     </label>
                     {cat.subcategories?.map(sub => (
                       <label key={sub.id} className="flex items-center gap-2 cursor-pointer ml-4">
@@ -148,9 +149,9 @@ export default function CourseCatalog() {
                           name="category"
                           checked={categoryId === String(sub.id)}
                           onChange={() => updateFilter('category', categoryId === String(sub.id) ? '' : String(sub.id))}
-                          className="text-teal-600"
+                          className="text-primary accent-primary"
                         />
-                        <span className="text-sm text-gray-600">{sub.name}</span>
+                        <span className="text-sm text-muted-foreground">{sub.name}</span>
                       </label>
                     ))}
                   </div>
@@ -165,13 +166,13 @@ export default function CourseCatalog() {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {[1, 2, 3].map(i => (
-                <div key={i} className="bg-gray-100 rounded-xl h-80 animate-pulse" />
+                <div key={i} className="bg-muted rounded-xl h-80 animate-pulse" />
               ))}
             </div>
           ) : courses.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-gray-500 text-lg">No courses found</p>
-              <p className="text-gray-400 text-sm mt-2">Try adjusting your filters</p>
+              <p className="text-muted-foreground text-lg">No courses found</p>
+              <p className="text-muted-foreground/60 text-sm mt-2">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

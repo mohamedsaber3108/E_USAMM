@@ -1,26 +1,46 @@
 from rest_framework import viewsets, status, generics, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny
+from rest_framework.permissions import (
+    IsAuthenticated,
+    AllowAny,
+)
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.db import models
 from django_filters.rest_framework import DjangoFilterBackend
+from django.core.cache import cache
 
 from .models import (
-    Course, CourseCategory, Card, CourseEnrollment,
-    CardProgress, CourseReview
+    Course,
+    CourseCategory,
+    Card,
+    CourseEnrollment,
+    CardProgress,
+    Certificate,
 )
 from .serializers import (
-    CourseListSerializer, CourseDetailSerializer, CourseContentSerializer,
-    CourseCategorySerializer, CardSerializer, EnrollmentSerializer,
-    ReviewSerializer
+    CourseListSerializer,
+    CourseDetailSerializer,
+    CourseContentSerializer,
+    CourseCategorySerializer,
+    CardSerializer,
+    EnrollmentSerializer,
+    ReviewSerializer,
+    CertificateListSerializer,
+    CertificateDetailSerializer,
+    CertificateVerificationSerializer,
 )
-from .permissions import IsEnrolledOrAdmin, IsOwnerOrReadOnly
 from .filters import CourseFilter
+
+from services.gamification_service import GamificationService
+from services.notification_service import NotificationService
+from services.certificate_service import get_certificate_service
 
 
 class CourseCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     """List course categories with subcategories and course counts."""
+
     queryset = CourseCategory.objects.filter(is_active=True, parent__isnull=True)
     serializer_class = CourseCategorySerializer
     permission_classes = [AllowAny]
@@ -32,33 +52,61 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     Public course listing and detail.
     Supports filtering by category, difficulty, pricing_type, is_featured, search.
     """
+
     permission_classes = [AllowAny]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+        filters.OrderingFilter,
+    ]
     filterset_class = CourseFilter
-    search_fields = ['title', 'description', 'subtitle']
-    ordering_fields = ['created_at', 'enrollment_count', 'average_rating', 'price']
-    ordering = ['-is_featured', '-published_at']
-    lookup_field = 'slug'
+    search_fields = ["title", "description", "subtitle"]
+    ordering_fields = ["created_at", "enrollment_count", "average_rating", "price"]
+    ordering = ["-is_featured", "-published_at"]
+    lookup_field = "slug"
 
     def get_queryset(self):
-        return Course.objects.filter(
-            status='published'
-        ).select_related('category', 'instructor')
+        return (
+            Course.objects.filter(status="published")
+            .select_related("category", "category__domain", "instructor")
+            .prefetch_related("career_goals")
+            .annotate(
+                enrolled_count=models.Count("enrollments"),
+                avg_rating=models.Avg("reviews__rating"),
+            )
+        )
+
+    def get_featured_courses(self):
+        """Get featured courses with caching."""
+        cache_key = "featured_courses"
+        courses = cache.get(cache_key)
+        if courses is None:
+            courses = list(
+                Course.objects.filter(
+                    status="published", is_featured=True
+                ).select_related("category", "instructor")[:6]
+            )
+            cache.set(cache_key, courses, 3600)  # 1 hour cache
+        return courses
 
     def get_serializer_class(self):
-        if self.action == 'retrieve':
+        if self.action == "retrieve":
             return CourseDetailSerializer
         return CourseListSerializer
 
-    @action(detail=True, methods=['get'], url_path='preview')
+    @action(detail=True, methods=["get"], url_path="preview")
     def preview(self, request, slug=None):
         """Return preview cards for a course."""
         course = self.get_object()
-        cards = course.cards.filter(is_active=True, is_preview=True).order_by('order')
+        cards = course.cards.filter(is_active=True, is_preview=True).order_by("order")
         return Response(CardSerializer(cards, many=True).data)
 
-    @action(detail=True, methods=['get'], url_path='content',
-            permission_classes=[IsAuthenticated])
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="content",
+        permission_classes=[IsAuthenticated],
+    )
     def content(self, request, slug=None):
         """Full course content with cards and user progress. Requires enrollment."""
         course = self.get_object()
@@ -67,65 +115,66 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         ).first()
         if not enrollment and not request.user.is_staff:
             return Response(
-                {'detail': 'You must be enrolled to access course content.'},
-                status=status.HTTP_403_FORBIDDEN
+                {"detail": "You must be enrolled to access course content."},
+                status=status.HTTP_403_FORBIDDEN,
             )
         # Update last accessed
         if enrollment:
             enrollment.last_accessed_at = timezone.now()
-            enrollment.save(update_fields=['last_accessed_at'])
+            enrollment.save(update_fields=["last_accessed_at"])
 
         serializer = CourseContentSerializer(
-            course, context={'request': request, 'enrollment': enrollment}
+            course, context={"request": request, "enrollment": enrollment}
         )
         return Response(serializer.data)
 
-    @action(detail=True, methods=['post'], url_path='enroll',
-            permission_classes=[IsAuthenticated])
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="enroll",
+        permission_classes=[IsAuthenticated],
+    )
     def enroll(self, request, slug=None):
         """Enroll current user in a course (free courses only for now)."""
         course = self.get_object()
 
         if CourseEnrollment.objects.filter(user=request.user, course=course).exists():
             return Response(
-                {'detail': 'You are already enrolled in this course.'},
-                status=status.HTTP_409_CONFLICT
+                {"detail": "You are already enrolled in this course."},
+                status=status.HTTP_409_CONFLICT,
             )
 
-        if course.pricing_type != 'free' and course.price > 0:
+        if course.pricing_type != "free" and course.price > 0:
             return Response(
-                {'detail': 'This course requires purchase.'},
-                status=status.HTTP_402_PAYMENT_REQUIRED
+                {"detail": "This course requires purchase."},
+                status=status.HTTP_402_PAYMENT_REQUIRED,
             )
 
-        enrollment = CourseEnrollment.objects.create(
-            user=request.user, course=course
-        )
+        enrollment = CourseEnrollment.objects.create(user=request.user, course=course)
         # Update enrollment count
         course.enrollment_count = course.enrollments.count()
-        course.save(update_fields=['enrollment_count'])
+        course.save(update_fields=["enrollment_count"])
 
         return Response(
-            EnrollmentSerializer(enrollment).data,
-            status=status.HTTP_201_CREATED
+            EnrollmentSerializer(enrollment).data, status=status.HTTP_201_CREATED
         )
 
-    @action(detail=True, methods=['get'], url_path='reviews',
-            permission_classes=[AllowAny])
+    @action(
+        detail=True, methods=["get"], url_path="reviews", permission_classes=[AllowAny]
+    )
     def reviews(self, request, slug=None):
         """List approved reviews for a course."""
         course = self.get_object()
-        reviews = course.reviews.filter(is_approved=True).select_related('user')
+        reviews = course.reviews.filter(is_approved=True).select_related("user")
         page = self.paginate_queryset(reviews)
         if page is not None:
-            return self.get_paginated_response(
-                ReviewSerializer(page, many=True).data
-            )
+            return self.get_paginated_response(ReviewSerializer(page, many=True).data)
         return Response(ReviewSerializer(reviews, many=True).data)
 
 
 class CardActionView(generics.GenericAPIView):
     """Handle card reveal and complete actions."""
+
     permission_classes = [IsAuthenticated]
 
     def _get_enrollment_and_card(self, request, card_id):
@@ -138,54 +187,58 @@ class CardActionView(generics.GenericAPIView):
     def post(self, request, card_id, action_type):
         enrollment, card = self._get_enrollment_and_card(request, card_id)
 
-        if action_type == 'reveal':
+        if action_type == "reveal":
             return self._reveal(enrollment, card)
-        elif action_type == 'complete':
+        elif action_type == "complete":
             return self._complete(request, enrollment, card)
-        return Response({'detail': 'Invalid action.'}, status=400)
+        return Response({"detail": "Invalid action."}, status=400)
 
     def _reveal(self, enrollment, card):
         progress, created = CardProgress.objects.get_or_create(
-            enrollment=enrollment, card=card,
-            defaults={'is_revealed': True, 'revealed_at': timezone.now()}
+            enrollment=enrollment,
+            card=card,
+            defaults={"is_revealed": True, "revealed_at": timezone.now()},
         )
         if not created and not progress.is_revealed:
             progress.is_revealed = True
             progress.revealed_at = timezone.now()
-            progress.save(update_fields=['is_revealed', 'revealed_at'])
+            progress.save(update_fields=["is_revealed", "revealed_at"])
 
         # Explicitly update progress
         enrollment.update_progress()
         enrollment.refresh_from_db()
-        return Response({
-            'card_id': card.id,
-            'is_revealed': True,
-            'progress': {
-                'progress_percentage': float(enrollment.progress_percentage),
-                'cards_revealed': enrollment.cards_revealed,
-                'points_earned': enrollment.points_earned,
-                'status': enrollment.status,
+        return Response(
+            {
+                "card_id": card.id,
+                "is_revealed": True,
+                "progress": {
+                    "progress_percentage": float(enrollment.progress_percentage),
+                    "cards_revealed": enrollment.cards_revealed,
+                    "points_earned": enrollment.points_earned,
+                    "status": enrollment.status,
+                },
             }
-        })
+        )
 
     def _complete(self, request, enrollment, card):
-        user_answer = request.data.get('user_answer')
+        user_answer = request.data.get("user_answer")
         if user_answer is None:
-            return Response({'detail': 'user_answer is required.'}, status=400)
+            return Response({"detail": "user_answer is required."}, status=400)
 
         progress, _ = CardProgress.objects.get_or_create(
-            enrollment=enrollment, card=card,
-            defaults={'is_revealed': True, 'revealed_at': timezone.now()}
+            enrollment=enrollment,
+            card=card,
+            defaults={"is_revealed": True, "revealed_at": timezone.now()},
         )
 
         # Check quiz answer
         is_correct = None
         feedback = None
-        if card.card_type == 'quiz':
-            correct_answer = card.details.get('correctAnswer')
+        if card.card_type == "quiz":
+            correct_answer = card.details.get("correctAnswer")
             if correct_answer is not None:
-                is_correct = (user_answer == correct_answer)
-                feedback = card.details.get('explanation', '')
+                is_correct = user_answer == correct_answer
+                feedback = card.details.get("explanation", "")
 
         progress.is_completed = True
         progress.completed_at = timezone.now()
@@ -199,60 +252,320 @@ class CardActionView(generics.GenericAPIView):
         # Explicitly update progress
         enrollment.update_progress()
         enrollment.refresh_from_db()
-        return Response({
-            'card_id': card.id,
-            'is_completed': True,
-            'is_correct': is_correct,
-            'feedback': feedback,
-            'points_awarded': card.points if (is_correct is None or is_correct) else 0,
-            'progress': {
-                'progress_percentage': float(enrollment.progress_percentage),
-                'cards_revealed': enrollment.cards_revealed,
-                'points_earned': enrollment.points_earned,
-                'status': enrollment.status,
+
+        # === GAMIFICATION INTEGRATION ===
+        gs = GamificationService()
+
+        # Determine XP based on card type
+        xp_map = {
+            "knowledge": 10,
+            "quiz": 20 if is_correct else 10,
+            "action": 15,
+            "discussion": 15,
+            "power": 5,
+            "practice": 12,
+            "challenge": 30 if is_correct else 20,
+        }
+        xp_amount = xp_map.get(card.card_type, 10)
+
+        # Award XP for card completion
+        xp_result = gs.award_xp(
+            request.user,
+            source="card_complete",
+            amount=xp_amount,
+            source_id=card.id,
+            source_type="card",
+            description=f"Completed: {card.title}",
+        )
+
+        # Update streak
+        streak_result = gs.update_streak(request.user)
+
+        # Check for new badges
+        new_badges = gs.check_all_badges(request.user)
+
+        # Send notification if leveled up
+        if xp_result.get("leveled_up"):
+            try:
+                NotificationService.create_notification(
+                    user=request.user,
+                    notif_type="achievement",
+                    title=f"⬆️ Level {xp_result['new_level']}!",
+                    body=f"You reached level {xp_result['new_level']}!",
+                    action_url="/profile",
+                    send_email=True,
+                )
+            except Exception:
+                pass  # Don't fail card completion if notification fails
+
+        # === COURSE COMPLETION & CERTIFICATE INTEGRATION ===
+        certificate_generated = None
+        course_completed = enrollment.status == "completed"
+
+        if course_completed:
+            # Award completion XP bonus
+            completion_xp = 100  # Base completion bonus
+            try:
+                gs.award_xp(
+                    request.user,
+                    source="course_completion",
+                    amount=completion_xp,
+                    source_id=enrollment.course.id,
+                    source_type="course",
+                    description=f"Completed course: {enrollment.course.title}",
+                )
+            except Exception:
+                pass
+
+            # Generate certificate if course has certificates enabled
+            if enrollment.course.has_certificates:
+                try:
+                    certificate_service = get_certificate_service()
+                    certificate_generated = certificate_service.generate_certificate(
+                        user=request.user,
+                        course=enrollment.course,
+                        enrollment=enrollment,
+                    )
+
+                    if certificate_generated:
+                        # Send certificate notification email
+                        try:
+                            NotificationService.create_notification(
+                                user=request.user,
+                                notif_type="achievement",
+                                title="🎓 Certificate Earned!",
+                                body=f"Congratulations! You've earned a certificate for completing {enrollment.course.title}",
+                                action_url=f"/certificates/{certificate_generated.certificate_id}",
+                                send_email=True,
+                            )
+                        except Exception:
+                            pass  # Don't fail if notification fails
+                except Exception as e:
+                    # Log error but don't fail the completion
+                    import logging
+
+                    logging.getLogger(__name__).error(
+                        f"Certificate generation failed: {e}"
+                    )
+
+        return Response(
+            {
+                "card_id": card.id,
+                "is_completed": True,
+                "is_correct": is_correct,
+                "feedback": feedback,
+                "points_awarded": (
+                    card.points if (is_correct is None or is_correct) else 0
+                ),
+                "progress": {
+                    "progress_percentage": float(enrollment.progress_percentage),
+                    "cards_revealed": enrollment.cards_revealed,
+                    "points_earned": enrollment.points_earned,
+                    "status": enrollment.status,
+                },
+                # Gamification data
+                "gamification": {
+                    "xp_awarded": xp_result.get("xp_awarded", 0),
+                    "new_total_xp": xp_result.get("new_total", 0),
+                    "leveled_up": xp_result.get("leveled_up", False),
+                    "new_level": xp_result.get("new_level", 1),
+                    "level_name": xp_result.get("level_name", "Explorer"),
+                    "streak_days": streak_result.get("current_streak", 0),
+                    "badges_earned": (
+                        [b.get("title", "") for b in new_badges] if new_badges else []
+                    ),
+                },
+                # Course completion data
+                "course_completed": course_completed,
+                "certificate": (
+                    {
+                        "generated": certificate_generated is not None,
+                        "certificate_id": (
+                            certificate_generated.certificate_id
+                            if certificate_generated
+                            else None
+                        ),
+                        "download_url": (
+                            f"/api/certificates/{certificate_generated.id}/download/"
+                            if certificate_generated
+                            else None
+                        ),
+                    }
+                    if course_completed
+                    else None
+                ),
             }
-        })
+        )
 
 
 class MyEnrollmentsView(generics.ListAPIView):
     """List current user's enrollments with progress."""
+
     serializer_class = EnrollmentSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return CourseEnrollment.objects.filter(
-            user=self.request.user
-        ).select_related('course', 'course__category')
+        return CourseEnrollment.objects.filter(user=self.request.user).select_related(
+            "course", "course__category"
+        )
 
 
 class MyProgressView(generics.GenericAPIView):
     """Overall progress dashboard across all enrollments."""
+
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         enrollments = CourseEnrollment.objects.filter(user=request.user)
         total = enrollments.count()
-        active = enrollments.filter(status='active').count()
-        completed = enrollments.filter(status='completed').count()
+        active = enrollments.filter(status="active").count()
+        completed = enrollments.filter(status="completed").count()
         total_points = sum(e.points_earned for e in enrollments)
-        return Response({
-            'total_enrollments': total,
-            'active_courses': active,
-            'completed_courses': completed,
-            'total_points_earned': total_points,
-        })
+        return Response(
+            {
+                "total_enrollments": total,
+                "active_courses": active,
+                "completed_courses": completed,
+                "total_points_earned": total_points,
+            }
+        )
 
 
 class ReviewCreateView(generics.CreateAPIView):
     """Submit a course review (requires enrollment)."""
+
     serializer_class = ReviewSerializer
     permission_classes = [IsAuthenticated]
 
     def perform_create(self, serializer):
-        course = serializer.validated_data['course']
+        course = serializer.validated_data["course"]
         if not CourseEnrollment.objects.filter(
             user=self.request.user, course=course
         ).exists():
             from rest_framework.exceptions import PermissionDenied
-            raise PermissionDenied('You must be enrolled to review this course.')
+
+            raise PermissionDenied("You must be enrolled to review this course.")
         serializer.save(user=self.request.user)
+
+
+# ============================================================================
+# CERTIFICATE VIEWS
+# ============================================================================
+
+
+class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    ViewSet for user certificates
+    List and retrieve certificates for authenticated user
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return CertificateListSerializer
+        return CertificateDetailSerializer
+
+    def get_queryset(self):
+        """Return only user's own certificates"""
+        if getattr(self, "swagger_fake_view", False):
+            return Certificate.objects.none()
+        return (
+            Certificate.objects.filter(user=self.request.user, is_revoked=False)
+            .select_related("user", "course", "template")
+            .order_by("-issued_date")
+        )
+
+    @action(detail=True, methods=["get"], url_path="download")
+    def download(self, request, pk=None):
+        """Download certificate PDF"""
+        from django.http import FileResponse
+
+        certificate = self.get_object()
+
+        if not certificate.pdf_file:
+            return Response(
+                {"error": "Certificate PDF not available"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Increment download count
+        certificate.download_count += 1
+        certificate.save(update_fields=["download_count"])
+
+        # Return file
+        response = FileResponse(
+            certificate.pdf_file.open("rb"), content_type="application/pdf"
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="certificate_{certificate.certificate_id}.pdf"'
+        )
+        return response
+
+    @action(detail=False, methods=["get"], url_path="by-course/(?P<course_slug>[^/.]+)")
+    def by_course(self, request, course_slug=None):
+        """Get certificate for a specific course"""
+        try:
+            course = Course.objects.get(slug=course_slug)
+            certificate = Certificate.objects.get(
+                user=request.user, course=course, is_revoked=False
+            )
+            serializer = self.get_serializer(certificate)
+            return Response(serializer.data)
+        except Course.DoesNotExist:
+            return Response(
+                {"error": "Course not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+        except Certificate.DoesNotExist:
+            return Response(
+                {"error": "Certificate not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+
+
+class CertificateVerificationView(generics.RetrieveAPIView):
+    """
+    Public endpoint to verify certificate authenticity
+    No authentication required - public verification
+    """
+
+    permission_classes = [AllowAny]
+    serializer_class = CertificateVerificationSerializer
+    lookup_field = "verification_code"
+
+    def get_queryset(self):
+        return Certificate.objects.filter(is_public=True).select_related(
+            "user", "course"
+        )
+
+    def retrieve(self, request, *args, **kwargs):
+        """Verify certificate by verification code"""
+        verification_code = kwargs.get("verification_code")
+
+        try:
+            certificate = Certificate.objects.get(
+                verification_code=verification_code, is_public=True
+            )
+
+            serializer = self.get_serializer(certificate)
+
+            return Response(
+                {
+                    "verified": not certificate.is_revoked,
+                    "certificate": serializer.data,
+                    "message": (
+                        "Certificate is valid"
+                        if not certificate.is_revoked
+                        else "Certificate has been revoked"
+                    ),
+                }
+            )
+
+        except Certificate.DoesNotExist:
+            return Response(
+                {
+                    "verified": False,
+                    "error": "Certificate not found or is not publicly verifiable",
+                    "message": "This certificate ID does not exist in our records",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )

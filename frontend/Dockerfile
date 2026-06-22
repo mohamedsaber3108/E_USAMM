@@ -1,9 +1,11 @@
-FROM node:22-alpine AS build
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json ./
+RUN npm install && \
+    mkdir -p node_modules/lovable-tagger/node_modules && \
+    cp -r node_modules/esbuild node_modules/lovable-tagger/node_modules/
 
 COPY . .
 

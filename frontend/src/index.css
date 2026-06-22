@@ -169,7 +169,10 @@
 
   .card-back::before {
     content: '';
-    @apply absolute inset-4 rounded-lg border-2 border-white/30;
+    position: absolute;
+    inset: 1rem;
+    border-radius: 0.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.3);
   }
 
   /* Card Color Variants */
@@ -314,5 +317,37 @@
   .font-body-regular {
     font-family: 'Poppins', sans-serif;
     font-weight: 400;
+  }
+
+  /* Text truncation utilities */
+  .text-truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .text-truncate-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Fix horizontal scroll issues */
+body {
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Fix card grid on very small screens */
+@media (max-width: 375px) {
+  .course-grid {
+    grid-template-columns: 1fr !important;
   }
 }

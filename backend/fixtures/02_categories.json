@@ -1,0 +1,767 @@
+[
+  {
+    "model": "courses.category",
+    "pk": 1,
+    "fields": {
+      "name": "Machine Learning",
+      "name_ar": "تعلم الآلة",
+      "slug": "machine-learning",
+      "domain": 1,
+      "description": "Supervised & unsupervised learning, neural networks",
+      "icon": "🤖",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 2,
+    "fields": {
+      "name": "Deep Learning",
+      "name_ar": "التعلم العميق",
+      "slug": "deep-learning",
+      "domain": 1,
+      "description": "CNNs, RNNs, Transformers",
+      "icon": "🧠",
+      "parent": 1,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 3,
+    "fields": {
+      "name": "Natural Language Processing",
+      "name_ar": "معالجة اللغة الطبيعية",
+      "slug": "nlp",
+      "domain": 1,
+      "description": "Text analysis, sentiment, chatbots",
+      "icon": "💬",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 4,
+    "fields": {
+      "name": "Computer Vision",
+      "name_ar": "الرؤية الحاسوبية",
+      "slug": "computer-vision",
+      "domain": 1,
+      "description": "Image recognition, object detection",
+      "icon": "👁️",
+      "parent": null,
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 5,
+    "fields": {
+      "name": "Reinforcement Learning",
+      "name_ar": "التعلم المعزز",
+      "slug": "reinforcement-learning",
+      "domain": 1,
+      "description": "Q-learning, policy gradients",
+      "icon": "🎮",
+      "parent": null,
+      "display_order": 5,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 6,
+    "fields": {
+      "name": "Python",
+      "name_ar": "بايثون",
+      "slug": "python",
+      "domain": 2,
+      "description": "Python programming language",
+      "icon": "🐍",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 7,
+    "fields": {
+      "name": "JavaScript",
+      "name_ar": "جافاسكريبت",
+      "slug": "javascript",
+      "domain": 2,
+      "description": "JavaScript programming language",
+      "icon": "📜",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 8,
+    "fields": {
+      "name": "Java",
+      "name_ar": "جافا",
+      "slug": "java",
+      "domain": 2,
+      "description": "Java programming language",
+      "icon": "☕",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 9,
+    "fields": {
+      "name": "C++",
+      "name_ar": "سي بلس بلس",
+      "slug": "cpp",
+      "domain": 2,
+      "description": "C++ programming language",
+      "icon": "⚡",
+      "parent": null,
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 10,
+    "fields": {
+      "name": "Go",
+      "name_ar": "غو",
+      "slug": "go",
+      "domain": 2,
+      "description": "Go programming language",
+      "icon": "🐹",
+      "parent": null,
+      "display_order": 5,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 11,
+    "fields": {
+      "name": "Rust",
+      "name_ar": "رست",
+      "slug": "rust",
+      "domain": 2,
+      "description": "Rust programming language",
+      "icon": "🦀",
+      "parent": null,
+      "display_order": 6,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 12,
+    "fields": {
+      "name": "Frontend Development",
+      "name_ar": "تطوير الواجهة الأمامية",
+      "slug": "frontend-dev",
+      "domain": 3,
+      "description": "HTML, CSS, JavaScript",
+      "icon": "🎨",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 13,
+    "fields": {
+      "name": "Backend Development",
+      "name_ar": "تطوير الواجهة الخلفية",
+      "slug": "backend-dev",
+      "domain": 3,
+      "description": "Server-side programming",
+      "icon": "⚙️",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 14,
+    "fields": {
+      "name": "Full Stack",
+      "name_ar": "مطور متكامل",
+      "slug": "fullstack",
+      "domain": 3,
+      "description": "Frontend + Backend combined",
+      "icon": "🔄",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 15,
+    "fields": {
+      "name": "React",
+      "name_ar": "رياكت",
+      "slug": "react",
+      "domain": 3,
+      "description": "React framework",
+      "icon": "⚛️",
+      "parent": 12,
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 16,
+    "fields": {
+      "name": "Vue.js",
+      "name_ar": "فيو جي إس",
+      "slug": "vuejs",
+      "domain": 3,
+      "description": "Vue.js framework",
+      "icon": "💚",
+      "parent": 12,
+      "display_order": 5,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 17,
+    "fields": {
+      "name": "Angular",
+      "name_ar": "أنجولار",
+      "slug": "angular",
+      "domain": 3,
+      "description": "Angular framework",
+      "icon": "🅰️",
+      "parent": 12,
+      "display_order": 6,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 18,
+    "fields": {
+      "name": "Node.js",
+      "name_ar": "نود جي إس",
+      "slug": "nodejs",
+      "domain": 3,
+      "description": "Node.js runtime",
+      "icon": "🟢",
+      "parent": 13,
+      "display_order": 7,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 19,
+    "fields": {
+      "name": "Django",
+      "name_ar": "جانغو",
+      "slug": "django",
+      "domain": 3,
+      "description": "Django framework",
+      "icon": "🎸",
+      "parent": 13,
+      "display_order": 8,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 20,
+    "fields": {
+      "name": "Flask",
+      "name_ar": "فلاسك",
+      "slug": "flask",
+      "domain": 3,
+      "description": "Flask framework",
+      "icon": "🧪",
+      "parent": 13,
+      "display_order": 9,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 21,
+    "fields": {
+      "name": "iOS Development",
+      "name_ar": "تطوير آيفون",
+      "slug": "ios-dev",
+      "domain": 4,
+      "description": "iPhone and iPad development",
+      "icon": "🍎",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 22,
+    "fields": {
+      "name": "Android Development",
+      "name_ar": "تطوير أندرويد",
+      "slug": "android-dev",
+      "domain": 4,
+      "description": "Android app development",
+      "icon": "🤖",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 23,
+    "fields": {
+      "name": "React Native",
+      "name_ar": "رياكت ناتيف",
+      "slug": "react-native",
+      "domain": 4,
+      "description": "Cross-platform mobile with React",
+      "icon": "📱",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 24,
+    "fields": {
+      "name": "Flutter",
+      "name_ar": "فلاتر",
+      "slug": "flutter",
+      "domain": 4,
+      "description": "Cross-platform mobile with Dart",
+      "icon": "🦋",
+      "parent": null,
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 25,
+    "fields": {
+      "name": "Data Analysis",
+      "name_ar": "تحليل البيانات",
+      "slug": "data-analysis",
+      "domain": 5,
+      "description": "Analyzing and interpreting data",
+      "icon": "📊",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 26,
+    "fields": {
+      "name": "Data Visualization",
+      "name_ar": "تصوير البيانات",
+      "slug": "data-visualization",
+      "domain": 5,
+      "description": "Charts, graphs, dashboards",
+      "icon": "📈",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 27,
+    "fields": {
+      "name": "Statistics",
+      "name_ar": "الإحصاء",
+      "slug": "statistics",
+      "domain": 5,
+      "description": "Statistical methods and analysis",
+      "icon": "📐",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 28,
+    "fields": {
+      "name": "Big Data",
+      "name_ar": "البيانات الضخمة",
+      "slug": "big-data",
+      "domain": 5,
+      "description": "Hadoop, Spark, large-scale data",
+      "icon": "💾",
+      "parent": null,
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 29,
+    "fields": {
+      "name": "AWS",
+      "name_ar": "أمازون ويب سيرفيسز",
+      "slug": "aws",
+      "domain": 6,
+      "description": "Amazon Web Services",
+      "icon": "☁️",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 30,
+    "fields": {
+      "name": "Azure",
+      "name_ar": "أزور",
+      "slug": "azure",
+      "domain": 6,
+      "description": "Microsoft Azure",
+      "icon": "🌐",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 31,
+    "fields": {
+      "name": "Docker",
+      "name_ar": "دوكر",
+      "slug": "docker",
+      "domain": 6,
+      "description": "Containerization",
+      "icon": "🐳",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 32,
+    "fields": {
+      "name": "Kubernetes",
+      "name_ar": "كوبرنيتس",
+      "slug": "kubernetes",
+      "domain": 6,
+      "description": "Container orchestration",
+      "icon": "☸️",
+      "parent": null,
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 33,
+    "fields": {
+      "name": "CI/CD",
+      "name_ar": "التكامل والنشر المستمر",
+      "slug": "cicd",
+      "domain": 6,
+      "description": "Continuous integration and deployment",
+      "icon": "🔄",
+      "parent": null,
+      "display_order": 5,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 34,
+    "fields": {
+      "name": "Business Strategy",
+      "name_ar": "استراتيجية الأعمال",
+      "slug": "business-strategy",
+      "domain": 7,
+      "description": "Strategic planning and management",
+      "icon": "📋",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 35,
+    "fields": {
+      "name": "Entrepreneurship",
+      "name_ar": "ريادة الأعمال",
+      "slug": "entrepreneurship",
+      "domain": 7,
+      "description": "Starting and growing businesses",
+      "icon": "🚀",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 36,
+    "fields": {
+      "name": "Product Management",
+      "name_ar": "إدارة المنتجات",
+      "slug": "product-management",
+      "domain": 7,
+      "description": "Product development and lifecycle",
+      "icon": "📦",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 37,
+    "fields": {
+      "name": "UI/UX Design",
+      "name_ar": "تصميم واجهة المستخدم",
+      "slug": "ui-ux-design",
+      "domain": 8,
+      "description": "User interface and experience design",
+      "icon": "🎨",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 38,
+    "fields": {
+      "name": "Graphic Design",
+      "name_ar": "التصميم الجرافيكي",
+      "slug": "graphic-design",
+      "domain": 8,
+      "description": "Visual design and graphics",
+      "icon": "🖼️",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 39,
+    "fields": {
+      "name": "Motion Design",
+      "name_ar": "تصميم الحركة",
+      "slug": "motion-design",
+      "domain": 8,
+      "description": "Animation and motion graphics",
+      "icon": "🎬",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 40,
+    "fields": {
+      "name": "Digital Marketing",
+      "name_ar": "التسويق الرقمي",
+      "slug": "digital-marketing",
+      "domain": 9,
+      "description": "Online marketing strategies",
+      "icon": "📢",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 41,
+    "fields": {
+      "name": "SEO",
+      "name_ar": "تحسين محركات البحث",
+      "slug": "seo",
+      "domain": 9,
+      "description": "Search engine optimization",
+      "icon": "🔍",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 42,
+    "fields": {
+      "name": "Social Media Marketing",
+      "name_ar": "التسويق عبر وسائل التواصل",
+      "slug": "social-media-marketing",
+      "domain": 9,
+      "description": "Marketing on social platforms",
+      "icon": "👥",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 43,
+    "fields": {
+      "name": "Network Security",
+      "name_ar": "أمن الشبكات",
+      "slug": "network-security",
+      "domain": 10,
+      "description": "Securing networks and infrastructure",
+      "icon": "🔒",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 44,
+    "fields": {
+      "name": "Ethical Hacking",
+      "name_ar": "الاختراق الأخلاقي",
+      "slug": "ethical-hacking",
+      "domain": 10,
+      "description": "Penetration testing and security",
+      "icon": "🛡️",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 45,
+    "fields": {
+      "name": "Cryptography",
+      "name_ar": "التشفير",
+      "slug": "cryptography",
+      "domain": 10,
+      "description": "Encryption and security protocols",
+      "icon": "🔑",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 46,
+    "fields": {
+      "name": "Smart Contracts",
+      "name_ar": "العقود الذكية",
+      "slug": "smart-contracts",
+      "domain": 11,
+      "description": "Blockchain smart contract development",
+      "icon": "📝",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 47,
+    "fields": {
+      "name": "DeFi",
+      "name_ar": "التمويل اللامركزي",
+      "slug": "defi",
+      "domain": 11,
+      "description": "Decentralized finance",
+      "icon": "💰",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 48,
+    "fields": {
+      "name": "NFT Development",
+      "name_ar": "تطوير NFT",
+      "slug": "nft-development",
+      "domain": 11,
+      "description": "Non-fungible token creation",
+      "icon": "🖼️",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 49,
+    "fields": {
+      "name": "Embedded Systems",
+      "name_ar": "الأنظمة المدمجة",
+      "slug": "embedded-systems",
+      "domain": 12,
+      "description": "Embedded programming and hardware",
+      "icon": "🔧",
+      "parent": null,
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 50,
+    "fields": {
+      "name": "IoT Security",
+      "name_ar": "أمن إنترنت الأشياء",
+      "slug": "iot-security",
+      "domain": 12,
+      "description": "Securing IoT devices",
+      "icon": "🔐",
+      "parent": null,
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.category",
+    "pk": 51,
+    "fields": {
+      "name": "Sensor Integration",
+      "name_ar": "دمج المستشعرات",
+      "slug": "sensor-integration",
+      "domain": 12,
+      "description": "Working with IoT sensors",
+      "icon": "📡",
+      "parent": null,
+      "display_order": 3,
+      "active": true
+    }
+  }
+]

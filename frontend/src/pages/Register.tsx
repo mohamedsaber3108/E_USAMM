@@ -35,11 +35,11 @@ export default function Register() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Create account</h1>
-          <p className="text-sm text-gray-500 mb-6">Start your learning journey</p>
+        <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
+          <h1 className="text-2xl font-bold text-foreground mb-1">Create account</h1>
+          <p className="text-sm text-muted-foreground mb-6">Start your learning journey</p>
 
-          {error && <div className="bg-red-50 text-red-700 text-sm rounded-lg p-3 mb-4">{error}</div>}
+          {error && <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{error}</div>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
@@ -64,13 +64,13 @@ export default function Register() {
               <Label htmlFor="password2">Confirm Password</Label>
               <Input id="password2" type="password" value={form.password2} onChange={update('password2')} required />
             </div>
-            <Button type="submit" className="w-full bg-teal-700 hover:bg-teal-800" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Creating...' : 'Create Account'}
             </Button>
           </form>
 
-          <p className="text-sm text-gray-500 text-center mt-6">
-            Already have an account? <Link to="/login" className="text-teal-700 font-medium hover:underline">Sign in</Link>
+          <p className="text-sm text-muted-foreground text-center mt-6">
+            Already have an account? <Link to="/login" className="text-primary font-medium hover:underline">Sign in</Link>
           </p>
         </div>
       </div>

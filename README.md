@@ -2,6 +2,12 @@
 
 A card-based gamified learning platform where students learn by flipping UNO-style cards, answering quizzes, completing action challenges, and tracking their progress.
 
+## 📖 Documentation
+
+- **[QUICK-START.md](QUICK-START.md)** — Fast setup guide with Docker (⚠️ Recommended if C drive is full)
+- **[SETUP.md](SETUP.md)** — Complete setup instructions (Docker & Local)
+- **[Instructions.md](Instructions.md)** — Detailed development guide
+
 ## 🚀 Quick Start
 
 ### Option 1: Docker (Recommended)

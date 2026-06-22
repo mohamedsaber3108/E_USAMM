@@ -316,39 +316,61 @@ class Command(BaseCommand):
     help = "Seed 1 new course: Freelance Pricing & Proposals"
 
     def add_arguments(self, parser):
-        parser.add_argument("--dry-run", action="store_true", help="Preview without saving")
+        parser.add_argument(
+            "--dry-run", action="store_true", help="Preview without saving"
+        )
         parser.add_argument("--instructor-email", type=str, default=None)
 
     def handle(self, *args, **options):
         dry_run = options["dry_run"]
         if dry_run:
-            self.stdout.write(self.style.WARNING("🔍 DRY RUN — nothing will be saved.\n"))
+            self.stdout.write(
+                self.style.WARNING("🔍 DRY RUN — nothing will be saved.\n")
+            )
 
         instructor_email = options.get("instructor_email")
         if instructor_email:
             try:
                 instructor = User.objects.get(email=instructor_email)
             except User.DoesNotExist:
-                self.stderr.write(self.style.ERROR(f"❌ User not found: {instructor_email}"))
+                self.stderr.write(
+                    self.style.ERROR(f"❌ User not found: {instructor_email}")
+                )
                 return
         else:
-            instructor = User.objects.filter(is_superuser=True).first() or User.objects.first()
+            instructor = (
+                User.objects.filter(is_superuser=True).first() or User.objects.first()
+            )
             if not instructor:
-                self.stderr.write(self.style.ERROR("❌ No users found. Run: python manage.py createsuperuser"))
+                self.stderr.write(
+                    self.style.ERROR(
+                        "❌ No users found. Run: python manage.py createsuperuser"
+                    )
+                )
                 return
 
         self.stdout.write(f"👤 Instructor: {instructor.email}\n")
         self._seed(COURSE, CARDS, instructor, dry_run)
 
         if not dry_run:
-            self.stdout.write(self.style.SUCCESS("\n✅ Done! Course seeded successfully."))
+            self.stdout.write(
+                self.style.SUCCESS("\n✅ Done! Course seeded successfully.")
+            )
         else:
-            self.stdout.write(self.style.WARNING("\n🔍 Dry run complete. Run without --dry-run to save."))
+            self.stdout.write(
+                self.style.WARNING(
+                    "\n🔍 Dry run complete. Run without --dry-run to save."
+                )
+            )
 
     def _seed(self, course_data, cards_data, instructor, dry_run):
         slug = course_data["slug"]
         if Course.objects.filter(slug=slug).exists():
-            self.stdout.write(self.style.WARNING(f"⚠️  Already exists (skipped): {course_data['title']}"))
+            self.stdout.write(
+                self.style.WARNING(
+                    f"⚠️  Already exists (skipped): {course_data['title']}"
+                )
+            )
             return
 
         category_slug = course_data.pop("category_slug")
@@ -358,19 +380,25 @@ class Command(BaseCommand):
             or CourseCategory.objects.first()
         )
         if not category:
-            self.stderr.write(self.style.ERROR("❌ No categories found. Run migrations first."))
+            self.stderr.write(
+                self.style.ERROR("❌ No categories found. Run migrations first.")
+            )
             course_data["category_slug"] = category_slug
             return
 
         self.stdout.write(f"📚 Course    : {course_data['title']}")
         self.stdout.write(f"   Category  : {category}")
         self.stdout.write(f"   Difficulty: {course_data['difficulty']}")
-        self.stdout.write(f"   Pricing   : {course_data['pricing_type']} / ${course_data['price']}")
+        self.stdout.write(
+            f"   Pricing   : {course_data['pricing_type']} / ${course_data['price']}"
+        )
         self.stdout.write(f"   Cards     : {len(cards_data)}")
 
         if dry_run:
             for c in cards_data:
-                self.stdout.write(f"   [{c['card_type'].upper():12}] {c['card_id']} — {c['title']} ({c['points']}pts)")
+                self.stdout.write(
+                    f"   [{c['card_type'].upper():12}] {c['card_id']} — {c['title']} ({c['points']}pts)"
+                )
             course_data["category_slug"] = category_slug
             return
 
@@ -391,27 +419,33 @@ class Command(BaseCommand):
             instructor=instructor,
             status=course_data["status"],
             is_featured=course_data.get("is_featured", False),
-            published_at=timezone.now() if course_data["status"] == "published" else None,
+            published_at=(
+                timezone.now() if course_data["status"] == "published" else None
+            ),
         )
 
-        Card.objects.bulk_create([
-            Card(
-                course=course,
-                card_id=c["card_id"],
-                card_type=c["card_type"],
-                title=c["title"],
-                content=c["content"],
-                details=c["details"],
-                points=c["points"],
-                order=c["order"],
-                is_preview=c.get("is_preview", False),
-                is_active=True,
-            )
-            for c in cards_data
-        ])
+        Card.objects.bulk_create(
+            [
+                Card(
+                    course=course,
+                    card_id=c["card_id"],
+                    card_type=c["card_type"],
+                    title=c["title"],
+                    content=c["content"],
+                    details=c["details"],
+                    points=c["points"],
+                    order=c["order"],
+                    is_preview=c.get("is_preview", False),
+                    is_active=True,
+                )
+                for c in cards_data
+            ]
+        )
 
         course.calculate_totals()
-        self.stdout.write(self.style.SUCCESS(
-            f"   ✅ Created — {course.total_cards} cards / {course.total_points} total points"
-        ))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"   ✅ Created — {course.total_cards} cards / {course.total_points} total points"
+            )
+        )
         course_data["category_slug"] = category_slug

@@ -1,19 +1,31 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { staggerContainer, staggerItem } from '@/lib/animations';
 
 /* ─── Course Card ─────────────────────────────────────────── */
 function CourseCard({ course }: { course: CourseListItem }) {
   const difficultyColors: Record<string, string> = {
-    beginner: 'bg-emerald-100 text-emerald-800',
-    intermediate: 'bg-blue-100 text-blue-800',
-    advanced: 'bg-rose-100 text-rose-800',
+    beginner: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
+    intermediate: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    advanced: 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400',
   };
   return (
-    <Link to={`/courses/${course.slug}`} className="group block flex-shrink-0 w-72 md:w-auto">
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full">
+    <motion.div
+      variants={staggerItem}
+      initial="initial"
+      whileInView="animate"
+      viewport={{ once: true, margin: "-50px" }}
+    >
+      <Link to={`/courses/${course.slug}`} className="group block flex-shrink-0 w-72 md:w-auto">
+        <motion.div 
+          className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm h-full"
+          whileHover={{ y: -4, boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
+          transition={{ duration: 0.25 }}
+        >
         <div className="aspect-video bg-gradient-to-br from-teal-700 to-teal-900 relative">
           {course.thumbnail ? (
             <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
@@ -27,27 +39,28 @@ function CourseCard({ course }: { course: CourseListItem }) {
               ⭐ Featured
             </span>
           )}
-          <span className={`absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full ${difficultyColors[course.difficulty] || 'bg-gray-100'}`}>
+          <span className={`absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full ${difficultyColors[course.difficulty] || 'bg-muted text-muted-foreground'}`}>
             {course.difficulty}
           </span>
         </div>
         <div className="p-5">
-          <p className="text-xs font-semibold text-teal-600 uppercase tracking-wide mb-1.5">{course.category_name}</p>
-          <h3 className="font-semibold text-gray-900 line-clamp-2 mb-2 group-hover:text-teal-700 transition leading-snug">
+          <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1.5">{course.category_name}</p>
+          <h3 className="font-semibold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition leading-snug">
             {course.title}
           </h3>
-          <p className="text-sm text-gray-400 mb-4">{course.instructor_name}</p>
-          <div className="flex items-center justify-between text-xs text-gray-500 pt-3 border-t border-gray-100">
+          <p className="text-sm text-muted-foreground mb-4">{course.instructor_name}</p>
+          <div className="flex items-center justify-between text-xs text-muted-foreground pt-3 border-t border-border">
             <span className="flex items-center gap-1">
               <span>🕐</span> {course.duration_hours}h &nbsp;·&nbsp; <span>🃏</span> {course.total_cards} cards
             </span>
-            <span className={`font-bold text-sm ${course.pricing_type === 'free' ? 'text-emerald-600' : 'text-teal-700'}`}>
+            <span className={`font-bold text-sm ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
               {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
             </span>
           </div>
         </div>
-      </div>
-    </Link>
+        </motion.div>
+      </Link>
+    </motion.div>
   );
 }
 
@@ -64,13 +77,13 @@ function Stat({ value, label }: { value: string; label: string }) {
 /* ─── Step Card ───────────────────────────────────────────── */
 function Step({ num, icon, title, desc }: { num: string; icon: string; title: string; desc: string }) {
   return (
-    <div className="relative flex flex-col items-center text-center p-8 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
-      <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-teal-700 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-lg">
+    <div className="relative flex flex-col items-center text-center p-8 bg-card rounded-2xl shadow-sm border border-border hover:shadow-lg transition-shadow">
+      <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-primary text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center shadow-lg">
         {num}
       </div>
       <div className="text-5xl mb-4 mt-2">{icon}</div>
-      <h3 className="font-semibold text-gray-900 text-lg mb-2">{title}</h3>
-      <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
+      <h3 className="font-semibold text-card-foreground text-lg mb-2">{title}</h3>
+      <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
     </div>
   );
 }
@@ -78,13 +91,13 @@ function Step({ num, icon, title, desc }: { num: string; icon: string; title: st
 /* ─── Feature Card ────────────────────────────────────────── */
 function Feature({ icon, title, desc, color }: { icon: string; title: string; desc: string; color: string }) {
   return (
-    <div className="group flex gap-4 p-6 bg-white rounded-2xl border border-gray-100 hover:border-teal-200 hover:shadow-lg transition-all duration-300">
+    <div className="group flex gap-4 p-6 bg-card rounded-2xl border border-border hover:border-primary/30 hover:shadow-lg transition-all duration-300">
       <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 ${color}`}>
         {icon}
       </div>
       <div>
-        <h3 className="font-semibold text-gray-900 mb-1 group-hover:text-teal-700 transition">{title}</h3>
-        <p className="text-sm text-gray-500 leading-relaxed">{desc}</p>
+        <h3 className="font-semibold text-card-foreground mb-1 group-hover:text-primary transition">{title}</h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
       </div>
     </div>
   );
@@ -213,16 +226,16 @@ export default function Landing() {
       </section>
 
       {/* ── How It Works ─────────────────────────────────────────── */}
-      <section className="py-24 bg-gray-50">
+      <section className="py-24 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <Badge variant="outline" className="text-teal-700 border-teal-200 bg-teal-50 mb-4">How it works</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Learning Made Simple</h2>
-            <p className="text-gray-500 max-w-xl mx-auto">Three steps to turn curiosity into capability</p>
+            <Badge variant="outline" className="text-primary border-primary/30 bg-primary/10 mb-4">How it works</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Learning Made Simple</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">Three steps to turn curiosity into capability</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-4xl mx-auto relative">
             {/* Connector line */}
-            <div className="hidden md:block absolute top-1/2 left-[16.66%] right-[16.66%] h-px bg-gradient-to-r from-teal-200 via-teal-300 to-teal-200 -translate-y-1/2 z-0" />
+            <div className="hidden md:block absolute top-1/2 left-[16.66%] right-[16.66%] h-px bg-gradient-to-r from-primary/30 via-primary/50 to-primary/30 -translate-y-1/2 z-0" />
             <Step num="1" icon="🔍" title="Browse Courses" desc="Discover 55+ expert-crafted courses across 9 categories — from tech to business to soft skills." />
             <Step num="2" icon="🃏" title="Flip & Learn" desc="Knowledge, Quiz, Action, Discussion, and Power cards. Each flip deepens understanding." />
             <Step num="3" icon="🏆" title="Earn & Grow" desc="Collect points, track progress, and build a portfolio of real-world skills." />
@@ -231,30 +244,30 @@ export default function Landing() {
       </section>
 
       {/* ── Features ─────────────────────────────────────────────── */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-background">
         <div className="container mx-auto px-4">
           <div className="flex flex-col lg:flex-row gap-16 items-center">
             <div className="flex-1 max-w-lg">
-              <Badge variant="outline" className="text-teal-700 border-teal-200 bg-teal-50 mb-4">Why E-USAM?</Badge>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+              <Badge variant="outline" className="text-primary border-primary/30 bg-primary/10 mb-4">Why E-USAM?</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 leading-tight">
                 A Better Way to Learn
               </h2>
-              <p className="text-gray-500 leading-relaxed mb-6">
+              <p className="text-muted-foreground leading-relaxed mb-6">
                 Traditional courses are passive. E-USAM is active. Every card demands interaction — read, quiz yourself, take action, join discussion. Knowledge that sticks.
               </p>
               <Link to="/courses">
-                <Button className="bg-teal-700 hover:bg-teal-800 text-white px-6">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground px-6">
                   Browse All Courses →
                 </Button>
               </Link>
             </div>
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Feature icon="🃏" title="5 Card Types" desc="Knowledge, Quiz, Action, Discussion, and Power cards — each with a different learning purpose." color="bg-teal-50" />
-              <Feature icon="🎮" title="Gamified Progress" desc="Points, milestones, and progress tracking that turn every card flip into a win." color="bg-amber-50" />
-              <Feature icon="🧠" title="Active Recall" desc="Quiz and action cards don't let you passively scroll. They force you to retrieve and apply." color="bg-blue-50" />
-              <Feature icon="🚀" title="55+ Expert Courses" desc="Curated courses across tech, business, marketing, design, data science, and more." color="bg-emerald-50" />
-              <Feature icon="💡" title="Practical Challenges" desc="Action cards give you real tasks. You leave each course with deliverables, not just notes." color="bg-violet-50" />
-              <Feature icon="🆓" title="Free to Start" desc="16 courses are completely free. No credit card, no trial period. Just learn." color="bg-rose-50" />
+              <Feature icon="🃏" title="5 Card Types" desc="Knowledge, Quiz, Action, Discussion, and Power cards — each with a different learning purpose." color="bg-teal-100 dark:bg-teal-900/30" />
+              <Feature icon="🎮" title="Gamified Progress" desc="Points, milestones, and progress tracking that turn every card flip into a win." color="bg-amber-100 dark:bg-amber-900/30" />
+              <Feature icon="🧠" title="Active Recall" desc="Quiz and action cards don't let you passively scroll. They force you to retrieve and apply." color="bg-blue-100 dark:bg-blue-900/30" />
+              <Feature icon="🚀" title="55+ Expert Courses" desc="Curated courses across tech, business, marketing, design, data science, and more." color="bg-emerald-100 dark:bg-emerald-900/30" />
+              <Feature icon="💡" title="Practical Challenges" desc="Action cards give you real tasks. You leave each course with deliverables, not just notes." color="bg-violet-100 dark:bg-violet-900/30" />
+              <Feature icon="🆓" title="Free to Start" desc="16 courses are completely free. No credit card, no trial period. Just learn." color="bg-rose-100 dark:bg-rose-900/30" />
             </div>
           </div>
         </div>
@@ -262,26 +275,26 @@ export default function Landing() {
 
       {/* ── Categories ───────────────────────────────────────────── */}
       {categories.length > 0 && (
-        <section className="py-20 bg-gray-50">
+        <section className="py-20 bg-muted/30">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <Badge variant="outline" className="text-teal-700 border-teal-200 bg-teal-50 mb-4">Categories</Badge>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Find Your Path</h2>
-              <p className="text-gray-500">9 categories. Something for everyone.</p>
+              <Badge variant="outline" className="text-primary border-primary/30 bg-primary/10 mb-4">Categories</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Find Your Path</h2>
+              <p className="text-muted-foreground">9 categories. Something for everyone.</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 max-w-4xl mx-auto">
               {categories.flatMap(cat => cat.subcategories?.length ? cat.subcategories : [cat]).map((cat: any, i) => {
                 const icons = ['💼','💻','📊','🎨','📣','🧠','👥','🌐','🎓'];
                 const colors = [
-                  'bg-teal-50 text-teal-800 border-teal-100 hover:bg-teal-100 hover:border-teal-200',
-                  'bg-blue-50 text-blue-800 border-blue-100 hover:bg-blue-100 hover:border-blue-200',
-                  'bg-violet-50 text-violet-800 border-violet-100 hover:bg-violet-100 hover:border-violet-200',
-                  'bg-amber-50 text-amber-800 border-amber-100 hover:bg-amber-100 hover:border-amber-200',
-                  'bg-rose-50 text-rose-800 border-rose-100 hover:bg-rose-100 hover:border-rose-200',
-                  'bg-emerald-50 text-emerald-800 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200',
-                  'bg-orange-50 text-orange-800 border-orange-100 hover:bg-orange-100 hover:border-orange-200',
-                  'bg-cyan-50 text-cyan-800 border-cyan-100 hover:bg-cyan-100 hover:border-cyan-200',
-                  'bg-indigo-50 text-indigo-800 border-indigo-100 hover:bg-indigo-100 hover:border-indigo-200',
+                  'bg-teal-100 dark:bg-teal-900/30 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800 hover:bg-teal-200 dark:hover:bg-teal-900/50',
+                  'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-200 dark:hover:bg-blue-900/50',
+                  'bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-800 hover:bg-violet-200 dark:hover:bg-violet-900/50',
+                  'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-200 dark:hover:bg-amber-900/50',
+                  'bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800 hover:bg-rose-200 dark:hover:bg-rose-900/50',
+                  'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-200 dark:hover:bg-emerald-900/50',
+                  'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-800 hover:bg-orange-200 dark:hover:bg-orange-900/50',
+                  'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-800 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800 hover:bg-cyan-200 dark:hover:bg-cyan-900/50',
+                  'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-200 dark:hover:bg-indigo-900/50',
                 ];
                 return (
                   <Link
@@ -301,16 +314,16 @@ export default function Landing() {
 
       {/* ── Featured Courses ─────────────────────────────────────── */}
       {courses.length > 0 && (
-        <section className="py-24 bg-white">
+        <section className="py-24 bg-background">
           <div className="container mx-auto px-4">
             <div className="flex items-end justify-between mb-12">
               <div>
-                <Badge variant="outline" className="text-teal-700 border-teal-200 bg-teal-50 mb-4">Featured</Badge>
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900">Top Courses to Start</h2>
-                <p className="text-gray-500 mt-2">Handpicked for high impact and learner success</p>
+                <Badge variant="outline" className="text-primary border-primary/30 bg-primary/10 mb-4">Featured</Badge>
+                <h2 className="text-3xl md:text-4xl font-bold text-foreground">Top Courses to Start</h2>
+                <p className="text-muted-foreground mt-2">Handpicked for high impact and learner success</p>
               </div>
               <Link to="/courses" className="hidden md:block">
-                <Button variant="outline" className="border-teal-200 text-teal-700 hover:bg-teal-50">
+                <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
                   View All 55+ →
                 </Button>
               </Link>
@@ -320,7 +333,7 @@ export default function Landing() {
             </div>
             <div className="text-center mt-10 md:hidden">
               <Link to="/courses">
-                <Button variant="outline" size="lg" className="border-teal-200 text-teal-700 hover:bg-teal-50">
+                <Button variant="outline" size="lg" className="border-primary/30 text-primary hover:bg-primary/10">
                   View All Courses →
                 </Button>
               </Link>
@@ -359,7 +372,7 @@ export default function Landing() {
       </section>
 
       {/* ── Final CTA ─────────────────────────────────────────────── */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto bg-gradient-to-br from-teal-700 via-teal-800 to-[#0a2929] rounded-3xl p-12 text-center text-white relative overflow-hidden shadow-2xl">
             <div className="absolute inset-0 opacity-10"

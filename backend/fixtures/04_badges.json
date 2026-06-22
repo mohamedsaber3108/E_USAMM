@@ -1,0 +1,362 @@
+[
+  {
+    "model": "gamification.badge",
+    "pk": 1,
+    "fields": {
+      "title": "First Steps",
+      "title_ar": "الخطوات الأولى",
+      "slug": "first-steps",
+      "description": "Complete your first card",
+      "description_ar": "أكمل أول بطاقة",
+      "icon": "🎯",
+      "badge_type": "achievement",
+      "criteria_type": "cards_completed",
+      "criteria_value": 1,
+      "xp_reward": 50,
+      "rarity": "common",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 2,
+    "fields": {
+      "title": "Quick Learner",
+      "title_ar": "متعلم سريع",
+      "slug": "quick-learner",
+      "description": "Complete 10 cards",
+      "description_ar": "أكمل 10 بطاقات",
+      "icon": "⚡",
+      "badge_type": "achievement",
+      "criteria_type": "cards_completed",
+      "criteria_value": 10,
+      "xp_reward": 100,
+      "rarity": "common",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 3,
+    "fields": {
+      "title": "Knowledge Seeker",
+      "title_ar": "باحث عن المعرفة",
+      "slug": "knowledge-seeker",
+      "description": "Complete 50 cards",
+      "description_ar": "أكمل 50 بطاقة",
+      "icon": "📚",
+      "badge_type": "achievement",
+      "criteria_type": "cards_completed",
+      "criteria_value": 50,
+      "xp_reward": 250,
+      "rarity": "uncommon",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 4,
+    "fields": {
+      "title": "Course Crusher",
+      "title_ar": "محطم الدورات",
+      "slug": "course-crusher",
+      "description": "Complete 100 cards",
+      "description_ar": "أكمل 100 بطاقة",
+      "icon": "💪",
+      "badge_type": "achievement",
+      "criteria_type": "cards_completed",
+      "criteria_value": 100,
+      "xp_reward": 500,
+      "rarity": "rare",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 5,
+    "fields": {
+      "title": "Master Student",
+      "title_ar": "طالب متميز",
+      "slug": "master-student",
+      "description": "Complete 500 cards",
+      "description_ar": "أكمل 500 بطاقة",
+      "icon": "🎓",
+      "badge_type": "achievement",
+      "criteria_type": "cards_completed",
+      "criteria_value": 500,
+      "xp_reward": 2000,
+      "rarity": "epic",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 6,
+    "fields": {
+      "title": "Streak Starter",
+      "title_ar": "بداية التتابع",
+      "slug": "streak-starter",
+      "description": "Maintain a 3-day streak",
+      "description_ar": "حافظ على تتابع 3 أيام",
+      "icon": "🔥",
+      "badge_type": "streak",
+      "criteria_type": "streak_days",
+      "criteria_value": 3,
+      "xp_reward": 50,
+      "rarity": "common",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 7,
+    "fields": {
+      "title": "Streak Master",
+      "title_ar": "سيد التتابع",
+      "slug": "streak-master",
+      "description": "Maintain a 7-day streak",
+      "description_ar": "حافظ على تتابع 7 أيام",
+      "icon": "🔥",
+      "badge_type": "streak",
+      "criteria_type": "streak_days",
+      "criteria_value": 7,
+      "xp_reward": 150,
+      "rarity": "uncommon",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 8,
+    "fields": {
+      "title": "Dedicated Learner",
+      "title_ar": "متعلم ملتزم",
+      "slug": "dedicated-learner",
+      "description": "Maintain a 30-day streak",
+      "description_ar": "حافظ على تتابع 30 يوم",
+      "icon": "💎",
+      "badge_type": "streak",
+      "criteria_type": "streak_days",
+      "criteria_value": 30,
+      "xp_reward": 500,
+      "rarity": "rare",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 9,
+    "fields": {
+      "title": "Unstoppable",
+      "title_ar": "لا يمكن إيقافه",
+      "slug": "unstoppable",
+      "description": "Maintain a 90-day streak",
+      "description_ar": "حافظ على تتابع 90 يوم",
+      "icon": "🚀",
+      "badge_type": "streak",
+      "criteria_type": "streak_days",
+      "criteria_value": 90,
+      "xp_reward": 1500,
+      "rarity": "epic",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 10,
+    "fields": {
+      "title": "Year Warrior",
+      "title_ar": "محارب السنة",
+      "slug": "year-warrior",
+      "description": "Maintain a 365-day streak",
+      "description_ar": "حافظ على تتابع 365 يوم",
+      "icon": "👑",
+      "badge_type": "streak",
+      "criteria_type": "streak_days",
+      "criteria_value": 365,
+      "xp_reward": 5000,
+      "rarity": "legendary",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 11,
+    "fields": {
+      "title": "Level 5 Achiever",
+      "title_ar": "محقق المستوى 5",
+      "slug": "level-5-achiever",
+      "description": "Reach level 5",
+      "description_ar": "الوصول للمستوى 5",
+      "icon": "⭐",
+      "badge_type": "milestone",
+      "criteria_type": "level_reached",
+      "criteria_value": 5,
+      "xp_reward": 100,
+      "rarity": "common",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 12,
+    "fields": {
+      "title": "Level 10 Legend",
+      "title_ar": "أسطورة المستوى 10",
+      "slug": "level-10-legend",
+      "description": "Reach level 10",
+      "description_ar": "الوصول للمستوى 10",
+      "icon": "🌟",
+      "badge_type": "milestone",
+      "criteria_type": "level_reached",
+      "criteria_value": 10,
+      "xp_reward": 250,
+      "rarity": "uncommon",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 13,
+    "fields": {
+      "title": "Level 20 Master",
+      "title_ar": "سيد المستوى 20",
+      "slug": "level-20-master",
+      "description": "Reach level 20",
+      "description_ar": "الوصول للمستوى 20",
+      "icon": "🏆",
+      "badge_type": "milestone",
+      "criteria_type": "level_reached",
+      "criteria_value": 20,
+      "xp_reward": 500,
+      "rarity": "rare",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 14,
+    "fields": {
+      "title": "Level 50 Champion",
+      "title_ar": "بطل المستوى 50",
+      "slug": "level-50-champion",
+      "description": "Reach level 50",
+      "description_ar": "الوصول للمستوى 50",
+      "icon": "🏅",
+      "badge_type": "milestone",
+      "criteria_type": "level_reached",
+      "criteria_value": 50,
+      "xp_reward": 2000,
+      "rarity": "epic",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 15,
+    "fields": {
+      "title": "Course Starter",
+      "title_ar": "مبتدئ الدورات",
+      "slug": "course-starter",
+      "description": "Complete your first course",
+      "description_ar": "أكمل أول دورة",
+      "icon": "📖",
+      "badge_type": "achievement",
+      "criteria_type": "courses_completed",
+      "criteria_value": 1,
+      "xp_reward": 200,
+      "rarity": "common",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 16,
+    "fields": {
+      "title": "Course Enthusiast",
+      "title_ar": "متحمس الدورات",
+      "slug": "course-enthusiast",
+      "description": "Complete 5 courses",
+      "description_ar": "أكمل 5 دورات",
+      "icon": "📚",
+      "badge_type": "achievement",
+      "criteria_type": "courses_completed",
+      "criteria_value": 5,
+      "xp_reward": 500,
+      "rarity": "uncommon",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 17,
+    "fields": {
+      "title": "Course Master",
+      "title_ar": "سيد الدورات",
+      "slug": "course-master",
+      "description": "Complete 10 courses",
+      "description_ar": "أكمل 10 دورات",
+      "icon": "🎖️",
+      "badge_type": "achievement",
+      "criteria_type": "courses_completed",
+      "criteria_value": 10,
+      "xp_reward": 1000,
+      "rarity": "rare",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 18,
+    "fields": {
+      "title": "Quiz Master",
+      "title_ar": "سيد الاختبارات",
+      "slug": "quiz-master",
+      "description": "Get 100% on 10 quizzes",
+      "description_ar": "احصل على 100% في 10 اختبارات",
+      "icon": "✅",
+      "badge_type": "achievement",
+      "criteria_type": "quiz_perfect_score",
+      "criteria_value": 10,
+      "xp_reward": 300,
+      "rarity": "uncommon",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 19,
+    "fields": {
+      "title": "Speed Learner",
+      "title_ar": "متعلم سريع",
+      "slug": "speed-learner",
+      "description": "Complete a course in 7 days",
+      "description_ar": "أكمل دورة في 7 أيام",
+      "icon": "⚡",
+      "badge_type": "special",
+      "criteria_type": "course_speed",
+      "criteria_value": 7,
+      "xp_reward": 500,
+      "rarity": "rare",
+      "active": true
+    }
+  },
+  {
+    "model": "gamification.badge",
+    "pk": 20,
+    "fields": {
+      "title": "Night Owl",
+      "title_ar": "بومة الليل",
+      "slug": "night-owl",
+      "description": "Study after 10pm 10 times",
+      "description_ar": "ادرس بعد الساعة 10 مساءً 10 مرات",
+      "icon": "🦉",
+      "badge_type": "special",
+      "criteria_type": "activity_time",
+      "criteria_value": 10,
+      "xp_reward": 100,
+      "rarity": "common",
+      "active": true
+    }
+  }
+]

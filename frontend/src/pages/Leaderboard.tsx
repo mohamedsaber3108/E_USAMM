@@ -1,0 +1,364 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { gamificationApi, domainsApi, LeaderboardEntry, Domain } from '@/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+
+// Rank badge component
+function RankBadge({ rank }: { rank: number }) {
+  if (rank === 1) {
+    return <span className="text-2xl">🥇</span>;
+  }
+  if (rank === 2) {
+    return <span className="text-2xl">🥈</span>;
+  }
+  if (rank === 3) {
+    return <span className="text-2xl">🥉</span>;
+  }
+  return (
+    <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600">
+      {rank}
+    </span>
+  );
+}
+
+// Level badge colors
+const levelColors: Record<string, string> = {
+  'Beginner': 'bg-green-100 text-green-800 border-green-200',
+  'Intermediate': 'bg-blue-100 text-blue-800 border-blue-200',
+  'Advanced': 'bg-purple-100 text-purple-800 border-purple-200',
+  'Expert': 'bg-amber-100 text-amber-800 border-amber-200',
+  'Master': 'bg-red-100 text-red-800 border-red-200',
+};
+
+// Get level color
+function getLevelColor(levelTitle: string): string {
+  for (const [key, value] of Object.entries(levelColors)) {
+    if (levelTitle.toLowerCase().includes(key.toLowerCase())) {
+      return value;
+    }
+  }
+  return 'bg-gray-100 text-gray-800 border-gray-200';
+}
+
+// Avatar component
+function UserAvatar({ username, avatar }: { username: string; avatar?: string }) {
+  if (avatar) {
+    return (
+      <img 
+        src={avatar} 
+        alt={username}
+        className="w-10 h-10 rounded-full object-cover"
+      />
+    );
+  }
+  return (
+    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold">
+      {username.charAt(0).toUpperCase()}
+    </div>
+  );
+}
+
+// Leaderboard row component
+function LeaderboardRow({ 
+  entry, 
+  isCurrentUser 
+}: { 
+  entry: LeaderboardEntry; 
+  isCurrentUser: boolean;
+}) {
+  return (
+    <div 
+      className={`flex items-center gap-4 p-4 rounded-lg transition ${
+        isCurrentUser 
+          ? 'bg-teal-50 border-2 border-teal-300 ring-2 ring-teal-100' 
+          : 'bg-white hover:bg-gray-50 border border-gray-200'
+      }`}
+    >
+      {/* Rank */}
+      <div className="w-12 flex justify-center shrink-0">
+        <RankBadge rank={entry.rank} />
+      </div>
+      
+      {/* User info */}
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <UserAvatar username={entry.user.username} avatar={entry.user.avatar} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-gray-900 truncate">
+              {entry.user.username}
+            </span>
+            {isCurrentUser && (
+              <Badge className="bg-teal-100 text-teal-800 border-teal-200 text-xs">
+                You
+              </Badge>
+            )}
+          </div>
+          <Badge 
+            variant="outline" 
+            className={`text-xs mt-1 ${getLevelColor(entry.level_title)}`}
+          >
+            Level {entry.current_level} • {entry.level_title}
+          </Badge>
+        </div>
+      </div>
+      
+      {/* Stats */}
+      <div className="flex items-center gap-6 shrink-0">
+        <div className="text-center">
+          <p className="font-bold text-amber-600">{entry.total_xp.toLocaleString()}</p>
+          <p className="text-xs text-gray-500">XP</p>
+        </div>
+        <div className="text-center hidden sm:block">
+          <p className="font-bold text-gray-700">{entry.badges_count}</p>
+          <p className="text-xs text-gray-500">Badges</p>
+        </div>
+        <div className="text-center hidden md:block">
+          <p className="font-bold text-gray-700">{entry.courses_completed}</p>
+          <p className="text-xs text-gray-500">Courses</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// User rank card (sticky at top)
+function UserRankCard({ 
+  rank, 
+  totalXp, 
+  currentLevel, 
+  levelTitle,
+  username
+}: { 
+  rank: number; 
+  totalXp: number; 
+  currentLevel: number;
+  levelTitle?: string;
+  username: string;
+}) {
+  return (
+    <Card className="border-teal-200 bg-gradient-to-r from-teal-50 to-blue-50 sticky top-4 z-10 shadow-md">
+      <CardContent className="pt-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold text-lg">
+            #{rank}
+          </div>
+          <div className="flex-1">
+            <p className="text-sm text-gray-600">Your Position</p>
+            <p className="font-semibold text-gray-900">{username}</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-center">
+              <p className="font-bold text-xl text-amber-600">{totalXp.toLocaleString()}</p>
+              <p className="text-xs text-gray-500">Total XP</p>
+            </div>
+            <div className="text-center">
+              <p className="font-bold text-xl text-teal-600">{currentLevel}</p>
+              <p className="text-xs text-gray-500">{levelTitle || 'Level'}</p>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Domain filter tabs
+function DomainTabs({ 
+  domains, 
+  selectedDomain, 
+  onSelectDomain 
+}: { 
+  domains: Domain[]; 
+  selectedDomain: number | null;
+  onSelectDomain: (domainId: number | null) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2 mb-6">
+      <Button
+        variant={selectedDomain === null ? 'default' : 'outline'}
+        size="sm"
+        onClick={() => onSelectDomain(null)}
+        className={selectedDomain === null ? 'bg-teal-600 hover:bg-teal-700' : ''}
+      >
+        All
+      </Button>
+      {domains.map(domain => (
+        <Button
+          key={domain.id}
+          variant={selectedDomain === domain.id ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => onSelectDomain(domain.id)}
+          className={selectedDomain === domain.id ? 'bg-teal-600 hover:bg-teal-700' : ''}
+        >
+          {domain.icon && <span className="mr-1">{domain.icon}</span>}
+          {domain.name}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+// Loading skeleton
+function LoadingSkeleton() {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="animate-pulse">
+        <div className="h-8 bg-gray-200 rounded w-48 mb-2" />
+        <div className="h-4 bg-gray-200 rounded w-64 mb-8" />
+        <div className="flex gap-2 mb-6">
+          {[1, 2, 3, 4, 5].map(i => (
+            <div key={i} className="h-8 bg-gray-200 rounded w-20" />
+          ))}
+        </div>
+        <div className="h-24 bg-gray-200 rounded-xl mb-6" />
+        <div className="space-y-3">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className="h-16 bg-gray-200 rounded-lg" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Empty state
+function EmptyState() {
+  return (
+    <div className="text-center py-16">
+      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <span className="text-4xl">🏆</span>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 mb-2">No Rankings Yet</h3>
+      <p className="text-gray-600">
+        Start learning to appear on the leaderboard!
+      </p>
+    </div>
+  );
+}
+
+export default function Leaderboard() {
+  const [selectedDomain, setSelectedDomain] = useState<number | null>(null);
+  const [displayCount, setDisplayCount] = useState(50);
+  const { user } = useAuth();
+
+  // Fetch domains for filter tabs
+  const { data: domainsData } = useQuery({
+    queryKey: ['domains'],
+    queryFn: () => domainsApi.fetchAll(),
+  });
+
+  // Fetch leaderboard
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['leaderboard', selectedDomain],
+    queryFn: () => gamificationApi.fetchLeaderboard(selectedDomain || undefined, 100),
+  });
+
+  if (isLoading) {
+    return <LoadingSkeleton />;
+  }
+
+  if (error || !data?.data) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center py-16">
+          <p className="text-gray-500">Failed to load leaderboard. Please try again.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { leaderboard, user_rank } = data.data;
+  const domains = domainsData?.data || [];
+  const displayedUsers = leaderboard.slice(0, displayCount);
+  const hasMore = leaderboard.length > displayCount;
+
+  if (leaderboard.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">🏆 Leaderboard</h1>
+        <p className="text-gray-600 mb-8">Top learners by XP</p>
+        <EmptyState />
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">🏆 Leaderboard</h1>
+        <p className="text-gray-600">Top learners by XP</p>
+      </div>
+
+      {/* Domain Filter Tabs */}
+      {domains.length > 0 && (
+        <DomainTabs 
+          domains={domains}
+          selectedDomain={selectedDomain}
+          onSelectDomain={setSelectedDomain}
+        />
+      )}
+
+      {/* User's Rank Card */}
+      {user_rank && user && (
+        <div className="mb-6">
+          <UserRankCard 
+            rank={user_rank.rank}
+            totalXp={user_rank.total_xp}
+            currentLevel={user_rank.current_level}
+            levelTitle={user_rank.level_title}
+            username={user.first_name ? `${user.first_name} ${user.last_name}` : user.email.split('@')[0]}
+          />
+        </div>
+      )}
+
+      {/* Leaderboard List */}
+      <div className="space-y-3">
+        {displayedUsers.map(entry => (
+          <LeaderboardRow 
+            key={entry.user.id}
+            entry={entry}
+            isCurrentUser={user?.id === entry.user.id}
+          />
+        ))}
+      </div>
+
+      {/* Load More Button */}
+      {hasMore && (
+        <div className="text-center mt-6">
+          <Button 
+            variant="outline"
+            onClick={() => setDisplayCount(prev => prev + 50)}
+          >
+            Load More
+          </Button>
+        </div>
+      )}
+
+      {/* Stats Footer */}
+      <div className="mt-8 pt-6 border-t border-gray-200">
+        <div className="flex justify-center gap-8 text-center">
+          <div>
+            <p className="text-2xl font-bold text-gray-900">{leaderboard.length}</p>
+            <p className="text-sm text-gray-500">Total Learners</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold text-amber-600">
+              {leaderboard.reduce((sum, e) => sum + e.total_xp, 0).toLocaleString()}
+            </p>
+            <p className="text-sm text-gray-500">Total XP Earned</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold text-teal-600">
+              {leaderboard.reduce((sum, e) => sum + e.courses_completed, 0)}
+            </p>
+            <p className="text-sm text-gray-500">Courses Completed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

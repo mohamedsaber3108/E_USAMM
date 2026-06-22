@@ -1,0 +1,185 @@
+"""
+Analytics Models - User behavior and platform analytics
+"""
+
+from django.db import models
+from django.conf import settings
+
+
+class UserActivity(models.Model):
+    """Track user activities for analytics"""
+
+    ACTIVITY_TYPES = [
+        ("login", "Login"),
+        ("logout", "Logout"),
+        ("course_view", "Course View"),
+        ("card_reveal", "Card Reveal"),
+        ("card_complete", "Card Complete"),
+        ("course_enroll", "Course Enroll"),
+        ("course_complete", "Course Complete"),
+        ("quiz_attempt", "Quiz Attempt"),
+        ("search", "Search"),
+        ("profile_update", "Profile Update"),
+        ("goal_set", "Goal Set"),
+        ("coach_chat", "Coach Chat"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activities"
+    )
+
+    activity_type = models.CharField(max_length=30, choices=ACTIVITY_TYPES)
+
+    # Related object
+    related_type = models.CharField(max_length=50, blank=True)
+    related_id = models.PositiveIntegerField(null=True, blank=True)
+
+    # Additional data
+    metadata = models.JSONField(default=dict, blank=True)
+
+    # Session tracking
+    session_id = models.CharField(max_length=100, blank=True)
+
+    # Device/Platform info
+    platform = models.CharField(max_length=20, blank=True)  # web, ios, android
+    device_type = models.CharField(max_length=20, blank=True)  # desktop, mobile, tablet
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "-created_at"]),
+            models.Index(fields=["activity_type", "-created_at"]),
+            models.Index(fields=["created_at"]),
+        ]
+        verbose_name = "User Activity"
+        verbose_name_plural = "User Activities"
+
+    def __str__(self):
+        return f"{self.user.email} - {self.activity_type} at {self.created_at}"
+
+
+class CourseAnalytics(models.Model):
+    """Aggregated analytics for a course"""
+
+    course = models.OneToOneField(
+        "courses.Course", on_delete=models.CASCADE, related_name="analytics"
+    )
+
+    # Enrollment stats
+    total_enrollments = models.PositiveIntegerField(default=0)
+    active_enrollments = models.PositiveIntegerField(default=0)
+    completion_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+
+    # Engagement stats
+    avg_time_to_complete = models.PositiveIntegerField(
+        default=0, help_text="In minutes"
+    )
+    avg_progress_percentage = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0
+    )
+
+    # Card stats
+    total_cards_revealed = models.PositiveIntegerField(default=0)
+    total_cards_completed = models.PositiveIntegerField(default=0)
+    avg_quiz_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+
+    # Rating stats
+    total_reviews = models.PositiveIntegerField(default=0)
+    avg_rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
+
+    # Time series data (daily snapshots)
+    daily_stats = models.JSONField(default=list, help_text="List of daily stat objects")
+
+    last_updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Course Analytics"
+        verbose_name_plural = "Course Analytics"
+
+    def __str__(self):
+        return f"Analytics: {self.course.title}"
+
+
+class UserLearningStats(models.Model):
+    """Aggregated learning stats for a user"""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="learning_stats",
+    )
+
+    # Time tracking
+    total_learning_minutes = models.PositiveIntegerField(default=0)
+    weekly_learning_minutes = models.PositiveIntegerField(default=0)
+    monthly_learning_minutes = models.PositiveIntegerField(default=0)
+
+    # Course stats
+    courses_enrolled = models.PositiveIntegerField(default=0)
+    courses_completed = models.PositiveIntegerField(default=0)
+    courses_in_progress = models.PositiveIntegerField(default=0)
+
+    # Card stats
+    total_cards_revealed = models.PositiveIntegerField(default=0)
+    total_cards_completed = models.PositiveIntegerField(default=0)
+    total_quizzes_passed = models.PositiveIntegerField(default=0)
+
+    # Streak stats
+    current_streak = models.PositiveIntegerField(default=0)
+    longest_streak = models.PositiveIntegerField(default=0)
+
+    # XP stats
+    total_xp = models.PositiveIntegerField(default=0)
+    current_level = models.PositiveIntegerField(default=1)
+
+    # Activity heatmap (last 365 days)
+    activity_heatmap = models.JSONField(
+        default=dict, help_text="Date -> activity count mapping"
+    )
+
+    # Preferred learning times
+    preferred_hours = models.JSONField(default=dict, help_text="Hour -> count mapping")
+
+    last_updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "User Learning Stats"
+        verbose_name_plural = "User Learning Stats"
+
+    def __str__(self):
+        return f"Stats: {self.user.email}"
+
+
+class PlatformMetrics(models.Model):
+    """Platform-wide metrics (singleton)"""
+
+    # User metrics
+    total_users = models.PositiveIntegerField(default=0)
+    active_users_today = models.PositiveIntegerField(default=0)
+    active_users_weekly = models.PositiveIntegerField(default=0)
+    active_users_monthly = models.PositiveIntegerField(default=0)
+
+    # Course metrics
+    total_courses = models.PositiveIntegerField(default=0)
+    total_enrollments = models.PositiveIntegerField(default=0)
+    total_completions = models.PositiveIntegerField(default=0)
+
+    # Engagement metrics
+    total_xp_awarded = models.PositiveIntegerField(default=0)
+    total_badges_earned = models.PositiveIntegerField(default=0)
+    total_cards_revealed = models.PositiveIntegerField(default=0)
+
+    # Revenue metrics (if applicable)
+    total_revenue = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+
+    # Timestamp
+    calculated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Platform Metrics"
+        verbose_name_plural = "Platform Metrics"
+
+    def __str__(self):
+        return f"Platform Metrics (as of {self.calculated_at})"

@@ -1,0 +1,182 @@
+[
+  {
+    "model": "courses.domain",
+    "pk": 1,
+    "fields": {
+      "name": "AI & Machine Learning",
+      "name_ar": "الذكاء الاصطناعي والتعلم الآلي",
+      "slug": "ai-ml",
+      "description": "Artificial Intelligence, Machine Learning, Deep Learning, NLP, Computer Vision, and AI applications",
+      "description_ar": "الذكاء الاصطناعي، التعلم الآلي، التعلم العميق، معالجة اللغات الطبيعية، الرؤية الحاسوبية",
+      "icon": "🤖",
+      "color_hex": "#8B5CF6",
+      "display_order": 1,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 2,
+    "fields": {
+      "name": "Programming & Development",
+      "name_ar": "البرمجة والتطوير",
+      "slug": "programming",
+      "description": "Web development, mobile apps, software engineering, and programming languages",
+      "description_ar": "تطوير الويب، تطبيقات الجوال، هندسة البرمجيات، ولغات البرمجة",
+      "icon": "💻",
+      "color_hex": "#3B82F6",
+      "display_order": 2,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 3,
+    "fields": {
+      "name": "Business & Management",
+      "name_ar": "الأعمال والإدارة",
+      "slug": "business",
+      "description": "Business strategy, management, entrepreneurship, and leadership skills",
+      "description_ar": "استراتيجية الأعمال، الإدارة، ريادة الأعمال، ومهارات القيادة",
+      "icon": "📊",
+      "color_hex": "#10B981",
+      "display_order": 3,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 4,
+    "fields": {
+      "name": "Design & Creative",
+      "name_ar": "التصميم والإبداع",
+      "slug": "design",
+      "description": "UI/UX design, graphic design, video editing, and creative skills",
+      "description_ar": "تصميم واجهات المستخدم، التصميم الجرافيكي، تحرير الفيديو، والمهارات الإبداعية",
+      "icon": "🎨",
+      "color_hex": "#F59E0B",
+      "display_order": 4,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 5,
+    "fields": {
+      "name": "Digital Marketing",
+      "name_ar": "التسويق الرقمي",
+      "slug": "marketing",
+      "description": "SEO, social media marketing, content marketing, and digital advertising",
+      "description_ar": "تحسين محركات البحث، تسويق وسائل التواصل، تسويق المحتوى، والإعلانات الرقمية",
+      "icon": "📱",
+      "color_hex": "#EF4444",
+      "display_order": 5,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 6,
+    "fields": {
+      "name": "Data Science & Analytics",
+      "name_ar": "علم البيانات والتحليلات",
+      "slug": "data",
+      "description": "Data analysis, visualization, statistics, and data-driven decision making",
+      "description_ar": "تحليل البيانات، التصور، الإحصاء، واتخاذ القرارات المبنية على البيانات",
+      "icon": "📈",
+      "color_hex": "#6366F1",
+      "display_order": 6,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 7,
+    "fields": {
+      "name": "Cloud & DevOps",
+      "name_ar": "السحابة وديفوبس",
+      "slug": "cloud",
+      "description": "Cloud computing, DevOps, CI/CD, infrastructure as code, and containerization",
+      "description_ar": "الحوسبة السحابية، ديفوبس، التكامل المستمر، البنية التحتية كود، والحاويات",
+      "icon": "☁️",
+      "color_hex": "#14B8A6",
+      "display_order": 7,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 8,
+    "fields": {
+      "name": "Cybersecurity",
+      "name_ar": "الأمن السيبراني",
+      "slug": "cybersecurity",
+      "description": "Information security, ethical hacking, network security, and compliance",
+      "description_ar": "أمن المعلومات، الاختراق الأخلاقي، أمن الشبكات، والامتثال",
+      "icon": "🔒",
+      "color_hex": "#DC2626",
+      "display_order": 8,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 9,
+    "fields": {
+      "name": "Mobile Development",
+      "name_ar": "تطوير تطبيقات الجوال",
+      "slug": "mobile",
+      "description": "iOS, Android, React Native, Flutter, and mobile app development",
+      "description_ar": "آيفون، أندرويد، رياكت نيتف، فلاتر، وتطوير تطبيقات الجوال",
+      "icon": "📲",
+      "color_hex": "#8B5CF6",
+      "display_order": 9,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 10,
+    "fields": {
+      "name": "Freelancing & Remote Work",
+      "name_ar": "العمل الحر والعمل عن بعد",
+      "slug": "freelancing",
+      "description": "Freelancing skills, remote work, client management, and independent career building",
+      "description_ar": "مهارات العمل الحر، العمل عن بعد، إدارة العملاء، وبناء مسار مهني مستقل",
+      "icon": "🌐",
+      "color_hex": "#F97316",
+      "display_order": 10,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 11,
+    "fields": {
+      "name": "Blockchain & Web3",
+      "name_ar": "البلوك تشين والويب 3",
+      "slug": "blockchain",
+      "description": "Blockchain development, smart contracts, DeFi, and Web3 technologies",
+      "description_ar": "تطوير البلوك تشين، العقود الذكية، التمويل اللامركزي، وتقنيات الويب 3",
+      "icon": "⛓️",
+      "color_hex": "#7C3AED",
+      "display_order": 11,
+      "active": true
+    }
+  },
+  {
+    "model": "courses.domain",
+    "pk": 12,
+    "fields": {
+      "name": "Personal Development",
+      "name_ar": "التطوير الشخصي",
+      "slug": "personal-dev",
+      "description": "Productivity, communication skills, career development, and personal growth",
+      "description_ar": "الإنتاجية، مهارات التواصل، التطوير المهني، والنمو الشخصي",
+      "icon": "🌱",
+      "color_hex": "#22C55E",
+      "display_order": 12,
+      "active": true
+    }
+  }
+]

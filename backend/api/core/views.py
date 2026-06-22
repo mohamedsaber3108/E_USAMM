@@ -1,3 +1,10 @@
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from django.db import connection
+from django.core.cache import cache
+from django.utils import timezone
+
 # from django.utils import timezone
 # from django.db.models import Sum, Count
 # from django.db.models.functions import TruncDate
@@ -8,6 +15,48 @@
 # import calendar
 
 # User = get_user_model()
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def health_check(request):
+    """
+    Health check endpoint for Docker monitoring.
+    Checks database and cache connectivity.
+    """
+    status = {
+        "status": "healthy",
+        "database": "unknown",
+        "cache": "unknown",
+        "timestamp": timezone.now().isoformat(),
+    }
+
+    # Check database connection
+    try:
+        connection.ensure_connection()
+        status["database"] = "connected"
+    except Exception as e:
+        status["database"] = f"error: {str(e)}"
+        status["status"] = "unhealthy"
+
+    # Check Redis cache
+    try:
+        cache.set("health_check", "ok", 10)
+        if cache.get("health_check") == "ok":
+            status["cache"] = "connected"
+        else:
+            status["cache"] = "error: cache read/write mismatch"
+            status["status"] = "degraded"
+    except Exception as e:
+        status["cache"] = f"error: {str(e)}"
+        # Cache failure is not critical, just degraded
+        if status["status"] == "healthy":
+            status["status"] = "degraded"
+
+    # Return appropriate HTTP status code
+    http_status = 200 if status["status"] == "healthy" else 503
+
+    return Response(status, status=http_status)
 
 
 # def dashboard_callback(request, context):

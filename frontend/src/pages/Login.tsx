@@ -1,9 +1,45 @@
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { InlineSpinner } from '@/components/LoadingSpinner';
+
+// Animation variants
+const containerVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.25,
+      staggerChildren: 0.05,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.2 } },
+};
+
+const errorVariants = {
+  hidden: { opacity: 0, x: -10, height: 0 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    height: 'auto',
+    transition: { duration: 0.2 },
+  },
+  exit: {
+    opacity: 0,
+    x: 10,
+    height: 0,
+    transition: { duration: 0.15 },
+  },
+};
 
 export default function Login() {
   const { login } = useAuth();
@@ -32,34 +68,125 @@ export default function Login() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
-          <p className="text-sm text-gray-500 mb-6">Sign in to continue learning</p>
+      <motion.div
+        className="w-full max-w-md"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div
+          className="bg-card rounded-2xl shadow-lg border border-border p-8"
+          variants={itemVariants}
+        >
+          <motion.h1
+            className="text-2xl font-bold text-foreground mb-1"
+            variants={itemVariants}
+          >
+            Welcome back
+          </motion.h1>
+          <motion.p
+            className="text-sm text-muted-foreground mb-6"
+            variants={itemVariants}
+          >
+            Sign in to continue learning
+          </motion.p>
 
-          {error && (
-            <div className="bg-red-50 text-red-700 text-sm rounded-lg p-3 mb-4">{error}</div>
-          )}
+          <AnimatePresence mode="wait">
+            {error && (
+              <motion.div
+                key="error"
+                variants={errorVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="overflow-hidden"
+              >
+                <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4 flex items-center gap-2">
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.1, type: 'spring', stiffness: 500 }}
+                  >
+                    ⚠️
+                  </motion.span>
+                  {error}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+            <motion.div variants={itemVariants}>
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" />
-            </div>
-            <div>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+                className="transition-all duration-200 focus:ring-2 focus:ring-primary/20"
+              />
+            </motion.div>
+            <motion.div variants={itemVariants}>
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" />
-            </div>
-            <Button type="submit" className="w-full bg-teal-700 hover:bg-teal-800" disabled={loading}>
-              {loading ? 'Signing in...' : 'Sign In'}
-            </Button>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                placeholder="••••••••"
+                className="transition-all duration-200 focus:ring-2 focus:ring-primary/20"
+              />
+            </motion.div>
+            <motion.div variants={itemVariants}>
+              <Button
+                type="submit"
+                className="w-full relative"
+                disabled={loading}
+              >
+                <AnimatePresence mode="wait">
+                  {loading ? (
+                    <motion.div
+                      key="loading"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <InlineSpinner size={18} />
+                      Signing in...
+                    </motion.div>
+                  ) : (
+                    <motion.span
+                      key="idle"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                    >
+                      Sign In
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </Button>
+            </motion.div>
           </form>
 
-          <p className="text-sm text-gray-500 text-center mt-6">
-            Don't have an account? <Link to="/register" className="text-teal-700 font-medium hover:underline">Sign up</Link>
-          </p>
-        </div>
-      </div>
+          <motion.p
+            className="text-sm text-muted-foreground text-center mt-6"
+            variants={itemVariants}
+          >
+            Don't have an account?{' '}
+            <Link
+              to="/register"
+              className="text-primary font-medium hover:underline transition-colors"
+            >
+              Sign up
+            </Link>
+          </motion.p>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

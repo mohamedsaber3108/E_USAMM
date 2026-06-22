@@ -1,0 +1,17 @@
+[flake8]
+max-line-length = 100
+exclude = 
+    migrations,
+    venv,
+    .venv,
+    env,
+    __pycache__,
+    fixtures,
+    manage.py,
+    */management/commands/seed_*.py,
+    */management/commands/load_sample_courses.py
+ignore = E501,W503
+per-file-ignores =
+    test_*.py: E402,F401
+    */settings/*.py: F401,F403,F405
+    tasks/__init__.py: F401,F403

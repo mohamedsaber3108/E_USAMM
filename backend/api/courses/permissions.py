@@ -8,9 +8,8 @@ class IsEnrolledOrAdmin(permissions.BasePermission):
         if request.user.is_staff:
             return True
         from .models import CourseEnrollment
-        return CourseEnrollment.objects.filter(
-            user=request.user, course=obj
-        ).exists()
+
+        return CourseEnrollment.objects.filter(user=request.user, course=obj).exists()
 
 
 class IsOwnerOrReadOnly(permissions.BasePermission):

@@ -33,7 +33,13 @@ class UserManager(BaseUserManager):
         try:
             uid_decoded = urlsafe_base64_decode(uid).decode()
             user = self.get(pk=uid_decoded)
-        except (TypeError, ValueError, OverflowError, DjangoUnicodeDecodeError, ObjectDoesNotExist):
+        except (
+            TypeError,
+            ValueError,
+            OverflowError,
+            DjangoUnicodeDecodeError,
+            ObjectDoesNotExist,
+        ):
             return None
         if user is not None and token_generator.check_token(user, token):
             return user
