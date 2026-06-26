@@ -1,0 +1,25 @@
+[flake8]
+max-line-length = 100
+exclude = 
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    migrations,
+    */migrations/*,
+    node_modules,
+    build,
+    dist,
+    *.egg-info
+ignore = 
+    E203,
+    E501,
+    W503,
+    W504,
+    F403,
+    F405
+per-file-ignores =
+    */settings/*.py:F401,F403,F405
+    */tests/*.py:F401,F841
+    test_*.py:E402,F401,F841
+    */management/commands/*.py:F401,E501

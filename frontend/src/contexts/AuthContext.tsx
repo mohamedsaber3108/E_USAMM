@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { authApi } from '@/api';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import { authApi } from "@/api";
 
 interface User {
   id: number;
@@ -13,7 +19,13 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) => Promise<void>;
+  register: (data: {
+    email: string;
+    password1: string;
+    password2: string;
+    first_name: string;
+    last_name: string;
+  }) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -43,7 +55,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fetchUser();
   };
 
-  const register = async (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) => {
+  const register = async (data: {
+    email: string;
+    password1: string;
+    password2: string;
+    first_name: string;
+    last_name: string;
+  }) => {
     await authApi.register(data);
     await fetchUser();
   };
@@ -54,7 +72,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: !!user,
+        isLoading,
+        login,
+        register,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -62,6 +89,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
   return ctx;
 }

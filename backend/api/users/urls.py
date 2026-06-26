@@ -14,11 +14,7 @@ urlpatterns = [
 ]
 
 router = DefaultRouter()
-router.register(r'user/reset-password', ResetPasswordView, basename='ResetPassword')
+router.register(r"user/reset-password", ResetPasswordView, basename="ResetPassword")
 
 
 urlpatterns += router.urls
-
-
-
-

@@ -3,14 +3,16 @@ from .models import Course, CourseCategory
 
 
 class CourseFilter(django_filters.FilterSet):
-    category = django_filters.NumberFilter(method='filter_category')
-    difficulty = django_filters.CharFilter(field_name='difficulty', lookup_expr='exact')
-    pricing_type = django_filters.CharFilter(field_name='pricing_type', lookup_expr='exact')
-    is_featured = django_filters.BooleanFilter(field_name='is_featured')
+    category = django_filters.NumberFilter(method="filter_category")
+    difficulty = django_filters.CharFilter(field_name="difficulty", lookup_expr="exact")
+    pricing_type = django_filters.CharFilter(
+        field_name="pricing_type", lookup_expr="exact"
+    )
+    is_featured = django_filters.BooleanFilter(field_name="is_featured")
 
     class Meta:
         model = Course
-        fields = ['difficulty', 'pricing_type', 'is_featured']
+        fields = ["difficulty", "pricing_type", "is_featured"]
 
     def filter_category(self, queryset, name, value):
         """

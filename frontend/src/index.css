@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -118,22 +118,40 @@
     @apply bg-background text-foreground font-body antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-heading font-medium;
   }
 }
 
 @layer components {
   .gradient-primary {
-    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(var(--accent-teal)) 100%);
+    background: linear-gradient(
+      135deg,
+      hsl(var(--deep-teal)) 0%,
+      hsl(var(--accent-teal)) 100%
+    );
   }
 
   .gradient-dark {
-    background: linear-gradient(90deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
+    background: linear-gradient(
+      90deg,
+      hsl(var(--deep-teal)) 0%,
+      hsl(178 50% 22%) 100%
+    );
   }
 
   .gradient-hero {
-    background: linear-gradient(180deg, hsl(var(--deep-teal)) 0%, hsl(180 50% 18%) 50%, hsl(var(--accent-teal) / 0.3) 100%);
+    background: linear-gradient(
+      180deg,
+      hsl(var(--deep-teal)) 0%,
+      hsl(180 50% 18%) 50%,
+      hsl(var(--accent-teal) / 0.3) 100%
+    );
   }
 
   /* Card Styles */
@@ -164,11 +182,15 @@
 
   .card-back {
     @apply flex items-center justify-center;
-    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
+    background: linear-gradient(
+      135deg,
+      hsl(var(--deep-teal)) 0%,
+      hsl(178 50% 22%) 100%
+    );
   }
 
   .card-back::before {
-    content: '';
+    content: "";
     @apply absolute inset-4 rounded-lg border-2 border-white/30;
   }
 
@@ -211,13 +233,23 @@
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes scaleIn {
-    from { opacity: 0; transform: scale(0.9); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   /* Category Pills */
@@ -280,13 +312,21 @@
 
   .progress-fill {
     @apply h-full rounded-full transition-all duration-500 ease-out;
-    background: linear-gradient(90deg, hsl(var(--deep-teal)) 0%, hsl(var(--accent-teal)) 100%);
+    background: linear-gradient(
+      90deg,
+      hsl(var(--deep-teal)) 0%,
+      hsl(var(--accent-teal)) 100%
+    );
   }
 
   /* Points Badge */
   .points-badge {
     @apply inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold;
-    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
+    background: linear-gradient(
+      135deg,
+      hsl(var(--deep-teal)) 0%,
+      hsl(178 50% 22%) 100%
+    );
     @apply text-white shadow-lg;
   }
 
@@ -302,17 +342,196 @@
   }
 
   .font-heading {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Poppins", sans-serif;
     font-weight: 500;
   }
 
   .font-body {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Poppins", sans-serif;
     font-weight: 200;
   }
 
   .font-body-regular {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Poppins", sans-serif;
     font-weight: 400;
   }
+}
+
+/* ─── Accessibility Improvements ─────────────────────────────────────────── */
+@layer base {
+  /* Skip to content link */
+  .skip-to-content {
+    @apply sr-only focus:not-sr-only;
+  }
+
+  .skip-to-content:focus {
+    @apply fixed top-4 left-4 z-[9999] bg-teal-700 text-white px-4 py-2 rounded-lg font-medium shadow-lg;
+  }
+
+  /* Enhanced focus indicators */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-600;
+  }
+
+  /* Remove default focus outline for mouse users */
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Focus styles for interactive elements */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-600 rounded-md;
+  }
+
+  /* High contrast focus for buttons */
+  .btn-focus-visible:focus-visible {
+    @apply ring-2 ring-teal-500 ring-offset-2;
+  }
+
+  /* Focus for form inputs */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply border-teal-600 ring-2 ring-teal-600/20;
+  }
+
+  /* Reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    .game-card,
+    .category-pill,
+    .modal-card {
+      @apply border-2 border-current;
+    }
+  }
+}
+
+/* Screen reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only:focus,
+.sr-only:active {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Game card focus styles */
+.game-card:focus-visible {
+  @apply outline-none ring-4 ring-teal-500 ring-offset-2;
+  transform: scale(1.05);
+}
+
+/* Card inner focus styles */
+.game-card[aria-pressed="true"]:focus-visible {
+  @apply ring-teal-400;
+}
+
+/* Link focus styles */
+a:focus-visible {
+  @apply outline-2 outline-offset-2 outline-teal-600 rounded;
+}
+
+/* Button focus styles */
+button:focus-visible,
+[role="button"]:focus-visible {
+  @apply outline-2 outline-offset-2 outline-teal-600;
+}
+
+/* Form element focus styles */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  @apply border-teal-600 ring-2 ring-teal-600/30;
+}
+
+/* Focus within for parent elements */
+.focus-within-ring:focus-within {
+  @apply ring-2 ring-teal-500;
+}
+
+/* Visible focus for mouse users */
+.focus-visible-only:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* High visibility focus for keyboard navigation */
+.keyboard-focus:focus-visible {
+  @apply ring-4 ring-yellow-400 ring-offset-2 outline-none;
+}
+
+/* Ensure minimum touch target size (44x44px) */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Focus trap container */
+.focus-trap:focus {
+  outline: none;
+}
+
+/* Skip link animation */
+.skip-to-content:focus {
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Loading state announcement */
+[aria-busy="true"] {
+  cursor: wait;
+}
+
+/* Disabled state styling */
+[aria-disabled="true"],
+[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Error state styling */
+[aria-invalid="true"] {
+  @apply border-red-500;
+}
+
+[aria-invalid="true"]:focus-visible {
+  @apply ring-red-500;
 }

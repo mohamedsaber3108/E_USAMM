@@ -15,6 +15,6 @@ RUN uv run python manage.py collectstatic --noinput 2>/dev/null || true
 
 EXPOSE 8000
 
-RUN chmod +x entrypoint.sh
+RUN chmod +x entrypoint.sh && sed -i 's/\r$//' entrypoint.sh
 
 CMD ["./entrypoint.sh"]

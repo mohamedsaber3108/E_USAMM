@@ -7,6 +7,7 @@ INSTALLED_APPS += [
 
 MIDDLEWARE += [
     "silk.middleware.SilkyMiddleware",
+    "middleware.request_logging.RequestLoggingMiddleware",
 ]
 
 
@@ -17,8 +18,15 @@ INTERNAL_IPS = [
 
 DEBUG = True
 ALLOWED_HOSTS = ["*"]
-CORS_ALLOW_ALL_ORIGINS = True
 ACCOUNT_EMAIL_VERIFICATION = "none"
+
+# CORS Configuration for Development
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5173",
+]
 CORS_ALLOW_CREDENTIALS = True
 
 # cookie in dev
@@ -58,7 +66,6 @@ REST_FRAMEWORK.update(
 BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", f"no-reply@{ALLOWED_HOSTS[0]}")
-
 
 
 MEDIA_ROOT = BASE_DIR / "media"

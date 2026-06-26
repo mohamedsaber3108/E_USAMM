@@ -31,7 +31,7 @@ COURSE_1 = {
         "Learn SEO, social media, paid ads, email marketing, and analytics. "
         "Build real campaigns and measure results like a pro."
     ),
-    "category_slug": "digital-marketing",   # Business > Marketing
+    "category_slug": "digital-marketing",  # Business > Marketing
     "difficulty": "beginner",
     "pricing_type": "one_time",
     "price": "49.00",
@@ -199,7 +199,7 @@ COURSE_2 = {
         "No fluff — learn variables, functions, loops, and build 3 real mini-projects. "
         "By the end you'll think like a programmer."
     ),
-    "category_slug": "web-development",    # Technology > Web Development
+    "category_slug": "web-development",  # Technology > Web Development
     "difficulty": "beginner",
     "pricing_type": "free",
     "price": "0.00",
@@ -371,14 +371,18 @@ class Command(BaseCommand):
         instructor_email = options.get("instructor_email")
 
         if dry_run:
-            self.stdout.write(self.style.WARNING("🔍 DRY RUN — nothing will be saved.\n"))
+            self.stdout.write(
+                self.style.WARNING("🔍 DRY RUN — nothing will be saved.\n")
+            )
 
         # ── Resolve instructor ──────────────────────────────────────────
         if instructor_email:
             try:
                 instructor = User.objects.get(email=instructor_email)
             except User.DoesNotExist:
-                self.stderr.write(self.style.ERROR(f"❌ User not found: {instructor_email}"))
+                self.stderr.write(
+                    self.style.ERROR(f"❌ User not found: {instructor_email}")
+                )
                 return
         else:
             instructor = User.objects.filter(is_superuser=True).first()
@@ -400,9 +404,15 @@ class Command(BaseCommand):
         self._seed_course(COURSE_2, CARDS_COURSE_2, instructor, dry_run)
 
         if not dry_run:
-            self.stdout.write(self.style.SUCCESS("\n✅ Done! 2 courses seeded successfully."))
+            self.stdout.write(
+                self.style.SUCCESS("\n✅ Done! 2 courses seeded successfully.")
+            )
         else:
-            self.stdout.write(self.style.WARNING("\n🔍 Dry run complete. Run without --dry-run to save."))
+            self.stdout.write(
+                self.style.WARNING(
+                    "\n🔍 Dry run complete. Run without --dry-run to save."
+                )
+            )
 
     def _seed_course(self, course_data, cards_data, instructor, dry_run):
         slug = course_data["slug"]
@@ -410,7 +420,9 @@ class Command(BaseCommand):
         # ── Skip if already exists ──────────────────────────────────────
         if Course.objects.filter(slug=slug).exists():
             self.stdout.write(
-                self.style.WARNING(f"\n⚠️  Course already exists (skipped): {course_data['title']}")
+                self.style.WARNING(
+                    f"\n⚠️  Course already exists (skipped): {course_data['title']}"
+                )
             )
             return
 
@@ -444,7 +456,9 @@ class Command(BaseCommand):
         self.stdout.write(f"\n📚 Course: {course_data['title']}")
         self.stdout.write(f"   Category  : {category}")
         self.stdout.write(f"   Difficulty: {course_data['difficulty']}")
-        self.stdout.write(f"   Pricing   : {course_data['pricing_type']} / ${course_data['price']}")
+        self.stdout.write(
+            f"   Pricing   : {course_data['pricing_type']} / ${course_data['price']}"
+        )
         self.stdout.write(f"   Cards     : {len(cards_data)}")
 
         if dry_run:
@@ -474,7 +488,9 @@ class Command(BaseCommand):
             instructor_bio=course_data.get("instructor_bio", ""),
             status=course_data["status"],
             is_featured=course_data.get("is_featured", False),
-            published_at=timezone.now() if course_data["status"] == "published" else None,
+            published_at=(
+                timezone.now() if course_data["status"] == "published" else None
+            ),
         )
 
         # ── Create cards ────────────────────────────────────────────────

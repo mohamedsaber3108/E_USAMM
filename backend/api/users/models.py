@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from .managers import UserManager
 from .mixins import UserOperationsMixin
 
+
 class User(AbstractUser, UserOperationsMixin):
     """
     Custom user model that uses email as the username field.
@@ -13,6 +14,7 @@ class User(AbstractUser, UserOperationsMixin):
     email = models.EmailField(
         _("Email Address"),
         unique=True,
+        db_index=True,
         error_messages={
             "unique": _("A user with this email already exists."),
         },

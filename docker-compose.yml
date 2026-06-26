@@ -9,7 +9,6 @@ services:
       - CORS_ALLOW_ALL_ORIGINS=True
     volumes:
       - backend-media:/app/media
-      - backend-db:/app
     ports:
       - "8000:8000"
     restart: unless-stopped

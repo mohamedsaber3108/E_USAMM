@@ -19,7 +19,6 @@ from django.utils.translation import gettext_lazy as _
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 
-
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -37,7 +36,7 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@yumitoys.com")
 
 INSTALLED_APPS = [
     # core apps
-    "modeltranslation",
+    # "modeltranslation",  # Commented out - translation feature disabled for now
     "unfold",
     "unfold.contrib.import_export",
     "django.contrib.admin",
@@ -60,13 +59,12 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "django_crontab",
     "import_export",
-    "anymail",
     "solo",
     "django_rq",
     # local apps
     "api.users",
-    'api.core',
-    'api.courses',
+    "api.core",
+    "api.courses",
 ]
 
 # Auth
@@ -248,10 +246,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Crontab settings
 CRONJOBS = []
 
-ANYMAIL = {
-    "BREVO_API_KEY": os.getenv("BREVO_API_KEY"),
-    "BREVO_SENDER": os.getenv("DEFAULT_FROM_EMAIL", "donotreply@yourdomain.com"),
-}
+# Gmail OAuth2 Settings
+GMAIL_CLIENT_SECRETS_FILE = os.getenv(
+    "GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json"
+)
+GMAIL_SENDER_EMAIL = os.getenv("GMAIL_SENDER_EMAIL", "career@usamif.com")
+GMAIL_TOKEN_FILE = os.getenv("GMAIL_TOKEN_FILE", "gmail_token.json")
 
 UNFOLD = {
     "SITE_TITLE": "E-USAM Admin",
@@ -294,12 +294,12 @@ UNFOLD = {
         lambda request: static("css/custom_admin.css"),
     ],
     "EXTENSIONS": {
-        "modeltranslation": {
-            "flags": {
-                "en": "EN",
-                "ar": "AR",
-            },
-        },
+        # "modeltranslation": {
+        #     "flags": {
+        #         "en": "EN",
+        #         "ar": "AR",
+        #     },
+        # },
     },
     "SIDEBAR": {
         "show_search": False,
@@ -328,7 +328,9 @@ UNFOLD = {
                         "title": _("All Courses"),
                         "icon": "school",
                         "link": reverse_lazy("admin:courses_course_changelist"),
-                        "permission": lambda request: request.user.has_perm("courses.view_course"),
+                        "permission": lambda request: request.user.has_perm(
+                            "courses.view_course"
+                        ),
                     },
                     {
                         "title": _("Categories"),
@@ -343,7 +345,9 @@ UNFOLD = {
                     {
                         "title": _("Enrollments"),
                         "icon": "how_to_reg",
-                        "link": reverse_lazy("admin:courses_courseenrollment_changelist"),
+                        "link": reverse_lazy(
+                            "admin:courses_courseenrollment_changelist"
+                        ),
                     },
                     {
                         "title": _("Reviews & Ratings"),
@@ -366,10 +370,13 @@ UNFOLD = {
                         "title": _("Users"),
                         "icon": "people",
                         "link": reverse_lazy("admin:users_user_changelist"),
-                        "permission": lambda request: request.user.has_perm("users.view_user"),
+                        "permission": lambda request: request.user.has_perm(
+                            "users.view_user"
+                        ),
                     },
                 ],
-            }, {
+            },
+            {
                 "title": _("Groups"),
                 "separator": True,
                 "collapsible": True,
@@ -381,7 +388,7 @@ UNFOLD = {
                         "permission": lambda request: request.user.is_superuser,
                     },
                 ],
-            }
+            },
         ],
     },
 }

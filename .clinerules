@@ -1,0 +1,181 @@
+# E-USAM Project Rules & Tech Stack
+
+## Project Overview
+E-USAM is a gamified e-learning platform where students learn by flipping UNO-style cards, answering quizzes, completing action challenges, and tracking their progress.
+
+---
+
+## Backend Stack
+
+### Core Framework
+- **Python**: 3.12+
+- **Django**: 5.2.0
+- **Django REST Framework**: 3.16.0
+
+### Authentication & Authorization
+- **dj-rest-auth**: 7.0.1 (JWT authentication)
+- **django-allauth**: 65.10.0 (social auth, registration)
+- **djangorestframework-simplejwt**: 5.5.0 (JWT tokens)
+
+### API Documentation
+- **drf-spectacular**: 0.28.0 (OpenAPI/Swagger)
+
+### Admin Interface
+- **django-unfold**: 0.62.0 (modern admin theme)
+- **django-jazzmin**: 3.0.1 (alternative admin)
+
+### Database & ORM
+- **SQLite**: Development
+- **PostgreSQL**: Production (via Docker)
+
+### Utilities
+- **django-cors-headers**: 4.7.0 (CORS handling)
+- **django-filter**: 25.1.0 (queryset filtering)
+- **django-lifecycle**: 1.2.4 (model lifecycle hooks)
+- **django-autoslug**: 1.9.9 (auto slug generation)
+- **django-modeltranslation**: 0.19.16+ (i18n)
+- **django-import-export**: 4.3.8 (data import/export)
+- **django-solo**: 2.4.0+ (singleton models)
+- **Pillow**: 11.1.0 (image handling)
+
+### Task Queue & Caching
+- **redis**: 6.4.0+
+- **django-rq**: 3.1+ (Redis Queue)
+
+### Email
+- **django-anymail[brevo]**: 13.1+ (email provider)
+- **sib-api-v3-sdk**: 7.6.0+ (Brevo API)
+
+### Development Tools
+- **pytest**: 8.3.4
+- **pytest-django**: 4.9.0
+- **pytest-cov**: 6.0.0
+- **django-silk**: 5.4.0 (request profiling)
+- **django-extensions**: 3.2.3
+- **ruff**: 0.14.0+ (linting)
+- **Faker**: 37.3.0 (test data)
+
+### Deployment
+- **gunicorn**: 23.0.0 (WSGI server)
+- **whitenoise**: 6.9.0 (static files)
+
+---
+
+## Frontend Stack
+
+### Core Framework
+- **React**: 18.3.1
+- **TypeScript**: 5.8.3
+- **Vite**: 5.4.19 (build tool)
+
+### UI Components (shadcn/ui + Radix)
+- **@radix-ui/react-***: Full suite (accordion, alert-dialog, avatar, checkbox, dialog, dropdown-menu, popover, select, tabs, toast, tooltip, etc.)
+- **lucide-react**: 0.462.0 (icons)
+- **cmdk**: 1.1.1 (command palette)
+- **vaul**: 0.9.9 (drawer)
+- **sonner**: 1.7.4 (toast notifications)
+- **input-otp**: 1.4.2 (OTP input)
+- **embla-carousel-react**: 8.6.0 (carousel)
+
+### Styling
+- **TailwindCSS**: 3.4.17
+- **tailwindcss-animate**: 1.0.7
+- **@tailwindcss/typography**: 0.5.16
+- **class-variance-authority**: 0.7.1 (CVA)
+- **clsx**: 2.1.1
+- **tailwind-merge**: 2.6.0
+
+### State Management
+- **@tanstack/react-query**: 5.83.0 (server state)
+- **zustand**: 5.0.11 (global state)
+
+### Data Fetching
+- **axios**: 1.13.5
+
+### Forms & Validation
+- **react-hook-form**: 7.61.1
+- **zod**: 3.25.76 (schema validation)
+- **@hookform/resolvers**: 3.10.0
+
+### Routing
+- **react-router-dom**: 6.30.1
+
+### Animation
+- **framer-motion**: 12.34.3
+- **react-confetti**: 6.4.0 (celebration effects)
+
+### Charts & Visualization
+- **recharts**: 2.15.4
+
+### Date Handling
+- **date-fns**: 3.6.0
+
+### Themes
+- **next-themes**: 0.3.0 (dark mode)
+
+### Development Tools
+- **ESLint**: 9.32.0
+- **typescript-eslint**: 8.38.0
+- **@vitejs/plugin-react-swc**: 3.11.0 (SWC compiler)
+
+---
+
+## Deployment Stack
+
+- **Docker**: Containerization
+- **docker-compose**: Multi-container orchestration
+- **Nginx**: Reverse proxy (frontend)
+- **Gunicorn**: WSGI server (backend)
+
+---
+
+## Code Style Guidelines
+
+### Python (Backend)
+- Use **ruff** for linting and formatting
+- Follow Django best practices (fat models, thin views)
+- Use type hints where appropriate
+- Use Django lifecycle hooks for model signals
+- Use drf-spectacular decorators for API documentation
+
+### TypeScript (Frontend)
+- Use strict TypeScript configuration
+- Use functional components with hooks
+- Use react-hook-form + zod for form handling
+- Use react-query for API calls
+- Use zustand for global state
+- Follow shadcn/ui component patterns
+- Use TailwindCSS for styling (no inline styles)
+
+### API Conventions
+- RESTful endpoints under `/api/v1/`
+- JWT authentication with httpOnly cookies
+- Use DRF serializers for validation
+- Return proper HTTP status codes
+
+### Git Conventions
+- Use conventional commits (feat, fix, docs, style, refactor, test, chore)
+- Branch naming: `feature/`, `fix/`, `hotfix/`
+
+---
+
+## Project Structure
+
+```
+E-USAM/
+├── backend/
+│   ├── api/
+│   │   ├── courses/     # Course models, views, serializers
+│   │   ├── users/       # Custom user model, auth
+│   │   └── core/        # Shared utilities
+│   ├── config/          # Django settings
+│   └── manage.py
+├── frontend/
+│   ├── src/
+│   │   ├── api/         # API client & types
+│   │   ├── contexts/    # React contexts
+│   │   ├── pages/       # Page components
+│   │   ├── components/  # UI components
+│   │   └── App.tsx
+│   └── index.html
+└── docker-compose.yml
