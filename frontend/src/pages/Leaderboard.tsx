@@ -18,7 +18,7 @@ function RankBadge({ rank }: { rank: number }) {
     return <span className="text-2xl">🥉</span>;
   }
   return (
-    <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600">
+    <span className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300 dark:text-gray-300">
       {rank}
     </span>
   );
@@ -40,7 +40,7 @@ function getLevelColor(levelTitle: string): string {
       return value;
     }
   }
-  return 'bg-gray-100 text-gray-800 border-gray-200';
+  return 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border-gray-200';
 }
 
 // Avatar component
@@ -74,7 +74,7 @@ function LeaderboardRow({
       className={`flex items-center gap-4 p-4 rounded-lg transition ${
         isCurrentUser 
           ? 'bg-teal-50 border-2 border-teal-300 ring-2 ring-teal-100' 
-          : 'bg-white hover:bg-gray-50 border border-gray-200'
+          : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:bg-gray-900 border border-gray-200'
       }`}
     >
       {/* Rank */}
@@ -87,7 +87,7 @@ function LeaderboardRow({
         <UserAvatar username={entry.user.username} avatar={entry.user.avatar} />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-900 truncate">
+            <span className="font-semibold text-gray-900 dark:text-white truncate">
               {entry.user.username}
             </span>
             {isCurrentUser && (
@@ -109,15 +109,15 @@ function LeaderboardRow({
       <div className="flex items-center gap-6 shrink-0">
         <div className="text-center">
           <p className="font-bold text-amber-600">{entry.total_xp.toLocaleString()}</p>
-          <p className="text-xs text-gray-500">XP</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">XP</p>
         </div>
         <div className="text-center hidden sm:block">
-          <p className="font-bold text-gray-700">{entry.badges_count}</p>
-          <p className="text-xs text-gray-500">Badges</p>
+          <p className="font-bold text-gray-700 dark:text-gray-200 dark:text-gray-200">{entry.badges_count}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">Badges</p>
         </div>
         <div className="text-center hidden md:block">
-          <p className="font-bold text-gray-700">{entry.courses_completed}</p>
-          <p className="text-xs text-gray-500">Courses</p>
+          <p className="font-bold text-gray-700 dark:text-gray-200 dark:text-gray-200">{entry.courses_completed}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">Courses</p>
         </div>
       </div>
     </div>
@@ -146,17 +146,17 @@ function UserRankCard({
             #{rank}
           </div>
           <div className="flex-1">
-            <p className="text-sm text-gray-600">Your Position</p>
-            <p className="font-semibold text-gray-900">{username}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">Your Position</p>
+            <p className="font-semibold text-gray-900 dark:text-white dark:text-white">{username}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-center">
               <p className="font-bold text-xl text-amber-600">{totalXp.toLocaleString()}</p>
-              <p className="text-xs text-gray-500">Total XP</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">Total XP</p>
             </div>
             <div className="text-center">
               <p className="font-bold text-xl text-teal-600">{currentLevel}</p>
-              <p className="text-xs text-gray-500">{levelTitle || 'Level'}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{levelTitle || 'Level'}</p>
             </div>
           </div>
         </div>
@@ -228,11 +228,11 @@ function LoadingSkeleton() {
 function EmptyState() {
   return (
     <div className="text-center py-16">
-      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
         <span className="text-4xl">🏆</span>
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">No Rankings Yet</h3>
-      <p className="text-gray-600">
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Rankings Yet</h3>
+      <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
         Start learning to appear on the leaderboard!
       </p>
     </div>
@@ -264,7 +264,7 @@ export default function Leaderboard() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-16">
-          <p className="text-gray-500">Failed to load leaderboard. Please try again.</p>
+          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">Failed to load leaderboard. Please try again.</p>
         </div>
       </div>
     );
@@ -278,8 +278,8 @@ export default function Leaderboard() {
   if (leaderboard.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">🏆 Leaderboard</h1>
-        <p className="text-gray-600 mb-8">Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">🏆 Leaderboard</h1>
+        <p className="text-gray-600 dark:text-gray-300 mb-8">Top learners by XP</p>
         <EmptyState />
       </div>
     );
@@ -289,8 +289,8 @@ export default function Leaderboard() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">🏆 Leaderboard</h1>
-        <p className="text-gray-600">Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🏆 Leaderboard</h1>
+        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">Top learners by XP</p>
       </div>
 
       {/* Domain Filter Tabs */}
@@ -339,23 +339,23 @@ export default function Leaderboard() {
       )}
 
       {/* Stats Footer */}
-      <div className="mt-8 pt-6 border-t border-gray-200">
+      <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 dark:border-gray-700">
         <div className="flex justify-center gap-8 text-center">
           <div>
-            <p className="text-2xl font-bold text-gray-900">{leaderboard.length}</p>
-            <p className="text-sm text-gray-500">Total Learners</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{leaderboard.length}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Total Learners</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-amber-600">
               {leaderboard.reduce((sum, e) => sum + e.total_xp, 0).toLocaleString()}
             </p>
-            <p className="text-sm text-gray-500">Total XP Earned</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Total XP Earned</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-teal-600">
               {leaderboard.reduce((sum, e) => sum + e.courses_completed, 0)}
             </p>
-            <p className="text-sm text-gray-500">Courses Completed</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Courses Completed</p>
           </div>
         </div>
       </div>

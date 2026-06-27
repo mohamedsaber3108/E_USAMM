@@ -72,7 +72,7 @@ export default function CoursePlayer() {
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} className="aspect-[2.5/3.5] bg-gray-100 rounded-xl animate-pulse" />
+          <div key={i} className="aspect-[2.5/3.5] bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
         ))}
       </div>
     </div>
@@ -80,7 +80,7 @@ export default function CoursePlayer() {
 
   if (error || !content) return (
     <div className="container mx-auto px-4 py-16 text-center">
-      <p className="text-gray-500 text-lg">
+      <p className="text-gray-500 dark:text-gray-400 text-lg">
         {(error as any)?.response?.status === 403
           ? 'You need to enroll first.'
           : 'Failed to load course content.'}
@@ -131,14 +131,14 @@ export default function CoursePlayer() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">
       {/* Top bar */}
-      <div className="bg-white border-b sticky top-16 z-40">
+      <div className="bg-white dark:bg-gray-800 border-b sticky top-16 z-40">
         <div className="container mx-auto px-4 py-3">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-lg font-bold text-gray-900 line-clamp-1">{content.title}</h1>
-              <p className="text-sm text-gray-500">
+              <h1 className="text-lg font-bold text-gray-900 dark:text-white line-clamp-1">{content.title}</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
                 {progress.revealed}/{progress.total} cards · {progress.points}/{progress.totalPoints} pts
               </p>
             </div>
@@ -171,7 +171,7 @@ export default function CoursePlayer() {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
                   filter === f.key
                     ? 'bg-teal-700 text-white'
-                    : 'bg-white border text-gray-600 hover:bg-gray-50'
+                    : 'bg-white dark:bg-gray-800 border text-gray-600 dark:text-gray-300 hover:bg-gray-50'
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${f.color}`} />
@@ -217,10 +217,10 @@ export default function CoursePlayer() {
       {showCompletionModal && enrollment && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCompletionModal(false)} />
-          <div className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+          <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
             <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Course Completed!</h2>
-            <p className="text-gray-600 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Course Completed!</h2>
+            <p className="text-gray-600 dark:text-gray-300 mb-6">
               Congratulations! You've completed all {content?.total_cards} cards and earned {enrollment.points_earned} points!
             </p>
             <div className="flex gap-3 justify-center">
@@ -309,7 +309,7 @@ function CardModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div
-        className="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -321,27 +321,27 @@ function CardModal({
         </div>
 
         <div className="p-6 space-y-4">
-          <p className="text-gray-800 leading-relaxed">{card.content}</p>
+          <p className="text-gray-800 dark:text-gray-100 leading-relaxed">{card.content}</p>
 
           {/* Knowledge card details */}
           {card.card_type === 'knowledge' && card.details && (
             <div className="space-y-3">
               {card.details.explanation && (
                 <details className="border rounded-lg" open>
-                  <summary className="p-3 font-medium text-gray-700 cursor-pointer hover:bg-gray-50">💡 Explanation</summary>
-                  <p className="px-3 pb-3 text-sm text-gray-600">{card.details.explanation}</p>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">💡 Explanation</summary>
+                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.explanation}</p>
                 </details>
               )}
               {card.details.example && (
                 <details className="border rounded-lg">
-                  <summary className="p-3 font-medium text-gray-700 cursor-pointer hover:bg-gray-50">📝 Example</summary>
-                  <p className="px-3 pb-3 text-sm text-gray-600">{card.details.example}</p>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">📝 Example</summary>
+                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.example}</p>
                 </details>
               )}
               {card.details.whyItMatters && (
                 <details className="border rounded-lg">
-                  <summary className="p-3 font-medium text-gray-700 cursor-pointer hover:bg-gray-50">🎯 Why It Matters</summary>
-                  <p className="px-3 pb-3 text-sm text-gray-600">{card.details.whyItMatters}</p>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">🎯 Why It Matters</summary>
+                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.whyItMatters}</p>
                 </details>
               )}
             </div>
@@ -387,10 +387,10 @@ function CardModal({
           {card.card_type === 'action' && (
             <div className="space-y-3">
               {card.details?.timeLimit && (
-                <p className="text-sm text-gray-500">⏱ Time limit: {card.details.timeLimit}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">⏱ Time limit: {card.details.timeLimit}</p>
               )}
               {card.details?.expectedOutput && (
-                <p className="text-sm text-gray-600">🎯 Expected: {card.details.expectedOutput}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">🎯 Expected: {card.details.expectedOutput}</p>
               )}
               <textarea
                 className="w-full border rounded-lg p-3 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -411,8 +411,8 @@ function CardModal({
                 </div>
               )}
               {card.details.followUp && (
-                <div className="bg-gray-50 border rounded-lg p-3">
-                  <p className="text-sm text-gray-700">💭 {card.details.followUp}</p>
+                <div className="bg-gray-50 dark:bg-gray-900 border rounded-lg p-3">
+                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">💭 {card.details.followUp}</p>
                 </div>
               )}
             </div>
@@ -422,8 +422,8 @@ function CardModal({
           {card.card_type === 'power' && card.details && (
             <div className="space-y-3">
               {card.details.usageRule && (
-                <div className="bg-gray-100 rounded-lg p-3">
-                  <p className="text-sm text-gray-700">📜 Rule: {card.details.usageRule}</p>
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">📜 Rule: {card.details.usageRule}</p>
                 </div>
               )}
               {card.details.learningEffect && (

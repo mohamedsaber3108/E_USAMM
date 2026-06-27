@@ -13,10 +13,10 @@ const NotFound = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-gray-100">
       <div className="text-center px-4">
         <h1 className="text-9xl font-bold text-teal-700">404</h1>
-        <h2 className="text-3xl font-semibold text-gray-800 mt-4">
+        <h2 className="text-3xl font-semibold text-gray-800 dark:text-gray-100 mt-4">
           Page Not Found
         </h2>
-        <p className="text-gray-600 mt-2 mb-8 max-w-md mx-auto">
+        <p className="text-gray-600 dark:text-gray-300 mt-2 mb-8 max-w-md mx-auto">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="flex gap-4 justify-center flex-wrap">

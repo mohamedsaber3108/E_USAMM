@@ -57,7 +57,7 @@ function BadgeCard({ badge, isEarned, earnedAt }: { badge: Badge; isEarned: bool
       className={`relative rounded-xl border-2 p-4 transition-all duration-300 ${
         isEarned 
           ? `${style.bg} ${style.border} ${style.glow}` 
-          : 'bg-gray-50 border-gray-200 opacity-60'
+          : 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 opacity-60'
       }`}
     >
       {/* Earned indicator */}
@@ -76,7 +76,7 @@ function BadgeCard({ badge, isEarned, earnedAt }: { badge: Badge; isEarned: bool
       <h3 className={`font-semibold mb-1 ${isEarned ? style.text : 'text-gray-500'}`}>
         {badge.title}
       </h3>
-      <p className="text-sm text-gray-600 mb-2 line-clamp-2">
+      <p className="text-sm text-gray-600 dark:text-gray-300 mb-2 line-clamp-2">
         {badge.description}
       </p>
       
@@ -94,7 +94,7 @@ function BadgeCard({ badge, isEarned, earnedAt }: { badge: Badge; isEarned: bool
       
       {/* Earned date */}
       {isEarned && earnedAt && (
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
           Earned: {new Date(earnedAt).toLocaleDateString()}
         </p>
       )}
@@ -115,8 +115,8 @@ function StatsCard({ title, value, icon }: { title: string; value: number | stri
     <Card>
       <CardContent className="pt-6 text-center">
         <div className="text-3xl mb-2">{icon}</div>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
-        <p className="text-sm text-gray-500">{title}</p>
+        <p className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{value}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{title}</p>
       </CardContent>
     </Card>
   );
@@ -233,8 +233,8 @@ export default function Badges() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">🏆 Achievements</h1>
-        <p className="text-gray-600">Collect badges by completing learning milestones</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🏆 Achievements</h1>
+        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">Collect badges by completing learning milestones</p>
       </div>
       
       {/* Stats Cards */}
@@ -265,7 +265,7 @@ export default function Badges() {
       <Card className="mb-8">
         <CardContent className="pt-6">
           <div className="flex justify-between text-sm mb-2">
-            <span className="font-medium text-gray-700">Overall Progress</span>
+            <span className="font-medium text-gray-700 dark:text-gray-200 dark:text-gray-200">Overall Progress</span>
             <span className="font-bold text-teal-600">{progressPercentage}%</span>
           </div>
           <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -274,7 +274,7 @@ export default function Badges() {
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
             {earnedCount} of {totalBadges} badges earned
           </p>
         </CardContent>
@@ -292,9 +292,9 @@ export default function Badges() {
         <div className="space-y-8">
           {Object.entries(groupedBadges).map(([type, badges]) => (
             <div key={type}>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
                 {badgeTypeLabels[type] || type}
-                <span className="text-sm font-normal text-gray-500 ml-2">
+                <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
                   ({badges.filter(b => b.earned).length}/{badges.length})
                 </span>
               </h2>
@@ -328,11 +328,11 @@ export default function Badges() {
       {/* Empty State */}
       {allBadges.length === 0 && (
         <div className="text-center py-16">
-          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-4xl">🏆</span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No Badges Available</h3>
-          <p className="text-gray-600">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Badges Available</h3>
+          <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
             Start learning to earn badges!
           </p>
         </div>
@@ -341,7 +341,7 @@ export default function Badges() {
       {/* Recent Badges Section */}
       {myBadges.length > 0 && (
         <div className="mt-12">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Recently Earned</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recently Earned</h2>
           <div className="flex flex-wrap gap-3">
             {myBadges.slice(0, 5).map(userBadge => (
               <div 

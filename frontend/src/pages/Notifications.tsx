@@ -86,7 +86,7 @@ function FilterTabs({
         >
           {filter.label}
           {filter.count !== undefined && filter.count > 0 && (
-            <Badge className="ml-2 bg-white text-teal-700 text-xs">
+            <Badge className="ml-2 bg-white dark:bg-gray-800 text-teal-700 text-xs">
               {filter.count}
             </Badge>
           )}
@@ -127,7 +127,7 @@ function NotificationCard({
     <div 
       className={`relative rounded-lg border-2 p-4 transition-all duration-200 ${
         notification.is_read 
-          ? 'bg-white border-gray-200' 
+          ? 'bg-white dark:bg-gray-800 border-gray-200' 
           : `${typeColor} cursor-pointer hover:shadow-md`
       }`}
       onClick={notification.action_url ? handleClick : undefined}
@@ -256,15 +256,15 @@ function LoadingSkeleton() {
 function EmptyState({ filter }: { filter: string | null }) {
   return (
     <div className="text-center py-16">
-      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
         <span className="text-4xl">
           {filter === 'unread' ? '📭' : '🎉'}
         </span>
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
         {filter === 'unread' ? 'No Unread Notifications' : "You're All Caught Up!"}
       </h3>
-      <p className="text-gray-600">
+      <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
         {filter === 'unread' 
           ? 'You have no unread notifications.' 
           : 'You have no notifications at the moment.'}
@@ -351,7 +351,7 @@ export default function Notifications() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-16">
-          <p className="text-gray-500">Failed to load notifications. Please try again.</p>
+          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">Failed to load notifications. Please try again.</p>
         </div>
       </div>
     );
@@ -365,8 +365,8 @@ export default function Notifications() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">🔔 Notifications</h1>
-          <p className="text-gray-600">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🔔 Notifications</h1>
+          <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
             {unreadCount > 0 
               ? `You have ${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`
               : 'You are all caught up!'}
@@ -412,21 +412,21 @@ export default function Notifications() {
       
       {/* Stats Footer */}
       {notifications.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-gray-200">
+        <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 dark:border-gray-700">
           <div className="flex justify-center gap-8 text-center">
             <div>
-              <p className="text-2xl font-bold text-gray-900">{data?.data?.count || 0}</p>
-              <p className="text-sm text-gray-500">Total Notifications</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{data?.data?.count || 0}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Total Notifications</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-blue-600">{unreadCount}</p>
-              <p className="text-sm text-gray-500">Unread</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Unread</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-green-600">
                 {(data?.data?.count || 0) - unreadCount}
               </p>
-              <p className="text-sm text-gray-500">Read</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Read</p>
             </div>
           </div>
         </div>

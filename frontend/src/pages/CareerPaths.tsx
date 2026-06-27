@@ -18,7 +18,7 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
   return (
     <Link to={`/careers/${goal.slug}`} className="group block">
       <div 
-        className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full"
+        className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full"
         style={{ borderTopColor: goal.color_hex, borderTopWidth: '4px' }}
       >
         <div className="p-6">
@@ -31,10 +31,10 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
               {goal.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-gray-900 text-lg group-hover:text-teal-700 transition line-clamp-1">
+              <h3 className="font-semibold text-gray-900 dark:text-white text-lg group-hover:text-teal-700 transition line-clamp-1">
                 {goal.title}
               </h3>
-              <p className="text-sm text-gray-500 line-clamp-2 mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">
                 {goal.description}
               </p>
             </div>
@@ -45,20 +45,20 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
             <span className={`text-xs font-medium px-2.5 py-1 rounded-full border ${difficultyColors[goal.difficulty_level]}`}>
               {goal.difficulty_level}
             </span>
-            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 dark:border-gray-700">
               {goal.avg_timeline_months} months
             </span>
-            <span className={`text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 border border-gray-200 ${demandColors[goal.demand_level]}`}>
+            <span className={`text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 ${demandColors[goal.demand_level]}`}>
               {goal.demand_level} demand
             </span>
           </div>
 
           {/* Skills */}
           <div className="mb-4">
-            <p className="text-xs text-gray-500 mb-1">Key Skills:</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Key Skills:</p>
             <div className="flex flex-wrap gap-1">
               {goal.skills_required.slice(0, 4).map((skill, idx) => (
-                <span key={idx} className="text-xs bg-gray-50 text-gray-600 px-2 py-0.5 rounded">
+                <span key={idx} className="text-xs bg-gray-50 dark:bg-gray-900 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded">
                   {skill}
                 </span>
               ))}
@@ -70,7 +70,7 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
 
           {/* Salary */}
           <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-sm text-gray-500">Salary Range</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Salary Range</span>
             <span className="font-semibold text-teal-700">{goal.salary_range}</span>
           </div>
         </div>
@@ -105,8 +105,8 @@ export default function CareerPaths() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Career Paths</h1>
-        <p className="text-gray-600">Explore career opportunities and find your path to success</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Career Paths</h1>
+        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">Explore career opportunities and find your path to success</p>
       </div>
 
       {/* Filters */}
@@ -116,7 +116,7 @@ export default function CareerPaths() {
           className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
             !difficulty 
               ? 'bg-teal-600 text-white' 
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
           }`}
         >
           All
@@ -128,7 +128,7 @@ export default function CareerPaths() {
             className={`px-4 py-2 rounded-lg text-sm font-medium transition capitalize ${
               difficulty === d 
                 ? 'bg-teal-600 text-white' 
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
             }`}
           >
             {d}
@@ -137,7 +137,7 @@ export default function CareerPaths() {
       </div>
 
       {/* Results count */}
-      <p className="text-sm text-gray-500 mb-6">
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
         Showing {filteredGoals.length} career {filteredGoals.length === 1 ? 'path' : 'paths'}
       </p>
 
@@ -145,12 +145,12 @@ export default function CareerPaths() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="bg-gray-100 rounded-xl h-80 animate-pulse" />
+            <div key={i} className="bg-gray-100 dark:bg-gray-800 rounded-xl h-80 animate-pulse" />
           ))}
         </div>
       ) : filteredGoals.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-gray-500 text-lg">No career paths found</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">No career paths found</p>
           <p className="text-gray-400 text-sm mt-2">Try adjusting your filters</p>
         </div>
       ) : (
