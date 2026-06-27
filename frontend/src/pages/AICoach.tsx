@@ -1,0 +1,283 @@
+import { useState, useRef, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { aiCoachApi, ChatMessage } from '@/api';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const suggestedQuestions = [
+  "How do I get started with my learning journey?",
+  "What career path is right for me?",
+  "How can I improve my skills faster?",
+  "What courses should I take next?",
+];
+
+const contextOptions = [
+  { value: 'general', label: '💬 General' },
+  { value: 'course', label: '📚 Current Course' },
+  { value: 'career', label: '🎯 Career Goal' },
+];
+
+function formatTime(timestamp: string): string {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function TypingIndicator() {
+  return (
+    <div className="flex items-end gap-2 mb-4">
+      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+        AI
+      </div>
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
+        <div className="flex gap-1.5">
+          <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+          <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+          <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MessageBubble({ message, onCopy }: { message: ChatMessage; onCopy: (text: string) => void }) {
+  const isUser = message.role === 'user';
+  
+  return (
+    <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+        isUser 
+          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white' 
+          : 'bg-gradient-to-br from-teal-500 to-cyan-600 text-white'
+      }`}>
+        {isUser ? 'U' : 'AI'}
+      </div>
+      <div className={`group relative max-w-[75%] ${isUser ? 'items-end' : 'items-start'}`}>
+        <div
+          className={`rounded-2xl px-4 py-3 shadow-sm ${
+            isUser
+              ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-br-sm'
+              : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 rounded-bl-sm'
+          }`}
+        >
+          {isUser ? (
+            <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+          ) : (
+            <div className="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-li:my-0.5 prose-ul:my-1 dark:prose-invert">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          )}
+        </div>
+        <div className={`flex items-center gap-2 mt-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
+          <span className="text-[11px] text-gray-400">
+            {formatTime(message.timestamp)}
+          </span>
+          {!isUser && (
+            <button
+              className="text-[11px] text-gray-400 hover:text-teal-600 opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={() => onCopy(message.content)}
+            >
+              Copy
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EmptyState({ onSelectQuestion }: { onSelectQuestion: (q: string) => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-full text-center px-4 py-12">
+      <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-teal-200">
+        <span className="text-3xl">🤖</span>
+      </div>
+      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">AI Career Coach</h3>
+      <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed">
+        Your personal learning guide. Ask about courses, career paths, skill development, or get study tips.
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
+        {suggestedQuestions.map((question, index) => (
+          <button
+            key={index}
+            className="text-left px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all text-sm text-gray-700 dark:text-gray-300 hover:text-teal-700"
+            onClick={() => onSelectQuestion(question)}
+          >
+            {question}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function AICoach() {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [context, setContext] = useState('general');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('ai-coach-messages');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
+      } catch {}
+    }
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0) localStorage.setItem('ai-coach-messages', JSON.stringify(messages));
+  }, [messages]);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, isLoading]);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
+    }
+  }, [input]);
+
+  const sendMessage = async (messageText?: string) => {
+    const text = messageText || input.trim();
+    if (!text || isLoading) return;
+
+    setError(null);
+    setInput('');
+
+    const userMsg: ChatMessage = { role: 'user', content: text, timestamp: new Date().toISOString() };
+    setMessages((prev) => [...prev, userMsg]);
+    setIsLoading(true);
+
+    try {
+      const response = await aiCoachApi.sendMessage({
+        message: text,
+        history: messages.slice(-5),
+        context: context === 'general' ? {} : context === 'course' ? { course_id: undefined } : { career_goal_id: undefined },
+      });
+
+      const aiMsg: ChatMessage = { role: 'assistant', content: response.data.response, timestamp: new Date().toISOString() };
+      setMessages((prev) => [...prev, aiMsg]);
+    } catch (err: any) {
+      const aiMsg: ChatMessage = {
+        role: 'assistant',
+        content: "I'm having trouble connecting right now. Please try again in a moment.",
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  };
+
+  const handleCopy = (text: string) => { navigator.clipboard.writeText(text); };
+
+  const handleNewChat = () => { setMessages([]); localStorage.removeItem('ai-coach-messages'); };
+
+  return (
+    <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10">
+      {/* Header */}
+      <div className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-md shadow-teal-100">
+            <span className="text-xl">🤖</span>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-gray-900 dark:text-white">AI Career Coach</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Powered by AI • Always here to help</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Select value={context} onValueChange={setContext}>
+            <SelectTrigger className="w-[140px] h-9 text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {contextOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {messages.length > 0 && (
+            <Button variant="outline" size="sm" onClick={handleNewChat} className="h-9">
+              New Chat
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4" ref={scrollRef}>
+        {messages.length === 0 ? (
+          <EmptyState onSelectQuestion={(q) => sendMessage(q)} />
+        ) : (
+          <div className="max-w-3xl mx-auto">
+            {messages.map((message, index) => (
+              <MessageBubble key={index} message={message} onCopy={handleCopy} />
+            ))}
+            {isLoading && <TypingIndicator />}
+          </div>
+        )}
+      </div>
+
+      {/* Input */}
+      <div className="bg-white dark:bg-gray-800 border-t dark:border-gray-700 px-4 sm:px-6 py-3 shrink-0">
+        <div className="max-w-3xl mx-auto flex gap-2 items-end">
+          <div className="flex-1 relative">
+            <Textarea
+              ref={textareaRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value.slice(0, 500))}
+              onKeyDown={handleKeyDown}
+              placeholder="Type your message..."
+              className="min-h-[44px] max-h-[120px] resize-none pr-14 rounded-xl border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-teal-400 focus:ring-teal-400"
+              disabled={isLoading}
+              rows={1}
+            />
+            <span className="absolute bottom-2.5 right-3 text-[11px] text-gray-300">
+              {input.length}/500
+            </span>
+          </div>
+          <Button
+            onClick={() => sendMessage()}
+            disabled={!input.trim() || isLoading}
+            size="icon"
+            className="h-11 w-11 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 shadow-md shadow-teal-100 shrink-0"
+          >
+            {isLoading ? (
+              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
+              </svg>
+            )}
+          </Button>
+        </div>
+        <p className="text-[11px] text-gray-400 mt-1.5 text-center max-w-3xl mx-auto">
+          Enter to send • Shift+Enter for new line
+        </p>
+      </div>
+    </div>
+  );
+}

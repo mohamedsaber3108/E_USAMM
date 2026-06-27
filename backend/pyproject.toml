@@ -26,6 +26,7 @@ dependencies = [
     "djangorestframework-simplejwt==5.5.0",
     "drf-spectacular==0.28.0",
     "faker==37.3.0",
+    "gunicorn>=23.0.0",
     "pillow==11.1.0",
     "python-dotenv==1.1.0",
     "redis>=6.4.0",
@@ -33,8 +34,17 @@ dependencies = [
     "ruff>=0.14.0",
     "sib-api-v3-sdk>=7.6.0",
     "whitenoise==6.9.0",
+    "django-ratelimit>=4.1.0",
+    "anthropic>=0.40.0",
+    "psycopg2-binary>=2.9.9",
+    "boto3>=1.34.0",
+    "django-storages>=1.14.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+    "google-api-python-client>=2.0.0",
+    "qrcode>=7.4",
+    "reportlab>=4.0.0",
 ]
-
 [project.optional-dependencies]
 dev = [
     "django-extensions==3.2.3",

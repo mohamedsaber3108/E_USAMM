@@ -19,7 +19,6 @@ from django.utils.translation import gettext_lazy as _
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 
-
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -29,7 +28,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-SECRET_KEY = os.getenv("SECRET_KEY", default="secret_key")
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY must be set in environment")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@yumitoys.com")
 
 
@@ -60,23 +61,28 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "django_crontab",
     "import_export",
-    "anymail",
     "solo",
     "django_rq",
+    "django_ratelimit",  # Rate limiting
     # local apps
     "api.users",
-    'api.core',
-    'api.courses',
+    "api.core",
+    "api.courses",
+    # NEW APPS - Phase 1
+    "api.careers",
+    "api.gamification",
+    "api.ai_coach",
+    "api.notifications",
+    "api.analytics",
 ]
 
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "dj_rest_auth.jwt_auth.JWTCookieAuthentication",
+        "api.core.authentication.SafeJWTCookieAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.IsAuthenticated",
-        "rest_framework.permissions.DjangoModelPermissions",
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "api.core.utils.CustomPagination",
@@ -149,6 +155,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    # Custom middleware
+    "middleware.rate_limit_middleware.RateLimitMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -174,12 +182,25 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Use PostgreSQL if configured in .env, otherwise fall back to SQLite
+if os.getenv("POSTGRES_DB"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB"),
+            "USER": os.getenv("POSTGRES_USER"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+            "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -246,14 +267,7 @@ STATICFILES_DIRS = [
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Crontab settings
-CRONJOBS = [
-    ("0 * * * *", "api.discounts.cron.deactivate_expired_discounts"),
-]
-
-ANYMAIL = {
-    "BREVO_API_KEY": os.getenv("BREVO_API_KEY"),
-    "BREVO_SENDER": os.getenv("DEFAULT_FROM_EMAIL", "donotreply@yourdomain.com"),
-}
+CRONJOBS = []
 
 UNFOLD = {
     "SITE_TITLE": "E-USAM Admin",
@@ -330,7 +344,9 @@ UNFOLD = {
                         "title": _("All Courses"),
                         "icon": "school",
                         "link": reverse_lazy("admin:courses_course_changelist"),
-                        "permission": lambda request: request.user.has_perm("courses.view_course"),
+                        "permission": lambda request: request.user.has_perm(
+                            "courses.view_course"
+                        ),
                     },
                     {
                         "title": _("Categories"),
@@ -345,7 +361,9 @@ UNFOLD = {
                     {
                         "title": _("Enrollments"),
                         "icon": "how_to_reg",
-                        "link": reverse_lazy("admin:courses_courseenrollment_changelist"),
+                        "link": reverse_lazy(
+                            "admin:courses_courseenrollment_changelist"
+                        ),
                     },
                     {
                         "title": _("Reviews & Ratings"),
@@ -368,10 +386,13 @@ UNFOLD = {
                         "title": _("Users"),
                         "icon": "people",
                         "link": reverse_lazy("admin:users_user_changelist"),
-                        "permission": lambda request: request.user.has_perm("users.view_user"),
+                        "permission": lambda request: request.user.has_perm(
+                            "users.view_user"
+                        ),
                     },
                 ],
-            }, {
+            },
+            {
                 "title": _("Groups"),
                 "separator": True,
                 "collapsible": True,
@@ -383,9 +404,16 @@ UNFOLD = {
                         "permission": lambda request: request.user.is_superuser,
                     },
                 ],
-            }
+            },
         ],
     },
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/1"),
+    }
 }
 
 RQ_QUEUES = {
@@ -396,3 +424,50 @@ RQ_QUEUES = {
 }
 
 RQ_SHOW_ADMIN_LINK = True
+
+# Rate Limiting Configuration
+RATELIMIT_ENABLE = True
+RATELIMIT_USE_CACHE = "default"
+RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
+
+# Email Configuration - Gmail OAuth2
+EMAIL_BACKEND = "services.email_service.GmailOAuth2Backend"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "career@usamif.com")
+GMAIL_CLIENT_SECRETS_FILE = os.getenv(
+    "GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json"
+)
+GMAIL_SENDER_EMAIL = os.getenv("GMAIL_SENDER_EMAIL", "career@usamif.com")
+
+# CORS Configuration - Environment-specific settings are in dev.py and production.py
+# Only define common CORS headers here
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "dnt",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
+
+CORS_ALLOW_METHODS = [
+    "DELETE",
+    "GET",
+    "OPTIONS",
+    "PATCH",
+    "POST",
+    "PUT",
+]
+
+# Session cookie settings for cross-origin
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "True") == "True"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
+
+# CSRF settings
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "True") == "True"
+CSRF_COOKIE_HTTPONLY = False  # JavaScript needs to read this
+CSRF_COOKIE_SAMESITE = os.getenv("CSRF_COOKIE_SAMESITE", "Lax")
+# CSRF_TRUSTED_ORIGINS is defined in dev.py and production.py

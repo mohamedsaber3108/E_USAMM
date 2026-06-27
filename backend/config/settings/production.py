@@ -1,0 +1,177 @@
+"""
+Production settings for E-USAM platform.
+These settings override base.py for secure production deployment.
+"""
+
+import os
+import secrets
+from .base import *
+
+# SECURITY SETTINGS
+# =================
+
+
+# Generate a strong SECRET_KEY if not provided
+def get_secret_key():
+    """Generate a secure secret key for production."""
+    return os.environ.get("SECRET_KEY") or secrets.token_urlsafe(50)
+
+
+SECRET_KEY = get_secret_key()
+
+# DEBUG must be False in production
+DEBUG = False
+
+# Allowed hosts - must be explicitly set in production
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "eusam.com,www.eusam.com").split(",")
+
+# HTTPS/SSL Settings
+# ==================
+if os.environ.get("SECURE_SSL_REDIRECT", "True") == "True":
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# HSTS Settings (HTTP Strict Transport Security)
+# ===============================================
+SECURE_HSTS_SECONDS = 31536000  # 1 year
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
+# Cookie Security
+# ================
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# JWT Cookie Security
+# ===================
+SIMPLE_JWT.update(
+    {
+        "AUTH_COOKIE_SECURE": True,
+        "AUTH_COOKIE_HTTP_ONLY": True,
+        "AUTH_COOKIE_SAMESITE": "Lax",
+    }
+)
+
+REST_AUTH.update(
+    {
+        "JWT_AUTH_SECURE": True,
+        "JWT_AUTH_HTTP_ONLY": True,
+        "JWT_AUTH_SAMESITE": "Lax",
+    }
+)
+
+# CORS Settings - Strict in production
+# =====================================
+# CORS origins are loaded from environment variable for security
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = os.environ.get(
+    "CORS_ALLOWED_ORIGINS", "https://eusam.com,https://www.eusam.com"
+).split(",")
+
+# CSRF Trusted Origins - Must match CORS origins
+# ===============================================
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    "CORS_ALLOWED_ORIGINS", "https://eusam.com,https://www.eusam.com"
+).split(",")
+
+# Security Headers
+# ================
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_BROWSER_XSS_FILTER = True
+X_FRAME_OPTIONS = "DENY"
+
+# Remove development apps
+# =======================
+INSTALLED_APPS = [
+    app
+    for app in INSTALLED_APPS
+    if app
+    not in [
+        "django_extensions",
+        "silk",
+        "debug_toolbar",
+    ]
+]
+
+# Remove development middleware
+# ==============================
+MIDDLEWARE = [
+    m
+    for m in MIDDLEWARE
+    if m
+    not in [
+        "silk.middleware.SilkyMiddleware",
+        "debug_toolbar.middleware.DebugToolbarMiddleware",
+    ]
+]
+
+# Email settings for production - Gmail OAuth2
+# =============================================
+EMAIL_BACKEND = "services.email_service.GmailOAuth2Backend"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "career@usamif.com")
+GMAIL_CLIENT_SECRETS_FILE = os.environ.get("GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json")
+GMAIL_SENDER_EMAIL = os.environ.get("GMAIL_SENDER_EMAIL", "career@usamif.com")
+
+# Throttling for production
+# =========================
+REST_FRAMEWORK.update(
+    {
+        "DEFAULT_THROTTLE_CLASSES": [
+            "rest_framework.throttling.AnonRateThrottle",
+            "rest_framework.throttling.UserRateThrottle",
+        ],
+        "DEFAULT_THROTTLE_RATES": {
+            "anon": "100/day",
+            "user": "1000/day",
+            "forget_password": "5/hour",
+        },
+    }
+)
+
+# Logging configuration for production
+# ====================================
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "django.security": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}
+
+# Database - PostgreSQL for production
+# =====================================
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("POSTGRES_DB", "eusam_db"),
+        "USER": os.environ.get("POSTGRES_USER", "eusam_user"),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "changeme123"),
+        "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+    }
+}

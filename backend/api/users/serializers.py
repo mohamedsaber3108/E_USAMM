@@ -60,7 +60,6 @@ class CustomRegisterSerializer(RegisterSerializer):
         return user
 
 
-
 class ForgetPasswordSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
@@ -88,27 +87,30 @@ class ConfirmPasswordResetSerializer(serializers.Serializer):
     new_password2 = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
-        new_password1 = attrs.get('new_password1')
-        new_password2 = attrs.get('new_password2')
+        new_password1 = attrs.get("new_password1")
+        new_password2 = attrs.get("new_password2")
 
         if new_password1 != new_password2:
-            raise serializers.ValidationError({"new_password2": _("The two password fields didn't match.")})
+            raise serializers.ValidationError(
+                {"new_password2": _("The two password fields didn't match.")}
+            )
         user = User.objects.get_user_from_reset_link(
-            uid=attrs.get('uid'),
-            token=attrs.get('token')
+            uid=attrs.get("uid"), token=attrs.get("token")
         )
         if user is None:
-            raise serializers.ValidationError(_("The reset link is invalid or has expired."))
+            raise serializers.ValidationError(
+                _("The reset link is invalid or has expired.")
+            )
         try:
             password_validation.validate_password(password=new_password1, user=user)
         except DjangoValidationError as e:
-            raise serializers.ValidationError({'new_password1': list(e.messages)})
-        attrs['user'] = user
+            raise serializers.ValidationError({"new_password1": list(e.messages)})
+        attrs["user"] = user
         return attrs
 
     def save(self):
-        user = self.validated_data['user']
-        new_password = self.validated_data['new_password1']
+        user = self.validated_data["user"]
+        new_password = self.validated_data["new_password1"]
         user.set_password(new_password)
         user.save()
         return user

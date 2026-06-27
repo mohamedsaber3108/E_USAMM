@@ -8,6 +8,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.utils.html import strip_tags
 from api.core.tasks import send_email_in_background
 
+
 class UserOperationsMixin:
     token_generator = PasswordResetTokenGenerator()
 
@@ -15,13 +16,19 @@ class UserOperationsMixin:
         uid = urlsafe_base64_encode(force_bytes(self.pk))
         token = self.token_generator.make_token(self)
 
-        base = (base_url or os.getenv("FRONTEND_URL") or getattr(settings, "FRONTEND_URL", "")).strip()
+        base = (
+            base_url
+            or os.getenv("FRONTEND_URL")
+            or getattr(settings, "FRONTEND_URL", "")
+        ).strip()
         if not base.startswith(("http://", "https://")):
             site_url = getattr(settings, "SITE_URL", "")
             if site_url.startswith(("http://", "https://")):
                 base = site_url
             else:
-                raise ImproperlyConfigured("Set FRONTEND_URL (e.g., https://yumi.store) or pass base_url to send_password_reset_link().")
+                raise ImproperlyConfigured(
+                    "Set FRONTEND_URL (e.g., https://yumi.store) or pass base_url to send_password_reset_link()."
+                )
 
         reset_link = f"{base.rstrip('/')}/reset-password/{uid}/{token}/"
 
@@ -31,6 +38,10 @@ class UserOperationsMixin:
         plain_body = strip_tags(html_body)
 
         send_email_in_background.delay(
-            subject, html_body, [self.email], getattr(settings, "DEFAULT_FROM_EMAIL", None), plain_body
+            subject,
+            html_body,
+            [self.email],
+            getattr(settings, "DEFAULT_FROM_EMAIL", None),
+            plain_body,
         )
         return True

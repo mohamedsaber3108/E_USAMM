@@ -2,25 +2,76 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { AnimatePresence } from "framer-motion";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
-const queryClient = new QueryClient();
+// Lazy load pages for better performance
+const Landing = lazy(() => import("./pages/Landing"));
+const CourseCatalog = lazy(() => import("./pages/CourseCatalog"));
+const CourseDetail = lazy(() => import("./pages/CourseDetail"));
+const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
+const MyLearning = lazy(() => import("./pages/MyLearning"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const CareerPaths = lazy(() => import("./pages/CareerPaths"));
+const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
+const MyCareerPath = lazy(() => import("./pages/MyCareerPath"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Badges = lazy(() => import("./pages/Badges"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const AICoach = lazy(() => import("./pages/AICoach"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      retry: 2,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Navbar />
+            <main className="min-h-screen">
+              <Suspense fallback={<LoadingSpinner />}>
+                <Routes>
+                  <Route path="/" element={<Landing />} />
+                  <Route path="/courses" element={<CourseCatalog />} />
+                  <Route path="/courses/:slug" element={<CourseDetail />} />
+                  <Route path="/player/:slug" element={<CoursePlayer />} />
+                  <Route path="/my-learning" element={<MyLearning />} />
+                  <Route path="/careers" element={<CareerPaths />} />
+                  <Route path="/careers/:slug" element={<RoadmapDetail />} />
+                  <Route path="/my-path" element={<MyCareerPath />} />
+                  <Route path="/leaderboard" element={<Leaderboard />} />
+                  <Route path="/badges" element={<Badges />} />
+                  <Route path="/notifications" element={<Notifications />} />
+                  <Route path="/ai-coach" element={<AICoach />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </main>
+            <Footer />
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

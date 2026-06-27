@@ -1,17 +1,28 @@
 from django.contrib import admin
 from django.urls import path, include
+from django.http import JsonResponse
 from drf_spectacular.views import SpectacularSwaggerView, SpectacularAPIView
 from django.contrib.admin.views.decorators import staff_member_required
 import os
 
+# Import the comprehensive health check view
+from api.core.views import health_check
+
 urlpatterns = [
+    path("api/v1/health/", health_check, name="health-check"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
     # auth and user endpoints
     path("api/v1/auth/", include("api.users.urls")),
     path("api/v1/auth/register/", include("dj_rest_auth.registration.urls")),
-    # products and orders endpoints
-
+    # course endpoints
+    path("api/v1/", include("api.courses.urls")),
+    # new app endpoints - Phase 1
+    path("api/v1/careers/", include("api.careers.urls")),
+    path("api/v1/gamification/", include("api.gamification.urls")),
+    path("api/v1/ai-coach/", include("api.ai_coach.urls")),
+    path("api/v1/notifications/", include("api.notifications.urls")),
+    path("api/v1/analytics/", include("api.analytics.urls")),
 ]
 
 # Protected endpoints - only accessible by Django admin users

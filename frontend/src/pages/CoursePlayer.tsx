@@ -1,0 +1,463 @@
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { coursesApi, cardsApi, CardType, CourseContent } from '@/api';
+import { useAuth } from '@/contexts/AuthContext';
+import { useState, useMemo, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import Confetti from 'react-confetti';
+
+const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
+  knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
+  quiz: { bg: 'from-blue-500 to-blue-600', text: 'text-white', border: 'border-blue-400' },
+  action: { bg: 'from-emerald-500 to-emerald-600', text: 'text-white', border: 'border-emerald-400' },
+  discussion: { bg: 'from-amber-400 to-amber-500', text: 'text-gray-900', border: 'border-amber-400' },
+  power: { bg: 'from-gray-800 to-gray-900', text: 'text-white', border: 'border-gray-600' },
+};
+
+type FilterType = 'all' | 'knowledge' | 'quiz' | 'action' | 'discussion' | 'power';
+
+export default function CoursePlayer() {
+  const { slug } = useParams<{ slug: string }>();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const [filter, setFilter] = useState<FilterType>('all');
+  const [expandedCard, setExpandedCard] = useState<CardType | null>(null);
+  const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
+  const [actionText, setActionText] = useState('');
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['course-content', slug],
+    queryFn: () => coursesApi.fetchContent(slug!),
+    enabled: !!slug && isAuthenticated,
+  });
+
+  const revealMutation = useMutation({
+    mutationFn: (cardId: number) => cardsApi.reveal(cardId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['course-content', slug] }),
+  });
+
+  const completeMutation = useMutation({
+    mutationFn: ({ cardId, answer }: { cardId: number; answer: any }) =>
+      cardsApi.complete(cardId, answer),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['course-content', slug] }),
+  });
+
+  const content: CourseContent | undefined = data?.data;
+  const enrollment = content?.enrollment;
+
+  // Detect course completion
+  useEffect(() => {
+    if (enrollment && enrollment.progress_percentage >= 100 && enrollment.status === 'completed') {
+      setShowConfetti(true);
+      setShowCompletionModal(true);
+      setTimeout(() => setShowConfetti(false), 8000);
+    }
+  }, [enrollment?.status]);
+
+  const filteredCards = useMemo(() => {
+    if (!content?.cards) return [];
+    if (filter === 'all') return content.cards;
+    return content.cards.filter(c => c.card_type === filter);
+  }, [content?.cards, filter]);
+
+  if (!isAuthenticated && !isLoading) {
+    return <Navigate to={`/login?redirect=/player/${slug}`} replace />;
+  }
+
+  if (isLoading || isAuthLoading) return (
+    <div className="container mx-auto px-4 py-12">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} className="aspect-[2.5/3.5] bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+        ))}
+      </div>
+    </div>
+  );
+
+  if (error || !content) return (
+    <div className="container mx-auto px-4 py-16 text-center">
+      <p className="text-gray-500 dark:text-gray-400 text-lg">
+        {(error as any)?.response?.status === 403
+          ? 'You need to enroll first.'
+          : 'Failed to load course content.'}
+      </p>
+      <Button className="mt-4" onClick={() => navigate(`/courses/${slug}`)}>Go to Course Page</Button>
+    </div>
+  );
+
+  const progress = enrollment
+    ? { pct: enrollment.progress_percentage, revealed: enrollment.cards_revealed, total: content.total_cards, points: enrollment.points_earned, totalPoints: content.total_points }
+    : { pct: 0, revealed: 0, total: content.total_cards, points: 0, totalPoints: content.total_points };
+
+  const handleCardClick = (card: CardType) => {
+    if (!card.is_revealed) {
+      revealMutation.mutate(card.id);
+    }
+    setExpandedCard(card);
+    setQuizAnswer(null);
+    setActionText('');
+  };
+
+  const handleComplete = () => {
+    if (!expandedCard) return;
+    const answer = expandedCard.card_type === 'quiz' ? quizAnswer : actionText || 'completed';
+    completeMutation.mutate(
+      { cardId: expandedCard.id, answer },
+      {
+        onSuccess: (res) => {
+          // Update local expanded card state
+          setExpandedCard(prev => prev ? {
+            ...prev,
+            is_completed: true,
+            is_correct: res.data.is_correct ?? null,
+            user_answer: answer,
+          } : null);
+        }
+      }
+    );
+  };
+
+  const filters: { key: FilterType; label: string; color: string }[] = [
+    { key: 'all', label: 'All', color: 'bg-gray-600' },
+    { key: 'knowledge', label: 'Knowledge', color: 'bg-red-500' },
+    { key: 'quiz', label: 'Quiz', color: 'bg-blue-500' },
+    { key: 'action', label: 'Action', color: 'bg-emerald-500' },
+    { key: 'discussion', label: 'Discussion', color: 'bg-amber-400' },
+    { key: 'power', label: 'Power', color: 'bg-gray-800' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">
+      {/* Top bar */}
+      <div className="bg-white dark:bg-gray-800 border-b sticky top-16 z-40">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-bold text-gray-900 dark:text-white line-clamp-1">{content.title}</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
+                {progress.revealed}/{progress.total} cards · {progress.points}/{progress.totalPoints} pts
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              {/* Circular progress */}
+              <div className="relative w-12 h-12">
+                <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="16" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
+                  <circle
+                    cx="18" cy="18" r="16" fill="none"
+                    stroke={progress.pct >= 100 ? '#10b981' : progress.pct >= 70 ? '#f59e0b' : '#3b82f6'}
+                    strokeWidth="2.5"
+                    strokeDasharray={`${progress.pct} 100`}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold">
+                  {Math.round(progress.pct)}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Filters */}
+          <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
+            {filters.map(f => (
+              <button
+                key={f.key}
+                onClick={() => setFilter(f.key)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
+                  filter === f.key
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-white dark:bg-gray-800 border text-gray-600 dark:text-gray-300 hover:bg-gray-50'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${f.color}`} />
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Card grid */}
+      <div className="container mx-auto px-4 py-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          {filteredCards.map(card => (
+            <GameCard
+              key={card.id}
+              card={card}
+              onClick={() => handleCardClick(card)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Card modal */}
+      {expandedCard && (
+        <CardModal
+          card={expandedCard}
+          onClose={() => setExpandedCard(null)}
+          quizAnswer={quizAnswer}
+          setQuizAnswer={setQuizAnswer}
+          actionText={actionText}
+          setActionText={setActionText}
+          onComplete={handleComplete}
+          isCompleting={completeMutation.isPending}
+          completionResult={completeMutation.data?.data}
+        />
+      )}
+
+      {/* Confetti */}
+      {showConfetti && <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={500} />}
+
+      {/* Completion modal */}
+      {showCompletionModal && enrollment && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCompletionModal(false)} />
+          <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+            <div className="text-6xl mb-4">🎉</div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Course Completed!</h2>
+            <p className="text-gray-600 dark:text-gray-300 mb-6">
+              Congratulations! You've completed all {content?.total_cards} cards and earned {enrollment.points_earned} points!
+            </p>
+            <div className="flex gap-3 justify-center">
+              <Button onClick={() => { setShowCompletionModal(false); navigate(`/courses/${slug}`); }}>
+                Review Course
+              </Button>
+              <Button variant="outline" onClick={() => { setShowCompletionModal(false); navigate('/courses'); }}>
+                Browse More
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
+  const colors = cardTypeColors[card.card_type];
+  const isRevealed = card.is_revealed;
+
+  return (
+    <div
+      onClick={onClick}
+      className="cursor-pointer group"
+      style={{ perspective: '1000px' }}
+    >
+      <div
+        className={`aspect-[2.5/3.5] relative transition-transform duration-500 rounded-xl`}
+        style={{
+          transformStyle: 'preserve3d',
+          transform: isRevealed ? 'rotateY(180deg)' : 'rotateY(0deg)',
+        }}
+      >
+        {/* Back face (unrevealed) */}
+        <div
+          className="absolute inset-0 rounded-xl bg-gradient-to-b from-teal-700 to-teal-900 flex items-center justify-center border-2 border-teal-600 shadow-md group-hover:shadow-lg transition-shadow"
+          style={{ backfaceVisibility: 'hidden' }}
+        >
+          <div className="text-center">
+            <div className="text-3xl text-white/30 font-bold mb-1">U</div>
+            <div className="text-white/40 text-xs">🔒 Click to reveal</div>
+          </div>
+        </div>
+
+        {/* Front face (revealed) */}
+        <div
+          className={`absolute inset-0 rounded-xl bg-gradient-to-b ${colors.bg} ${colors.text} p-3 flex flex-col shadow-md group-hover:shadow-lg group-hover:scale-105 transition-all`}
+          style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+        >
+          <div className="flex justify-between items-start text-xs opacity-80 mb-2">
+            <span className="uppercase font-bold tracking-wider">{card.card_type}</span>
+            <span className="font-bold">{card.points}pts</span>
+          </div>
+          <div className="flex-1 flex items-center">
+            <h3 className="text-sm font-semibold leading-tight line-clamp-3">{card.title}</h3>
+          </div>
+          <div className="flex justify-between items-center text-xs opacity-70 mt-2">
+            <span>Click to expand</span>
+            {card.is_completed && <span>✓</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CardModal({
+  card, onClose, quizAnswer, setQuizAnswer, actionText, setActionText,
+  onComplete, isCompleting, completionResult,
+}: {
+  card: CardType;
+  onClose: () => void;
+  quizAnswer: number | null;
+  setQuizAnswer: (v: number | null) => void;
+  actionText: string;
+  setActionText: (v: string) => void;
+  onComplete: () => void;
+  isCompleting: boolean;
+  completionResult?: any;
+}) {
+  const colors = cardTypeColors[card.card_type];
+  const isCompleted = card.is_completed || !!completionResult;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div
+        className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className={`bg-gradient-to-r ${colors.bg} ${colors.text} rounded-t-2xl p-6`}>
+          <button onClick={onClose} className="absolute top-4 right-4 text-white/70 hover:text-white text-xl">✕</button>
+          <span className="text-xs uppercase font-bold tracking-wider opacity-80">{card.card_type}</span>
+          <h2 className="text-xl font-bold mt-1">{card.title}</h2>
+          <span className="text-sm opacity-80">{card.points} points</span>
+        </div>
+
+        <div className="p-6 space-y-4">
+          <p className="text-gray-800 dark:text-gray-100 leading-relaxed">{card.content}</p>
+
+          {/* Knowledge card details */}
+          {card.card_type === 'knowledge' && card.details && (
+            <div className="space-y-3">
+              {card.details.explanation && (
+                <details className="border rounded-lg" open>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">💡 Explanation</summary>
+                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.explanation}</p>
+                </details>
+              )}
+              {card.details.example && (
+                <details className="border rounded-lg">
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">📝 Example</summary>
+                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.example}</p>
+                </details>
+              )}
+              {card.details.whyItMatters && (
+                <details className="border rounded-lg">
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">🎯 Why It Matters</summary>
+                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.whyItMatters}</p>
+                </details>
+              )}
+            </div>
+          )}
+
+          {/* Quiz card */}
+          {card.card_type === 'quiz' && card.details?.options && (
+            <div className="space-y-2">
+              {card.details.options.map((opt: string, i: number) => {
+                const isSelected = quizAnswer === i;
+                const showResult = isCompleted;
+                const isCorrect = i === card.details?.correctAnswer;
+                let optClass = 'border rounded-lg p-3 cursor-pointer transition';
+                if (showResult && isCorrect) optClass += ' bg-green-50 border-green-500';
+                else if (showResult && isSelected && !isCorrect) optClass += ' bg-red-50 border-red-500';
+                else if (isSelected) optClass += ' bg-blue-50 border-blue-500';
+                else optClass += ' hover:bg-gray-50';
+
+                return (
+                  <div
+                    key={i}
+                    className={optClass}
+                    onClick={() => !isCompleted && setQuizAnswer(i)}
+                  >
+                    <span className="text-sm">{opt}</span>
+                  </div>
+                );
+              })}
+              {isCompleted && card.details.explanation && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
+                  <p className="text-sm text-blue-800">💡 {card.details.explanation}</p>
+                </div>
+              )}
+              {completionResult && (
+                <div className={`text-center p-3 rounded-lg font-medium ${completionResult.is_correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                  {completionResult.is_correct ? '✅ Correct!' : '❌ Incorrect'} — {completionResult.points_awarded} pts
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Action card */}
+          {card.card_type === 'action' && (
+            <div className="space-y-3">
+              {card.details?.timeLimit && (
+                <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">⏱ Time limit: {card.details.timeLimit}</p>
+              )}
+              {card.details?.expectedOutput && (
+                <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">🎯 Expected: {card.details.expectedOutput}</p>
+              )}
+              <textarea
+                className="w-full border rounded-lg p-3 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="Write your response here..."
+                value={actionText}
+                onChange={e => setActionText(e.target.value)}
+                disabled={isCompleted}
+              />
+            </div>
+          )}
+
+          {/* Discussion card */}
+          {card.card_type === 'discussion' && card.details && (
+            <div className="space-y-3">
+              {card.details.discussionGoal && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                  <p className="text-sm text-amber-800">🎯 Goal: {card.details.discussionGoal}</p>
+                </div>
+              )}
+              {card.details.followUp && (
+                <div className="bg-gray-50 dark:bg-gray-900 border rounded-lg p-3">
+                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">💭 {card.details.followUp}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Power card */}
+          {card.card_type === 'power' && card.details && (
+            <div className="space-y-3">
+              {card.details.usageRule && (
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">📜 Rule: {card.details.usageRule}</p>
+                </div>
+              )}
+              {card.details.learningEffect && (
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                  <p className="text-sm text-purple-800">🧠 {card.details.learningEffect}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Action buttons */}
+          <div className="flex gap-3 pt-2">
+            {!isCompleted && (card.card_type === 'quiz' || card.card_type === 'action') && (
+              <Button
+                className="bg-teal-700 hover:bg-teal-800"
+                onClick={onComplete}
+                disabled={isCompleting || (card.card_type === 'quiz' && quizAnswer === null) || (card.card_type === 'action' && !actionText.trim())}
+              >
+                {isCompleting ? 'Submitting...' : 'Submit'}
+              </Button>
+            )}
+            {!isCompleted && (card.card_type === 'discussion' || card.card_type === 'knowledge' || card.card_type === 'power') && (
+              <Button
+                className="bg-teal-700 hover:bg-teal-800"
+                onClick={onComplete}
+                disabled={isCompleting}
+              >
+                {isCompleting ? 'Completing...' : card.card_type === 'knowledge' ? 'Got it!' : 'Mark Complete'}
+              </Button>
+            )}
+            <Button variant="outline" onClick={onClose}>Close</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

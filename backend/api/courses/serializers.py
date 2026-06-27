@@ -1,0 +1,485 @@
+from rest_framework import serializers
+from .models import (
+    Course,
+    CourseCategory,
+    Card,
+    CourseEnrollment,
+    CardProgress,
+    CourseReview,
+    CourseMedia,
+    Certificate,
+    CertificateTemplate,
+    Domain,
+)
+
+
+class CourseCategorySerializer(serializers.ModelSerializer):
+    subcategories = serializers.SerializerMethodField()
+    course_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseCategory
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "parent",
+            "description",
+            "icon",
+            "order",
+            "subcategories",
+            "course_count",
+        ]
+
+    def get_subcategories(self, obj):
+        children = obj.subcategories.filter(is_active=True)
+        return CourseCategorySerializer(children, many=True).data
+
+    def get_course_count(self, obj):
+        return obj.courses.filter(status="published").count()
+
+
+class CardSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Card
+        fields = [
+            "id",
+            "card_id",
+            "card_type",
+            "title",
+            "content",
+            "details",
+            "points",
+            "order",
+            "is_preview",
+        ]
+
+
+class CardWithProgressSerializer(serializers.ModelSerializer):
+    is_revealed = serializers.SerializerMethodField()
+    is_completed = serializers.SerializerMethodField()
+    user_answer = serializers.SerializerMethodField()
+    is_correct = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Card
+        fields = [
+            "id",
+            "card_id",
+            "card_type",
+            "title",
+            "content",
+            "details",
+            "points",
+            "order",
+            "is_preview",
+            "is_revealed",
+            "is_completed",
+            "user_answer",
+            "is_correct",
+        ]
+
+    def _get_progress(self, obj):
+        enrollment = self.context.get("enrollment")
+        if not enrollment:
+            return None
+        try:
+            return obj.progress_records.get(enrollment=enrollment)
+        except CardProgress.DoesNotExist:
+            return None
+
+    def get_is_revealed(self, obj):
+        p = self._get_progress(obj)
+        return p.is_revealed if p else False
+
+    def get_is_completed(self, obj):
+        p = self._get_progress(obj)
+        return p.is_completed if p else False
+
+    def get_user_answer(self, obj):
+        p = self._get_progress(obj)
+        return p.user_answer if p else None
+
+    def get_is_correct(self, obj):
+        p = self._get_progress(obj)
+        return p.is_correct if p else None
+
+
+class CourseListSerializer(serializers.ModelSerializer):
+    category_name = serializers.CharField(source="category.name", read_only=True)
+    instructor_name = serializers.SerializerMethodField()
+    is_enrolled = serializers.SerializerMethodField()
+    user_progress = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = [
+            "id",
+            "title",
+            "slug",
+            "subtitle",
+            "thumbnail",
+            "category",
+            "category_name",
+            "difficulty",
+            "pricing_type",
+            "price",
+            "duration_hours",
+            "total_cards",
+            "total_points",
+            "enrollment_count",
+            "average_rating",
+            "is_featured",
+            "instructor_name",
+            "is_enrolled",
+            "user_progress",
+            "learning_outcomes",
+        ]
+
+    def get_instructor_name(self, obj):
+        return (
+            f"{obj.instructor.first_name} {obj.instructor.last_name}".strip()
+            or obj.instructor.email
+        )
+
+    def get_is_enrolled(self, obj):
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            return obj.enrollments.filter(user=request.user).exists()
+        return False
+
+    def get_user_progress(self, obj):
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            enrollment = obj.enrollments.filter(user=request.user).first()
+            if enrollment:
+                return {
+                    "progress_percentage": float(enrollment.progress_percentage),
+                    "cards_revealed": enrollment.cards_revealed,
+                    "points_earned": enrollment.points_earned,
+                    "status": enrollment.status,
+                }
+        return None
+
+
+class CourseDetailSerializer(CourseListSerializer):
+    category = CourseCategorySerializer(read_only=True)
+    card_breakdown = serializers.SerializerMethodField()
+    reviews_summary = serializers.SerializerMethodField()
+    preview_cards = serializers.SerializerMethodField()
+
+    class Meta(CourseListSerializer.Meta):
+        fields = CourseListSerializer.Meta.fields + [
+            "description",
+            "cover_image",
+            "age_group",
+            "language",
+            "prerequisites",
+            "instructor_bio",
+            "published_at",
+            "card_breakdown",
+            "reviews_summary",
+            "preview_cards",
+        ]
+
+    def get_card_breakdown(self, obj):
+        cards = obj.cards.filter(is_active=True)
+        return {
+            "knowledge": cards.filter(card_type="knowledge").count(),
+            "quiz": cards.filter(card_type="quiz").count(),
+            "action": cards.filter(card_type="action").count(),
+            "discussion": cards.filter(card_type="discussion").count(),
+            "power": cards.filter(card_type="power").count(),
+        }
+
+    def get_reviews_summary(self, obj):
+        reviews = obj.reviews.filter(is_approved=True)
+        count = reviews.count()
+        if count == 0:
+            return {"count": 0, "average": 0, "distribution": {}}
+        from django.db.models import Avg, Count
+
+        avg = reviews.aggregate(avg=Avg("rating"))["avg"] or 0
+        dist = {}
+        for i in range(1, 6):
+            dist[str(i)] = reviews.filter(rating=i).count()
+        return {"count": count, "average": round(float(avg), 2), "distribution": dist}
+
+    def get_preview_cards(self, obj):
+        cards = obj.cards.filter(is_active=True, is_preview=True)
+        return CardSerializer(cards, many=True).data
+
+
+class CourseContentSerializer(serializers.ModelSerializer):
+    cards = serializers.SerializerMethodField()
+    enrollment = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = [
+            "id",
+            "title",
+            "slug",
+            "total_cards",
+            "total_points",
+            "cards",
+            "enrollment",
+        ]
+
+    def get_cards(self, obj):
+        cards = obj.cards.filter(is_active=True).order_by("order")
+        enrollment = self.context.get("enrollment")
+        return CardWithProgressSerializer(
+            cards, many=True, context={"enrollment": enrollment}
+        ).data
+
+    def get_enrollment(self, obj):
+        enrollment = self.context.get("enrollment")
+        if enrollment:
+            return EnrollmentSerializer(enrollment).data
+        return None
+
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    course_title = serializers.CharField(source="course.title", read_only=True)
+    course_slug = serializers.CharField(source="course.slug", read_only=True)
+    course_thumbnail = serializers.ImageField(source="course.thumbnail", read_only=True)
+    course_category = serializers.CharField(
+        source="course.category.name", read_only=True
+    )
+    course_total_cards = serializers.IntegerField(
+        source="course.total_cards", read_only=True
+    )
+    course_total_points = serializers.IntegerField(
+        source="course.total_points", read_only=True
+    )
+
+    class Meta:
+        model = CourseEnrollment
+        fields = [
+            "id",
+            "course",
+            "course_title",
+            "course_slug",
+            "course_thumbnail",
+            "course_category",
+            "course_total_cards",
+            "course_total_points",
+            "status",
+            "progress_percentage",
+            "cards_revealed",
+            "points_earned",
+            "enrolled_at",
+            "last_accessed_at",
+            "completed_at",
+        ]
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    user_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseReview
+        fields = [
+            "id",
+            "user",
+            "course",
+            "rating",
+            "review_text",
+            "is_approved",
+            "created_at",
+            "user_name",
+        ]
+        read_only_fields = ["user", "is_approved", "created_at"]
+
+    def get_user_name(self, obj):
+        return f"{obj.user.first_name} {obj.user.last_name}".strip() or "Anonymous"
+
+    def create(self, validated_data):
+        validated_data["user"] = self.context["request"].user
+        return super().create(validated_data)
+
+
+# ============================================================================
+# CERTIFICATE SERIALIZERS
+# ============================================================================
+
+
+class CertificateTemplateSerializer(serializers.ModelSerializer):
+    """Serializer for Certificate Template"""
+
+    class Meta:
+        model = CertificateTemplate
+        fields = [
+            "id",
+            "name",
+            "description",
+            "is_active",
+            "is_default",
+            "orientation",
+            "background_image",
+            "logo_image",
+            "signature_image",
+            "primary_color",
+            "secondary_color",
+            "text_color",
+            "title_text",
+            "congratulations_message",
+            "footer_text",
+            "signature_name",
+            "signature_title",
+            "show_trophy",
+            "show_badge",
+            "show_qr_code",
+            "title_font_size",
+            "name_font_size",
+            "body_font_size",
+            "usage_count",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["usage_count", "created_at", "updated_at"]
+
+
+class CertificateListSerializer(serializers.ModelSerializer):
+    """Serializer for Certificate list view"""
+
+    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
+    user_email = serializers.EmailField(source="user.email", read_only=True)
+    course_title = serializers.CharField(source="course.title", read_only=True)
+    course_slug = serializers.SlugField(source="course.slug", read_only=True)
+    template_name = serializers.CharField(
+        source="template.name", read_only=True, allow_null=True
+    )
+    status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Certificate
+        fields = [
+            "id",
+            "certificate_id",
+            "user_name",
+            "user_email",
+            "course_title",
+            "course_slug",
+            "template_name",
+            "issued_date",
+            "completion_date",
+            "final_score",
+            "total_xp_earned",
+            "download_count",
+            "status",
+            "share_url",
+            "is_public",
+        ]
+
+    def get_status(self, obj):
+        """Return certificate status"""
+        if obj.is_revoked:
+            return "revoked"
+        return "valid"
+
+
+class CertificateDetailSerializer(serializers.ModelSerializer):
+    """Serializer for Certificate detail view"""
+
+    user = serializers.SerializerMethodField()
+    course = serializers.SerializerMethodField()
+    template = CertificateTemplateSerializer(read_only=True)
+    pdf_url = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Certificate
+        fields = [
+            "id",
+            "certificate_id",
+            "verification_code",
+            "user",
+            "course",
+            "template",
+            "issued_date",
+            "completion_date",
+            "final_score",
+            "total_xp_earned",
+            "time_spent_minutes",
+            "pdf_url",
+            "share_url",
+            "download_count",
+            "metadata",
+            "is_public",
+            "status",
+            "is_revoked",
+            "revoked_reason",
+            "revoked_date",
+        ]
+
+    def get_user(self, obj):
+        """Return user basic info"""
+        return {
+            "id": obj.user.id,
+            "full_name": obj.user.get_full_name(),
+            "email": obj.user.email,
+            "avatar": getattr(obj.user, "avatar", None),
+        }
+
+    def get_course(self, obj):
+        """Return course basic info"""
+        return {
+            "id": obj.course.id,
+            "title": obj.course.title,
+            "slug": obj.course.slug,
+            "thumbnail": obj.course.thumbnail.url if obj.course.thumbnail else None,
+        }
+
+    def get_pdf_url(self, obj):
+        """Return PDF download URL"""
+        if obj.pdf_file:
+            request = self.context.get("request")
+            if request:
+                return request.build_absolute_uri(obj.pdf_file.url)
+            return obj.pdf_file.url
+        return None
+
+    def get_status(self, obj):
+        """Return certificate status"""
+        if obj.is_revoked:
+            return {
+                "status": "revoked",
+                "reason": obj.revoked_reason,
+                "revoked_date": obj.revoked_date,
+            }
+        return {"status": "valid"}
+
+
+class CertificateVerificationSerializer(serializers.ModelSerializer):
+    """Serializer for public certificate verification"""
+
+    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
+    course_title = serializers.CharField(source="course.title", read_only=True)
+    is_valid = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Certificate
+        fields = [
+            "certificate_id",
+            "user_name",
+            "course_title",
+            "issued_date",
+            "completion_date",
+            "final_score",
+            "is_valid",
+            "is_revoked",
+        ]
+
+    def get_is_valid(self, obj):
+        """Check if certificate is valid"""
+        return not obj.is_revoked
+
+
+class DomainSerializer(serializers.ModelSerializer):
+    """Serializer for Domain"""
+
+    class Meta:
+        model = Domain
+        fields = ["id", "name", "slug", "icon"]

@@ -1,0 +1,644 @@
+import client from './client';
+
+export interface CourseCategory {
+  id: number;
+  name: string;
+  slug: string;
+  parent: number | null;
+  description: string;
+  icon: string;
+  order: number;
+  subcategories: CourseCategory[];
+  course_count: number;
+}
+
+export interface CourseListItem {
+  id: number;
+  title: string;
+  slug: string;
+  subtitle: string;
+  thumbnail: string | null;
+  category: number;
+  category_name: string;
+  difficulty: string;
+  pricing_type: string;
+  price: string;
+  duration_hours: number;
+  total_cards: number;
+  total_points: number;
+  enrollment_count: number;
+  average_rating: string;
+  is_featured: boolean;
+  instructor_name: string;
+  is_enrolled: boolean;
+  user_progress: {
+    progress_percentage: number;
+    cards_revealed: number;
+    points_earned: number;
+    status: string;
+  } | null;
+  learning_outcomes: string[];
+}
+
+export interface CourseDetail extends CourseListItem {
+  description: string;
+  cover_image: string | null;
+  age_group: string;
+  language: string;
+  prerequisites: string;
+  instructor_bio: string;
+  published_at: string;
+  category: CourseCategory;
+  card_breakdown: Record<string, number>;
+  reviews_summary: {
+    count: number;
+    average: number;
+    distribution: Record<string, number>;
+  };
+  preview_cards: CardType[];
+}
+
+export interface CardType {
+  id: number;
+  card_id: string;
+  card_type: 'knowledge' | 'quiz' | 'action' | 'discussion' | 'power';
+  title: string;
+  content: string;
+  details: Record<string, unknown>;
+  points: number;
+  order: number;
+  is_preview: boolean;
+  is_revealed?: boolean;
+  is_completed?: boolean;
+  user_answer?: unknown;
+  is_correct?: boolean | null;
+}
+
+export interface CourseContent {
+  id: number;
+  title: string;
+  slug: string;
+  total_cards: number;
+  total_points: number;
+  cards: CardType[];
+  enrollment: Enrollment | null;
+}
+
+export interface Enrollment {
+  id: number;
+  course: number;
+  course_title: string;
+  course_slug: string;
+  course_thumbnail: string | null;
+  course_category: string;
+  course_total_cards: number;
+  course_total_points: number;
+  status: string;
+  progress_percentage: number;
+  cards_revealed: number;
+  points_earned: number;
+  enrolled_at: string;
+  last_accessed_at: string;
+  completed_at: string | null;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export interface Review {
+  id: number;
+  user: number;
+  course: number;
+  rating: number;
+  review_text: string;
+  is_approved: boolean;
+  created_at: string;
+  user_name: string;
+}
+
+export interface ProgressStats {
+  progress_percentage: number;
+  cards_revealed: number;
+  points_earned: number;
+  status: string;
+}
+
+export interface CardActionResponse {
+  card_id: number;
+  is_revealed?: boolean;
+  is_completed?: boolean;
+  is_correct?: boolean | null;
+  feedback?: string;
+  points_awarded?: number;
+  progress: ProgressStats;
+}
+
+export interface DashboardStats {
+  total_enrollments: number;
+  active_courses: number;
+  completed_courses: number;
+  total_points_earned: number;
+}
+
+// --- API functions ---
+
+/** Parameter type for course fetching */
+type CourseFetchParams = Record<string, string | number | boolean | undefined>;
+
+export const coursesApi = {
+  fetchAll: (params?: CourseFetchParams) =>
+    client.get<PaginatedResponse<CourseListItem>>('/courses/', { params }),
+
+  fetchBySlug: (slug: string) =>
+    client.get<CourseDetail>(`/courses/${slug}/`),
+
+  fetchContent: (slug: string) =>
+    client.get<CourseContent>(`/courses/${slug}/content/`),
+
+  fetchPreview: (slug: string) =>
+    client.get<CardType[]>(`/courses/${slug}/preview/`),
+
+  enroll: (slug: string) =>
+    client.post<Enrollment>(`/courses/${slug}/enroll/`),
+
+  fetchReviews: (slug: string, params?: CourseFetchParams) =>
+    client.get<PaginatedResponse<Review>>(`/courses/${slug}/reviews/`, { params }),
+};
+
+export const categoriesApi = {
+  fetchAll: () => client.get<CourseCategory[]>('/categories/'),
+};
+
+export const cardsApi = {
+  reveal: (cardId: number) =>
+    client.post<CardActionResponse>(`/cards/${cardId}/reveal/`),
+
+  complete: (cardId: number, userAnswer: unknown) =>
+    client.post<CardActionResponse>(`/cards/${cardId}/complete/`, { user_answer: userAnswer }),
+};
+
+export const enrollmentsApi = {
+  fetchMyCourses: () =>
+    client.get<PaginatedResponse<Enrollment>>('/enrollments/my-courses/'),
+
+  fetchMyProgress: () =>
+    client.get<DashboardStats>('/my-progress/'),
+};
+
+export const reviewsApi = {
+  create: (data: { course: number; rating: number; review_text: string }) =>
+    client.post<Review>('/reviews/', data),
+};
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    client.post('/auth/login', { email, password }),
+
+  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
+    client.post('/auth/register/', data),
+
+  logout: () => client.post('/auth/logout'),
+
+  getUser: () => client.get('/auth/user/'),
+
+  refreshToken: () => client.post('/auth/token/refresh/'),
+};
+
+// Career Goal types
+export interface CareerGoal {
+  id: number;
+  title: string;
+  title_ar: string;
+  slug: string;
+  icon: string;
+  color_hex: string;
+  description: string;
+  description_ar: string;
+  difficulty_level: 'beginner' | 'intermediate' | 'advanced';
+  avg_timeline_months: number;
+  skills_required: string[];
+  career_paths: string[];
+  salary_range: string;
+  demand_level: 'low' | 'medium' | 'high';
+  active: boolean;
+}
+
+// Roadmap types
+export interface Milestone {
+  id: number;
+  position: number;
+  title: string;
+  description?: string;
+  course?: {
+    id: number;
+    title: string;
+    slug: string;
+    thumbnail?: string;
+  };
+  xp_reward: number;
+  is_completed?: boolean;
+}
+
+export interface Stage {
+  id: number;
+  position: number;
+  title: string;
+  description: string;
+  estimated_weeks: number;
+  milestones: Milestone[];
+}
+
+export interface Roadmap {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  icon: string;
+  color_hex: string;
+  difficulty_level: 'beginner' | 'intermediate' | 'advanced';
+  total_estimated_hours: number;
+  total_stages: number;
+  total_milestones: number;
+  total_xp: number;
+  stages: Stage[];
+}
+
+export const careersApi = {
+  fetchGoals: () =>
+    client.get<CareerGoal[]>('/careers/goals/'),
+
+  fetchGoalBySlug: (slug: string) =>
+    client.get<CareerGoal>(`/careers/goals/${slug}/`),
+
+  fetchRoadmap: (slug: string) =>
+    client.get<Roadmap>(`/careers/goals/${slug}/roadmap/`),
+
+  selectPath: (slug: string) =>
+    client.post(`/careers/goals/${slug}/select/`),
+
+  fetchMyPath: () =>
+    client.get<UserCareerGoal>('/careers/my-path/'),
+};
+
+// User Career Goal types
+export interface UserCareerGoal {
+  id: number;
+  career_goal: {
+    id: number;
+    title: string;
+    slug: string;
+    icon: string;
+    color_hex: string;
+    description: string;
+  };
+  progress_percentage: number;
+  started_at: string;
+  completed_milestones: number[];
+  current_stage: {
+    id: number;
+    title: string;
+    position: number;
+  } | null;
+  next_milestone: {
+    id: number;
+    title: string;
+    course?: {
+      id: number;
+      title: string;
+      slug: string;
+    };
+  } | null;
+  xp_earned: number;
+  estimated_days_remaining: number;
+  roadmap: Roadmap;
+}
+
+// Leaderboard types
+export interface LeaderboardEntry {
+  rank: number;
+  user: {
+    id: number;
+    username: string;
+    avatar?: string;
+  };
+  total_xp: number;
+  current_level: number;
+  level_title: string;
+  badges_count: number;
+  courses_completed: number;
+}
+
+export interface LeaderboardResponse {
+  leaderboard: LeaderboardEntry[];
+  user_rank?: {
+    rank: number;
+    total_xp: number;
+    current_level: number;
+    level_title?: string;
+  };
+}
+
+export interface Domain {
+  id: number;
+  name: string;
+  slug: string;
+  icon?: string;
+}
+
+export const gamificationApi = {
+  fetchLeaderboard: (domainId?: number, limit = 100) => {
+    const params: Record<string, string> = { limit: limit.toString() };
+    if (domainId) params.domain = domainId.toString();
+    return client.get<LeaderboardResponse>('/gamification/leaderboard/', { params });
+  },
+};
+
+export const domainsApi = {
+  fetchAll: () => client.get<Domain[]>('/domains/'),
+};
+
+// Badge types
+export interface Badge {
+  id: number;
+  title: string;
+  title_ar: string;
+  description: string;
+  description_ar: string;
+  icon: string;
+  color_hex?: string;
+  badge_type: 'achievement' | 'streak' | 'milestone' | 'special';
+  criteria_type: string;
+  criteria_value: number;
+  xp_reward: number;
+  rarity?: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+  active: boolean;
+}
+
+export interface UserBadge {
+  id: number;
+  badge: {
+    id: number;
+    title: string;
+    title_ar: string;
+    icon: string;
+    color_hex?: string;
+    badge_type: string;
+    xp_reward: number;
+  };
+  earned_at: string;
+}
+
+export interface BadgeWithStatus extends Badge {
+  earned: boolean;
+  earned_at?: string;
+  progress?: number;
+}
+
+export const badgesApi = {
+  fetchAll: (badgeType?: string) => {
+    const params = badgeType ? { badge_type: badgeType } : undefined;
+    return client.get<Badge[]>('/gamification/badges/', { params });
+  },
+
+  fetchMyBadges: () =>
+    client.get<UserBadge[]>('/gamification/my-badges/'),
+
+  fetchRecentBadges: () =>
+    client.get<UserBadge[]>('/gamification/my-badges/recent/'),
+};
+
+// Notification types
+export interface Notification {
+  id: number;
+  notif_type: 'achievement' | 'course' | 'streak' | 'reminder' | 'system' | 'social';
+  title: string;
+  body: string;
+  action_url?: string;
+  action_text?: string;
+  related_type?: string;
+  related_id?: number;
+  is_read: boolean;
+  read_at?: string;
+  created_at: string;
+}
+
+export interface NotificationsResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Notification[];
+}
+
+export const notificationsApi = {
+  fetchAll: (params?: { notif_type?: string; is_read?: boolean }) =>
+    client.get<NotificationsResponse>('/notifications/', { params }),
+
+  fetchRecent: () =>
+    client.get<Notification[]>('/notifications/recent/'),
+
+  fetchUnreadCount: () =>
+    client.get<{ unread_count: number }>('/notifications/unread-count/'),
+
+  markAsRead: (id: number) =>
+    client.post(`/notifications/${id}/read/`),
+
+  markAsUnread: (id: number) =>
+    client.post(`/notifications/${id}/unread/`),
+
+  markAllAsRead: () =>
+    client.post('/notifications/mark-all-read/'),
+
+  delete: (id: number) =>
+    client.delete(`/notifications/${id}/`),
+};
+
+// AI Coach types
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+}
+
+export interface ChatRequest {
+  message: string;
+  history: ChatMessage[];
+  context?: {
+    course_id?: number;
+    career_goal_id?: number;
+  };
+}
+
+export interface ChatResponse {
+  response: string;
+}
+
+export const aiCoachApi = {
+  sendMessage: (request: ChatRequest) =>
+    client.post<ChatResponse>('/ai-coach/chat/', request),
+
+  analyzeAssessment: (answers: Array<{ question_id: number; answer: string; correct: boolean; difficulty: string }>) =>
+    client.post<AssessmentAnalysisResponse>('/ai-coach/analyze/', { answers }),
+
+  getPathRecommendation: (data: PathRecommendationRequest) =>
+    client.post<PathRecommendationResponse>('/ai-coach/recommend/', data),
+
+  getTutorHelp: (data: TutorHelpRequest) =>
+    client.post<TutorHelpResponse>('/ai-coach/help/', data),
+
+  evaluateSubmission: (data: SubmissionEvaluationRequest) =>
+    client.post<SubmissionEvaluationResponse>('/ai-coach/evaluate/', data),
+};
+
+// Assessment Analysis types
+export interface AssessmentAnalysisResponse {
+  overall_level: 'beginner' | 'intermediate' | 'advanced';
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+}
+
+// Path Recommendation types
+export interface PathRecommendationRequest {
+  user_profile: {
+    time_commitment?: number;
+    current_skills?: string[];
+    preferred_learning_style?: string;
+  };
+  career_goal: string;
+  skill_level: 'beginner' | 'intermediate' | 'advanced';
+}
+
+export interface PathRecommendationResponse {
+  courses: Array<{
+    id: number;
+    title: string;
+    slug: string;
+  }>;
+  timeline_weeks: number;
+  sequence: string[];
+  milestones: string[];
+}
+
+// Tutor Help types
+export interface TutorHelpRequest {
+  question: string;
+  card_content: string;
+  context?: {
+    course_id?: number;
+    card_id?: number;
+  };
+}
+
+export interface TutorHelpResponse {
+  response: string;
+  related_concepts?: string[];
+}
+
+// Submission Evaluation types
+export interface SubmissionEvaluationRequest {
+  assignment_instructions: string;
+  submission_text: string;
+  rubric: {
+    criteria: string;
+    max_points: number;
+  }[];
+}
+
+export interface SubmissionEvaluationResponse {
+  score: number;
+  strengths: string[];
+  improvements: string[];
+  feedback: string;
+  criteria_scores?: Array<{
+    criteria: string;
+    score: number;
+    max_points: number;
+  }>;
+}
+
+// Analytics types
+export interface UserActivity {
+  id: number;
+  activity_type: string;
+  course?: {
+    id: number;
+    title: string;
+  };
+  card?: {
+    id: number;
+    title: string;
+  };
+  xp_earned: number;
+  created_at: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface UserLearningStats {
+  total_xp: number;
+  current_level: number;
+  level_name: string;
+  courses_completed: number;
+  cards_completed: number;
+  current_streak: number;
+  longest_streak: number;
+  total_learning_minutes: number;
+  badges_earned: number;
+}
+
+export const analyticsApi = {
+  getMyActivity: (params?: { activity_type?: string; limit?: number }) =>
+    client.get<PaginatedResponse<UserActivity>>('/analytics/activity/', { params }),
+
+  getMyStats: () =>
+    client.get<UserLearningStats>('/analytics/my-stats/'),
+};
+
+// Certificate types
+export interface Certificate {
+  id: number;
+  certificate_id: string;
+  user: {
+    id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+  };
+  course: {
+    id: number;
+    title: string;
+    slug: string;
+  };
+  completion_date: string;
+  final_score: number | null;
+  total_xp_earned: number;
+  time_spent_minutes: number;
+  pdf_file: string | null;
+  share_url: string;
+  verification_code: string;
+  created_at: string;
+}
+
+export interface CertificateVerification {
+  valid: boolean;
+  certificate?: Certificate;
+  message?: string;
+}
+
+export const certificatesApi = {
+  fetchAll: () =>
+    client.get<Certificate[]>('/certificates/'),
+
+  fetchById: (id: number) =>
+    client.get<Certificate>(`/certificates/${id}/`),
+
+  download: (id: number) =>
+    client.get<Blob>(`/certificates/${id}/download/`, { responseType: 'blob' }),
+
+  verify: (verificationCode: string) =>
+    client.get<CertificateVerification>(`/certificates/verify/${verificationCode}/`),
+};
