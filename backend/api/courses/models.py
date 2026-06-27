@@ -36,7 +36,7 @@ class Domain(models.Model):
     ]
 
     name = models.CharField(max_length=100)
-    name_ar = models.CharField(max_length=100, blank=True, verbose_name="Name (Arabic)")
+    name_ar = models.CharField(max_length=255, blank=True, verbose_name="Name (Arabic)")
     slug = models.SlugField(unique=True)
     description = models.TextField(blank=True)
     description_ar = models.TextField(blank=True, verbose_name="Description (Arabic)")
@@ -61,7 +61,7 @@ class CourseCategory(models.Model):
     """
 
     name = models.CharField(_("Category Name"), max_length=100)
-    name_ar = models.CharField(max_length=100, blank=True, verbose_name="Name (Arabic)")
+    name_ar = models.CharField(max_length=255, blank=True, verbose_name="Name (Arabic)")
     slug = models.SlugField(_("Slug"), unique=True, max_length=120)
     parent = models.ForeignKey(
         "self",

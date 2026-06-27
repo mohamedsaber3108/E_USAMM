@@ -69,12 +69,18 @@ class Command(BaseCommand):
             try:
                 course = Course.objects.get(slug=slug)
                 for field, value in course_data.items():
+                    if isinstance(value, str):
+                        model_field = Course._meta.get_field(field) if hasattr(Course, field) else None
+                        if model_field and hasattr(model_field, 'max_length') and model_field.max_length:
+                            value = value[:model_field.max_length]
                     setattr(course, field, value)
                 if not dry_run:
                     course.save()
                 stats["courses"] += 1
             except Course.DoesNotExist:
                 self.stderr.write(f"Course not found: {slug}")
+            except Exception as e:
+                self.stderr.write(f"Error saving course {slug}: {e}")
 
         # Cards
         for course_slug, cards_data in data.get("cards", {}).items():
@@ -88,12 +94,19 @@ class Command(BaseCommand):
                 try:
                     card = Card.objects.get(course=course, card_id=card_id)
                     for field, value in card_data.items():
+                        if isinstance(value, str):
+                            # Truncate to field max_length if applicable
+                            model_field = Card._meta.get_field(field) if hasattr(Card, field) else None
+                            if model_field and hasattr(model_field, 'max_length') and model_field.max_length:
+                                value = value[:model_field.max_length]
                         setattr(card, field, value)
                     if not dry_run:
                         card.save()
                     stats["cards"] += 1
                 except Card.DoesNotExist:
                     self.stderr.write(f"Card not found: {course_slug}/{card_id}")
+                except Exception as e:
+                    self.stderr.write(f"Error saving card {course_slug}/{card_id}: {e}")
 
         prefix = "[DRY RUN] " if dry_run else ""
         self.stdout.write(

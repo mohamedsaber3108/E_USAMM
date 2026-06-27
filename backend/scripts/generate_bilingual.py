@@ -1,214 +1,175 @@
 #!/usr/bin/env python
 """
-Generate bilingual content JSON for all courses.
-Uses AWS Bedrock (Amazon Nova) to translate content to Arabic.
-Processes in batches to avoid rate limits.
-
-Usage:
-    DJANGO_SETTINGS_MODULE=config.settings.dev python scripts/generate_bilingual.py [--batch N] [--start COURSE_ID]
+Fast bilingual content generator - translates entire courses in single API calls.
 """
-
-import os
-import sys
-import json
-import time
-import argparse
-
-# Setup Django
+import os, sys, json, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
-
-import django
-django.setup()
+import django; django.setup()
 
 import boto3
 from api.courses.models import Course, Card, CourseCategory
 
+OUTPUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bilingual_content.json")
 
-def get_bedrock_client():
-    return boto3.client(
-        "bedrock-runtime",
-        region_name=os.environ.get("AWS_BEDROCK_REGION", "us-east-2"),
-        aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
-        aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
-    )
+def get_client():
+    return boto3.client("bedrock-runtime", region_name=os.environ.get("AWS_BEDROCK_REGION","us-east-2"),
+        aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+        aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"])
 
-
-def translate_with_bedrock(client, text, context=""):
-    """Translate English text to Arabic using Amazon Nova."""
-    if not text or not text.strip():
-        return ""
-
-    prompt = f"""Translate the following educational content from English to Arabic.
-Requirements:
-- Use Modern Standard Arabic (فصحى)
-- Keep technical terms transliterated when commonly used in Arabic (e.g., API, SQL, Python)
-- Maintain the same tone: professional, concise, engaging
-- Keep formatting (numbered lists, line breaks) intact
-- Do NOT add explanations — only output the Arabic translation
-
-Context: {context}
-
-Text to translate:
-{text}"""
-
-    response = client.converse(
-        modelId="amazon.nova-lite-v1:0",
-        messages=[{"role": "user", "content": [{"text": prompt}]}],
-        inferenceConfig={"maxTokens": 4096, "temperature": 0.3},
-    )
-    return response["output"]["message"]["content"][0]["text"].strip()
-
-
-def translate_details(client, details, card_type, course_title):
-    """Translate card details dict to Arabic."""
-    if not details:
-        return {}
-
-    details_ar = {}
-    context = f"Card type: {card_type}, Course: {course_title}"
-
-    for key, value in details.items():
-        if isinstance(value, str) and value.strip():
-            details_ar[key] = translate_with_bedrock(client, value, context)
-            time.sleep(0.5)  # Rate limit
-        elif isinstance(value, list):
-            # For quiz options etc.
-            translated_list = []
-            for item in value:
-                if isinstance(item, str):
-                    translated_list.append(translate_with_bedrock(client, item, context))
-                    time.sleep(0.3)
-                elif isinstance(item, dict):
-                    translated_item = {}
-                    for k, v in item.items():
-                        if isinstance(v, str) and v.strip():
-                            translated_item[k] = translate_with_bedrock(client, v, context)
-                            time.sleep(0.3)
-                        else:
-                            translated_item[k] = v
-                    translated_list.append(translated_item)
-                else:
-                    translated_list.append(item)
-            details_ar[key] = translated_list
-        else:
-            details_ar[key] = value
-
-    return details_ar
-
-
-def process_course(client, course, output):
-    """Process a single course and its cards."""
-    print(f"  Processing: {course.title} (ID: {course.id})")
-
-    # Translate course-level fields
-    course_data = {}
-    if course.title:
-        course_data["title_ar"] = translate_with_bedrock(
-            client, course.title, "Course title"
-        )
-        time.sleep(0.5)
-    if course.subtitle:
-        course_data["subtitle_ar"] = translate_with_bedrock(
-            client, course.subtitle, "Course subtitle"
-        )
-        time.sleep(0.5)
-    if course.description:
-        course_data["description_ar"] = translate_with_bedrock(
-            client, course.description, f"Course description for: {course.title}"
-        )
-        time.sleep(0.5)
-
-    output["courses"][course.slug] = course_data
-
-    # Translate cards
-    cards = course.cards.filter(is_active=True).order_by("order")
-    output["cards"][course.slug] = {}
-
-    for card in cards:
-        print(f"    Card {card.card_id}: {card.title[:40]}...")
-        card_data = {}
-
-        card_data["title_ar"] = translate_with_bedrock(
-            client, card.title, f"Card title in course: {course.title}"
-        )
-        time.sleep(0.5)
-
-        card_data["content_ar"] = translate_with_bedrock(
-            client, card.content, f"Card content ({card.card_type}) in: {course.title}"
-        )
-        time.sleep(0.5)
-
-        if card.details:
-            card_data["details_ar"] = translate_details(
-                client, card.details, card.card_type, course.title
+def call_bedrock(client, prompt, max_tokens=8000):
+    for attempt in range(3):
+        try:
+            resp = client.converse(
+                modelId="amazon.nova-lite-v1:0",
+                messages=[{"role":"user","content":[{"text":prompt}]}],
+                inferenceConfig={"maxTokens":max_tokens,"temperature":0.2}
             )
+            return resp["output"]["message"]["content"][0]["text"].strip()
+        except Exception as e:
+            if attempt < 2:
+                print(f"    Retry {attempt+1}: {e}", flush=True)
+                time.sleep(2 ** attempt)
+            else:
+                raise
 
-        output["cards"][course.slug][card.card_id] = card_data
+def translate_course_batch(client, course):
+    """Translate an entire course (metadata + all cards) in 2 API calls."""
+    # Call 1: Course metadata
+    prompt1 = f"""Translate the following course information to Arabic (Modern Standard Arabic فصحى).
+Keep technical terms (API, SQL, Python, etc.) transliterated. Output ONLY valid JSON.
 
-    print(f"  ✓ Done: {course.title} ({cards.count()} cards)")
+Input JSON:
+{json.dumps({"title": course.title, "subtitle": course.subtitle or "", "description": course.description}, ensure_ascii=False)}
+
+Output the same JSON keys with Arabic values: {{"title_ar": "...", "subtitle_ar": "...", "description_ar": "..."}}"""
+
+    result1 = call_bedrock(client, prompt1, 2000)
+    # Extract JSON from response
+    try:
+        course_ar = json.loads(result1)
+    except json.JSONDecodeError:
+        # Try to find JSON in response
+        start = result1.find("{")
+        end = result1.rfind("}") + 1
+        course_ar = json.loads(result1[start:end])
+
+    # Call 2+: Cards (batch 5 at a time to stay within token limits)
+    cards = list(course.cards.filter(is_active=True).order_by("order"))
+    cards_ar = {}
+
+    for i in range(0, len(cards), 3):
+        batch = cards[i:i+3]
+        cards_input = []
+        for card in batch:
+            cards_input.append({
+                "card_id": card.card_id,
+                "title": card.title,
+                "content": card.content,
+                "details": card.details
+            })
+
+        prompt2 = f"""Translate the following course cards to Arabic (Modern Standard Arabic فصحى).
+Course: {course.title}
+Keep technical terms transliterated. Maintain JSON structure exactly.
+Output ONLY a valid JSON array with the same structure but Arabic text values.
+Keep keys in English. Only translate string values.
+For "correctAnswer" (integer) keep as-is.
+
+Input:
+{json.dumps(cards_input, ensure_ascii=False, indent=1)}
+
+Output (same structure, Arabic values):"""
+
+        result2 = call_bedrock(client, prompt2, 6000)
+        try:
+            cards_batch_ar = json.loads(result2)
+        except json.JSONDecodeError:
+            start = result2.find("[")
+            end = result2.rfind("]") + 1
+            if start >= 0 and end > start:
+                cards_batch_ar = json.loads(result2[start:end])
+            else:
+                print(f"    WARN: Failed to parse cards batch {i//3+1}, skipping", flush=True)
+                continue
+
+        for card_ar in cards_batch_ar:
+            cid = card_ar.get("card_id", "")
+            cards_ar[cid] = {
+                "title_ar": card_ar.get("title", ""),
+                "content_ar": card_ar.get("content", ""),
+                "details_ar": card_ar.get("details", {})
+            }
+
+        time.sleep(1)  # Rate limit between batches
+
+    return course_ar, cards_ar
 
 
 def main():
+    import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", type=int, default=5, help="Courses per batch")
-    parser.add_argument("--start", type=int, default=1, help="Start from course ID")
-    parser.add_argument("--end", type=int, default=999, help="End at course ID")
-    parser.add_argument("--output", type=str, default="bilingual_content.json")
+    parser.add_argument("--start", type=int, default=1)
+    parser.add_argument("--end", type=int, default=55)
+    parser.add_argument("--batch", type=int, default=5)
     args = parser.parse_args()
 
-    client = get_bedrock_client()
+    client = get_client()
 
-    # Load existing output if resuming
-    output_path = args.output
-    if os.path.exists(output_path):
-        with open(output_path, "r", encoding="utf-8") as f:
+    # Load existing
+    if os.path.exists(OUTPUT):
+        with open(OUTPUT, "r", encoding="utf-8") as f:
             output = json.load(f)
-        print(f"Resuming from existing file: {len(output.get('courses', {}))} courses done")
     else:
         output = {"courses": {}, "cards": {}, "categories": {}}
 
-    # Translate categories first (if not done)
+    # Categories (quick)
     if not output["categories"]:
-        print("Translating categories...")
-        for cat in CourseCategory.objects.all():
-            output["categories"][cat.slug] = {
-                "name_ar": translate_with_bedrock(client, cat.name, "Category name"),
-                "description_ar": translate_with_bedrock(
-                    client, cat.description, "Category description"
-                ) if cat.description else "",
-            }
-            time.sleep(0.5)
-        # Save checkpoint
-        with open(output_path, "w", encoding="utf-8") as f:
+        print("Translating categories...", flush=True)
+        cats = list(CourseCategory.objects.all())
+        cats_input = [{"slug": c.slug, "name": c.name, "description": c.description or ""} for c in cats]
+        prompt = f"""Translate these category names and descriptions to Arabic. Output valid JSON array.
+{json.dumps(cats_input, ensure_ascii=False)}
+Output: [{{"slug":"...","name_ar":"...","description_ar":"..."}}]"""
+        result = call_bedrock(client, prompt, 3000)
+        try:
+            cats_ar = json.loads(result)
+        except:
+            start = result.find("["); end = result.rfind("]")+1
+            cats_ar = json.loads(result[start:end])
+        for cat in cats_ar:
+            output["categories"][cat["slug"]] = {"name_ar": cat.get("name_ar",""), "description_ar": cat.get("description_ar","")}
+        with open(OUTPUT,"w",encoding="utf-8") as f:
             json.dump(output, f, ensure_ascii=False, indent=2)
-        print(f"✓ Categories done: {len(output['categories'])}")
+        print(f"✓ {len(output['categories'])} categories", flush=True)
 
-    # Process courses
-    courses = Course.objects.filter(
-        status="published", id__gte=args.start, id__lte=args.end
-    ).order_by("id")
-
-    batch_count = 0
+    # Courses
+    courses = Course.objects.filter(status="published", id__gte=args.start, id__lte=args.end).order_by("id")
+    done = 0
     for course in courses:
         if course.slug in output["courses"]:
-            print(f"  Skipping (already done): {course.title}")
             continue
-
-        process_course(client, course, output)
-        batch_count += 1
-
-        # Save checkpoint after each course
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(output, f, ensure_ascii=False, indent=2)
-
-        if batch_count >= args.batch:
-            print(f"\nBatch of {args.batch} complete. Saved to {output_path}")
-            print(f"Total: {len(output['courses'])} courses processed")
+        if done >= args.batch:
             break
 
-    print(f"\nDone! {len(output['courses'])} courses in {output_path}")
-    print(f"Run `python manage.py populate_bilingual {output_path}` to apply.")
+        print(f"[{course.id}] {course.title}...", flush=True)
+        try:
+            course_ar, cards_ar = translate_course_batch(client, course)
+            output["courses"][course.slug] = course_ar
+            output["cards"][course.slug] = cards_ar
+            done += 1
+
+            with open(OUTPUT,"w",encoding="utf-8") as f:
+                json.dump(output, f, ensure_ascii=False, indent=2)
+            print(f"  ✓ {len(cards_ar)} cards", flush=True)
+        except Exception as e:
+            print(f"  ✗ Error: {e}", flush=True)
+
+        time.sleep(1)
+
+    total_courses = len(output["courses"])
+    total_cards = sum(len(v) for v in output["cards"].values())
+    print(f"\nDone: {total_courses} courses, {total_cards} cards in {OUTPUT}", flush=True)
 
 
 if __name__ == "__main__":

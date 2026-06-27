@@ -288,7 +288,7 @@ class CourseDetailSerializer(CourseListSerializer):
 
     def get_preview_cards(self, obj):
         cards = obj.cards.filter(is_active=True, is_preview=True)
-        return CardSerializer(cards, many=True).data
+        return CardSerializer(cards, many=True, context=self.context).data
 
 
 class CourseContentSerializer(serializers.ModelSerializer):
