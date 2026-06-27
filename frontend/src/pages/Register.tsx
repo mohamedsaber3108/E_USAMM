@@ -22,7 +22,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/');
+      navigate('/login');
     } catch (err: any) {
       const data = err.response?.data;
       const msg = data?.email?.[0] || data?.password1?.[0] || data?.non_field_errors?.[0] || 'Registration failed.';
