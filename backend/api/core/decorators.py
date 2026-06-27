@@ -80,7 +80,7 @@ def ratelimit_view(key="user", rate="10/h", method="POST"):
                 from django_ratelimit.core import is_ratelimited
 
                 # Check if rate limited
-                if is_ratelimited(request, key=key, rate=rate, method=method):
+                if is_ratelimited(request, group='login', key=key, rate=rate, method=method):
                     return Response(
                         {"detail": "Rate limit exceeded. Please try again later."},
                         status=status.HTTP_429_TOO_MANY_REQUESTS,
