@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
@@ -8,7 +9,13 @@ import { Sun, Moon } from 'lucide-react';
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+
+  const toggleLanguage = () => {
+    const newLang = i18n.language === 'ar' ? 'en' : 'ar';
+    i18n.changeLanguage(newLang);
+  };
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Close menu on resize to desktop
@@ -98,6 +105,16 @@ export function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-3">
+          {/* Language toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleLanguage}
+            aria-label={i18n.language === 'ar' ? 'Switch to English' : 'التبديل للعربية'}
+            className="text-muted-foreground hover:text-foreground text-sm font-semibold"
+          >
+            {i18n.language === 'ar' ? 'EN' : 'ع'}
+          </Button>
           {/* Dark mode toggle */}
           <Button
             variant="ghost"
@@ -120,18 +137,27 @@ export function Navbar() {
               <span className="text-sm text-muted-foreground" aria-label={`Logged in as ${user?.first_name || user?.email}`}>
                 {user?.first_name || user?.email}
               </span>
-              <Button variant="outline" size="sm" onClick={handleLogout} aria-label="Log out">Logout</Button>
+              <Button variant="outline" size="sm" onClick={handleLogout} aria-label="Log out">{t("nav.logout")}</Button>
             </div>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/login')} aria-label="Log in">Login</Button>
-              <Button size="sm" onClick={() => navigate('/register')} aria-label="Sign up">Sign Up</Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/login')} aria-label="Log in">{t("nav.login")}</Button>
+              <Button size="sm" onClick={() => navigate('/register')} aria-label="Sign up">{t("nav.signUp")}</Button>
             </>
           )}
         </div>
 
         {/* Mobile hamburger */}
         <div className="md:hidden flex items-center gap-2">
+          {/* Language toggle for mobile */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleLanguage}
+            className="text-muted-foreground hover:text-foreground text-sm font-semibold"
+          >
+            {i18n.language === 'ar' ? 'EN' : '\u0639'}
+          </Button>
           {/* Dark mode toggle for mobile */}
           <Button
             variant="ghost"

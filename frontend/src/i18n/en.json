@@ -1,0 +1,123 @@
+{
+  "nav": {
+    "home": "Home",
+    "courses": "Courses",
+    "myLearning": "My Learning",
+    "aiCoach": "AI Coach",
+    "leaderboard": "Leaderboard",
+    "login": "Login",
+    "signUp": "Sign Up",
+    "logout": "Logout"
+  },
+  "landing": {
+    "hero": {
+      "title": "Transform Your Career with AI-Powered Learning",
+      "subtitle": "Gamified courses, AI coaching, and personalized learning paths to accelerate your growth",
+      "cta": "Explore Courses",
+      "ctaSecondary": "Get Started Free"
+    },
+    "features": {
+      "title": "Why Choose E-USAM?",
+      "aiCoach": "AI Career Coach",
+      "aiCoachDesc": "Get personalized guidance from our AI-powered career coach",
+      "gamification": "Gamified Learning",
+      "gamificationDesc": "Earn badges, climb leaderboards, and unlock achievements",
+      "paths": "Career Paths",
+      "pathsDesc": "Follow structured roadmaps to reach your career goals"
+    },
+    "featuredCourses": "Featured Courses",
+    "viewAll": "View All Courses",
+    "categories": "Browse Categories"
+  },
+  "courses": {
+    "title": "Course Catalog",
+    "search": "Search courses...",
+    "filter": "Filter",
+    "allCategories": "All Categories",
+    "noResults": "No courses found",
+    "enroll": "Enroll Now",
+    "enrolled": "Continue Learning",
+    "free": "Free",
+    "lessons": "Lessons",
+    "students": "Students",
+    "rating": "Rating",
+    "instructor": "Instructor",
+    "duration": "Duration",
+    "level": "Level",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginBtn": "Log In",
+    "registerBtn": "Create Account"
+  },
+  "aiCoach": {
+    "title": "AI Career Coach",
+    "subtitle": "Powered by AI • Always here to help",
+    "placeholder": "Type your message...",
+    "send": "Send",
+    "newChat": "New Chat",
+    "emptyTitle": "AI Career Coach",
+    "emptyDesc": "Your personal learning guide. Ask about courses, career paths, skill development, or get study tips.",
+    "q1": "How do I get started with my learning journey?",
+    "q2": "What career path is right for me?",
+    "q3": "How can I improve my skills faster?",
+    "q4": "What courses should I take next?",
+    "general": "General",
+    "currentCourse": "Current Course",
+    "careerGoal": "Career Goal",
+    "enterToSend": "Enter to send • Shift+Enter for new line"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "rank": "Rank",
+    "player": "Player",
+    "points": "Points",
+    "level": "Level"
+  },
+  "badges": {
+    "title": "Badges",
+    "earned": "Earned",
+    "locked": "Locked",
+    "progress": "Progress"
+  },
+  "myLearning": {
+    "title": "My Learning",
+    "inProgress": "In Progress",
+    "completed": "Completed",
+    "noCourses": "You haven't enrolled in any courses yet"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet",
+    "markAllRead": "Mark all as read"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try Again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "viewMore": "View More"
+  },
+  "footer": {
+    "about": "About E-USAM",
+    "aboutDesc": "AI-powered gamified learning platform for career development",
+    "links": "Quick Links",
+    "contact": "Contact",
+    "rights": "All rights reserved"
+  }
+}

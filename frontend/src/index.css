@@ -351,3 +351,17 @@ body {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* RTL Support */
+[dir="rtl"] {
+  font-family: "Cairo", "Poppins", sans-serif;
+}
+
+[dir="rtl"] .flex-row-reverse {
+  flex-direction: row;
+}
+
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
