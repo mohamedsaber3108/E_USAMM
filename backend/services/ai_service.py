@@ -64,86 +64,86 @@ class ModelRouter:
     # Model configurations for each task type
     MODEL_MAPPING: Dict[TaskType, ModelConfig] = {
         TaskType.COURSE_GENERATION: ModelConfig(
-            model_id="qwen3-235b-a22b-instruct",
-            provider="qwen",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=4000,
             temperature=0.7,
         ),
         TaskType.SANDBOX_SEARCH: ModelConfig(
-            model_id="google.gemma-4-e2b",
-            provider="google",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=1000,
             temperature=0.5,
         ),
         TaskType.TEMPLATE_GENERATION: ModelConfig(
-            model_id="google.gemma-4-e2b",
-            provider="google",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=2000,
             temperature=0.6,
         ),
         TaskType.CARD_FORMATTING: ModelConfig(
-            model_id="google.gemma-4-e2b",
-            provider="google",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=1500,
             temperature=0.4,
         ),
         TaskType.DIAGNOSTIC_QUESTIONS: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=2000,
             temperature=0.7,
         ),
         TaskType.BUNDLE_RECOMMENDATION: ModelConfig(
             model_id="meta.llama4-maverick-17b-instruct-v1:0",
-            provider="meta",
+            provider="amazon",
             max_tokens=1500,
             temperature=0.6,
         ),
         TaskType.ANSWER_CORRECTION: ModelConfig(
-            model_id="google.gemma-4-e2b",
-            provider="google",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=1000,
             temperature=0.3,
         ),
         TaskType.LEARNING_COACH: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=1000,
             temperature=0.8,
         ),
         TaskType.ASSESSMENT_ANALYSIS: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=2000,
             temperature=0.5,
         ),
         TaskType.PATH_RECOMMENDATION: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=1500,
             temperature=0.6,
         ),
         TaskType.TUTOR_RESPONSE: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=500,
             temperature=0.7,
         ),
         TaskType.EVALUATION: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=1000,
             temperature=0.4,
         ),
         TaskType.QUIZ_VARIANTS: ModelConfig(
-            model_id="google.gemma-4-e2b",
-            provider="google",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=800,
             temperature=0.7,
         ),
         TaskType.REENGAGEMENT: ModelConfig(
-            model_id="meta.llama4-scout-17b-instruct-v1:0",
-            provider="meta",
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
             max_tokens=400,
             temperature=0.8,
         ),
@@ -151,8 +151,8 @@ class ModelRouter:
 
     # Default fallback model
     DEFAULT_MODEL = ModelConfig(
-        model_id="meta.llama4-scout-17b-instruct-v1:0",
-        provider="meta",
+        model_id=os.environ.get("AI_MODEL", "amazon.nova-lite-v1:0"),
+        provider="amazon",
         max_tokens=2000,
         temperature=0.7,
     )
@@ -247,7 +247,26 @@ class BedrockClient:
 
         try:
             # Build request body based on model provider
-            if "llama" in model_id.lower():
+            if "nova" in model_id.lower() or "amazon" in model_id.lower():
+                # Amazon Nova models use messages API format
+                messages = [{"role": "user", "content": [{"text": prompt}]}]
+                system_list = [{"text": system_prompt}] if system_prompt else None
+                
+                kwargs = {
+                    "modelId": model_id,
+                    "messages": messages,
+                    "inferenceConfig": {
+                        "maxTokens": max_tokens,
+                        "temperature": temperature,
+                        "topP": 0.9,
+                    },
+                }
+                if system_list:
+                    kwargs["system"] = system_list
+                
+                response = self.client.converse(**kwargs)
+                return response["output"]["message"]["content"][0]["text"]
+            elif "llama" in model_id.lower():
                 # Meta Llama models
                 body = {
                     "prompt": (
