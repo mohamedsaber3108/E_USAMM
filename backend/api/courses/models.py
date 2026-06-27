@@ -61,6 +61,7 @@ class CourseCategory(models.Model):
     """
 
     name = models.CharField(_("Category Name"), max_length=100)
+    name_ar = models.CharField(max_length=100, blank=True, verbose_name="Name (Arabic)")
     slug = models.SlugField(_("Slug"), unique=True, max_length=120)
     parent = models.ForeignKey(
         "self",
@@ -80,6 +81,7 @@ class CourseCategory(models.Model):
         help_text="Parent domain (top-level grouping)",
     )
     description = models.TextField(_("Description"), blank=True)
+    description_ar = models.TextField(blank=True, verbose_name="Description (Arabic)")
     icon = models.CharField(
         _("Icon Name"), max_length=50, blank=True, help_text="lucide-react icon name"
     )
@@ -442,6 +444,18 @@ class Card(TimeStampedModel):
         _("Points"),
         default=10,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+
+    # Multilingual Fields
+    title_ar = models.CharField(
+        max_length=200, blank=True, verbose_name="Title (Arabic)"
+    )
+    content_ar = models.TextField(
+        blank=True, verbose_name="Content (Arabic)"
+    )
+    details_ar = models.JSONField(
+        default=dict, blank=True, verbose_name="Details (Arabic)",
+        help_text="Same structure as details but in Arabic",
     )
 
     # Ordering & Display

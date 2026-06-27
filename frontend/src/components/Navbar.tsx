@@ -3,11 +3,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const queryClient = useQueryClient();
   const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -15,6 +17,8 @@ export function Navbar() {
   const toggleLanguage = () => {
     const newLang = i18n.language === 'ar' ? 'en' : 'ar';
     i18n.changeLanguage(newLang);
+    // Refetch all queries so bilingual content updates without reload
+    queryClient.invalidateQueries();
   };
   const [menuOpen, setMenuOpen] = useState(false);
 
