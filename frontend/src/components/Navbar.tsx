@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
 
 export function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,6 +79,22 @@ export function Navbar() {
               My Learning
             </Link>
           )}
+          {isAuthenticated && (
+            <Link 
+              to="/ai-coach" 
+              role="menuitem" 
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              AI Coach
+            </Link>
+          )}
+          <Link 
+            to="/leaderboard" 
+            role="menuitem" 
+            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Leaderboard
+          </Link>
         </div>
 
         <div className="hidden md:flex items-center gap-3">
@@ -97,7 +113,9 @@ export function Navbar() {
             )}
           </Button>
 
-          {isAuthenticated ? (
+          {isLoading ? (
+            <div className="w-20 h-8" /> 
+          ) : isAuthenticated ? (
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground" aria-label={`Logged in as ${user?.first_name || user?.email}`}>
                 {user?.first_name || user?.email}
@@ -179,6 +197,22 @@ export function Navbar() {
                 onClick={() => setMenuOpen(false)}
               >
                 My Learning
+              </Link>
+              <Link 
+                to="/ai-coach" 
+                role="menuitem" 
+                className="block py-2 text-foreground hover:text-primary transition-colors" 
+                onClick={() => setMenuOpen(false)}
+              >
+                AI Coach
+              </Link>
+              <Link 
+                to="/leaderboard" 
+                role="menuitem" 
+                className="block py-2 text-foreground hover:text-primary transition-colors" 
+                onClick={() => setMenuOpen(false)}
+              >
+                Leaderboard
               </Link>
               <button 
                 role="menuitem" 
