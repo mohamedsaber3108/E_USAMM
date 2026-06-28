@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, TabularInline, StackedInline
 from unfold.decorators import action
+from api.core.export import export_as_csv
 from .models import (
     Course,
     CourseCategory,
@@ -123,6 +124,7 @@ class CourseAdmin(ModelAdmin):
         "unpublish_courses",
         "feature_courses",
         "trigger_translation",
+        export_as_csv,
     ]
 
     def bilingual_status(self, obj):

@@ -181,6 +181,21 @@ class PlatformSettings(TimeStampedModel):
     streak_freeze_enabled = models.BooleanField(default=True)
     streak_freeze_max = models.IntegerField(default=2, help_text="Max freezes per month")
 
+    # Feature Flags
+    feature_leaderboard_enabled = models.BooleanField(default=True)
+    feature_discussions_enabled = models.BooleanField(default=True)
+    feature_certificates_enabled = models.BooleanField(default=True)
+    feature_ai_sandbox_enabled = models.BooleanField(default=True)
+    feature_ai_recommendations_enabled = models.BooleanField(default=True)
+    feature_code_sandbox_enabled = models.BooleanField(default=True)
+    feature_user_registration_enabled = models.BooleanField(default=True)
+    feature_reviews_enabled = models.BooleanField(default=True)
+
+    # Security
+    session_timeout_minutes = models.IntegerField(default=1440, help_text="Session timeout in minutes")
+    min_password_length = models.IntegerField(default=8)
+    require_email_verification = models.BooleanField(default=True)
+
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
@@ -250,3 +265,26 @@ class AIUsageLog(TimeStampedModel):
 
     def __str__(self):
         return f"{self.feature} | {self.total_tokens} tokens | {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class AdminAuditLog(TimeStampedModel):
+    """Track all admin actions for accountability."""
+
+    class Meta:
+        verbose_name = "Admin Audit Log"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["-created_at"]),
+            models.Index(fields=["user", "-created_at"]),
+        ]
+
+    user = models.ForeignKey("users.User", on_delete=models.SET_NULL, null=True)
+    action = models.CharField(max_length=50)  # create, update, delete, bulk_action
+    model_name = models.CharField(max_length=100)
+    object_id = models.CharField(max_length=100, blank=True)
+    object_repr = models.CharField(max_length=200, blank=True)
+    changes = models.JSONField(default=dict, blank=True, help_text="Fields changed")
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} | {self.action} {self.model_name} | {self.created_at:%H:%M}"

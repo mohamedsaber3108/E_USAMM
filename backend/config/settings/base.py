@@ -572,6 +572,12 @@ UNFOLD = {
                         "link": reverse_lazy("admin:core_gmailaccount_changelist"),
                         "permission": lambda request: request.user.is_superuser,
                     },
+                    {
+                        "title": _("Audit Log"),
+                        "icon": "history",
+                        "link": reverse_lazy("admin:core_adminauditlog_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
                 ],
             },
         ],

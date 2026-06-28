@@ -15,6 +15,7 @@ from rest_framework_simplejwt.token_blacklist.models import (
 )
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
+from api.core.export import export_as_csv
 
 from .models import User, UserProfile
 
@@ -77,6 +78,7 @@ class UserAdmin(ModelAdmin):
         "deactivate_users",
         "make_instructor",
         "make_content_manager",
+        export_as_csv,
     ]
 
     def full_name(self, obj):

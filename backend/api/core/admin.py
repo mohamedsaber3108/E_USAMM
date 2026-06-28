@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.db.models import Sum, Count
 from unfold.admin import ModelAdmin
 from unfold.decorators import action
-from .models import GmailAccount, PlatformSettings, AIPromptTemplate, AIUsageLog
+from .models import GmailAccount, PlatformSettings, AIPromptTemplate, AIUsageLog, AdminAuditLog
 
 
 @admin.register(GmailAccount)
@@ -44,6 +44,17 @@ class PlatformSettingsAdmin(ModelAdmin):
                 "notifications_email_enabled", "notifications_digest_enabled",
                 "notifications_digest_time", "notifications_weekly_day",
             ],
+        }),
+        (_("🚩 Feature Flags"), {
+            "fields": [
+                "feature_leaderboard_enabled", "feature_discussions_enabled",
+                "feature_certificates_enabled", "feature_ai_sandbox_enabled",
+                "feature_ai_recommendations_enabled", "feature_code_sandbox_enabled",
+                "feature_user_registration_enabled", "feature_reviews_enabled",
+            ],
+        }),
+        (_("🔒 Security"), {
+            "fields": ["session_timeout_minutes", "min_password_length", "require_email_verification"],
         }),
         (_("🎮 Gamification XP Rewards"), {
             "fields": [
@@ -122,3 +133,24 @@ class AIUsageLogAdmin(ModelAdmin):
             return format_html('<span style="color:green;">✅</span>')
         return format_html('<span style="color:red;">❌</span>')
     success_badge.short_description = "OK"
+
+
+@admin.register(AdminAuditLog)
+class AdminAuditLogAdmin(ModelAdmin):
+    list_display = ["user", "action", "model_name", "object_repr", "ip_address", "created_at"]
+    list_filter = ["action", "model_name", "created_at"]
+    search_fields = ["user__email", "model_name", "object_repr"]
+    date_hierarchy = "created_at"
+    readonly_fields = [
+        "user", "action", "model_name", "object_id",
+        "object_repr", "changes", "ip_address", "created_at",
+    ]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
