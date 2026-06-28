@@ -28,6 +28,7 @@ const Badges = lazy(() => import("./pages/Badges"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const AICoach = lazy(() => import("./pages/AICoach"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,6 +71,7 @@ const App = () => {
                   <Route path="/badges" element={<Badges />} />
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/ai-coach" element={<AICoach />} />
+                  <Route path="/onboarding" element={<Onboarding />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="*" element={<NotFound />} />

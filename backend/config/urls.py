@@ -25,6 +25,7 @@ urlpatterns = [
     path("api/v1/analytics/", include("api.analytics.urls")),
     path("api/v1/sandbox/", include("api.sandbox.urls")),
     path("api/v1/workspace/", include("api.ai_workspace.urls")),
+    path("api/v1/onboarding/", include("api.onboarding.urls")),
 ]
 
 # Protected endpoints - only accessible by Django admin users
