@@ -543,6 +543,37 @@ UNFOLD = {
                     },
                 ],
             },
+            {
+                "title": _("⚙️ Platform Config"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Platform Settings"),
+                        "icon": "settings",
+                        "link": reverse_lazy("admin:core_platformsettings_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("AI Prompt Templates"),
+                        "icon": "edit_note",
+                        "link": reverse_lazy("admin:core_aiprompttemplate_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("AI Usage Logs"),
+                        "icon": "monitoring",
+                        "link": reverse_lazy("admin:core_aiusagelog_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("Gmail Accounts"),
+                        "icon": "mail",
+                        "link": reverse_lazy("admin:core_gmailaccount_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
         ],
     },
 }

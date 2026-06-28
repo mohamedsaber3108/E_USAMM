@@ -76,66 +76,177 @@ class GmailAccount(TimeStampedModel):
         return f"{status} {self.name} <{self.email}>{primary}"
 
     def can_send(self) -> bool:
-        """Check if this account can send emails today."""
         if not self.is_active:
             return False
-        
-        # Reset counter if it's a new day
         from django.utils import timezone
         today = timezone.now().date()
         if self.last_sent_date != today:
             self.sent_today = 0
             self.last_sent_date = today
             self.save(update_fields=["sent_today", "last_sent_date"])
-        
         return self.sent_today < self.daily_send_limit
 
     def increment_sent(self):
-        """Increment the sent counter after sending an email."""
         from django.utils import timezone
         now = timezone.now()
         today = now.date()
-        
         if self.last_sent_date != today:
             self.sent_today = 1
             self.last_sent_date = today
         else:
             self.sent_today += 1
-        
         self.last_used = now
         self.save(update_fields=["sent_today", "last_sent_date", "last_used"])
 
     @classmethod
     def get_available_account(cls):
-        """
-        Get the next available account for sending.
-        Uses round-robin rotation among active accounts.
-        """
         from django.utils import timezone
-        
-        # Get all active accounts that can send
         accounts = cls.objects.filter(is_active=True)
-        
-        # Find accounts that haven't hit their daily limit
         available = [acc for acc in accounts if acc.can_send()]
-        
         if not available:
             return None
-        
-        # Prefer primary account first, then round-robin by last_used
         primary = next((a for a in available if a.is_primary), None)
         if primary and primary.can_send():
             return primary
-        
-        # Otherwise return least recently used
         return min(available, key=lambda x: x.last_used or x.created_at)
 
     @classmethod
     def reset_daily_counters(cls):
-        """Reset all daily sent counters (call via cron job at midnight)."""
         from django.utils import timezone
         today = timezone.now().date()
-        cls.objects.filter(last_sent_date__lt=today).update(
-            sent_today=0,
-            last_sent_date=today
-        )
+        cls.objects.filter(last_sent_date__lt=today).update(sent_today=0, last_sent_date=today)
+
+
+# ============================================================================
+# PLATFORM SETTINGS & AI CONFIGURATION
+# ============================================================================
+
+
+class PlatformSettings(TimeStampedModel):
+    """Singleton model for platform-wide configuration. Only one row exists."""
+
+    class Meta:
+        verbose_name = "Platform Settings"
+        verbose_name_plural = "Platform Settings"
+
+    # AI Configuration
+    ai_primary_model = models.CharField(
+        max_length=100, default="us.amazon.nova-lite-v1:0",
+        help_text="Primary model ID for general AI tasks"
+    )
+    ai_recommendation_model = models.CharField(
+        max_length=100, default="us.amazon.nova-lite-v1:0",
+        help_text="Model for course recommendations"
+    )
+    ai_translation_model = models.CharField(
+        max_length=100, default="us.amazon.nova-lite-v1:0",
+        help_text="Model for translation pipeline"
+    )
+    ai_evaluation_model = models.CharField(
+        max_length=100, default="us.amazon.nova-lite-v1:0",
+        help_text="Model for quiz/discussion evaluation"
+    )
+    ai_temperature = models.FloatField(default=0.7, help_text="Default temperature (0.0-1.0)")
+    ai_max_tokens = models.IntegerField(default=2000, help_text="Default max tokens per response")
+    ai_daily_token_budget = models.IntegerField(default=1000000, help_text="Max tokens/day (0=unlimited)")
+    ai_rate_limit_rpm = models.IntegerField(default=60, help_text="Requests per minute limit")
+
+    # Translation Settings
+    translation_auto_enabled = models.BooleanField(default=True, help_text="Auto-translate on save")
+    translation_source_language = models.CharField(
+        max_length=5, default="en", choices=[("en", "English"), ("ar", "Arabic")]
+    )
+    translation_require_review = models.BooleanField(default=False, help_text="Require human review")
+
+    # Notification Settings
+    notifications_email_enabled = models.BooleanField(default=True)
+    notifications_digest_enabled = models.BooleanField(default=True)
+    notifications_digest_time = models.TimeField(default="09:00", help_text="Daily digest time (UTC)")
+    notifications_weekly_day = models.IntegerField(
+        default=0,
+        choices=[(i, d) for i, d in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])],
+    )
+
+    # Platform Branding
+    platform_name = models.CharField(max_length=100, default="E-USAM")
+    platform_tagline = models.CharField(max_length=200, default="Your Learning Journey Starts Here")
+    maintenance_mode = models.BooleanField(default=False)
+    maintenance_message = models.TextField(blank=True, default="We're upgrading. Back soon!")
+
+    # Gamification Settings
+    xp_per_card_reveal = models.IntegerField(default=10)
+    xp_per_quiz_correct = models.IntegerField(default=25)
+    xp_per_course_complete = models.IntegerField(default=100)
+    xp_per_streak_day = models.IntegerField(default=5)
+    streak_freeze_enabled = models.BooleanField(default=True)
+    streak_freeze_max = models.IntegerField(default=2, help_text="Max freezes per month")
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return "Platform Settings"
+
+
+class AIPromptTemplate(TimeStampedModel):
+    """Admin-editable AI prompts — no code deploy needed to update."""
+
+    class Meta:
+        verbose_name = "AI Prompt Template"
+        unique_together = ["feature", "variant"]
+
+    FEATURE_CHOICES = [
+        ("sandbox_assistant", "Sandbox Assistant"),
+        ("quiz_evaluator", "Quiz Evaluator"),
+        ("discussion_grader", "Discussion Grader"),
+        ("course_recommendation", "Course Recommendation"),
+        ("translation", "Translation"),
+        ("hint_generator", "Hint Generator"),
+        ("code_review", "Code Review"),
+    ]
+
+    feature = models.CharField(max_length=50, choices=FEATURE_CHOICES)
+    variant = models.CharField(max_length=50, default="default", help_text="e.g., 'technical', 'business'")
+    name = models.CharField(max_length=100)
+    system_prompt = models.TextField(help_text="System prompt sent to AI")
+    user_prompt_template = models.TextField(
+        blank=True, help_text="Template with {content}, {user_context}, {card_details}"
+    )
+    temperature = models.FloatField(null=True, blank=True)
+    max_tokens = models.IntegerField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    version = models.IntegerField(default=1)
+    notes = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.get_feature_display()} — {self.variant} (v{self.version})"
+
+
+class AIUsageLog(TimeStampedModel):
+    """Track AI API usage for monitoring and cost control."""
+
+    class Meta:
+        verbose_name = "AI Usage Log"
+        indexes = [
+            models.Index(fields=["-created_at"]),
+            models.Index(fields=["feature", "-created_at"]),
+        ]
+
+    feature = models.CharField(max_length=50)
+    model_id = models.CharField(max_length=100)
+    input_tokens = models.IntegerField(default=0)
+    output_tokens = models.IntegerField(default=0)
+    total_tokens = models.IntegerField(default=0)
+    latency_ms = models.IntegerField(default=0)
+    user = models.ForeignKey("users.User", on_delete=models.SET_NULL, null=True, blank=True)
+    success = models.BooleanField(default=True)
+    error_message = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.feature} | {self.total_tokens} tokens | {self.created_at:%Y-%m-%d %H:%M}"
