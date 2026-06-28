@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "api.careers",
     "api.gamification",
     "api.ai_coach",
+    "api.ai_workspace",
     "api.notifications",
     "api.analytics",
 ]
