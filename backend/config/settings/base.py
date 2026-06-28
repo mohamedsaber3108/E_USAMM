@@ -396,7 +396,7 @@ UNFOLD = {
                 ],
             },
             {
-                "title": _("Groups"),
+                "title": _("Roles & Groups"),
                 "separator": True,
                 "collapsible": True,
                 "items": [
@@ -405,6 +405,141 @@ UNFOLD = {
                         "icon": "group",
                         "link": reverse_lazy("admin:auth_group_changelist"),
                         "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+            {
+                "title": _("Career Paths"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Career Goals"),
+                        "icon": "flag",
+                        "link": reverse_lazy("admin:careers_careergoal_changelist"),
+                    },
+                    {
+                        "title": _("Roadmaps"),
+                        "icon": "map",
+                        "link": reverse_lazy("admin:careers_roadmap_changelist"),
+                    },
+                    {
+                        "title": _("Stages"),
+                        "icon": "stairs",
+                        "link": reverse_lazy("admin:careers_roadmapstage_changelist"),
+                    },
+                    {
+                        "title": _("User Goals"),
+                        "icon": "person_pin",
+                        "link": reverse_lazy("admin:careers_usercareergoal_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Gamification"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Badges"),
+                        "icon": "military_tech",
+                        "link": reverse_lazy("admin:gamification_badge_changelist"),
+                    },
+                    {
+                        "title": _("User Badges"),
+                        "icon": "emoji_events",
+                        "link": reverse_lazy("admin:gamification_userbadge_changelist"),
+                    },
+                    {
+                        "title": _("XP Transactions"),
+                        "icon": "paid",
+                        "link": reverse_lazy("admin:gamification_xptransaction_changelist"),
+                    },
+                    {
+                        "title": _("Challenges"),
+                        "icon": "sports_score",
+                        "link": reverse_lazy("admin:gamification_challenge_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Certificates"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Certificates"),
+                        "icon": "workspace_premium",
+                        "link": reverse_lazy("admin:courses_certificate_changelist"),
+                    },
+                    {
+                        "title": _("Templates"),
+                        "icon": "design_services",
+                        "link": reverse_lazy("admin:courses_certificatetemplate_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("AI & Translation"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Translation Jobs"),
+                        "icon": "translate",
+                        "link": reverse_lazy("admin:translation_translationjob_changelist"),
+                    },
+                    {
+                        "title": _("Glossary"),
+                        "icon": "menu_book",
+                        "link": reverse_lazy("admin:translation_translationglossary_changelist"),
+                    },
+                    {
+                        "title": _("Onboarding Quizzes"),
+                        "icon": "quiz",
+                        "link": reverse_lazy("admin:onboarding_onboardingquiz_changelist"),
+                    },
+                    {
+                        "title": _("Learning Paths (AI)"),
+                        "icon": "route",
+                        "link": reverse_lazy("admin:onboarding_learningpath_changelist"),
+                    },
+                    {
+                        "title": _("AI Workspace Sessions"),
+                        "icon": "smart_toy",
+                        "link": reverse_lazy("admin:ai_workspace_workspacesession_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Analytics & Notifications"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Platform Metrics"),
+                        "icon": "analytics",
+                        "link": reverse_lazy("admin:analytics_platformmetrics_changelist"),
+                    },
+                    {
+                        "title": _("Course Analytics"),
+                        "icon": "bar_chart",
+                        "link": reverse_lazy("admin:analytics_courseanalytics_changelist"),
+                    },
+                    {
+                        "title": _("User Activity"),
+                        "icon": "timeline",
+                        "link": reverse_lazy("admin:analytics_useractivity_changelist"),
+                    },
+                    {
+                        "title": _("Notifications"),
+                        "icon": "notifications",
+                        "link": reverse_lazy("admin:notifications_notification_changelist"),
+                    },
+                    {
+                        "title": _("Email Logs"),
+                        "icon": "email",
+                        "link": reverse_lazy("admin:notifications_emaillog_changelist"),
                     },
                 ],
             },
