@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -18,13 +19,13 @@
     --primary: 178 70% 13%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 180 15% 81%;
+    --secondary: 180 15% 92%;
     --secondary-foreground: 180 70% 13%;
 
-    --muted: 0 0% 93%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 180 20% 81%;
+    --accent: 180 20% 92%;
     --accent-foreground: 180 70% 13%;
 
     --destructive: 0 84% 60%;
@@ -39,23 +40,23 @@
     --info: 217 91% 60%;
     --info-foreground: 0 0% 100%;
 
-    --border: 180 15% 85%;
-    --input: 180 15% 85%;
+    --border: 180 12% 88%;
+    --input: 180 12% 88%;
     --ring: 178 70% 13%;
 
     --radius: 0.75rem;
 
     /* USAM Brand Colors */
     --deep-teal: 178 70% 13%;
-    --light-gray: 0 0% 93%;
+    --light-gray: 0 0% 95%;
     --pure-black: 0 0% 0%;
     --medium-gray: 0 0% 78%;
-    --accent-teal: 180 20% 81%;
+    --accent-teal: 178 45% 70%;
 
     /* Card Colors */
     --card-red: 0 84% 60%;
     --card-green: 160 84% 39%;
-    --card-blue: 200 98% 39%;
+    --card-blue: 217 91% 60%;
     --card-yellow: 45 93% 47%;
     --card-black: 0 0% 10%;
 
@@ -63,49 +64,49 @@
     --sidebar-foreground: 180 70% 13%;
     --sidebar-primary: 178 70% 13%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 180 20% 81%;
+    --sidebar-accent: 180 20% 92%;
     --sidebar-accent-foreground: 180 70% 13%;
-    --sidebar-border: 180 15% 85%;
+    --sidebar-border: 180 12% 88%;
     --sidebar-ring: 178 70% 13%;
   }
 
   .dark {
-    --background: 180 70% 8%;
-    --foreground: 0 0% 93%;
+    --background: 178 50% 6%;
+    --foreground: 0 0% 95%;
 
-    --card: 180 50% 12%;
-    --card-foreground: 0 0% 93%;
+    --card: 178 40% 10%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 180 50% 12%;
-    --popover-foreground: 0 0% 93%;
+    --popover: 178 40% 10%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 180 20% 81%;
-    --primary-foreground: 180 70% 13%;
+    --primary: 178 55% 70%;
+    --primary-foreground: 178 80% 8%;
 
-    --secondary: 180 30% 20%;
-    --secondary-foreground: 0 0% 93%;
+    --secondary: 178 25% 16%;
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 180 30% 20%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 178 25% 16%;
+    --muted-foreground: 0 0% 60%;
 
-    --accent: 180 30% 25%;
-    --accent-foreground: 0 0% 93%;
+    --accent: 178 25% 18%;
+    --accent-foreground: 0 0% 95%;
 
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 0 0% 93%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 180 30% 20%;
-    --input: 180 30% 20%;
-    --ring: 180 20% 81%;
+    --border: 178 20% 18%;
+    --input: 178 20% 18%;
+    --ring: 178 55% 70%;
 
-    --sidebar-background: 180 70% 8%;
-    --sidebar-foreground: 0 0% 93%;
-    --sidebar-primary: 180 20% 81%;
-    --sidebar-primary-foreground: 180 70% 13%;
-    --sidebar-accent: 180 30% 20%;
-    --sidebar-accent-foreground: 0 0% 93%;
-    --sidebar-border: 180 30% 20%;
-    --sidebar-ring: 180 20% 81%;
+    --sidebar-background: 178 50% 6%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 178 55% 70%;
+    --sidebar-primary-foreground: 178 80% 8%;
+    --sidebar-accent: 178 25% 16%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 178 20% 18%;
+    --sidebar-ring: 178 55% 70%;
   }
 }
 
@@ -115,211 +116,109 @@
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body font-normal antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-medium;
+    @apply font-heading font-semibold leading-tight tracking-tight;
+  }
+
+  h1 { @apply text-4xl md:text-5xl; }
+  h2 { @apply text-3xl md:text-4xl; }
+  h3 { @apply text-2xl md:text-3xl; }
+  h4 { @apply text-xl md:text-2xl; }
+
+  p {
+    @apply leading-relaxed;
   }
 }
 
 @layer components {
-  .gradient-primary {
-    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(var(--accent-teal)) 100%);
-  }
-
-  .gradient-dark {
-    background: linear-gradient(90deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
-  }
-
-  .gradient-hero {
-    background: linear-gradient(180deg, hsl(var(--deep-teal)) 0%, hsl(180 50% 18%) 50%, hsl(var(--accent-teal) / 0.3) 100%);
-  }
-
-  /* Card Styles */
-  .game-card {
-    @apply relative w-full aspect-[2.5/3.5] rounded-xl cursor-pointer transition-all duration-300;
-    transform-style: preserve-3d;
-    perspective: 1000px;
-  }
-
-  .game-card.flipped .card-inner {
-    transform: rotateY(180deg);
-  }
-
-  .card-inner {
-    @apply relative w-full h-full transition-transform duration-500;
-    transform-style: preserve-3d;
-  }
-
-  .card-face {
-    @apply absolute inset-0 rounded-xl shadow-lg overflow-hidden;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  .card-front {
-    transform: rotateY(180deg);
-  }
-
-  .card-back {
-    @apply flex items-center justify-center;
-    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
-  }
-
-  .card-back::before {
-    content: '';
-    position: absolute;
-    inset: 1rem;
-    border-radius: 0.5rem;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-  }
-
-  /* Card Color Variants */
-  .card-red .card-front {
-    @apply bg-gradient-to-br from-red-500 to-red-600 text-white;
-  }
-
-  .card-green .card-front {
-    @apply bg-gradient-to-br from-emerald-500 to-emerald-600 text-white;
-  }
-
-  .card-blue .card-front {
-    @apply bg-gradient-to-br from-blue-500 to-blue-600 text-white;
-  }
-
-  .card-yellow .card-front {
-    @apply bg-gradient-to-br from-amber-400 to-amber-500 text-gray-900;
-  }
-
-  .card-black .card-front {
-    @apply bg-gradient-to-br from-gray-800 to-gray-900 text-white;
-  }
-
-  /* Card Hover Effects */
-  .game-card:hover {
-    @apply scale-105 z-10;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  }
-
-  /* Modal Overlay */
-  .modal-overlay {
-    @apply fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4;
-    animation: fadeIn 0.3s ease-out;
-  }
-
-  .modal-card {
-    @apply max-w-2xl w-full max-h-[90vh] overflow-auto rounded-2xl shadow-2xl;
-    animation: scaleIn 0.3s ease-out;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes scaleIn {
-    from { opacity: 0; transform: scale(0.9); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  /* Category Pills */
-  .category-pill {
-    @apply px-6 py-3 rounded-full font-medium transition-all duration-300 cursor-pointer;
-  }
-
-  .category-pill:hover {
-    @apply scale-105;
-  }
-
-  .category-pill.active {
-    @apply ring-2 ring-offset-2 ring-offset-background;
-  }
-
-  .category-pill-red {
-    @apply bg-red-500 text-white hover:bg-red-600;
-  }
-
-  .category-pill-red.active {
-    @apply ring-red-500;
-  }
-
-  .category-pill-green {
-    @apply bg-emerald-500 text-white hover:bg-emerald-600;
-  }
-
-  .category-pill-green.active {
-    @apply ring-emerald-500;
-  }
-
-  .category-pill-blue {
-    @apply bg-blue-500 text-white hover:bg-blue-600;
-  }
-
-  .category-pill-blue.active {
-    @apply ring-blue-500;
-  }
-
-  .category-pill-yellow {
-    @apply bg-amber-400 text-gray-900 hover:bg-amber-500;
-  }
-
-  .category-pill-yellow.active {
-    @apply ring-amber-400;
-  }
-
-  .category-pill-black {
-    @apply bg-gray-800 text-white hover:bg-gray-900;
-  }
-
-  .category-pill-black.active {
-    @apply ring-gray-800;
-  }
-
-  /* Progress Bar */
-  .progress-bar {
-    @apply h-2 rounded-full overflow-hidden bg-muted;
-  }
-
-  .progress-fill {
-    @apply h-full rounded-full transition-all duration-500 ease-out;
-    background: linear-gradient(90deg, hsl(var(--deep-teal)) 0%, hsl(var(--accent-teal)) 100%);
-  }
-
-  /* Points Badge */
-  .points-badge {
-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold;
-    background: linear-gradient(135deg, hsl(var(--deep-teal)) 0%, hsl(178 50% 22%) 100%);
-    @apply text-white shadow-lg;
-  }
-
-  /* Glass Effect */
+  /* Glass morphism utilities */
   .glass {
-    @apply bg-white/80 backdrop-blur-md border border-white/20;
-  }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+    @apply bg-white/60 dark:bg-white/5 backdrop-blur-md border border-white/20 dark:border-white/10;
   }
 
-  .font-heading {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 500;
+  .glass-card {
+    @apply bg-white/80 dark:bg-white/5 backdrop-blur-xl border border-white/30 dark:border-white/10 shadow-lg;
   }
 
-  .font-body {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 200;
+  /* Course card thumbnail patterns */
+  .thumbnail-pattern-dots {
+    background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 
-  .font-body-regular {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 400;
+  .thumbnail-pattern-waves {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30 Q15 20 30 30 Q45 40 60 30' fill='none' stroke='rgba(255,255,255,0.1)' stroke-width='2'/%3E%3C/svg%3E");
   }
 
-  /* Text truncation utilities */
+  .thumbnail-pattern-geo {
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20Z' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* Shimmer loading skeleton */
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite linear;
+  }
+
+  /* Difficulty badges with glass morphism */
+  .badge-beginner {
+    @apply bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 backdrop-blur-sm;
+  }
+  .badge-intermediate {
+    @apply bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30 backdrop-blur-sm;
+  }
+  .badge-advanced {
+    @apply bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 backdrop-blur-sm;
+  }
+
+  /* Card type gradients */
+  .card-type-knowledge {
+    @apply bg-gradient-to-br from-teal-600 to-teal-800;
+  }
+  .card-type-quiz {
+    @apply bg-gradient-to-br from-indigo-600 to-indigo-800;
+  }
+  .card-type-action {
+    @apply bg-gradient-to-br from-emerald-600 to-emerald-800;
+  }
+  .card-type-discussion {
+    @apply bg-gradient-to-br from-violet-600 to-violet-800;
+  }
+  .card-type-power {
+    @apply bg-gradient-to-br from-amber-500 to-orange-600;
+  }
+
+  /* Progress bar animated gradient */
+  .progress-gradient {
+    background: linear-gradient(90deg, hsl(178, 65%, 35%), hsl(160, 84%, 45%), hsl(178, 65%, 35%));
+    background-size: 200% 100%;
+    animation: gradient-shift 3s ease infinite;
+  }
+
+  /* Focus ring utility */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Stagger animation children */
+  .stagger-children > * {
+    @apply opacity-0 animate-fade-in;
+  }
+  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger-children > *:nth-child(2) { animation-delay: 100ms; }
+  .stagger-children > *:nth-child(3) { animation-delay: 200ms; }
+  .stagger-children > *:nth-child(4) { animation-delay: 300ms; }
+  .stagger-children > *:nth-child(5) { animation-delay: 400ms; }
+  .stagger-children > *:nth-child(6) { animation-delay: 500ms; }
+  .stagger-children > *:nth-child(7) { animation-delay: 600ms; }
+  .stagger-children > *:nth-child(8) { animation-delay: 700ms; }
+  .stagger-children > *:nth-child(9) { animation-delay: 800ms; }
+
+  /* Text utilities */
   .text-truncate-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -335,7 +234,18 @@
   }
 }
 
-/* Fix horizontal scroll issues */
+@layer utilities {
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Fix horizontal scroll */
 body {
   overflow-x: hidden;
 }
@@ -343,13 +253,6 @@ body {
 .container {
   max-width: 100vw;
   overflow-x: hidden;
-}
-
-/* Fix card grid on very small screens */
-@media (max-width: 375px) {
-  .course-grid {
-    grid-template-columns: 1fr !important;
-  }
 }
 
 /* RTL Support */
@@ -365,3 +268,20 @@ body {
   text-align: right;
 }
 
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-border rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/30;
+}

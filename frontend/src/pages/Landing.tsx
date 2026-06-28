@@ -8,11 +8,12 @@ import { staggerContainer, staggerItem } from '@/lib/animations';
 
 /* ─── Course Card ─────────────────────────────────────────── */
 function CourseCard({ course }: { course: CourseListItem }) {
-  const difficultyColors: Record<string, string> = {
-    beginner: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
-    intermediate: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    advanced: 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400',
-  };
+  const thumbnailGradients = ['from-teal-600 to-teal-800','from-indigo-600 to-indigo-800','from-emerald-600 to-emerald-800','from-violet-600 to-violet-800','from-amber-500 to-orange-600'];
+  const patternList = ['thumbnail-pattern-dots','thumbnail-pattern-waves','thumbnail-pattern-geo'];
+  const hash = course.title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  const gradient = thumbnailGradients[hash % thumbnailGradients.length];
+  const pattern = patternList[Math.floor(hash / 3) % patternList.length];
+
   return (
     <motion.div
       variants={staggerItem}
@@ -21,39 +22,38 @@ function CourseCard({ course }: { course: CourseListItem }) {
       viewport={{ once: true, margin: "-50px" }}
     >
       <Link to={`/courses/${course.slug}`} className="group block flex-shrink-0 w-72 md:w-auto">
-        <motion.div 
-          className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm h-full"
-          whileHover={{ y: -4, boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
-          transition={{ duration: 0.25 }}
+        <motion.div
+          className="bg-card rounded-2xl border-2 border-border/60 dark:border-white/10 overflow-hidden shadow-sm h-full"
+          whileHover={{ y: -6, boxShadow: '0 25px 50px rgba(0,0,0,0.15)' }}
+          transition={{ duration: 0.3 }}
         >
-        <div className="aspect-video bg-gradient-to-br from-teal-700 to-teal-900 relative">
+        <div className="aspect-[16/10] relative overflow-hidden">
           {course.thumbnail ? (
-            <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
+            <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-white/30 text-6xl font-bold select-none">
-              {course.title.charAt(0)}
+            <div className={`w-full h-full bg-gradient-to-br ${gradient} ${pattern} flex items-center justify-center transition-transform duration-500 group-hover:scale-105`}>
+              <span className="text-white/20 text-7xl font-bold select-none">{course.title.charAt(0)}</span>
             </div>
           )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           {course.is_featured && (
-            <span className="absolute top-3 left-3 bg-amber-400 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full">
+            <span className="absolute top-3 left-3 bg-amber-400/90 text-amber-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md backdrop-blur-sm">
               ⭐ Featured
             </span>
           )}
-          <span className={`absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full ${difficultyColors[course.difficulty] || 'bg-muted text-muted-foreground'}`}>
+          <span className={`absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${course.difficulty === 'beginner' ? 'badge-beginner' : course.difficulty === 'intermediate' ? 'badge-intermediate' : 'badge-advanced'}`}>
             {course.difficulty}
           </span>
         </div>
         <div className="p-5">
-          <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1.5">{course.category_name}</p>
-          <h3 className="font-semibold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition leading-snug">
+          <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-2">{course.category_name}</p>
+          <h3 className="text-base font-semibold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors leading-tight">
             {course.title}
           </h3>
-          <p className="text-sm text-muted-foreground mb-4">{course.instructor_name}</p>
-          <div className="flex items-center justify-between text-xs text-muted-foreground pt-3 border-t border-border">
-            <span className="flex items-center gap-1">
-              <span>🕐</span> {course.duration_hours}h &nbsp;·&nbsp; <span>🃏</span> {course.total_cards} cards
-            </span>
-            <span className={`font-bold text-sm ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
+          <p className="text-sm font-medium text-muted-foreground mb-3">{course.instructor_name}</p>
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground pt-3 border-t border-border/50">
+            <span>🕒 {course.duration_hours}h · {course.total_cards} cards</span>
+            <span className={`font-bold text-base ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
               {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
             </span>
           </div>
@@ -67,10 +67,16 @@ function CourseCard({ course }: { course: CourseListItem }) {
 /* ─── Stat Item ───────────────────────────────────────────── */
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="text-center">
-      <div className="text-3xl md:text-4xl font-bold text-white">{value}</div>
-      <div className="text-teal-300 text-sm mt-1 font-medium">{label}</div>
-    </div>
+    <motion.div
+      className="text-center"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+    >
+      <div className="text-4xl md:text-5xl font-bold text-white">{value}</div>
+      <div className="text-teal-300 text-sm mt-1.5 font-medium">{label}</div>
+    </motion.div>
   );
 }
 
@@ -106,16 +112,20 @@ function Feature({ icon, title, desc, color }: { icon: string; title: string; de
 /* ─── Floating Card Visual ────────────────────────────────── */
 function HeroCardStack() {
   const cards = [
-    { label: 'Knowledge', color: 'from-teal-600 to-teal-800', rotate: '-rotate-6', z: 'z-10', translate: 'translate-y-4' },
-    { label: 'Quiz', color: 'from-blue-600 to-blue-800', rotate: 'rotate-2', z: 'z-20', translate: '' },
-    { label: 'Action', color: 'from-emerald-600 to-emerald-800', rotate: 'rotate-6', z: 'z-30', translate: '-translate-y-4' },
+    { label: 'Knowledge', color: 'from-teal-600 to-teal-800', rotate: -6, z: 'z-10', y: 4 },
+    { label: 'Quiz', color: 'from-indigo-600 to-indigo-800', rotate: 2, z: 'z-20', y: 0 },
+    { label: 'Action', color: 'from-emerald-600 to-emerald-800', rotate: 6, z: 'z-30', y: -4 },
   ];
   return (
     <div className="relative w-56 h-80 mx-auto mt-8 lg:mt-0">
       {cards.map((c, i) => (
-        <div
+        <motion.div
           key={i}
-          className={`absolute inset-0 bg-gradient-to-br ${c.color} rounded-2xl shadow-2xl ${c.rotate} ${c.z} ${c.translate} transition-transform duration-500 flex flex-col items-center justify-center gap-3 border border-white/10`}
+          className={`absolute inset-0 bg-gradient-to-br ${c.color} rounded-2xl shadow-2xl ${c.z} flex flex-col items-center justify-center gap-3 border border-white/10`}
+          initial={{ opacity: 0, y: 40, rotate: 0 }}
+          animate={{ opacity: 1, y: c.y * 4, rotate: c.rotate }}
+          transition={{ duration: 0.8, delay: 0.3 + i * 0.15, ease: 'easeOut' }}
+          whileHover={{ y: c.y * 4 - 8, scale: 1.02, transition: { duration: 0.3 } }}
           style={{ transformOrigin: 'bottom center' }}
         >
           <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl">
@@ -132,8 +142,8 @@ function HeroCardStack() {
           <div className="mt-2 px-4 py-1.5 bg-white/20 rounded-full text-xs text-white font-medium">
             +{(i + 1) * 10} pts
           </div>
-        </div>
-      ))}
+          </motion.div>
+        ))}
     </div>
   );
 }
