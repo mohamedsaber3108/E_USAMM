@@ -14,6 +14,7 @@ from api.courses.models import Course, Card, CardProgress, CourseEnrollment
 from .models import WorkspaceSession, CourseTemplate
 from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
+from services.ai_context import get_ai_context_service
 
 logger = logging.getLogger(__name__)
 

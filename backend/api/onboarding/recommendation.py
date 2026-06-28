@@ -6,6 +6,7 @@ import json
 import logging
 from typing import Optional
 from services.ai_service import get_ai_service, TaskType
+from services.ai_context import get_ai_context_service
 from api.courses.models import Course
 
 logger = logging.getLogger(__name__)
@@ -13,21 +14,9 @@ logger = logging.getLogger(__name__)
 
 def get_all_courses_context() -> str:
     """Build a context string of all available courses for the AI."""
-    courses = Course.objects.filter(status="published").select_related("category").order_by("id")
-    course_list = []
-    for c in courses:
-        course_list.append({
-            "id": c.id,
-            "title": c.title,
-            "slug": c.slug,
-            "category": c.category.name if c.category else "",
-            "difficulty": c.difficulty,
-            "duration_hours": c.duration_hours,
-            "description": c.description[:200],
-            "learning_outcomes": c.learning_outcomes[:5] if c.learning_outcomes else [],
-            "skills_covered": c.skills_covered[:5] if c.skills_covered else [],
-        })
-    return json.dumps(course_list, ensure_ascii=False)
+    ctx_service = get_ai_context_service()
+    courses = ctx_service.get_all_courses_for_recommendation()
+    return json.dumps(courses, ensure_ascii=False)
 
 
 def generate_learning_path(quiz_data: dict) -> dict:
