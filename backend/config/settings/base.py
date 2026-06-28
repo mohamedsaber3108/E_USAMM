@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     "api.ai_coach",
     "api.ai_workspace",
     "api.onboarding",
+    "api.translation",
     "api.notifications",
     "api.analytics",
 ]

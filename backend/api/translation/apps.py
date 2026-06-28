@@ -1,0 +1,10 @@
+from django.apps import AppConfig
+
+
+class TranslationConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "api.translation"
+    verbose_name = "Translation Pipeline"
+
+    def ready(self):
+        import api.translation.signals  # noqa
