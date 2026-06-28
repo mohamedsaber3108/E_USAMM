@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import Confetti from 'react-confetti';
+import CodeSandbox from '@/components/CodeSandbox';
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
@@ -392,13 +393,23 @@ function CardModal({
               {card.details?.expectedOutput && (
                 <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">🎯 Expected: {card.details.expectedOutput}</p>
               )}
-              <textarea
-                className="w-full border rounded-lg p-3 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-teal-500"
-                placeholder="Write your response here..."
-                value={actionText}
-                onChange={e => setActionText(e.target.value)}
-                disabled={isCompleted}
-              />
+              {card.details?.language ? (
+                <CodeSandbox
+                  language={card.details.language}
+                  initialCode={card.details?.starterCode || ''}
+                  expectedOutput={card.details?.expectedOutput || ''}
+                  onSubmit={(code, output) => setActionText(JSON.stringify({ code, output }))}
+                  readOnly={isCompleted}
+                />
+              ) : (
+                <textarea
+                  className="w-full border rounded-lg p-3 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  placeholder="Write your response here..."
+                  value={actionText}
+                  onChange={e => setActionText(e.target.value)}
+                  disabled={isCompleted}
+                />
+              )}
             </div>
           )}
 

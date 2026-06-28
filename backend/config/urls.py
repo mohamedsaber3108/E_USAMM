@@ -23,6 +23,7 @@ urlpatterns = [
     path("api/v1/ai-coach/", include("api.ai_coach.urls")),
     path("api/v1/notifications/", include("api.notifications.urls")),
     path("api/v1/analytics/", include("api.analytics.urls")),
+    path("api/v1/sandbox/", include("api.sandbox.urls")),
 ]
 
 # Protected endpoints - only accessible by Django admin users
