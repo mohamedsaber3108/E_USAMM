@@ -43,7 +43,8 @@ urlpatterns += [
     ),
 ]
 
-if os.getenv("ENVIRONMENT") == "development":
+from django.conf import settings as _settings
+if getattr(_settings, "DEBUG", False) and "silk" in _settings.INSTALLED_APPS:
     urlpatterns += [
         path("silk/", include("silk.urls", namespace="silk")),
     ]
