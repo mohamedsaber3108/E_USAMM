@@ -4,6 +4,14 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './en.json';
 import ar from './ar.json';
 
+const RTL_LANGUAGES = ['ar'];
+
+function applyDirection(lng: string) {
+  const dir = RTL_LANGUAGES.includes(lng) ? 'rtl' : 'ltr';
+  document.documentElement.dir = dir;
+  document.documentElement.lang = lng;
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -12,7 +20,7 @@ i18n
       en: { translation: en },
       ar: { translation: ar },
     },
-    fallbackLng: 'en',
+    fallbackLng: 'ar',
     interpolation: {
       escapeValue: false,
     },
@@ -21,5 +29,8 @@ i18n
       caches: ['localStorage'],
     },
   });
+
+applyDirection(i18n.language);
+i18n.on('languageChanged', applyDirection);
 
 export default i18n;
