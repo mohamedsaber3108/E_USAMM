@@ -23,7 +23,7 @@ SECRET_KEY = get_secret_key()
 DEBUG = False
 
 # Allowed hosts - must be explicitly set in production
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "eusam.com,www.eusam.com").split(",")
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "edu.usamif.com,eusam.com,www.eusam.com").split(",")
 
 # HTTPS/SSL Settings
 # ==================
@@ -70,13 +70,13 @@ REST_AUTH.update(
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = os.environ.get(
-    "CORS_ALLOWED_ORIGINS", "https://eusam.com,https://www.eusam.com"
+    "CORS_ALLOWED_ORIGINS", "https://edu.usamif.com,https://eusam.com,https://www.eusam.com"
 ).split(",")
 
 # CSRF Trusted Origins - Must match CORS origins
 # ===============================================
 CSRF_TRUSTED_ORIGINS = os.environ.get(
-    "CORS_ALLOWED_ORIGINS", "https://eusam.com,https://www.eusam.com"
+    "CSRF_TRUSTED_ORIGINS", "https://edu.usamif.com,https://eusam.com,https://www.eusam.com"
 ).split(",")
 
 # Security Headers

@@ -208,8 +208,10 @@ class CourseListSerializer(serializers.ModelSerializer):
         return localized(obj, "subtitle", self.context)
 
     def get_category_name(self, obj):
+        if not obj.category:
+            return ""
         lang = get_lang(self.context)
-        if lang == "ar" and obj.category.name_ar:
+        if lang == "ar" and getattr(obj.category, "name_ar", None):
             return obj.category.name_ar
         return obj.category.name
 

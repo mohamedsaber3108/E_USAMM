@@ -96,7 +96,7 @@ export function Navbar() {
               role="menuitem" 
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              AI Coach
+              Masar
             </Link>
           )}
           <Link 
@@ -234,7 +234,7 @@ export function Navbar() {
                 className="block py-2 text-foreground hover:text-primary transition-colors" 
                 onClick={() => setMenuOpen(false)}
               >
-                AI Coach
+                Masar
               </Link>
               <Link 
                 to="/leaderboard" 

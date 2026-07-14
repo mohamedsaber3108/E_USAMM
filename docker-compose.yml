@@ -57,7 +57,7 @@ services:
       - AWS_REGION=${AWS_REGION:-us-east-2}
       - AWS_BEDROCK_REGION=${AWS_BEDROCK_REGION:-us-east-2}
       - AI_PROVIDER=${AI_PROVIDER:-bedrock}
-      - AI_MODEL=${AI_MODEL:-meta.llama4-scout-17b-instruct-v1:0}
+      - AI_MODEL=${AI_MODEL:-amazon.nova-lite-v1:0}
       - GMAIL_CLIENT_SECRETS_FILE=${GMAIL_CLIENT_SECRETS_FILE:-gmail_credentials.json}
       - GMAIL_SENDER_EMAIL=${GMAIL_SENDER_EMAIL:-career@usamif.com}
       - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-career@usamif.com}

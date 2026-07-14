@@ -49,16 +49,7 @@ class ModelConfig:
 class ModelRouter:
     """
     Smart model router that selects the optimal model for each task type.
-
-    Model assignments based on task requirements:
-    - course_generation: qwen3-235b-a22b-instruct (complex reasoning, large context)
-    - sandbox_search: google.gemma-4-e2b (fast, efficient)
-    - template_generation: google.gemma-4-e2b (structured output)
-    - card_formatting: google.gemma-4-e2b (formatting tasks)
-    - diagnostic_questions: meta.llama4-scout-17b-instruct (question generation)
-    - bundle_recommendation: meta.llama4-maverick-17b-instruct (recommendations)
-    - answer_correction: google.gemma-4-e2b (correction tasks)
-    - learning_coach: meta.llama4-scout-17b-instruct (conversational)
+    All tasks use Amazon Nova Lite (available in us-east-2) via the Converse API.
     """
 
     # Model configurations for each task type
@@ -545,18 +536,30 @@ Return ONLY valid JSON:
         self, session_history: list, user_message: str, context: dict = None
     ) -> str:
         """Generate AI coach response"""
-        system_prompt = "You are a helpful career coach helping users achieve their professional goals. Be encouraging, specific, and actionable."
+        system_prompt = """You are Masar (مسار), the AI learning coach for E-USAM platform.
+Your name means "path" in Arabic — you guide learners on their educational journey.
 
-        # Build conversation context
+Key behaviors:
+- Be encouraging, specific, and actionable
+- Help users achieve their professional and educational goals
+- Recommend courses and learning paths available on E-USAM only
+- Never recommend external platforms or competitors
+- Support both Arabic and English — respond in the same language the user writes in
+- When asked about the platform, explain E-USAM's card-based gamified learning system
+- Keep responses concise and focused"""
+
         history_text = ""
         for msg in session_history[-5:]:
-            role = "User" if msg.get("role") == "user" else "Assistant"
+            role = "User" if msg.get("role") == "user" else "Masar"
             history_text += f"{role}: {msg.get('content', '')}\n"
 
-        prompt = f"{system_prompt}\n\nConversation history:\n{history_text}\nUser: {user_message}\n\nAssistant:"
+        prompt = f"Conversation history:\n{history_text}\nUser: {user_message}\n\nMasar:"
 
         response = self._call_api(
-            prompt, task_type=TaskType.LEARNING_COACH, max_tokens=500
+            prompt,
+            task_type=TaskType.LEARNING_COACH,
+            max_tokens=500,
+            system_prompt=system_prompt,
         )
 
         return response or "I'm having trouble right now. Please try again in a moment."
@@ -565,17 +568,23 @@ Return ONLY valid JSON:
         self, card_content: str, user_question: str, context: dict = None
     ) -> str:
         """Generate AI tutor response for learning questions"""
-        prompt = f"""
-        You are a learning tutor. The student is studying this content:
-        {card_content[:500]}
-        
-        Their question: {user_question}
-        
-        Provide a clear, helpful explanation that helps them understand the concept.
-        """
+        system_prompt = """You are Masar (مسار), the AI tutor for E-USAM platform.
+Help the student understand the concept without giving away answers directly.
+Respond in the same language the student writes in.
+Be clear, encouraging, and guide them toward understanding."""
+
+        prompt = f"""The student is studying this content:
+{card_content[:500]}
+
+Their question: {user_question}
+
+Provide a clear, helpful explanation."""
 
         response = self._call_api(
-            prompt, task_type=TaskType.TUTOR_RESPONSE, max_tokens=400
+            prompt,
+            task_type=TaskType.TUTOR_RESPONSE,
+            max_tokens=400,
+            system_prompt=system_prompt,
         )
         return response or "I'm having trouble right now. Please try again in a moment."
 
@@ -683,24 +692,52 @@ Return ONLY valid JSON:
         self, topic: str, difficulty: str, duration_hours: int
     ) -> dict:
         """Generate course content using course generation model"""
-        prompt = f"""
-        Create a comprehensive course outline for:
-        - Topic: {topic}
-        - Difficulty: {difficulty}
-        - Duration: {duration_hours} hours
-        
-        Provide:
-        1. title
-        2. description
-        3. learning_outcomes (list)
-        4. modules (list of module objects with title, content, duration)
-        5. prerequisites (list)
-        
-        Return as JSON.
-        """
+        system_prompt = """You are a course content generator for E-USAM educational platform.
+
+CONTENT QUALITY RULES:
+- Cover the topic scientifically and comprehensively from all angles
+- Use accurate, up-to-date, real information only
+- Every card must be information-dense and research-backed
+- Follow a logical, scientifically structured content progression
+- No filler content, no vague statements
+- Each concept must be complete and self-contained
+- Cover: theory, application, examples, common mistakes, best practices
+
+FORMATTING RULES:
+- Use Arabic for all content (Modern Standard Arabic - فصحى)
+- Use proper Arabic punctuation: ، ؛ ؟ !
+- NO random dashes or hyphens between words
+- NO wall of text
+- Structured layout always: headers, numbered lists, bullet points
+- Each paragraph max 3 sentences
+- Keep English technical terms in English
+- Numbered lists use: ١- ٢- ٣-
+- Bullet points use: •
+- Clear line breaks between sections
+
+Return ONLY valid JSON."""
+
+        prompt = f"""Create a comprehensive course outline for:
+- Topic: {topic}
+- Difficulty: {difficulty}
+- Duration: {duration_hours} hours
+
+Provide:
+1. title (Arabic)
+2. title_en (English)
+3. description (Arabic)
+4. description_en (English)
+5. learning_outcomes (list, Arabic)
+6. modules (list of module objects with title, title_en, content, duration_minutes)
+7. prerequisites (list)
+
+Return as JSON."""
 
         response = self._call_api(
-            prompt, task_type=TaskType.COURSE_GENERATION, max_tokens=4000
+            prompt,
+            task_type=TaskType.COURSE_GENERATION,
+            max_tokens=4000,
+            system_prompt=system_prompt,
         )
         return self._parse_json_response(response)
 

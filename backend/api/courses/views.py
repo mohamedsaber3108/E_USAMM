@@ -101,7 +101,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         """Return preview cards for a course."""
         course = self.get_object()
         cards = course.cards.filter(is_active=True, is_preview=True).order_by("order")
-        return Response(CardSerializer(cards, many=True).data)
+        return Response(CardSerializer(cards, many=True, context={"request": request}).data)
 
     @action(
         detail=True,

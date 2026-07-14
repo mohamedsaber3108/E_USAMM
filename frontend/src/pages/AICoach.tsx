@@ -35,7 +35,7 @@ function TypingIndicator() {
   return (
     <div className="flex items-end gap-2 mb-4">
       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-        AI
+        م
       </div>
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
         <div className="flex gap-1.5">
@@ -58,7 +58,7 @@ function MessageBubble({ message, onCopy }: { message: ChatMessage; onCopy: (tex
           ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white' 
           : 'bg-gradient-to-br from-teal-500 to-cyan-600 text-white'
       }`}>
-        {isUser ? 'U' : 'AI'}
+        {isUser ? 'U' : 'م'}
       </div>
       <div className={`group relative max-w-[75%] ${isUser ? 'items-end' : 'items-start'}`}>
         <div
@@ -102,9 +102,9 @@ function EmptyState({ onSelectQuestion }: { onSelectQuestion: (q: string) => voi
       <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-teal-200">
         <span className="text-3xl">🤖</span>
       </div>
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">AI Career Coach</h3>
+      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Masar - مسار</h3>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed">
-        Your personal learning guide. Ask about courses, career paths, skill development, or get study tips.
+        Your personal AI learning coach. Ask about courses, career paths, skill development, or get study tips.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
         {suggestedQuestions.map((question, index) => (
