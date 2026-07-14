@@ -43,7 +43,7 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
       transition={{ duration: 0.4, delay: index * 0.05 }}
     >
       <Link to={`/courses/${course.slug}`} className="group block focus-ring rounded-xl">
-        <div className="bg-card rounded-xl border-2 border-border/60 dark:border-white/10 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 ease-out hover:-translate-y-2 active:scale-[0.98]">
+        <div className="bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 ease-out hover:-translate-y-2 active:scale-[0.98]">
           {/* Thumbnail */}
           <div className="relative aspect-[16/10] overflow-hidden">
             {course.thumbnail ? (
@@ -126,7 +126,7 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
 /* Skeleton card */
 function CardSkeleton() {
   return (
-    <div className="bg-card rounded-xl border-2 border-border/60 overflow-hidden">
+    <div className="bg-card rounded-xl border border-border/60 overflow-hidden">
       <div className="aspect-[16/10] bg-muted relative overflow-hidden">
         <div className="absolute inset-0 skeleton-shimmer" />
       </div>

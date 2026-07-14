@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -13,182 +14,180 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'ar' ? 'en' : 'ar';
     i18n.changeLanguage(newLang);
-    // Refetch all queries so bilingual content updates without reload
     queryClient.invalidateQueries();
   };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  // Close menu on resize to desktop
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 768) {
-        setMenuOpen(false);
-      }
+      if (window.innerWidth > 768) setMenuOpen(false);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
+    document.body.style.overflow = menuOpen ? 'hidden' : 'unset';
+    return () => { document.body.style.overflow = 'unset'; };
   }, [menuOpen]);
+
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
     navigate('/');
   };
 
+  const navLinks = [
+    { to: '/', label: 'Home' },
+    { to: '/courses', label: 'Courses' },
+    ...(isAuthenticated ? [
+      { to: '/my-learning', label: 'My Learning' },
+      { to: '/ai-coach', label: 'Masar' },
+    ] : []),
+    { to: '/leaderboard', label: 'Leaderboard' },
+  ];
+
+  const isActive = (path: string) => location.pathname === path;
+
   return (
-    <nav 
-      role="navigation" 
-      aria-label="Main navigation" 
-      className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border"
+    <nav
+      role="navigation"
+      aria-label="Main navigation"
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-background/85 backdrop-blur-xl border-b border-border/80 shadow-sm shadow-black/[0.03]'
+          : 'bg-transparent backdrop-blur-sm border-b border-transparent'
+      }`}
     >
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link 
-          to="/" 
-          className="text-xl font-bold text-primary hover:text-primary/80 transition-colors" 
+      <div className="container mx-auto px-6 md:px-8 h-16 flex items-center justify-between">
+        {/* Logo */}
+        <Link
+          to="/"
+          className="text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
           aria-label="E-USAM Home"
         >
-          E-USAM
+          <span className="text-primary">E</span>-USAM
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6" role="menubar">
-          <Link 
-            to="/" 
-            role="menuitem" 
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Home
-          </Link>
-          <Link 
-            to="/courses" 
-            role="menuitem" 
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Courses
-          </Link>
-          {isAuthenticated && (
-            <Link 
-              to="/my-learning" 
-              role="menuitem" 
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+        <div className="hidden md:flex items-center gap-0.5" role="menubar">
+          {navLinks.map(link => (
+            <Link
+              key={link.to}
+              to={link.to}
+              role="menuitem"
+              className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 ${
+                isActive(link.to)
+                  ? 'text-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
             >
-              My Learning
+              {link.label}
+              {isActive(link.to) && (
+                <motion.span
+                  layoutId="nav-indicator"
+                  className="absolute inset-0 bg-primary/[0.06] rounded-lg -z-10"
+                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                />
+              )}
             </Link>
-          )}
-          {isAuthenticated && (
-            <Link 
-              to="/ai-coach" 
-              role="menuitem" 
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Masar
-            </Link>
-          )}
-          <Link 
-            to="/leaderboard" 
-            role="menuitem" 
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Leaderboard
-          </Link>
+          ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
-          {/* Language toggle */}
+        {/* Desktop right section */}
+        <div className="hidden md:flex items-center gap-1.5">
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleLanguage}
-            aria-label={i18n.language === 'ar' ? 'Switch to English' : 'التبديل للعربية'}
-            className="text-muted-foreground hover:text-foreground text-sm font-semibold"
+            aria-label={i18n.language === 'ar' ? 'Switch to English' : 'Switch to Arabic'}
+            className="text-muted-foreground hover:text-foreground text-xs font-bold h-8 w-8 rounded-lg"
           >
             {i18n.language === 'ar' ? 'EN' : 'ع'}
           </Button>
-          {/* Dark mode toggle */}
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground h-8 w-8 rounded-lg"
           >
             {theme === 'dark' ? (
-              <Sun className="h-5 w-5" aria-hidden="true" />
+              <Sun className="h-[15px] w-[15px]" aria-hidden="true" />
             ) : (
-              <Moon className="h-5 w-5" aria-hidden="true" />
+              <Moon className="h-[15px] w-[15px]" aria-hidden="true" />
             )}
           </Button>
 
+          <div className="w-px h-5 bg-border/60 mx-2" />
+
           {isLoading ? (
-            <div className="w-20 h-8" /> 
+            <div className="w-20 h-8" />
           ) : isAuthenticated ? (
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground" aria-label={`Logged in as ${user?.first_name || user?.email}`}>
+              <span className="text-sm text-muted-foreground font-medium">
                 {user?.first_name || user?.email}
               </span>
-              <Button variant="outline" size="sm" onClick={handleLogout} aria-label="Log out">{t("nav.logout")}</Button>
+              <Button variant="outline" size="sm" onClick={handleLogout} className="h-8 text-xs rounded-lg border-border/60">
+                {t("nav.logout")}
+              </Button>
             </div>
           ) : (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/login')} aria-label="Log in">{t("nav.login")}</Button>
-              <Button size="sm" onClick={() => navigate('/register')} aria-label="Sign up">{t("nav.signUp")}</Button>
-            </>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="h-8 text-xs font-medium rounded-lg">
+                {t("nav.login")}
+              </Button>
+              <Button size="sm" onClick={() => navigate('/register')} className="h-8 text-xs font-medium rounded-lg shadow-sm">
+                {t("nav.signUp")}
+              </Button>
+            </div>
           )}
         </div>
 
-        {/* Mobile hamburger */}
-        <div className="md:hidden flex items-center gap-2">
-          {/* Language toggle for mobile */}
+        {/* Mobile controls */}
+        <div className="md:hidden flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleLanguage}
-            className="text-muted-foreground hover:text-foreground text-sm font-semibold"
+            className="text-muted-foreground hover:text-foreground text-xs font-bold h-8 w-8 rounded-lg"
           >
-            {i18n.language === 'ar' ? 'EN' : '\u0639'}
+            {i18n.language === 'ar' ? 'EN' : 'ع'}
           </Button>
-          {/* Dark mode toggle for mobile */}
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground h-8 w-8 rounded-lg"
           >
-            {theme === 'dark' ? (
-              <Sun className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Moon className="h-5 w-5" aria-hidden="true" />
-            )}
+            {theme === 'dark' ? <Sun className="h-[15px] w-[15px]" /> : <Moon className="h-[15px] w-[15px]" />}
           </Button>
-          
-          <button 
-            className="p-2 text-foreground" 
+          <button
+            className="p-2 text-foreground rounded-lg hover:bg-accent/50 transition-colors ml-0.5"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               {menuOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
               )}
             </svg>
           </button>
@@ -196,84 +195,68 @@ export function Navbar() {
       </div>
 
       {/* Mobile menu */}
-      {menuOpen && (
-        <div 
-          id="mobile-menu" 
-          className="md:hidden bg-background border-t border-border px-4 py-3 space-y-2" 
-          role="menu"
-        >
-          <Link 
-            to="/" 
-            role="menuitem" 
-            className="block py-2 text-foreground hover:text-primary transition-colors" 
-            onClick={() => setMenuOpen(false)}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-menu"
+            role="menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden overflow-hidden bg-background/95 backdrop-blur-xl border-t border-border/60"
           >
-            Home
-          </Link>
-          <Link 
-            to="/courses" 
-            role="menuitem" 
-            className="block py-2 text-foreground hover:text-primary transition-colors" 
-            onClick={() => setMenuOpen(false)}
-          >
-            Courses
-          </Link>
-          {isAuthenticated ? (
-            <>
-              <Link 
-                to="/my-learning" 
-                role="menuitem" 
-                className="block py-2 text-foreground hover:text-primary transition-colors" 
-                onClick={() => setMenuOpen(false)}
-              >
-                My Learning
-              </Link>
-              <Link 
-                to="/ai-coach" 
-                role="menuitem" 
-                className="block py-2 text-foreground hover:text-primary transition-colors" 
-                onClick={() => setMenuOpen(false)}
-              >
-                Masar
-              </Link>
-              <Link 
-                to="/leaderboard" 
-                role="menuitem" 
-                className="block py-2 text-foreground hover:text-primary transition-colors" 
-                onClick={() => setMenuOpen(false)}
-              >
-                Leaderboard
-              </Link>
-              <button 
-                role="menuitem" 
-                className="block py-2 text-destructive hover:text-destructive/80 w-full text-left transition-colors" 
-                onClick={() => { handleLogout(); setMenuOpen(false); }}
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link 
-                to="/login" 
-                role="menuitem" 
-                className="block py-2 text-foreground hover:text-primary transition-colors" 
-                onClick={() => setMenuOpen(false)}
-              >
-                Login
-              </Link>
-              <Link 
-                to="/register" 
-                role="menuitem" 
-                className="block py-2 text-primary font-medium hover:text-primary/80 transition-colors" 
-                onClick={() => setMenuOpen(false)}
-              >
-                Sign Up
-              </Link>
-            </>
-          )}
-        </div>
-      )}
+            <div className="px-6 py-5 space-y-1">
+              {navLinks.map(link => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  role="menuitem"
+                  className={`block py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    isActive(link.to)
+                      ? 'text-primary bg-primary/[0.06]'
+                      : 'text-foreground hover:text-primary hover:bg-accent/40'
+                  }`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+
+              <div className="pt-4 mt-4 border-t border-border/60 space-y-1">
+                {isAuthenticated ? (
+                  <button
+                    role="menuitem"
+                    className="block w-full text-left py-3 px-4 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/8 transition-colors"
+                    onClick={() => { handleLogout(); setMenuOpen(false); }}
+                  >
+                    Logout
+                  </button>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      role="menuitem"
+                      className="block py-3 px-4 rounded-xl text-sm font-medium text-foreground hover:text-primary hover:bg-accent/40 transition-colors"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      to="/register"
+                      role="menuitem"
+                      className="block py-3 px-4 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors text-center mt-2"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Start Learning Free
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }
