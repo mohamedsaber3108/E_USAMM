@@ -1,4 +1,5 @@
 import axios from 'axios';
+import i18n from '../i18n';
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
@@ -7,6 +8,13 @@ const client = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+// Request interceptor: attach current language
+client.interceptors.request.use((config) => {
+  const lang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
+  config.params = { ...config.params, lang };
+  return config;
 });
 
 // Track if we're already refreshing to avoid infinite loops

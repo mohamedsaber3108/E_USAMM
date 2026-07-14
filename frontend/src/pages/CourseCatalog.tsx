@@ -3,52 +3,145 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Input } from '@/components/ui/input';
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
-const difficultyColors: Record<string, string> = {
-  beginner: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
-  intermediate: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-  advanced: 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400',
+const thumbnailGradients = [
+  'from-teal-600 to-teal-800',
+  'from-indigo-600 to-indigo-800',
+  'from-emerald-600 to-emerald-800',
+  'from-violet-600 to-violet-800',
+  'from-amber-500 to-orange-600',
+  'from-blue-600 to-blue-800',
+  'from-rose-500 to-rose-700',
+  'from-cyan-600 to-teal-700',
+];
+
+const patterns = ['thumbnail-pattern-dots', 'thumbnail-pattern-waves', 'thumbnail-pattern-geo'];
+
+function getGradient(title: string) {
+  const hash = title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  return thumbnailGradients[hash % thumbnailGradients.length];
+}
+
+function getPattern(title: string) {
+  const hash = title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  return patterns[Math.floor(hash / 3) % patterns.length];
+}
+
+const difficultyClasses: Record<string, string> = {
+  beginner: 'badge-beginner',
+  intermediate: 'badge-intermediate',
+  advanced: 'badge-advanced',
 };
 
-function CourseCard({ course }: { course: CourseListItem }) {
+function CourseCard({ course, index }: { course: CourseListItem; index: number }) {
   return (
-    <Link to={`/courses/${course.slug}`} className="group block">
-      <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-        <div className="aspect-video bg-gradient-to-br from-teal-600 to-teal-800 relative">
-          {course.thumbnail ? (
-            <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-white/60 text-5xl font-bold">
-              {course.title.charAt(0)}
-            </div>
-          )}
-          <span className={`absolute top-2 right-2 text-xs font-medium px-2 py-1 rounded ${difficultyColors[course.difficulty]}`}>
-            {course.difficulty}
-          </span>
-        </div>
-        <div className="p-4">
-          <p className="text-xs text-primary font-medium mb-1">{course.category_name}</p>
-          <h3 className="font-semibold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition">{course.title}</h3>
-          <p className="text-sm text-muted-foreground mb-3">{course.instructor_name}</p>
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{course.duration_hours}h · {course.total_cards} cards</span>
-            <span className={`font-bold ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>{course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}</span>
-          </div>
-          {course.user_progress && (
-            <div className="mt-3">
-              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-primary rounded-full" style={{ width: `${course.user_progress.progress_percentage}%` }} />
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.05 }}
+    >
+      <Link to={`/courses/${course.slug}`} className="group block focus-ring rounded-xl">
+        <div className="bg-card rounded-xl border-2 border-border/60 dark:border-white/10 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 ease-out hover:-translate-y-2 active:scale-[0.98]">
+          {/* Thumbnail */}
+          <div className="relative aspect-[16/10] overflow-hidden">
+            {course.thumbnail ? (
+              <img
+                src={course.thumbnail}
+                alt={course.title}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div className={`w-full h-full bg-gradient-to-br ${getGradient(course.title)} ${getPattern(course.title)} flex items-center justify-center transition-transform duration-500 group-hover:scale-105`}>
+                <span className="text-white/20 text-7xl font-bold select-none">
+                  {course.title.charAt(0)}
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">{Math.round(course.user_progress.progress_percentage)}%</p>
+            )}
+            {/* Gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+            {/* Difficulty badge - bottom left, glass */}
+            <span className={`absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}>
+              {course.difficulty}
+            </span>
+          </div>
+
+          {/* Content */}
+          <div className="p-5">
+            {/* Category */}
+            <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-2">
+              {course.category_name}
+            </p>
+            {/* Title */}
+            <h3 className="text-base font-semibold leading-tight text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors duration-200">
+              {course.title}
+            </h3>
+            {/* Instructor */}
+            <p className="text-sm font-medium text-muted-foreground mb-3">
+              {course.instructor_name}
+            </p>
+            {/* Metadata row 1 */}
+            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground mb-1">
+              <span className="flex items-center gap-1">
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                {course.duration_hours}h
+              </span>
+              <span className="flex items-center gap-1">
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                {course.total_cards} cards
+              </span>
             </div>
-          )}
+            {/* Pricing */}
+            <div className="pt-3 border-t border-border/50 mt-3">
+              <span className={`text-lg font-bold ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
+                {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
+              </span>
+            </div>
+
+            {/* Progress bar */}
+            {course.user_progress && (
+              <div className="mt-3">
+                <div className="flex justify-between text-[10px] font-medium text-muted-foreground mb-1">
+                  <span>Progress</span>
+                  <span>{Math.round(course.user_progress.progress_percentage)}%</span>
+                </div>
+                <div className="h-2.5 bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full progress-gradient transition-all duration-700"
+                    style={{ width: `${course.user_progress.progress_percentage}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+/* Skeleton card */
+function CardSkeleton() {
+  return (
+    <div className="bg-card rounded-xl border-2 border-border/60 overflow-hidden">
+      <div className="aspect-[16/10] bg-muted relative overflow-hidden">
+        <div className="absolute inset-0 skeleton-shimmer" />
       </div>
-    </Link>
+      <div className="p-5 space-y-3">
+        <div className="h-3 w-16 bg-muted rounded skeleton-shimmer" />
+        <div className="h-5 w-full bg-muted rounded skeleton-shimmer" />
+        <div className="h-4 w-24 bg-muted rounded skeleton-shimmer" />
+        <div className="h-3 w-full bg-muted rounded skeleton-shimmer" />
+      </div>
+    </div>
   );
 }
 
 export default function CourseCatalog() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const difficulty = searchParams.get('difficulty') || '';
@@ -83,103 +176,117 @@ export default function CourseCatalog() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-foreground mb-2">Course Catalog</h1>
-      <p className="text-muted-foreground mb-8">Browse and discover courses</p>
+    <div className="max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-20">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-10"
+      >
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3">Course Catalog</h1>
+        <p className="text-lg text-muted-foreground">Browse and discover courses to advance your skills</p>
+      </motion.div>
 
-      <div className="flex flex-col lg:flex-row gap-8">
+      <div className="flex flex-col lg:flex-row gap-10">
         {/* Filters sidebar */}
-        <div className="lg:w-64 shrink-0 space-y-6">
-          <div>
-            <h3 className="font-semibold text-sm text-foreground mb-2">Search</h3>
-            <Input
-              placeholder="Search courses..."
-              value={search}
-              onChange={e => {
-                setSearch(e.target.value);
-                updateFilter('search', e.target.value);
-              }}
-              className="bg-background"
-            />
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-sm text-foreground mb-2">Difficulty</h3>
-            <div className="space-y-1">
-              {['beginner', 'intermediate', 'advanced'].map(d => (
-                <label key={d} className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="difficulty"
-                    checked={difficulty === d}
-                    onChange={() => updateFilter('difficulty', difficulty === d ? '' : d)}
-                    className="text-primary accent-primary"
-                  />
-                  <span className="text-sm text-foreground capitalize">{d}</span>
-                </label>
-              ))}
-              {difficulty && (
-                <button className="text-xs text-primary hover:underline" onClick={() => updateFilter('difficulty', '')}>
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
-
-          {categories.length > 0 && (
+        <aside className="lg:w-72 shrink-0">
+          <div className="lg:sticky lg:top-24 space-y-6 glass-card rounded-xl p-5">
+            {/* Search */}
             <div>
-              <h3 className="font-semibold text-sm text-foreground mb-2">Category</h3>
-              <div className="space-y-1">
-                {categories.map(cat => (
-                  <div key={cat.id}>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="category"
-                        checked={categoryId === String(cat.id)}
-                        onChange={() => updateFilter('category', categoryId === String(cat.id) ? '' : String(cat.id))}
-                        className="text-primary accent-primary"
-                      />
-                      <span className="text-sm text-foreground">{cat.name}</span>
-                    </label>
-                    {cat.subcategories?.map(sub => (
-                      <label key={sub.id} className="flex items-center gap-2 cursor-pointer ml-4">
-                        <input
-                          type="radio"
-                          name="category"
-                          checked={categoryId === String(sub.id)}
-                          onChange={() => updateFilter('category', categoryId === String(sub.id) ? '' : String(sub.id))}
-                          className="text-primary accent-primary"
-                        />
-                        <span className="text-sm text-muted-foreground">{sub.name}</span>
-                      </label>
-                    ))}
-                  </div>
+              <h3 className="font-semibold text-sm text-foreground mb-2">Search</h3>
+              <Input
+                placeholder="Search courses..."
+                value={search}
+                onChange={e => {
+                  setSearch(e.target.value);
+                  updateFilter('search', e.target.value);
+                }}
+                className="bg-background/50 focus-ring"
+              />
+            </div>
+
+            {/* Difficulty */}
+            <div>
+              <h3 className="font-semibold text-sm text-foreground mb-3">Difficulty</h3>
+              <div className="space-y-2">
+                {['beginner', 'intermediate', 'advanced'].map(d => (
+                  <label key={d} className="flex items-center gap-3 cursor-pointer group/filter">
+                    <div className={`w-4 h-4 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
+                      difficulty === d ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
+                    }`}>
+                      {difficulty === d && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    </div>
+                    <span className="text-sm font-medium text-foreground capitalize">{d}</span>
+                  </label>
                 ))}
+                {difficulty && (
+                  <button
+                    className="text-xs font-medium text-primary hover:underline mt-1"
+                    onClick={() => updateFilter('difficulty', '')}
+                  >
+                    Clear filter
+                  </button>
+                )}
               </div>
             </div>
-          )}
-        </div>
+
+            {/* Categories */}
+            {categories.length > 0 && (
+              <div>
+                <h3 className="font-semibold text-sm text-foreground mb-3">Category</h3>
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {categories.map(cat => (
+                    <div key={cat.id}>
+                      <label className="flex items-center gap-3 cursor-pointer group/filter">
+                        <div className={`w-4 h-4 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
+                          categoryId === String(cat.id) ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
+                        }`}>
+                          {categoryId === String(cat.id) && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </div>
+                        <span className="text-sm font-medium text-foreground">{cat.name}</span>
+                      </label>
+                      {cat.subcategories?.map(sub => (
+                        <label key={sub.id} className="flex items-center gap-3 cursor-pointer ml-6 mt-1 group/filter">
+                          <div className={`w-3.5 h-3.5 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
+                            categoryId === String(sub.id) ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
+                          }`}>
+                            {categoryId === String(sub.id) && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </div>
+                          <span className="text-sm text-muted-foreground">{sub.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
 
         {/* Course grid */}
-        <div className="flex-1">
+        <main className="flex-1">
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="bg-muted rounded-xl h-80 animate-pulse" />
-              ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+              {[1, 2, 3, 4, 5, 6].map(i => <CardSkeleton key={i} />)}
             </div>
           ) : courses.length === 0 ? (
-            <div className="text-center py-16">
-              <p className="text-muted-foreground text-lg">No courses found</p>
-              <p className="text-muted-foreground/60 text-sm mt-2">Try adjusting your filters</p>
-            </div>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-20"
+            >
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              </div>
+              <p className="text-lg font-medium text-foreground mb-1">No courses found</p>
+              <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms</p>
+            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {courses.map(c => <CourseCard key={c.id} course={c} />)}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
+              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} />)}
             </div>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );

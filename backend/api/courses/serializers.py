@@ -13,9 +13,35 @@ from .models import (
 )
 
 
+def get_lang(context):
+    """Extract language from request: ?lang= param or Accept-Language header."""
+    request = context.get("request")
+    if not request:
+        return "en"
+    lang = request.query_params.get("lang") or ""
+    if lang in ("ar", "en"):
+        return lang
+    accept = request.META.get("HTTP_ACCEPT_LANGUAGE", "")
+    if accept.startswith("ar"):
+        return "ar"
+    return "en"
+
+
+def localized(obj, field, context):
+    """Return Arabic field value if lang=ar and field is populated, else English."""
+    lang = get_lang(context)
+    if lang == "ar":
+        ar_value = getattr(obj, f"{field}_ar", None)
+        if ar_value:
+            return ar_value
+    return getattr(obj, field)
+
+
 class CourseCategorySerializer(serializers.ModelSerializer):
     subcategories = serializers.SerializerMethodField()
     course_count = serializers.SerializerMethodField()
+    name = serializers.SerializerMethodField()
+    description = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseCategory
@@ -31,15 +57,25 @@ class CourseCategorySerializer(serializers.ModelSerializer):
             "course_count",
         ]
 
+    def get_name(self, obj):
+        return localized(obj, "name", self.context)
+
+    def get_description(self, obj):
+        return localized(obj, "description", self.context)
+
     def get_subcategories(self, obj):
         children = obj.subcategories.filter(is_active=True)
-        return CourseCategorySerializer(children, many=True).data
+        return CourseCategorySerializer(children, many=True, context=self.context).data
 
     def get_course_count(self, obj):
         return obj.courses.filter(status="published").count()
 
 
 class CardSerializer(serializers.ModelSerializer):
+    title = serializers.SerializerMethodField()
+    content = serializers.SerializerMethodField()
+    details = serializers.SerializerMethodField()
+
     class Meta:
         model = Card
         fields = [
@@ -54,8 +90,23 @@ class CardSerializer(serializers.ModelSerializer):
             "is_preview",
         ]
 
+    def get_title(self, obj):
+        return localized(obj, "title", self.context)
+
+    def get_content(self, obj):
+        return localized(obj, "content", self.context)
+
+    def get_details(self, obj):
+        lang = get_lang(self.context)
+        if lang == "ar" and obj.details_ar:
+            return obj.details_ar
+        return obj.details
+
 
 class CardWithProgressSerializer(serializers.ModelSerializer):
+    title = serializers.SerializerMethodField()
+    content = serializers.SerializerMethodField()
+    details = serializers.SerializerMethodField()
     is_revealed = serializers.SerializerMethodField()
     is_completed = serializers.SerializerMethodField()
     user_answer = serializers.SerializerMethodField()
@@ -78,6 +129,18 @@ class CardWithProgressSerializer(serializers.ModelSerializer):
             "user_answer",
             "is_correct",
         ]
+
+    def get_title(self, obj):
+        return localized(obj, "title", self.context)
+
+    def get_content(self, obj):
+        return localized(obj, "content", self.context)
+
+    def get_details(self, obj):
+        lang = get_lang(self.context)
+        if lang == "ar" and obj.details_ar:
+            return obj.details_ar
+        return obj.details
 
     def _get_progress(self, obj):
         enrollment = self.context.get("enrollment")
@@ -106,10 +169,12 @@ class CardWithProgressSerializer(serializers.ModelSerializer):
 
 
 class CourseListSerializer(serializers.ModelSerializer):
-    category_name = serializers.CharField(source="category.name", read_only=True)
+    category_name = serializers.SerializerMethodField()
     instructor_name = serializers.SerializerMethodField()
     is_enrolled = serializers.SerializerMethodField()
     user_progress = serializers.SerializerMethodField()
+    title = serializers.SerializerMethodField()
+    subtitle = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -135,6 +200,20 @@ class CourseListSerializer(serializers.ModelSerializer):
             "user_progress",
             "learning_outcomes",
         ]
+
+    def get_title(self, obj):
+        return localized(obj, "title", self.context)
+
+    def get_subtitle(self, obj):
+        return localized(obj, "subtitle", self.context)
+
+    def get_category_name(self, obj):
+        if not obj.category:
+            return ""
+        lang = get_lang(self.context)
+        if lang == "ar" and getattr(obj.category, "name_ar", None):
+            return obj.category.name_ar
+        return obj.category.name
 
     def get_instructor_name(self, obj):
         return (
@@ -167,6 +246,7 @@ class CourseDetailSerializer(CourseListSerializer):
     card_breakdown = serializers.SerializerMethodField()
     reviews_summary = serializers.SerializerMethodField()
     preview_cards = serializers.SerializerMethodField()
+    description = serializers.SerializerMethodField()
 
     class Meta(CourseListSerializer.Meta):
         fields = CourseListSerializer.Meta.fields + [
@@ -181,6 +261,9 @@ class CourseDetailSerializer(CourseListSerializer):
             "reviews_summary",
             "preview_cards",
         ]
+
+    def get_description(self, obj):
+        return localized(obj, "description", self.context)
 
     def get_card_breakdown(self, obj):
         cards = obj.cards.filter(is_active=True)
@@ -207,12 +290,13 @@ class CourseDetailSerializer(CourseListSerializer):
 
     def get_preview_cards(self, obj):
         cards = obj.cards.filter(is_active=True, is_preview=True)
-        return CardSerializer(cards, many=True).data
+        return CardSerializer(cards, many=True, context=self.context).data
 
 
 class CourseContentSerializer(serializers.ModelSerializer):
     cards = serializers.SerializerMethodField()
     enrollment = serializers.SerializerMethodField()
+    title = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -225,6 +309,9 @@ class CourseContentSerializer(serializers.ModelSerializer):
             "cards",
             "enrollment",
         ]
+
+    def get_title(self, obj):
+        return localized(obj, "title", self.context)
 
     def get_cards(self, obj):
         cards = obj.cards.filter(is_active=True).order_by("order")

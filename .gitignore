@@ -1,12 +1,42 @@
-.venv
-# Ignore all migration files
-**/migrations/*
-# But keep the package marker
-!**/migrations/__init__.py
-.env
-uv.lock
-__pycache__
+# Python
+__pycache__/
 *.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Django
+db.sqlite3
+db.sqlite3.*
+media/
+staticfiles/
+
+# Environment
+.env
+*.env.local
+
+# Dependencies
+uv.lock
+node_modules/
+bun.lockb
+
+# Build outputs
+frontend/dist/
+frontend/stats.html
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
 logs/
-gcbm.js
-codebase
+*.log
+
+# Migrations (track structure only)
+**/migrations/*
+!**/migrations/__init__.py

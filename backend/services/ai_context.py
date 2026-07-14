@@ -1,0 +1,351 @@
+"""
+AI Context Service - Centralized, secure database access layer for all AI features.
+
+All AI services retrieve context through this service layer.
+AI models NEVER get direct database access or credentials.
+This service enforces:
+- Principle of least privilege (read-only, specific fields only)
+- Data sanitization (no sensitive fields exposed)
+- Query optimization (select only needed fields, use caching)
+- Audit logging
+"""
+
+import logging
+from typing import Optional, Dict, List, Any
+from dataclasses import dataclass, asdict
+from django.core.cache import cache
+from django.db import models
+from django.db.models import Q, Avg, Count
+
+logger = logging.getLogger(__name__)
+
+CACHE_TTL_COURSES = 300  # 5 min
+CACHE_TTL_USER = 60  # 1 min
+
+
+# ============================================================================
+# STRUCTURED CONTEXT OBJECTS
+# ============================================================================
+
+@dataclass
+class CourseContext:
+    """Minimal course data exposed to AI."""
+    id: int
+    title: str
+    slug: str
+    category: str
+    difficulty: str
+    duration_hours: int
+    description_snippet: str  # First 200 chars only
+    learning_outcomes: list
+    skills_covered: list
+    enrollment_count: int
+    average_rating: float
+
+
+@dataclass
+class CardContext:
+    """Card data exposed to AI."""
+    id: int
+    card_id: str
+    card_type: str
+    title: str
+    content: str
+    details: dict
+    points: int
+    course_title: str
+    course_difficulty: str
+    course_category: str
+
+
+@dataclass
+class UserLearningContext:
+    """User profile data exposed to AI (sanitized - no email/PII)."""
+    user_id: int
+    skill_level: str
+    completed_courses: int
+    current_enrollments: int
+    total_xp: int
+    current_streak: int
+    courses_in_progress: list  # [{title, progress_pct}]
+    completed_course_titles: list
+
+
+@dataclass
+class RecommendationContext:
+    """Full context for course recommendation AI."""
+    user_profile: dict
+    quiz_responses: dict
+    available_courses: list
+    completed_course_ids: list
+    enrolled_course_ids: list
+
+
+# ============================================================================
+# AI CONTEXT SERVICE
+# ============================================================================
+
+class AIContextService:
+    """
+    Centralized service for all AI database access.
+    No AI model receives raw DB credentials or executes queries directly.
+    """
+
+    # ------------------------------------------------------------------
+    # COURSE DATA (Read-only, cached)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_all_courses_for_recommendation() -> List[Dict]:
+        """
+        Get all published courses for recommendation AI.
+        Cached for 5 minutes. Returns only necessary fields.
+        """
+        cache_key = "ai_ctx:all_courses"
+        cached = cache.get(cache_key)
+        if cached:
+            return cached
+
+        from api.courses.models import Course
+
+        courses = Course.objects.filter(status="published").select_related("category").only(
+            "id", "title", "slug", "difficulty", "duration_hours",
+            "description", "learning_outcomes", "skills_covered",
+            "enrollment_count", "average_rating", "category__name",
+        ).order_by("id")
+
+        result = [
+            {
+                "id": c.id,
+                "title": c.title,
+                "slug": c.slug,
+                "category": c.category.name if c.category else "",
+                "difficulty": c.difficulty,
+                "duration_hours": c.duration_hours,
+                "description": c.description[:200],
+                "learning_outcomes": (c.learning_outcomes or [])[:5],
+                "skills_covered": (c.skills_covered or [])[:5],
+                "enrollment_count": c.enrollment_count,
+                "average_rating": float(c.average_rating or 0),
+            }
+            for c in courses
+        ]
+
+        cache.set(cache_key, result, CACHE_TTL_COURSES)
+        logger.debug(f"AI Context: loaded {len(result)} courses for recommendation")
+        return result
+
+    @staticmethod
+    def get_course_context(course_id: int) -> Optional[Dict]:
+        """Get course context for AI sandbox/evaluator."""
+        from api.courses.models import Course
+
+        try:
+            c = Course.objects.select_related("category").only(
+                "id", "title", "difficulty", "description",
+                "learning_outcomes", "category__name",
+            ).get(id=course_id)
+
+            return {
+                "id": c.id,
+                "title": c.title,
+                "difficulty": c.difficulty,
+                "category": c.category.name if c.category else "",
+                "description": c.description[:300],
+                "learning_outcomes": (c.learning_outcomes or [])[:5],
+            }
+        except Exception:
+            return None
+
+    # ------------------------------------------------------------------
+    # CARD DATA (Read-only)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_card_context(card_id: int) -> Optional[CardContext]:
+        """Get card context for AI workspace/evaluator."""
+        from api.courses.models import Card
+
+        try:
+            card = Card.objects.select_related("course", "course__category").get(id=card_id)
+            return CardContext(
+                id=card.id,
+                card_id=card.card_id,
+                card_type=card.card_type,
+                title=card.title,
+                content=card.content,
+                details=card.details or {},
+                points=card.points,
+                course_title=card.course.title,
+                course_difficulty=card.course.difficulty,
+                course_category=card.course.category.name if card.course.category else "",
+            )
+        except Exception:
+            return None
+
+    @staticmethod
+    def get_previous_cards(card_id: int, limit: int = 3) -> List[Dict]:
+        """Get previous cards in the same course (for context continuity)."""
+        from api.courses.models import Card
+
+        try:
+            card = Card.objects.get(id=card_id)
+            prev_cards = Card.objects.filter(
+                course=card.course, order__lt=card.order, is_active=True
+            ).order_by("-order")[:limit].values("title", "card_type", "content")
+            return list(prev_cards)
+        except Exception:
+            return []
+
+    # ------------------------------------------------------------------
+    # USER DATA (Read-only, sanitized - NO PII)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_user_learning_context(user_id: int) -> Optional[UserLearningContext]:
+        """
+        Get user learning profile for AI.
+        SANITIZED: No email, name, or personal identifiers exposed.
+        """
+        from api.courses.models import CourseEnrollment
+
+        try:
+            # Enrollments
+            enrollments = CourseEnrollment.objects.filter(user_id=user_id).select_related("course")
+            completed = enrollments.filter(status="completed")
+            active = enrollments.filter(status="active")
+
+            # XP
+            xp = 0
+            try:
+                from api.gamification.models import XPTransaction
+                xp = XPTransaction.objects.filter(user_id=user_id).aggregate(
+                    total=models.Sum("amount")
+                )["total"] or 0
+            except Exception:
+                pass
+
+            # Streak
+            streak = 0
+
+            # Skill level from onboarding
+            skill_level = "beginner"
+            try:
+                from api.onboarding.models import OnboardingQuiz
+                quiz = OnboardingQuiz.objects.get(user_id=user_id, is_completed=True)
+                skill_level = quiz.skill_level or "beginner"
+            except Exception:
+                pass
+
+            return UserLearningContext(
+                user_id=user_id,
+                skill_level=skill_level,
+                completed_courses=completed.count(),
+                current_enrollments=active.count(),
+                total_xp=xp,
+                current_streak=streak,
+                courses_in_progress=[
+                    {"title": e.course.title, "progress_pct": float(e.progress_percentage)}
+                    for e in active[:5]
+                ],
+                completed_course_titles=[e.course.title for e in completed[:10]],
+            )
+        except Exception as e:
+            logger.error(f"AI Context: failed to get user context for {user_id}: {e}")
+            return None
+
+    @staticmethod
+    def get_user_card_history(user_id: int, card_id: int) -> Dict:
+        """Get user's previous attempts on a specific card."""
+        from api.courses.models import CardProgress, CourseEnrollment, Card
+
+        try:
+            card = Card.objects.get(id=card_id)
+            enrollment = CourseEnrollment.objects.get(user_id=user_id, course=card.course)
+            progress = CardProgress.objects.filter(enrollment=enrollment, card=card).first()
+
+            if progress:
+                return {
+                    "is_revealed": progress.is_revealed,
+                    "is_completed": progress.is_completed,
+                    "is_correct": progress.is_correct,
+                    "previous_answer": progress.user_answer,
+                }
+        except Exception:
+            pass
+
+        return {"is_revealed": False, "is_completed": False, "is_correct": None, "previous_answer": None}
+
+    # ------------------------------------------------------------------
+    # RECOMMENDATION CONTEXT (Comprehensive)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_recommendation_context(user_id: int) -> Optional[RecommendationContext]:
+        """
+        Build full context for recommendation AI.
+        Combines: user profile + quiz + all courses + progress.
+        """
+        from api.courses.models import CourseEnrollment
+
+        user_ctx = AIContextService.get_user_learning_context(user_id)
+        if not user_ctx:
+            return None
+
+        # Quiz responses
+        quiz_data = {}
+        try:
+            from api.onboarding.models import OnboardingQuiz
+            quiz = OnboardingQuiz.objects.get(user_id=user_id, is_completed=True)
+            quiz_data = {
+                "skill_level": quiz.skill_level,
+                "primary_goal": quiz.primary_goal,
+                "domain": quiz.selected_domain,
+                "hours_per_week": quiz.hours_per_week,
+                "learning_pace": quiz.learning_pace,
+                "style": quiz.preferred_style,
+                "interests": quiz.specific_interests,
+            }
+        except Exception:
+            pass
+
+        # Course IDs
+        enrollments = CourseEnrollment.objects.filter(user_id=user_id)
+        completed_ids = list(enrollments.filter(status="completed").values_list("course_id", flat=True))
+        enrolled_ids = list(enrollments.filter(status="active").values_list("course_id", flat=True))
+
+        return RecommendationContext(
+            user_profile=asdict(user_ctx),
+            quiz_responses=quiz_data,
+            available_courses=AIContextService.get_all_courses_for_recommendation(),
+            completed_course_ids=completed_ids,
+            enrolled_course_ids=enrolled_ids,
+        )
+
+    # ------------------------------------------------------------------
+    # TRANSLATION CONTEXT
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_translation_context(course_id: int) -> Dict:
+        """Get context for translation AI (category, difficulty, glossary)."""
+        from api.translation.models import TranslationGlossary
+
+        course_ctx = AIContextService.get_course_context(course_id) or {}
+        glossary = list(
+            TranslationGlossary.objects.all()[:50].values("term_en", "term_ar")
+        )
+
+        return {
+            "course_category": course_ctx.get("category", ""),
+            "course_difficulty": course_ctx.get("difficulty", ""),
+            "glossary": glossary,
+        }
+
+
+# Singleton accessor
+_service = AIContextService()
+
+
+def get_ai_context_service() -> AIContextService:
+    return _service
