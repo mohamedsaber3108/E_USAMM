@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+import logging
 
 from .models import CoachSession, TutorSession, AIInsight
 from .serializers import (
@@ -24,6 +25,9 @@ from .serializers import (
     AIInsightListSerializer,
 )
 from services.ai_service import get_ai_service
+from services.ai_context import get_ai_context_service
+
+logger = logging.getLogger(__name__)
 
 
 class CoachSessionViewSet(viewsets.ModelViewSet):
@@ -121,10 +125,34 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         )
 
     def _get_ai_response(self, session, user_message, context):
-        """Get AI response for the coach session using AIService"""
+        """
+        Get AI response for the coach session using AIService.
+        Injects full course catalog context and user progress for intelligent recommendations.
+        Includes automatic course request detection when no suitable course exists.
+        """
         ai_service = get_ai_service()
-        session_history = session.messages[-5:] if session.messages else []
-        return ai_service.coach_respond(session_history, user_message, context)
+        ai_context = get_ai_context_service()
+        
+        # Get comprehensive context for Masar (course catalog, user progress, learning paths)
+        try:
+            coach_context = ai_context.get_coach_context(session.user_id)
+            # Merge with any additional context passed in
+            merged_context = {**coach_context, **context} if context else coach_context
+        except Exception as e:
+            logger.warning(f"Failed to get coach context for user {session.user_id}: {e}")
+            merged_context = context or {}
+        
+        session_history = session.messages[-10:] if session.messages else []
+        
+        # Use enhanced method with course request detection
+        result = ai_service.coach_respond_with_course_detection(
+            session_history=session_history,
+            user_message=user_message,
+            context=merged_context,
+            user=session.user,
+        )
+        
+        return result.get("response", "")
 
     @action(detail=False, methods=["get"], url_path="active")
     def get_active(self, request):
@@ -369,6 +397,8 @@ class PathRecommendationView(APIView):
 class CoachChatView(APIView):
     """
     API endpoint for direct chat with AI coach (stateless).
+    Injects full course catalog context for intelligent recommendations.
+    Includes automatic course request detection when no suitable course exists.
     """
 
     permission_classes = [IsAuthenticated]
@@ -385,9 +415,32 @@ class CoachChatView(APIView):
             )
 
         ai_service = get_ai_service()
-        result = ai_service.coach_respond(session_history, message, context)
+        ai_context = get_ai_context_service()
+        
+        # Get comprehensive context for Masar (course catalog, user progress, learning paths)
+        try:
+            coach_context = ai_context.get_coach_context(request.user.id)
+            # Merge with any additional context passed in
+            merged_context = {**coach_context, **context} if context else coach_context
+        except Exception as e:
+            logger.warning(f"Failed to get coach context for user {request.user.id}: {e}")
+            merged_context = context or {}
+        
+        # Use enhanced method with course request detection
+        result = ai_service.coach_respond_with_course_detection(
+            session_history=session_history,
+            user_message=message,
+            context=merged_context,
+            user=request.user,
+        )
 
-        return Response({"response": result})
+        return Response({
+            "response": result.get("response", ""),
+            "course_request_created": result.get("course_request_created", False),
+            "course_request_message": result.get("course_request_message", ""),
+            "course_request_message_ar": result.get("course_request_message_ar", ""),
+            "closest_matches": result.get("closest_matches", []),
+        })
 
 
 class TutorHelpView(APIView):
