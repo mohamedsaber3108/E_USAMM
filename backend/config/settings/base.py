@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "corsheaders",
+    "django_filters",
     "drf_spectacular",
     "django_crontab",
     "import_export",
