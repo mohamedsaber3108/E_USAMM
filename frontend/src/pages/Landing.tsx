@@ -5,6 +5,7 @@ import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { staggerContainer, staggerItem } from '@/lib/animations';
+import { useState, useEffect, useRef } from 'react';
 
 /* ─── Course Card ─────────────────────────────────────────── */
 function CourseCard({ course }: { course: CourseListItem }) {
@@ -21,7 +22,7 @@ function CourseCard({ course }: { course: CourseListItem }) {
       whileInView="animate"
       viewport={{ once: true, margin: "-50px" }}
     >
-      <Link to={`/courses/${course.slug}`} className="group block flex-shrink-0 w-72 md:w-auto">
+      <Link to={`/courses/${course.slug}`} className="group block flex-shrink-0 w-72 md:w-auto snap-start">
         <motion.div
           className="bg-card rounded-2xl border-2 border-border/60 dark:border-white/10 overflow-hidden shadow-sm h-full"
           whileHover={{ y: -6, boxShadow: '0 25px 50px rgba(0,0,0,0.15)' }}
@@ -64,17 +65,48 @@ function CourseCard({ course }: { course: CourseListItem }) {
   );
 }
 
+/* ─── Animated Counter ────────────────────────────────────── */
+function useCountUp(target: number, duration = 2000) {
+  const [count, setCount] = useState(0);
+  const [started, setStarted] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting && !started) setStarted(true); },
+      { threshold: 0.5 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [started]);
+
+  useEffect(() => {
+    if (!started) return;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      setCount(Math.floor(progress * target));
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [started, target, duration]);
+
+  return { count, ref };
+}
+
 /* ─── Stat Item ───────────────────────────────────────────── */
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, suffix = '' }: { value: number; label: string; suffix?: string }) {
+  const { count, ref } = useCountUp(value);
   return (
     <motion.div
+      ref={ref}
       className="text-center"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      <div className="text-4xl md:text-5xl font-bold text-white">{value}</div>
+      <div className="text-4xl md:text-5xl font-bold text-white">{count}{suffix}</div>
       <div className="text-teal-300 text-sm mt-1.5 font-medium">{label}</div>
     </motion.div>
   );
@@ -227,10 +259,10 @@ export default function Landing() {
       <section className="bg-gradient-to-r from-teal-800 to-teal-700 py-10">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <Stat value="55+" label="Courses" />
-            <Stat value="620+" label="Learning Cards" />
-            <Stat value="9" label="Categories" />
-            <Stat value="Free" label="To Get Started" />
+            <Stat value={55} label="Courses" suffix="+" />
+            <Stat value={620} label="Learning Cards" suffix="+" />
+            <Stat value={9} label="Categories" />
+            <Stat value={16} label="Free Courses" />
           </div>
         </div>
       </section>
@@ -338,7 +370,7 @@ export default function Landing() {
                 </Button>
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-x-auto md:overflow-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-hide">
               {courses.slice(0, 6).map(c => <CourseCard key={c.id} course={c} />)}
             </div>
             <div className="text-center mt-10 md:hidden">

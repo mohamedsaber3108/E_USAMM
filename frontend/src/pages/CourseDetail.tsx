@@ -5,21 +5,45 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 
-const cardTypeColors: Record<string, string> = {
-  knowledge: 'bg-red-500',
-  quiz: 'bg-blue-500',
-  action: 'bg-emerald-500',
-  discussion: 'bg-amber-400',
-  power: 'bg-gray-800',
+const cardTypeConfig: Record<string, { color: string; label: string; icon: string }> = {
+  knowledge: { color: 'bg-teal-500', label: 'Knowledge', icon: '📖' },
+  quiz: { color: 'bg-blue-500', label: 'Quiz', icon: '❓' },
+  action: { color: 'bg-emerald-500', label: 'Action', icon: '⚡' },
+  discussion: { color: 'bg-violet-500', label: 'Discussion', icon: '💬' },
+  power: { color: 'bg-amber-500', label: 'Power', icon: '⭐' },
 };
 
-const diffBadge: Record<string, string> = {
-  beginner: 'bg-green-100 text-green-800',
-  intermediate: 'bg-blue-100 text-blue-800',
-  advanced: 'bg-red-100 text-red-800',
+const difficultyClasses: Record<string, string> = {
+  beginner: 'badge-beginner',
+  intermediate: 'badge-intermediate',
+  advanced: 'badge-advanced',
 };
+
+function AnimatedBar({ percentage, color, delay }: { percentage: number; color: string; delay: number }) {
+  const [width, setWidth] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setWidth(percentage); },
+      { threshold: 0.3 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [percentage]);
+
+  return (
+    <div ref={ref} className="h-3 bg-muted rounded-full overflow-hidden">
+      <div
+        className={`h-full rounded-full ${color} transition-all duration-700 ease-out`}
+        style={{ width: `${width}%`, transitionDelay: `${delay}ms` }}
+      />
+    </div>
+  );
+}
 
 export default function CourseDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -47,71 +71,108 @@ export default function CourseDetail() {
   });
 
   if (isLoading) return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="animate-pulse space-y-4">
-        <div className="h-8 bg-gray-200 rounded w-2/3" />
-        <div className="h-4 bg-gray-200 rounded w-1/3" />
-        <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-xl mt-8" />
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-br from-[#0a2929] via-[#0d3333] to-[#0f3d3d] py-16">
+        <div className="container mx-auto px-4">
+          <div className="space-y-4 animate-pulse">
+            <div className="h-4 bg-white/10 rounded w-48" />
+            <div className="h-10 bg-white/10 rounded w-2/3" />
+            <div className="h-5 bg-white/10 rounded w-1/3" />
+            <div className="h-4 bg-white/10 rounded w-56" />
+          </div>
+        </div>
       </div>
     </div>
   );
 
   if (error || !data?.data) return (
     <div className="container mx-auto px-4 py-16 text-center">
-      <p className="text-gray-500 dark:text-gray-400 text-lg">Course not found</p>
-      <Link to="/courses" className="text-teal-600 hover:underline mt-4 inline-block">Browse courses</Link>
+      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+        <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
+      </div>
+      <p className="text-lg font-medium text-foreground mb-2">Course not found</p>
+      <Link to="/courses" className="text-primary hover:underline">Browse courses</Link>
     </div>
   );
 
   const course: CourseDetailType = data.data;
   const isEnrolled = course.is_enrolled;
+  const totalCards = Object.values(course.card_breakdown).reduce((a: number, b: any) => a + (b as number), 0);
 
   return (
-    <div>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       {/* Hero header */}
-      <div className="bg-gradient-to-br from-teal-800 to-teal-900 text-white">
-        <div className="container mx-auto px-4 py-12">
-          <div className="flex items-center gap-2 text-sm text-teal-200 mb-4">
-            <Link to="/" className="hover:text-white">Home</Link>
-            <span>/</span>
-            <Link to="/courses" className="hover:text-white">Courses</Link>
-            <span>/</span>
-            <span className="text-white">{course.category_name}</span>
-          </div>
-          <div className="flex flex-col lg:flex-row gap-8">
+      <div className="bg-gradient-to-br from-[#0a2929] via-[#0d3333] to-[#0f3d3d] text-white relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
+        </div>
+        <div className="container mx-auto px-4 py-12 md:py-16 relative">
+          {/* Breadcrumb */}
+          <nav className="flex items-center gap-2 text-sm text-teal-300 mb-6">
+            <Link to="/" className="hover:text-white transition-colors">Home</Link>
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <Link to="/courses" className="hover:text-white transition-colors">Courses</Link>
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="text-white font-medium truncate max-w-[200px]">{course.category_name}</span>
+          </nav>
+
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
             <div className="flex-1">
-              <Badge className={`${diffBadge[course.difficulty]} mb-3`}>{course.difficulty}</Badge>
-              <h1 className="text-3xl md:text-4xl font-bold mb-3">{course.title}</h1>
-              {course.subtitle && <p className="text-lg text-teal-200 mb-4">{course.subtitle}</p>}
-              <p className="text-teal-100 mb-6">{course.instructor_name}</p>
+              <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-4 ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}>
+                {course.difficulty}
+              </span>
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">{course.title}</h1>
+              {course.subtitle && <p className="text-lg text-teal-200/80 mb-4">{course.subtitle}</p>}
+              <p className="text-teal-100 font-medium mb-6">{course.instructor_name}</p>
               <div className="flex flex-wrap gap-4 text-sm text-teal-200">
-                <span>⏱ {course.duration_hours} hours</span>
-                <span>🃏 {course.total_cards} cards</span>
-                <span>🏆 {course.total_points} points</span>
-                <span>👥 {course.enrollment_count} enrolled</span>
+                <span className="flex items-center gap-1.5">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  {course.duration_hours} hours
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                  {course.total_cards} cards
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                  {course.total_points} points
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                  {course.enrollment_count} enrolled
+                </span>
                 {course.reviews_summary.count > 0 && (
-                  <span>⭐ {course.reviews_summary.average} ({course.reviews_summary.count} reviews)</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="text-amber-400">★</span>
+                    {course.reviews_summary.average} ({course.reviews_summary.count})
+                  </span>
                 )}
               </div>
             </div>
 
-            {/* Sidebar card */}
+            {/* Enrollment sidebar card */}
             <div className="lg:w-80 shrink-0">
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 text-gray-900 dark:text-white shadow-lg">
-                <div className="text-3xl font-bold text-teal-700 mb-4">
+              <div className="glass-card rounded-2xl p-6 text-foreground bg-white/90 dark:bg-white/5">
+                <div className="text-3xl font-bold text-primary mb-4">
                   {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
                 </div>
-                {enrollError && <p className="text-red-600 text-sm mb-3">{enrollError}</p>}
+                {enrollError && <p className="text-destructive text-sm mb-3">{enrollError}</p>}
                 {isEnrolled ? (
                   <Button
-                    className="w-full bg-teal-700 hover:bg-teal-800"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                    size="lg"
                     onClick={() => navigate(`/player/${slug}`)}
                   >
-                    Continue Learning
+                    Continue Learning →
                   </Button>
                 ) : (
                   <Button
-                    className="w-full bg-teal-700 hover:bg-teal-800"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                    size="lg"
                     onClick={() => {
                       if (!isAuthenticated) navigate(`/login?redirect=/courses/${slug}`);
                       else enrollMutation.mutate();
@@ -123,23 +184,40 @@ export default function CourseDetail() {
                 )}
                 {course.user_progress && (
                   <div className="mt-4">
-                    <div className="flex justify-between text-sm text-gray-600 dark:text-gray-300 mb-1">
+                    <div className="flex justify-between text-sm text-muted-foreground mb-1">
                       <span>Progress</span>
                       <span>{Math.round(course.user_progress.progress_percentage)}%</span>
                     </div>
-                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-teal-500 rounded-full" style={{ width: `${course.user_progress.progress_percentage}%` }} />
+                    <div className="h-2.5 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full progress-gradient"
+                        style={{ width: `${course.user_progress.progress_percentage}%` }}
+                      />
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                      {course.user_progress.cards_revealed} cards · {course.user_progress.points_earned} pts
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {course.user_progress.cards_revealed} cards revealed · {course.user_progress.points_earned} pts earned
                     </p>
                   </div>
                 )}
-                <div className="mt-4 pt-4 border-t space-y-2 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">
-                  <p>📚 {course.total_cards} cards</p>
-                  <p>⏱ {course.duration_hours} hours</p>
-                  <p>📊 {course.difficulty}</p>
-                  {course.age_group && <p>👤 Ages {course.age_group}</p>}
+                <div className="mt-5 pt-5 border-t border-border space-y-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                    {course.total_cards} learning cards
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    {course.duration_hours} hours total
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                    {course.difficulty}
+                  </div>
+                  {course.age_group && (
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                      Ages {course.age_group}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -148,28 +226,28 @@ export default function CourseDetail() {
       </div>
 
       {/* Content tabs */}
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-10">
         <Tabs defaultValue="overview">
-          <TabsList className="mb-6">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
-            <TabsTrigger value="reviews">Reviews</TabsTrigger>
+          <TabsList className="mb-8 bg-muted/50 p-1 rounded-xl">
+            <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">Overview</TabsTrigger>
+            <TabsTrigger value="curriculum" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">Curriculum</TabsTrigger>
+            <TabsTrigger value="reviews" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">Reviews</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
             <div className="max-w-3xl space-y-8">
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About This Course</h2>
-                <p className="text-gray-700 dark:text-gray-200 whitespace-pre-line">{course.description}</p>
+                <h2 className="text-xl font-bold text-foreground mb-4">About This Course</h2>
+                <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{course.description}</p>
               </div>
               {course.learning_outcomes.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">What You'll Learn</h2>
+                  <h2 className="text-xl font-bold text-foreground mb-4">What You'll Learn</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {course.learning_outcomes.map((o, i) => (
-                      <div key={i} className="flex gap-2">
-                        <span className="text-teal-600 mt-0.5">✓</span>
-                        <span className="text-gray-700 dark:text-gray-200 text-sm">{o}</span>
+                      <div key={i} className="flex gap-3 p-3 rounded-lg bg-muted/30">
+                        <span className="text-primary font-bold mt-0.5">✓</span>
+                        <span className="text-foreground text-sm">{o}</span>
                       </div>
                     ))}
                   </div>
@@ -177,8 +255,8 @@ export default function CourseDetail() {
               )}
               {course.prerequisites && (
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Prerequisites</h2>
-                  <p className="text-gray-700 dark:text-gray-200 dark:text-gray-200">{course.prerequisites}</p>
+                  <h2 className="text-xl font-bold text-foreground mb-3">Prerequisites</h2>
+                  <p className="text-muted-foreground">{course.prerequisites}</p>
                 </div>
               )}
             </div>
@@ -186,31 +264,43 @@ export default function CourseDetail() {
 
           <TabsContent value="curriculum">
             <div className="max-w-3xl">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Card Breakdown</h2>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
-                {Object.entries(course.card_breakdown).map(([type, count]) => (
-                  <div key={type} className="bg-white dark:bg-gray-800 rounded-lg border p-3 text-center">
-                    <div className={`w-3 h-3 rounded-full ${cardTypeColors[type]} mx-auto mb-2`} />
-                    <p className="text-sm font-medium capitalize">{type}</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{count}</p>
-                  </div>
-                ))}
+              <h2 className="text-xl font-bold text-foreground mb-6">Card Breakdown</h2>
+              <div className="space-y-4 mb-10">
+                {Object.entries(course.card_breakdown).map(([type, count], i) => {
+                  const config = cardTypeConfig[type] || { color: 'bg-gray-500', label: type, icon: '📋' };
+                  const percentage = totalCards > 0 ? ((count as number) / totalCards) * 100 : 0;
+                  return (
+                    <div key={type}>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-base">{config.icon}</span>
+                          <span className="text-sm font-medium text-foreground capitalize">{config.label}</span>
+                        </div>
+                        <span className="text-sm text-muted-foreground">{count as number} ({Math.round(percentage)}%)</span>
+                      </div>
+                      <AnimatedBar percentage={percentage} color={config.color} delay={i * 100} />
+                    </div>
+                  );
+                })}
               </div>
               {course.preview_cards.length > 0 && (
                 <div>
-                  <h3 className="font-semibold text-gray-700 dark:text-gray-200 mb-3">Preview Cards</h3>
+                  <h3 className="font-semibold text-foreground mb-4">Preview Cards</h3>
                   <div className="space-y-3">
-                    {course.preview_cards.map((card: CardType) => (
-                      <div key={card.id} className="border rounded-lg p-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className={`w-2 h-2 rounded-full ${cardTypeColors[card.card_type]}`} />
-                          <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{card.card_type}</span>
-                          <span className="text-xs text-gray-400 ml-auto">{card.points} pts</span>
+                    {course.preview_cards.map((card: CardType) => {
+                      const config = cardTypeConfig[card.card_type] || { color: 'bg-gray-500', label: card.card_type, icon: '📋' };
+                      return (
+                        <div key={card.id} className="border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className={`w-2.5 h-2.5 rounded-full ${config.color}`} />
+                            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{config.label}</span>
+                            <span className="text-xs text-muted-foreground ml-auto">{card.points} pts</span>
+                          </div>
+                          <h4 className="font-semibold text-foreground">{card.title}</h4>
+                          <p className="text-sm text-muted-foreground mt-1">{card.content}</p>
                         </div>
-                        <h4 className="font-semibold text-gray-900 dark:text-white dark:text-white">{card.title}</h4>
-                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{card.content}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -222,7 +312,7 @@ export default function CourseDetail() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -236,24 +326,24 @@ function ReviewsSection({ slug, summary }: { slug: string; summary: any }) {
 
   return (
     <div className="max-w-3xl">
-      <div className="flex items-center gap-4 mb-6">
-        <div className="text-4xl font-bold text-gray-900 dark:text-white dark:text-white">{summary.average}</div>
+      <div className="flex items-center gap-4 mb-8 p-6 bg-muted/30 rounded-2xl">
+        <div className="text-5xl font-bold text-foreground">{summary.average}</div>
         <div>
-          <div className="text-yellow-400 text-lg">{'⭐'.repeat(Math.round(summary.average))}</div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{summary.count} reviews</p>
+          <div className="text-amber-400 text-lg">{'★'.repeat(Math.round(summary.average))}{'☆'.repeat(5 - Math.round(summary.average))}</div>
+          <p className="text-sm text-muted-foreground mt-1">{summary.count} reviews</p>
         </div>
       </div>
       {reviews.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">No reviews yet.</p>
+        <p className="text-muted-foreground text-center py-8">No reviews yet. Be the first to review!</p>
       ) : (
         <div className="space-y-4">
           {reviews.map((r: any) => (
-            <div key={r.id} className="border rounded-lg p-4">
+            <div key={r.id} className="border border-border rounded-xl p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-medium text-gray-900 dark:text-white dark:text-white">{r.user_name}</span>
-                <span className="text-yellow-400">{'⭐'.repeat(r.rating)}</span>
+                <span className="font-medium text-foreground">{r.user_name}</span>
+                <span className="text-amber-400 text-sm">{'★'.repeat(r.rating)}</span>
               </div>
-              {r.review_text && <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">{r.review_text}</p>}
+              {r.review_text && <p className="text-sm text-muted-foreground">{r.review_text}</p>}
             </div>
           ))}
         </div>

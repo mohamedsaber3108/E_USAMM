@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Input } from '@/components/ui/input';
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 const thumbnailGradients = [
@@ -144,6 +144,7 @@ export default function CourseCatalog() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const difficulty = searchParams.get('difficulty') || '';
   const categoryId = searchParams.get('category') || '';
 
@@ -190,7 +191,25 @@ export default function CourseCatalog() {
       <div className="flex flex-col lg:flex-row gap-10">
         {/* Filters sidebar */}
         <aside className="lg:w-72 shrink-0">
-          <div className="lg:sticky lg:top-24 space-y-6 glass-card rounded-xl p-5">
+          {/* Mobile filter toggle */}
+          <button
+            className="lg:hidden w-full flex items-center justify-between p-4 glass-card rounded-xl mb-4"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            <span className="font-semibold text-sm text-foreground flex items-center gap-2">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
+              Filters
+              {(difficulty || categoryId) && <span className="w-2 h-2 rounded-full bg-primary" />}
+            </span>
+            <svg className={`w-4 h-4 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <AnimatePresence>
+          {(filtersOpen || typeof window !== 'undefined') && (
+          <motion.div
+            initial={false}
+            animate={{ height: 'auto', opacity: 1 }}
+            className={`lg:sticky lg:top-24 space-y-6 glass-card rounded-xl p-5 ${!filtersOpen ? 'hidden lg:block' : ''}`}
+          >
             {/* Search */}
             <div>
               <h3 className="font-semibold text-sm text-foreground mb-2">Search</h3>
@@ -260,7 +279,9 @@ export default function CourseCatalog() {
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
+          )}
+          </AnimatePresence>
         </aside>
 
         {/* Course grid */}
