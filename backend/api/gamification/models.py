@@ -283,4 +283,3 @@ class WeeklyGoal(models.Model):
         self.completed_cards += count
         self.save(update_fields=["completed_cards", "updated_at"])
         return self.is_completed
-  +++++++ REPLACE
