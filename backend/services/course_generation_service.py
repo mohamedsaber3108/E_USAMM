@@ -77,16 +77,16 @@ Return ONLY valid JSON. No markdown code blocks, no explanations."""
     def generate_full_course(self, course_request) -> dict:
         """
         Generate a complete course from a CourseRequest.
-        
+
         Args:
             course_request: CourseRequest model instance or CourseRequest dataclass
-        
+
         Returns:
             dict with success status and course details
         """
         from api.courses.models import Course, CourseModule, Lesson, Card, CourseCategory, CourseRequest as CourseRequestModel
         from api.users.models import User
-        
+
         # Handle both model instance and dataclass
         if isinstance(course_request, CourseRequestModel):
             request_obj = course_request
@@ -107,10 +107,27 @@ Return ONLY valid JSON. No markdown code blocks, no explanations."""
         else:
             request_obj = None
             request_data = course_request
-        
+
         logger.info(f"Starting full course generation for: {request_data.title}")
-        
+
         try:
+            # Step 0: Auto-classify if no category assigned
+            if not request_data.category_id:
+                classification = self._auto_classify_course(request_data)
+                if classification:
+                    request_data.category_id = classification.get("category_id")
+                    if not request_data.difficulty or request_data.difficulty == "beginner":
+                        request_data.difficulty = classification.get("difficulty", request_data.difficulty)
+                    if not request_data.duration_hours or request_data.duration_hours == 8:
+                        request_data.duration_hours = classification.get("duration_hours", request_data.duration_hours)
+                    # Update the request object too
+                    if request_obj and classification.get("category_id"):
+                        from api.courses.models import CourseCategory as CC
+                        cat = CC.objects.filter(id=classification["category_id"]).first()
+                        if cat:
+                            request_obj.category = cat
+                            request_obj.save(update_fields=["category"])
+
             # Step 1: Generate course metadata
             course_metadata = self._generate_course_metadata(request_data)
             
@@ -184,6 +201,74 @@ Return ONLY valid JSON. No markdown code blocks, no explanations."""
             logger.exception(f"Course generation failed: {e}")
             return {"success": False, "error": str(e)}
     
+    def _auto_classify_course(self, request: CourseRequest) -> Optional[dict]:
+        """
+        Auto-classify course into the best category, domain, difficulty, and duration.
+        Uses AI to determine classification from existing taxonomy.
+        """
+        from api.courses.models import CourseCategory, Domain
+
+        # Build taxonomy context
+        domains = Domain.objects.filter(active=True).values_list("id", "name", "slug")
+        categories = CourseCategory.objects.filter(is_active=True).select_related("domain", "parent")
+
+        domain_list = "\n".join(f"  ID={d[0]}: {d[1]} (slug: {d[2]})" for d in domains)
+        category_list = "\n".join(
+            f"  ID={c.id}: {c.name} (domain: {c.domain.name if c.domain else 'None'}, parent: {c.parent.name if c.parent else 'Root'})"
+            for c in categories[:50]
+        )
+
+        prompt = f"""Classify this course into the best-fitting category from our taxonomy.
+
+COURSE TITLE: {request.title}
+INDUSTRY: {request.industry or 'General'}
+TARGET AUDIENCE: {request.target_audience or 'General learners'}
+LEARNING OBJECTIVES: {json.dumps(request.learning_objectives[:5] if request.learning_objectives else [], ensure_ascii=False)}
+
+AVAILABLE DOMAINS:
+{domain_list}
+
+AVAILABLE CATEGORIES:
+{category_list}
+
+Based on the course topic, determine:
+1. The best-matching category ID from the list above
+2. The appropriate difficulty level
+3. Estimated duration in hours
+
+Return ONLY valid JSON:
+{{
+    "category_id": <integer ID from list above>,
+    "domain_id": <integer ID from list above>,
+    "difficulty": "beginner" | "intermediate" | "advanced",
+    "duration_hours": <integer between 4 and 40>,
+    "reasoning": "Brief explanation of why this classification was chosen"
+}}"""
+
+        response = self.ai._call_api(
+            prompt=prompt,
+            task_type=self.TaskType.COURSE_GENERATION,
+            max_tokens=500,
+            temperature=0.3,
+            system_prompt="You are a course classification expert. Analyze the course topic and assign it to the most appropriate category from the provided taxonomy. Be precise and accurate. Return ONLY valid JSON.",
+        )
+
+        result = self.ai._parse_json_response(response)
+
+        if not result or not isinstance(result, dict):
+            logger.warning("Auto-classification failed, using defaults")
+            return None
+
+        # Validate category_id exists
+        cat_id = result.get("category_id")
+        if cat_id and not CourseCategory.objects.filter(id=cat_id, is_active=True).exists():
+            # Fallback to first category
+            fallback = CourseCategory.objects.filter(is_active=True).first()
+            result["category_id"] = fallback.id if fallback else None
+
+        logger.info(f"Auto-classified '{request.title}' → category_id={result.get('category_id')}, difficulty={result.get('difficulty')}, duration={result.get('duration_hours')}h")
+        return result
+
     def _generate_course_metadata(self, request: CourseRequest) -> Optional[dict]:
         """
         Call 1: Generate course metadata (title, description, objectives, skills, prerequisites)
