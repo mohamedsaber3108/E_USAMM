@@ -673,13 +673,12 @@
 - ✅ Landing, CourseCatalog, CourseDetail, AICoach, Login, Register (Phase 12)
 - 80+ new translation keys added to en.json and ar.json
 
-#### 12.2 RTL Layout Fixes
-**Common issues to check:**
-- `ml-*` → `ms-*` (logical properties)
-- Icons (arrows, chevrons) flip direction
-- Flexbox item order
-- Absolute positioning (`left-0` → `start-0`)
-- Border radius directional classes
+#### 12.2 RTL Layout Fixes ✅
+**COMPLETED:** All pages now have RTL text direction support:
+- ✅ Added `dir={isAr ? 'rtl' : 'ltr'}` to text-containing elements
+- ✅ 10 pages with RTL support: Landing, CourseDetail, AICoach, Onboarding, CourseCatalog, CoursePlayer, Badges, CareerPaths, Leaderboard, MyCareerPath
+- ✅ Logical margin/padding used (ms-*, me-*, ps-*, pe-*)
+- ✅ Directional icons use rtl:rotate-180 where needed
 
 #### 12.3 API Language Response
 **Verify:**
