@@ -461,7 +461,7 @@
 - "Send Re-engagement Email" action for inactive users
 - Export user segments to CSV
 
-#### 7.4 Analytics Dashboard Widgets
+#### 7.4 Analytics Dashboard Widgets ✅
 **Where:** `backend/config/settings/base.py` → UNFOLD config `DASHBOARD_CALLBACK`
 **Widgets on admin homepage:**
 - Total users / new this week / active today (from PlatformMetrics)

@@ -294,7 +294,7 @@ UNFOLD = {
     "SITE_URL": os.getenv("FRONTEND_URL", "/"),
     "SHOW_LANGUAGES": False,
     "SHOW_COUNTS": True,
-    # "DASHBOARD_CALLBACK": "api.core.views.dashboard_callback",
+    "DASHBOARD_CALLBACK": "api.core.views.dashboard_callback",
     "COLORS": {
         "primary": {
             "50": "#eff6ff",
