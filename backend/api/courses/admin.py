@@ -79,6 +79,7 @@ class CourseAdmin(ModelAdmin):
         "category",
         "difficulty",
         "status",
+        "quality_badge",
         "is_featured",
         "bilingual_status",
         "price_display",
@@ -86,7 +87,7 @@ class CourseAdmin(ModelAdmin):
         "average_rating",
         "total_cards",
     ]
-    list_filter = ["status", "difficulty", "is_featured", "category", "pricing_type"]
+    list_filter = ["status", "difficulty", "is_featured", "category", "pricing_type", "is_quality_reviewed"]
     search_fields = ["title", "title_ar", "description", "instructor__email"]
     prepopulated_fields = {"slug": ("title",)}
 
@@ -115,18 +116,53 @@ class CourseAdmin(ModelAdmin):
             "fields": ["total_cards", "total_points", "enrollment_count", "average_rating"],
             "classes": ["collapse"],
         }),
+        (_("Quality Assurance"), {
+            "fields": ["quality_score", "is_quality_reviewed", "quality_issues"],
+            "classes": ["collapse"],
+        }),
     ]
 
     inlines = [CardInline, CourseMediaInline]
-    readonly_fields = ["total_cards", "total_points", "enrollment_count", "average_rating"]
+    readonly_fields = ["total_cards", "total_points", "enrollment_count", "average_rating", "quality_issues"]
 
     actions = [
         "publish_courses",
         "unpublish_courses",
         "feature_courses",
         "trigger_translation",
+        "calculate_quality",
+        "mark_quality_reviewed",
         export_as_csv,
     ]
+
+    def quality_badge(self, obj):
+        """Display quality score with colored badge"""
+        score = obj.quality_score
+        reviewed = obj.is_quality_reviewed
+
+        if reviewed:
+            icon = "✅"
+        else:
+            icon = ""
+
+        # Color based on score
+        if score >= 90:
+            color = "#10B981"  # Green - Excellent
+        elif score >= 70:
+            color = "#3B82F6"  # Blue - Good
+        elif score >= 50:
+            color = "#F59E0B"  # Amber - Fair
+        elif score > 0:
+            color = "#EF4444"  # Red - Poor
+        else:
+            return format_html('<span style="color:#9CA3AF;">—</span>')
+
+        return format_html(
+            '<span style="background:{}; color:white; padding:3px 8px; border-radius:4px; font-weight:600; font-size:11px;">{} {}</span>',
+            color, icon, score,
+        )
+    quality_badge.short_description = _("Quality")
+    quality_badge.admin_order_field = "quality_score"
 
     def bilingual_status(self, obj):
         has_ar = bool(obj.title_ar and obj.description_ar)
@@ -165,6 +201,115 @@ class CourseAdmin(ModelAdmin):
             translate_course_async(course.id, triggered_by="admin_action")
             count += 1
         self.message_user(request, f"Translation queued for {count} courses.")
+
+    @action(description="📊 Calculate quality scores")
+    def calculate_quality(self, request, queryset):
+        """Calculate quality scores for selected courses"""
+        def calculate_course_quality(course):
+            score = 0
+            issues = []
+
+            # Title (10 points)
+            if course.title and course.title.strip():
+                score += 5
+            else:
+                issues.append("Missing title")
+            if course.title_ar and course.title_ar.strip():
+                score += 5
+            else:
+                issues.append("Missing Arabic title")
+
+            # Description (10 points)
+            if course.description and len(course.description) >= 100:
+                score += 5
+            elif course.description:
+                score += 3
+                issues.append("Description too short")
+            else:
+                issues.append("Missing description")
+            if course.description_ar and len(course.description_ar) >= 100:
+                score += 5
+            elif course.description_ar:
+                score += 3
+            else:
+                issues.append("Missing Arabic description")
+
+            # Thumbnail (10 points)
+            if course.thumbnail:
+                score += 10
+            else:
+                issues.append("Missing thumbnail")
+
+            # Card Count (20 points)
+            card_count = course.cards.filter(is_active=True).count()
+            if card_count >= 20:
+                score += 20
+            elif card_count >= 10:
+                score += 15
+                issues.append(f"Low card count ({card_count})")
+            elif card_count >= 5:
+                score += 10
+            else:
+                issues.append(f"Critical: Only {card_count} cards")
+
+            # Card Quality (30 points)
+            cards = course.cards.filter(is_active=True)
+            if cards.exists():
+                ar_titles = cards.exclude(title_ar__isnull=True).exclude(title_ar='').count()
+                ar_content = cards.exclude(content_ar__isnull=True).exclude(content_ar='').count()
+                ar_title_ratio = ar_titles / card_count if card_count > 0 else 0
+                ar_content_ratio = ar_content / card_count if card_count > 0 else 0
+
+                if ar_title_ratio >= 0.9:
+                    score += 10
+                elif ar_title_ratio >= 0.5:
+                    score += 5
+                    issues.append(f"Incomplete Arabic card titles ({int(ar_title_ratio*100)}%)")
+
+                if ar_content_ratio >= 0.9:
+                    score += 10
+                elif ar_content_ratio >= 0.5:
+                    score += 5
+                else:
+                    issues.append(f"Most cards missing Arabic content")
+
+                card_types = set(cards.values_list('card_type', flat=True))
+                if len(card_types) >= 3:
+                    score += 10
+                elif len(card_types) >= 2:
+                    score += 5
+
+            # Metadata (10 points)
+            if course.learning_outcomes or course.what_you_learn:
+                score += 5
+            if course.duration_hours > 0:
+                score += 3
+            if course.category:
+                score += 2
+
+            # Publishing (10 points)
+            if course.status == 'published':
+                score += 5
+            if course.published_at:
+                score += 5
+
+            return min(score, 100), issues
+
+        count = 0
+        for course in queryset:
+            score, issues = calculate_course_quality(course)
+            course.quality_score = score
+            course.quality_issues = issues
+            course.save(update_fields=['quality_score', 'quality_issues'])
+            count += 1
+
+        self.message_user(request, f"Quality scores calculated for {count} courses.")
+
+    @action(description="✅ Mark as quality reviewed")
+    def mark_quality_reviewed(self, request, queryset):
+        """Mark selected courses as quality reviewed"""
+        count = queryset.update(is_quality_reviewed=True)
+        self.message_user(request, f"{count} courses marked as quality reviewed.")
 
 
 # ============================================================================

@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Sum
 
-from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak
+from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, WeeklyGoal
 from .serializers import (
     BadgeSerializer,
     BadgeListSerializer,
@@ -21,6 +21,8 @@ from .serializers import (
     UserChallengeSerializer,
     UserChallengeCreateSerializer,
     DailyStreakSerializer,
+    WeeklyGoalSerializer,
+    WeeklyGoalSetSerializer,
 )
 
 
@@ -103,8 +105,6 @@ class XPTransactionViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=["get"], url_path="summary")
     def summary(self, request):
         """Get XP summary for the user"""
-        from django.db.models import Sum
-
         user = request.user
         total_xp = (
             XPTransaction.objects.filter(user=user).aggregate(total=Sum("amount"))[
@@ -289,3 +289,132 @@ class DailyStreakView(generics.RetrieveAPIView):
     def get_object(self):
         streak, _ = DailyStreak.objects.get_or_create(user=self.request.user)
         return streak
+
+    def retrieve(self, request, *args, **kwargs):
+        """Get streak data with additional computed fields"""
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        
+        data = serializer.data
+        
+        # Add computed fields
+        today = timezone.now().date()
+        
+        # Check if streak is active today
+        data["active_today"] = instance.last_activity_date == today
+        
+        # Check if streak is at risk (last activity was yesterday)
+        yesterday = today - timezone.timedelta(days=1)
+        data["at_risk"] = instance.last_activity_date == yesterday
+        
+        # Days until next milestone
+        milestones = [7, 14, 30, 60, 100]
+        next_milestone = None
+        for m in milestones:
+            if instance.current_streak < m:
+                next_milestone = m
+                break
+        
+        if next_milestone:
+            data["next_milestone"] = next_milestone
+            data["days_to_milestone"] = next_milestone - instance.current_streak
+        else:
+            data["next_milestone"] = None
+            data["days_to_milestone"] = 0
+        
+        return Response(data)
+
+
+class DailyStreakUpdateView(generics.GenericAPIView):
+    """Update user's daily streak (called on learning activity)"""
+
+    serializer_class = DailyStreakSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        """Update streak for current user"""
+        from tasks.gamification_tasks import update_daily_streak
+        
+        result = update_daily_streak(request.user.id)
+        
+        if result.get("success"):
+            # Return updated streak data
+            streak = DailyStreak.objects.get(user=request.user)
+            serializer = self.get_serializer(streak)
+            
+            response_data = serializer.data
+            response_data["streak_extended"] = result.get("streak_extended", False)
+            response_data["milestone_reached"] = result.get("milestone_reached")
+            
+            return Response(response_data, status=status.HTTP_200_OK)
+        else:
+            return Response(
+                {"detail": result.get("error", "Failed to update streak")},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+class WeeklyGoalView(generics.RetrieveAPIView):
+    """Get user's current weekly goal"""
+
+    serializer_class = WeeklyGoalSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        """Get or create current week's goal"""
+        week_start = WeeklyGoal.get_current_week_start()
+        goal, _ = WeeklyGoal.objects.get_or_create(
+            user=self.request.user,
+            week_start=week_start,
+            defaults={"goal_cards": 7}
+        )
+        return goal
+
+    def retrieve(self, request, *args, **kwargs):
+        """Get weekly goal with additional stats"""
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        
+        data = serializer.data
+        
+        # Add weekly stats
+        week_start = instance.week_start
+        week_end = week_start + timezone.timedelta(days=6)
+        
+        # XP earned this week
+        weekly_xp = XPTransaction.objects.filter(
+            user=request.user,
+            created_at__date__gte=week_start,
+            created_at__date__lte=week_end
+        ).aggregate(total=Sum("amount"))["total"] or 0
+        
+        data["weekly_xp"] = weekly_xp
+        
+        return Response(data)
+
+
+class WeeklyGoalSetView(generics.GenericAPIView):
+    """Set user's weekly goal"""
+
+    serializer_class = WeeklyGoalSetSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        """Set or update weekly goal"""
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        goal_cards = serializer.validated_data["goal_cards"]
+        week_start = WeeklyGoal.get_current_week_start()
+        
+        goal, created = WeeklyGoal.objects.update_or_create(
+            user=request.user,
+            week_start=week_start,
+            defaults={"goal_cards": goal_cards}
+        )
+        
+        result_serializer = WeeklyGoalSerializer(goal)
+        return Response(
+            result_serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        )

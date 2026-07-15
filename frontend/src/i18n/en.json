@@ -414,6 +414,24 @@
     "careerPaths": "Career Paths",
     "retakeQuiz": "Retake Quiz"
   },
+  "achievements": {
+    "types": {
+      "badge": "Badge Unlocked",
+      "level_up": "Level Up",
+      "milestone": "Milestone",
+      "streak": "Streak",
+      "weekly_goal": "Weekly Goal"
+    }
+  },
+  "weeklyGoal": {
+    "title": "Weekly Goal",
+    "cards": "cards",
+    "daysRemaining": "days remaining",
+    "completed": "Goal completed this week!",
+    "weeklyXP": "XP this week",
+    "changeGoal": "Change your weekly goal",
+    "cardsPerWeek": "cards/week"
+  },
   "certificates": {
     "pageTitle": "My Certificates",
     "title": "Certificates",

@@ -349,6 +349,25 @@ export interface Domain {
   icon?: string;
 }
 
+export interface DailyStreak {
+  current_streak: number;
+  longest_streak: number;
+  last_activity_date: string | null;
+}
+
+export interface WeeklyGoal {
+  id: number;
+  week_start: string;
+  goal_cards: number;
+  completed_cards: number;
+  progress_percentage: number;
+  is_completed: boolean;
+  days_remaining: number;
+  weekly_xp?: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export const gamificationApi = {
   fetchLeaderboard: (domainId?: number, limit = 100, period: 'all_time' | 'weekly' | 'monthly' = 'all_time') => {
     const params: Record<string, string> = { limit: limit.toString(), period };
@@ -358,13 +377,13 @@ export const gamificationApi = {
 
   fetchStreak: () =>
     client.get<DailyStreak>('/gamification/streak/'),
-};
 
-export interface DailyStreak {
-  current_streak: number;
-  longest_streak: number;
-  last_activity_date: string | null;
-}
+  fetchWeeklyGoal: () =>
+    client.get<WeeklyGoal>('/gamification/weekly-goal/'),
+
+  setWeeklyGoal: (goalCards: number) =>
+    client.post<WeeklyGoal>('/gamification/weekly-goal/set/', { goal_cards: goalCards }),
+};
 
 export const domainsApi = {
   fetchAll: () => client.get<Domain[]>('/domains/'),

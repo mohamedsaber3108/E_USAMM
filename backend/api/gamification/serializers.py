@@ -3,7 +3,7 @@ Gamification Serializers - XP, Badges, Levels, Streaks, Challenges
 """
 
 from rest_framework import serializers
-from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge
+from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, WeeklyGoal
 
 
 class BadgeSerializer(serializers.ModelSerializer):
@@ -155,3 +155,39 @@ class DailyStreakSerializer(serializers.ModelSerializer):
         model = DailyStreak
         fields = ["current_streak", "longest_streak", "last_activity_date"]
         read_only_fields = fields
+
+
+class WeeklyGoalSerializer(serializers.ModelSerializer):
+    """Serializer for WeeklyGoal model"""
+
+    progress_percentage = serializers.FloatField(read_only=True)
+    is_completed = serializers.BooleanField(read_only=True)
+    days_remaining = serializers.SerializerMethodField()
+
+    class Meta:
+        model = WeeklyGoal
+        fields = [
+            "id",
+            "week_start",
+            "goal_cards",
+            "completed_cards",
+            "progress_percentage",
+            "is_completed",
+            "days_remaining",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "completed_cards", "created_at", "updated_at"]
+
+    def get_days_remaining(self, obj):
+        """Calculate days remaining in the week"""
+        from django.utils import timezone
+        today = timezone.now().date()
+        week_end = obj.week_start + timezone.timedelta(days=6)
+        return max(0, (week_end - today).days)
+
+
+class WeeklyGoalSetSerializer(serializers.Serializer):
+    """Serializer for setting weekly goal"""
+
+    goal_cards = serializers.IntegerField(min_value=1, max_value=100)

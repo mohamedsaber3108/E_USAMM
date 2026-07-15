@@ -7,6 +7,9 @@ from .views import (
     ChallengeViewSet,
     UserChallengeViewSet,
     DailyStreakView,
+    DailyStreakUpdateView,
+    WeeklyGoalView,
+    WeeklyGoalSetView,
 )
 from .leaderboard_view import LeaderboardView
 
@@ -21,4 +24,7 @@ urlpatterns = [
     path("", include(router.urls)),
     path("leaderboard/", LeaderboardView.as_view(), name="leaderboard"),
     path("streak/", DailyStreakView.as_view(), name="daily-streak"),
+    path("streak/update/", DailyStreakUpdateView.as_view(), name="daily-streak-update"),
+    path("weekly-goal/", WeeklyGoalView.as_view(), name="weekly-goal"),
+    path("weekly-goal/set/", WeeklyGoalSetView.as_view(), name="weekly-goal-set"),
 ]

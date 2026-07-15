@@ -1,6 +1,6 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
-from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge
+from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak
 
 
 @admin.register(Badge)
@@ -55,3 +55,12 @@ class UserChallengeAdmin(ModelAdmin):
     list_display = ["user", "challenge", "progress", "status", "started_at"]
     list_filter = ["status", "challenge__challenge_type"]
     search_fields = ["user__email", "challenge__title"]
+
+
+@admin.register(DailyStreak)
+class DailyStreakAdmin(ModelAdmin):
+    list_display = ["user", "current_streak", "longest_streak", "last_activity_date"]
+    list_filter = ["last_activity_date"]
+    search_fields = ["user__email"]
+    ordering = ["-current_streak"]
+    readonly_fields = ["user", "current_streak", "longest_streak", "last_activity_date"]

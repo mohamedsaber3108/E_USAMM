@@ -123,6 +123,144 @@ def process_streak_recovery(user_id: int):
         return {"success": False, "error": str(e)}
 
 
+def update_daily_streak(user_id: int, activity_date=None):
+    """
+    Update user's daily streak based on learning activity.
+    
+    This task should be called when a user performs a learning activity
+    (completes a card, lesson, or course).
+    
+    Args:
+        user_id: The user's ID
+        activity_date: Optional date for the activity (defaults to today)
+    
+    Returns:
+        dict with streak info: current_streak, longest_streak, streak_extended, milestone_reached
+    """
+    from api.users.models import User
+    from api.gamification.models import DailyStreak
+    from django.utils import timezone
+    
+    try:
+        user = User.objects.get(id=user_id)
+        
+        if activity_date is None:
+            activity_date = timezone.now().date()
+        
+        # Get or create streak record
+        streak, created = DailyStreak.objects.get_or_create(
+            user=user,
+            defaults={
+                "current_streak": 0,
+                "longest_streak": 0,
+                "last_activity_date": None,
+            }
+        )
+        
+        # Track if this is a milestone
+        milestone_reached = None
+        old_streak = streak.current_streak
+        
+        # Update streak using the model's method
+        streak_extended = streak.update_streak(activity_date)
+        
+        # Check for streak milestones
+        streak_milestones = [7, 14, 30, 60, 100]
+        if streak.current_streak in streak_milestones and old_streak != streak.current_streak:
+            milestone_reached = streak.current_streak
+            
+            # Award XP for milestone
+            from services.gamification_service import get_gamification_service
+            gamif = get_gamification_service()
+            
+            milestone_xp = {
+                7: 50,
+                14: 100,
+                30: 250,
+                60: 500,
+                100: 1000,
+            }
+            
+            gamif.award_xp(
+                user,
+                source=f"streak_{streak.current_streak}",
+                amount=milestone_xp.get(streak.current_streak, 50),
+                description=f"Streak milestone: {streak.current_streak} days",
+            )
+        
+        # Also sync with UserProfile for backwards compatibility
+        from api.users.models import UserProfile
+        try:
+            profile = user.profile
+            profile.current_streak = streak.current_streak
+            profile.longest_streak = streak.longest_streak
+            profile.last_activity_date = streak.last_activity_date
+            profile.save(update_fields=["current_streak", "longest_streak", "last_activity_date"])
+        except UserProfile.DoesNotExist:
+            pass
+        
+        logger.info(
+            f"Updated daily streak for user {user_id}: {streak.current_streak} days"
+        )
+        
+        return {
+            "success": True,
+            "current_streak": streak.current_streak,
+            "longest_streak": streak.longest_streak,
+            "streak_extended": streak_extended,
+            "milestone_reached": milestone_reached,
+        }
+        
+    except Exception as e:
+        logger.error(f"Daily streak update failed: {e}")
+        return {"success": False, "error": str(e)}
+
+
+def check_streak_warnings():
+    """
+    Check all users for streak warnings (about to lose streak).
+    Send warning emails to users who haven't been active today
+    but were active yesterday.
+    
+    This should be run as a scheduled task in the evening.
+    """
+    from api.gamification.models import DailyStreak
+    from api.users.models import User
+    from django.utils import timezone
+    from services.notification_service import NotificationService
+    
+    try:
+        today = timezone.now().date()
+        yesterday = today - timezone.timedelta(days=1)
+        
+        # Find users with active streaks who haven't been active today
+        # but were active yesterday (at risk of losing streak)
+        at_risk_streaks = DailyStreak.objects.filter(
+            last_activity_date=yesterday,
+            current_streak__gte=3,  # Only warn for streaks of 3+ days
+        ).select_related("user")
+        
+        warnings_sent = 0
+        for streak in at_risk_streaks:
+            try:
+                NotificationService.send_streak_warning_email(
+                    streak.user, 
+                    streak.current_streak
+                )
+                warnings_sent += 1
+            except Exception as e:
+                logger.warning(
+                    f"Failed to send streak warning to user {streak.user.id}: {e}"
+                )
+        
+        logger.info(f"Sent {warnings_sent} streak warning notifications")
+        return {"success": True, "warnings_sent": warnings_sent}
+        
+    except Exception as e:
+        logger.error(f"Streak warning check failed: {e}")
+        return {"success": False, "error": str(e)}
+
+
 def award_card_xp(
     user_id: int, card_id: int, card_type: str, is_first_try: bool = True
 ):

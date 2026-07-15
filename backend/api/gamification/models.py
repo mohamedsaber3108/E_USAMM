@@ -233,3 +233,54 @@ class DailyStreak(models.Model):
 
         self.save()
         return True
+
+
+class WeeklyGoal(models.Model):
+    """User's weekly card completion goal"""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="weekly_goals"
+    )
+    week_start = models.DateField(help_text="Start of the week (Monday)")
+    goal_cards = models.PositiveIntegerField(
+        default=7, help_text="Target number of cards to complete this week"
+    )
+    completed_cards = models.PositiveIntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ["user", "week_start"]
+        ordering = ["-week_start"]
+        verbose_name = "Weekly Goal"
+        verbose_name_plural = "Weekly Goals"
+
+    def __str__(self):
+        return f"{self.user.email} - Week {self.week_start}: {self.completed_cards}/{self.goal_cards}"
+
+    @classmethod
+    def get_current_week_start(cls):
+        """Get Monday of current week"""
+        from django.utils import timezone
+        today = timezone.now().date()
+        return today - timezone.timedelta(days=today.weekday())
+
+    @property
+    def progress_percentage(self):
+        """Calculate progress percentage"""
+        if self.goal_cards == 0:
+            return 0
+        return min(100, (self.completed_cards / self.goal_cards) * 100)
+
+    @property
+    def is_completed(self):
+        """Check if goal is completed"""
+        return self.completed_cards >= self.goal_cards
+
+    def increment_progress(self, count=1):
+        """Increment completed cards count"""
+        self.completed_cards += count
+        self.save(update_fields=["completed_cards", "updated_at"])
+        return self.is_completed
+  +++++++ REPLACE

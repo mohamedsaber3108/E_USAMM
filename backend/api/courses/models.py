@@ -294,6 +294,25 @@ class Course(TimeStampedModel):
         default=False, help_text="Issue certificates on completion"
     )
 
+    # QUALITY ASSURANCE
+    quality_score = models.PositiveIntegerField(
+        _("Quality Score"),
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Automated quality score (0-100) based on completeness audit"
+    )
+    is_quality_reviewed = models.BooleanField(
+        _("Quality Reviewed"),
+        default=False,
+        help_text="Has been manually reviewed by admin for quality"
+    )
+    quality_issues = models.JSONField(
+        _("Quality Issues"),
+        default=list,
+        blank=True,
+        help_text="List of identified quality issues from audit"
+    )
+
     class Meta:
         verbose_name = _("Course")
         verbose_name_plural = _("Courses")
