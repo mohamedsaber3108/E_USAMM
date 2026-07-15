@@ -56,6 +56,28 @@ class PlatformSettingsAdmin(ModelAdmin):
         (_("🔒 Security"), {
             "fields": ["session_timeout_minutes", "min_password_length", "require_email_verification"],
         }),
+        (_("🚀 Course Generation"), {
+            "fields": [
+                "course_generation_mode", "auto_generate_threshold",
+                "auto_publish", "max_concurrent_generations",
+            ],
+            "description": "Control how AI course generation is triggered and managed",
+        }),
+        (_("📈 Course Expansion"), {
+            "fields": [
+                "auto_expansion_enabled", "weekly_course_target",
+                "expansion_industries", "expansion_difficulties",
+            ],
+            "description": "Automatic course expansion to grow the catalog",
+            "classes": ["collapse"],
+        }),
+        (_("📧 Email Automation"), {
+            "fields": [
+                "email_automation_enabled", "digest_frequency",
+                "reengagement_days_threshold", "streak_warning_hours_before",
+            ],
+            "description": "Controls for automated email campaigns",
+        }),
         (_("🎮 Gamification XP Rewards"), {
             "fields": [
                 "xp_per_card_reveal", "xp_per_quiz_correct",

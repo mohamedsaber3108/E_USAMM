@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import SEO, { buildCourseJsonLd } from '@/components/SEO';
 
 const cardTypeConfig: Record<string, { color: string; label: string; icon: string }> = {
   knowledge: { color: 'bg-teal-500', label: 'Knowledge', icon: '📖' },
@@ -105,6 +106,21 @@ export default function CourseDetail() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
+      <SEO
+        title={course.title}
+        description={course.description?.slice(0, 160) || `Learn ${course.title} on E-USAM`}
+        url={`/courses/${course.slug}`}
+        jsonLd={buildCourseJsonLd({
+          title: course.title,
+          description: course.description,
+          slug: course.slug,
+          difficulty: course.difficulty,
+          duration_hours: course.duration_hours,
+          average_rating: parseFloat(course.average_rating) || undefined,
+          enrollment_count: course.enrollment_count,
+          instructor_name: course.instructor_name,
+        })}
+      />
       {/* Hero header */}
       <div className="bg-gradient-to-br from-[#0a2929] via-[#0d3333] to-[#0f3d3d] text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">

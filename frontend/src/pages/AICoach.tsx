@@ -14,10 +14,10 @@ import {
 } from '@/components/ui/select';
 
 const suggestedQuestions = [
-  "How do I get started with my learning journey?",
-  "What career path is right for me?",
-  "How can I improve my skills faster?",
-  "What courses should I take next?",
+  "I want to learn programming but don't know where to start",
+  "What courses do you recommend for a beginner in data science?",
+  "I have 5 hours per week, what can I learn?",
+  "What's the best path for full-stack web development?",
 ];
 
 const contextOptions = [
@@ -104,7 +104,7 @@ function EmptyState({ onSelectQuestion }: { onSelectQuestion: (q: string) => voi
       </div>
       <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Masar - مسار</h3>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed">
-        Your personal AI learning coach. Ask about courses, career paths, skill development, or get study tips.
+        Your personal AI guide for your learning journey on E-USAM.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
         {suggestedQuestions.map((question, index) => (
@@ -204,8 +204,8 @@ export default function AICoach() {
             <span className="text-xl">🤖</span>
           </div>
           <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">AI Career Coach</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Powered by AI • Always here to help</p>
+            <h1 className="text-lg font-bold text-gray-900 dark:text-white">AI Learning Coach</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Powered by AI • Your personal learning guide</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

@@ -17,6 +17,7 @@ from .models import (
     CourseMedia,
     Certificate,
     CertificateTemplate,
+    CourseRequest,
 )
 
 
@@ -405,3 +406,261 @@ class CertificateAdmin(ModelAdmin):
     def unrevoke_certificates(self, request, queryset):
         count = queryset.update(is_revoked=False, revoked_reason="", revoked_date=None)
         self.message_user(request, f"{count} certificates restored.")
+
+
+# ============================================================================
+# COURSE REQUESTS
+# ============================================================================
+
+
+@admin.register(CourseRequest)
+class CourseRequestAdmin(ModelAdmin):
+    """
+    Admin interface for Course Requests.
+    
+    Course requests are automatically created when Masar AI cannot find
+    a suitable course for a user's learning goal.
+    """
+    
+    list_display = [
+        "title",
+        "category",
+        "status_badge",
+        "priority_badge",
+        "demand_count",
+        "requested_by",
+        "created_at",
+    ]
+    list_filter = ["status", "priority", "category", "difficulty", "created_at"]
+    search_fields = ["title", "title_ar", "reason", "requested_by__email", "industry"]
+    readonly_fields = [
+        "conversation_context_display",
+        "created_at",
+        "updated_at",
+        "approved_at",
+        "generated_at",
+        "auto_approved",
+    ]
+    date_hierarchy = "created_at"
+    
+    fieldsets = [
+        (_("Request Details"), {
+            "fields": [
+                "title", "title_ar", "category", "industry", "difficulty",
+                "learning_objectives", "target_audience", "required_skills",
+            ],
+        }),
+        (_("Reason & Context"), {
+            "fields": ["reason", "conversation_context_display"],
+            "classes": ["collapse"],
+        }),
+        (_("Status & Priority"), {
+            "fields": ["status", "priority", "demand_count"],
+        }),
+        (_("Requester"), {
+            "fields": ["requested_by"],
+        }),
+        (_("Generated Course"), {
+            "fields": ["generated_course", "generated_at"],
+        }),
+        (_("Admin Management"), {
+            "fields": ["admin_notes", "auto_approved", "approved_at"],
+            "classes": ["collapse"],
+        }),
+    ]
+    
+    actions = [
+        "approve_requests",
+        "approve_and_generate",
+        "reject_requests",
+        "generate_courses",
+        "publish_generated_courses",
+        "set_high_priority",
+        "set_critical_priority",
+    ]
+    
+    def status_badge(self, obj):
+        """Display status with colored badge"""
+        colors = {
+            "pending": "#F59E0B",      # Amber
+            "approved": "#10B981",     # Green
+            "generating": "#3B82F6",   # Blue
+            "generated": "#8B5CF6",    # Purple
+            "published": "#059669",    # Emerald
+            "rejected": "#EF4444",     # Red
+        }
+        color = colors.get(obj.status, "#6B7280")
+        return format_html(
+            '<span style="background:{}; color:white; padding:4px 10px; border-radius:6px; font-weight:600; font-size:11px;">{}</span>',
+            color, obj.get_status_display(),
+        )
+    status_badge.short_description = _("Status")
+    status_badge.admin_order_field = "status"
+    
+    def priority_badge(self, obj):
+        """Display priority with colored badge"""
+        colors = {
+            "low": "#9CA3AF",       # Gray
+            "medium": "#F59E0B",    # Amber
+            "high": "#F97316",      # Orange
+            "critical": "#DC2626",  # Red
+        }
+        color = colors.get(obj.priority, "#6B7280")
+        return format_html(
+            '<span style="background:{}; color:white; padding:3px 8px; border-radius:4px; font-weight:600; font-size:10px;">{}</span>',
+            color, obj.get_priority_display().upper(),
+        )
+    priority_badge.short_description = _("Priority")
+    priority_badge.admin_order_field = "priority"
+    
+    def conversation_context_display(self, obj):
+        """Display conversation context as formatted JSON"""
+        if not obj.conversation_context:
+            return format_html('<span style="color:#9CA3AF;">No context available</span>')
+        
+        import json
+        formatted = json.dumps(obj.conversation_context, indent=2, ensure_ascii=False)
+        return format_html(
+            '<pre style="background:#1F2937; color:#E5E7EB; padding:12px; border-radius:6px; overflow-x:auto; font-size:12px; max-height:300px;">{}</pre>',
+            formatted,
+        )
+    conversation_context_display.short_description = _("Conversation Context")
+    
+    def generated_course_link(self, obj):
+        """Link to generated course if exists"""
+        if obj.generated_course:
+            url = reverse("admin:courses_course_change", args=[obj.generated_course.id])
+            return format_html(
+                '<a href="{}" style="color:#10B981; font-weight:600;">→ {}</a>',
+                url, obj.generated_course.title,
+            )
+        return format_html('<span style="color:#9CA3AF;">Not generated yet</span>')
+    generated_course_link.short_description = _("Generated Course")
+    
+    @action(description="✅ Approve selected requests")
+    def approve_requests(self, request, queryset):
+        """Approve selected course requests"""
+        from django.utils import timezone
+        count = 0
+        for req in queryset.filter(status="pending"):
+            req.approve(auto=False)
+            count += 1
+        self.message_user(request, f"{count} course requests approved.")
+    
+    @action(description="🚀 Approve & Generate courses (one-click)")
+    def approve_and_generate(self, request, queryset):
+        """
+        One-click action: Approve pending requests and immediately queue for generation.
+        This is the primary workflow for admins to quickly generate courses.
+        """
+        import django_rq
+        from tasks.course_generation_tasks import generate_course_from_request
+        
+        queue = django_rq.get_queue("default")
+        pending = queryset.filter(status="pending")
+        approved = queryset.filter(status="approved")
+        
+        approved_count = 0
+        queued_count = 0
+        
+        # Approve pending requests
+        for req in pending:
+            req.approve(auto=False)
+            approved_count += 1
+        
+        # Queue all approved (including newly approved) for generation
+        all_approved = queryset.filter(status="approved")
+        for req in all_approved:
+            req.start_generation()
+            queue.enqueue(generate_course_from_request, req.id, request.user.id)
+            queued_count += 1
+        
+        if approved_count > 0 and queued_count > 0:
+            self.message_user(
+                request,
+                f"✅ Approved {approved_count} requests and queued {queued_count} for generation.",
+            )
+        elif queued_count > 0:
+            self.message_user(
+                request,
+                f"🚀 {queued_count} course generation jobs queued.",
+            )
+        else:
+            self.message_user(
+                request,
+                "No pending or approved requests to process.",
+                level="WARNING"
+            )
+    
+    @action(description="❌ Reject selected requests")
+    def reject_requests(self, request, queryset):
+        """Reject selected course requests"""
+        count = 0
+        for req in queryset.filter(status__in=["pending", "approved"]):
+            req.reject(reason="Rejected by admin")
+            count += 1
+        self.message_user(request, f"{count} course requests rejected.")
+    
+    @action(description="🤖 Generate courses for approved requests")
+    def generate_courses(self, request, queryset):
+        """Trigger AI course generation for approved requests via background queue"""
+        import django_rq
+        from tasks.course_generation_tasks import generate_course_from_request
+
+        queue = django_rq.get_queue("default")
+        approved = queryset.filter(status="approved")
+        count = 0
+        for req in approved:
+            req.start_generation()
+            queue.enqueue(generate_course_from_request, req.id, request.user.id)
+            count += 1
+
+        self.message_user(
+            request,
+            f"{count} course generation jobs queued. Courses will be generated in the background."
+        )
+    
+    @action(description="📢 Publish generated courses")
+    def publish_generated_courses(self, request, queryset):
+        """
+        Publish courses that have been generated (status='generated').
+        This makes the course visible in the catalog and notifies the requester.
+        """
+        from django.utils import timezone
+        from api.courses.models import Course
+        
+        generated = queryset.filter(status="generated")
+        published_count = 0
+        
+        for req in generated:
+            if req.generated_course:
+                course = req.generated_course
+                course.status = "published"
+                course.published_at = timezone.now()
+                course.save(update_fields=["status", "published_at"])
+                req.mark_published()
+                published_count += 1
+        
+        if published_count > 0:
+            self.message_user(
+                request,
+                f"📢 {published_count} courses published and now visible in the catalog.",
+            )
+        else:
+            self.message_user(
+                request,
+                "No generated courses to publish. Select requests with status 'Generated'.",
+                level="WARNING"
+            )
+    
+    @action(description="🔥 Set priority to High")
+    def set_high_priority(self, request, queryset):
+        """Set priority to high for selected requests"""
+        count = queryset.update(priority="high")
+        self.message_user(request, f"{count} requests set to High priority.")
+    
+    @action(description="🚨 Set priority to Critical")
+    def set_critical_priority(self, request, queryset):
+        """Set priority to critical for selected requests"""
+        count = queryset.update(priority="critical")
+        self.message_user(request, f"{count} requests set to Critical priority.")

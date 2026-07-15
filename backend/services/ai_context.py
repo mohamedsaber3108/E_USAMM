@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 CACHE_TTL_COURSES = 300  # 5 min
 CACHE_TTL_USER = 60  # 1 min
+CACHE_TTL_COACH_CONTEXT = 300  # 5 min for coach context
 
 
 # ============================================================================
@@ -321,6 +322,174 @@ class AIContextService:
             completed_course_ids=completed_ids,
             enrolled_course_ids=enrolled_ids,
         )
+
+    # ------------------------------------------------------------------
+    # COACH CONTEXT (For Masar AI Learning Coach)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def get_coach_context(user_id: int) -> Dict:
+        """
+        Build comprehensive context for Masar AI Learning Coach.
+        Includes: full course catalog, user progress, learning paths, enrollments.
+        Cached for 5 minutes.
+        """
+        cache_key = f"ai_ctx:coach:{user_id}"
+        cached = cache.get(cache_key)
+        if cached:
+            return cached
+
+        context = {
+            "course_catalog": AIContextService._get_full_course_catalog(),
+            "user_progress": AIContextService._get_user_progress_summary(user_id),
+            "learning_paths": AIContextService._get_user_learning_paths(user_id),
+        }
+
+        cache.set(cache_key, context, CACHE_TTL_COACH_CONTEXT)
+        logger.debug(f"AI Context: built coach context for user {user_id}")
+        return context
+
+    @staticmethod
+    def _get_full_course_catalog() -> List[Dict]:
+        """
+        Get comprehensive course catalog for Masar.
+        Includes all fields needed for intelligent recommendations.
+        """
+        cache_key = "ai_ctx:coach_catalog"
+        cached = cache.get(cache_key)
+        if cached:
+            return cached
+
+        from api.courses.models import Course
+
+        courses = Course.objects.filter(status="published").select_related("category").only(
+            "id", "title", "slug", "difficulty", "duration_hours",
+            "description", "learning_outcomes", "skills_covered",
+            "enrollment_count", "average_rating", "category__name",
+            "prerequisites", "tags",
+        ).order_by("category__name", "difficulty", "title")
+
+        result = [
+            {
+                "id": c.id,
+                "title": c.title,
+                "slug": c.slug,
+                "category": c.category.name if c.category else "General",
+                "difficulty": c.difficulty,
+                "duration_hours": c.duration_hours,
+                "description": c.description[:300] if c.description else "",
+                "learning_outcomes": c.learning_outcomes[:5] if c.learning_outcomes else [],
+                "skills_covered": c.skills_covered[:5] if c.skills_covered else [],
+                "prerequisites": c.prerequisites[:3] if c.prerequisites else [],
+                "tags": c.tags[:5] if hasattr(c, 'tags') and c.tags else [],
+                "enrollment_count": c.enrollment_count,
+                "average_rating": float(c.average_rating or 0),
+            }
+            for c in courses
+        ]
+
+        cache.set(cache_key, result, CACHE_TTL_COURSES)
+        logger.debug(f"AI Context: loaded {len(result)} courses for coach catalog")
+        return result
+
+    @staticmethod
+    def _get_user_progress_summary(user_id: int) -> Dict:
+        """
+        Get user's learning progress summary for Masar context.
+        Includes enrollments, completed courses, XP, streaks.
+        """
+        from api.courses.models import CourseEnrollment
+
+        try:
+            enrollments = CourseEnrollment.objects.filter(user_id=user_id).select_related("course")
+            completed = enrollments.filter(status="completed")
+            active = enrollments.filter(status="active")
+
+            # XP
+            total_xp = 0
+            try:
+                from api.gamification.models import XPTransaction
+                total_xp = XPTransaction.objects.filter(user_id=user_id).aggregate(
+                    total=models.Sum("amount")
+                )["total"] or 0
+            except Exception:
+                pass
+
+            # Streak
+            current_streak = 0
+            try:
+                from api.gamification.models import UserStreak
+                streak_obj = UserStreak.objects.filter(user_id=user_id).first()
+                if streak_obj:
+                    current_streak = streak_obj.current_streak
+            except Exception:
+                pass
+
+            # Skill level from onboarding
+            skill_level = "beginner"
+            try:
+                from api.onboarding.models import OnboardingQuiz
+                quiz = OnboardingQuiz.objects.get(user_id=user_id, is_completed=True)
+                skill_level = quiz.skill_level or "beginner"
+            except Exception:
+                pass
+
+            return {
+                "skill_level": skill_level,
+                "total_xp": total_xp,
+                "current_streak": current_streak,
+                "completed_courses_count": completed.count(),
+                "active_enrollments_count": active.count(),
+                "courses_in_progress": [
+                    {
+                        "id": e.course.id,
+                        "title": e.course.title,
+                        "progress_pct": float(e.progress_percentage),
+                        "status": e.status,
+                    }
+                    for e in active[:5]
+                ],
+                "completed_course_titles": [e.course.title for e in completed[:10]],
+            }
+        except Exception as e:
+            logger.error(f"AI Context: failed to get user progress for {user_id}: {e}")
+            return {
+                "skill_level": "beginner",
+                "total_xp": 0,
+                "current_streak": 0,
+                "completed_courses_count": 0,
+                "active_enrollments_count": 0,
+                "courses_in_progress": [],
+                "completed_course_titles": [],
+            }
+
+    @staticmethod
+    def _get_user_learning_paths(user_id: int) -> List[Dict]:
+        """
+        Get user's active learning paths for context.
+        """
+        try:
+            from api.onboarding.models import LearningPath
+
+            paths = LearningPath.objects.filter(user_id=user_id, is_active=True).order_by("-created_at")[:3]
+
+            return [
+                {
+                    "id": p.id,
+                    "title": p.title,
+                    "title_ar": p.title_ar,
+                    "description": p.description[:200] if p.description else "",
+                    "progress_percentage": float(p.progress_percentage),
+                    "estimated_weeks": p.estimated_weeks,
+                    "total_courses": p.total_courses,
+                    "total_hours": p.total_hours,
+                    "is_accepted": p.is_accepted,
+                }
+                for p in paths
+            ]
+        except Exception as e:
+            logger.debug(f"AI Context: no learning paths for user {user_id}: {e}")
+            return []
 
     # ------------------------------------------------------------------
     # TRANSLATION CONTEXT

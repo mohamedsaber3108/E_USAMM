@@ -12,6 +12,8 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin/
 
 # Sitemap
-Sitemap: https://eusam.com/sitemap.xml
+Sitemap: https://edu.usamif.com/api/sitemap.xml

@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'fram
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/SEO';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -267,6 +268,12 @@ export default function Landing() {
 
   return (
     <div className="overflow-x-hidden">
+      <SEO
+        title="AI-Powered Learning Platform"
+        description="Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English."
+        url="/"
+        jsonLd={{ ...buildOrganizationJsonLd(), ...buildWebSiteJsonLd() }}
+      />
 
       {/* ══════════════════════════════════════════════════════════
           HERO — Premium, immersive, conversion-focused

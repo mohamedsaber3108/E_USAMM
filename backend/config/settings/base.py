@@ -271,7 +271,22 @@ STATICFILES_DIRS = [
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Crontab settings
-CRONJOBS = []
+CRONJOBS = [
+    # Course expansion: generate courses from approved requests (daily at 3 AM)
+    ("0 3 * * *", "tasks.course_generation_tasks.scheduled_course_expansion"),
+    # Auto-publish quality courses (daily at 6 AM, after generation)
+    ("0 6 * * *", "tasks.course_generation_tasks.auto_publish_quality_courses"),
+    # Platform metrics update (every 4 hours)
+    ("0 */4 * * *", "tasks.analytics_tasks.update_platform_metrics"),
+    # Weekly analytics report (Sundays at 9 AM)
+    ("0 9 * * 0", "tasks.analytics_tasks.generate_weekly_report"),
+    # Email automation: streak warnings (daily at 8 AM)
+    ("0 8 * * *", "tasks.notification_tasks.scheduled_streak_warnings"),
+    # Email automation: weekly digest (Sundays at 10 AM)
+    ("0 10 * * 0", "tasks.notification_tasks.scheduled_weekly_digest"),
+    # Email automation: re-engagement scan (daily at 9 AM)
+    ("0 9 * * *", "tasks.notification_tasks.scheduled_reengagement_scan"),
+]
 
 UNFOLD = {
     "SITE_TITLE": "E-USAM Admin",

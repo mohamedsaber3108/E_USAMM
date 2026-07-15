@@ -350,8 +350,8 @@ export interface Domain {
 }
 
 export const gamificationApi = {
-  fetchLeaderboard: (domainId?: number, limit = 100) => {
-    const params: Record<string, string> = { limit: limit.toString() };
+  fetchLeaderboard: (domainId?: number, limit = 100, period: 'all_time' | 'weekly' | 'monthly' = 'all_time') => {
+    const params: Record<string, string> = { limit: limit.toString(), period };
     if (domainId) params.domain = domainId.toString();
     return client.get<LeaderboardResponse>('/gamification/leaderboard/', { params });
   },

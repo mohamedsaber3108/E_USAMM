@@ -1,3 +1,777 @@
-from django.test import TestCase
+"""
+Tests for Course Generation Workflow
 
-# Create your tests here.
+Tests cover:
+1. CourseRequest model methods
+2. Automatic course generation signal
+3. CourseGenerationService integration
+4. Background task execution
+5. Admin actions
+"""
+
+from django.test import TestCase, override_settings
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from unittest.mock import patch, MagicMock
+import json
+
+from .models import (
+    Course, CourseCategory, CourseModule, Lesson, Card, CourseRequest, Domain
+)
+from api.core.models import PlatformSettings
+
+User = get_user_model()
+
+
+class CourseRequestModelTests(TestCase):
+    """Test CourseRequest model methods"""
+    
+    def setUp(self):
+        """Set up test data"""
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="testpass123"
+        )
+        self.domain = Domain.objects.create(
+            name="Technology",
+            slug="technology",
+            icon="💻",
+        )
+        self.category = CourseCategory.objects.create(
+            name="Programming",
+            slug="programming",
+            domain=self.domain,
+        )
+    
+    def test_create_course_request(self):
+        """Test creating a basic course request"""
+        request = CourseRequest.objects.create(
+            title="Python for Data Science",
+            title_ar="بايثون لعلم البيانات",
+            category=self.category,
+            industry="Technology",
+            difficulty="beginner",
+            learning_objectives=["Learn Python basics", "Data analysis"],
+            target_audience="Beginners interested in data science",
+            required_skills=["Basic computer skills"],
+            reason="No existing course covers Python for data science",
+            conversation_context={"topic": "python"},
+            requested_by=self.user,
+        )
+        
+        self.assertEqual(request.status, "pending")
+        self.assertEqual(request.priority, "medium")
+        self.assertEqual(request.demand_count, 1)
+        self.assertFalse(request.auto_approved)
+    
+    def test_approve_request(self):
+        """Test approving a course request"""
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test reason",
+            requested_by=self.user,
+        )
+        
+        self.assertEqual(request.status, "pending")
+        
+        request.approve(auto=False)
+        
+        self.assertEqual(request.status, "approved")
+        self.assertFalse(request.auto_approved)
+        self.assertIsNotNone(request.approved_at)
+    
+    def test_auto_approve_request(self):
+        """Test auto-approving a course request"""
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test reason",
+            requested_by=self.user,
+        )
+        
+        request.approve(auto=True)
+        
+        self.assertEqual(request.status, "approved")
+        self.assertTrue(request.auto_approved)
+    
+    def test_reject_request(self):
+        """Test rejecting a course request"""
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test reason",
+            requested_by=self.user,
+        )
+        
+        request.reject(reason="Not a priority")
+        
+        self.assertEqual(request.status, "rejected")
+    
+    def test_start_generation(self):
+        """Test marking request as generating"""
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test reason",
+            requested_by=self.user,
+            status="approved",
+        )
+        
+        request.start_generation()
+        
+        self.assertEqual(request.status, "generating")
+    
+    def test_mark_generated(self):
+        """Test marking request as generated with course link"""
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test reason",
+            requested_by=self.user,
+            status="generating",
+        )
+        
+        # Create a course
+        instructor = User.objects.create_user(
+            email="instructor@example.com",
+            password="testpass123"
+        )
+        course = Course.objects.create(
+            title="Test Course",
+            slug="test-course",
+            description="Test description",
+            category=self.category,
+            difficulty="beginner",
+            duration_hours=10,
+            instructor=instructor,
+        )
+        
+        request.mark_generated(course)
+        
+        self.assertEqual(request.status, "generated")
+        self.assertEqual(request.generated_course, course)
+        self.assertIsNotNone(request.generated_at)
+    
+    def test_mark_published(self):
+        """Test marking request as published"""
+        instructor = User.objects.create_user(
+            email="instructor@example.com",
+            password="testpass123"
+        )
+        course = Course.objects.create(
+            title="Test Course",
+            slug="test-course",
+            description="Test description",
+            category=self.category,
+            difficulty="beginner",
+            duration_hours=10,
+            instructor=instructor,
+        )
+        
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test reason",
+            requested_by=self.user,
+            status="generated",
+            generated_course=course,
+        )
+        
+        request.mark_published()
+        
+        self.assertEqual(request.status, "published")
+
+
+class AutomaticGenerationSignalTests(TestCase):
+    """Test automatic course generation signal"""
+    
+    def setUp(self):
+        """Set up test data"""
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="testpass123"
+        )
+        self.domain = Domain.objects.create(
+            name="Technology",
+            slug="technology",
+            icon="💻",
+        )
+        self.category = CourseCategory.objects.create(
+            name="Programming",
+            slug="programming",
+            domain=self.domain,
+        )
+        
+        # Reset platform settings
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "manual"
+        settings.save()
+    
+    @patch('django_rq.get_queue')
+    def test_manual_mode_no_auto_generation(self, mock_get_queue):
+        """Test that manual mode doesn't trigger auto-generation"""
+        mock_queue = MagicMock()
+        mock_get_queue.return_value = mock_queue
+        
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "manual"
+        settings.save()
+        
+        # Create request with critical priority
+        request = CourseRequest.objects.create(
+            title="Critical Course",
+            category=self.category,
+            reason="Urgent need",
+            requested_by=self.user,
+            priority="critical",
+        )
+        
+        # In manual mode, should not auto-approve
+        request.refresh_from_db()
+        self.assertEqual(request.status, "pending")
+        
+        # Queue should not have been called for generation
+        mock_queue.enqueue.assert_not_called()
+    
+    @patch('django_rq.get_queue')
+    def test_automatic_mode_critical_priority(self, mock_get_queue):
+        """Test that critical priority triggers auto-generation"""
+        mock_queue = MagicMock()
+        mock_get_queue.return_value = mock_queue
+        
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "automatic"
+        settings.save()
+        
+        # Create request with critical priority
+        request = CourseRequest.objects.create(
+            title="Critical Course",
+            category=self.category,
+            reason="Urgent need",
+            requested_by=self.user,
+            priority="critical",
+        )
+        
+        # Should be auto-approved
+        request.refresh_from_db()
+        self.assertEqual(request.status, "approved")
+        self.assertTrue(request.auto_approved)
+        
+        # Queue should have been called
+        mock_queue.enqueue.assert_called()
+    
+    @patch('django_rq.get_queue')
+    def test_automatic_mode_high_demand(self, mock_get_queue):
+        """Test that high demand count triggers auto-generation"""
+        mock_queue = MagicMock()
+        mock_get_queue.return_value = mock_queue
+        
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "automatic"
+        settings.auto_generate_threshold = 3
+        settings.save()
+        
+        # Create request with high demand count
+        request = CourseRequest.objects.create(
+            title="Popular Course",
+            category=self.category,
+            reason="Many requests",
+            requested_by=self.user,
+            demand_count=5,  # Above threshold
+        )
+        
+        # Should be auto-approved
+        request.refresh_from_db()
+        self.assertEqual(request.status, "approved")
+        self.assertTrue(request.auto_approved)
+        
+        # Queue should have been called
+        mock_queue.enqueue.assert_called()
+    
+    @patch('django_rq.get_queue')
+    def test_automatic_mode_below_threshold(self, mock_get_queue):
+        """Test that below-threshold requests stay pending"""
+        mock_queue = MagicMock()
+        mock_get_queue.return_value = mock_queue
+        
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "automatic"
+        settings.auto_generate_threshold = 5
+        settings.save()
+        
+        # Create request below threshold
+        request = CourseRequest.objects.create(
+            title="Normal Course",
+            category=self.category,
+            reason="Regular request",
+            requested_by=self.user,
+            priority="medium",
+            demand_count=2,  # Below threshold
+        )
+        
+        # Should stay pending
+        request.refresh_from_db()
+        self.assertEqual(request.status, "pending")
+        self.assertFalse(request.auto_approved)
+
+
+class CourseGenerationServiceTests(TestCase):
+    """Test CourseGenerationService"""
+    
+    def setUp(self):
+        """Set up test data"""
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="testpass123"
+        )
+        self.domain = Domain.objects.create(
+            name="Technology",
+            slug="technology",
+            icon="💻",
+        )
+        self.category = CourseCategory.objects.create(
+            name="Programming",
+            slug="programming",
+            domain=self.domain,
+        )
+    
+    @patch('services.course_generation_service.get_ai_service')
+    def test_generate_full_course(self, mock_get_ai_service):
+        """Test full course generation"""
+        from services.course_generation_service import CourseGenerationService
+        
+        # Mock AI service
+        mock_ai = MagicMock()
+        mock_get_ai_service.return_value = mock_ai
+        
+        # Mock AI responses
+        mock_ai._call_api.return_value = "{}"
+        mock_ai._parse_json_response.side_effect = [
+            # Course metadata
+            {
+                "title_en": "Python Basics",
+                "title_ar": "أساسيات بايثون",
+                "subtitle_en": "Learn Python from scratch",
+                "subtitle_ar": "تعلم بايثون من الصفر",
+                "description_en": "A comprehensive course on Python",
+                "description_ar": "دورة شاملة في بايثون",
+                "learning_outcomes_en": ["Understand Python syntax", "Write basic programs"],
+                "learning_outcomes_ar": ["فهم بناء بايثون", "كتابة برامج بسيطة"],
+                "skills_covered": ["Python", "Programming"],
+                "prerequisites_en": "None",
+                "prerequisites_ar": "لا شيء",
+            },
+            # Module structure
+            [
+                {
+                    "title_en": "Introduction",
+                    "title_ar": "مقدمة",
+                    "description_en": "Getting started",
+                    "description_ar": "البدء",
+                    "objectives": ["Understand basics"],
+                    "estimated_hours": 2,
+                    "lessons": [{"title_en": "Lesson 1", "title_ar": "الدرس 1", "type": "cards", "estimated_min": 30}]
+                }
+            ],
+            # Cards for module
+            [
+                {
+                    "card_type": "knowledge",
+                    "title_en": "What is Python?",
+                    "title_ar": "ما هي بايثون؟",
+                    "content_en": "Python is a programming language",
+                    "content_ar": "بايثون هي لغة برمجة",
+                    "details": {},
+                    "details_ar": {},
+                    "points": 10,
+                }
+            ],
+        ]
+        
+        # Create request
+        request = CourseRequest.objects.create(
+            title="Python Basics",
+            category=self.category,
+            reason="Test",
+            requested_by=self.user,
+            status="approved",
+        )
+        
+        service = CourseGenerationService()
+        result = service.generate_full_course(request)
+        
+        # Check result
+        self.assertTrue(result.get("success"))
+        self.assertIsNotNone(result.get("course_id"))
+        
+        # Check request was updated
+        request.refresh_from_db()
+        self.assertEqual(request.status, "generated")
+        self.assertIsNotNone(request.generated_course)
+        
+        # Check course was created
+        course = Course.objects.get(id=result["course_id"])
+        self.assertEqual(course.title, "Python Basics")
+        self.assertEqual(course.status, "draft")  # Draft until approved
+
+
+class BackgroundTaskTests(TestCase):
+    """Test background task execution"""
+    
+    def setUp(self):
+        """Set up test data"""
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="testpass123"
+        )
+        self.domain = Domain.objects.create(
+            name="Technology",
+            slug="technology",
+            icon="💻",
+        )
+        self.category = CourseCategory.objects.create(
+            name="Programming",
+            slug="programming",
+            domain=self.domain,
+        )
+    
+    @patch('tasks.course_generation_tasks.get_course_generation_service')
+    def test_generate_course_from_request_task(self, mock_get_service):
+        """Test the background task for course generation"""
+        from tasks.course_generation_tasks import generate_course_from_request
+        
+        # Mock service
+        mock_service = MagicMock()
+        mock_service.generate_full_course.return_value = {
+            "success": True,
+            "course_id": 1,
+            "title": "Test Course",
+            "modules_count": 3,
+            "cards_count": 15,
+        }
+        mock_get_service.return_value = mock_service
+        
+        # Create approved request
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test",
+            requested_by=self.user,
+            status="approved",
+        )
+        
+        # Run task
+        result = generate_course_from_request(request.id)
+        
+        self.assertTrue(result["success"])
+        
+        # Check request was updated
+        request.refresh_from_db()
+        self.assertEqual(request.status, "generated")
+    
+    def test_generate_course_from_request_invalid_status(self):
+        """Test that task skips requests with invalid status"""
+        from tasks.course_generation_tasks import generate_course_from_request
+        
+        # Create pending request
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test",
+            requested_by=self.user,
+            status="pending",  # Invalid for generation
+        )
+        
+        # Run task
+        result = generate_course_from_request(request.id)
+        
+        self.assertFalse(result["success"])
+        self.assertIn("Invalid status", result.get("error", ""))
+    
+    def test_publish_generated_course(self):
+        """Test publishing a generated course"""
+        from tasks.course_generation_tasks import publish_generated_course
+        
+        # Create course and request
+        instructor = User.objects.create_user(
+            email="instructor@example.com",
+            password="testpass123"
+        )
+        course = Course.objects.create(
+            title="Test Course",
+            slug="test-course",
+            description="Test",
+            category=self.category,
+            difficulty="beginner",
+            duration_hours=10,
+            instructor=instructor,
+            status="draft",
+        )
+        
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test",
+            requested_by=self.user,
+            status="generated",
+            generated_course=course,
+        )
+        
+        # Publish
+        result = publish_generated_course(course.id)
+        
+        self.assertTrue(result["success"])
+        
+        # Check course status
+        course.refresh_from_db()
+        self.assertEqual(course.status, "published")
+        self.assertIsNotNone(course.published_at)
+        
+        # Check request status
+        request.refresh_from_db()
+        self.assertEqual(request.status, "published")
+
+
+class AdminActionTests(TestCase):
+    """Test admin actions for course generation"""
+    
+    def setUp(self):
+        """Set up test data"""
+        self.admin = User.objects.create_user(
+            email="admin@example.com",
+            password="testpass123",
+            is_staff=True,
+        )
+        self.domain = Domain.objects.create(
+            name="Technology",
+            slug="technology",
+            icon="💻",
+        )
+        self.category = CourseCategory.objects.create(
+            name="Programming",
+            slug="programming",
+            domain=self.domain,
+        )
+    
+    @patch('django_rq.get_queue')
+    def test_approve_and_generate_action(self, mock_get_queue):
+        """Test the approve_and_generate admin action"""
+        from api.courses.admin import CourseRequestAdmin
+        from django.contrib.admin.sites import AdminSite
+        
+        mock_queue = MagicMock()
+        mock_get_queue.return_value = mock_queue
+        
+        # Create pending request
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test",
+            requested_by=self.admin,
+            status="pending",
+        )
+        
+        # Create admin instance
+        admin_site = AdminSite()
+        admin = CourseRequestAdmin(CourseRequest, admin_site)
+        
+        # Create mock request
+        mock_request = MagicMock()
+        mock_request.user = self.admin
+        
+        # Call action
+        queryset = CourseRequest.objects.filter(id=request.id)
+        admin.approve_and_generate(mock_request, queryset)
+        
+        # Check request was approved
+        request.refresh_from_db()
+        self.assertEqual(request.status, "generating")
+        
+        # Check queue was called
+        mock_queue.enqueue.assert_called()
+    
+    def test_publish_generated_courses_action(self):
+        """Test the publish_generated_courses admin action"""
+        from api.courses.admin import CourseRequestAdmin
+        from django.contrib.admin.sites import AdminSite
+        
+        # Create course and request
+        instructor = User.objects.create_user(
+            email="instructor@example.com",
+            password="testpass123"
+        )
+        course = Course.objects.create(
+            title="Test Course",
+            slug="test-course",
+            description="Test",
+            category=self.category,
+            difficulty="beginner",
+            duration_hours=10,
+            instructor=instructor,
+            status="draft",
+        )
+        
+        request = CourseRequest.objects.create(
+            title="Test Course",
+            category=self.category,
+            reason="Test",
+            requested_by=self.admin,
+            status="generated",
+            generated_course=course,
+        )
+        
+        # Create admin instance
+        admin_site = AdminSite()
+        admin = CourseRequestAdmin(CourseRequest, admin_site)
+        
+        # Create mock request
+        mock_request = MagicMock()
+        mock_request.user = self.admin
+        
+        # Call action
+        queryset = CourseRequest.objects.filter(id=request.id)
+        admin.publish_generated_courses(mock_request, queryset)
+        
+        # Check course was published
+        course.refresh_from_db()
+        self.assertEqual(course.status, "published")
+        
+        # Check request was updated
+        request.refresh_from_db()
+        self.assertEqual(request.status, "published")
+
+
+class IntegrationTests(TestCase):
+    """Integration tests for the complete workflow"""
+    
+    def setUp(self):
+        """Set up test data"""
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="testpass123"
+        )
+        self.domain = Domain.objects.create(
+            name="Technology",
+            slug="technology",
+            icon="💻",
+        )
+        self.category = CourseCategory.objects.create(
+            name="Programming",
+            slug="programming",
+            domain=self.domain,
+        )
+    
+    def test_complete_workflow_manual_mode(self):
+        """Test complete workflow in manual mode"""
+        # 1. Create request
+        request = CourseRequest.objects.create(
+            title="Python Basics",
+            category=self.category,
+            reason="Need Python course",
+            requested_by=self.user,
+        )
+        
+        self.assertEqual(request.status, "pending")
+        
+        # 2. Admin approves
+        request.approve(auto=False)
+        self.assertEqual(request.status, "approved")
+        
+        # 3. Start generation
+        request.start_generation()
+        self.assertEqual(request.status, "generating")
+        
+        # 4. Create course (simulating generation)
+        instructor = User.objects.create_user(
+            email="instructor@example.com",
+            password="testpass123"
+        )
+        course = Course.objects.create(
+            title="Python Basics",
+            slug="python-basics",
+            description="Learn Python",
+            category=self.category,
+            difficulty="beginner",
+            duration_hours=10,
+            instructor=instructor,
+            status="draft",
+        )
+        
+        # 5. Mark as generated
+        request.mark_generated(course)
+        self.assertEqual(request.status, "generated")
+        self.assertEqual(request.generated_course, course)
+        
+        # 6. Publish
+        course.status = "published"
+        course.published_at = timezone.now()
+        course.save()
+        request.mark_published()
+        
+        self.assertEqual(request.status, "published")
+        self.assertEqual(course.status, "published")
+    
+    @patch('django_rq.get_queue')
+    def test_complete_workflow_automatic_mode(self, mock_get_queue):
+        """Test complete workflow in automatic mode"""
+        mock_queue = MagicMock()
+        mock_get_queue.return_value = mock_queue
+        
+        # Enable automatic mode
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "automatic"
+        settings.auto_generate_threshold = 3
+        settings.save()
+        
+        # Create request with critical priority
+        request = CourseRequest.objects.create(
+            title="Critical Python Course",
+            category=self.category,
+            reason="Urgent need",
+            requested_by=self.user,
+            priority="critical",
+        )
+        
+        # Should be auto-approved
+        request.refresh_from_db()
+        self.assertEqual(request.status, "approved")
+        self.assertTrue(request.auto_approved)
+        
+        # Queue should have been called
+        mock_queue.enqueue.assert_called()
+
+
+class PlatformSettingsTests(TestCase):
+    """Test PlatformSettings for course generation"""
+    
+    def test_singleton_pattern(self):
+        """Test that PlatformSettings is a singleton"""
+        settings1 = PlatformSettings.load()
+        settings2 = PlatformSettings.load()
+        
+        self.assertEqual(settings1.pk, settings2.pk)
+        self.assertEqual(settings1.pk, 1)
+    
+    def test_default_values(self):
+        """Test default values for course generation settings"""
+        settings = PlatformSettings.load()
+        
+        self.assertEqual(settings.course_generation_mode, "manual")
+        self.assertEqual(settings.auto_generate_threshold, 3)
+        self.assertFalse(settings.auto_publish)
+        self.assertEqual(settings.max_concurrent_generations, 3)
+    
+    def test_update_settings(self):
+        """Test updating course generation settings"""
+        settings = PlatformSettings.load()
+        settings.course_generation_mode = "automatic"
+        settings.auto_generate_threshold = 5
+        settings.auto_publish = True
+        settings.save()
+        
+        # Reload
+        settings = PlatformSettings.load()
+        self.assertEqual(settings.course_generation_mode, "automatic")
+        self.assertEqual(settings.auto_generate_threshold, 5)
+        self.assertTrue(settings.auto_publish)

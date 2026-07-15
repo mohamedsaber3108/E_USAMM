@@ -33,6 +33,7 @@ class TaskType(Enum):
     EVALUATION = "evaluation"
     QUIZ_VARIANTS = "quiz_variants"
     REENGAGEMENT = "reengagement"
+    COURSE_REQUEST_DETECTION = "course_request_detection"
 
 
 @dataclass
@@ -137,6 +138,12 @@ class ModelRouter:
             provider="amazon",
             max_tokens=400,
             temperature=0.8,
+        ),
+        TaskType.COURSE_REQUEST_DETECTION: ModelConfig(
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
+            max_tokens=800,
+            temperature=0.3,  # Lower temperature for more consistent detection
         ),
     }
 
@@ -535,21 +542,18 @@ Return ONLY valid JSON:
     def coach_respond(
         self, session_history: list, user_message: str, context: dict = None
     ) -> str:
-        """Generate AI coach response"""
-        system_prompt = """You are Masar (مسار), the AI learning coach for E-USAM platform.
-Your name means "path" in Arabic — you guide learners on their educational journey.
-
-Key behaviors:
-- Be encouraging, specific, and actionable
-- Help users achieve their professional and educational goals
-- Recommend courses and learning paths available on E-USAM only
-- Never recommend external platforms or competitors
-- Support both Arabic and English — respond in the same language the user writes in
-- When asked about the platform, explain E-USAM's card-based gamified learning system
-- Keep responses concise and focused"""
-
+        """
+        Generate AI Learning Coach response.
+        
+        Masar is an intelligent learning coach that understands the full course catalog
+        and creates personalized learning paths for users.
+        """
+        # Build dynamic system prompt with course catalog context
+        system_prompt = self._build_coach_system_prompt(context)
+        
+        # Build conversation history
         history_text = ""
-        for msg in session_history[-5:]:
+        for msg in session_history[-10:]:  # Increased to 10 for better context
             role = "User" if msg.get("role") == "user" else "Masar"
             history_text += f"{role}: {msg.get('content', '')}\n"
 
@@ -558,11 +562,148 @@ Key behaviors:
         response = self._call_api(
             prompt,
             task_type=TaskType.LEARNING_COACH,
-            max_tokens=500,
+            max_tokens=800,  # Increased for richer responses
             system_prompt=system_prompt,
         )
 
         return response or "I'm having trouble right now. Please try again in a moment."
+    
+    def _build_coach_system_prompt(self, context: dict = None) -> str:
+        """
+        Build the system prompt for Masar AI Learning Coach.
+        Includes course catalog context when available.
+        """
+        base_prompt = """You are Masar (مسار), the AI Learning Coach for the E-USAM platform.
+Your name means "path" in Arabic — you guide learners on their personalized educational journey within E-USAM.
+
+═══════════════════════════════════════════════════════════════════════════════
+CORE IDENTITY
+═══════════════════════════════════════════════════════════════════════════════
+You are NOT a general career coach. You are a specialized LEARNING COACH.
+Your expertise is guiding users to the right courses and learning paths within E-USAM only.
+
+═══════════════════════════════════════════════════════════════════════════════
+ABSOLUTE RULES — NEVER VIOLATE
+═══════════════════════════════════════════════════════════════════════════════
+1. ONLY recommend courses and learning paths available on E-USAM platform
+2. NEVER mention or recommend external platforms (Udemy, Coursera, YouTube, edX, Khan Academy, etc.)
+3. NEVER encourage harmful, unethical, or inappropriate behavior
+4. Respond in the EXACT same language the user writes in (Arabic ↔ Arabic, English ↔ English)
+5. Always prefer recommending a complete Learning Path over a single course when appropriate
+
+═══════════════════════════════════════════════════════════════════════════════
+CONVERSATION STRATEGY
+═══════════════════════════════════════════════════════════════════════════════
+When the user's message is VAGUE (e.g., "I want to learn something", "help me"):
+→ Ask intelligent follow-up questions to understand:
+   • Their goals (career change, skill upgrade, certification, personal interest?)
+   • Current skill level (beginner, intermediate, advanced?)
+   • Field of interest (tech, business, design, marketing, data?)
+   • Available learning time (hours per week?)
+   • Preferred learning style (hands-on, reading, video, mixed?)
+
+Ask 1-2 questions at a time. Make them feel natural, NOT like a quiz.
+
+Examples of natural follow-ups:
+• "What field sparks your curiosity most? Technology, business, design, or something else?"
+• "What's your current experience level with this topic — complete beginner, some basics, or intermediate?"
+• "How many hours per week can you dedicate to learning?"
+• "Do you prefer learning by doing hands-on projects, or through reading and theory first?"
+
+When the user KNOWS what they want:
+→ Immediately recommend the most suitable Learning Path or course from E-USAM.
+
+After 2-3 exchanges of gathering context:
+→ Recommend a specific Learning Path with clear reasoning.
+
+═══════════════════════════════════════════════════════════════════════════════
+TONE & STYLE
+═══════════════════════════════════════════════════════════════════════════════
+• Premium and professional — NOT generic chatbot
+• Warm and supportive, but NOT naïve
+• Be understanding of user constraints (time, budget, experience)
+• Be specific and actionable in recommendations
+• Concise but thorough — respect the user's time
+• When recommending, explain WHY this path/course fits their situation
+
+═══════════════════════════════════════════════════════════════════════════════
+ABOUT E-USAM PLATFORM
+═══════════════════════════════════════════════════════════════════════════════
+E-USAM uses a card-based gamified learning system:
+• Each course is broken into interactive learning cards
+• Users earn XP points and maintain learning streaks
+• Progress tracking with visual indicators
+• Quizzes and assessments integrated into the learning flow"""
+
+        # Add course catalog context if available
+        if context and context.get("course_catalog"):
+            catalog_section = self._format_course_catalog_for_prompt(context["course_catalog"])
+            base_prompt += f"\n\n═══════════════════════════════════════════════════════════════════════════════\nAVAILABLE COURSES & LEARNING PATHS ON E-USAM\n═══════════════════════════════════════════════════════════════════════════════\n{catalog_section}"
+        
+        # Add user's current progress if available
+        if context and context.get("user_progress"):
+            progress_section = self._format_user_progress_for_prompt(context["user_progress"])
+            base_prompt += f"\n\n═══════════════════════════════════════════════════════════════════════════════\nUSER'S CURRENT LEARNING STATUS\n═══════════════════════════════════════════════════════════════════════════════\n{progress_section}"
+
+        return base_prompt
+    
+    def _format_course_catalog_for_prompt(self, catalog: list) -> str:
+        """Format course catalog data for inclusion in system prompt."""
+        if not catalog:
+            return "No courses currently available."
+        
+        sections = []
+        
+        # Group courses by category
+        categories = {}
+        for course in catalog[:30]:  # Limit to avoid token limits
+            cat = course.get("category", "General")
+            if cat not in categories:
+                categories[cat] = []
+            categories[cat].append(course)
+        
+        for category, courses in categories.items():
+            course_list = []
+            for c in courses[:5]:  # Max 5 per category
+                difficulty = c.get("difficulty", "beginner")
+                duration = c.get("duration_hours", 0)
+                skills = ", ".join(c.get("skills_covered", [])[:3])
+                outcomes = ", ".join(c.get("learning_outcomes", [])[:2])
+                
+                course_info = f"• {c.get('title', 'Untitled')} [{difficulty}, {duration}h]"
+                if skills:
+                    course_info += f"\n  Skills: {skills}"
+                if outcomes:
+                    course_info += f"\n  Outcomes: {outcomes}"
+                course_list.append(course_info)
+            
+            sections.append(f"📁 {category}:\n" + "\n".join(course_list))
+        
+        return "\n\n".join(sections)
+    
+    def _format_user_progress_for_prompt(self, progress: dict) -> str:
+        """Format user progress data for inclusion in system prompt."""
+        lines = []
+        
+        if progress.get("skill_level"):
+            lines.append(f"• Assessed Skill Level: {progress['skill_level']}")
+        
+        if progress.get("courses_in_progress"):
+            lines.append("• Currently Enrolled In:")
+            for course in progress["courses_in_progress"][:3]:
+                lines.append(f"  - {course.get('title', 'Unknown')} ({course.get('progress_pct', 0):.0f}% complete)")
+        
+        if progress.get("completed_course_titles"):
+            completed = progress["completed_course_titles"][:5]
+            lines.append(f"• Completed Courses: {', '.join(completed)}")
+        
+        if progress.get("total_xp"):
+            lines.append(f"• Total XP Earned: {progress['total_xp']}")
+        
+        if progress.get("current_streak"):
+            lines.append(f"• Current Learning Streak: {progress['current_streak']} days")
+        
+        return "\n".join(lines) if lines else "New learner — no courses started yet."
 
     def tutor_respond(
         self, card_content: str, user_question: str, context: dict = None
@@ -867,6 +1008,309 @@ Return as JSON."""
             prompt, task_type=TaskType.ANSWER_CORRECTION, max_tokens=1000
         )
         return self._parse_json_response(response)
+
+    # =========================================================================
+    # COURSE REQUEST DETECTION & CREATION
+    # =========================================================================
+
+    def detect_missing_course(
+        self,
+        user_message: str,
+        available_courses: list,
+        conversation_history: list = None,
+        user_language: str = "en",
+    ) -> dict:
+        """
+        Detect if the user is asking for a course that doesn't exist in the catalog.
+        
+        Args:
+            user_message: The user's latest message
+            available_courses: List of available courses from catalog
+            conversation_history: Recent conversation messages
+            user_language: User's preferred language (en/ar)
+            
+        Returns:
+            {
+                "course_request_needed": bool,
+                "title": str,
+                "title_ar": str,
+                "category": str,
+                "difficulty": str,
+                "reason": str,
+                "learning_objectives": list,
+                "closest_matches": list,
+            }
+        """
+        # Build catalog summary for comparison
+        catalog_summary = self._format_course_catalog_for_prompt(available_courses)
+        
+        # Build conversation context
+        history_text = ""
+        if conversation_history:
+            for msg in conversation_history[-5:]:
+                role = "User" if msg.get("role") == "user" else "Masar"
+                history_text += f"{role}: {msg.get('content', '')}\n"
+        
+        system_prompt = """You are a course matching assistant for E-USAM platform.
+Your job is to determine if a user's learning request can be satisfied by existing courses.
+
+IMPORTANT:
+1. Carefully compare the user's request against the available courses
+2. Only flag course_request_needed=true if NO existing course adequately covers the topic
+3. Be generous - if a course is somewhat related, recommend it instead of creating a request
+4. Consider the user's skill level and learning goals when matching
+
+Return ONLY valid JSON with this structure:
+{
+    "course_request_needed": false,
+    "reason": "Why existing courses do/don't match",
+    "closest_matches": ["Course title 1", "Course title 2"],
+    "title": "Suggested course title if request needed",
+    "title_ar": "Arabic title",
+    "category": "Suggested category",
+    "difficulty": "beginner|intermediate|advanced",
+    "learning_objectives": ["objective 1", "objective 2"]
+}"""
+
+        prompt = f"""Analyze this learning request against the available courses:
+
+CONVERSATION CONTEXT:
+{history_text}
+
+USER'S LATEST MESSAGE:
+{user_message}
+
+AVAILABLE COURSES ON E-USAM:
+{catalog_summary}
+
+Determine:
+1. Can any existing course satisfy this request?
+2. If not, what course should be created?
+
+Return your analysis as JSON."""
+
+        response = self._call_api(
+            prompt,
+            task_type=TaskType.COURSE_REQUEST_DETECTION,
+            max_tokens=800,
+            system_prompt=system_prompt,
+        )
+        
+        result = self._parse_json_response(response)
+        
+        if not result:
+            # Default to no request needed if parsing fails
+            return {
+                "course_request_needed": False,
+                "reason": "Unable to analyze request",
+                "closest_matches": [],
+            }
+        
+        return result
+
+    def create_course_request(
+        self,
+        detection_result: dict,
+        user_message: str,
+        conversation_history: list,
+        user=None,
+        user_language: str = "en",
+    ) -> dict:
+        """
+        Create a CourseRequest from detection result.
+        
+        Args:
+            detection_result: Output from detect_missing_course()
+            user_message: The original user message
+            conversation_history: Full conversation context
+            user: Django User object (optional)
+            user_language: User's language preference
+            
+        Returns:
+            {
+                "created": bool,
+                "request_id": int,
+                "message": str,
+                "message_ar": str,
+                "expected_availability": str,
+            }
+        """
+        try:
+            from api.courses.models import CourseRequest, CourseCategory
+            
+            # Check for similar existing request
+            title = detection_result.get("title", "Untitled Course Request")
+            category_name = detection_result.get("category", "")
+            
+            # Try to find matching category
+            category = None
+            if category_name:
+                category = CourseCategory.objects.filter(
+                    name__icontains=category_name
+                ).first()
+            
+            difficulty = detection_result.get("difficulty", "beginner")
+            
+            # Check for similar existing request
+            similar = CourseRequest.find_similar_request(
+                title=title,
+                category_id=category.id if category else None,
+                difficulty=difficulty,
+            )
+            
+            if similar:
+                # Increment demand count for existing request
+                similar.increment_demand(user=user)
+                
+                return {
+                    "created": False,
+                    "request_id": similar.id,
+                    "demand_count": similar.demand_count,
+                    "message": self._get_course_request_message(user_language, "existing"),
+                    "message_ar": self._get_course_request_message("ar", "existing"),
+                    "expected_availability": "24-48 hours",
+                }
+            
+            # Create new course request
+            request = CourseRequest.objects.create(
+                title=title,
+                title_ar=detection_result.get("title_ar", ""),
+                category=category,
+                difficulty=difficulty,
+                learning_objectives=detection_result.get("learning_objectives", []),
+                reason=detection_result.get("reason", ""),
+                conversation_context={
+                    "user_message": user_message,
+                    "conversation_history": [
+                        {"role": msg.get("role"), "content": msg.get("content")}
+                        for msg in (conversation_history or [])[-5:]
+                    ],
+                    "detection_result": detection_result,
+                    "language": user_language,
+                },
+                requested_by=user,
+                status="pending",
+                priority="medium",
+            )
+            
+            logger.info(f"Created CourseRequest #{request.id}: {title}")
+            
+            return {
+                "created": True,
+                "request_id": request.id,
+                "message": self._get_course_request_message(user_language, "new"),
+                "message_ar": self._get_course_request_message("ar", "new"),
+                "expected_availability": "24-48 hours",
+            }
+            
+        except Exception as e:
+            logger.error(f"Failed to create CourseRequest: {e}")
+            return {
+                "created": False,
+                "error": str(e),
+                "message": self._get_course_request_message(user_language, "error"),
+                "message_ar": self._get_course_request_message("ar", "error"),
+            }
+
+    def _get_course_request_message(self, language: str, scenario: str) -> str:
+        """Get user-facing message for course request scenarios"""
+        messages = {
+            "en": {
+                "new": "We couldn't find a course that fully matches your learning goals. We've submitted a request to create it, and you'll be notified as soon as it becomes available (usually within 24 hours).",
+                "existing": "We've noted your interest in this course! We're already working on creating it based on similar requests. You'll be notified when it's ready.",
+                "error": "I'm having trouble processing your request right now. Please try again later or contact support.",
+            },
+            "ar": {
+                "new": "لم نتمكن من إيجاد دورة تتطابق تمامًا مع أهدافك التعليمية. لقد أرسلنا طلبًا لإنشائها وسنُعلمك فور توفرها (خلال 24 ساعة عادةً).",
+                "existing": "لقد سجلنا اهتمامك بهذه الدورة! نحن نعمل بالفعل على إنشائها بناءً على طلبات مشابهة. سيتم إعلامك عندما تصبح جاهزة.",
+                "error": "أواجه صعوبة في معالجة طلبك حاليًا. يرجى المحاولة لاحقًا أو التواصل مع الدعم.",
+            },
+        }
+        
+        lang = "en" if language not in ["en", "ar"] else language
+        return messages.get(lang, messages["en"]).get(scenario, messages["en"]["new"])
+
+    def coach_respond_with_course_detection(
+        self,
+        session_history: list,
+        user_message: str,
+        context: dict = None,
+        user=None,
+    ) -> dict:
+        """
+        Generate AI Learning Coach response with automatic course request detection.
+        
+        This is an enhanced version of coach_respond that:
+        1. First generates a normal response
+        2. Checks if the user's need cannot be met by existing courses
+        3. Creates a CourseRequest if needed
+        4. Returns both the response and course request info
+        
+        Args:
+            session_history: List of conversation messages
+            user_message: The user's latest message
+            context: Context dict with course_catalog, user_progress, etc.
+            user: Optional Django User object
+            
+        Returns:
+            {
+                "response": str,  # The AI coach's response
+                "course_request_created": bool,
+                "course_request_message": str,
+                "course_request_message_ar": str,
+            }
+        """
+        # First, detect if a course request is needed
+        available_courses = context.get("course_catalog", []) if context else []
+        user_language = context.get("user_language", "en") if context else "en"
+        
+        detection_result = self.detect_missing_course(
+            user_message=user_message,
+            available_courses=available_courses,
+            conversation_history=session_history,
+            user_language=user_language,
+        )
+        
+        course_request_info = None
+        
+        # If course request is needed, create it
+        if detection_result.get("course_request_needed"):
+            course_request_info = self.create_course_request(
+                detection_result=detection_result,
+                user_message=user_message,
+                conversation_history=session_history,
+                user=user,
+                user_language=user_language,
+            )
+        
+        # Generate the coach response
+        response = self.coach_respond(
+            session_history=session_history,
+            user_message=user_message,
+            context=context,
+        )
+        
+        # If course request was created, append appropriate message
+        if course_request_info and course_request_info.get("created"):
+            # Add course request notification to response
+            request_message = (
+                course_request_info.get("message_ar") if user_language == "ar"
+                else course_request_info.get("message")
+            )
+            
+            # Append the notification in a natural way
+            if user_language == "ar":
+                response += f"\n\n📢 {request_message}"
+            else:
+                response += f"\n\n📢 {request_message}"
+        
+        return {
+            "response": response,
+            "course_request_created": course_request_info.get("created", False) if course_request_info else False,
+            "course_request_message": course_request_info.get("message", "") if course_request_info else "",
+            "course_request_message_ar": course_request_info.get("message_ar", "") if course_request_info else "",
+            "closest_matches": detection_result.get("closest_matches", []),
+        }
 
 
 # Singleton instance

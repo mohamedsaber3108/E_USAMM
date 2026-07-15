@@ -4,6 +4,8 @@ Comprehensive User Admin - Full user management with roles, profiles, enrollment
 
 from django.contrib import admin
 from django.contrib.auth.models import Group
+from django.db import models
+from django.utils import timezone
 from django.utils.html import format_html
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -78,6 +80,8 @@ class UserAdmin(ModelAdmin):
         "deactivate_users",
         "make_instructor",
         "make_content_manager",
+        "send_reengagement",
+        "view_activity_summary",
         export_as_csv,
     ]
 
@@ -129,3 +133,39 @@ class UserAdmin(ModelAdmin):
             user.is_staff = True
             user.save(update_fields=["is_staff"])
         self.message_user(request, f"{queryset.count()} users made Content Managers.")
+
+    @action(description="📧 Send re-engagement email to inactive users")
+    def send_reengagement(self, request, queryset):
+        """Send re-engagement emails to selected inactive users"""
+        import django_rq
+        from tasks.notification_tasks import send_reengagement_email
+
+        queue = django_rq.get_queue("default")
+        count = 0
+        for user in queryset.filter(is_active=True):
+            if user.last_login:
+                days = (timezone.now() - user.last_login).days
+                if days >= 3:
+                    queue.enqueue(send_reengagement_email, user.id, days)
+                    count += 1
+        self.message_user(request, f"Re-engagement emails queued for {count} users.")
+
+    @action(description="📊 View activity summary")
+    def view_activity_summary(self, request, queryset):
+        """Show activity summary for selected users"""
+        from api.courses.models import CourseEnrollment
+        from api.gamification.models import XPTransaction
+
+        summaries = []
+        for user in queryset[:10]:
+            enrollments = CourseEnrollment.objects.filter(user=user).count()
+            completed = CourseEnrollment.objects.filter(user=user, status="completed").count()
+            total_xp = XPTransaction.objects.filter(user=user).aggregate(
+                total=models.Sum("amount")
+            )["total"] or 0
+            summaries.append(
+                f"{user.email}: {enrollments} enrolled, {completed} completed, {total_xp} XP"
+            )
+
+        msg = " | ".join(summaries) if summaries else "No users selected."
+        self.message_user(request, msg)

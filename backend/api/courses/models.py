@@ -167,9 +167,12 @@ class Course(TimeStampedModel):
     thumbnail = models.ImageField(
         _("Thumbnail"),
         upload_to="courses/thumbnails/",
-        help_text="Recommended: 1200x675px (16:9 ratio)",
+        blank=True,
+        null=True,
+        help_text="Recommended: 1200x675px (16:9 ratio). Optional for AI-generated courses.",
     )
     cover_image = models.ImageField(
+  +++++++ REPLACE
         _("Cover Image"),
         upload_to="courses/covers/",
         blank=True,
@@ -865,6 +868,228 @@ class CertificateTemplate(models.Model):
             cls.objects.filter(is_default=True, is_active=True).first()
             or cls.objects.filter(is_active=True).first()
         )
+
+
+# ============================================================================
+# COURSE REQUEST MODELS
+# ============================================================================
+
+
+class CourseRequest(TimeStampedModel):
+    """
+    Course Request Model - Tracks user requests for courses not in catalog.
+    
+    When Masar AI cannot find a suitable course for a user's learning goal,
+    a CourseRequest is automatically created for admin review and potential
+    AI-powered course generation.
+    """
+
+    STATUS_CHOICES = [
+        ("pending", _("Pending Review")),
+        ("approved", _("Approved")),
+        ("generating", _("Generating")),
+        ("generated", _("Generated")),
+        ("published", _("Published")),
+        ("rejected", _("Rejected")),
+    ]
+
+    PRIORITY_CHOICES = [
+        ("low", _("Low")),
+        ("medium", _("Medium")),
+        ("high", _("High")),
+        ("critical", _("Critical")),
+    ]
+
+    DIFFICULTY_CHOICES = [
+        ("beginner", _("Beginner")),
+        ("intermediate", _("Intermediate")),
+        ("advanced", _("Advanced")),
+    ]
+
+    # Basic Information
+    title = models.CharField(
+        _("Requested Course Title"), max_length=200,
+        help_text="Title of the requested course"
+    )
+    title_ar = models.CharField(
+        max_length=200, blank=True, verbose_name="Title (Arabic)"
+    )
+    
+    # Categorization
+    category = models.ForeignKey(
+        CourseCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="course_requests",
+        verbose_name=_("Suggested Category"),
+    )
+    industry = models.CharField(
+        _("Industry/Field"), max_length=100, blank=True,
+        help_text="e.g., 'Technology', 'Business', 'Design'"
+    )
+    difficulty = models.CharField(
+        _("Suggested Difficulty"), max_length=20,
+        choices=DIFFICULTY_CHOICES, blank=True,
+    )
+
+    # Learning Details
+    learning_objectives = models.JSONField(
+        _("Learning Objectives"), default=list,
+        help_text="List of learning outcomes the user wants to achieve"
+    )
+    target_audience = models.TextField(
+        _("Target Audience"), blank=True,
+        help_text="Who this course would be for"
+    )
+    required_skills = models.JSONField(
+        _("Required Skills"), default=list,
+        help_text="Prerequisites or skills needed"
+    )
+
+    # Request Context
+    reason = models.TextField(
+        _("Reason for Request"),
+        help_text="Why current catalog is insufficient"
+    )
+    conversation_context = models.JSONField(
+        _("Conversation Context"), default=dict,
+        help_text="Extracted from Masar conversation for context"
+    )
+
+    # Requester Information
+    requested_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="course_requests",
+        verbose_name=_("Requested By"),
+    )
+
+    # Status & Priority
+    status = models.CharField(
+        _("Status"), max_length=20,
+        choices=STATUS_CHOICES, default="pending"
+    )
+    priority = models.CharField(
+        _("Priority"), max_length=20,
+        choices=PRIORITY_CHOICES, default="medium"
+    )
+    
+    # Demand Tracking
+    demand_count = models.PositiveIntegerField(
+        _("Demand Count"), default=1,
+        help_text="Number of users who requested similar course"
+    )
+
+    # Generated Course Link
+    generated_course = models.ForeignKey(
+        Course,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="requests",
+        verbose_name=_("Generated Course"),
+    )
+
+    # Admin Fields
+    admin_notes = models.TextField(
+        _("Admin Notes"), blank=True,
+        help_text="Internal notes for admins"
+    )
+    auto_approved = models.BooleanField(
+        _("Auto Approved"), default=False,
+        help_text="Was this automatically approved based on demand?"
+    )
+    approved_at = models.DateTimeField(
+        _("Approved At"), null=True, blank=True
+    )
+    generated_at = models.DateTimeField(
+        _("Generated At"), null=True, blank=True
+    )
+
+    class Meta:
+        verbose_name = _("Course Request")
+        verbose_name_plural = _("Course Requests")
+        ordering = ["-priority", "-demand_count", "-created_at"]
+        indexes = [
+            models.Index(fields=["status", "priority"]),
+            models.Index(fields=["-demand_count"]),
+            models.Index(fields=["category", "difficulty"]),
+        ]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_status_display()})"
+
+    def approve(self, auto: bool = False):
+        """Mark request as approved"""
+        self.status = "approved"
+        self.auto_approved = auto
+        self.approved_at = timezone.now()
+        self.save(update_fields=["status", "auto_approved", "approved_at"])
+
+    def reject(self, reason: str = ""):
+        """Mark request as rejected"""
+        self.status = "rejected"
+        if reason:
+            self.admin_notes = f"{self.admin_notes}\nRejection reason: {reason}".strip()
+        self.save(update_fields=["status", "admin_notes"])
+
+    def start_generation(self):
+        """Mark as generating"""
+        self.status = "generating"
+        self.save(update_fields=["status"])
+
+    def mark_generated(self, course):
+        """Mark as generated with course link"""
+        self.status = "generated"
+        self.generated_course = course
+        self.generated_at = timezone.now()
+        self.save(update_fields=["status", "generated_course", "generated_at"])
+
+    def mark_published(self):
+        """Mark as published when course goes live"""
+        self.status = "published"
+        self.save(update_fields=["status"])
+
+    @classmethod
+    def find_similar_request(cls, title: str, category_id=None, difficulty: str = None):
+        """Find existing similar request to increment demand count"""
+        from django.db.models import Q
+        
+        # Try exact title match first
+        exact_match = cls.objects.filter(
+            title__iexact=title,
+            status__in=["pending", "approved", "generating"]
+        ).first()
+        
+        if exact_match:
+            return exact_match
+        
+        # Try similar category + difficulty
+        if category_id and difficulty:
+            similar = cls.objects.filter(
+                Q(category_id=category_id) | Q(difficulty=difficulty),
+                status__in=["pending", "approved", "generating"]
+            ).first()
+            if similar:
+                return similar
+        
+        return None
+
+    def increment_demand(self, user=None):
+        """Increment demand count, optionally adding user context"""
+        self.demand_count += 1
+        if user:
+            if "additional_requesters" not in self.conversation_context:
+                self.conversation_context["additional_requesters"] = []
+            self.conversation_context["additional_requesters"].append({
+                "user_id": user.id,
+                "email": user.email,
+                "requested_at": str(self.updated_at)
+            })
+        self.save(update_fields=["demand_count", "conversation_context"])
 
 
 class Certificate(models.Model):

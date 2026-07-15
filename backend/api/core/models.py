@@ -196,6 +196,70 @@ class PlatformSettings(TimeStampedModel):
     min_password_length = models.IntegerField(default=8)
     require_email_verification = models.BooleanField(default=True)
 
+    # Course Generation Settings
+    COURSE_GENERATION_MODE_CHOICES = [
+        ("manual", "Manual - Admin approves and triggers generation"),
+        ("automatic", "Automatic - Auto-approve based on demand/priority"),
+    ]
+    course_generation_mode = models.CharField(
+        max_length=20,
+        choices=COURSE_GENERATION_MODE_CHOICES,
+        default="manual",
+        help_text="How course generation is triggered"
+    )
+    auto_generate_threshold = models.PositiveIntegerField(
+        default=3,
+        help_text="Auto-approve when demand_count reaches this threshold"
+    )
+    auto_publish = models.BooleanField(
+        default=False,
+        help_text="If True, publish courses automatically after generation"
+    )
+    max_concurrent_generations = models.PositiveIntegerField(
+        default=3,
+        help_text="Maximum concurrent course generation tasks"
+    )
+
+    # Course Expansion Settings (Phase 4)
+    auto_expansion_enabled = models.BooleanField(
+        default=False,
+        help_text="Enable automatic course expansion (daily new course generation)"
+    )
+    weekly_course_target = models.PositiveIntegerField(
+        default=50,
+        help_text="Target number of new courses per week"
+    )
+    expansion_industries = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of industries to rotate through for expansion"
+    )
+    expansion_difficulties = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='Distribution e.g. [{"level":"beginner","pct":30},{"level":"intermediate","pct":50},{"level":"advanced","pct":20}]'
+    )
+
+    # Email Automation Settings (Phase 8)
+    email_automation_enabled = models.BooleanField(
+        default=True,
+        help_text="Master switch for all automated emails"
+    )
+    digest_frequency = models.CharField(
+        max_length=10,
+        choices=[("daily", "Daily"), ("weekly", "Weekly"), ("biweekly", "Biweekly")],
+        default="weekly",
+        help_text="How often to send digest emails"
+    )
+    reengagement_days_threshold = models.PositiveIntegerField(
+        default=7,
+        help_text="Days of inactivity before sending re-engagement email"
+    )
+    streak_warning_hours_before = models.PositiveIntegerField(
+        default=6,
+        help_text="Hours before streak breaks to send warning email"
+    )
+
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)

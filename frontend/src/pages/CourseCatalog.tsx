@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Input } from '@/components/ui/input';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
 
 const thumbnailGradients = [
   'from-teal-600 to-teal-800',
@@ -34,6 +35,78 @@ const difficultyClasses: Record<string, string> = {
   intermediate: 'badge-intermediate',
   advanced: 'badge-advanced',
 };
+
+/* Masar Guide Banner - Entry point for new users */
+const MASAR_BANNER_DISMISSED_KEY = 'masar-guide-banner-dismissed';
+
+function MasarGuideBanner({ onDismiss }: { onDismiss: () => void }) {
+  const navigate = useNavigate();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+      className="mb-8"
+    >
+      <div className="relative bg-gradient-to-r from-teal-50 via-cyan-50 to-teal-50 dark:from-teal-950/30 dark:via-cyan-950/30 dark:to-teal-950/30 border border-teal-200 dark:border-teal-800/50 rounded-2xl p-6 md:p-8 shadow-sm">
+        {/* Close button */}
+        <button
+          onClick={onDismiss}
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+          aria-label="Dismiss"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        {/* Content */}
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+          {/* Icon */}
+          <div className="w-14 h-14 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg shadow-teal-200/50 dark:shadow-teal-900/30 shrink-0">
+            <span className="text-2xl">🤖</span>
+          </div>
+
+          {/* Text */}
+          <div className="flex-1">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+              New to E-USAM? Let Masar guide your learning journey
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400 text-sm md:text-base">
+              Not sure where to start? Our AI learning coach will ask a few questions and build a personalized learning path just for you.
+            </p>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <button
+              onClick={() => navigate('/ai-coach')}
+              className="px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white font-semibold rounded-xl shadow-md shadow-teal-200/50 dark:shadow-teal-900/30 transition-all duration-200 flex items-center justify-center gap-2"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Let Masar guide me
+            </button>
+            <button
+              onClick={onDismiss}
+              className="px-6 py-3 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl border border-gray-200 dark:border-gray-600 transition-all duration-200"
+            >
+              Browse and choose myself
+            </button>
+          </div>
+        </div>
+
+        {/* Helper text */}
+        <p className="mt-4 text-xs text-gray-500 dark:text-gray-500">
+          Already know what you're looking for? Browse our full catalog and enroll directly.
+        </p>
+      </div>
+    </motion.div>
+  );
+}
 
 function CourseCard({ course, index }: { course: CourseListItem; index: number }) {
   return (
@@ -142,11 +215,32 @@ function CardSkeleton() {
 
 export default function CourseCatalog() {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const difficulty = searchParams.get('difficulty') || '';
   const categoryId = searchParams.get('category') || '';
+
+  // Masar guide banner state
+  const [showMasarBanner, setShowMasarBanner] = useState(false);
+
+  useEffect(() => {
+    // Show banner only for authenticated users who haven't dismissed it and have no filters/search
+    const bannerDismissed = localStorage.getItem(MASAR_BANNER_DISMISSED_KEY) === 'true';
+    const hasActiveFilters = search || difficulty || categoryId;
+    if (isAuthenticated && !bannerDismissed && !hasActiveFilters) {
+      setShowMasarBanner(true);
+    } else {
+      setShowMasarBanner(false);
+    }
+  }, [isAuthenticated, search, difficulty, categoryId]);
+
+  const handleDismissBanner = () => {
+    setShowMasarBanner(false);
+    localStorage.setItem(MASAR_BANNER_DISMISSED_KEY, 'true');
+  };
 
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
@@ -187,6 +281,11 @@ export default function CourseCatalog() {
         <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3">Course Catalog</h1>
         <p className="text-lg text-muted-foreground">Browse and discover courses to advance your skills</p>
       </motion.div>
+
+      {/* Masar Guide Banner - Entry point for new users */}
+      <AnimatePresence>
+        {showMasarBanner && <MasarGuideBanner onDismiss={handleDismissBanner} />}
+      </AnimatePresence>
 
       <div className="flex flex-col lg:flex-row gap-10">
         {/* Filters sidebar */}

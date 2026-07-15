@@ -193,6 +193,164 @@ def send_course_completion_email(user_id: int, course_id: int):
         return {"success": False, "error": str(e)}
 
 
+def scheduled_streak_warnings():
+    """
+    Scheduled task: Send streak warning emails to users whose streak is about to break.
+    Runs daily at 8 AM via django-crontab.
+    """
+    from api.core.models import PlatformSettings
+    from api.users.models import User
+    from api.notifications.models import NotificationPreference
+
+    settings = PlatformSettings.load()
+    if not settings.email_automation_enabled:
+        logger.info("Email automation disabled, skipping streak warnings")
+        return {"sent": 0}
+
+    hours_threshold = settings.streak_warning_hours_before
+    cutoff = timezone.now() - timedelta(hours=24 - hours_threshold)
+
+    sent_count = 0
+    users_with_streaks = User.objects.filter(
+        is_active=True,
+        profile__current_streak__gte=3,
+        profile__last_activity_date__lte=cutoff.date(),
+    ).select_related("profile")[:100]
+
+    for user in users_with_streaks:
+        prefs = NotificationPreference.objects.filter(user=user).first()
+        if prefs and not prefs.email_streak_warnings:
+            continue
+        import django_rq
+        queue = django_rq.get_queue("default")
+        queue.enqueue(send_streak_reminder, user.id)
+        sent_count += 1
+
+    logger.info(f"Streak warnings queued: {sent_count}")
+    return {"sent": sent_count}
+
+
+def scheduled_weekly_digest():
+    """
+    Scheduled task: Send weekly digest emails to opted-in users.
+    Runs weekly (Sundays) via django-crontab.
+    """
+    from api.core.models import PlatformSettings
+    from api.users.models import User
+    from api.notifications.models import NotificationPreference
+
+    settings = PlatformSettings.load()
+    if not settings.email_automation_enabled:
+        logger.info("Email automation disabled, skipping weekly digest")
+        return {"sent": 0}
+
+    sent_count = 0
+    active_users = User.objects.filter(
+        is_active=True,
+        last_login__gte=timezone.now() - timedelta(days=90),
+    )[:500]
+
+    for user in active_users:
+        prefs = NotificationPreference.objects.filter(user=user).first()
+        if prefs and not prefs.email_weekly_digest:
+            continue
+        import django_rq
+        queue = django_rq.get_queue("default")
+        queue.enqueue(send_daily_digest, user.id)
+        sent_count += 1
+
+    logger.info(f"Weekly digest queued: {sent_count}")
+    return {"sent": sent_count}
+
+
+def scheduled_reengagement_scan():
+    """
+    Scheduled task: Send re-engagement emails to inactive users.
+    Runs daily via django-crontab.
+    """
+    from api.core.models import PlatformSettings
+    from api.users.models import User
+    from api.notifications.models import NotificationPreference
+
+    settings = PlatformSettings.load()
+    if not settings.email_automation_enabled:
+        logger.info("Email automation disabled, skipping re-engagement scan")
+        return {"sent": 0}
+
+    days_threshold = settings.reengagement_days_threshold
+    inactive_since = timezone.now() - timedelta(days=days_threshold)
+    too_old = timezone.now() - timedelta(days=90)
+
+    inactive_users = User.objects.filter(
+        is_active=True,
+        last_login__lt=inactive_since,
+        last_login__gt=too_old,
+    ).exclude(
+        last_login__isnull=True,
+    )[:50]
+
+    sent_count = 0
+    for user in inactive_users:
+        prefs = NotificationPreference.objects.filter(user=user).first()
+        if prefs and not prefs.email_promotions:
+            continue
+        days_inactive = (timezone.now() - user.last_login).days
+        import django_rq
+        queue = django_rq.get_queue("default")
+        queue.enqueue(send_reengagement_email, user.id, days_inactive)
+        sent_count += 1
+
+    logger.info(f"Re-engagement emails queued: {sent_count}")
+    return {"sent": sent_count}
+
+
+def send_new_course_announcement(course_id: int):
+    """
+    Send new course announcement email to interested users.
+    Called when a new course is published.
+    """
+    from api.users.models import User
+    from api.courses.models import Course, CourseEnrollment
+    from api.notifications.models import NotificationPreference
+    from services.notification_service import send_email_with_retry
+
+    try:
+        course = Course.objects.get(id=course_id)
+
+        interested_users = User.objects.filter(
+            is_active=True,
+            enrollments__course__category=course.category,
+        ).distinct()[:200]
+
+        sent_count = 0
+        for user in interested_users:
+            prefs = NotificationPreference.objects.filter(user=user).first()
+            if prefs and not prefs.email_promotions:
+                continue
+
+            html_content = f"""
+            <h2>New Course Available! 🎓</h2>
+            <p>A new course you might be interested in is now available:</p>
+            <h3>{course.title}</h3>
+            <p>{(course.description or '')[:200]}...</p>
+            <p><a href="https://edu.usamif.com/courses/{course.slug}">Start Learning</a></p>
+            """
+
+            send_email_with_retry(
+                subject=f"New Course: {course.title}",
+                to_email=user.email,
+                html_content=html_content,
+            )
+            sent_count += 1
+
+        logger.info(f"Course announcement sent to {sent_count} users for course #{course_id}")
+        return {"success": True, "sent": sent_count}
+
+    except Exception as e:
+        logger.error(f"Course announcement failed: {e}")
+        return {"success": False, "error": str(e)}
+
+
 def create_notification(
     user_id: int,
     notif_type: str,

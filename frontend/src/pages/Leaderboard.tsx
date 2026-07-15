@@ -239,8 +239,17 @@ function EmptyState() {
   );
 }
 
+type Period = 'all_time' | 'weekly' | 'monthly';
+
+const periodLabels: Record<Period, string> = {
+  all_time: 'All Time',
+  weekly: 'This Week',
+  monthly: 'This Month',
+};
+
 export default function Leaderboard() {
   const [selectedDomain, setSelectedDomain] = useState<number | null>(null);
+  const [selectedPeriod, setSelectedPeriod] = useState<Period>('all_time');
   const [displayCount, setDisplayCount] = useState(50);
   const { user } = useAuth();
 
@@ -252,8 +261,8 @@ export default function Leaderboard() {
 
   // Fetch leaderboard
   const { data, isLoading, error } = useQuery({
-    queryKey: ['leaderboard', selectedDomain],
-    queryFn: () => gamificationApi.fetchLeaderboard(selectedDomain || undefined, 100),
+    queryKey: ['leaderboard', selectedDomain, selectedPeriod],
+    queryFn: () => gamificationApi.fetchLeaderboard(selectedDomain || undefined, 100, selectedPeriod),
   });
 
   if (isLoading) {
@@ -289,13 +298,30 @@ export default function Leaderboard() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🏆 Leaderboard</h1>
-        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">🏆 Leaderboard</h1>
+        <p className="text-gray-600 dark:text-gray-300">Top learners by XP</p>
+      </div>
+
+      {/* Period Tabs */}
+      <div className="flex gap-1 mb-6 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg w-fit">
+        {(Object.entries(periodLabels) as [Period, string][]).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setSelectedPeriod(key)}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+              selectedPeriod === key
+                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* Domain Filter Tabs */}
       {domains.length > 0 && (
-        <DomainTabs 
+        <DomainTabs
           domains={domains}
           selectedDomain={selectedDomain}
           onSelectDomain={setSelectedDomain}
@@ -339,23 +365,23 @@ export default function Leaderboard() {
       )}
 
       {/* Stats Footer */}
-      <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 dark:border-gray-700">
+      <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
         <div className="flex justify-center gap-8 text-center">
           <div>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{leaderboard.length}</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Total Learners</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">{leaderboard.length}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Total Learners</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-amber-600">
-              {leaderboard.reduce((sum, e) => sum + e.total_xp, 0).toLocaleString()}
+              {leaderboard.reduce((sum: number, e: LeaderboardEntry) => sum + e.total_xp, 0).toLocaleString()}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Total XP Earned</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Total XP Earned</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-teal-600">
-              {leaderboard.reduce((sum, e) => sum + e.courses_completed, 0)}
+              {leaderboard.reduce((sum: number, e: LeaderboardEntry) => sum + (e.badges_count || 0), 0)}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Courses Completed</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Badges Earned</p>
           </div>
         </div>
       </div>
