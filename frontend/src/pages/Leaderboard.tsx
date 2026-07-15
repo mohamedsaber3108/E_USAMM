@@ -47,10 +47,12 @@ function getLevelColor(levelTitle: string): string {
 function UserAvatar({ username, avatar }: { username: string; avatar?: string }) {
   if (avatar) {
     return (
-      <img 
-        src={avatar} 
+      <img
+        src={avatar}
         alt={username}
         className="w-10 h-10 rounded-full object-cover"
+        loading="lazy"
+        decoding="async"
       />
     );
   }

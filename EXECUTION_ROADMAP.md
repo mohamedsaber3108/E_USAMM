@@ -600,7 +600,7 @@
 - Canonical URLs set correctly
 - Arabic pages get `lang="ar"` and English pages get `lang="en"`
 
-#### 10.4 Performance SEO
+#### 10.4 Performance SEO ✅
 **Where:** Backend + Frontend
 **Checklist:**
 - Images have `loading="lazy"` and `decoding="async"` ← already done on course cards

@@ -86,7 +86,7 @@ export default function MyLearning() {
               {/* Thumbnail */}
               <div className="sm:w-32 shrink-0 aspect-video sm:aspect-square bg-gradient-to-br from-teal-600 to-teal-800 rounded-lg overflow-hidden flex items-center justify-center text-white/60 text-2xl font-bold">
                 {e.course_thumbnail ? (
-                  <img src={e.course_thumbnail} alt="" className="w-full h-full object-cover" />
+                  <img src={e.course_thumbnail} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 ) : (
                   e.course_title.charAt(0)
                 )}
