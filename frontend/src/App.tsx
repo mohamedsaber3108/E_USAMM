@@ -3,15 +3,17 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { HelmetProvider } from "react-helmet-async";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import WelcomeOverlay from "@/components/WelcomeOverlay";
+import client from "@/api/client";
 
 // Lazy load pages for better performance
 const Landing = lazy(() => import("./pages/Landing"));
@@ -44,14 +46,89 @@ const queryClient = new QueryClient({
   },
 });
 
-const App = () => {
+function AppContent() {
   const { i18n } = useTranslation();
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
 
   useEffect(() => {
     document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = i18n.language;
   }, [i18n.language]);
 
+  // Check if this is first login
+  useEffect(() => {
+    const checkFirstLogin = async () => {
+      if (!isLoading && isAuthenticated && user) {
+        try {
+          const response = await client.get('/auth/user/');
+          const profile = response.data.profile;
+
+          if (profile?.is_first_login === true) {
+            setIsFirstLogin(true);
+            setShowWelcome(true);
+          } else {
+            setIsFirstLogin(false);
+          }
+        } catch (error) {
+          console.error('Failed to check first login status:', error);
+          setIsFirstLogin(false);
+        }
+      }
+    };
+
+    checkFirstLogin();
+  }, [isAuthenticated, isLoading, user]);
+
+  const handleCloseWelcome = () => {
+    setShowWelcome(false);
+    setIsFirstLogin(false);
+  };
+
+  return (
+    <>
+      <Navbar />
+      <main className="min-h-screen">
+        <Suspense fallback={<LoadingSpinner />}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/courses" element={<CourseCatalog />} />
+            <Route path="/courses/:slug" element={<CourseDetail />} />
+            <Route path="/player/:slug" element={<CoursePlayer />} />
+            <Route path="/my-learning" element={<MyLearning />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/careers" element={<CareerPaths />} />
+            <Route path="/careers/:slug" element={<RoadmapDetail />} />
+            <Route path="/my-path" element={<MyCareerPath />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/badges" element={<Badges />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/ai-coach" element={<AICoach />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <Footer />
+
+      {/* First Login Welcome Overlay */}
+      {showWelcome && isFirstLogin && user && (
+        <WelcomeOverlay
+          userName={user.first_name || user.email.split('@')[0]}
+          onClose={handleCloseWelcome}
+        />
+      )}
+    </>
+  );
+}
+
+const App = () => {
   return (
   <HelmetProvider>
   <QueryClientProvider client={queryClient}>
@@ -61,34 +138,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Navbar />
-            <main className="min-h-screen">
-              <Suspense fallback={<LoadingSpinner />}>
-                <Routes>
-                  <Route path="/" element={<Landing />} />
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/courses" element={<CourseCatalog />} />
-                  <Route path="/courses/:slug" element={<CourseDetail />} />
-                  <Route path="/player/:slug" element={<CoursePlayer />} />
-                  <Route path="/my-learning" element={<MyLearning />} />
-                  <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/careers" element={<CareerPaths />} />
-                  <Route path="/careers/:slug" element={<RoadmapDetail />} />
-                  <Route path="/my-path" element={<MyCareerPath />} />
-                  <Route path="/leaderboard" element={<Leaderboard />} />
-                  <Route path="/badges" element={<Badges />} />
-                  <Route path="/notifications" element={<Notifications />} />
-                  <Route path="/ai-coach" element={<AICoach />} />
-                  <Route path="/onboarding" element={<Onboarding />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
+            <AppContent />
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>

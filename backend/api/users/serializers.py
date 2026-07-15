@@ -6,19 +6,56 @@ from rest_framework import serializers
 from api.core.exceptions import ConflictError
 from dj_rest_auth.registration.serializers import RegisterSerializer
 from smtplib import SMTPException
+from .models import UserProfile
 
 User = get_user_model()
 
 
+class UserProfileSerializer(serializers.ModelSerializer):
+    """Serializer for UserProfile nested in UserSerializer"""
+
+    class Meta:
+        model = UserProfile
+        fields = (
+            "is_first_login",
+            "onboarding_completed",
+            "onboarding_path_choice",
+            "total_xp",
+            "current_level",
+            "current_streak",
+            "language",
+            "learning_pace",
+        )
+
+
 class UserSerializer(serializers.ModelSerializer):
     """
-    Serializer for the User model.
+    Serializer for the User model with nested profile.
     """
+
+    profile = UserProfileSerializer(required=False)
 
     class Meta:
         model = User
-        fields = ("id", "email", "first_name", "last_name")
+        fields = ("id", "email", "first_name", "last_name", "profile")
         read_only_fields = ("email",)
+
+    def update(self, instance, validated_data):
+        """Update user and nested profile"""
+        profile_data = validated_data.pop("profile", None)
+
+        # Update user fields
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        # Update profile fields if provided
+        if profile_data and hasattr(instance, "profile"):
+            for attr, value in profile_data.items():
+                setattr(instance.profile, attr, value)
+            instance.profile.save()
+
+        return instance
 
 
 class CustomRegisterSerializer(RegisterSerializer):

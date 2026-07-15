@@ -99,6 +99,18 @@ class UserProfile(models.Model):
     github_url = models.URLField(blank=True)
     portfolio_url = models.URLField(blank=True)
 
+    # Onboarding
+    is_first_login = models.BooleanField(default=True)
+    onboarding_completed = models.BooleanField(default=False)
+    onboarding_path_choice = models.CharField(
+        max_length=20,
+        choices=[
+            ("self_directed", "Self-Directed"),
+            ("masar_guided", "Masar-Guided"),
+        ],
+        blank=True,
+    )
+
     # Assessment
     assessment_completed = models.BooleanField(default=False)
     assessment_date = models.DateTimeField(null=True, blank=True)
