@@ -652,7 +652,7 @@
 
 ---
 
-## Phase 12: Full Localization & RTL Verification ✅
+## Phase 12: Full Localization & RTL Verification ✅ **COMPLETE**
 
 **Objective:** Ensure platform feels native in Arabic.
 
@@ -680,12 +680,15 @@
 - ✅ Logical margin/padding used (ms-*, me-*, ps-*, pe-*)
 - ✅ Directional icons use rtl:rotate-180 where needed
 
-#### 12.3 API Language Response
-**Verify:**
-- API returns correct language fields based on `Accept-Language` or `?lang=` parameter
-- Fallback works (if AR missing, show EN — never empty)
-- Dates formatted per locale
-- Numbers formatted per locale
+#### 12.3 API Language Response ✅
+**COMPLETED:** All API serializers now return localized content:
+- ✅ Query parameter support: `?lang=ar` or `?lang=en`
+- ✅ Accept-Language header support (e.g., `Accept-Language: ar`)
+- ✅ Fallback to English when Arabic translation missing
+- ✅ Courses API: titles, descriptions, categories, cards
+- ✅ Careers API: career goals, roadmaps, stages, milestones
+- ✅ Certificates API: course titles in certificates
+- ✅ Helper functions `get_lang()` and `localized()` used across all serializers
 
 ---
 
