@@ -317,7 +317,7 @@ class CourseContentSerializer(serializers.ModelSerializer):
         cards = obj.cards.filter(is_active=True).order_by("order")
         enrollment = self.context.get("enrollment")
         return CardWithProgressSerializer(
-            cards, many=True, context={"enrollment": enrollment}
+            cards, many=True, context={"enrollment": enrollment, "request": self.context.get("request")}
         ).data
 
     def get_enrollment(self, obj):
@@ -328,12 +328,10 @@ class CourseContentSerializer(serializers.ModelSerializer):
 
 
 class EnrollmentSerializer(serializers.ModelSerializer):
-    course_title = serializers.CharField(source="course.title", read_only=True)
+    course_title = serializers.SerializerMethodField()
     course_slug = serializers.CharField(source="course.slug", read_only=True)
     course_thumbnail = serializers.ImageField(source="course.thumbnail", read_only=True)
-    course_category = serializers.CharField(
-        source="course.category.name", read_only=True
-    )
+    course_category = serializers.SerializerMethodField()
     course_total_cards = serializers.IntegerField(
         source="course.total_cards", read_only=True
     )
@@ -360,6 +358,14 @@ class EnrollmentSerializer(serializers.ModelSerializer):
             "last_accessed_at",
             "completed_at",
         ]
+
+    def get_course_title(self, obj):
+        return localized(obj.course, "title", self.context)
+
+    def get_course_category(self, obj):
+        if not obj.course.category:
+            return ""
+        return localized(obj.course.category, "name", self.context)
 
 
 class ReviewSerializer(serializers.ModelSerializer):
@@ -433,7 +439,7 @@ class CertificateListSerializer(serializers.ModelSerializer):
 
     user_name = serializers.CharField(source="user.get_full_name", read_only=True)
     user_email = serializers.EmailField(source="user.email", read_only=True)
-    course_title = serializers.CharField(source="course.title", read_only=True)
+    course_title = serializers.SerializerMethodField()
     course_slug = serializers.SlugField(source="course.slug", read_only=True)
     template_name = serializers.CharField(
         source="template.name", read_only=True, allow_null=True
@@ -459,6 +465,9 @@ class CertificateListSerializer(serializers.ModelSerializer):
             "share_url",
             "is_public",
         ]
+
+    def get_course_title(self, obj):
+        return localized(obj.course, "title", self.context)
 
     def get_status(self, obj):
         """Return certificate status"""
@@ -514,7 +523,7 @@ class CertificateDetailSerializer(serializers.ModelSerializer):
         """Return course basic info"""
         return {
             "id": obj.course.id,
-            "title": obj.course.title,
+            "title": localized(obj.course, "title", self.context),
             "slug": obj.course.slug,
             "thumbnail": obj.course.thumbnail.url if obj.course.thumbnail else None,
         }
@@ -543,7 +552,7 @@ class CertificateVerificationSerializer(serializers.ModelSerializer):
     """Serializer for public certificate verification"""
 
     user_name = serializers.CharField(source="user.get_full_name", read_only=True)
-    course_title = serializers.CharField(source="course.title", read_only=True)
+    course_title = serializers.SerializerMethodField()
     is_valid = serializers.SerializerMethodField()
 
     class Meta:
@@ -559,6 +568,9 @@ class CertificateVerificationSerializer(serializers.ModelSerializer):
             "is_revoked",
         ]
 
+    def get_course_title(self, obj):
+        return localized(obj.course, "title", self.context)
+
     def get_is_valid(self, obj):
         """Check if certificate is valid"""
         return not obj.is_revoked
@@ -567,6 +579,15 @@ class CertificateVerificationSerializer(serializers.ModelSerializer):
 class DomainSerializer(serializers.ModelSerializer):
     """Serializer for Domain"""
 
+    name = serializers.SerializerMethodField()
+    description = serializers.SerializerMethodField()
+
     class Meta:
         model = Domain
-        fields = ["id", "name", "slug", "icon"]
+        fields = ["id", "name", "slug", "description", "icon", "color_hex"]
+
+    def get_name(self, obj):
+        return localized(obj, "name", self.context)
+
+    def get_description(self, obj):
+        return localized(obj, "description", self.context)
