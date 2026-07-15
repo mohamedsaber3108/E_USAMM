@@ -1130,9 +1130,8 @@ Return JSON matching the course schema."""
                 },
                 "points": 20
             })
-        
+
         return cards
-+++++++ REPLACE</task_progress>
 
     def search_sandbox(self, query: str, context: dict = None) -> dict:
         """Search sandbox using fast model"""
