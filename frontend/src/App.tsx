@@ -14,6 +14,7 @@ import { Footer } from "@/components/Footer";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import WelcomeAssistant from "@/components/WelcomeAssistant";
+import PWAPrompt from "@/components/PWAPrompt";
 import client from "@/api/client";
 
 // Lazy load pages for better performance
@@ -40,6 +41,7 @@ const AICoach = lazy(() => import("./pages/AICoach"));
 const Profile = lazy(() => import("./pages/Profile"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -116,6 +118,7 @@ function AppContent() {
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="*" element={<NotFound />} />
@@ -134,6 +137,9 @@ function AppContent() {
       
       {/* Welcome Assistant Widget */}
       <WelcomeAssistant />
+      
+      {/* PWA Install Prompt */}
+      <PWAPrompt />
     </>
   );
 }

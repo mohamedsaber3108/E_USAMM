@@ -11,6 +11,15 @@ from django.utils.translation import gettext_lazy as _
 from api.core.models import TimeStampedModel
 from api.users.models import User
 from django.utils import timezone
+from imagekit.models import ImageSpecField
+from imagekit.processors import Transpose, ResizeToFill, ResizeToFit
+from .image_specs import (
+    ThumbnailWebP,
+    ThumbnailWebPRetina,
+    ThumbnailSmall,
+    CoverImageWebP,
+    CoverImageMobile,
+)
 
 # ============================================================================
 # COURSE STRUCTURE MODELS
@@ -171,12 +180,33 @@ class Course(TimeStampedModel):
         null=True,
         help_text="Recommended: 1200x675px (16:9 ratio). Optional for AI-generated courses.",
     )
+    # Auto-generated WebP versions for responsive images
+    thumbnail_webp = ImageSpecField(
+        source='thumbnail',
+        spec='api.courses.image_specs.ThumbnailWebP',
+    )
+    thumbnail_webp_retina = ImageSpecField(
+        source='thumbnail',
+        spec='api.courses.image_specs.ThumbnailWebPRetina',
+    )
+    thumbnail_small = ImageSpecField(
+        source='thumbnail',
+        spec='api.courses.image_specs.ThumbnailSmall',
+    )
     cover_image = models.ImageField(
         _("Cover Image"),
         upload_to="courses/covers/",
         blank=True,
         null=True,
         help_text="Hero image for course detail page",
+    )
+    cover_webp = ImageSpecField(
+        source='cover_image',
+        spec='api.courses.image_specs.CoverImageWebP',
+    )
+    cover_mobile = ImageSpecField(
+        source='cover_image',
+        spec='api.courses.image_specs.CoverImageMobile',
     )
 
     # Course Details

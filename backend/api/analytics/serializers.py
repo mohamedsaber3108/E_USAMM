@@ -126,3 +126,48 @@ class LearningProgressSerializer(serializers.Serializer):
     total_minutes = serializers.IntegerField()
     cards_completed = serializers.IntegerField()
     courses_progress = serializers.ListField()
+
+
+# ============================================================
+# Admin Analytics Serializers
+# ============================================================
+
+class AdminOverviewSerializer(serializers.Serializer):
+    """Serializer for admin dashboard overview stats"""
+
+    total_users = serializers.IntegerField()
+    active_users_today = serializers.IntegerField()
+    active_users_weekly = serializers.IntegerField()
+    active_users_monthly = serializers.IntegerField()
+    new_users_today = serializers.IntegerField()
+    new_users_weekly = serializers.IntegerField()
+    new_users_monthly = serializers.IntegerField()
+    total_courses = serializers.IntegerField()
+    total_enrollments = serializers.IntegerField()
+    active_enrollments = serializers.IntegerField()
+    total_completions = serializers.IntegerField()
+    overall_completion_rate = serializers.FloatField()
+    total_xp_awarded = serializers.IntegerField()
+    total_badges_earned = serializers.IntegerField()
+
+
+class UserGrowthSerializer(serializers.Serializer):
+    """Serializer for user growth data point"""
+
+    date = serializers.CharField()
+    new_users = serializers.IntegerField()
+    total_users = serializers.IntegerField()
+
+
+class CoursePerformanceSerializer(serializers.Serializer):
+    """Serializer for course performance data"""
+
+    course_id = serializers.IntegerField()
+    course_title = serializers.CharField()
+    course_slug = serializers.CharField()
+    total_enrollments = serializers.IntegerField()
+    active_enrollments = serializers.IntegerField()
+    completion_rate = serializers.FloatField()
+    avg_rating = serializers.FloatField()
+    total_reviews = serializers.IntegerField()
+    avg_quiz_score = serializers.FloatField()

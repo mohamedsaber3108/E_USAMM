@@ -13,6 +13,47 @@ from .models import (
 )
 
 
+def get_image_url(image_field):
+    """Safely get URL from an image field."""
+    if image_field and hasattr(image_field, 'url'):
+        return image_field.url
+    return None
+
+
+def get_webp_srcset(obj, source_field='thumbnail'):
+    """
+    Generate srcset string for responsive WebP images.
+    Returns dict with srcset and sizes for frontend use.
+    """
+    srcset = []
+    
+    # Small thumbnail (200px)
+    small_field = getattr(obj, f'{source_field}_small', None)
+    if small_field:
+        small_url = get_image_url(small_field)
+        if small_url:
+            srcset.append(f"{small_url} 200w")
+    
+    # Standard WebP (400px)
+    webp_field = getattr(obj, f'{source_field}_webp', None)
+    if webp_field:
+        webp_url = get_image_url(webp_field)
+        if webp_url:
+            srcset.append(f"{webp_url} 400w")
+    
+    # Retina WebP (800px)
+    retina_field = getattr(obj, f'{source_field}_webp_retina', None)
+    if retina_field:
+        retina_url = get_image_url(retina_field)
+        if retina_url:
+            srcset.append(f"{retina_url} 800w")
+    
+    return {
+        'srcset': ', '.join(srcset) if srcset else None,
+        'sizes': '(max-width: 640px) 200px, (max-width: 1024px) 400px, 800px',
+    }
+
+
 def get_lang(context):
     """Extract language from request: ?lang= param or Accept-Language header."""
     request = context.get("request")
@@ -175,6 +216,11 @@ class CourseListSerializer(serializers.ModelSerializer):
     user_progress = serializers.SerializerMethodField()
     title = serializers.SerializerMethodField()
     subtitle = serializers.SerializerMethodField()
+    # WebP responsive image fields
+    thumbnail_webp = serializers.SerializerMethodField()
+    thumbnail_webp_retina = serializers.SerializerMethodField()
+    thumbnail_small = serializers.SerializerMethodField()
+    thumbnail_srcset = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -184,6 +230,10 @@ class CourseListSerializer(serializers.ModelSerializer):
             "slug",
             "subtitle",
             "thumbnail",
+            "thumbnail_webp",
+            "thumbnail_webp_retina",
+            "thumbnail_small",
+            "thumbnail_srcset",
             "category",
             "category_name",
             "difficulty",
@@ -239,6 +289,22 @@ class CourseListSerializer(serializers.ModelSerializer):
                     "status": enrollment.status,
                 }
         return None
+
+    def get_thumbnail_webp(self, obj):
+        """Return WebP thumbnail URL (400px)"""
+        return get_image_url(getattr(obj, 'thumbnail_webp', None))
+
+    def get_thumbnail_webp_retina(self, obj):
+        """Return WebP thumbnail URL (800px for retina)"""
+        return get_image_url(getattr(obj, 'thumbnail_webp_retina', None))
+
+    def get_thumbnail_small(self, obj):
+        """Return small WebP thumbnail URL (200px)"""
+        return get_image_url(getattr(obj, 'thumbnail_small', None))
+
+    def get_thumbnail_srcset(self, obj):
+        """Return srcset string for responsive images"""
+        return get_webp_srcset(obj, 'thumbnail')
 
 
 class CourseDetailSerializer(CourseListSerializer):

@@ -416,6 +416,13 @@
     "issuedTo": "مسلمة إلى",
     "courseId": "معرف الدورة"
   },
+  "levelProgress": {
+    "toNext": "للمستوى التالي",
+    "maxLevel": "وصلت لأعلى مستوى!",
+    "currentLevel": "المستوى الحالي",
+    "nextLevel": "المستوى التالي",
+    "totalXP": "مجموع نقاط XP"
+  },
   "profile": {
     "subtitle": "إدارة حسابك وتفضيلاتك",
     "editProfile": "تعديل الملف الشخصي",

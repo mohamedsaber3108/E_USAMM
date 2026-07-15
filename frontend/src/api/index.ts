@@ -18,6 +18,14 @@ export interface CourseListItem {
   slug: string;
   subtitle: string;
   thumbnail: string | null;
+  // WebP responsive image fields
+  thumbnail_webp?: string | null;
+  thumbnail_webp_retina?: string | null;
+  thumbnail_small?: string | null;
+  thumbnail_srcset?: {
+    srcset: string | null;
+    sizes: string;
+  } | null;
   category: number;
   category_name: string;
   difficulty: string;

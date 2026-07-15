@@ -432,6 +432,13 @@
     "changeGoal": "Change your weekly goal",
     "cardsPerWeek": "cards/week"
   },
+  "levelProgress": {
+    "toNext": "to next level",
+    "maxLevel": "Maximum level reached!",
+    "currentLevel": "Current Level",
+    "nextLevel": "Next Level",
+    "totalXP": "Total XP"
+  },
   "certificates": {
     "pageTitle": "My Certificates",
     "title": "Certificates",

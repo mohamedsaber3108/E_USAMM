@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "solo",
     "django_rq",
     "django_ratelimit",  # Rate limiting
+    "imagekit",  # Image optimization
     # local apps
     "api.users",
     "api.core",

@@ -110,6 +110,29 @@ function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: st
 }
 
 function CourseCard({ course, index, t }: { course: CourseListItem; index: number; t: (key: string) => string }) {
+  // Get the best image source with WebP fallback
+  const getImageProps = () => {
+    // Prefer WebP with srcset for responsive images
+    if (course.thumbnail_srcset?.srcset) {
+      return {
+        srcSet: course.thumbnail_srcset.srcset,
+        sizes: course.thumbnail_srcset.sizes,
+        src: course.thumbnail_webp || course.thumbnail || '',
+      };
+    }
+    // Fallback to WebP version
+    if (course.thumbnail_webp) {
+      return { src: course.thumbnail_webp };
+    }
+    // Fallback to original thumbnail
+    if (course.thumbnail) {
+      return { src: course.thumbnail };
+    }
+    return null;
+  };
+
+  const imageProps = getImageProps();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -120,9 +143,9 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
         <div className="bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 ease-out hover:-translate-y-2 active:scale-[0.98]">
           {/* Thumbnail */}
           <div className="relative aspect-[16/10] overflow-hidden">
-            {course.thumbnail ? (
+            {imageProps ? (
               <img
-                src={course.thumbnail}
+                {...imageProps}
                 alt={course.title}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"

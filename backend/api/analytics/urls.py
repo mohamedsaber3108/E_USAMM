@@ -1,6 +1,13 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import UserActivityViewSet, CourseAnalyticsViewSet, UserLearningStatsViewSet
+from .views import (
+    UserActivityViewSet,
+    CourseAnalyticsViewSet,
+    UserLearningStatsViewSet,
+    admin_overview,
+    user_growth,
+    course_performance,
+)
 
 router = DefaultRouter()
 router.register(r"activity", UserActivityViewSet, basename="user-activity")
@@ -9,4 +16,8 @@ router.register(r"my-stats", UserLearningStatsViewSet, basename="user-learning-s
 
 urlpatterns = [
     path("", include(router.urls)),
+    # Admin Analytics Endpoints
+    path("overview/", admin_overview, name="admin-analytics-overview"),
+    path("users/", user_growth, name="admin-user-growth"),
+    path("courses/", course_performance, name="admin-course-performance"),
 ]

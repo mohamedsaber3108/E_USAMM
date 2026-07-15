@@ -2,13 +2,14 @@ import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { coursesApi, cardsApi, CardType, CourseContent } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import Confetti from 'react-confetti';
 import CodeSandbox from '@/components/CodeSandbox';
 import AIWorkspace from '@/components/AIWorkspace';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import { useSwipe } from '@/hooks/useSwipe';
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { enrollmentsApi, Enrollment, DashboardStats } from '@/api';
+import { enrollmentsApi, Enrollment, DashboardStats, analyticsApi } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import StreakWidget from '@/components/StreakWidget';
 import MasarSuggestions from '@/components/MasarSuggestions';
 import QuickActions from '@/components/QuickActions';
 import SEO from '@/components/SEO';
+import LevelProgress from '@/components/LevelProgress';
 
 export default function MyLearning() {
   const { t } = useTranslation();
@@ -25,6 +26,13 @@ export default function MyLearning() {
     enabled: isAuthenticated,
   });
 
+  // Fetch user learning stats for XP/level
+  const { data: userStatsData } = useQuery({
+    queryKey: ['user-stats'],
+    queryFn: () => analyticsApi.getMyStats(),
+    enabled: isAuthenticated,
+  });
+
   if (authLoading) return (
     <div className="container mx-auto px-4 py-16 text-center">
       <div className="animate-pulse h-8 bg-gray-200 rounded w-64 mx-auto" />
@@ -37,6 +45,7 @@ export default function MyLearning() {
 
   const enrollments: Enrollment[] = enrollmentsData?.data?.results || [];
   const stats: DashboardStats | null = statsData?.data || null;
+  const userStats = userStatsData?.data;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -83,6 +92,16 @@ export default function MyLearning() {
           </>
         )}
       </div>
+
+      {/* Level Progress */}
+      {userStats && (
+        <div className="mb-6">
+          <LevelProgress 
+            totalXp={userStats.total_xp} 
+            compact 
+          />
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="mb-6">

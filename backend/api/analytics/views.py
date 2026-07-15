@@ -3,15 +3,16 @@ Analytics Views - ViewSets for user behavior and platform analytics
 """
 
 from rest_framework import viewsets, status
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from django.utils import timezone
-from django.db.models import Count, Sum, Avg
-from django.db.models.functions import TruncDate, TruncHour
+from django.db.models import Count, Sum, Avg, F
+from django.db.models.functions import TruncDate, TruncHour, TruncMonth
 from datetime import timedelta
+from django.contrib.auth import get_user_model
 
-from .models import UserActivity, CourseAnalytics, UserLearningStats
+from .models import UserActivity, CourseAnalytics, UserLearningStats, PlatformMetrics
 from .serializers import (
     UserActivitySerializer,
     UserActivityCreateSerializer,
@@ -19,7 +20,13 @@ from .serializers import (
     UserLearningStatsSerializer,
     ActivitySummarySerializer,
     LearningProgressSerializer,
+    PlatformMetricsSerializer,
+    UserGrowthSerializer,
+    CoursePerformanceSerializer,
+    AdminOverviewSerializer,
 )
+
+User = get_user_model()
 
 
 class UserActivityViewSet(viewsets.ModelViewSet):
@@ -344,3 +351,217 @@ class UserLearningStatsViewSet(viewsets.ReadOnlyModelViewSet):
 
         serializer = self.get_serializer(stats)
         return Response(serializer.data)
+
+
+# ============================================================
+# Admin Analytics Endpoints
+# ============================================================
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def admin_overview(request):
+    """
+    Get overview statistics for admin dashboard.
+    Returns summary stats including total users, courses, enrollments, etc.
+    """
+    from api.courses.models import Course, CourseEnrollment
+    from api.gamification.models import XPTransaction, UserBadge
+    
+    # Get or create platform metrics
+    metrics, _ = PlatformMetrics.objects.get_or_create(pk=1)
+    
+    # Calculate fresh stats
+    now = timezone.now()
+    today = now.date()
+    week_ago = now - timedelta(days=7)
+    month_ago = now - timedelta(days=30)
+    
+    # User stats
+    total_users = User.objects.count()
+    active_users_today = User.objects.filter(
+        last_login__date=today
+    ).count()
+    active_users_weekly = User.objects.filter(
+        last_login__gte=week_ago
+    ).count()
+    active_users_monthly = User.objects.filter(
+        last_login__gte=month_ago
+    ).count()
+    
+    # New users this period
+    new_users_today = User.objects.filter(
+        date_joined__date=today
+    ).count()
+    new_users_weekly = User.objects.filter(
+        date_joined__gte=week_ago
+    ).count()
+    new_users_monthly = User.objects.filter(
+        date_joined__gte=month_ago
+    ).count()
+    
+    # Course stats
+    total_courses = Course.objects.filter(status="published").count()
+    total_enrollments = CourseEnrollment.objects.count()
+    total_completions = CourseEnrollment.objects.filter(status="completed").count()
+    
+    # Calculate overall completion rate
+    if total_enrollments > 0:
+        overall_completion_rate = (total_completions / total_enrollments) * 100
+    else:
+        overall_completion_rate = 0
+    
+    # Engagement stats
+    total_xp_awarded = XPTransaction.objects.aggregate(
+        total=Sum("amount")
+    )["total"] or 0
+    total_badges_earned = UserBadge.objects.count()
+    
+    # Active enrollments
+    active_enrollments = CourseEnrollment.objects.filter(
+        status="in_progress"
+    ).count()
+    
+    overview_data = {
+        "total_users": total_users,
+        "active_users_today": active_users_today,
+        "active_users_weekly": active_users_weekly,
+        "active_users_monthly": active_users_monthly,
+        "new_users_today": new_users_today,
+        "new_users_weekly": new_users_weekly,
+        "new_users_monthly": new_users_monthly,
+        "total_courses": total_courses,
+        "total_enrollments": total_enrollments,
+        "active_enrollments": active_enrollments,
+        "total_completions": total_completions,
+        "overall_completion_rate": round(overall_completion_rate, 2),
+        "total_xp_awarded": total_xp_awarded,
+        "total_badges_earned": total_badges_earned,
+    }
+    
+    serializer = AdminOverviewSerializer(overview_data)
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def user_growth(request):
+    """
+    Get user growth data over time for line chart.
+    Query params:
+    - period: 'week', 'month', 'year' (default: 'month')
+    """
+    period = request.query_params.get("period", "month")
+    
+    if period == "week":
+        days = 7
+    elif period == "year":
+        days = 365
+    else:  # month
+        days = 30
+    
+    start_date = timezone.now() - timedelta(days=days)
+    
+    # Get user registrations by day
+    user_growth_data = (
+        User.objects.filter(date_joined__gte=start_date)
+        .annotate(date=TruncDate("date_joined"))
+        .values("date")
+        .annotate(count=Count("id"))
+        .order_by("date")
+    )
+    
+    # Get cumulative totals
+    cumulative = 0
+    growth_with_cumulative = []
+    
+    # Get total users before start date for accurate cumulative
+    users_before = User.objects.filter(date_joined__lt=start_date).count()
+    cumulative = users_before
+    
+    for item in user_growth_data:
+        cumulative += item["count"]
+        growth_with_cumulative.append({
+            "date": item["date"].isoformat(),
+            "new_users": item["count"],
+            "total_users": cumulative,
+        })
+    
+    # If no data, return empty array with current total
+    if not growth_with_cumulative:
+        growth_with_cumulative = [{
+            "date": start_date.date().isoformat(),
+            "new_users": 0,
+            "total_users": User.objects.count(),
+        }]
+    
+    serializer = UserGrowthSerializer(growth_with_cumulative, many=True)
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def course_performance(request):
+    """
+    Get course performance data for bar chart and table.
+    Query params:
+    - limit: number of courses to return (default: 10)
+    - sort_by: 'enrollments', 'completion_rate', 'rating' (default: 'enrollments')
+    """
+    from api.courses.models import Course
+    
+    limit = int(request.query_params.get("limit", 10))
+    sort_by = request.query_params.get("sort_by", "enrollments")
+    
+    # Get course analytics with course info
+    analytics_queryset = CourseAnalytics.objects.select_related("course").filter(
+        course__status="published"
+    )
+    
+    # Sort by requested field
+    if sort_by == "completion_rate":
+        analytics_queryset = analytics_queryset.order_by("-completion_rate")
+    elif sort_by == "rating":
+        analytics_queryset = analytics_queryset.order_by("-avg_rating")
+    else:  # enrollments
+        analytics_queryset = analytics_queryset.order_by("-total_enrollments")
+    
+    # Limit results
+    analytics_queryset = analytics_queryset[:limit]
+    
+    # Prepare data
+    performance_data = []
+    for analytics in analytics_queryset:
+        performance_data.append({
+            "course_id": analytics.course.id,
+            "course_title": analytics.course.title,
+            "course_slug": analytics.course.slug,
+            "total_enrollments": analytics.total_enrollments,
+            "active_enrollments": analytics.active_enrollments,
+            "completion_rate": float(analytics.completion_rate),
+            "avg_rating": float(analytics.avg_rating),
+            "total_reviews": analytics.total_reviews,
+            "avg_quiz_score": float(analytics.avg_quiz_score),
+        })
+    
+    # If no analytics exist, create basic data from courses
+    if not performance_data:
+        courses = Course.objects.filter(status="published")[:limit]
+        for course in courses:
+            enrollments = course.enrollments.count()
+            completed = course.enrollments.filter(status="completed").count()
+            completion_rate = (completed / enrollments * 100) if enrollments > 0 else 0
+            
+            performance_data.append({
+                "course_id": course.id,
+                "course_title": course.title,
+                "course_slug": course.slug,
+                "total_enrollments": enrollments,
+                "active_enrollments": course.enrollments.filter(status="in_progress").count(),
+                "completion_rate": round(completion_rate, 2),
+                "avg_rating": 0,
+                "total_reviews": 0,
+                "avg_quiz_score": 0,
+            })
+    
+    serializer = CoursePerformanceSerializer(performance_data, many=True)
+    return Response(serializer.data)

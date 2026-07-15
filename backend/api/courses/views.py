@@ -46,10 +46,26 @@ from services.certificate_service import get_certificate_service
 class CourseCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     """List course categories with subcategories and course counts."""
 
-    queryset = CourseCategory.objects.filter(is_active=True, parent__isnull=True)
     serializer_class = CourseCategorySerializer
     permission_classes = [AllowAny]
     pagination_class = None
+
+    def get_queryset(self):
+        """Get categories with caching (10 min TTL)"""
+        cache_key = "category_tree"
+        queryset = cache.get(cache_key)
+        if queryset is None:
+            queryset = list(
+                CourseCategory.objects.filter(is_active=True, parent__isnull=True)
+                .prefetch_related("subcategories")
+                .select_related("domain")
+            )
+            cache.set(cache_key, queryset, 600)  # 10 minutes
+        return queryset
+
+
+# Cache TTL constants
+COURSE_CATALOG_CACHE_TTL = 300  # 5 minutes
 
 
 class CourseViewSet(viewsets.ReadOnlyModelViewSet):
@@ -80,6 +96,40 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
                 avg_rating=models.Avg("reviews__rating"),
             )
         )
+
+    def list(self, request, *args, **kwargs):
+        """
+        List courses with caching for better performance.
+        Cache key includes filter params for accurate results.
+        """
+        # Build cache key based on query params
+        cache_key_params = {
+            'page': request.query_params.get('page', 1),
+            'category': request.query_params.get('category', ''),
+            'difficulty': request.query_params.get('difficulty', ''),
+            'pricing_type': request.query_params.get('pricing_type', ''),
+            'search': request.query_params.get('search', ''),
+            'ordering': request.query_params.get('ordering', ''),
+        }
+        cache_key = f"course_catalog:{hash(frozenset(cache_key_params.items()))}"
+        
+        cached_response = cache.get(cache_key)
+        if cached_response is not None:
+            return Response(cached_response)
+        
+        # Normal queryset processing
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            response_data = self.get_paginated_response(serializer.data)
+            # Cache the paginated response data
+            cache.set(cache_key, response_data.data, COURSE_CATALOG_CACHE_TTL)
+            return response_data
+        
+        serializer = self.get_serializer(queryset, many=True)
+        cache.set(cache_key, serializer.data, COURSE_CATALOG_CACHE_TTL)
+        return Response(serializer.data)
 
     def get_featured_courses(self):
         """Get featured courses with caching."""
