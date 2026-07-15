@@ -272,7 +272,7 @@ export function Navbar() {
                       className="block py-3 px-4 rounded-xl text-sm font-medium text-foreground hover:text-primary hover:bg-accent/40 transition-colors"
                       onClick={() => setMenuOpen(false)}
                     >
-                      Login
+                      {t('nav.login')}
                     </Link>
                     <Link
                       to="/register"
@@ -280,7 +280,7 @@ export function Navbar() {
                       className="block py-3 px-4 rounded-xl text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors text-center mt-2"
                       onClick={() => setMenuOpen(false)}
                     >
-                      Start Learning Free
+                      {t('nav.signUp')}
                     </Link>
                   </>
                 )}

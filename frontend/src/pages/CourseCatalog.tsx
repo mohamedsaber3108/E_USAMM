@@ -357,7 +357,7 @@ export default function CourseCatalog() {
               <h3 className="font-semibold text-sm text-foreground mb-3">{t('courses.difficulty')}</h3>
               <div className="space-y-2">
                 {['beginner', 'intermediate', 'advanced'].map(d => (
-                  <label key={d} className="flex items-center gap-3 cursor-pointer group/filter">
+                  <label key={d} className="flex items-center gap-3 cursor-pointer group/filter" onClick={() => updateFilter('difficulty', difficulty === d ? '' : d)}>
                     <div className={`w-4 h-4 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                       difficulty === d ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
                     }`}>
@@ -384,7 +384,7 @@ export default function CourseCatalog() {
                 <div className="space-y-2 max-h-64 overflow-y-auto pe-1">
                   {categories.map(cat => (
                     <div key={cat.id}>
-                      <label className="flex items-center gap-3 cursor-pointer group/filter">
+                      <label className="flex items-center gap-3 cursor-pointer group/filter" onClick={() => updateFilter('category', categoryId === String(cat.id) ? '' : String(cat.id))}>
                         <div className={`w-4 h-4 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                           categoryId === String(cat.id) ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
                         }`}>
@@ -393,7 +393,7 @@ export default function CourseCatalog() {
                         <span className="text-sm font-medium text-foreground">{cat.name}</span>
                       </label>
                       {cat.subcategories?.map(sub => (
-                        <label key={sub.id} className="flex items-center gap-3 cursor-pointer ms-6 mt-1 group/filter">
+                        <label key={sub.id} className="flex items-center gap-3 cursor-pointer ms-6 mt-1 group/filter" onClick={() => updateFilter('category', categoryId === String(sub.id) ? '' : String(sub.id))}>
                           <div className={`w-3.5 h-3.5 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                             categoryId === String(sub.id) ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
                           }`}>

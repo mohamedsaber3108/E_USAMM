@@ -191,6 +191,8 @@
     "name": "Masar"
   },
   "aiCoach": {
+    "pageTitle": "Masar AI Coach",
+    "pageDescription": "Your personal AI learning companion - get course recommendations, study tips, and career guidance.",
     "title": "AI Learning Coach",
     "poweredBy": "Powered by AI",
     "subtitle": "Your AI Learning Coach • Always here to help",
