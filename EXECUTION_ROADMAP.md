@@ -664,16 +664,14 @@
 
 ### What Needs Verification
 
-#### 12.1 Complete i18n Key Coverage
-**Verify no hardcoded strings remain in:**
-- All page titles and headings
-- Button labels
-- Error messages
-- Empty states
-- Loading states
-- Toast messages
-- Modal content
-- Course player UI elements
+#### 12.1 Complete i18n Key Coverage ✅
+**COMPLETED:** All hardcoded strings replaced with t() in:
+- ✅ CoursePlayer (filters, modal, completion, all UI elements)
+- ✅ MyLearning (stats, enrollment cards, empty states)
+- ✅ Notifications (filters, cards, empty states, time ago)
+- ✅ Onboarding (already had full i18n)
+- ✅ Landing, CourseCatalog, CourseDetail, AICoach, Login, Register (Phase 12)
+- 80+ new translation keys added to en.json and ar.json
 
 #### 12.2 RTL Layout Fixes
 **Common issues to check:**
