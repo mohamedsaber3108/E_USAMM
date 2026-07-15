@@ -5,7 +5,7 @@ Generates XML sitemaps for courses, categories, and static pages
 
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from .api.courses.models import Course, CourseCategory, Domain
+from api.courses.models import Course, CourseCategory, Domain
 
 
 class CourseSitemap(Sitemap):
