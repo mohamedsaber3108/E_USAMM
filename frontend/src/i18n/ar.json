@@ -213,14 +213,130 @@
   },
   "myLearning": {
     "title": "تعلّمي",
+    "welcome": "مرحباً بعودتك",
+    "trackProgress": "تتبع تقدمك التعليمي",
+    "enrolled": "مسجل",
+    "active": "نشط",
+    "completed": "مكتمل",
+    "totalPoints": "مجموع النقاط",
+    "browseCourses": "تصفح الدورات",
     "inProgress": "قيد التقدم",
-    "completed": "مكتملة",
-    "noCourses": "لم تسجل في أي دورة بعد"
+    "noCourses": "لم تسجل في أي دورة بعد",
+    "cards": "بطاقات",
+    "pts": "نقاط",
+    "last": "آخر",
+    "review": "مراجعة",
+    "continue": "متابعة",
+    "status": {
+      "completed": "مكتملة",
+      "active": "نشطة"
+    }
   },
   "notifications": {
     "title": "الإشعارات",
     "empty": "لا توجد إشعارات بعد",
-    "markAllRead": "تحديد الكل كمقروء"
+    "markAllRead": "تحديد الكل كمقروء",
+    "markAllReading": "جاري التحديد...",
+    "youHave": "لديك",
+    "unread": "إشعار غير مقروء",
+    "unreadPlural": "إشعارات غير مقروءة",
+    "allCaughtUp": "لقد قرأت كل شيء!",
+    "filters": {
+      "all": "الكل",
+      "unread": "غير مقروء",
+      "achievement": "الإنجازات",
+      "course": "الدورات",
+      "streak": "الإنجازات المتتالية",
+      "system": "النظام"
+    },
+    "new": "جديد",
+    "markRead": "تحديد كمقروء",
+    "markUnread": "تحديد كغير مقروء",
+    "delete": "حذف",
+    "deleteConfirm": "حذف الإشعار",
+    "deleteDesc": "هل أنت متأكد من حذف هذا الإشعار؟ لا يمكن التراجع عن هذا الإجراء.",
+    "cancel": "إلغاء",
+    "justNow": "الآن",
+    "minutesAgo": "د",
+    "hoursAgo": "س",
+    "daysAgo": "ي",
+    "weeksAgo": "أ",
+    "emptyStates": {
+      "noUnread": "لا توجد إشعارات غير مقروءة",
+      "noUnreadDesc": "ليس لديك إشعارات غير مقروءة.",
+      "allCaughtUp": "لقد قرأت كل شيء!",
+      "allCaughtUpDesc": "ليس لديك أي إشعارات في الوقت الحالي."
+    },
+    "stats": {
+      "total": "إجمالي الإشعارات",
+      "unread": "غير مقروء",
+      "read": "مقروء"
+    },
+    "failed": "فشل تحميل الإشعارات. يرجى المحاولة مرة أخرى."
+  },
+  "player": {
+    "needEnroll": "يجب عليك التسجيل أولاً.",
+    "failed": "فشل تحميل محتوى الدورة.",
+    "goToCourse": "الذهاب إلى صفحة الدورة",
+    "cards": "بطاقات",
+    "pts": "نقاط",
+    "filters": {
+      "all": "الكل",
+      "knowledge": "معرفة",
+      "quiz": "اختبار",
+      "action": "تطبيق",
+      "discussion": "نقاش",
+      "power": "قوة"
+    },
+    "clickReveal": "🔒 انقر للكشف",
+    "clickExpand": "انقر للتوسيع",
+    "completed": "✓",
+    "modal": {
+      "points": "نقاط",
+      "explanation": "💡 الشرح",
+      "example": "📝 مثال",
+      "whyMatters": "🎯 لماذا هو مهم",
+      "correct": "✅ صحيح!",
+      "incorrect": "❌ خاطئ",
+      "timeLimit": "⏱ الوقت المحدد:",
+      "expected": "🎯 المتوقع:",
+      "writePlaceholder": "اكتب إجابتك هنا...",
+      "goal": "🎯 الهدف:",
+      "followUp": "💭",
+      "rule": "📜 القاعدة:",
+      "learningEffect": "🧠",
+      "submitting": "جاري الإرسال...",
+      "submit": "إرسال",
+      "completing": "جاري الإكمال...",
+      "gotIt": "فهمت!",
+      "markComplete": "تحديد كمكتمل",
+      "close": "إغلاق"
+    },
+    "completion": {
+      "title": "اكتملت الدورة!",
+      "congrats": "مبروك! أكملت جميع",
+      "cardsAndEarned": "البطاقات وحصلت على",
+      "pointsExclaim": "نقاط!",
+      "reviewCourse": "مراجعة الدورة",
+      "browseMore": "تصفح المزيد"
+    }
+  },
+  "onboarding": {
+    "question": "سؤال",
+    "of": "من",
+    "skip": "تخطي والتصفح",
+    "back": "← السابق",
+    "next": "التالي →",
+    "generatePath": "إنشاء مسار التعلم 🚀",
+    "analyzing": "نحلل إجاباتك...",
+    "buildingPath": "نبني مسار التعلم المخصص لك",
+    "courses": "دورة",
+    "weeks": "أسبوع",
+    "hours": "ساعة",
+    "acceptPath": "✅ قبول المسار والبدء",
+    "regenerate": "🔄 إعادة التوصية",
+    "failed": "فشل تحميل الأسئلة",
+    "generationFailed": "فشل إنشاء المسار"
   },
   "common": {
     "loading": "جاري التحميل...",

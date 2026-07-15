@@ -20,6 +20,7 @@ const cardTypeColors: Record<string, { bg: string; text: string; border: string 
 type FilterType = 'all' | 'knowledge' | 'quiz' | 'action' | 'discussion' | 'power';
 
 export default function CoursePlayer() {
+  const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const navigate = useNavigate();
@@ -85,10 +86,10 @@ export default function CoursePlayer() {
     <div className="container mx-auto px-4 py-16 text-center">
       <p className="text-gray-500 dark:text-gray-400 text-lg">
         {(error as any)?.response?.status === 403
-          ? 'You need to enroll first.'
-          : 'Failed to load course content.'}
+          ? t('player.needEnroll')
+          : t('player.failed')}
       </p>
-      <Button className="mt-4" onClick={() => navigate(`/courses/${slug}`)}>Go to Course Page</Button>
+      <Button className="mt-4" onClick={() => navigate(`/courses/${slug}`)}>{t('player.goToCourse')}</Button>
     </div>
   );
 
@@ -125,12 +126,12 @@ export default function CoursePlayer() {
   };
 
   const filters: { key: FilterType; label: string; color: string }[] = [
-    { key: 'all', label: 'All', color: 'bg-gray-600' },
-    { key: 'knowledge', label: 'Knowledge', color: 'bg-red-500' },
-    { key: 'quiz', label: 'Quiz', color: 'bg-blue-500' },
-    { key: 'action', label: 'Action', color: 'bg-emerald-500' },
-    { key: 'discussion', label: 'Discussion', color: 'bg-amber-400' },
-    { key: 'power', label: 'Power', color: 'bg-gray-800' },
+    { key: 'all', label: t('player.filters.all'), color: 'bg-gray-600' },
+    { key: 'knowledge', label: t('player.filters.knowledge'), color: 'bg-red-500' },
+    { key: 'quiz', label: t('player.filters.quiz'), color: 'bg-blue-500' },
+    { key: 'action', label: t('player.filters.action'), color: 'bg-emerald-500' },
+    { key: 'discussion', label: t('player.filters.discussion'), color: 'bg-amber-400' },
+    { key: 'power', label: t('player.filters.power'), color: 'bg-gray-800' },
   ];
 
   return (
@@ -142,7 +143,7 @@ export default function CoursePlayer() {
             <div>
               <h1 className="text-lg font-bold text-gray-900 dark:text-white line-clamp-1">{content.title}</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
-                {progress.revealed}/{progress.total} cards · {progress.points}/{progress.totalPoints} pts
+                {progress.revealed}/{progress.total} {t('player.cards')} · {progress.points}/{progress.totalPoints} {t('player.pts')}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -222,16 +223,16 @@ export default function CoursePlayer() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCompletionModal(false)} />
           <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
             <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Course Completed!</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('player.completion.title')}</h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Congratulations! You've completed all {content?.total_cards} cards and earned {enrollment.points_earned} points!
+              {t('player.completion.congrats')} {content?.total_cards} {t('player.completion.cardsAndEarned')} {enrollment.points_earned} {t('player.completion.pointsExclaim')}
             </p>
             <div className="flex gap-3 justify-center">
               <Button onClick={() => { setShowCompletionModal(false); navigate(`/courses/${slug}`); }}>
-                Review Course
+                {t('player.completion.reviewCourse')}
               </Button>
               <Button variant="outline" onClick={() => { setShowCompletionModal(false); navigate('/courses'); }}>
-                Browse More
+                {t('player.completion.browseMore')}
               </Button>
             </div>
           </div>
@@ -265,7 +266,7 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
         >
           <div className="text-center">
             <div className="text-3xl text-white/30 font-bold mb-1">U</div>
-            <div className="text-white/40 text-xs">🔒 Click to reveal</div>
+            <div className="text-white/40 text-xs">{t('player.clickReveal')}</div>
           </div>
         </div>
 
@@ -282,8 +283,8 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
             <h3 className="text-sm font-semibold leading-tight line-clamp-3">{card.title}</h3>
           </div>
           <div className="flex justify-between items-center text-xs opacity-70 mt-2">
-            <span>Click to expand</span>
-            {card.is_completed && <span>✓</span>}
+            <span>{t('player.clickExpand')}</span>
+            {card.is_completed && <span>{t('player.completed')}</span>}
           </div>
         </div>
       </div>
@@ -305,6 +306,7 @@ function CardModal({
   isCompleting: boolean;
   completionResult?: any;
 }) {
+  const { t } = useTranslation();
   const colors = cardTypeColors[card.card_type];
   const isCompleted = card.is_completed || !!completionResult;
 
@@ -320,7 +322,7 @@ function CardModal({
           <button onClick={onClose} className="absolute top-4 right-4 text-white/70 hover:text-white text-xl">✕</button>
           <span className="text-xs uppercase font-bold tracking-wider opacity-80">{card.card_type}</span>
           <h2 className="text-xl font-bold mt-1">{card.title}</h2>
-          <span className="text-sm opacity-80">{card.points} points</span>
+          <span className="text-sm opacity-80">{card.points} {t('player.modal.points')}</span>
         </div>
 
         <div className="p-6 space-y-4">
@@ -331,19 +333,19 @@ function CardModal({
             <div className="space-y-3">
               {card.details.explanation && (
                 <details className="border rounded-lg" open>
-                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">💡 Explanation</summary>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">{t('player.modal.explanation')}</summary>
                   <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.explanation}</p>
                 </details>
               )}
               {card.details.example && (
                 <details className="border rounded-lg">
-                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">📝 Example</summary>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">{t('player.modal.example')}</summary>
                   <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.example}</p>
                 </details>
               )}
               {card.details.whyItMatters && (
                 <details className="border rounded-lg">
-                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">🎯 Why It Matters</summary>
+                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">{t('player.modal.whyMatters')}</summary>
                   <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.whyItMatters}</p>
                 </details>
               )}
@@ -375,12 +377,12 @@ function CardModal({
               })}
               {isCompleted && card.details.explanation && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-                  <p className="text-sm text-blue-800">💡 {card.details.explanation}</p>
+                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {card.details.explanation}</p>
                 </div>
               )}
               {completionResult && (
                 <div className={`text-center p-3 rounded-lg font-medium ${completionResult.is_correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                  {completionResult.is_correct ? '✅ Correct!' : '❌ Incorrect'} — {completionResult.points_awarded} pts
+                  {completionResult.is_correct ? t('player.modal.correct') : t('player.modal.incorrect')} — {completionResult.points_awarded} {t('player.pts')}
                 </div>
               )}
             </div>
@@ -390,10 +392,10 @@ function CardModal({
           {card.card_type === 'action' && (
             <div className="space-y-3">
               {card.details?.timeLimit && (
-                <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">⏱ Time limit: {card.details.timeLimit}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('player.modal.timeLimit')} {card.details.timeLimit}</p>
               )}
               {card.details?.expectedOutput && (
-                <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">🎯 Expected: {card.details.expectedOutput}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{t('player.modal.expected')} {card.details.expectedOutput}</p>
               )}
               {card.details?.language ? (
                 <CodeSandbox
@@ -406,7 +408,7 @@ function CardModal({
               ) : (
                 <textarea
                   className="w-full border rounded-lg p-3 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  placeholder="Write your response here..."
+                  placeholder={t('player.modal.writePlaceholder')}
                   value={actionText}
                   onChange={e => setActionText(e.target.value)}
                   disabled={isCompleted}
@@ -420,12 +422,12 @@ function CardModal({
             <div className="space-y-3">
               {card.details.discussionGoal && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <p className="text-sm text-amber-800">🎯 Goal: {card.details.discussionGoal}</p>
+                  <p className="text-sm text-amber-800">{t('player.modal.goal')} {card.details.discussionGoal}</p>
                 </div>
               )}
               {card.details.followUp && (
                 <div className="bg-gray-50 dark:bg-gray-900 border rounded-lg p-3">
-                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">💭 {card.details.followUp}</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">{t('player.modal.followUp')} {card.details.followUp}</p>
                 </div>
               )}
             </div>
@@ -436,12 +438,12 @@ function CardModal({
             <div className="space-y-3">
               {card.details.usageRule && (
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
-                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">📜 Rule: {card.details.usageRule}</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">{t('player.modal.rule')} {card.details.usageRule}</p>
                 </div>
               )}
               {card.details.learningEffect && (
                 <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                  <p className="text-sm text-purple-800">🧠 {card.details.learningEffect}</p>
+                  <p className="text-sm text-purple-800">{t('player.modal.learningEffect')} {card.details.learningEffect}</p>
                 </div>
               )}
             </div>
@@ -470,7 +472,7 @@ function CardModal({
                 onClick={onComplete}
                 disabled={isCompleting || (card.card_type === 'quiz' && quizAnswer === null) || (card.card_type === 'action' && !actionText.trim())}
               >
-                {isCompleting ? 'Submitting...' : 'Submit'}
+                {isCompleting ? t('player.modal.submitting') : t('player.modal.submit')}
               </Button>
             )}
             {!isCompleted && (card.card_type === 'discussion' || card.card_type === 'knowledge' || card.card_type === 'power') && (
@@ -479,10 +481,10 @@ function CardModal({
                 onClick={onComplete}
                 disabled={isCompleting}
               >
-                {isCompleting ? 'Completing...' : card.card_type === 'knowledge' ? 'Got it!' : 'Mark Complete'}
+                {isCompleting ? t('player.modal.completing') : card.card_type === 'knowledge' ? t('player.modal.gotIt') : t('player.modal.markComplete')}
               </Button>
             )}
-            <Button variant="outline" onClick={onClose}>Close</Button>
+            <Button variant="outline" onClick={onClose}>{t('player.modal.close')}</Button>
           </div>
         </div>
       </div>

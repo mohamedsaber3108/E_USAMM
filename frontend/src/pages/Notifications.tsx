@@ -5,6 +5,7 @@ import { notificationsApi, Notification } from '@/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from 'react-i18next';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,40 +39,42 @@ const notificationColors: Record<string, string> = {
 };
 
 // Relative time function
-function timeAgo(dateString: string): string {
+function timeAgo(dateString: string, t: (key: string) => string): string {
   const date = new Date(dateString);
   const now = new Date();
   const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-  
-  if (seconds < 60) return 'Just now';
+
+  if (seconds < 60) return t('notifications.justNow');
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return `${minutes}${t('notifications.minutesAgo')}`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours}${t('notifications.hoursAgo')}`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return `${days}${t('notifications.daysAgo')}`;
   const weeks = Math.floor(days / 7);
-  if (weeks < 4) return `${weeks}w ago`;
+  if (weeks < 4) return `${weeks}${t('notifications.weeksAgo')}`;
   return date.toLocaleDateString();
 }
 
 // Filter tabs component
-function FilterTabs({ 
-  selectedFilter, 
+function FilterTabs({
+  selectedFilter,
   onSelectFilter,
-  unreadCount
-}: { 
+  unreadCount,
+  t
+}: {
   selectedFilter: string | null;
   onSelectFilter: (filter: string | null) => void;
   unreadCount: number;
+  t: (key: string) => string;
 }) {
   const filters = [
-    { value: null, label: 'All' },
-    { value: 'unread', label: 'Unread', count: unreadCount },
-    { value: 'achievement', label: 'Achievements' },
-    { value: 'course', label: 'Courses' },
-    { value: 'streak', label: 'Streaks' },
-    { value: 'system', label: 'System' },
+    { value: null, label: t('notifications.filters.all') },
+    { value: 'unread', label: t('notifications.filters.unread'), count: unreadCount },
+    { value: 'achievement', label: t('notifications.filters.achievement') },
+    { value: 'course', label: t('notifications.filters.course') },
+    { value: 'streak', label: t('notifications.filters.streak') },
+    { value: 'system', label: t('notifications.filters.system') },
   ];
   
   return (
@@ -97,18 +100,20 @@ function FilterTabs({
 }
 
 // Notification card component
-function NotificationCard({ 
+function NotificationCard({
   notification,
   onMarkRead,
   onDelete,
   isMarkingRead,
-  isDeleting
-}: { 
+  isDeleting,
+  t
+}: {
   notification: Notification;
   onMarkRead: (read: boolean) => void;
   onDelete: () => void;
   isMarkingRead: boolean;
   isDeleting: boolean;
+  t: (key: string) => string;
 }) {
   const navigate = useNavigate();
   const typeColor = notificationColors[notification.notif_type] || notificationColors.system;
@@ -150,14 +155,14 @@ function NotificationCard({
               {notification.title}
             </h3>
             {!notification.is_read && (
-              <Badge className="bg-blue-100 text-blue-800 text-xs">New</Badge>
+              <Badge className="bg-blue-100 text-blue-800 text-xs">{t('notifications.new')}</Badge>
             )}
           </div>
           <p className={`text-sm mt-1 ${notification.is_read ? 'text-gray-500' : 'text-gray-700'}`}>
             {notification.body}
           </p>
           <p className="text-xs text-gray-400 mt-2">
-            {timeAgo(notification.created_at)}
+            {timeAgo(notification.created_at, t)}
           </p>
           
           {/* Action button */}
@@ -188,9 +193,9 @@ function NotificationCard({
             disabled={isMarkingRead}
             className="text-xs"
           >
-            {isMarkingRead ? '...' : notification.is_read ? 'Mark Unread' : 'Mark Read'}
+            {isMarkingRead ? '...' : notification.is_read ? t('notifications.markUnread') : t('notifications.markRead')}
           </Button>
-          
+
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
@@ -200,18 +205,18 @@ function NotificationCard({
                 disabled={isDeleting}
                 className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
               >
-                {isDeleting ? '...' : 'Delete'}
+                {isDeleting ? '...' : t('notifications.delete')}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent onClick={(e) => e.stopPropagation()}>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Notification</AlertDialogTitle>
+                <AlertDialogTitle>{t('notifications.deleteConfirm')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete this notification? This action cannot be undone.
+                  {t('notifications.deleteDesc')}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t('notifications.cancel')}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={(e) => {
                     e.stopPropagation();
@@ -219,7 +224,7 @@ function NotificationCard({
                   }}
                   className="bg-red-600 hover:bg-red-700"
                 >
-                  Delete
+                  {t('notifications.delete')}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -253,7 +258,7 @@ function LoadingSkeleton() {
 }
 
 // Empty state
-function EmptyState({ filter }: { filter: string | null }) {
+function EmptyState({ filter, t }: { filter: string | null; t: (key: string) => string }) {
   return (
     <div className="text-center py-16">
       <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -262,18 +267,19 @@ function EmptyState({ filter }: { filter: string | null }) {
         </span>
       </div>
       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-        {filter === 'unread' ? 'No Unread Notifications' : "You're All Caught Up!"}
+        {filter === 'unread' ? t('notifications.emptyStates.noUnread') : t('notifications.emptyStates.allCaughtUp')}
       </h3>
       <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
-        {filter === 'unread' 
-          ? 'You have no unread notifications.' 
-          : 'You have no notifications at the moment.'}
+        {filter === 'unread'
+          ? t('notifications.emptyStates.noUnreadDesc')
+          : t('notifications.emptyStates.allCaughtUpDesc')}
       </p>
     </div>
   );
 }
 
 export default function Notifications() {
+  const { t } = useTranslation();
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [markingReadId, setMarkingReadId] = useState<number | null>(null);
@@ -351,7 +357,7 @@ export default function Notifications() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-16">
-          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">Failed to load notifications. Please try again.</p>
+          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('notifications.failed')}</p>
         </div>
       </div>
     );
@@ -365,14 +371,14 @@ export default function Notifications() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🔔 Notifications</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🔔 {t('notifications.title')}</h1>
           <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
-            {unreadCount > 0 
-              ? `You have ${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`
-              : 'You are all caught up!'}
+            {unreadCount > 0
+              ? `${t('notifications.youHave')} ${unreadCount} ${unreadCount > 1 ? t('notifications.unreadPlural') : t('notifications.unread')}`
+              : t('notifications.allCaughtUp')}
           </p>
         </div>
-        
+
         {/* Actions */}
         {unreadCount > 0 && (
           <Button
@@ -380,16 +386,17 @@ export default function Notifications() {
             onClick={() => markAllReadMutation.mutate()}
             disabled={markAllReadMutation.isPending}
           >
-            {markAllReadMutation.isPending ? 'Marking...' : 'Mark All as Read'}
+            {markAllReadMutation.isPending ? t('notifications.markAllReading') : t('notifications.markAllRead')}
           </Button>
         )}
       </div>
-      
+
       {/* Filter Tabs */}
-      <FilterTabs 
+      <FilterTabs
         selectedFilter={selectedFilter}
         onSelectFilter={setSelectedFilter}
         unreadCount={unreadCount}
+        t={t}
       />
       
       {/* Notifications List */}
@@ -403,11 +410,12 @@ export default function Notifications() {
               onDelete={() => deleteMutation.mutate(notification.id)}
               isMarkingRead={markingReadId === notification.id}
               isDeleting={deletingId === notification.id}
+              t={t}
             />
           ))}
         </div>
       ) : (
-        <EmptyState filter={selectedFilter} />
+        <EmptyState filter={selectedFilter} t={t} />
       )}
       
       {/* Stats Footer */}
@@ -416,17 +424,17 @@ export default function Notifications() {
           <div className="flex justify-center gap-8 text-center">
             <div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{data?.data?.count || 0}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Total Notifications</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('notifications.stats.total')}</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-blue-600">{unreadCount}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Unread</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('notifications.stats.unread')}</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-green-600">
                 {(data?.data?.count || 0) - unreadCount}
               </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Read</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('notifications.stats.read')}</p>
             </div>
           </div>
         </div>

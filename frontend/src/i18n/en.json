@@ -213,14 +213,130 @@
   },
   "myLearning": {
     "title": "My Learning",
-    "inProgress": "In Progress",
+    "welcome": "Welcome back",
+    "trackProgress": "Track your learning progress",
+    "enrolled": "Enrolled",
+    "active": "Active",
     "completed": "Completed",
-    "noCourses": "You haven't enrolled in any courses yet"
+    "totalPoints": "Total Points",
+    "browseCourses": "Browse Courses",
+    "inProgress": "In Progress",
+    "noCourses": "You haven't enrolled in any courses yet",
+    "cards": "cards",
+    "pts": "pts",
+    "last": "Last",
+    "review": "Review",
+    "continue": "Continue",
+    "status": {
+      "completed": "completed",
+      "active": "active"
+    }
   },
   "notifications": {
     "title": "Notifications",
     "empty": "No notifications yet",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "markAllReading": "Marking...",
+    "youHave": "You have",
+    "unread": "unread notification",
+    "unreadPlural": "unread notifications",
+    "allCaughtUp": "You are all caught up!",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "achievement": "Achievements",
+      "course": "Courses",
+      "streak": "Streaks",
+      "system": "System"
+    },
+    "new": "New",
+    "markRead": "Mark Read",
+    "markUnread": "Mark Unread",
+    "delete": "Delete",
+    "deleteConfirm": "Delete Notification",
+    "deleteDesc": "Are you sure you want to delete this notification? This action cannot be undone.",
+    "cancel": "Cancel",
+    "justNow": "Just now",
+    "minutesAgo": "m ago",
+    "hoursAgo": "h ago",
+    "daysAgo": "d ago",
+    "weeksAgo": "w ago",
+    "emptyStates": {
+      "noUnread": "No Unread Notifications",
+      "noUnreadDesc": "You have no unread notifications.",
+      "allCaughtUp": "You're All Caught Up!",
+      "allCaughtUpDesc": "You have no notifications at the moment."
+    },
+    "stats": {
+      "total": "Total Notifications",
+      "unread": "Unread",
+      "read": "Read"
+    },
+    "failed": "Failed to load notifications. Please try again."
+  },
+  "player": {
+    "needEnroll": "You need to enroll first.",
+    "failed": "Failed to load course content.",
+    "goToCourse": "Go to Course Page",
+    "cards": "cards",
+    "pts": "pts",
+    "filters": {
+      "all": "All",
+      "knowledge": "Knowledge",
+      "quiz": "Quiz",
+      "action": "Action",
+      "discussion": "Discussion",
+      "power": "Power"
+    },
+    "clickReveal": "🔒 Click to reveal",
+    "clickExpand": "Click to expand",
+    "completed": "✓",
+    "modal": {
+      "points": "points",
+      "explanation": "💡 Explanation",
+      "example": "📝 Example",
+      "whyMatters": "🎯 Why It Matters",
+      "correct": "✅ Correct!",
+      "incorrect": "❌ Incorrect",
+      "timeLimit": "⏱ Time limit:",
+      "expected": "🎯 Expected:",
+      "writePlaceholder": "Write your response here...",
+      "goal": "🎯 Goal:",
+      "followUp": "💭",
+      "rule": "📜 Rule:",
+      "learningEffect": "🧠",
+      "submitting": "Submitting...",
+      "submit": "Submit",
+      "completing": "Completing...",
+      "gotIt": "Got it!",
+      "markComplete": "Mark Complete",
+      "close": "Close"
+    },
+    "completion": {
+      "title": "Course Completed!",
+      "congrats": "Congratulations! You've completed all",
+      "cardsAndEarned": "cards and earned",
+      "pointsExclaim": "points!",
+      "reviewCourse": "Review Course",
+      "browseMore": "Browse More"
+    }
+  },
+  "onboarding": {
+    "question": "Question",
+    "of": "of",
+    "skip": "Skip and browse courses",
+    "back": "← Back",
+    "next": "Next →",
+    "generatePath": "Generate My Path 🚀",
+    "analyzing": "Analyzing your responses...",
+    "buildingPath": "Building your personalized learning path",
+    "courses": "courses",
+    "weeks": "weeks",
+    "hours": "hours",
+    "acceptPath": "✅ Accept Path & Start Learning",
+    "regenerate": "🔄 Regenerate",
+    "failed": "Failed to load questions",
+    "generationFailed": "Failed to generate path"
   },
   "common": {
     "loading": "Loading...",

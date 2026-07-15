@@ -3,8 +3,10 @@ import { enrollmentsApi, Enrollment, DashboardStats } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from 'react-i18next';
 
 export default function MyLearning() {
+  const { t } = useTranslation();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { data: enrollmentsData, isLoading: enrollLoading } = useQuery({
@@ -37,19 +39,19 @@ export default function MyLearning() {
       {/* Welcome */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">
-          Welcome back, {user?.first_name || 'Learner'}! 👋
+          {t('myLearning.welcome')}, {user?.first_name || 'Learner'}! 👋
         </h1>
-        <p className="text-gray-600 dark:text-gray-300 mt-1">Track your learning progress</p>
+        <p className="text-gray-600 dark:text-gray-300 mt-1">{t('myLearning.trackProgress')}</p>
       </div>
 
       {/* Stats */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {[
-            { label: 'Enrolled', value: stats.total_enrollments, icon: '📚' },
-            { label: 'Active', value: stats.active_courses, icon: '🔥' },
-            { label: 'Completed', value: stats.completed_courses, icon: '✅' },
-            { label: 'Total Points', value: stats.total_points_earned, icon: '🏆' },
+            { label: t('myLearning.enrolled'), value: stats.total_enrollments, icon: '📚' },
+            { label: t('myLearning.active'), value: stats.active_courses, icon: '🔥' },
+            { label: t('myLearning.completed'), value: stats.completed_courses, icon: '✅' },
+            { label: t('myLearning.totalPoints'), value: stats.total_points_earned, icon: '🏆' },
           ].map((s, i) => (
             <div key={i} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
               <div className="text-2xl mb-1">{s.icon}</div>
@@ -63,7 +65,7 @@ export default function MyLearning() {
       {/* Quick actions */}
       <div className="flex gap-3 mb-8">
         <Link to="/courses">
-          <Button variant="outline">Browse Courses</Button>
+          <Button variant="outline">{t('myLearning.browseCourses')}</Button>
         </Link>
       </div>
 
@@ -74,9 +76,9 @@ export default function MyLearning() {
         </div>
       ) : enrollments.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 dark:bg-gray-900 rounded-xl">
-          <p className="text-gray-500 dark:text-gray-400 text-lg mb-2">You haven't enrolled in any courses yet</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg mb-2">{t('myLearning.noCourses')}</p>
           <Link to="/courses">
-            <Button className="bg-teal-700 hover:bg-teal-800">Browse Courses</Button>
+            <Button className="bg-teal-700 hover:bg-teal-800">{t('myLearning.browseCourses')}</Button>
           </Link>
         </div>
       ) : (
@@ -102,14 +104,14 @@ export default function MyLearning() {
                     e.status === 'completed' ? 'bg-green-100 text-green-800' :
                     e.status === 'active' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 dark:bg-gray-800 text-gray-600'
                   }`}>
-                    {e.status}
+                    {t(`myLearning.status.${e.status}`)}
                   </span>
                 </div>
 
                 {/* Progress */}
                 <div className="mt-3">
                   <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                    <span>{e.cards_revealed}/{e.course_total_cards} cards</span>
+                    <span>{e.cards_revealed}/{e.course_total_cards} {t('myLearning.cards')}</span>
                     <span>{Math.round(e.progress_percentage)}%</span>
                   </div>
                   <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -119,15 +121,15 @@ export default function MyLearning() {
                     />
                   </div>
                   <div className="flex justify-between text-xs text-gray-400 mt-1">
-                    <span>{e.points_earned}/{e.course_total_points} pts</span>
-                    <span>Last: {new Date(e.last_accessed_at).toLocaleDateString()}</span>
+                    <span>{e.points_earned}/{e.course_total_points} {t('myLearning.pts')}</span>
+                    <span>{t('myLearning.last')}: {new Date(e.last_accessed_at).toLocaleDateString()}</span>
                   </div>
                 </div>
 
                 <div className="mt-3">
                   <Link to={`/player/${e.course_slug}`}>
                     <Button size="sm" className="bg-teal-700 hover:bg-teal-800">
-                      {e.status === 'completed' ? 'Review' : 'Continue'}
+                      {e.status === 'completed' ? t('myLearning.review') : t('myLearning.continue')}
                     </Button>
                   </Link>
                 </div>
