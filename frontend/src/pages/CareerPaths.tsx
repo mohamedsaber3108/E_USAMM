@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { careersApi, CareerGoal } from '@/api';
+import { useTranslation } from 'react-i18next';
 
 const difficultyColors: Record<string, string> = {
   beginner: 'bg-green-100 text-green-800 border-green-200',
@@ -80,6 +81,8 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
 }
 
 export default function CareerPaths() {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const [searchParams, setSearchParams] = useSearchParams();
   const difficulty = searchParams.get('difficulty') || '';
 
@@ -105,8 +108,8 @@ export default function CareerPaths() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Career Paths</h1>
-        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">Explore career opportunities and find your path to success</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>Career Paths</h1>
+        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>Explore career opportunities and find your path to success</p>
       </div>
 
       {/* Filters */}
@@ -150,8 +153,8 @@ export default function CareerPaths() {
         </div>
       ) : filteredGoals.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-gray-500 dark:text-gray-400 text-lg">No career paths found</p>
-          <p className="text-gray-400 text-sm mt-2">Try adjusting your filters</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg" dir={isAr ? 'rtl' : 'ltr'}>No career paths found</p>
+          <p className="text-gray-400 text-sm mt-2" dir={isAr ? 'rtl' : 'ltr'}>Try adjusting your filters</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

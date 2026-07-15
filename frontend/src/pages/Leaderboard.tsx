@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { gamificationApi, domainsApi, LeaderboardEntry, Domain } from '@/api';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -195,7 +196,7 @@ function DomainTabs({
           onClick={() => onSelectDomain(domain.id)}
           className={selectedDomain === domain.id ? 'bg-teal-600 hover:bg-teal-700' : ''}
         >
-          {domain.icon && <span className="mr-1">{domain.icon}</span>}
+          {domain.icon && <span className="ms-1">{domain.icon}</span>}
           {domain.name}
         </Button>
       ))}
@@ -250,6 +251,8 @@ const periodLabels: Record<Period, string> = {
 };
 
 export default function Leaderboard() {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const [selectedDomain, setSelectedDomain] = useState<number | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<Period>('all_time');
   const [displayCount, setDisplayCount] = useState(50);
@@ -289,8 +292,8 @@ export default function Leaderboard() {
   if (leaderboard.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">🏆 Leaderboard</h1>
-        <p className="text-gray-600 dark:text-gray-300 mb-8">Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>🏆 Leaderboard</h1>
+        <p className="text-gray-600 dark:text-gray-300 mb-8" dir={isAr ? 'rtl' : 'ltr'}>Top learners by XP</p>
         <EmptyState />
       </div>
     );
@@ -300,8 +303,8 @@ export default function Leaderboard() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">🏆 Leaderboard</h1>
-        <p className="text-gray-600 dark:text-gray-300">Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>🏆 Leaderboard</h1>
+        <p className="text-gray-600 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>Top learners by XP</p>
       </div>
 
       {/* Period Tabs */}

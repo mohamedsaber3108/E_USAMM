@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { badgesApi, Badge, UserBadge, BadgeWithStatus } from '@/api';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge as UIBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,7 +63,7 @@ function BadgeCard({ badge, isEarned, earnedAt }: { badge: Badge; isEarned: bool
     >
       {/* Earned indicator */}
       {isEarned && (
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 end-2">
           <span className="text-green-500 text-lg">✓</span>
         </div>
       )}
@@ -183,6 +184,8 @@ function LoadingSkeleton() {
 }
 
 export default function Badges() {
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const [selectedType, setSelectedType] = useState<string | null>(null);
   
   // Fetch all badges
@@ -233,8 +236,8 @@ export default function Badges() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">🏆 Achievements</h1>
-        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">Collect badges by completing learning milestones</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>🏆 Achievements</h1>
+        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>Collect badges by completing learning milestones</p>
       </div>
       
       {/* Stats Cards */}
@@ -331,8 +334,8 @@ export default function Badges() {
           <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-4xl">🏆</span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Badges Available</h3>
-          <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>No Badges Available</h3>
+          <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>
             Start learning to earn badges!
           </p>
         </div>
@@ -341,7 +344,7 @@ export default function Badges() {
       {/* Recent Badges Section */}
       {myBadges.length > 0 && (
         <div className="mt-12">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recently Earned</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4" dir={isAr ? 'rtl' : 'ltr'}>Recently Earned</h2>
           <div className="flex flex-wrap gap-3">
             {myBadges.slice(0, 5).map(userBadge => (
               <div 

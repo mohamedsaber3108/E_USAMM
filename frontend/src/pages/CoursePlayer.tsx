@@ -20,7 +20,8 @@ const cardTypeColors: Record<string, { bg: string; text: string; border: string 
 type FilterType = 'all' | 'knowledge' | 'quiz' | 'action' | 'discussion' | 'power';
 
 export default function CoursePlayer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const { slug } = useParams<{ slug: string }>();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const navigate = useNavigate();
@@ -84,7 +85,7 @@ export default function CoursePlayer() {
 
   if (error || !content) return (
     <div className="container mx-auto px-4 py-16 text-center">
-      <p className="text-gray-500 dark:text-gray-400 text-lg">
+      <p className="text-gray-500 dark:text-gray-400 text-lg" dir={isAr ? 'rtl' : 'ltr'}>
         {(error as any)?.response?.status === 403
           ? t('player.needEnroll')
           : t('player.failed')}
@@ -223,8 +224,8 @@ export default function CoursePlayer() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCompletionModal(false)} />
           <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
             <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('player.completion.title')}</h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>{t('player.completion.title')}</h2>
+            <p className="text-gray-600 dark:text-gray-300 mb-6" dir={isAr ? 'rtl' : 'ltr'}>
               {t('player.completion.congrats')} {content?.total_cards} {t('player.completion.cardsAndEarned')} {enrollment.points_earned} {t('player.completion.pointsExclaim')}
             </p>
             <div className="flex gap-3 justify-center">
@@ -319,7 +320,7 @@ function CardModal({
       >
         {/* Header */}
         <div className={`bg-gradient-to-r ${colors.bg} ${colors.text} rounded-t-2xl p-6`}>
-          <button onClick={onClose} className="absolute top-4 right-4 text-white/70 hover:text-white text-xl">✕</button>
+          <button onClick={onClose} className="absolute top-4 end-4 text-white/70 hover:text-white text-xl">✕</button>
           <span className="text-xs uppercase font-bold tracking-wider opacity-80">{card.card_type}</span>
           <h2 className="text-xl font-bold mt-1">{card.title}</h2>
           <span className="text-sm opacity-80">{card.points} {t('player.modal.points')}</span>

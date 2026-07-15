@@ -214,7 +214,8 @@ function CardSkeleton() {
 }
 
 export default function CourseCatalog() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -277,8 +278,8 @@ export default function CourseCatalog() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-10"
       >
-        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3">{t('courses.title')}</h1>
-        <p className="text-lg text-muted-foreground">{t('courses.subtitle')}</p>
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.title')}</h1>
+        <p className="text-lg text-muted-foreground" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.subtitle')}</p>
       </motion.div>
 
       {/* Masar Guide Banner */}
@@ -397,8 +398,8 @@ export default function CourseCatalog() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
                 <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
               </div>
-              <p className="text-lg font-medium text-foreground mb-1">{t('courses.noResults')}</p>
-              <p className="text-sm text-muted-foreground">{t('courses.noResultsHint')}</p>
+              <p className="text-lg font-medium text-foreground mb-1" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.noResults')}</p>
+              <p className="text-sm text-muted-foreground" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.noResultsHint')}</p>
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
