@@ -5,7 +5,6 @@ Uses django-imagekit to auto-generate WebP versions and responsive images
 
 from imagekit import ImageSpec, register
 from imagekit.processors import ResizeToFill, ResizeToFit, Transpose
-from imagekit.utils import get_field
 
 
 class ThumbnailWebP(ImageSpec):
