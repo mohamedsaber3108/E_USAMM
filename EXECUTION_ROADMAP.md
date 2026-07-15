@@ -471,7 +471,7 @@
 - Course generation queue status
 - Email delivery stats (from EmailLog)
 
-#### 7.5 Email Account Management UI
+#### 7.5 Email Account Management UI ✅
 **Where:** Already exists via `GmailAccount` admin — verify completeness
 **Ensure:**
 - Admin can add multiple sender email accounts

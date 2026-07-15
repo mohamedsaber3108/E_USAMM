@@ -13,9 +13,58 @@ from .models import GmailAccount, PlatformSettings, AIPromptTemplate, AIUsageLog
 
 @admin.register(GmailAccount)
 class GmailAccountAdmin(ModelAdmin):
-    list_display = ["name", "email", "is_active", "is_primary", "sent_today", "daily_send_limit"]
+    list_display = [
+        "name", "email", "is_active", "primary_badge",
+        "send_usage_display", "daily_send_limit", "last_used",
+    ]
     list_filter = ["is_active", "is_primary"]
     search_fields = ["name", "email"]
+    list_editable = ["is_active"]
+    readonly_fields = ["sent_today", "last_sent_date", "last_used", "created_at", "updated_at"]
+
+    fieldsets = [
+        (_("📧 Account Info"), {
+            "fields": ["name", "email", "credentials_file", "notes"],
+        }),
+        (_("⚙️ Configuration"), {
+            "fields": ["is_active", "is_primary", "daily_send_limit"],
+            "description": "Mark as primary to use by default. Only one should be primary.",
+        }),
+        (_("📊 Usage (read-only)"), {
+            "fields": ["sent_today", "last_sent_date", "last_used", "created_at", "updated_at"],
+        }),
+    ]
+
+    actions = ["make_primary", "reset_daily_counters"]
+
+    def primary_badge(self, obj):
+        if obj.is_primary:
+            return format_html('<span style="color:#16a34a; font-weight:bold;">★ Primary</span>')
+        return "—"
+    primary_badge.short_description = "Primary"
+
+    def send_usage_display(self, obj):
+        pct = (obj.sent_today / obj.daily_send_limit * 100) if obj.daily_send_limit else 0
+        color = "#16a34a" if pct < 70 else ("#ca8a04" if pct < 90 else "#dc2626")
+        return format_html(
+            '<span style="color:{};">{} / {}</span>',
+            color, obj.sent_today, obj.daily_send_limit,
+        )
+    send_usage_display.short_description = "Sent Today"
+
+    @action(description="Set as primary account")
+    def make_primary(self, request, queryset):
+        if queryset.count() != 1:
+            self.message_user(request, "Select exactly one account to make primary.", level="error")
+            return
+        GmailAccount.objects.update(is_primary=False)
+        queryset.update(is_primary=True)
+        self.message_user(request, f"'{queryset.first().name}' is now the primary sender.")
+
+    @action(description="Reset daily send counters")
+    def reset_daily_counters(self, request, queryset):
+        count = queryset.update(sent_today=0)
+        self.message_user(request, f"Reset counters for {count} account(s).")
 
 
 @admin.register(PlatformSettings)
