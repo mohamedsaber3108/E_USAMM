@@ -11,44 +11,150 @@
   },
   "landing": {
     "hero": {
-      "title": "Transform Your Career with AI-Powered Learning",
-      "subtitle": "Gamified courses, AI coaching, and personalized learning paths to accelerate your growth",
-      "cta": "Explore Courses",
-      "ctaSecondary": "Get Started Free"
+      "badge": "Card-Based Learning Platform",
+      "title": "Learn by Doing,",
+      "titleHighlight": "One Card at a Time",
+      "subtitle": "Flip interactive cards, earn points, and build real-world skills across 55+ expert-crafted courses. Transform how you learn — one card at a time.",
+      "cta": "Start Learning Free",
+      "ctaSecondary": "Explore Courses",
+      "learnersJoined": "500+ learners joined",
+      "ratingText": "4.8/5 rating",
+      "scroll": "Scroll"
     },
-    "features": {
-      "title": "Why Choose E-USAM?",
-      "aiCoach": "AI Career Coach",
-      "aiCoachDesc": "Get personalized guidance from our AI-powered career coach",
-      "gamification": "Gamified Learning",
-      "gamificationDesc": "Earn badges, climb leaderboards, and unlock achievements",
-      "paths": "Career Paths",
-      "pathsDesc": "Follow structured roadmaps to reach your career goals"
+    "stats": {
+      "courses": "Expert Courses",
+      "cards": "Learning Cards",
+      "categories": "Categories",
+      "free": "Free Courses"
     },
-    "featuredCourses": "Featured Courses",
-    "viewAll": "View All Courses",
-    "categories": "Browse Categories"
+    "howItWorks": {
+      "label": "How it works",
+      "title": "Three Steps to Mastery",
+      "subtitle": "From curiosity to capability in minutes, not months.",
+      "step1Title": "Discover & Enroll",
+      "step1Desc": "Browse 55+ expert-crafted courses or ask Masar AI. Find your perfect starting point.",
+      "step2Title": "Flip & Interact",
+      "step2Desc": "Learn through interactive cards — knowledge, quizzes, actions, code challenges, and more.",
+      "step3Title": "Earn & Master",
+      "step3Desc": "Collect XP, unlock badges, climb the leaderboard, and earn certificates."
+    },
+    "whyUs": {
+      "label": "Why E-USAM",
+      "title": "Built for Active Learners",
+      "subtitle": "Traditional courses are passive. We built something different.",
+      "cardTitle": "5 Card Types, One Powerful Method",
+      "gamified": "Gamified Progress",
+      "gamifiedDesc": "Earn XP, unlock badges, and watch your skills grow visually.",
+      "activeRecall": "Active Recall",
+      "activeRecallDesc": "Flip cards, test yourself, and build lasting retention.",
+      "expertCourses": "55+ Expert Courses",
+      "expertCoursesDesc": "From programming to leadership — all AI-enhanced.",
+      "realWorld": "Real-World Tasks",
+      "realWorldDesc": "Practice with code challenges and action-based cards.",
+      "freeCourses": "16 Free Courses",
+      "freeCoursesDesc": "Start learning without any payment barrier."
+    },
+    "topics": {
+      "label": "Browse by Topic",
+      "title": "Find Your Path"
+    },
+    "featured": {
+      "badge": "Featured",
+      "title": "Popular Courses",
+      "subtitle": "Handpicked for impact. Start with the best.",
+      "viewAll": "View All 55+",
+      "viewAllCourses": "View All Courses"
+    },
+    "method": {
+      "label": "The Method",
+      "title": "5 Card Types. One System."
+    },
+    "testimonials": {
+      "label": "Testimonials",
+      "title": "Loved by Learners"
+    },
+    "cta": {
+      "title": "Ready to Start Learning?",
+      "subtitle": "Join 500+ learners who are building real skills with our card-based method.",
+      "button": "Get Started Free",
+      "noCard": "No credit card required",
+      "instant": "Instant access to 16 free courses"
+    },
+    "cardTypes": {
+      "knowledge": "Knowledge",
+      "quiz": "Quiz",
+      "action": "Action",
+      "code": "Code",
+      "reflection": "Reflection"
+    }
   },
   "courses": {
     "title": "Course Catalog",
+    "subtitle": "Browse and discover courses crafted by AI and refined by experts.",
     "search": "Search courses...",
-    "filter": "Filter",
+    "filter": "Filters",
     "allCategories": "All Categories",
     "noResults": "No courses found",
+    "noResultsHint": "Try adjusting your filters or search terms.",
     "enroll": "Enroll Now",
+    "enrolling": "Enrolling...",
     "enrolled": "Continue Learning",
-    "free": "Free",
+    "free": "FREE",
     "lessons": "Lessons",
     "students": "Students",
     "rating": "Rating",
     "instructor": "Instructor",
     "duration": "Duration",
     "level": "Level",
+    "difficulty": "Difficulty",
+    "category": "Category",
+    "clearFilter": "Clear filter",
+    "cards": "cards",
+    "progress": "Progress",
     "beginner": "Beginner",
     "intermediate": "Intermediate",
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "masarGuide": {
+      "title": "New to E-USAM? Let Masar guide your learning journey",
+      "desc": "Not sure where to start? Our AI coach can recommend the perfect courses based on your goals and experience.",
+      "letGuide": "Let Masar guide me",
+      "browseMyself": "Browse and choose myself",
+      "alreadyKnow": "Already know what you're looking for? Browse our full catalog below."
+    }
+  },
+  "courseDetail": {
+    "notFound": "Course not found",
+    "browseCourses": "Browse Courses",
+    "home": "Home",
+    "hours": "hours",
+    "cards": "cards",
+    "points": "points",
+    "enrolledCount": "enrolled",
+    "continueLearning": "Continue Learning",
+    "enrolling": "Enrolling...",
+    "enrollNow": "Enroll Now",
+    "progressLabel": "Progress",
+    "cardsRevealed": "cards revealed",
+    "ptsEarned": "pts earned",
+    "learningCards": "learning cards",
+    "hoursTotal": "hours total",
+    "ages": "Ages",
+    "tabs": {
+      "overview": "Overview",
+      "curriculum": "Curriculum",
+      "reviews": "Reviews"
+    },
+    "aboutCourse": "About This Course",
+    "whatYouLearn": "What You'll Learn",
+    "prerequisites": "Prerequisites",
+    "cardBreakdown": "Card Breakdown",
+    "previewCards": "Preview Cards",
+    "reviews": "reviews",
+    "noReviews": "No reviews yet. Be the first to review!"
   },
   "auth": {
+    "welcomeBack": "Welcome back",
+    "signInSubtitle": "Sign in to continue learning",
     "login": "Login",
     "register": "Sign Up",
     "email": "Email",
@@ -59,17 +165,28 @@
     "forgotPassword": "Forgot Password?",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "loginBtn": "Log In",
-    "registerBtn": "Create Account"
+    "loginBtn": "Sign In",
+    "signingIn": "Signing in...",
+    "registerBtn": "Create Account",
+    "creating": "Creating...",
+    "createAccount": "Create account",
+    "startJourney": "Start your learning journey",
+    "signUp": "Sign up",
+    "signIn": "Sign in",
+    "loginFailed": "Login failed. Check your credentials.",
+    "registrationFailed": "Registration failed.",
+    "passwordsMismatch": "Passwords do not match."
   },
   "aiCoach": {
-    "title": "Masar",
+    "title": "AI Learning Coach",
+    "poweredBy": "Powered by AI",
     "subtitle": "Your AI Learning Coach • Always here to help",
     "placeholder": "Type your message...",
     "send": "Send",
+    "copy": "Copy",
     "newChat": "New Chat",
-    "emptyTitle": "Masar - AI Learning Coach",
-    "emptyDesc": "Your personal learning guide. Ask about courses, career paths, skill development, or get study tips.",
+    "emptyTitle": "Masar - مسار",
+    "emptyDesc": "Your personal AI guide for navigating E-USAM. Ask about courses, career paths, skill development, or get study tips.",
     "q1": "How do I get started with my learning journey?",
     "q2": "What career path is right for me?",
     "q3": "How can I improve my skills faster?",
@@ -77,14 +194,16 @@
     "general": "General",
     "currentCourse": "Current Course",
     "careerGoal": "Career Goal",
-    "enterToSend": "Enter to send • Shift+Enter for new line"
+    "enterToSend": "Enter to send • Shift+Enter for new line",
+    "errorMessage": "Sorry, something went wrong. Please try again."
   },
   "leaderboard": {
     "title": "Leaderboard",
     "rank": "Rank",
     "player": "Player",
     "points": "Points",
-    "level": "Level"
+    "level": "Level",
+    "noRankings": "No Rankings Yet"
   },
   "badges": {
     "title": "Badges",
@@ -111,7 +230,8 @@
     "cancel": "Cancel",
     "back": "Back",
     "next": "Next",
-    "viewMore": "View More"
+    "viewMore": "View More",
+    "pts": "pts"
   },
   "footer": {
     "about": "About E-USAM",

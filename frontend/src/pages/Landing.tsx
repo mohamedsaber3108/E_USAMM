@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -249,6 +250,7 @@ function TestimonialCard({ name, role, quote, delay }: { name: string; role: str
 
 /* ─── Main Landing Page ──────────────────────────────────── */
 export default function Landing() {
+  const { t } = useTranslation();
   const { data: coursesData } = useQuery({
     queryKey: ['courses', 'featured'],
     queryFn: () => coursesApi.fetchAll({ is_featured: true, page_size: 6 }),
@@ -304,7 +306,7 @@ export default function Landing() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
                 </span>
-                Card-Based Learning Platform
+                {t('landing.hero.badge')}
               </motion.div>
 
               <motion.h1
@@ -313,11 +315,11 @@ export default function Landing() {
                 transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="text-[2.75rem] md:text-[3.5rem] lg:text-[4rem] font-bold leading-[1.08] mb-7 tracking-tight"
               >
-                Learn by Doing,{' '}
+                {t('landing.hero.title')}{' '}
                 <br className="hidden sm:block" />
                 <span className="relative inline-block">
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-emerald-300 to-cyan-300">
-                    One Card at a Time
+                    {t('landing.hero.titleHighlight')}
                   </span>
                   <motion.span
                     className="absolute -bottom-1 left-0 right-0 h-[3px] bg-gradient-to-r from-teal-400 to-emerald-400 rounded-full"
@@ -334,7 +336,7 @@ export default function Landing() {
                 transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="text-[1.1rem] text-teal-100/60 mb-10 leading-relaxed max-w-lg"
               >
-                Flip interactive cards, earn points, and build real-world skills across 55+ expert-crafted courses. Transform how you learn — one card at a time.
+                {t('landing.hero.subtitle')}
               </motion.p>
 
               <motion.div
@@ -345,13 +347,13 @@ export default function Landing() {
               >
                 <Link to="/register">
                   <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-8 shadow-xl shadow-black/30 text-[15px] h-13 rounded-xl group">
-                    Start Learning Free
-                    <svg className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    {t('landing.hero.cta')}
+                    <svg className="w-4 h-4 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                   </Button>
                 </Link>
                 <Link to="/courses">
                   <Button size="lg" variant="outline" className="border-white/15 text-white bg-white/[0.04] hover:bg-white/[0.08] hover:text-white hover:border-white/25 px-8 text-[15px] backdrop-blur-sm h-13 rounded-xl">
-                    Explore Courses
+                    {t('landing.hero.ctaSecondary')}
                   </Button>
                 </Link>
               </motion.div>
@@ -372,7 +374,7 @@ export default function Landing() {
                     ))}
                   </div>
                   <div className="text-sm text-teal-200/60">
-                    <span className="text-white font-semibold">500+</span> learners joined
+                    {t('landing.hero.learnersJoined')}
                   </div>
                 </div>
                 <div className="hidden sm:flex items-center gap-1.5 text-sm text-teal-200/60">
@@ -381,7 +383,7 @@ export default function Landing() {
                       <svg key={i} className="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
                     ))}
                   </div>
-                  <span>4.8/5 rating</span>
+                  <span>{t('landing.hero.ratingText')}</span>
                 </div>
               </motion.div>
             </div>
@@ -410,7 +412,7 @@ export default function Landing() {
             transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
             className="flex flex-col items-center gap-2"
           >
-            <span className="text-[11px] text-teal-300/40 uppercase tracking-widest font-medium">Scroll</span>
+            <span className="text-[11px] text-teal-300/40 uppercase tracking-widest font-medium">{t('landing.hero.scroll')}</span>
             <div className="w-5 h-8 border border-white/15 rounded-full flex justify-center pt-1.5">
               <motion.div
                 animate={{ opacity: [1, 0], y: [0, 12] }}
@@ -468,13 +470,13 @@ export default function Landing() {
           <Reveal className="text-center mb-16 md:mb-20">
             <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4">
               <span className="w-8 h-px bg-primary/40" />
-              How it works
+              {t('landing.howItWorks.label')}
               <span className="w-8 h-px bg-primary/40" />
             </span>
             <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground mb-4 leading-tight">
-              Three Steps to Mastery
+              {t('landing.howItWorks.title')}
             </h2>
-            <p className="text-muted-foreground max-w-md mx-auto">From curiosity to capability in minutes, not months.</p>
+            <p className="text-muted-foreground max-w-md mx-auto">{t('landing.howItWorks.subtitle')}</p>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto relative">
@@ -539,11 +541,11 @@ export default function Landing() {
           <Reveal className="text-center mb-16 md:mb-20">
             <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4">
               <span className="w-8 h-px bg-primary/40" />
-              Why E-USAM
+              {t('landing.whyUs.label')}
               <span className="w-8 h-px bg-primary/40" />
             </span>
             <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground mb-4 leading-tight">
-              Built for Active Learners
+              {t('landing.whyUs.title')}
             </h2>
             <p className="text-muted-foreground max-w-lg mx-auto">Traditional courses are passive. E-USAM makes every interaction count.</p>
           </Reveal>
@@ -637,7 +639,7 @@ export default function Landing() {
                 Browse by Topic
                 <span className="w-8 h-px bg-primary/40" />
               </span>
-              <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground mb-4 leading-tight">Find Your Path</h2>
+              <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground mb-4 leading-tight">{t('landing.topics.title')}</h2>
               <p className="text-muted-foreground">9 categories covering everything from code to leadership.</p>
             </Reveal>
 
@@ -694,7 +696,7 @@ export default function Landing() {
                   <span className="w-8 h-px bg-primary/40" />
                   Featured
                 </span>
-                <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground leading-tight">Popular Courses</h2>
+                <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground leading-tight">{t('landing.featured.title')}</h2>
                 <p className="text-muted-foreground mt-2">Handpicked for impact and learner success.</p>
               </Reveal>
               <Link to="/courses" className="hidden md:block">
@@ -738,7 +740,7 @@ export default function Landing() {
               The Method
               <span className="w-8 h-px bg-teal-400/30" />
             </span>
-            <h2 className="text-3xl md:text-[2.5rem] font-bold mb-4 leading-tight">5 Card Types. One System.</h2>
+            <h2 className="text-3xl md:text-[2.5rem] font-bold mb-4 leading-tight">{t('landing.method.title')}</h2>
             <p className="text-teal-200/50 max-w-lg mx-auto">Each card type activates a different cognitive mode. Together, they build understanding that sticks.</p>
           </Reveal>
 
@@ -833,7 +835,7 @@ export default function Landing() {
                 </motion.div>
 
                 <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
-                  Ready to Start Learning?
+                  {t('landing.cta.title')}
                 </h2>
                 <p className="text-teal-100/60 mb-10 max-w-md mx-auto leading-relaxed">
                   Join hundreds of learners building real skills. Start with 16 free courses — no credit card required.
@@ -842,7 +844,7 @@ export default function Landing() {
                 <div className="flex flex-wrap gap-4 justify-center mb-8">
                   <Link to="/register">
                     <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-10 shadow-xl shadow-black/20 text-[15px] h-13 rounded-xl group">
-                      Get Started Free
+                      {t('landing.cta.button')}
                       <svg className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                     </Button>
                   </Link>

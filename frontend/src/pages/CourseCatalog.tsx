@@ -39,7 +39,7 @@ const difficultyClasses: Record<string, string> = {
 /* Masar Guide Banner - Entry point for new users */
 const MASAR_BANNER_DISMISSED_KEY = 'masar-guide-banner-dismissed';
 
-function MasarGuideBanner({ onDismiss }: { onDismiss: () => void }) {
+function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: string) => string }) {
   const navigate = useNavigate();
 
   return (
@@ -54,7 +54,7 @@ function MasarGuideBanner({ onDismiss }: { onDismiss: () => void }) {
         {/* Close button */}
         <button
           onClick={onDismiss}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+          className="absolute top-4 end-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
           aria-label="Dismiss"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -72,10 +72,10 @@ function MasarGuideBanner({ onDismiss }: { onDismiss: () => void }) {
           {/* Text */}
           <div className="flex-1">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-              New to E-USAM? Let Masar guide your learning journey
+              {t('courses.masarGuide.title')}
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-sm md:text-base">
-              Not sure where to start? Our AI learning coach will ask a few questions and build a personalized learning path just for you.
+              {t('courses.masarGuide.desc')}
             </p>
           </div>
 
@@ -88,27 +88,27 @@ function MasarGuideBanner({ onDismiss }: { onDismiss: () => void }) {
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
-              Let Masar guide me
+              {t('courses.masarGuide.letGuide')}
             </button>
             <button
               onClick={onDismiss}
               className="px-6 py-3 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl border border-gray-200 dark:border-gray-600 transition-all duration-200"
             >
-              Browse and choose myself
+              {t('courses.masarGuide.browseMyself')}
             </button>
           </div>
         </div>
 
         {/* Helper text */}
         <p className="mt-4 text-xs text-gray-500 dark:text-gray-500">
-          Already know what you're looking for? Browse our full catalog and enroll directly.
+          {t('courses.masarGuide.alreadyKnow')}
         </p>
       </div>
     </motion.div>
   );
 }
 
-function CourseCard({ course, index }: { course: CourseListItem; index: number }) {
+function CourseCard({ course, index, t }: { course: CourseListItem; index: number; t: (key: string) => string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -136,8 +136,8 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
             )}
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            {/* Difficulty badge - bottom left, glass */}
-            <span className={`absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}>
+            {/* Difficulty badge - bottom start, glass */}
+            <span className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}>
               {course.difficulty}
             </span>
           </div>
@@ -164,13 +164,13 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
               </span>
               <span className="flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                {course.total_cards} cards
+                {course.total_cards} {t('courses.cards')}
               </span>
             </div>
             {/* Pricing */}
             <div className="pt-3 border-t border-border/50 mt-3">
               <span className={`text-lg font-bold ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
-                {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
+                {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
               </span>
             </div>
 
@@ -178,7 +178,7 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
             {course.user_progress && (
               <div className="mt-3">
                 <div className="flex justify-between text-[10px] font-medium text-muted-foreground mb-1">
-                  <span>Progress</span>
+                  <span>{t('courses.progress')}</span>
                   <span>{Math.round(course.user_progress.progress_percentage)}%</span>
                 </div>
                 <div className="h-2.5 bg-muted rounded-full overflow-hidden">
@@ -227,7 +227,6 @@ export default function CourseCatalog() {
   const [showMasarBanner, setShowMasarBanner] = useState(false);
 
   useEffect(() => {
-    // Show banner only for authenticated users who haven't dismissed it and have no filters/search
     const bannerDismissed = localStorage.getItem(MASAR_BANNER_DISMISSED_KEY) === 'true';
     const hasActiveFilters = search || difficulty || categoryId;
     if (isAuthenticated && !bannerDismissed && !hasActiveFilters) {
@@ -278,13 +277,13 @@ export default function CourseCatalog() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-10"
       >
-        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3">Course Catalog</h1>
-        <p className="text-lg text-muted-foreground">Browse and discover courses to advance your skills</p>
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3">{t('courses.title')}</h1>
+        <p className="text-lg text-muted-foreground">{t('courses.subtitle')}</p>
       </motion.div>
 
-      {/* Masar Guide Banner - Entry point for new users */}
+      {/* Masar Guide Banner */}
       <AnimatePresence>
-        {showMasarBanner && <MasarGuideBanner onDismiss={handleDismissBanner} />}
+        {showMasarBanner && <MasarGuideBanner onDismiss={handleDismissBanner} t={t} />}
       </AnimatePresence>
 
       <div className="flex flex-col lg:flex-row gap-10">
@@ -297,7 +296,7 @@ export default function CourseCatalog() {
           >
             <span className="font-semibold text-sm text-foreground flex items-center gap-2">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
-              Filters
+              {t('courses.filter')}
               {(difficulty || categoryId) && <span className="w-2 h-2 rounded-full bg-primary" />}
             </span>
             <svg className={`w-4 h-4 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
@@ -311,9 +310,9 @@ export default function CourseCatalog() {
           >
             {/* Search */}
             <div>
-              <h3 className="font-semibold text-sm text-foreground mb-2">Search</h3>
+              <h3 className="font-semibold text-sm text-foreground mb-2">{t('courses.search').replace('...', '')}</h3>
               <Input
-                placeholder="Search courses..."
+                placeholder={t('courses.search')}
                 value={search}
                 onChange={e => {
                   setSearch(e.target.value);
@@ -325,7 +324,7 @@ export default function CourseCatalog() {
 
             {/* Difficulty */}
             <div>
-              <h3 className="font-semibold text-sm text-foreground mb-3">Difficulty</h3>
+              <h3 className="font-semibold text-sm text-foreground mb-3">{t('courses.difficulty')}</h3>
               <div className="space-y-2">
                 {['beginner', 'intermediate', 'advanced'].map(d => (
                   <label key={d} className="flex items-center gap-3 cursor-pointer group/filter">
@@ -334,7 +333,7 @@ export default function CourseCatalog() {
                     }`}>
                       {difficulty === d && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
-                    <span className="text-sm font-medium text-foreground capitalize">{d}</span>
+                    <span className="text-sm font-medium text-foreground capitalize">{t(`courses.${d}`)}</span>
                   </label>
                 ))}
                 {difficulty && (
@@ -342,7 +341,7 @@ export default function CourseCatalog() {
                     className="text-xs font-medium text-primary hover:underline mt-1"
                     onClick={() => updateFilter('difficulty', '')}
                   >
-                    Clear filter
+                    {t('courses.clearFilter')}
                   </button>
                 )}
               </div>
@@ -351,8 +350,8 @@ export default function CourseCatalog() {
             {/* Categories */}
             {categories.length > 0 && (
               <div>
-                <h3 className="font-semibold text-sm text-foreground mb-3">Category</h3>
-                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <h3 className="font-semibold text-sm text-foreground mb-3">{t('courses.category')}</h3>
+                <div className="space-y-2 max-h-64 overflow-y-auto pe-1">
                   {categories.map(cat => (
                     <div key={cat.id}>
                       <label className="flex items-center gap-3 cursor-pointer group/filter">
@@ -364,7 +363,7 @@ export default function CourseCatalog() {
                         <span className="text-sm font-medium text-foreground">{cat.name}</span>
                       </label>
                       {cat.subcategories?.map(sub => (
-                        <label key={sub.id} className="flex items-center gap-3 cursor-pointer ml-6 mt-1 group/filter">
+                        <label key={sub.id} className="flex items-center gap-3 cursor-pointer ms-6 mt-1 group/filter">
                           <div className={`w-3.5 h-3.5 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                             categoryId === String(sub.id) ? 'border-primary bg-primary' : 'border-muted-foreground/30 group-hover/filter:border-primary/50'
                           }`}>
@@ -398,12 +397,12 @@ export default function CourseCatalog() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
                 <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
               </div>
-              <p className="text-lg font-medium text-foreground mb-1">No courses found</p>
-              <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms</p>
+              <p className="text-lg font-medium text-foreground mb-1">{t('courses.noResults')}</p>
+              <p className="text-sm text-muted-foreground">{t('courses.noResultsHint')}</p>
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
-              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} />)}
+              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} t={t} />)}
             </div>
           )}
         </main>

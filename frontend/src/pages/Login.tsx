@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,7 @@ const errorVariants = {
 };
 
 export default function Login() {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -60,7 +62,7 @@ export default function Login() {
       await login(email, password);
       navigate(redirect);
     } catch (err: any) {
-      setError(err.response?.data?.non_field_errors?.[0] || 'Login failed. Check your credentials.');
+      setError(err.response?.data?.non_field_errors?.[0] || t('auth.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -82,13 +84,13 @@ export default function Login() {
             className="text-2xl font-bold text-foreground mb-1"
             variants={itemVariants}
           >
-            Welcome back
+            {t('auth.welcomeBack')}
           </motion.h1>
           <motion.p
             className="text-sm text-muted-foreground mb-6"
             variants={itemVariants}
           >
-            Sign in to continue learning
+            {t('auth.signInSubtitle')}
           </motion.p>
 
           <AnimatePresence mode="wait">
@@ -117,7 +119,7 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <motion.div variants={itemVariants}>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('auth.email')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -129,7 +131,7 @@ export default function Login() {
               />
             </motion.div>
             <motion.div variants={itemVariants}>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t('auth.password')}</Label>
               <Input
                 id="password"
                 type="password"
@@ -156,7 +158,7 @@ export default function Login() {
                       className="flex items-center justify-center gap-2"
                     >
                       <InlineSpinner size={18} />
-                      Signing in...
+                      {t('auth.signingIn')}
                     </motion.div>
                   ) : (
                     <motion.span
@@ -165,7 +167,7 @@ export default function Login() {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                     >
-                      Sign In
+                      {t('auth.loginBtn')}
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -177,12 +179,12 @@ export default function Login() {
             className="text-sm text-muted-foreground text-center mt-6"
             variants={itemVariants}
           >
-            Don't have an account?{' '}
+            {t('auth.noAccount')}{' '}
             <Link
               to="/register"
               className="text-primary font-medium hover:underline transition-colors"
             >
-              Sign up
+              {t('auth.signUp')}
             </Link>
           </motion.p>
         </motion.div>

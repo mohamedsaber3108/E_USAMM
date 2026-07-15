@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { useTranslation } from 'react-i18next';
 import { aiCoachApi, ChatMessage } from '@/api';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -12,19 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
-const suggestedQuestions = [
-  "I want to learn programming but don't know where to start",
-  "What courses do you recommend for a beginner in data science?",
-  "I have 5 hours per week, what can I learn?",
-  "What's the best path for full-stack web development?",
-];
-
-const contextOptions = [
-  { value: 'general', label: '💬 General' },
-  { value: 'course', label: '📚 Current Course' },
-  { value: 'career', label: '🎯 Career Goal' },
-];
 
 function formatTime(timestamp: string): string {
   const date = new Date(timestamp);
@@ -48,14 +36,14 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ message, onCopy }: { message: ChatMessage; onCopy: (text: string) => void }) {
+function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string }) {
   const isUser = message.role === 'user';
-  
+
   return (
     <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-        isUser 
-          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white' 
+        isUser
+          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white'
           : 'bg-gradient-to-br from-teal-500 to-cyan-600 text-white'
       }`}>
         {isUser ? 'U' : 'م'}
@@ -87,7 +75,7 @@ function MessageBubble({ message, onCopy }: { message: ChatMessage; onCopy: (tex
               className="text-[11px] text-gray-400 hover:text-teal-600 opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={() => onCopy(message.content)}
             >
-              Copy
+              {copyLabel}
             </button>
           )}
         </div>
@@ -96,21 +84,28 @@ function MessageBubble({ message, onCopy }: { message: ChatMessage; onCopy: (tex
   );
 }
 
-function EmptyState({ onSelectQuestion }: { onSelectQuestion: (q: string) => void }) {
+function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => void; t: (key: string) => string }) {
+  const suggestedQuestions = [
+    t('aiCoach.q1'),
+    t('aiCoach.q2'),
+    t('aiCoach.q3'),
+    t('aiCoach.q4'),
+  ];
+
   return (
     <div className="flex flex-col items-center justify-center h-full text-center px-4 py-12">
       <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-teal-200">
         <span className="text-3xl">🤖</span>
       </div>
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Masar - مسار</h3>
+      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('aiCoach.emptyTitle')}</h3>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed">
-        Your personal AI guide for your learning journey on E-USAM.
+        {t('aiCoach.emptyDesc')}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
         {suggestedQuestions.map((question, index) => (
           <button
             key={index}
-            className="text-left px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all text-sm text-gray-700 dark:text-gray-300 hover:text-teal-700"
+            className="text-start px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all text-sm text-gray-700 dark:text-gray-300 hover:text-teal-700"
             onClick={() => onSelectQuestion(question)}
           >
             {question}
@@ -122,13 +117,20 @@ function EmptyState({ onSelectQuestion }: { onSelectQuestion: (q: string) => voi
 }
 
 export default function AICoach() {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [, setError] = useState<string | null>(null);
   const [context, setContext] = useState('general');
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const contextOptions = [
+    { value: 'general', label: `💬 ${t('aiCoach.general')}` },
+    { value: 'course', label: `📚 ${t('aiCoach.currentCourse')}` },
+    { value: 'career', label: `🎯 ${t('aiCoach.careerGoal')}` },
+  ];
 
   useEffect(() => {
     const saved = localStorage.getItem('ai-coach-messages');
@@ -178,7 +180,7 @@ export default function AICoach() {
     } catch (err: any) {
       const aiMsg: ChatMessage = {
         role: 'assistant',
-        content: "I'm having trouble connecting right now. Please try again in a moment.",
+        content: t('aiCoach.errorMessage'),
         timestamp: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, aiMsg]);
@@ -204,8 +206,8 @@ export default function AICoach() {
             <span className="text-xl">🤖</span>
           </div>
           <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">AI Learning Coach</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Powered by AI • Your personal learning guide</p>
+            <h1 className="text-lg font-bold text-gray-900 dark:text-white">{t('aiCoach.title')}</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('aiCoach.poweredBy')} • {t('aiCoach.emptyDesc').split('.')[0]}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -221,7 +223,7 @@ export default function AICoach() {
           </Select>
           {messages.length > 0 && (
             <Button variant="outline" size="sm" onClick={handleNewChat} className="h-9">
-              New Chat
+              {t('aiCoach.newChat')}
             </Button>
           )}
         </div>
@@ -230,11 +232,11 @@ export default function AICoach() {
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4" ref={scrollRef}>
         {messages.length === 0 ? (
-          <EmptyState onSelectQuestion={(q) => sendMessage(q)} />
+          <EmptyState onSelectQuestion={(q) => sendMessage(q)} t={t} />
         ) : (
           <div className="max-w-3xl mx-auto">
             {messages.map((message, index) => (
-              <MessageBubble key={index} message={message} onCopy={handleCopy} />
+              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} />
             ))}
             {isLoading && <TypingIndicator />}
           </div>
@@ -250,12 +252,12 @@ export default function AICoach() {
               value={input}
               onChange={(e) => setInput(e.target.value.slice(0, 500))}
               onKeyDown={handleKeyDown}
-              placeholder="Type your message..."
-              className="min-h-[44px] max-h-[120px] resize-none pr-14 rounded-xl border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-teal-400 focus:ring-teal-400"
+              placeholder={t('aiCoach.placeholder')}
+              className="min-h-[44px] max-h-[120px] resize-none pe-14 rounded-xl border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-teal-400 focus:ring-teal-400"
               disabled={isLoading}
               rows={1}
             />
-            <span className="absolute bottom-2.5 right-3 text-[11px] text-gray-300">
+            <span className="absolute bottom-2.5 end-3 text-[11px] text-gray-300">
               {input.length}/500
             </span>
           </div>
@@ -268,14 +270,14 @@ export default function AICoach() {
             {isLoading ? (
               <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 rtl:rotate-180">
                 <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
               </svg>
             )}
           </Button>
         </div>
         <p className="text-[11px] text-gray-400 mt-1.5 text-center max-w-3xl mx-auto">
-          Enter to send • Shift+Enter for new line
+          {t('aiCoach.enterToSend')}
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { coursesApi, CourseDetail as CourseDetailType, CardType } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ function AnimatedBar({ percentage, color, delay }: { percentage: number; color: 
 }
 
 export default function CourseDetail() {
+  const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -91,8 +93,8 @@ export default function CourseDetail() {
       <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
         <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
       </div>
-      <p className="text-lg font-medium text-foreground mb-2">Course not found</p>
-      <Link to="/courses" className="text-primary hover:underline">Browse courses</Link>
+      <p className="text-lg font-medium text-foreground mb-2">{t('courseDetail.notFound')}</p>
+      <Link to="/courses" className="text-primary hover:underline">{t('courseDetail.browseCourses')}</Link>
     </div>
   );
 
@@ -129,10 +131,10 @@ export default function CourseDetail() {
         <div className="container mx-auto px-4 py-12 md:py-16 relative">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-teal-300 mb-6">
-            <Link to="/" className="hover:text-white transition-colors">Home</Link>
-            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-            <Link to="/courses" className="hover:text-white transition-colors">Courses</Link>
-            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <Link to="/" className="hover:text-white transition-colors">{t('courseDetail.home')}</Link>
+            <svg className="w-3 h-3 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <Link to="/courses" className="hover:text-white transition-colors">{t('courses.title')}</Link>
+            <svg className="w-3 h-3 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             <span className="text-white font-medium truncate max-w-[200px]">{course.category_name}</span>
           </nav>
 
@@ -147,19 +149,19 @@ export default function CourseDetail() {
               <div className="flex flex-wrap gap-4 text-sm text-teal-200">
                 <span className="flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  {course.duration_hours} hours
+                  {course.duration_hours} {t('courseDetail.hours')}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                  {course.total_cards} cards
+                  {course.total_cards} {t('courseDetail.cards')}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
-                  {course.total_points} points
+                  {course.total_points} {t('courseDetail.points')}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                  {course.enrollment_count} enrolled
+                  {course.enrollment_count} {t('courseDetail.enrolledCount')}
                 </span>
                 {course.reviews_summary.count > 0 && (
                   <span className="flex items-center gap-1.5">
@@ -183,7 +185,7 @@ export default function CourseDetail() {
                     size="lg"
                     onClick={() => navigate(`/player/${slug}`)}
                   >
-                    Continue Learning →
+                    {t('courseDetail.continueLearning')} →
                   </Button>
                 ) : (
                   <Button
@@ -195,13 +197,13 @@ export default function CourseDetail() {
                     }}
                     disabled={enrollMutation.isPending}
                   >
-                    {enrollMutation.isPending ? 'Enrolling...' : 'Enroll Now'}
+                    {enrollMutation.isPending ? t('courseDetail.enrolling') : t('courseDetail.enrollNow')}
                   </Button>
                 )}
                 {course.user_progress && (
                   <div className="mt-4">
                     <div className="flex justify-between text-sm text-muted-foreground mb-1">
-                      <span>Progress</span>
+                      <span>{t('courseDetail.progressLabel')}</span>
                       <span>{Math.round(course.user_progress.progress_percentage)}%</span>
                     </div>
                     <div className="h-2.5 bg-muted rounded-full overflow-hidden">
@@ -211,18 +213,18 @@ export default function CourseDetail() {
                       />
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
-                      {course.user_progress.cards_revealed} cards revealed · {course.user_progress.points_earned} pts earned
+                      {course.user_progress.cards_revealed} {t('courseDetail.cardsRevealed')} · {course.user_progress.points_earned} {t('courseDetail.ptsEarned')}
                     </p>
                   </div>
                 )}
                 <div className="mt-5 pt-5 border-t border-border space-y-3 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                    {course.total_cards} learning cards
+                    {course.total_cards} {t('courseDetail.learningCards')}
                   </div>
                   <div className="flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    {course.duration_hours} hours total
+                    {course.duration_hours} {t('courseDetail.hoursTotal')}
                   </div>
                   <div className="flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
@@ -231,7 +233,7 @@ export default function CourseDetail() {
                   {course.age_group && (
                     <div className="flex items-center gap-2">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                      Ages {course.age_group}
+                      {t('courseDetail.ages')} {course.age_group}
                     </div>
                   )}
                 </div>
@@ -245,20 +247,20 @@ export default function CourseDetail() {
       <div className="container mx-auto px-4 py-10">
         <Tabs defaultValue="overview">
           <TabsList className="mb-8 bg-muted/50 p-1 rounded-xl">
-            <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">Overview</TabsTrigger>
-            <TabsTrigger value="curriculum" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">Curriculum</TabsTrigger>
-            <TabsTrigger value="reviews" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">Reviews</TabsTrigger>
+            <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{t('courseDetail.tabs.overview')}</TabsTrigger>
+            <TabsTrigger value="curriculum" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{t('courseDetail.tabs.curriculum')}</TabsTrigger>
+            <TabsTrigger value="reviews" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{t('courseDetail.tabs.reviews')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
             <div className="max-w-3xl space-y-8">
               <div>
-                <h2 className="text-xl font-bold text-foreground mb-4">About This Course</h2>
+                <h2 className="text-xl font-bold text-foreground mb-4">{t('courseDetail.aboutCourse')}</h2>
                 <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{course.description}</p>
               </div>
               {course.learning_outcomes.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-foreground mb-4">What You'll Learn</h2>
+                  <h2 className="text-xl font-bold text-foreground mb-4">{t('courseDetail.whatYouLearn')}</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {course.learning_outcomes.map((o, i) => (
                       <div key={i} className="flex gap-3 p-3 rounded-lg bg-muted/30">
@@ -271,7 +273,7 @@ export default function CourseDetail() {
               )}
               {course.prerequisites && (
                 <div>
-                  <h2 className="text-xl font-bold text-foreground mb-3">Prerequisites</h2>
+                  <h2 className="text-xl font-bold text-foreground mb-3">{t('courseDetail.prerequisites')}</h2>
                   <p className="text-muted-foreground">{course.prerequisites}</p>
                 </div>
               )}
@@ -280,7 +282,7 @@ export default function CourseDetail() {
 
           <TabsContent value="curriculum">
             <div className="max-w-3xl">
-              <h2 className="text-xl font-bold text-foreground mb-6">Card Breakdown</h2>
+              <h2 className="text-xl font-bold text-foreground mb-6">{t('courseDetail.cardBreakdown')}</h2>
               <div className="space-y-4 mb-10">
                 {Object.entries(course.card_breakdown).map(([type, count], i) => {
                   const config = cardTypeConfig[type] || { color: 'bg-gray-500', label: type, icon: '📋' };
@@ -301,7 +303,7 @@ export default function CourseDetail() {
               </div>
               {course.preview_cards.length > 0 && (
                 <div>
-                  <h3 className="font-semibold text-foreground mb-4">Preview Cards</h3>
+                  <h3 className="font-semibold text-foreground mb-4">{t('courseDetail.previewCards')}</h3>
                   <div className="space-y-3">
                     {course.preview_cards.map((card: CardType) => {
                       const config = cardTypeConfig[card.card_type] || { color: 'bg-gray-500', label: card.card_type, icon: '📋' };
@@ -310,7 +312,7 @@ export default function CourseDetail() {
                           <div className="flex items-center gap-2 mb-2">
                             <span className={`w-2.5 h-2.5 rounded-full ${config.color}`} />
                             <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{config.label}</span>
-                            <span className="text-xs text-muted-foreground ml-auto">{card.points} pts</span>
+                            <span className="text-xs text-muted-foreground ms-auto">{card.points} {t('common.pts')}</span>
                           </div>
                           <h4 className="font-semibold text-foreground">{card.title}</h4>
                           <p className="text-sm text-muted-foreground mt-1">{card.content}</p>
@@ -324,7 +326,7 @@ export default function CourseDetail() {
           </TabsContent>
 
           <TabsContent value="reviews">
-            <ReviewsSection slug={slug!} summary={course.reviews_summary} />
+            <ReviewsSection slug={slug!} summary={course.reviews_summary} t={t} />
           </TabsContent>
         </Tabs>
       </div>
@@ -332,7 +334,7 @@ export default function CourseDetail() {
   );
 }
 
-function ReviewsSection({ slug, summary }: { slug: string; summary: any }) {
+function ReviewsSection({ slug, summary, t }: { slug: string; summary: any; t: (key: string) => string }) {
   const { data } = useQuery({
     queryKey: ['reviews', slug],
     queryFn: () => coursesApi.fetchReviews(slug),
@@ -346,11 +348,11 @@ function ReviewsSection({ slug, summary }: { slug: string; summary: any }) {
         <div className="text-5xl font-bold text-foreground">{summary.average}</div>
         <div>
           <div className="text-amber-400 text-lg">{'★'.repeat(Math.round(summary.average))}{'☆'.repeat(5 - Math.round(summary.average))}</div>
-          <p className="text-sm text-muted-foreground mt-1">{summary.count} reviews</p>
+          <p className="text-sm text-muted-foreground mt-1">{summary.count} {t('courseDetail.reviews')}</p>
         </div>
       </div>
       {reviews.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">No reviews yet. Be the first to review!</p>
+        <p className="text-muted-foreground text-center py-8">{t('courseDetail.noReviews')}</p>
       ) : (
         <div className="space-y-4">
           {reviews.map((r: any) => (
