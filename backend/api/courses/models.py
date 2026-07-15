@@ -172,7 +172,6 @@ class Course(TimeStampedModel):
         help_text="Recommended: 1200x675px (16:9 ratio). Optional for AI-generated courses.",
     )
     cover_image = models.ImageField(
-  +++++++ REPLACE
         _("Cover Image"),
         upload_to="courses/covers/",
         blank=True,
