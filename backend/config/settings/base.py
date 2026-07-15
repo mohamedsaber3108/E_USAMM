@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",  # SEO Sitemaps
     # third-party apps
     "rest_framework",
     "rest_framework.authtoken",
@@ -78,6 +79,7 @@ INSTALLED_APPS = [
     "api.translation",
     "api.notifications",
     "api.analytics",
+    "api.marketing",
 ]
 
 # Auth

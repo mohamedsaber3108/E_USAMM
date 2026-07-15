@@ -335,10 +335,10 @@ class CourseMediaAdmin(ModelAdmin):
 
 @admin.register(CertificateTemplate)
 class CertificateTemplateAdmin(ModelAdmin):
-    list_display = ["name", "is_active", "is_default", "orientation", "usage_count", "updated_at"]
+    list_display = ["name", "is_active", "is_default", "orientation", "preview_thumbnail", "usage_count", "updated_at"]
     list_filter = ["is_active", "is_default", "orientation"]
     search_fields = ["name", "description"]
-    readonly_fields = ["usage_count", "created_at", "updated_at"]
+    readonly_fields = ["usage_count", "created_at", "updated_at", "preview_html"]
 
     fieldsets = (
         ("Template Info", {"fields": ("name", "description", "is_active", "is_default")}),
@@ -347,10 +347,57 @@ class CertificateTemplateAdmin(ModelAdmin):
         ("Text", {"fields": ("title_text", "congratulations_message", "footer_text", "signature_name", "signature_title")}),
         ("Elements", {"fields": ("show_trophy", "show_badge", "show_qr_code")}),
         ("Fonts", {"fields": ("title_font_size", "name_font_size", "body_font_size")}),
+        ("Preview", {"fields": ("preview_html",), "classes": ("collapse",)}),
         ("Stats", {"fields": ("usage_count", "created_at", "updated_at"), "classes": ("collapse",)}),
     )
 
-    actions = ["set_as_default"]
+    actions = ["set_as_default", "activate_templates", "deactivate_templates"]
+
+    def preview_thumbnail(self, obj):
+        if obj.background_image:
+            return format_html(
+                '<img src="{}" style="width:60px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #e5e7eb;" />',
+                obj.background_image.url
+            )
+        return format_html('<div style="width:60px;height:40px;background:#f3f4f6;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:10px;">No BG</div>')
+    preview_thumbnail.short_description = _("Preview")
+
+    def preview_html(self, obj):
+        """Generate an HTML preview of the certificate template"""
+        if not obj.pk:
+            return format_html('<span style="color:#9ca3af;">Save template to see preview</span>')
+        
+        primary = obj.primary_color or "#1e40af"
+        secondary = obj.secondary_color or "#3b82f6"
+        text_color = obj.text_color or "#1f2937"
+        
+        html = f'''
+        <div style="border:2px solid #e5e7eb;border-radius:8px;overflow:hidden;max-width:600px;">
+            <div style="background:{primary};color:white;padding:20px;text-align:center;">
+                <div style="font-size:{obj.title_font_size or 24}px;font-weight:bold;">{obj.title_text or "Certificate of Completion"}</div>
+            </div>
+            <div style="padding:30px;text-align:center;background:linear-gradient(135deg,{secondary}11,{primary}11);">
+                <div style="font-size:{obj.body_font_size or 14}px;color:{text_color};margin-bottom:15px;">
+                    {obj.congratulations_message or "This is to certify that"}
+                </div>
+                <div style="font-size:{obj.name_font_size or 28}px;font-weight:bold;color:{primary};margin:15px 0;">
+                    John Doe
+                </div>
+                <div style="font-size:{obj.body_font_size or 14}px;color:{text_color};">
+                    has successfully completed the course
+                </div>
+                <div style="font-size:18px;font-weight:600;color:{secondary};margin:10px 0;">
+                    Sample Course Title
+                </div>
+                <div style="margin-top:20px;padding-top:20px;border-top:1px solid #e5e7eb;">
+                    <div style="font-weight:600;">{obj.signature_name or "Instructor Name"}</div>
+                    <div style="font-size:12px;color:#6b7280;">{obj.signature_title or "Title"}</div>
+                </div>
+            </div>
+        </div>
+        '''
+        return format_html(html)
+    preview_html.short_description = _("Template Preview")
 
     @action(description="Set as default template")
     def set_as_default(self, request, queryset):
@@ -360,6 +407,16 @@ class CertificateTemplateAdmin(ModelAdmin):
         CertificateTemplate.objects.update(is_default=False)
         queryset.update(is_default=True)
         self.message_user(request, "Default template updated.")
+
+    @action(description="Activate selected templates")
+    def activate_templates(self, request, queryset):
+        count = queryset.update(is_active=True)
+        self.message_user(request, f"{count} templates activated.")
+
+    @action(description="Deactivate selected templates")
+    def deactivate_templates(self, request, queryset):
+        count = queryset.update(is_active=False)
+        self.message_user(request, f"{count} templates deactivated.")
 
 
 @admin.register(Certificate)
@@ -427,6 +484,7 @@ class CourseRequestAdmin(ModelAdmin):
         "category",
         "status_badge",
         "priority_badge",
+        "quality_score_display",
         "demand_count",
         "requested_by",
         "created_at",
@@ -435,6 +493,8 @@ class CourseRequestAdmin(ModelAdmin):
     search_fields = ["title", "title_ar", "reason", "requested_by__email", "industry"]
     readonly_fields = [
         "conversation_context_display",
+        "quality_score_display",
+        "generation_progress_display",
         "created_at",
         "updated_at",
         "approved_at",
@@ -461,7 +521,11 @@ class CourseRequestAdmin(ModelAdmin):
             "fields": ["requested_by"],
         }),
         (_("Generated Course"), {
-            "fields": ["generated_course", "generated_at"],
+            "fields": ["generated_course", "generated_at", "generation_progress_display"],
+        }),
+        (_("Quality Assessment"), {
+            "fields": ["quality_score_display"],
+            "classes": ["collapse"],
         }),
         (_("Admin Management"), {
             "fields": ["admin_notes", "auto_approved", "approved_at"],
@@ -474,6 +538,7 @@ class CourseRequestAdmin(ModelAdmin):
         "approve_and_generate",
         "reject_requests",
         "generate_courses",
+        "generate_single_course",
         "publish_generated_courses",
         "set_high_priority",
         "set_critical_priority",
@@ -536,6 +601,115 @@ class CourseRequestAdmin(ModelAdmin):
             )
         return format_html('<span style="color:#9CA3AF;">Not generated yet</span>')
     generated_course_link.short_description = _("Generated Course")
+    
+    def quality_score_display(self, obj):
+        """Display quality score with visual indicator"""
+        score_data = obj.quality_score
+        if not score_data or not isinstance(score_data, dict):
+            return format_html('<span style="color:#9CA3AF;">—</span>')
+        
+        total = score_data.get("total", 0)
+        passed = score_data.get("passed", False)
+        
+        # Color based on score
+        if total >= 85:
+            color = "#10B981"  # Green
+            icon = "✅"
+        elif total >= 70:
+            color = "#F59E0B"  # Amber
+            icon = "⚠️"
+        else:
+            color = "#EF4444"  # Red
+            icon = "❌"
+        
+        # Build detailed breakdown
+        completeness = score_data.get("completeness", 0)
+        balance = score_data.get("balance", 0)
+        translations = score_data.get("translations", 0)
+        
+        details_html = f'''
+        <div style="font-size:12px; color:#6B7280; margin-top:4px;">
+            <div>Completeness: {completeness}/40</div>
+            <div>Balance: {balance}/30</div>
+            <div>Translations: {translations}/30</div>
+        </div>
+        '''
+        
+        return format_html(
+            '<div style="font-weight:600;">{} <span style="color:{};">{}/100</span>{}</div>',
+            icon, color, total, details_html
+        )
+    quality_score_display.short_description = _("Quality Score")
+    
+    def generation_progress_display(self, obj):
+        """Display generation progress with visual bar"""
+        progress = obj.generation_progress or 0
+        status = obj.generation_status or ""
+        
+        if obj.status not in ["generating", "generated"]:
+            return format_html('<span style="color:#9CA3AF;">—</span>')
+        
+        # Progress bar color
+        if progress >= 100:
+            color = "#10B981"  # Green
+        elif progress >= 50:
+            color = "#3B82F6"  # Blue
+        else:
+            color = "#F59E0B"  # Amber
+        
+        return format_html(
+            '<div style="width:150px;">'
+            '<div style="background:#E5E7EB; border-radius:4px; overflow:hidden; height:20px;">'
+            '<div style="width:{}%; background:{}; height:100%; text-align:center; color:white; font-size:11px; font-weight:600;">{}%</div>'
+            '</div>'
+            '<div style="font-size:10px; color:#6B7280; margin-top:2px;">{}</div>'
+            '</div>',
+            progress, color, progress, status
+        )
+    generation_progress_display.short_description = _("Generation Progress")
+    
+    @action(description="🤖 Generate single course with AI")
+    def generate_single_course(self, request, queryset):
+        """
+        Generate a single course with AI and redirect to progress view.
+        This action is designed for generating one course at a time with detailed feedback.
+        """
+        if queryset.count() != 1:
+            self.message_user(
+                request,
+                "Please select exactly one course request to generate.",
+                level="WARNING"
+            )
+            return
+        
+        course_request = queryset.first()
+        
+        # Check if can be generated
+        if course_request.status not in ["pending", "approved"]:
+            self.message_user(
+                request,
+                f"Cannot generate: status is '{course_request.get_status_display()}'. Only pending or approved requests can be generated.",
+                level="ERROR"
+            )
+            return
+        
+        # Approve if pending
+        if course_request.status == "pending":
+            course_request.approve(auto=False)
+        
+        # Start generation
+        import django_rq
+        from tasks.course_generation_tasks import generate_course_from_request
+        
+        course_request.start_generation()
+        queue = django_rq.get_queue("default")
+        job = queue.enqueue(generate_course_from_request, course_request.id, request.user.id)
+        
+        self.message_user(
+            request,
+            f"🚀 Course generation started for '{course_request.title}'. "
+            f"Job ID: {job.id}. The course will be generated in the background.",
+        )
     
     @action(description="✅ Approve selected requests")
     def approve_requests(self, request, queryset):

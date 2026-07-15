@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { MasarIconCompact } from '@/components/MasarIcon';
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -52,21 +53,22 @@ export function Navbar() {
 
   // Navigation links based on authentication state
   const publicLinks = [
-    { to: '/', label: t('nav.home'), show: true },
-    { to: '/courses', label: t('nav.courses'), show: true },
-    { to: '/pricing', label: t('nav.pricing'), show: true },
-    { to: '/about', label: t('nav.about'), show: true },
-    { to: '/contact', label: t('nav.contact'), show: true },
+    { to: '/', label: t('nav.home'), show: true, icon: null },
+    { to: '/courses', label: t('nav.courses'), show: true, icon: null },
+    { to: '/pricing', label: t('nav.pricing'), show: true, icon: null },
+    { to: '/about', label: t('nav.about'), show: true, icon: null },
+    { to: '/contact', label: t('nav.contact'), show: true, icon: null },
   ];
 
   const authenticatedLinks = [
-    { to: '/dashboard', label: t('nav.dashboard'), show: true },
-    { to: '/courses', label: t('nav.courses'), show: true },
-    { to: '/my-learning', label: t('nav.myLearning'), show: true },
-    { to: '/ai-coach', label: t('nav.masar'), show: true },
-    { to: '/careers', label: t('nav.careers'), show: true },
-    { to: '/leaderboard', label: t('nav.leaderboard'), show: true },
-    { to: '/notifications', label: t('nav.notifications'), show: true },
+    { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: null },
+    { to: '/courses', label: t('nav.courses'), show: true, icon: null },
+    { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: null },
+    { to: '/ai-coach', label: t('nav.masar'), show: true, icon: 'masar' },
+    { to: '/careers', label: t('nav.careers'), show: true, icon: null },
+    { to: '/certificates', label: t('nav.certificates'), show: true, icon: null },
+    { to: '/leaderboard', label: t('nav.leaderboard'), show: true, icon: null },
+    { to: '/notifications', label: t('nav.notifications'), show: true, icon: null },
   ];
 
   const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;
@@ -100,12 +102,15 @@ export function Navbar() {
               key={link.to}
               to={link.to}
               role="menuitem"
-              className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 ${
+              className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 flex items-center gap-1.5 ${
                 isActive(link.to)
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
+              {link.icon === 'masar' && (
+                <MasarIconCompact size={16} className="text-current" />
+              )}
               {link.label}
               {isActive(link.to) && (
                 <motion.span
@@ -149,9 +154,12 @@ export function Navbar() {
             <div className="w-20 h-8" />
           ) : isAuthenticated ? (
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground font-medium">
+              <Link
+                to="/profile"
+                className="text-sm text-muted-foreground hover:text-foreground font-medium transition-colors"
+              >
                 {user?.first_name || user?.email}
-              </span>
+              </Link>
               <Button variant="outline" size="sm" onClick={handleLogout} className="h-8 text-xs rounded-lg border-border/60">
                 {t("nav.logout")}
               </Button>
@@ -223,26 +231,39 @@ export function Navbar() {
                   key={link.to}
                   to={link.to}
                   role="menuitem"
-                  className={`block py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  className={`flex items-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive(link.to)
                       ? 'text-primary bg-primary/[0.06]'
                       : 'text-foreground hover:text-primary hover:bg-accent/40'
                   }`}
                   onClick={() => setMenuOpen(false)}
                 >
+                  {link.icon === 'masar' && (
+                    <MasarIconCompact size={16} className="text-current" />
+                  )}
                   {link.label}
                 </Link>
               ))}
 
               <div className="pt-4 mt-4 border-t border-border/60 space-y-1">
                 {isAuthenticated ? (
-                  <button
-                    role="menuitem"
-                    className="block w-full text-left py-3 px-4 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/8 transition-colors"
-                    onClick={() => { handleLogout(); setMenuOpen(false); }}
-                  >
-                    Logout
-                  </button>
+                  <>
+                    <Link
+                      to="/profile"
+                      role="menuitem"
+                      className="block py-3 px-4 rounded-xl text-sm font-medium text-foreground hover:text-primary hover:bg-accent/40 transition-colors"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {t('nav.profile')}
+                    </Link>
+                    <button
+                      role="menuitem"
+                      className="block w-full text-left py-3 px-4 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/8 transition-colors"
+                      onClick={() => { handleLogout(); setMenuOpen(false); }}
+                    >
+                      {t('nav.logout')}
+                    </button>
+                  </>
                 ) : (
                   <>
                     <Link

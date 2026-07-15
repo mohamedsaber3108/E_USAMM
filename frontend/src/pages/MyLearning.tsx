@@ -4,6 +4,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
+import StreakWidget from '@/components/StreakWidget';
+import MasarSuggestions from '@/components/MasarSuggestions';
+import QuickActions from '@/components/QuickActions';
+import SEO from '@/components/SEO';
 
 export default function MyLearning() {
   const { t } = useTranslation();
@@ -36,6 +40,11 @@ export default function MyLearning() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <SEO
+        title={t('myLearning.pageTitle')}
+        description={t('myLearning.pageDescription')}
+        url="/my-learning"
+      />
       {/* Welcome */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">
@@ -44,29 +53,45 @@ export default function MyLearning() {
         <p className="text-gray-600 dark:text-gray-300 mt-1">{t('myLearning.trackProgress')}</p>
       </div>
 
-      {/* Stats */}
-      {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {[
-            { label: t('myLearning.enrolled'), value: stats.total_enrollments, icon: '📚' },
-            { label: t('myLearning.active'), value: stats.active_courses, icon: '🔥' },
-            { label: t('myLearning.completed'), value: stats.completed_courses, icon: '✅' },
-            { label: t('myLearning.totalPoints'), value: stats.total_points_earned, icon: '🏆' },
-          ].map((s, i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
-              <div className="text-2xl mb-1">{s.icon}</div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white dark:text-white">{s.value}</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{s.label}</div>
-            </div>
-          ))}
+      {/* Streak + Stats Row */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div className="col-span-1">
+          <StreakWidget />
         </div>
-      )}
+        {stats && (
+          <>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+              <div className="text-2xl mb-1">📚</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total_enrollments}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">{t('myLearning.enrolled')}</div>
+            </div>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+              <div className="text-2xl mb-1">▶️</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.active_courses}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">{t('myLearning.active')}</div>
+            </div>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+              <div className="text-2xl mb-1">✅</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.completed_courses}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">{t('myLearning.completed')}</div>
+            </div>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+              <div className="text-2xl mb-1">🏆</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total_points_earned}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">{t('myLearning.totalPoints')}</div>
+            </div>
+          </>
+        )}
+      </div>
 
-      {/* Quick actions */}
-      <div className="flex gap-3 mb-8">
-        <Link to="/courses">
-          <Button variant="outline">{t('myLearning.browseCourses')}</Button>
-        </Link>
+      {/* Quick Actions */}
+      <div className="mb-6">
+        <QuickActions />
+      </div>
+
+      {/* Masar Suggestions */}
+      <div className="mb-8">
+        <MasarSuggestions />
       </div>
 
       {/* Enrollments */}

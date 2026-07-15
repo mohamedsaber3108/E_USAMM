@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
+import SEO from '@/components/SEO';
 
 const thumbnailGradients = [
   'from-teal-600 to-teal-800',
@@ -272,6 +273,11 @@ export default function CourseCatalog() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-20">
+      <SEO
+        title={t('courses.title')}
+        description={t('courses.subtitle')}
+        url="/courses"
+      />
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}

@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Sum
 
-from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge
+from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak
 from .serializers import (
     BadgeSerializer,
     BadgeListSerializer,
@@ -20,6 +20,7 @@ from .serializers import (
     ChallengeListSerializer,
     UserChallengeSerializer,
     UserChallengeCreateSerializer,
+    DailyStreakSerializer,
 )
 
 
@@ -277,3 +278,14 @@ class UserChallengeViewSet(viewsets.ModelViewSet):
         completed = self.get_queryset().filter(status="completed")
         serializer = self.get_serializer(completed, many=True)
         return Response(serializer.data)
+
+
+class DailyStreakView(generics.RetrieveAPIView):
+    """Get user's daily streak"""
+
+    serializer_class = DailyStreakSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        streak, _ = DailyStreak.objects.get_or_create(user=self.request.user)
+        return streak

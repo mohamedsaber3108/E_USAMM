@@ -355,7 +355,16 @@ export const gamificationApi = {
     if (domainId) params.domain = domainId.toString();
     return client.get<LeaderboardResponse>('/gamification/leaderboard/', { params });
   },
+
+  fetchStreak: () =>
+    client.get<DailyStreak>('/gamification/streak/'),
 };
+
+export interface DailyStreak {
+  current_streak: number;
+  longest_streak: number;
+  last_activity_date: string | null;
+}
 
 export const domainsApi = {
   fetchAll: () => client.get<Domain[]>('/domains/'),
@@ -491,7 +500,21 @@ export const aiCoachApi = {
 
   evaluateSubmission: (data: SubmissionEvaluationRequest) =>
     client.post<SubmissionEvaluationResponse>('/ai-coach/evaluate/', data),
+
+  getSuggestions: () =>
+    client.get<CourseSuggestion[]>('/ai-coach/suggestions/'),
 };
+
+export interface CourseSuggestion {
+  id: number;
+  title: string;
+  title_ar: string;
+  slug: string;
+  category: string;
+  thumbnail: string | null;
+  reason: string;
+  reason_ar: string;
+}
 
 // Assessment Analysis types
 export interface AssessmentAnalysisResponse {
@@ -641,4 +664,58 @@ export const certificatesApi = {
 
   verify: (verificationCode: string) =>
     client.get<CertificateVerification>(`/certificates/verify/${verificationCode}/`),
+};
+
+// Marketing types
+export interface BrandAsset {
+  id: number;
+  name: string;
+  asset_type: 'logo' | 'favicon' | 'og_image' | 'apple_touch_icon';
+  file_url: string;
+  is_active: boolean;
+}
+
+export interface LandingContent {
+  id: number;
+  section: string;
+  content_en: string;
+  content_ar: string;
+  is_active: boolean;
+}
+
+export interface Testimonial {
+  id: number;
+  name: string;
+  name_ar: string;
+  role: string;
+  role_ar: string;
+  quote: string;
+  quote_ar: string;
+  avatar_url: string;
+  is_featured: boolean;
+  order: number;
+}
+
+export interface WelcomeMessage {
+  message: string;
+  message_ar: string;
+  category: string;
+  display_frequency: number;
+}
+
+export const marketingApi = {
+  fetchBrandAssets: () =>
+    client.get<Record<string, BrandAsset>>('/marketing/brand-assets/'),
+
+  fetchLandingContent: () =>
+    client.get<Record<string, LandingContent>>('/marketing/landing-content/'),
+
+  fetchTestimonials: () =>
+    client.get<Testimonial[]>('/marketing/testimonials/'),
+
+  fetchFeaturedTestimonials: () =>
+    client.get<Testimonial[]>('/marketing/testimonials/featured/'),
+
+  fetchWelcomeMessage: () =>
+    client.get<WelcomeMessage>('/marketing/welcome-message/'),
 };

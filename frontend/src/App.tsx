@@ -13,6 +13,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
+import WelcomeAssistant from "@/components/WelcomeAssistant";
 import client from "@/api/client";
 
 // Lazy load pages for better performance
@@ -32,8 +33,11 @@ const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
 const MyCareerPath = lazy(() => import("./pages/MyCareerPath"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Badges = lazy(() => import("./pages/Badges"));
+const Certificates = lazy(() => import("./pages/Certificates"));
+const CertificateVerify = lazy(() => import("./pages/CertificateVerify"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const AICoach = lazy(() => import("./pages/AICoach"));
+const Profile = lazy(() => import("./pages/Profile"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 
@@ -106,8 +110,11 @@ function AppContent() {
             <Route path="/my-path" element={<MyCareerPath />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
             <Route path="/badges" element={<Badges />} />
+            <Route path="/certificates" element={<Certificates />} />
+            <Route path="/certificates/verify/:certificate_id" element={<CertificateVerify />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/ai-coach" element={<AICoach />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -124,6 +131,9 @@ function AppContent() {
           onClose={handleCloseWelcome}
         />
       )}
+      
+      {/* Welcome Assistant Widget */}
+      <WelcomeAssistant />
     </>
   );
 }

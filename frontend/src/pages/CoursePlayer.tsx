@@ -8,6 +8,7 @@ import Confetti from 'react-confetti';
 import CodeSandbox from '@/components/CodeSandbox';
 import AIWorkspace from '@/components/AIWorkspace';
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
@@ -137,6 +138,11 @@ export default function CoursePlayer() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">
+      <SEO
+        title={content.title}
+        description={t('player.playingCourse', { title: content.title })}
+        url={`/player/${slug}`}
+      />
       {/* Top bar */}
       <div className="bg-white dark:bg-gray-800 border-b sticky top-16 z-40">
         <div className="container mx-auto px-4 py-3">

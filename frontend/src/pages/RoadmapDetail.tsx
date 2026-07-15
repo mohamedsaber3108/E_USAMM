@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { careersApi, Roadmap, Stage, Milestone } from '@/api';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import SEO from '@/components/SEO';
 
 const difficultyColors: Record<string, string> = {
   beginner: 'bg-green-100 text-green-800 border-green-200',
@@ -153,6 +154,11 @@ export default function RoadmapDetail() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <SEO
+        title={`${roadmap.title} Career Path`}
+        description={roadmap.description}
+        url={`/careers/${slug}`}
+      />
       {/* Header */}
       <div className="mb-8">
         <Link to="/careers" className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-200 mb-2 inline-block">

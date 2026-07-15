@@ -10,6 +10,7 @@
     "masar": "Masar",
     "aiCoach": "Masar",
     "careers": "Career Paths",
+    "certificates": "Certificates",
     "leaderboard": "Leaderboard",
     "notifications": "Notifications",
     "profile": "Profile",
@@ -184,6 +185,10 @@
     "loginFailed": "Login failed. Check your credentials.",
     "registrationFailed": "Registration failed.",
     "passwordsMismatch": "Passwords do not match."
+  },
+  "masar": {
+    "tagline": "Your AI Learning Companion",
+    "name": "Masar"
   },
   "aiCoach": {
     "title": "AI Learning Coach",
@@ -363,5 +368,83 @@
     "links": "Quick Links",
     "contact": "Contact",
     "rights": "All rights reserved"
+  },
+  "profile": {
+    "subtitle": "Manage your account and preferences",
+    "editProfile": "Edit Profile",
+    "progressToNext": "Progress to next level",
+    "remaining": "remaining",
+    "personalInfo": "Personal Information",
+    "security": "Security",
+    "password": "Password",
+    "changePassword": "Change Password",
+    "connectedAccounts": "Connected Accounts",
+    "notConnected": "Not connected",
+    "connect": "Connect",
+    "achievements": "Achievements",
+    "recentBadges": "Recent Badges",
+    "viewAllBadges": "View All Badges",
+    "certificates": "Certificates",
+    "noCertificates": "No certificates yet",
+    "completeCourses": "Complete courses to earn certificates",
+    "downloading": "Downloading certificate...",
+    "download": "Download",
+    "preferences": "Preferences",
+    "language": "Language",
+    "darkMode": "Dark Mode",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "emailNotifications": "Email Notifications",
+    "emailNotificationsDesc": "Receive updates about your progress",
+    "preferencesSaved": "Preferences saved",
+    "preferencesError": "Failed to save preferences",
+    "verified": "Verified"
+  },
+  "streak": {
+    "days": "days",
+    "longest": "Longest"
+  },
+  "suggestions": {
+    "title": "Masar's Picks for You"
+  },
+  "quickActions": {
+    "title": "Quick Actions",
+    "browseCourses": "Browse Courses",
+    "askMasar": "Ask Masar",
+    "careerPaths": "Career Paths",
+    "retakeQuiz": "Retake Quiz"
+  },
+  "certificates": {
+    "pageTitle": "My Certificates",
+    "title": "Certificates",
+    "subtitle": "Your earned certificates and achievements",
+    "filterByCourse": "Filter by course",
+    "allCourses": "All Courses",
+    "noCertificates": "No certificates yet",
+    "completeCourse": "Complete courses to earn certificates",
+    "browseCourses": "Browse Courses",
+    "download": "Download",
+    "downloadSuccess": "Certificate downloaded successfully",
+    "downloadError": "Failed to download certificate",
+    "shareText": "I earned a certificate for {{course}}!",
+    "linkCopied": "Link copied to clipboard",
+    "score": "Score",
+    "certificate": "Certificate",
+    "verifying": "Verifying certificate...",
+    "verifyTitle": "Certificate Verification",
+    "validCertificate": "Valid Certificate",
+    "invalidTitle": "Invalid Certificate",
+    "invalidMessage": "This certificate could not be verified. It may have been revoked or the link is incorrect.",
+    "contactSupport": "If you believe this is an error, please contact support.",
+    "certificateOfCompletion": "Certificate of Completion",
+    "thisCertifies": "This is to certify that",
+    "recipient": "Recipient",
+    "hasCompleted": "has successfully completed the course",
+    "issuedDate": "Issued",
+    "timeSpent": "Time Spent",
+    "xpEarned": "XP Earned",
+    "verifiedOn": "Verified on",
+    "issuedTo": "Issued to",
+    "courseId": "Course ID"
   }
 }

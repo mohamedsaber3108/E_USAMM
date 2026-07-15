@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { careersApi, CareerGoal } from '@/api';
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 
 const difficultyColors: Record<string, string> = {
   beginner: 'bg-green-100 text-green-800 border-green-200',
@@ -106,6 +107,11 @@ export default function CareerPaths() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <SEO
+        title="Career Paths"
+        description="Explore career opportunities and find your path to success. Discover roles in tech, business, marketing, and more with personalized learning roadmaps."
+        url="/careers"
+      />
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>Career Paths</h1>

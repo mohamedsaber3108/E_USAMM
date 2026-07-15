@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { badgesApi, Badge, UserBadge, BadgeWithStatus } from '@/api';
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge as UIBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -234,6 +235,11 @@ export default function Badges() {
   
   return (
     <div className="container mx-auto px-4 py-8">
+      <SEO
+        title="My Badges"
+        description="Track your achievements and unlock new badges as you progress through your learning journey."
+        url="/badges"
+      />
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>🏆 Achievements</h1>

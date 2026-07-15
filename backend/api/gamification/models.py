@@ -186,3 +186,50 @@ class UserChallenge(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.challenge.title} ({self.progress}/{self.challenge.target_count})"
+
+
+class DailyStreak(models.Model):
+    """User's daily learning streak"""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="daily_streak"
+    )
+    current_streak = models.PositiveIntegerField(default=0)
+    longest_streak = models.PositiveIntegerField(default=0)
+    last_activity_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Daily Streak"
+        verbose_name_plural = "Daily Streaks"
+
+    def __str__(self):
+        return f"{self.user.email} - {self.current_streak} day streak"
+
+    def update_streak(self, activity_date=None):
+        """Update streak based on activity date"""
+        from django.utils import timezone
+
+        if activity_date is None:
+            activity_date = timezone.now().date()
+
+        if self.last_activity_date is None:
+            # First activity
+            self.current_streak = 1
+        elif activity_date == self.last_activity_date:
+            # Same day, no change
+            return False
+        elif activity_date == self.last_activity_date + timezone.timedelta(days=1):
+            # Consecutive day
+            self.current_streak += 1
+        else:
+            # Streak broken
+            self.current_streak = 1
+
+        self.last_activity_date = activity_date
+
+        # Update longest streak
+        if self.current_streak > self.longest_streak:
+            self.longest_streak = self.current_streak
+
+        self.save()
+        return True

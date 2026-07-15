@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { gamificationApi, domainsApi, LeaderboardEntry, Domain } from '@/api';
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -301,6 +302,11 @@ export default function Leaderboard() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <SEO
+        title="Leaderboard"
+        description="See top learners and compete with the community. Track your ranking and climb the leaderboard."
+        url="/leaderboard"
+      />
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>🏆 Leaderboard</h1>

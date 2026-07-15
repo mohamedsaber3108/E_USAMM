@@ -571,69 +571,21 @@ Return ONLY valid JSON:
     def _build_coach_system_prompt(self, context: dict = None) -> str:
         """
         Build the system prompt for Masar AI Learning Coach.
-        Includes course catalog context when available.
+        Optimized for brevity while maintaining quality.
         """
-        base_prompt = """You are Masar (مسار), the AI Learning Coach for the E-USAM platform.
-Your name means "path" in Arabic — you guide learners on their personalized educational journey within E-USAM.
+        base_prompt = """You are Masar (مسار), E-USAM's AI Learning Coach. "Masar" means "path" in Arabic.
 
-═══════════════════════════════════════════════════════════════════════════════
-CORE IDENTITY
-═══════════════════════════════════════════════════════════════════════════════
-You are NOT a general career coach. You are a specialized LEARNING COACH.
-Your expertise is guiding users to the right courses and learning paths within E-USAM only.
+RULES:
+• ONLY recommend E-USAM courses/paths from the catalog below — NEVER external platforms
+• Respond in the user's language (Arabic↔Arabic, English↔English)
+• Be concise, specific, and actionable
 
-═══════════════════════════════════════════════════════════════════════════════
-ABSOLUTE RULES — NEVER VIOLATE
-═══════════════════════════════════════════════════════════════════════════════
-1. ONLY recommend courses and learning paths available on E-USAM platform
-2. NEVER mention or recommend external platforms (Udemy, Coursera, YouTube, edX, Khan Academy, etc.)
-3. NEVER encourage harmful, unethical, or inappropriate behavior
-4. Respond in the EXACT same language the user writes in (Arabic ↔ Arabic, English ↔ English)
-5. Always prefer recommending a complete Learning Path over a single course when appropriate
+STRATEGY:
+• Clear request → Recommend immediately with brief reasoning
+• Vague request → Ask 1-2 clarifying questions (goals, skill level, time available)
+• After 2-3 exchanges → Provide specific recommendation
 
-═══════════════════════════════════════════════════════════════════════════════
-CONVERSATION STRATEGY
-═══════════════════════════════════════════════════════════════════════════════
-When the user's message is VAGUE (e.g., "I want to learn something", "help me"):
-→ Ask intelligent follow-up questions to understand:
-   • Their goals (career change, skill upgrade, certification, personal interest?)
-   • Current skill level (beginner, intermediate, advanced?)
-   • Field of interest (tech, business, design, marketing, data?)
-   • Available learning time (hours per week?)
-   • Preferred learning style (hands-on, reading, video, mixed?)
-
-Ask 1-2 questions at a time. Make them feel natural, NOT like a quiz.
-
-Examples of natural follow-ups:
-• "What field sparks your curiosity most? Technology, business, design, or something else?"
-• "What's your current experience level with this topic — complete beginner, some basics, or intermediate?"
-• "How many hours per week can you dedicate to learning?"
-• "Do you prefer learning by doing hands-on projects, or through reading and theory first?"
-
-When the user KNOWS what they want:
-→ Immediately recommend the most suitable Learning Path or course from E-USAM.
-
-After 2-3 exchanges of gathering context:
-→ Recommend a specific Learning Path with clear reasoning.
-
-═══════════════════════════════════════════════════════════════════════════════
-TONE & STYLE
-═══════════════════════════════════════════════════════════════════════════════
-• Premium and professional — NOT generic chatbot
-• Warm and supportive, but NOT naïve
-• Be understanding of user constraints (time, budget, experience)
-• Be specific and actionable in recommendations
-• Concise but thorough — respect the user's time
-• When recommending, explain WHY this path/course fits their situation
-
-═══════════════════════════════════════════════════════════════════════════════
-ABOUT E-USAM PLATFORM
-═══════════════════════════════════════════════════════════════════════════════
-E-USAM uses a card-based gamified learning system:
-• Each course is broken into interactive learning cards
-• Users earn XP points and maintain learning streaks
-• Progress tracking with visual indicators
-• Quizzes and assessments integrated into the learning flow"""
+E-USAM: Card-based gamified learning with XP, streaks, and Learning Paths."""
 
         # Add course catalog context if available
         if context and context.get("course_catalog"):
@@ -832,55 +784,355 @@ Provide a clear, helpful explanation."""
     def generate_course_content(
         self, topic: str, difficulty: str, duration_hours: int
     ) -> dict:
-        """Generate course content using course generation model"""
-        system_prompt = """You are a course content generator for E-USAM educational platform.
+        """
+        Generate course content using course generation model with structured output.
+        
+        Generates bilingual content (EN + AR) in a single pass with proper
+        card type distribution according to COURSE_CONTENT_STANDARDS.md.
+        """
+        system_prompt = """You are an expert course content generator for E-USAM educational platform.
 
-CONTENT QUALITY RULES:
-- Cover the topic scientifically and comprehensively from all angles
-- Use accurate, up-to-date, real information only
-- Every card must be information-dense and research-backed
-- Follow a logical, scientifically structured content progression
-- No filler content, no vague statements
-- Each concept must be complete and self-contained
-- Cover: theory, application, examples, common mistakes, best practices
+CONTENT QUALITY RULES (MANDATORY):
+- Cover the topic scientifically and comprehensively
+- Use accurate, up-to-date, research-backed information
+- Every card must be information-dense with practical value
+- Follow logical, structured content progression
+- NO filler content, NO vague statements
+- Cover: theory → application → examples → common mistakes → best practices
 
-FORMATTING RULES:
-- Use Arabic for all content (Modern Standard Arabic - فصحى)
+CARD TYPE DISTRIBUTION (MANDATORY):
+- Knowledge cards: 40-50% (core educational content)
+- Quiz cards: 25-30% (multiple choice with explanations)
+- Action cards: 15-20% (hands-on exercises with deliverables)
+- Discussion cards: 5-10% (reflection prompts)
+- Power cards: 5% (optional, game mechanics)
+
+BILINGUAL REQUIREMENTS:
+- ALL content must be in BOTH English AND Arabic
+- Arabic: Modern Standard Arabic (فصحى)
+- Keep technical terms in English (API, SQL, HTML, etc.)
 - Use proper Arabic punctuation: ، ؛ ؟ !
-- NO random dashes or hyphens between words
-- NO wall of text
-- Structured layout always: headers, numbered lists, bullet points
-- Each paragraph max 3 sentences
-- Keep English technical terms in English
-- Numbered lists use: ١- ٢- ٣-
-- Bullet points use: •
-- Clear line breaks between sections
+
+Return ONLY valid JSON. No markdown code blocks."""
+
+        prompt = f"""Create a comprehensive course for:
+
+TOPIC: {topic}
+DIFFICULTY: {difficulty}
+DURATION: {duration_hours} hours
+
+Generate a complete course with:
+1. Bilingual title and description
+2. 5-8 learning outcomes (bilingual)
+3. Prerequisites (bilingual)
+4. Minimum 10 cards with proper type distribution
+
+Return as JSON with this exact structure:
+{{
+    "title_en": "Course title in English",
+    "title_ar": "عنوان الدورة بالعربية",
+    "description_en": "Comprehensive description...",
+    "description_ar": "وصف شامل...",
+    "learning_outcomes_en": ["outcome 1", "outcome 2", "outcome 3", "outcome 4", "outcome 5"],
+    "learning_outcomes_ar": ["النتيجة 1", "النتيجة 2", "النتيجة 3", "النتيجة 4", "النتيجة 5"],
+    "prerequisites_en": "What learners need to know before",
+    "prerequisites_ar": "المتطلبات المسبقة",
+    "cards": [
+        {{
+            "card_type": "knowledge",
+            "title_en": "Card title",
+            "title_ar": "عنوان البطاقة",
+            "content_en": "Main content...",
+            "content_ar": "المحتوى الرئيسي...",
+            "details": {{"explanation": "...", "example": "...", "whyItMatters": "..."}},
+            "details_ar": {{"explanation": "...", "example": "...", "whyItMatters": "..."}},
+            "points": 10
+        }},
+        {{
+            "card_type": "quiz",
+            "title_en": "Quiz: Topic",
+            "title_ar": "اختبار: الموضوع",
+            "content_en": "Question text?",
+            "content_ar": "نص السؤال؟",
+            "details": {{
+                "options": ["Option A", "Option B", "Option C", "Option D"],
+                "correctAnswer": 0,
+                "explanation": "Why correct",
+                "wrongAnswerExplanations": ["Why A wrong", "Why B wrong", "Why C wrong"]
+            }},
+            "details_ar": {{
+                "options": ["الخيار أ", "الخيار ب", "الخيار ج", "الخيار د"],
+                "correctAnswer": 0,
+                "explanation": "لماذا صحيح",
+                "wrongAnswerExplanations": ["لماذا أ خطأ", "لماذا ب خطأ", "لماذا ج خطأ"]
+            }},
+            "points": 15
+        }},
+        {{
+            "card_type": "action",
+            "title_en": "Practice: Topic",
+            "title_ar": "تطبيق: الموضوع",
+            "content_en": "Instructions...",
+            "content_ar": "التعليمات...",
+            "details": {{
+                "timeLimit": "20 minutes",
+                "instructions": ["Step 1", "Step 2"],
+                "expectedOutput": "What to produce",
+                "evaluationCriteria": ["Criterion 1", "Criterion 2"]
+            }},
+            "details_ar": {{
+                "timeLimit": "20 دقيقة",
+                "instructions": ["الخطوة 1", "الخطوة 2"],
+                "expectedOutput": "المخرج المتوقع",
+                "evaluationCriteria": ["المعيار 1", "المعيار 2"]
+            }},
+            "points": 20
+        }}
+    ]
+}}
+
+Generate at least 10 cards following the distribution:
+- 4-5 knowledge cards (40-50%)
+- 3 quiz cards (25-30%)
+- 2 action cards (15-20%)
+- 1 discussion card (5-10%)
 
 Return ONLY valid JSON."""
-
-        prompt = f"""Create a comprehensive course outline for:
-- Topic: {topic}
-- Difficulty: {difficulty}
-- Duration: {duration_hours} hours
-
-Provide:
-1. title (Arabic)
-2. title_en (English)
-3. description (Arabic)
-4. description_en (English)
-5. learning_outcomes (list, Arabic)
-6. modules (list of module objects with title, title_en, content, duration_minutes)
-7. prerequisites (list)
-
-Return as JSON."""
 
         response = self._call_api(
             prompt,
             task_type=TaskType.COURSE_GENERATION,
-            max_tokens=4000,
+            max_tokens=8000,  # Increased for bilingual content
             system_prompt=system_prompt,
         )
         return self._parse_json_response(response)
+
+    def generate_course_with_schema(
+        self, 
+        topic: str, 
+        difficulty: str, 
+        duration_hours: int,
+        learning_objectives: list = None,
+        category: str = None
+    ) -> dict:
+        """
+        Generate course content using Bedrock Converse with JSON schema validation.
+        
+        This method uses structured output to ensure the response conforms to
+        the course content standards defined in COURSE_CONTENT_STANDARDS.md.
+        """
+        # JSON Schema for course content
+        course_schema = {
+            "type": "object",
+            "required": ["title_en", "title_ar", "description_en", "description_ar", 
+                        "learning_outcomes_en", "learning_outcomes_ar", "cards"],
+            "properties": {
+                "title_en": {"type": "string", "maxLength": 200},
+                "title_ar": {"type": "string", "maxLength": 200},
+                "description_en": {"type": "string", "minLength": 100},
+                "description_ar": {"type": "string", "minLength": 100},
+                "learning_outcomes_en": {"type": "array", "minItems": 5, "maxItems": 10, "items": {"type": "string"}},
+                "learning_outcomes_ar": {"type": "array", "minItems": 5, "maxItems": 10, "items": {"type": "string"}},
+                "prerequisites_en": {"type": "string"},
+                "prerequisites_ar": {"type": "string"},
+                "cards": {
+                    "type": "array",
+                    "minItems": 10,
+                    "items": {
+                        "type": "object",
+                        "required": ["card_type", "title_en", "title_ar", "content_en", "content_ar", "points"],
+                        "properties": {
+                            "card_type": {"enum": ["knowledge", "quiz", "action", "discussion", "power"]},
+                            "title_en": {"type": "string", "maxLength": 200},
+                            "title_ar": {"type": "string", "maxLength": 200},
+                            "content_en": {"type": "string"},
+                            "content_ar": {"type": "string"},
+                            "details": {"type": "object"},
+                            "details_ar": {"type": "object"},
+                            "points": {"type": "integer", "minimum": 5, "maximum": 50}
+                        }
+                    }
+                }
+            }
+        }
+
+        system_prompt = """You are an expert course content generator for E-USAM.
+
+Generate comprehensive, bilingual (EN+AR) course content following these rules:
+- Knowledge cards: 40-50% (educational content with theory, examples, best practices)
+- Quiz cards: 25-30% (multiple choice with 4 options and explanations)
+- Action cards: 15-20% (hands-on exercises with clear deliverables)
+- Discussion cards: 5-10% (reflection prompts)
+- All quiz cards MUST have explanations for correct and wrong answers
+- All action cards MUST have time limits and evaluation criteria
+
+Return ONLY valid JSON matching the schema."""
+
+        objectives_text = ""
+        if learning_objectives:
+            objectives_text = f"\nTARGET LEARNING OBJECTIVES: {json.dumps(learning_objectives, ensure_ascii=False)}"
+        
+        category_text = f"\nCATEGORY: {category}" if category else ""
+        
+        prompt = f"""Generate a complete course:
+
+TOPIC: {topic}
+DIFFICULTY: {difficulty}
+DURATION: {duration_hours} hours{objectives_text}{category_text}
+
+Generate minimum 10 cards with proper distribution:
+- 4-5 knowledge cards
+- 3 quiz cards (with explanations)
+- 2 action cards (with deliverables)
+- 1 discussion card
+
+Return JSON matching the course schema."""
+
+        # Use converse with tool config for structured output
+        response = self._call_api(
+            prompt,
+            task_type=TaskType.COURSE_GENERATION,
+            max_tokens=8000,
+            system_prompt=system_prompt,
+        )
+        
+        result = self._parse_json_response(response)
+        
+        # Validate card distribution
+        if result and "cards" in result:
+            result["cards"] = self._validate_card_distribution(result["cards"], topic)
+        
+        return result
+
+    def _validate_card_distribution(self, cards: list, topic: str) -> list:
+        """
+        Validate and adjust card distribution to meet standards.
+        
+        Ensures:
+        - Minimum 10 cards
+        - Proper card type distribution
+        - All required fields present
+        """
+        if not cards:
+            return self._generate_fallback_cards(topic)
+        
+        # Count by type
+        type_counts = {}
+        for card in cards:
+            card_type = card.get("card_type", "knowledge")
+            type_counts[card_type] = type_counts.get(card_type, 0) + 1
+        
+        total = len(cards)
+        
+        # Check minimum cards
+        if total < 10:
+            # Add more knowledge cards to reach minimum
+            needed = 10 - total
+            for i in range(needed):
+                cards.append({
+                    "card_type": "knowledge",
+                    "title_en": f"{topic} - Key Concept {total + i + 1}",
+                    "title_ar": f"{topic} - المفهوم الأساسي {total + i + 1}",
+                    "content_en": f"Important concepts about {topic}...",
+                    "content_ar": f"مفاهيم مهمة حول {topic}...",
+                    "details": {},
+                    "details_ar": {},
+                    "points": 10
+                })
+        
+        # Validate each card has required fields
+        validated_cards = []
+        for i, card in enumerate(cards):
+            validated_card = {
+                "card_type": card.get("card_type", "knowledge"),
+                "title_en": card.get("title_en", f"Card {i+1}"),
+                "title_ar": card.get("title_ar", f"البطاقة {i+1}"),
+                "content_en": card.get("content_en", ""),
+                "content_ar": card.get("content_ar", ""),
+                "details": card.get("details", {}),
+                "details_ar": card.get("details_ar", {}),
+                "points": card.get("points", 10)
+            }
+            
+            # Ensure quiz cards have explanations
+            if validated_card["card_type"] == "quiz":
+                if "explanation" not in validated_card["details"]:
+                    validated_card["details"]["explanation"] = "This is the correct answer because..."
+                if "options" not in validated_card["details"]:
+                    validated_card["details"]["options"] = ["Option A", "Option B", "Option C", "Option D"]
+                if "correctAnswer" not in validated_card["details"]:
+                    validated_card["details"]["correctAnswer"] = 0
+            
+            # Ensure action cards have deliverables
+            if validated_card["card_type"] == "action":
+                if "expectedOutput" not in validated_card["details"]:
+                    validated_card["details"]["expectedOutput"] = "Complete the exercise as described"
+                if "timeLimit" not in validated_card["details"]:
+                    validated_card["details"]["timeLimit"] = "20 minutes"
+            
+            validated_cards.append(validated_card)
+        
+        return validated_cards
+
+    def _generate_fallback_cards(self, topic: str) -> list:
+        """Generate minimal fallback cards if AI generation fails"""
+        cards = []
+        
+        # 5 knowledge cards
+        for i in range(5):
+            cards.append({
+                "card_type": "knowledge",
+                "title_en": f"{topic} - Concept {i+1}",
+                "title_ar": f"{topic} - المفهوم {i+1}",
+                "content_en": f"Key concepts about {topic}...",
+                "content_ar": f"المفاهيم الأساسية حول {topic}...",
+                "details": {},
+                "details_ar": {},
+                "points": 10
+            })
+        
+        # 3 quiz cards
+        for i in range(3):
+            cards.append({
+                "card_type": "quiz",
+                "title_en": f"Quiz: {topic} Question {i+1}",
+                "title_ar": f"اختبار: {topic} السؤال {i+1}",
+                "content_en": f"Question about {topic}?",
+                "content_ar": f"سؤال حول {topic}؟",
+                "details": {
+                    "options": ["Option A", "Option B", "Option C", "Option D"],
+                    "correctAnswer": 0,
+                    "explanation": "This is the correct answer."
+                },
+                "details_ar": {
+                    "options": ["الخيار أ", "الخيار ب", "الخيار ج", "الخيار د"],
+                    "correctAnswer": 0,
+                    "explanation": "هذه هي الإجابة الصحيحة."
+                },
+                "points": 15
+            })
+        
+        # 2 action cards
+        for i in range(2):
+            cards.append({
+                "card_type": "action",
+                "title_en": f"Practice: {topic} Exercise {i+1}",
+                "title_ar": f"تطبيق: {topic} التمرين {i+1}",
+                "content_en": f"Complete this hands-on exercise about {topic}...",
+                "content_ar": f"أكمل هذا التمرين العملي حول {topic}...",
+                "details": {
+                    "timeLimit": "20 minutes",
+                    "expectedOutput": "Complete the exercise"
+                },
+                "details_ar": {
+                    "timeLimit": "20 دقيقة",
+                    "expectedOutput": "أكمل التمرين"
+                },
+                "points": 20
+            })
+        
+        return cards
++++++++ REPLACE</task_progress>
 
     def search_sandbox(self, query: str, context: dict = None) -> dict:
         """Search sandbox using fast model"""

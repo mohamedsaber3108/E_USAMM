@@ -146,3 +146,12 @@ class UserChallengeProgressSerializer(serializers.Serializer):
 
     action_type = serializers.CharField()
     count = serializers.IntegerField(min_value=1, default=1)
+
+
+class DailyStreakSerializer(serializers.ModelSerializer):
+    """Serializer for DailyStreak model"""
+
+    class Meta:
+        model = DailyStreak
+        fields = ["current_streak", "longest_streak", "last_activity_date"]
+        read_only_fields = fields

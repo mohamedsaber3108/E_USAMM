@@ -9,6 +9,7 @@ from .views import (
     CoachChatView,
     TutorHelpView,
     SubmissionEvaluationView,
+    MasarSuggestionsView,
 )
 
 router = DefaultRouter()
@@ -26,4 +27,5 @@ urlpatterns = [
     path(
         "evaluate/", SubmissionEvaluationView.as_view(), name="ai-evaluate-submission"
     ),
+    path("suggestions/", MasarSuggestionsView.as_view(), name="ai-suggestions"),
 ]

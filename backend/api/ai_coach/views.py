@@ -127,13 +127,20 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
     def _get_ai_response(self, session, user_message, context):
         """
         Get AI response for the coach session using AIService.
-        Injects full course catalog context and user progress for intelligent recommendations.
-        Includes automatic course request detection when no suitable course exists.
+        
+        Context Injection Flow:
+        1. Fetch course catalog via ai_context (Redis cached, 5 min TTL)
+        2. Include user's enrollments and progress
+        3. Include user's active learning paths
+        4. Pass to AIService.coach_respond_with_course_detection()
+        
+        The AI receives full context to make intelligent E-USAM-only recommendations.
         """
         ai_service = get_ai_service()
         ai_context = get_ai_context_service()
         
         # Get comprehensive context for Masar (course catalog, user progress, learning paths)
+        # This is Redis cached with 5-minute TTL via ai_context service
         try:
             coach_context = ai_context.get_coach_context(session.user_id)
             # Merge with any additional context passed in
@@ -397,7 +404,14 @@ class PathRecommendationView(APIView):
 class CoachChatView(APIView):
     """
     API endpoint for direct chat with AI coach (stateless).
-    Injects full course catalog context for intelligent recommendations.
+    
+    Context Injection Flow:
+    1. Fetch course catalog via ai_context (Redis cached, 5 min TTL)
+    2. Include user's enrollments and progress
+    3. Include user's active learning paths
+    4. Pass to AIService.coach_respond_with_course_detection()
+    
+    The AI receives full context to make intelligent E-USAM-only recommendations.
     Includes automatic course request detection when no suitable course exists.
     """
 
@@ -418,6 +432,7 @@ class CoachChatView(APIView):
         ai_context = get_ai_context_service()
         
         # Get comprehensive context for Masar (course catalog, user progress, learning paths)
+        # This is Redis cached with 5-minute TTL via ai_context service
         try:
             coach_context = ai_context.get_coach_context(request.user.id)
             # Merge with any additional context passed in
@@ -487,5 +502,67 @@ class SubmissionEvaluationView(APIView):
 
         ai_service = get_ai_service()
         result = ai_service.evaluate_submission(instructions, submission, rubric)
+
+        return Response(result)
+
+
+class MasarSuggestionsView(APIView):
+    """Get personalized course suggestions from Masar AI"""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        """Get 3 recommended courses based on user's progress"""
+        from api.courses.models import Course, Enrollment
+        from django.db.models import Count
+
+        user = request.user
+
+        # Get user's enrolled course categories
+        enrolled_categories = (
+            Enrollment.objects.filter(user=user)
+            .values_list("course__category", flat=True)
+            .distinct()
+        )
+
+        # Get courses user hasn't enrolled in
+        enrolled_ids = Enrollment.objects.filter(user=user).values_list(
+            "course_id", flat=True
+        )
+
+        # Find popular courses in similar categories
+        suggestions = (
+            Course.objects.filter(
+                status="published", category__in=enrolled_categories
+            )
+            .exclude(id__in=enrolled_ids)
+            .annotate(enrollment_count=Count("enrollments"))
+            .order_by("-enrollment_count")[:3]
+        )
+
+        # If not enough, add other popular courses
+        if suggestions.count() < 3:
+            other_courses = (
+                Course.objects.filter(status="published")
+                .exclude(id__in=enrolled_ids)
+                .exclude(id__in=[s.id for s in suggestions])
+                .annotate(enrollment_count=Count("enrollments"))
+                .order_by("-enrollment_count")[: 3 - suggestions.count()]
+            )
+            suggestions = list(suggestions) + list(other_courses)
+
+        result = [
+            {
+                "id": course.id,
+                "title": course.title,
+                "title_ar": course.title_ar,
+                "slug": course.slug,
+                "category": course.category,
+                "thumbnail": course.thumbnail,
+                "reason": "Popular in your learning areas",
+                "reason_ar": "شائع في مجالات تعلمك",
+            }
+            for course in suggestions
+        ]
 
         return Response(result)

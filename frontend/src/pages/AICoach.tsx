@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import { aiCoachApi, ChatMessage } from '@/api';
+import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { MasarIconLarge, MasarIconCompact, MasarIcon } from '@/components/MasarIcon';
 
 function formatTime(timestamp: string): string {
   const date = new Date(timestamp);
@@ -22,8 +24,8 @@ function formatTime(timestamp: string): string {
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2 mb-4">
-      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-        م
+      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shrink-0">
+        <MasarIcon size={16} className="text-white" />
       </div>
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
         <div className="flex gap-1.5">
@@ -41,12 +43,12 @@ function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; o
 
   return (
     <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
         isUser
-          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white'
-          : 'bg-gradient-to-br from-teal-500 to-cyan-600 text-white'
+          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-bold'
+          : 'bg-gradient-to-br from-teal-500 to-cyan-600'
       }`}>
-        {isUser ? 'U' : 'م'}
+        {isUser ? 'U' : <MasarIcon size={16} className="text-white" />}
       </div>
       <div className={`group relative max-w-[75%] ${isUser ? 'items-end' : 'items-start'}`}>
         <div
@@ -95,7 +97,7 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
   return (
     <div className="flex flex-col items-center justify-center h-full text-center px-4 py-12">
       <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-teal-200">
-        <span className="text-3xl">🤖</span>
+        <MasarIconLarge size={40} className="text-white" />
       </div>
       <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('aiCoach.emptyTitle')}</h3>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed">
@@ -199,11 +201,16 @@ export default function AICoach() {
 
   return (
     <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10">
+      <SEO
+        title={t('aiCoach.pageTitle')}
+        description={t('aiCoach.pageDescription')}
+        url="/ai-coach"
+      />
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-md shadow-teal-100">
-            <span className="text-xl">🤖</span>
+            <MasarIconCompact size={22} className="text-white" />
           </div>
           <div>
             <h1 className="text-lg font-bold text-gray-900 dark:text-white">{t('aiCoach.title')}</h1>

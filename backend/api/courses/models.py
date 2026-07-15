@@ -997,6 +997,23 @@ class CourseRequest(TimeStampedModel):
         _("Admin Notes"), blank=True,
         help_text="Internal notes for admins"
     )
+    
+    # Quality Score (populated after generation)
+    quality_score = models.JSONField(
+        _("Quality Score"), default=dict, blank=True,
+        help_text="Quality assessment score with breakdown"
+    )
+    
+    # Generation Progress Tracking
+    generation_progress = models.PositiveIntegerField(
+        _("Generation Progress"), default=0,
+        help_text="Progress percentage (0-100)"
+    )
+    generation_status = models.CharField(
+        _("Generation Status"), max_length=50, blank=True,
+        help_text="Current generation step description"
+    )
+    
     auto_approved = models.BooleanField(
         _("Auto Approved"), default=False,
         help_text="Was this automatically approved based on demand?"

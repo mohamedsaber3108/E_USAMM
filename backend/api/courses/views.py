@@ -1,5 +1,5 @@
 from rest_framework import viewsets, status, generics, filters
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import (
     IsAuthenticated,
@@ -10,6 +10,8 @@ from django.utils import timezone
 from django.db import models
 from django_filters.rest_framework import DjangoFilterBackend
 from django.core.cache import cache
+from django.http import HttpResponse
+import os
 
 from .models import (
     Course,
@@ -19,6 +21,7 @@ from .models import (
     CardProgress,
     Certificate,
     Domain,
+    CourseRequest,
 )
 from .serializers import (
     CourseListSerializer,
@@ -580,3 +583,188 @@ class DomainViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = DomainSerializer
     permission_classes = [AllowAny]
     pagination_class = None
+
+
+# ============================================================================
+# COURSE REQUEST VIEWS (Admin Polling)
+# ============================================================================
+
+
+class CourseRequestProgressView(generics.RetrieveAPIView):
+    """
+    API endpoint for polling course generation progress.
+    Used by admin interface to show real-time progress updates.
+    
+    Returns:
+        - status: Current status of the request
+        - progress: Percentage (0-100)
+        - status_message: Current generation step
+        - quality_score: Quality assessment after generation
+        - generated_course: Link to generated course if complete
+    """
+
+    permission_classes = [IsAuthenticated]
+    lookup_field = "id"
+
+    def get_queryset(self):
+        """Only staff can access course request progress"""
+        if getattr(self, "swagger_fake_view", False):
+            return CourseRequest.objects.none()
+        return CourseRequest.objects.all()
+
+    def retrieve(self, request, *args, **kwargs):
+        """Return generation progress for polling"""
+        try:
+            course_request = CourseRequest.objects.get(id=kwargs.get("id"))
+        except CourseRequest.DoesNotExist:
+            return Response(
+                {"error": "Course request not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Build response data
+        data = {
+            "id": course_request.id,
+            "title": course_request.title,
+            "status": course_request.status,
+            "status_display": course_request.get_status_display(),
+            "progress": course_request.generation_progress or 0,
+            "status_message": course_request.generation_status or "",
+            "quality_score": course_request.quality_score,
+            "generated_course_id": (
+                course_request.generated_course.id 
+                if course_request.generated_course else None
+            ),
+            "generated_course_title": (
+                course_request.generated_course.title 
+                if course_request.generated_course else None
+            ),
+            "generated_course_slug": (
+                course_request.generated_course.slug 
+                if course_request.generated_course else None
+            ),
+            "created_at": course_request.created_at,
+            "updated_at": course_request.updated_at,
+            "generated_at": course_request.generated_at,
+        }
+
+        return Response(data)
+
+
+# ============================================================================
+# SEO VIEWS - RSS Feed & Structured Data
+# ============================================================================
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def rss_feed(request):
+    """
+    RSS 2.0 feed of recent published courses.
+    Returns XML content for RSS readers.
+    """
+    domain = os.getenv("FRONTEND_URL", "https://edu.usamif.com").rstrip("/")
+    
+    courses = Course.objects.filter(status="published").select_related(
+        "category", "instructor"
+    ).order_by("-published_at")[:20]
+    
+    items_xml = []
+    for course in courses:
+        thumbnail_url = ""
+        if course.thumbnail:
+            thumbnail_url = f"{domain}{course.thumbnail.url}"
+        
+        description = course.meta_description or course.description[:300]
+        if len(course.description) > 300:
+            description = course.description[:297] + "..."
+        
+        item = f"""    <item>
+      <title>{course.title}</title>
+      <link>{domain}/courses/{course.slug}</link>
+      <description><![CDATA[{description}]]></description>
+      <pubDate>{course.published_at.strftime("%a, %d %b %Y %H:%M:%S +0000") if course.published_at else ""}</pubDate>
+      <guid isPermaLink="true">{domain}/courses/{course.slug}</guid>
+      {"<enclosure url=\"" + thumbnail_url + "\" type=\"image/jpeg\" />" if thumbnail_url else ""}
+      <category>{course.category.name if course.category else "General"}</category>
+    </item>"""
+        items_xml.append(item)
+    
+    rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>E-USAM - Latest Courses</title>
+    <link>{domain}/courses</link>
+    <description>Discover the latest online courses on E-USAM platform</description>
+    <language>en-us</language>
+    <lastBuildDate>{timezone.now().strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>
+    <atom:link href="{domain}/api/v1/courses/feed/" rel="self" type="application/rss+xml" />
+{chr(10).join(items_xml)}
+  </channel>
+</rss>"""
+    
+    return HttpResponse(rss_xml, content_type="application/rss+xml; charset=utf-8")
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def course_json_ld(request, slug):
+    """
+    Return JSON-LD structured data for a course.
+    Used by search engines for rich snippets.
+    """
+    try:
+        course = Course.objects.select_related("category", "instructor").get(
+            slug=slug, status="published"
+        )
+    except Course.DoesNotExist:
+        return Response({"error": "Course not found"}, status=404)
+    
+    domain = os.getenv("FRONTEND_URL", "https://edu.usamif.com").rstrip("/")
+    
+    json_ld = {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": course.title,
+        "description": course.meta_description or course.description[:500],
+        "url": f"{domain}/courses/{course.slug}",
+        "provider": {
+            "@type": "Organization",
+            "name": "E-USAM",
+            "url": domain,
+        },
+        "educationalLevel": course.difficulty,
+        "timeRequired": f"PT{course.duration_hours}H",
+        "inLanguage": course.language,
+    }
+    
+    if course.thumbnail:
+        json_ld["image"] = f"{domain}{course.thumbnail.url}"
+    
+    if course.category:
+        json_ld["about"] = {
+            "@type": "Thing",
+            "name": course.category.name,
+        }
+    
+    if course.instructor:
+        json_ld["instructor"] = [
+            {
+                "@type": "Person",
+                "name": f"{course.instructor.first_name} {course.instructor.last_name}".strip() or course.instructor.email,
+            }
+        ]
+    
+    if course.average_rating and course.average_rating > 0:
+        json_ld["aggregateRating"] = {
+            "@type": "AggregateRating",
+            "ratingValue": str(course.average_rating),
+            "ratingCount": course.reviews.filter(is_approved=True).count(),
+            "bestRating": "5",
+            "worstRating": "1",
+        }
+    
+    if course.learning_outcomes:
+        json_ld["learningOutcomes"] = course.learning_outcomes
+    
+    return Response(json_ld)

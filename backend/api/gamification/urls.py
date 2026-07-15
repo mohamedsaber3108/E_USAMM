@@ -6,6 +6,7 @@ from .views import (
     XPTransactionViewSet,
     ChallengeViewSet,
     UserChallengeViewSet,
+    DailyStreakView,
 )
 from .leaderboard_view import LeaderboardView
 
@@ -19,4 +20,5 @@ router.register(r"my-challenges", UserChallengeViewSet, basename="user-challenge
 urlpatterns = [
     path("", include(router.urls)),
     path("leaderboard/", LeaderboardView.as_view(), name="leaderboard"),
+    path("streak/", DailyStreakView.as_view(), name="daily-streak"),
 ]

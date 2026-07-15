@@ -10,6 +10,9 @@ from .views import (
     CertificateViewSet,
     CertificateVerificationView,
     DomainViewSet,
+    CourseRequestProgressView,
+    rss_feed,
+    course_json_ld,
 )
 
 router = DefaultRouter()
@@ -33,4 +36,12 @@ urlpatterns = [
         CertificateVerificationView.as_view(),
         name="verify-certificate",
     ),
+    path(
+        "course-requests/<int:id>/progress/",
+        CourseRequestProgressView.as_view(),
+        name="course-request-progress",
+    ),
+    # SEO endpoints
+    path("courses/feed/", rss_feed, name="rss-feed"),
+    path("courses/<str:slug>/json-ld/", course_json_ld, name="course-json-ld"),
 ]
