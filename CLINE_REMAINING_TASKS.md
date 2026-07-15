@@ -32,121 +32,44 @@
 
 **Objective:** Verify all user flows work end-to-end on production.
 
-**Note:** This is MANUAL testing - document results in this file.
-
 ### Test Cases:
 
-#### Authentication Flow
-- [ ] **Register:** Create account with email → receive welcome email
-- [ ] **Login:** Login with credentials → redirect to dashboard
-- [ ] **Password Reset:** Request reset → receive email → reset works
+#### Authentication
+- [ ] Register → welcome email received
+- [ ] Login → redirect to dashboard
+- [ ] Password reset → email received → reset works
 
-#### Course Browsing & Enrollment
-- [ ] **Browse Courses:** Visit `/courses` → cards display with images, prices, ratings
-- [ ] **Language Switch:** Toggle EN/AR → content changes, RTL works in AR
-- [ ] **Filter/Search:** Use category filter → results update
-- [ ] **Course Detail:** Click course → detail page loads with tabs (Overview, Curriculum, Reviews)
-- [ ] **Enroll:** Click "Enroll Now" → enrollment successful → "Continue Learning" button appears
+#### Courses
+- [ ] Browse `/courses` → cards with images, prices, ratings
+- [ ] Language toggle EN/AR → RTL works
+- [ ] Filter/search → results update
+- [ ] Course detail → tabs load (Overview, Curriculum, Reviews)
+- [ ] Enroll → success → "Continue Learning" appears
 
 #### Course Player
-- [ ] **Access Player:** Click "Continue Learning" → player loads with card grid
-- [ ] **Reveal Card:** Click locked card → flips to revealed state
-- [ ] **Complete Knowledge Card:** Open modal → click "Got it!" → card marked complete
-- [ ] **Complete Quiz Card:** Open modal → select answer → submit → correct/incorrect feedback
-- [ ] **Complete Action Card:** Open modal → type response → submit → marked complete
-- [ ] **Progress Updates:** Complete cards → progress bar updates, points increase
-- [ ] **Course Completion:** Complete all cards → confetti animation → completion modal
+- [ ] Player loads with card grid
+- [ ] Reveal card → flips to revealed state
+- [ ] Complete Knowledge/Quiz/Action cards → feedback shows
+- [ ] Progress bar updates, points increase
+- [ ] Course completion → confetti → modal
 
-#### AI Coach (Masar)
-- [ ] **Open Chat:** Visit `/ai-coach` → chat interface loads
-- [ ] **Send Message:** Type question → receive AI response
-- [ ] **Course Recommendations:** Ask "What courses should I take?" → recommends actual platform courses (not external)
-- [ ] **Context Switch:** Change context dropdown (General/Course/Career) → responses adapt
-- [ ] **New Chat:** Click "New Chat" → conversation clears
+#### AI Coach & Onboarding
+- [ ] AI Chat: load, send/receive, course recommendations, context switch
+- [ ] Onboarding Quiz: load, answer, path generated, accept → redirect
 
-#### Onboarding Quiz
-- [ ] **Start Quiz:** Visit `/onboarding` → quiz questions load
-- [ ] **Answer Questions:** Answer all questions → loading animation shows
-- [ ] **Learning Path Generated:** View personalized path with phases and courses
-- [ ] **Accept Path:** Click "Accept Path & Start Learning" → redirects to My Learning
+#### Dashboard & Features
+- [ ] My Learning, Leaderboard, Notifications, Career Paths work
 
-#### My Learning Dashboard
-- [ ] **View Enrollments:** Visit `/my-learning` → enrolled courses display
-- [ ] **Stats Display:** See enrolled/active/completed/points stats
-- [ ] **Progress Indicators:** Each course shows progress bar and cards revealed
-- [ ] **Continue/Review:** Click button → navigates to player
+#### Admin Panel (admin@usam.com / admin123)
+- [ ] Dashboard, courses, requests, generate, users, email, notifications
 
-#### Leaderboard
-- [ ] **View Rankings:** Visit `/leaderboard` → top users display with avatars, levels, points
-- [ ] **Period Filters:** Switch Weekly/Monthly/All-time → rankings update
-- [ ] **Empty State:** If no rankings, shows friendly message
-
-#### Notifications
-- [ ] **View Notifications:** Visit `/notifications` → list displays
-- [ ] **Mark Read:** Click notification → marks as read, styling changes
-- [ ] **Filter Types:** Click filter tabs (All, Unread, Achievements, etc.) → list updates
-- [ ] **Delete Notification:** Click delete → confirmation modal → deletes
-
-#### Career Paths
-- [ ] **Browse Paths:** Visit `/career-paths` → career goals display with icons
-- [ ] **Select Path:** Click career goal → roadmap shows stages and milestones
-- [ ] **View Progress:** If enrolled in path → progress percentage shows
-
-#### Admin Panel (Login: admin@usam.com / admin123)
-- [ ] **Access Admin:** Visit `/admin` → Unfold dashboard loads
-- [ ] **Dashboard Widgets:** See KPIs (users, enrollments, AI usage, etc.)
-- [ ] **Course Management:** Navigate to Courses → list, edit, create works
-- [ ] **Course Request:** View Course Requests → approve/reject works
-- [ ] **Generate Course:** Click "Generate Course" → AI generates course structure
-- [ ] **User Management:** View users → edit roles, permissions
-- [ ] **Email Accounts:** Configure Gmail accounts → test email sending
-- [ ] **Notifications:** Create/send notifications to users
-
-#### Certificates
-- [ ] **Earn Certificate:** Complete course 100% → certificate generated
-- [ ] **View Certificate:** Visit certificate page → displays with course info
-- [ ] **Download PDF:** Click download → PDF generates and downloads
-- [ ] **Verify Certificate:** Use verification code → validates certificate
-
-#### Localization & RTL
-- [ ] **Switch to Arabic:** Top-right language switcher → entire UI becomes RTL
-- [ ] **Content Translation:** All page titles, buttons, labels show Arabic
-- [ ] **API Language:** Check API returns Arabic: `curl https://edu.usamif.com/api/courses/?lang=ar`
-- [ ] **RTL Layout:** Text aligns right, margins flip, icons rotate correctly
-
-#### Mobile Responsiveness
-- [ ] **Landing Page:** Open on mobile → hero, stats, features display correctly
-- [ ] **Course Catalog:** Browse on mobile → cards stack, filters accessible
-- [ ] **Course Player:** Play on mobile → cards fit screen, modals work
-- [ ] **Navigation:** Hamburger menu works, all links accessible
+#### Certificates & Localization
+- [ ] Certificates: generate, view, download, verify
+- [ ] Arabic/RTL: switch, translations, API lang
+- [ ] Mobile: responsive across all pages
 
 #### Performance & SEO
-- [ ] **Page Load Speed:** Pages load < 3 seconds
-- [ ] **Meta Tags:** View page source → title, description, OG tags present
-- [ ] **Sitemap:** Visit `/sitemap.xml` → generates with all pages
-- [ ] **Robots.txt:** Visit `/robots.txt` → file exists
+- [ ] Load < 3s, meta tags, sitemap, robots.txt
 
 ---
-
-## After Testing
-
-**Document Results:**
-- ✅ Mark passed tests
-- ❌ Mark failed tests with notes on what's broken
-- Create GitHub issues for any bugs found
-
-**Final Steps:**
-1. Run verification script: `bash scripts/verify_production.sh`
-2. Execute manual QA checklist above
-3. Fix any bugs found
-4. Re-test failed items
-5. Mark Phase 13 as COMPLETE in EXECUTION_ROADMAP.md
-
----
-
-## Notes
-- Production URL: https://edu.usamif.com
-- Admin credentials: admin@usam.com / admin123
-- Test user: Create new user during testing
-- Server path: `/home/ubuntu/.openclaw/workspace-architect/E-USAM`
-- Deploy command: `cd /home/ubuntu/.openclaw/workspace-architect/E-USAM && git pull origin main && bash deploy.sh`
+**Production:** https://edu.usamif.com | **Admin:** admin@usam.com / admin123
