@@ -15,10 +15,14 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 
 // Lazy load pages for better performance
 const Landing = lazy(() => import("./pages/Landing"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 const CourseCatalog = lazy(() => import("./pages/CourseCatalog"));
 const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const CareerPaths = lazy(() => import("./pages/CareerPaths"));
@@ -62,10 +66,14 @@ const App = () => {
               <Suspense fallback={<LoadingSpinner />}>
                 <Routes>
                   <Route path="/" element={<Landing />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/courses" element={<CourseCatalog />} />
                   <Route path="/courses/:slug" element={<CourseDetail />} />
                   <Route path="/player/:slug" element={<CoursePlayer />} />
                   <Route path="/my-learning" element={<MyLearning />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/contact" element={<Contact />} />
                   <Route path="/careers" element={<CareerPaths />} />
                   <Route path="/careers/:slug" element={<RoadmapDetail />} />
                   <Route path="/my-path" element={<MyCareerPath />} />

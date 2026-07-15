@@ -2,9 +2,17 @@
   "nav": {
     "home": "Home",
     "courses": "Courses",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "dashboard": "Dashboard",
     "myLearning": "My Learning",
+    "masar": "Masar",
     "aiCoach": "Masar",
+    "careers": "Career Paths",
     "leaderboard": "Leaderboard",
+    "notifications": "Notifications",
+    "profile": "Profile",
     "login": "Login",
     "signUp": "Sign Up",
     "logout": "Logout"

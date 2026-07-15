@@ -2,9 +2,17 @@
   "nav": {
     "home": "الرئيسية",
     "courses": "الدورات",
+    "pricing": "الأسعار",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "dashboard": "لوحة التحكم",
     "myLearning": "تعلّمي",
+    "masar": "مسار",
     "aiCoach": "مسار",
+    "careers": "المسارات المهنية",
     "leaderboard": "المتصدرين",
+    "notifications": "الإشعارات",
+    "profile": "الملف الشخصي",
     "login": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
     "logout": "تسجيل الخروج"

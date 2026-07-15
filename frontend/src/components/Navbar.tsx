@@ -50,15 +50,26 @@ export function Navbar() {
     navigate('/');
   };
 
-  const navLinks = [
-    { to: '/', label: 'Home' },
-    { to: '/courses', label: 'Courses' },
-    ...(isAuthenticated ? [
-      { to: '/my-learning', label: 'My Learning' },
-      { to: '/ai-coach', label: 'Masar' },
-    ] : []),
-    { to: '/leaderboard', label: 'Leaderboard' },
+  // Navigation links based on authentication state
+  const publicLinks = [
+    { to: '/', label: t('nav.home'), show: true },
+    { to: '/courses', label: t('nav.courses'), show: true },
+    { to: '/pricing', label: t('nav.pricing'), show: true },
+    { to: '/about', label: t('nav.about'), show: true },
+    { to: '/contact', label: t('nav.contact'), show: true },
   ];
+
+  const authenticatedLinks = [
+    { to: '/dashboard', label: t('nav.dashboard'), show: true },
+    { to: '/courses', label: t('nav.courses'), show: true },
+    { to: '/my-learning', label: t('nav.myLearning'), show: true },
+    { to: '/ai-coach', label: t('nav.masar'), show: true },
+    { to: '/careers', label: t('nav.careers'), show: true },
+    { to: '/leaderboard', label: t('nav.leaderboard'), show: true },
+    { to: '/notifications', label: t('nav.notifications'), show: true },
+  ];
+
+  const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;
 
   const isActive = (path: string) => location.pathname === path;
 
