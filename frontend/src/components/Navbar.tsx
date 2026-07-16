@@ -54,7 +54,7 @@ export function Navbar() {
   // Navigation links based on authentication state
   const publicLinks = [
     { to: '/', label: t('nav.home'), show: true, icon: null },
-    { to: '/courses', label: t('nav.courses'), show: true, icon: null },
+    { to: '/courses', label: t('nav.categories'), show: true, icon: null },
     { to: '/pricing', label: t('nav.pricing'), show: true, icon: null },
     { to: '/about', label: t('nav.about'), show: true, icon: null },
     { to: '/contact', label: t('nav.contact'), show: true, icon: null },
@@ -89,10 +89,11 @@ export function Navbar() {
         {/* Logo */}
         <Link
           to="/"
-          className="text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
-          aria-label="E-USAM Home"
+          className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
+          aria-label={t('nav.home')}
         >
-          <span className="text-primary">E</span>-USAM
+          <img src="/logo.png" alt="USAM" className="h-8 w-auto" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          <span className="text-primary">U</span>SAM
         </Link>
 
         {/* Desktop nav */}
@@ -258,7 +259,7 @@ export function Navbar() {
                     </Link>
                     <button
                       role="menuitem"
-                      className="block w-full text-left py-3 px-4 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/8 transition-colors"
+                      className="block w-full text-start py-3 px-4 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/8 transition-colors"
                       onClick={() => { handleLogout(); setMenuOpen(false); }}
                     >
                       {t('nav.logout')}

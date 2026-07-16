@@ -2,6 +2,7 @@
   "nav": {
     "home": "Home",
     "courses": "Courses",
+    "categories": "Categories",
     "pricing": "Pricing",
     "about": "About",
     "contact": "Contact",
@@ -65,7 +66,8 @@
     },
     "topics": {
       "label": "Browse by Topic",
-      "title": "Find Your Path"
+      "title": "Find Your Path",
+      "subtitle": "9 categories covering everything from code to leadership."
     },
     "featured": {
       "badge": "Featured",
@@ -76,18 +78,33 @@
     },
     "method": {
       "label": "The Method",
-      "title": "5 Card Types. One System."
+      "title": "5 Card Types. One System.",
+      "subtitle": "Each card type activates a different cognitive mode. Together, they build understanding that sticks.",
+      "knowledge": "Knowledge",
+      "knowledgeDesc": "Core concepts",
+      "quiz": "Quiz",
+      "quizDesc": "Test yourself",
+      "action": "Action",
+      "actionDesc": "Build things",
+      "discussion": "Discussion",
+      "discussionDesc": "Reflect & share",
+      "power": "Power",
+      "powerDesc": "Special tasks",
+      "bonus": "Bonus"
     },
     "testimonials": {
       "label": "Testimonials",
-      "title": "Loved by Learners"
+      "title": "Loved by Learners",
+      "subtitle": "Real feedback from students who transformed their skills with E-USAM."
     },
     "cta": {
       "title": "Ready to Start Learning?",
-      "subtitle": "Join 500+ learners who are building real skills with our card-based method.",
+      "subtitle": "Join hundreds of learners building real skills. Start with 16 free courses — no credit card required.",
       "button": "Get Started Free",
-      "noCard": "No credit card required",
-      "instant": "Instant access to 16 free courses"
+      "browse": "Browse Courses",
+      "noCard": "No credit card",
+      "freeCourses": "16 free courses",
+      "instant": "Start in 60 seconds"
     },
     "cardTypes": {
       "knowledge": "Knowledge",
