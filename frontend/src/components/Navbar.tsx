@@ -92,8 +92,8 @@ export function Navbar() {
           className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
           aria-label={t('nav.home')}
         >
-          <img src="/logo.png" alt="USAM" className="h-8 w-auto" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-          <span className="text-primary">U</span>SAM
+          <img src="/logo.svg" alt="USAM" className="h-7 w-auto dark:invert" />
+          <span className="sr-only">USAM</span>
         </Link>
 
         {/* Desktop nav */}
