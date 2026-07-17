@@ -246,9 +246,6 @@ export default function MyCareerPath() {
   const { i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const { data, isLoading, error } = useQuery({
-    queryKey: ['my-career-path'],
-    queryFn: () => careersApi.fetchMyPath(),
-  });
 
   // Handle empty state (no career path selected)
   if (!isLoading && (error || !data?.data)) {
@@ -274,7 +271,7 @@ export default function MyCareerPath() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>My Career Path</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">My Career Path</h1>
         
         {/* Career Goal Header Card */}
         <div 
@@ -410,7 +407,7 @@ export default function MyCareerPath() {
 
       {/* Roadmap Progress Timeline */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6" dir={isAr ? 'rtl' : 'ltr'}>Learning Roadmap</h2>
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Learning Roadmap</h2>
         <div className="space-y-6">
           {roadmap.stages.map((stage, index) => (
             <StageCard 
@@ -430,10 +427,10 @@ export default function MyCareerPath() {
         <Card className="border-green-200 bg-green-50">
           <CardContent className="pt-6 text-center">
             <div className="text-5xl mb-4">🎉</div>
-            <h3 className="text-xl font-bold text-green-800 mb-2" dir={isAr ? 'rtl' : 'ltr'}>
+            <h3 className="text-xl font-bold text-green-800 mb-2">
               Congratulations! Career Path Complete!
             </h3>
-            <p className="text-green-700 mb-4" dir={isAr ? 'rtl' : 'ltr'}>
+            <p className="text-green-700 mb-4">
               You've successfully completed all milestones in your {career_goal.title} career path!
             </p>
             <Link to="/careers">
