@@ -246,6 +246,9 @@ export default function MyCareerPath() {
   const { i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const { data, isLoading, error } = useQuery({
+    queryKey: ['my-career-path'],
+    queryFn: () => careersApi.fetchMyPath(),
+  });
 
   // Handle empty state (no career path selected)
   if (!isLoading && (error || !data?.data)) {
