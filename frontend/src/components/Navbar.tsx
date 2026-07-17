@@ -92,7 +92,7 @@ export function Navbar() {
           className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
           aria-label={t('nav.home')}
         >
-          <img src="/logo.svg" alt="USAM" className="h-7 w-auto dark:invert" />
+          <img src="/logo.svg" alt="USAM" className="h-8 w-auto" />
           <span className="sr-only">USAM</span>
         </Link>
 
