@@ -1,4 +1,5 @@
 import django_filters
+from django.db import models
 from .models import Course, CourseCategory
 
 
@@ -27,8 +28,11 @@ class CourseFilter(django_filters.FilterSet):
             return queryset.none()
 
         if cat.parent is None:
-            # It's a parent — match courses in any of its subcategories
-            return queryset.filter(category__parent=cat)
+            # It's a parent — match courses in this category OR any of its subcategories
+            subcategories = cat.subcategories.all()
+            return queryset.filter(
+                models.Q(category=cat) | models.Q(category__in=subcategories)
+            )
         else:
             # It's a subcategory — exact match
             return queryset.filter(category=cat)

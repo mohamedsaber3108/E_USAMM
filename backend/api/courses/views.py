@@ -105,14 +105,17 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         # Build cache key based on query params
         cache_key_params = {
             'page': request.query_params.get('page', 1),
+            'page_size': request.query_params.get('page_size', ''),
             'category': request.query_params.get('category', ''),
             'difficulty': request.query_params.get('difficulty', ''),
             'pricing_type': request.query_params.get('pricing_type', ''),
             'search': request.query_params.get('search', ''),
             'ordering': request.query_params.get('ordering', ''),
+            'lang': request.query_params.get('lang', ''),
+            'user': request.user.id if request.user.is_authenticated else 'anon',
         }
         cache_key = f"course_catalog:{hash(frozenset(cache_key_params.items()))}"
-        
+
         cached_response = cache.get(cache_key)
         if cached_response is not None:
             return Response(cached_response)
