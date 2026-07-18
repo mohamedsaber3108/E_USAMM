@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/PlatformCharacter';
 
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -66,8 +67,13 @@ export default function CoursePlayer() {
       setShowConfetti(true);
       setShowCompletionModal(true);
       setTimeout(() => setShowConfetti(false), 8000);
+
+      // Trigger platform character celebration
+      if (content?.title) {
+        triggerCourseCompleted(content.title);
+      }
     }
-  }, [enrollment?.status]);
+  }, [enrollment?.status, content?.title]);
 
   const filteredCards = useMemo(() => {
     if (!content?.cards) return [];
@@ -137,6 +143,12 @@ export default function CoursePlayer() {
             is_correct: res.data.is_correct ?? null,
             user_answer: answer,
           } : null);
+
+          // Trigger lesson completion celebration (every few cards)
+          const completedCount = (enrollment?.cards_revealed || 0) + 1;
+          if (completedCount % 5 === 0) {
+            triggerLessonCompleted();
+          }
         }
       }
     );

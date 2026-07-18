@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, GraduationCap, Award, Compass } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 
@@ -53,19 +53,19 @@ export function Navbar() {
 
   // Navigation links based on authentication state
   const publicLinks = [
-    { to: '/', label: t('nav.home'), show: true, icon: null },
-    { to: '/about', label: t('nav.about'), show: true, icon: null },
-    { to: '/courses', label: t('nav.categories'), show: true, icon: null },
-    { to: '/faq', label: t('nav.faq'), show: true, icon: null },
-    { to: '/contact', label: t('nav.contact'), show: true, icon: null },
+    { to: '/', label: t('nav.home'), show: true, icon: Home },
+    { to: '/about', label: t('nav.about'), show: true, icon: Info },
+    { to: '/courses', label: t('nav.categories'), show: true, icon: Layers },
+    { to: '/faq', label: t('nav.faq'), show: true, icon: HelpCircle },
+    { to: '/contact', label: t('nav.contact'), show: true, icon: Mail },
   ];
 
   const authenticatedLinks = [
-    { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: null },
-    { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: null },
-    { to: '/courses', label: t('nav.courses'), show: true, icon: null },
-    { to: '/ai-coach', label: t('nav.masar'), show: true, icon: 'masar' },
-    { to: '/certificates', label: t('nav.certificates'), show: true, icon: null },
+    { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: LayoutDashboard },
+    { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: BookOpen },
+    { to: '/courses', label: t('nav.courses'), show: true, icon: GraduationCap },
+    { to: '/ai-coach', label: t('nav.masar'), show: true, icon: Compass },
+    { to: '/certificates', label: t('nav.certificates'), show: true, icon: Award },
   ];
 
   const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;
@@ -106,8 +106,17 @@ export function Navbar() {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              {link.icon === 'masar' && (
-                <MasarIconCompact size={16} className="text-current" />
+              {link.icon && (
+                <motion.div
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  transition={{ type: 'spring', stiffness: 300 }}
+                >
+                  {link.to === '/ai-coach' ? (
+                    <MasarIconCompact size={16} className="text-current" />
+                  ) : (
+                    <link.icon className="w-4 h-4" />
+                  )}
+                </motion.div>
               )}
               {link.label}
               {isActive(link.to) && (
@@ -236,8 +245,12 @@ export function Navbar() {
                   }`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {link.icon === 'masar' && (
-                    <MasarIconCompact size={16} className="text-current" />
+                  {link.icon && (
+                    link.to === '/ai-coach' ? (
+                      <MasarIconCompact size={16} className="text-current" />
+                    ) : (
+                      <link.icon className="w-4 h-4" />
+                    )
                   )}
                   {link.label}
                 </Link>
