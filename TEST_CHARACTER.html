@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Platform Character</title>
+</head>
+<body>
+    <h1>Character Test Page</h1>
+    <p>Open browser console (F12) and paste these commands:</p>
+
+    <h2>Test 1: Check if character event system works</h2>
+    <pre>
+window.dispatchEvent(new CustomEvent('platform:character', {
+  detail: { type: 'landing_welcome' }
+}));
+    </pre>
+
+    <h2>Test 2: Trigger celebration</h2>
+    <pre>
+window.dispatchEvent(new CustomEvent('platform:character', {
+  detail: { type: 'course_completed', data: { title: 'Test Course' } }
+}));
+    </pre>
+
+    <h2>Test 3: Check localStorage (might be dismissed)</h2>
+    <pre>
+// Check if character was dismissed
+console.log(localStorage.getItem('platform_character_dismissed'));
+
+// Clear dismissal if exists
+localStorage.removeItem('platform_character_dismissed');
+console.log('Cleared - refresh page and wait 3 seconds');
+    </pre>
+
+    <h2>Test 4: Force character to show</h2>
+    <pre>
+// This forces it to appear
+localStorage.removeItem('platform_character_dismissed');
+location.reload();
+    </pre>
+
+    <hr>
+
+    <h2>Debugging Steps:</h2>
+    <ol>
+        <li>Go to https://edu.usamif.com</li>
+        <li>Open DevTools (F12)</li>
+        <li>Go to Console tab</li>
+        <li>Paste: <code>localStorage.getItem('platform_character_dismissed')</code></li>
+        <li>If it returns something, the character was dismissed recently</li>
+        <li>Clear it: <code>localStorage.removeItem('platform_character_dismissed')</code></li>
+        <li>Refresh page and wait 5 seconds</li>
+    </ol>
+
+    <h2>If STILL not showing:</h2>
+    <ol>
+        <li>Check Console for errors</li>
+        <li>Check Network tab - is index-*.js loaded?</li>
+        <li>Search Network tab for "platform" - is the code there?</li>
+    </ol>
+</body>
+</html>

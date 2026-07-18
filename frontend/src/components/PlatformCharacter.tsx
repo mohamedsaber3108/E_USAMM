@@ -274,13 +274,10 @@ export default function PlatformCharacter() {
     return () => window.removeEventListener('platform:character' as any, handleCharacterEvent);
   }, [isAuthenticated, wasRecentlyDismissed]);
 
-  const handleDismiss = () => {
-    if (currentState) {
-      markDismissed(currentState.id);
-    }
+  const handleMinimize = () => {
+    // Just hide, don't dismiss forever
     setIsVisible(false);
     setSelectedResponse(null);
-    setTimeout(() => setCurrentState(null), 300);
   };
 
   const handleButtonClick = (button: any) => {
@@ -339,6 +336,39 @@ export default function PlatformCharacter() {
         </div>
       )}
 
+      {/* Minimized Icon - Shows when character is hidden */}
+      <AnimatePresence>
+        {!isVisible && currentState && (
+          <motion.button
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsVisible(true)}
+            className="fixed bottom-6 end-6 w-16 h-16 bg-gradient-to-br from-purple-500 via-pink-500 to-purple-600 rounded-full shadow-2xl flex items-center justify-center z-50 cursor-pointer"
+            style={{ direction: 'ltr' }}
+            title={isAr ? 'افتح المساعد' : 'Open Helper'}
+          >
+            {/* Pulse animation */}
+            <motion.div
+              className="absolute inset-0 rounded-full bg-purple-400"
+              animate={{
+                scale: [1, 1.4, 1],
+                opacity: [0.6, 0, 0.6],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            />
+            {/* Character icon */}
+            <Sparkles className="w-7 h-7 text-white relative z-10" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* Toggle button (always visible for authenticated users, hidden on AI Coach) */}
       {isAuthenticated && location.pathname !== '/ai-coach' && (
         <motion.button
@@ -366,22 +396,66 @@ export default function PlatformCharacter() {
             dir={isAr ? 'rtl' : 'ltr'}
           >
             <div className="relative bg-gradient-to-br from-white to-purple-50 dark:from-gray-800 dark:to-purple-900/20 rounded-2xl shadow-2xl border-2 border-purple-200 dark:border-purple-800 p-5 backdrop-blur-sm">
-              {/* Close button */}
+              {/* Minimize button */}
               <button
-                onClick={handleDismiss}
+                onClick={handleMinimize}
                 className="absolute -top-2 -end-2 w-6 h-6 bg-white dark:bg-gray-700 rounded-full shadow-md flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors z-10"
+                title={isAr ? 'تصغير' : 'Minimize'}
               >
-                <X className="w-3 h-3 text-gray-600 dark:text-gray-300" />
+                <svg className="w-3 h-3 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
               </button>
 
-              {/* Character avatar with animation */}
+              {/* Animated Character Avatar */}
               <motion.div
                 className="flex items-start gap-4"
-                animate={ANIMATION_VARIANTS[currentState.animation]}
               >
-                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center flex-shrink-0 shadow-lg">
-                  <Icon className="w-7 h-7 text-white" />
-                </div>
+                {/* Character with animations */}
+                <motion.div
+                  className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-2xl relative overflow-visible"
+                  animate={ANIMATION_VARIANTS[currentState.animation]}
+                >
+                  {/* Character face/eyes */}
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    {/* Sparkle effect */}
+                    <motion.div
+                      className="absolute inset-0 rounded-full bg-gradient-to-br from-yellow-300/30 to-pink-300/30"
+                      animate={{
+                        scale: [1, 1.2, 1],
+                        opacity: [0.5, 0.8, 0.5],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                      }}
+                    />
+                    {/* Character icon */}
+                    <Icon className="w-10 h-10 text-white relative z-10" />
+                  </div>
+
+                  {/* Floating particles around character */}
+                  {[...Array(3)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute w-2 h-2 bg-yellow-300 rounded-full"
+                      style={{
+                        top: `${20 + i * 20}%`,
+                        left: i % 2 === 0 ? '-10%' : '110%',
+                      }}
+                      animate={{
+                        y: [-10, 10, -10],
+                        opacity: [0, 1, 0],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        delay: i * 0.4,
+                      }}
+                    />
+                  ))}
+                </motion.div>
 
                 <div className="flex-1 pt-1">
                   {/* Main message */}
