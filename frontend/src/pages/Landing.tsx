@@ -670,48 +670,158 @@ export default function Landing() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          CATEGORIES — Elegant pill grid
+          CATEGORIES — Enhanced with animations
       ══════════════════════════════════════════════════════════ */}
       {categories.length > 0 && (
-        <section className="py-24 md:py-32 bg-background relative">
-          <div className="container mx-auto px-6 md:px-8">
-            <Reveal className="text-center mb-14">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4">
+        <section className="py-32 md:py-40 bg-gradient-to-b from-background via-muted/20 to-background relative overflow-hidden">
+          {/* Animated background elements */}
+          <motion.div
+            className="absolute top-0 end-0 w-[600px] h-[600px] bg-gradient-to-br from-teal-500/[0.04] to-cyan-500/[0.02] rounded-full blur-[120px]"
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.3, 0.5, 0.3],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          <motion.div
+            className="absolute bottom-0 start-0 w-[500px] h-[500px] bg-gradient-to-tr from-blue-500/[0.03] to-teal-500/[0.02] rounded-full blur-[100px]"
+            animate={{
+              scale: [1, 1.1, 1],
+              opacity: [0.2, 0.4, 0.2],
+            }}
+            transition={{
+              duration: 10,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: 1,
+            }}
+          />
+
+          <div className="container mx-auto px-6 md:px-8 relative z-10">
+            <Reveal className="text-center mb-16">
+              <motion.span
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4"
+              >
                 <span className="w-8 h-px bg-primary/40" />
                 {t('landing.topics.label')}
                 <span className="w-8 h-px bg-primary/40" />
-              </span>
-              <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground mb-4 leading-tight">{t('landing.topics.title')}</h2>
-              <p className="text-muted-foreground">{t('landing.topics.subtitle')}</p>
+              </motion.span>
+              <h2 className="text-3xl md:text-[2.75rem] font-bold text-foreground mb-4 leading-tight">{t('landing.topics.title')}</h2>
+              <p className="text-muted-foreground text-lg">{t('landing.topics.subtitle')}</p>
             </Reveal>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 max-w-4xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5 max-w-6xl mx-auto">
               {categories.flatMap(cat => cat.subcategories?.length ? cat.subcategories : [cat]).map((cat: any, i: number) => {
                 // Use category slug or name to determine icon and colors
                 const categorySlug = cat.slug || cat.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
                 const colors = getCategoryColors(categorySlug);
-                
+
                 return (
-                  <RevealScale key={cat.id} delay={i * 0.04}>
+                  <motion.div
+                    key={cat.id}
+                    initial={{ opacity: 0, y: 30, scale: 0.9 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, margin: '-50px' }}
+                    transition={{
+                      duration: 0.5,
+                      delay: i * 0.05,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
                     <Link
                       to={`/courses?category=${cat.id}`}
-                      className={`flex flex-col items-center gap-3 p-5 rounded-xl border transition-all duration-300 text-center cursor-pointer hover:-translate-y-1 hover:shadow-md ${colors.bg} ${colors.text} ${colors.border} ${colors.hover}`}
+                      className="group block"
                     >
-                      <CategoryIcon type={categorySlug} size={20} />
-                      <span className="text-xs font-semibold leading-tight">{cat.name}</span>
+                      <motion.div
+                        className={`flex flex-col items-center gap-4 p-6 rounded-2xl border-2 transition-all duration-500 text-center cursor-pointer ${colors.bg} ${colors.text} ${colors.border} ${colors.hover} relative overflow-hidden`}
+                        whileHover={{
+                          y: -8,
+                          scale: 1.02,
+                          transition: { duration: 0.3 },
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        {/* Hover glow effect */}
+                        <motion.div
+                          className="absolute inset-0 bg-gradient-to-br from-teal-400/10 to-cyan-400/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                        />
+
+                        {/* Animated icon container */}
+                        <motion.div
+                          className="relative z-10"
+                          whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                          transition={{ duration: 0.5 }}
+                        >
+                          <CategoryIcon type={categorySlug} size={28} />
+                        </motion.div>
+
+                        {/* Category name */}
+                        <span className="text-sm font-bold leading-tight relative z-10 group-hover:text-primary transition-colors duration-300">
+                          {cat.name}
+                        </span>
+
+                        {/* Arrow indicator on hover */}
+                        <motion.div
+                          className="absolute bottom-2 end-2 text-primary opacity-0 group-hover:opacity-100"
+                          initial={{ x: -10 }}
+                          whileHover={{ x: 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                          </svg>
+                        </motion.div>
+                      </motion.div>
                     </Link>
-                  </RevealScale>
+                  </motion.div>
                 );
               })}
             </div>
+
+            {/* View All Categories CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="text-center mt-12"
+            >
+              <Link to="/courses">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground hover:border-primary rounded-xl group"
+                >
+                  {t('landing.topics.viewAll')}
+                  <motion.svg
+                    className="w-4 h-4 ms-2 rtl:rotate-180"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </motion.svg>
+                </Button>
+              </Link>
+            </motion.div>
           </div>
         </section>
       )}
 
       {/* ══════════════════════════════════════════════════════════
-          FEATURED COURSES
+          FEATURED COURSES - Disabled as per user request
       ══════════════════════════════════════════════════════════ */}
-      {courses.length > 0 && (
+      {false && courses.length > 0 && (
         <section className="py-28 md:py-36 bg-muted/20 relative">
           <div className="container mx-auto px-6 md:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 md:mb-16 gap-4">

@@ -1281,3 +1281,100 @@ class Certificate(models.Model):
         self.revoked_reason = reason
         self.revoked_date = timezone.now()
         self.save()
+
+
+# ============================================================================
+# COURSE BUNDLE MODELS
+# ============================================================================
+
+
+class CourseBundle(TimeStampedModel):
+    """
+    Course Bundle Model - Groups multiple courses recommended together by Masar AI.
+
+    When Masar recommends multiple courses as a learning path, they are grouped
+    into a bundle that can be enrolled in with a single action.
+    """
+
+    # Basic Information
+    title = models.CharField(
+        _("Bundle Title"), max_length=200,
+        help_text="Auto-generated or custom bundle title"
+    )
+    title_ar = models.CharField(
+        max_length=200, blank=True, verbose_name="Title (Arabic)"
+    )
+    description = models.TextField(
+        _("Description"), blank=True,
+        help_text="Why these courses are grouped together"
+    )
+    description_ar = models.TextField(blank=True, verbose_name="Description (Arabic)")
+
+    # Relationships
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="course_bundles",
+        verbose_name=_("User"),
+    )
+    courses = models.ManyToManyField(
+        Course,
+        related_name="bundles",
+        verbose_name=_("Courses"),
+        help_text="Courses included in this bundle"
+    )
+
+    # Metadata
+    skill_level = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="Target skill level for this bundle"
+    )
+    learning_goal = models.TextField(
+        blank=True,
+        help_text="User's stated learning goal when bundle was created"
+    )
+    ai_conversation_context = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Chat history that led to this bundle recommendation"
+    )
+
+    # Status
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Whether this bundle is still relevant to the user"
+    )
+    enrolled_at = models.DateTimeField(
+        auto_now_add=True,
+        help_text="When the bundle was added to user's learning"
+    )
+
+    class Meta:
+        verbose_name = _("Course Bundle")
+        verbose_name_plural = _("Course Bundles")
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "-created_at"]),
+            models.Index(fields=["is_active"]),
+        ]
+
+    def __str__(self):
+        return f"{self.title} for {self.user.get_full_name()}"
+
+    def enroll_user_in_courses(self):
+        """Create enrollments for all courses in the bundle"""
+        enrollments_created = []
+        for course in self.courses.all():
+            _, created = CourseEnrollment.objects.get_or_create(
+                user=self.user,
+                course=course,
+                defaults={
+                    "status": "active",
+                    "source": f"bundle_{self.id}"
+                }
+            )
+            if created:
+                enrollments_created.append(course.title)
+
+        return enrollments_created

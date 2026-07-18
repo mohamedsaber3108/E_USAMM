@@ -485,7 +485,25 @@ export default function SmartAssistant() {
         history: chatMessages.slice(-5),
         context: {},
       });
-      setChatMessages(prev => [...prev, { role: 'assistant', content: res.data.response }]);
+
+      let responseContent = res.data.response;
+      const autoEnrolled = res.data.auto_enrolled;
+      const bundleCreated = res.data.bundle_created;
+
+      if (bundleCreated && autoEnrolled?.length > 0) {
+        const bundleNote = isAr
+          ? `\n\n🎯 تم إنشاء مسار تعليمي!\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}`
+          : `\n\n🎯 Learning path created!\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}`;
+        responseContent += bundleNote;
+      } else if (autoEnrolled?.length > 0) {
+        const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(', ');
+        const enrollNote = isAr
+          ? `\n\n✅ تم إضافة: ${courseNames}`
+          : `\n\n✅ Added: ${courseNames}`;
+        responseContent += enrollNote;
+      }
+
+      setChatMessages(prev => [...prev, { role: 'assistant', content: responseContent }]);
     } catch {
       setChatMessages(prev => [...prev, { role: 'assistant', content: isAr ? 'عذراً، حدث خطأ. حاول مرة أخرى.' : 'Sorry, an error occurred. Please try again.' }]);
     } finally {
@@ -514,48 +532,131 @@ export default function SmartAssistant() {
         </AnimatePresence>
       )}
 
-      {/* Persistent Masar mini-chat companion */}
+      {/* Persistent Masar animated character companion */}
       {isAuthenticated && (
         <>
-          {/* Floating Masar button */}
+          {/* Floating Masar character button with breathing animation */}
           {!isChatOpen && (
             <motion.button
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 1 }}
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{
+                scale: 1,
+                rotate: 0,
+                y: [0, -8, 0],
+              }}
+              transition={{
+                scale: { type: 'spring', stiffness: 260, damping: 20, delay: 1 },
+                rotate: { duration: 0.6, delay: 1 },
+                y: { duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 1.5 },
+              }}
               onClick={() => setIsChatOpen(true)}
-              className="fixed bottom-5 start-5 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 shadow-lg shadow-teal-200/50 dark:shadow-teal-900/30 flex items-center justify-center hover:scale-110 transition-transform"
+              whileHover={{ scale: 1.15, rotate: [0, -10, 10, 0] }}
+              whileTap={{ scale: 0.95 }}
+              className="fixed bottom-5 start-5 z-50 w-16 h-16 rounded-full bg-gradient-to-br from-teal-500 via-teal-600 to-cyan-600 shadow-2xl shadow-teal-300/40 dark:shadow-teal-900/40 flex items-center justify-center cursor-pointer group"
               aria-label="Masar"
             >
-              <MasarIconCompact size={24} className="text-white" />
-              <span className="absolute -top-1 -end-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white dark:border-gray-900" />
+              {/* Pulsing glow effect */}
+              <motion.div
+                className="absolute inset-0 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 opacity-75"
+                animate={{
+                  scale: [1, 1.3, 1],
+                  opacity: [0.5, 0.2, 0.5],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              />
+
+              {/* Character icon */}
+              <motion.div
+                animate={{ rotate: [0, 5, -5, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <MasarIconCompact size={28} className="text-white relative z-10" />
+              </motion.div>
+
+              {/* Online indicator with pulse */}
+              <motion.span
+                className="absolute -top-1 -end-1 w-4 h-4 bg-green-400 rounded-full border-2 border-white dark:border-gray-900"
+                animate={{
+                  scale: [1, 1.2, 1],
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              />
             </motion.button>
           )}
 
-          {/* Mini chat panel */}
+          {/* Mini chat panel with enhanced entrance animation */}
           <AnimatePresence>
             {isChatOpen && (
               <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.9 }}
-                transition={{ duration: 0.25 }}
-                className="fixed bottom-5 start-5 z-50 w-80 h-[420px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
+                initial={{ opacity: 0, y: 40, scale: 0.8, rotateX: -15 }}
+                animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                exit={{ opacity: 0, y: 40, scale: 0.8, rotateX: 15 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 300,
+                  damping: 25,
+                  opacity: { duration: 0.2 },
+                }}
+                className="fixed bottom-5 start-5 z-50 w-80 h-[420px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-teal-200/50 dark:border-teal-800/50 flex flex-col overflow-hidden"
+                style={{ transformStyle: 'preserve-3d' }}
                 dir={isAr ? 'rtl' : 'ltr'}
               >
-                {/* Chat header */}
-                <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-teal-500 to-cyan-600 text-white">
-                  <div className="flex items-center gap-2">
-                    <MasarIconCompact size={20} className="text-white" />
+                {/* Chat header with animated character */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                  className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-teal-500 to-cyan-600 text-white relative overflow-hidden"
+                >
+                  {/* Animated background glow */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-teal-400/30 to-cyan-500/30"
+                    animate={{
+                      x: ['-100%', '100%'],
+                    }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                  />
+
+                  <div className="flex items-center gap-2 relative z-10">
+                    <motion.div
+                      animate={{
+                        rotate: [0, 10, -10, 0],
+                        scale: [1, 1.1, 1],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    >
+                      <MasarIconCompact size={22} className="text-white" />
+                    </motion.div>
                     <div>
                       <p className="text-sm font-bold">{isAr ? 'مسار' : 'Masar'}</p>
                       <p className="text-[10px] opacity-80">{isAr ? 'مساعدك الذكي' : 'Your AI companion'}</p>
                     </div>
                   </div>
-                  <button onClick={() => setIsChatOpen(false)} className="text-white/80 hover:text-white">
+                  <motion.button
+                    onClick={() => setIsChatOpen(false)}
+                    className="text-white/80 hover:text-white relative z-10"
+                    whileHover={{ scale: 1.1, rotate: 90 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
                     <X className="w-4 h-4" />
-                  </button>
-                </div>
+                  </motion.button>
+                </motion.div>
 
                 {/* Chat messages */}
                 <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-3 space-y-2.5">

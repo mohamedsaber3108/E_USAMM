@@ -18,6 +18,7 @@ from .models import (
     Certificate,
     CertificateTemplate,
     CourseRequest,
+    CourseBundle,
 )
 
 
@@ -983,3 +984,82 @@ class CourseRequestAdmin(ModelAdmin):
         """Set priority to critical for selected requests"""
         count = queryset.update(priority="critical")
         self.message_user(request, f"{count} requests set to Critical priority.")
+
+
+# ============================================================================
+# COURSE BUNDLES
+# ============================================================================
+
+
+@admin.register(CourseBundle)
+class CourseBundleAdmin(ModelAdmin):
+    """Admin interface for Course Bundles"""
+
+    list_display = [
+        "title",
+        "user",
+        "course_count",
+        "skill_level",
+        "is_active",
+        "enrolled_at",
+    ]
+    list_filter = ["is_active", "skill_level", "created_at"]
+    search_fields = ["title", "title_ar", "user__email", "user__first_name", "user__last_name"]
+    readonly_fields = ["enrolled_at", "created_at", "updated_at", "ai_conversation_context"]
+    filter_horizontal = ["courses"]
+
+    fieldsets = [
+        (
+            _("Basic Information"),
+            {
+                "fields": [
+                    "title",
+                    "title_ar",
+                    "description",
+                    "description_ar",
+                    "user",
+                    "is_active",
+                ]
+            },
+        ),
+        (
+            _("Courses"),
+            {
+                "fields": ["courses"],
+            },
+        ),
+        (
+            _("Learning Context"),
+            {
+                "fields": [
+                    "skill_level",
+                    "learning_goal",
+                    "ai_conversation_context",
+                ]
+            },
+        ),
+        (
+            _("Metadata"),
+            {
+                "fields": ["enrolled_at", "created_at", "updated_at"],
+                "classes": ["collapse"],
+            },
+        ),
+    ]
+
+    def course_count(self, obj):
+        """Display number of courses in bundle"""
+        return obj.courses.count()
+    course_count.short_description = _("Courses")
+
+    @action(description="✅ Activate selected bundles")
+    def activate_bundles(self, request, queryset):
+        """Activate selected bundles"""
+        count = queryset.update(is_active=True)
+        self.message_user(request, f"{count} bundles activated.")
+
+    @action(description="❌ Deactivate selected bundles")
+    def deactivate_bundles(self, request, queryset):
+        """Deactivate selected bundles"""
+        count = queryset.update(is_active=False)
+        self.message_user(request, f"{count} bundles deactivated.")

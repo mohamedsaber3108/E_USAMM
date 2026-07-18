@@ -511,8 +511,11 @@ export interface ChatRequest {
 export interface ChatResponse {
   response: string;
   auto_enrolled?: Array<{ title: string; slug: string }>;
+  bundle_created?: boolean;
+  bundle_id?: number;
   course_request_created?: boolean;
   course_request_message?: string;
+  course_request_message_ar?: string;
   closest_matches?: Array<{ title: string; slug: string }>;
 }
 

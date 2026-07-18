@@ -171,19 +171,29 @@ export default function AICoach() {
     setIsLoading(true);
 
     try {
+      const contextData = context === 'general' ? {} : context === 'course' ? { course_id: undefined } : { career_goal_id: undefined };
+
       const response = await aiCoachApi.sendMessage({
         message: text,
         history: messages.slice(-5),
-        context: context === 'general' ? {} : context === 'course' ? { course_id: undefined } : { career_goal_id: undefined },
+        context: contextData,
       });
 
       let content = response.data.response;
       const autoEnrolled = response.data.auto_enrolled;
-      if (autoEnrolled?.length > 0) {
+      const bundleCreated = response.data.bundle_created;
+
+      if (bundleCreated && autoEnrolled?.length > 0) {
+        const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(isAr ? ' → ' : ' → ');
+        const bundleNote = i18n.language === 'ar'
+          ? `\n\n🎯 **تم إنشاء مسار تعليمي مخصص لك!**\n\nالدورات التالية تم إضافتها تلقائياً إلى قسم "تعلّمي":\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ يمكنك البدء بأي دورة الآن من لوحة التحكم!`
+          : `\n\n🎯 **A personalized learning path was created for you!**\n\nThe following courses were automatically added to your learning:\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ You can start any course now from your dashboard!`;
+        content += bundleNote;
+      } else if (autoEnrolled?.length > 0) {
         const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(', ');
         const enrollNote = i18n.language === 'ar'
-          ? `\n\n✅ تم إضافة الدورات التالية تلقائياً إلى قسم "تعلّمي": ${courseNames}`
-          : `\n\n✅ The following courses were automatically added to your learning: ${courseNames}`;
+          ? `\n\n✅ تم إضافة الدورة التالية تلقائياً إلى قسم "تعلّمي": ${courseNames}`
+          : `\n\n✅ The following course was automatically added to your learning: ${courseNames}`;
         content += enrollNote;
       }
 
