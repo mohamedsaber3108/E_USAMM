@@ -21,6 +21,17 @@ const thumbnailGradients = [
 
 const patterns = ['thumbnail-pattern-dots', 'thumbnail-pattern-waves', 'thumbnail-pattern-geo'];
 
+// Stagger animation variants for course grid
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } }
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } }
+};
+
 function getGradient(title: string) {
   const hash = title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
   return thumbnailGradients[hash % thumbnailGradients.length];
@@ -134,11 +145,7 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
   const imageProps = getImageProps();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-    >
+    <motion.div variants={item}>
       <Link to={`/courses/${course.slug}`} className="group block focus-ring rounded-xl">
         <div className="bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 ease-out hover:-translate-y-2 active:scale-[0.98]">
           {/* Thumbnail */}
@@ -431,9 +438,14 @@ export default function CourseCatalog() {
               <p className="text-sm text-muted-foreground" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.noResultsHint')}</p>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8"
+            >
               {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} t={t} />)}
-            </div>
+            </motion.div>
           )}
         </main>
       </div>

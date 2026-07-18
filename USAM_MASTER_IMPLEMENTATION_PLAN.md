@@ -405,9 +405,9 @@ After all changes:
 cd /home/ubuntu/.openclaw/workspace-architect/E-USAM
 git pull origin main
 cd frontend && npm run build
-cd ../backend && source venv/bin/activate
+sudo cp -r dist/* /var/www/eusam/
+cd ../backend && source ~/.virtualenvs/django-app/bin/activate
 python manage.py collectstatic --noinput
-sudo systemctl daemon-reload
 sudo systemctl restart eusam-backend
 sudo systemctl reload nginx
 echo "✅ Deployed!"
@@ -417,14 +417,15 @@ echo "✅ Deployed!"
 
 ## Priority Order
 
-1. Phase 7.2 (Arabic font) — quick, high visual impact
-2. Phase 7.1 (RTL logical properties) — important for Arabic UX
-3. Phase 8.1-8.3 (Motion enhancements) — polish
-4. Phase 10.1-10.2 (Typography/card system) — consistency
-5. Phase 5 (Smart Assistant) — feature
-6. Phase 9 (Icons) — nice-to-have
-7. Phase 11 (Performance) — optimization
-8. i18n gaps (About, Contact) — cleanup
+1. ~~Phase 7.1 (RTL logical properties)~~ ✅ DONE
+2. ~~Phase 5 (Smart Assistant)~~ ✅ DONE
+3. ~~Phase 9.2 (Branded loading spinner)~~ ✅ DONE
+4. Phase 7.2 (Arabic font) — quick, high visual impact
+5. Phase 8.1-8.3 (Motion enhancements) — polish
+6. Phase 10.1-10.2 (Typography/card system) — consistency
+7. Phase 9.1 (Animated category icons) — nice-to-have
+8. Phase 11 (Performance) — optimization
+9. i18n gaps (About, Contact) — cleanup
 
 ---
 

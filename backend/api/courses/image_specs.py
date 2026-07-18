@@ -4,7 +4,7 @@ Uses django-imagekit to auto-generate WebP versions and responsive images
 """
 
 from imagekit import ImageSpec, register
-from imagekit.processors import ResizeToFill, ResizeToFit, Transpose
+from imagekit.processors import ResizeToFill, ResizeToFit, Transpose, SmartResize
 
 
 class ThumbnailWebP(ImageSpec):
@@ -49,6 +49,38 @@ class ThumbnailSmall(ImageSpec):
     format = 'WEBP'
     options = {
         'quality': 80,
+        'method': 4,
+    }
+
+
+class ThumbnailSM(ImageSpec):
+    """
+    Course thumbnail small (400x250) using SmartResize for intelligent cropping.
+    Used for course cards in catalog - better composition than ResizeToFill.
+    """
+    processors = [
+        Transpose(),  # Auto-orient based on EXIF
+        SmartResize(400, 250),  # Smart cropping preserves important areas
+    ]
+    format = 'WEBP'
+    options = {
+        'quality': 80,
+        'method': 4,  # WebP encoding method (0-6, higher = better compression)
+    }
+
+
+class ThumbnailMD(ImageSpec):
+    """
+    Course thumbnail medium (800x500) using SmartResize for intelligent cropping.
+    Used for course detail pages and larger displays.
+    """
+    processors = [
+        Transpose(),
+        SmartResize(800, 500),
+    ]
+    format = 'WEBP'
+    options = {
+        'quality': 85,
         'method': 4,
     }
 
@@ -132,6 +164,8 @@ class AvatarSmall(ImageSpec):
 register.generator('courses:thumbnail', ThumbnailWebP)
 register.generator('courses:thumbnail_retina', ThumbnailWebPRetina)
 register.generator('courses:thumbnail_small', ThumbnailSmall)
+register.generator('courses:thumbnail_sm', ThumbnailSM)
+register.generator('courses:thumbnail_md', ThumbnailMD)
 register.generator('courses:cover', CoverImageWebP)
 register.generator('courses:cover_mobile', CoverImageMobile)
 register.generator('certificates:background', CertificateBackgroundWebP)

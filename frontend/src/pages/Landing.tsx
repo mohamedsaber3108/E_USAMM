@@ -6,6 +6,7 @@ import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/SEO';
+import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -37,15 +38,68 @@ function RevealScale({ children, className = '', delay = 0 }: { children: React.
 }
 
 function RevealSlide({ children, className = '', delay = 0, direction = 'left' }: { children: React.ReactNode; className?: string; delay?: number; direction?: 'left' | 'right' }) {
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
+  // Auto-flip direction for RTL: left becomes right and vice versa
+  const effectiveDirection = isRTL ? (direction === 'left' ? 'right' : 'left') : direction;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, x: direction === 'left' ? -40 : 40 }}
+      initial={{ opacity: 0, x: effectiveDirection === 'left' ? -40 : 40 }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
+    </motion.div>
+  );
+}
+
+/* ─── Scroll Indicator with RTL-aware parallax ─────────────── */
+function ScrollIndicator() {
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
+  const { scrollYProgress } = useScroll();
+  
+  // Parallax effect that works in both LTR and RTL directions
+  const y = useTransform(scrollYProgress, [0, 0.15], [0, 20]);
+  const opacity = useTransform(scrollYProgress, [0, 0.1], [1, 0]);
+  
+  return (
+    <motion.div
+      style={{ y, opacity }}
+      className="flex flex-col items-center gap-2"
+    >
+      <span className="text-white/50 text-xs font-medium tracking-wider uppercase">
+        {isRTL ? 'اسحب للأسفل' : 'Scroll Down'}
+      </span>
+      <motion.div
+        animate={{ y: [0, 8, 0] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="w-6 h-10 rounded-full border-2 border-white/30 flex justify-center pt-2"
+      >
+        <motion.div
+          animate={{ y: [0, 12, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="w-1.5 h-1.5 rounded-full bg-white/60"
+        />
+      </motion.div>
+      <motion.svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="text-white/40"
+        style={{ transform: isRTL ? 'rotate(90deg)' : 'rotate(-90deg)' }}
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </motion.svg>
     </motion.div>
   );
 }
@@ -401,27 +455,14 @@ export default function Landing() {
           </div>
         </motion.div>
 
-        {/* Scroll indicator */}
+        {/* Scroll indicator - RTL aware */}
         <motion.div
           className="absolute bottom-10 start-1/2 -translate-x-1/2 z-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
         >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="flex flex-col items-center gap-2"
-          >
-            <span className="text-[11px] text-teal-300/40 uppercase tracking-widest font-medium">{t('landing.hero.scroll')}</span>
-            <div className="w-5 h-8 border border-white/15 rounded-full flex justify-center pt-1.5">
-              <motion.div
-                animate={{ opacity: [1, 0], y: [0, 12] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut' }}
-                className="w-1 h-1.5 bg-white/50 rounded-full"
-              />
-            </div>
-          </motion.div>
+          <ScrollIndicator />
         </motion.div>
       </section>
 
@@ -645,36 +686,18 @@ export default function Landing() {
             </Reveal>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 max-w-4xl mx-auto">
-              {categories.flatMap(cat => cat.subcategories?.length ? cat.subcategories : [cat]).map((cat: any, i) => {
-                const categoryIcons = [
-                  <svg key="biz" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>,
-                  <svg key="code" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>,
-                  <svg key="data" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>,
-                  <svg key="design" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>,
-                  <svg key="mkt" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>,
-                  <svg key="brain" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>,
-                  <svg key="team" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>,
-                  <svg key="globe" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
-                  <svg key="grad" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" /></svg>,
-                ];
-                const colors = [
-                  'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-300 border-teal-200/60 dark:border-teal-800/50 hover:bg-teal-100/80 dark:hover:bg-teal-900/30 hover:border-teal-300 dark:hover:border-teal-700',
-                  'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200/60 dark:border-blue-800/50 hover:bg-blue-100/80 dark:hover:bg-blue-900/30 hover:border-blue-300 dark:hover:border-blue-700',
-                  'bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border-violet-200/60 dark:border-violet-800/50 hover:bg-violet-100/80 dark:hover:bg-violet-900/30 hover:border-violet-300 dark:hover:border-violet-700',
-                  'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/50 hover:bg-amber-100/80 dark:hover:bg-amber-900/30 hover:border-amber-300 dark:hover:border-amber-700',
-                  'bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/30 hover:border-rose-300 dark:hover:border-rose-700',
-                  'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/30 hover:border-emerald-300 dark:hover:border-emerald-700',
-                  'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 border-orange-200/60 dark:border-orange-800/50 hover:bg-orange-100/80 dark:hover:bg-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700',
-                  'bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300 border-cyan-200/60 dark:border-cyan-800/50 hover:bg-cyan-100/80 dark:hover:bg-cyan-900/30 hover:border-cyan-300 dark:hover:border-cyan-700',
-                  'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300 border-indigo-200/60 dark:border-indigo-800/50 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/30 hover:border-indigo-300 dark:hover:border-indigo-700',
-                ];
+              {categories.flatMap(cat => cat.subcategories?.length ? cat.subcategories : [cat]).map((cat: any, i: number) => {
+                // Use category slug or name to determine icon and colors
+                const categorySlug = cat.slug || cat.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
+                const colors = getCategoryColors(categorySlug);
+                
                 return (
                   <RevealScale key={cat.id} delay={i * 0.04}>
                     <Link
                       to={`/courses?category=${cat.id}`}
-                      className={`flex flex-col items-center gap-3 p-5 rounded-xl border transition-all duration-300 text-center cursor-pointer hover:-translate-y-1 hover:shadow-md ${colors[i % colors.length]}`}
+                      className={`flex flex-col items-center gap-3 p-5 rounded-xl border transition-all duration-300 text-center cursor-pointer hover:-translate-y-1 hover:shadow-md ${colors.bg} ${colors.text} ${colors.border} ${colors.hover}`}
                     >
-                      {categoryIcons[i % categoryIcons.length]}
+                      <CategoryIcon type={categorySlug} size={20} />
                       <span className="text-xs font-semibold leading-tight">{cat.name}</span>
                     </Link>
                   </RevealScale>

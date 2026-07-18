@@ -12,11 +12,13 @@ from api.core.models import TimeStampedModel
 from api.users.models import User
 from django.utils import timezone
 from imagekit.models import ImageSpecField
-from imagekit.processors import Transpose, ResizeToFill, ResizeToFit
+from imagekit.processors import Transpose, ResizeToFill, ResizeToFit, SmartResize
 from .image_specs import (
     ThumbnailWebP,
     ThumbnailWebPRetina,
     ThumbnailSmall,
+    ThumbnailSM,
+    ThumbnailMD,
     CoverImageWebP,
     CoverImageMobile,
 )
@@ -192,6 +194,15 @@ class Course(TimeStampedModel):
     thumbnail_small = ImageSpecField(
         source='thumbnail',
         spec='api.courses.image_specs.ThumbnailSmall',
+    )
+    # SmartResize thumbnails for better composition (Phase 11 Performance Optimization)
+    thumbnail_sm = ImageSpecField(
+        source='thumbnail',
+        spec='api.courses.image_specs.ThumbnailSM',
+    )
+    thumbnail_md = ImageSpecField(
+        source='thumbnail',
+        spec='api.courses.image_specs.ThumbnailMD',
     )
     cover_image = models.ImageField(
         _("Cover Image"),

@@ -5,9 +5,9 @@ import { coursesApi, CourseDetail as CourseDetailType, CardType } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger, AnimatedTabs } from '@/components/ui/tabs';
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
 
 const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
@@ -110,7 +110,7 @@ export default function CourseDetail() {
     >
       <SEO
         title={course.title}
-        description={course.description?.slice(0, 160) || `Learn ${course.title} on E-USAM`}
+        description={course.description?.slice(0, 160) || t('courseDetail.seoDesc', { title: course.title })}
         url={`/courses/${course.slug}`}
         jsonLd={buildCourseJsonLd({
           title: course.title,
@@ -245,12 +245,11 @@ export default function CourseDetail() {
 
       {/* Content tabs */}
       <div className="container mx-auto px-4 py-10">
-        <Tabs defaultValue="overview">
-          <TabsList className="mb-8 bg-muted/50 p-1 rounded-xl">
-            <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{t('courseDetail.tabs.overview')}</TabsTrigger>
-            <TabsTrigger value="curriculum" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{t('courseDetail.tabs.curriculum')}</TabsTrigger>
-            <TabsTrigger value="reviews" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{t('courseDetail.tabs.reviews')}</TabsTrigger>
-          </TabsList>
+        <AnimatedTabs defaultValue="overview" tabs={[
+          { value: 'overview', label: t('courseDetail.tabs.overview') },
+          { value: 'curriculum', label: t('courseDetail.tabs.curriculum') },
+          { value: 'reviews', label: t('courseDetail.tabs.reviews') },
+        ]}>
 
           <TabsContent value="overview">
             <div className="max-w-3xl space-y-8">
@@ -328,7 +327,7 @@ export default function CourseDetail() {
           <TabsContent value="reviews">
             <ReviewsSection slug={slug!} summary={course.reviews_summary} t={t} />
           </TabsContent>
-        </Tabs>
+        </AnimatedTabs>
       </div>
     </motion.div>
   );

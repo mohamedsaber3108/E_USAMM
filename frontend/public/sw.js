@@ -1,12 +1,20 @@
 /**
  * E-USAM Service Worker
  * Provides offline support and caching for PWA
+ * 
+ * Caching Strategies:
+ * - Static assets (JS, CSS, fonts): Cache-first
+ * - Course thumbnails: Stale-while-revalidate
+ * - API responses: Network-first with 5s timeout fallback
  */
 
-const CACHE_NAME = 'eusam-v1';
+const CACHE_VERSION = 'v2';
+const STATIC_CACHE = `eusam-static-${CACHE_VERSION}`;
+const IMAGE_CACHE = `eusam-images-${CACHE_VERSION}`;
+const API_CACHE = `eusam-api-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
-// Assets to cache immediately on install
+// Static assets to precache on install
 const PRECACHE_ASSETS = [
   '/',
   '/offline.html',
@@ -15,16 +23,88 @@ const PRECACHE_ASSETS = [
   '/icon-512.png',
 ];
 
-// Install event - cache essential assets
+// File extensions for static assets
+const STATIC_EXTENSIONS = ['.js', '.css', '.woff', '.woff2', '.ttf', '.eot', '.otf'];
+
+// Image extensions for thumbnail caching
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif'];
+
+// API paths to cache
+const API_PATHS = ['/api/courses', '/api/categories', '/api/gamification'];
+
+// Network timeout for API requests (5 seconds)
+const API_TIMEOUT = 5000;
+
+/**
+ * Check if URL matches static asset patterns
+ */
+function isStaticAsset(url) {
+  const pathname = new URL(url).pathname.toLowerCase();
+  return STATIC_EXTENSIONS.some(ext => pathname.endsWith(ext)) ||
+         pathname.includes('/assets/') ||
+         pathname.includes('/static/');
+}
+
+/**
+ * Check if URL is a course thumbnail or image
+ */
+function isCourseImage(url) {
+  const urlObj = new URL(url);
+  const pathname = urlObj.pathname.toLowerCase();
+  
+  // Check for image extensions
+  const isImage = IMAGE_EXTENSIONS.some(ext => pathname.endsWith(ext));
+  
+  // Check if it's a thumbnail/media URL
+  const isThumbnail = pathname.includes('/thumbnails/') ||
+                      pathname.includes('/media/') ||
+                      pathname.includes('/course-images/') ||
+                      urlObj.hostname.includes('cloudinary') ||
+                      urlObj.hostname.includes('imgix') ||
+                      urlObj.hostname.includes('cdn');
+  
+  return isImage || isThumbnail;
+}
+
+/**
+ * Check if URL is an API request we should cache
+ */
+function isApiRequest(url) {
+  try {
+    const pathname = new URL(url).pathname;
+    return API_PATHS.some(path => pathname.startsWith(path));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Timeout wrapper for fetch requests
+ */
+function fetchWithTimeout(request, timeout) {
+  return Promise.race([
+    fetch(request),
+    new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Timeout')), timeout)
+    )
+  ]);
+}
+
+// Install event - precache essential assets
 self.addEventListener('install', (event) => {
   console.log('[SW] Installing service worker...');
   
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
+    Promise.all([
+      // Precache static assets
+      caches.open(STATIC_CACHE).then((cache) => {
         console.log('[SW] Precaching app shell');
         return cache.addAll(PRECACHE_ASSETS);
-      })
+      }),
+      // Pre-open other caches
+      caches.open(IMAGE_CACHE),
+      caches.open(API_CACHE),
+    ])
       .then(() => {
         console.log('[SW] Skip waiting on install');
         return self.skipWaiting();
@@ -39,12 +119,18 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   console.log('[SW] Activating service worker...');
   
+  const currentCaches = [STATIC_CACHE, IMAGE_CACHE, API_CACHE];
+  
   event.waitUntil(
     caches.keys()
       .then((cacheNames) => {
         return Promise.all(
           cacheNames
-            .filter((cacheName) => cacheName !== CACHE_NAME)
+            .filter((cacheName) => {
+              // Delete old versions of our caches
+              return cacheName.startsWith('eusam-') && 
+                     !currentCaches.includes(cacheName);
+            })
             .map((cacheName) => {
               console.log('[SW] Deleting old cache:', cacheName);
               return caches.delete(cacheName);
@@ -58,84 +144,193 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch event - serve from cache, fallback to network
+// Fetch event - route requests to appropriate caching strategy
 self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = request.url;
+
   // Skip non-GET requests
-  if (event.request.method !== 'GET') {
+  if (request.method !== 'GET') {
     return;
   }
 
-  // Skip API requests - always fetch fresh
-  if (event.request.url.includes('/api/')) {
-    event.respondWith(
-      fetch(event.request)
-        .catch(() => {
-          // Return offline response for API calls
-          return new Response(
-            JSON.stringify({ error: 'offline', message: 'You are offline' }),
-            { 
-              status: 503,
-              headers: { 'Content-Type': 'application/json' }
-            }
-          );
-        })
-    );
+  // Skip Chrome extension and other non-http(s) requests
+  if (!url.startsWith('http')) {
     return;
   }
 
-  // For navigation requests (HTML pages)
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .catch(() => {
-          // Return offline page for navigation requests
-          return caches.match(OFFLINE_URL);
-        })
-    );
-    return;
+  // Route to appropriate handler based on request type
+  if (isApiRequest(url)) {
+    // API requests: Network-first with 5s timeout
+    event.respondWith(handleApiRequest(request));
+  } else if (isStaticAsset(url)) {
+    // Static assets: Cache-first
+    event.respondWith(handleStaticRequest(request));
+  } else if (isCourseImage(url)) {
+    // Images: Stale-while-revalidate
+    event.respondWith(handleImageRequest(request));
+  } else if (request.mode === 'navigate') {
+    // Navigation: Network-first with offline fallback
+    event.respondWith(handleNavigationRequest(request));
+  } else {
+    // Other requests: Network with cache fallback
+    event.respondWith(handleOtherRequest(request));
   }
-
-  // For other requests - cache first, then network
-  event.respondWith(
-    caches.match(event.request)
-      .then((cachedResponse) => {
-        if (cachedResponse) {
-          // Return cached response and update cache in background
-          event.waitUntil(
-            fetch(event.request)
-              .then((response) => {
-                if (response.ok) {
-                  caches.open(CACHE_NAME)
-                    .then((cache) => cache.put(event.request, response));
-                }
-              })
-              .catch(() => {/* Ignore fetch errors */})
-          );
-          return cachedResponse;
-        }
-
-        // Not in cache - fetch from network
-        return fetch(event.request)
-          .then((response) => {
-            // Cache successful responses
-            if (response.ok && event.request.url.startsWith(self.location.origin)) {
-              const responseClone = response.clone();
-              caches.open(CACHE_NAME)
-                .then((cache) => cache.put(event.request, responseClone));
-            }
-            return response;
-          })
-          .catch(() => {
-            // Return offline page for HTML requests
-            if (event.request.headers.get('accept').includes('text/html')) {
-              return caches.match(OFFLINE_URL);
-            }
-            // Return nothing for other requests
-            return new Response(null, { status: 503 });
-          });
-      })
-  );
 });
+
+/**
+ * Handle API requests - Network-first with 5s timeout fallback to cache
+ */
+async function handleApiRequest(request) {
+  const cache = await caches.open(API_CACHE);
+  
+  try {
+    // Try network with timeout
+    const networkResponse = await fetchWithTimeout(request, API_TIMEOUT);
+    
+    if (networkResponse.ok) {
+      // Cache successful response
+      cache.put(request, networkResponse.clone());
+      return networkResponse;
+    }
+    
+    // If not ok, try cache
+    const cachedResponse = await cache.match(request);
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+    
+    return networkResponse;
+  } catch (error) {
+    console.log('[SW] API request failed or timed out, trying cache:', request.url);
+    
+    // Network failed or timed out - try cache
+    const cachedResponse = await cache.match(request);
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+    
+    // Return offline response
+    return new Response(
+      JSON.stringify({ 
+        error: 'offline', 
+        message: 'You are offline and no cached data is available' 
+      }),
+      { 
+        status: 503,
+        headers: { 'Content-Type': 'application/json' }
+      }
+    );
+  }
+}
+
+/**
+ * Handle static asset requests - Cache-first
+ */
+async function handleStaticRequest(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  
+  // Try cache first
+  const cachedResponse = await cache.match(request);
+  if (cachedResponse) {
+    return cachedResponse;
+  }
+  
+  // Not in cache - fetch from network
+  try {
+    const networkResponse = await fetch(request);
+    
+    if (networkResponse.ok) {
+      // Cache for future use
+      cache.put(request, networkResponse.clone());
+    }
+    
+    return networkResponse;
+  } catch (error) {
+    console.error('[SW] Static asset fetch failed:', request.url);
+    return new Response(null, { status: 503 });
+  }
+}
+
+/**
+ * Handle image requests - Stale-while-revalidate
+ * Returns cached version immediately, updates cache in background
+ */
+async function handleImageRequest(request) {
+  const cache = await caches.open(IMAGE_CACHE);
+  
+  // Check cache first
+  const cachedResponse = await cache.match(request);
+  
+  // Start network fetch in background (don't await)
+  const networkFetch = fetch(request)
+    .then((response) => {
+      if (response.ok) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+  
+  // Return cached version immediately if available
+  if (cachedResponse) {
+    return cachedResponse;
+  }
+  
+  // No cache - wait for network
+  const networkResponse = await networkFetch;
+  
+  if (networkResponse) {
+    return networkResponse;
+  }
+  
+  // Network failed and no cache - return placeholder or error
+  return new Response(null, { status: 503 });
+}
+
+/**
+ * Handle navigation requests - Network-first with offline page fallback
+ */
+async function handleNavigationRequest(request) {
+  try {
+    const networkResponse = await fetch(request);
+    return networkResponse;
+  } catch (error) {
+    console.log('[SW] Navigation request failed, showing offline page');
+    const cachedResponse = await caches.match(OFFLINE_URL);
+    return cachedResponse || new Response('Offline', { status: 503 });
+  }
+}
+
+/**
+ * Handle other requests - Network with cache fallback
+ */
+async function handleOtherRequest(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  
+  try {
+    const networkResponse = await fetch(request);
+    
+    if (networkResponse.ok && request.url.startsWith(self.location.origin)) {
+      cache.put(request, networkResponse.clone());
+    }
+    
+    return networkResponse;
+  } catch (error) {
+    // Try cache
+    const cachedResponse = await cache.match(request);
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+    
+    // Check if HTML request
+    if (request.headers.get('accept')?.includes('text/html')) {
+      return caches.match(OFFLINE_URL);
+    }
+    
+    return new Response(null, { status: 503 });
+  }
+}
 
 // Handle push notifications
 self.addEventListener('push', (event) => {
@@ -207,9 +402,21 @@ self.addEventListener('message', (event) => {
   }
   
   if (event.data.type === 'CACHE_URLS') {
+    const targetCache = event.data.cacheType === 'image' ? IMAGE_CACHE : STATIC_CACHE;
     event.waitUntil(
-      caches.open(CACHE_NAME)
+      caches.open(targetCache)
         .then((cache) => cache.addAll(event.data.urls))
+    );
+  }
+  
+  // Clear all caches
+  if (event.data.type === 'CLEAR_CACHES') {
+    event.waitUntil(
+      caches.keys().then((cacheNames) => {
+        return Promise.all(
+          cacheNames.map((cacheName) => caches.delete(cacheName))
+        );
+      })
     );
   }
 });

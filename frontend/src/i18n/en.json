@@ -180,6 +180,7 @@
     "learningCards": "learning cards",
     "hoursTotal": "hours total",
     "ages": "Ages",
+    "seoDesc": "Learn {{title}} on E-USAM. Interactive card-based learning with gamification.",
     "tabs": {
       "overview": "Overview",
       "curriculum": "Curriculum",
@@ -387,17 +388,6 @@
     "failed": "Failed to load questions",
     "generationFailed": "Failed to generate path"
   },
-  "common": {
-    "loading": "Loading...",
-    "error": "Something went wrong",
-    "retry": "Try Again",
-    "save": "Save",
-    "cancel": "Cancel",
-    "back": "Back",
-    "next": "Next",
-    "viewMore": "View More",
-    "pts": "pts"
-  },
   "footer": {
     "description": "Card-based learning that sticks. Master skills through interactive cards, gamified progress, and expert-crafted courses.",
     "operational": "All systems operational",
@@ -529,6 +519,92 @@
     "cardComplete": "Great work! Want to try a challenge card next?",
     "explore": "Explore with Masar",
     "dismiss": "Not now"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try Again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "viewMore": "View More",
+    "pts": "pts",
+    "learner": "Learner"
+  },
+  "about": {
+    "pageTitle": "About Us | E-USAM",
+    "pageDescription": "Learn about E-USAM's mission to transform education with interactive card-based learning, gamification, and AI coaching.",
+    "badge": "About Us",
+    "heroTitle": "Redefining Online Learning",
+    "heroDesc": "E-USAM is an education platform built on the belief that real learning happens through action, not passive watching. We use gamification, AI coaching, and a unique card-based system to make every lesson stick.",
+    "missionTitle": "Our Mission",
+    "missionDesc": "To empower learners across the Middle East and beyond to build real-world skills through interactive, engaging, and evidence-based learning experiences. We believe education should be fun, effective, and accessible to everyone.",
+    "valuesTitle": "Our Values",
+    "valuesSubtitle": "The principles that guide every decision we make",
+    "differentTitle": "How We're Different",
+    "stats": {
+      "courses": "Expert Courses",
+      "cards": "Interactive Cards",
+      "domains": "Learning Domains",
+      "learners": "Active Learners"
+    },
+    "values": {
+      "activeLearning": "Active Learning",
+      "activeLearningDesc": "We believe learning happens by doing, not watching. Every card is designed to engage your mind.",
+      "realWorldSkills": "Real-World Skills",
+      "realWorldSkillsDesc": "Action cards force you to build, create, and solve. Leave with proof, not just notes.",
+      "communityDriven": "Community Driven",
+      "communityDrivenDesc": "Learn alongside thousands of motivated learners. Discussion cards foster peer learning.",
+      "bilingualDesign": "Bilingual by Design",
+      "bilingualDesignDesc": "Every course is available in Arabic and English. Learn in the language you think in."
+    },
+    "different": {
+      "cardTypes": {
+        "title": "5 Card Types, Not Just Videos",
+        "desc": "Knowledge cards teach, Quiz cards test, Action cards build, Discussion cards reflect, and Power cards challenge. Each type activates a different cognitive mode."
+      },
+      "aiCoach": {
+        "title": "AI Coach, Not Search",
+        "desc": "Masar (مسار) understands your goals, skill level, and interests. It builds personalized learning paths and adapts recommendations as you progress."
+      },
+      "gamification": {
+        "title": "Gamification That Matters",
+        "desc": "Points, badges, and leaderboards aren't gimmicks here — they map directly to real progress. Every XP point = a skill you actually learned."
+      },
+      "arabicFirst": {
+        "title": "Built for Arabic Speakers",
+        "desc": "Every course is fully bilingual. RTL support isn't an afterthought — it's built into every component."
+      }
+    }
+  },
+  "contact": {
+    "pageTitle": "Contact Us | E-USAM",
+    "pageDescription": "Get in touch with the E-USAM team. We're here to help with any questions about courses, pricing, or technical support.",
+    "badge": "Contact Us",
+    "heroTitle": "Let's Talk",
+    "heroDesc": "Have a question or suggestion? We're here to help.",
+    "infoTitle": "Contact Information",
+    "email": "Email",
+    "website": "Website",
+    "businessHours": "Business Hours",
+    "businessHoursDesc": "Sunday - Thursday: 9:00 AM - 6:00 PM (GMT+3)",
+    "responseTime": "We typically respond within 24 hours",
+    "formTitle": "Send Us a Message",
+    "name": "Name",
+    "namePlaceholder": "Your full name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "your.email@example.com",
+    "subject": "Subject",
+    "subjectPlaceholder": "What is this about?",
+    "message": "Message",
+    "messagePlaceholder": "How can we help you?",
+    "sendButton": "Send Message",
+    "sending": "Sending...",
+    "successTitle": "Message Sent!",
+    "successDesc": "Thank you for reaching out. We'll get back to you as soon as possible.",
+    "errorTitle": "Error",
+    "errorDesc": "An error occurred while sending your message. Please try again."
   },
   "faq": {
     "pageTitle": "Frequently Asked Questions",

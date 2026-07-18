@@ -4,11 +4,23 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import StreakWidget from '@/components/StreakWidget';
 import MasarSuggestions from '@/components/MasarSuggestions';
 import QuickActions from '@/components/QuickActions';
 import SEO from '@/components/SEO';
 import LevelProgress from '@/components/LevelProgress';
+
+// Stagger animation variants for enrollment list
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } }
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } }
+};
 
 export default function MyLearning() {
   const { t } = useTranslation();
@@ -57,7 +69,7 @@ export default function MyLearning() {
       {/* Welcome */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">
-          {t('myLearning.welcome')}, {user?.first_name || 'Learner'}! 👋
+          {t('myLearning.welcome')}, {user?.first_name || t('common.learner')}! 👋
         </h1>
         <p className="text-gray-600 dark:text-gray-300 mt-1">{t('myLearning.trackProgress')}</p>
       </div>
@@ -126,9 +138,14 @@ export default function MyLearning() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <motion.div
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="space-y-4"
+        >
           {enrollments.map(e => (
-            <div key={e.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row gap-4">
+            <motion.div key={e.id} variants={item} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row gap-4">
               {/* Thumbnail */}
               <div className="sm:w-32 shrink-0 aspect-video sm:aspect-square bg-gradient-to-br from-teal-600 to-teal-800 rounded-lg overflow-hidden flex items-center justify-center text-white/60 text-2xl font-bold">
                 {e.course_thumbnail ? (
@@ -178,9 +195,9 @@ export default function MyLearning() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
     </div>
   );

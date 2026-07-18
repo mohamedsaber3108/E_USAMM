@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
 
 export default function About() {
-  const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
+  const { t } = useTranslation();
 
   const values = [
     {
@@ -18,10 +17,8 @@ export default function About() {
           />
         </svg>
       ),
-      title: 'Active Learning',
-      title_ar: 'التعلم النشط',
-      desc: 'We believe learning happens by doing, not watching. Every card is designed to engage your mind.',
-      desc_ar: 'نؤمن بأن التعلم يحدث من خلال الممارسة، وليس المشاهدة. كل بطاقة مصممة لإشراك عقلك.',
+      title: t('about.values.activeLearning'),
+      desc: t('about.values.activeLearningDesc'),
     },
     {
       icon: (
@@ -34,10 +31,8 @@ export default function About() {
           />
         </svg>
       ),
-      title: 'Real-World Skills',
-      title_ar: 'مهارات عملية',
-      desc: 'Action cards force you to build, create, and solve. Leave with proof, not just notes.',
-      desc_ar: 'بطاقات العمل تجبرك على البناء والإنشاء والحل. اخرج بإثبات، وليس فقط ملاحظات.',
+      title: t('about.values.realWorldSkills'),
+      desc: t('about.values.realWorldSkillsDesc'),
     },
     {
       icon: (
@@ -50,10 +45,8 @@ export default function About() {
           />
         </svg>
       ),
-      title: 'Community Driven',
-      title_ar: 'مجتمع متفاعل',
-      desc: 'Learn alongside thousands of motivated learners. Discussion cards foster peer learning.',
-      desc_ar: 'تعلم جنبًا إلى جنب مع آلاف المتعلمين المتحمسين. بطاقات النقاش تعزز التعلم من الأقران.',
+      title: t('about.values.communityDriven'),
+      desc: t('about.values.communityDrivenDesc'),
     },
     {
       icon: (
@@ -66,25 +59,42 @@ export default function About() {
           />
         </svg>
       ),
-      title: 'Bilingual by Design',
-      title_ar: 'ثنائي اللغة بالتصميم',
-      desc: 'Every course is available in Arabic and English. Learn in the language you think in.',
-      desc_ar: 'كل دورة متاحة بالعربية والإنجليزية. تعلم باللغة التي تفكر بها.',
+      title: t('about.values.bilingualDesign'),
+      desc: t('about.values.bilingualDesignDesc'),
     },
   ];
 
   const stats = [
-    { value: '55+', label: 'Expert Courses', label_ar: 'دورة متخصصة' },
-    { value: '620+', label: 'Interactive Cards', label_ar: 'بطاقة تفاعلية' },
-    { value: '9', label: 'Learning Domains', label_ar: 'مجال تعليمي' },
-    { value: '500+', label: 'Active Learners', label_ar: 'متعلم نشط' },
+    { value: '55+', label: t('about.stats.courses') },
+    { value: '620+', label: t('about.stats.cards') },
+    { value: '9', label: t('about.stats.domains') },
+    { value: '500+', label: t('about.stats.learners') },
+  ];
+
+  const differentItems = [
+    {
+      title: t('about.different.cardTypes.title'),
+      desc: t('about.different.cardTypes.desc'),
+    },
+    {
+      title: t('about.different.aiCoach.title'),
+      desc: t('about.different.aiCoach.desc'),
+    },
+    {
+      title: t('about.different.gamification.title'),
+      desc: t('about.different.gamification.desc'),
+    },
+    {
+      title: t('about.different.arabicFirst.title'),
+      desc: t('about.different.arabicFirst.desc'),
+    },
   ];
 
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="About Us | E-USAM"
-        description="Learn about E-USAM's mission to transform education with interactive card-based learning, gamification, and AI coaching."
+        title={t('about.pageTitle')}
+        description={t('about.pageDescription')}
         url="/about"
       />
 
@@ -98,15 +108,13 @@ export default function About() {
             className="max-w-3xl mx-auto text-center"
           >
             <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-4 uppercase tracking-wider">
-              {isAr ? 'من نحن' : 'About Us'}
+              {t('about.badge')}
             </span>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              {isAr ? 'نعيد تعريف التعلم عبر الإنترنت' : 'Redefining Online Learning'}
+              {t('about.heroTitle')}
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed" dir={isAr ? 'rtl' : 'ltr'}>
-              {isAr
-                ? 'E-USAM منصة تعليمية مبنية على الاعتقاد بأن التعلم الحقيقي يحدث من خلال الفعل، وليس المشاهدة السلبية. نحن نستخدم التلعيب، والذكاء الاصطناعي، ونظام البطاقات التفاعلية الفريد لجعل كل درس لا يُنسى.'
-                : 'E-USAM is an education platform built on the belief that real learning happens through action, not passive watching. We use gamification, AI coaching, and a unique card-based system to make every lesson stick.'}
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              {t('about.heroDesc')}
             </p>
           </motion.div>
         </div>
@@ -125,7 +133,7 @@ export default function About() {
                 className="text-center"
               >
                 <div className="text-4xl font-bold text-primary mb-2">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{isAr ? stat.label_ar : stat.label}</div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -144,12 +152,10 @@ export default function About() {
               className="text-center mb-12"
             >
               <h2 className="text-3xl font-bold text-foreground mb-4">
-                {isAr ? 'مهمتنا' : 'Our Mission'}
+                {t('about.missionTitle')}
               </h2>
-              <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto" dir={isAr ? 'rtl' : 'ltr'}>
-                {isAr
-                  ? 'تمكين المتعلمين في الشرق الأوسط وحول العالم من بناء مهارات حقيقية من خلال تجارب تعلم تفاعلية ومشوقة وقائمة على الأدلة. نحن نؤمن بأن التعليم يجب أن يكون ممتعًا وفعالًا وفي متناول الجميع.'
-                  : 'To empower learners across the Middle East and beyond to build real-world skills through interactive, engaging, and evidence-based learning experiences. We believe education should be fun, effective, and accessible to everyone.'}
+              <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+                {t('about.missionDesc')}
               </p>
             </motion.div>
           </div>
@@ -161,10 +167,10 @@ export default function About() {
         <div className="container mx-auto px-6 md:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-foreground mb-3">
-              {isAr ? 'قيمنا' : 'Our Values'}
+              {t('about.valuesTitle')}
             </h2>
             <p className="text-muted-foreground">
-              {isAr ? 'المبادئ التي توجه كل قرار نتخذه' : 'The principles that guide every decision we make'}
+              {t('about.valuesSubtitle')}
             </p>
           </div>
 
@@ -181,11 +187,11 @@ export default function About() {
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4">
                   {value.icon}
                 </div>
-                <h3 className="font-bold text-foreground mb-2" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? value.title_ar : value.title}
+                <h3 className="font-bold text-foreground mb-2">
+                  {value.title}
                 </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? value.desc_ar : value.desc}
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {value.desc}
                 </p>
               </motion.div>
             ))}
@@ -205,37 +211,12 @@ export default function About() {
               className="text-center mb-12"
             >
               <h2 className="text-3xl font-bold text-foreground mb-4">
-                {isAr ? 'كيف نختلف' : 'How We\'re Different'}
+                {t('about.differentTitle')}
               </h2>
             </motion.div>
 
             <div className="space-y-6">
-              {[
-                {
-                  title: '5 Card Types, Not Just Videos',
-                  title_ar: '5 أنواع بطاقات، وليس مجرد فيديوهات',
-                  desc: 'Knowledge cards teach, Quiz cards test, Action cards build, Discussion cards reflect, and Power cards challenge. Each type activates a different cognitive mode.',
-                  desc_ar: 'بطاقات المعرفة تعلّم، بطاقات الاختبار تختبر، بطاقات العمل تبني، بطاقات النقاش تتأمل، وبطاقات القوة تتحدى. كل نوع ينشّط وضعًا معرفيًا مختلفًا.',
-                },
-                {
-                  title: 'AI Coach, Not Search',
-                  title_ar: 'مدرب ذكاء اصطناعي، وليس بحث',
-                  desc: 'Masar (مسار) understands your goals, skill level, and interests. It builds personalized learning paths and adapts recommendations as you progress.',
-                  desc_ar: 'مسار يفهم أهدافك ومستوى مهاراتك واهتماماتك. يبني مسارات تعلم مخصصة ويكيّف التوصيات مع تقدمك.',
-                },
-                {
-                  title: 'Gamification That Matters',
-                  title_ar: 'تلعيب ذو معنى',
-                  desc: 'Points, badges, and leaderboards aren\'t gimmicks here — they map directly to real progress. Every XP point = a skill you actually learned.',
-                  desc_ar: 'النقاط والشارات ولوحات المتصدرين ليست حيلًا هنا — إنها تعكس تقدمًا حقيقيًا. كل نقطة XP = مهارة تعلمتها بالفعل.',
-                },
-                {
-                  title: 'Built for Arabic Speakers',
-                  title_ar: 'مبنية للناطقين بالعربية',
-                  desc: 'Every course is fully bilingual. RTL support isn\'t an afterthought — it\'s built into every component.',
-                  desc_ar: 'كل دورة ثنائية اللغة بالكامل. دعم RTL ليس فكرة لاحقة — إنه مبني في كل مكون.',
-                },
-              ].map((item, i) => (
+              {differentItems.map((item, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, x: -20 }}
@@ -244,11 +225,11 @@ export default function About() {
                   transition={{ duration: 0.6, delay: i * 0.1 }}
                   className="bg-card rounded-xl border border-border/60 dark:border-white/8 p-6"
                 >
-                  <h3 className="font-bold text-foreground mb-2" dir={isAr ? 'rtl' : 'ltr'}>
-                    {isAr ? item.title_ar : item.title}
+                  <h3 className="font-bold text-foreground mb-2">
+                    {item.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed" dir={isAr ? 'rtl' : 'ltr'}>
-                    {isAr ? item.desc_ar : item.desc}
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {item.desc}
                   </p>
                 </motion.div>
               ))}

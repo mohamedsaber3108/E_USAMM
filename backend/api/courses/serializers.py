@@ -221,6 +221,9 @@ class CourseListSerializer(serializers.ModelSerializer):
     thumbnail_webp_retina = serializers.SerializerMethodField()
     thumbnail_small = serializers.SerializerMethodField()
     thumbnail_srcset = serializers.SerializerMethodField()
+    # SmartResize thumbnails (Phase 11 Performance Optimization)
+    thumbnail_sm = serializers.SerializerMethodField()
+    thumbnail_md = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -234,6 +237,8 @@ class CourseListSerializer(serializers.ModelSerializer):
             "thumbnail_webp_retina",
             "thumbnail_small",
             "thumbnail_srcset",
+            "thumbnail_sm",
+            "thumbnail_md",
             "category",
             "category_name",
             "difficulty",
@@ -305,6 +310,14 @@ class CourseListSerializer(serializers.ModelSerializer):
     def get_thumbnail_srcset(self, obj):
         """Return srcset string for responsive images"""
         return get_webp_srcset(obj, 'thumbnail')
+
+    def get_thumbnail_sm(self, obj):
+        """Return SmartResize thumbnail URL (400x250) for better composition"""
+        return get_image_url(getattr(obj, 'thumbnail_sm', None))
+
+    def get_thumbnail_md(self, obj):
+        """Return SmartResize thumbnail URL (800x500) for larger displays"""
+        return get_image_url(getattr(obj, 'thumbnail_md', None))
 
 
 class CourseDetailSerializer(CourseListSerializer):

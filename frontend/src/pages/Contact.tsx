@@ -8,9 +8,8 @@ import SEO from '@/components/SEO';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Contact() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { toast } = useToast();
-  const isAr = i18n.language === 'ar';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -29,19 +28,15 @@ export default function Contact() {
       await new Promise((resolve) => setTimeout(resolve, 1500)); // Simulate API call
 
       toast({
-        title: isAr ? 'تم الإرسال بنجاح!' : 'Message Sent!',
-        description: isAr
-          ? 'شكرًا لتواصلك معنا. سنرد عليك في أقرب وقت ممكن.'
-          : 'Thank you for reaching out. We\'ll get back to you as soon as possible.',
+        title: t('contact.successTitle'),
+        description: t('contact.successDesc'),
       });
 
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error) {
       toast({
-        title: isAr ? 'خطأ' : 'Error',
-        description: isAr
-          ? 'حدث خطأ أثناء إرسال رسالتك. يرجى المحاولة مرة أخرى.'
-          : 'An error occurred while sending your message. Please try again.',
+        title: t('contact.errorTitle'),
+        description: t('contact.errorDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -65,8 +60,7 @@ export default function Contact() {
           />
         </svg>
       ),
-      label: 'Email',
-      label_ar: 'البريد الإلكتروني',
+      label: t('contact.email'),
       value: 'support@usamif.com',
       href: 'mailto:support@usamif.com',
     },
@@ -81,8 +75,7 @@ export default function Contact() {
           />
         </svg>
       ),
-      label: 'Website',
-      label_ar: 'الموقع',
+      label: t('contact.website'),
       value: 'edu.usamif.com',
       href: 'https://edu.usamif.com',
     },
@@ -91,8 +84,8 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Contact Us | E-USAM"
-        description="Get in touch with the E-USAM team. We're here to help with any questions about courses, pricing, or technical support."
+        title={t('contact.pageTitle')}
+        description={t('contact.pageDescription')}
         url="/contact"
       />
 
@@ -106,15 +99,13 @@ export default function Contact() {
             className="max-w-2xl mx-auto text-center"
           >
             <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-4 uppercase tracking-wider">
-              {isAr ? 'اتصل بنا' : 'Contact Us'}
+              {t('contact.badge')}
             </span>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              {isAr ? 'دعنا نتحدث' : 'Let\'s Talk'}
+              {t('contact.heroTitle')}
             </h1>
             <p className="text-lg text-muted-foreground">
-              {isAr
-                ? 'هل لديك سؤال أو اقتراح؟ نحن هنا للمساعدة.'
-                : 'Have a question or suggestion? We\'re here to help.'}
+              {t('contact.heroDesc')}
             </p>
           </motion.div>
         </div>
@@ -131,19 +122,19 @@ export default function Contact() {
               transition={{ duration: 0.6 }}
               className="lg:col-span-1"
             >
-              <h2 className="text-2xl font-bold text-foreground mb-6" dir={isAr ? 'rtl' : 'ltr'}>
-                {isAr ? 'معلومات الاتصال' : 'Contact Information'}
+              <h2 className="text-2xl font-bold text-foreground mb-6">
+                {t('contact.infoTitle')}
               </h2>
 
               <div className="space-y-6">
                 {contactInfo.map((item, i) => (
-                  <div key={i} className="flex items-start gap-4" dir={isAr ? 'rtl' : 'ltr'}>
+                  <div key={i} className="flex items-start gap-4">
                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
                       {item.icon}
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground mb-1">
-                        {isAr ? item.label_ar : item.label}
+                        {item.label}
                       </p>
                       <a
                         href={item.href}
@@ -159,14 +150,14 @@ export default function Contact() {
               </div>
 
               <div className="mt-10 p-6 bg-muted/50 rounded-xl border border-border/60 dark:border-white/8">
-                <h3 className="font-semibold text-foreground mb-2" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? 'ساعات العمل' : 'Business Hours'}
+                <h3 className="font-semibold text-foreground mb-2">
+                  {t('contact.businessHours')}
                 </h3>
-                <p className="text-sm text-muted-foreground" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? 'الأحد - الخميس: 9:00 - 18:00 (GMT+3)' : 'Sunday - Thursday: 9:00 AM - 6:00 PM (GMT+3)'}
+                <p className="text-sm text-muted-foreground">
+                  {t('contact.businessHoursDesc')}
                 </p>
-                <p className="text-sm text-muted-foreground mt-1" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? 'نرد عادةً في غضون 24 ساعة' : 'We typically respond within 24 hours'}
+                <p className="text-sm text-muted-foreground mt-1">
+                  {t('contact.responseTime')}
                 </p>
               </div>
             </motion.div>
@@ -179,8 +170,8 @@ export default function Contact() {
               className="lg:col-span-2"
             >
               <div className="bg-card rounded-2xl border border-border/60 dark:border-white/8 p-8">
-                <h2 className="text-2xl font-bold text-foreground mb-6" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? 'أرسل لنا رسالة' : 'Send Us a Message'}
+                <h2 className="text-2xl font-bold text-foreground mb-6">
+                  {t('contact.formTitle')}
                 </h2>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -189,9 +180,8 @@ export default function Contact() {
                       <label
                         htmlFor="name"
                         className="block text-sm font-medium text-foreground mb-2"
-                        dir={isAr ? 'rtl' : 'ltr'}
                       >
-                        {isAr ? 'الاسم' : 'Name'}
+                        {t('contact.name')}
                       </label>
                       <Input
                         id="name"
@@ -199,9 +189,8 @@ export default function Contact() {
                         type="text"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder={isAr ? 'اسمك الكامل' : 'Your full name'}
+                        placeholder={t('contact.namePlaceholder')}
                         required
-                        dir={isAr ? 'rtl' : 'ltr'}
                       />
                     </div>
 
@@ -209,9 +198,8 @@ export default function Contact() {
                       <label
                         htmlFor="email"
                         className="block text-sm font-medium text-foreground mb-2"
-                        dir={isAr ? 'rtl' : 'ltr'}
                       >
-                        {isAr ? 'البريد الإلكتروني' : 'Email'}
+                        {t('contact.emailLabel')}
                       </label>
                       <Input
                         id="email"
@@ -219,9 +207,8 @@ export default function Contact() {
                         type="email"
                         value={formData.email}
                         onChange={handleChange}
-                        placeholder={isAr ? 'بريدك الإلكتروني' : 'your.email@example.com'}
+                        placeholder={t('contact.emailPlaceholder')}
                         required
-                        dir={isAr ? 'rtl' : 'ltr'}
                       />
                     </div>
                   </div>
@@ -230,9 +217,8 @@ export default function Contact() {
                     <label
                       htmlFor="subject"
                       className="block text-sm font-medium text-foreground mb-2"
-                      dir={isAr ? 'rtl' : 'ltr'}
                     >
-                      {isAr ? 'الموضوع' : 'Subject'}
+                      {t('contact.subject')}
                     </label>
                     <Input
                       id="subject"
@@ -240,9 +226,8 @@ export default function Contact() {
                       type="text"
                       value={formData.subject}
                       onChange={handleChange}
-                      placeholder={isAr ? 'موضوع رسالتك' : 'What is this about?'}
+                      placeholder={t('contact.subjectPlaceholder')}
                       required
-                      dir={isAr ? 'rtl' : 'ltr'}
                     />
                   </div>
 
@@ -250,19 +235,17 @@ export default function Contact() {
                     <label
                       htmlFor="message"
                       className="block text-sm font-medium text-foreground mb-2"
-                      dir={isAr ? 'rtl' : 'ltr'}
                     >
-                      {isAr ? 'الرسالة' : 'Message'}
+                      {t('contact.message')}
                     </label>
                     <Textarea
                       id="message"
                       name="message"
                       value={formData.message}
                       onChange={handleChange}
-                      placeholder={isAr ? 'كيف يمكننا مساعدتك؟' : 'How can we help you?'}
+                      placeholder={t('contact.messagePlaceholder')}
                       rows={6}
                       required
-                      dir={isAr ? 'rtl' : 'ltr'}
                     />
                   </div>
 
@@ -272,13 +255,7 @@ export default function Contact() {
                     className="w-full md:w-auto"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting
-                      ? isAr
-                        ? 'جاري الإرسال...'
-                        : 'Sending...'
-                      : isAr
-                      ? 'إرسال الرسالة'
-                      : 'Send Message'}
+                    {isSubmitting ? t('contact.sending') : t('contact.sendButton')}
                   </Button>
                 </form>
               </div>

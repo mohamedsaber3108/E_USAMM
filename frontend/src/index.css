@@ -164,6 +164,11 @@
     animation: shimmer 2s infinite linear;
   }
 
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
   /* Difficulty badges with glass morphism */
   .badge-beginner {
     @apply bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 backdrop-blur-sm;
@@ -232,6 +237,73 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  /* Typography Scale */
+  .heading-xl {
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight;
+  }
+
+  .heading-lg {
+    @apply text-3xl md:text-[2.5rem] font-bold leading-tight;
+  }
+
+  .heading-md {
+    @apply text-2xl md:text-3xl font-bold leading-tight;
+  }
+
+  .heading-sm {
+    @apply text-xl font-bold;
+  }
+
+  .body-lg {
+    @apply text-lg leading-relaxed;
+  }
+
+  .body-md {
+    @apply text-base leading-relaxed;
+  }
+
+  .body-sm {
+    @apply text-sm leading-relaxed;
+  }
+
+  .caption {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+
+  /* Card System */
+  .card-interactive {
+    @apply bg-card rounded-2xl border border-border/60 dark:border-white/8
+      transition-all duration-300 hover:border-primary/20 hover:shadow-xl
+      hover:shadow-primary/5 hover:-translate-y-1;
+  }
+
+  .card-glass {
+    @apply bg-card/80 backdrop-blur-xl border border-border/80
+      dark:border-white/10 rounded-2xl shadow-xl shadow-black/5;
+  }
+
+  /* Section Spacing */
+  .section-standard {
+    @apply py-24 md:py-32;
+  }
+
+  .section-spacious {
+    @apply py-28 md:py-36;
+  }
+
+  /* Section Header Components */
+  .section-badge {
+    @apply text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4;
+  }
+
+  .section-title {
+    @apply heading-lg;
+  }
+
+  .section-subtitle {
+    @apply text-muted-foreground max-w-md mx-auto mt-2;
+  }
 }
 
 @layer utilities {
@@ -263,9 +335,10 @@ body {
   overflow-x: hidden;
 }
 
-/* RTL Support */
+/* RTL Support - Arabic Typography */
 [dir="rtl"] {
-  font-family: "Cairo", "Poppins", sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Cairo', sans-serif;
+  letter-spacing: 0 !important; /* Arabic doesn't use letter-spacing */
 }
 
 [dir="rtl"] .tracking-tight,

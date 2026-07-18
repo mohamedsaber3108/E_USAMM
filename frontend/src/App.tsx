@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -53,6 +53,53 @@ const queryClient = new QueryClient({
   },
 });
 
+// Animated Routes component with page transitions
+function AnimatedRoutes() {
+  const location = useLocation();
+  
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Suspense fallback={<LoadingSpinner />}>
+          <Routes location={location}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/courses" element={<CourseCatalog />} />
+            <Route path="/courses/:slug" element={<CourseDetail />} />
+            <Route path="/player/:slug" element={<CoursePlayer />} />
+            <Route path="/my-learning" element={<MyLearning />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/careers" element={<CareerPaths />} />
+            <Route path="/careers/:slug" element={<RoadmapDetail />} />
+            <Route path="/my-path" element={<MyCareerPath />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/badges" element={<Badges />} />
+            <Route path="/certificates" element={<Certificates />} />
+            <Route path="/certificates/verify/:certificate_id" element={<CertificateVerify />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/ai-coach" element={<AICoach />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 function AppContent() {
   const { i18n } = useTranslation();
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -97,35 +144,7 @@ function AppContent() {
     <>
       <Navbar />
       <main className="min-h-screen">
-        <Suspense fallback={<LoadingSpinner />}>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/courses" element={<CourseCatalog />} />
-            <Route path="/courses/:slug" element={<CourseDetail />} />
-            <Route path="/player/:slug" element={<CoursePlayer />} />
-            <Route path="/my-learning" element={<MyLearning />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/careers" element={<CareerPaths />} />
-            <Route path="/careers/:slug" element={<RoadmapDetail />} />
-            <Route path="/my-path" element={<MyCareerPath />} />
-            <Route path="/leaderboard" element={<Leaderboard />} />
-            <Route path="/badges" element={<Badges />} />
-            <Route path="/certificates" element={<Certificates />} />
-            <Route path="/certificates/verify/:certificate_id" element={<CertificateVerify />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/ai-coach" element={<AICoach />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <AnimatedRoutes />
       </main>
       <Footer />
 
