@@ -187,7 +187,7 @@ function HeroVisual() {
       onMouseMove={handleMouse}
       onMouseLeave={() => { mouseX.set(0); mouseY.set(0); }}
       style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-      className="relative w-72 h-80 md:w-80 md:h-[360px] perspective-[1200px]"
+      className="relative w-80 h-96 md:w-96 md:h-[420px] lg:w-[420px] lg:h-[480px] perspective-[1200px]"
     >
       {cards.map((c, i) => (
         <motion.div
@@ -401,13 +401,13 @@ export default function Landing() {
                 className="flex flex-wrap gap-4 mb-10"
               >
                 <Link to="/register">
-                  <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-8 shadow-xl shadow-black/30 text-[15px] h-13 rounded-xl group">
+                  <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-8 shadow-xl shadow-black/30 text-base md:text-lg h-14 md:h-16 rounded-xl group hover:scale-105 active:scale-95 transition-transform">
                     {t('landing.hero.cta')}
-                    <svg className="w-4 h-4 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    <svg className="w-5 h-5 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                   </Button>
                 </Link>
                 <Link to="/courses">
-                  <Button size="lg" variant="outline" className="border-white/15 text-white bg-white/[0.04] hover:bg-white/[0.08] hover:text-white hover:border-white/25 px-8 text-[15px] backdrop-blur-sm h-13 rounded-xl">
+                  <Button size="lg" variant="outline" className="border-white/15 text-white bg-white/[0.04] hover:bg-white/[0.08] hover:text-white hover:border-white/25 px-8 text-base md:text-lg backdrop-blur-sm h-14 md:h-16 rounded-xl hover:scale-105 active:scale-95 transition-all">
                     {t('landing.hero.ctaSecondary')}
                   </Button>
                 </Link>
@@ -491,7 +491,7 @@ export default function Landing() {
                     <div className="w-10 h-10 rounded-xl bg-primary/8 flex items-center justify-center text-primary mb-1">
                       {stat.icon}
                     </div>
-                    <div className="text-3xl md:text-4xl font-bold text-foreground tabular-nums tracking-tight">
+                    <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground tabular-nums tracking-tight">
                       {count}{stat.suffix}
                     </div>
                     <div className="text-sm text-muted-foreground font-medium">{stat.label}</div>
@@ -758,13 +758,13 @@ export default function Landing() {
                       className="group block"
                     >
                       <motion.div
-                        className={`flex flex-col items-center gap-4 p-6 rounded-2xl border-2 transition-all duration-500 text-center cursor-pointer ${colors.bg} ${colors.text} ${colors.border} ${colors.hover} relative overflow-hidden`}
+                        className="flex flex-col items-center gap-4 p-6 rounded-2xl border-2 border-border/60 dark:border-white/8 bg-card hover:bg-card/80 transition-all duration-500 text-center cursor-pointer relative overflow-hidden shadow-sm hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30"
                         whileHover={{
-                          y: -8,
-                          scale: 1.02,
+                          y: -12,
+                          scale: 1.05,
                           transition: { duration: 0.3 },
                         }}
-                        whileTap={{ scale: 0.98 }}
+                        whileTap={{ scale: 0.95 }}
                       >
                         {/* Hover glow effect */}
                         <motion.div
@@ -781,7 +781,7 @@ export default function Landing() {
                         </motion.div>
 
                         {/* Category name */}
-                        <span className="text-sm font-bold leading-tight relative z-10 group-hover:text-primary transition-colors duration-300">
+                        <span className="text-sm font-bold leading-tight relative z-10 text-foreground group-hover:text-primary transition-colors duration-300">
                           {cat.name}
                         </span>
 
@@ -817,7 +817,7 @@ export default function Landing() {
                   variant="outline"
                   className="border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground hover:border-primary rounded-xl group"
                 >
-                  {t('landing.topics.viewAll')}
+                  {t('landing.topics.viewAll', 'View All Categories')}
                   <motion.svg
                     className="w-4 h-4 ms-2 rtl:rotate-180"
                     fill="none"
