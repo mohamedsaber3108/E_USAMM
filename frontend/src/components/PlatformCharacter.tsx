@@ -250,7 +250,7 @@ export default function PlatformCharacter() {
     setIsHidden(!isHidden);
   };
 
-  if (!currentState) return null;
+  if (!currentState || location.pathname === '/ai-coach') return null;
 
   const Icon = ICON_MAP[currentState.icon];
   const message = isAr ? currentState.message_ar : currentState.message;
@@ -284,11 +284,11 @@ export default function PlatformCharacter() {
         </div>
       )}
 
-      {/* Toggle button (always visible for authenticated users) */}
-      {isAuthenticated && (
+      {/* Toggle button (always visible for authenticated users, hidden on AI Coach) */}
+      {isAuthenticated && location.pathname !== '/ai-coach' && (
         <motion.button
           onClick={handleToggleVisibility}
-          className="fixed bottom-5 end-20 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg flex items-center justify-center text-white"
+          className="fixed bottom-24 end-5 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg flex items-center justify-center text-white"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           initial={{ opacity: 0, scale: 0 }}
@@ -307,7 +307,7 @@ export default function PlatformCharacter() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.8 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="fixed bottom-5 end-5 z-50 max-w-sm"
+            className="fixed bottom-28 end-5 z-50 max-w-sm"
             dir={isAr ? 'rtl' : 'ltr'}
           >
             <div className="relative bg-gradient-to-br from-white to-purple-50 dark:from-gray-800 dark:to-purple-900/20 rounded-2xl shadow-2xl border-2 border-purple-200 dark:border-purple-800 p-5 backdrop-blur-sm">

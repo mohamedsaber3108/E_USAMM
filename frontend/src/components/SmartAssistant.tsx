@@ -532,8 +532,8 @@ export default function SmartAssistant() {
         </AnimatePresence>
       )}
 
-      {/* Persistent Masar animated character companion */}
-      {isAuthenticated && (
+      {/* Persistent Masar animated character companion - hide on AI Coach page */}
+      {isAuthenticated && location.pathname !== '/ai-coach' && (
         <>
           {/* Floating Masar character button with breathing animation */}
           {!isChatOpen && (
