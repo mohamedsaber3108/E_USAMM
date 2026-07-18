@@ -2,14 +2,14 @@ import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { coursesApi, cardsApi, CardType, CourseContent } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
-import Confetti from 'react-confetti';
-import CodeSandbox from '@/components/CodeSandbox';
-import AIWorkspace from '@/components/AIWorkspace';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
-import { useSwipe } from '@/hooks/useSwipe';
+
+const Confetti = lazy(() => import('react-confetti'));
+const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
+const AIWorkspace = lazy(() => import('@/components/AIWorkspace'));
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
@@ -40,6 +40,10 @@ export default function CoursePlayer() {
     queryKey: ['course-content', slug],
     queryFn: () => coursesApi.fetchContent(slug!),
     enabled: !!slug && isAuthenticated,
+    retry: (failureCount, err: any) => {
+      if (err?.response?.status >= 400 && err?.response?.status < 500) return false;
+      return failureCount < 2;
+    },
   });
 
   const revealMutation = useMutation({
@@ -233,7 +237,11 @@ export default function CoursePlayer() {
       )}
 
       {/* Confetti */}
-      {showConfetti && <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={500} />}
+      {showConfetti && (
+        <Suspense fallback={null}>
+          <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={500} />
+        </Suspense>
+      )}
 
       {/* Completion modal */}
       {showCompletionModal && enrollment && (
@@ -416,13 +424,15 @@ function CardModal({
                 <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{t('player.modal.expected')} {card.details.expectedOutput}</p>
               )}
               {card.details?.language ? (
-                <CodeSandbox
-                  language={card.details.language}
-                  initialCode={card.details?.starterCode || ''}
-                  expectedOutput={card.details?.expectedOutput || ''}
-                  onSubmit={(code, output) => setActionText(JSON.stringify({ code, output }))}
-                  readOnly={isCompleted}
-                />
+                <Suspense fallback={<div className="h-48 bg-muted rounded-lg animate-pulse" />}>
+                  <CodeSandbox
+                    language={card.details.language as string}
+                    initialCode={(card.details?.starterCode as string) || ''}
+                    expectedOutput={(card.details?.expectedOutput as string) || ''}
+                    onSubmit={(code, output) => setActionText(JSON.stringify({ code, output }))}
+                    readOnly={isCompleted}
+                  />
+                </Suspense>
               ) : (
                 <textarea
                   className="w-full border rounded-lg p-3 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -469,17 +479,19 @@ function CardModal({
 
           {/* AI Workspace - shown for all interactive card types */}
           {(card.card_type === 'action' || card.card_type === 'discussion' || card.card_type === 'quiz') && (
-            <AIWorkspace
-              cardId={card.id}
-              cardType={card.card_type}
-              cardTitle={card.title}
-              submission={card.card_type === 'action' ? actionText : card.card_type === 'quiz' ? String(quizAnswer ?? '') : ''}
-              onEvaluationComplete={(eval_data) => {
-                if (eval_data.passed && !isCompleted) {
-                  onComplete();
-                }
-              }}
-            />
+            <Suspense fallback={<div className="h-24 bg-muted rounded-lg animate-pulse" />}>
+              <AIWorkspace
+                cardId={card.id}
+                cardType={card.card_type}
+                cardTitle={card.title}
+                submission={card.card_type === 'action' ? actionText : card.card_type === 'quiz' ? String(quizAnswer ?? '') : ''}
+                onEvaluationComplete={(eval_data) => {
+                  if (eval_data.passed && !isCompleted) {
+                    onComplete();
+                  }
+                }}
+              />
+            </Suspense>
           )}
 
           {/* Action buttons */}
