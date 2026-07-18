@@ -510,6 +510,10 @@ export interface ChatRequest {
 
 export interface ChatResponse {
   response: string;
+  auto_enrolled?: Array<{ title: string; slug: string }>;
+  course_request_created?: boolean;
+  course_request_message?: string;
+  closest_matches?: Array<{ title: string; slug: string }>;
 }
 
 export const aiCoachApi = {

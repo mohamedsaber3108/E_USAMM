@@ -136,13 +136,13 @@ export default function AIWorkspace({
     setIsLoading(true);
 
     try {
-      const res = await client.post(`/workspace/${cardId}/hint/`, { level: nextLevel });
+      const res = await client.post(`/workspace/${cardId}/hint/?lang=${i18n.language}`, { level: nextLevel });
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: `💡 **${isAr ? 'تلميح' : 'Hint'} (${nextLevel}/3):** ${res.data.hint}`,
       }]);
     } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Could not get hint. Please try again.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: isAr ? 'تعذر الحصول على التلميح. حاول مرة أخرى.' : 'Could not get hint. Please try again.' }]);
     } finally {
       setIsLoading(false);
     }

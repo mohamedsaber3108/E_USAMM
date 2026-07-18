@@ -278,6 +278,8 @@ class WorkspaceHintView(APIView):
     def post(self, request, card_id):
         user = request.user
         hint_level = request.data.get("level", 1)  # 1=gentle, 2=moderate, 3=strong
+        lang = request.query_params.get("lang") or request.headers.get("Accept-Language", "en")[:2]
+        is_arabic = lang == "ar"
 
         try:
             card = Card.objects.select_related("course").get(id=card_id)
@@ -294,16 +296,25 @@ class WorkspaceHintView(APIView):
             3: "Give a strong hint. Break down the problem into steps and explain most of the approach, but leave the final connection for the student to make.",
         }
 
+        # Use Arabic content if available and language is Arabic
+        card_content = card.content_ar if is_arabic and card.content_ar else card.content
+        card_details = card.details_ar if is_arabic and card.details_ar else card.details
+
+        lang_instruction = "You MUST respond entirely in Arabic (العربية). Keep technical terms in English but explain everything in Arabic." if is_arabic else "Respond in English."
+
         prompt = f"""Card Title: {card.title}
-Card Content: {card.content}
-Card Details: {json.dumps(card.details, ensure_ascii=False)}
+Card Content: {card_content}
+Card Details: {json.dumps(card_details, ensure_ascii=False)}
 Card Type: {card.card_type}
 Course: {card.course.title}
 Student's previous attempts: {session.attempts}
 
 {hint_instructions.get(hint_level, hint_instructions[1])}
 
+{lang_instruction}
 Keep the hint concise (2-3 sentences max). Be encouraging."""
+
+        system_prompt = "أنت مدرس مساعد تقدم تلميحات للطلاب. لا تعطِ الإجابة مباشرة أبداً. أجب بالعربية." if is_arabic else "You are a helpful tutor giving hints to students. Never give the answer directly."
 
         ai_service = get_ai_service()
         try:
@@ -312,10 +323,10 @@ Keep the hint concise (2-3 sentences max). Be encouraging."""
                 task_type=TaskType.TUTOR_RESPONSE,
                 max_tokens=300,
                 temperature=0.5,
-                system_prompt="You are a helpful tutor giving hints to students. Never give the answer directly.",
+                system_prompt=system_prompt,
             )
         except Exception as e:
-            hint = "Think about what the card is asking you to demonstrate. Review the key concepts and try breaking the problem into smaller parts."
+            hint = "فكّر فيما تطلبه البطاقة منك. راجع المفاهيم الأساسية وحاول تقسيم المشكلة إلى أجزاء أصغر." if is_arabic else "Think about what the card is asking you to demonstrate. Review the key concepts and try breaking the problem into smaller parts."
 
         session.add_message("system", f"[Hint L{hint_level}]: {hint}")
 

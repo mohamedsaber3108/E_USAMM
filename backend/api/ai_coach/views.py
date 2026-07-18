@@ -26,6 +26,7 @@ from .serializers import (
 )
 from services.ai_service import get_ai_service
 from services.ai_context import get_ai_context_service
+from api.courses.models import Course, CourseEnrollment
 
 logger = logging.getLogger(__name__)
 
@@ -449,12 +450,30 @@ class CoachChatView(APIView):
             user=request.user,
         )
 
+        # Auto-enroll user in recommended courses mentioned in the response
+        auto_enrolled = []
+        try:
+            response_text = result.get("response", "")
+            published_courses = Course.objects.filter(status="published").values_list("title", "id", "slug")
+            for title, course_id, slug in published_courses:
+                if title.lower() in response_text.lower():
+                    _, created = CourseEnrollment.objects.get_or_create(
+                        user=request.user,
+                        course_id=course_id,
+                        defaults={"status": "active"},
+                    )
+                    if created:
+                        auto_enrolled.append({"title": title, "slug": slug})
+        except Exception as e:
+            logger.warning(f"Auto-enrollment failed: {e}")
+
         return Response({
             "response": result.get("response", ""),
             "course_request_created": result.get("course_request_created", False),
             "course_request_message": result.get("course_request_message", ""),
             "course_request_message_ar": result.get("course_request_message_ar", ""),
             "closest_matches": result.get("closest_matches", []),
+            "auto_enrolled": auto_enrolled,
         })
 
 

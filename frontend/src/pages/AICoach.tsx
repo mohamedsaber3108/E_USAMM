@@ -119,7 +119,7 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
 }
 
 export default function AICoach() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -177,7 +177,17 @@ export default function AICoach() {
         context: context === 'general' ? {} : context === 'course' ? { course_id: undefined } : { career_goal_id: undefined },
       });
 
-      const aiMsg: ChatMessage = { role: 'assistant', content: response.data.response, timestamp: new Date().toISOString() };
+      let content = response.data.response;
+      const autoEnrolled = response.data.auto_enrolled;
+      if (autoEnrolled?.length > 0) {
+        const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(', ');
+        const enrollNote = i18n.language === 'ar'
+          ? `\n\n✅ تم إضافة الدورات التالية تلقائياً إلى قسم "تعلّمي": ${courseNames}`
+          : `\n\n✅ The following courses were automatically added to your learning: ${courseNames}`;
+        content += enrollNote;
+      }
+
+      const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString() };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err: any) {
       const aiMsg: ChatMessage = {

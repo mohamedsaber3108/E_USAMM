@@ -36,7 +36,8 @@ export default function Certificates() {
     queryKey: ['certificates'],
     queryFn: async () => {
       const response = await certificatesApi.fetchAll();
-      return response.data;
+      const data = response.data as any;
+      return (Array.isArray(data) ? data : data.results ?? []) as Certificate[];
     },
   });
 

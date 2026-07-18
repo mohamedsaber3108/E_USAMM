@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowRight, Sparkles } from "lucide-react";
+import { X, ArrowRight, Sparkles, Send } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { MasarIconCompact } from "./MasarIcon";
 import client from "@/api/client";
@@ -114,12 +114,17 @@ const TRIGGERS: AssistantTrigger[] = [
   },
 ];
 
+interface MiniChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export default function SmartAssistant() {
   const { t, i18n } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  
+
   const [isVisible, setIsVisible] = useState(false);
   const [activeTrigger, setActiveTrigger] = useState<AssistantTrigger | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -128,6 +133,14 @@ export default function SmartAssistant() {
   const [showWelcome, setShowWelcome] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardCompletedRef = useRef(false);
+
+  // Mini chat state
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<MiniChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+  const isAr = i18n.language === 'ar';
 
   // Get dismissed welcome messages from localStorage
   const getDismissedWelcomeMessages = useCallback((): string[] => {
@@ -458,18 +471,147 @@ export default function SmartAssistant() {
     );
   };
 
+  // Mini chat - send message
+  const sendChatMessage = useCallback(async () => {
+    if (!chatInput.trim() || isChatLoading) return;
+    const text = chatInput.trim();
+    setChatInput('');
+    setChatMessages(prev => [...prev, { role: 'user', content: text }]);
+    setIsChatLoading(true);
+
+    try {
+      const res = await client.post('/ai-coach/chat/', {
+        message: text,
+        history: chatMessages.slice(-5),
+        context: {},
+      });
+      setChatMessages(prev => [...prev, { role: 'assistant', content: res.data.response }]);
+    } catch {
+      setChatMessages(prev => [...prev, { role: 'assistant', content: isAr ? 'عذراً، حدث خطأ. حاول مرة أخرى.' : 'Sorry, an error occurred. Please try again.' }]);
+    } finally {
+      setIsChatLoading(false);
+    }
+  }, [chatInput, chatMessages, isChatLoading, isAr]);
+
+  // Auto-scroll chat
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [chatMessages, isChatLoading]);
+
   return (
     <>
       {/* Welcome message widget (from /marketing/welcome/ endpoint) */}
       <AnimatePresence>
         {renderWelcomeWidget()}
       </AnimatePresence>
-      
+
       {/* Contextual trigger widget (for authenticated users) */}
       {isAuthenticated && (
         <AnimatePresence>
           {renderTriggerWidget()}
         </AnimatePresence>
+      )}
+
+      {/* Persistent Masar mini-chat companion */}
+      {isAuthenticated && (
+        <>
+          {/* Floating Masar button */}
+          {!isChatOpen && (
+            <motion.button
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 1 }}
+              onClick={() => setIsChatOpen(true)}
+              className="fixed bottom-5 start-5 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 shadow-lg shadow-teal-200/50 dark:shadow-teal-900/30 flex items-center justify-center hover:scale-110 transition-transform"
+              aria-label="Masar"
+            >
+              <MasarIconCompact size={24} className="text-white" />
+              <span className="absolute -top-1 -end-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white dark:border-gray-900" />
+            </motion.button>
+          )}
+
+          {/* Mini chat panel */}
+          <AnimatePresence>
+            {isChatOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.9 }}
+                transition={{ duration: 0.25 }}
+                className="fixed bottom-5 start-5 z-50 w-80 h-[420px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
+                dir={isAr ? 'rtl' : 'ltr'}
+              >
+                {/* Chat header */}
+                <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-teal-500 to-cyan-600 text-white">
+                  <div className="flex items-center gap-2">
+                    <MasarIconCompact size={20} className="text-white" />
+                    <div>
+                      <p className="text-sm font-bold">{isAr ? 'مسار' : 'Masar'}</p>
+                      <p className="text-[10px] opacity-80">{isAr ? 'مساعدك الذكي' : 'Your AI companion'}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setIsChatOpen(false)} className="text-white/80 hover:text-white">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Chat messages */}
+                <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-3 space-y-2.5">
+                  {chatMessages.length === 0 && (
+                    <div className="text-center py-6 text-gray-400 dark:text-gray-500">
+                      <MasarIconCompact size={32} className="mx-auto mb-2 text-teal-400" />
+                      <p className="text-xs">{isAr ? 'مرحباً! كيف أقدر أساعدك اليوم؟' : 'Hi! How can I help you today?'}</p>
+                    </div>
+                  )}
+                  {chatMessages.map((msg, i) => (
+                    <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[80%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                        msg.role === 'user'
+                          ? 'bg-teal-600 text-white rounded-br-sm'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-bl-sm'
+                      }`}>
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      </div>
+                    </div>
+                  ))}
+                  {isChatLoading && (
+                    <div className="flex justify-start">
+                      <div className="bg-gray-100 dark:bg-gray-700 rounded-xl px-3 py-2">
+                        <div className="flex gap-1">
+                          <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                          <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                          <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Chat input */}
+                <div className="flex gap-2 p-3 border-t dark:border-gray-700">
+                  <input
+                    type="text"
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendChatMessage()}
+                    placeholder={isAr ? 'اكتب رسالتك...' : 'Type a message...'}
+                    className="flex-1 border rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    disabled={isChatLoading}
+                  />
+                  <button
+                    onClick={sendChatMessage}
+                    disabled={!chatInput.trim() || isChatLoading}
+                    className="w-8 h-8 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white flex items-center justify-center transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
       )}
     </>
   );

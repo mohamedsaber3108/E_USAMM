@@ -2,7 +2,7 @@ import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { coursesApi, cardsApi, CardType, CourseContent } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
-import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
@@ -282,7 +282,7 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
       <div
         className={`aspect-[2.5/3.5] relative transition-transform duration-500 rounded-xl`}
         style={{
-          transformStyle: 'preserve3d',
+          transformStyle: 'preserve-3d',
           transform: isRevealed ? 'rotateY(180deg)' : 'rotateY(0deg)',
         }}
       >
@@ -353,28 +353,45 @@ function CardModal({
         </div>
 
         <div className="p-6 space-y-4">
-          <p className="text-gray-800 dark:text-gray-100 leading-relaxed">{card.content}</p>
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 border border-gray-200 dark:border-gray-600">
+            <p className="text-gray-800 dark:text-gray-100 leading-relaxed text-[15px]">{card.content}</p>
+          </div>
 
-          {/* Knowledge card details */}
+          {/* Knowledge card details - structured layout */}
           {card.card_type === 'knowledge' && card.details && (
             <div className="space-y-3">
               {card.details.explanation && (
-                <details className="border rounded-lg" open>
-                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">{t('player.modal.explanation')}</summary>
-                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.explanation}</p>
-                </details>
+                <div className="border border-blue-200 dark:border-blue-800 rounded-xl overflow-hidden">
+                  <div className="bg-blue-50 dark:bg-blue-900/30 px-4 py-2.5 flex items-center gap-2">
+                    <span className="text-blue-600 dark:text-blue-400">📖</span>
+                    <span className="font-semibold text-sm text-blue-800 dark:text-blue-200">{t('player.modal.explanation')}</span>
+                  </div>
+                  <div className="px-4 py-3">
+                    <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed whitespace-pre-line">{String(card.details.explanation)}</p>
+                  </div>
+                </div>
               )}
               {card.details.example && (
-                <details className="border rounded-lg">
-                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">{t('player.modal.example')}</summary>
-                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.example}</p>
-                </details>
+                <div className="border border-emerald-200 dark:border-emerald-800 rounded-xl overflow-hidden">
+                  <div className="bg-emerald-50 dark:bg-emerald-900/30 px-4 py-2.5 flex items-center gap-2">
+                    <span className="text-emerald-600 dark:text-emerald-400">💡</span>
+                    <span className="font-semibold text-sm text-emerald-800 dark:text-emerald-200">{t('player.modal.example')}</span>
+                  </div>
+                  <div className="px-4 py-3">
+                    <pre className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed whitespace-pre-wrap font-mono bg-gray-50 dark:bg-gray-800 rounded-lg p-3">{String(card.details.example)}</pre>
+                  </div>
+                </div>
               )}
               {card.details.whyItMatters && (
-                <details className="border rounded-lg">
-                  <summary className="p-3 font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:bg-gray-900 dark:bg-gray-900">{t('player.modal.whyMatters')}</summary>
-                  <p className="px-3 pb-3 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{card.details.whyItMatters}</p>
-                </details>
+                <div className="border border-amber-200 dark:border-amber-800 rounded-xl overflow-hidden">
+                  <div className="bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5 flex items-center gap-2">
+                    <span className="text-amber-600 dark:text-amber-400">🎯</span>
+                    <span className="font-semibold text-sm text-amber-800 dark:text-amber-200">{t('player.modal.whyMatters')}</span>
+                  </div>
+                  <div className="px-4 py-3">
+                    <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed whitespace-pre-line">{String(card.details.whyItMatters)}</p>
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -382,7 +399,7 @@ function CardModal({
           {/* Quiz card */}
           {card.card_type === 'quiz' && card.details?.options && (
             <div className="space-y-2">
-              {card.details.options.map((opt: string, i: number) => {
+              {(card.details.options as string[]).map((opt: string, i: number) => {
                 const isSelected = quizAnswer === i;
                 const showResult = isCompleted;
                 const isCorrect = i === card.details?.correctAnswer;
@@ -404,7 +421,7 @@ function CardModal({
               })}
               {isCompleted && card.details.explanation && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {card.details.explanation}</p>
+                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {String(card.details.explanation)}</p>
                 </div>
               )}
               {completionResult && (
@@ -419,10 +436,10 @@ function CardModal({
           {card.card_type === 'action' && (
             <div className="space-y-3">
               {card.details?.timeLimit && (
-                <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('player.modal.timeLimit')} {card.details.timeLimit}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('player.modal.timeLimit')} {String(card.details.timeLimit)}</p>
               )}
               {card.details?.expectedOutput && (
-                <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{t('player.modal.expected')} {card.details.expectedOutput}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">{t('player.modal.expected')} {String(card.details.expectedOutput)}</p>
               )}
               {card.details?.language ? (
                 <Suspense fallback={<div className="h-48 bg-muted rounded-lg animate-pulse" />}>
@@ -451,12 +468,12 @@ function CardModal({
             <div className="space-y-3">
               {card.details.discussionGoal && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <p className="text-sm text-amber-800">{t('player.modal.goal')} {card.details.discussionGoal}</p>
+                  <p className="text-sm text-amber-800">{t('player.modal.goal')} {String(card.details.discussionGoal)}</p>
                 </div>
               )}
               {card.details.followUp && (
                 <div className="bg-gray-50 dark:bg-gray-900 border rounded-lg p-3">
-                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">{t('player.modal.followUp')} {card.details.followUp}</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-200">{t('player.modal.followUp')} {String(card.details.followUp)}</p>
                 </div>
               )}
             </div>
@@ -467,12 +484,12 @@ function CardModal({
             <div className="space-y-3">
               {card.details.usageRule && (
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
-                  <p className="text-sm text-gray-700 dark:text-gray-200 dark:text-gray-200">{t('player.modal.rule')} {card.details.usageRule}</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-200">{t('player.modal.rule')} {String(card.details.usageRule)}</p>
                 </div>
               )}
               {card.details.learningEffect && (
                 <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                  <p className="text-sm text-purple-800">{t('player.modal.learningEffect')} {card.details.learningEffect}</p>
+                  <p className="text-sm text-purple-800">{t('player.modal.learningEffect')} {String(card.details.learningEffect)}</p>
                 </div>
               )}
             </div>
