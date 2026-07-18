@@ -269,6 +269,7 @@ export default function CoursePlayer() {
 }
 
 function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
+  const { t } = useTranslation();
   const colors = cardTypeColors[card.card_type];
   const isRevealed = card.is_revealed;
 
