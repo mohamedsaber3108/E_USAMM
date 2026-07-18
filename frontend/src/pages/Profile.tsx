@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useNavigate } from 'react-router-dom';
-import { authApi, analyticsApi, certificatesApi, badgesApi } from '@/api';
+import { authApi, analyticsApi, certificatesApi, badgesApi, bundlesApi } from '@/api';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -165,7 +165,14 @@ export default function Profile() {
     queryKey: ['certificates'],
     queryFn: () => certificatesApi.fetchAll(),
   });
-  
+
+  // Fetch user's learning path bundles
+  const { data: bundlesData, isLoading: bundlesLoading } = useQuery({
+    queryKey: ['my-bundles'],
+    queryFn: () => bundlesApi.fetchMyBundles(),
+    enabled: isAuthenticated,
+  });
+
   // Fetch full user profile
   const { data: profileData, isLoading: profileLoading } = useQuery({
     queryKey: ['user-profile'],
@@ -200,6 +207,10 @@ export default function Profile() {
   const certificates = certificatesData?.data || [];
   const profile = profileData?.data;
   const userProfile = profile?.profile;
+
+  // Extract bundles
+  const bundlesResponse = bundlesData?.data;
+  const bundles = Array.isArray(bundlesResponse) ? bundlesResponse : (bundlesResponse?.results || []);
   
   // Calculate level progress
   const levelInfo = stats ? calculateLevelProgress(stats.total_xp) : { currentLevel: 1, progress: 0, xpToNext: 500 };
@@ -507,7 +518,68 @@ export default function Profile() {
               </Button>
             </div>
           </ProfileSection>
-          
+
+          {/* Learning Paths Section */}
+          {bundles.length > 0 && (
+            <ProfileSection
+              title={isAr ? 'مساراتي التعليمية' : 'My Learning Paths'}
+              icon={Trophy}
+            >
+              <div className="space-y-3">
+                {bundles.map((bundle: any) => (
+                  <div
+                    key={bundle.id}
+                    className="flex items-center justify-between p-4 rounded-lg border-2 border-teal-200 dark:border-teal-800 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center flex-shrink-0 shadow-md">
+                        <Trophy className="h-6 w-6 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-gray-900 dark:text-white">
+                          {isAr ? bundle.title_ar || bundle.title : bundle.title}
+                        </p>
+                        <div className="flex items-center gap-3 mt-1">
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            {bundle.course_count} {isAr ? 'دورات' : 'courses'}
+                          </p>
+                          <div className="flex items-center gap-1">
+                            <div className="h-1.5 w-24 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-full"
+                                style={{ width: `${(bundle.enrolled_count / bundle.course_count) * 100}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-teal-600 dark:text-teal-400 font-medium">
+                              {bundle.enrolled_count}/{bundle.course_count}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => navigate('/my-learning')}
+                      className="shrink-0"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={() => navigate('/my-learning')}
+                >
+                  <Trophy className="h-4 w-4" />
+                  {isAr ? 'عرض جميع المسارات' : 'View All Learning Paths'}
+                  <ChevronRight className="h-4 w-4 ms-auto" />
+                </Button>
+              </div>
+            </ProfileSection>
+          )}
+
           {/* Certificates Section */}
           <ProfileSection 
             title={t('profile.certificates') || 'Certificates'} 

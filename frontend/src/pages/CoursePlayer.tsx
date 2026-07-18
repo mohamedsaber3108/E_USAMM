@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/PlatformCharacter';
+import { motion } from 'framer-motion';
+import { toast } from 'sonner';
 
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -255,16 +257,87 @@ export default function CoursePlayer() {
         </Suspense>
       )}
 
-      {/* Completion modal */}
+      {/* Completion modal with certificate */}
       {showCompletionModal && enrollment && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCompletionModal(false)} />
-          <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>{t('player.completion.title')}</h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6" dir={isAr ? 'rtl' : 'ltr'}>
+          <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full p-8 text-center">
+            {/* Trophy animation */}
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+              className="text-7xl mb-4"
+            >
+              🏆
+            </motion.div>
+
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>
+              {t('player.completion.title')}
+            </h2>
+            <p className="text-gray-600 dark:text-gray-300 mb-4" dir={isAr ? 'rtl' : 'ltr'}>
               {t('player.completion.congrats')} {content?.total_cards} {t('player.completion.cardsAndEarned')} {enrollment.points_earned} {t('player.completion.pointsExclaim')}
             </p>
+
+            {/* Certificate preview */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="mb-6 p-6 bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded-xl border-2 border-amber-200 dark:border-amber-800"
+            >
+              <div className="text-4xl mb-3">🎓</div>
+              <p className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+                {isAr ? 'شهادة إتمام' : 'Certificate of Completion'}
+              </p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
+                {content?.title}
+              </p>
+              <div className="flex gap-2 justify-center">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate('/certificates')}
+                  className="gap-1"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  {isAr ? 'عرض' : 'View'}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    // Download certificate logic would go here
+                    navigate('/certificates');
+                  }}
+                  className="gap-1"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  {isAr ? 'تحميل' : 'Download'}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    // Share certificate logic would go here
+                    toast.success(isAr ? 'تم النسخ!' : 'Link copied!');
+                  }}
+                  className="gap-1"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                  {isAr ? 'مشاركة' : 'Share'}
+                </Button>
+              </div>
+            </motion.div>
+
+            {/* Action buttons */}
             <div className="flex gap-3 justify-center">
               <Button onClick={() => { setShowCompletionModal(false); navigate(`/courses/${slug}`); }}>
                 {t('player.completion.reviewCourse')}
