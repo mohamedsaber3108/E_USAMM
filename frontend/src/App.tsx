@@ -13,7 +13,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
-import WelcomeAssistant from "@/components/WelcomeAssistant";
+import SmartAssistant from "@/components/SmartAssistant";
 import PWAPrompt from "@/components/PWAPrompt";
 import client from "@/api/client";
 
@@ -137,8 +137,8 @@ function AppContent() {
         />
       )}
       
-      {/* Welcome Assistant Widget */}
-      <WelcomeAssistant />
+      {/* Smart Contextual Assistant */}
+      <SmartAssistant />
       
       {/* PWA Install Prompt */}
       <PWAPrompt />

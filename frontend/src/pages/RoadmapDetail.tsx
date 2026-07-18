@@ -50,7 +50,7 @@ function StageCard({ stage, colorHex, isLast }: { stage: Stage; colorHex: string
       {/* Connecting line */}
       {!isLast && (
         <div 
-          className="absolute left-6 top-16 bottom-0 w-0.5 bg-gray-200"
+          className="absolute start-6 top-16 bottom-0 w-0.5 bg-gray-200"
           style={{ height: 'calc(100% - 2rem)' }}
         />
       )}

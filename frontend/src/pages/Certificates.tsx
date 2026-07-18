@@ -153,12 +153,12 @@ export default function Certificates() {
                   {/* Certificate Preview */}
                   <div className="relative h-48 bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/20 flex items-center justify-center">
                     <div className="absolute inset-0 opacity-10">
-                      <div className="absolute top-4 left-4">
+                      <div className="absolute top-4 start-4">
                         <Trophy className="h-12 w-12 text-primary" />
                       </div>
-                      <div className="absolute bottom-4 right-4">
+                      <div className="absolute bottom-4 end-4">
                         <Star className="h-8 w-8 text-primary" />
-                      </div>
+                    </div>
                     </div>
                     <div className="text-center z-10">
                       <Award className="h-16 w-16 text-primary mx-auto mb-2" />
@@ -166,8 +166,8 @@ export default function Certificates() {
                         {cert.course.title}
                       </p>
                     </div>
-                    <Badge className="absolute top-3 right-3" variant="secondary">
-                      <FileText className="h-3 w-3 mr-1" />
+                    <Badge className="absolute top-3 end-3" variant="secondary">
+                      <FileText className="h-3 w-3 me-1" />
                       {cert.certificate_id.slice(0, 8)}
                     </Badge>
                   </div>
@@ -204,7 +204,7 @@ export default function Certificates() {
                         className="flex-1"
                         onClick={() => handleDownload(cert)}
                       >
-                        <Download className="h-4 w-4 mr-1" />
+                        <Download className="h-4 w-4 me-1" />
                         {t('certificates.download')}
                       </Button>
                       <Button

@@ -88,19 +88,19 @@ function FloatingOrbs() {
         className="absolute w-[600px] h-[600px] rounded-full bg-gradient-to-br from-teal-500/[0.07] to-emerald-500/[0.04] blur-[100px]"
         animate={{ x: [0, 30, -20, 0], y: [0, -20, 30, 0] }}
         transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-        style={{ top: '-10%', right: '-10%' }}
+        style={{ top: '-10%', insetInlineEnd: '-10%' }}
       />
       <motion.div
         className="absolute w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-blue-500/[0.05] to-teal-500/[0.03] blur-[80px]"
         animate={{ x: [0, -25, 15, 0], y: [0, 25, -15, 0] }}
         transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-        style={{ bottom: '-5%', left: '-5%' }}
+        style={{ bottom: '-5%', insetInlineStart: '-5%' }}
       />
       <motion.div
         className="absolute w-[300px] h-[300px] rounded-full bg-gradient-to-r from-violet-500/[0.04] to-teal-500/[0.03] blur-[60px]"
         animate={{ x: [0, 15, -10, 0], y: [0, -15, 10, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
-        style={{ top: '40%', left: '30%' }}
+        style={{ top: '40%', insetInlineStart: '30%' }}
       />
     </div>
   );
@@ -193,12 +193,12 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
             {course.is_featured && (
-              <span className="absolute top-3 left-3 bg-amber-400/90 text-amber-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
+              <span className="absolute top-3 start-3 bg-amber-400/90 text-amber-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
                 {t('courses.featured')}
               </span>
             )}
-            <span className={`absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${course.difficulty === 'beginner' ? 'badge-beginner' : course.difficulty === 'intermediate' ? 'badge-intermediate' : 'badge-advanced'}`}>
+            <span className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${course.difficulty === 'beginner' ? 'badge-beginner' : course.difficulty === 'intermediate' ? 'badge-intermediate' : 'badge-advanced'}`}>
               {t(`courses.${course.difficulty}`)}
             </span>
           </div>
@@ -285,9 +285,9 @@ export default function Landing() {
         {/* Layered background */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#041414] via-[#071e1e] to-[#0a2a2a]" />
         <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-teal-500/[0.08] rounded-full blur-[120px] -translate-y-1/4 translate-x-1/4" />
-          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-emerald-400/[0.06] rounded-full blur-[100px] translate-y-1/4 -translate-x-1/4" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-teal-400/[0.03] rounded-full blur-[150px] rotate-12" />
+          <div className="absolute top-0 end-0 w-[800px] h-[800px] bg-teal-500/[0.08] rounded-full blur-[120px] -translate-y-1/4 translate-x-1/4 rtl:-translate-x-1/4" />
+          <div className="absolute bottom-0 start-0 w-[600px] h-[600px] bg-emerald-400/[0.06] rounded-full blur-[100px] translate-y-1/4 -translate-x-1/4 rtl:translate-x-1/4" />
+          <div className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-teal-400/[0.03] rounded-full blur-[150px] rotate-12" />
         </div>
         {/* Subtle grid */}
         <div className="absolute inset-0 opacity-[0.025]"
@@ -323,8 +323,8 @@ export default function Landing() {
                     {t('landing.hero.titleHighlight')}
                   </span>
                   <motion.span
-                    className="absolute -bottom-1 left-0 right-0 h-[3px] bg-gradient-to-r from-teal-400 to-emerald-400 rounded-full"
-                    initial={{ scaleX: 0, originX: 0 }}
+                    className="absolute -bottom-1 inset-x-0 h-[3px] bg-gradient-to-r from-teal-400 to-emerald-400 rounded-full origin-left rtl:origin-right"
+                    initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: 0.8, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
                   />
@@ -367,7 +367,7 @@ export default function Landing() {
                 className="flex items-center gap-6 flex-wrap"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2.5">
+                  <div className="flex -space-x-2.5 rtl:space-x-reverse">
                     {['A','S','M','K'].map((letter, i) => (
                       <div key={i} className="w-8 h-8 rounded-full border-2 border-[#0a2929] bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center text-[10px] font-bold text-white">
                         {letter}
@@ -403,7 +403,7 @@ export default function Landing() {
 
         {/* Scroll indicator */}
         <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10"
+          className="absolute bottom-10 start-1/2 -translate-x-1/2 z-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
@@ -482,7 +482,7 @@ export default function Landing() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto relative">
             {/* Animated connector */}
-            <div className="hidden md:block absolute top-20 left-[18%] right-[18%] h-px">
+            <div className="hidden md:block absolute top-20 start-[18%] end-[18%] h-px">
               <motion.div
                 className="h-full bg-gradient-to-r from-primary/30 via-primary/50 to-primary/30"
                 initial={{ scaleX: 0 }}
@@ -556,7 +556,7 @@ export default function Landing() {
             {/* Large featured card */}
             <RevealSlide direction="left" className="md:col-span-2 lg:col-span-2 lg:row-span-2">
               <div className="h-full bg-gradient-to-br from-[#071e1e] to-[#0d3333] rounded-2xl p-8 md:p-10 border border-white/10 text-white relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full blur-[80px] group-hover:bg-teal-500/15 transition-all duration-700" />
+                <div className="absolute top-0 end-0 w-64 h-64 bg-teal-500/10 rounded-full blur-[80px] group-hover:bg-teal-500/15 transition-all duration-700" />
                 <div className="relative">
                   <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center mb-6">
                     <svg className="w-6 h-6 text-teal-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
@@ -728,8 +728,8 @@ export default function Landing() {
       <section className="py-28 md:py-36 bg-gradient-to-b from-[#041414] via-[#071e1e] to-[#0a2a2a] text-white overflow-hidden relative">
         {/* Ambient effects */}
         <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-teal-500/[0.04] rounded-full blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-blue-500/[0.03] rounded-full blur-[100px]" />
+          <div className="absolute top-1/4 start-1/4 w-[500px] h-[500px] bg-teal-500/[0.04] rounded-full blur-[120px]" />
+          <div className="absolute bottom-1/4 end-1/4 w-[400px] h-[400px] bg-blue-500/[0.03] rounded-full blur-[100px]" />
         </div>
         <div className="absolute inset-0 opacity-[0.02]"
           style={{ backgroundImage: 'radial-gradient(circle, #fff 0.5px, transparent 0.5px)', backgroundSize: '48px 48px' }} />
@@ -817,8 +817,8 @@ export default function Landing() {
               {/* Background */}
               <div className="absolute inset-0 bg-gradient-to-br from-[#071e1e] via-[#0a2929] to-[#0d3333]" />
               <div className="absolute inset-0">
-                <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-teal-400/10 rounded-full blur-[100px] -translate-y-1/3 translate-x-1/4" />
-                <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-emerald-400/8 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4" />
+                <div className="absolute top-0 end-0 w-[400px] h-[400px] bg-teal-400/10 rounded-full blur-[100px] -translate-y-1/3 translate-x-1/4 rtl:-translate-x-1/4" />
+                <div className="absolute bottom-0 start-0 w-[300px] h-[300px] bg-emerald-400/8 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4 rtl:translate-x-1/4" />
               </div>
               <div className="absolute inset-0 opacity-[0.03]"
                 style={{ backgroundImage: 'radial-gradient(circle, #fff 0.5px, transparent 0.5px)', backgroundSize: '32px 32px' }} />

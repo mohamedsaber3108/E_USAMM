@@ -511,6 +511,25 @@
     "issuedTo": "Issued to",
     "courseId": "Course ID"
   },
+  "smartAssistant": {
+    "courseDetailHelp": "Need help choosing? I can recommend based on your goals.",
+    "dashboardWelcome": "Welcome back! You have {{count}} courses in progress.",
+    "cardCompleted": "Great work! Want to try a challenge card next?",
+    "myLearningEmpty": "Ready to start learning? Browse our courses and find your path.",
+    "careerPathsNew": "Not sure which career path is right for you? Take our quiz to find out.",
+    "askMasar": "Ask Masar",
+    "continueLearning": "Continue Learning",
+    "tryChallenge": "Try Challenge",
+    "browseCourses": "Browse Courses",
+    "takeQuiz": "Take Quiz"
+  },
+  "assistant": {
+    "courseRecommend": "Need help choosing? I can recommend courses based on your goals.",
+    "welcomeBack": "Welcome back! You have {{count}} courses in progress.",
+    "cardComplete": "Great work! Want to try a challenge card next?",
+    "explore": "Explore with Masar",
+    "dismiss": "Not now"
+  },
   "faq": {
     "pageTitle": "Frequently Asked Questions",
     "pageDescription": "Find answers to common questions about USAM learning platform",

@@ -136,10 +136,10 @@ export const CardModal = ({ card, onClose }: CardModalProps) => {
                       : 'bg-white/10'
                   }`}
                 >
-                  <span className="font-bold mr-2">{String.fromCharCode(65 + index)}.</span>
+                  <span className="font-bold me-2">{String.fromCharCode(65 + index)}.</span>
                   {option}
                   {index === card.details?.correctAnswer && (
-                    <span className="ml-2 text-sm">✓ Correct</span>
+                    <span className="ms-2 text-sm">✓ Correct</span>
                   )}
                 </div>
               ))}

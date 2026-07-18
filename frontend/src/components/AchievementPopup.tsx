@@ -83,7 +83,7 @@ export default function AchievementPopup({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -50, scale: 0.8 }}
           transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-          className="fixed top-4 right-4 z-[100] max-w-sm"
+          className="fixed top-4 end-4 z-[100] max-w-sm"
           dir={isAr ? 'rtl' : 'ltr'}
         >
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700">

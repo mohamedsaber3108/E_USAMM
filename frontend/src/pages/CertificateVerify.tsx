@@ -99,7 +99,7 @@ export default function CertificateVerify() {
             className="flex justify-center mb-6"
           >
             <Badge className="bg-green-500/10 text-green-600 border-green-500/20 px-4 py-2 text-sm">
-              <CheckCircle className="h-4 w-4 mr-2" />
+              <CheckCircle className="h-4 w-4 me-2" />
               {t('certificates.validCertificate')}
             </Badge>
           </motion.div>

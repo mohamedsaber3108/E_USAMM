@@ -320,7 +320,7 @@ export default function Onboarding() {
                 </div>
 
                 {/* Courses */}
-                <div className="grid gap-4 ml-12">
+                <div className="grid gap-4 ms-12">
                   {phase.courses.map((course, ci) => (
                     <div
                       key={ci}
@@ -352,7 +352,7 @@ export default function Onboarding() {
 
                 {/* Connector line */}
                 {pi < path.phases.length - 1 && (
-                  <div className="absolute left-5 top-14 bottom-0 w-0.5 bg-indigo-200 dark:bg-indigo-800" />
+                  <div className="absolute start-5 top-14 bottom-0 w-0.5 bg-indigo-200 dark:bg-indigo-800" />
                 )}
               </div>
             ))}

@@ -194,7 +194,7 @@ export function Navbar() {
             {theme === 'dark' ? <Sun className="h-[15px] w-[15px]" /> : <Moon className="h-[15px] w-[15px]" />}
           </Button>
           <button
-            className="p-2 text-foreground rounded-lg hover:bg-accent/50 transition-colors ml-0.5"
+            className="p-2 text-foreground rounded-lg hover:bg-accent/50 transition-colors ms-0.5"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}

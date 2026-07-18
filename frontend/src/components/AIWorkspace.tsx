@@ -276,7 +276,7 @@ export default function AIWorkspace({
               size="sm"
               variant="ghost"
               onClick={clearHistory}
-              className="text-xs h-7 ml-auto opacity-60"
+              className="text-xs h-7 ms-auto opacity-60"
             >
               🔄 {isAr ? 'جديد' : 'Reset'}
             </Button>

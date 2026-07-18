@@ -89,7 +89,7 @@ function FilterTabs({
         >
           {filter.label}
           {filter.count !== undefined && filter.count > 0 && (
-            <Badge className="ml-2 bg-white dark:bg-gray-800 text-teal-700 text-xs">
+            <Badge className="ms-2 bg-white dark:bg-gray-800 text-teal-700 text-xs">
               {filter.count}
             </Badge>
           )}
@@ -139,7 +139,7 @@ function NotificationCard({
     >
       {/* Unread indicator */}
       {!notification.is_read && (
-        <div className="absolute top-4 left-2 w-2 h-2 rounded-full bg-blue-500" />
+        <div className="absolute top-4 start-2 w-2 h-2 rounded-full bg-blue-500" />
       )}
       
       <div className="flex items-start gap-4">

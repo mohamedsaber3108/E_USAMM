@@ -273,7 +273,7 @@ export default function Profile() {
                       {getInitials()}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="absolute -bottom-1 -right-1 bg-primary text-white rounded-full p-1.5">
+                  <div className="absolute -bottom-1 -end-1 bg-primary text-white rounded-full p-1.5">
                     <Award className="h-4 w-4" />
                   </div>
                 </div>

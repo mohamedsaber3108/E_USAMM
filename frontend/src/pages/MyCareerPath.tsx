@@ -301,7 +301,7 @@ export default function MyCareerPath() {
             </div>
             
             {/* Progress Bar */}
-            <div className="flex-1 md:ml-8">
+            <div className="flex-1 md:ms-8">
               <div className="flex justify-between text-sm mb-2">
                 <span className="font-medium text-gray-700 dark:text-gray-200 dark:text-gray-200">Overall Progress</span>
                 <span className="font-bold" style={{ color: career_goal.color_hex }}>

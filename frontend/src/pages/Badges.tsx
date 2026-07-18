@@ -303,7 +303,7 @@ export default function Badges() {
             <div key={type}>
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
                 {badgeTypeLabels[type] || type}
-                <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
+                <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ms-2">
                   ({badges.filter(b => b.earned).length}/{badges.length})
                 </span>
               </h2>
