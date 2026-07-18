@@ -16,7 +16,10 @@
     "notifications": "Notifications",
     "profile": "Profile",
     "login": "Login",
+    "signIn": "Sign In",
     "signUp": "Sign Up",
+    "getStarted": "Get Started",
+    "faq": "FAQ",
     "logout": "Logout"
   },
   "landing": {
@@ -490,5 +493,27 @@
     "verifiedOn": "Verified on",
     "issuedTo": "Issued to",
     "courseId": "Course ID"
+  },
+  "faq": {
+    "pageTitle": "Frequently Asked Questions",
+    "pageDescription": "Find answers to common questions about USAM learning platform",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Find answers to the most common questions about our platform",
+    "q1": "What is USAM?",
+    "a1": "USAM is a gamified e-learning platform that uses card-based learning to help you master new skills. Each course is broken into bite-sized cards that you can flip, interact with, and complete at your own pace.",
+    "q2": "Is it free to use?",
+    "a2": "Yes! We offer many free courses. Some premium courses may require a subscription, but you can start learning immediately without any payment.",
+    "q3": "How does the card-based learning work?",
+    "a3": "Each lesson consists of interactive cards — Knowledge cards teach concepts, Quiz cards test understanding, Action cards give practical exercises, and Discussion cards encourage critical thinking.",
+    "q4": "Can I earn certificates?",
+    "a4": "Yes, upon completing a course you receive a verifiable digital certificate that you can share with employers or on social media.",
+    "q5": "What is the AI Coach (Masar)?",
+    "a5": "Masar is your personal AI learning assistant. It helps you choose courses, tracks your progress, and provides personalized recommendations based on your goals.",
+    "q6": "Is the platform available in Arabic?",
+    "a6": "Yes! USAM fully supports both Arabic and English. You can switch languages at any time, and all course content is available in both languages.",
+    "q7": "How do I track my progress?",
+    "a7": "Your dashboard shows your enrolled courses, completion percentage, earned points, streaks, and achievements. You can also set weekly learning goals.",
+    "q8": "Can I access courses on mobile?",
+    "a8": "Absolutely. USAM is fully responsive and works great on phones, tablets, and desktops. You can also install it as a progressive web app for an app-like experience."
   }
 }

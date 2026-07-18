@@ -1,7 +1,8 @@
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.utils import timezone
-from .models import Card, CardProgress, CourseEnrollment, CourseRequest
+from django.core.cache import cache
+from .models import Card, CardProgress, Course, CourseEnrollment, CourseRequest
 
 import logging
 import django_rq
@@ -11,6 +12,12 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 # SIGNALS (for auto-updating calculated fields)
 # ============================================================================
+
+
+@receiver([post_save, post_delete], sender=Course)
+def invalidate_course_cache(sender, instance, **kwargs):
+    """Clear course catalog cache when any course is saved/deleted"""
+    cache.delete_pattern("course_catalog:*") if hasattr(cache, 'delete_pattern') else cache.clear()
 
 
 @receiver([post_save, post_delete], sender=Card)

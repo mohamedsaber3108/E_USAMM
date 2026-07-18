@@ -54,21 +54,18 @@ export function Navbar() {
   // Navigation links based on authentication state
   const publicLinks = [
     { to: '/', label: t('nav.home'), show: true, icon: null },
-    { to: '/courses', label: t('nav.categories'), show: true, icon: null },
-    { to: '/pricing', label: t('nav.pricing'), show: true, icon: null },
     { to: '/about', label: t('nav.about'), show: true, icon: null },
+    { to: '/courses', label: t('nav.categories'), show: true, icon: null },
+    { to: '/faq', label: t('nav.faq'), show: true, icon: null },
     { to: '/contact', label: t('nav.contact'), show: true, icon: null },
   ];
 
   const authenticatedLinks = [
     { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: null },
-    { to: '/courses', label: t('nav.courses'), show: true, icon: null },
     { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: null },
+    { to: '/courses', label: t('nav.courses'), show: true, icon: null },
     { to: '/ai-coach', label: t('nav.masar'), show: true, icon: 'masar' },
-    { to: '/careers', label: t('nav.careers'), show: true, icon: null },
     { to: '/certificates', label: t('nav.certificates'), show: true, icon: null },
-    { to: '/leaderboard', label: t('nav.leaderboard'), show: true, icon: null },
-    { to: '/notifications', label: t('nav.notifications'), show: true, icon: null },
   ];
 
   const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;
@@ -168,10 +165,10 @@ export function Navbar() {
           ) : (
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="h-8 text-xs font-medium rounded-lg">
-                {t("nav.login")}
+                {t("nav.signIn")}
               </Button>
               <Button size="sm" onClick={() => navigate('/register')} className="h-8 text-xs font-medium rounded-lg shadow-sm">
-                {t("nav.signUp")}
+                {t("nav.getStarted")}
               </Button>
             </div>
           )}
