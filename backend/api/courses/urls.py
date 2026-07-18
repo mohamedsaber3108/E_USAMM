@@ -14,6 +14,7 @@ from .views import (
     rss_feed,
     course_json_ld,
 )
+from .views_bundle import MyBundlesView
 
 router = DefaultRouter()
 router.register(r"courses", CourseViewSet, basename="course")
@@ -29,6 +30,7 @@ urlpatterns = [
         name="card-action",
     ),
     path("enrollments/my-courses/", MyEnrollmentsView.as_view(), name="my-enrollments"),
+    path("bundles/my-bundles/", MyBundlesView.as_view(), name="my-bundles"),
     path("my-progress/", MyProgressView.as_view(), name="my-progress"),
     path("reviews/", ReviewCreateView.as_view(), name="create-review"),
     path(

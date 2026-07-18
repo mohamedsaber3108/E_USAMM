@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import { aiCoachApi, ChatMessage } from '@/api';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
@@ -95,25 +96,79 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center px-4 py-12">
-      <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-teal-200">
-        <MasarIconLarge size={40} className="text-white" />
-      </div>
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('aiCoach.emptyTitle')}</h3>
-      <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed">
+    <div className="flex flex-col items-center justify-center h-full text-center px-4 py-12 relative">
+      {/* Animated Masar Icon */}
+      <motion.div
+        initial={{ scale: 0, rotate: -180 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+      >
+        <motion.div
+          className="w-20 h-20 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-6 shadow-2xl shadow-teal-300/40 dark:shadow-teal-900/40 relative"
+          animate={{
+            y: [0, -8, 0],
+          }}
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        >
+          {/* Pulsing glow */}
+          <motion.div
+            className="absolute inset-0 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 opacity-50"
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.5, 0.2, 0.5],
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          <MasarIconLarge size={48} className="text-white relative z-10" />
+        </motion.div>
+      </motion.div>
+
+      <motion.h3
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="text-2xl font-bold text-gray-900 dark:text-white mb-2"
+      >
+        {t('aiCoach.emptyTitle')}
+      </motion.h3>
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed"
+      >
         {t('aiCoach.emptyDesc')}
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
+      </motion.p>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg"
+      >
         {suggestedQuestions.map((question, index) => (
-          <button
+          <motion.button
             key={index}
-            className="text-start px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all text-sm text-gray-700 dark:text-gray-300 hover:text-teal-700"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.5 + index * 0.1 }}
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="text-start px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all text-sm text-gray-700 dark:text-gray-300 hover:text-teal-700 shadow-sm hover:shadow-md"
             onClick={() => onSelectQuestion(question)}
           >
             {question}
-          </button>
+          </motion.button>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -182,9 +237,9 @@ export default function AICoach() {
       let content = response.data.response;
       const autoEnrolled = response.data.auto_enrolled;
       const bundleCreated = response.data.bundle_created;
+      const isAr = i18n.language === 'ar';
 
       if (bundleCreated && autoEnrolled?.length > 0) {
-        const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(isAr ? ' → ' : ' → ');
         const bundleNote = i18n.language === 'ar'
           ? `\n\n🎯 **تم إنشاء مسار تعليمي مخصص لك!**\n\nالدورات التالية تم إضافتها تلقائياً إلى قسم "تعلّمي":\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ يمكنك البدء بأي دورة الآن من لوحة التحكم!`
           : `\n\n🎯 **A personalized learning path was created for you!**\n\nThe following courses were automatically added to your learning:\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ You can start any course now from your dashboard!`;
@@ -220,18 +275,89 @@ export default function AICoach() {
   const handleNewChat = () => { setMessages([]); localStorage.removeItem('ai-coach-messages'); };
 
   return (
-    <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10">
+    <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10 relative overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <motion.div
+          className="absolute top-0 end-0 w-[500px] h-[500px] bg-gradient-to-br from-teal-500/[0.06] to-cyan-500/[0.03] rounded-full blur-[100px]"
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
+        <motion.div
+          className="absolute bottom-0 start-0 w-[400px] h-[400px] bg-gradient-to-tr from-blue-500/[0.04] to-teal-500/[0.03] rounded-full blur-[80px]"
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.2, 0.4, 0.2],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 1,
+          }}
+        />
+        <motion.div
+          className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-r from-violet-500/[0.03] to-teal-500/[0.02] rounded-full blur-[120px] rotate-12"
+          animate={{
+            rotate: [12, 20, 12],
+            scale: [1, 1.05, 1],
+          }}
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            ease: 'linear',
+          }}
+        />
+        {/* Floating particles */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-2 h-2 bg-teal-400/20 rounded-full"
+            style={{
+              left: `${20 + i * 15}%`,
+              top: `${30 + (i % 2) * 40}%`,
+            }}
+            animate={{
+              y: [0, -30, 0],
+              opacity: [0.2, 0.5, 0.2],
+            }}
+            transition={{
+              duration: 4 + i,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: i * 0.5,
+            }}
+          />
+        ))}
+      </div>
+
       <SEO
         title={t('aiCoach.pageTitle')}
         description={t('aiCoach.pageDescription')}
         url="/ai-coach"
       />
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
+      <motion.div
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.3 }}
+        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-b dark:border-gray-700 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 relative z-10"
+      >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-md shadow-teal-100">
+          <motion.div
+            className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-md shadow-teal-100"
+            whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+            transition={{ duration: 0.5 }}
+          >
             <MasarIconCompact size={22} className="text-white" />
-          </div>
+          </motion.div>
           <div>
             <h1 className="text-lg font-bold text-gray-900 dark:text-white">{t('aiCoach.title')}</h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">{t('aiCoach.poweredBy')} • {t('aiCoach.emptyDesc').split('.')[0]}</p>
@@ -254,10 +380,10 @@ export default function AICoach() {
             </Button>
           )}
         </div>
-      </div>
+      </motion.div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4" ref={scrollRef}>
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 relative z-10" ref={scrollRef}>
         {messages.length === 0 ? (
           <EmptyState onSelectQuestion={(q) => sendMessage(q)} t={t} />
         ) : (
@@ -271,7 +397,12 @@ export default function AICoach() {
       </div>
 
       {/* Input */}
-      <div className="bg-white dark:bg-gray-800 border-t dark:border-gray-700 px-4 sm:px-6 py-3 shrink-0">
+      <motion.div
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-t dark:border-gray-700 px-4 sm:px-6 py-3 shrink-0 relative z-10"
+      >
         <div className="max-w-3xl mx-auto flex gap-2 items-end">
           <div className="flex-1 relative">
             <Textarea
@@ -306,7 +437,7 @@ export default function AICoach() {
         <p className="text-[11px] text-gray-400 mt-1.5 text-center max-w-3xl mx-auto">
           {t('aiCoach.enterToSend')}
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }

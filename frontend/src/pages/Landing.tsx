@@ -714,7 +714,24 @@ export default function Landing() {
                 {t('landing.topics.label')}
                 <span className="w-8 h-px bg-primary/40" />
               </motion.span>
-              <h2 className="text-3xl md:text-[2.75rem] font-bold text-foreground mb-4 leading-tight">{t('landing.topics.title')}</h2>
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <motion.div
+                  animate={{
+                    rotate: [0, 10, -10, 0],
+                    scale: [1, 1.1, 1],
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                >
+                  <svg className="w-10 h-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                </motion.div>
+                <h2 className="text-3xl md:text-[2.75rem] font-bold text-foreground leading-tight">{t('landing.topics.title')}</h2>
+              </div>
               <p className="text-muted-foreground text-lg">{t('landing.topics.subtitle')}</p>
             </Reveal>
 

@@ -539,6 +539,33 @@ export const aiCoachApi = {
     client.get<CourseSuggestion[]>('/ai-coach/suggestions/'),
 };
 
+export interface CourseBundle {
+  id: number;
+  title: string;
+  title_ar: string;
+  description: string;
+  description_ar: string;
+  courses: Array<{
+    id: number;
+    title: string;
+    slug: string;
+    thumbnail: string | null;
+    difficulty: string;
+    duration_hours: number;
+    total_cards: number;
+  }>;
+  course_count: number;
+  enrolled_count: number;
+  skill_level: string;
+  learning_goal: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export const bundlesApi = {
+  fetchMyBundles: () => client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/courses/bundles/my-bundles/'),
+};
+
 export interface CourseSuggestion {
   id: number;
   title: string;
