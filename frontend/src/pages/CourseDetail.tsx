@@ -10,12 +10,12 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
 
-const cardTypeConfig: Record<string, { color: string; label: string; icon: string }> = {
-  knowledge: { color: 'bg-teal-500', label: 'Knowledge', icon: '📖' },
-  quiz: { color: 'bg-blue-500', label: 'Quiz', icon: '❓' },
-  action: { color: 'bg-emerald-500', label: 'Action', icon: '⚡' },
-  discussion: { color: 'bg-violet-500', label: 'Discussion', icon: '💬' },
-  power: { color: 'bg-amber-500', label: 'Power', icon: '⭐' },
+const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
+  knowledge: { color: 'bg-teal-500', key: 'knowledge', icon: '📖' },
+  quiz: { color: 'bg-blue-500', key: 'quiz', icon: '❓' },
+  action: { color: 'bg-emerald-500', key: 'action', icon: '⚡' },
+  discussion: { color: 'bg-violet-500', key: 'discussion', icon: '💬' },
+  power: { color: 'bg-amber-500', key: 'power', icon: '⭐' },
 };
 
 const difficultyClasses: Record<string, string> = {
@@ -67,9 +67,9 @@ export default function CourseDetail() {
       queryClient.invalidateQueries({ queryKey: ['course', slug] });
     },
     onError: (err: any) => {
-      if (err.response?.status === 409) setEnrollError('Already enrolled!');
+      if (err.response?.status === 409) setEnrollError(t('courseDetail.alreadyEnrolled'));
       else if (err.response?.status === 401) navigate(`/login?redirect=/courses/${slug}`);
-      else setEnrollError(err.response?.data?.detail || 'Enrollment failed.');
+      else setEnrollError(err.response?.data?.detail || t('courseDetail.enrollFailed'));
     },
   });
 
@@ -176,7 +176,7 @@ export default function CourseDetail() {
             <div className="lg:w-80 shrink-0">
               <div className="glass-card rounded-2xl p-6 text-foreground bg-white/90 dark:bg-white/5">
                 <div className="text-3xl font-bold text-primary mb-4">
-                  {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
+                  {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
                 </div>
                 {enrollError && <p className="text-destructive text-sm mb-3">{enrollError}</p>}
                 {isEnrolled ? (
@@ -292,7 +292,7 @@ export default function CourseDetail() {
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
                           <span className="text-base">{config.icon}</span>
-                          <span className="text-sm font-medium text-foreground capitalize">{config.label}</span>
+                          <span className="text-sm font-medium text-foreground capitalize">{t(`landing.cardTypes.${config.key}`)}</span>
                         </div>
                         <span className="text-sm text-muted-foreground">{count as number} ({Math.round(percentage)}%)</span>
                       </div>
@@ -306,12 +306,12 @@ export default function CourseDetail() {
                   <h3 className="font-semibold text-foreground mb-4">{t('courseDetail.previewCards')}</h3>
                   <div className="space-y-3">
                     {course.preview_cards.map((card: CardType) => {
-                      const config = cardTypeConfig[card.card_type] || { color: 'bg-gray-500', label: card.card_type, icon: '📋' };
+                      const config = cardTypeConfig[card.card_type] || { color: 'bg-gray-500', key: card.card_type, icon: '📋' };
                       return (
                         <div key={card.id} className="border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-center gap-2 mb-2">
                             <span className={`w-2.5 h-2.5 rounded-full ${config.color}`} />
-                            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{config.label}</span>
+                            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t(`landing.cardTypes.${config.key}`)}</span>
                             <span className="text-xs text-muted-foreground ms-auto">{card.points} {t('common.pts')}</span>
                           </div>
                           <h4 className="font-semibold text-foreground">{card.title}</h4>

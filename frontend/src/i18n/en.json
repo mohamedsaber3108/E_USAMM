@@ -98,7 +98,16 @@
     "testimonials": {
       "label": "Testimonials",
       "title": "Loved by Learners",
-      "subtitle": "Real feedback from students who transformed their skills with E-USAM."
+      "subtitle": "Real feedback from students who transformed their skills with E-USAM.",
+      "t1Name": "Sarah Ahmed",
+      "t1Role": "Marketing Manager",
+      "t1Quote": "The card-based approach completely changed how I learn. I retain so much more when I'm forced to interact with the content rather than passively watch videos.",
+      "t2Name": "Omar Khalil",
+      "t2Role": "Software Developer",
+      "t2Quote": "I've tried dozens of learning platforms. E-USAM's action cards are unique — I actually built real projects while learning, not just following tutorials.",
+      "t3Name": "Layla Hassan",
+      "t3Role": "Business Student",
+      "t3Quote": "The gamification keeps me coming back every day. I've completed 8 courses in 2 months. The progress tracking and points system makes it addictive."
     },
     "cta": {
       "title": "Ready to Start Learning?",
@@ -113,6 +122,8 @@
       "knowledge": "Knowledge",
       "quiz": "Quiz",
       "action": "Action",
+      "discussion": "Discussion",
+      "power": "Power",
       "code": "Code",
       "reflection": "Reflection"
     }
@@ -122,6 +133,7 @@
     "subtitle": "Browse and discover courses crafted by AI and refined by experts.",
     "search": "Search courses...",
     "filter": "Filters",
+    "featured": "Featured",
     "allCategories": "All Categories",
     "noResults": "No courses found",
     "noResultsHint": "Try adjusting your filters or search terms.",
@@ -179,7 +191,9 @@
     "cardBreakdown": "Card Breakdown",
     "previewCards": "Preview Cards",
     "reviews": "reviews",
-    "noReviews": "No reviews yet. Be the first to review!"
+    "noReviews": "No reviews yet. Be the first to review!",
+    "alreadyEnrolled": "Already enrolled!",
+    "enrollFailed": "Enrollment failed."
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -385,11 +399,14 @@
     "pts": "pts"
   },
   "footer": {
-    "about": "About E-USAM",
-    "aboutDesc": "AI-powered gamified learning platform for career development",
-    "links": "Quick Links",
-    "contact": "Contact",
-    "rights": "All rights reserved"
+    "description": "Card-based learning that sticks. Master skills through interactive cards, gamified progress, and expert-crafted courses.",
+    "operational": "All systems operational",
+    "platform": "Platform",
+    "learn": "Learn",
+    "account": "Account",
+    "company": "Company",
+    "rights": "All rights reserved.",
+    "tagline": "Built for learners who do, not just watch."
   },
   "profile": {
     "subtitle": "Manage your account and preferences",

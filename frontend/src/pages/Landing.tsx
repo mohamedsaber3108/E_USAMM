@@ -167,6 +167,7 @@ function HeroVisual() {
 
 /* ─── Course Card ─────────────────────────────────────────── */
 function CourseCard({ course, index }: { course: CourseListItem; index: number }) {
+  const { t } = useTranslation();
   const thumbnailGradients = ['from-teal-600 to-teal-800','from-indigo-600 to-indigo-800','from-emerald-600 to-emerald-800','from-violet-600 to-violet-800','from-amber-500 to-orange-600'];
   const patternList = ['thumbnail-pattern-dots','thumbnail-pattern-waves','thumbnail-pattern-geo'];
   const hash = course.title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -194,11 +195,11 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
             {course.is_featured && (
               <span className="absolute top-3 left-3 bg-amber-400/90 text-amber-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                Featured
+                {t('courses.featured')}
               </span>
             )}
             <span className={`absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${course.difficulty === 'beginner' ? 'badge-beginner' : course.difficulty === 'intermediate' ? 'badge-intermediate' : 'badge-advanced'}`}>
-              {course.difficulty}
+              {t(`courses.${course.difficulty}`)}
             </span>
           </div>
           <div className="p-5">
@@ -213,7 +214,7 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
                 {course.duration_hours}h · {course.total_cards} cards
               </span>
               <span className={`font-bold text-base ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
-                {course.pricing_type === 'free' ? 'FREE' : `$${course.price}`}
+                {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
               </span>
             </div>
           </div>
@@ -785,21 +786,21 @@ export default function Landing() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
             <TestimonialCard
-              name="Sarah Ahmed"
-              role="Marketing Manager"
-              quote="The card-based approach completely changed how I learn. I retain so much more when I'm forced to interact with the content rather than passively watch videos."
+              name={t('landing.testimonials.t1Name')}
+              role={t('landing.testimonials.t1Role')}
+              quote={t('landing.testimonials.t1Quote')}
               delay={0}
             />
             <TestimonialCard
-              name="Omar Khalil"
-              role="Software Developer"
-              quote="I've tried dozens of learning platforms. E-USAM's action cards are unique — I actually built real projects while learning, not just following tutorials."
+              name={t('landing.testimonials.t2Name')}
+              role={t('landing.testimonials.t2Role')}
+              quote={t('landing.testimonials.t2Quote')}
               delay={0.1}
             />
             <TestimonialCard
-              name="Layla Hassan"
-              role="Business Student"
-              quote="The gamification keeps me coming back every day. I've completed 8 courses in 2 months. The progress tracking and points system makes it addictive."
+              name={t('landing.testimonials.t3Name')}
+              role={t('landing.testimonials.t3Role')}
+              quote={t('landing.testimonials.t3Quote')}
               delay={0.2}
             />
           </div>
