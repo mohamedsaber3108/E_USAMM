@@ -268,6 +268,13 @@ body {
   font-family: "Cairo", "Poppins", sans-serif;
 }
 
+[dir="rtl"] .tracking-tight,
+[dir="rtl"] .tracking-wider,
+[dir="rtl"] .tracking-widest,
+[dir="rtl"] [class*="tracking-["] {
+  letter-spacing: 0;
+}
+
 [dir="rtl"] .flex-row-reverse {
   flex-direction: row;
 }

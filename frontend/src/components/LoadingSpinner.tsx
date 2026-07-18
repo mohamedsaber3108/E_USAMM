@@ -5,41 +5,14 @@ interface LoadingSpinnerProps {
   className?: string;
 }
 
-export default function LoadingSpinner({ size = 48, className = '' }: LoadingSpinnerProps) {
+export default function LoadingSpinner({ className = '' }: LoadingSpinnerProps) {
   return (
     <div className={`flex items-center justify-center min-h-screen ${className}`}>
       <motion.div
-        animate={{ rotate: 360 }}
-        transition={{
-          duration: 1,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-        style={{ width: size, height: size }}
+        animate={{ opacity: [0.4, 1, 0.4], scale: [0.95, 1, 0.95] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 40 40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="text-teal-700"
-        >
-          <circle
-            cx="20"
-            cy="20"
-            r="16"
-            stroke="currentColor"
-            strokeOpacity="0.2"
-            strokeWidth="4"
-          />
-          <path
-            d="M36 20c0-8.837-7.163-16-16-16"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-        </svg>
+        <img src="/logo.svg" alt="" className="h-10 w-auto" />
       </motion.div>
     </div>
   );

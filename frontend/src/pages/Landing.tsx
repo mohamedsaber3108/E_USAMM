@@ -703,7 +703,7 @@ export default function Landing() {
               <Link to="/courses" className="hidden md:block">
                 <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground rounded-xl group">
                   {t('landing.featured.viewAll')}
-                  <svg className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                  <svg className="w-4 h-4 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                 </Button>
               </Link>
             </div>
@@ -714,7 +714,7 @@ export default function Landing() {
               <Link to="/courses">
                 <Button variant="outline" size="lg" className="border-border text-foreground rounded-xl">
                   {t('landing.featured.viewAllCourses')}
-                  <svg className="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                  <svg className="w-4 h-4 ms-2 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                 </Button>
               </Link>
             </div>
@@ -846,7 +846,7 @@ export default function Landing() {
                   <Link to="/register">
                     <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-10 shadow-xl shadow-black/20 text-[15px] h-13 rounded-xl group">
                       {t('landing.cta.button')}
-                      <svg className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                      <svg className="w-4 h-4 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                     </Button>
                   </Link>
                   <Link to="/courses">
