@@ -36,7 +36,7 @@ export default function CoursePlayer() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isPending, error } = useQuery({
     queryKey: ['course-content', slug],
     queryFn: () => coursesApi.fetchContent(slug!),
     enabled: !!slug && isAuthenticated,
@@ -71,11 +71,21 @@ export default function CoursePlayer() {
     return content.cards.filter(c => c.card_type === filter);
   }, [content?.cards, filter]);
 
-  if (!isAuthenticated && !isLoading) {
+  if (isAuthLoading) return (
+    <div className="container mx-auto px-4 py-12">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} className="aspect-[2.5/3.5] bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+        ))}
+      </div>
+    </div>
+  );
+
+  if (!isAuthenticated) {
     return <Navigate to={`/login?redirect=/player/${slug}`} replace />;
   }
 
-  if (isLoading || isAuthLoading) return (
+  if (isPending) return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {Array.from({ length: 12 }).map((_, i) => (
