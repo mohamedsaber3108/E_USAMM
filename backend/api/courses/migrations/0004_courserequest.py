@@ -10,6 +10,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('courses', '0003_add_default_certificate_template'),
+        ('courses', '0003_course_quality_fields'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
