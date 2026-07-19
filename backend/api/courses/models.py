@@ -1316,12 +1316,31 @@ class CourseBundle(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name="course_bundles",
         verbose_name=_("User"),
+        null=True,
+        blank=True,
+        help_text="NULL for official/curated bundles, set for personalized bundles"
     )
     courses = models.ManyToManyField(
         Course,
         related_name="bundles",
         verbose_name=_("Courses"),
         help_text="Courses included in this bundle"
+    )
+
+    # Classification
+    is_official = models.BooleanField(
+        default=False,
+        help_text="Official bundles curated by USAM (shown on /bundles page)"
+    )
+    domain = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text="Learning domain: marketing, programming, ai, cybersecurity, business, uiux, data-analysis"
+    )
+    domain_ar = models.CharField(
+        max_length=50,
+        blank=True,
+        verbose_name="Domain (Arabic)"
     )
 
     # Metadata
@@ -1333,6 +1352,20 @@ class CourseBundle(TimeStampedModel):
     learning_goal = models.TextField(
         blank=True,
         help_text="User's stated learning goal when bundle was created"
+    )
+    learning_outcomes = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of learning outcomes (EN)"
+    )
+    learning_outcomes_ar = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of learning outcomes (AR)"
+    )
+    estimated_hours = models.PositiveIntegerField(
+        default=0,
+        help_text="Estimated total hours to complete all courses"
     )
     ai_conversation_context = models.JSONField(
         default=dict,
