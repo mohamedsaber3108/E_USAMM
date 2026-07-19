@@ -20,6 +20,7 @@
     "signUp": "Sign Up",
     "getStarted": "Get Started",
     "faq": "FAQ",
+    "bundles": "Bundles",
     "logout": "Logout"
   },
   "landing": {
@@ -605,6 +606,94 @@
     "successDesc": "Thank you for reaching out. We'll get back to you as soon as possible.",
     "errorTitle": "Error",
     "errorDesc": "An error occurred while sending your message. Please try again."
+  },
+  "bundles": {
+    "title": "Learning Bundles",
+    "seo": {
+      "title": "Learning Bundles | E-USAM",
+      "description": "Curated learning bundles organized by domain. Master complete skill sets with structured course collections."
+    },
+    "hero": {
+      "badge": "Premium Learning Paths",
+      "title": "Learning Bundles",
+      "description": "Curated collections of courses designed to take you from beginner to expert in any domain."
+    },
+    "searchPlaceholder": "Search bundles...",
+    "domains": {
+      "all": "All Domains",
+      "marketing": "Marketing",
+      "programming": "Programming",
+      "ai": "Artificial Intelligence",
+      "cybersecurity": "Cybersecurity",
+      "business": "Business",
+      "uiux": "UI/UX",
+      "dataAnalysis": "Data Analysis"
+    },
+    "card": {
+      "courses": "{{count}} courses",
+      "hours": "{{count}} hours",
+      "enrolled": "{{count}} enrolled",
+      "progress": "Progress",
+      "viewBundle": "View Bundle"
+    },
+    "empty": {
+      "title": "No bundles found",
+      "description": "Try adjusting your filters or check back later for new bundles."
+    },
+    "errorLoading": "Failed to load bundles. Please try again.",
+    "courses": "courses",
+    "hours": "hours",
+    "enrolled": "enrolled",
+    "cards": "cards",
+    "estimatedHours": "estimated hours",
+    "enrollBundle": "Enroll in Bundle",
+    "enrolling": "Enrolling...",
+    "continueLearning": "Continue Learning",
+    "continue": "Continue",
+    "viewCourse": "View Course",
+    "progress": "Progress",
+    "learningOutcomes": "What You'll Learn",
+    "coursesInBundle": "Courses in This Bundle",
+    "bundleIncludes": "This bundle includes",
+    "askMasar": "Ask Masar about this bundle",
+    "enrollSuccess": "Enrolled Successfully!",
+    "enrollSuccessDesc": "You're now enrolled in this bundle.",
+    "enrollFailed": "Enrollment Failed",
+    "enrollFailedDesc": "Something went wrong. Please try again.",
+    "enrolledBadge": "Enrolled",
+    "notFound": "Bundle not found",
+    "browseBundles": "Browse Bundles",
+    "difficulty": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    }
+  },
+  "roadmaps": {
+    "myRoadmaps": "My Roadmaps",
+    "noRoadmaps": "No active roadmaps yet",
+    "noRoadmapsHint": "Ask Masar to create a personalized learning roadmap based on your goals.",
+    "createWithMasar": "Create Roadmap with Masar",
+    "progress": "Progress",
+    "milestones": "Milestones",
+    "estimatedTime": "Estimated Time",
+    "weeks": "weeks",
+    "currentStage": "Current Stage",
+    "nextMilestone": "Next Milestone"
+  },
+  "courseRequest": {
+    "title": "Course Request",
+    "topic": "Topic",
+    "topicPlaceholder": "What would you like to learn?",
+    "description": "Description",
+    "descriptionPlaceholder": "Tell us more about what you need...",
+    "submit": "Submit Request",
+    "submitting": "Submitting...",
+    "success": "Course request submitted successfully!",
+    "error": "Failed to submit request.",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
   },
   "faq": {
     "pageTitle": "Frequently Asked Questions",

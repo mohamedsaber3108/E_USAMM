@@ -42,6 +42,8 @@ const AICoach = lazy(() => import("./pages/AICoach"));
 const Profile = lazy(() => import("./pages/Profile"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Bundles = lazy(() => import("./pages/Bundles"));
+const BundleDetail = lazy(() => import("./pages/BundleDetail"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 const queryClient = new QueryClient({
@@ -119,6 +121,8 @@ function AnimatedRoutes() {
             <Route path="/certificates" element={<Certificates />} />
             <Route path="/certificates/verify/:certificate_id" element={<CertificateVerify />} />
             <Route path="/notifications" element={<Notifications />} />
+            <Route path="/bundles" element={<Bundles />} />
+            <Route path="/bundles/:id" element={<BundleDetail />} />
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/onboarding" element={<Onboarding />} />

@@ -545,6 +545,8 @@ export interface CourseBundle {
   title_ar: string;
   description: string;
   description_ar: string;
+  domain?: string;
+  domain_ar?: string;
   courses: Array<{
     id: number;
     title: string;
@@ -553,17 +555,51 @@ export interface CourseBundle {
     difficulty: string;
     duration_hours: number;
     total_cards: number;
+    is_enrolled?: boolean;
+    user_progress?: number;
   }>;
   course_count: number;
   enrolled_count: number;
   skill_level: string;
   learning_goal: string;
+  learning_outcomes?: string[];
+  learning_outcomes_ar?: string[];
+  estimated_hours?: number;
   is_active: boolean;
+  is_enrolled?: boolean;
+  user_progress?: number;
   created_at: string;
 }
 
+export interface CourseRequest {
+  id: number;
+  topic: string;
+  description: string;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+  admin_response?: string;
+}
+
 export const bundlesApi = {
-  fetchMyBundles: () => client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/courses/bundles/my-bundles/'),
+  fetchAll: (params?: { domain?: string; search?: string }) =>
+    client.get<PaginatedResponse<CourseBundle>>('/courses/bundles/', { params }),
+
+  fetchById: (id: number) =>
+    client.get<CourseBundle>(`/courses/bundles/${id}/`),
+
+  fetchMyBundles: () =>
+    client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/courses/bundles/my-bundles/'),
+
+  enroll: (id: number) =>
+    client.post(`/courses/bundles/${id}/enroll/`),
+};
+
+export const courseRequestsApi = {
+  create: (data: { topic: string; description: string }) =>
+    client.post<CourseRequest>('/courses/requests/', data),
+
+  fetchMine: () =>
+    client.get<CourseRequest[]>('/courses/requests/mine/'),
 };
 
 export interface CourseSuggestion {

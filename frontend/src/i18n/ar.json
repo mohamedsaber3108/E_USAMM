@@ -20,6 +20,7 @@
     "signUp": "إنشاء حساب",
     "getStarted": "ابدأ الآن",
     "faq": "الأسئلة الشائعة",
+    "bundles": "الحزم",
     "logout": "تسجيل الخروج"
   },
   "landing": {
@@ -604,6 +605,94 @@
     "successDesc": "شكرًا لتواصلك معنا. سنرد عليك في أقرب وقت ممكن.",
     "errorTitle": "خطأ",
     "errorDesc": "حدث خطأ أثناء إرسال رسالتك. يرجى المحاولة مرة أخرى."
+  },
+  "bundles": {
+    "title": "حزم التعلم",
+    "seo": {
+      "title": "حزم التعلم | E-USAM",
+      "description": "حزم تعليمية منسقة ومنظمة حسب المجال. أتقن مجموعات مهارات كاملة مع مجموعات دورات منظمة."
+    },
+    "hero": {
+      "badge": "مسارات تعلم متميزة",
+      "title": "حزم التعلم",
+      "description": "مجموعات منسقة من الدورات مصممة لنقلك من مبتدئ إلى خبير في أي مجال."
+    },
+    "searchPlaceholder": "ابحث في الحزم...",
+    "domains": {
+      "all": "جميع المجالات",
+      "marketing": "التسويق",
+      "programming": "البرمجة",
+      "ai": "الذكاء الاصطناعي",
+      "cybersecurity": "الأمن السيبراني",
+      "business": "الأعمال",
+      "uiux": "تصميم الواجهات",
+      "dataAnalysis": "تحليل البيانات"
+    },
+    "card": {
+      "courses": "{{count}} دورات",
+      "hours": "{{count}} ساعات",
+      "enrolled": "{{count}} مسجل",
+      "progress": "التقدم",
+      "viewBundle": "عرض الحزمة"
+    },
+    "empty": {
+      "title": "لم يتم العثور على حزم",
+      "description": "حاول تعديل الفلاتر أو تحقق لاحقاً من الحزم الجديدة."
+    },
+    "errorLoading": "فشل تحميل الحزم. يرجى المحاولة مرة أخرى.",
+    "courses": "دورات",
+    "hours": "ساعات",
+    "enrolled": "مسجل",
+    "cards": "بطاقات",
+    "estimatedHours": "ساعات تقديرية",
+    "enrollBundle": "التسجيل في الحزمة",
+    "enrolling": "جاري التسجيل...",
+    "continueLearning": "متابعة التعلم",
+    "continue": "متابعة",
+    "viewCourse": "عرض الدورة",
+    "progress": "التقدم",
+    "learningOutcomes": "ما ستتعلمه",
+    "coursesInBundle": "الدورات في هذه الحزمة",
+    "bundleIncludes": "تتضمن هذه الحزمة",
+    "askMasar": "اسأل مسار عن هذه الحزمة",
+    "enrollSuccess": "تم التسجيل بنجاح!",
+    "enrollSuccessDesc": "أنت الآن مسجل في هذه الحزمة.",
+    "enrollFailed": "فشل التسجيل",
+    "enrollFailedDesc": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "enrolledBadge": "مسجل",
+    "notFound": "الحزمة غير موجودة",
+    "browseBundles": "تصفح الحزم",
+    "difficulty": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم"
+    }
+  },
+  "roadmaps": {
+    "myRoadmaps": "مساراتي التعليمية",
+    "noRoadmaps": "لا توجد مسارات نشطة بعد",
+    "noRoadmapsHint": "اطلب من مسار إنشاء خارطة تعلم مخصصة بناءً على أهدافك.",
+    "createWithMasar": "إنشاء مسار مع مسار",
+    "progress": "التقدم",
+    "milestones": "المحطات",
+    "estimatedTime": "الوقت المقدر",
+    "weeks": "أسابيع",
+    "currentStage": "المرحلة الحالية",
+    "nextMilestone": "المحطة التالية"
+  },
+  "courseRequest": {
+    "title": "طلب دورة",
+    "topic": "الموضوع",
+    "topicPlaceholder": "ماذا تريد أن تتعلم؟",
+    "description": "الوصف",
+    "descriptionPlaceholder": "أخبرنا المزيد عما تحتاجه...",
+    "submit": "إرسال الطلب",
+    "submitting": "جاري الإرسال...",
+    "success": "تم إرسال طلب الدورة بنجاح!",
+    "error": "فشل إرسال الطلب.",
+    "pending": "قيد الانتظار",
+    "approved": "مقبول",
+    "rejected": "مرفوض"
   },
   "faq": {
     "pageTitle": "الأسئلة الشائعة",

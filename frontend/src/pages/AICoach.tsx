@@ -252,6 +252,13 @@ export default function AICoach() {
         content += enrollNote;
       }
 
+      if (response.data.course_request_created) {
+        const requestNote = isAr
+          ? `\n\n📋 **تم إرسال طلب دورة جديدة!**\n${response.data.course_request_message_ar || 'سيتم مراجعة طلبك وإضافة الدورة عند الموافقة.'}`
+          : `\n\n📋 **A course request has been submitted!**\n${response.data.course_request_message || 'Your request will be reviewed and the course added upon approval.'}`;
+        content += requestNote;
+      }
+
       const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString() };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err: any) {
