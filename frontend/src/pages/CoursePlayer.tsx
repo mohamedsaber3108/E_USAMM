@@ -6,7 +6,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
-import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/PlatformCharacter';
+import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/MasarCompanion';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 

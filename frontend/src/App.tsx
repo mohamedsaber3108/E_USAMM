@@ -13,8 +13,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
-import SmartAssistant from "@/components/SmartAssistant";
-import PlatformCharacter from "@/components/PlatformCharacter";
+import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
 import client from "@/api/client";
 
@@ -191,11 +190,8 @@ function AppContent() {
         />
       )}
       
-      {/* Smart Contextual Assistant */}
-      <SmartAssistant />
-
-      {/* Platform Character - Separate from Masar AI */}
-      <PlatformCharacter />
+      {/* Masar — Unified Learning Companion */}
+      <MasarCompanion />
 
       {/* PWA Install Prompt */}
       <PWAPrompt />
