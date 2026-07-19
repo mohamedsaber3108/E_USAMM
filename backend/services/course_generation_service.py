@@ -1,6 +1,12 @@
 """
 Course Generation Service - AI-powered comprehensive course generation.
 
+DEPRECATED: This service is replaced by unified_course_generator.py
+This file now acts as a compatibility wrapper.
+
+For new code, use:
+    from services.unified_course_generator import UnifiedCourseGenerator, generate_course_from_request
+
 Handles the complete workflow from CourseRequest to published Course with
 modules, lessons, and cards. Uses multiple AI calls for comprehensive content.
 """
@@ -14,6 +20,13 @@ from django.utils import timezone
 from django.db import transaction
 
 logger = logging.getLogger(__name__)
+
+# Import unified generator
+from services.unified_course_generator import (
+    UnifiedCourseGenerator,
+    CourseGenerationRequest as UnifiedRequest,
+    generate_course_from_request as unified_generate
+)
 
 
 @dataclass
@@ -78,40 +91,56 @@ Return ONLY valid JSON. No markdown code blocks, no explanations."""
         """
         Generate a complete course from a CourseRequest.
 
+        COMPATIBILITY WRAPPER - Delegates to UnifiedCourseGenerator.
+
         Args:
             course_request: CourseRequest model instance or CourseRequest dataclass
 
         Returns:
             dict with success status and course details
         """
-        from api.courses.models import Course, CourseModule, Lesson, Card, CourseCategory, CourseRequest as CourseRequestModel
-        from api.users.models import User
+        from api.courses.models import CourseRequest as CourseRequestModel
 
-        # Handle both model instance and dataclass
+        # If it's a model instance, use the unified generator directly
         if isinstance(course_request, CourseRequestModel):
-            request_obj = course_request
-            request_data = CourseRequest(
-                title=course_request.title,
-                title_ar=course_request.title_ar,
-                difficulty=course_request.difficulty or "beginner",
-                duration_hours=8,  # Default duration
-                category_id=course_request.category_id,
-                learning_objectives=course_request.learning_objectives or [],
-                target_audience=course_request.target_audience,
-                required_skills=course_request.required_skills or [],
-                industry=course_request.industry,
-                reason=course_request.reason,
-                conversation_context=course_request.conversation_context,
-                request_id=course_request.id,
-            )
-        else:
-            request_obj = None
-            request_data = course_request
+            logger.info(f"[WRAPPER] Delegating to UnifiedCourseGenerator for: {course_request.title}")
+            return unified_generate(course_request.id)
 
-        logger.info(f"Starting full course generation for: {request_data.title}")
+        # If it's already a dataclass, convert to UnifiedRequest
+        logger.info(f"[WRAPPER] Converting dataclass and delegating to UnifiedCourseGenerator")
 
+        # Convert old CourseRequest dataclass to new UnifiedRequest
+        unified_request = UnifiedRequest(
+            title=course_request.title,
+            title_ar=getattr(course_request, 'title_ar', ''),
+            difficulty=course_request.difficulty,
+            duration_hours=course_request.duration_hours,
+            category_id=course_request.category_id,
+            learning_objectives=course_request.learning_objectives,
+            learning_objectives_ar=[],
+            target_audience=course_request.target_audience,
+            target_audience_ar='',
+            required_skills=course_request.required_skills,
+            required_skills_ar=[],
+            industry=course_request.industry,
+            reason=course_request.reason,
+            conversation_context=course_request.conversation_context,
+            request_id=getattr(course_request, 'request_id', None),
+            auto_mode=True
+        )
+
+        generator = UnifiedCourseGenerator()
+        return generator.generate_full_course(unified_request)
+
+    # All other methods below are now deprecated and unused
+    # Kept for backwards compatibility only
+
+    def _auto_classify_course_DEPRECATED(self, request):
+        """DEPRECATED: Use UnifiedCourseGenerator._auto_classify_course"""
+        logger.warning("Using deprecated _auto_classify_course method")
+        # Original implementation kept for reference
         try:
-            # Step 0: Auto-classify if no category assigned
+            pass  # Step 0: Auto-classify if no category assigned
             if not request_data.category_id:
                 classification = self._auto_classify_course(request_data)
                 if classification:

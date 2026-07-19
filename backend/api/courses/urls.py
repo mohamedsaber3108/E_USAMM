@@ -22,6 +22,10 @@ from .views_bundle import (
     CourseRequestCreateView,
     MyRequestsView,
 )
+from .views_admin import (
+    GenerateCourseView,
+    GenerateBundleView,
+)
 
 router = DefaultRouter()
 router.register(r"courses", CourseViewSet, basename="course")
@@ -58,4 +62,7 @@ urlpatterns = [
     # SEO endpoints
     path("courses/feed/", rss_feed, name="rss-feed"),
     path("courses/<str:slug>/json-ld/", course_json_ld, name="course-json-ld"),
+    # Admin AI generation endpoints
+    path("admin/courses/generate/", GenerateCourseView.as_view(), name="generate-course"),
+    path("admin/bundles/generate/", GenerateBundleView.as_view(), name="generate-bundle"),
 ]
