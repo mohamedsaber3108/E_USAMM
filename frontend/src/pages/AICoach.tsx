@@ -275,7 +275,7 @@ export default function AICoach() {
   const handleNewChat = () => { setMessages([]); localStorage.removeItem('ai-coach-messages'); };
 
   return (
-    <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10 relative overflow-hidden">
+    <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10 overflow-hidden">
       {/* Animated background elements */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
@@ -401,7 +401,7 @@ export default function AICoach() {
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.1 }}
-        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-t dark:border-gray-700 px-4 sm:px-6 py-3 shrink-0 relative z-10"
+        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-t dark:border-gray-700 px-4 sm:px-6 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shrink-0 relative z-10"
       >
         <div className="max-w-3xl mx-auto flex gap-2 items-end">
           <div className="flex-1 relative">

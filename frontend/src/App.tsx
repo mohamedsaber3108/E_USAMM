@@ -134,11 +134,15 @@ function AnimatedRoutes() {
   );
 }
 
+const FULL_SCREEN_ROUTES = ['/ai-coach'];
+
 function AppContent() {
   const { i18n } = useTranslation();
   const { user, isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
   const [showWelcome, setShowWelcome] = useState(false);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
+  const hideFooter = FULL_SCREEN_ROUTES.includes(location.pathname) || location.pathname.startsWith('/player/');
 
   useEffect(() => {
     document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
@@ -180,7 +184,7 @@ function AppContent() {
       <main className="min-h-screen">
         <AnimatedRoutes />
       </main>
-      <Footer />
+      {!hideFooter && <Footer />}
 
       {/* First Login Welcome Overlay */}
       {showWelcome && isFirstLogin && user && (
