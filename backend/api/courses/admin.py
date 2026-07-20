@@ -418,7 +418,7 @@ class CourseEnrollmentAdmin(ModelAdmin):
         count = queryset.update(status="completed", completed_at=timezone.now(), progress_percentage=100)
         self.message_user(request, f"{count} enrollments marked completed.")
 
-    @action(description="Reset progress to 0%")
+    @action(description="Reset progress to 0%%")
     def reset_progress(self, request, queryset):
         for enrollment in queryset:
             CardProgress.objects.filter(enrollment=enrollment).delete()
