@@ -1,11 +1,11 @@
 """
-AI Course Generator API Views
+Platform-Aware AI Course Generator API Views
 """
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
-from services.ai_course_generator_service import get_ai_course_generator
+from services.platform_aware_course_generator import get_platform_aware_generator
 import logging
 
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 class AIGenerateCourseView(APIView):
     """
-    API endpoint to generate courses using AI.
+    API endpoint to generate platform-native courses using AI.
 
     POST /api/v1/courses/generate-ai/
     {
@@ -21,13 +21,14 @@ class AIGenerateCourseView(APIView):
         "description": "Learn Python programming fundamentals",
         "difficulty": "beginner",  // optional
         "language": "en",  // optional
+        "cards": 30,  // optional, minimum 30
         "publish": false  // optional
     }
     """
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Generate a complete course using AI."""
+        """Generate a complete platform-native course using AI."""
 
         # Validate input
         title = request.data.get('title')
@@ -42,6 +43,7 @@ class AIGenerateCourseView(APIView):
         # Get optional parameters
         difficulty = request.data.get('difficulty', 'beginner')
         language = request.data.get('language', 'en')
+        target_cards = request.data.get('cards', 30)
         publish = request.data.get('publish', False)
         instructor_email = request.user.email
 
@@ -52,18 +54,26 @@ class AIGenerateCourseView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # Validate card count
+        if target_cards < 30:
+            return Response(
+                {"error": "Card count must be at least 30"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         try:
-            # Get generator service
-            generator = get_ai_course_generator()
+            # Get platform-aware generator service
+            generator = get_platform_aware_generator()
 
             # Generate course
-            logger.info(f"Generating course: {title} by {instructor_email}")
+            logger.info(f"Generating platform-native course: {title} by {instructor_email}")
             generated_data = generator.generate_course(
                 title=title,
                 description=description,
                 instructor_email=instructor_email,
                 difficulty=difficulty,
                 language=language,
+                target_card_count=target_cards,
             )
 
             # Create in database
@@ -78,12 +88,13 @@ class AIGenerateCourseView(APIView):
             # Publish if requested
             if publish:
                 course.status = 'published'
+                course.published_at = course.updated_at
                 course.save()
 
             # Return response
             return Response({
                 "success": True,
-                "message": "Course generated successfully",
+                "message": "Platform-native course generated successfully",
                 "course": {
                     "id": course.id,
                     "title": course.title,
@@ -94,8 +105,9 @@ class AIGenerateCourseView(APIView):
                     "status": course.status,
                     "difficulty": course.difficulty,
                     "duration_hours": course.duration_hours,
-                    "admin_url": f"/admin/courses/course/{course.id}/change/",
-                    "public_url": f"/courses/{course.slug}/",
+                    "category": course.category.name if course.category else None,
+                    "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
+                    "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
                 }
             }, status=status.HTTP_201_CREATED)
 
@@ -109,20 +121,20 @@ class AIGenerateCourseView(APIView):
 
 class AIBulkGenerateCoursesView(APIView):
     """
-    Bulk generate multiple courses from a list.
+    Bulk generate multiple platform-native courses from a list.
 
     POST /api/v1/courses/generate-ai/bulk/
     {
         "courses": [
-            {"title": "Python Basics", "description": "Learn Python", "difficulty": "beginner"},
-            {"title": "Web Development", "description": "Build websites", "difficulty": "intermediate"}
+            {"title": "Python Basics", "description": "Learn Python", "difficulty": "beginner", "cards": 30},
+            {"title": "Web Development", "description": "Build websites", "difficulty": "intermediate", "cards": 35}
         ]
     }
     """
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Generate multiple courses in bulk."""
+        """Generate multiple platform-native courses in bulk."""
 
         courses_data = request.data.get('courses', [])
 
@@ -139,7 +151,7 @@ class AIBulkGenerateCoursesView(APIView):
             )
 
         results = []
-        generator = get_ai_course_generator()
+        generator = get_platform_aware_generator()
 
         for idx, course_data in enumerate(courses_data):
             title = course_data.get('title')
@@ -161,6 +173,7 @@ class AIBulkGenerateCoursesView(APIView):
                     instructor_email=request.user.email,
                     difficulty=course_data.get('difficulty', 'beginner'),
                     language=course_data.get('language', 'en'),
+                    target_card_count=course_data.get('cards', 30),
                 )
 
                 # Create in database
@@ -173,6 +186,8 @@ class AIBulkGenerateCoursesView(APIView):
                         "course_id": course.id,
                         "title": course.title,
                         "slug": course.slug,
+                        "total_cards": course.total_cards,
+                        "category": course.category.name if course.category else None,
                     })
                 else:
                     results.append({

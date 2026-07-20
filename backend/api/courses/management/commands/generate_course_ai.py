@@ -1,12 +1,12 @@
 """
-Management command to generate courses using AI.
+Management command to generate courses using Platform-Aware AI.
 
 Usage:
     python manage.py generate_course_ai "Python Basics" "Learn Python programming"
-    python manage.py generate_course_ai "Digital Marketing" "Master digital marketing strategies" --difficulty intermediate
+    python manage.py generate_course_ai "Digital Marketing" "Master digital marketing strategies" --difficulty intermediate --cards 35
 """
 from django.core.management.base import BaseCommand
-from services.ai_course_generator_service import get_ai_course_generator
+from services.platform_aware_course_generator import get_platform_aware_generator
 
 
 class Command(BaseCommand):
@@ -36,6 +36,12 @@ class Command(BaseCommand):
             help='Primary course language'
         )
         parser.add_argument(
+            '--cards',
+            type=int,
+            default=30,
+            help='Number of cards to generate (minimum 30)'
+        )
+        parser.add_argument(
             '--publish',
             action='store_true',
             help='Publish course immediately (default: draft)'
@@ -47,19 +53,21 @@ class Command(BaseCommand):
         instructor_email = options['instructor_email']
         difficulty = options['difficulty']
         language = options['language']
+        target_cards = options['cards']
         publish = options['publish']
 
-        self.stdout.write(self.style.WARNING(f'\n🤖 AI Course Generator\n'))
+        self.stdout.write(self.style.WARNING(f'\n🎯 Platform-Aware AI Course Generator\n'))
         self.stdout.write(f'Title: {title}')
         self.stdout.write(f'Description: {description}')
         self.stdout.write(f'Difficulty: {difficulty}')
-        self.stdout.write(f'Language: {language}\n')
+        self.stdout.write(f'Language: {language}')
+        self.stdout.write(f'Target Cards: {target_cards}\n')
 
-        # Get generator service
-        generator = get_ai_course_generator()
+        # Get platform-aware generator service
+        generator = get_platform_aware_generator()
 
         # Step 1: Generate course data
-        self.stdout.write(self.style.WARNING('Step 1: Generating course metadata...'))
+        self.stdout.write(self.style.WARNING('Step 1: Generating platform-native course...'))
         try:
             generated_data = generator.generate_course(
                 title=title,
@@ -67,8 +75,9 @@ class Command(BaseCommand):
                 instructor_email=instructor_email,
                 difficulty=difficulty,
                 language=language,
+                target_card_count=target_cards,
             )
-            self.stdout.write(self.style.SUCCESS('✅ Course metadata generated'))
+            self.stdout.write(self.style.SUCCESS('✅ Course generated'))
 
             # Show preview
             course_data = generated_data['course']
@@ -76,9 +85,12 @@ class Command(BaseCommand):
             self.stdout.write(f'  - Cards: {cards_count}')
             self.stdout.write(f'  - Learning Outcomes: {len(course_data.get("learning_outcomes", []))}')
             self.stdout.write(f'  - Duration: {course_data.get("duration_hours", 0)} hours')
+            self.stdout.write(f'  - Category: {generated_data.get("category").name if generated_data.get("category") else "General"}')
 
         except Exception as e:
             self.stdout.write(self.style.ERROR(f'❌ Error generating course: {e}'))
+            import traceback
+            self.stdout.write(traceback.format_exc())
             return
 
         # Step 2: Create in database
@@ -99,15 +111,16 @@ class Command(BaseCommand):
             # Publish if requested
             if publish:
                 course.status = 'published'
+                course.published_at = course.updated_at
                 course.save()
                 self.stdout.write(self.style.SUCCESS('✅ Course published'))
             else:
                 self.stdout.write(self.style.WARNING('📝 Course saved as draft'))
 
             # Show access URL
-            self.stdout.write(self.style.SUCCESS(f'\n🎉 Course generated successfully!'))
-            self.stdout.write(f'View at: /admin/courses/course/{course.id}/change/')
-            self.stdout.write(f'Public URL: /courses/{course.slug}/')
+            self.stdout.write(self.style.SUCCESS(f'\n🎉 Platform-native course generated successfully!'))
+            self.stdout.write(f'Admin: https://edu.usamif.com/admin/courses/course/{course.id}/change/')
+            self.stdout.write(f'Public: https://edu.usamif.com/courses/{course.slug}/')
 
         except Exception as e:
             self.stdout.write(self.style.ERROR(f'❌ Error creating in database: {e}'))
