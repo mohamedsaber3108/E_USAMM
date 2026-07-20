@@ -10,6 +10,7 @@ This service generates complete professional courses with:
 """
 
 import logging
+import uuid
 import json
 from typing import Dict, List, Optional
 from django.utils.text import slugify
@@ -104,10 +105,9 @@ Generate:
 Return as JSON with keys: description, title_ar, description_ar, learning_outcomes, prerequisites, duration_hours, subtitle"""
 
         try:
-            response = ai_service.generate_text(
+            response = ai_service.coach_respond(
                 prompt=prompt,
-                temperature=0.7,
-                max_tokens=1500,
+                                max_tokens=1500,
             )
 
             # Parse JSON response
@@ -188,10 +188,9 @@ Return as JSON array with structure:
 Make content professional, educational, and progressive in difficulty."""
 
         try:
-            response = ai_service.generate_text(
+            response = ai_service.coach_respond(
                 prompt=prompt,
-                temperature=0.8,
-                max_tokens=8000,
+                                max_tokens=8000,
             )
 
             # Parse JSON response
@@ -331,6 +330,7 @@ Make content professional, educational, and progressive in difficulty."""
             for card_data in cards_data:
                 Card.objects.create(
                     course=course,
+                    card_id=str(uuid.uuid4()),
                     card_type=card_data["card_type"],
                     title=card_data["title"],
                     title_ar=card_data.get("title_ar", card_data["title"]),
