@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { DollarSign, Sparkles, Check, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import api from '@/services/api';
+import client from '@/api/client';
 
 interface PricingItem {
   id: number;
@@ -33,8 +33,8 @@ export default function PricingPage() {
   const fetchPricing = async () => {
     try {
       const [coursesRes, bundlesRes] = await Promise.all([
-        api.get('/api/v1/pricing/courses/'),
-        api.get('/api/v1/pricing/bundles/'),
+        client.get('/api/v1/pricing/courses/'),
+        client.get('/api/v1/pricing/bundles/'),
       ]);
 
       setCourses(coursesRes.data.map((item: any) => ({ ...item, type: 'course' })));
