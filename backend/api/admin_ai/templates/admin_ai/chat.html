@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -266,6 +267,7 @@
     </style>
 </head>
 <body>
+    {% csrf_token %}
     <div class="chat-container">
         <div class="chat-header">
             <div class="message-avatar">🤖</div>
@@ -316,6 +318,8 @@
 
             if (!message) return;
 
+            console.log('Sending message:', message);
+
             // Add user message to chat
             addMessage('user', message);
             input.value = '';
@@ -325,6 +329,7 @@
 
             // Get CSRF token
             const csrfToken = getCookie('csrftoken');
+            console.log('CSRF Token:', csrfToken);
 
             try {
                 const response = await fetch('/api/v1/admin/chat/', {
@@ -339,7 +344,16 @@
                     })
                 });
 
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Response error:', errorText);
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
                 const data = await response.json();
+                console.log('Response data:', data);
 
                 // Hide typing indicator
                 hideTypingIndicator();
@@ -351,9 +365,12 @@
                     // Store in history
                     conversationHistory.push({role: 'user', content: message});
                     conversationHistory.push({role: 'assistant', content: data.response});
+                } else if (data.error) {
+                    addMessage('ai', '❌ Error: ' + data.error);
                 }
 
             } catch (error) {
+                console.error('Fetch error:', error);
                 hideTypingIndicator();
                 addMessage('ai', '❌ Error: ' + error.message);
             }
