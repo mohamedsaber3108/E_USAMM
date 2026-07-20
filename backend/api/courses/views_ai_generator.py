@@ -1,5 +1,5 @@
 """
-GPT-5.4 Enhanced AI Course Generator API Views
+Amazon Nova Pro Enhanced AI Course Generator API Views
 """
 from rest_framework import status
 from rest_framework.views import APIView
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 class AIGenerateCourseView(APIView):
     """
-    API endpoint to generate courses using GPT-5.4.
+    API endpoint to generate courses using Amazon Nova Pro.
 
     POST /api/v1/courses/generate-ai/
     {
@@ -28,7 +28,7 @@ class AIGenerateCourseView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Generate a complete course using GPT-5.4."""
+        """Generate a complete course using Amazon Nova Pro."""
 
         # Validate input
         title = request.data.get('title')
@@ -62,11 +62,11 @@ class AIGenerateCourseView(APIView):
             )
 
         try:
-            # Get enhanced GPT-5.4 generator service
+            # Get enhanced Nova Pro generator service
             generator = get_enhanced_generator()
 
             # Generate course
-            logger.info(f"Generating course with GPT-5.4: {title} by {instructor_email}")
+            logger.info(f"Generating course with Amazon Nova Pro: {title} by {instructor_email}")
             generated_data = generator.generate_course(
                 title=title,
                 description=description,
@@ -94,7 +94,7 @@ class AIGenerateCourseView(APIView):
             # Return response
             return Response({
                 "success": True,
-                "message": "Course generated successfully with GPT-5.4",
+                "message": "Course generated successfully with Amazon Nova Pro",
                 "course": {
                     "id": course.id,
                     "title": course.title,
@@ -121,7 +121,7 @@ class AIGenerateCourseView(APIView):
 
 class AIBulkGenerateCoursesView(APIView):
     """
-    Bulk generate multiple courses using GPT-5.4.
+    Bulk generate multiple courses using Amazon Nova Pro.
 
     POST /api/v1/courses/generate-ai/bulk/
     {
@@ -134,7 +134,7 @@ class AIBulkGenerateCoursesView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Generate multiple courses in bulk using GPT-5.4."""
+        """Generate multiple courses in bulk using Amazon Nova Pro."""
 
         courses_data = request.data.get('courses', [])
 

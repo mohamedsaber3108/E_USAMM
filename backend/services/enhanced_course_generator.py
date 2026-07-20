@@ -1,8 +1,8 @@
 """
-Enhanced Platform-Aware AI Course Generator with GPT-5.4
+Enhanced Platform-Aware AI Course Generator with Amazon Nova Pro
 
 CRITICAL REQUIREMENTS:
-1. Uses GPT-5.4 via AWS Bedrock us-east-1 (highest quality AI model)
+1. Uses Amazon Nova Pro via AWS Bedrock (highest quality available)
 2. Generates COMPLETE bilingual content (every field in EN + AR)
 3. Maintains EXACT design consistency with existing platform courses
 4. Includes charts, diagrams, tables in card details when appropriate
@@ -10,7 +10,7 @@ CRITICAL REQUIREMENTS:
 6. Minimum 30 cards with intelligent distribution
 
 Author: E-USAM Platform Team
-Version: 3.0 - Enhanced with GPT-5.4
+Version: 3.0 - Enhanced with Amazon Nova Pro
 """
 
 import logging
@@ -24,12 +24,12 @@ logger = logging.getLogger(__name__)
 
 class EnhancedCourseGenerator:
     """
-    Enhanced course generator using GPT-5.4 for highest quality output.
+    Enhanced course generator using Amazon Nova Pro for highest quality output.
 
     This generator creates courses that are INDISTINGUISHABLE from manually-created
     platform courses in terms of design, structure, and content quality.
 
-    Uses GPT-5.4 via AWS Bedrock (us-east-1) for:
+    Uses Amazon Nova Pro via AWS Bedrock for:
     - Course metadata generation (bilingual)
     - Card content generation (all types)
     - Bundle recommendations
@@ -47,9 +47,9 @@ class EnhancedCourseGenerator:
     MINIMUM_CARDS = 30
     MINIMUM_LEARNING_OUTCOMES = 5
 
-    # GPT-5.4 configuration for course generation (AWS Bedrock us-east-1)
-    GPT_MODEL = "gpt-5.4"  # OpenAI GPT-5.4 via AWS Bedrock
-    AWS_REGION = "us-east-1"  # Must use us-east-1 for GPT-5.4
+    # Amazon Nova Pro configuration for course generation (AWS Bedrock)
+    NOVA_PRO_MODEL = "amazon.nova-pro-v1:0"  # Most powerful model on Bedrock
+    AWS_REGION = "us-east-2"  # Your configured region
     MAX_TOKENS = 8000  # Higher for comprehensive content
     TEMPERATURE = 0.7  # Balanced creativity
 
@@ -58,24 +58,24 @@ class EnhancedCourseGenerator:
         self._bedrock_client = None
 
     def _get_bedrock_client(self):
-        """Get AWS Bedrock client configured for us-east-1 (GPT-5.4)."""
+        """Get AWS Bedrock client configured for Amazon Nova Pro."""
         if self._bedrock_client is None:
             import os
             import boto3
             from botocore.config import Config
 
-            # Configure for us-east-1 (GPT-5.4 region)
+            # Configure for us-east-2 (your configured region)
             config = Config(
                 retries={"max_attempts": 3, "mode": "adaptive"},
                 connect_timeout=10,
-                read_timeout=120,  # Longer timeout for GPT-5.4
+                read_timeout=120,  # Longer timeout for comprehensive content
             )
 
             self._bedrock_client = boto3.client(
                 "bedrock-runtime",
                 aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
                 aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
-                region_name=self.AWS_REGION,  # us-east-1 for GPT-5.4
+                region_name=self.AWS_REGION,
                 config=config,
             )
         return self._bedrock_client
@@ -375,11 +375,11 @@ Generate EXACTLY {target_card_count} cards with this distribution:
 Generate the COMPLETE course now."""
 
         try:
-            logger.info("🤖 Calling GPT-5.4 for course generation...")
+            logger.info("🤖 Calling Amazon Nova Pro for course generation...")
 
-            # Call GPT-5.4 via AWS Bedrock Converse API
+            # Call Amazon Nova Pro via AWS Bedrock Converse API
             response_obj = bedrock.converse(
-                modelId=self.GPT_MODEL,
+                modelId=self.NOVA_PRO_MODEL,
                 messages=[
                     {
                         "role": "user",
@@ -398,7 +398,7 @@ Generate the COMPLETE course now."""
             response = response_obj["output"]["message"]["content"][0]["text"]
 
             if not response:
-                logger.warning("GPT-5.4 returned empty response, using fallback")
+                logger.warning("Amazon Nova Pro returned empty response, using fallback")
                 return self._generate_fallback_content(title, description, difficulty, target_card_count, category)
 
             # Parse JSON response
@@ -406,23 +406,23 @@ Generate the COMPLETE course now."""
                 course_data = json.loads(response)
 
                 if not course_data.get("metadata") or not course_data.get("cards"):
-                    logger.warning("GPT-5.4 response missing required fields, using fallback")
-                    return self._generate_fallback_content(title, description, difficulty, target_card_count, category)
+                    logger.warning("Amazon Nova Pro response missing required fields, using fallback")
+                    return self._generate_fallback_content(title, description, difficulty, target_card_count, duration_hours, category)
 
                 # Validate and enhance the response
                 course_data = self._validate_and_enhance_course_data(
                     course_data, title, difficulty, duration_hours, target_card_count
                 )
 
-                logger.info(f"✅ GPT-5.4 generated {len(course_data['cards'])} cards")
+                logger.info(f"✅ Amazon Nova Pro generated {len(course_data['cards'])} cards")
                 return course_data
 
             except json.JSONDecodeError as e:
-                logger.error(f"Failed to parse GPT-5.4 JSON response: {e}")
-                return self._generate_fallback_content(title, description, difficulty, target_card_count, category)
+                logger.error(f"Failed to parse Amazon Nova Pro JSON response: {e}")
+                return self._generate_fallback_content(title, description, difficulty, target_card_count, duration_hours, category)
 
         except Exception as e:
-            logger.error(f"Error calling GPT-5.4: {e}")
+            logger.error(f"Error calling Amazon Nova Pro: {e}")
             return self._generate_fallback_content(title, description, difficulty, target_card_count, category)
 
     def _validate_and_enhance_course_data(
@@ -533,6 +533,7 @@ Generate the COMPLETE course now."""
         description: str,
         difficulty: str,
         target_card_count: int,
+        duration_hours: int,
         category,
     ) -> Dict:
         """Generate high-quality fallback content if Nova Pro fails."""
@@ -549,7 +550,7 @@ Generate the COMPLETE course now."""
             "subtitle": f"Master {title}",
             "subtitle_ar": f"إتقان {title}",
             "difficulty": difficulty,
-            "duration_hours": self._estimate_duration(target_card_count, difficulty),
+            "duration_hours": duration_hours,
             "pricing_type": "free",
             "status": "draft",
             "language": "en",
@@ -575,11 +576,13 @@ Generate the COMPLETE course now."""
         }
 
         cards = []
+        card_order = 1
 
         # Generate knowledge cards
         for i in range(distribution["knowledge"]):
             cards.append({
                 "card_type": "knowledge",
+                "order": card_order,
                 "title": f"{title} - Concept {i + 1}",
                 "title_ar": f"{title} - المفهوم {i + 1}",
                 "content": f"Core educational content about {title}. {description}",
@@ -597,12 +600,16 @@ Generate the COMPLETE course now."""
                     "keyTakeaways": ["نقطة أساسية 1", "نقطة أساسية 2", "نقطة أساسية 3"]
                 },
                 "points": 15,
+                "is_preview": card_order <= 3,
+                "is_active": True,
             })
+            card_order += 1
 
         # Generate quiz cards
         for i in range(distribution["quiz"]):
             cards.append({
                 "card_type": "quiz",
+                "order": card_order,
                 "title": f"Quiz: {title} Question {i + 1}",
                 "title_ar": f"اختبار: {title} السؤال {i + 1}",
                 "content": f"Test your knowledge of {title}. Which statement is correct?",
@@ -628,12 +635,16 @@ Generate the COMPLETE course now."""
                     ]
                 },
                 "points": 20,
+                "is_preview": False,
+                "is_active": True,
             })
+            card_order += 1
 
         # Generate action cards
         for i in range(distribution["action"]):
             cards.append({
                 "card_type": "action",
+                "order": card_order,
                 "title": f"Practice: {title} Exercise {i + 1}",
                 "title_ar": f"تطبيق: {title} التمرين {i + 1}",
                 "content": f"Complete this hands-on exercise to practice {title}.",
@@ -669,12 +680,16 @@ Generate the COMPLETE course now."""
                     "instructorTip": "خذ وقتك للتخطيط قبل التنفيذ"
                 },
                 "points": 25,
+                "is_preview": False,
+                "is_active": True,
             })
+            card_order += 1
 
         # Generate discussion cards
         for i in range(distribution["discussion"]):
             cards.append({
                 "card_type": "discussion",
+                "order": card_order,
                 "title": f"Reflect: {title} Insight {i + 1}",
                 "title_ar": f"تأمل: {title} رؤية {i + 1}",
                 "content": f"Reflect on what you've learned about {title} and its applications.",
@@ -698,12 +713,16 @@ Generate the COMPLETE course now."""
                     ]
                 },
                 "points": 10,
+                "is_preview": False,
+                "is_active": True,
             })
+            card_order += 1
 
         # Generate power cards
         for i in range(distribution["power"]):
             cards.append({
                 "card_type": "power",
+                "order": card_order,
                 "title": f"Power Boost: {title} Mastery",
                 "title_ar": f"قوة إضافية: إتقان {title}",
                 "content": f"Unlock enhanced learning for {title}!",
@@ -719,7 +738,10 @@ Generate the COMPLETE course now."""
                     "duration": "بطاقة واحدة"
                 },
                 "points": 5,
+                "is_preview": False,
+                "is_active": True,
             })
+            card_order += 1
 
         return {
             "metadata": metadata,
