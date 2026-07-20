@@ -1,11 +1,11 @@
 """
-Platform-Aware AI Course Generator API Views
+GPT-5.4 Enhanced AI Course Generator API Views
 """
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
-from services.platform_aware_course_generator import get_platform_aware_generator
+from services.enhanced_course_generator import get_enhanced_generator
 import logging
 
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 class AIGenerateCourseView(APIView):
     """
-    API endpoint to generate platform-native courses using AI.
+    API endpoint to generate courses using GPT-5.4.
 
     POST /api/v1/courses/generate-ai/
     {
@@ -28,7 +28,7 @@ class AIGenerateCourseView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Generate a complete platform-native course using AI."""
+        """Generate a complete course using GPT-5.4."""
 
         # Validate input
         title = request.data.get('title')
@@ -62,11 +62,11 @@ class AIGenerateCourseView(APIView):
             )
 
         try:
-            # Get platform-aware generator service
-            generator = get_platform_aware_generator()
+            # Get enhanced GPT-5.4 generator service
+            generator = get_enhanced_generator()
 
             # Generate course
-            logger.info(f"Generating platform-native course: {title} by {instructor_email}")
+            logger.info(f"Generating course with GPT-5.4: {title} by {instructor_email}")
             generated_data = generator.generate_course(
                 title=title,
                 description=description,
@@ -94,7 +94,7 @@ class AIGenerateCourseView(APIView):
             # Return response
             return Response({
                 "success": True,
-                "message": "Platform-native course generated successfully",
+                "message": "Course generated successfully with GPT-5.4",
                 "course": {
                     "id": course.id,
                     "title": course.title,
@@ -121,7 +121,7 @@ class AIGenerateCourseView(APIView):
 
 class AIBulkGenerateCoursesView(APIView):
     """
-    Bulk generate multiple platform-native courses from a list.
+    Bulk generate multiple courses using GPT-5.4.
 
     POST /api/v1/courses/generate-ai/bulk/
     {
@@ -134,7 +134,7 @@ class AIBulkGenerateCoursesView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Generate multiple platform-native courses in bulk."""
+        """Generate multiple courses in bulk using GPT-5.4."""
 
         courses_data = request.data.get('courses', [])
 
@@ -151,7 +151,7 @@ class AIBulkGenerateCoursesView(APIView):
             )
 
         results = []
-        generator = get_platform_aware_generator()
+        generator = get_enhanced_generator()
 
         for idx, course_data in enumerate(courses_data):
             title = course_data.get('title')

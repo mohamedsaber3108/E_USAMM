@@ -1,12 +1,12 @@
 """
-Management command to generate courses using Platform-Aware AI.
+Management command to generate courses using GPT-5.4 AI.
 
 Usage:
     python manage.py generate_course_ai "Python Basics" "Learn Python programming"
     python manage.py generate_course_ai "Digital Marketing" "Master digital marketing strategies" --difficulty intermediate --cards 35
 """
 from django.core.management.base import BaseCommand
-from services.platform_aware_course_generator import get_platform_aware_generator
+from services.enhanced_course_generator import get_enhanced_generator
 
 
 class Command(BaseCommand):
@@ -56,18 +56,18 @@ class Command(BaseCommand):
         target_cards = options['cards']
         publish = options['publish']
 
-        self.stdout.write(self.style.WARNING(f'\n🎯 Platform-Aware AI Course Generator\n'))
+        self.stdout.write(self.style.WARNING(f'\n🎯 GPT-5.4 Enhanced Course Generator\n'))
         self.stdout.write(f'Title: {title}')
         self.stdout.write(f'Description: {description}')
         self.stdout.write(f'Difficulty: {difficulty}')
         self.stdout.write(f'Language: {language}')
         self.stdout.write(f'Target Cards: {target_cards}\n')
 
-        # Get platform-aware generator service
-        generator = get_platform_aware_generator()
+        # Get enhanced GPT-5.4 generator service
+        generator = get_enhanced_generator()
 
         # Step 1: Generate course data
-        self.stdout.write(self.style.WARNING('Step 1: Generating platform-native course...'))
+        self.stdout.write(self.style.WARNING('Step 1: Generating course with GPT-5.4...'))
         try:
             generated_data = generator.generate_course(
                 title=title,
@@ -118,7 +118,7 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING('📝 Course saved as draft'))
 
             # Show access URL
-            self.stdout.write(self.style.SUCCESS(f'\n🎉 Platform-native course generated successfully!'))
+            self.stdout.write(self.style.SUCCESS(f'\n🎉 GPT-5.4 generated course successfully!'))
             self.stdout.write(f'Admin: https://edu.usamif.com/admin/courses/course/{course.id}/change/')
             self.stdout.write(f'Public: https://edu.usamif.com/courses/{course.slug}/')
 
