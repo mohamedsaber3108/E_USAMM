@@ -24,6 +24,13 @@ class Badge(models.Model):
         ("level_reached", "Level Reached"),
     ]
 
+    RARITY_CHOICES = [
+        ("common", "Common"),
+        ("rare", "Rare"),
+        ("epic", "Epic"),
+        ("legendary", "Legendary"),
+    ]
+
     title = models.CharField(max_length=100)
     title_ar = models.CharField(max_length=100, blank=True)
     description = models.TextField()
@@ -31,6 +38,12 @@ class Badge(models.Model):
 
     icon = models.CharField(max_length=50, help_text="Emoji or icon name")
     color_hex = models.CharField(max_length=7, default="#FFD700")
+    rarity = models.CharField(
+        max_length=20,
+        choices=RARITY_CHOICES,
+        default="common",
+        help_text="Badge rarity affects visual style and prestige",
+    )
     badge_type = models.CharField(
         max_length=20, choices=BADGE_TYPES, default="achievement"
     )

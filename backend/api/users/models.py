@@ -70,6 +70,40 @@ class UserProfile(models.Model):
         ("intensive", "Intensive (10+ hours/week)"),
     ]
 
+    # Learning style choices
+    LEARNING_STYLE_CHOICES = [
+        ("visual", "Visual"),
+        ("auditory", "Auditory"),
+        ("reading", "Reading/Writing"),
+        ("kinesthetic", "Kinesthetic/Hands-on"),
+        ("mixed", "Mixed"),
+    ]
+
+    # Motivation type choices
+    MOTIVATION_CHOICES = [
+        ("achievement", "Achievement-driven"),
+        ("curiosity", "Curiosity-driven"),
+        ("career", "Career-focused"),
+        ("social", "Social learner"),
+        ("practical", "Practical/Project-based"),
+    ]
+
+    # Difficulty preference choices
+    DIFFICULTY_CHOICES = [
+        ("easy", "Prefer easier content"),
+        ("moderate", "Balanced difficulty"),
+        ("challenging", "Prefer challenging content"),
+    ]
+
+    # Emotional state choices
+    EMOTION_CHOICES = [
+        ("motivated", "Motivated"),
+        ("neutral", "Neutral"),
+        ("struggling", "Struggling"),
+        ("accomplished", "Accomplished"),
+        ("frustrated", "Frustrated"),
+    ]
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
 
     # Gamification
@@ -122,6 +156,42 @@ class UserProfile(models.Model):
             ("advanced", "Advanced"),
         ],
         blank=True,
+    )
+
+    # Masar Personalization
+    learning_style = models.CharField(
+        max_length=20,
+        choices=LEARNING_STYLE_CHOICES,
+        default="mixed",
+        help_text="User's preferred learning style",
+    )
+    motivation_type = models.CharField(
+        max_length=20,
+        choices=MOTIVATION_CHOICES,
+        default="curiosity",
+        help_text="Primary motivation for learning",
+    )
+    preferred_difficulty = models.CharField(
+        max_length=20,
+        choices=DIFFICULTY_CHOICES,
+        default="moderate",
+        help_text="Preferred content difficulty level",
+    )
+    current_emotion = models.CharField(
+        max_length=20,
+        choices=EMOTION_CHOICES,
+        default="neutral",
+        help_text="Current emotional state (updated dynamically)",
+    )
+    struggle_topics = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Topics the user is struggling with",
+    )
+    last_login_reminder = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Last time we reminded user about inactivity",
     )
 
     # Metadata

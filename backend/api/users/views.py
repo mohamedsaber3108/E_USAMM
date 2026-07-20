@@ -7,6 +7,8 @@ from rest_framework.decorators import action
 from rest_framework.mixins import CreateModelMixin
 from .serializers import ForgetPasswordSerializer, ConfirmPasswordResetSerializer
 from .throttles import CustomForgetPasswordSustained
+from django.core.cache import cache
+from django.db.models import Count, Q
 
 # Import rate limiting decorator
 from api.core.decorators import ratelimit_view
@@ -90,3 +92,91 @@ class ResetPasswordView(GenericViewSet, CreateModelMixin):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({"detail": "Password reset successfully."})
+
+
+class DashboardStatsView(APIView):
+    """
+    Unified dashboard statistics endpoint.
+    Returns all user learning data in a single optimized query.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        cache_key = f"dashboard_stats_{user.id}"
+
+        # Try cache first (30 second TTL)
+        cached_data = cache.get(cache_key)
+        if cached_data:
+            return Response(cached_data)
+
+        # Import models here to avoid circular imports
+        from api.courses.models import CourseEnrollment, Certificate
+        from api.gamification.models import UserBadge
+
+        # Get enrollments data
+        enrollments = CourseEnrollment.objects.filter(user=user)
+        total_enrollments = enrollments.count()
+        active_courses = enrollments.filter(
+            Q(status='active') | Q(status='in_progress')
+        ).count()
+        completed_courses = enrollments.filter(status='completed').count()
+
+        # Get certificates
+        certificates = Certificate.objects.filter(user=user, is_revoked=False)
+        total_certificates = certificates.count()
+        recent_certificates = certificates.order_by('-issued_at')[:3].values(
+            'id', 'certificate_id', 'course__title', 'course__title_ar',
+            'issued_at', 'pdf_file'
+        )
+
+        # Get badges
+        user_badges = UserBadge.objects.filter(user=user).select_related('badge')
+        total_badges = user_badges.count()
+        recent_badges = user_badges.order_by('-earned_at')[:3].values(
+            'id', 'badge__title', 'badge__title_ar', 'badge__icon',
+            'badge__color_hex', 'badge__rarity', 'earned_at'
+        )
+
+        # Get user profile data
+        profile = user.profile
+        streak_data = {
+            'current': profile.current_streak,
+            'longest': profile.longest_streak,
+            'last_activity': profile.last_activity_date.isoformat() if profile.last_activity_date else None,
+        }
+
+        xp_data = {
+            'total': profile.total_xp,
+            'current_level': profile.current_level,
+            'level_name': profile.level_name,
+        }
+
+        # Build response
+        data = {
+            'enrollments': {
+                'total': total_enrollments,
+                'active': active_courses,
+                'completed': completed_courses,
+            },
+            'certificates': {
+                'count': total_certificates,
+                'recent': list(recent_certificates),
+            },
+            'badges': {
+                'count': total_badges,
+                'recent': list(recent_badges),
+            },
+            'streak': streak_data,
+            'xp': xp_data,
+            'profile': {
+                'learning_pace': profile.learning_pace,
+                'skill_level': profile.skill_level,
+                'language': profile.language,
+            },
+        }
+
+        # Cache for 30 seconds
+        cache.set(cache_key, data, 30)
+
+        return Response(data)
