@@ -20,7 +20,7 @@ import {
   Zap,
   Star
 } from 'lucide-react';
-import { coursesApi, bundlesApi } from '@/api';
+import { dashboardApi } from '@/api';
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -28,17 +28,12 @@ export default function Dashboard() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
 
-  // Fetch user progress data
-  const { data: inProgressCourses } = useQuery({
-    queryKey: ['myLearning'],
-    queryFn: coursesApi.fetchMyCourses,
+  // Fetch unified dashboard stats
+  const { data: stats, isLoading: statsLoading } = useQuery({
+    queryKey: ['dashboardStats'],
+    queryFn: dashboardApi.getStats,
     enabled: isAuthenticated,
-  });
-
-  const { data: bundles } = useQuery({
-    queryKey: ['myBundles'],
-    queryFn: bundlesApi.fetchMyBundles,
-    enabled: isAuthenticated,
+    staleTime: 30000, // Match backend cache TTL
   });
 
   useEffect(() => {
@@ -47,15 +42,19 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, isLoading, navigate]);
 
-  if (isLoading || !isAuthenticated) {
+  if (isLoading || !isAuthenticated || statsLoading) {
     return <LoadingSpinner />;
   }
 
-  // Calculate stats
-  const totalCourses = inProgressCourses?.length || 0;
-  const completedCourses = inProgressCourses?.filter((c: any) => c.progress === 100).length || 0;
-  const totalBundles = bundles?.length || 0;
-  const currentStreak = user?.streak || 0;
+  // Extract stats from unified API
+  const totalCourses = stats?.enrollments.active || 0;
+  const completedCourses = stats?.enrollments.completed || 0;
+  const totalEnrollments = stats?.enrollments.total || 0;
+  const currentStreak = stats?.streak.current || 0;
+  const totalCertificates = stats?.certificates.count || 0;
+  const totalBadges = stats?.badges.count || 0;
+  const currentLevel = stats?.xp.current_level || 1;
+  const levelName = stats?.xp.level_name || 'Explorer';
 
   // Quick actions
   const quickActions = [
@@ -166,12 +165,12 @@ export default function Dashboard() {
               className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg"
             >
               <div className="flex items-center justify-between mb-3">
-                <Target className="w-8 h-8" />
+                <Award className="w-8 h-8" />
                 <Sparkles className="w-5 h-5 opacity-75" />
               </div>
-              <div className="text-3xl font-bold mb-1">{totalBundles}</div>
+              <div className="text-3xl font-bold mb-1">{totalCertificates}</div>
               <div className="text-purple-100 text-sm">
-                {isAr ? 'مسارات تعليمية' : 'Learning Paths'}
+                {isAr ? 'شهادات' : 'Certificates'}
               </div>
             </motion.div>
           </div>
@@ -209,61 +208,44 @@ export default function Dashboard() {
             </div>
           </motion.div>
 
-          {/* Continue Learning */}
-          {inProgressCourses && inProgressCourses.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="mb-8"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-600" />
-                  {isAr ? 'تابع التعلم' : 'Continue Learning'}
-                </h2>
-                <Link
-                  to="/my-learning"
-                  className="text-purple-600 hover:text-purple-700 text-sm font-medium flex items-center gap-1"
-                >
-                  {isAr ? 'عرض الكل' : 'View All'}
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
+          {/* Learning Progress Overview */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="mb-8"
+          >
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-purple-600" />
+              {isAr ? 'نظرة عامة على التقدم' : 'Progress Overview'}
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
+                <div className="text-2xl font-bold text-purple-600 mb-1">{totalEnrollments}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  {isAr ? 'إجمالي الدورات' : 'Total Enrolled'}
+                </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {inProgressCourses.slice(0, 3).map((course: any) => (
-                  <Link
-                    key={course.id}
-                    to={`/player/${course.slug}`}
-                    className="group"
-                  >
-                    <motion.div
-                      whileHover={{ y: -5 }}
-                      className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all border border-gray-100 dark:border-gray-700"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-purple-600 transition-colors line-clamp-2">
-                          {isAr ? course.title_ar || course.title : course.title}
-                        </h3>
-                        <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-purple-600 flex-shrink-0" />
-                      </div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                          <div
-                            className="bg-gradient-to-r from-purple-600 to-pink-600 h-2 rounded-full transition-all"
-                            style={{ width: `${course.progress || 0}%` }}
-                          />
-                        </div>
-                        <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                          {Math.round(course.progress || 0)}%
-                        </span>
-                      </div>
-                    </motion.div>
-                  </Link>
-                ))}
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
+                <div className="text-2xl font-bold text-blue-600 mb-1">{totalBadges}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  {isAr ? 'الشارات المكتسبة' : 'Badges Earned'}
+                </div>
               </div>
-            </motion.div>
-          )}
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
+                <div className="text-2xl font-bold text-emerald-600 mb-1">{currentLevel}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  {isAr ? `المستوى - ${levelName}` : `Level - ${levelName}`}
+                </div>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
+                <div className="text-2xl font-bold text-amber-600 mb-1">{stats?.xp.total || 0}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  {isAr ? 'نقاط الخبرة' : 'Total XP'}
+                </div>
+              </div>
+            </div>
+          </motion.div>
 
           {/* AI Coach Suggestion */}
           <motion.div
