@@ -117,7 +117,7 @@ class AnalyticsService:
         top_by_rating = Course.objects.filter(
             status='published',
             average_rating__gt=0
-        ).order_by('-average_rating', '-total_reviews')[:limit]
+        ).order_by('-average_rating', '-enrollment_count')[:limit]
 
         # Recent courses
         recent_courses = Course.objects.order_by('-created_at')[:limit]
