@@ -20,6 +20,8 @@ from django.utils import timezone
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import ensure_csrf_cookie
+from rest_framework.authentication import SessionAuthentication
 import logging
 import json
 import re
@@ -27,18 +29,24 @@ import re
 logger = logging.getLogger(__name__)
 
 
+class CsrfExemptSessionAuthentication(SessionAuthentication):
+    """Session authentication without CSRF check for API."""
+    def enforce_csrf(self, request):
+        return  # Skip CSRF check
+
+
 class AdminAIChatView(APIView):
     """
     Admin AI Chat endpoint for natural language course/bundle management.
 
-    POST /api/v1/admin/ai-chat/
+    POST /api/v1/admin/chat/
     {
         "message": "Create a course about React development",
         "conversation_history": [...]  // Optional
     }
     """
+    authentication_classes = [CsrfExemptSessionAuthentication]
     permission_classes = []  # Handle auth manually
-    authentication_classes = []  # Use Django session auth
 
     def post(self, request):
         """Process admin AI chat message."""
@@ -736,6 +744,7 @@ Just ask me in natural language, and I'll handle it!"""
 
 
 @method_decorator(staff_member_required, name='dispatch')
+@method_decorator(ensure_csrf_cookie, name='dispatch')
 class AdminDashboardView(View):
     """
     Serve the Admin AI Chat dashboard page.
