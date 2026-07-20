@@ -269,6 +269,12 @@ class Course(TimeStampedModel):
         validators=[MinValueValidator(0)],
         help_text="One-time purchase price (0 for free courses)",
     )
+    currency = models.CharField(
+        _("Currency"),
+        max_length=3,
+        choices=[('EGP', 'Egyptian Pound'), ('USD', 'US Dollar')],
+        default='EGP'
+    )
 
     # Status & Publishing
     status = models.CharField(
@@ -1371,6 +1377,28 @@ class CourseBundle(TimeStampedModel):
         default=dict,
         blank=True,
         help_text="Chat history that led to this bundle recommendation"
+    )
+
+    # Pricing
+    pricing_type = models.CharField(
+        _("Pricing Type"),
+        max_length=20,
+        choices=[('free', 'Free'), ('paid', 'Paid')],
+        default='free'
+    )
+    price = models.DecimalField(
+        _("Price"),
+        max_digits=10,
+        decimal_places=2,
+        default=0.00,
+        validators=[MinValueValidator(0)],
+        help_text="Bundle price (0 for free bundles)"
+    )
+    currency = models.CharField(
+        _("Currency"),
+        max_length=3,
+        choices=[('EGP', 'Egyptian Pound'), ('USD', 'US Dollar')],
+        default='EGP'
     )
 
     # Status
