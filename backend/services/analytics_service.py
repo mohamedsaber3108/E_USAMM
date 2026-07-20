@@ -108,11 +108,9 @@ class AnalyticsService:
         """Get top courses by various metrics."""
         from api.courses.models import Course
 
-        # Top courses by enrollment
+        # Top courses by enrollment (use existing enrollment_count field)
         top_by_enrollment = Course.objects.filter(
             status='published'
-        ).annotate(
-            enrollment_count=Count('enrollments')
         ).order_by('-enrollment_count')[:limit]
 
         # Top courses by rating
