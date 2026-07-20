@@ -79,7 +79,6 @@ export default function Bundles() {
         domain: activeDomain === 'all' ? undefined : activeDomain,
         search: searchQuery || undefined,
       }),
-    enabled: !!user,
   });
 
   // Filter bundles client-side for instant search feedback
@@ -94,11 +93,6 @@ export default function Bundles() {
         b.description_ar.includes(q)
     );
   }, [bundles, searchQuery]);
-
-  // Auth guard
-  if (!authLoading && !user) {
-    return <Navigate to="/login" replace />;
-  }
 
   return (
     <div className={`min-h-screen bg-gray-50 dark:bg-gray-950 ${isRTL ? 'rtl' : 'ltr'}`}>
