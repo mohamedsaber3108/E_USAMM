@@ -220,10 +220,18 @@ class AnalyticsService:
     def _calculate_growth_rate(self, model, since_date) -> float:
         """Calculate growth rate for a model."""
         total = model.objects.count()
-        new_count = model.objects.filter(
-            date_joined__gte=since_date if hasattr(model.objects.first(), 'date_joined')
-            else created_at__gte=since_date
-        ).count()
+
+        # Check which date field exists
+        if total > 0:
+            first_obj = model.objects.first()
+            if hasattr(first_obj, 'date_joined'):
+                new_count = model.objects.filter(date_joined__gte=since_date).count()
+            elif hasattr(first_obj, 'created_at'):
+                new_count = model.objects.filter(created_at__gte=since_date).count()
+            else:
+                return 0
+        else:
+            return 0
 
         if total == 0:
             return 0
