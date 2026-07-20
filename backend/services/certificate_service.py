@@ -507,7 +507,7 @@ class CertificateService:
 
         xp_total = (
             XPTransaction.objects.filter(
-                user=user, source="course_completion", metadata__course_id=course.id
+                user=user, source="course_completion", source_id=course.id
             ).aggregate(total=Sum("amount"))["total"]
             or 0
         )

@@ -137,7 +137,6 @@ if not CertificateTemplate.objects.filter(name="Modern Minimal").exists():
         show_qr_code=True,
         show_trophy=False,
         show_badge=False,
-        show_seal=True,
 
         usage_count=0,
     )
@@ -176,7 +175,6 @@ if not CertificateTemplate.objects.filter(name="Professional Business").exists()
         show_qr_code=True,
         show_trophy=True,
         show_badge=True,
-        show_seal=True,
 
         usage_count=0,
     )
