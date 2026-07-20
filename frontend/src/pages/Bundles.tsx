@@ -72,7 +72,8 @@ export default function Bundles() {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch bundles
-  const { data: bundles = [], isLoading, isError } = useQuery({
+  const { data: response }, isLoading, isError } = useQuery({
+  const bundles = response?.results || [];
     queryKey: ['bundles', activeDomain, searchQuery],
     queryFn: () =>
       bundlesApi.fetchAll({
