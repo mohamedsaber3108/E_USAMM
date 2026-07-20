@@ -72,8 +72,7 @@ export default function Bundles() {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch bundles
-  const { data: response }, isLoading, isError } = useQuery({
-  const bundles = response?.results || [];
+  const { data: response, isLoading, isError } = useQuery({
     queryKey: ['bundles', activeDomain, searchQuery],
     queryFn: () =>
       bundlesApi.fetchAll({
@@ -81,6 +80,7 @@ export default function Bundles() {
         search: searchQuery || undefined,
       }),
   });
+  const bundles = response?.results || [];
 
   // Filter bundles client-side for instant search feedback
   const filteredBundles = useMemo(() => {
