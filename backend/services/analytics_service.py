@@ -55,7 +55,7 @@ class AnalyticsService:
             last_accessed_at__gte=last_7_days
         ).count()
         completed_enrollments = CourseEnrollment.objects.filter(
-            completed=True
+            completed_at__isnull=False
         ).count()
 
         # Calculate completion rate
@@ -199,7 +199,7 @@ class AnalyticsService:
 
         # Average cards completed per enrollment
         avg_cards_completed = CardProgress.objects.filter(
-            completed=True
+            completed_at__isnull=False
         ).values('enrollment').annotate(
             count=Count('id')
         ).aggregate(avg=Avg('count'))['avg'] or 0
@@ -273,7 +273,7 @@ class AnalyticsService:
         active_rate = (active_enrollments / total_enrollments) * 50
 
         # Completion rate (0-50 points)
-        completed = CourseEnrollment.objects.filter(completed=True).count()
+        completed = CourseEnrollment.objects.filter(completed_at__isnull=False).count()
         completion_rate = (completed / total_enrollments) * 50
 
         return round(active_rate + completion_rate, 2)
