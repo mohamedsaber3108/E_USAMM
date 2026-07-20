@@ -582,16 +582,16 @@ export interface CourseRequest {
 
 export const bundlesApi = {
   fetchAll: (params?: { domain?: string; search?: string }) =>
-    client.get<PaginatedResponse<CourseBundle>>('/courses/bundles/', { params }),
+    client.get<PaginatedResponse<CourseBundle>>('/bundles/', { params }),
 
   fetchById: (id: number) =>
-    client.get<CourseBundle>(`/courses/bundles/${id}/`),
+    client.get<CourseBundle>(`/bundles/${id}/`),
 
   fetchMyBundles: () =>
-    client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/courses/bundles/my-bundles/'),
+    client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/bundles/my-bundles/'),
 
   enroll: (id: number) =>
-    client.post(`/courses/bundles/${id}/enroll/`),
+    client.post(`/bundles/${id}/enroll/`),
 };
 
 export const courseRequestsApi = {
