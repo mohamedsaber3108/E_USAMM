@@ -52,7 +52,7 @@ class AnalyticsService:
         # Enrollment Metrics
         total_enrollments = CourseEnrollment.objects.count()
         active_enrollments = CourseEnrollment.objects.filter(
-            last_accessed__gte=last_7_days
+            last_accessed_at__gte=last_7_days
         ).count()
         completed_enrollments = CourseEnrollment.objects.filter(
             completed=True
@@ -207,7 +207,7 @@ class AnalyticsService:
         # Active learning sessions (last 7 days)
         last_7_days = timezone.now() - timedelta(days=7)
         active_sessions = CourseEnrollment.objects.filter(
-            last_accessed__gte=last_7_days
+            last_accessed_at__gte=last_7_days
         ).count()
 
         return {
@@ -266,7 +266,7 @@ class AnalyticsService:
 
         last_7_days = timezone.now() - timedelta(days=7)
         active_enrollments = CourseEnrollment.objects.filter(
-            last_accessed__gte=last_7_days
+            last_accessed_at__gte=last_7_days
         ).count()
 
         # Active rate (0-50 points)
