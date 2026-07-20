@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">
+  <!-- Logo for LIGHT backgrounds (dark text) -->
+  <!-- Graduation cap on U -->
+  <path d="M28 8 L38 3 L48 8 L38 13 Z" fill="#2dd4bf"/>
+  <path d="M38 13 L38 18 M32 10.5 L32 16 C32 18 35 20 38 20 C41 20 44 18 44 16 L44 10.5" stroke="#2dd4bf" stroke-width="1.5" fill="none"/>
+  <line x1="48" y1="8" x2="48" y2="16" stroke="#2dd4bf" stroke-width="1.2"/>
+  <circle cx="48" cy="17" r="1" fill="#2dd4bf"/>
+  <!-- U -->
+  <path d="M20 18 L20 38 C20 46 26 52 38 52 C50 52 56 46 56 38 L56 18" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- S -->
+  <path d="M78 22 C78 18 74 15 68 15 C62 15 58 18 58 22 C58 30 78 28 78 36 C78 42 74 45 68 45 C62 45 58 42 58 38" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- A -->
+  <path d="M88 44 L100 16 L112 44 M92 36 L108 36" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- M -->
+  <path d="M120 44 L120 16 L135 34 L150 16 L150 44" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

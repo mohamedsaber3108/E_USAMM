@@ -83,50 +83,73 @@ export function Navbar() {
       }`}
     >
       <div className="container mx-auto px-6 md:px-8 h-16 flex items-center justify-between">
-        {/* Logo */}
+        {/* Logo - Theme Adaptive */}
         <Link
           to="/"
           className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
           aria-label={t('nav.home')}
         >
-          <img src="/logo.svg" alt="USAM" className="h-8 w-auto" />
+          <motion.img
+            key={theme}
+            src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'}
+            alt="USAM"
+            className="h-8 w-auto"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.2 }}
+          />
           <span className="sr-only">USAM</span>
         </Link>
 
-        {/* Desktop nav */}
+        {/* Desktop nav - Enhanced Animations */}
         <div className="hidden md:flex items-center gap-0.5" role="menubar">
           {navLinks.map(link => (
-            <Link
+            <motion.div
               key={link.to}
-              to={link.to}
-              role="menuitem"
-              className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 flex items-center gap-1.5 ${
-                isActive(link.to)
-                  ? 'text-primary'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              {link.icon && (
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ type: 'spring', stiffness: 300 }}
-                >
-                  {link.to === '/ai-coach' ? (
-                    <MasarIconCompact size={16} className="text-current" />
-                  ) : (
-                    <link.icon className="w-4 h-4" />
+              <Link
+                to={link.to}
+                role="menuitem"
+                className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 flex items-center gap-1.5 ${
+                  isActive(link.to)
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {link.icon && (
+                  <motion.div
+                    whileHover={{ scale: 1.15, rotate: 5 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                  >
+                    {link.to === '/ai-coach' ? (
+                      <MasarIconCompact size={16} className="text-current" />
+                    ) : (
+                      <link.icon className="w-4 h-4" />
+                    )}
+                  </motion.div>
+                )}
+                <span className="relative">
+                  {link.label}
+                  {!isActive(link.to) && (
+                    <motion.span
+                      className="absolute -bottom-1 left-0 right-0 h-[2px] bg-primary origin-left"
+                      initial={{ scaleX: 0 }}
+                      whileHover={{ scaleX: 1 }}
+                      transition={{ duration: 0.2 }}
+                    />
                   )}
-                </motion.div>
-              )}
-              {link.label}
-              {isActive(link.to) && (
-                <motion.span
-                  layoutId="nav-indicator"
-                  className="absolute inset-0 bg-primary/[0.06] rounded-lg -z-10"
-                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                />
-              )}
-            </Link>
+                </span>
+                {isActive(link.to) && (
+                  <motion.span
+                    layoutId="nav-indicator"
+                    className="absolute inset-0 bg-primary/[0.08] rounded-lg -z-10"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>
+            </motion.div>
           ))}
         </div>
 
@@ -233,27 +256,33 @@ export function Navbar() {
             className="md:hidden overflow-hidden bg-background/95 backdrop-blur-xl border-t border-border/60"
           >
             <div className="px-6 py-5 space-y-1">
-              {navLinks.map(link => (
-                <Link
+              {navLinks.map((link, index) => (
+                <motion.div
                   key={link.to}
-                  to={link.to}
-                  role="menuitem"
-                  className={`flex items-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${
-                    isActive(link.to)
-                      ? 'text-primary bg-primary/[0.06]'
-                      : 'text-foreground hover:text-primary hover:bg-accent/40'
-                  }`}
-                  onClick={() => setMenuOpen(false)}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05, duration: 0.2 }}
                 >
-                  {link.icon && (
-                    link.to === '/ai-coach' ? (
-                      <MasarIconCompact size={16} className="text-current" />
-                    ) : (
-                      <link.icon className="w-4 h-4" />
-                    )
-                  )}
-                  {link.label}
-                </Link>
+                  <Link
+                    to={link.to}
+                    role="menuitem"
+                    className={`flex items-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${
+                      isActive(link.to)
+                        ? 'text-primary bg-primary/[0.08]'
+                        : 'text-foreground hover:text-primary hover:bg-accent/40'
+                    }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {link.icon && (
+                      link.to === '/ai-coach' ? (
+                        <MasarIconCompact size={16} className="text-current" />
+                      ) : (
+                        <link.icon className="w-4 h-4" />
+                      )
+                    )}
+                    {link.label}
+                  </Link>
+                </motion.div>
               ))}
 
               <div className="pt-4 mt-4 border-t border-border/60 space-y-1">
