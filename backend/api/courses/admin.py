@@ -107,7 +107,7 @@ class CourseAdmin(ModelAdmin):
         (_("Course Details"), {
             "fields": ["duration_hours", "age_group", "learning_outcomes", "prerequisites", "skills_covered"],
         }),
-        (_("Pricing"), {"fields": ["pricing_type", "price"]}),
+        (_("Pricing"), {"fields": ["pricing_type", "price", "currency"]}),
         (_("Publishing"), {"fields": ["status", "is_featured", "published_at"]}),
         (_("SEO"), {
             "fields": ["meta_description", "meta_description_ar"],
