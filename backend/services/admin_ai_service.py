@@ -62,6 +62,16 @@ class AdminAIService:
              'course' in message_lower:
             return {"action": "list_courses", "parameters": {}}
 
+        elif any(word in message_lower for word in ['analytics', 'statistics', 'stats', 'metrics', 'dashboard']):
+            return {"action": "show_analytics", "parameters": {}}
+
+        elif any(word in message_lower for word in ['edit', 'update', 'modify', 'change']) and \
+             'course' in message_lower:
+            return self._extract_edit_params(message)
+
+        elif any(word in message_lower for word in ['roadmap', 'learning path', 'curriculum']):
+            return self._extract_roadmap_params(message)
+
         elif any(word in message_lower for word in ['help', 'what can you do', 'commands']):
             return {"action": "help", "parameters": {}}
 
@@ -252,6 +262,49 @@ Return ONLY the JSON array."""
             }
             for i in range(count)
         ]
+
+    def _extract_edit_params(self, message: str) -> Dict:
+        """Extract course editing parameters from message."""
+        params = {}
+
+        # Extract course ID
+        course_id_match = re.search(r'course\s+(?:id\s+)?(\d+)', message, re.IGNORECASE)
+        if course_id_match:
+            params['course_id'] = int(course_id_match.group(1))
+
+        # Extract what to edit
+        if 'title' in message.lower():
+            params['field'] = 'title'
+        elif 'description' in message.lower():
+            params['field'] = 'description'
+        elif 'card' in message.lower():
+            params['field'] = 'cards'
+
+        return {
+            "action": "edit_course",
+            "parameters": params
+        }
+
+    def _extract_roadmap_params(self, message: str) -> Dict:
+        """Extract roadmap creation parameters from message."""
+        params = {}
+
+        # Extract topic
+        patterns = [
+            r'(?:roadmap|path)\s+for\s+"([^"]+)"',
+            r'(?:roadmap|path)\s+for\s+(.+?)(?:\s+with|\s*$)',
+        ]
+
+        for pattern in patterns:
+            match = re.search(pattern, message, re.IGNORECASE)
+            if match:
+                params['topic'] = match.group(1).strip()
+                break
+
+        return {
+            "action": "create_roadmap",
+            "parameters": params
+        }
 
 
 # Singleton

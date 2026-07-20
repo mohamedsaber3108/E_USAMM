@@ -115,6 +115,15 @@ class AdminAIChatView(APIView):
         elif action == 'list_courses':
             return self._handle_list_courses(params)
 
+        elif action == 'show_analytics':
+            return self._handle_show_analytics(params)
+
+        elif action == 'edit_course':
+            return self._handle_edit_course(params, user)
+
+        elif action == 'create_roadmap':
+            return self._handle_create_roadmap(params, user)
+
         elif action == 'help':
             return self._handle_help()
 
@@ -480,6 +489,87 @@ The course now meets the 30+ card requirement!
             ]
         }
 
+    def _handle_show_analytics(self, params: dict) -> dict:
+        """Show platform analytics."""
+        from services.analytics_service import get_analytics_service
+
+        try:
+            analytics = get_analytics_service()
+            data = analytics.get_platform_overview()
+
+            response = f"""📊 **Platform Analytics**
+
+**Users:**
+- Total: {data['users']['total']:,}
+- Active (7 days): {data['users']['active_7_days']:,}
+- New this month: {data['users']['new_this_month']:,}
+- Growth rate: {data['users']['growth_rate']}%
+
+**Courses:**
+- Total: {data['courses']['total']:,}
+- Published: {data['courses']['published']:,}
+- Draft: {data['courses']['draft']:,}
+- Total Cards: {data['courses']['total_cards']:,}
+- Avg Rating: {data['courses']['avg_rating']}/5.0
+
+**Enrollments:**
+- Total: {data['enrollments']['total']:,}
+- Active: {data['enrollments']['active']:,}
+- Completed: {data['enrollments']['completed']:,}
+- Completion Rate: {data['enrollments']['completion_rate']}%
+
+**Bundles:**
+- Total: {data['bundles']['total']}
+- Active: {data['bundles']['active']}
+
+For detailed analytics, access: /api/v1/admin/analytics/?type=all"""
+
+            return {
+                "response": response,
+                "success": True,
+                "action": "show_analytics",
+                "data": data
+            }
+
+        except Exception as e:
+            return {
+                "response": f"❌ Error retrieving analytics: {str(e)}",
+                "success": False
+            }
+
+    def _handle_edit_course(self, params: dict, user) -> dict:
+        """Handle course editing."""
+        course_id = params.get('course_id')
+        field = params.get('field')
+
+        if not course_id:
+            return {
+                "response": "I need a course ID to edit. Example: 'Edit course 73'",
+                "success": False
+            }
+
+        return {
+            "response": f"🔧 **Course Editing Feature**\n\nCourse editing via AI is coming soon!\n\nFor now, please edit course {course_id} manually at:\nhttps://edu.usamif.com/admin/courses/course/{course_id}/change/",
+            "success": False,
+            "action": "not_implemented"
+        }
+
+    def _handle_create_roadmap(self, params: dict, user) -> dict:
+        """Handle roadmap creation."""
+        topic = params.get('topic')
+
+        if not topic:
+            return {
+                "response": "I need a topic for the roadmap. Example: 'Create a roadmap for data science'",
+                "success": False
+            }
+
+        return {
+            "response": f"🗺️ **Roadmap Feature**\n\nRoadmap creation for '{topic}' is coming soon!\n\nThis feature will:\n- Search existing courses\n- Suggest learning sequences\n- Auto-generate missing courses\n- Create structured learning paths",
+            "success": False,
+            "action": "not_implemented"
+        }
+
     def _handle_help(self) -> dict:
         """Show help message."""
         response = """🤖 **Admin AI Chat Help**
@@ -499,13 +589,23 @@ I can help you with:
 **Course Management:**
 - "Expand course 73" (ensures 30+ cards)
 - "List recent courses"
-- "Show me course statistics"
+- "Edit course 73" (coming soon)
+
+**Analytics:**
+- "Show analytics"
+- "Platform statistics"
+- "Show me metrics"
+
+**Roadmaps (Coming Soon):**
+- "Create roadmap for data science"
+- "Learning path for web development"
 
 **Platform Rules:**
 ✅ Every course must have 30+ cards (minimum)
 ✅ All content is bilingual (English + Arabic)
 ✅ Platform-native design and structure
 ✅ Academic accuracy and engagement
+✅ Rich visual elements (charts, diagrams, tables)
 
 Just ask me in natural language, and I'll handle it!"""
 
@@ -529,3 +629,60 @@ class AdminDashboardView(View):
         return render(request, 'admin_ai/chat.html', {
             'user': request.user
         })
+
+
+class AdminAnalyticsView(APIView):
+    """
+    Provide real-time analytics data for admin dashboard.
+
+    GET /api/v1/admin/analytics/
+    """
+    permission_classes = []
+    authentication_classes = []
+
+    def get(self, request):
+        """Get platform analytics."""
+        # Check Django session auth
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return Response(
+                {"error": "Admin authentication required"},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        from services.analytics_service import get_analytics_service
+
+        try:
+            analytics = get_analytics_service()
+
+            # Get requested analytics type
+            analytics_type = request.query_params.get('type', 'overview')
+
+            if analytics_type == 'overview':
+                data = analytics.get_platform_overview()
+            elif analytics_type == 'courses':
+                data = analytics.get_course_statistics()
+            elif analytics_type == 'ai':
+                data = analytics.get_ai_generation_stats()
+            elif analytics_type == 'engagement':
+                data = analytics.get_engagement_metrics()
+            elif analytics_type == 'all':
+                data = {
+                    'overview': analytics.get_platform_overview(),
+                    'courses': analytics.get_course_statistics(),
+                    'ai': analytics.get_ai_generation_stats(),
+                    'engagement': analytics.get_engagement_metrics()
+                }
+            else:
+                return Response(
+                    {"error": f"Unknown analytics type: {analytics_type}"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            return Response(data, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(f"Analytics error: {e}", exc_info=True)
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

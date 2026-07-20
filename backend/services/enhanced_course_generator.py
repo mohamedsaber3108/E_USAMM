@@ -159,8 +159,19 @@ CRITICAL REQUIREMENTS:
 2. **COMPLETE BILINGUAL** - Every field must be in BOTH English AND Arabic (Modern Standard Arabic - فصحى)
 3. **DESIGN CONSISTENCY** - Match the exact structure and quality of existing platform courses
 4. **VARIED WORDING** - Use engaging, varied language throughout; avoid repetition
-5. **VISUAL ELEMENTS** - Include charts, diagrams, tables when appropriate (as text descriptions for now)
+5. **RICH VISUAL ELEMENTS** - Include structured visual data (charts, diagrams, tables, timelines, flowcharts, comparisons) whenever they enhance learning
 6. **COMPREHENSIVE** - Each card must be information-dense with real educational value
+
+VISUAL ELEMENT TYPES & WHEN TO USE:
+- **Charts** (bar, line, pie): For data comparisons, trends, statistics, distributions
+- **Tables**: For structured comparisons, specifications, feature matrices
+- **Timelines**: For historical events, project phases, learning sequences
+- **Flowcharts**: For processes, algorithms, decision trees, workflows
+- **Diagrams**: For architecture, relationships, hierarchies, structures
+- **Comparisons**: For side-by-side feature/option analysis
+- **Infographics**: For multi-faceted concept visualization
+
+Use visual elements in 40-60% of knowledge cards and 20-30% of action cards when they genuinely enhance understanding.
 
 PLATFORM CARD TYPES:
 - **Knowledge Cards**: Educational content with theory, examples, best practices, diagrams
@@ -236,14 +247,30 @@ Generate EXACTLY {target_card_count} cards with this distribution:
         "example": "Practical real-world example",
         "whyItMatters": "Real-world relevance and importance",
         "keyTakeaways": ["point 1", "point 2", "point 3"],
-        "visualAid": "Description of helpful chart/diagram if applicable"
+        "visualElements": {{
+          "type": "chart|diagram|table|timeline|flowchart|comparison|infographic",
+          "title": "Visual element title",
+          "description": "What this visual represents",
+          "data": {{
+            "For chart: labels": ["label1", "label2"], "values": [10, 20],
+            "For table: headers": ["col1", "col2"], "rows": [["val1", "val2"]],
+            "For timeline: events": [{{"date": "2020", "event": "description"}}],
+            "For flowchart: steps": [{{"id": "1", "label": "Step", "next": "2"}}],
+            "For comparison: items": [{{"name": "A", "pros": ["p1"], "cons": ["c1"]}}]
+          }}
+        }}
       }},
       "details_ar": {{
         "explanation": "شرح معمق للمفهوم",
         "example": "مثال عملي من الواقع",
         "whyItMatters": "الأهمية والصلة بالواقع",
         "keyTakeaways": ["نقطة 1", "نقطة 2", "نقطة 3"],
-        "visualAid": "وصف رسم بياني أو مخطط مفيد إن وجد"
+        "visualElements": {{
+          "type": "نفس النوع",
+          "title": "عنوان العنصر المرئي",
+          "description": "ما يمثله هذا المرئي",
+          "data": "نفس البيانات بالعربية"
+        }}
       }},
       "points": 15
     }},
