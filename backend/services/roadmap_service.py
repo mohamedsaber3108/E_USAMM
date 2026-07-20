@@ -118,7 +118,12 @@ class RoadmapService:
         # Build search query
         query = Q()
         for keyword in keywords:
-            query |= Q(title__icontains=keyword) | Q(description__icontains=keyword) | Q(keywords__icontains=keyword)
+            query |= (
+                Q(title__icontains=keyword) |
+                Q(description__icontains=keyword) |
+                Q(subtitle__icontains=keyword) |
+                Q(skills_covered__icontains=keyword)
+            )
 
         # Get relevant courses
         courses = Course.objects.filter(query).distinct()[:20]
