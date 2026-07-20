@@ -72,6 +72,10 @@ class AdminAIService:
         elif any(word in message_lower for word in ['roadmap', 'learning path', 'curriculum']):
             return self._extract_roadmap_params(message)
 
+        elif any(word in message_lower for word in ['switch', 'change', 'enable', 'disable', 'set']) and \
+             any(word in message_lower for word in ['auto', 'manual', 'mode', 'publish']):
+            return self._extract_mode_params(message)
+
         elif any(word in message_lower for word in ['help', 'what can you do', 'commands']):
             return {"action": "help", "parameters": {}}
 
@@ -303,6 +307,22 @@ Return ONLY the JSON array."""
 
         return {
             "action": "create_roadmap",
+            "parameters": params
+        }
+
+    def _extract_mode_params(self, message: str) -> Dict:
+        """Extract mode switching parameters."""
+        params = {}
+
+        message_lower = message.lower()
+
+        if 'auto' in message_lower:
+            params['mode'] = 'auto'
+        elif 'manual' in message_lower:
+            params['mode'] = 'manual'
+
+        return {
+            "action": "switch_mode",
             "parameters": params
         }
 

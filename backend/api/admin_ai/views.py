@@ -124,6 +124,9 @@ class AdminAIChatView(APIView):
         elif action == 'create_roadmap':
             return self._handle_create_roadmap(params, user)
 
+        elif action == 'switch_mode':
+            return self._handle_switch_mode(params, user)
+
         elif action == 'help':
             return self._handle_help()
 
@@ -138,6 +141,7 @@ class AdminAIChatView(APIView):
     def _handle_create_course(self, params: dict, user) -> dict:
         """Generate a single course."""
         from services.enhanced_course_generator import get_enhanced_generator
+        from services.admin_settings_service import get_admin_settings_service
 
         title = params.get('title')
         description = params.get('description', '')
@@ -155,6 +159,7 @@ class AdminAIChatView(APIView):
 
         try:
             generator = get_enhanced_generator()
+            settings_service = get_admin_settings_service()
 
             # Generate course
             generated_data = generator.generate_course(
@@ -168,6 +173,15 @@ class AdminAIChatView(APIView):
             # Create in database
             course = generator.create_course_in_database(generated_data)
 
+            # Check publish mode
+            publish_mode = settings_service.get_publish_mode()
+            if publish_mode == "auto" and course.status == "draft":
+                course.status = "published"
+                course.save()
+                publish_note = "✅ **Auto-published** (Auto mode enabled)"
+            else:
+                publish_note = "📝 **Draft mode** - Review before publishing"
+
             if course:
                 response = f"""✅ **Course Created Successfully!**
 
@@ -178,6 +192,7 @@ class AdminAIChatView(APIView):
 **Category:** {course.category.name if course.category else 'N/A'}
 **Difficulty:** {course.difficulty}
 **Status:** {course.status}
+{publish_note}
 
 **Admin URL:** https://edu.usamif.com/admin/courses/course/{course.id}/change/
 **Public URL:** https://edu.usamif.com/courses/{course.slug}/
@@ -185,9 +200,9 @@ class AdminAIChatView(APIView):
 The course has been generated with complete bilingual content (English + Arabic) following platform standards.
 
 Would you like me to:
-- Publish this course?
-- Create more courses?
-- Create a bundle?"""
+- {"Create more courses?" if publish_mode == "auto" else "Publish this course?"}
+- Create a bundle?
+- Switch to {"Manual" if publish_mode == "auto" else "Auto"} mode?"""
 
                 return {
                     "response": response,
@@ -554,8 +569,66 @@ For detailed analytics, access: /api/v1/admin/analytics/?type=all"""
             "action": "not_implemented"
         }
 
+    def _handle_switch_mode(self, params: dict, user) -> dict:
+        """Handle publish mode switching."""
+        from services.admin_settings_service import get_admin_settings_service
+
+        mode = params.get('mode')
+
+        if not mode:
+            return {
+                "response": "Which mode? Say 'switch to auto mode' or 'switch to manual mode'",
+                "success": False
+            }
+
+        try:
+            settings_service = get_admin_settings_service()
+            settings_service.set_publish_mode(mode)
+
+            if mode == "auto":
+                response = """✅ **Switched to Auto Mode**
+
+All newly generated courses will be **automatically published** without review.
+
+**Benefits:**
+- Instant publication
+- Faster content deployment
+- Ideal for trusted content
+
+**Note:** You can still review courses in the admin panel after publication.
+
+To switch back: Say "switch to manual mode" """
+            else:
+                response = """✅ **Switched to Manual Mode**
+
+All newly generated courses will be saved as **draft** for your review before publishing.
+
+**Benefits:**
+- Quality control
+- Review before going live
+- Fine-tune content
+
+**Note:** Review and publish courses from the admin panel.
+
+To switch back: Say "switch to auto mode" """
+
+            return {
+                "response": response,
+                "success": True,
+                "action": "mode_switched",
+                "mode": mode
+            }
+
+        except Exception as e:
+            return {
+                "response": f"❌ Error switching mode: {str(e)}",
+                "success": False
+            }
+
     def _handle_create_roadmap(self, params: dict, user) -> dict:
         """Handle roadmap creation."""
+        from services.roadmap_service import get_roadmap_service
+
         topic = params.get('topic')
 
         if not topic:
@@ -564,11 +637,57 @@ For detailed analytics, access: /api/v1/admin/analytics/?type=all"""
                 "success": False
             }
 
-        return {
-            "response": f"🗺️ **Roadmap Feature**\n\nRoadmap creation for '{topic}' is coming soon!\n\nThis feature will:\n- Search existing courses\n- Suggest learning sequences\n- Auto-generate missing courses\n- Create structured learning paths",
-            "success": False,
-            "action": "not_implemented"
-        }
+        try:
+            roadmap_service = get_roadmap_service()
+
+            # Create roadmap (without auto-generate by default)
+            roadmap = roadmap_service.create_roadmap(
+                topic=topic,
+                difficulty="beginner",
+                auto_generate=False  # Can be toggled to True for auto mode
+            )
+
+            response = f"""🗺️ **Learning Roadmap: {topic}**
+
+**Existing Courses Found:** {len(roadmap['existing_courses'])}
+"""
+
+            if roadmap['existing_courses']:
+                response += "\n**Your Current Courses:**\n"
+                for course in roadmap['existing_courses'][:5]:
+                    response += f"- {course['title']} ({course['cards']} cards, {course['relevance_score']:.0%} relevant)\n"
+
+            response += f"\n**Identified Gaps:**\n"
+            for gap in roadmap['gaps'][:5]:
+                response += f"- {gap}\n"
+
+            response += f"\n**Suggested New Courses:**\n"
+            for suggestion in roadmap['suggested_courses'][:5]:
+                response += f"- {suggestion['title']} ({suggestion['difficulty']}, {suggestion['priority']} priority)\n"
+                response += f"  Fills: {suggestion['fills_gap']}\n"
+
+            response += f"\n**Learning Sequence:**\n"
+            for idx, item in enumerate(roadmap['sequence'][:8], 1):
+                status = "✅ Existing" if item['type'] == 'existing' else "📝 Suggested"
+                response += f"{idx}. {item['title']} - {status}\n"
+
+            response += f"\n**Total Estimated Hours:** {roadmap['total_hours']}\n"
+            response += f"\n💡 Would you like me to auto-generate the suggested courses?"
+
+            return {
+                "response": response,
+                "success": True,
+                "action": "roadmap_created",
+                "roadmap": roadmap
+            }
+
+        except Exception as e:
+            logger.error(f"Roadmap creation error: {e}", exc_info=True)
+            return {
+                "response": f"❌ Error creating roadmap: {str(e)}",
+                "success": False,
+                "error": str(e)
+            }
 
     def _handle_help(self) -> dict:
         """Show help message."""
