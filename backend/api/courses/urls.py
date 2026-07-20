@@ -26,6 +26,7 @@ from .views_ai_generator import (
     AIGenerateCourseView,
     AIBulkGenerateCoursesView,
 )
+from .views_pricing import CoursePricingViewSet, BundlePricingViewSet, BulkPricingUpdateView
 
 router = DefaultRouter()
 router.register(r"courses", CourseViewSet, basename="course")
@@ -65,4 +66,11 @@ urlpatterns = [
     # Admin AI generation endpoints
     path("courses/generate-ai/", AIGenerateCourseView.as_view(), name="ai-generate-course"),
     path("courses/generate-ai/bulk/", AIBulkGenerateCoursesView.as_view(), name="ai-bulk-generate"),
+]
+
+# Pricing endpoints
+urlpatterns += [
+    path("pricing/courses/", CoursePricingViewSet.as_view({'get': 'list'}), name="course-pricing-list"),
+    path("pricing/bundles/", BundlePricingViewSet.as_view({'get': 'list'}), name="bundle-pricing-list"),
+    path("pricing/bulk-update/", BulkPricingUpdateView.as_view(), name="bulk-pricing-update"),
 ]

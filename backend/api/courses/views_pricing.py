@@ -6,7 +6,7 @@ API endpoints for managing course and bundle pricing
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 from .models import Course, CourseBundle
 from .serializers_pricing import (
@@ -21,7 +21,7 @@ class CoursePricingViewSet(viewsets.ReadOnlyModelViewSet):
     """Public pricing information for courses"""
     queryset = Course.objects.filter(status='published')
     serializer_class = CoursePricingSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     @action(detail=True, methods=['patch'], permission_classes=[IsAdminUser])
     def update_pricing(self, request, pk=None):
@@ -41,7 +41,7 @@ class BundlePricingViewSet(viewsets.ReadOnlyModelViewSet):
     """Public pricing information for bundles"""
     queryset = CourseBundle.objects.filter(is_active=True, is_official=True)
     serializer_class = BundlePricingSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     @action(detail=True, methods=['patch'], permission_classes=[IsAdminUser])
     def update_pricing(self, request, pk=None):
