@@ -80,7 +80,7 @@ export default function Bundles() {
         search: searchQuery || undefined,
       }),
   });
-  const bundles = response?.results || [];
+  const bundles = response?.results || response?.data?.results || [];
 
   // Filter bundles client-side for instant search feedback
   const filteredBundles = useMemo(() => {
