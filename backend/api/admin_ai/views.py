@@ -17,6 +17,9 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
 from rest_framework import status
 from django.utils import timezone
+from django.contrib.admin.views.decorators import staff_member_required
+from django.utils.decorators import method_decorator
+from django.views import View
 import logging
 import json
 import re
@@ -34,11 +37,18 @@ class AdminAIChatView(APIView):
         "conversation_history": [...]  // Optional
     }
     """
-    permission_classes = [IsAdminUser]
-    authentication_classes = []  # Use Django session auth instead of DRF token auth
+    permission_classes = []  # Handle auth manually
+    authentication_classes = []  # Use Django session auth
 
     def post(self, request):
         """Process admin AI chat message."""
+        # Check Django session auth
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return Response(
+                {"error": "Admin authentication required", "detail": "Please login to Django admin first"},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
         user_message = request.data.get('message', '').strip()
         conversation_history = request.data.get('conversation_history', [])
 
@@ -506,22 +516,16 @@ Just ask me in natural language, and I'll handle it!"""
         }
 
 
-class AdminDashboardView(APIView):
+@method_decorator(staff_member_required, name='dispatch')
+class AdminDashboardView(View):
     """
     Serve the Admin AI Chat dashboard page.
+    Uses Django session authentication (login required).
     """
-    permission_classes = [IsAdminUser]
-    authentication_classes = []  # Use Django session auth instead of DRF token auth
 
     def get(self, request):
         """Render admin AI chat interface."""
         from django.shortcuts import render
-
-        # Check if user is authenticated and is admin
-        if not request.user.is_authenticated or not request.user.is_staff:
-            from django.shortcuts import redirect
-            return redirect('/admin/login/?next=/api/v1/admin/dashboard/')
-
         return render(request, 'admin_ai/chat.html', {
             'user': request.user
         })
