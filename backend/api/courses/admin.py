@@ -175,7 +175,8 @@ class CourseAdmin(ModelAdmin):
     def price_display(self, obj):
         if obj.pricing_type == "free":
             return format_html('<span style="color: green;">FREE</span>')
-        return format_html("<strong>${}</strong>", obj.price)
+        symbol = "EGP" if obj.currency == "EGP" else "$"
+        return format_html("<strong>{} {}</strong>", symbol, obj.price)
     price_display.short_description = _("Price")
 
     @action(description="Publish selected courses")
@@ -1001,9 +1002,10 @@ class CourseBundleAdmin(ModelAdmin):
         "course_count",
         "skill_level",
         "is_active",
+        "price_display",
         "enrolled_at",
     ]
-    list_filter = ["is_active", "skill_level", "created_at"]
+    list_filter = ["is_active", "skill_level", "pricing_type", "created_at"]
     search_fields = ["title", "title_ar", "user__email", "user__first_name", "user__last_name"]
     readonly_fields = ["enrolled_at", "created_at", "updated_at", "ai_conversation_context"]
     filter_horizontal = ["courses"]
@@ -1039,6 +1041,12 @@ class CourseBundleAdmin(ModelAdmin):
             },
         ),
         (
+            _("Pricing"),
+            {
+                "fields": ["pricing_type", "price", "currency"],
+            },
+        ),
+        (
             _("Metadata"),
             {
                 "fields": ["enrolled_at", "created_at", "updated_at"],
@@ -1051,6 +1059,14 @@ class CourseBundleAdmin(ModelAdmin):
         """Display number of courses in bundle"""
         return obj.courses.count()
     course_count.short_description = _("Courses")
+
+    def price_display(self, obj):
+        """Display bundle price"""
+        if obj.pricing_type == "free":
+            return format_html('<span style="color: green;">FREE</span>')
+        symbol = "EGP" if obj.currency == "EGP" else "$"
+        return format_html("<strong>{} {}</strong>", symbol, obj.price)
+    price_display.short_description = _("Price")
 
     @action(description="✅ Activate selected bundles")
     def activate_bundles(self, request, queryset):
