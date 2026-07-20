@@ -46,7 +46,6 @@ def generate_course_from_request(course_request_id: int, admin_user_id: int = No
     """
     from api.courses.models import CourseRequest
     from api.core.models import PlatformSettings
-    from services.course_generation_service import get_course_generation_service
     
     global _active_generations
 
@@ -89,9 +88,37 @@ def generate_course_from_request(course_request_id: int, admin_user_id: int = No
         request.start_generation()
         logger.info(f"Starting course generation for request #{course_request_id}: {request.title}")
 
-        # Use the CourseGenerationService
-        service = get_course_generation_service()
-        result = service.generate_full_course(request)
+        # Use the Enhanced Course Generator
+        from services.enhanced_course_generator import get_enhanced_generator
+        generator = get_enhanced_generator()
+
+        # Generate course from request
+        generated_data = generator.generate_course(
+            title=request.title,
+            description=request.conversation_context.get('user_message', '') or request.title,
+            difficulty=request.difficulty or 'beginner',
+            target_card_count=30,
+        )
+
+        # Create in database
+        course = generator.create_course_in_database(generated_data)
+
+        if course:
+            # Link to request
+            request.mark_generated(course)
+
+            result = {
+                "success": True,
+                "course_id": course.id,
+                "title": course.title,
+                "modules_count": 0,  # Enhanced generator doesn't use modules
+                "cards_count": course.total_cards,
+            }
+        else:
+            result = {
+                "success": False,
+                "error": "Failed to create course in database"
+            }
 
         if result.get("success"):
             logger.info(
