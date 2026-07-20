@@ -15,7 +15,7 @@ class BundleListView(generics.ListAPIView):
     List all official bundles. Supports filtering by domain and search.
     """
     serializer_class = CourseBundleSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
         qs = CourseBundle.objects.filter(
@@ -40,7 +40,7 @@ class BundleDetailView(generics.RetrieveAPIView):
     Get details of a single bundle.
     """
     serializer_class = CourseBundleSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     queryset = CourseBundle.objects.filter(is_active=True).prefetch_related('courses')
 
 
