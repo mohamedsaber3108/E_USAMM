@@ -1,12 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/SEO';
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
+import { ExploreCoursesModal } from '@/components/ExploreCoursesModal';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -306,6 +308,19 @@ function TestimonialCard({ name, role, quote, delay }: { name: string; role: str
 /* ─── Main Landing Page ──────────────────────────────────── */
 export default function Landing() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [showExploreModal, setShowExploreModal] = useState(false);
+  
+  // Smart navigation: logged-in users go to My Learning, others go to register
+  const handleStartLearning = () => {
+    if (user) {
+      navigate('/my-learning');
+    } else {
+      navigate('/register');
+    }
+  };
+  
   const { data: coursesData } = useQuery({
     queryKey: ['courses', 'featured'],
     queryFn: () => coursesApi.fetchAll({ is_featured: true, page_size: 6 }),
@@ -400,17 +415,13 @@ export default function Landing() {
                 transition={{ duration: 0.7, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-wrap gap-4 mb-10"
               >
-                <Link to="/register">
-                  <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-8 shadow-xl shadow-black/30 text-base md:text-lg h-14 md:h-16 rounded-xl group hover:scale-105 active:scale-95 transition-transform">
-                    {t('landing.hero.cta')}
-                    <svg className="w-5 h-5 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                  </Button>
-                </Link>
-                <Link to="/courses">
-                  <Button size="lg" variant="outline" className="border-white/15 text-white bg-white/[0.04] hover:bg-white/[0.08] hover:text-white hover:border-white/25 px-8 text-base md:text-lg backdrop-blur-sm h-14 md:h-16 rounded-xl hover:scale-105 active:scale-95 transition-all">
-                    {t('landing.hero.ctaSecondary')}
-                  </Button>
-                </Link>
+                <Button size="lg" onClick={handleStartLearning} className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-8 shadow-xl shadow-black/30 text-base md:text-lg h-14 md:h-16 rounded-xl group hover:scale-105 active:scale-95 transition-transform">
+                  {t('landing.hero.cta')}
+                  <svg className="w-5 h-5 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                </Button>
+                <Button size="lg" variant="outline" onClick={() => setShowExploreModal(true)} className="border-white/15 text-white bg-white/[0.04] hover:bg-white/[0.08] hover:text-white hover:border-white/25 px-8 text-base md:text-lg backdrop-blur-sm h-14 md:h-16 rounded-xl hover:scale-105 active:scale-95 transition-all">
+                  {t('landing.hero.ctaSecondary')}
+                </Button>
               </motion.div>
 
               {/* Social proof strip */}
@@ -993,12 +1004,10 @@ export default function Landing() {
                 </p>
 
                 <div className="flex flex-wrap gap-4 justify-center mb-8">
-                  <Link to="/register">
-                    <Button size="lg" className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-10 shadow-xl shadow-black/20 text-[15px] h-13 rounded-xl group">
-                      {t('landing.cta.button')}
-                      <svg className="w-4 h-4 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                    </Button>
-                  </Link>
+                  <Button size="lg" onClick={handleStartLearning} className="bg-white text-[#0a2929] hover:bg-teal-50 font-semibold px-10 shadow-xl shadow-black/20 text-[15px] h-13 rounded-xl group">
+                    {t('landing.cta.button')}
+                    <svg className="w-4 h-4 ms-2 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                  </Button>
                   <Link to="/courses">
                     <Button size="lg" variant="outline" className="border-white/15 text-white bg-white/[0.04] hover:bg-white/[0.08] hover:text-white hover:border-white/25 px-10 text-[15px] backdrop-blur-sm h-13 rounded-xl">
                       {t('landing.cta.browse')}
@@ -1025,6 +1034,12 @@ export default function Landing() {
           </Reveal>
         </div>
       </section>
+
+      {/* Explore Courses Modal */}
+      <ExploreCoursesModal 
+        open={showExploreModal} 
+        onClose={setShowExploreModal} 
+ />
 
     </div>
   );

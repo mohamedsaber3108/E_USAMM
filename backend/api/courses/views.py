@@ -283,6 +283,22 @@ class CardActionView(generics.GenericAPIView):
         if user_answer is None:
             return Response({"detail": "user_answer is required."}, status=400)
 
+        # Validate interaction based on card type
+        if card.card_type == "quiz":
+            # Quiz cards must have a valid answer (0-indexed option number)
+            if not isinstance(user_answer, int) and user_answer not in [0, 1, 2, 3]:
+                return Response(
+                    {"detail": "Quiz cards require a valid option selection (0-3)."},
+                    status=400
+                )
+        elif card.card_type == "action":
+            # Action cards must have non-empty submission
+            if not user_answer or (isinstance(user_answer, str) and not user_answer.strip()):
+                return Response(
+                    {"detail": "Action cards require a submission before completion."},
+                    status=400
+                )
+
         progress, _ = CardProgress.objects.get_or_create(
             enrollment=enrollment,
             card=card,
