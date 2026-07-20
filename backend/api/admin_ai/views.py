@@ -35,6 +35,7 @@ class AdminAIChatView(APIView):
     }
     """
     permission_classes = [IsAdminUser]
+    authentication_classes = []  # Use Django session auth instead of DRF token auth
 
     def post(self, request):
         """Process admin AI chat message."""
@@ -510,10 +511,17 @@ class AdminDashboardView(APIView):
     Serve the Admin AI Chat dashboard page.
     """
     permission_classes = [IsAdminUser]
+    authentication_classes = []  # Use Django session auth instead of DRF token auth
 
     def get(self, request):
         """Render admin AI chat interface."""
         from django.shortcuts import render
+
+        # Check if user is authenticated and is admin
+        if not request.user.is_authenticated or not request.user.is_staff:
+            from django.shortcuts import redirect
+            return redirect('/admin/login/?next=/api/v1/admin/dashboard/')
+
         return render(request, 'admin_ai/chat.html', {
             'user': request.user
         })
