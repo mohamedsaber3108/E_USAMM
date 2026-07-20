@@ -1072,7 +1072,11 @@ from django.contrib import admin
 from django.shortcuts import render, redirect
 from django.urls import path
 from django import forms
-import openpyxl
+
+try:
+    import openpyxl
+except ImportError:
+    openpyxl = None
 
 class ExcelImportForm(forms.Form):
     excel_file = forms.FileField(label='Excel File')
