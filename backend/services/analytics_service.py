@@ -29,7 +29,6 @@ class AnalyticsService:
         """
         from api.users.models import User
         from api.courses.models import Course, CourseEnrollment, CourseBundle
-        from api.gamification.models import UserProgress
 
         # Time ranges
         now = timezone.now()
