@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export function Footer() {
   const { t } = useTranslation();
+  const { theme } = useTheme();
 
   return (
     <footer className="bg-card/50 border-t border-border/60">
@@ -11,7 +13,11 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-4">
             <Link to="/" className="inline-block">
-              <img src="/logo.svg" alt="USAM" className="h-8 w-auto" />
+              <img
+                src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'}
+                alt="USAM"
+                className="h-8 w-auto"
+              />
             </Link>
             <p className="text-sm text-muted-foreground mt-4 leading-relaxed max-w-[280px]">
               {t('footer.description')}
