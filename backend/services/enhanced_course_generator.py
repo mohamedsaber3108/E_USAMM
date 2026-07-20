@@ -1,8 +1,8 @@
 """
-Enhanced Platform-Aware AI Course Generator with Amazon Nova Pro
+Enhanced Platform-Aware AI Course Generator with Amazon Nova Lite
 
 CRITICAL REQUIREMENTS:
-1. Uses Amazon Nova Pro via AWS Bedrock (highest quality available)
+1. Uses Amazon Nova Lite with enhanced prompts for quality output
 2. Generates COMPLETE bilingual content (every field in EN + AR)
 3. Maintains EXACT design consistency with existing platform courses
 4. Includes charts, diagrams, tables in card details when appropriate
@@ -10,7 +10,7 @@ CRITICAL REQUIREMENTS:
 6. Minimum 30 cards with intelligent distribution
 
 Author: E-USAM Platform Team
-Version: 3.0 - Enhanced with Amazon Nova Pro
+Version: 3.0 - Enhanced with Amazon Nova Lite
 """
 
 import logging
@@ -24,15 +24,16 @@ logger = logging.getLogger(__name__)
 
 class EnhancedCourseGenerator:
     """
-    Enhanced course generator using Amazon Nova Pro for highest quality output.
+    Enhanced course generator using Amazon Nova Lite with enhanced prompts.
 
     This generator creates courses that are INDISTINGUISHABLE from manually-created
     platform courses in terms of design, structure, and content quality.
 
-    Uses Amazon Nova Pro via AWS Bedrock for:
-    - Course metadata generation (bilingual)
-    - Card content generation (all types)
-    - Bundle recommendations
+    Uses Amazon Nova Lite via AWS Bedrock with:
+    - Enhanced prompts for highest quality
+    - Complete bilingual content generation
+    - Design consistency with existing courses
+    - Intelligent fallback mechanisms
     """
 
     # Platform card type distribution
@@ -47,18 +48,19 @@ class EnhancedCourseGenerator:
     MINIMUM_CARDS = 30
     MINIMUM_LEARNING_OUTCOMES = 5
 
-    # Amazon Nova Pro configuration for course generation (AWS Bedrock)
-    NOVA_PRO_MODEL = "amazon.nova-pro-v1:0"  # Most powerful model on Bedrock
+    # Amazon Nova Lite configuration for course generation (AWS Bedrock)
+    # Note: Nova Pro requires inference profile, using Nova Lite for reliability
+    NOVA_MODEL = "amazon.nova-lite-v1:0"
     AWS_REGION = "us-east-2"  # Your configured region
     MAX_TOKENS = 8000  # Higher for comprehensive content
-    TEMPERATURE = 0.7  # Balanced creativity
+    TEMPERATURE = 0.8  # Higher creativity for varied content
 
     def __init__(self):
         """Initialize with enhanced AI client."""
         self._bedrock_client = None
 
     def _get_bedrock_client(self):
-        """Get AWS Bedrock client configured for Amazon Nova Pro."""
+        """Get AWS Bedrock client configured for Amazon Nova Lite."""
         if self._bedrock_client is None:
             import os
             import boto3
@@ -375,11 +377,11 @@ Generate EXACTLY {target_card_count} cards with this distribution:
 Generate the COMPLETE course now."""
 
         try:
-            logger.info("🤖 Calling Amazon Nova Pro for course generation...")
+            logger.info("🤖 Calling Amazon Nova Lite with enhanced prompts...")
 
-            # Call Amazon Nova Pro via AWS Bedrock Converse API
+            # Call Amazon Nova Lite via AWS Bedrock Converse API
             response_obj = bedrock.converse(
-                modelId=self.NOVA_PRO_MODEL,
+                modelId=self.NOVA_MODEL,
                 messages=[
                     {
                         "role": "user",
@@ -398,15 +400,15 @@ Generate the COMPLETE course now."""
             response = response_obj["output"]["message"]["content"][0]["text"]
 
             if not response:
-                logger.warning("Amazon Nova Pro returned empty response, using fallback")
-                return self._generate_fallback_content(title, description, difficulty, target_card_count, category)
+                logger.warning("Amazon Nova Lite returned empty response, using fallback")
+                return self._generate_fallback_content(title, description, difficulty, target_card_count, duration_hours, category)
 
             # Parse JSON response
             try:
                 course_data = json.loads(response)
 
                 if not course_data.get("metadata") or not course_data.get("cards"):
-                    logger.warning("Amazon Nova Pro response missing required fields, using fallback")
+                    logger.warning("Amazon Nova Lite response missing required fields, using fallback")
                     return self._generate_fallback_content(title, description, difficulty, target_card_count, duration_hours, category)
 
                 # Validate and enhance the response
@@ -414,16 +416,16 @@ Generate the COMPLETE course now."""
                     course_data, title, difficulty, duration_hours, target_card_count
                 )
 
-                logger.info(f"✅ Amazon Nova Pro generated {len(course_data['cards'])} cards")
+                logger.info(f"✅ Amazon Nova Lite generated {len(course_data['cards'])} cards")
                 return course_data
 
             except json.JSONDecodeError as e:
-                logger.error(f"Failed to parse Amazon Nova Pro JSON response: {e}")
+                logger.error(f"Failed to parse Amazon Nova Lite JSON response: {e}")
                 return self._generate_fallback_content(title, description, difficulty, target_card_count, duration_hours, category)
 
         except Exception as e:
-            logger.error(f"Error calling Amazon Nova Pro: {e}")
-            return self._generate_fallback_content(title, description, difficulty, target_card_count, category)
+            logger.error(f"Error calling Amazon Nova Lite: {e}")
+            return self._generate_fallback_content(title, description, difficulty, target_card_count, duration_hours, category)
 
     def _validate_and_enhance_course_data(
         self,
