@@ -34,6 +34,8 @@ urlpatterns = [
     path("api/v1/onboarding/", include("api.onboarding.urls")),
     path("api/v1/translation/", include("api.translation.urls")),
     path("api/v1/marketing/", include("api.marketing.urls")),
+    # Admin AI Chat
+    path("api/v1/admin/", include("api.admin_ai.urls")),
 ]
 
 # Protected endpoints - only accessible by Django admin users

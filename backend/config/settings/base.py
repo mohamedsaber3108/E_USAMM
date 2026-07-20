@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "api.ai_coach",
     "api.ai_workspace",
     "api.onboarding",
+    "api.admin_ai",  # Admin AI Chat Interface
     "api.translation",
     "api.notifications",
     "api.analytics",

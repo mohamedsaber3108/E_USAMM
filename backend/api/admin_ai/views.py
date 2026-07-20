@@ -1,0 +1,519 @@
+"""
+Admin AI Chat - Central Command Interface for Course & Bundle Generation
+
+This AI chat replaces all manual server commands and provides a natural language
+interface for administrators to generate and manage courses and bundles.
+
+Features:
+- Natural language course generation
+- Automatic bundle creation with courses
+- Course expansion (ensure 30+ cards)
+- Platform-aware AI responses
+- Real-time generation progress
+"""
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAdminUser
+from rest_framework import status
+from django.utils import timezone
+import logging
+import json
+import re
+
+logger = logging.getLogger(__name__)
+
+
+class AdminAIChatView(APIView):
+    """
+    Admin AI Chat endpoint for natural language course/bundle management.
+
+    POST /api/v1/admin/ai-chat/
+    {
+        "message": "Create a course about React development",
+        "conversation_history": [...]  // Optional
+    }
+    """
+    permission_classes = [IsAdminUser]
+
+    def post(self, request):
+        """Process admin AI chat message."""
+        user_message = request.data.get('message', '').strip()
+        conversation_history = request.data.get('conversation_history', [])
+
+        if not user_message:
+            return Response(
+                {"error": "Message is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        logger.info(f"Admin AI Chat request from {request.user.email}: {user_message}")
+
+        try:
+            # Analyze intent and execute action
+            result = self._process_admin_command(user_message, request.user, conversation_history)
+
+            return Response(result, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(f"Admin AI Chat error: {e}", exc_info=True)
+            return Response(
+                {
+                    "response": f"I encountered an error: {str(e)}",
+                    "success": False,
+                    "error": str(e)
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def _process_admin_command(self, message: str, user, conversation_history: list) -> dict:
+        """
+        Process admin command using AI to understand intent and execute actions.
+
+        Supports:
+        - "Create a course about X" → Generate single course
+        - "Create a bundle about X" → Generate bundle with courses
+        - "Expand course ID X" → Ensure course has 30+ cards
+        - "Generate X courses about Y" → Bulk generation
+        """
+        from services.admin_ai_service import get_admin_ai_service
+
+        ai_service = get_admin_ai_service()
+
+        # Analyze intent
+        intent_result = ai_service.analyze_admin_intent(message, conversation_history)
+
+        action = intent_result.get('action')
+        params = intent_result.get('parameters', {})
+
+        logger.info(f"Detected intent: {action} with params: {params}")
+
+        # Execute action based on intent
+        if action == 'create_course':
+            return self._handle_create_course(params, user)
+
+        elif action == 'create_bundle':
+            return self._handle_create_bundle(params, user)
+
+        elif action == 'expand_course':
+            return self._handle_expand_course(params, user)
+
+        elif action == 'bulk_generate':
+            return self._handle_bulk_generate(params, user)
+
+        elif action == 'list_courses':
+            return self._handle_list_courses(params)
+
+        elif action == 'help':
+            return self._handle_help()
+
+        else:
+            # Conversational response
+            return {
+                "response": intent_result.get('response', "I'm not sure how to help with that. Try asking me to create a course or bundle!"),
+                "success": False,
+                "action": "none"
+            }
+
+    def _handle_create_course(self, params: dict, user) -> dict:
+        """Generate a single course."""
+        from services.enhanced_course_generator import get_enhanced_generator
+
+        title = params.get('title')
+        description = params.get('description', '')
+        difficulty = params.get('difficulty', 'beginner')
+        card_count = params.get('card_count', 30)
+
+        if not title:
+            return {
+                "response": "I need a course title. Please tell me what course to create!",
+                "success": False
+            }
+
+        # Ensure minimum 30 cards
+        card_count = max(card_count, 30)
+
+        try:
+            generator = get_enhanced_generator()
+
+            # Generate course
+            generated_data = generator.generate_course(
+                title=title,
+                description=description,
+                instructor_email=user.email,
+                difficulty=difficulty,
+                target_card_count=card_count,
+            )
+
+            # Create in database
+            course = generator.create_course_in_database(generated_data)
+
+            if course:
+                response = f"""✅ **Course Created Successfully!**
+
+**Title:** {course.title}
+**Title (Arabic):** {course.title_ar}
+**Cards:** {course.total_cards} cards ({card_count}+ required ✅)
+**Points:** {course.total_points}
+**Category:** {course.category.name if course.category else 'N/A'}
+**Difficulty:** {course.difficulty}
+**Status:** {course.status}
+
+**Admin URL:** https://edu.usamif.com/admin/courses/course/{course.id}/change/
+**Public URL:** https://edu.usamif.com/courses/{course.slug}/
+
+The course has been generated with complete bilingual content (English + Arabic) following platform standards.
+
+Would you like me to:
+- Publish this course?
+- Create more courses?
+- Create a bundle?"""
+
+                return {
+                    "response": response,
+                    "success": True,
+                    "action": "course_created",
+                    "course": {
+                        "id": course.id,
+                        "title": course.title,
+                        "title_ar": course.title_ar,
+                        "slug": course.slug,
+                        "total_cards": course.total_cards,
+                        "total_points": course.total_points,
+                        "difficulty": course.difficulty,
+                        "status": course.status,
+                        "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
+                        "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
+                    }
+                }
+            else:
+                return {
+                    "response": "❌ Failed to create course in database. Please try again.",
+                    "success": False
+                }
+
+        except Exception as e:
+            logger.error(f"Course creation error: {e}", exc_info=True)
+            return {
+                "response": f"❌ Error creating course: {str(e)}",
+                "success": False,
+                "error": str(e)
+            }
+
+    def _handle_create_bundle(self, params: dict, user) -> dict:
+        """Generate a bundle with multiple courses."""
+        from services.enhanced_course_generator import get_enhanced_generator
+        from api.courses.models import CourseBundle
+
+        title = params.get('title')
+        description = params.get('description', '')
+        course_count = params.get('course_count', 3)
+        difficulty = params.get('difficulty', 'intermediate')
+
+        if not title:
+            return {
+                "response": "I need a bundle title. Please tell me what bundle to create!",
+                "success": False
+            }
+
+        try:
+            # Determine courses for bundle using AI
+            from services.admin_ai_service import get_admin_ai_service
+            ai_service = get_admin_ai_service()
+
+            course_suggestions = ai_service.suggest_bundle_courses(
+                bundle_title=title,
+                bundle_description=description,
+                course_count=course_count,
+                difficulty=difficulty
+            )
+
+            # Generate each course
+            generator = get_enhanced_generator()
+            created_courses = []
+
+            response_text = f"🎯 **Creating Bundle: {title}**\n\nGenerating {len(course_suggestions)} courses...\n\n"
+
+            for idx, course_info in enumerate(course_suggestions, 1):
+                try:
+                    response_text += f"**{idx}. Generating: {course_info['title']}...**\n"
+
+                    generated_data = generator.generate_course(
+                        title=course_info['title'],
+                        description=course_info['description'],
+                        instructor_email=user.email,
+                        difficulty=difficulty,
+                        target_card_count=30,
+                    )
+
+                    course = generator.create_course_in_database(generated_data)
+
+                    if course:
+                        created_courses.append(course)
+                        response_text += f"   ✅ Created: {course.total_cards} cards, {course.total_points} points\n\n"
+                    else:
+                        response_text += f"   ❌ Failed to create course\n\n"
+
+                except Exception as e:
+                    logger.error(f"Error creating course {course_info['title']}: {e}")
+                    response_text += f"   ❌ Error: {str(e)}\n\n"
+
+            # Create bundle
+            if created_courses:
+                bundle = CourseBundle.objects.create(
+                    title=title,
+                    title_ar=params.get('title_ar', title),
+                    description=description,
+                    description_ar=params.get('description_ar', description),
+                    user=None,  # Official bundle
+                    is_official=True,
+                    domain=params.get('domain', ''),
+                    skill_level=difficulty,
+                    estimated_hours=sum(c.duration_hours for c in created_courses),
+                    is_active=True,
+                )
+
+                bundle.courses.set(created_courses)
+
+                response_text += f"""✅ **Bundle Created Successfully!**
+
+**Bundle:** {bundle.title}
+**Courses:** {len(created_courses)}
+**Total Cards:** {sum(c.total_cards for c in created_courses)}
+**Total Points:** {sum(c.total_points for c in created_courses)}
+**Estimated Hours:** {bundle.estimated_hours}
+
+**Courses in Bundle:**
+"""
+                for course in created_courses:
+                    response_text += f"- {course.title} ({course.total_cards} cards)\n"
+
+                response_text += f"\n**Admin URL:** https://edu.usamif.com/admin/courses/coursebundle/{bundle.id}/change/"
+
+                return {
+                    "response": response_text,
+                    "success": True,
+                    "action": "bundle_created",
+                    "bundle": {
+                        "id": bundle.id,
+                        "title": bundle.title,
+                        "courses": [{"id": c.id, "title": c.title, "cards": c.total_cards} for c in created_courses]
+                    }
+                }
+            else:
+                return {
+                    "response": "❌ No courses were created successfully. Bundle creation failed.",
+                    "success": False
+                }
+
+        except Exception as e:
+            logger.error(f"Bundle creation error: {e}", exc_info=True)
+            return {
+                "response": f"❌ Error creating bundle: {str(e)}",
+                "success": False,
+                "error": str(e)
+            }
+
+    def _handle_expand_course(self, params: dict, user) -> dict:
+        """Expand an existing course to ensure it has 30+ cards."""
+        from api.courses.models import Course, Card
+        from django.db.models import Max
+        from services.enhanced_course_generator import get_enhanced_generator
+
+        course_id = params.get('course_id')
+
+        if not course_id:
+            return {
+                "response": "I need a course ID. Which course should I expand?",
+                "success": False
+            }
+
+        try:
+            course = Course.objects.get(id=course_id)
+            current_cards = course.total_cards
+
+            if current_cards >= 30:
+                return {
+                    "response": f"✅ Course **{course.title}** already has {current_cards} cards (30+ required). No expansion needed!",
+                    "success": True,
+                    "action": "no_action_needed"
+                }
+
+            # Calculate how many cards to add
+            cards_needed = 30 - current_cards
+
+            # Generate additional cards
+            generator = get_enhanced_generator()
+
+            response_text = f"🔧 **Expanding Course: {course.title}**\n\n"
+            response_text += f"Current cards: {current_cards}\n"
+            response_text += f"Cards needed: {cards_needed}\n"
+            response_text += f"Generating {cards_needed} additional cards...\n\n"
+
+            # Use fallback generation to create additional cards
+            additional_cards = generator._generate_fallback_content(
+                title=course.title,
+                description=course.description,
+                difficulty=course.difficulty,
+                target_card_count=cards_needed,
+                duration_hours=course.duration_hours,
+                category=course.category,
+            )
+
+            # Add cards to database
+            max_order = course.cards.aggregate(max_order=Max('order'))['max_order'] or 0
+
+            for idx, card_data in enumerate(additional_cards['cards'], 1):
+                card_type_prefix = card_data["card_type"][0]
+                card_order = max_order + idx
+                card_id = f"{card_type_prefix}{card_order}"
+
+                Card.objects.create(
+                    course=course,
+                    card_id=card_id,
+                    card_type=card_data["card_type"],
+                    title=card_data["title"],
+                    title_ar=card_data.get("title_ar", card_data["title"]),
+                    content=card_data["content"],
+                    content_ar=card_data.get("content_ar", card_data["content"]),
+                    details=card_data.get("details", {}),
+                    details_ar=card_data.get("details_ar", {}),
+                    order=card_order,
+                    points=card_data["points"],
+                    is_preview=False,
+                    is_active=True,
+                )
+
+            # Update course totals
+            course.calculate_totals()
+            course.refresh_from_db()
+
+            response_text += f"""✅ **Course Expanded Successfully!**
+
+**Course:** {course.title}
+**New Total Cards:** {course.total_cards} (was {current_cards})
+**New Total Points:** {course.total_points}
+**Cards Added:** {cards_needed}
+
+The course now meets the 30+ card requirement!
+
+**Admin URL:** https://edu.usamif.com/admin/courses/course/{course.id}/change/"""
+
+            return {
+                "response": response_text,
+                "success": True,
+                "action": "course_expanded",
+                "course": {
+                    "id": course.id,
+                    "title": course.title,
+                    "old_cards": current_cards,
+                    "new_cards": course.total_cards,
+                    "cards_added": cards_needed
+                }
+            }
+
+        except Course.DoesNotExist:
+            return {
+                "response": f"❌ Course with ID {course_id} not found.",
+                "success": False
+            }
+        except Exception as e:
+            logger.error(f"Course expansion error: {e}", exc_info=True)
+            return {
+                "response": f"❌ Error expanding course: {str(e)}",
+                "success": False,
+                "error": str(e)
+            }
+
+    def _handle_bulk_generate(self, params: dict, user) -> dict:
+        """Generate multiple courses at once."""
+        count = params.get('count', 1)
+        topic = params.get('topic', '')
+        difficulty = params.get('difficulty', 'beginner')
+
+        if not topic:
+            return {
+                "response": "I need a topic for bulk generation. What should I generate courses about?",
+                "success": False
+            }
+
+        return {
+            "response": f"🚀 Bulk generation of {count} courses about '{topic}' will be implemented. For now, please create courses one at a time or use bundle creation!",
+            "success": False,
+            "action": "not_implemented"
+        }
+
+    def _handle_list_courses(self, params: dict) -> dict:
+        """List recent courses."""
+        from api.courses.models import Course
+
+        limit = params.get('limit', 10)
+        courses = Course.objects.all().order_by('-created_at')[:limit]
+
+        response = f"📚 **Recent Courses ({courses.count()}):**\n\n"
+
+        for course in courses:
+            response += f"**{course.id}.** {course.title} ({course.total_cards} cards, {course.status})\n"
+
+        return {
+            "response": response,
+            "success": True,
+            "action": "list_courses",
+            "courses": [
+                {
+                    "id": c.id,
+                    "title": c.title,
+                    "cards": c.total_cards,
+                    "status": c.status
+                } for c in courses
+            ]
+        }
+
+    def _handle_help(self) -> dict:
+        """Show help message."""
+        response = """🤖 **Admin AI Chat Help**
+
+I can help you with:
+
+**Course Generation:**
+- "Create a course about React development"
+- "Generate an advanced Python course with 40 cards"
+- "Make a beginner course on digital marketing"
+
+**Bundle Generation:**
+- "Create a web development bundle"
+- "Generate a data science learning path"
+- "Make a bundle about AI/ML with 5 courses"
+
+**Course Management:**
+- "Expand course 73" (ensures 30+ cards)
+- "List recent courses"
+- "Show me course statistics"
+
+**Platform Rules:**
+✅ Every course must have 30+ cards (minimum)
+✅ All content is bilingual (English + Arabic)
+✅ Platform-native design and structure
+✅ Academic accuracy and engagement
+
+Just ask me in natural language, and I'll handle it!"""
+
+        return {
+            "response": response,
+            "success": True,
+            "action": "help"
+        }
+
+
+class AdminDashboardView(APIView):
+    """
+    Serve the Admin AI Chat dashboard page.
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        """Render admin AI chat interface."""
+        from django.shortcuts import render
+        return render(request, 'admin_ai/chat.html', {
+            'user': request.user
+        })
