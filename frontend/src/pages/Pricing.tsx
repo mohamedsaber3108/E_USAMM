@@ -1,281 +1,217 @@
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import SEO from '@/components/SEO';
+import { DollarSign, Sparkles, Check, Tag } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import api from '@/services/api';
 
-export default function Pricing() {
-  const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
+interface PricingItem {
+  id: number;
+  title: string;
+  pricing_type: 'free' | 'paid';
+  price: number;
+  currency: string;
+  formatted_price: string;
+  type: 'course' | 'bundle';
+  course_count?: number;
+  savings?: {
+    amount: number;
+    percentage: number;
+  };
+}
 
-  const plans = [
-    {
-      name: 'Free',
-      name_ar: 'مجاني',
-      price: '$0',
-      period: 'forever',
-      period_ar: 'للأبد',
-      description: 'Perfect for getting started',
-      description_ar: 'مثالي للبدء',
-      features: [
-        'Access to 16 free courses',
-        'Interactive card-based learning',
-        'Basic gamification (XP, badges)',
-        'Community leaderboard',
-        'Course certificates',
-      ],
-      features_ar: [
-        'الوصول إلى 16 دورة مجانية',
-        'التعلم التفاعلي بالبطاقات',
-        'التلعيب الأساسي (XP، شارات)',
-        'لوحة المتصدرين',
-        'شهادات الدورات',
-      ],
-      cta: 'Start Free',
-      cta_ar: 'ابدأ مجاناً',
-      featured: false,
-    },
-    {
-      name: 'Pro',
-      name_ar: 'احترافي',
-      price: '$9.99',
-      period: 'per month',
-      period_ar: 'شهرياً',
-      description: 'For serious learners',
-      description_ar: 'للمتعلمين الجادّين',
-      features: [
-        'Access to ALL 55+ courses',
-        'AI Coach (Masar) unlimited access',
-        'Personalized learning paths',
-        'Career roadmaps',
-        'Priority support',
-        'Advanced analytics',
-        'Downloadable resources',
-        'Premium certificates',
-      ],
-      features_ar: [
-        'الوصول لجميع الـ 55+ دورة',
-        'مسار AI وصول غير محدود',
-        'مسارات تعلم مخصصة',
-        'خرائط طريق مهنية',
-        'دعم أولوية',
-        'تحليلات متقدمة',
-        'موارد قابلة للتحميل',
-        'شهادات مميزة',
-      ],
-      cta: 'Start Pro',
-      cta_ar: 'ابدأ الاحترافي',
-      featured: true,
-    },
-    {
-      name: 'Enterprise',
-      name_ar: 'للشركات',
-      price: 'Custom',
-      price_ar: 'حسب الطلب',
-      period: 'contact us',
-      period_ar: 'اتصل بنا',
-      description: 'For teams and organizations',
-      description_ar: 'للفرق والمؤسسات',
-      features: [
-        'Everything in Pro',
-        'Custom course creation',
-        'Team management dashboard',
-        'Advanced reporting',
-        'SSO integration',
-        'Dedicated account manager',
-        'Custom branding',
-        'API access',
-      ],
-      features_ar: [
-        'كل ميزات الاحترافي',
-        'إنشاء دورات مخصصة',
-        'لوحة إدارة الفريق',
-        'تقارير متقدمة',
-        'تكامل SSO',
-        'مدير حساب مخصص',
-        'علامة تجارية مخصصة',
-        'وصول API',
-      ],
-      cta: 'Contact Sales',
-      cta_ar: 'اتصل بالمبيعات',
-      featured: false,
-    },
-  ];
+export default function PricingPage() {
+  const { t } = useTranslation();
+  const [courses, setCourses] = useState<PricingItem[]>([]);
+  const [bundles, setBundles] = useState<PricingItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<'all' | 'free' | 'paid'>('all');
 
-  const faqs = [
-    {
-      q: 'Can I upgrade or downgrade anytime?',
-      q_ar: 'هل يمكنني الترقية أو التخفيض في أي وقت؟',
-      a: 'Yes! You can upgrade, downgrade, or cancel your subscription at any time. Changes take effect at the start of the next billing cycle.',
-      a_ar: 'نعم! يمكنك الترقية أو التخفيض أو إلغاء اشتراكك في أي وقت. تدخل التغييرات حيز التنفيذ في بداية دورة الفوترة التالية.',
-    },
-    {
-      q: 'What payment methods do you accept?',
-      q_ar: 'ما طرق الدفع التي تقبلونها؟',
-      a: 'We accept all major credit cards (Visa, Mastercard, Amex) and PayPal. Enterprise customers can pay via invoice.',
-      a_ar: 'نقبل جميع بطاقات الائتمان الرئيسية (Visa، Mastercard، Amex) و PayPal. يمكن للعملاء من الشركات الدفع عبر الفاتورة.',
-    },
-    {
-      q: 'Is there a refund policy?',
-      q_ar: 'هل هناك سياسة استرداد؟',
-      a: 'Yes, we offer a 30-day money-back guarantee. If you\'re not satisfied, contact support for a full refund.',
-      a_ar: 'نعم، نقدم ضمان استرداد الأموال لمدة 30 يومًا. إذا لم تكن راضيًا، اتصل بالدعم لاسترداد المبلغ بالكامل.',
-    },
-    {
-      q: 'Do you offer student discounts?',
-      q_ar: 'هل تقدمون خصومات للطلاب؟',
-      a: 'Yes! Students with a valid .edu email get 50% off Pro plans. Contact support with your student email.',
-      a_ar: 'نعم! يحصل الطلاب الذين لديهم بريد إلكتروني .edu صالح على خصم 50٪ على الخطط الاحترافية. اتصل بالدعم ببريدك الطلابي.',
-    },
-  ];
+  useEffect(() => {
+    fetchPricing();
+  }, []);
+
+  const fetchPricing = async () => {
+    try {
+      const [coursesRes, bundlesRes] = await Promise.all([
+        api.get('/api/v1/pricing/courses/'),
+        api.get('/api/v1/pricing/bundles/'),
+      ]);
+
+      setCourses(coursesRes.data.map((item: any) => ({ ...item, type: 'course' })));
+      setBundles(bundlesRes.data.map((item: any) => ({ ...item, type: 'bundle' })));
+    } catch (error) {
+      console.error('Failed to fetch pricing:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const allItems = [...courses, ...bundles];
+  const filteredItems = allItems.filter(item => {
+    if (filter === 'all') return true;
+    return item.pricing_type === filter;
+  });
+
+  const freeCourses = courses.filter(c => c.pricing_type === 'free').length;
+  const paidCourses = courses.filter(c => c.pricing_type === 'paid').length;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <SEO
-        title="Pricing Plans | E-USAM"
-        description="Choose the perfect plan for your learning journey. Start free or unlock all courses with Pro."
-        url="/pricing"
-      />
-
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary-50/20 dark:to-primary-950/20">
       {/* Header */}
-      <section className="pt-24 pb-12 text-center">
-        <div className="container mx-auto px-6 md:px-8">
+      <div className="relative overflow-hidden bg-gradient-to-r from-primary-600 to-secondary-600 dark:from-primary-900 dark:to-secondary-900">
+        <div className="absolute inset-0 bg-grid-white/10"></div>
+        <div className="container mx-auto px-4 py-16 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            className="text-center"
           >
-            <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-4 uppercase tracking-wider">
-              {isAr ? 'الأسعار' : 'Pricing'}
-            </span>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              {isAr ? 'خطة لكل متعلم' : 'A Plan for Every Learner'}
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-white mb-6">
+              <DollarSign className="w-5 h-5" />
+              <span className="font-medium">{t('pricing.header')}</span>
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              {t('pricing.title')}
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              {isAr
-                ? 'ابدأ مجاناً مع 16 دورة. قم بالترقية للوصول الكامل عندما تكون جاهزًا.'
-                : 'Start free with 16 courses. Upgrade for full access when you\'re ready.'}
+            <p className="text-xl text-white/90 max-w-2xl mx-auto">
+              {t('pricing.subtitle')}
             </p>
+
+            {/* Stats */}
+            <div className="flex flex-wrap justify-center gap-6 mt-8">
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
+                <div className="text-3xl font-bold text-white">{freeCourses}</div>
+                <div className="text-sm text-white/80">{t('pricing.freeCourses')}</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
+                <div className="text-3xl font-bold text-white">{paidCourses}</div>
+                <div className="text-sm text-white/80">{t('pricing.premiumCourses')}</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
+                <div className="text-3xl font-bold text-white">{bundles.length}</div>
+                <div className="text-sm text-white/80">{t('pricing.bundles')}</div>
+              </div>
+            </div>
           </motion.div>
         </div>
-      </section>
+      </div>
 
-      {/* Plans */}
-      <section className="pb-20">
-        <div className="container mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {plans.map((plan, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-                className={`relative rounded-2xl border p-8 bg-card ${
-                  plan.featured
-                    ? 'border-primary shadow-xl shadow-primary/10 scale-105'
-                    : 'border-border/60 dark:border-white/8'
-                }`}
-              >
-                {plan.featured && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
-                    {isAr ? 'الأكثر شعبية' : 'Most Popular'}
-                  </span>
-                )}
-
-                <div className="text-center mb-6">
-                  <h3 className="text-xl font-bold text-foreground mb-2">
-                    {isAr ? plan.name_ar : plan.name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    {isAr ? plan.description_ar : plan.description}
-                  </p>
-                  <div className="mb-1">
-                    <span className="text-4xl font-bold text-foreground">
-                      {isAr && plan.price_ar ? plan.price_ar : plan.price}
-                    </span>
-                  </div>
-                  <span className="text-sm text-muted-foreground">
-                    {isAr ? plan.period_ar : plan.period}
-                  </span>
-                </div>
-
-                <ul className="space-y-3 mb-8" dir={isAr ? 'rtl' : 'ltr'}>
-                  {(isAr ? plan.features_ar : plan.features).map((feature, j) => (
-                    <li key={j} className="flex items-start gap-2 text-sm">
-                      <svg
-                        className="w-5 h-5 text-primary flex-shrink-0 mt-0.5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span className="text-muted-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link to={plan.name === 'Free' ? '/register' : '/contact'} className="block">
-                  <Button
-                    className={`w-full ${
-                      plan.featured
-                        ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                        : 'bg-accent text-accent-foreground hover:bg-accent/80'
-                    }`}
-                    size="lg"
-                  >
-                    {isAr ? plan.cta_ar : plan.cta}
-                  </Button>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
+      {/* Filters */}
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex justify-center gap-3">
+          {(['all', 'free', 'paid'] as const).map((filterType) => (
+            <button
+              key={filterType}
+              onClick={() => setFilter(filterType)}
+              className={`px-6 py-2 rounded-full font-medium transition-all ${
+                filter === filterType
+                  ? 'bg-primary-600 text-white shadow-lg scale-105'
+                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+              }`}
+            >
+              {t(`pricing.filter.${filterType}`)}
+            </button>
+          ))}
         </div>
-      </section>
+      </div>
 
-      {/* FAQ */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-6 md:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-3">
-              {isAr ? 'الأسئلة الشائعة' : 'Frequently Asked Questions'}
-            </h2>
-            <p className="text-muted-foreground">
-              {isAr ? 'هل لديك أسئلة؟ لدينا إجابات.' : 'Have questions? We have answers.'}
+      {/* Pricing Cards */}
+      <div className="container mx-auto px-4 pb-16">
+        {filteredItems.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-gray-500 dark:text-gray-400">
+              {t('pricing.noItems')}
             </p>
           </div>
-
-          <div className="max-w-3xl mx-auto space-y-4">
-            {faqs.map((faq, i) => (
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredItems.map((item, index) => (
               <motion.div
-                key={i}
+                key={`${item.type}-${item.id}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
-                className="bg-card rounded-xl border border-border/60 dark:border-white/8 p-6"
+                transition={{ delay: index * 0.05 }}
+                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all overflow-hidden group"
               >
-                <h3 className="font-semibold text-foreground mb-2" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? faq.q_ar : faq.q}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed" dir={isAr ? 'rtl' : 'ltr'}>
-                  {isAr ? faq.a_ar : faq.a}
-                </p>
+                {/* Badge */}
+                <div className="relative p-6 pb-0">
+                  {item.type === 'bundle' ? (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-medium">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Bundle
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-medium">
+                      <Tag className="w-3.5 h-3.5" />
+                      Course
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-6">
+                  {/* Title */}
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 line-clamp-2">
+                    {item.title}
+                  </h3>
+
+                  {/* Bundle Info */}
+                  {item.type === 'bundle' && item.course_count && (
+                    <div className="flex items-center gap-2 mb-3 text-sm text-gray-600 dark:text-gray-400">
+                      <Check className="w-4 h-4 text-green-500" />
+                      <span>{item.course_count} {t('pricing.coursesIncluded')}</span>
+                    </div>
+                  )}
+
+                  {/* Savings Badge */}
+                  {item.savings && (
+                    <div className="mb-3 inline-block">
+                      <div className="px-3 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-sm font-medium">
+                        🎉 Save {item.savings.percentage}%
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Price */}
+                  <div className="mt-4 mb-6">
+                    {item.pricing_type === 'free' ? (
+                      <div className="text-4xl font-bold text-green-600 dark:text-green-400">
+                        {t('pricing.free')}
+                      </div>
+                    ) : (
+                      <div>
+                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
+                          {item.formatted_price}
+                        </div>
+                        {item.savings && (
+                          <div className="text-sm text-gray-500 line-through mt-1">
+                            {item.currency} {(item.price + item.savings.amount).toFixed(2)}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* CTA Button */}
+                  <button
+                    onClick={() => window.location.href = item.type === 'bundle' ? `/bundles/${item.id}` : `/courses/${item.id}`}
+                    className="w-full py-3 px-4 rounded-lg font-medium transition-all bg-primary-600 hover:bg-primary-700 text-white shadow-lg hover:shadow-xl hover:scale-105"
+                  >
+                    {item.pricing_type === 'free' ? t('pricing.startLearning') : t('pricing.viewDetails')}
+                  </button>
+                </div>
               </motion.div>
             ))}
           </div>
-
-          <div className="text-center mt-12">
-            <p className="text-muted-foreground mb-4">
-              {isAr ? 'لا تزال لديك أسئلة؟' : 'Still have questions?'}
-            </p>
-            <Link to="/contact">
-              <Button variant="outline" size="lg">
-                {isAr ? 'اتصل بنا' : 'Contact Us'}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+        )}
+      </div>
     </div>
   );
 }

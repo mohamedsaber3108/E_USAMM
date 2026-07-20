@@ -716,5 +716,23 @@
     "a7": "Your dashboard shows your enrolled courses, completion percentage, earned points, streaks, and achievements. You can also set weekly learning goals.",
     "q8": "Can I access courses on mobile?",
     "a8": "Absolutely. USAM is fully responsive and works great on phones, tablets, and desktops. You can also install it as a progressive web app for an app-like experience."
+  },
+  "pricing": {
+    "header": "Course Pricing",
+    "title": "Find the Perfect Course for You",
+    "subtitle": "Explore our collection of free and premium courses. Invest in your skills today.",
+    "freeCourses": "Free Courses",
+    "premiumCourses": "Premium Courses",
+    "bundles": "Bundles",
+    "filter": {
+      "all": "All Courses",
+      "free": "Free Only",
+      "paid": "Premium Only"
+    },
+    "free": "FREE",
+    "coursesIncluded": "courses included",
+    "startLearning": "Start Learning",
+    "viewDetails": "View Details",
+    "noItems": "No courses found matching your filter."
   }
 }
