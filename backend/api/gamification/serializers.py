@@ -19,6 +19,7 @@ class BadgeSerializer(serializers.ModelSerializer):
             "description_ar",
             "icon",
             "color_hex",
+            "rarity",
             "badge_type",
             "criteria_type",
             "criteria_value",
@@ -29,7 +30,7 @@ class BadgeSerializer(serializers.ModelSerializer):
 
 
 class BadgeListSerializer(serializers.ModelSerializer):
-    """Serializer for badge listing (minimal info)"""
+    """Serializer for badge listing (now includes description and rarity for UI)"""
 
     class Meta:
         model = Badge
@@ -37,8 +38,11 @@ class BadgeListSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "title_ar",
+            "description",
+            "description_ar",
             "icon",
             "color_hex",
+            "rarity",
             "badge_type",
             "xp_reward",
         ]
