@@ -5,13 +5,14 @@ import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BookOpen, TrendingUp, Package, Map, Compass } from 'lucide-react';
 import StreakWidget from '@/components/StreakWidget';
 import MasarSuggestions from '@/components/MasarSuggestions';
 import QuickActions from '@/components/QuickActions';
 import SEO from '@/components/SEO';
 import LevelProgress from '@/components/LevelProgress';
+import LearningOnboardingModal from '@/components/LearningOnboardingModal';
 
 // Stagger animation variants for enrollment list
 const container = {
@@ -31,6 +32,28 @@ export default function MyLearning() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const isAr = i18n.language === 'ar';
   const [activeTab, setActiveTab] = useState<TabKey>('courses');
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+
+  // Check if user should see onboarding modal
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      const hasSeenOnboarding = localStorage.getItem('onboarding_completed');
+      const dismissedAt = localStorage.getItem('onboarding_dismissed_at');
+
+      // Show modal if never completed AND (never dismissed OR dismissed more than 7 days ago)
+      if (!hasSeenOnboarding) {
+        if (!dismissedAt) {
+          setShowOnboardingModal(true);
+        } else {
+          const dismissedDate = new Date(dismissedAt);
+          const daysSinceDismissed = (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60 * 24);
+          if (daysSinceDismissed > 7) {
+            setShowOnboardingModal(true);
+          }
+        }
+      }
+    }
+  }, [isAuthenticated, user]);
 
   const { data: enrollmentsData, isLoading: enrollLoading } = useQuery({
     queryKey: ['my-enrollments'],
@@ -362,6 +385,12 @@ export default function MyLearning() {
           </div>
         </div>
       )}
+
+      {/* Onboarding Modal */}
+      <LearningOnboardingModal
+        isOpen={showOnboardingModal}
+        onClose={() => setShowOnboardingModal(false)}
+      />
     </div>
   );
 }

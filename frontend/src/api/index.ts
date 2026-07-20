@@ -197,6 +197,58 @@ export const enrollmentsApi = {
     client.get<DashboardStats>('/my-progress/'),
 };
 
+// Dashboard Stats types
+export interface DashboardStatsData {
+  enrollments: {
+    total: number;
+    active: number;
+    completed: number;
+  };
+  certificates: {
+    count: number;
+    recent: Array<{
+      id: number;
+      certificate_id: string;
+      course__title: string;
+      course__title_ar: string;
+      issued_at: string;
+      pdf_file: string;
+    }>;
+  };
+  badges: {
+    count: number;
+    recent: Array<{
+      id: number;
+      badge__title: string;
+      badge__title_ar: string;
+      badge__icon: string;
+      badge__color_hex: string;
+      badge__rarity: string;
+      earned_at: string;
+    }>;
+  };
+  streak: {
+    current: number;
+    longest: number;
+    last_activity: string | null;
+  };
+  xp: {
+    total: number;
+    current_level: number;
+    level_name: string;
+  };
+  profile: {
+    learning_pace: string;
+    skill_level: string;
+    language: string;
+  };
+}
+
+export const dashboardApi = {
+  getStats: () =>
+    client.get<DashboardStatsData>('/users/me/dashboard-stats'),
+};
+
 export const reviewsApi = {
   create: (data: { course: number; rating: number; review_text: string }) =>
     client.post<Review>('/reviews/', data),
