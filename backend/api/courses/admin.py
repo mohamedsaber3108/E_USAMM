@@ -1063,3 +1063,44 @@ class CourseBundleAdmin(ModelAdmin):
         """Deactivate selected bundles"""
         count = queryset.update(is_active=False)
         self.message_user(request, f"{count} bundles deactivated.")
+
+# ============================================================================
+# EXCEL IMPORT ACTION
+# ============================================================================
+
+from django.contrib import admin
+from django.shortcuts import render, redirect
+from django.urls import path
+from django import forms
+import openpyxl
+
+class ExcelImportForm(forms.Form):
+    excel_file = forms.FileField(label='Excel File')
+
+@admin.action(description="Import from Excel template")
+def import_excel_action(modeladmin, request, queryset):
+    return redirect('admin:import_excel')
+
+# Add to CourseAdmin
+CourseAdmin.actions = list(CourseAdmin.actions or []) + [import_excel_action]
+
+# Custom admin view for Excel upload
+class ExcelImportView:
+    def excel_import_view(self, request):
+        if request.method == 'POST':
+            form = ExcelImportForm(request.POST, request.FILES)
+            if form.is_valid():
+                excel_file = request.FILES['excel_file']
+                # Process file
+                from django.core.management import call_command
+                import tempfile
+                with tempfile.NamedTemporaryFile(delete=False) as tmp:
+                    tmp.write(excel_file.read())
+                    tmp.flush()
+                    call_command('import_from_excel', tmp.name)
+                self.message_user(request, "Import successful!")
+                return redirect('..')
+        else:
+            form = ExcelImportForm()
+        
+        return render(request, 'admin/excel_import.html', {'form': form})
