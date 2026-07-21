@@ -204,10 +204,14 @@ export default function Badges() {
   if (badgesLoading) {
     return <LoadingSkeleton />;
   }
-  
-  const allBadges: Badge[] = badgesData?.data || [];
-  const myBadges: UserBadge[] = myBadgesData?.data || [];
-  
+
+  // Safely extract badges - handle both array and paginated response
+  const allBadgesRaw = badgesData?.data;
+  const myBadgesRaw = myBadgesData?.data;
+
+  const allBadges: Badge[] = Array.isArray(allBadgesRaw) ? allBadgesRaw : (allBadgesRaw as any)?.results || [];
+  const myBadges: UserBadge[] = Array.isArray(myBadgesRaw) ? myBadgesRaw : (myBadgesRaw as any)?.results || [];
+
   // Create a map of earned badges for quick lookup
   const earnedBadgeIds = new Set(myBadges.map(ub => ub.badge.id));
   const earnedBadgeMap = new Map(myBadges.map(ub => [ub.badge.id, ub.earned_at]));

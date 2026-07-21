@@ -127,6 +127,7 @@ function AnimatedRoutes() {
             <Route path="/bundles/:id" element={<BundleDetail />} />
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/edit" element={<Profile />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/login" element={<Login />} />

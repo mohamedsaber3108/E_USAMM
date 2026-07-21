@@ -28,7 +28,7 @@ const NotFound = () => {
             Go Home
           </Link>
           <Link
-            to="/courses"
+            to="/categories"
             className="flex items-center gap-2 px-6 py-3 border border-teal-700 text-teal-700 rounded-lg hover:bg-teal-50 transition"
           >
             <Search size={20} />
