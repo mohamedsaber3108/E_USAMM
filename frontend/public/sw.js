@@ -8,7 +8,7 @@
  * - API responses: Network-first with 5s timeout fallback
  */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const STATIC_CACHE = `eusam-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `eusam-images-${CACHE_VERSION}`;
 const API_CACHE = `eusam-api-${CACHE_VERSION}`;
@@ -225,28 +225,27 @@ async function handleApiRequest(request) {
 }
 
 /**
- * Handle static asset requests - Cache-first
+ * Handle static asset requests - Network-first (ensures fresh code after deployments)
  */
 async function handleStaticRequest(request) {
   const cache = await caches.open(STATIC_CACHE);
-  
-  // Try cache first
-  const cachedResponse = await cache.match(request);
-  if (cachedResponse) {
-    return cachedResponse;
-  }
-  
-  // Not in cache - fetch from network
+
+  // Always try network first to get latest code
   try {
     const networkResponse = await fetch(request);
-    
+
     if (networkResponse.ok) {
-      // Cache for future use
+      // Cache for offline use
       cache.put(request, networkResponse.clone());
     }
-    
+
     return networkResponse;
   } catch (error) {
+    // Network failed - fall back to cache
+    const cachedResponse = await cache.match(request);
+    if (cachedResponse) {
+      return cachedResponse;
+    }
     console.error('[SW] Static asset fetch failed:', request.url);
     return new Response(null, { status: 503 });
   }
