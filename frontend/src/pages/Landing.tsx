@@ -752,8 +752,37 @@ export default function Landing() {
               <p className="text-muted-foreground text-lg">{t('landing.topics.subtitle')}</p>
             </Reveal>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5 max-w-6xl mx-auto">
-              {categories.flatMap(cat => cat.subcategories?.length ? cat.subcategories : [cat]).map((cat: any, i: number) => {
+            {/* Domain-grouped categories */}
+            <div className="space-y-12 max-w-6xl mx-auto">
+              {categories.filter((cat: any) => !cat.parent).map((domain: any, domainIndex: number) => {
+                const subcategories = domain.subcategories?.length ? domain.subcategories : [domain];
+                const domainSlug = domain.slug || domain.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
+
+                return (
+                  <motion.div
+                    key={domain.id}
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: domainIndex * 0.1 }}
+                    className="space-y-6"
+                  >
+                    {/* Domain Header */}
+                    <div className="flex items-center gap-4 pb-4 border-b border-border/40">
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <CategoryIcon type={domainSlug} size={24} />
+                      </div>
+                      <div>
+                        <h3 className="text-2xl font-bold text-foreground">{domain.name}</h3>
+                        {domain.description && (
+                          <p className="text-sm text-muted-foreground mt-1">{domain.description}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Subcategories Grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
+                      {subcategories.map((cat: any, i: number) => {
                 // Use category slug or name to determine icon and colors
                 const categorySlug = cat.slug || cat.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
                 const colors = getCategoryColors(categorySlug);
@@ -815,6 +844,10 @@ export default function Landing() {
                         </motion.div>
                       </motion.div>
                     </Link>
+                  </motion.div>
+                );
+              })}
+                    </div>
                   </motion.div>
                 );
               })}
