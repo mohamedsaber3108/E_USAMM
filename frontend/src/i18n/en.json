@@ -80,6 +80,15 @@
       "viewAll": "View All 55+",
       "viewAllCourses": "View All Courses"
     },
+    "bundles": {
+      "badge": "Course Bundles",
+      "title": "Learning Bundles",
+      "subtitle": "Curated course collections to accelerate your learning journey",
+      "bundle": "Bundle",
+      "courses": "courses",
+      "explore": "Explore Bundle",
+      "viewAll": "View All Bundles"
+    },
     "method": {
       "label": "The Method",
       "title": "5 Card Types. One System.",
