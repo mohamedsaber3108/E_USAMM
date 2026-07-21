@@ -33,16 +33,23 @@ export default function BundlesSection() {
 
   const fetchBundles = async () => {
     try {
+      console.log('[BundlesSection] Fetching bundles from API...');
       const response = await client.get('bundles/landing/');
-      setBundles(response.data.results || []);
+      console.log('[BundlesSection] API Response:', response.data);
+      const bundlesData = response.data.results || response.data || [];
+      console.log('[BundlesSection] Bundles count:', bundlesData.length);
+      setBundles(bundlesData);
     } catch (error) {
-      console.error('Failed to fetch bundles:', error);
+      console.error('[BundlesSection] Failed to fetch bundles:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  console.log('[BundlesSection] Render - loading:', loading, 'bundles.length:', bundles.length);
+
   if (loading || bundles.length === 0) {
+    console.log('[BundlesSection] Not rendering - loading or no bundles');
     return null; // Don't show section if no bundles
   }
 
