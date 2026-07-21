@@ -80,107 +80,79 @@ export default function Categories() {
 
         {/* Loading State */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
               <div key={i} className="bg-card rounded-2xl border border-border/60 p-8">
-                <div className="w-16 h-16 bg-muted rounded-xl mb-4 skeleton-shimmer" />
+                <div className="w-16 h-16 bg-muted rounded-xl mb-4 skeleton-shimmer mx-auto" />
                 <div className="h-6 bg-muted rounded mb-2 skeleton-shimmer" />
-                <div className="h-4 bg-muted rounded w-24 skeleton-shimmer" />
               </div>
             ))}
           </div>
         ) : (
-          /* Categories Grid */
+          /* Flat Categories Grid - All categories as individual cards */
           <motion.div
             variants={container}
             initial="hidden"
             animate="show"
-            className="space-y-12"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
           >
-            {rootCategories.map((domain: any, domainIndex: number) => {
-              const subcategories = domain.subcategories?.length ? domain.subcategories : [domain];
-              const domainSlug = domain.slug || domain.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
+            {categories.flatMap((cat: any) => {
+              // Show both parent categories and their subcategories as individual cards
+              const allCats = cat.subcategories?.length ? cat.subcategories : [cat];
+              return allCats;
+            }).map((cat: any, index: number) => {
+              const categorySlug = cat.slug || cat.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
 
               return (
                 <motion.div
-                  key={domain.id}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: domainIndex * 0.1 }}
-                  className="space-y-6"
+                  key={cat.id}
+                  variants={item}
                 >
-                  {/* Domain Header */}
-                  <div className="flex items-center gap-4 pb-4 border-b border-border/40">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                      <CategoryIcon type={domainSlug} size={24} />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-bold text-foreground">{domain.name}</h2>
-                      {domain.description && (
-                        <p className="text-sm text-muted-foreground mt-1">{domain.description}</p>
-                      )}
-                    </div>
-                  </div>
+                  <Link
+                    to={`/courses?category=${cat.id}`}
+                    className="group block"
+                  >
+                    <motion.div
+                      className="flex flex-col items-center gap-4 p-6 rounded-2xl border-2 border-border/60 dark:border-white/8 bg-card hover:bg-card/80 transition-all duration-500 text-center cursor-pointer relative overflow-hidden shadow-sm hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30 h-full"
+                      whileHover={{
+                        y: -12,
+                        scale: 1.05,
+                        transition: { duration: 0.3 },
+                      }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      {/* Hover glow effect */}
+                      <motion.div
+                        className="absolute inset-0 bg-gradient-to-br from-teal-400/10 to-cyan-400/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      />
 
-                  {/* Subcategories Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
-                    {subcategories.map((cat: any, i: number) => {
-                      const categorySlug = cat.slug || cat.name?.toLowerCase().replace(/\s+/g, '-').replace(/_/g, '-') || '';
+                      {/* Animated icon container */}
+                      <motion.div
+                        className="relative z-10"
+                        whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        <CategoryIcon type={categorySlug} size={32} />
+                      </motion.div>
 
-                      return (
-                        <motion.div
-                          key={cat.id}
-                          variants={item}
-                        >
-                          <Link
-                            to={`/courses?category=${cat.id}`}
-                            className="group block"
-                          >
-                            <motion.div
-                              className="flex flex-col items-center gap-4 p-6 rounded-2xl border-2 border-border/60 dark:border-white/8 bg-card hover:bg-card/80 transition-all duration-500 text-center cursor-pointer relative overflow-hidden shadow-sm hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30"
-                              whileHover={{
-                                y: -12,
-                                scale: 1.05,
-                                transition: { duration: 0.3 },
-                              }}
-                              whileTap={{ scale: 0.95 }}
-                            >
-                              {/* Hover glow effect */}
-                              <motion.div
-                                className="absolute inset-0 bg-gradient-to-br from-teal-400/10 to-cyan-400/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                              />
+                      {/* Category name */}
+                      <span className="text-sm font-bold leading-tight relative z-10 text-foreground group-hover:text-primary transition-colors duration-300">
+                        {cat.name}
+                      </span>
 
-                              {/* Animated icon container */}
-                              <motion.div
-                                className="relative z-10"
-                                whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
-                                transition={{ duration: 0.5 }}
-                              >
-                                <CategoryIcon type={categorySlug} size={28} />
-                              </motion.div>
-
-                              {/* Category name */}
-                              <span className="text-sm font-bold leading-tight relative z-10 text-foreground group-hover:text-primary transition-colors duration-300">
-                                {cat.name}
-                              </span>
-
-                              {/* Arrow indicator on hover */}
-                              <motion.div
-                                className="absolute bottom-2 end-2 text-primary opacity-0 group-hover:opacity-100"
-                                initial={{ x: -10 }}
-                                whileHover={{ x: 0 }}
-                                transition={{ duration: 0.3 }}
-                              >
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                </svg>
-                              </motion.div>
-                            </motion.div>
-                          </Link>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
+                      {/* Arrow indicator on hover */}
+                      <motion.div
+                        className="absolute bottom-2 end-2 text-primary opacity-0 group-hover:opacity-100"
+                        initial={{ x: -10 }}
+                        whileHover={{ x: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </motion.div>
+                    </motion.div>
+                  </Link>
                 </motion.div>
               );
             })}
