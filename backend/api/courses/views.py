@@ -35,6 +35,7 @@ from .serializers import (
     CertificateDetailSerializer,
     CertificateVerificationSerializer,
     DomainSerializer,
+    DomainWithCategoriesSerializer,
 )
 from .filters import CourseFilter
 
@@ -652,6 +653,23 @@ class DomainViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = DomainSerializer
     permission_classes = [AllowAny]
     pagination_class = None
+
+
+class DomainsWithCategoriesView(generics.ListAPIView):
+    """
+    GET /courses/domains/with-categories/
+    List all active domains with their categories and course counts (public access)
+    """
+    serializer_class = DomainWithCategoriesSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        return Domain.objects.filter(active=True).prefetch_related(
+            'categories',
+            'categories__subcategories',
+            'categories__courses'
+        ).order_by('display_order', 'name')
 
 
 # ============================================================================

@@ -670,3 +670,62 @@ class DomainSerializer(serializers.ModelSerializer):
 
     def get_description(self, obj):
         return localized(obj, "description", self.context)
+
+
+class DomainWithCategoriesSerializer(serializers.ModelSerializer):
+    """Serializer for Domain with nested categories and course counts"""
+
+    name = serializers.SerializerMethodField()
+    description = serializers.SerializerMethodField()
+    categories = serializers.SerializerMethodField()
+    total_courses = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Domain
+        fields = ["id", "name", "slug", "description", "icon", "color_hex", "categories", "total_courses"]
+
+    def get_name(self, obj):
+        return localized(obj, "name", self.context)
+
+    def get_description(self, obj):
+        return localized(obj, "description", self.context)
+
+    def get_categories(self, obj):
+        # Get all active categories for this domain
+        categories = obj.categories.filter(is_active=True, parent__isnull=True).prefetch_related('subcategories', 'courses')
+        category_data = []
+
+        for category in categories:
+            # Include subcategories if they exist
+            subcats = category.subcategories.filter(is_active=True)
+            cat_info = {
+                'id': category.id,
+                'name': localized(category, 'name', self.context),
+                'slug': category.slug,
+                'icon': category.icon,
+                'course_count': category.courses.filter(is_active=True, status='published').count(),
+            }
+
+            if subcats.exists():
+                cat_info['subcategories'] = [
+                    {
+                        'id': sub.id,
+                        'name': localized(sub, 'name', self.context),
+                        'slug': sub.slug,
+                        'icon': sub.icon,
+                        'course_count': sub.courses.filter(is_active=True, status='published').count(),
+                    }
+                    for sub in subcats
+                ]
+
+            category_data.append(cat_info)
+
+        return category_data
+
+    def get_total_courses(self, obj):
+        # Count all active published courses across all categories in this domain
+        return Course.objects.filter(
+            category__domain=obj,
+            is_active=True,
+            status='published'
+        ).count()
