@@ -437,8 +437,18 @@ export default function CourseCatalog() {
               <p className="text-lg font-medium text-foreground mb-1" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.noResults')}</p>
               <p className="text-sm text-muted-foreground" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.noResultsHint')}</p>
             </motion.div>
+          ) : categoryId ? (
+            // Single category selected - show flat grid
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8"
+            >
+              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} t={t} />)}
+            </motion.div>
           ) : (
-            // Group courses by category
+            // No filter - group courses by category
             <div className="space-y-12">
               {(() => {
                 // Group courses by category
