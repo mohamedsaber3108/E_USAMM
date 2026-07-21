@@ -26,13 +26,17 @@ export default function BundlesSection() {
   const isAr = i18n.language === 'ar';
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false);
 
   useEffect(() => {
-    fetchBundles();
-  }, []);
+    if (!hasAttemptedFetch) {
+      fetchBundles();
+    }
+  }, [hasAttemptedFetch]);
 
   const fetchBundles = async () => {
     try {
+      setHasAttemptedFetch(true);
       console.log('[BundlesSection] Fetching bundles from API...');
       const response = await client.get('bundles/landing/');
       console.log('[BundlesSection] API Response:', response.data);
@@ -46,10 +50,15 @@ export default function BundlesSection() {
     }
   };
 
-  console.log('[BundlesSection] Render - loading:', loading, 'bundles.length:', bundles.length);
+  console.log('[BundlesSection] Render - loading:', loading, 'bundles.length:', bundles.length, 'hasAttemptedFetch:', hasAttemptedFetch);
 
-  if (loading || bundles.length === 0) {
-    console.log('[BundlesSection] Not rendering - loading or no bundles');
+  if (loading) {
+    console.log('[BundlesSection] Still loading...');
+    return null;
+  }
+
+  if (bundles.length === 0) {
+    console.log('[BundlesSection] No bundles available');
     return null; // Don't show section if no bundles
   }
 
