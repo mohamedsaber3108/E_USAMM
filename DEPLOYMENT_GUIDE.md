@@ -15,8 +15,12 @@ sudo systemctl restart eusam-backend
 ```bash
 cd frontend
 npm run build
-sudo cp -r dist/* /var/www/eusam/
+sudo cp -rf dist/* /var/www/eusam/
 sudo systemctl reload nginx
+
+# IMPORTANT: Users must clear browser cache after deployment
+# Press Ctrl+Shift+R (Windows/Linux) or Cmd+Shift+R (Mac)
+# Or: DevTools (F12) → Application → Service Workers → Unregister → Clear site data
 ```
 
 ### Verify
