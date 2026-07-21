@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/SEO';
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
 import { ExploreCoursesModal } from '@/components/ExploreCoursesModal';
+import BundlesSection from '@/components/BundlesSection';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -679,6 +680,11 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          BUNDLES SECTION
+      ══════════════════════════════════════════════════════════ */}
+      <BundlesSection />
 
       {/* ══════════════════════════════════════════════════════════
           CATEGORIES — Enhanced with animations
