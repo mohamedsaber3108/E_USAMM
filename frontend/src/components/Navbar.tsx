@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, GraduationCap, Compass, Package } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 
@@ -55,7 +55,7 @@ export function Navbar() {
   const publicLinks = [
     { to: '/', label: t('nav.home'), show: true, icon: Home },
     { to: '/about', label: t('nav.about'), show: true, icon: Info },
-    { to: '/courses', label: t('nav.categories'), show: true, icon: Layers },
+    { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
     { to: '/faq', label: t('nav.faq'), show: true, icon: HelpCircle },
     { to: '/contact', label: t('nav.contact'), show: true, icon: Mail },
@@ -64,7 +64,7 @@ export function Navbar() {
   const authenticatedLinks = [
     { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: LayoutDashboard },
     { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: BookOpen },
-    { to: '/courses', label: t('nav.courses'), show: true, icon: GraduationCap },
+    { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
     { to: '/ai-coach', label: t('nav.masar'), show: true, icon: Compass },
   ];

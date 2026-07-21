@@ -255,6 +255,13 @@ export default function CourseCatalog() {
   const difficulty = searchParams.get('difficulty') || '';
   const categoryId = searchParams.get('category') || '';
 
+  // Redirect to categories if no category is selected - courses must be accessed through categories
+  useEffect(() => {
+    if (!categoryId && !search && !difficulty) {
+      navigate('/categories', { replace: true });
+    }
+  }, [categoryId, search, difficulty, navigate]);
+
   // Masar guide banner state
   const [showMasarBanner, setShowMasarBanner] = useState(false);
 
@@ -438,7 +445,7 @@ export default function CourseCatalog() {
               <p className="text-sm text-muted-foreground" dir={isAr ? 'rtl' : 'ltr'}>{t('courses.noResultsHint')}</p>
             </motion.div>
           ) : (
-            // Always show flat grid - courses "belong inside" their category
+            // Flat grid of courses for selected category
             <motion.div
               variants={container}
               initial="hidden"
