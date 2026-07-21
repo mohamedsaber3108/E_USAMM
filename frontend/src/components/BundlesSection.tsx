@@ -33,7 +33,7 @@ export default function BundlesSection() {
 
   const fetchBundles = async () => {
     try {
-      const response = await client.get('/api/v1/bundles/landing/');
+      const response = await client.get('/bundles/landing/');
       setBundles(response.data.results || []);
     } catch (error) {
       console.error('Failed to fetch bundles:', error);
