@@ -37,29 +37,18 @@ export default function BundlesSection() {
   const fetchBundles = async () => {
     try {
       setHasAttemptedFetch(true);
-      console.log('[BundlesSection] Fetching bundles from API...');
       const response = await client.get('bundles/landing/');
-      console.log('[BundlesSection] API Response:', response.data);
       const bundlesData = response.data.results || response.data || [];
-      console.log('[BundlesSection] Bundles count:', bundlesData.length);
       setBundles(bundlesData);
     } catch (error) {
-      console.error('[BundlesSection] Failed to fetch bundles:', error);
+      console.error('Failed to fetch bundles:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  console.log('[BundlesSection] Render - loading:', loading, 'bundles.length:', bundles.length, 'hasAttemptedFetch:', hasAttemptedFetch);
-
-  if (loading) {
-    console.log('[BundlesSection] Still loading...');
-    return null;
-  }
-
-  if (bundles.length === 0) {
-    console.log('[BundlesSection] No bundles available');
-    return null; // Don't show section if no bundles
+  if (loading || bundles.length === 0) {
+    return null; // Don't show section if loading or no bundles
   }
 
   return (
