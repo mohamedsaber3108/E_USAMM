@@ -15,6 +15,7 @@ from .views import (
     course_json_ld,
 )
 from .views_bundle import (
+    LandingBundlesView,
     BundleListView,
     BundleDetailView,
     BundleEnrollView,
@@ -42,6 +43,7 @@ urlpatterns = [
         name="card-action",
     ),
     path("enrollments/my-courses/", MyEnrollmentsView.as_view(), name="my-enrollments"),
+    path("bundles/landing/", LandingBundlesView.as_view(), name="landing-bundles"),
     path("bundles/", BundleListView.as_view(), name="bundle-list"),
     path("bundles/my-bundles/", MyBundlesView.as_view(), name="my-bundles"),
     path("bundles/<int:pk>/", BundleDetailView.as_view(), name="bundle-detail"),

@@ -1001,10 +1001,12 @@ class CourseBundleAdmin(ModelAdmin):
         "course_count",
         "skill_level",
         "is_active",
+        "is_official",
+        "show_on_landing",
         "price_display",
         "enrolled_at",
     ]
-    list_filter = ["is_active", "skill_level", "pricing_type", "created_at"]
+    list_filter = ["is_active", "is_official", "show_on_landing", "skill_level", "pricing_type", "created_at"]
     search_fields = ["title", "title_ar", "user__email", "user__first_name", "user__last_name"]
     readonly_fields = ["enrolled_at", "created_at", "updated_at", "ai_conversation_context"]
     filter_horizontal = ["courses"]
@@ -1020,6 +1022,8 @@ class CourseBundleAdmin(ModelAdmin):
                     "description_ar",
                     "user",
                     "is_active",
+                    "is_official",
+                    "show_on_landing",
                 ]
             },
         ),

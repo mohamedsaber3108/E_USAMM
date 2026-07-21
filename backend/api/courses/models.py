@@ -1406,6 +1406,14 @@ class CourseBundle(TimeStampedModel):
         default=True,
         help_text="Whether this bundle is still relevant to the user"
     )
+    is_official = models.BooleanField(
+        default=False,
+        help_text="Official bundle visible to everyone (not user-specific)"
+    )
+    show_on_landing = models.BooleanField(
+        default=False,
+        help_text="Display this bundle on the landing page"
+    )
     enrolled_at = models.DateTimeField(
         auto_now_add=True,
         help_text="When the bundle was added to user's learning"

@@ -9,6 +9,22 @@ from .models import CourseBundle, CourseRequest
 from .serializers_bundle import CourseBundleSerializer
 
 
+class LandingBundlesView(generics.ListAPIView):
+    """
+    GET /courses/bundles/landing/
+    List bundles marked for landing page display (public access)
+    """
+    serializer_class = CourseBundleSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        return CourseBundle.objects.filter(
+            is_official=True,
+            is_active=True,
+            show_on_landing=True
+        ).prefetch_related('courses').order_by('-created_at')[:6]  # Limit to 6 bundles
+
+
 class BundleListView(generics.ListAPIView):
     """
     GET /courses/bundles/
