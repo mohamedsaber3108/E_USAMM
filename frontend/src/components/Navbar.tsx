@@ -56,6 +56,7 @@ export function Navbar() {
     { to: '/', label: t('nav.home'), show: true, icon: Home },
     { to: '/about', label: t('nav.about'), show: true, icon: Info },
     { to: '/courses', label: t('nav.categories'), show: true, icon: Layers },
+    { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
     { to: '/faq', label: t('nav.faq'), show: true, icon: HelpCircle },
     { to: '/contact', label: t('nav.contact'), show: true, icon: Mail },
   ];
