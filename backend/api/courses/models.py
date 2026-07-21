@@ -1429,7 +1429,9 @@ class CourseBundle(TimeStampedModel):
         ]
 
     def __str__(self):
-        return f"{self.title} for {self.user.get_full_name()}"
+        if self.user:
+            return f"{self.title} for {self.user.get_full_name()}"
+        return self.title
 
     def enroll_user_in_courses(self):
         """Create enrollments for all courses in the bundle"""
