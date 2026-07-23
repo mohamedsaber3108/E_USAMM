@@ -7,9 +7,11 @@ import CommunicationInterface from '../components/simulation/CommunicationInterf
 import WorkspaceInterface from '../components/simulation/WorkspaceInterface';
 import AnalysisInterface from '../components/simulation/AnalysisInterface';
 import PrioritizationInterface from '../components/simulation/PrioritizationInterface';
-import { Clock, CheckCircle, TrendingUp, ArrowRight, Award } from 'lucide-react';
+import { Clock, CheckCircle, TrendingUp, ArrowRight, Award, Map } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { AnimatePresence } from 'framer-motion';
+import CareerMapPanel from '../components/simulation/CareerMapPanel';
 
 export const DynamicSimulationPlayer = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -22,6 +24,7 @@ export const DynamicSimulationPlayer = () => {
   const [feedback, setFeedback] = useState<any>(null);
   const [showDebrief, setShowDebrief] = useState(false);
   const [debrief, setDebrief] = useState<any>(null);
+  const [showCareerMap, setShowCareerMap] = useState(false);
 
   useEffect(() => {
     if (sessionId) {
@@ -409,16 +412,50 @@ export const DynamicSimulationPlayer = () => {
     );
   }
 
+  // Prepare Career Map data
+  const careerMapData = session ? {
+    currentWeek: session.world_state.simulation_week || 1,
+    totalWeeks: 12, // TODO: get from template
+    score: session.score || 0,
+    seniority: 'mid', // TODO: track in session
+    milestones: [], // TODO: extract from world events
+    projects: [], // TODO: extract from active_projects
+    stakeholders: session.world_state.stakeholders || []
+  } : null;
+
   // No active tasks - show advance button
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
-      <div className="text-center">
-        <div className="text-6xl mb-4">✅</div>
-        <h1 className="text-3xl font-bold mb-4">All Tasks Complete!</h1>
-        <p className="text-gray-400 mb-8">Ready to advance to the next period</p>
-        <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+    <>
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">✅</div>
+          <h1 className="text-3xl font-bold mb-4">All Tasks Complete!</h1>
+          <p className="text-gray-400 mb-8">Ready to advance to the next period</p>
+          <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+        </div>
       </div>
-    </div>
+
+      {/* Career Map Toggle Button */}
+      {session && !showDebrief && !feedback && (
+        <button
+          onClick={() => setShowCareerMap(true)}
+          className="fixed bottom-6 left-6 p-4 bg-purple-600 hover:bg-purple-700 rounded-full shadow-lg transition-all hover:scale-110 z-40"
+          title="View Career Map"
+        >
+          <Map className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Career Map Panel */}
+      <AnimatePresence>
+        {showCareerMap && careerMapData && (
+          <CareerMapPanel
+            {...careerMapData}
+            onClose={() => setShowCareerMap(false)}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
