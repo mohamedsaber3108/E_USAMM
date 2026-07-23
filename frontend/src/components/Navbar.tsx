@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 
@@ -51,12 +51,20 @@ export function Navbar() {
     navigate('/');
   };
 
+  const handleNavClick = (e: React.MouseEvent, link: { to: string; requiresAuth?: boolean }) => {
+    if (link.requiresAuth && !isAuthenticated) {
+      e.preventDefault();
+      navigate(`/login?redirect=${link.to}`);
+    }
+  };
+
   // Navigation links based on authentication state
   const publicLinks = [
     { to: '/', label: t('nav.home'), show: true, icon: Home },
     { to: '/about', label: t('nav.about'), show: true, icon: Info },
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
+    { to: '/simulations', label: t('nav.simulations'), show: true, icon: Gamepad2, requiresAuth: true },
     { to: '/faq', label: t('nav.faq'), show: true, icon: HelpCircle },
     { to: '/contact', label: t('nav.contact'), show: true, icon: Mail },
   ];
@@ -64,6 +72,7 @@ export function Navbar() {
   const authenticatedLinks = [
     { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: LayoutDashboard },
     { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: BookOpen },
+    { to: '/simulations', label: t('nav.simulations'), show: true, icon: Gamepad2 },
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
     { to: '/ai-coach', label: t('nav.masar'), show: true, icon: Compass },
@@ -113,6 +122,7 @@ export function Navbar() {
               <Link
                 to={link.to}
                 role="menuitem"
+                onClick={(e) => handleNavClick(e, link)}
                 className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 flex items-center gap-1.5 ${
                   isActive(link.to)
                     ? 'text-primary'
@@ -272,7 +282,10 @@ export function Navbar() {
                         ? 'text-primary bg-primary/[0.08]'
                         : 'text-foreground hover:text-primary hover:bg-accent/40'
                     }`}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={(e) => {
+                      handleNavClick(e, link);
+                      setMenuOpen(false);
+                    }}
                   >
                     {link.icon && (
                       link.to === '/ai-coach' ? (
