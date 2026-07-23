@@ -17,6 +17,7 @@ export interface SimulationTemplate {
   is_featured: boolean;
   completion_count: number;
   average_score: number;
+  simulation_mode?: 'guided' | 'dynamic';
 }
 
 export interface SimulationSession {

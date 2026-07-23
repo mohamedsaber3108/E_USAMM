@@ -331,7 +331,7 @@ class AIContextService:
     def get_coach_context(user_id: int) -> Dict:
         """
         Build comprehensive context for Masar AI Learning Coach.
-        Includes: full course catalog, user progress, learning paths, enrollments.
+        Includes: full course catalog, user progress, learning paths, enrollments, simulations.
         Cached for 5 minutes.
         """
         cache_key = f"ai_ctx:coach:{user_id}"
@@ -343,6 +343,7 @@ class AIContextService:
             "course_catalog": AIContextService._get_full_course_catalog(),
             "user_progress": AIContextService._get_user_progress_summary(user_id),
             "learning_paths": AIContextService._get_user_learning_paths(user_id),
+            "simulations": AIContextService._get_simulation_context(user_id),
         }
 
         cache.set(cache_key, context, CACHE_TTL_COACH_CONTEXT)
@@ -489,6 +490,206 @@ class AIContextService:
             ]
         except Exception as e:
             logger.debug(f"AI Context: no learning paths for user {user_id}: {e}")
+            return []
+
+    # ------------------------------------------------------------------
+    # SIMULATION CONTEXT (For Masar AI Integration)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _get_simulation_context(user_id: int) -> Dict:
+        """
+        Get simulation context for Masar AI.
+        Includes: available simulations, user's simulation history, skill gaps identified.
+        """
+        try:
+            from api.simulations.models import SimulationTemplate, SimulationSession, SimulationResult
+
+            # Get available simulations (active and featured)
+            available_simulations = AIContextService._get_available_simulations()
+
+            # Get user's simulation history
+            user_simulations = AIContextService._get_user_simulation_history(user_id)
+
+            # Get skill gaps from simulation results
+            skill_gaps = AIContextService._get_simulation_skill_gaps(user_id)
+
+            return {
+                "available_simulations": available_simulations,
+                "user_simulations": user_simulations,
+                "skill_gaps": skill_gaps,
+            }
+        except Exception as e:
+            logger.debug(f"AI Context: simulation context not available for user {user_id}: {e}")
+            return {
+                "available_simulations": [],
+                "user_simulations": [],
+                "skill_gaps": [],
+            }
+
+    @staticmethod
+    def _get_available_simulations() -> List[Dict]:
+        """
+        Get all available simulations for recommendation.
+        Cached for 5 minutes.
+        """
+        cache_key = "ai_ctx:available_simulations"
+        cached = cache.get(cache_key)
+        if cached:
+            return cached
+
+        try:
+            from api.simulations.models import SimulationTemplate
+
+            simulations = SimulationTemplate.objects.filter(
+                is_active=True
+            ).select_related("domain", "category").only(
+                "id", "title", "title_ar", "slug", "description", "description_ar",
+                "difficulty", "experience_type", "domain__name", "category__name",
+                "estimated_minutes", "xp_reward", "is_featured", "is_capstone",
+            ).order_by("-is_featured", "difficulty")[:20]
+
+            result = [
+                {
+                    "id": s.id,
+                    "title": s.title,
+                    "title_ar": s.title_ar or "",
+                    "slug": s.slug,
+                    "description": s.description[:200] if s.description else "",
+                    "description_ar": s.description_ar[:200] if s.description_ar else "",
+                    "difficulty": s.difficulty,
+                    "experience_type": s.experience_type,
+                    "domain": s.domain.name if s.domain else "General",
+                    "category": s.category.name if s.category else "",
+                    "estimated_minutes": s.estimated_minutes,
+                    "xp_reward": s.xp_reward,
+                    "is_featured": s.is_featured,
+                    "is_capstone": s.is_capstone,
+                }
+                for s in simulations
+            ]
+
+            cache.set(cache_key, result, CACHE_TTL_COURSES)
+            logger.debug(f"AI Context: loaded {len(result)} available simulations")
+            return result
+        except Exception as e:
+            logger.debug(f"AI Context: could not load simulations: {e}")
+            return []
+
+    @staticmethod
+    def _get_user_simulation_history(user_id: int) -> List[Dict]:
+        """
+        Get user's simulation session history.
+        """
+        try:
+            from api.simulations.models import SimulationSession, SimulationResult
+
+            # Get completed sessions with results
+            sessions = SimulationSession.objects.filter(
+                user_id=user_id,
+                status="completed"
+            ).select_related("template").order_by("-completed_at")[:10]
+
+            result = []
+            for session in sessions:
+                try:
+                    sim_result = SimulationResult.objects.get(session=session)
+                    result.append({
+                        "template_id": session.template.id,
+                        "template_title": session.template.title,
+                        "template_slug": session.template.slug,
+                        "final_score": sim_result.final_score,
+                        "final_grade": sim_result.final_grade,
+                        "strengths": sim_result.strengths[:3] if sim_result.strengths else [],
+                        "weaknesses": sim_result.weaknesses[:3] if sim_result.weaknesses else [],
+                        "completed_at": session.completed_at.isoformat() if session.completed_at else None,
+                        "xp_awarded": sim_result.xp_awarded,
+                    })
+                except SimulationResult.DoesNotExist:
+                    continue
+
+            return result
+        except Exception as e:
+            logger.debug(f"AI Context: could not load user simulation history: {e}")
+            return []
+
+    @staticmethod
+    def _get_simulation_skill_gaps(user_id: int) -> List[Dict]:
+        """
+        Analyze simulation results to identify skill gaps.
+        Returns areas where user needs improvement based on simulation performance.
+        """
+        try:
+            from api.simulations.models import SimulationResult
+
+            # Get all user's simulation results
+            results = SimulationResult.objects.filter(
+                user_id=user_id
+            ).select_related("template", "template__domain").order_by("-completed_at")[:5]
+
+            gaps = []
+            for result in results:
+                # Only identify gaps for scores below 80%
+                if result.final_score < 80:
+                    # Extract weaknesses from AI analysis
+                    for weakness in (result.weaknesses or [])[:3]:
+                        gap = {
+                            "area": weakness,
+                            "source_simulation": result.template.title,
+                            "domain": result.template.domain.name if result.template.domain else "General",
+                            "score": result.final_score,
+                            "recommendation": None,  # Will be filled by AI
+                        }
+                        # Find matching course recommendation
+                        if result.recommendations:
+                            for rec in result.recommendations[:1]:
+                                gap["recommendation"] = rec
+                        gaps.append(gap)
+
+            return gaps[:5]  # Limit to top 5 gaps
+        except Exception as e:
+            logger.debug(f"AI Context: could not analyze skill gaps: {e}")
+            return []
+
+    @staticmethod
+    def get_simulations_for_course(course_id: int) -> List[Dict]:
+        """
+        Get simulations related to a specific course.
+        Used for post-course simulation recommendations.
+        """
+        try:
+            from api.simulations.models import SimulationTemplate
+            from api.courses.models import Course
+
+            course = Course.objects.get(id=course_id)
+
+            # Find simulations in the same domain/category
+            simulations = SimulationTemplate.objects.filter(
+                is_active=True,
+            ).filter(
+                models.Q(domain=course.domain) | models.Q(category=course.category)
+            ).only(
+                "id", "title", "title_ar", "slug", "difficulty",
+                "experience_type", "estimated_minutes", "xp_reward",
+            )[:5]
+
+            return [
+                {
+                    "id": s.id,
+                    "title": s.title,
+                    "title_ar": s.title_ar or "",
+                    "slug": s.slug,
+                    "difficulty": s.difficulty,
+                    "experience_type": s.experience_type,
+                    "estimated_minutes": s.estimated_minutes,
+                    "xp_reward": s.xp_reward,
+                    "domain_match": s.domain_id == course.domain_id if s.domain_id else False,
+                    "category_match": s.category_id == course.category_id if s.category_id else False,
+                }
+                for s in simulations
+            ]
+        except Exception as e:
+            logger.debug(f"AI Context: could not get simulations for course {course_id}: {e}")
             return []
 
     # ------------------------------------------------------------------

@@ -8,28 +8,24 @@ export interface StartDynamicSimulationRequest {
   language?: 'en' | 'ar';
 }
 
+export interface SimulationTask {
+  id: number;
+  title: string;
+  description: string;
+  input_type: 'decision' | 'allocation' | 'creation' | 'analysis' | 'communication' | 'prioritization';
+  options?: any[];
+  constraints: any;
+  context: any;
+  status: 'active' | 'completed' | 'skipped';
+}
+
 export interface DynamicSimulationSession {
   id: number;
-  simulation_template: {
-    id: number;
-    title: string;
-    slug: string;
-    profession_profile: {
-      id: number;
-      name: string;
-      kpis: Array<{
-        id: string;
-        name: string;
-        unit: string;
-        good_value: number;
-      }>;
-    };
-  };
   world_state: {
     company_context: {
       name: string;
-      industry: string;
-      size: string;
+      industry?: string;
+      size?: string;
       [key: string]: any;
     };
     kpi_values: Record<string, number>;
@@ -44,18 +40,8 @@ export interface DynamicSimulationSession {
     simulation_week: number;
     [key: string]: any;
   };
-  current_tasks: Array<{
-    id: number;
-    title: string;
-    description: string;
-    input_type: 'decision' | 'allocation' | 'creation' | 'analysis' | 'communication' | 'prioritization';
-    options?: any[];
-    constraints: any;
-    context: any;
-    status: 'active' | 'completed' | 'skipped';
-  }>;
+  current_tasks: SimulationTask[];
   score: number;
-  status: 'in_progress' | 'completed';
 }
 
 export interface SubmitTaskRequest {
@@ -64,30 +50,20 @@ export interface SubmitTaskRequest {
 }
 
 export interface SubmitTaskResponse {
-  success: boolean;
   feedback: {
     score: number;
     positive_points: string[];
     improvement_areas: string[];
     consequences: string[];
   };
-  changes: {
-    kpi_changes: Record<string, number>;
-    stakeholder_reactions: Array<{
-      stakeholder_id: string;
-      mood_change: string;
-      reaction: string;
-    }>;
-  };
   remaining_tasks: number;
 }
 
 export interface AdvanceTimeResponse {
-  success: boolean;
   triggered_events: Array<{
     title: string;
     description: string;
-    impact: string;
+    impact?: string;
   }>;
   new_tasks: Array<{
     id: number;
@@ -98,7 +74,6 @@ export interface AdvanceTimeResponse {
 }
 
 export interface CompleteSimulationResponse {
-  success: boolean;
   debrief: {
     final_score: number;
     grade: 'A' | 'B' | 'C' | 'D' | 'F';
@@ -119,15 +94,45 @@ export interface CompleteSimulationResponse {
   world_state: any;
 }
 
+function normalizeSession(data: any): DynamicSimulationSession {
+  const worldState = data.world_state || {};
+
+  // Normalize company_context - API may return as object or string
+  let companyContext = worldState.company || worldState.company_context || {};
+  if (typeof companyContext === 'string') {
+    companyContext = { name: companyContext };
+  }
+  if (worldState.company_name && typeof companyContext === 'object') {
+    companyContext.name = companyContext.name || worldState.company_name;
+  }
+
+  // Normalize tasks - API uses 'tasks' or 'active_tasks'
+  const tasks = data.current_tasks || data.tasks || data.active_tasks || [];
+
+  return {
+    id: data.session_id || data.id,
+    world_state: {
+      company_context: companyContext,
+      kpi_values: worldState.kpis || worldState.kpi_values || {},
+      stakeholders: worldState.stakeholders || [],
+      simulation_day: worldState.day || worldState.simulation_day || 1,
+      simulation_week: worldState.week || worldState.simulation_week || 1,
+      ...worldState
+    },
+    current_tasks: tasks,
+    score: data.score || data.current_score || 0
+  };
+}
+
 class DynamicSimulationService {
   async startSimulation(request: StartDynamicSimulationRequest): Promise<DynamicSimulationSession> {
     const response = await axios.post(`${API_BASE}/simulations/dynamic/start/`, request);
-    return response.data;
+    return normalizeSession(response.data);
   }
 
   async getCurrentTasks(sessionId: number): Promise<DynamicSimulationSession> {
     const response = await axios.get(`${API_BASE}/simulations/dynamic/${sessionId}/current_tasks/`);
-    return response.data;
+    return normalizeSession(response.data);
   }
 
   async submitTask(sessionId: number, request: SubmitTaskRequest): Promise<SubmitTaskResponse> {

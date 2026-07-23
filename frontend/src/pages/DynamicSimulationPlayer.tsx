@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { dynamicSimulationService, DynamicSimulationSession } from '../services/dynamicSimulationService';
 import DashboardInterface from '../components/simulation/DashboardInterface';
 import CommunicationInterface from '../components/simulation/CommunicationInterface';
@@ -278,22 +278,24 @@ export const DynamicSimulationPlayer = () => {
   }
 
   // Group tasks by input_type
-  const tasksByType = session.current_tasks.reduce((acc, task) => {
+  const tasks = session.current_tasks || [];
+  const tasksByType = tasks.reduce((acc, task) => {
     if (!acc[task.input_type]) acc[task.input_type] = [];
     acc[task.input_type].push(task);
     return acc;
-  }, {} as Record<string, typeof session.current_tasks>);
+  }, {} as Record<string, typeof tasks>);
 
-  const allTasksComplete = session.current_tasks.every(t => t.status === 'completed');
+  const allTasksComplete = tasks.length > 0 && tasks.every(t => t.status === 'completed');
 
   // Render appropriate interface based on task types
   if (tasksByType.allocation || tasksByType.decision) {
-    const kpiDefinitions = session.simulation_template.profession_profile.kpis.map(kpi => ({
-      id: kpi.id,
-      name: kpi.name,
-      value: session.world_state.kpi_values[kpi.id] || 0,
-      unit: kpi.unit,
-      good: kpi.good_value
+    // Derive KPI definitions from world_state.kpi_values
+    const kpiDefinitions = Object.entries(session.world_state.kpi_values || {}).map(([id, value]) => ({
+      id,
+      name: id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+      value: typeof value === 'number' ? value : 0,
+      unit: id === 'roas' ? 'x' : id === 'cac' ? '$' : '%',
+      good: typeof value === 'number' ? value * 1.1 : 80
     }));
 
     return (
