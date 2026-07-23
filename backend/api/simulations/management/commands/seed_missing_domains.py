@@ -33,7 +33,6 @@ class Command(BaseCommand):
                 defaults={
                     'name': data['name'],
                     'description': data.get('description', ''),
-                    'is_active': True,
                 }
             )
 
