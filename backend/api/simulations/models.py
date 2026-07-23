@@ -251,7 +251,7 @@ class SimulationPhase(models.Model):
         SimulationTemplate,
         on_delete=models.CASCADE,
         related_name='phases')
-    phase_id = models.CharField(max_length=20, db_index=True)
+    phase_id = models.CharField(max_length=50, db_index=True)
 
     # Content
     title = models.CharField(max_length=255)
