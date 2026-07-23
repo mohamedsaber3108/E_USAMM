@@ -685,6 +685,64 @@ Respond ONLY with valid JSON array."""
             print(f"Failed to parse task generation: {e}")
             return []
 
+    def generate_task_hint(
+        self,
+        task: 'SimulationTask',
+        world: 'SimulationWorld',
+        profession_profile: 'ProfessionProfile',
+        hint_level: int = 1,
+        language: str = 'en'
+    ) -> str:
+        """
+        Generate a hint for a dynamic simulation task.
+
+        Args:
+            hint_level: 1=subtle (question), 2=moderate (concept), 3=direct (approach)
+
+        Returns:
+            Hint text (1-2 sentences)
+        """
+        # Get AI config for coach prompt
+        ai_config = SimulationAIConfig.objects.filter(
+            domain=profession_profile.domain.slug.replace('-', '_')
+        ).first()
+
+        if not ai_config:
+            return "Consider the task requirements and constraints carefully. What would a senior professional prioritize?"
+
+        hint_level_map = {
+            1: "subtle (ask a guiding question)",
+            2: "moderate (point toward a concept or framework)",
+            3: "direct (suggest a specific approach)"
+        }
+
+        system_prompt = ai_config.coach_prompt + f"\n\nLanguage: {language.upper()}"
+
+        user_message = f"""
+Task: {task.title}
+Description: {task.description}
+Input Type: {task.input_type}
+Constraints: {json.dumps(task.constraints, indent=2)}
+Context: {json.dumps(task.context, indent=2)}
+
+Current Situation:
+- Company: {world.company_context.get('name', 'Unknown')}
+- Week: {world.simulation_week}
+- KPIs: {json.dumps(world.kpi_values, indent=2)}
+
+Provide a {hint_level_map.get(hint_level, 'moderate')} hint (1-2 sentences).
+Do NOT give away the answer. Help them think about what a {profession_profile.domain.name} professional would consider.
+Language: {language.upper()}
+"""
+
+        return self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.6,
+            max_tokens=200
+        )
+
     def evaluate_task_response(
         self,
         task: 'SimulationTask',

@@ -320,6 +320,7 @@ export const DynamicSimulationPlayer = () => {
     return (
       <>
         <DashboardInterface
+          sessionId={session.id}
           kpis={session.world_state.kpi_values}
           kpiDefinitions={kpiDefinitions}
           tasks={[...(tasksByType.allocation || []), ...(tasksByType.decision || [])]}

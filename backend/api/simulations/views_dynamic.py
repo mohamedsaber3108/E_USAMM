@@ -463,6 +463,63 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             )
 
     @action(detail=True, methods=['post'])
+    def hint(self, request, pk=None):
+        """Request a hint for the current task."""
+        session = get_object_or_404(
+            SimulationSession,
+            pk=pk,
+            user=request.user,
+            mode='dynamic'
+        )
+
+        task_id = request.data.get('task_id')
+        hint_level = request.data.get('hint_level', 1)  # 1=subtle, 2=moderate, 3=direct
+
+        if not task_id:
+            return Response(
+                {'error': 'task_id is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        task = get_object_or_404(
+            SimulationTask,
+            pk=task_id,
+            session=session,
+            status='active'
+        )
+
+        # Get AI service
+        ai_service = get_simulation_ai_service()
+        language = getattr(request.user, 'preferred_language', 'en') or 'en'
+
+        try:
+            # Generate hint for this task
+            world = session.world
+            hint = ai_service.generate_task_hint(
+                task=task,
+                world=world,
+                profession_profile=session.template.profession_profile,
+                hint_level=hint_level,
+                language=language
+            )
+
+            # Track hint usage
+            session.hints_used += 1
+            session.save()
+
+            return Response({
+                'hint': hint,
+                'hint_level': hint_level,
+                'hints_used': session.hints_used
+            })
+
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to generate hint: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=True, methods=['post'])
     def complete(self, request, pk=None):
         """End simulation and generate comprehensive debrief."""
         session = get_object_or_404(

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import HintButton from './HintButton';
 
 interface KPI {
   id: string;
@@ -30,6 +31,7 @@ interface DashboardTask {
 }
 
 interface DashboardInterfaceProps {
+  sessionId: number;
   kpis: Record<string, number>;
   kpiDefinitions: KPI[];
   tasks: DashboardTask[];
@@ -67,6 +69,7 @@ function generateFallbackOptions(task: DashboardTask) {
 }
 
 export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
+  sessionId,
   kpis,
   kpiDefinitions,
   tasks,
@@ -281,12 +284,15 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
                         ${Object.values(allocations).reduce((sum, val) => sum + val, 0).toLocaleString()}
                       </span>
                     </div>
-                    <button
-                      onClick={handleSubmitAllocation}
-                      className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition"
-                    >
-                      Submit Allocation
-                    </button>
+                    <div className="flex gap-3">
+                      <HintButton sessionId={sessionId} taskId={activeTask.id} />
+                      <button
+                        onClick={handleSubmitAllocation}
+                        className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition"
+                      >
+                        Submit Allocation
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -308,13 +314,16 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
                     </button>
                   ))}
 
-                  <button
-                    onClick={handleSubmitDecision}
-                    disabled={!selectedOption}
-                    className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition"
-                  >
-                    Submit Decision
-                  </button>
+                  <div className="flex gap-3">
+                    <HintButton sessionId={sessionId} taskId={activeTask.id} />
+                    <button
+                      onClick={handleSubmitDecision}
+                      disabled={!selectedOption}
+                      className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition"
+                    >
+                      Submit Decision
+                    </button>
+                  </div>
                 </div>
               )}
             </>
