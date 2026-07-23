@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { simulationService, SimulationTemplate } from '../services/simulationService';
-import { Play, Clock, Trophy, TrendingUp } from 'lucide-react';
+import { dynamicSimulationService } from '../services/dynamicSimulationService';
+import { Play, Clock, Trophy, TrendingUp, Zap } from 'lucide-react';
 import api from '../api/client';
 
 interface Domain {
@@ -20,6 +21,7 @@ const Simulations = () => {
     domain?: string;
     difficulty?: string;
     type?: string;
+    mode?: 'guided' | 'dynamic';
   }>({});
 
   useEffect(() => {
@@ -44,8 +46,24 @@ const Simulations = () => {
     fetchTemplates();
   }, [filter]);
 
-  const handleStartSimulation = (slug: string) => {
-    navigate(`/simulations/play/${slug}`);
+  const handleStartSimulation = async (template: SimulationTemplate) => {
+    if (template.simulation_mode === 'dynamic') {
+      // Start dynamic simulation
+      try {
+        const session = await dynamicSimulationService.startSimulation({
+          template_slug: template.slug,
+          seniority_level: 'mid', // Default to mid-level
+          language: 'en'
+        });
+        navigate(`/simulations/dynamic/${session.id}`);
+      } catch (error) {
+        console.error('Failed to start dynamic simulation:', error);
+        alert('Failed to start simulation. Please try again.');
+      }
+    } else {
+      // Start guided simulation (existing flow)
+      navigate(`/simulations/play/${template.slug}`);
+    }
   };
 
   const difficultyColors: Record<string, string> = {
@@ -115,6 +133,18 @@ const Simulations = () => {
             <option value="incident">Incident Response</option>
             <option value="conversation">Negotiation</option>
           </select>
+
+          <select
+            value={filter.mode || ''}
+            onChange={(e) =>
+              setFilter({ ...filter, mode: e.target.value as 'guided' | 'dynamic' | undefined })
+            }
+            className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+          >
+            <option value="">All Modes</option>
+            <option value="guided">Guided (Story-Based)</option>
+            <option value="dynamic">Dynamic (AI-Powered)</option>
+          </select>
         </div>
 
         {/* Loading State */}
@@ -139,7 +169,11 @@ const Simulations = () => {
                 className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-shadow"
               >
                 {/* Thumbnail */}
-                <div className="relative h-48 bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                <div className={`relative h-48 flex items-center justify-center ${
+                  template.simulation_mode === 'dynamic'
+                    ? 'bg-gradient-to-br from-purple-600 to-pink-600'
+                    : 'bg-gradient-to-br from-blue-600 to-purple-600'
+                }`}>
                   {template.thumbnail ? (
                     <img
                       src={template.thumbnail}
@@ -147,7 +181,17 @@ const Simulations = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="text-white text-6xl opacity-50">🎯</div>
+                    <div className="text-white text-6xl opacity-50">
+                      {template.simulation_mode === 'dynamic' ? '⚡' : '🎯'}
+                    </div>
+                  )}
+
+                  {/* Mode Badge */}
+                  {template.simulation_mode === 'dynamic' && (
+                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-purple-500/90 text-white border border-purple-300/50 text-xs font-semibold uppercase flex items-center gap-1">
+                      <Zap className="w-3 h-3" />
+                      AI-Powered
+                    </div>
                   )}
 
                   {/* Difficulty Badge */}
@@ -198,11 +242,15 @@ const Simulations = () => {
 
                   {/* Start Button */}
                   <button
-                    onClick={() => handleStartSimulation(template.slug)}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition"
+                    onClick={() => handleStartSimulation(template)}
+                    className={`w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition ${
+                      template.simulation_mode === 'dynamic'
+                        ? 'bg-purple-600 hover:bg-purple-700'
+                        : 'bg-blue-600 hover:bg-blue-700'
+                    }`}
                   >
                     <Play className="w-5 h-5" />
-                    Start Simulation
+                    {template.simulation_mode === 'dynamic' ? 'Start Dynamic Sim' : 'Start Simulation'}
                   </button>
                 </div>
               </motion.div>

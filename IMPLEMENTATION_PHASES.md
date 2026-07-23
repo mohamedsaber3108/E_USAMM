@@ -1,709 +1,439 @@
-# E-USAM Platform - Complete Implementation Phases
+# Digital Simulation Engine — Final Implementation Plan
 
-This document outlines all implementation phases for the final platform revision. Each phase includes specific tasks, files to modify, and testing requirements.
-
----
-
-## Phase 1: Platform Character Enhancement ✅
-
-### Objective
-Create a fully interactive, animated character that serves as the platform mascot (completely separate from Masar AI).
-
-### Tasks Completed
-- [x] Enhanced landing page FAQ scenarios with 3 comprehensive sets
-- [x] Added FAQ navigation (Previous/Next buttons with dot indicators)
-- [x] Expanded FAQ content covering:
-  - Platform introduction and features
-  - Gamification system details
-  - AI coach capabilities
-  - Certificate system
-  - Getting started guide
-- [x] Character already has celebration triggers for:
-  - Course completion with confetti
-  - Lesson completion
-  - Achievement unlocks
-  - Streak milestones
-  - Level ups
-  - Certificate earning
-
-### Files Modified
-- `frontend/src/components/PlatformCharacter.tsx`
-
-### Status
-✅ **COMPLETE** - Character has predefined FAQs, navigation, and celebration triggers
+## Status: APPROVED FOR IMPLEMENTATION
 
 ---
 
-## Phase 2: Character Celebration Triggers
-
-### Objective
-Ensure character appears automatically during important moments with appropriate celebrations.
-
-### Tasks
-- [ ] Verify CoursePlayer triggers `triggerCourseCompleted()` on completion
-- [ ] Verify lesson completion triggers `triggerLessonCompleted()`
-- [ ] Connect achievement system to `triggerAchievementEarned()`
-- [ ] Connect streak system to `triggerStreakMilestone()`
-- [ ] Connect XP system to `triggerLevelUp()`
-- [ ] Connect certificate generation to `triggerCertificateEarned()`
-
-### Files to Check/Modify
-- `frontend/src/pages/CoursePlayer.tsx` - Add completion trigger
-- `frontend/src/components/LevelProgress.tsx` - Add level up trigger
-- `frontend/src/components/StreakWidget.tsx` - Add streak trigger
-- `frontend/src/pages/Certificates.tsx` - Add certificate trigger
-
-### Testing
-```javascript
-// Test in browser console:
-window.dispatchEvent(new CustomEvent('platform:character', {
-  detail: { type: 'course_completed', data: { title: 'Test Course' } }
-}));
-
-window.dispatchEvent(new CustomEvent('platform:character', {
-  detail: { type: 'level_up', data: { level: 5 } }
-}));
-```
+## What Already Works (DO NOT TOUCH)
+- SimulationTemplate, SimulationPhase, SimulationSession, SimulationResult models
+- SimulationAIService (DeepSeek v3.2 via Bedrock)
+- Frontend SimulationPlayer + XState machine + NarrativeInterface
+- Gamification integration (XP on simulation completion)
+- "The TaskFlow Crisis" guided simulation (LIVE on production)
+- All 16 Django apps, course system, Masar, career paths, certificates
 
 ---
 
-## Phase 3: Masar AI Discovery Flow Enhancement
+## Phase 1: Foundation — New Models + Integration Hooks
 
-### Objective
-Ensure Masar AI conducts professional discovery before recommendations.
+**Goal:** Add the database layer for dynamic simulations and connect simulations to the rest of the platform.
 
-### Current State
-✅ Already implemented in `backend/services/ai_service.py`
+### 1.1 New Models (backend/api/simulations/models.py)
 
-### Tasks
-- [ ] Review current system prompt in `ai_service.py`
-- [ ] Verify discovery questions cover:
-  - Experience level (4-tier: Beginner, Some basics, Intermediate, Advanced)
-  - Learning goals (Career change, skill improvement, project, exploration)
-  - Time commitment (1-2, 3-5, 6-10, 10+ hours/week)
-  - Field of interest
-- [ ] Ensure roadmap generation is based on collected information
-- [ ] Test conversation flow end-to-end
+```python
+class ProfessionProfile(models.Model):
+    """What a profession covers — AI generates scenarios from this."""
+    domain = models.OneToOneField('courses.Domain', on_delete=models.CASCADE, related_name='profession_profile')
+    responsibilities = models.JSONField(default=list)    # ["strategy", "budget", "analytics", ...]
+    kpis = models.JSONField(default=list)                # [{"id": "roas", "name": "ROAS", "unit": "x", "good": 3.0}]
+    tools = models.JSONField(default=list)               # ["google_ads", "meta_ads", ...]
+    market_dynamics = models.JSONField(default=list)     # ["competitor_actions", "trends", ...]
+    seniority_levels = models.JSONField(default=list)    # [{"level": "junior", "focus": [...], "weeks": 4}]
+    company_templates = models.JSONField(default=list)   # [{"name": "TechCorp", "size": "50", "industry": "SaaS"}]
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
-### Files to Review/Modify
-- `backend/services/ai_service.py`
+class SimulationWorld(models.Model):
+    """Evolving state of a dynamic simulation environment."""
+    session = models.OneToOneField(SimulationSession, on_delete=models.CASCADE, related_name='world')
+    company_context = models.JSONField(default=dict)     # Name, size, industry, situation
+    market_state = models.JSONField(default=dict)        # Competitors, trends, season
+    stakeholders = models.JSONField(default=list)        # [{name, role, mood, trust_level}]
+    active_projects = models.JSONField(default=list)     # [{id, name, status, metrics}]
+    kpi_values = models.JSONField(default=dict)          # {"roas": 2.1, "cac": 45, ...}
+    simulation_day = models.IntegerField(default=1)
+    simulation_week = models.IntegerField(default=1)
+    upcoming_events = models.JSONField(default=list)     # AI-scheduled future events
+    world_log = models.JSONField(default=list)           # History of events and changes
+    updated_at = models.DateTimeField(auto_now=True)
 
-### Testing
-1. Open AI Coach page
-2. Start new conversation
-3. Verify Masar asks all discovery questions before recommendations
-4. Verify roadmap is personalized
-
----
-
-## Phase 4: Masar AI Course Recommendations
-
-### Objective
-Verify Masar only recommends existing courses and creates requests for missing ones.
-
-### Tasks
-- [ ] Review `ai_service.py` course validation logic
-- [ ] Ensure course recommendations check against actual database
-- [ ] Verify CourseRequest is created when suitable courses don't exist
-- [ ] Verify admin receives course requests in Dashboard
-- [ ] Test bundle creation when 2+ courses recommended
-- [ ] Test auto-enrollment in created bundles
-
-### Files to Review/Modify
-- `backend/services/ai_service.py`
-- `backend/api/courses/views.py` (CourseRequest handling)
-- `backend/api/courses/models.py` (CourseRequest model)
-
-### Testing
-1. Ask Masar for a course that exists → should recommend it
-2. Ask Masar for a course that doesn't exist → should create CourseRequest
-3. Ask Masar for multiple related courses → should create Bundle
-4. Check admin dashboard for CourseRequest entries
-
----
-
-## Phase 5: Bundle Visibility Across Platform
-
-### Objective
-Ensure bundles display correctly in Dashboard, My Learning, and Profile.
-
-### Current State
-✅ Bundles already show in My Learning page
-
-### Tasks
-- [ ] Verify bundles in `MyLearning.tsx` (already done)
-- [ ] Add bundles section to `Dashboard.tsx` (if it doesn't have one)
-- [ ] Add bundles to `Profile.tsx` (user's learning paths)
-- [ ] Verify bundle progress tracking works
-- [ ] Verify bundle course navigation works
-
-### Files to Check/Modify
-- `frontend/src/pages/MyLearning.tsx` ✅
-- `frontend/src/pages/Dashboard.tsx`
-- `frontend/src/pages/Profile.tsx`
-
-### Testing
-1. Create bundle via Masar AI
-2. Check Dashboard → bundles should appear
-3. Check My Learning → bundles should appear ✅
-4. Check Profile → bundles should appear
-5. Click on bundle courses → should navigate correctly
-
----
-
-## Phase 6: Landing Page Categories
-
-### Objective
-Show only course categories on landing page, not individual courses.
-
-### Tasks
-- [ ] Review `Landing.tsx` Categories section
-- [ ] Ensure only category cards are shown (not course cards)
-- [ ] Verify animated icon beside "Categories" title (already done)
-- [ ] Ensure clicking category navigates to filtered course catalog
-
-### Files to Modify
-- `frontend/src/pages/Landing.tsx`
-
-### Example Structure
-```tsx
-// Should show:
-<CategoryCard title="Programming" icon={Code} count={45} />
-<CategoryCard title="Data Science" icon={Database} count={32} />
-
-// Should NOT show:
-<CourseCard title="Python Basics" /> ❌
-```
-
-### Testing
-1. Visit landing page
-2. Verify Categories section shows only categories
-3. Click category → should go to `/courses?category=Programming`
-
----
-
-## Phase 7: Navbar Animated Icons
-
-### Objective
-Add meaningful animated icons beside all navigation items.
-
-### Tasks
-- [ ] Read `frontend/src/components/Navbar.tsx`
-- [ ] Add icons to all nav items:
-  - Home → House/Home icon
-  - About → Info icon
-  - Courses/Categories → Grid/Layers icon
-  - Contact → Mail/MessageSquare icon
-  - FAQ → HelpCircle icon
-  - Masar AI → Compass/Brain/Sparkles icon (unique!)
-  - Dashboard → LayoutDashboard icon
-  - My Learning → BookOpen icon
-  - Profile → User icon
-- [ ] Add subtle hover animations to all icons
-- [ ] Use Lucide React icons
-- [ ] Ensure RTL support for icons
-
-### Files to Modify
-- `frontend/src/components/Navbar.tsx`
-
-### Animation Examples
-```tsx
-<motion.div
-  whileHover={{ scale: 1.1, rotate: 5 }}
-  transition={{ type: 'spring', stiffness: 300 }}
->
-  <Home className="w-4 h-4" />
-</motion.div>
-```
-
-### Testing
-1. Check all nav items have icons
-2. Hover over each → should animate
-3. Test in both English and Arabic
-4. Verify Masar AI has unique, recognizable icon
-
----
-
-## Phase 8: Automatic Certificate Display
-
-### Objective
-Show certificate automatically with celebration when user completes course.
-
-### Tasks
-- [ ] Find course completion logic in `CoursePlayer.tsx`
-- [ ] On completion:
-  1. Trigger platform character celebration
-  2. Show confetti animation
-  3. Display certificate modal automatically
-  4. Offer View/Download/Share actions
-- [ ] Use existing certificate generation API
-- [ ] Add certificate modal component if needed
-
-### Files to Modify
-- `frontend/src/pages/CoursePlayer.tsx`
-- `frontend/src/pages/Certificates.tsx` (or create certificate modal)
-- `frontend/src/components/PlatformCharacter.tsx` (trigger)
-
-### Flow
-```
-User completes last lesson
-→ Update enrollment status to 'completed'
-→ Trigger platform character: triggerCourseCompleted(courseTitle)
-→ Show confetti (in PlatformCharacter)
-→ Show certificate modal
-→ Display: [View Certificate] [Download PDF] [Share on LinkedIn]
-```
-
-### Testing
-1. Complete all lessons in a test course
-2. Verify character appears with celebration
-3. Verify confetti shows
-4. Verify certificate modal appears automatically
-5. Test View/Download/Share buttons
-
----
-
-## Phase 9: Masar AI Coach Page Polish
-
-### Objective
-Enhance visual richness with animations and effects.
-
-### Current State
-✅ Already has floating orbs and particle animations
-
-### Tasks
-- [ ] Review `AICoach.tsx` current animations
-- [ ] Enhance empty state with:
-  - Animated Masar icon with glow
-  - Floating particles
-  - Staggered question button animations
-- [ ] Add premium loading states
-- [ ] Add message typing animation
-- [ ] Ensure smooth scroll behavior
-- [ ] Add glassmorphism effects to chat bubbles
-
-### Files to Modify
-- `frontend/src/pages/AICoach.tsx`
-
-### Animation Ideas
-```tsx
-// Glowing icon
-<motion.div
-  animate={{
-    boxShadow: [
-      '0 0 20px rgba(20, 184, 166, 0.5)',
-      '0 0 40px rgba(20, 184, 166, 0.8)',
-      '0 0 20px rgba(20, 184, 166, 0.5)',
+class SimulationTask(models.Model):
+    """A specific professional task within a dynamic simulation."""
+    INPUT_TYPES = [
+        ('decision', 'Make a Decision'),
+        ('allocation', 'Allocate Resources/Budget'),
+        ('creation', 'Create Content/Strategy/Plan'),
+        ('analysis', 'Analyze Data & Report'),
+        ('communication', 'Stakeholder Communication'),
+        ('prioritization', 'Prioritize Competing Demands'),
     ]
-  }}
-  transition={{ duration: 2, repeat: Infinity }}
->
-  <MasarIcon />
-</motion.div>
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('active', 'Active'),
+        ('completed', 'Completed'),
+        ('expired', 'Expired'),
+    ]
+    
+    session = models.ForeignKey(SimulationSession, on_delete=models.CASCADE, related_name='tasks')
+    responsibility_area = models.CharField(max_length=50)
+    title = models.CharField(max_length=255)
+    title_ar = models.CharField(max_length=255, blank=True)
+    description = models.TextField()
+    description_ar = models.TextField(blank=True)
+    context = models.JSONField(default=dict)             # Additional context for the task
+    input_type = models.CharField(max_length=20, choices=INPUT_TYPES)
+    options = models.JSONField(default=list, blank=True) # For decision type
+    constraints = models.JSONField(default=dict)         # {deadline_day, budget_limit, ...}
+    learner_response = models.JSONField(null=True, blank=True)
+    ai_evaluation = models.JSONField(null=True, blank=True)
+    score = models.IntegerField(default=0)
+    max_score = models.IntegerField(default=20)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    order = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
 ```
 
-### Testing
-1. Visit `/ai-coach`
-2. Verify animated background effects
-3. Check empty state animations
-4. Send message → verify smooth animations
-5. Verify no performance issues
+### 1.2 Model Extensions (existing models)
 
----
+```python
+# SimulationSession — add mode field
+mode = models.CharField(max_length=10, choices=[('guided', 'Guided'), ('dynamic', 'Dynamic')], default='guided')
 
-## Phase 10: Chat Input Layout Fix
+# SimulationTemplate — add profession_profile link + mode
+simulation_mode = models.CharField(max_length=10, choices=[('guided', 'Guided'), ('dynamic', 'Dynamic')], default='guided')
+profession_profile = models.ForeignKey(ProfessionProfile, null=True, blank=True, on_delete=models.SET_NULL)
+duration_weeks = models.IntegerField(default=4)  # How long the dynamic simulation spans
 
-### Objective
-Fix overlap between chat input and bottom elements.
+# RoadmapMilestone — add simulation link
+simulation = models.ForeignKey('simulations.SimulationTemplate', null=True, blank=True, on_delete=models.SET_NULL)
+milestone_type = models.CharField(max_length=20, default='course', choices=[
+    ('course', 'Complete Course'), ('simulation', 'Complete Simulation'), ('both', 'Both')
+])
 
-### Current Issue
-Chat input may overlap with footer or navigation on some pages.
-
-### Tasks
-- [ ] Review `AICoach.tsx` layout structure
-- [ ] Verify chat input has proper `pb-safe` or padding
-- [ ] Ensure input doesn't overlap with SmartAssistant button
-- [ ] Test on mobile devices
-- [ ] Verify SmartAssistant is hidden on `/ai-coach` page ✅
-
-### Files to Modify
-- `frontend/src/pages/AICoach.tsx`
-- `frontend/src/components/SmartAssistant.tsx` ✅
-
-### Layout Structure
-```tsx
-<div className="flex flex-col h-full">
-  {/* Header */}
-  <div className="shrink-0">...</div>
-  
-  {/* Messages - scrollable */}
-  <div className="flex-1 overflow-y-auto">...</div>
-  
-  {/* Input - fixed at bottom with padding */}
-  <div className="shrink-0 pb-safe">
-    <textarea />
-  </div>
-</div>
+# Badge — extend criteria_type choices
+# Add: 'simulations_completed', 'simulation_grade_a', 'simulation_domains'
 ```
 
-### Testing
-1. Open AI Coach page
-2. Verify no overlap with floating buttons
-3. Test on desktop, tablet, mobile
-4. Send long messages → verify scroll works
-5. Check in both light and dark mode
+### 1.3 Migration + Seed Data
+
+- Create migration for all new models + field additions
+- Seed ProfessionProfile for: Marketing, Business, Product Management
+- Seed 10 simulation-specific badges
+- Add `simulation` FK values to relevant career milestones
 
 ---
 
-## Phase 11: Platform-Wide Polish
+## Phase 2: Dynamic Simulation AI Engine
 
-### Objective
-Review and improve animations, transitions, and micro-interactions across all pages.
+**Goal:** The AI can generate worlds, create tasks, evaluate responses, and evolve environments.
 
-### Tasks
+### 2.1 AI Service Extensions (backend/services/simulation_ai_service.py)
 
-#### Landing Page
-- [ ] Verify hero section animations
-- [ ] Check category card hover effects
-- [ ] Verify platform character integration
-- [ ] Test CTA button animations
-- [ ] Check testimonials/features section
+New methods on SimulationAIService:
 
-#### Dashboard
-- [ ] Verify stat cards have hover effects
-- [ ] Check quick actions animations
-- [ ] Verify chart animations (if any)
-- [ ] Test widget loading states
+```python
+def generate_world(self, template, profession_profile, user_level, language):
+    """Create initial world state for a dynamic simulation."""
+    # Returns: company_context, market_state, stakeholders, initial KPIs, first week events
 
-#### My Learning
-- [ ] Verify course card hover effects
-- [ ] Check progress bar animations
-- [ ] Verify bundle card animations ✅
-- [ ] Test empty state design
+def generate_tasks(self, world, profession_profile, session_state, language):
+    """Generate 1-3 professional tasks based on current world state."""
+    # Returns: list of task dicts with title, description, input_type, options, constraints
 
-#### Course Catalog
-- [ ] Verify filter animations
-- [ ] Check course card hover effects
-- [ ] Test search transitions
-- [ ] Verify pagination animations
+def evaluate_task_response(self, task, response, world, language):
+    """Evaluate a learner's task response."""
+    # Returns: score, feedback, consequence_narrative, world_changes, kpi_impacts
 
-#### Course Player
-- [ ] Check card flip animations
-- [ ] Verify progress updates
-- [ ] Test navigation transitions
-- [ ] Check completion animations
+def advance_world(self, world, completed_tasks, language):
+    """Evolve world state: time passes, events trigger, KPIs change."""
+    # Returns: updated world state, new events, market changes
 
-#### Profile
-- [ ] Verify tab transitions
-- [ ] Check achievement animations
-- [ ] Test badge hover effects
-- [ ] Verify certificate gallery
+def generate_comprehensive_debrief(self, session, world, all_tasks, language):
+    """Full post-simulation analysis."""
+    # Returns: strengths, weaknesses, what senior would do, alternative strategies, growth areas
+```
 
-### Global Improvements
-- [ ] Consistent loading spinners
-- [ ] Consistent empty states
-- [ ] Smooth page transitions
-- [ ] Hover effects on all interactive elements
-- [ ] Focus states for accessibility
-- [ ] Consistent button styles
-- [ ] Consistent form inputs
+### 2.2 Dynamic Session Views (backend/api/simulations/views.py)
 
-### Files to Review
-- All files in `frontend/src/pages/`
-- All files in `frontend/src/components/`
+New actions on SimulationSessionViewSet:
 
----
+```python
+@action(detail=False, methods=['post'])
+def start_dynamic(self, request):
+    """Start a dynamic simulation session."""
 
-## Phase 12: Code Quality & Performance Review
+@action(detail=True, methods=['get'])
+def current_tasks(self, request, pk=None):
+    """Get active tasks for current simulation turn."""
 
-### Objective
-Ensure code quality, accessibility, and optimal performance.
+@action(detail=True, methods=['post'])
+def submit_task(self, request, pk=None):
+    """Submit response to a specific task."""
 
-### Tasks
+@action(detail=True, methods=['post'])
+def advance_time(self, request, pk=None):
+    """Advance to next week/period — triggers new events + tasks."""
 
-#### TypeScript
-- [ ] Review all TypeScript files for proper typing
-- [ ] Fix any `any` types that can be properly typed
-- [ ] Ensure no TypeScript errors
-- [ ] Add missing interface definitions
+@action(detail=True, methods=['post'])
+def complete_dynamic(self, request, pk=None):
+    """End dynamic simulation and get comprehensive debrief."""
+```
 
-#### Accessibility
-- [ ] All images have alt text
-- [ ] All buttons have aria-labels
-- [ ] Proper heading hierarchy (h1 → h2 → h3)
-- [ ] Keyboard navigation works everywhere
-- [ ] Focus indicators visible
-- [ ] Color contrast meets WCAG AA standards
+### 2.3 New API Endpoints
 
-#### Performance
-- [ ] Lazy load heavy components
-- [ ] Optimize images (use appropriate formats/sizes)
-- [ ] Check bundle size (`npm run build`)
-- [ ] Verify no unnecessary re-renders
-- [ ] Check lighthouse score
-- [ ] Optimize animations (use transform/opacity, avoid layout shifts)
-
-#### Code Quality
-- [ ] Remove unused imports
-- [ ] Remove console.logs
-- [ ] Consistent code formatting
-- [ ] Proper error handling
-- [ ] Component organization
-- [ ] Reusable utility functions
-
-### Tools to Use
-```bash
-# Check types
-npm run type-check
-
-# Run linter
-npm run lint
-
-# Build and check bundle size
-npm run build
-
-# Run tests
-npm test
+```
+POST   /api/v1/simulations/sessions/start_dynamic/
+GET    /api/v1/simulations/sessions/{id}/current_tasks/
+POST   /api/v1/simulations/sessions/{id}/submit_task/
+POST   /api/v1/simulations/sessions/{id}/advance_time/
+POST   /api/v1/simulations/sessions/{id}/complete_dynamic/
+GET    /api/v1/simulations/professions/               # List ProfessionProfiles
+GET    /api/v1/simulations/professions/{domain_slug}/ # Detail
 ```
 
 ---
 
-## Phase 13: Final Testing & Deployment
+## Phase 3: Rich Frontend Interfaces
 
-### Objective
-Comprehensive end-to-end testing before deployment.
+**Goal:** Beyond narrative+choices — dashboard, communication, workspace, analysis, prioritization.
 
-### Test Cases
+### 3.1 New Dependencies (frontend/package.json)
 
-#### Landing Page (Guest)
-- [ ] Character appears after 3 seconds
-- [ ] FAQ navigation works (Previous/Next)
-- [ ] All FAQ responses display correctly
-- [ ] Categories section shows categories only
-- [ ] All links work
-- [ ] Animations smooth on all devices
-
-#### Authentication
-- [ ] Sign up flow works
-- [ ] Login flow works
-- [ ] Password reset works
-- [ ] Email verification works (if applicable)
-
-#### Dashboard (Logged In)
-- [ ] All stats display correctly
-- [ ] Bundles appear
-- [ ] Quick actions work
-- [ ] Masar suggestions appear
-
-#### My Learning
-- [ ] Enrolled courses display
-- [ ] Bundles display with correct progress
-- [ ] Continue learning buttons work
-- [ ] Empty state shows when no courses
-
-#### Course Catalog
-- [ ] All categories work
-- [ ] Filters work
-- [ ] Search works
-- [ ] Enrollment works
-
-#### Course Player
-- [ ] Lessons load correctly
-- [ ] Progress tracked
-- [ ] Cards reveal properly
-- [ ] Completion triggers:
-  - Character celebration ✓
-  - Confetti animation ✓
-  - Certificate display ✓
-  - XP award ✓
-
-#### Masar AI Coach
-- [ ] Discovery questions asked in order
-- [ ] Roadmap generated based on answers
-- [ ] Only existing courses recommended
-- [ ] CourseRequest created when needed
-- [ ] Bundles created automatically
-- [ ] Auto-enrollment works
-- [ ] Chat interface clean (no overlaps)
-- [ ] Animations smooth
-
-#### Platform Character
-- [ ] Appears on landing (3 scenarios, navigable)
-- [ ] Appears on course completion
-- [ ] Appears on level up
-- [ ] Appears on achievement unlock
-- [ ] Appears on streak milestone
-- [ ] Appears on certificate earned
-- [ ] Can be minimized/expanded
-- [ ] Can be hidden
-- [ ] Remembers state
-
-#### Certificates
-- [ ] Auto-display on completion
-- [ ] View works
-- [ ] Download works
-- [ ] Share works
-- [ ] Gallery displays all certificates
-
-#### Responsive Design
-- [ ] Desktop (1920x1080)
-- [ ] Laptop (1366x768)
-- [ ] Tablet (768x1024)
-- [ ] Mobile (375x667)
-- [ ] RTL (Arabic) works correctly
-
-### Deployment Steps
-```bash
-# 1. Commit all changes
-git add .
-git commit -m "feat: comprehensive platform enhancements - final revision"
-
-# 2. Push to repository
-git push origin main
-
-# 3. On server - Backend
-cd backend
-python manage.py migrate
-python manage.py collectstatic --noinput
-sudo systemctl restart eusam-backend
-
-# 4. On server - Frontend
-cd frontend
-npm install
-npm run build
-sudo rm -rf /var/www/eusam/*
-sudo cp -r dist/* /var/www/eusam/
-sudo systemctl reload nginx
-
-# 5. Verify deployment
-curl https://edu.usamif.com/api/health/
-# Open https://edu.usamif.com in browser
+```json
+{
+  "recharts": "^2.12.0",
+  "@dnd-kit/core": "^6.1.0",
+  "@dnd-kit/sortable": "^8.0.0",
+  "@dnd-kit/utilities": "^3.2.2"
+}
 ```
 
-### Post-Deployment Verification
-- [ ] Landing page loads
-- [ ] Can sign up/login
-- [ ] Can browse courses
-- [ ] Can enroll in course
-- [ ] Can use course player
-- [ ] Can chat with Masar AI
-- [ ] Can view certificates
-- [ ] Character appears correctly
-- [ ] No console errors
-- [ ] No broken images/links
+### 3.2 New Components (frontend/src/components/simulation/)
+
+```
+simulation/
+├── NarrativeInterface.tsx      ← ALREADY EXISTS
+├── DashboardInterface.tsx      ← NEW: KPI cards, charts, resource sliders
+├── CommunicationInterface.tsx  ← NEW: Email/chat with AI stakeholders
+├── WorkspaceInterface.tsx      ← NEW: Forms for strategy/plan/content creation
+├── DataAnalysisInterface.tsx   ← NEW: Tables, charts, interpretation prompts
+├── PrioritizationInterface.tsx ← NEW: Drag-and-drop task ranking
+├── TaskCard.tsx                ← NEW: Individual task display
+├── WorldStatus.tsx             ← NEW: Current week, KPIs, active projects
+├── TimelineBar.tsx             ← NEW: Visual timeline of simulation progress
+└── DynamicHUD.tsx              ← NEW: HUD for dynamic mode (replaces SimulationHUD)
+```
+
+### 3.3 DashboardInterface Design
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  Week 3 of 8   │  Budget: $45,000 remaining   │  Score: 72  │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐          │
+│  │ ROAS    │ │ CAC     │ │ Engage  │ │ Convert │          │
+│  │  2.4x   │ │  $38    │ │  4.2%   │ │  2.8%   │          │
+│  │  ↑ 0.3  │ │  ↓ $5   │ │  ↑ 0.5  │ │  → 0.0  │          │
+│  └─────────┘ └─────────┘ └─────────┘ └─────────┘          │
+│                                                              │
+│  [Chart: KPI trends over weeks]                             │
+│                                                              │
+│  ┌─ Task: Allocate Q4 Budget ───────────────────────────┐   │
+│  │ Distribute $50,000 across channels:                   │   │
+│  │ Google Ads:  [====|=========] $25,000                 │   │
+│  │ Meta Ads:    [===|==========] $15,000                 │   │
+│  │ Content:     [=|============] $7,000                  │   │
+│  │ Email:       [|=============] $3,000                  │   │
+│  │                                                       │   │
+│  │ [Submit Allocation]                                   │   │
+│  └───────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### 3.4 XState Machine Extension (frontend/src/machines/simulationMachine.ts)
+
+Add dynamic mode states:
+```
+idle → loading → world_ready → tasks_active → submitting_task → 
+  → task_evaluated → (back to tasks_active OR advance_time) →
+  → time_advancing → tasks_active → ... → completing → debrief → done
+```
+
+### 3.5 New Pages/Routes
+
+```
+/simulations                        ← EXISTS (add filter for guided/dynamic)
+/simulations/play/:slug             ← EXISTS (handles both modes)
+```
+
+No new routes needed — the player adapts based on template.simulation_mode.
 
 ---
 
-## Phase 14: Documentation & Handoff
+## Phase 4: Deep Platform Integration
 
-### Tasks
-- [ ] Update IMPLEMENTATION_SUMMARY.md
-- [ ] Update DEPLOYMENT_GUIDE.md
-- [ ] Document all new features
-- [ ] Update API documentation (if needed)
-- [ ] Create user guide (if needed)
-- [ ] Document environment variables
-- [ ] Document all trigger functions
+**Goal:** Simulation connects to every feature seamlessly.
 
-### Files to Update
-- `IMPLEMENTATION_SUMMARY.md`
-- `DEPLOYMENT_GUIDE.md`
-- `README.md`
+### 4.1 Masar AI Integration
 
----
+Update Masar system prompt to include:
+- Awareness of available simulations per domain
+- Recommends simulation after course completion: "Ready to practice? Try the Marketing Manager simulation."
+- Uses simulation results to identify gaps: "Your budget allocation skills need work — here's a focused course module."
 
-## Summary of Key Files
+### 4.2 Career Path Integration
 
-### Frontend Components
-- `frontend/src/components/PlatformCharacter.tsx` ✅
-- `frontend/src/components/SmartAssistant.tsx` ✅
-- `frontend/src/components/Navbar.tsx`
-- `frontend/src/components/LevelProgress.tsx`
-- `frontend/src/components/StreakWidget.tsx`
+- RoadmapMilestone can now require simulation completion
+- Progress calculation updated to include simulation milestones
+- Frontend RoadmapDetail shows simulation milestones with play button
 
-### Frontend Pages
-- `frontend/src/pages/Landing.tsx`
-- `frontend/src/pages/Dashboard.tsx`
-- `frontend/src/pages/MyLearning.tsx` ✅
-- `frontend/src/pages/Profile.tsx`
-- `frontend/src/pages/AICoach.tsx` ✅
-- `frontend/src/pages/CoursePlayer.tsx`
-- `frontend/src/pages/Certificates.tsx`
-- `frontend/src/pages/CourseCatalog.tsx`
+### 4.3 Certificate Integration
 
-### Backend
-- `backend/services/ai_service.py`
-- `backend/api/courses/views.py`
-- `backend/api/courses/views_bundle.py`
-- `backend/api/courses/serializers_bundle.py`
-- `backend/api/courses/models.py`
+- CourseEnrollment completion check includes capstone simulation
+- If template.is_capstone and grade < 'B': certificate not issued
+- UI shows "Complete the capstone simulation to earn your certificate"
 
----
+### 4.4 Gamification Integration
 
-## Progress Tracking
+New badges to seed:
+| Badge | Criteria | Rarity |
+|-------|----------|--------|
+| First Simulation | Complete any simulation | Common |
+| The Strategist | Grade A in business sim | Rare |
+| Marketing Pro | Grade A in marketing sim | Rare |
+| Code Commander | Grade A in programming sim | Rare |
+| Crisis Manager | Grade A in 3 different domains | Epic |
+| Virtual Professional | 50+ simulation sessions | Epic |
+| Simulation Master | Grade A in 5 different domains | Legendary |
 
-✅ **Completed:**
-1. Platform Character FAQ Enhancement
-2. Character Celebration System
-3. Masar AI Discovery Flow (Backend)
-4. Bundle Display in My Learning
-5. Animated Icon in Categories Section
-6. AI Coach Page Animations
-7. SmartAssistant/Character Overlap Fix
+New challenge action_types:
+- `simulation_complete` — Complete any simulation
+- `simulation_task_complete` — Complete X simulation tasks
+- `simulation_score_80` — Score 80%+ in a simulation
 
-⏳ **In Progress:**
-- Character celebration trigger integration
-- Navbar icon additions
-- Certificate auto-display
+### 4.5 Leaderboard Extension
 
-🔲 **Pending:**
-- Landing page categories review
-- Bundle visibility in Dashboard/Profile
-- Platform-wide polish
-- Code quality review
-- Final testing
+Per-domain simulation leaderboard:
+- `/api/v1/simulations/leaderboard/?domain=marketing&period=weekly`
+- Ranks by average simulation score within domain
+
+### 4.6 Analytics Extension
+
+New UserActivity action_types:
+- `simulation_start`, `simulation_complete`, `simulation_task_complete`
+- `simulation_abandon`, `simulation_hint_used`
+
+New admin metrics:
+- Total simulation sessions, completion rate, avg score by domain
+- Most popular simulations, avg session duration
+
+### 4.7 Notifications
+
+- "New simulation available in Marketing!" (admin publishes)
+- "Your simulation analysis is ready" (AI debrief done)
+- "You haven't finished your simulation — 2 tasks pending" (re-engagement)
+- "You earned 'The Strategist' badge!" (badge notification)
 
 ---
 
-## Estimated Time per Phase
+## Phase 5: Scale, Content & Polish
 
-1. Character Enhancement: ✅ Done
-2. Celebration Triggers: ~2 hours
-3. Masar AI Review: ~1 hour
-4. Course Recommendations: ~2 hours
-5. Bundle Visibility: ~2 hours
-6. Landing Categories: ~1 hour
-7. Navbar Icons: ~2 hours
-8. Certificate Display: ~3 hours
-9. AI Coach Polish: ~2 hours
-10. Layout Fixes: ~1 hour
-11. Platform Polish: ~4 hours
-12. Code Review: ~3 hours
-13. Final Testing: ~4 hours
-14. Documentation: ~2 hours
+### 5.1 More ProfessionProfiles
 
-**Total: ~29 hours**
+Create profiles for:
+- Sales (pipeline, negotiation, forecasting, CRM)
+- Data Analysis (cleaning, visualization, insights, reporting)
+- Product Management (roadmap, prioritization, stakeholders, metrics)
+- Programming (architecture, debugging, code review, deployment)
+- UI/UX (research, wireframing, testing, iteration)
+- Finance (budgeting, forecasting, analysis, reporting)
+- HR (hiring, culture, conflict, compliance)
+- Project Management (planning, risk, resources, delivery)
+
+### 5.2 Adaptive Difficulty
+
+AI adjusts based on:
+- User's simulation history (past scores)
+- Current streak (higher streak = harder tasks)
+- Time spent (fast decisions = ready for more complexity)
+- UserProfile.preferred_difficulty setting
+
+### 5.3 Sound Design
+
+```json
+// frontend/public/sounds/
+{
+  "ambient_office": "office-ambiance.mp3",
+  "task_arrive": "notification-ding.mp3",
+  "task_complete": "success-chime.mp3",
+  "kpi_up": "positive-tick.mp3",
+  "kpi_down": "warning-tone.mp3",
+  "week_advance": "clock-tick.mp3",
+  "simulation_complete": "achievement-fanfare.mp3"
+}
+```
+
+Library: Howler.js (`howler` npm package)
+
+### 5.4 Social Features
+
+- Share simulation result card (OG image generated server-side with Pillow)
+- "Challenge a friend" — send simulation link with your score to beat
+- Ghost mode — see aggregate decisions other learners made (anonymous)
+
+### 5.5 Performance at Scale
+
+- Redis cache for active SimulationWorld state (avoid DB reads every turn)
+- django-rq for async AI calls (don't block request thread)
+- Archive completed sessions to separate table after 90 days
+- Limit world_log to last 50 entries (summarize older history)
 
 ---
 
-## Notes
+## Execution Order
 
-- All changes should be incremental and testable
-- Commit after each phase completion
-- Test on multiple devices and browsers
-- Maintain backward compatibility
-- Follow existing code patterns
-- Keep accessibility in mind
-- Optimize for performance
+| # | Phase | Duration | Depends On |
+|---|-------|----------|------------|
+| 1 | Foundation Models + Migrations | 3-4 days | Nothing |
+| 2 | Dynamic AI Engine (backend) | 5-7 days | Phase 1 |
+| 3 | Rich Frontend Interfaces | 5-7 days | Phase 2 |
+| 4 | Platform Integration | 3-4 days | Phase 2 + 3 |
+| 5 | Scale + Polish | Ongoing | Phase 4 |
+
+**Total for fully working dynamic simulation: ~3-4 weeks**
+**MVP (Marketing + Business dynamic sim playable): ~2 weeks**
 
 ---
 
-## Contact & Support
+## Files to Create/Modify
 
-For questions or issues during implementation:
-- Check existing code comments
-- Review IMPLEMENTATION_SUMMARY.md
-- Test in incognito mode after each change
-- Clear browser cache if changes not visible
-- Check browser console for errors
+### New Files:
+```
+backend/api/simulations/models_dynamic.py     (or extend models.py)
+backend/api/simulations/views_dynamic.py
+backend/api/simulations/serializers_dynamic.py
+backend/api/simulations/urls.py               (extend)
+backend/services/simulation_ai_service.py     (extend)
+backend/api/simulations/management/commands/seed_professions.py
+backend/api/simulations/management/commands/seed_simulation_badges.py
+frontend/src/components/simulation/DashboardInterface.tsx
+frontend/src/components/simulation/CommunicationInterface.tsx
+frontend/src/components/simulation/WorkspaceInterface.tsx
+frontend/src/components/simulation/DataAnalysisInterface.tsx
+frontend/src/components/simulation/PrioritizationInterface.tsx
+frontend/src/components/simulation/TaskCard.tsx
+frontend/src/components/simulation/WorldStatus.tsx
+frontend/src/components/simulation/DynamicHUD.tsx
+frontend/src/components/simulation/TimelineBar.tsx
+frontend/src/services/dynamicSimulationService.ts
+```
 
+### Modified Files:
+```
+backend/api/simulations/models.py             (add mode fields)
+backend/api/simulations/views.py              (add dynamic actions)
+backend/api/simulations/serializers.py        (new serializers)
+backend/api/careers/models.py                 (add simulation FK)
+backend/api/gamification/models.py            (extend criteria)
+backend/services/gamification_service.py      (simulation XP logic)
+frontend/src/pages/Simulations.tsx            (guided/dynamic tabs)
+frontend/src/pages/SimulationPlayer.tsx       (dynamic mode routing)
+frontend/src/machines/simulationMachine.ts    (dynamic states)
+frontend/package.json                         (recharts, dnd-kit)
+```
+
+---
+
+## Start: Phase 1 Implementation NOW

@@ -1,16 +1,14 @@
+name: eusam
+
 services:
-  # PostgreSQL Database
   db:
     image: postgres:15-alpine
     container_name: eusam-db
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-eusam_production}
-      POSTGRES_USER: ${POSTGRES_USER:-eusam_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    env_file: .env.production
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eusam_user} -d ${POSTGRES_DB:-eusam_production}"]
+      test: ["CMD-SHELL", "pg_isready -U eusam_user -d eusam_production"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -18,7 +16,6 @@ services:
     networks:
       - eusam-network
 
-  # Redis for caching and task queue
   redis:
     image: redis:7-alpine
     container_name: eusam-redis
@@ -33,36 +30,15 @@ services:
     networks:
       - eusam-network
 
-  # Django Backend
   backend:
     build:
       context: ./backend
-      args:
-        ENVIRONMENT: production
     container_name: eusam-backend
+    env_file: .env.production
     environment:
-      - DJANGO_SETTINGS_MODULE=config.settings.production
-      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY is required}
-      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,backend}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://eusam.com,https://www.eusam.com}
-      - POSTGRES_DB=${POSTGRES_DB:-eusam_production}
-      - POSTGRES_USER=${POSTGRES_USER:-eusam_user}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       - POSTGRES_HOST=db
       - POSTGRES_PORT=5432
       - REDIS_URL=redis://redis:6379/0
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
-      - AWS_REGION=${AWS_REGION:-us-east-2}
-      - AWS_BEDROCK_REGION=${AWS_BEDROCK_REGION:-us-east-2}
-      - AI_PROVIDER=${AI_PROVIDER:-bedrock}
-      - AI_MODEL=${AI_MODEL:-amazon.nova-lite-v1:0}
-      - GMAIL_CLIENT_SECRETS_FILE=${GMAIL_CLIENT_SECRETS_FILE:-gmail_credentials.json}
-      - GMAIL_SENDER_EMAIL=${GMAIL_SENDER_EMAIL:-career@usamif.com}
-      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-career@usamif.com}
-      - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
-      - SECURE_SSL_REDIRECT=${SECURE_SSL_REDIRECT:-False}
     volumes:
       - backend-media:/app/media
       - backend-static:/app/staticfiles
@@ -76,12 +52,11 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
     restart: unless-stopped
     networks:
       - eusam-network
 
-  # React Frontend
   frontend:
     build:
       context: ./frontend
@@ -89,7 +64,7 @@ services:
         VITE_API_URL: /api/v1
     container_name: eusam-frontend
     ports:
-      - "3000:80"
+      - "80:80"
     depends_on:
       - backend
     restart: unless-stopped

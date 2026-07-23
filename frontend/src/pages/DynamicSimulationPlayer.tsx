@@ -1,0 +1,414 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { dynamicSimulationService, DynamicSimulationSession } from '../services/dynamicSimulationService';
+import DashboardInterface from '../components/simulation/DashboardInterface';
+import CommunicationInterface from '../components/simulation/CommunicationInterface';
+import WorkspaceInterface from '../components/simulation/WorkspaceInterface';
+import AnalysisInterface from '../components/simulation/AnalysisInterface';
+import PrioritizationInterface from '../components/simulation/PrioritizationInterface';
+import { Clock, CheckCircle, TrendingUp, ArrowRight, Award } from 'lucide-react';
+
+export const DynamicSimulationPlayer = () => {
+  const { sessionId } = useParams<{ sessionId: string }>();
+  const navigate = useNavigate();
+
+  const [session, setSession] = useState<DynamicSimulationSession | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<any>(null);
+  const [showDebrief, setShowDebrief] = useState(false);
+  const [debrief, setDebrief] = useState<any>(null);
+
+  useEffect(() => {
+    if (sessionId) {
+      loadSession();
+    }
+  }, [sessionId]);
+
+  const loadSession = async () => {
+    try {
+      setLoading(true);
+      const data = await dynamicSimulationService.getCurrentTasks(parseInt(sessionId!));
+      setSession(data);
+    } catch (error) {
+      console.error('Failed to load session:', error);
+      alert('Failed to load simulation session');
+      navigate('/simulations');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmitTask = async (taskId: number, response: any) => {
+    if (!session) return;
+
+    try {
+      setSubmitting(true);
+      const result = await dynamicSimulationService.submitTask(session.id, {
+        task_id: taskId,
+        response
+      });
+
+      setFeedback(result.feedback);
+
+      // Reload session to get updated state
+      setTimeout(async () => {
+        await loadSession();
+        setFeedback(null);
+      }, 3000);
+    } catch (error) {
+      console.error('Failed to submit task:', error);
+      alert('Failed to submit task response');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAdvanceTime = async () => {
+    if (!session) return;
+
+    try {
+      setLoading(true);
+      const result = await dynamicSimulationService.advanceTime(session.id);
+
+      if (result.triggered_events.length > 0) {
+        // Show events notification
+        alert(`Events occurred:\n${result.triggered_events.map(e => `• ${e.title}`).join('\n')}`);
+      }
+
+      await loadSession();
+    } catch (error) {
+      console.error('Failed to advance time:', error);
+      alert('Failed to advance to next period');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCompleteSimulation = async () => {
+    if (!session) return;
+
+    try {
+      setLoading(true);
+      const result = await dynamicSimulationService.completeSimulation(session.id);
+      setDebrief(result.debrief);
+      setShowDebrief(true);
+    } catch (error) {
+      console.error('Failed to complete simulation:', error);
+      alert('Failed to complete simulation');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading && !session) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <div className="text-xl">Loading simulation...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return null;
+  }
+
+  // Show debrief
+  if (showDebrief && debrief) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 text-white p-6">
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="bg-gray-800/50 rounded-xl p-8 border border-gray-700"
+          >
+            {/* Grade Badge */}
+            <div className="text-center mb-8">
+              <div className={`inline-flex items-center justify-center w-32 h-32 rounded-full text-6xl font-bold ${
+                debrief.grade === 'A' ? 'bg-green-600' :
+                debrief.grade === 'B' ? 'bg-blue-600' :
+                debrief.grade === 'C' ? 'bg-yellow-600' :
+                debrief.grade === 'D' ? 'bg-orange-600' : 'bg-red-600'
+              }`}>
+                {debrief.grade}
+              </div>
+              <h1 className="text-4xl font-bold mt-4">Simulation Complete!</h1>
+              <div className="text-xl text-gray-400 mt-2">Final Score: {debrief.final_score}</div>
+              <div className="flex items-center justify-center gap-2 mt-4">
+                <Award className="w-5 h-5 text-yellow-400" />
+                <span className="text-lg">+{debrief.xp_earned} XP Earned</span>
+              </div>
+            </div>
+
+            {/* Strengths */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold mb-3 flex items-center gap-2">
+                <CheckCircle className="w-6 h-6 text-green-500" />
+                Strengths
+              </h2>
+              <ul className="space-y-2">
+                {debrief.strengths.map((strength: string, idx: number) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-green-500 mt-1">✓</span>
+                    <span>{strength}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Areas for Improvement */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold mb-3 flex items-center gap-2">
+                <TrendingUp className="w-6 h-6 text-yellow-500" />
+                Areas for Improvement
+              </h2>
+              <ul className="space-y-2">
+                {debrief.weaknesses.map((weakness: string, idx: number) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-yellow-500 mt-1">!</span>
+                    <span>{weakness}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Decision Patterns */}
+            <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-gray-700/50 rounded-lg p-4">
+                <div className="text-sm text-gray-400">Strongest Area</div>
+                <div className="font-semibold">{debrief.decision_patterns.strongest_area}</div>
+              </div>
+              <div className="bg-gray-700/50 rounded-lg p-4">
+                <div className="text-sm text-gray-400">Risk Profile</div>
+                <div className="font-semibold">{debrief.decision_patterns.risk_profile}</div>
+              </div>
+            </div>
+
+            {/* Recommendations */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold mb-3">Recommendations</h2>
+              <ul className="space-y-2">
+                {debrief.recommendations.map((rec: string, idx: number) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-blue-500 mt-1">→</span>
+                    <span>{rec}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-4">
+              <button
+                onClick={() => navigate('/simulations')}
+                className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition"
+              >
+                Back to Simulations
+              </button>
+              <button
+                onClick={() => window.location.reload()}
+                className="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
+              >
+                Try Again
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show feedback overlay
+  if (feedback) {
+    return (
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-6">
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="bg-gray-800 rounded-xl p-8 max-w-2xl w-full border border-gray-700"
+        >
+          <h2 className="text-3xl font-bold mb-4">Task Complete!</h2>
+          <div className="text-2xl text-blue-400 mb-6">Score: {feedback.score}/100</div>
+
+          {feedback.positive_points.length > 0 && (
+            <div className="mb-4">
+              <h3 className="text-lg font-semibold text-green-400 mb-2">✓ Well Done:</h3>
+              <ul className="list-disc list-inside space-y-1">
+                {feedback.positive_points.map((point: string, idx: number) => (
+                  <li key={idx} className="text-gray-300">{point}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {feedback.improvement_areas.length > 0 && (
+            <div className="mb-4">
+              <h3 className="text-lg font-semibold text-yellow-400 mb-2">! Consider:</h3>
+              <ul className="list-disc list-inside space-y-1">
+                {feedback.improvement_areas.map((area: string, idx: number) => (
+                  <li key={idx} className="text-gray-300">{area}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {feedback.consequences.length > 0 && (
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold text-blue-400 mb-2">→ Consequences:</h3>
+              <ul className="list-disc list-inside space-y-1">
+                {feedback.consequences.map((cons: string, idx: number) => (
+                  <li key={idx} className="text-gray-300">{cons}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="text-center text-gray-400">
+            <Clock className="w-6 h-6 mx-auto mb-2" />
+            Auto-continuing in 3 seconds...
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // Group tasks by input_type
+  const tasksByType = session.current_tasks.reduce((acc, task) => {
+    if (!acc[task.input_type]) acc[task.input_type] = [];
+    acc[task.input_type].push(task);
+    return acc;
+  }, {} as Record<string, typeof session.current_tasks>);
+
+  const allTasksComplete = session.current_tasks.every(t => t.status === 'completed');
+
+  // Render appropriate interface based on task types
+  if (tasksByType.allocation || tasksByType.decision) {
+    const kpiDefinitions = session.simulation_template.profession_profile.kpis.map(kpi => ({
+      id: kpi.id,
+      name: kpi.name,
+      value: session.world_state.kpi_values[kpi.id] || 0,
+      unit: kpi.unit,
+      good: kpi.good_value
+    }));
+
+    return (
+      <>
+        <DashboardInterface
+          kpis={session.world_state.kpi_values}
+          kpiDefinitions={kpiDefinitions}
+          tasks={[...(tasksByType.allocation || []), ...(tasksByType.decision || [])]}
+          companyName={session.world_state.company_context.name}
+          week={session.world_state.simulation_week}
+          day={session.world_state.simulation_day}
+          score={session.score}
+          onSubmitTask={handleSubmitTask}
+        />
+        {allTasksComplete && (
+          <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+        )}
+      </>
+    );
+  }
+
+  if (tasksByType.communication) {
+    return (
+      <>
+        <CommunicationInterface
+          tasks={tasksByType.communication}
+          stakeholders={session.world_state.stakeholders}
+          onSubmitTask={handleSubmitTask}
+        />
+        {allTasksComplete && (
+          <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+        )}
+      </>
+    );
+  }
+
+  if (tasksByType.creation) {
+    return (
+      <>
+        <WorkspaceInterface
+          tasks={tasksByType.creation}
+          onSubmitTask={handleSubmitTask}
+        />
+        {allTasksComplete && (
+          <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+        )}
+      </>
+    );
+  }
+
+  if (tasksByType.analysis) {
+    return (
+      <>
+        <AnalysisInterface
+          tasks={tasksByType.analysis}
+          onSubmitTask={handleSubmitTask}
+        />
+        {allTasksComplete && (
+          <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+        )}
+      </>
+    );
+  }
+
+  if (tasksByType.prioritization) {
+    return (
+      <>
+        <PrioritizationInterface
+          tasks={tasksByType.prioritization}
+          onSubmitTask={handleSubmitTask}
+        />
+        {allTasksComplete && (
+          <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+        )}
+      </>
+    );
+  }
+
+  // No active tasks - show advance button
+  return (
+    <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+      <div className="text-center">
+        <div className="text-6xl mb-4">✅</div>
+        <h1 className="text-3xl font-bold mb-4">All Tasks Complete!</h1>
+        <p className="text-gray-400 mb-8">Ready to advance to the next period</p>
+        <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
+      </div>
+    </div>
+  );
+};
+
+// Helper component for advance/complete buttons
+const AdvanceButton = ({
+  onAdvance,
+  onComplete
+}: {
+  onAdvance: () => void;
+  onComplete: () => void;
+}) => (
+  <div className="fixed bottom-6 right-6 flex gap-4">
+    <button
+      onClick={onAdvance}
+      className="px-6 py-4 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
+    >
+      <ArrowRight className="w-5 h-5" />
+      Advance Time
+    </button>
+    <button
+      onClick={onComplete}
+      className="px-6 py-4 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
+    >
+      <CheckCircle className="w-5 h-5" />
+      Complete Simulation
+    </button>
+  </div>
+);
+
+export default DynamicSimulationPlayer;

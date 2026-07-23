@@ -2,9 +2,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install system dependencies including curl for healthcheck
+# Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    libpq-dev \
+    gcc \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install uv
@@ -14,7 +16,7 @@ RUN uv sync --no-dev
 
 COPY . .
 
-# Convert line endings from CRLF to LF (Windows to Unix)
+# Fix line endings (Windows CRLF to Unix LF)
 RUN apt-get update && apt-get install -y --no-install-recommends dos2unix && \
     dos2unix entrypoint.sh && \
     chmod +x entrypoint.sh && \
@@ -24,7 +26,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends dos2unix && \
 
 RUN mkdir -p static staticfiles media
 
-RUN uv run python manage.py collectstatic --noinput 2>/dev/null || true
+# Collect static using dev settings (no DB needed)
+RUN DJANGO_SETTINGS_MODULE=config.settings.dev POSTGRES_DB="" \
+    uv run python manage.py collectstatic --noinput 2>/dev/null || true
 
 EXPOSE 8000
 
