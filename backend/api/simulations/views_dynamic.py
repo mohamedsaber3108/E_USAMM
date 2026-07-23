@@ -149,10 +149,16 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 profession_profile=template.profession_profile,
                 session_state={
                     'completed_tasks': [],
-                    'decision_history': []
+                    'decision_history': [],
+                    'seniority_level': seniority_level,
+                    'duration_weeks': template.duration_weeks
                 },
                 language=language
             )
+
+            # Validate tasks were generated
+            if not tasks_data or len(tasks_data) == 0:
+                raise ValueError(f'AI failed to generate tasks. Check AWS Bedrock connection and model availability.')
 
             # Create task objects
             tasks = []
