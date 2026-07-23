@@ -75,23 +75,26 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         ).first()
 
         if existing:
-            # Resume existing session
-            session = existing
-            world = session.world
-            tasks = session.tasks.filter(status='active').order_by('order')
+            # Resume existing session (only if it has a valid world)
+            try:
+                world = existing.world
+                tasks = existing.tasks.filter(status='active').order_by('order')
 
-            return Response({
-                'session_id': session.id,
-                'resumed': True,
-                'world_state': {
-                    'week': world.simulation_week,
-                    'day': world.simulation_day,
-                    'kpis': world.kpi_values,
-                    'company': world.company_context.get('name', 'Unknown')
-                },
-                'active_tasks': [self._serialize_task(t) for t in tasks],
-                'score': session.current_score
-            })
+                return Response({
+                    'session_id': existing.id,
+                    'resumed': True,
+                    'world_state': {
+                        'week': world.simulation_week,
+                        'day': world.simulation_day,
+                        'kpis': world.kpi_values,
+                        'company': world.company_context.get('name', 'Unknown')
+                    },
+                    'active_tasks': [self._serialize_task(t) for t in tasks],
+                    'score': existing.current_score
+                })
+            except SimulationWorld.DoesNotExist:
+                # Orphaned session without world - delete it and create new one
+                existing.delete()
 
         # Create new session
         attempt_number = SimulationSession.objects.filter(
