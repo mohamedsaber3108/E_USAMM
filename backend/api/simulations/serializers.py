@@ -23,8 +23,8 @@ class SimulationPhaseSerializer(serializers.ModelSerializer):
 class SimulationTemplateListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list views."""
 
-    domain_name = serializers.CharField(source='domain.name', read_only=True)
-    category_name = serializers.CharField(source='category.name', read_only=True)
+    domain_name = serializers.CharField(source='domain.name', read_only=True, default=None)
+    category_name = serializers.CharField(source='category.name', read_only=True, default=None)
 
     class Meta:
         model = SimulationTemplate
@@ -40,8 +40,8 @@ class SimulationTemplateDetailSerializer(serializers.ModelSerializer):
     """Full simulation template with all phases."""
 
     phases = SimulationPhaseSerializer(many=True, read_only=True)
-    domain_name = serializers.CharField(source='domain.name', read_only=True)
-    category_name = serializers.CharField(source='category.name', read_only=True)
+    domain_name = serializers.CharField(source='domain.name', read_only=True, default=None)
+    category_name = serializers.CharField(source='category.name', read_only=True, default=None)
 
     class Meta:
         model = SimulationTemplate

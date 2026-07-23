@@ -1,11 +1,16 @@
 from django.core.management.base import BaseCommand
 from api.simulations.models import SimulationAIConfig, SimulationTemplate, SimulationPhase
+from api.courses.models import Domain
 
 
 class Command(BaseCommand):
     help = 'Seed initial simulation data (AI config + first template with phases)'
 
     def handle(self, *args, **options):
+        business_domain = Domain.objects.filter(slug='business').first()
+        if not business_domain:
+            business_domain = Domain.objects.filter(name__icontains='business').first()
+
         ai_config, created = SimulationAIConfig.objects.get_or_create(
             domain='startup',
             defaults={
@@ -54,6 +59,7 @@ class Command(BaseCommand):
                 'title_ar': 'أزمة تاسك فلو',
                 'description': 'You are the CEO of TaskFlow, a B2B SaaS startup. Revenue has stalled, a key competitor just raised $50M, and your board is getting nervous. Navigate this crisis through strategic decisions.',
                 'description_ar': 'أنت الرئيس التنفيذي لشركة تاسك فلو، شركة ناشئة في مجال البرمجيات. توقفت الإيرادات، وجمع منافس رئيسي 50 مليون دولار، ومجلس الإدارة يشعر بالقلق. تعامل مع هذه الأزمة من خلال قرارات استراتيجية.',
+                'domain': business_domain,
                 'experience_type': 'scenario',
                 'interface_type': 'narrative',
                 'difficulty': 'intermediate',

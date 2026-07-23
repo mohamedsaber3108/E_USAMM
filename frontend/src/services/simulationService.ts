@@ -53,7 +53,7 @@ export interface SimulationResult {
 }
 
 class SimulationService {
-  private baseUrl = '/api/v1/simulations';
+  private baseUrl = '/simulations';
 
   async getTemplates(filters?: {
     domain?: string;

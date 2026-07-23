@@ -3,18 +3,34 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { simulationService, SimulationTemplate } from '../services/simulationService';
 import { Play, Clock, Trophy, TrendingUp } from 'lucide-react';
+import api from '../api/client';
+
+interface Domain {
+  id: number;
+  name: string;
+  slug: string;
+}
 
 const Simulations = () => {
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
+  const [domains, setDomains] = useState<Domain[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<{
+    domain?: string;
     difficulty?: string;
     type?: string;
   }>({});
 
   useEffect(() => {
+    api.get('/courses/domains/').then((res) => {
+      setDomains(res.data);
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const fetchTemplates = async () => {
+      setLoading(true);
       try {
         const data = await simulationService.getTemplates(filter);
         setTemplates(data);
@@ -58,6 +74,21 @@ const Simulations = () => {
 
         {/* Filters */}
         <div className="flex gap-4 mb-8 flex-wrap justify-center">
+          <select
+            value={filter.domain || ''}
+            onChange={(e) =>
+              setFilter({ ...filter, domain: e.target.value || undefined })
+            }
+            className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+          >
+            <option value="">All Domains</option>
+            {domains.map((d) => (
+              <option key={d.slug} value={d.slug}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+
           <select
             value={filter.difficulty || ''}
             onChange={(e) =>
@@ -132,6 +163,11 @@ const Simulations = () => {
 
                 {/* Content */}
                 <div className="p-6">
+                  {template.domain_name && (
+                    <span className="inline-block px-2 py-0.5 mb-2 text-xs font-medium rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                      {template.domain_name}
+                    </span>
+                  )}
                   <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                     {template.title}
                   </h3>
