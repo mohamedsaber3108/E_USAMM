@@ -23,7 +23,7 @@ const Simulations = () => {
   }>({});
 
   useEffect(() => {
-    api.get('/courses/domains/').then((res) => {
+    api.get('/domains/').then((res) => {
       setDomains(res.data);
     }).catch(() => {});
   }, []);
