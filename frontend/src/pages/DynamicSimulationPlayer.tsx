@@ -8,10 +8,13 @@ import WorkspaceInterface from '../components/simulation/WorkspaceInterface';
 import AnalysisInterface from '../components/simulation/AnalysisInterface';
 import PrioritizationInterface from '../components/simulation/PrioritizationInterface';
 import { Clock, CheckCircle, TrendingUp, ArrowRight, Award } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export const DynamicSimulationPlayer = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
+  const { language, t } = useLanguage();
 
   const [session, setSession] = useState<DynamicSimulationSession | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,12 +123,20 @@ export const DynamicSimulationPlayer = () => {
     }
   };
 
+  // Helper to get localized text
+  const getLocalizedText = (obj: any, field: string) => {
+    if (language === 'ar' && obj[`${field}_ar`]) {
+      return obj[`${field}_ar`];
+    }
+    return obj[field] || '';
+  };
+
   if (loading && !session) {
     return (
       <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <div className="text-xl">Loading simulation...</div>
+          <div className="text-xl">{t('sim.loading')}</div>
         </div>
       </div>
     );
@@ -140,6 +151,10 @@ export const DynamicSimulationPlayer = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 text-white p-6">
         <div className="max-w-4xl mx-auto">
+          {/* Language Toggle */}
+          <div className="flex justify-end mb-4">
+            <LanguageToggle />
+          </div>
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -155,11 +170,11 @@ export const DynamicSimulationPlayer = () => {
               }`}>
                 {debrief.grade}
               </div>
-              <h1 className="text-4xl font-bold mt-4">Simulation Complete!</h1>
-              <div className="text-xl text-gray-400 mt-2">Final Score: {debrief.final_score}</div>
+              <h1 className="text-4xl font-bold mt-4">{t('debrief.complete')}</h1>
+              <div className="text-xl text-gray-400 mt-2">{t('debrief.final_score')}: {debrief.final_score}</div>
               <div className="flex items-center justify-center gap-2 mt-4">
                 <Award className="w-5 h-5 text-yellow-400" />
-                <span className="text-lg">+{debrief.xp_earned} XP Earned</span>
+                <span className="text-lg">+{debrief.xp_earned} {t('debrief.xp_earned')}</span>
               </div>
             </div>
 
@@ -167,7 +182,7 @@ export const DynamicSimulationPlayer = () => {
             <div className="mb-6">
               <h2 className="text-2xl font-bold mb-3 flex items-center gap-2">
                 <CheckCircle className="w-6 h-6 text-green-500" />
-                Strengths
+                {t('debrief.strengths')}
               </h2>
               <ul className="space-y-2">
                 {debrief.strengths.map((strength: string, idx: number) => (
@@ -183,7 +198,7 @@ export const DynamicSimulationPlayer = () => {
             <div className="mb-6">
               <h2 className="text-2xl font-bold mb-3 flex items-center gap-2">
                 <TrendingUp className="w-6 h-6 text-yellow-500" />
-                Areas for Improvement
+                {t('debrief.improvements')}
               </h2>
               <ul className="space-y-2">
                 {debrief.weaknesses.map((weakness: string, idx: number) => (
@@ -198,18 +213,18 @@ export const DynamicSimulationPlayer = () => {
             {/* Decision Patterns */}
             <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-gray-700/50 rounded-lg p-4">
-                <div className="text-sm text-gray-400">Strongest Area</div>
+                <div className="text-sm text-gray-400">{t('debrief.strongest_area')}</div>
                 <div className="font-semibold">{debrief.decision_patterns.strongest_area}</div>
               </div>
               <div className="bg-gray-700/50 rounded-lg p-4">
-                <div className="text-sm text-gray-400">Risk Profile</div>
+                <div className="text-sm text-gray-400">{t('debrief.risk_profile')}</div>
                 <div className="font-semibold">{debrief.decision_patterns.risk_profile}</div>
               </div>
             </div>
 
             {/* Recommendations */}
             <div className="mb-6">
-              <h2 className="text-2xl font-bold mb-3">Recommendations</h2>
+              <h2 className="text-2xl font-bold mb-3">{t('debrief.recommendations')}</h2>
               <ul className="space-y-2">
                 {debrief.recommendations.map((rec: string, idx: number) => (
                   <li key={idx} className="flex items-start gap-2">
@@ -226,13 +241,13 @@ export const DynamicSimulationPlayer = () => {
                 onClick={() => navigate('/simulations')}
                 className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition"
               >
-                Back to Simulations
+                {t('debrief.back')}
               </button>
               <button
                 onClick={() => window.location.reload()}
                 className="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
               >
-                Try Again
+                {t('debrief.try_again')}
               </button>
             </div>
           </motion.div>
@@ -250,12 +265,12 @@ export const DynamicSimulationPlayer = () => {
           animate={{ scale: 1, opacity: 1 }}
           className="bg-gray-800 rounded-xl p-8 max-w-2xl w-full border border-gray-700"
         >
-          <h2 className="text-3xl font-bold mb-4">Task Complete!</h2>
-          <div className="text-2xl text-blue-400 mb-6">Score: {feedback.score}/100</div>
+          <h2 className="text-3xl font-bold mb-4">{t('feedback.task_complete')}</h2>
+          <div className="text-2xl text-blue-400 mb-6">{t('player.score')}: {feedback.score}/100</div>
 
           {feedback.positive_points.length > 0 && (
             <div className="mb-4">
-              <h3 className="text-lg font-semibold text-green-400 mb-2">✓ Well Done:</h3>
+              <h3 className="text-lg font-semibold text-green-400 mb-2">✓ {t('feedback.well_done')}</h3>
               <ul className="list-disc list-inside space-y-1">
                 {feedback.positive_points.map((point: string, idx: number) => (
                   <li key={idx} className="text-gray-300">{point}</li>
@@ -266,7 +281,7 @@ export const DynamicSimulationPlayer = () => {
 
           {feedback.improvement_areas.length > 0 && (
             <div className="mb-4">
-              <h3 className="text-lg font-semibold text-yellow-400 mb-2">! Consider:</h3>
+              <h3 className="text-lg font-semibold text-yellow-400 mb-2">! {t('feedback.consider')}</h3>
               <ul className="list-disc list-inside space-y-1">
                 {feedback.improvement_areas.map((area: string, idx: number) => (
                   <li key={idx} className="text-gray-300">{area}</li>
@@ -277,7 +292,7 @@ export const DynamicSimulationPlayer = () => {
 
           {feedback.consequences.length > 0 && (
             <div className="mb-6">
-              <h3 className="text-lg font-semibold text-blue-400 mb-2">→ Consequences:</h3>
+              <h3 className="text-lg font-semibold text-blue-400 mb-2">→ {t('feedback.consequences')}</h3>
               <ul className="list-disc list-inside space-y-1">
                 {feedback.consequences.map((cons: string, idx: number) => (
                   <li key={idx} className="text-gray-300">{cons}</li>
@@ -288,7 +303,7 @@ export const DynamicSimulationPlayer = () => {
 
           <div className="text-center text-gray-400">
             <Clock className="w-6 h-6 mx-auto mb-2" />
-            Auto-continuing in 3 seconds...
+            {t('feedback.auto_continuing')}
           </div>
         </motion.div>
       </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Lightbulb, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface HintButtonProps {
   sessionId: number;
@@ -9,6 +10,7 @@ interface HintButtonProps {
 }
 
 export const HintButton: React.FC<HintButtonProps> = ({ sessionId, taskId, onHintUsed }) => {
+  const { t } = useLanguage();
   const [showHintModal, setShowHintModal] = useState(false);
   const [hintLevel, setHintLevel] = useState(1);
   const [hint, setHint] = useState<string | null>(null);
