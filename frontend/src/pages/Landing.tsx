@@ -481,33 +481,44 @@ export default function Landing() {
       {/* ══════════════════════════════════════════════════════════
           STATS — Floating, glassmorphic
       ══════════════════════════════════════════════════════════ */}
-      <section className="relative -mt-16 z-20 pb-12">
+      <section className="relative -mt-16 z-20 pb-20">
         <div className="container mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-card/80 dark:bg-card/60 backdrop-blur-xl border border-border/80 dark:border-white/10 rounded-2xl shadow-xl shadow-black/5 dark:shadow-black/20 p-8 md:p-10"
+            className="bg-card/80 dark:bg-card/60 backdrop-blur-xl border border-border/80 dark:border-white/10 rounded-3xl shadow-xl shadow-black/5 dark:shadow-black/20 p-10 md:p-14"
           >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-12">
               {[
-                { value: 55, label: t('landing.stats.courses'), suffix: '+', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg> },
-                { value: 620, label: t('landing.stats.cards'), suffix: '+', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg> },
-                { value: 9, label: t('landing.stats.categories'), suffix: '', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg> },
-                { value: 16, label: t('landing.stats.free'), suffix: '', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
+                { value: 55, label: t('landing.stats.courses'), suffix: '+', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg> },
+                { value: 620, label: t('landing.stats.cards'), suffix: '+', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg> },
+                { value: 9, label: t('landing.stats.categories'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg> },
+                { value: 16, label: t('landing.stats.free'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
               ].map((stat, i) => {
                 const { count, ref } = useCountUp(stat.value);
                 return (
-                  <div key={i} ref={ref} className="flex flex-col items-center text-center gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-primary/8 flex items-center justify-center text-primary mb-1">
+                  <motion.div
+                    key={i}
+                    ref={ref}
+                    className="flex flex-col items-center text-center gap-3"
+                    whileHover={{ scale: 1.05, y: -4 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <motion.div
+                      className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center text-primary mb-2 shadow-sm"
+                      whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                      transition={{ duration: 0.5 }}
+                    >
                       {stat.icon}
+                    </motion.div>
+                    <div className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-foreground tabular-nums tracking-tighter">
+                      {stat.suffix && <span className="text-primary">{stat.suffix}</span>}
+                      {count}
                     </div>
-                    <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground tabular-nums tracking-tight">
-                      {count}{stat.suffix}
-                    </div>
-                    <div className="text-sm text-muted-foreground font-medium">{stat.label}</div>
-                  </div>
+                    <div className="text-base md:text-lg text-muted-foreground font-semibold">{stat.label}</div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -551,35 +562,49 @@ export default function Landing() {
                 num: '01',
                 title: t('landing.howItWorks.step1Title'),
                 desc: t('landing.howItWorks.step1Desc'),
-                icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>,
+                icon: <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>,
                 gradient: 'from-teal-500/10 to-teal-500/5',
+                color: 'text-teal-600 dark:text-teal-400',
               },
               {
                 num: '02',
                 title: t('landing.howItWorks.step2Title'),
                 desc: t('landing.howItWorks.step2Desc'),
-                icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>,
+                icon: <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>,
                 gradient: 'from-blue-500/10 to-blue-500/5',
+                color: 'text-blue-600 dark:text-blue-400',
               },
               {
                 num: '03',
                 title: t('landing.howItWorks.step3Title'),
                 desc: t('landing.howItWorks.step3Desc'),
-                icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>,
+                icon: <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>,
                 gradient: 'from-emerald-500/10 to-emerald-500/5',
+                color: 'text-emerald-600 dark:text-emerald-400',
               },
             ].map((step, i) => (
               <RevealScale key={i} delay={i * 0.15}>
-                <div className={`relative flex flex-col items-center text-center p-8 md:p-10 bg-gradient-to-b ${step.gradient} rounded-2xl border border-border/60 dark:border-white/8 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 group h-full`}>
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-[11px] font-bold rounded-full shadow-md">
+                <motion.div
+                  className={`relative flex flex-col items-center text-center p-10 md:p-12 bg-gradient-to-b ${step.gradient} rounded-3xl border border-border/60 dark:border-white/8 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 group h-full`}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <motion.div
+                    className="absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-12 bg-primary text-primary-foreground text-lg font-black rounded-2xl shadow-lg flex items-center justify-center"
+                    whileHover={{ rotate: [0, -5, 5, 0], scale: 1.1 }}
+                    transition={{ duration: 0.5 }}
+                  >
                     {step.num}
-                  </div>
-                  <div className="w-14 h-14 rounded-2xl bg-background border border-border/80 flex items-center justify-center text-primary mb-6 mt-2 shadow-sm group-hover:shadow-md group-hover:border-primary/30 transition-all duration-300">
+                  </motion.div>
+                  <motion.div
+                    className={`w-20 h-20 rounded-3xl bg-background border-2 border-border/80 flex items-center justify-center ${step.color} mb-8 mt-3 shadow-sm group-hover:shadow-lg group-hover:border-primary/30 transition-all duration-300`}
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                  >
                     {step.icon}
-                  </div>
-                  <h3 className="font-bold text-foreground text-lg mb-2">{step.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{step.desc}</p>
-                </div>
+                  </motion.div>
+                  <h3 className="font-bold text-foreground text-xl md:text-2xl mb-4">{step.title}</h3>
+                  <p className="text-muted-foreground text-base md:text-lg leading-relaxed">{step.desc}</p>
+                </motion.div>
               </RevealScale>
             ))}
           </div>
