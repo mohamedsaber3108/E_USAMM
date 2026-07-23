@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import SEO from '@/components/SEO';
@@ -21,6 +21,30 @@ import {
   Star
 } from 'lucide-react';
 import { dashboardApi } from '@/api';
+
+// Animated Counter Component
+function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: number }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (!isInView) return;
+
+    let startTime: number;
+    const animateCount = (timestamp: number) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
+      setCount(Math.floor(progress * value));
+      if (progress < 1) {
+        requestAnimationFrame(animateCount);
+      }
+    };
+    requestAnimationFrame(animateCount);
+  }, [isInView, value, duration]);
+
+  return <span ref={ref}>{count}</span>;
+}
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -109,71 +133,95 @@ export default function Dashboard() {
           </motion.div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <motion.div
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+            variants={{
+              hidden: { opacity: 0 },
+              show: {
+                opacity: 1,
+                transition: { staggerChildren: 0.1 }
+              }
+            }}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-100px" }}
+          >
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-6 text-white shadow-lg"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                show: { opacity: 1, y: 0 }
+              }}
+              whileHover={{ scale: 1.05, y: -5 }}
+              transition={{ duration: 0.3 }}
+              className="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-2xl cursor-pointer"
             >
               <div className="flex items-center justify-between mb-3">
                 <BookOpen className="w-8 h-8" />
                 <TrendingUp className="w-5 h-5 opacity-75" />
               </div>
-              <div className="text-3xl font-bold mb-1">{totalCourses}</div>
+              <div className="text-3xl font-bold mb-1"><AnimatedCounter value={totalCourses} /></div>
               <div className="text-blue-100 text-sm">
                 {isAr ? 'دورات نشطة' : 'Active Courses'}
               </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl p-6 text-white shadow-lg"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                show: { opacity: 1, y: 0 }
+              }}
+              whileHover={{ scale: 1.05, y: -5 }}
+              transition={{ duration: 0.3 }}
+              className="bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-2xl cursor-pointer"
             >
               <div className="flex items-center justify-between mb-3">
                 <Trophy className="w-8 h-8" />
                 <Star className="w-5 h-5 opacity-75" />
               </div>
-              <div className="text-3xl font-bold mb-1">{completedCourses}</div>
+              <div className="text-3xl font-bold mb-1"><AnimatedCounter value={completedCourses} /></div>
               <div className="text-emerald-100 text-sm">
                 {isAr ? 'دورات مكتملة' : 'Completed Courses'}
               </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl p-6 text-white shadow-lg"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                show: { opacity: 1, y: 0 }
+              }}
+              whileHover={{ scale: 1.05, y: -5 }}
+              transition={{ duration: 0.3 }}
+              className="bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-2xl cursor-pointer"
             >
               <div className="flex items-center justify-between mb-3">
                 <Flame className="w-8 h-8" />
                 <Zap className="w-5 h-5 opacity-75" />
               </div>
-              <div className="text-3xl font-bold mb-1">{currentStreak}</div>
+              <div className="text-3xl font-bold mb-1"><AnimatedCounter value={currentStreak} /></div>
               <div className="text-orange-100 text-sm">
                 {isAr ? 'أيام متتالية' : 'Day Streak'}
               </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                show: { opacity: 1, y: 0 }
+              }}
+              whileHover={{ scale: 1.05, y: -5 }}
+              transition={{ duration: 0.3 }}
+              className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-2xl cursor-pointer"
             >
               <div className="flex items-center justify-between mb-3">
                 <Award className="w-8 h-8" />
                 <Sparkles className="w-5 h-5 opacity-75" />
               </div>
-              <div className="text-3xl font-bold mb-1">{totalCertificates}</div>
+              <div className="text-3xl font-bold mb-1"><AnimatedCounter value={totalCertificates} /></div>
               <div className="text-purple-100 text-sm">
                 {isAr ? 'شهادات' : 'Certificates'}
               </div>
             </motion.div>
-          </div>
+          </motion.div>
 
           {/* Quick Actions */}
           <motion.div
