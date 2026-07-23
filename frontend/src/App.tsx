@@ -46,6 +46,8 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Bundles = lazy(() => import("./pages/Bundles"));
 const BundleDetail = lazy(() => import("./pages/BundleDetail"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const Simulations = lazy(() => import("./pages/Simulations"));
+const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -125,6 +127,8 @@ function AnimatedRoutes() {
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/bundles" element={<Bundles />} />
             <Route path="/bundles/:id" element={<BundleDetail />} />
+            <Route path="/simulations" element={<Simulations />} />
+            <Route path="/simulations/play/:slug" element={<SimulationPlayer />} />
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/profile/edit" element={<Profile />} />
@@ -141,7 +145,7 @@ function AnimatedRoutes() {
   );
 }
 
-const FULL_SCREEN_ROUTES = ['/ai-coach'];
+const FULL_SCREEN_ROUTES = ['/ai-coach', '/simulations/play'];
 
 function AppContent() {
   const { i18n } = useTranslation();

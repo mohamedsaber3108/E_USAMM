@@ -14,6 +14,8 @@ staticfiles/
 
 # Environment
 .env
+.env.production
+.env.local
 *.env.local
 
 # Dependencies
@@ -37,6 +39,6 @@ Thumbs.db
 logs/
 *.log
 
-# Migrations (track structure only)
-**/migrations/*
-!**/migrations/__init__.py
+# Migrations - TRACK ALL MIGRATIONS IN GIT
+# Never delete applied migration files. See MIGRATIONS_POLICY.md
+**/migrations/__pycache__/

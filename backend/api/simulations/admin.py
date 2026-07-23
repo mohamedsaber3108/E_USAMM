@@ -1,0 +1,188 @@
+from django.contrib import admin
+from unfold.admin import ModelAdmin
+from .models import (
+    SimulationAIConfig,
+    SimulationTemplate,
+    SimulationPhase,
+    SimulationSession,
+    SimulationResult
+)
+
+
+@admin.register(SimulationAIConfig)
+class SimulationAIConfigAdmin(ModelAdmin):
+    list_display = ['domain', 'feedback_style', 'created_at']
+    search_fields = ['domain']
+    readonly_fields = ['created_at', 'updated_at']
+
+
+class SimulationPhaseInline(admin.TabularInline):
+    model = SimulationPhase
+    extra = 1
+    fields = ['phase_id', 'title', 'input_mode', 'order', 'is_terminal']
+    ordering = ['order']
+
+
+@admin.register(SimulationTemplate)
+class SimulationTemplateAdmin(ModelAdmin):
+    list_display = [
+        'title', 'domain', 'difficulty', 'experience_type',
+        'interface_type', 'is_active', 'is_featured', 'completion_count'
+    ]
+    list_filter = [
+        'is_active', 'is_featured', 'difficulty',
+        'experience_type', 'interface_type', 'domain'
+    ]
+    search_fields = ['title', 'title_ar', 'description']
+    prepopulated_fields = {'slug': ('title',)}
+    readonly_fields = ['created_at', 'updated_at', 'completion_count', 'average_score']
+    inlines = [SimulationPhaseInline]
+
+    fieldsets = (
+        ('Basic Information', {
+            'fields': (
+                'title', 'title_ar', 'slug', 'description', 'description_ar',
+                'thumbnail', 'domain', 'category', 'difficulty'
+            )
+        }),
+        ('Experience Design', {
+            'fields': (
+                'experience_type', 'interface_type', 'scenario_context',
+                'learner_role', 'resources_config', 'personas'
+            )
+        }),
+        ('Gameplay', {
+            'fields': (
+                'endings', 'random_events', 'time_mode',
+                'max_score', 'passing_score', 'xp_reward', 'estimated_minutes'
+            )
+        }),
+        ('AI Configuration', {
+            'fields': ('ai_config', 'ai_config_overrides')
+        }),
+        ('Course Integration', {
+            'fields': ('course', 'is_capstone')
+        }),
+        ('Status & Stats', {
+            'fields': (
+                'is_active', 'is_featured',
+                'completion_count', 'average_score',
+                'created_at', 'updated_at'
+            )
+        }),
+    )
+
+
+@admin.register(SimulationPhase)
+class SimulationPhaseAdmin(ModelAdmin):
+    list_display = [
+        'template', 'phase_id', 'title', 'input_mode', 'order', 'is_terminal'
+    ]
+    list_filter = ['input_mode', 'is_terminal', 'template']
+    search_fields = ['title', 'title_ar', 'phase_id']
+    readonly_fields = ['template']
+
+    fieldsets = (
+        ('Basic Info', {
+            'fields': ('template', 'phase_id', 'title', 'title_ar', 'order')
+        }),
+        ('Narrative Content', {
+            'fields': (
+                'narrative_prompt', 'narrative_prompt_ar',
+                'static_narrative', 'static_narrative_ar'
+            )
+        }),
+        ('Input & Actions', {
+            'fields': (
+                'input_mode', 'available_actions',
+                'evaluation_criteria', 'active_persona_id'
+            )
+        }),
+        ('Flow Control', {
+            'fields': ('transitions', 'is_terminal')
+        }),
+        ('Timing & Scoring', {
+            'fields': (
+                'time_limit_seconds', 'timeout_action', 'max_phase_score'
+            )
+        }),
+    )
+
+
+@admin.register(SimulationSession)
+class SimulationSessionAdmin(ModelAdmin):
+    list_display = [
+        'user', 'template', 'status', 'current_score',
+        'decisions_made', 'started_at', 'completed_at'
+    ]
+    list_filter = ['status', 'template', 'started_at']
+    search_fields = ['user__email', 'template__title']
+    readonly_fields = [
+        'user', 'template', 'started_at', 'last_activity_at', 'completed_at'
+    ]
+
+    fieldsets = (
+        ('Session Info', {
+            'fields': (
+                'user', 'template', 'status', 'attempt_number',
+                'current_phase'
+            )
+        }),
+        ('State', {
+            'fields': (
+                'environment_state', 'resources_state',
+                'decision_history', 'npc_states', 'active_events'
+            )
+        }),
+        ('Progress', {
+            'fields': (
+                'current_score', 'decisions_made', 'hints_used',
+                'ending_achieved', 'final_grade'
+            )
+        }),
+        ('Timestamps', {
+            'fields': (
+                'started_at', 'last_activity_at',
+                'completed_at', 'total_time_seconds'
+            )
+        }),
+    )
+
+
+@admin.register(SimulationResult)
+class SimulationResultAdmin(ModelAdmin):
+    list_display = [
+        'user', 'template', 'final_score', 'final_grade',
+        'xp_awarded', 'completed_at'
+    ]
+    list_filter = ['final_grade', 'template', 'completed_at']
+    search_fields = ['user__email', 'template__title']
+    readonly_fields = [
+        'session', 'user', 'template', 'completed_at'
+    ]
+
+    fieldsets = (
+        ('Session Info', {
+            'fields': ('session', 'user', 'template', 'completed_at')
+        }),
+        ('Scores', {
+            'fields': (
+                'final_score', 'final_grade', 'score_breakdown'
+            )
+        }),
+        ('AI Analysis', {
+            'fields': (
+                'strengths', 'weaknesses',
+                'recommendations', 'decision_patterns'
+            )
+        }),
+        ('Metrics', {
+            'fields': (
+                'time_spent_seconds', 'phases_completed',
+                'hints_used', 'optimal_decisions', 'total_decisions'
+            )
+        }),
+        ('Gamification', {
+            'fields': ('xp_awarded', 'badges_earned')
+        }),
+    )
