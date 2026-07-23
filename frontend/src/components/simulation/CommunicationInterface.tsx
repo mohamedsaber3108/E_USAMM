@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, User, Building, Clock, Mail } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LanguageToggle from '../LanguageToggle';
 
 interface Stakeholder {
   id: string;
@@ -101,6 +102,9 @@ export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white p-6">
       <div className="max-w-7xl mx-auto">
+        <div className="flex justify-end mb-4">
+          <LanguageToggle />
+        </div>
         <h1 className="text-3xl font-bold mb-6">Communication Center</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

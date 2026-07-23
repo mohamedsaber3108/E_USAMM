@@ -4,6 +4,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LanguageToggle from '../LanguageToggle';
 
 interface PrioritizationItem {
   id: string;
@@ -215,6 +216,9 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-slate-900 to-purple-900 text-white p-6">
       <div className="max-w-4xl mx-auto">
+        <div className="flex justify-end mb-4">
+          <LanguageToggle />
+        </div>
         <h1 className="text-3xl font-bold mb-6">Task Prioritization</h1>
 
         {activeTask ? (

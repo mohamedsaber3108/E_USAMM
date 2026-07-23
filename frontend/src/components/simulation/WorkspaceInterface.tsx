@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, Save, Lightbulb, CheckCircle } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LanguageToggle from '../LanguageToggle';
 
 interface WorkspaceTask {
   id: number;
@@ -98,6 +99,11 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-900 text-white p-6">
       <div className="max-w-6xl mx-auto">
+        {/* Language Toggle */}
+        <div className="flex justify-end mb-4">
+          <LanguageToggle />
+        </div>
+
         <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
           <FileText className="w-8 h-8" />
           Workspace
