@@ -409,6 +409,568 @@ JSON format:
                 'relationship_change': 0
             }
 
+    # ========================================================================
+    # PHASE 2: DYNAMIC SIMULATION METHODS
+    # ========================================================================
+
+    def generate_world(
+        self,
+        template: 'SimulationTemplate',
+        profession_profile: 'ProfessionProfile',
+        user_level: str = 'mid',  # junior/mid/senior
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Generate initial world state for a dynamic simulation.
+
+        Returns:
+        {
+            'company_context': {...},
+            'market_state': {...},
+            'stakeholders': [...],
+            'kpi_values': {...},
+            'upcoming_events': [...]
+        }
+        """
+        # Select a company template and seniority config
+        seniority_config = next(
+            (s for s in profession_profile.seniority_levels if s['level'] == user_level),
+            profession_profile.seniority_levels[0]  # Default to first
+        )
+
+        company_template = profession_profile.company_templates[0] if profession_profile.company_templates else {}
+
+        system_prompt = f"""You are a world-building AI for professional simulations.
+Generate realistic, challenging scenarios that test a learner's professional skills.
+
+Domain: {profession_profile.domain.name}
+Seniority: {user_level}
+Focus Areas: {', '.join(seniority_config.get('focus', []))}
+
+Language: {language.upper()}"""
+
+        user_message = f"""
+Generate initial world state for a {profession_profile.domain.name} simulation.
+
+Company Template: {json.dumps(company_template, indent=2)}
+KPIs to track: {json.dumps(profession_profile.kpis, indent=2)}
+Available Tools: {json.dumps(profession_profile.tools, indent=2)}
+Market Dynamics: {json.dumps(profession_profile.market_dynamics, indent=2)}
+
+Duration: {template.duration_weeks} weeks
+
+Create a realistic starting scenario that:
+1. Establishes company context (situation, challenges, opportunities)
+2. Defines 3-5 key stakeholders (name, role, personality, initial trust level 0-100)
+3. Sets initial KPI values (realistic starting points)
+4. Describes current market state
+5. Schedules 2-3 upcoming events for the first 2 weeks
+
+Respond with valid JSON:
+{{
+    "company_context": {{
+        "name": "...",
+        "size": "...",
+        "industry": "...",
+        "situation": "2-3 sentences describing current state",
+        "challenges": ["challenge 1", "..."],
+        "opportunities": ["opportunity 1", "..."]
+    }},
+    "market_state": {{
+        "competitors": [{{"name": "...", "strength": "..."}}, ...],
+        "trends": ["trend 1", "..."],
+        "season": "Q1/Q2/Q3/Q4",
+        "economic_conditions": "growing/stable/declining"
+    }},
+    "stakeholders": [
+        {{
+            "id": "ceo",
+            "name": "...",
+            "role": "...",
+            "personality": ["trait1", "trait2"],
+            "communication_style": "...",
+            "trust_level": 50,
+            "expectations": "..."
+        }},
+        ...
+    ],
+    "kpi_values": {{
+        "{profession_profile.kpis[0]['id'] if profession_profile.kpis else 'metric1'}": <starting_value>,
+        ...
+    }},
+    "upcoming_events": [
+        {{
+            "day": 3,
+            "type": "market_change",
+            "title": "...",
+            "description": "...",
+            "impact": "..."
+        }},
+        ...
+    ]
+}}
+
+Language: {language.upper()}
+Respond ONLY with valid JSON."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.7,
+            max_tokens=3000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse world generation: {e}")
+            # Fallback minimal world
+            return {
+                'company_context': company_template,
+                'market_state': {'competitors': [], 'trends': [], 'season': 'Q1'},
+                'stakeholders': [],
+                'kpi_values': {kpi['id']: kpi['good'] for kpi in profession_profile.kpis[:3]},
+                'upcoming_events': []
+            }
+
+    def generate_tasks(
+        self,
+        world: 'SimulationWorld',
+        profession_profile: 'ProfessionProfile',
+        session_state: Dict[str, Any],
+        language: str = 'en'
+    ) -> List[Dict[str, Any]]:
+        """
+        Generate 1-3 professional tasks based on current world state.
+
+        Returns list of task dicts with:
+        {
+            'responsibility_area': str,
+            'title': str,
+            'description': str,
+            'input_type': str,
+            'options': list (for decision type),
+            'constraints': dict
+        }
+        """
+        system_prompt = f"""You are a task generator for professional simulations.
+Create realistic work tasks that professionals face in {profession_profile.domain.name}.
+
+Language: {language.upper()}"""
+
+        # Determine which responsibilities to cover
+        covered_areas = [
+            task.get('responsibility_area')
+            for task in session_state.get('completed_tasks', [])
+        ]
+        uncovered = [r for r in profession_profile.responsibilities if r not in covered_areas]
+
+        focus_areas = uncovered[:3] if uncovered else profession_profile.responsibilities[:3]
+
+        user_message = f"""
+Generate 1-3 professional tasks for Week {world.simulation_week}, Day {world.simulation_day}.
+
+World State:
+- Company: {world.company_context.get('name', 'Unknown')}
+- Situation: {world.company_context.get('situation', '')}
+- KPIs: {json.dumps(world.kpi_values, indent=2)}
+- Market: {json.dumps(world.market_state, indent=2)}
+- Stakeholders: {json.dumps([s.get('name') + ' (' + s.get('role') + ')' for s in world.stakeholders[:3]], indent=2)}
+
+Responsibilities to cover: {', '.join(focus_areas)}
+
+Previous decisions: {len(session_state.get('decision_history', []))} made
+
+Create tasks that:
+1. Test different responsibility areas
+2. Reflect current world state (reference KPIs, stakeholders, events)
+3. Have realistic constraints (deadlines, budgets, dependencies)
+4. Vary in input type
+
+Available input types:
+- decision: Choose from multiple options
+- allocation: Distribute resources/budget
+- creation: Write strategy/plan/content
+- analysis: Interpret data and report findings
+- communication: Respond to stakeholder
+- prioritization: Rank competing demands
+
+Respond with valid JSON array:
+[
+    {{
+        "responsibility_area": "<from responsibilities list>",
+        "title": "Task title",
+        "title_ar": "Arabic title",
+        "description": "2-3 sentences describing what needs to be done",
+        "description_ar": "Arabic description",
+        "input_type": "decision|allocation|creation|analysis|communication|prioritization",
+        "options": [
+            {{"id": "option1", "label": "...", "label_ar": "...", "description": "..."}},
+            ...
+        ],  // Only for decision type
+        "constraints": {{
+            "deadline_day": <day_number>,
+            "budget_limit": <number>,
+            "other_constraint": "..."
+        }},
+        "context": {{
+            "relevant_kpis": ["kpi_id", ...],
+            "stakeholder_involved": "stakeholder_id",
+            "urgency": "low|medium|high"
+        }}
+    }},
+    ...
+]
+
+Generate 1-3 tasks. Language: {language.upper()}
+Respond ONLY with valid JSON array."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.7,
+            max_tokens=2500
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            tasks = json.loads(response_text)
+            return tasks if isinstance(tasks, list) else [tasks]
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse task generation: {e}")
+            return []
+
+    def evaluate_task_response(
+        self,
+        task: 'SimulationTask',
+        response: Dict[str, Any],
+        world: 'SimulationWorld',
+        profession_profile: 'ProfessionProfile',
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Evaluate learner's response to a task.
+
+        Returns:
+        {
+            'score': int,
+            'feedback': str,
+            'consequence': str,
+            'kpi_changes': {...},
+            'stakeholder_reactions': {...},
+            'world_changes': {...}
+        }
+        """
+        system_prompt = f"""You are an expert evaluator for {profession_profile.domain.name} professionals.
+Assess decisions based on real-world standards and best practices.
+
+Language: {language.upper()}"""
+
+        user_message = f"""
+Evaluate this professional task response:
+
+Task: {task.title}
+Area: {task.responsibility_area}
+Input Type: {task.input_type}
+Description: {task.description}
+
+Learner Response:
+{json.dumps(response, indent=2)}
+
+Current World State:
+- Company: {world.company_context.get('name')}
+- KPIs: {json.dumps(world.kpi_values, indent=2)}
+- Week: {world.simulation_week}, Day: {world.simulation_day}
+
+Available KPIs: {json.dumps(profession_profile.kpis, indent=2)}
+Evaluation Rubric (if available): Consider strategic thinking, execution quality, stakeholder awareness, risk management
+
+Provide evaluation in JSON:
+{{
+    "score": <0-{task.max_score}>,
+    "feedback": "2-3 sentences on what was good and what could improve",
+    "consequence": "2-3 sentences describing what happens as a result of this decision",
+    "kpi_changes": {{
+        "<kpi_id>": <+/- change amount>,
+        ...
+    }},
+    "stakeholder_reactions": {{
+        "<stakeholder_id>": {{
+            "reaction": "positive|neutral|negative",
+            "trust_change": <-10 to +10>,
+            "comment": "What they think"
+        }},
+        ...
+    }},
+    "world_changes": {{
+        "market_impact": "...",
+        "new_opportunities": ["...", ...],
+        "new_challenges": ["...", ...]
+    }}
+}}
+
+Language: {language.upper()}
+Respond ONLY with valid JSON."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.4,
+            max_tokens=2000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse evaluation: {e}")
+            return {
+                'score': task.max_score // 2,
+                'feedback': 'Your response has been recorded.',
+                'consequence': 'Moving forward.',
+                'kpi_changes': {},
+                'stakeholder_reactions': {},
+                'world_changes': {}
+            }
+
+    def advance_world(
+        self,
+        world: 'SimulationWorld',
+        completed_tasks: List['SimulationTask'],
+        profession_profile: 'ProfessionProfile',
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Evolve world state: time passes, events trigger, KPIs change, new situations emerge.
+
+        Returns updated world state dict.
+        """
+        system_prompt = f"""You are a world simulation engine for {profession_profile.domain.name}.
+Evolve the world realistically based on time passage and player decisions.
+
+Language: {language.upper()}"""
+
+        # Summarize recent task outcomes
+        task_summary = [
+            {
+                'task': t.title,
+                'score': t.score,
+                'feedback': t.ai_evaluation.get('feedback', '') if t.ai_evaluation else ''
+            }
+            for t in completed_tasks[-5:]  # Last 5 tasks
+        ]
+
+        user_message = f"""
+Advance the simulation world from Week {world.simulation_week}, Day {world.simulation_day}.
+
+Current State:
+- Company: {json.dumps(world.company_context, indent=2)}
+- KPIs: {json.dumps(world.kpi_values, indent=2)}
+- Market: {json.dumps(world.market_state, indent=2)}
+- Stakeholders: {json.dumps(world.stakeholders, indent=2)}
+
+Recent Task Outcomes:
+{json.dumps(task_summary, indent=2)}
+
+Scheduled Events:
+{json.dumps(world.upcoming_events, indent=2)}
+
+Market Dynamics: {json.dumps(profession_profile.market_dynamics, indent=2)}
+
+Advance time by 2-3 days. Generate:
+1. Updated KPI values (natural drift + task impact)
+2. Triggered events (check if any scheduled events should happen)
+3. Market changes (competitors, trends)
+4. Stakeholder mood updates
+5. New upcoming events for next week
+
+Respond with valid JSON:
+{{
+    "new_day": <updated day>,
+    "new_week": <updated week>,
+    "kpi_updates": {{
+        "<kpi_id>": <new_value>,
+        ...
+    }},
+    "triggered_events": [
+        {{
+            "title": "...",
+            "description": "...",
+            "impact": "..."
+        }},
+        ...
+    ],
+    "market_updates": {{
+        "new_competitors": [...],
+        "trend_changes": [...],
+        "economic_shift": "..."
+    }},
+    "stakeholder_updates": [
+        {{
+            "id": "...",
+            "mood_change": "improved|declined|unchanged",
+            "trust_delta": <+/->,
+            "reason": "..."
+        }},
+        ...
+    ],
+    "new_events": [
+        {{
+            "day": <future day>,
+            "type": "...",
+            "title": "...",
+            "description": "..."
+        }},
+        ...
+    ],
+    "world_log_entry": {{
+        "week": {world.simulation_week},
+        "day": {world.simulation_day},
+        "summary": "What happened this turn",
+        "key_changes": ["...", ...]
+    }}
+}}
+
+Language: {language.upper()}
+Respond ONLY with valid JSON."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.6,
+            max_tokens=3000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse world advancement: {e}")
+            return {
+                'new_day': world.simulation_day + 1,
+                'new_week': world.simulation_week,
+                'kpi_updates': {},
+                'triggered_events': [],
+                'market_updates': {},
+                'stakeholder_updates': [],
+                'new_events': [],
+                'world_log_entry': {'summary': 'Time advanced', 'key_changes': []}
+            }
+
+    def generate_comprehensive_debrief(
+        self,
+        session: 'SimulationSession',
+        world: 'SimulationWorld',
+        all_tasks: List['SimulationTask'],
+        profession_profile: 'ProfessionProfile',
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Generate full post-simulation analysis for dynamic simulations.
+
+        Returns same structure as generate_debrief but with dynamic-specific insights.
+        """
+        system_prompt = f"""You are a senior {profession_profile.domain.name} professional providing mentorship.
+Analyze the learner's complete simulation performance and provide actionable growth advice.
+
+Language: {language.upper()}"""
+
+        # Aggregate task performance by responsibility area
+        area_performance = {}
+        for task in all_tasks:
+            area = task.responsibility_area
+            if area not in area_performance:
+                area_performance[area] = {'total': 0, 'scored': 0, 'count': 0}
+            area_performance[area]['total'] += task.max_score
+            area_performance[area]['scored'] += task.score
+            area_performance[area]['count'] += 1
+
+        user_message = f"""
+Analyze this complete {profession_profile.domain.name} simulation:
+
+Duration: {world.simulation_week} weeks
+Tasks Completed: {len(all_tasks)}
+Final Score: {session.current_score}
+Hints Used: {session.hints_used}
+
+Performance by Responsibility Area:
+{json.dumps(area_performance, indent=2)}
+
+Final KPIs:
+{json.dumps(world.kpi_values, indent=2)}
+
+Final Stakeholder Trust Levels:
+{json.dumps([{s['name']: s.get('trust_level', 50)} for s in world.stakeholders], indent=2)}
+
+Company Outcome: {world.company_context.get('situation', '')}
+
+Provide comprehensive analysis in JSON:
+{{
+    "strengths": ["Specific strength 1", "..."],
+    "weaknesses": ["Specific weakness 1", "..."],
+    "recommendations": ["Actionable recommendation 1", "..."],
+    "decision_patterns": {{
+        "strongest_area": "<responsibility area>",
+        "weakest_area": "<responsibility area>",
+        "risk_profile": "conservative|balanced|aggressive",
+        "stakeholder_management": "poor|good|excellent",
+        "strategic_thinking": "tactical|balanced|strategic",
+        "key_insight": "One sentence overall takeaway"
+    }},
+    "what_senior_would_do": ["Different approach 1", "..."],
+    "alternative_strategies": ["Strategy option 1", "..."]
+}}
+
+Be specific. Reference actual decisions and outcomes. Language: {language.upper()}
+Respond ONLY with valid JSON."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.5,
+            max_tokens=3000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse debrief: {e}")
+            return {
+                'strengths': ['Completed the simulation'],
+                'weaknesses': ['Could improve decision speed'],
+                'recommendations': ['Practice similar scenarios'],
+                'decision_patterns': {'key_insight': 'Keep learning!'},
+                'what_senior_would_do': [],
+                'alternative_strategies': []
+            }
+
 
 # Singleton instance
 _simulation_ai_service = None
