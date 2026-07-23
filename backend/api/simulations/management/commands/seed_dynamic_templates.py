@@ -14,7 +14,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         templates_created = 0
 
-        # Template data for each profession
+        # Template data for each profession (keys match domain slugs with hyphens)
         template_data = {
             'marketing': {
                 'title': 'Marketing Manager Career Journey',
@@ -28,7 +28,7 @@ class Command(BaseCommand):
                 'estimated_minutes': 120,
                 'xp_reward': 500,
             },
-            'project_management': {
+            'project-management': {
                 'title': 'Project Manager Career Journey',
                 'description': 'Plan projects, manage resources, mitigate risks, and deliver results. Experience end-to-end project management from kickoff to closure.',
                 'estimated_minutes': 120,
@@ -46,7 +46,7 @@ class Command(BaseCommand):
                 'estimated_minutes': 120,
                 'xp_reward': 500,
             },
-            'human_resources': {
+            'human-resources': {
                 'title': 'HR Manager Career Journey',
                 'description': 'Recruit talent, manage performance, resolve conflicts, and build culture. Experience the full spectrum of HR responsibilities.',
                 'estimated_minutes': 120,
@@ -64,7 +64,7 @@ class Command(BaseCommand):
                 'estimated_minutes': 120,
                 'xp_reward': 500,
             },
-            'ux_ui_design': {
+            'ux-ui-design': {
                 'title': 'UX/UI Designer Career Journey',
                 'description': 'Research users, create wireframes, design interfaces, test usability, and iterate. Experience the full UX/UI design process.',
                 'estimated_minutes': 120,
