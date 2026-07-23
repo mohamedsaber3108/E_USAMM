@@ -23,7 +23,7 @@ class SimulationAIService:
     # Quality: 90/100 - Excellent reasoning, context awareness, rubric following
     #
     # Alternative: meta.llama3-3-70b-instruct-v1:0 (cheaper but 85/100 quality)
-    PRIMARY_MODEL = "us.deepseek.v3-2"  # Used for all simulation tasks
+    PRIMARY_MODEL = "deepseek.v3.2"  # Correct Bedrock model ID
 
     def __init__(self):
         self.bedrock = boto3.client('bedrock-runtime', region_name='us-east-2')
