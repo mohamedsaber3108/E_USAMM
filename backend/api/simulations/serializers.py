@@ -32,7 +32,8 @@ class SimulationTemplateListSerializer(serializers.ModelSerializer):
             'id', 'slug', 'title', 'title_ar', 'description',
             'thumbnail', 'domain_name', 'category_name', 'difficulty',
             'experience_type', 'interface_type', 'estimated_minutes',
-            'xp_reward', 'is_featured', 'completion_count', 'average_score'
+            'xp_reward', 'is_featured', 'completion_count', 'average_score',
+            'simulation_mode'
         ]
 
 
