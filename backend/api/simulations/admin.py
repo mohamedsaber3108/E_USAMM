@@ -5,7 +5,10 @@ from .models import (
     SimulationTemplate,
     SimulationPhase,
     SimulationSession,
-    SimulationResult
+    SimulationResult,
+    ProfessionProfile,
+    SimulationWorld,
+    SimulationTask
 )
 
 
@@ -44,6 +47,12 @@ class SimulationTemplateAdmin(ModelAdmin):
                 'title', 'title_ar', 'slug', 'description', 'description_ar',
                 'thumbnail', 'domain', 'category', 'difficulty'
             )
+        }),
+        ('Simulation Mode (Phase 1)', {
+            'fields': (
+                'simulation_mode', 'profession_profile', 'duration_weeks'
+            ),
+            'description': 'For dynamic mode, select profession_profile. Guided mode uses predefined phases below.'
         }),
         ('Experience Design', {
             'fields': (
@@ -112,7 +121,7 @@ class SimulationPhaseAdmin(ModelAdmin):
 @admin.register(SimulationSession)
 class SimulationSessionAdmin(ModelAdmin):
     list_display = [
-        'user', 'template', 'status', 'current_score',
+        'user', 'template', 'mode', 'status', 'current_score',
         'decisions_made', 'started_at', 'completed_at'
     ]
     list_filter = ['status', 'template', 'started_at']
@@ -124,7 +133,7 @@ class SimulationSessionAdmin(ModelAdmin):
     fieldsets = (
         ('Session Info', {
             'fields': (
-                'user', 'template', 'status', 'attempt_number',
+                'user', 'template', 'mode', 'status', 'attempt_number',
                 'current_phase'
             )
         }),
@@ -184,5 +193,87 @@ class SimulationResultAdmin(ModelAdmin):
         }),
         ('Gamification', {
             'fields': ('xp_awarded', 'badges_earned')
+        }),
+    )
+
+
+@admin.register(ProfessionProfile)
+class ProfessionProfileAdmin(ModelAdmin):
+    list_display = ['domain', 'created_at', 'updated_at']
+    search_fields = ['domain__name']
+    readonly_fields = ['created_at', 'updated_at']
+
+    fieldsets = (
+        ('Basic', {
+            'fields': ('domain',)
+        }),
+        ('Profession Definition', {
+            'fields': (
+                'responsibilities', 'kpis', 'tools',
+                'market_dynamics', 'seniority_levels', 'company_templates'
+            )
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at')
+        }),
+    )
+
+
+@admin.register(SimulationWorld)
+class SimulationWorldAdmin(ModelAdmin):
+    list_display = ['session', 'simulation_week', 'simulation_day', 'updated_at']
+    list_filter = ['simulation_week']
+    search_fields = ['session__user__email', 'session__template__title']
+    readonly_fields = ['session', 'updated_at']
+
+    fieldsets = (
+        ('Session', {
+            'fields': ('session',)
+        }),
+        ('World State', {
+            'fields': (
+                'company_context', 'market_state', 'stakeholders',
+                'active_projects', 'kpi_values'
+            )
+        }),
+        ('Timeline', {
+            'fields': ('simulation_week', 'simulation_day')
+        }),
+        ('Events & History', {
+            'fields': ('upcoming_events', 'world_log', 'updated_at')
+        }),
+    )
+
+
+@admin.register(SimulationTask)
+class SimulationTaskAdmin(ModelAdmin):
+    list_display = [
+        'title', 'session', 'responsibility_area', 'input_type',
+        'status', 'score', 'max_score', 'created_at'
+    ]
+    list_filter = ['status', 'input_type', 'responsibility_area']
+    search_fields = ['title', 'session__user__email']
+    readonly_fields = ['session', 'created_at', 'completed_at']
+
+    fieldsets = (
+        ('Session & Area', {
+            'fields': ('session', 'responsibility_area', 'order')
+        }),
+        ('Task Content', {
+            'fields': (
+                'title', 'title_ar', 'description', 'description_ar', 'context'
+            )
+        }),
+        ('Input Configuration', {
+            'fields': ('input_type', 'options', 'constraints')
+        }),
+        ('Response & Evaluation', {
+            'fields': (
+                'learner_response', 'ai_evaluation',
+                'score', 'max_score', 'status'
+            )
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'completed_at')
         }),
     )

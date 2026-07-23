@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('gamification', '0004_weeklygoal'),
+        ('gamification', '0001_initial'),
     ]
 
     operations = [

@@ -127,6 +127,26 @@ class SimulationTemplate(models.Model):
         default='scenario',
         db_index=True)
 
+    # Simulation mode (Phase 1 addition)
+    simulation_mode = models.CharField(
+        max_length=10,
+        choices=[('guided', 'Guided'), ('dynamic', 'Dynamic')],
+        default='guided',
+        help_text='Guided = predefined phases, Dynamic = AI-generated tasks')
+
+    # For dynamic simulations
+    profession_profile = models.ForeignKey(
+        'ProfessionProfile',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='templates',
+        help_text='Links to profession profile for dynamic simulation generation')
+    duration_weeks = models.IntegerField(
+        default=4,
+        validators=[MinValueValidator(1)],
+        help_text='Duration in weeks for dynamic simulations')
+
     # Interface
     interface_type = models.CharField(
         max_length=20,
@@ -333,11 +353,18 @@ class SimulationSession(models.Model):
         on_delete=models.CASCADE,
         related_name='sessions')
 
-    # State
+    # Simulation mode (Phase 1 addition)
+    mode = models.CharField(
+        max_length=10,
+        choices=[('guided', 'Guided'), ('dynamic', 'Dynamic')],
+        default='guided')
+
+    # State (for guided mode)
     current_phase = models.ForeignKey(
         SimulationPhase,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name='active_sessions')
     environment_state = models.JSONField(default=dict)
     resources_state = models.JSONField(default=dict)
@@ -445,3 +472,190 @@ class SimulationResult(models.Model):
 
     def __str__(self):
         return f'{self.user.username} - {self.template.title} - {self.final_grade}'
+
+
+# ============================================================================
+# DYNAMIC SIMULATION MODELS (Phase 1)
+# ============================================================================
+
+class ProfessionProfile(models.Model):
+    """Defines what a profession covers — AI generates scenarios from this."""
+
+    domain = models.OneToOneField(
+        'courses.Domain',
+        on_delete=models.CASCADE,
+        related_name='profession_profile')
+
+    # What responsibilities does this profession have?
+    responsibilities = models.JSONField(
+        default=list,
+        help_text='List of responsibility areas, e.g. ["strategy", "budget", "analytics"]')
+
+    # What metrics matter in this profession?
+    kpis = models.JSONField(
+        default=list,
+        help_text='List of KPI dicts: [{"id": "roas", "name": "ROAS", "unit": "x", "good": 3.0}]')
+
+    # What tools/platforms are used?
+    tools = models.JSONField(
+        default=list,
+        help_text='List of tools: ["google_ads", "meta_ads", "analytics"]')
+
+    # What external factors affect this profession?
+    market_dynamics = models.JSONField(
+        default=list,
+        help_text='List of dynamics: ["competitor_actions", "trends", "budget_changes"]')
+
+    # Seniority levels and what each covers
+    seniority_levels = models.JSONField(
+        default=list,
+        help_text='[{"level": "junior", "focus": ["execution"], "weeks": 4}]')
+
+    # Company templates for scenario generation
+    company_templates = models.JSONField(
+        default=list,
+        help_text='[{"name": "TechCorp", "size": "50", "industry": "SaaS"}]')
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Profession Profile'
+        verbose_name_plural = 'Profession Profiles'
+        ordering = ['domain__name']
+
+    def __str__(self):
+        return f'{self.domain.name} Profession Profile'
+
+
+class SimulationWorld(models.Model):
+    """Evolving state of a dynamic simulation environment."""
+
+    session = models.OneToOneField(
+        SimulationSession,
+        on_delete=models.CASCADE,
+        related_name='world')
+
+    # The company/project context
+    company_context = models.JSONField(
+        default=dict,
+        help_text='{"name": "TechCorp", "size": "50", "industry": "SaaS", "situation": "..."}')
+
+    # Current market/environment state
+    market_state = models.JSONField(
+        default=dict,
+        help_text='{"competitors": [...], "trends": [...], "season": "Q4"}')
+
+    # People/stakeholders
+    stakeholders = models.JSONField(
+        default=list,
+        help_text='[{"name": "CEO", "role": "...", "mood": "neutral", "trust": 70}]')
+
+    # Active projects/campaigns/initiatives
+    active_projects = models.JSONField(
+        default=list,
+        help_text='[{"id": "campaign_1", "name": "...", "status": "active", "metrics": {...}}]')
+
+    # Current KPI values (change with decisions)
+    kpi_values = models.JSONField(
+        default=dict,
+        help_text='{"roas": 2.1, "cac": 45, "engagement": 3.2}')
+
+    # Timeline
+    simulation_day = models.IntegerField(default=1)
+    simulation_week = models.IntegerField(default=1)
+
+    # Upcoming scheduled events
+    upcoming_events = models.JSONField(
+        default=list,
+        help_text='[{"day": 5, "type": "competitor_launch", "description": "..."}]')
+
+    # History log (for AI context)
+    world_log = models.JSONField(
+        default=list,
+        help_text='[{"week": 1, "event": "...", "impact": {...}}]')
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Simulation World'
+        verbose_name_plural = 'Simulation Worlds'
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return f'World for {self.session.user.email} - Week {self.simulation_week}'
+
+
+class SimulationTask(models.Model):
+    """A specific professional task within a dynamic simulation."""
+
+    INPUT_TYPES = [
+        ('decision', 'Make a Decision'),
+        ('allocation', 'Allocate Resources/Budget'),
+        ('creation', 'Create Content/Strategy/Plan'),
+        ('analysis', 'Analyze Data & Report'),
+        ('communication', 'Stakeholder Communication'),
+        ('prioritization', 'Prioritize Competing Demands'),
+    ]
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('active', 'Active'),
+        ('completed', 'Completed'),
+        ('expired', 'Expired'),
+    ]
+
+    session = models.ForeignKey(
+        SimulationSession,
+        on_delete=models.CASCADE,
+        related_name='tasks')
+
+    # What responsibility area this task covers
+    responsibility_area = models.CharField(max_length=50)
+
+    # Task content
+    title = models.CharField(max_length=255)
+    title_ar = models.CharField(max_length=255, blank=True)
+    description = models.TextField()
+    description_ar = models.TextField(blank=True)
+    context = models.JSONField(
+        default=dict,
+        help_text='Additional context specific to this task')
+
+    # Input configuration
+    input_type = models.CharField(max_length=20, choices=INPUT_TYPES)
+    options = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='For decision type: list of choice objects')
+    constraints = models.JSONField(
+        default=dict,
+        help_text='{"deadline_day": 5, "budget_limit": 50000}')
+
+    # Response and evaluation
+    learner_response = models.JSONField(null=True, blank=True)
+    ai_evaluation = models.JSONField(null=True, blank=True)
+    score = models.IntegerField(default=0)
+    max_score = models.IntegerField(default=20)
+
+    # Status
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending')
+    order = models.IntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Simulation Task'
+        verbose_name_plural = 'Simulation Tasks'
+        ordering = ['session', 'order']
+        indexes = [
+            models.Index(fields=['session', 'status']),
+            models.Index(fields=['session', 'order']),
+        ]
+
+    def __str__(self):
+        return f'{self.title} ({self.status})'
