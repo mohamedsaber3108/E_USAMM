@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger, AnimatedTabs } from '@/components/ui/tabs';
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
 
 const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
@@ -39,10 +39,14 @@ function AnimatedBar({ percentage, color, delay }: { percentage: number; color: 
 
   return (
     <div ref={ref} className="h-3 bg-muted rounded-full overflow-hidden">
-      <div
-        className={`h-full rounded-full ${color} transition-all duration-700 ease-out`}
-        style={{ width: `${width}%`, transitionDelay: `${delay}ms` }}
-      />
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: width > 0 ? `${width}%` : 0 }}
+        transition={{ duration: 0.8, ease: "easeOut", delay: delay / 1000 }}
+        className={`h-full rounded-full ${color} relative overflow-hidden`}
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+      </motion.div>
     </div>
   );
 }
@@ -54,6 +58,15 @@ export default function CourseDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [enrollError, setEnrollError] = useState('');
+
+  // Parallax effect for hero
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 100]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['course', slug],
@@ -124,11 +137,19 @@ export default function CourseDetail() {
         })}
       />
       {/* Hero header */}
-      <div className="bg-gradient-to-br from-[#0a2929] via-[#0d3333] to-[#0f3d3d] text-white relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
+      <div ref={heroRef} className="bg-gradient-to-br from-[#0a2929] via-[#0d3333] to-[#0f3d3d] text-white relative overflow-hidden">
+        <motion.div
+          className="absolute inset-0 pointer-events-none"
+          style={{ y: heroY, opacity: heroOpacity }}
+        >
           <div className="absolute top-0 end-0 w-[500px] h-[500px] bg-teal-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 rtl:-translate-x-1/4" />
-        </div>
-        <div className="container mx-auto px-4 py-12 md:py-16 relative">
+        </motion.div>
+        <motion.div
+          className="container mx-auto px-4 py-12 md:py-16 relative"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-teal-300 mb-6">
             <Link to="/" className="hover:text-white transition-colors">{t('courseDetail.home')}</Link>
@@ -173,8 +194,17 @@ export default function CourseDetail() {
             </div>
 
             {/* Enrollment sidebar card */}
-            <div className="lg:w-80 shrink-0">
-              <div className="glass-card rounded-2xl p-6 text-foreground bg-white/90 dark:bg-white/5">
+            <motion.div
+              className="lg:w-80 shrink-0"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <motion.div
+                className="glass-card rounded-2xl p-6 text-foreground bg-white/90 dark:bg-white/5"
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.2 }}
+              >
                 <div className="text-3xl font-bold text-primary mb-4">
                   {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
                 </div>
@@ -237,10 +267,10 @@ export default function CourseDetail() {
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Content tabs */}
@@ -252,37 +282,88 @@ export default function CourseDetail() {
         ]}>
 
           <TabsContent value="overview">
-            <div className="max-w-3xl space-y-8">
-              <div>
+            <motion.div
+              className="max-w-3xl space-y-8"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+              >
                 <h2 className="text-xl font-bold text-foreground mb-4">{t('courseDetail.aboutCourse')}</h2>
                 <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{course.description}</p>
-              </div>
+              </motion.div>
               {course.learning_outcomes.length > 0 && (
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
                   <h2 className="text-xl font-bold text-foreground mb-4">{t('courseDetail.whatYouLearn')}</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <motion.div
+                    className="grid grid-cols-1 md:grid-cols-2 gap-3"
+                    variants={{
+                      hidden: { opacity: 0 },
+                      show: {
+                        opacity: 1,
+                        transition: { staggerChildren: 0.05 }
+                      }
+                    }}
+                    initial="hidden"
+                    animate="show"
+                  >
                     {course.learning_outcomes.map((o, i) => (
-                      <div key={i} className="flex gap-3 p-3 rounded-lg bg-muted/30">
+                      <motion.div
+                        key={i}
+                        variants={{
+                          hidden: { opacity: 0, x: -10 },
+                          show: { opacity: 1, x: 0 }
+                        }}
+                        className="flex gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
+                      >
                         <span className="text-primary font-bold mt-0.5">✓</span>
                         <span className="text-foreground text-sm">{o}</span>
-                      </div>
+                      </motion.div>
                     ))}
-                  </div>
-                </div>
+                  </motion.div>
+                </motion.div>
               )}
               {course.prerequisites && (
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
                   <h2 className="text-xl font-bold text-foreground mb-3">{t('courseDetail.prerequisites')}</h2>
                   <p className="text-muted-foreground">{course.prerequisites}</p>
-                </div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
           </TabsContent>
 
           <TabsContent value="curriculum">
-            <div className="max-w-3xl">
+            <motion.div
+              className="max-w-3xl"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+            >
               <h2 className="text-xl font-bold text-foreground mb-6">{t('courseDetail.cardBreakdown')}</h2>
-              <div className="space-y-4 mb-10">
+              <motion.div
+                className="space-y-4 mb-10"
+                variants={{
+                  hidden: { opacity: 0 },
+                  show: {
+                    opacity: 1,
+                    transition: { staggerChildren: 0.08 }
+                  }
+                }}
+                initial="hidden"
+                animate="show"
+              >
                 {Object.entries(course.card_breakdown).map(([type, count], i) => {
                   const config = cardTypeConfig[type] || { color: 'bg-gray-500', label: type, icon: '📋' };
                   const percentage = totalCards > 0 ? ((count as number) / totalCards) * 100 : 0;
@@ -299,15 +380,38 @@ export default function CourseDetail() {
                     </div>
                   );
                 })}
-              </div>
+              </motion.div>
               {course.preview_cards.length > 0 && (
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
                   <h3 className="font-semibold text-foreground mb-4">{t('courseDetail.previewCards')}</h3>
-                  <div className="space-y-3">
+                  <motion.div
+                    className="space-y-3"
+                    variants={{
+                      hidden: { opacity: 0 },
+                      show: {
+                        opacity: 1,
+                        transition: { staggerChildren: 0.1 }
+                      }
+                    }}
+                    initial="hidden"
+                    animate="show"
+                  >
                     {course.preview_cards.map((card: CardType) => {
                       const config = cardTypeConfig[card.card_type] || { color: 'bg-gray-500', key: card.card_type, icon: '📋' };
                       return (
-                        <div key={card.id} className="border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
+                        <motion.div
+                          key={card.id}
+                          variants={{
+                            hidden: { opacity: 0, y: 10 },
+                            show: { opacity: 1, y: 0 }
+                          }}
+                          whileHover={{ scale: 1.02, y: -2 }}
+                          className="border border-border rounded-xl p-4 hover:shadow-md transition-shadow"
+                        >
                           <div className="flex items-center gap-2 mb-2">
                             <span className={`w-2.5 h-2.5 rounded-full ${config.color}`} />
                             <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t(`landing.cardTypes.${config.key}`)}</span>
@@ -315,13 +419,13 @@ export default function CourseDetail() {
                           </div>
                           <h4 className="font-semibold text-foreground">{card.title}</h4>
                           <p className="text-sm text-muted-foreground mt-1">{card.content}</p>
-                        </div>
+                        </motion.div>
                       );
                     })}
-                  </div>
-                </div>
+                  </motion.div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
           </TabsContent>
 
           <TabsContent value="reviews">
