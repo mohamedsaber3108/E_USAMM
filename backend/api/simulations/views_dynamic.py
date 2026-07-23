@@ -2,6 +2,8 @@
 Dynamic Simulation Views - Phase 2
 Handles API endpoints for AI-generated dynamic professional simulations.
 """
+import logging
+import traceback
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
@@ -9,6 +11,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 from .models import (
     SimulationTemplate,
@@ -50,6 +54,17 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             "seniority_level": "junior|mid|senior" (optional, default: mid)
         }
         """
+        logger.info(f"Dynamic simulation start request from user {request.user.id}")
+        try:
+            return self._start_simulation(request)
+        except Exception as e:
+            logger.error(f"Unhandled error in start: {traceback.format_exc()}")
+            return Response(
+                {'error': f'Server error: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def _start_simulation(self, request):
         template_slug = request.data.get('template_slug')
         seniority_level = request.data.get('seniority_level', 'mid')
 
@@ -196,7 +211,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
-            # Clean up on failure
+            logger.error(f"AI generation failed: {traceback.format_exc()}")
             session.delete()
             return Response(
                 {'error': f'Failed to generate world: {str(e)}'},
