@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { careersApi, CareerGoal } from '@/api';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import { SkeletonGrid, CareerCardSkeleton } from '@/components/LoadingSkeletons';
 
 const difficultyColors: Record<string, string> = {
   beginner: 'bg-green-100 text-green-800 border-green-200',
@@ -152,11 +153,7 @@ export default function CareerPaths() {
 
       {/* Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="bg-gray-100 dark:bg-gray-800 rounded-xl h-80 animate-pulse" />
-          ))}
-        </div>
+        <SkeletonGrid count={6} CardComponent={CareerCardSkeleton} />
       ) : filteredGoals.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-gray-500 dark:text-gray-400 text-lg" dir={isAr ? 'rtl' : 'ltr'}>No career paths found</p>

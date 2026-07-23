@@ -6,6 +6,7 @@ import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge as UIBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SkeletonList, ListItemSkeleton } from '@/components/LoadingSkeletons';
 
 // Rarity colors and styles
 const rarityStyles: Record<string, { bg: string; border: string; text: string; glow: string }> = {
@@ -161,25 +162,11 @@ function FilterTabs({
 function LoadingSkeleton() {
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-48 mb-2" />
-        <div className="h-4 bg-gray-200 rounded w-64 mb-8" />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} className="h-24 bg-gray-200 rounded-xl" />
-          ))}
-        </div>
-        <div className="flex gap-2 mb-6">
-          {[1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="h-8 bg-gray-200 rounded w-20" />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-            <div key={i} className="h-48 bg-gray-200 rounded-xl" />
-          ))}
-        </div>
+      <div className="animate-pulse mb-8">
+        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-2" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-64 mb-8" />
       </div>
+      <SkeletonList count={8} ItemComponent={ListItemSkeleton} />
     </div>
   );
 }

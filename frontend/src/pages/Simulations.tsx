@@ -6,6 +6,7 @@ import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import { Play, Clock, Trophy, TrendingUp, Zap } from 'lucide-react';
 import api from '../api/client';
 import { useLanguage } from '../contexts/LanguageContext';
+import { SkeletonGrid, SimulationCardSkeleton } from '../components/LoadingSkeletons';
 
 interface Domain {
   id: number;
@@ -156,12 +157,7 @@ const Simulations = () => {
 
         {/* Loading State */}
         {loading && (
-          <div className="text-center py-12">
-            <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-gray-600 dark:text-gray-400">
-              Loading simulations...
-            </p>
-          </div>
+          <SkeletonGrid count={6} CardComponent={SimulationCardSkeleton} />
         )}
 
         {/* Simulations Grid */}

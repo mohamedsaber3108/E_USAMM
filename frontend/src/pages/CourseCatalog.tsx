@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
+import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons';
 
 const thumbnailGradients = [
   'from-teal-600 to-teal-800',
@@ -244,21 +245,6 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
 }
 
 /* Skeleton card */
-function CardSkeleton() {
-  return (
-    <div className="bg-card rounded-xl border border-border/60 overflow-hidden">
-      <div className="aspect-[16/10] bg-muted relative overflow-hidden">
-        <div className="absolute inset-0 skeleton-shimmer" />
-      </div>
-      <div className="p-5 space-y-3">
-        <div className="h-3 w-16 bg-muted rounded skeleton-shimmer" />
-        <div className="h-5 w-full bg-muted rounded skeleton-shimmer" />
-        <div className="h-4 w-24 bg-muted rounded skeleton-shimmer" />
-        <div className="h-3 w-full bg-muted rounded skeleton-shimmer" />
-      </div>
-    </div>
-  );
-}
 
 export default function CourseCatalog() {
   const { t, i18n } = useTranslation();
@@ -445,9 +431,7 @@ export default function CourseCatalog() {
         {/* Course grid */}
         <main className="flex-1">
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-              {[1, 2, 3, 4, 5, 6].map(i => <CardSkeleton key={i} />)}
-            </div>
+            <SkeletonGrid count={6} CardComponent={CourseCardSkeleton} />
           ) : courses.length === 0 ? (
             <motion.div
               initial={{ opacity: 0 }}
