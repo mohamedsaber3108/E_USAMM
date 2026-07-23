@@ -40,6 +40,32 @@ interface DashboardInterfaceProps {
   onSubmitTask: (taskId: number, response: any) => void;
 }
 
+function generateFallbackOptions(task: DashboardTask) {
+  const desc = task.description.toLowerCase();
+  if (desc.includes('channel') || desc.includes('advertis') || desc.includes('marketing')) {
+    return [
+      { id: 'social_media', label: 'Social Media', description: 'Social media advertising' },
+      { id: 'search', label: 'Search/PPC', description: 'Paid search campaigns' },
+      { id: 'content', label: 'Content Marketing', description: 'Content creation & distribution' },
+      { id: 'email', label: 'Email Marketing', description: 'Email campaigns & automation' },
+    ];
+  }
+  if (desc.includes('team') || desc.includes('staff') || desc.includes('hire')) {
+    return [
+      { id: 'engineering', label: 'Engineering', description: 'Development team' },
+      { id: 'marketing', label: 'Marketing', description: 'Marketing team' },
+      { id: 'sales', label: 'Sales', description: 'Sales team' },
+      { id: 'operations', label: 'Operations', description: 'Operations & support' },
+    ];
+  }
+  return [
+    { id: 'category_a', label: 'Category A', description: 'Primary allocation' },
+    { id: 'category_b', label: 'Category B', description: 'Secondary allocation' },
+    { id: 'category_c', label: 'Category C', description: 'Tertiary allocation' },
+    { id: 'category_d', label: 'Category D', description: 'Additional allocation' },
+  ];
+}
+
 export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
   kpis,
   kpiDefinitions,
@@ -76,10 +102,15 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
     if (!activeTask) return;
 
     const totalAllocated = Object.values(allocations).reduce((sum, val) => sum + val, 0);
-    const budget = activeTask.constraints.budget_limit || 0;
+    const budget = activeTask.constraints.budget_limit || 100;
+
+    if (totalAllocated === 0) {
+      alert('Please allocate at least some budget before submitting.');
+      return;
+    }
 
     if (totalAllocated > budget) {
-      alert(`Total allocation ($${totalAllocated}) exceeds budget ($${budget})`);
+      alert(`Total allocation ($${totalAllocated.toLocaleString()}) exceeds budget ($${budget.toLocaleString()})`);
       return;
     }
 
@@ -199,17 +230,20 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
               <h2 className="text-xl font-bold mb-2">{activeTask.title}</h2>
               <p className="text-gray-400 mb-6">{activeTask.description}</p>
 
-              {activeTask.input_type === 'allocation' && activeTask.constraints.budget_limit && (
+              {activeTask.input_type === 'allocation' && (
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-400">Budget Available</span>
                     <span className="text-lg font-bold text-blue-400">
-                      ${activeTask.constraints.budget_limit.toLocaleString()}
+                      ${(activeTask.constraints.budget_limit || 100000).toLocaleString()}
                     </span>
                   </div>
 
                   <div className="space-y-3">
-                    {activeTask.options?.map((option) => (
+                    {(activeTask.options && activeTask.options.length > 0
+                      ? activeTask.options
+                      : generateFallbackOptions(activeTask)
+                    ).map((option) => (
                       <div key={option.id} className="space-y-2">
                         <label className="text-sm font-medium">{option.label}</label>
                         <input

@@ -105,6 +105,45 @@ function SortableItem({ item }: { item: PrioritizationItem & { rank: number } })
   );
 }
 
+function getTaskItems(task: PrioritizationTask): PrioritizationItem[] {
+  if (task.options && task.options.length > 0) {
+    return task.options.map((opt, idx) => ({
+      id: opt.id || `item_${idx}`,
+      title: opt.title || opt.label || `Item ${idx + 1}`,
+      description: opt.description || '',
+      urgency: opt.urgency,
+      impact: opt.impact,
+      effort: opt.effort,
+    }));
+  }
+  const desc = task.description.toLowerCase();
+  if (desc.includes('audience') || desc.includes('segment') || desc.includes('customer')) {
+    return [
+      { id: 'enterprise', title: 'Enterprise Clients', description: 'Large companies with high budget potential', urgency: 'high', impact: 'high', effort: 'high' },
+      { id: 'smb', title: 'Small-Medium Businesses', description: 'Growing businesses with moderate budgets', urgency: 'medium', impact: 'medium', effort: 'medium' },
+      { id: 'startup', title: 'Startups & Scale-ups', description: 'Fast-moving teams seeking growth tools', urgency: 'high', impact: 'medium', effort: 'low' },
+      { id: 'freelancer', title: 'Freelancers & Solopreneurs', description: 'Individual professionals with limited budgets', urgency: 'low', impact: 'low', effort: 'low' },
+      { id: 'education', title: 'Educational Institutions', description: 'Schools and universities seeking tools', urgency: 'medium', impact: 'medium', effort: 'medium' },
+    ];
+  }
+  if (desc.includes('feature') || desc.includes('product') || desc.includes('develop')) {
+    return [
+      { id: 'feature_a', title: 'Core Feature Enhancement', description: 'Improve existing core functionality', urgency: 'high', impact: 'high', effort: 'medium' },
+      { id: 'feature_b', title: 'New Integration', description: 'Build integration with popular platform', urgency: 'medium', impact: 'high', effort: 'high' },
+      { id: 'feature_c', title: 'UX Improvement', description: 'Redesign key user flows', urgency: 'medium', impact: 'medium', effort: 'medium' },
+      { id: 'feature_d', title: 'Performance Optimization', description: 'Speed up loading and response times', urgency: 'high', impact: 'medium', effort: 'low' },
+      { id: 'feature_e', title: 'Mobile Experience', description: 'Improve mobile app experience', urgency: 'low', impact: 'medium', effort: 'high' },
+    ];
+  }
+  return [
+    { id: 'priority_1', title: 'High-Impact Initiative', description: 'Major strategic project with broad impact', urgency: 'high', impact: 'high', effort: 'high' },
+    { id: 'priority_2', title: 'Quick Win', description: 'Easy to implement with immediate results', urgency: 'medium', impact: 'medium', effort: 'low' },
+    { id: 'priority_3', title: 'Growth Investment', description: 'Long-term growth opportunity', urgency: 'low', impact: 'high', effort: 'medium' },
+    { id: 'priority_4', title: 'Operational Fix', description: 'Resolve ongoing operational friction', urgency: 'high', impact: 'low', effort: 'low' },
+    { id: 'priority_5', title: 'Innovation Project', description: 'Experimental initiative with uncertain payoff', urgency: 'low', impact: 'medium', effort: 'medium' },
+  ];
+}
+
 export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = ({
   tasks,
   onSubmitTask
@@ -113,7 +152,7 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
     tasks.length > 0 ? tasks[0] : null
   );
   const [items, setItems] = useState<(PrioritizationItem & { rank: number })[]>(
-    activeTask?.options.map((opt, idx) => ({ ...opt, rank: idx + 1 })) || []
+    activeTask ? getTaskItems(activeTask).map((opt, idx) => ({ ...opt, rank: idx + 1 })) : []
   );
 
   const sensors = useSensors(
@@ -153,7 +192,7 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
     const nextTask = tasks.find(t => t.id !== activeTask.id);
     if (nextTask) {
       setActiveTask(nextTask);
-      setItems(nextTask.options.map((opt, idx) => ({ ...opt, rank: idx + 1 })));
+      setItems(getTaskItems(nextTask).map((opt, idx) => ({ ...opt, rank: idx + 1 })));
     } else {
       setActiveTask(null);
       setItems([]);

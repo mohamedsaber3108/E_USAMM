@@ -35,7 +35,7 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
   const handleSubmit = () => {
     if (!activeTask) return;
 
-    const minLength = activeTask.constraints.min_length || 0;
+    const minLength = activeTask.constraints.min_length || 50;
     const requiredSections = activeTask.constraints.required_sections || [];
 
     // Check required sections
@@ -198,9 +198,7 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
               <div className="flex justify-between items-center mt-4">
                 <div className="text-sm text-gray-400">
                   {getTotalCharacters()}
-                  {activeTask.constraints.min_length && (
-                    <span> / {activeTask.constraints.min_length}</span>
-                  )}
+                  <span> / {activeTask.constraints.min_length || 50} min</span>
                   {activeTask.constraints.max_length && (
                     <span> (max: {activeTask.constraints.max_length})</span>
                   )}
@@ -209,7 +207,7 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
                 <button
                   onClick={handleSubmit}
                   disabled={
-                    getTotalCharacters() < (activeTask.constraints.min_length || 0) ||
+                    getTotalCharacters() < (activeTask.constraints.min_length || 50) ||
                     (hasSections && getCompletedSections() < requiredSections.length)
                   }
                   className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition flex items-center gap-2"

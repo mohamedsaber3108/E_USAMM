@@ -79,15 +79,16 @@ export const DynamicSimulationPlayer = () => {
       setLoading(true);
       const result = await dynamicSimulationService.advanceTime(session.id);
 
-      if (result.triggered_events.length > 0) {
-        // Show events notification
+      if (result.triggered_events && result.triggered_events.length > 0) {
         alert(`Events occurred:\n${result.triggered_events.map(e => `• ${e.title}`).join('\n')}`);
       }
 
       await loadSession();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to advance time:', error);
-      alert('Failed to advance to next period');
+      const msg = error?.response?.data?.error || 'Failed to advance to next period';
+      alert(msg);
+      await loadSession();
     } finally {
       setLoading(false);
     }
@@ -99,11 +100,21 @@ export const DynamicSimulationPlayer = () => {
     try {
       setLoading(true);
       const result = await dynamicSimulationService.completeSimulation(session.id);
-      setDebrief(result.debrief);
+      const d = result.debrief || result;
+      setDebrief({
+        final_score: d.final_score || result.final_score || session.score,
+        grade: d.grade || result.grade || 'C',
+        xp_earned: d.xp_earned || result.xp_awarded || 0,
+        strengths: d.strengths || [],
+        weaknesses: d.weaknesses || [],
+        recommendations: d.recommendations || [],
+        decision_patterns: d.decision_patterns || { strongest_area: 'N/A', risk_profile: 'balanced' },
+      });
       setShowDebrief(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to complete simulation:', error);
-      alert('Failed to complete simulation');
+      const msg = error?.response?.data?.error || 'Failed to complete simulation';
+      alert(msg);
     } finally {
       setLoading(false);
     }

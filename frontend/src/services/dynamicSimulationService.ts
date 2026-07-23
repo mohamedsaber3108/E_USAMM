@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'https://edu.usamif.com/api/v1';
+import api from '../api/client';
 
 export interface StartDynamicSimulationRequest {
   template_slug: string;
@@ -125,31 +123,33 @@ function normalizeSession(data: any): DynamicSimulationSession {
 }
 
 class DynamicSimulationService {
+  private baseUrl = '/simulations/dynamic';
+
   async startSimulation(request: StartDynamicSimulationRequest): Promise<DynamicSimulationSession> {
-    const response = await axios.post(`${API_BASE}/simulations/dynamic/start/`, request);
+    const response = await api.post(`${this.baseUrl}/start/`, request);
     return normalizeSession(response.data);
   }
 
   async getCurrentTasks(sessionId: number): Promise<DynamicSimulationSession> {
-    const response = await axios.get(`${API_BASE}/simulations/dynamic/${sessionId}/current_tasks/`);
+    const response = await api.get(`${this.baseUrl}/${sessionId}/current_tasks/`);
     return normalizeSession(response.data);
   }
 
   async submitTask(sessionId: number, request: SubmitTaskRequest): Promise<SubmitTaskResponse> {
-    const response = await axios.post(
-      `${API_BASE}/simulations/dynamic/${sessionId}/submit_task/`,
+    const response = await api.post(
+      `${this.baseUrl}/${sessionId}/submit_task/`,
       request
     );
     return response.data;
   }
 
   async advanceTime(sessionId: number): Promise<AdvanceTimeResponse> {
-    const response = await axios.post(`${API_BASE}/simulations/dynamic/${sessionId}/advance_time/`);
+    const response = await api.post(`${this.baseUrl}/${sessionId}/advance_time/`);
     return response.data;
   }
 
   async completeSimulation(sessionId: number): Promise<CompleteSimulationResponse> {
-    const response = await axios.post(`${API_BASE}/simulations/dynamic/${sessionId}/complete/`);
+    const response = await api.post(`${this.baseUrl}/${sessionId}/complete/`);
     return response.data;
   }
 }

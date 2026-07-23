@@ -613,11 +613,18 @@ Respond with valid JSON array:
         "options": [
             {{"id": "option1", "label": "...", "label_ar": "...", "description": "..."}},
             ...
-        ],  // Only for decision type
+        ],  // REQUIRED for decision, allocation, AND prioritization types.
+            // For allocation: options are the categories to allocate budget to (4-6 items).
+            // For prioritization: options are the items to rank (4-6 items with urgency/impact/effort).
+            // For decision: options are the choices (3-4 items).
+            // For communication/creation/analysis: options can be empty [].
         "constraints": {{
             "deadline_day": <day_number>,
-            "budget_limit": <number>,
-            "other_constraint": "..."
+            "budget_limit": <number>,  // REQUIRED for allocation type (e.g. 50000)
+            "min_length": <number>,  // REQUIRED for creation type (e.g. 200)
+            "max_length": <number>,  // Optional for creation type
+            "required_sections": ["section1", "section2"],  // Optional for creation type
+            "criteria": ["criterion1", "criterion2"]  // Optional for prioritization type
         }},
         "context": {{
             "relevant_kpis": ["kpi_id", ...],
