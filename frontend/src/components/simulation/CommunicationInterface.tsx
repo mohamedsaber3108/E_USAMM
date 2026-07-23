@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, User, Building, Clock, Mail } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface Stakeholder {
   id: string;
@@ -13,7 +14,9 @@ interface Stakeholder {
 interface CommunicationTask {
   id: number;
   title: string;
+  title_ar?: string;
   description: string;
+  description_ar?: string;
   input_type: 'communication';
   constraints: {
     recipient: string;
@@ -57,11 +60,19 @@ export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
   stakeholders,
   onSubmitTask
 }) => {
+  const { language } = useLanguage();
   const [activeTask, setActiveTask] = useState<CommunicationTask | null>(
     tasks.length > 0 ? tasks[0] : null
   );
   const [message, setMessage] = useState('');
   const [selectedTone, setSelectedTone] = useState<string>('');
+
+  const getLocalizedText = (obj: any, field: string) => {
+    if (language === 'ar' && obj[`${field}_ar`]) {
+      return obj[`${field}_ar`];
+    }
+    return obj[field] || '';
+  };
 
   const handleSubmit = () => {
     if (!activeTask || !message.trim()) return;
@@ -129,8 +140,8 @@ export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
                   <div className="flex items-start gap-4">
                     <Mail className="w-6 h-6 text-blue-400 mt-1" />
                     <div className="flex-1">
-                      <h2 className="text-xl font-bold mb-2">{activeTask.title}</h2>
-                      <p className="text-gray-400 mb-4">{activeTask.description}</p>
+                      <h2 className="text-xl font-bold mb-2">{getLocalizedText(activeTask, 'title')}</h2>
+                      <p className="text-gray-400 mb-4">{getLocalizedText(activeTask, 'description')}</p>
 
                       {currentStakeholder && (
                         <div className="flex items-center gap-3 p-3 bg-gray-700/50 rounded-lg">

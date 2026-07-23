@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { TrendingUp, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface AnalysisTask {
   id: number;
   title: string;
+  title_ar?: string;
   description: string;
+  description_ar?: string;
   input_type: 'analysis';
   options?: Array<{
     id: string;
@@ -31,11 +34,19 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
   tasks,
   onSubmitTask
 }) => {
+  const { language } = useLanguage();
   const [activeTask, setActiveTask] = useState<AnalysisTask | null>(
     tasks.length > 0 ? tasks[0] : null
   );
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [selectedOption, setSelectedOption] = useState<string>('');
+
+  const getLocalizedText = (obj: any, field: string) => {
+    if (language === 'ar' && obj[`${field}_ar`]) {
+      return obj[`${field}_ar`];
+    }
+    return obj[field] || '';
+  };
 
   const handleSubmit = () => {
     if (!activeTask) return;
@@ -189,8 +200,8 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
           <div className="space-y-6">
             {/* Task Header */}
             <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
-              <h2 className="text-2xl font-bold mb-3">{activeTask.title}</h2>
-              <p className="text-gray-400">{activeTask.description}</p>
+              <h2 className="text-2xl font-bold mb-3">{getLocalizedText(activeTask, 'title')}</h2>
+              <p className="text-gray-400">{getLocalizedText(activeTask, 'description')}</p>
             </div>
 
             {/* Data Visualization */}

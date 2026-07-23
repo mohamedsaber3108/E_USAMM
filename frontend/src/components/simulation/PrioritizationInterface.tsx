@@ -3,11 +3,14 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface PrioritizationItem {
   id: string;
   title: string;
+  title_ar?: string;
   description: string;
+  description_ar?: string;
   urgency?: 'low' | 'medium' | 'high' | 'critical';
   impact?: 'low' | 'medium' | 'high';
   effort?: 'low' | 'medium' | 'high';
@@ -16,7 +19,9 @@ interface PrioritizationItem {
 interface PrioritizationTask {
   id: number;
   title: string;
+  title_ar?: string;
   description: string;
+  description_ar?: string;
   input_type: 'prioritization';
   options: PrioritizationItem[];
   constraints: {
@@ -148,12 +153,20 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
   tasks,
   onSubmitTask
 }) => {
+  const { language } = useLanguage();
   const [activeTask, setActiveTask] = useState<PrioritizationTask | null>(
     tasks.length > 0 ? tasks[0] : null
   );
   const [items, setItems] = useState<(PrioritizationItem & { rank: number })[]>(
     activeTask ? getTaskItems(activeTask).map((opt, idx) => ({ ...opt, rank: idx + 1 })) : []
   );
+
+  const getLocalizedText = (obj: any, field: string) => {
+    if (language === 'ar' && obj[`${field}_ar`]) {
+      return obj[`${field}_ar`];
+    }
+    return obj[field] || '';
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -208,8 +221,8 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
           <div className="space-y-6">
             {/* Task Header */}
             <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
-              <h2 className="text-2xl font-bold mb-3">{activeTask.title}</h2>
-              <p className="text-gray-400 mb-4">{activeTask.description}</p>
+              <h2 className="text-2xl font-bold mb-3">{getLocalizedText(activeTask, 'title')}</h2>
+              <p className="text-gray-400 mb-4">{getLocalizedText(activeTask, 'description')}</p>
 
               {activeTask.constraints.criteria && activeTask.constraints.criteria.length > 0 && (
                 <div className="mt-4">
