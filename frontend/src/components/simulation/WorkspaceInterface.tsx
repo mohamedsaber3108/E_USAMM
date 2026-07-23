@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FileText, Save, Lightbulb, CheckCircle } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import LanguageToggle from '../LanguageToggle';
+import HintButton from './HintButton';
 
 interface WorkspaceTask {
   id: number;
@@ -22,11 +23,13 @@ interface WorkspaceTask {
 }
 
 interface WorkspaceInterfaceProps {
+  sessionId: number;
   tasks: WorkspaceTask[];
   onSubmitTask: (taskId: number, response: any) => void;
 }
 
 export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
+  sessionId,
   tasks,
   onSubmitTask
 }) => {
@@ -222,17 +225,20 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
                   )}
                   {' characters'}
                 </div>
-                <button
-                  onClick={handleSubmit}
-                  disabled={
-                    getTotalCharacters() < (activeTask.constraints.min_length || 50) ||
-                    (hasSections && getCompletedSections() < requiredSections.length)
-                  }
-                  className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition flex items-center gap-2"
-                >
-                  <Save className="w-4 h-4" />
-                  Submit Work
-                </button>
+                <div className="flex gap-3">
+                  <HintButton sessionId={sessionId} taskId={activeTask.id} />
+                  <button
+                    onClick={handleSubmit}
+                    disabled={
+                      getTotalCharacters() < (activeTask.constraints.min_length || 50) ||
+                      (hasSections && getCompletedSections() < requiredSections.length)
+                    }
+                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition flex items-center gap-2"
+                  >
+                    <Save className="w-4 h-4" />
+                    Submit Work
+                  </button>
+                </div>
               </div>
             </div>
 

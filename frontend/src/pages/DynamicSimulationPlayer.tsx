@@ -359,6 +359,7 @@ export const DynamicSimulationPlayer = () => {
     return (
       <>
         <CommunicationInterface
+          sessionId={session.id}
           tasks={tasksByType.communication}
           stakeholders={session.world_state.stakeholders}
           onSubmitTask={handleSubmitTask}
@@ -374,6 +375,7 @@ export const DynamicSimulationPlayer = () => {
     return (
       <>
         <WorkspaceInterface
+          sessionId={session.id}
           tasks={tasksByType.creation}
           onSubmitTask={handleSubmitTask}
         />
@@ -388,6 +390,7 @@ export const DynamicSimulationPlayer = () => {
     return (
       <>
         <AnalysisInterface
+          sessionId={session.id}
           tasks={tasksByType.analysis}
           onSubmitTask={handleSubmitTask}
         />
@@ -402,6 +405,7 @@ export const DynamicSimulationPlayer = () => {
     return (
       <>
         <PrioritizationInterface
+          sessionId={session.id}
           tasks={tasksByType.prioritization}
           onSubmitTask={handleSubmitTask}
         />

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, User, Building, Clock, Mail } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import LanguageToggle from '../LanguageToggle';
+import HintButton from './HintButton';
 
 interface Stakeholder {
   id: string;
@@ -37,6 +38,7 @@ interface CommunicationTask {
 }
 
 interface CommunicationInterfaceProps {
+  sessionId: number;
   tasks: CommunicationTask[];
   stakeholders: Stakeholder[];
   onSubmitTask: (taskId: number, response: any) => void;
@@ -57,6 +59,7 @@ const MOOD_EMOJIS = {
 };
 
 export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
+  sessionId,
   tasks,
   stakeholders,
   onSubmitTask
@@ -245,14 +248,17 @@ export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
                     <span className="text-sm text-gray-400">
                       {message.length} / {activeTask.constraints.max_length || 500} characters
                     </span>
-                    <button
-                      onClick={handleSubmit}
-                      disabled={!message.trim() || (activeTask.constraints.tone && !selectedTone)}
-                      className="px-6 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition flex items-center gap-2"
-                    >
-                      <Send className="w-4 h-4" />
-                      Send Message
-                    </button>
+                    <div className="flex gap-3">
+                      <HintButton sessionId={sessionId} taskId={activeTask.id} />
+                      <button
+                        onClick={handleSubmit}
+                        disabled={!message.trim() || (activeTask.constraints.tone && !selectedTone)}
+                        className="px-6 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition flex items-center gap-2"
+                      >
+                        <Send className="w-4 h-4" />
+                        Send Message
+                      </button>
+                    </div>
                   </div>
                 </div>
               </>

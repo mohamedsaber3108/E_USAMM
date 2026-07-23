@@ -3,6 +3,7 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Cart
 import { TrendingUp, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import LanguageToggle from '../LanguageToggle';
+import HintButton from './HintButton';
 
 interface AnalysisTask {
   id: number;
@@ -25,6 +26,7 @@ interface AnalysisTask {
 }
 
 interface AnalysisInterfaceProps {
+  sessionId: number;
   tasks: AnalysisTask[];
   onSubmitTask: (taskId: number, response: any) => void;
 }
@@ -32,6 +34,7 @@ interface AnalysisInterfaceProps {
 const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
 
 export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
+  sessionId,
   tasks,
   onSubmitTask
 }) => {
@@ -268,7 +271,8 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
             )}
 
             {/* Submit Button */}
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+              <HintButton sessionId={sessionId} taskId={activeTask.id} />
               <button
                 onClick={handleSubmit}
                 disabled={

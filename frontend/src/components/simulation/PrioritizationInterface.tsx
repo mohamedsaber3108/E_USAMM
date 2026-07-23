@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import LanguageToggle from '../LanguageToggle';
+import HintButton from './HintButton';
 
 interface PrioritizationItem {
   id: string;
@@ -33,6 +34,7 @@ interface PrioritizationTask {
 }
 
 interface PrioritizationInterfaceProps {
+  sessionId: number;
   tasks: PrioritizationTask[];
   onSubmitTask: (taskId: number, response: any) => void;
 }
@@ -151,6 +153,7 @@ function getTaskItems(task: PrioritizationTask): PrioritizationItem[] {
 }
 
 export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = ({
+  sessionId,
   tasks,
   onSubmitTask
 }) => {
@@ -274,7 +277,8 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
             </div>
 
             {/* Submit Button */}
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+              <HintButton sessionId={sessionId} taskId={activeTask.id} />
               <button
                 onClick={handleSubmit}
                 className="px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold text-lg transition flex items-center gap-2"
