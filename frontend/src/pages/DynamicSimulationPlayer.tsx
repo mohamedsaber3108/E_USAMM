@@ -41,7 +41,7 @@ export const DynamicSimulationPlayer = () => {
   };
 
   const handleSubmitTask = async (taskId: number, response: any) => {
-    if (!session) return;
+    if (!session || submitting) return;
 
     try {
       setSubmitting(true);
@@ -50,16 +50,23 @@ export const DynamicSimulationPlayer = () => {
         response
       });
 
-      setFeedback(result.feedback);
+      const fb = result.feedback || {};
+      setFeedback({
+        score: fb.score || 0,
+        positive_points: fb.positive_points || fb.strengths || [],
+        improvement_areas: fb.improvement_areas || fb.weaknesses || [],
+        consequences: fb.consequences || []
+      });
 
       // Reload session to get updated state
       setTimeout(async () => {
-        await loadSession();
         setFeedback(null);
+        await loadSession();
       }, 3000);
     } catch (error) {
       console.error('Failed to submit task:', error);
       alert('Failed to submit task response');
+      await loadSession();
     } finally {
       setSubmitting(false);
     }
@@ -277,15 +284,16 @@ export const DynamicSimulationPlayer = () => {
     );
   }
 
-  // Group tasks by input_type
-  const tasks = session.current_tasks || [];
-  const tasksByType = tasks.reduce((acc, task) => {
+  // Group active tasks by input_type
+  const allTasks = session.current_tasks || [];
+  const activeTasks = allTasks.filter(t => t.status === 'active');
+  const tasksByType = activeTasks.reduce((acc, task) => {
     if (!acc[task.input_type]) acc[task.input_type] = [];
     acc[task.input_type].push(task);
     return acc;
-  }, {} as Record<string, typeof tasks>);
+  }, {} as Record<string, typeof activeTasks>);
 
-  const allTasksComplete = tasks.length > 0 && tasks.every(t => t.status === 'completed');
+  const allTasksComplete = activeTasks.length === 0;
 
   // Render appropriate interface based on task types
   if (tasksByType.allocation || tasksByType.decision) {
