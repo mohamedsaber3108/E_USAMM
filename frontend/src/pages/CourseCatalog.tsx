@@ -145,9 +145,16 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
   const imageProps = getImageProps();
 
   return (
-    <motion.div variants={item}>
+    <motion.div
+      variants={item}
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+    >
       <Link to={`/courses/${course.slug}`} className="group block focus-ring rounded-xl">
-        <div className="bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 ease-out hover:-translate-y-2 active:scale-[0.98]">
+        <motion.div
+          whileTap={{ scale: 0.98 }}
+          className="bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 ease-out"
+        >
           {/* Thumbnail */}
           <div className="relative aspect-[16/10] overflow-hidden">
             {imageProps ? (
@@ -168,9 +175,14 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
             {/* Difficulty badge - bottom start, glass */}
-            <span className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}>
+            <motion.span
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md group-hover:scale-110 transition-transform ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}
+            >
               {course.difficulty}
-            </span>
+            </motion.span>
           </div>
 
           {/* Content */}
@@ -213,15 +225,19 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
                   <span>{Math.round(course.user_progress.progress_percentage)}%</span>
                 </div>
                 <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full progress-gradient transition-all duration-700"
-                    style={{ width: `${course.user_progress.progress_percentage}%` }}
-                  />
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${course.user_progress.progress_percentage}%` }}
+                    transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
+                    className="h-full rounded-full progress-gradient relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+                  </motion.div>
                 </div>
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
       </Link>
     </motion.div>
   );
