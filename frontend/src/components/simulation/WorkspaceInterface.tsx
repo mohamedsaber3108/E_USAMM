@@ -106,7 +106,7 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
 
         <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
           <FileText className="w-8 h-8" />
-          Workspace
+          {t('workspace.title')}
         </h1>
 
         {activeTask ? (

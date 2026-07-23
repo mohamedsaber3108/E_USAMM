@@ -5,6 +5,7 @@ import { simulationService, SimulationTemplate } from '../services/simulationSer
 import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import { Play, Clock, Trophy, TrendingUp, Zap } from 'lucide-react';
 import api from '../api/client';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface Domain {
   id: number;
@@ -14,6 +15,7 @@ interface Domain {
 
 const Simulations = () => {
   const navigate = useNavigate();
+  const { language } = useLanguage();
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [domains, setDomains] = useState<Domain[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +54,7 @@ const Simulations = () => {
         const session = await dynamicSimulationService.startSimulation({
           template_slug: template.slug,
           seniority_level: 'mid',
-          language: 'en'
+          language: language // استخدام لغة المستخدم / Use user's language
         });
         navigate(`/simulations/dynamic/${session.id}`);
       } catch (error: any) {

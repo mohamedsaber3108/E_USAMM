@@ -510,7 +510,9 @@ Respond with valid JSON:
     ]
 }}
 
-Language: {language.upper()}
+LANGUAGE: {language.upper()}
+{"CRITICAL: Generate ALL text in Arabic. Technical terms should include both: 'FinTrust / فين ترست'." if language == 'ar' else ""}
+
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
@@ -812,7 +814,9 @@ Provide evaluation in JSON:
     }}
 }}
 
-Language: {language.upper()}
+LANGUAGE: {language.upper()}
+{"CRITICAL: Generate ALL text in Arabic. Technical terms should include both: 'FinTrust / فين ترست'." if language == 'ar' else ""}
+
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
@@ -939,7 +943,9 @@ Respond with valid JSON:
     }}
 }}
 
-Language: {language.upper()}
+LANGUAGE: {language.upper()}
+{"CRITICAL: Generate ALL text in Arabic. Technical terms should include both: 'FinTrust / فين ترست'." if language == 'ar' else ""}
+
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
@@ -1034,7 +1040,9 @@ Provide comprehensive analysis in JSON:
     "alternative_strategies": ["Strategy option 1", "..."]
 }}
 
-Be specific. Reference actual decisions and outcomes. Language: {language.upper()}
+Be specific. Reference actual decisions and outcomes. LANGUAGE: {language.upper()}
+{"CRITICAL: Generate ALL text in Arabic. Technical terms should include both: 'FinTrust / فين ترست'." if language == 'ar' else ""}
+
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(

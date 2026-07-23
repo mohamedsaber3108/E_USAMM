@@ -86,6 +86,47 @@ const translations: Record<Language, Record<string, string>> = {
     // Errors
     'error.login_required': 'Please log in to start a simulation.',
     'error.start_failed': 'Failed to start simulation. Please try again.',
+
+    // Workspace interface
+    'workspace.title': 'Workspace',
+    'workspace.format': 'Format',
+    'workspace.examples': 'Examples & Guidance',
+    'workspace.progress': 'Progress',
+    'workspace.sections': 'sections',
+    'workspace.characters': 'characters',
+    'workspace.submit': 'Submit Work',
+    'workspace.requirements': 'Requirements',
+    'workspace.minimum': 'Minimum',
+    'workspace.complete_section': 'Complete',
+    'workspace.section': 'section',
+
+    // Communication interface
+    'comm.title': 'Communication Center',
+    'comm.stakeholders': 'Stakeholders',
+    'comm.previous_messages': 'Previous Messages',
+    'comm.compose': 'Compose Message',
+    'comm.select_tone': 'Select tone',
+    'comm.write_message': 'Write your message here...',
+    'comm.send': 'Send Message',
+    'comm.to': 'To',
+    'comm.situation': 'Situation',
+
+    // Analysis interface
+    'analysis.title': 'Data Analysis',
+    'analysis.visualization': 'Data Visualization',
+    'analysis.insights': 'Key Insights',
+    'analysis.questions': 'Analysis Questions',
+    'analysis.your_answer': 'Your answer...',
+    'analysis.select_option': 'Select the best option',
+
+    // Prioritization interface
+    'priority.title': 'Task Prioritization',
+    'priority.instructions': 'Drag items to reorder by priority (most important first)',
+    'priority.criteria': 'Prioritization Criteria',
+    'priority.urgency': 'Urgency',
+    'priority.impact': 'Impact',
+    'priority.effort': 'Effort',
+    'priority.submit': 'Submit Priority List',
   },
   ar: {
     // Navigation
@@ -161,6 +202,47 @@ const translations: Record<Language, Record<string, string>> = {
     // Errors
     'error.login_required': 'يرجى تسجيل الدخول لبدء المحاكاة.',
     'error.start_failed': 'فشل في بدء المحاكاة. يرجى المحاولة مرة أخرى.',
+
+    // Workspace interface
+    'workspace.title': 'مساحة العمل',
+    'workspace.format': 'التنسيق',
+    'workspace.examples': 'أمثلة وإرشادات',
+    'workspace.progress': 'التقدم',
+    'workspace.sections': 'أقسام',
+    'workspace.characters': 'حرف',
+    'workspace.submit': 'إرسال العمل',
+    'workspace.requirements': 'المتطلبات',
+    'workspace.minimum': 'الحد الأدنى',
+    'workspace.complete_section': 'إكمال قسم',
+    'workspace.section': 'قسم',
+
+    // Communication interface
+    'comm.title': 'مركز الاتصالات',
+    'comm.stakeholders': 'أصحاب المصلحة',
+    'comm.previous_messages': 'الرسائل السابقة',
+    'comm.compose': 'كتابة رسالة',
+    'comm.select_tone': 'اختر النبرة',
+    'comm.write_message': 'اكتب رسالتك هنا...',
+    'comm.send': 'إرسال الرسالة',
+    'comm.to': 'إلى',
+    'comm.situation': 'الموقف',
+
+    // Analysis interface
+    'analysis.title': 'تحليل البيانات',
+    'analysis.visualization': 'تصور البيانات',
+    'analysis.insights': 'رؤى رئيسية',
+    'analysis.questions': 'أسئلة التحليل',
+    'analysis.your_answer': 'إجابتك...',
+    'analysis.select_option': 'اختر الخيار الأفضل',
+
+    // Prioritization interface
+    'priority.title': 'ترتيب أولويات المهام',
+    'priority.instructions': 'اسحب العناصر لإعادة ترتيبها حسب الأولوية (الأهم أولاً)',
+    'priority.criteria': 'معايير تحديد الأولويات',
+    'priority.urgency': 'الاستعجال',
+    'priority.impact': 'التأثير',
+    'priority.effort': 'الجهد',
+    'priority.submit': 'إرسال قائمة الأولويات',
   }
 };
 
