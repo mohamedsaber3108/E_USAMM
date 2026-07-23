@@ -573,6 +573,12 @@ Language: {language.upper()}"""
 
         focus_areas = uncovered[:3] if uncovered else profession_profile.responsibilities[:3]
 
+        # Get seniority level from session to adjust difficulty
+        seniority = session_state.get('seniority_level', 'mid')
+
+        # Check for active multi-week projects
+        active_projects = world.active_projects or []
+
         user_message = f"""
 Generate 1-3 professional tasks for Week {world.simulation_week}, Day {world.simulation_day}.
 
@@ -582,16 +588,37 @@ World State:
 - KPIs: {json.dumps(world.kpi_values, indent=2)}
 - Market: {json.dumps(world.market_state, indent=2)}
 - Stakeholders: {json.dumps([s.get('name') + ' (' + s.get('role') + ')' for s in world.stakeholders[:3]], indent=2)}
+- Active Projects: {json.dumps([p.get('name', 'Project') for p in active_projects], indent=2)}
 
-Responsibilities to cover: {', '.join(focus_areas)}
+Career Context:
+- Seniority Level: {seniority}
+- Week Progress: {world.simulation_week} of {session_state.get('duration_weeks', 8)}
+- Responsibilities to cover: {', '.join(focus_areas)}
+- Previous decisions: {len(session_state.get('decision_history', []))} made
 
-Previous decisions: {len(session_state.get('decision_history', []))} made
+IMPORTANT - Career Journey Principles:
+1. PROGRESSIVE DIFFICULTY: Week {world.simulation_week} tasks should be {"more complex" if world.simulation_week > 4 else "foundational"}
+   - Early weeks (1-3): Focus on execution, learning the ropes, clear guidance
+   - Mid weeks (4-6): Add strategic thinking, stakeholder management, trade-offs
+   - Late weeks (7+): Multi-faceted challenges, crisis management, leadership decisions
 
-Create tasks that:
-1. Test different responsibility areas
-2. Reflect current world state (reference KPIs, stakeholders, events)
-3. Have realistic constraints (deadlines, budgets, dependencies)
-4. Vary in input type
+2. PROJECT CONTINUITY: If there are active_projects, create tasks that continue those projects
+   - Reference specific project names and their current status
+   - Show consequences of previous project decisions
+   - Build narrative continuity (stakeholders remember past interactions)
+
+3. RECURRING STAKEHOLDERS: Reference stakeholders by name consistently
+   - Same stakeholders should appear across multiple weeks
+   - Their "mood" and "trust" should reflect past interactions
+   - Create relationship dynamics (a stakeholder you helped should be supportive)
+
+4. CAREER MILESTONES: At certain weeks, include milestone moments
+   - Week 4: Mid-point performance review or client check-in
+   - Week 8: Final deliverable or major decision point
+
+5. VARIED TASK TYPES: Mix input types to simulate real work diversity
+
+Create tasks that feel like working in this profession, not isolated exercises
 
 Available input types:
 - decision: Choose from multiple options
