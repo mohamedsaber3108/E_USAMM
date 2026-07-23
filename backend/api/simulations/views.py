@@ -1,7 +1,7 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db.models import Q
@@ -31,7 +31,7 @@ from services.gamification_service import get_gamification_service
 class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
     """Browse and discover simulations."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
     queryset = SimulationTemplate.objects.filter(is_active=True)
     lookup_field = 'slug'
 

@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { simulationService, SimulationTemplate } from '../services/simulationService';
 import { Play, Clock, Trophy, TrendingUp } from 'lucide-react';
-import { Navbar } from '../components/Navbar';
-import { Footer } from '../components/Footer';
 
 const Simulations = () => {
   const navigate = useNavigate();
@@ -42,8 +40,6 @@ const Simulations = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Navbar />
-
       <div className="container mx-auto px-4 py-12">
         {/* Header */}
         <motion.div
@@ -191,8 +187,6 @@ const Simulations = () => {
           </div>
         )}
       </div>
-
-      <Footer />
     </div>
   );
 };
