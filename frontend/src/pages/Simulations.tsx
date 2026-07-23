@@ -166,14 +166,27 @@ const Simulations = () => {
 
         {/* Simulations Grid */}
         {!loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={{
+              hidden: { opacity: 0 },
+              show: {
+                opacity: 1,
+                transition: { staggerChildren: 0.1 }
+              }
+            }}
+            initial="hidden"
+            animate="show"
+          >
             {templates.map((template, idx) => (
               <motion.div
                 key={template.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-shadow"
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  show: { opacity: 1, y: 0 }
+                }}
+                whileHover={{ y: -8, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+                className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-md hover:shadow-2xl transition-shadow duration-300 group"
               >
                 {/* Thumbnail */}
                 <div className={`relative h-48 flex items-center justify-center ${
@@ -185,20 +198,25 @@ const Simulations = () => {
                     <img
                       src={template.thumbnail}
                       alt={template.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="text-white text-6xl opacity-50">
+                    <div className="text-white text-6xl opacity-50 group-hover:scale-110 group-hover:opacity-70 transition-all duration-300">
                       {template.simulation_mode === 'dynamic' ? '⚡' : '🎯'}
                     </div>
                   )}
 
                   {/* Mode Badge */}
                   {template.simulation_mode === 'dynamic' && (
-                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-purple-500/90 text-white border border-purple-300/50 text-xs font-semibold uppercase flex items-center gap-1">
-                      <Zap className="w-3 h-3" />
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: idx * 0.1 + 0.2 }}
+                      className="absolute top-3 left-3 px-3 py-1 rounded-full bg-purple-500/90 text-white border border-purple-300/50 text-xs font-semibold uppercase flex items-center gap-1 group-hover:scale-110 transition-transform"
+                    >
+                      <Zap className="w-3 h-3 group-hover:animate-pulse" />
                       AI-Powered
-                    </div>
+                    </motion.div>
                   )}
 
                   {/* Difficulty Badge */}
@@ -248,21 +266,23 @@ const Simulations = () => {
                   </div>
 
                   {/* Start Button */}
-                  <button
+                  <motion.button
                     onClick={() => handleStartSimulation(template)}
-                    className={`w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition ${
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className={`w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all duration-200 group/btn ${
                       template.simulation_mode === 'dynamic'
-                        ? 'bg-purple-600 hover:bg-purple-700'
-                        : 'bg-blue-600 hover:bg-blue-700'
+                        ? 'bg-purple-600 hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-500/50'
+                        : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/50'
                     }`}
                   >
-                    <Play className="w-5 h-5" />
+                    <Play className="w-5 h-5 group-hover/btn:translate-x-0.5 transition-transform" />
                     {template.simulation_mode === 'dynamic' ? 'Start Dynamic Sim' : 'Start Simulation'}
-                  </button>
+                  </motion.button>
                 </div>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
 
         {/* Empty State */}
