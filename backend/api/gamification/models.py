@@ -22,6 +22,10 @@ class Badge(models.Model):
         ("streak_days", "Streak Days"),
         ("cards_completed", "Cards Completed"),
         ("level_reached", "Level Reached"),
+        # Phase 1: Simulation criteria
+        ("simulations_completed", "Simulations Completed"),
+        ("simulation_grade_a", "Simulation A Grades"),
+        ("simulation_domains", "Domains Practiced"),
     ]
 
     RARITY_CHOICES = [

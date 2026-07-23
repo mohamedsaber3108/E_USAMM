@@ -116,6 +116,27 @@ class RoadmapMilestone(models.Model):
         related_name="roadmap_milestones",
     )
 
+    # Phase 1: Dynamic Simulation Integration
+    simulation = models.ForeignKey(
+        "simulations.SimulationTemplate",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="roadmap_milestones",
+        help_text="Required simulation for this milestone"
+    )
+
+    milestone_type = models.CharField(
+        max_length=20,
+        default='course',
+        choices=[
+            ('course', 'Complete Course'),
+            ('simulation', 'Complete Simulation'),
+            ('both', 'Course + Simulation'),
+        ],
+        help_text="What's required to complete this milestone"
+    )
+
     xp_reward = models.PositiveIntegerField(default=100)
 
     class Meta:
