@@ -96,16 +96,37 @@ class AdminSettingsService:
         return self.get_publish_mode(user_id) == "auto"
 
     def _load_settings_from_db(self, user_id: int = None) -> Optional[Dict]:
-        """Load settings from database."""
-        # TODO: Implement database storage
-        # For now, return None to use defaults
-        return None
+        """Load settings from PlatformSettings model."""
+        try:
+            from api.core.models import PlatformSettings
+            ps = PlatformSettings.objects.first()
+            if ps is None:
+                return None
+            return {
+                "publish_mode": "auto" if ps.auto_publish else "manual",
+                "default_difficulty": "beginner",
+                "auto_generate_roadmap_courses": ps.course_generation_mode == "automatic",
+                "auto_sync_bundles": False,
+                "min_cards_per_course": 30,
+                "default_card_count": 35,
+            }
+        except Exception as e:
+            logger.warning(f"Failed to load settings from DB: {e}")
+            return None
 
     def _save_settings_to_db(self, settings: Dict, user_id: int = None):
-        """Save settings to database."""
-        # TODO: Implement database storage
-        # For now, just cache
-        pass
+        """Save settings to PlatformSettings model."""
+        try:
+            from api.core.models import PlatformSettings
+            ps, _ = PlatformSettings.objects.get_or_create(pk=1)
+            ps.auto_publish = settings.get("publish_mode") == "auto"
+            if settings.get("auto_generate_roadmap_courses"):
+                ps.course_generation_mode = "automatic"
+            else:
+                ps.course_generation_mode = "manual"
+            ps.save()
+        except Exception as e:
+            logger.warning(f"Failed to save settings to DB: {e}")
 
 
 # Singleton

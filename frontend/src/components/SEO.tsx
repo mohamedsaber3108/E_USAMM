@@ -75,32 +75,25 @@ export const PAGE_META: Record<string, { title: string; description: string }> =
 }
 
 // Generate dynamic OG image URL for courses
-export function generateCourseOgImage(course: {
+export function generateCourseOgImage(_course: {
   title: string
   difficulty?: string
   duration_hours?: number
   category_name?: string
 }): string {
   // Use a static fallback for now - dynamic OG image generation would require a backend service
-  // In production, you could use a service like Cloudinary, Vercel OG, or a custom endpoint
   const baseUrl = 'https://edu.usamif.com'
-  const encodedTitle = encodeURIComponent(course.title.slice(0, 50))
-  
-  // For now, return the default OG image
-  // TODO: Implement dynamic OG image generation endpoint
-  return `${baseUrl}/api/og/course?title=${encodedTitle}&difficulty=${course.difficulty || 'beginner'}&duration=${course.duration_hours || 0}&category=${encodeURIComponent(course.category_name || '')}`
+  return `${baseUrl}/og-course.png`
 }
 
 // Generate dynamic OG image URL for career paths
-export function generateCareerOgImage(career: {
+export function generateCareerOgImage(_career: {
   title: string
   difficulty_level?: string
   avg_timeline_months?: number
 }): string {
   const baseUrl = 'https://edu.usamif.com'
-  // For now, return the default OG image
-  // TODO: Implement dynamic OG image generation endpoint
-  return `${baseUrl}/api/og/career?title=${encodeURIComponent(career.title)}&level=${career.difficulty_level || 'beginner'}&months=${career.avg_timeline_months || 0}`
+  return `${baseUrl}/og-career.png`
 }
 
 export default function SEO({ 
