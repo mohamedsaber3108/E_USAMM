@@ -48,20 +48,25 @@ const Simulations = () => {
 
   const handleStartSimulation = async (template: SimulationTemplate) => {
     if (template.simulation_mode === 'dynamic') {
-      // Start dynamic simulation
       try {
         const session = await dynamicSimulationService.startSimulation({
           template_slug: template.slug,
-          seniority_level: 'mid', // Default to mid-level
+          seniority_level: 'mid',
           language: 'en'
         });
         navigate(`/simulations/dynamic/${session.id}`);
-      } catch (error) {
+      } catch (error: any) {
         console.error('Failed to start dynamic simulation:', error);
-        alert('Failed to start simulation. Please try again.');
+        const status = error?.response?.status;
+        if (status === 401 || status === 403) {
+          alert('Please log in to start a simulation.');
+          navigate('/login');
+        } else {
+          const msg = error?.response?.data?.error || 'Failed to start simulation. Please try again.';
+          alert(msg);
+        }
       }
     } else {
-      // Start guided simulation (existing flow)
       navigate(`/simulations/play/${template.slug}`);
     }
   };
