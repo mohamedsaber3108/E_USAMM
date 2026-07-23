@@ -1,12 +1,18 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework import status as http_status
 from django.db import connection
 from django.core.cache import cache
 from django.utils import timezone
 from django.db.models import Sum, Count
 from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
+from django.conf import settings
 from datetime import timedelta
+import logging
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -51,6 +57,35 @@ def health_check(request):
     http_status = 200 if status["status"] == "healthy" else 503
 
     return Response(status, status=http_status)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def contact_form(request):
+    """Handle contact form submissions."""
+    name = request.data.get('name', '').strip()
+    email = request.data.get('email', '').strip()
+    subject = request.data.get('subject', '').strip()
+    message = request.data.get('message', '').strip()
+
+    if not all([name, email, message]):
+        return Response(
+            {'error': 'Name, email, and message are required.'},
+            status=http_status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        send_mail(
+            subject=f"[E-USAM Contact] {subject or 'No Subject'}",
+            message=f"From: {name} <{email}>\n\n{message}",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[settings.DEFAULT_FROM_EMAIL],
+            fail_silently=True,
+        )
+    except Exception as e:
+        logger.warning(f"Contact form email failed: {e}")
+
+    return Response({'status': 'Message received successfully.'})
 
 
 def dashboard_callback(request, context):

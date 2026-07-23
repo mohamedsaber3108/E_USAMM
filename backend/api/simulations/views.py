@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.db.models import Q
+from django.db.models import Q, F
 from datetime import timedelta
 
 from .models import (
@@ -430,7 +430,9 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             time_spent_seconds=session.total_time_seconds,
             phases_completed=session.decisions_made,
             hints_used=session.hints_used,
-            optimal_decisions=0,  # TODO: Calculate based on evaluation
+            optimal_decisions=session.tasks.filter(
+                status='completed', score__gte=F('max_score') * 0.8
+            ).count(),
             total_decisions=session.decisions_made,
             xp_awarded=xp_awarded,
             badges_earned=[]

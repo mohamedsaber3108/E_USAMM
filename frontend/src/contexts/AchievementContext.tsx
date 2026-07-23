@@ -148,16 +148,33 @@ export function useGamificationEvents() {
   const queryClient = useQueryClient();
   const { showBadge, showLevelUp, showMilestone, showStreak, showWeeklyGoalComplete } = useAchievement();
 
-  // This can be called when mutations complete to check for new achievements
   const checkForNewAchievements = useCallback(async () => {
-    // Fetch recent badges to check for new ones
     try {
-      // The actual implementation would check the API for new badges/achievements
-      // This is a placeholder for the pattern
+      const { data } = await queryClient.fetchQuery({
+        queryKey: ['my-badges-recent'],
+        queryFn: async () => {
+          const res = await fetch('/api/v1/gamification/my-badges/?ordering=-earned_at&limit=5', {
+            credentials: 'include',
+          });
+          return res.json();
+        },
+        staleTime: 10000,
+      });
+      const badges = data?.results || data || [];
+      const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+      badges.forEach((badge: any) => {
+        if (new Date(badge.earned_at).getTime() > fiveMinAgo) {
+          showBadge({
+            title: badge.badge?.name || badge.name || 'New Badge',
+            icon: badge.badge?.icon || '🏆',
+            xpReward: badge.xp_reward || 0,
+          });
+        }
+      });
     } catch (error) {
       console.error('Failed to check achievements:', error);
     }
-  }, []);
+  }, [queryClient, showBadge]);
 
   return { checkForNewAchievements };
 }

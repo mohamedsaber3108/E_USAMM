@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import SEO from '@/components/SEO';
 import { useToast } from '@/hooks/use-toast';
+import api from '../api/client';
 
 export default function Contact() {
   const { t } = useTranslation();
@@ -24,8 +25,7 @@ export default function Contact() {
     setIsSubmitting(true);
 
     try {
-      // TODO: Wire up to backend API endpoint /api/contact/
-      await new Promise((resolve) => setTimeout(resolve, 1500)); // Simulate API call
+      await api.post('/contact/', formData);
 
       toast({
         title: t('contact.successTitle'),

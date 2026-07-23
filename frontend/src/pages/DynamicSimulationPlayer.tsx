@@ -25,6 +25,12 @@ export const DynamicSimulationPlayer = () => {
   const [showDebrief, setShowDebrief] = useState(false);
   const [debrief, setDebrief] = useState<any>(null);
   const [showCareerMap, setShowCareerMap] = useState(false);
+  const [notification, setNotification] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+
+  const showNotification = (type: 'success' | 'error' | 'info', message: string) => {
+    setNotification({ type, message });
+    setTimeout(() => setNotification(null), 5000);
+  };
 
   useEffect(() => {
     if (sessionId) {
@@ -39,7 +45,7 @@ export const DynamicSimulationPlayer = () => {
       setSession(data);
     } catch (error) {
       console.error('Failed to load session:', error);
-      alert('Failed to load simulation session');
+      showNotification('error', 'Failed to load simulation session');
       navigate('/simulations');
     } finally {
       setLoading(false);
@@ -71,7 +77,7 @@ export const DynamicSimulationPlayer = () => {
       }, 3000);
     } catch (error) {
       console.error('Failed to submit task:', error);
-      alert('Failed to submit task response');
+      showNotification('error', 'Failed to submit task response');
       await loadSession();
     } finally {
       setSubmitting(false);
@@ -86,14 +92,14 @@ export const DynamicSimulationPlayer = () => {
       const result = await dynamicSimulationService.advanceTime(session.id);
 
       if (result.triggered_events && result.triggered_events.length > 0) {
-        alert(`Events occurred:\n${result.triggered_events.map(e => `• ${e.title}`).join('\n')}`);
+        showNotification('info', `Events: ${result.triggered_events.map(e => e.title).join(', ')}`);
       }
 
       await loadSession();
     } catch (error: any) {
       console.error('Failed to advance time:', error);
       const msg = error?.response?.data?.error || 'Failed to advance to next period';
-      alert(msg);
+      showNotification('error', msg);
       await loadSession();
     } finally {
       setLoading(false);
@@ -120,7 +126,7 @@ export const DynamicSimulationPlayer = () => {
     } catch (error: any) {
       console.error('Failed to complete simulation:', error);
       const msg = error?.response?.data?.error || 'Failed to complete simulation';
-      alert(msg);
+      showNotification('error', msg);
     } finally {
       setLoading(false);
     }
@@ -416,15 +422,32 @@ export const DynamicSimulationPlayer = () => {
     );
   }
 
-  // Prepare Career Map data
+  // Prepare Career Map data from real session
   const careerMapData = session ? {
     currentWeek: session.world_state.simulation_week || 1,
-    totalWeeks: 12, // TODO: get from template
+    totalWeeks: session.template_duration_weeks || 12,
     score: session.score || 0,
-    seniority: 'mid', // TODO: track in session
-    milestones: [], // TODO: extract from world events
-    projects: [], // TODO: extract from active_projects
-    stakeholders: session.world_state.stakeholders || []
+    seniority: session.seniority_level || 'mid',
+    milestones: (session.world_state.world_log || []).map((entry: any, idx: number) => ({
+      week: entry.week || idx + 1,
+      title: entry.event || 'Event',
+      achieved: (entry.week || idx + 1) <= (session.world_state.simulation_week || 1),
+      icon: '🎯'
+    })),
+    projects: (session.world_state.active_projects || []).map((project: any) => ({
+      id: project.id || String(Math.random()),
+      name: project.name || 'Project',
+      status: project.status || 'active',
+      progress: project.progress || (project.status === 'completed' ? 100 : 50),
+      priority: project.priority || 'medium'
+    })),
+    stakeholders: (session.world_state.stakeholders || []).map((s: any) => ({
+      id: s.id || String(Math.random()),
+      name: s.name || 'Unknown',
+      role: s.role || '',
+      trust_level: s.trust_level || s.trust || 50,
+      mood: s.mood || 'neutral'
+    }))
   } : null;
 
   // No active tasks - show advance button
@@ -438,6 +461,25 @@ export const DynamicSimulationPlayer = () => {
           <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
         </div>
       </div>
+
+      {/* Notification Toast */}
+      <AnimatePresence>
+        {notification && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 max-w-md ${
+              notification.type === 'error' ? 'bg-red-600' :
+              notification.type === 'success' ? 'bg-green-600' :
+              'bg-blue-600'
+            }`}
+          >
+            <span className="text-white text-sm">{notification.message}</span>
+            <button onClick={() => setNotification(null)} className="text-white/70 hover:text-white ml-2">✕</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Career Map Toggle Button */}
       {session && !showDebrief && !feedback && (

@@ -7,7 +7,7 @@ from django.contrib.sitemaps.views import sitemap
 import os
 
 # Import the comprehensive health check view
-from api.core.views import health_check
+from api.core.views import health_check, contact_form
 
 # Import sitemaps
 from sitemaps import sitemaps
@@ -15,6 +15,7 @@ from sitemaps import sitemaps
 
 urlpatterns = [
     path("api/v1/health/", health_check, name="health-check"),
+    path("api/v1/contact/", contact_form, name="contact-form"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),

@@ -33,6 +33,19 @@ export interface DynamicSimulationSession {
       role: string;
       mood: 'happy' | 'neutral' | 'concerned' | 'angry';
       context?: string;
+      trust_level?: number;
+    }>;
+    active_projects: Array<{
+      id: string;
+      name: string;
+      status: 'active' | 'completed' | 'pending';
+      progress?: number;
+      priority?: 'high' | 'medium' | 'low';
+    }>;
+    world_log: Array<{
+      week: number;
+      event: string;
+      impact?: any;
     }>;
     simulation_day: number;
     simulation_week: number;
@@ -40,6 +53,8 @@ export interface DynamicSimulationSession {
   };
   current_tasks: SimulationTask[];
   score: number;
+  template_duration_weeks: number;
+  seniority_level: string;
 }
 
 export interface SubmitTaskRequest {
@@ -113,12 +128,16 @@ function normalizeSession(data: any): DynamicSimulationSession {
       company_context: companyContext,
       kpi_values: worldState.kpis || worldState.kpi_values || {},
       stakeholders: worldState.stakeholders || [],
+      active_projects: worldState.active_projects || [],
+      world_log: worldState.world_log || [],
       simulation_day: worldState.day || worldState.simulation_day || 1,
       simulation_week: worldState.week || worldState.simulation_week || 1,
       ...worldState
     },
     current_tasks: tasks,
-    score: data.score || data.current_score || 0
+    score: data.score || data.current_score || 0,
+    template_duration_weeks: data.template_duration_weeks || 12,
+    seniority_level: data.seniority_level || 'mid',
   };
 }
 

@@ -243,11 +243,17 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 'week': world.simulation_week,
                 'day': world.simulation_day,
                 'kpis': world.kpi_values,
-                'company_name': world.company_context.get('name', 'Unknown')
+                'company_name': world.company_context.get('name', 'Unknown'),
+                'stakeholders': world.stakeholders or [],
+                'active_projects': world.active_projects or [],
+                'upcoming_events': world.upcoming_events or [],
+                'world_log': world.world_log or [],
             },
             'tasks': [self._serialize_task(t) for t in tasks],
             'score': session.current_score,
-            'tasks_completed': session.tasks.filter(status='completed').count()
+            'tasks_completed': session.tasks.filter(status='completed').count(),
+            'template_duration_weeks': session.template.duration_weeks if session.template else 12,
+            'seniority_level': session.config.get('seniority_level', 'mid') if session.config else 'mid',
         })
 
     @action(detail=True, methods=['post'])
