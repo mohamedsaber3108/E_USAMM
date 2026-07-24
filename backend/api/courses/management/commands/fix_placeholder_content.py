@@ -110,7 +110,7 @@ def is_placeholder_card(card):
     # Knowledge cards with single-line explanations
     if card.card_type == "knowledge":
         explanation = details.get("explanation", "")
-        if explanation and len(explanation) < 50 and "concept" in explanation.lower():
+        if isinstance(explanation, str) and len(explanation) < 50 and "concept" in explanation.lower():
             score += 3
 
     return score >= 4

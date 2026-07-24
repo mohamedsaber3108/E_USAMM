@@ -99,11 +99,9 @@ class CertificateService:
             course=course,
             defaults={
                 "completion_date": timezone.now(),
-                "final_score": enrollment.final_score if enrollment else None,
+                "final_score": getattr(enrollment, 'final_score', None),
                 "total_xp_earned": self._calculate_xp_earned(user, course),
-                "time_spent_minutes": (
-                    enrollment.time_spent_minutes if enrollment else 0
-                ),
+                "time_spent_minutes": getattr(enrollment, 'time_spent_minutes', 0) or 0,
                 "metadata": self._gather_metadata(user, course, enrollment),
             },
         )
