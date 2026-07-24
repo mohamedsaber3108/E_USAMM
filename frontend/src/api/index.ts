@@ -591,6 +591,20 @@ export const aiCoachApi = {
     client.get<CourseSuggestion[]>('/ai-coach/suggestions/'),
 };
 
+export interface SimulationInBundle {
+  id: number;
+  slug: string;
+  title: string;
+  title_ar: string;
+  thumbnail: string | null;
+  difficulty: string;
+  experience_type: string;
+  estimated_minutes: number;
+  xp_reward: number;
+  is_completed?: boolean;
+  score?: number;
+}
+
 export interface CourseBundle {
   id: number;
   title: string;
@@ -610,7 +624,9 @@ export interface CourseBundle {
     is_enrolled?: boolean;
     user_progress?: number;
   }>;
+  simulations?: SimulationInBundle[];
   course_count: number;
+  simulation_count?: number;
   enrolled_count: number;
   skill_level: string;
   learning_goal: string;

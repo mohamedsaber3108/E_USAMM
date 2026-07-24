@@ -5,7 +5,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, TrendingUp, Search, Layers, Package } from 'lucide-react';
+import { BookOpen, Clock, TrendingUp, Search, Layers, Package, Gamepad2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { useState, useMemo } from 'react';
 
@@ -298,6 +298,12 @@ function BundleCard({
                 <BookOpen className="w-3.5 h-3.5" />
                 {t('bundles.card.courses', { count: bundle.course_count })}
               </span>
+              {bundle.simulation_count && bundle.simulation_count > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Gamepad2 className="w-3.5 h-3.5" />
+                  {t('bundles.card.simulations', { count: bundle.simulation_count })}
+                </span>
+              )}
               {bundle.estimated_hours && (
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />

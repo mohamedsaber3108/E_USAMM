@@ -5,9 +5,10 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, TrendingUp, CheckCircle, ArrowLeft, Play, Package } from 'lucide-react';
+import { BookOpen, Clock, TrendingUp, CheckCircle, ArrowLeft, Play, Package, Gamepad2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { useToast } from '@/components/ui/use-toast';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const difficultyClasses: Record<string, string> = {
   beginner: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
@@ -325,7 +326,7 @@ export default function BundleDetail() {
         </section>
       )}
 
-      {/* Courses List */}
+      {/* Content Tabs */}
       <section className="container mx-auto px-4 py-12">
         <motion.div
           variants={containerVariants}
@@ -333,101 +334,195 @@ export default function BundleDetail() {
           whileInView="visible"
           viewport={{ once: true, margin: '-50px' }}
         >
-          <motion.div variants={itemVariants} className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-teal-500" />
-              {t('bundles.coursesInBundle')} ({bundle.courses.length})
+          <motion.div variants={itemVariants} className="mb-8">
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2 mb-6">
+              <Package className="w-6 h-6 text-teal-500" />
+              {t('bundles.bundleContent')}
             </h2>
+            
+            <Tabs defaultValue="courses" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3 mb-6">
+                <TabsTrigger value="courses" className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  {t('bundles.courses')} ({bundle.courses.length})
+                </TabsTrigger>
+                {bundle.simulations && bundle.simulations.length > 0 && (
+                  <TabsTrigger value="simulations" className="flex items-center gap-2">
+                    <Gamepad2 className="w-4 h-4" />
+                    {t('bundles.simulations')} ({bundle.simulations.length})
+                  </TabsTrigger>
+                )}
+              </TabsList>
+              
+              <TabsContent value="courses" className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {bundle.courses.map((course, index) => (
+                    <motion.div
+                      key={course.id}
+                      variants={itemVariants}
+                      className="group relative bg-card border border-border rounded-2xl overflow-hidden hover:border-teal-500/40 hover:shadow-lg hover:shadow-teal-500/5 transition-all duration-300"
+                    >
+                      {/* Thumbnail */}
+                      <div className="relative aspect-video bg-muted overflow-hidden">
+                        {course.thumbnail ? (
+                          <img
+                            src={course.thumbnail}
+                            alt={course.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-500/10 to-emerald-500/10">
+                            <BookOpen className="w-10 h-10 text-teal-500/40" />
+                          </div>
+                        )}
+
+                        {/* Enrollment Badge */}
+                        {course.is_enrolled && (
+                          <div className="absolute top-3 end-3 px-2.5 py-1 rounded-full bg-emerald-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                            {t('bundles.enrolledBadge')}
+                          </div>
+                        )}
+
+                        {/* Difficulty Badge */}
+                        <div className={`absolute top-3 start-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm ${difficultyClasses[course.difficulty] || difficultyClasses.beginner}`}>
+                          {t(`bundles.difficulty.${course.difficulty}`, course.difficulty)}
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="p-5">
+                        <h3 className="font-semibold text-foreground mb-2 line-clamp-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                          {course.title}
+                        </h3>
+
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3">
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5" />
+                            {course.duration_hours}h
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <BookOpen className="w-3.5 h-3.5" />
+                            {course.total_cards} {t('bundles.cards')}
+                          </span>
+                        </div>
+
+                        {/* Progress Bar (if enrolled) */}
+                        {course.is_enrolled && course.user_progress !== undefined && (
+                          <div className="mb-3">
+                            <div className="flex items-center justify-between text-xs mb-1">
+                              <span className="text-muted-foreground">{t('bundles.progress')}</span>
+                              <span className="font-medium text-foreground">{Math.round(course.user_progress)}%</span>
+                            </div>
+                            <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-500"
+                                style={{ width: `${course.user_progress}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Action */}
+                        <Link
+                          to={`/courses/${course.slug}`}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors mt-1"
+                        >
+                          {course.is_enrolled ? (
+                            <>
+                              <Play className="w-3.5 h-3.5" />
+                              {t('bundles.continue')}
+                            </>
+                          ) : (
+                            <>
+                              <ArrowLeft className="w-3.5 h-3.5 rotate-180 rtl:rotate-0" />
+                              {t('bundles.viewCourse')}
+                            </>
+                          )}
+                        </Link>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </TabsContent>
+              
+              {bundle.simulations && bundle.simulations.length > 0 && (
+                <TabsContent value="simulations" className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {bundle.simulations.map((sim, index) => (
+                      <motion.div
+                        key={sim.id}
+                        variants={itemVariants}
+                        className="group relative bg-card border border-border rounded-2xl overflow-hidden hover:border-teal-500/40 hover:shadow-lg hover:shadow-teal-500/5 transition-all duration-300"
+                      >
+                        {/* Thumbnail */}
+                        <div className="relative aspect-video bg-muted overflow-hidden">
+                          {sim.thumbnail ? (
+                            <img
+                              src={sim.thumbnail}
+                              alt={sim.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-500/10 to-emerald-500/10">
+                              <Gamepad2 className="w-10 h-10 text-teal-500/40" />
+                            </div>
+                          )}
+
+                          {/* Completed Badge */}
+                          {sim.is_completed && (
+                            <div className="absolute top-3 end-3 px-2.5 py-1 rounded-full bg-emerald-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                              {t('bundles.completedBadge')}
+                            </div>
+                          )}
+
+                          {/* Difficulty Badge */}
+                          <div className={`absolute top-3 start-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm ${difficultyClasses[sim.difficulty] || difficultyClasses.beginner}`}>
+                            {t(`bundles.difficulty.${sim.difficulty}`, sim.difficulty)}
+                          </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-5">
+                          <h3 className="font-semibold text-foreground mb-2 line-clamp-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                            {sim.title}
+                          </h3>
+
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3">
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              {sim.estimated_minutes}m
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <TrendingUp className="w-3.5 h-3.5" />
+                              {sim.xp_reward} XP
+                            </span>
+                          </div>
+
+                          {/* Action */}
+                          <Link
+                            to={`/simulations/${sim.slug}`}
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors mt-1"
+                          >
+                            {sim.is_completed ? (
+                              <>
+                                <CheckCircle className="w-3.5 h-3.5" />
+                                {t('bundles.completed')}
+                              </>
+                            ) : (
+                              <>
+                                <Gamepad2 className="w-3.5 h-3.5" />
+                                {t('bundles.startSimulation')}
+                              </>
+                            )}
+                          </Link>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </TabsContent>
+              )}
+            </Tabs>
           </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {bundle.courses.map((course, index) => (
-              <motion.div
-                key={course.id}
-                variants={itemVariants}
-                className="group relative bg-card border border-border rounded-2xl overflow-hidden hover:border-teal-500/40 hover:shadow-lg hover:shadow-teal-500/5 transition-all duration-300"
-              >
-                {/* Thumbnail */}
-                <div className="relative aspect-video bg-muted overflow-hidden">
-                  {course.thumbnail ? (
-                    <img
-                      src={course.thumbnail}
-                      alt={course.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-500/10 to-emerald-500/10">
-                      <BookOpen className="w-10 h-10 text-teal-500/40" />
-                    </div>
-                  )}
-
-                  {/* Enrollment Badge */}
-                  {course.is_enrolled && (
-                    <div className="absolute top-3 end-3 px-2.5 py-1 rounded-full bg-emerald-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
-                      {t('bundles.enrolledBadge')}
-                    </div>
-                  )}
-
-                  {/* Difficulty Badge */}
-                  <div className={`absolute top-3 start-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm ${difficultyClasses[course.difficulty] || difficultyClasses.beginner}`}>
-                    {t(`bundles.difficulty.${course.difficulty}`, course.difficulty)}
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="p-5">
-                  <h3 className="font-semibold text-foreground mb-2 line-clamp-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                    {course.title}
-                  </h3>
-
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
-                      {course.duration_hours}h
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5" />
-                      {course.total_cards} {t('bundles.cards')}
-                    </span>
-                  </div>
-
-                  {/* Progress Bar (if enrolled) */}
-                  {course.is_enrolled && course.user_progress !== undefined && (
-                    <div className="mb-3">
-                      <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="text-muted-foreground">{t('bundles.progress')}</span>
-                        <span className="font-medium text-foreground">{Math.round(course.user_progress)}%</span>
-                      </div>
-                      <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-500"
-                          style={{ width: `${course.user_progress}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Action */}
-                  <Link
-                    to={`/courses/${course.slug}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors mt-1"
-                  >
-                    {course.is_enrolled ? (
-                      <>
-                        <Play className="w-3.5 h-3.5" />
-                        {t('bundles.continue')}
-                      </>
-                    ) : (
-                      <>
-                        <ArrowLeft className="w-3.5 h-3.5 rotate-180 rtl:rotate-0" />
-                        {t('bundles.viewCourse')}
-                      </>
-                    )}
-                  </Link>
-                </div>
-              </motion.div>
-            ))}
-          </div>
         </motion.div>
       </section>
     </motion.div>
