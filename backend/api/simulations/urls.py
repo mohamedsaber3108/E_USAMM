@@ -1,13 +1,31 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import SimulationTemplateViewSet, SimulationSessionViewSet
-from .views_dynamic import DynamicSimulationViewSet
+from .views_risk_mitigation import (
+    SmartRecommendationViewSet,
+    RecommendationReasonViewSet,
+    SimulationVersionViewSet,
+    DomainUpdateCycleViewSet,
+    SimulationFeedbackViewSet,
+    unlock_simulation,
+    get_recommendation_reasons,
+    create_recommendation,
+)
+from .views_admin import generate_simulation
 
 router = DefaultRouter()
-router.register(r'templates', SimulationTemplateViewSet, basename='simulation-template')
-router.register(r'sessions', SimulationSessionViewSet, basename='simulation-session')
-router.register(r'dynamic', DynamicSimulationViewSet, basename='dynamic-simulation')
+router.register(r'recommendations', SmartRecommendationViewSet, basename='recommendations')
+router.register(r'recommendation-reasons', RecommendationReasonViewSet, basename='recommendation-reasons')
+router.register(r'versions', SimulationVersionViewSet, basename='versions')
+router.register(r'domain-cycles', DomainUpdateCycleViewSet, basename='domain-cycles')
+router.register(r'feedback', SimulationFeedbackViewSet, basename='feedback')
 
 urlpatterns = [
+    # Admin simulation generation endpoint
+    path('admin/generate/', generate_simulation, name='admin-simulation-generate'),
+    
+    # Risk mitigation endpoints
     path('', include(router.urls)),
+    path('unlock/', unlock_simulation, name='unlock-simulation'),
+    path('recommendation-reasons/', get_recommendation_reasons, name='get-recommendation-reasons'),
+    path('create-recommendation/', create_recommendation, name='create-recommendation'),
 ]

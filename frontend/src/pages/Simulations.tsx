@@ -14,6 +14,13 @@ interface Domain {
   slug: string;
 }
 
+interface Specialization {
+  id: number;
+  name: string;
+  slug: string;
+  domain: number;
+}
+
 const Simulations = () => {
   const navigate = useNavigate();
   const { language } = useLanguage();
@@ -22,16 +29,28 @@ const Simulations = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<{
     domain?: string;
+    specialization?: string;
     difficulty?: string;
     type?: string;
     mode?: 'guided' | 'dynamic';
   }>({});
+  const [specializations, setSpecializations] = useState<Specialization[]>([]);
 
   useEffect(() => {
     api.get('/domains/').then((res) => {
       setDomains(res.data);
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (filter.domain) {
+      api.get(`/simulations/specializations/?domain=${filter.domain}`)
+        .then((res) => setSpecializations(res.data))
+        .catch(() => setSpecializations([]));
+    } else {
+      setSpecializations([]);
+    }
+  }, [filter.domain]);
 
   useEffect(() => {
     const fetchTemplates = async () => {
@@ -114,6 +133,23 @@ const Simulations = () => {
               </option>
             ))}
           </select>
+
+          {specializations.length > 0 && (
+            <select
+              value={filter.specialization || ''}
+              onChange={(e) =>
+                setFilter({ ...filter, specialization: e.target.value || undefined })
+              }
+              className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
+            >
+              <option value="">All Specializations</option>
+              {specializations.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           <select
             value={filter.difficulty || ''}

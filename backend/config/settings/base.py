@@ -82,8 +82,9 @@ INSTALLED_APPS = [
     "api.notifications",
     "api.analytics",
     "api.marketing",
-    "api.simulations",
-]
+     "api.simulations",
+     "api.bundles",
+ ]
 
 # Auth
 REST_FRAMEWORK = {

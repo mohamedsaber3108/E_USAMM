@@ -1071,6 +1071,685 @@ Respond ONLY with valid JSON."""
                 'alternative_strategies': []
             }
 
+    # ========================================================================
+    # PHASE 3: DYNAMIC SCENARIO GENERATION (NEW)
+    # ========================================================================
+
+    def generate_scenario_variations(
+        self,
+        template: 'SimulationTemplate',
+        base_context: Dict[str, Any],
+        variation_count: int = 3,
+        language: str = 'en'
+    ) -> List[Dict[str, Any]]:
+        """
+        Generate multiple variations of a simulation scenario.
+        
+        Args:
+            template: The base simulation template
+            base_context: The base scenario context
+            variation_count: Number of variations to generate
+            language: Response language
+            
+        Returns:
+            List of scenario variations with different contexts, challenges, and outcomes
+        """
+        system_prompt = f"""You are a scenario variation generator for professional simulations.
+Create diverse, engaging scenarios that test the same professional skills but with different contexts.
+
+Language: {language.upper()}"""
+
+        user_message = f"""
+Generate {variation_count} variations of this simulation scenario.
+
+Base Template: {template.title}
+Base Context: {json.dumps(base_context, indent=2)}
+Experience Type: {template.experience_type}
+Difficulty: {template.difficulty}
+
+Create variations that:
+1. Change the company/project context
+2. Vary the stakeholder personalities and motivations
+3. Adjust the market conditions
+4. Modify the initial KPI values
+5. Create different event schedules
+6. Maintain the same professional skills being tested
+
+Respond with valid JSON array:
+[
+    {{
+        "variation_id": "variation_1",
+        "title": "Scenario variation title",
+        "title_ar": "Arabic title",
+        "context": {{
+            "company_name": "...",
+            "industry": "...",
+            "situation": "2-3 sentences describing the situation",
+            "challenges": ["challenge 1", "..."],
+            "opportunities": ["opportunity 1", "..."]
+        }},
+        "stakeholders": [
+            {{"id": "ceo", "name": "...", "role": "...", "personality": ["trait1", "trait2"], "trust_level": 50}}
+        ],
+        "market_state": {{
+            "competitors": [...],
+            "trends": [...],
+            "season": "Q1/Q2/Q3/Q4"
+        }},
+        "kpi_values": {{
+            "metric1": 2.5,
+            ...
+        }},
+        "upcoming_events": [
+            {{"day": 3, "type": "market_change", "title": "...", "description": "..."}}
+        ],
+        "random_events": [
+            {{"id": "event_1", "trigger": "low_kpi", "probability": 0.3, "title": "...", "impact": {...}}}
+        ]
+    }},
+    ...
+]
+
+LANGUAGE: {language.upper()}
+Respond ONLY with valid JSON array."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.8,
+            max_tokens=4000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            variations = json.loads(response_text)
+            return variations if isinstance(variations, list) else [variations]
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse scenario variations: {e}")
+            # Return fallback variations based on base context
+            return [
+                {
+                    "variation_id": f"variation_{i+1}",
+                    "title": f"{template.title} - Variation {i+1}",
+                    "title_ar": f"{template.title_ar or template.title} - تنويع {i+1}",
+                    "context": base_context,
+                    "stakeholders": [],
+                    "market_state": {"competitors": [], "trends": [], "season": "Q1"},
+                    "kpi_values": {},
+                    "upcoming_events": [],
+                    "random_events": []
+                }
+                for i in range(variation_count)
+            ]
+
+    def generate_random_events(
+        self,
+        context: Dict[str, Any],
+        profession_domain: str,
+        event_count: int = 3,
+        language: str = 'en'
+    ) -> List[Dict[str, Any]]:
+        """
+        Generate context-aware random events for a simulation.
+        
+        Args:
+            context: Current simulation context
+            profession_domain: The profession domain (e.g., 'marketing', 'programming')
+            event_count: Number of events to generate
+            language: Response language
+            
+        Returns:
+            List of random events with triggers, probabilities, and impacts
+        """
+        system_prompt = f"""You are a random event generator for professional simulations.
+Create realistic, context-aware events that professionals might encounter in {profession_domain}.
+
+Language: {language.upper()}"""
+
+        user_message = f"""
+Generate {event_count} random events for this {profession_domain} simulation.
+
+Current Context:
+- Company: {context.get('company_context', {}).get('name', 'Unknown')}
+- Situation: {context.get('company_context', {}).get('situation', '')}
+- KPIs: {json.dumps(context.get('kpi_values', {}), indent=2)}
+- Market: {json.dumps(context.get('market_state', {}), indent=2)}
+
+Event Types to Consider:
+- Market changes (trends, competitor actions, economic shifts)
+- Internal changes (team changes, budget changes, leadership changes)
+- External events (regulations, news, crises)
+- Technical events (system failures, security issues, updates)
+
+Create events that:
+1. Have realistic triggers (based on KPIs, time, or random chance)
+2. Have meaningful impacts on the simulation
+3. Create engaging decision points
+4. Feel authentic to the profession
+
+Respond with valid JSON array:
+[
+    {{
+        "id": "event_1",
+        "trigger": "low_kpi|random|time_based|manual",
+        "probability": 0.3,
+        "title": "Event title",
+        "title_ar": "Arabic title",
+        "description": "2-3 sentences describing the event",
+        "description_ar": "Arabic description",
+        "impact": {{
+            "kpi_changes": {{"metric1": -5}},
+            "stakeholder_changes": {{"id": "trust_delta"}},
+            "resource_changes": {{"budget": -1000}},
+            "new_challenges": ["challenge 1", "..."],
+            "new_opportunities": ["opportunity 1", "..."]
+        }},
+        "choices": [
+            {{"id": "choice_1", "label": "...", "label_ar": "...", "description": "...", "consequence": "..."}}
+        ]
+    }},
+    ...
+]
+
+LANGUAGE: {language.upper()}
+Respond ONLY with valid JSON array."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.7,
+            max_tokens=2500
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            events = json.loads(response_text)
+            return events if isinstance(events, list) else [events]
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse random events: {e}")
+            return []
+
+    def generate_adaptive_difficulty(
+        self,
+        session_state: Dict[str, Any],
+        performance_history: List[Dict[str, Any]],
+        base_difficulty: str,
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Generate adaptive difficulty adjustments based on learner performance.
+        
+        Args:
+            session_state: Current session state
+            performance_history: History of learner performance
+            base_difficulty: Original difficulty level
+            language: Response language
+            
+        Returns:
+            Difficulty adjustment with new challenges and support level
+        """
+        system_prompt = f"""You are an adaptive difficulty engine for professional simulations.
+Adjust the difficulty based on the learner's performance to maintain engagement.
+
+Language: {language.upper()}"""
+
+        user_message = f"""
+Analyze this learner's performance and suggest difficulty adjustments.
+
+Base Difficulty: {base_difficulty}
+Current Session State: {json.dumps(session_state, indent=2)}
+Performance History: {json.dumps(performance_history, indent=2)}
+
+Performance Metrics to Consider:
+- Average score
+- Time spent per phase
+- Hints used
+- Decisions made
+- Learning curve
+
+Difficulty Levels:
+- beginner: Clear guidance, simpler choices, more support
+- intermediate: Moderate guidance, balanced choices, some support
+- advanced: Minimal guidance, complex choices, less support
+
+Provide difficulty adjustment:
+1. If performance is high: Increase difficulty
+2. If performance is low: Decrease difficulty or provide more support
+3. If performance is steady: Maintain current difficulty
+
+Respond with valid JSON:
+{{
+    "adjusted_difficulty": "beginner|intermediate|advanced",
+    "adjustment_reason": "2-3 sentences explaining the adjustment",
+    "new_challenges": [
+        {{"type": "complexity", "description": "..."}},
+        {{"type": "time_pressure", "description": "..."}}
+    ],
+    "support_level": "minimal|moderate|high",
+    "suggested_hints": [
+        {{"phase_id": "...", "hint": "..."}}
+    ]
+}}
+
+LANGUAGE: {language.upper()}
+Respond ONLY with valid JSON."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.5,
+            max_tokens=1500
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse adaptive difficulty: {e}")
+            return {
+                "adjusted_difficulty": base_difficulty,
+                "adjustment_reason": "Using base difficulty due to parsing error",
+                "new_challenges": [],
+                "support_level": "moderate",
+                "suggested_hints": []
+            }
+
+
+# ============================================================================
+# ADMIN SIMULATION GENERATION
+# ============================================================================
+
+    def generate_complete_simulation(
+        self,
+        domain: 'Domain',
+        specialization: 'DomainSpecialization',
+        difficulty: str = 'intermediate',
+        simulation_type: str = 'scenario',
+        learning_objectives: List[str] = None,
+        scenario_context: str = '',
+        duration_weeks: int = 4,
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Generate a complete simulation template using AI.
+        
+        Args:
+            domain: The domain object
+            specialization: The specialization object
+            difficulty: beginner, intermediate, or advanced
+            simulation_type: scenario, debug, incident, conversation, campaign, case_study, audit, build
+            learning_objectives: List of learning objectives
+            scenario_context: Additional context for the scenario
+            duration_weeks: Duration in weeks
+            language: Response language
+            
+        Returns:
+            Complete simulation template data with title, phases, endings, etc.
+        """
+        learning_objectives = learning_objectives or []
+        
+        system_prompt = f"""You are an expert simulation designer for professional education.
+Create high-quality, engaging simulations that teach real-world professional skills.
+
+Domain: {domain.name}
+Specialization: {specialization.name}
+Difficulty: {difficulty}
+Type: {simulation_type}
+Duration: {duration_weeks} weeks
+Language: {language.upper()}
+
+Generate a simulation that:
+1. Is realistic and relevant to the profession
+2. Has progressive difficulty (beginner -> intermediate -> advanced phases)
+3. Includes meaningful consequences for decisions
+4. Provides clear learning objectives
+5. Has 4-8 phases for a complete experience
+6. Includes at least 2 possible endings based on performance
+
+Respond with valid JSON following this structure:
+{
+    "title": "Simulation title",
+    "title_ar": "Arabic title",
+    "description": "2-3 sentence description",
+    "description_ar": "Arabic description",
+    "scenario_context": {"en": "...", "ar": "..."},
+    "learner_role": {"title": "...", "title_ar": "...", "responsibilities": [...], "constraints": {...}},
+    "resources_config": [{"id": "...", "name": "...", "name_ar": "...", "icon": "...", "initial_value": 100, "min": 0, "max": 100, "unit": "...", "visual_type": "..."}],
+    "personas": [{"id": "...", "name": "...", "name_ar": "...", "role": "...", "personality_traits": [...], "communication_style": "..."}],
+    "endings": [{"id": "...", "title": "...", "title_ar": "...", "description": "...", "description_ar": "...", "grade": "...", "xp_multiplier": 1.0}],
+    "random_events": [{"id": "...", "trigger": "...", "probability": 0.3, "title": "...", "title_ar": "...", "description": "...", "description_ar": "...", "impact": {...}}],
+    "xp_reward": 150,
+    "estimated_minutes": 30,
+    "phases": [
+        {
+            "id": "phase_1",
+            "title": "Phase title",
+            "title_ar": "Arabic title",
+            "narrative_prompt": "What the AI should generate for narrative",
+            "input_mode": "choices|open_ended|code|conversation|hybrid",
+            "available_actions": [{"id": "action1", "label": "Action label", "label_ar": "Arabic label"}],
+            "evaluation_criteria": [{"criterion": "...", "weight": 1, "description": "..."}],
+            "transitions": {"action1": "phase_2", "default": "phase_2"},
+            "is_terminal": false,
+            "max_phase_score": 20,
+            "order": 1
+        },
+        ...
+    ]
+}
+
+CRITICAL: Generate ALL text in {language.upper()} language.
+For Arabic: include both English and Arabic text fields.
+For English: leave Arabic fields empty or as empty strings.
+
+Respond ONLY with valid JSON."""
+
+        user_message = f"""
+Generate a {difficulty} level {simulation_type} simulation for {specialization.name} in the {domain.name} domain.
+
+{"Additional Context: " + scenario_context if scenario_context else ""}
+
+Learning Objectives:
+{chr(10).join(f"- {obj}" for obj in learning_objectives) if learning_objectives else "- General professional skills in this area"}
+
+Duration: {duration_weeks} weeks
+Requirements:
+- {4 if difficulty == 'beginner' else 6 if difficulty == 'intermediate' else 8} phases
+- Progressive difficulty throughout
+- Realistic professional scenario
+- Meaningful decision points
+- Clear learning outcomes
+
+Generate complete simulation template now."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.7,
+            max_tokens=4000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse simulation template: {e}")
+            # Return fallback template
+            return {
+                "title": f"{specialization.name} Simulation",
+                "title_ar": f"محاكاة {specialization.name}",
+                "description": f"A professional simulation for learning {specialization.name} in the {domain.name} domain.",
+                "description_ar": f"محاكاة مهنية لتعلم {specialization.name} في مجال {domain.name}",
+                "scenario_context": {"en": scenario_context, "ar": f"سياق محاكاة: {scenario_context}" if scenario_context else ""},
+                "learner_role": {"title": "Learner", "title_ar": "المتعلم", "responsibilities": [], "constraints": {}},
+                "resources_config": [],
+                "personas": [],
+                "endings": [
+                    {"id": "excellent", "title": "Excellent Outcome", "title_ar": "نتيجة ممتازة", "description": "You have demonstrated excellent skills.", "description_ar": "لقد أظهرت مهارات ممتازة.", "grade": "A", "xp_multiplier": 1.5},
+                    {"id": "good", "title": "Good Outcome", "title_ar": "نتيجة جيدة", "description": "You performed well.", "description_ar": "لقد أديت بشكل جيد.", "grade": "B", "xp_multiplier": 1.0},
+                    {"id": "poor", "title": "Needs Improvement", "title_ar": "تحتاج للتحسين", "description": "You made some good decisions but could improve.", "description_ar": "لقد اتخذت بعض القرارات الجيدة ولكن يمكنك التحسن.", "grade": "C", "xp_multiplier": 0.8}
+                ],
+                "random_events": [],
+                "xp_reward": 150,
+                "estimated_minutes": 30,
+                "phases": [
+                    {"id": "phase_1", "title": "Introduction", "title_ar": "مقدمة", "narrative_prompt": "Introduce the simulation scenario.", "input_mode": "choices", "available_actions": [{"id": "continue", "label": "Continue", "label_ar": "استمرار"}], "evaluation_criteria": [], "transitions": {"default": "phase_2"}, "is_terminal": False, "max_phase_score": 20, "order": 1},
+                    {"id": "phase_2", "title": "Main Challenge", "title_ar": "التحدي الرئيسي", "narrative_prompt": "Present the main challenge.", "input_mode": "choices", "available_actions": [{"id": "action1", "label": "Option 1", "label_ar": "خيار 1"}, {"id": "action2", "label": "Option 2", "label_ar": "خيار 2"}], "evaluation_criteria": [], "transitions": {"default": "phase_3"}, "is_terminal": False, "max_phase_score": 20, "order": 2},
+                    {"id": "phase_3", "title": "Conclusion", "title_ar": "الخاتمة", "narrative_prompt": "Conclude the simulation.", "input_mode": "choices", "available_actions": [{"id": "finish", "label": "Finish", "label_ar": "إنهاء"}], "evaluation_criteria": [], "transitions": {}, "is_terminal": True, "max_phase_score": 20, "order": 3}
+                ]
+            }
+
+    def generate_simulation_template(
+        self,
+        domain: str,
+        specialization: str,
+        difficulty: str = 'intermediate',
+        simulation_type: str = 'scenario',
+        learning_objectives: List[str] = None,
+        scenario_context: str = '',
+        language: str = 'en'
+    ) -> Dict[str, Any]:
+        """
+        Generate a complete simulation template using AI.
+        
+        Args:
+            domain: The domain (e.g., 'marketing', 'ai-ml', 'programming')
+            specialization: The specialization (e.g., 'Performance Marketing', 'Prompt Engineering')
+            difficulty: beginner, intermediate, or advanced
+            simulation_type: scenario, debug, incident, conversation, campaign, case_study, audit, build
+            learning_objectives: List of learning objectives
+            scenario_context: Additional context for the scenario
+            language: Response language
+            
+        Returns:
+            Complete simulation template data with title, phases, endings, etc.
+        """
+        learning_objectives = learning_objectives or []
+        
+        system_prompt = f"""You are an expert simulation designer for professional education.
+Create high-quality, engaging simulations that teach real-world professional skills.
+
+Domain: {domain}
+Specialization: {specialization}
+Difficulty: {difficulty}
+Type: {simulation_type}
+Language: {language.upper()}
+
+Generate a simulation that:
+1. Is realistic and relevant to the profession
+2. Has progressive difficulty (beginner -> intermediate -> advanced phases)
+3. Includes meaningful consequences for decisions
+4. Provides clear learning objectives
+5. Has 4-8 phases for a complete experience
+6. Includes at least 2 possible endings based on performance
+
+Respond with valid JSON following this structure:
+{
+    "title": "Simulation title",
+    "title_ar": "Arabic title",
+    "slug": "simulation-slug",
+    "description": "2-3 sentence description",
+    "description_ar": "Arabic description",
+    "learning_objectives": ["objective 1", "..."],
+    "scenario_context": "Additional context if provided",
+    "xp_reward": 150,
+    "completion_time_minutes": 30,
+    "phases": [
+        {
+            "phase_id": 1,
+            "title": "Phase title",
+            "title_ar": "Arabic title",
+            "narrative_prompt": "What the AI should generate for narrative",
+            "static_narrative": "Static narrative if no AI generation needed",
+            "static_narrative_ar": "Arabic static narrative",
+            "input_mode": "decision|text|text-area",
+            "available_actions": [
+                {"id": "action1", "label": "Action label", "label_ar": "Arabic label"}
+            ],
+            "transitions": {"action1": 2, "default": 2},
+            "max_phase_score": 100,
+            "time_limit_seconds": 300,
+            "is_terminal": false
+        },
+        ...
+    ],
+    "endings": [
+        {
+            "id": "excellent",
+            "title": "Excellent Outcome",
+            "title_ar": "Arabic title",
+            "description": "Description of excellent ending",
+            "description_ar": "Arabic description",
+            "grade": "A",
+            "xp_multiplier": 1.5
+        },
+        {
+            "id": "good",
+            "title": "Good Outcome",
+            "title_ar": "Arabic title",
+            "description": "Description of good ending",
+            "description_ar": "Arabic description",
+            "grade": "B",
+            "xp_multiplier": 1.0
+        },
+        {
+            "id": "poor",
+            "title": "Needs Improvement",
+            "title_ar": "Arabic title",
+            "description": "Description of poor ending",
+            "description_ar": "Arabic description",
+            "grade": "C",
+            "xp_multiplier": 0.8
+        }
+    ]
+}
+
+CRITICAL: Generate ALL text in {language.upper()} language.
+For Arabic: include both English and Arabic text fields.
+For English: leave Arabic fields empty or as empty strings.
+
+Respond ONLY with valid JSON."""
+
+        user_message = f"""
+Generate a {difficulty} level {simulation_type} simulation for {specialization} in the {domain} domain.
+
+{"Additional Context: " + scenario_context if scenario_context else ""}
+
+Learning Objectives:
+{chr(10).join(f"- {obj}" for obj in learning_objectives) if learning_objectives else "- General professional skills in this area"}
+
+Requirements:
+- {4 if difficulty == 'beginner' else 6 if difficulty == 'intermediate' else 8} phases
+- Progressive difficulty throughout
+- Realistic professional scenario
+- Meaningful decision points
+- Clear learning outcomes
+
+Generate complete simulation template now."""
+
+        response_text = self._call_model(
+            model_id=self.PRIMARY_MODEL,
+            system_prompt=system_prompt,
+            user_message=user_message,
+            temperature=0.7,
+            max_tokens=4000
+        )
+
+        try:
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+
+            return json.loads(response_text)
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse simulation template: {e}")
+            # Return fallback template
+            return {
+                "title": f"{specialization} Simulation",
+                "title_ar": f"محاكاة {specialization}",
+                "slug": f"{domain}-{specialization.lower().replace(' ', '-')}",
+                "description": f"A professional simulation for learning {specialization} in the {domain} domain.",
+                "description_ar": f"محاكاة مهنية لتعلم {specialization} في مجال {domain}",
+                "learning_objectives": learning_objectives or ["Learn professional skills in this area"],
+                "scenario_context": scenario_context,
+                "xp_reward": 150,
+                "completion_time_minutes": 30,
+                "phases": [
+                    {
+                        "phase_id": 1,
+                        "title": "Introduction",
+                        "title_ar": "مقدمة",
+                        "narrative_prompt": "Introduce the simulation scenario and set the context.",
+                        "static_narrative": "",
+                        "static_narrative_ar": "",
+                        "input_mode": "decision",
+                        "available_actions": [{"id": "continue", "label": "Continue", "label_ar": "استمرار"}],
+                        "transitions": {"continue": 2, "default": 2},
+                        "max_phase_score": 50,
+                        "time_limit_seconds": 60,
+                        "is_terminal": False
+                    },
+                    {
+                        "phase_id": 2,
+                        "title": "Main Challenge",
+                        "title_ar": "التحدي الرئيسي",
+                        "narrative_prompt": "Present the main challenge or problem to solve.",
+                        "static_narrative": "",
+                        "static_narrative_ar": "",
+                        "input_mode": "decision",
+                        "available_actions": [{"id": "action1", "label": "Option 1", "label_ar": "خيار 1"}, {"id": "action2", "label": "Option 2", "label_ar": "خيار 2"}],
+                        "transitions": {"action1": 3, "action2": 3, "default": 3},
+                        "max_phase_score": 100,
+                        "time_limit_seconds": 300,
+                        "is_terminal": False
+                    },
+                    {
+                        "phase_id": 3,
+                        "title": "Conclusion",
+                        "title_ar": "الخاتمة",
+                        "narrative_prompt": "Conclude the simulation and present the outcome based on performance.",
+                        "static_narrative": "",
+                        "static_narrative_ar": "",
+                        "input_mode": "decision",
+                        "available_actions": [{"id": "finish", "label": "Finish", "label_ar": "إنهاء"}],
+                        "transitions": {"finish": 4, "default": 4},
+                        "max_phase_score": 50,
+                        "time_limit_seconds": 60,
+                        "is_terminal": True
+                    }
+                ],
+                "endings": [
+                    {
+                        "id": "excellent",
+                        "title": "Excellent Outcome",
+                        "title_ar": "نتيجة ممتازة",
+                        "description": "You have demonstrated excellent skills and achieved outstanding results.",
+                        "description_ar": "لقد أظهرت مهارات ممتازة وحققت نتائج مذهلة.",
+                        "grade": "A",
+                        "xp_multiplier": 1.5
+                    },
+                    {
+                        "id": "good",
+                        "title": "Good Outcome",
+                        "title_ar": "نتيجة جيدة",
+                        "description": "You performed well and achieved solid results.",
+                        "description_ar": "لقد أديت بشكل جيد وحققت نتائج جيدة.",
+                        "grade": "B",
+                        "xp_multiplier": 1.0
+                    },
+                    {
+                        "id": "poor",
+                        "title": "Needs Improvement",
+                        "title_ar": "تحتاج للتحسين",
+                        "description": "You made some good decisions but could improve in several areas.",
+                        "description_ar": "لقد اتخذت بعض القرارات الجيدة ولكن يمكنك التحسن في عدة مجالات.",
+                        "grade": "C",
+                        "xp_multiplier": 0.8
+                    }
+                ]
+            }
+
 
 # Singleton instance
 _simulation_ai_service = None

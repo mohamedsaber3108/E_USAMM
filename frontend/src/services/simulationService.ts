@@ -58,12 +58,14 @@ class SimulationService {
 
   async getTemplates(filters?: {
     domain?: string;
+    specialization?: string;
     difficulty?: string;
     type?: string;
     featured?: boolean;
   }): Promise<SimulationTemplate[]> {
     const params = new URLSearchParams();
     if (filters?.domain) params.append('domain', filters.domain);
+    if (filters?.specialization) params.append('specialization', filters.specialization);
     if (filters?.difficulty) params.append('difficulty', filters.difficulty);
     if (filters?.type) params.append('type', filters.type);
     if (filters?.featured) params.append('featured', 'true');

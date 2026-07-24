@@ -4,7 +4,17 @@ from .models import (
     SimulationTemplate,
     SimulationPhase,
     SimulationSession,
-    SimulationResult
+    SimulationResult,
+    DomainSpecialization,
+    SimulationSequence,
+    CareerJourney,
+    JourneySimulation,
+    UserCareerJourney,
+    UserRecommendation,
+    RecommendationReason,
+    SimulationVersion,
+    DomainUpdateCycle,
+    SimulationFeedback
 )
 
 
@@ -116,3 +126,236 @@ class LeaderboardEntrySerializer(serializers.Serializer):
     time_spent = serializers.IntegerField()
     completed_at = serializers.DateTimeField()
     rank = serializers.IntegerField()
+
+
+# ============================================================================
+# DOMAIN SPECIALIZATION SERIALIZERS
+# ============================================================================
+
+class DomainSpecializationSerializer(serializers.ModelSerializer):
+    """Serializer for domain specializations."""
+    
+    domain_name = serializers.CharField(source='domain.name', read_only=True)
+    simulation_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = DomainSpecialization
+        fields = [
+            'id', 'domain', 'domain_name', 'name', 'name_ar', 'slug',
+            'description', 'description_ar', 'icon', 'color_hex',
+            'display_order', 'is_active', 'simulation_count', 'created_at'
+        ]
+        read_only_fields = ['created_at']
+    
+    def get_simulation_count(self, obj):
+        return obj.simulations.filter(is_active=True).count()
+
+
+class DomainSpecializationListSerializer(serializers.ModelSerializer):
+    """Lightweight serializer for specialization lists."""
+    
+    domain_name = serializers.CharField(source='domain.name', read_only=True)
+    simulation_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = DomainSpecialization
+        fields = [
+            'id', 'domain', 'domain_name', 'name', 'slug',
+            'icon', 'color_hex', 'simulation_count'
+        ]
+    
+    def get_simulation_count(self, obj):
+        return obj.simulations.filter(is_active=True).count()
+
+
+# ============================================================================
+# CAREER JOURNEY SERIALIZERS
+# ============================================================================
+
+class CareerJourneyListSerializer(serializers.ModelSerializer):
+    """Lightweight serializer for career journey lists."""
+    
+    domain_name = serializers.CharField(source='domain.name', read_only=True)
+    specialization_name = serializers.CharField(source='specialization.name', read_only=True, allow_null=True)
+    simulation_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = CareerJourney
+        fields = [
+            'id', 'domain', 'domain_name', 'specialization', 'specialization_name',
+            'title', 'title_ar', 'slug', 'description', 'thumbnail',
+            'journey_type', 'duration_weeks', 'estimated_hours',
+            'is_active', 'is_featured', 'simulation_count', 'created_at'
+        ]
+        read_only_fields = ['created_at']
+    
+    def get_simulation_count(self, obj):
+        return obj.journey_simulations.count()
+
+
+class CareerJourneyDetailSerializer(serializers.ModelSerializer):
+    """Full serializer for career journey details."""
+    
+    domain_name = serializers.CharField(source='domain.name', read_only=True)
+    specialization_name = serializers.CharField(source='specialization.name', read_only=True, allow_null=True)
+    journey_simulations = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = CareerJourney
+        fields = [
+            'id', 'domain', 'domain_name', 'specialization', 'specialization_name',
+            'title', 'title_ar', 'slug', 'description', 'description_ar', 'thumbnail',
+            'journey_type', 'duration_weeks', 'estimated_hours',
+            'difficulty_progression', 'recurring_clients', 'recurring_projects', 'recurring_team_members',
+            'is_active', 'is_featured', 'journey_simulations', 'created_at'
+        ]
+        read_only_fields = ['created_at']
+    
+    def get_journey_simulations(self, obj):
+        from .serializers import JourneySimulationSerializer
+        return JourneySimulationSerializer(obj.journey_simulations.select_related('simulation').all(), many=True).data
+
+
+class JourneySimulationSerializer(serializers.ModelSerializer):
+    """Serializer for journey simulation links."""
+    
+    simulation_title = serializers.CharField(source='simulation.title', read_only=True)
+    simulation_slug = serializers.SlugField(source='simulation.slug', read_only=True)
+    simulation_thumbnail = serializers.ImageField(source='simulation.thumbnail', read_only=True)
+    simulation_difficulty = serializers.CharField(source='simulation.difficulty', read_only=True)
+    
+    class Meta:
+        model = JourneySimulation
+        fields = [
+            'id', 'journey', 'simulation', 'simulation_title', 'simulation_slug',
+            'simulation_thumbnail', 'simulation_difficulty', 'week_number',
+            'phase_in_journey', 'client_id', 'project_id', 'team_member_id',
+            'context_override', 'order'
+        ]
+
+
+class UserCareerJourneySerializer(serializers.ModelSerializer):
+    """Serializer for user career journey progress."""
+    
+    journey_title = serializers.CharField(source='journey.title', read_only=True)
+    journey_slug = serializers.SlugField(source='journey.slug', read_only=True)
+    domain_name = serializers.CharField(source='journey.domain.name', read_only=True)
+    current_simulation_title = serializers.CharField(source='current_simulation.title', read_only=True, allow_null=True)
+    
+    class Meta:
+        model = UserCareerJourney
+        fields = [
+            'id', 'user', 'journey', 'journey_title', 'journey_slug',
+            'domain_name', 'current_week', 'completed_simulations',
+            'current_simulation', 'current_simulation_title', 'status',
+            'started_at', 'last_activity_at', 'completed_at',
+            'total_xp_earned', 'badges_earned'
+        ]
+        read_only_fields = ['started_at', 'last_activity_at', 'completed_at']
+
+
+class UserCareerJourneyCreateSerializer(serializers.Serializer):
+    """Serializer for creating a user career journey."""
+    journey_slug = serializers.SlugField()
+
+
+# ============================================================================
+# SIMULATION SEQUENCE SERIALIZERS
+# ============================================================================
+
+class SimulationSequenceSerializer(serializers.ModelSerializer):
+    """Serializer for simulation sequences."""
+    
+    specialization_name = serializers.CharField(source='specialization.name', read_only=True)
+    
+    class Meta:
+        model = SimulationSequence
+        fields = [
+            'id', 'specialization', 'specialization_name', 'title', 'title_ar',
+            'description', 'description_ar', 'sequence_data', 'total_weeks',
+            'estimated_hours', 'xp_total', 'is_active', 'created_at'
+        ]
+        read_only_fields = ['created_at']
+
+
+# ============================================================================
+# RISK MITIGATION SERIALIZERS (Part 6)
+# ============================================================================
+
+class UserRecommendationSerializer(serializers.ModelSerializer):
+    """Serializer for user recommendations."""
+    
+    simulation_title = serializers.CharField(source='simulation.title', read_only=True)
+    simulation_slug = serializers.SlugField(source='simulation.slug', read_only=True)
+    simulation_thumbnail = serializers.ImageField(source='simulation.thumbnail', read_only=True)
+    simulation_difficulty = serializers.CharField(source='simulation.difficulty', read_only=True)
+    
+    class Meta:
+        model = UserRecommendation
+        fields = [
+            'id', 'user', 'simulation', 'simulation_title', 'simulation_slug',
+            'simulation_thumbnail', 'simulation_difficulty', 'reason', 'priority',
+            'is_viewed', 'is_clicked', 'is_completed', 'session_data',
+            'recommended_at', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['user', 'recommended_at', 'created_at', 'updated_at']
+
+
+class RecommendationReasonSerializer(serializers.ModelSerializer):
+    """Serializer for recommendation reasons."""
+    
+    class Meta:
+        model = RecommendationReason
+        fields = ['id', 'name', 'description', 'is_active', 'created_at']
+        read_only_fields = ['created_at']
+
+
+class SimulationVersionSerializer(serializers.ModelSerializer):
+    """Serializer for simulation versions."""
+    
+    simulation_title = serializers.CharField(source='simulation.title', read_only=True)
+    reviewed_by_name = serializers.CharField(source='reviewed_by.get_full_name', read_only=True, allow_null=True)
+    
+    class Meta:
+        model = SimulationVersion
+        fields = [
+            'id', 'simulation', 'simulation_title', 'version_number',
+            'created_at', 'updated_at', 'is_active', 'changelog',
+            'reviewed_by', 'reviewed_by_name'
+        ]
+        read_only_fields = ['created_at', 'updated_at']
+
+
+class DomainUpdateCycleSerializer(serializers.ModelSerializer):
+    """Serializer for domain update cycles."""
+    
+    domain_name = serializers.CharField(source='domain.name', read_only=True)
+    reviewed_by_name = serializers.CharField(source='reviewed_by.get_full_name', read_only=True, allow_null=True)
+    
+    class Meta:
+        model = DomainUpdateCycle
+        fields = [
+            'id', 'domain', 'domain_name', 'review_cycle',
+            'last_reviewed_at', 'next_review_due', 'review_notes',
+            'is_reviewed', 'reviewed_by', 'reviewed_by_name',
+            'created_at', 'updated_at'
+        ]
+        read_only_fields = ['created_at', 'updated_at']
+
+
+class SimulationFeedbackSerializer(serializers.ModelSerializer):
+    """Serializer for simulation feedback."""
+    
+    simulation_title = serializers.CharField(source='simulation.title', read_only=True)
+    user_email = serializers.EmailField(source='user.email', read_only=True)
+    resolved_by_name = serializers.CharField(source='resolved_by.get_full_name', read_only=True, allow_null=True)
+    
+    class Meta:
+        model = SimulationFeedback
+        fields = [
+            'id', 'user', 'user_email', 'simulation', 'simulation_title',
+            'feedback_type', 'description', 'is_resolved', 'resolution_notes',
+            'resolved_at', 'resolved_by', 'resolved_by_name',
+            'created_at', 'updated_at'
+        ]
+        read_only_fields = ['user', 'created_at', 'updated_at']

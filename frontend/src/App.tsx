@@ -50,6 +50,8 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Simulations = lazy(() => import("./pages/Simulations"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
+const CareerJourney = lazy(() => import("./pages/CareerJourney"));
+const AdminSimulationGenerator = lazy(() => import("./pages/AdminSimulationGenerator"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -132,11 +134,13 @@ function AnimatedRoutes() {
             <Route path="/simulations" element={<Simulations />} />
             <Route path="/simulations/play/:slug" element={<SimulationPlayer />} />
             <Route path="/simulations/dynamic/:sessionId" element={<DynamicSimulationPlayer />} />
+            <Route path="/career-journey/:sequenceId" element={<CareerJourney />} />
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/profile/edit" element={<Profile />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/simulations/generate" element={<AdminSimulationGenerator />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="*" element={<NotFound />} />

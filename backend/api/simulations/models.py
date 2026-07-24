@@ -2,8 +2,46 @@ from django.db import models
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify
 from django.core.validators import MinValueValidator, MaxValueValidator
+from datetime import timedelta
 
 User = get_user_model()
+
+
+class DomainSpecialization(models.Model):
+    """Specialization within a domain (e.g., Performance Marketing within Marketing)"""
+    
+    domain = models.ForeignKey(
+        'courses.Domain',
+        on_delete=models.CASCADE,
+        related_name='specializations'
+    )
+    name = models.CharField(max_length=200)
+    name_ar = models.CharField(max_length=200, blank=True)
+    slug = models.SlugField(unique=True, max_length=200)
+    description = models.TextField()
+    description_ar = models.TextField(blank=True)
+    icon = models.CharField(max_length=50, blank=True)
+    color_hex = models.CharField(max_length=7, default='#3B82F6')
+    display_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['domain', 'display_order', 'name']
+        verbose_name = 'Domain Specialization'
+        verbose_name_plural = 'Domain Specializations'
+        indexes = [
+            models.Index(fields=['domain', 'slug']),
+            models.Index(fields=['is_active']),
+        ]
+    
+    def __str__(self):
+        return f"{self.domain.name} → {self.name}"
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
 
 
 class SimulationAIConfig(models.Model):
@@ -108,6 +146,13 @@ class SimulationTemplate(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         related_name='simulations')
+    specialization = models.ForeignKey(
+        'DomainSpecialization',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='simulations',
+        help_text='Specialization within the domain (e.g., Performance Marketing)')
     category = models.ForeignKey(
         'courses.CourseCategory',
         on_delete=models.SET_NULL,
@@ -237,6 +282,7 @@ class SimulationTemplate(models.Model):
         indexes = [
             models.Index(fields=['is_active', 'is_featured']),
             models.Index(fields=['domain', 'difficulty']),
+            models.Index(fields=['specialization', 'difficulty']),
             models.Index(fields=['experience_type', 'interface_type']),
         ]
 
@@ -659,3 +705,504 @@ class SimulationTask(models.Model):
 
     def __str__(self):
         return f'{self.title} ({self.status})'
+
+
+# ============================================================================
+# CAREER JOURNEY SYSTEM (Phase 2)
+# ============================================================================
+
+class CareerJourney(models.Model):
+    """A progressive career path with multiple simulations (Week 1 → Week 12 journey)."""
+    
+    JOURNEY_TYPES = [
+        ('professional', 'Professional Journey'),
+        ('specialization', 'Specialization Track'),
+        ('certification', 'Certification Path'),
+    ]
+    
+    domain = models.ForeignKey(
+        'courses.Domain',
+        on_delete=models.CASCADE,
+        related_name='career_journeys'
+    )
+    specialization = models.ForeignKey(
+        'DomainSpecialization',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='career_journeys',
+        help_text='Optional specialization focus'
+    )
+    
+    title = models.CharField(max_length=255)
+    title_ar = models.CharField(max_length=255, blank=True)
+    slug = models.SlugField(unique=True, max_length=200)
+    description = models.TextField()
+    description_ar = models.TextField(blank=True)
+    thumbnail = models.ImageField(
+        upload_to='journeys/thumbnails/',
+        null=True,
+        blank=True)
+    
+    # Journey configuration
+    journey_type = models.CharField(
+        max_length=20,
+        choices=JOURNEY_TYPES,
+        default='professional')
+    duration_weeks = models.IntegerField(
+        default=12,
+        validators=[MinValueValidator(1), MaxValueValidator(52)])
+    estimated_hours = models.IntegerField(default=20)
+    
+    # Progression
+    difficulty_progression = models.JSONField(
+        default=list,
+        help_text='[{"week": 1, "difficulty": "beginner"}, {"week": 4, "difficulty": "intermediate"}, ...]')
+    
+    # Recurring elements
+    recurring_clients = models.JSONField(
+        default=list,
+        help_text='[{"id": "client_1", "name": "Acme Corp", "name_ar": "شركة أكما", "type": "internal", "frequency": "every_2_weeks"}]')
+    recurring_projects = models.JSONField(
+        default=list,
+        help_text='[{"id": "project_1", "name": "Q1 Marketing Campaign", "name_ar": "حملة التسويق الأولى", "duration_weeks": 12}]')
+    recurring_team_members = models.JSONField(
+        default=list,
+        help_text='[{"id": "team_1", "name": "Sarah", "role": "Senior Manager", "personality": "supportive"}]')
+    
+    # Simulations in this journey
+    simulations = models.ManyToManyField(
+        SimulationTemplate,
+        through='JourneySimulation',
+        related_name='career_journeys')
+    
+    # Status
+    is_active = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-is_featured', '-created_at']
+        verbose_name = 'Career Journey'
+        verbose_name_plural = 'Career Journeys'
+        indexes = [
+            models.Index(fields=['domain', 'journey_type']),
+            models.Index(fields=['is_active', 'is_featured']),
+        ]
+    
+    def __str__(self):
+        return f"{self.domain.name}: {self.title}"
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+
+class JourneySimulation(models.Model):
+    """Link between CareerJourney and SimulationTemplate with progression context."""
+    
+    journey = models.ForeignKey(
+        CareerJourney,
+        on_delete=models.CASCADE,
+        related_name='journey_simulations')
+    simulation = models.ForeignKey(
+        SimulationTemplate,
+        on_delete=models.CASCADE,
+        related_name='journey_links')
+    
+    # Progression context
+    week_number = models.IntegerField(
+        validators=[MinValueValidator(1)])
+    phase_in_journey = models.CharField(
+        max_length=50,
+        help_text='e.g., "Week 1-3: Foundation", "Week 4-6: Intermediate"')
+    
+    # Recurring element context for this simulation
+    client_id = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text='Reference to recurring client in journey.recurring_clients')
+    project_id = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text='Reference to recurring project in journey.recurring_projects')
+    team_member_id = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text='Reference to recurring team member in journey.recurring_team_members')
+    
+    # Context override
+    context_override = models.JSONField(
+        default=dict,
+        help_text='Override simulation context for this journey phase')
+    
+    # Order within journey
+    order = models.IntegerField(default=0)
+    
+    class Meta:
+        unique_together = ['journey', 'week_number']
+        ordering = ['journey', 'order']
+        verbose_name = 'Journey Simulation'
+        verbose_name_plural = 'Journey Simulations'
+    
+    def __str__(self):
+        return f"{self.journey.title} - Week {self.week_number}: {self.simulation.title}"
+
+
+class SimulationSequence(models.Model):
+    """A sequence of simulations for a specialization (Week 1 → Week 12 journey)."""
+    
+    specialization = models.ForeignKey(
+        'DomainSpecialization',
+        on_delete=models.CASCADE,
+        related_name='sequences'
+    )
+    
+    title = models.CharField(max_length=255)
+    title_ar = models.CharField(max_length=255, blank=True)
+    slug = models.SlugField(unique=True, max_length=200, db_index=True)
+    description = models.TextField()
+    description_ar = models.TextField(blank=True)
+    
+    # Sequence configuration
+    sequence_data = models.JSONField(
+        default=list,
+        help_text='[{week, day, simulation_template_slug, required, description}]'
+    )
+    total_weeks = models.IntegerField(default=12)
+    estimated_hours = models.IntegerField(default=40)
+    xp_total = models.IntegerField(default=10000)
+    
+    # Status
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['specialization', 'total_weeks']
+        verbose_name = 'Simulation Sequence'
+        verbose_name_plural = 'Simulation Sequences'
+        indexes = [
+            models.Index(fields=['specialization', 'is_active']),
+        ]
+    
+    def __str__(self):
+        return f"{self.specialization.name} Sequence: {self.title}"
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+
+class UserCareerJourney(models.Model):
+    """A user's progress through a CareerJourney."""
+    
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='career_journeys')
+    journey = models.ForeignKey(
+        CareerJourney,
+        on_delete=models.CASCADE,
+        related_name='user_journeys')
+    
+    # Progress
+    current_week = models.IntegerField(default=1)
+    completed_simulations = models.JSONField(
+        default=list,
+        help_text='[{"simulation_id": 1, "completed_at": "2024-01-15", "score": 85}]')
+    current_simulation = models.ForeignKey(
+        SimulationTemplate,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='user_active_journeys')
+    
+    # Status
+    STATUS_CHOICES = [
+        ('not_started', 'Not Started'),
+        ('in_progress', 'In Progress'),
+        ('completed', 'Completed'),
+        ('paused', 'Paused'),
+    ]
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='not_started')
+    
+    # Timing
+    started_at = models.DateTimeField(auto_now_add=True)
+    last_activity_at = models.DateTimeField(auto_now=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    
+    # XP and rewards
+    total_xp_earned = models.IntegerField(default=0)
+    badges_earned = models.JSONField(default=list)
+    
+    class Meta:
+        unique_together = ['user', 'journey']
+        ordering = ['-started_at']
+        verbose_name = 'User Career Journey'
+        verbose_name_plural = 'User Career Journeys'
+        indexes = [
+            models.Index(fields=['user', 'status']),
+            models.Index(fields=['journey', 'status']),
+        ]
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.journey.title}"
+    
+    def update_progress(self, simulation_id: int, score: int, completed: bool = True):
+        """Update journey progress after simulation completion."""
+        from django.utils import timezone
+        
+        # Check if this simulation is already completed
+        completed_sims = self.completed_simulations.copy()
+        existing = next((s for s in completed_sims if s.get('simulation_id') == simulation_id), None)
+        
+        if existing:
+            # Update existing record
+            existing['score'] = max(existing.get('score', 0), score)
+            if completed and not existing.get('completed_at'):
+                existing['completed_at'] = timezone.now().isoformat()
+        else:
+            # Add new record
+            completed_sims.append({
+                'simulation_id': simulation_id,
+                'score': score,
+                'completed_at': timezone.now().isoformat() if completed else None
+            })
+        
+        self.completed_simulations = completed_sims
+        
+        # Update current week based on completed simulations
+        if completed:
+            self.current_week = min(len(completed_sims), self.journey.duration_weeks)
+            if len(completed_sims) >= self.journey.duration_weeks:
+                self.status = 'completed'
+                self.completed_at = timezone.now()
+        
+        self.total_xp_earned += int(score * 0.1)  # 10% of score as XP
+        self.save()
+
+
+# ============================================================================
+# PART 6: RISK MITIGATION MODELS
+# ============================================================================
+
+
+class UserRecommendation(models.Model):
+    """Smart recommendations for users based on their progress and preferences."""
+    
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='recommendations'
+    )
+    simulation = models.ForeignKey(
+        SimulationTemplate,
+        on_delete=models.CASCADE,
+        related_name='recommendations'
+    )
+    reason = models.CharField(
+        max_length=200,
+        help_text='Why this simulation was recommended'
+    )
+    priority = models.IntegerField(
+        default=5,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text='Priority level (1=lowest, 10=highest)'
+    )
+    is_viewed = models.BooleanField(default=False)
+    is_clicked = models.BooleanField(default=False)
+    is_completed = models.BooleanField(default=False)
+    session_data = models.JSONField(
+        default=dict,
+        help_text='Additional context for the recommendation'
+    )
+    recommended_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-recommended_at']
+        indexes = [
+            models.Index(fields=['user', 'is_viewed']),
+            models.Index(fields=['user', 'is_completed']),
+        ]
+    
+    def __str__(self):
+        return f"Recommendation for {self.user.username}: {self.simulation.title}"
+
+
+class RecommendationReason(models.Model):
+    """Predefined reasons for recommendations."""
+    
+    name = models.CharField(max_length=50, unique=True)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = 'Recommendation Reason'
+        verbose_name_plural = 'Recommendation Reasons'
+    
+    def __str__(self):
+        return self.name
+
+
+class SimulationVersion(models.Model):
+    """Version tracking for simulation templates."""
+    
+    simulation = models.ForeignKey(
+        SimulationTemplate,
+        on_delete=models.CASCADE,
+        related_name='versions'
+    )
+    version_number = models.CharField(max_length=20)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(default=True)
+    changelog = models.TextField(
+        blank=True,
+        help_text='What changed in this version'
+    )
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='simulation_versions_reviewed'
+    )
+    
+    class Meta:
+        ordering = ['-version_number']
+        indexes = [
+            models.Index(fields=['simulation', 'is_active']),
+        ]
+    
+    def __str__(self):
+        return f"{self.simulation.title} v{self.version_number}"
+
+
+class DomainUpdateCycle(models.Model):
+    """Domain-specific update cycles for content maintenance."""
+    
+    REVIEW_CYCLES = [
+        ('monthly', 'Monthly'),
+        ('quarterly', 'Quarterly'),
+        ('biannual', 'Bi-Annual'),
+        ('annual', 'Annual')
+    ]
+    
+    domain = models.OneToOneField(
+        'courses.Domain',
+        on_delete=models.CASCADE,
+        related_name='update_cycle'
+    )
+    review_cycle = models.CharField(
+        max_length=20,
+        choices=REVIEW_CYCLES,
+        default='quarterly',
+        help_text='How often this domain should be reviewed'
+    )
+    last_reviewed_at = models.DateTimeField(null=True, blank=True)
+    next_review_due = models.DateTimeField(null=True, blank=True)
+    review_notes = models.TextField(
+        blank=True,
+        help_text='Notes from last review'
+    )
+    is_reviewed = models.BooleanField(default=False)
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='domains_reviewed'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = 'Domain Update Cycle'
+        verbose_name_plural = 'Domain Update Cycles'
+        ordering = ['next_review_due']
+    
+    def __str__(self):
+        return f"{self.domain.name} Update Cycle"
+    
+    def update_next_review(self):
+        """Calculate next review date based on review cycle."""
+        if not self.last_reviewed_at:
+            self.last_reviewed_at = timezone.now()
+        
+        if self.review_cycle == 'monthly':
+            self.next_review_due = self.last_reviewed_at + timedelta(days=30)
+        elif self.review_cycle == 'quarterly':
+            self.next_review_due = self.last_reviewed_at + timedelta(days=90)
+        elif self.review_cycle == 'biannual':
+            self.next_review_due = self.last_reviewed_at + timedelta(days=180)
+        elif self.review_cycle == 'annual':
+            self.next_review_due = self.last_reviewed_at + timedelta(days=365)
+        self.save()
+
+
+class SimulationFeedback(models.Model):
+    """User feedback for outdated or problematic content."""
+    
+    FEEDBACK_TYPES = [
+        ('outdated', 'Outdated Content'),
+        ('inaccurate', 'Inaccurate Information'),
+        ('confusing', 'Confusing Instructions'),
+        ('broken', 'Broken Simulation'),
+        ('other', 'Other')
+    ]
+    
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='simulation_feedback'
+    )
+    simulation = models.ForeignKey(
+        SimulationTemplate,
+        on_delete=models.CASCADE,
+        related_name='feedback'
+    )
+    feedback_type = models.CharField(
+        max_length=20,
+        choices=FEEDBACK_TYPES
+    )
+    description = models.TextField()
+    is_resolved = models.BooleanField(default=False)
+    resolution_notes = models.TextField(
+        blank=True,
+        help_text='Notes from admin resolution'
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='feedback_resolved'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = 'Simulation Feedback'
+        verbose_name_plural = 'Simulation Feedback'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['simulation', 'is_resolved']),
+            models.Index(fields=['user', 'created_at']),
+        ]
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.simulation.title} ({self.feedback_type})"
+
+
+# Note: Fields are added via migration 0006_risk_mitigation.py to avoid duplicate definitions
+# The add_to_class approach was causing issues with Django's migration system

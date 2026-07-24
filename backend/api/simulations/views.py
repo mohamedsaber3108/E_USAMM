@@ -1,18 +1,24 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.db.models import Q, F
+from django.db.models import Q, F, Count
 from datetime import timedelta
 
 from .models import (
     SimulationTemplate,
     SimulationSession,
     SimulationPhase,
-    SimulationResult
+    SimulationResult,
+    DomainSpecialization,
+    SimulationSequence,
+    CareerJourney,
+    JourneySimulation,
+    UserCareerJourney
 )
+from api.courses.models import Domain
 from .serializers import (
     SimulationTemplateListSerializer,
     SimulationTemplateDetailSerializer,
@@ -22,10 +28,19 @@ from .serializers import (
     SimulationHintRequestSerializer,
     SimulationNPCRequestSerializer,
     SimulationResultSerializer,
-    LeaderboardEntrySerializer
+    LeaderboardEntrySerializer,
+    DomainSpecializationListSerializer,
+    DomainSpecializationSerializer,
+    SimulationSequenceSerializer,
+    CareerJourneyListSerializer,
+    CareerJourneyDetailSerializer,
+    UserCareerJourneySerializer,
+    UserCareerJourneyCreateSerializer
 )
 from services.simulation_ai_service import get_simulation_ai_service
 from services.gamification_service import get_gamification_service
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 
 
 class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
@@ -45,12 +60,15 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
 
         # Filters
         domain = self.request.query_params.get('domain')
+        specialization = self.request.query_params.get('specialization')
         difficulty = self.request.query_params.get('difficulty')
         experience_type = self.request.query_params.get('type')
         featured = self.request.query_params.get('featured')
 
         if domain:
             queryset = queryset.filter(domain__slug=domain)
+        if specialization:
+            queryset = queryset.filter(specialization__slug=specialization)
         if difficulty:
             queryset = queryset.filter(difficulty=difficulty)
         if experience_type:
@@ -59,6 +77,91 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(is_featured=True)
 
         return queryset
+
+    def list(self, request, *args, **kwargs):
+        """Override list to handle empty state with fallback content."""
+        queryset = self.filter_queryset(self.get_queryset())
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            data = serializer.data
+        else:
+            serializer = self.get_serializer(queryset, many=True)
+            data = serializer.data
+
+        # Handle empty state - return fallback content
+        if not data:
+            domain = request.query_params.get('domain')
+            difficulty = request.query_params.get('difficulty')
+            experience_type = request.query_params.get('type')
+
+            return Response({
+                'results': [],
+                'count': 0,
+                'empty_state': {
+                    'has_results': False,
+                    'filters_applied': bool(domain or difficulty or experience_type),
+                    'message': self._get_empty_state_message(domain, difficulty, experience_type),
+                    'suggestions': self._get_empty_state_suggestions(domain, difficulty, experience_type)
+                }
+            })
+
+        return Response(data)
+
+    def _get_empty_state_message(self, domain: str, difficulty: str, experience_type: str) -> str:
+        """Get appropriate empty state message based on filters."""
+        if domain and difficulty and experience_type:
+            return f"No {experience_type} simulations found for {domain} at {difficulty} level."
+        elif domain and difficulty:
+            return f"No simulations found for {domain} at {difficulty} level."
+        elif domain:
+            return f"No simulations found for {domain} domain."
+        elif difficulty:
+            return f"No simulations found at {difficulty} level."
+        else:
+            return "No simulations found. Check back soon for new content!"
+
+    def _get_empty_state_suggestions(self, domain: str, difficulty: str, experience_type: str) -> list:
+        """Get suggestions for users when no results found."""
+        suggestions = []
+
+        if domain:
+            suggestions.append({
+                'type': 'other_difficulty',
+                'text': f'Try {difficulty} simulations in other domains',
+                'url': f'/simulations?difficulty={difficulty}'
+            })
+
+        if difficulty:
+            suggestions.append({
+                'type': 'other_difficulty',
+                'text': f'Try {difficulty} level simulations',
+                'url': f'/simulations?difficulty={difficulty}'
+            })
+
+        if experience_type:
+            suggestions.append({
+                'type': 'other_type',
+                'text': f'Try different simulation types',
+                'url': '/simulations'
+            })
+
+        if not suggestions:
+            suggestions = [
+                {
+                    'type': 'browse_all',
+                    'text': 'Browse all simulations',
+                    'url': '/simulations'
+                },
+                {
+                    'type': 'featured',
+                    'text': 'Check out featured simulations',
+                    'url': '/simulations?featured=true'
+                }
+            ]
+
+        return suggestions
 
     @action(detail=False, methods=['get'])
     def featured(self, request):
@@ -443,3 +546,323 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
         session.template.save()
 
         return result
+
+
+# ============================================================================
+# DOMAIN SPECIALIZATION VIEWSET
+# ============================================================================
+
+class DomainSpecializationViewSet(viewsets.ReadOnlyModelViewSet):
+    """Browse and discover domain specializations."""
+    
+    permission_classes = [AllowAny]
+    queryset = DomainSpecialization.objects.filter(is_active=True)
+    lookup_field = 'slug'
+    
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return DomainSpecializationListSerializer
+        return DomainSpecializationSerializer
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        
+        # Filter by domain
+        domain = self.request.query_params.get('domain')
+        if domain:
+            queryset = queryset.filter(domain__slug=domain)
+        
+        return queryset
+
+
+# ============================================================================
+# CAREER JOURNEY VIEWSET
+# ============================================================================
+
+class CareerJourneyViewSet(viewsets.ReadOnlyModelViewSet):
+    """Browse and discover career journeys."""
+    
+    permission_classes = [AllowAny]
+    queryset = CareerJourney.objects.filter(is_active=True)
+    lookup_field = 'slug'
+    
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return CareerJourneyListSerializer
+        return CareerJourneyDetailSerializer
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        
+        # Filters
+        domain = self.request.query_params.get('domain')
+        journey_type = self.request.query_params.get('type')
+        featured = self.request.query_params.get('featured')
+        
+        if domain:
+            queryset = queryset.filter(domain__slug=domain)
+        if journey_type:
+            queryset = queryset.filter(journey_type=journey_type)
+        if featured == 'true':
+            queryset = queryset.filter(is_featured=True)
+        
+        return queryset
+
+
+# ============================================================================
+# SIMULATION SEQUENCE VIEWSET
+# ============================================================================
+
+class SimulationSequenceViewSet(viewsets.ReadOnlyModelViewSet):
+    """Browse and discover simulation sequences."""
+    
+    permission_classes = [AllowAny]
+    queryset = SimulationSequence.objects.filter(is_active=True)
+    lookup_field = 'slug'
+    
+    def get_serializer_class(self):
+        return SimulationSequenceSerializer
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        
+        # Filter by specialization
+        specialization = self.request.query_params.get('specialization')
+        if specialization:
+            queryset = queryset.filter(specialization__slug=specialization)
+        
+        return queryset
+
+
+# ============================================================================
+# USER CAREER JOURNEY VIEWSET
+# ============================================================================
+
+class UserCareerJourneyViewSet(viewsets.ModelViewSet):
+    """Manage user career journey progress."""
+    
+    permission_classes = [IsAuthenticated]
+    serializer_class = UserCareerJourneySerializer
+    lookup_field = 'journey_slug'
+    
+    def get_queryset(self):
+        return UserCareerJourney.objects.filter(user=self.request.user)
+    
+    def create(self, request, *args, **kwargs):
+        """Start a new career journey."""
+        serializer = UserCareerJourneyCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        journey_slug = serializer.validated_data['journey_slug']
+        journey = get_object_or_404(CareerJourney, slug=journey_slug, is_active=True)
+        
+        # Check for existing journey
+        existing = UserCareerJourney.objects.filter(
+            user=request.user,
+            journey=journey
+        ).first()
+        
+        if existing:
+            return Response(
+                {'error': 'You are already on this career journey'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Create new journey
+        user_journey = UserCareerJourney.objects.create(
+            user=request.user,
+            journey=journey,
+            status='in_progress'
+        )
+        
+        # Set first simulation as current
+        first_journey_sim = journey.journey_simulations.first()
+        if first_journey_sim:
+            user_journey.current_simulation = first_journey_sim.simulation
+            user_journey.save()
+        
+        return Response(
+            UserCareerJourneySerializer(user_journey).data,
+            status=status.HTTP_201_CREATED
+        )
+    
+    @action(detail=True, methods=['post'])
+    def complete_simulation(self, request, journey_slug=None):
+        """Mark a simulation as completed in the journey."""
+        user_journey = self.get_object()
+        
+        serializer = serializers.Serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        simulation_slug = serializer.validated_data.get('simulation_slug')
+        score = serializer.validated_data.get('score', 0)
+        
+        simulation = get_object_or_404(SimulationTemplate, slug=simulation_slug, is_active=True)
+        
+        # Update progress
+        user_journey.update_progress(simulation.id, score, completed=True)
+        
+        # Set next simulation if available
+        current_week = user_journey.current_week
+        next_journey_sim = journey.journey_simulations.filter(
+            week_number=current_week + 1
+        ).first()
+        
+        if next_journey_sim:
+            user_journey.current_simulation = next_journey_sim.simulation
+            user_journey.save()
+        
+        return Response(
+            UserCareerJourneySerializer(user_journey).data
+        )
+    
+    @action(detail=True, methods=['post'])
+    def abandon(self, request, journey_slug=None):
+        """Abandon the current career journey."""
+        user_journey = self.get_object()
+        user_journey.status = 'paused'
+        user_journey.save()
+        
+        return Response({'message': 'Career journey paused'})
+    
+    @action(detail=False, methods=['get'], url_path='my-journeys')
+    def my_journeys(self, request):
+        """Get all active career journeys for the current user."""
+        journeys = UserCareerJourney.objects.filter(
+            user=request.user,
+            status__in=['in_progress', 'not_started']
+        ).select_related('journey__domain')
+        
+        serializer = self.get_serializer(journeys, many=True)
+        return Response(serializer.data)
+
+
+# ============================================================================
+# ADMIN SIMULATION GENERATOR VIEWSET
+# ============================================================================
+
+class AdminSimulationGeneratorViewSet(viewsets.ViewSet):
+    """Admin endpoint for AI-assisted simulation generation."""
+    
+    permission_classes = [IsAuthenticated]
+    
+    def create(self, request):
+        """Generate a new simulation using AI."""
+        # Check if user is admin
+        if not request.user.is_staff:
+            return Response(
+                {'error': 'Admin access required'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        # Validate input
+        domain = request.data.get('domain')
+        specialization = request.data.get('specialization')
+        difficulty = request.data.get('difficulty', 'intermediate')
+        simulation_type = request.data.get('simulation_type', 'scenario')
+        learning_objectives = request.data.get('learning_objectives', [])
+        scenario_context = request.data.get('scenario_context', '')
+        
+        if not domain or not specialization:
+            return Response(
+                {'error': 'Domain and specialization are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Get AI service
+        ai_service = get_simulation_ai_service()
+        
+        try:
+            # Generate simulation using AI
+            simulation_data = ai_service.generate_simulation_template(
+                domain=domain,
+                specialization=specialization,
+                difficulty=difficulty,
+                simulation_type=simulation_type,
+                learning_objectives=learning_objectives,
+                scenario_context=scenario_context,
+                language=request.user.preferred_language if hasattr(request.user, 'preferred_language') else 'en'
+            )
+            
+            # Create the simulation template
+            
+            # Get or create domain specialization
+            specialization_obj, _ = DomainSpecialization.objects.get_or_create(
+                slug=specialization.lower().replace(' ', '-'),
+                defaults={
+                    'name': specialization,
+                    'description': f'Specialization in {specialization}',
+                    'is_active': True
+                }
+            )
+            
+            # Get or create domain for the specialization
+            domain_slug = domain.lower().replace(' ', '-')
+            domain_obj, _ = Domain.objects.get_or_create(
+                slug=domain_slug,
+                defaults={
+                    'name': domain.title(),
+                    'description': f'Domain for {domain}',
+                    'active': True
+                }
+            )
+            
+            # Create simulation template
+            template = SimulationTemplate.objects.create(
+                title=simulation_data.get('title', f'{specialization} Simulation'),
+                slug=simulation_data.get('slug', specialization.lower().replace(' ', '-')),
+                domain=domain_obj,
+                specialization=specialization_obj,
+                difficulty=difficulty,
+                experience_type=simulation_type,
+                description=simulation_data.get('description', ''),
+                scenario_context={
+                    'en': scenario_context,
+                    'ar': f'سياق محاكاة: {scenario_context}' if scenario_context else ''
+                },
+                is_active=True,
+                is_featured=False,
+                xp_reward=simulation_data.get('xp_reward', 100),
+                estimated_minutes=simulation_data.get('completion_time_minutes', 30)
+            )
+            
+            # Store learning objectives in scenario_context
+            if learning_objectives:
+                template.scenario_context['learning_objectives'] = learning_objectives
+                template.save()
+            
+            # Create phases
+            phases_data = simulation_data.get('phases', [])
+            for phase_data in phases_data:
+                SimulationPhase.objects.create(
+                    template=template,
+                    phase_id=phase_data.get('phase_id', 1),
+                    title=phase_data.get('title', ''),
+                    title_ar=phase_data.get('title_ar', ''),
+                    narrative_prompt=phase_data.get('narrative_prompt', ''),
+                    static_narrative=phase_data.get('static_narrative', ''),
+                    input_mode=phase_data.get('input_mode', 'text'),
+                    available_actions=phase_data.get('available_actions', []),
+                    transitions=phase_data.get('transitions', {}),
+                    max_phase_score=phase_data.get('max_phase_score', 100),
+                    time_limit_seconds=phase_data.get('time_limit_seconds', 300),
+                    is_terminal=phase_data.get('is_terminal', False)
+                )
+            
+            # Create endings
+            template.endings = simulation_data.get('endings', [])
+            template.save()
+            
+            return Response({
+                'id': template.id,
+                'title': template.title,
+                'slug': template.slug,
+                'phases_count': len(phases_data),
+                'url': f'/admin/simulations/template/{template.id}/'
+            }, status=status.HTTP_201_CREATED)
+            
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
