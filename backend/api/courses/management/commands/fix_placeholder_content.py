@@ -133,7 +133,7 @@ class Command(BaseCommand):
         parser.add_argument(
             '--batch-size',
             type=int,
-            default=5,
+            default=3,
             help='Number of cards to regenerate per AI call'
         )
 
@@ -380,17 +380,8 @@ Return a JSON array of regenerated cards:
 
         response_text = response_obj["output"]["message"]["content"][0]["text"]
 
-        # Parse response
-        try:
-            data = json.loads(response_text)
-        except json.JSONDecodeError:
-            # Try to extract JSON from response
-            import re
-            json_match = re.search(r'\{[\s\S]*\}', response_text)
-            if json_match:
-                data = json.loads(json_match.group())
-            else:
-                raise ValueError("Could not parse AI response as JSON")
+        # Parse response - handle various AI output formats
+        data = self._parse_ai_json(response_text)
 
         regenerated_cards = data.get("cards", [])
 
@@ -414,3 +405,38 @@ Return a JSON array of regenerated cards:
                 card.details_ar = regen["details_ar"]
 
             card.save(update_fields=["content", "content_ar", "details", "details_ar"])
+
+    def _parse_ai_json(self, response_text):
+        """Parse JSON from AI response, handling common issues."""
+        import re
+
+        # Strip markdown code blocks if present
+        text = response_text.strip()
+        if text.startswith("```"):
+            text = re.sub(r'^```(?:json)?\s*', '', text)
+            text = re.sub(r'\s*```$', '', text)
+
+        # Try direct parse first
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            pass
+
+        # Try to find the outermost JSON object with balanced braces
+        brace_count = 0
+        start = None
+        for i, ch in enumerate(text):
+            if ch == '{':
+                if start is None:
+                    start = i
+                brace_count += 1
+            elif ch == '}':
+                brace_count -= 1
+                if brace_count == 0 and start is not None:
+                    try:
+                        return json.loads(text[start:i + 1])
+                    except json.JSONDecodeError:
+                        start = None
+                        continue
+
+        raise ValueError("Could not parse AI response as JSON")
