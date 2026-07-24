@@ -411,6 +411,26 @@ class Command(BaseCommand):
                     'color_hex': '#F59E0B'
                 },
             ],
+            'marketing': [
+                {
+                    'name': 'SEO & SEM',
+                    'name_ar': 'تحسين محركات البحث والتسويق عبر محركات البحث',
+                    'description': 'Search engine optimization, paid search marketing, keyword research, SERP analysis',
+                    'description_ar': 'تحسين محركات البحث، التسويق المدفوع عبر البحث، بحث الكلمات المفتاحية، وتحليل نتائج البحث',
+                    'icon': 'Search',
+                    'color_hex': '#8B5CF6'
+                },
+            ],
+            'programming': [
+                {
+                    'name': 'Cloud Architecture',
+                    'name_ar': 'هندسة السحابة',
+                    'description': 'Cloud infrastructure design, AWS/Azure/GCP, serverless, microservices, scalability',
+                    'description_ar': 'تصميم البنية التحتية السحابية، AWS/Azure/GCP، بدون خادم، الخدمات الميكروية، وقابلية التوسع',
+                    'icon': 'Cloud',
+                    'color_hex': '#06B6D4'
+                },
+            ],
         }
 
         created_count = 0
