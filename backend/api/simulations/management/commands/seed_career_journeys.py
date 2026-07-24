@@ -300,6 +300,210 @@ class Command(BaseCommand):
                     {'week': 10, 'phase': 'Week 9-10: Iteration', 'order': 10},
                 ],
             },
+
+            # Data Science Journey
+            {
+                'domain_slug': 'data',
+                'specialization_slug': 'data-data-analysis',
+                'title': 'Data Science Career Path',
+                'title_ar': 'مسار علوم البيانات',
+                'description': 'A comprehensive 10-week journey from junior data analyst to data scientist. Master statistical analysis, machine learning, and data storytelling.',
+                'description_ar': 'رحلة شاملة مدتها 10 أسابيع من محلل بيانات مبتدئ إلى عالم بيانات. أتقن التحليل الإحصائي والتعلم الآلي وسرد قصص البيانات.',
+                'duration_weeks': 10,
+                'estimated_hours': 40,
+                'journey_type': 'professional',
+                'difficulty_progression': [
+                    {'week': 1, 'difficulty': 'beginner'},
+                    {'week': 4, 'difficulty': 'intermediate'},
+                    {'week': 7, 'difficulty': 'advanced'},
+                ],
+                'recurring_clients': [
+                    {
+                        'id': 'client_retailco',
+                        'name': 'RetailCo Analytics',
+                        'name_ar': 'ريتيل كو للتحليلات',
+                        'type': 'retail',
+                        'industry': 'E-commerce',
+                        'budget': 'medium',
+                        'frequency': 'weekly'
+                    },
+                ],
+                'recurring_projects': [
+                    {
+                        'id': 'project_customer_churn',
+                        'name': 'Customer Churn Prediction',
+                        'name_ar': 'توقع تدحرج العملاء',
+                        'duration_weeks': 10,
+                        'goal': 'Build ML model to predict and prevent churn'
+                    },
+                ],
+                'recurring_team_members': [
+                    {
+                        'id': 'lead_data_scientist',
+                        'name': 'Dr. Maria Garcia',
+                        'name_ar': 'الدكتورة ماريا غارسيا',
+                        'role': 'Lead Data Scientist',
+                        'personality': 'analytical',
+                        'expertise': 'machine_learning'
+                    },
+                    {
+                        'id': 'analyst_john',
+                        'name': 'John Smith',
+                        'name_ar': 'جون سميث',
+                        'role': 'Senior Data Analyst',
+                        'personality': 'collaborative',
+                        'expertise': 'data_visualization'
+                    },
+                ],
+                'simulations': [
+                    {'week': 1, 'phase': 'Week 1-3: Foundations', 'order': 1},
+                    {'week': 2, 'phase': 'Week 1-3: Foundations', 'order': 2},
+                    {'week': 3, 'phase': 'Week 1-3: Foundations', 'order': 3},
+                    {'week': 4, 'phase': 'Week 4-6: Statistical Analysis', 'order': 4},
+                    {'week': 5, 'phase': 'Week 4-6: Statistical Analysis', 'order': 5},
+                    {'week': 6, 'phase': 'Week 4-6: Statistical Analysis', 'order': 6},
+                    {'week': 7, 'phase': 'Week 7-8: Machine Learning', 'order': 7},
+                    {'week': 8, 'phase': 'Week 7-8: Machine Learning', 'order': 8},
+                    {'week': 9, 'phase': 'Week 9-10: Production', 'order': 9},
+                    {'week': 10, 'phase': 'Week 9-10: Production', 'order': 10},
+                ],
+            },
+
+            # Frontend Developer Journey
+            {
+                'domain_slug': 'programming',
+                'specialization_slug': 'programming-frontend-development',
+                'title': 'Frontend Developer Career Path',
+                'title_ar': 'مسار مطور الواجهة الأمامية',
+                'description': 'An 8-week journey from beginner to professional frontend developer. Master React, TypeScript, performance optimization, and modern development practices.',
+                'description_ar': 'رحلة مدتها 8 أسابيع من مبتدئ إلى مطور واجهة أمامية محترف. أتقن React و TypeScript وتحسين الأداء وممارسات التطوير الحديثة.',
+                'duration_weeks': 8,
+                'estimated_hours': 32,
+                'journey_type': 'professional',
+                'difficulty_progression': [
+                    {'week': 1, 'difficulty': 'beginner'},
+                    {'week': 3, 'difficulty': 'intermediate'},
+                    {'week': 6, 'difficulty': 'advanced'},
+                ],
+                'recurring_clients': [
+                    {
+                        'id': 'client_webapp',
+                        'name': 'WebApp Solutions',
+                        'name_ar': 'حلول تطبيقات الويب',
+                        'type': 'software_company',
+                        'industry': 'SaaS',
+                        'budget': 'high',
+                        'frequency': 'weekly'
+                    },
+                ],
+                'recurring_projects': [
+                    {
+                        'id': 'project_dashboard',
+                        'name': 'Modern Dashboard Rebuild',
+                        'name_ar': 'إعادة بناء لوحة المعلومات الحديثة',
+                        'duration_weeks': 8,
+                        'goal': 'Rebuild legacy dashboard with modern React stack'
+                    },
+                ],
+                'recurring_team_members': [
+                    {
+                        'id': 'tech_lead',
+                        'name': 'Sarah Johnson',
+                        'name_ar': 'سارة جونسون',
+                        'role': 'Frontend Tech Lead',
+                        'personality': 'mentoring',
+                        'expertise': 'react_architecture'
+                    },
+                    {
+                        'id': 'designer_mark',
+                        'name': 'Mark Chen',
+                        'name_ar': 'مارك تشن',
+                        'role': 'UX/UI Designer',
+                        'personality': 'detail_oriented',
+                        'expertise': 'design_systems'
+                    },
+                ],
+                'simulations': [
+                    {'week': 1, 'phase': 'Week 1-2: React Basics', 'order': 1},
+                    {'week': 2, 'phase': 'Week 1-2: React Basics', 'order': 2},
+                    {'week': 3, 'phase': 'Week 3-4: State Management', 'order': 3},
+                    {'week': 4, 'phase': 'Week 3-4: State Management', 'order': 4},
+                    {'week': 5, 'phase': 'Week 5-6: Performance', 'order': 5},
+                    {'week': 6, 'phase': 'Week 5-6: Performance', 'order': 6},
+                    {'week': 7, 'phase': 'Week 7-8: Production', 'order': 7},
+                    {'week': 8, 'phase': 'Week 7-8: Production', 'order': 8},
+                ],
+            },
+
+            # Business Strategy Journey
+            {
+                'domain_slug': 'business',
+                'specialization_slug': 'business-strategy-consulting',
+                'title': 'Business Strategy Consultant Path',
+                'title_ar': 'مسار استشاري الاستراتيجية التجارية',
+                'description': 'A 12-week journey to master strategic consulting. Learn frameworks, client management, and delivering high-impact recommendations.',
+                'description_ar': 'رحلة مدتها 12 أسبوعًا لإتقان الاستشارات الاستراتيجية. تعلم الأطر وإدارة العملاء وتقديم توصيات عالية التأثير.',
+                'duration_weeks': 12,
+                'estimated_hours': 48,
+                'journey_type': 'professional',
+                'difficulty_progression': [
+                    {'week': 1, 'difficulty': 'beginner'},
+                    {'week': 4, 'difficulty': 'intermediate'},
+                    {'week': 8, 'difficulty': 'advanced'},
+                ],
+                'recurring_clients': [
+                    {
+                        'id': 'client_fortune500',
+                        'name': 'GlobalCorp Industries',
+                        'name_ar': 'شركة جلوبال كورب',
+                        'type': 'enterprise',
+                        'industry': 'Manufacturing',
+                        'budget': 'enterprise',
+                        'frequency': 'weekly'
+                    },
+                ],
+                'recurring_projects': [
+                    {
+                        'id': 'project_digital_transformation',
+                        'name': 'Digital Transformation Strategy',
+                        'name_ar': 'استراتيجية التحول الرقمي',
+                        'duration_weeks': 12,
+                        'goal': 'Design 3-year digital transformation roadmap'
+                    },
+                ],
+                'recurring_team_members': [
+                    {
+                        'id': 'partner_david',
+                        'name': 'David Thompson',
+                        'name_ar': 'ديفيد طومسون',
+                        'role': 'Consulting Partner',
+                        'personality': 'demanding',
+                        'expertise': 'strategy_frameworks'
+                    },
+                    {
+                        'id': 'analyst_rachel',
+                        'name': 'Rachel Lee',
+                        'name_ar': 'راشيل لي',
+                        'role': 'Business Analyst',
+                        'personality': 'supportive',
+                        'expertise': 'market_research'
+                    },
+                ],
+                'simulations': [
+                    {'week': 1, 'phase': 'Week 1-3: Foundations', 'order': 1},
+                    {'week': 2, 'phase': 'Week 1-3: Foundations', 'order': 2},
+                    {'week': 3, 'phase': 'Week 1-3: Foundations', 'order': 3},
+                    {'week': 4, 'phase': 'Week 4-6: Analysis', 'order': 4},
+                    {'week': 5, 'phase': 'Week 4-6: Analysis', 'order': 5},
+                    {'week': 6, 'phase': 'Week 4-6: Analysis', 'order': 6},
+                    {'week': 7, 'phase': 'Week 7-9: Strategy Design', 'order': 7},
+                    {'week': 8, 'phase': 'Week 7-9: Strategy Design', 'order': 8},
+                    {'week': 9, 'phase': 'Week 7-9: Strategy Design', 'order': 9},
+                    {'week': 10, 'phase': 'Week 10-12: Implementation', 'order': 10},
+                    {'week': 11, 'phase': 'Week 10-12: Implementation', 'order': 11},
+                    {'week': 12, 'phase': 'Week 10-12: Implementation', 'order': 12},
+                ],
+            },
         ]
 
         created_journeys = 0
