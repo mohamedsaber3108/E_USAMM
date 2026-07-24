@@ -81,7 +81,9 @@ export default function CoursePlayer() {
       const fetchCertificate = async () => {
         try {
           const response = await certificatesApi.fetchAll();
-          const courseCerts = response.data.filter((cert: Certificate) => cert.course.id === content?.id);
+          const data = response.data as any;
+          const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
+          const courseCerts = certs.filter((cert: Certificate) => cert.course?.id === content?.id);
           if (courseCerts.length > 0) {
             setCertificate(courseCerts[0]);
           } else if (retries < 5) {
