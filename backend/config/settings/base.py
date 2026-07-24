@@ -65,9 +65,10 @@ INSTALLED_APPS = [
     "import_export",
     "solo",
     "django_rq",
-    "django_ratelimit",  # Rate limiting
-    "imagekit",  # Image optimization
-    # local apps
+     "django_ratelimit",  # Rate limiting
+      "imagekit",  # Image optimization
+      # "silk",  # Django Silk - Profiling (disabled due to duplicate label issue)
+      # local apps
     "api.users",
     "api.core",
     "api.courses",
