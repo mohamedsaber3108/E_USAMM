@@ -422,21 +422,31 @@ Return a JSON array of regenerated cards:
         except json.JSONDecodeError:
             pass
 
-        # Try to find the outermost JSON object with balanced braces
+        # Try to extract all JSON objects (AI may return multiple concatenated)
+        objects = []
         brace_count = 0
         start = None
         for i, ch in enumerate(text):
             if ch == '{':
-                if start is None:
+                if brace_count == 0:
                     start = i
                 brace_count += 1
             elif ch == '}':
                 brace_count -= 1
                 if brace_count == 0 and start is not None:
                     try:
-                        return json.loads(text[start:i + 1])
+                        obj = json.loads(text[start:i + 1])
+                        objects.append(obj)
                     except json.JSONDecodeError:
-                        start = None
-                        continue
+                        pass
+                    start = None
 
-        raise ValueError("Could not parse AI response as JSON")
+        if not objects:
+            raise ValueError("Could not parse AI response as JSON")
+
+        # If the first object has "cards" key, return it
+        if "cards" in objects[0]:
+            return objects[0]
+
+        # Otherwise, the AI returned individual card objects - wrap them
+        return {"cards": objects}

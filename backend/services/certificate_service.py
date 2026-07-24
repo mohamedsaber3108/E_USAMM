@@ -525,7 +525,7 @@ class CertificateService:
 
         if enrollment:
             badges = UserBadge.objects.filter(
-                user=user, earned_date__gte=enrollment.enrolled_at
+                user=user, earned_at__gte=enrollment.enrolled_at
             ).select_related("badge")[
                 :5
             ]  # Limit to 5 most recent
