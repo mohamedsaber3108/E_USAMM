@@ -72,20 +72,31 @@ export default function CoursePlayer() {
       const fetchCertificate = async () => {
         if (cancelled) return;
         try {
+          console.log('[Certificate] Fetching certificates for course ID:', content?.id);
           const response = await certificatesApi.fetchAll();
+          console.log('[Certificate] API response:', response);
           const data = response.data as any;
           const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
-          const courseCert = certs.find((cert: Certificate) =>
-            Number(cert.course?.id) === Number(content?.id)
-          );
+          console.log('[Certificate] Parsed certificates:', certs);
+          console.log('[Certificate] Looking for course ID:', content?.id);
+
+          const courseCert = certs.find((cert: Certificate) => {
+            console.log('[Certificate] Checking cert:', cert.certificate_id, 'course ID:', cert.course?.id, 'vs', content?.id);
+            return Number(cert.course?.id) === Number(content?.id);
+          });
+
           if (courseCert && !cancelled) {
+            console.log('[Certificate] Found matching certificate:', courseCert);
             setCertificate(courseCert);
           } else if (retries < 5 && !cancelled) {
+            console.log(`[Certificate] No match found, retry ${retries + 1}/5 in 2s`);
             retries++;
             setTimeout(fetchCertificate, 2000);
+          } else {
+            console.error('[Certificate] Failed to find certificate after all retries');
           }
         } catch (error) {
-          console.error('Failed to fetch certificate:', error);
+          console.error('[Certificate] Fetch error:', error);
           if (retries < 3 && !cancelled) {
             retries++;
             setTimeout(fetchCertificate, 3000);
@@ -95,7 +106,7 @@ export default function CoursePlayer() {
       fetchCertificate();
       return () => { cancelled = true; };
     }
-  }, [enrollment?.status, content?.id]);
+  }, [enrollment?.status, content?.id, certificate]);
 
   const filteredCards = useMemo(() => {
     if (!content?.cards) return [];
@@ -173,7 +184,9 @@ export default function CoursePlayer() {
           }
 
           // Handle course completion with certificate
+          console.log('[Completion] Response data:', res.data);
           if (res.data.course_completed && res.data.certificate?.generated) {
+            console.log('[Completion] Course completed with certificate!', res.data.certificate);
             setShowConfetti(true);
             setShowCompletionModal(true);
             setTimeout(() => setShowConfetti(false), 8000);
@@ -183,21 +196,32 @@ export default function CoursePlayer() {
             // Fetch the full certificate data
             const fetchCert = async () => {
               try {
+                console.log('[Completion] Fetching full certificate data...');
                 const response = await certificatesApi.fetchAll();
                 const data = response.data as any;
                 const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
-                const courseCert = certs.find((c: Certificate) =>
-                  c.certificate_id === res.data.certificate.certificate_id ||
-                  Number(c.course?.id) === Number(content?.id)
-                );
+                console.log('[Completion] All certificates:', certs);
+                const courseCert = certs.find((c: Certificate) => {
+                  console.log('[Completion] Checking:', c.certificate_id, 'vs', res.data.certificate.certificate_id, 'or course', c.course?.id, 'vs', content?.id);
+                  return c.certificate_id === res.data.certificate.certificate_id ||
+                    Number(c.course?.id) === Number(content?.id);
+                });
                 if (courseCert) {
+                  console.log('[Completion] Found certificate!', courseCert);
                   setCertificate(courseCert);
+                } else {
+                  console.error('[Completion] No matching certificate found!');
                 }
               } catch (err) {
-                console.error('Certificate fetch after completion failed:', err);
+                console.error('[Completion] Certificate fetch failed:', err);
               }
             };
             fetchCert();
+          } else {
+            console.log('[Completion] No certificate in response or not completed:', {
+              completed: res.data.course_completed,
+              certificate: res.data.certificate
+            });
           }
         }
       }
