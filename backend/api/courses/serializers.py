@@ -59,7 +59,15 @@ def get_lang(context):
     request = context.get("request")
     if not request:
         return "en"
-    lang = request.query_params.get("lang") or ""
+
+    # Handle both DRF Request and Django WSGIRequest
+    if hasattr(request, 'query_params'):
+        # DRF Request object
+        lang = request.query_params.get("lang") or ""
+    else:
+        # Django WSGIRequest object
+        lang = request.GET.get("lang") or ""
+
     if lang in ("ar", "en"):
         return lang
     accept = request.META.get("HTTP_ACCEPT_LANGUAGE", "")
