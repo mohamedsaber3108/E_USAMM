@@ -143,6 +143,12 @@ export interface CardActionResponse {
   feedback?: string;
   points_awarded?: number;
   progress: ProgressStats;
+  course_completed?: boolean;
+  certificate?: {
+    generated: boolean;
+    certificate_id: string | null;
+    download_url: string | null;
+  } | null;
 }
 
 export interface DashboardStats {

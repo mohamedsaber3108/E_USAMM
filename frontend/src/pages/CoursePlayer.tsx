@@ -64,43 +64,38 @@ export default function CoursePlayer() {
   const content: CourseContent | undefined = data?.data;
   const enrollment = content?.enrollment;
 
-  // Detect course completion and fetch certificate
+  // Fetch certificate when course is already completed (e.g. returning to a completed course)
   useEffect(() => {
-    if (enrollment && enrollment.progress_percentage >= 100 && enrollment.status === 'completed') {
-      setShowConfetti(true);
-      setShowCompletionModal(true);
-      setTimeout(() => setShowConfetti(false), 8000);
-
-      // Trigger platform character celebration
-      if (content?.title) {
-        triggerCourseCompleted(content.title);
-      }
-
-      // Fetch certificate (with retry logic as it may be generating)
+    if (enrollment && enrollment.status === 'completed' && !certificate) {
       let retries = 0;
+      let cancelled = false;
       const fetchCertificate = async () => {
+        if (cancelled) return;
         try {
           const response = await certificatesApi.fetchAll();
           const data = response.data as any;
           const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
-          const courseCerts = certs.filter((cert: Certificate) => cert.course?.id === content?.id);
-          if (courseCerts.length > 0) {
-            setCertificate(courseCerts[0]);
-          } else if (retries < 5) {
+          const courseCert = certs.find((cert: Certificate) =>
+            Number(cert.course?.id) === Number(content?.id)
+          );
+          if (courseCert && !cancelled) {
+            setCertificate(courseCert);
+          } else if (retries < 5 && !cancelled) {
             retries++;
             setTimeout(fetchCertificate, 2000);
           }
         } catch (error) {
           console.error('Failed to fetch certificate:', error);
-          if (retries < 3) {
+          if (retries < 3 && !cancelled) {
             retries++;
             setTimeout(fetchCertificate, 3000);
           }
         }
       };
       fetchCertificate();
+      return () => { cancelled = true; };
     }
-  }, [enrollment?.status, content?.title, content?.id]);
+  }, [enrollment?.status, content?.id]);
 
   const filteredCards = useMemo(() => {
     if (!content?.cards) return [];
@@ -175,6 +170,34 @@ export default function CoursePlayer() {
           const completedCount = (enrollment?.cards_revealed || 0) + 1;
           if (completedCount % 5 === 0) {
             triggerLessonCompleted();
+          }
+
+          // Handle course completion with certificate
+          if (res.data.course_completed && res.data.certificate?.generated) {
+            setShowConfetti(true);
+            setShowCompletionModal(true);
+            setTimeout(() => setShowConfetti(false), 8000);
+            if (content?.title) {
+              triggerCourseCompleted(content.title);
+            }
+            // Fetch the full certificate data
+            const fetchCert = async () => {
+              try {
+                const response = await certificatesApi.fetchAll();
+                const data = response.data as any;
+                const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
+                const courseCert = certs.find((c: Certificate) =>
+                  c.certificate_id === res.data.certificate.certificate_id ||
+                  Number(c.course?.id) === Number(content?.id)
+                );
+                if (courseCert) {
+                  setCertificate(courseCert);
+                }
+              } catch (err) {
+                console.error('Certificate fetch after completion failed:', err);
+              }
+            };
+            fetchCert();
           }
         }
       }

@@ -520,6 +520,7 @@ class CertificateListSerializer(serializers.ModelSerializer):
     course = serializers.SerializerMethodField()
     pdf_file = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
+    created_at = serializers.DateTimeField(source="issued_date", read_only=True)
 
     class Meta:
         model = Certificate
@@ -539,6 +540,7 @@ class CertificateListSerializer(serializers.ModelSerializer):
             "share_url",
             "verification_code",
             "is_public",
+            "created_at",
         ]
 
     def get_user(self, obj):

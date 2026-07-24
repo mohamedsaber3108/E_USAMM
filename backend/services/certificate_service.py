@@ -116,22 +116,28 @@ class CertificateService:
 
         if not template:
             logger.error("No certificate template available")
-            return None
+            return certificate  # Return certificate even without PDF
 
         certificate.template = template
 
-        # Generate PDF
-        pdf_content = self._generate_pdf(certificate, template)
+        # Generate PDF (wrapped in try/except so certificate is still usable if PDF fails)
+        try:
+            pdf_content = self._generate_pdf(certificate, template)
 
-        # Save PDF file
-        filename = f"certificate_{certificate.certificate_id}.pdf"
-        certificate.pdf_file.save(filename, ContentFile(pdf_content), save=True)
+            # Save PDF file
+            filename = f"certificate_{certificate.certificate_id}.pdf"
+            certificate.pdf_file.save(filename, ContentFile(pdf_content), save=True)
 
-        # Update template usage
-        template.usage_count += 1
-        template.save(update_fields=["usage_count"])
+            # Update template usage
+            template.usage_count += 1
+            template.save(update_fields=["usage_count"])
 
-        logger.info(f"Certificate generated: {certificate.certificate_id}")
+            logger.info(f"Certificate generated with PDF: {certificate.certificate_id}")
+        except Exception as e:
+            logger.error(f"PDF generation failed for {certificate.certificate_id}: {e}")
+            # Certificate still exists in DB without PDF - can be regenerated later
+            logger.info(f"Certificate created without PDF: {certificate.certificate_id}")
+
         return certificate
 
     def _generate_pdf(
