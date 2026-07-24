@@ -145,7 +145,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.WARNING('\n=== Course Content Quality Audit ===\n'))
 
         # Get courses to audit
-        courses = Course.objects.filter(status='published', is_active=True)
+        courses = Course.objects.filter(status='published')
         if course_id:
             courses = courses.filter(id=course_id)
 

@@ -68,7 +68,7 @@ class Command(BaseCommand):
 
         # 2. Check courses with has_certificates=False
         self.stdout.write('\n2. Course Certificate Settings:')
-        published_courses = Course.objects.filter(status='published', is_active=True)
+        published_courses = Course.objects.filter(status='published')
         total_published = published_courses.count()
         without_certs = published_courses.filter(has_certificates=False).count()
         with_certs = published_courses.filter(has_certificates=True).count()
