@@ -516,13 +516,9 @@ class CertificateTemplateSerializer(serializers.ModelSerializer):
 class CertificateListSerializer(serializers.ModelSerializer):
     """Serializer for Certificate list view"""
 
-    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
-    user_email = serializers.EmailField(source="user.email", read_only=True)
-    course_title = serializers.SerializerMethodField()
-    course_slug = serializers.SlugField(source="course.slug", read_only=True)
-    template_name = serializers.CharField(
-        source="template.name", read_only=True, allow_null=True
-    )
+    user = serializers.SerializerMethodField()
+    course = serializers.SerializerMethodField()
+    pdf_file = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
 
     class Meta:
@@ -530,23 +526,43 @@ class CertificateListSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "certificate_id",
-            "user_name",
-            "user_email",
-            "course_title",
-            "course_slug",
-            "template_name",
+            "user",
+            "course",
             "issued_date",
             "completion_date",
             "final_score",
             "total_xp_earned",
+            "time_spent_minutes",
             "download_count",
             "status",
+            "pdf_file",
             "share_url",
+            "verification_code",
             "is_public",
         ]
 
-    def get_course_title(self, obj):
-        return localized(obj.course, "title", self.context)
+    def get_user(self, obj):
+        return {
+            "id": obj.user.id,
+            "first_name": obj.user.first_name,
+            "last_name": obj.user.last_name,
+            "email": obj.user.email,
+        }
+
+    def get_course(self, obj):
+        return {
+            "id": obj.course.id,
+            "title": localized(obj.course, "title", self.context),
+            "slug": obj.course.slug,
+        }
+
+    def get_pdf_file(self, obj):
+        if obj.pdf_file:
+            request = self.context.get("request")
+            if request:
+                return request.build_absolute_uri(obj.pdf_file.url)
+            return obj.pdf_file.url
+        return None
 
     def get_status(self, obj):
         """Return certificate status"""

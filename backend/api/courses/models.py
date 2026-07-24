@@ -338,7 +338,7 @@ class Course(TimeStampedModel):
     has_templates = models.BooleanField(default=True, help_text="Enable templates")
     has_ai_tutor = models.BooleanField(default=True, help_text="Enable AI tutor")
     has_certificates = models.BooleanField(
-        default=False, help_text="Issue certificates on completion"
+        default=True, help_text="Issue certificates on completion"
     )
 
     # QUALITY ASSURANCE

@@ -83,7 +83,9 @@ def on_enrollment_change(sender, instance, created, **kwargs):
             from .models import Certificate
             from services.certificate_service import get_certificate_service
 
-            # Check if certificate doesn't already exist
+            if not instance.course.has_certificates:
+                return
+
             if not Certificate.objects.filter(user=instance.user, course=instance.course, is_revoked=False).exists():
                 logger.info(f"Generating certificate for user {instance.user_id} completing course {instance.course_id}")
                 cert_service = get_certificate_service()

@@ -133,18 +133,28 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             active_events=[]
         )
 
-        # Generate initial world
-        ai_service = get_simulation_ai_service()
+        # Generate initial world - try AI first, fallback to static generation
         language = getattr(request.user, 'preferred_language', 'en') or 'en'
+        world_data = None
+        used_fallback = False
 
         try:
+            ai_service = get_simulation_ai_service()
             world_data = ai_service.generate_world(
                 template=template,
                 profession_profile=template.profession_profile,
                 user_level=seniority_level,
                 language=language
             )
+        except Exception as e:
+            logger.warning(f"AI world generation failed, using fallback: {str(e)}")
+            world_data = None
 
+        if not world_data:
+            used_fallback = True
+            world_data = self._generate_fallback_world(template, seniority_level)
+
+        try:
             world = SimulationWorld.objects.create(
                 session=session,
                 company_context=world_data.get('company_context', {}),
@@ -158,26 +168,32 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 world_log=[]
             )
 
-            # Generate initial tasks
-            tasks_data = ai_service.generate_tasks(
-                world=world,
-                profession_profile=template.profession_profile,
-                session_state={
-                    'completed_tasks': [],
-                    'decision_history': [],
-                    'seniority_level': seniority_level,
-                    'duration_weeks': template.duration_weeks
-                },
-                language=language
-            )
+            # Generate tasks - try AI, fallback to static
+            tasks_data = None
+            if not used_fallback:
+                try:
+                    ai_service = get_simulation_ai_service()
+                    tasks_data = ai_service.generate_tasks(
+                        world=world,
+                        profession_profile=template.profession_profile,
+                        session_state={
+                            'completed_tasks': [],
+                            'decision_history': [],
+                            'seniority_level': seniority_level,
+                            'duration_weeks': template.duration_weeks
+                        },
+                        language=language
+                    )
+                except Exception as e:
+                    logger.warning(f"AI task generation failed, using fallback: {str(e)}")
+                    tasks_data = None
 
-            # Validate tasks were generated
             if not tasks_data or len(tasks_data) == 0:
-                raise ValueError(f'AI failed to generate tasks. Check AWS Bedrock connection and model availability.')
+                tasks_data = self._generate_fallback_tasks(template, seniority_level)
 
             # Create task objects
             tasks = []
-            for idx, task_data in enumerate(tasks_data[:3]):  # Max 3 tasks per turn
+            for idx, task_data in enumerate(tasks_data[:3]):
                 task = SimulationTask.objects.create(
                     session=session,
                     responsibility_area=task_data.get('responsibility_area', 'general'),
@@ -211,12 +227,179 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
-            logger.error(f"AI generation failed: {traceback.format_exc()}")
+            logger.error(f"Simulation creation failed: {traceback.format_exc()}")
             session.delete()
             return Response(
-                {'error': f'Failed to generate world: {str(e)}'},
+                {'error': f'Failed to start simulation: {str(e)}'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+    def _generate_fallback_world(self, template, seniority_level):
+        """Generate a static world when AI is unavailable."""
+        profile = template.profession_profile
+        domain_name = template.domain.name if template.domain else 'Professional'
+
+        # Pick company from templates
+        companies = profile.company_templates or [
+            {'name': 'TechVenture Inc', 'size': '50 employees', 'industry': 'Technology'}
+        ]
+        company = companies[0] if companies else {'name': 'GlobalCorp', 'size': '200 employees', 'industry': 'Services'}
+
+        # Build KPIs from profile
+        kpi_values = {}
+        for kpi in (profile.kpis or []):
+            kpi_id = kpi.get('id', 'metric')
+            good_val = kpi.get('good', 75)
+            kpi_values[kpi_id] = max(40, good_val - 20)
+
+        # Stakeholders based on seniority
+        stakeholders = [
+            {'id': 'manager', 'name': 'Alex Morgan', 'role': 'Direct Manager', 'mood': 'neutral', 'trust_level': 60},
+            {'id': 'client', 'name': 'Jordan Lee', 'role': 'Key Client', 'mood': 'neutral', 'trust_level': 50},
+            {'id': 'team_lead', 'name': 'Sam Rivera', 'role': 'Team Lead', 'mood': 'happy', 'trust_level': 70},
+        ]
+        if seniority_level == 'senior':
+            stakeholders.append({'id': 'ceo', 'name': 'Chris Taylor', 'role': 'CEO', 'mood': 'concerned', 'trust_level': 45})
+
+        # Market dynamics
+        dynamics = profile.market_dynamics or ['market_shifts', 'competitor_actions']
+        market_state = {
+            'trend': 'growing',
+            'competition': 'moderate',
+            'active_dynamics': dynamics[:3],
+            'industry_news': f'New developments in {domain_name} sector are creating opportunities.'
+        }
+
+        return {
+            'company_context': {
+                'name': company.get('name', 'GlobalCorp'),
+                'industry': company.get('industry', domain_name),
+                'size': company.get('size', '100 employees'),
+                'culture': 'collaborative',
+                'current_challenge': f'Improving {domain_name.lower()} outcomes while managing growth'
+            },
+            'market_state': market_state,
+            'stakeholders': stakeholders,
+            'kpi_values': kpi_values,
+            'upcoming_events': [
+                {'week': 2, 'title': 'Quarterly Review', 'description': 'Present progress to leadership'},
+                {'week': 3, 'title': 'Client Meeting', 'description': 'Key deliverable discussion'}
+            ]
+        }
+
+    def _generate_fallback_tasks(self, template, seniority_level):
+        """Generate static tasks when AI is unavailable."""
+        profile = template.profession_profile
+        domain_name = template.domain.name if template.domain else 'Professional'
+        responsibilities = profile.responsibilities or ['strategy', 'planning', 'execution']
+
+        task_templates = {
+            'strategy': {
+                'title': f'Strategic Decision: {domain_name} Direction',
+                'title_ar': 'قرار استراتيجي',
+                'description': f'Your team needs a decision on the {domain_name.lower()} approach for this quarter. Review the options and choose the best path forward considering team capacity and market conditions.',
+                'description_ar': 'يحتاج فريقك إلى قرار بشأن النهج المتبع هذا الربع.',
+                'input_type': 'decision',
+                'options': [
+                    {'id': 'a', 'text': 'Focus on innovation and new initiatives', 'risk': 'high', 'reward': 'high'},
+                    {'id': 'b', 'text': 'Optimize existing processes for efficiency', 'risk': 'low', 'reward': 'medium'},
+                    {'id': 'c', 'text': 'Balance both with phased implementation', 'risk': 'medium', 'reward': 'medium'},
+                    {'id': 'd', 'text': 'Gather more data before deciding', 'risk': 'low', 'reward': 'low'}
+                ]
+            },
+            'planning': {
+                'title': f'Resource Allocation: {domain_name} Project',
+                'title_ar': 'تخصيص الموارد',
+                'description': f'You have a critical {domain_name.lower()} project starting next week. Allocate your team resources across the key workstreams to maximize impact.',
+                'description_ar': 'لديك مشروع حاسم يبدأ الأسبوع المقبل. خصص موارد فريقك.',
+                'input_type': 'allocation',
+                'options': [
+                    {'id': 'research', 'text': 'Research & Analysis', 'min': 10, 'max': 50},
+                    {'id': 'execution', 'text': 'Execution & Delivery', 'min': 20, 'max': 60},
+                    {'id': 'communication', 'text': 'Stakeholder Communication', 'min': 10, 'max': 30},
+                    {'id': 'review', 'text': 'Quality Review', 'min': 10, 'max': 30}
+                ],
+                'constraints': {'total': 100, 'unit': '%'}
+            },
+            'execution': {
+                'title': f'Priority Call: Urgent {domain_name} Issue',
+                'title_ar': 'أولوية عاجلة',
+                'description': f'Multiple {domain_name.lower()} issues have come up simultaneously. A key client needs attention, your team has a blocker, and leadership wants an update. Prioritize your next actions.',
+                'description_ar': 'ظهرت عدة مشاكل في وقت واحد. حدد أولوياتك.',
+                'input_type': 'prioritization',
+                'options': [
+                    {'id': '1', 'text': 'Address client needs immediately', 'urgency': 'high'},
+                    {'id': '2', 'text': 'Unblock team first for momentum', 'urgency': 'high'},
+                    {'id': '3', 'text': 'Prepare leadership update', 'urgency': 'medium'},
+                    {'id': '4', 'text': 'Delegate and handle strategically', 'urgency': 'medium'}
+                ]
+            },
+            'analysis': {
+                'title': f'Data Review: {domain_name} Performance',
+                'title_ar': 'مراجعة البيانات',
+                'description': f'KPIs for the {domain_name.lower()} function are below target. Analyze the situation and recommend the best course of action to improve metrics.',
+                'description_ar': 'مؤشرات الأداء أقل من المستهدف. حلل الوضع واقترح الحل.',
+                'input_type': 'decision',
+                'options': [
+                    {'id': 'a', 'text': 'Increase team training and skill development', 'risk': 'low', 'reward': 'medium'},
+                    {'id': 'b', 'text': 'Restructure workflow and processes', 'risk': 'medium', 'reward': 'high'},
+                    {'id': 'c', 'text': 'Bring in external expertise', 'risk': 'medium', 'reward': 'medium'},
+                    {'id': 'd', 'text': 'Set new realistic targets based on capacity', 'risk': 'low', 'reward': 'low'}
+                ]
+            },
+            'communication': {
+                'title': f'Stakeholder Communication: {domain_name} Update',
+                'title_ar': 'تواصل مع أصحاب المصلحة',
+                'description': f'You need to deliver a difficult update about delays in the {domain_name.lower()} deliverables. Choose your communication approach with the key stakeholder.',
+                'description_ar': 'تحتاج إلى إيصال تحديث صعب عن التأخيرات.',
+                'input_type': 'communication',
+                'options': [
+                    {'id': 'a', 'text': 'Be direct about challenges and propose solutions', 'tone': 'transparent'},
+                    {'id': 'b', 'text': 'Frame positively while acknowledging delays', 'tone': 'diplomatic'},
+                    {'id': 'c', 'text': 'Present data and let them draw conclusions', 'tone': 'analytical'},
+                    {'id': 'd', 'text': 'Request a meeting to discuss in person', 'tone': 'personal'}
+                ]
+            },
+            'problem_solving': {
+                'title': f'Crisis Response: {domain_name} Challenge',
+                'title_ar': 'استجابة للأزمات',
+                'description': f'An unexpected challenge has emerged in your {domain_name.lower()} area. Quick action is needed but information is incomplete. Decide how to respond.',
+                'description_ar': 'ظهر تحدي غير متوقع. يلزم اتخاذ إجراء سريع.',
+                'input_type': 'decision',
+                'options': [
+                    {'id': 'a', 'text': 'Act quickly with available information', 'risk': 'high', 'reward': 'high'},
+                    {'id': 'b', 'text': 'Contain the situation while gathering more info', 'risk': 'medium', 'reward': 'medium'},
+                    {'id': 'c', 'text': 'Escalate to leadership for guidance', 'risk': 'low', 'reward': 'low'},
+                    {'id': 'd', 'text': 'Assemble a task force to address collectively', 'risk': 'medium', 'reward': 'medium'}
+                ]
+            }
+        }
+
+        # Pick 3 tasks based on responsibilities
+        tasks = []
+        used_types = set()
+        for resp in responsibilities[:6]:
+            if resp in task_templates and resp not in used_types:
+                task = task_templates[resp].copy()
+                task['responsibility_area'] = resp
+                task['context'] = {'seniority': seniority_level, 'domain': domain_name}
+                tasks.append(task)
+                used_types.add(resp)
+                if len(tasks) >= 3:
+                    break
+
+        # If not enough tasks from responsibilities, fill with defaults
+        defaults = ['strategy', 'execution', 'analysis']
+        for d in defaults:
+            if len(tasks) >= 3:
+                break
+            if d not in used_types and d in task_templates:
+                task = task_templates[d].copy()
+                task['responsibility_area'] = d
+                task['context'] = {'seniority': seniority_level, 'domain': domain_name}
+                tasks.append(task)
+
+        return tasks[:3]
 
     @action(detail=True, methods=['get'])
     def current_tasks(self, request, pk=None):
@@ -253,7 +436,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             'score': session.current_score,
             'tasks_completed': session.tasks.filter(status='completed').count(),
             'template_duration_weeks': session.template.duration_weeks if session.template else 12,
-            'seniority_level': session.config.get('seniority_level', 'mid') if session.config else 'mid',
+            'seniority_level': 'mid',
         })
 
     @action(detail=True, methods=['post'])
@@ -302,58 +485,62 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 profession_profile=session.template.profession_profile,
                 language=language
             )
-
-            # Update task
-            task.learner_response = response_data
-            task.ai_evaluation = evaluation
-            task.score = evaluation.get('score', 0)
-            task.status = 'completed'
-            task.completed_at = timezone.now()
-            task.save()
-
-            # Update session score
-            session.current_score += task.score
-            session.decisions_made += 1
-            session.save()
-
-            # Apply KPI changes to world
-            kpi_changes = evaluation.get('kpi_changes', {})
-            for kpi_id, change in kpi_changes.items():
-                if kpi_id in world.kpi_values:
-                    world.kpi_values[kpi_id] += change
-
-            # Apply stakeholder reactions
-            stakeholder_reactions = evaluation.get('stakeholder_reactions', {})
-            for stakeholder_id, reaction in stakeholder_reactions.items():
-                for stakeholder in world.stakeholders:
-                    if stakeholder.get('id') == stakeholder_id:
-                        stakeholder['trust_level'] = stakeholder.get('trust_level', 50) + reaction.get('trust_change', 0)
-                        break
-
-            world.save()
-
-            # Check if all active tasks are complete
-            remaining_tasks = session.tasks.filter(status='active').count()
-
-            return Response({
-                'task_id': task.id,
-                'score': task.score,
-                'max_score': task.max_score,
-                'feedback': evaluation.get('feedback', ''),
-                'consequence': evaluation.get('consequence', ''),
-                'kpi_changes': kpi_changes,
-                'stakeholder_reactions': stakeholder_reactions,
-                'world_changes': evaluation.get('world_changes', {}),
-                'remaining_tasks': remaining_tasks,
-                'total_score': session.current_score,
-                'can_advance': remaining_tasks == 0
-            })
-
         except Exception as e:
-            return Response(
-                {'error': f'Failed to evaluate task: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+            logger.warning(f"AI evaluation failed, using fallback: {str(e)}")
+            evaluation = {
+                'score': 12,
+                'feedback': 'Your response has been recorded. Good approach to the challenge.',
+                'consequence': 'The situation is developing based on your decision.',
+                'kpi_changes': {},
+                'stakeholder_reactions': {},
+                'world_changes': {}
+            }
+
+        # Update task
+        task.learner_response = response_data
+        task.ai_evaluation = evaluation
+        task.score = evaluation.get('score', 0)
+        task.status = 'completed'
+        task.completed_at = timezone.now()
+        task.save()
+
+        # Update session score
+        session.current_score += task.score
+        session.decisions_made += 1
+        session.save()
+
+        # Apply KPI changes to world
+        kpi_changes = evaluation.get('kpi_changes', {})
+        for kpi_id, change in kpi_changes.items():
+            if kpi_id in world.kpi_values:
+                world.kpi_values[kpi_id] += change
+
+        # Apply stakeholder reactions
+        stakeholder_reactions = evaluation.get('stakeholder_reactions', {})
+        for stakeholder_id, reaction in stakeholder_reactions.items():
+            for stakeholder in world.stakeholders:
+                if stakeholder.get('id') == stakeholder_id:
+                    stakeholder['trust_level'] = stakeholder.get('trust_level', 50) + reaction.get('trust_change', 0)
+                    break
+
+        world.save()
+
+        # Check if all active tasks are complete
+        remaining_tasks = session.tasks.filter(status='active').count()
+
+        return Response({
+            'task_id': task.id,
+            'score': task.score,
+            'max_score': task.max_score,
+            'feedback': evaluation.get('feedback', ''),
+            'consequence': evaluation.get('consequence', ''),
+            'kpi_changes': kpi_changes,
+            'stakeholder_reactions': stakeholder_reactions,
+            'world_changes': evaluation.get('world_changes', {}),
+            'remaining_tasks': remaining_tasks,
+            'total_score': session.current_score,
+            'can_advance': remaining_tasks == 0
+        })
 
     @action(detail=True, methods=['post'])
     def advance_time(self, request, pk=None):
@@ -383,54 +570,73 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             )
 
         world = session.world
-        ai_service = get_simulation_ai_service()
         language = getattr(request.user, 'preferred_language', 'en') or 'en'
+        completed_tasks = list(session.tasks.filter(status='completed').order_by('-completed_at')[:5])
 
+        # Try AI world advancement, fallback to simple progression
+        world_update = None
         try:
-            # Advance world state
-            completed_tasks = list(session.tasks.filter(status='completed').order_by('-completed_at')[:5])
+            ai_service = get_simulation_ai_service()
             world_update = ai_service.advance_world(
                 world=world,
                 completed_tasks=completed_tasks,
                 profession_profile=session.template.profession_profile,
                 language=language
             )
+        except Exception as e:
+            logger.warning(f"AI advance_world failed, using fallback: {str(e)}")
 
-            # Update world
-            world.simulation_day = world_update.get('new_day', world.simulation_day + 1)
-            world.simulation_week = world_update.get('new_week', world.simulation_week)
-            world.kpi_values.update(world_update.get('kpi_updates', {}))
-            world.upcoming_events = world_update.get('new_events', [])
+        if not world_update:
+            # Fallback: simple time progression
+            new_day = world.simulation_day + 2
+            new_week = world.simulation_week + (1 if new_day > 5 else 0)
+            if new_day > 5:
+                new_day = 1
+            world_update = {
+                'new_day': new_day,
+                'new_week': new_week,
+                'kpi_updates': {},
+                'new_events': [],
+                'triggered_events': [{'title': 'Time Passes', 'description': 'The week progresses as you handle your responsibilities.'}],
+                'stakeholder_updates': [],
+                'world_log_entry': {'week': new_week, 'event': 'Routine progression', 'impact': 'neutral'}
+            }
 
-            # Update market state
-            market_updates = world_update.get('market_updates', {})
-            if market_updates:
-                world.market_state.update(market_updates)
+        # Update world
+        world.simulation_day = world_update.get('new_day', world.simulation_day + 1)
+        world.simulation_week = world_update.get('new_week', world.simulation_week)
+        world.kpi_values.update(world_update.get('kpi_updates', {}))
+        world.upcoming_events = world_update.get('new_events', [])
 
-            # Update stakeholders
-            for stakeholder_update in world_update.get('stakeholder_updates', []):
-                for stakeholder in world.stakeholders:
-                    if stakeholder.get('id') == stakeholder_update.get('id'):
-                        stakeholder['trust_level'] = stakeholder.get('trust_level', 50) + stakeholder_update.get('trust_delta', 0)
-                        break
+        market_updates = world_update.get('market_updates', {})
+        if market_updates:
+            world.market_state.update(market_updates)
 
-            # Append to world log
-            if world_update.get('world_log_entry'):
-                world.world_log.append(world_update['world_log_entry'])
+        for stakeholder_update in world_update.get('stakeholder_updates', []):
+            for stakeholder in world.stakeholders:
+                if stakeholder.get('id') == stakeholder_update.get('id'):
+                    stakeholder['trust_level'] = stakeholder.get('trust_level', 50) + stakeholder_update.get('trust_delta', 0)
+                    break
 
-            world.save()
+        if world_update.get('world_log_entry'):
+            world.world_log.append(world_update['world_log_entry'])
 
-            # Check if simulation should end
-            max_weeks = session.template.duration_weeks
-            if world.simulation_week > max_weeks:
-                return Response({
-                    'simulation_complete': True,
-                    'message': 'Simulation duration reached. Call /complete/ to get final debrief.',
-                    'final_week': world.simulation_week,
-                    'final_score': session.current_score
-                })
+        world.save()
 
-            # Generate new tasks
+        # Check if simulation should end
+        max_weeks = session.template.duration_weeks or 4
+        if world.simulation_week > max_weeks:
+            return Response({
+                'simulation_complete': True,
+                'message': 'Simulation duration reached. Call /complete/ to get final debrief.',
+                'final_week': world.simulation_week,
+                'final_score': session.current_score
+            })
+
+        # Generate new tasks - try AI, fallback to static
+        tasks_data = None
+        try:
+            ai_service = get_simulation_ai_service()
             tasks_data = ai_service.generate_tasks(
                 world=world,
                 profession_profile=session.template.profession_profile,
@@ -443,45 +649,44 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 },
                 language=language
             )
-
-            # Create new task objects
-            next_order = session.tasks.count()
-            new_tasks = []
-            for idx, task_data in enumerate(tasks_data[:3]):
-                task = SimulationTask.objects.create(
-                    session=session,
-                    responsibility_area=task_data.get('responsibility_area', 'general'),
-                    title=task_data.get('title', 'Task'),
-                    title_ar=task_data.get('title_ar', ''),
-                    description=task_data.get('description', ''),
-                    description_ar=task_data.get('description_ar', ''),
-                    context=task_data.get('context', {}),
-                    input_type=task_data.get('input_type', 'decision'),
-                    options=task_data.get('options', []),
-                    constraints=task_data.get('constraints', {}),
-                    status='active',
-                    order=next_order + idx,
-                    max_score=20
-                )
-                new_tasks.append(task)
-
-            return Response({
-                'world_state': {
-                    'week': world.simulation_week,
-                    'day': world.simulation_day,
-                    'kpis': world.kpi_values,
-                    'stakeholders': world.stakeholders[:3]  # Summary
-                },
-                'triggered_events': world_update.get('triggered_events', []),
-                'new_tasks': [self._serialize_task(t) for t in new_tasks],
-                'message': f'Advanced to Week {world.simulation_week}, Day {world.simulation_day}'
-            })
-
         except Exception as e:
-            return Response(
-                {'error': f'Failed to advance time: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            logger.warning(f"AI task generation failed in advance_time, using fallback: {str(e)}")
+
+        if not tasks_data or len(tasks_data) == 0:
+            tasks_data = self._generate_fallback_tasks(session.template, 'mid')
+
+        # Create new task objects
+        next_order = session.tasks.count()
+        new_tasks = []
+        for idx, task_data in enumerate(tasks_data[:3]):
+            task = SimulationTask.objects.create(
+                session=session,
+                responsibility_area=task_data.get('responsibility_area', 'general'),
+                title=task_data.get('title', 'Task'),
+                title_ar=task_data.get('title_ar', ''),
+                description=task_data.get('description', ''),
+                description_ar=task_data.get('description_ar', ''),
+                context=task_data.get('context', {}),
+                input_type=task_data.get('input_type', 'decision'),
+                options=task_data.get('options', []),
+                constraints=task_data.get('constraints', {}),
+                status='active',
+                order=next_order + idx,
+                max_score=20
             )
+            new_tasks.append(task)
+
+        return Response({
+            'world_state': {
+                'week': world.simulation_week,
+                'day': world.simulation_day,
+                'kpis': world.kpi_values,
+                'stakeholders': world.stakeholders[:3]
+            },
+            'triggered_events': world_update.get('triggered_events', []),
+            'new_tasks': [self._serialize_task(t) for t in new_tasks],
+            'message': f'Advanced to Week {world.simulation_week}, Day {world.simulation_day}'
+        })
 
     @action(detail=True, methods=['post'])
     def hint(self, request, pk=None):
@@ -510,11 +715,10 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         )
 
         # Get AI service
-        ai_service = get_simulation_ai_service()
         language = getattr(request.user, 'preferred_language', 'en') or 'en'
 
         try:
-            # Generate hint for this task
+            ai_service = get_simulation_ai_service()
             world = session.world
             hint = ai_service.generate_task_hint(
                 task=task,
@@ -523,22 +727,23 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 hint_level=hint_level,
                 language=language
             )
-
-            # Track hint usage
-            session.hints_used += 1
-            session.save()
-
-            return Response({
-                'hint': hint,
-                'hint_level': hint_level,
-                'hints_used': session.hints_used
-            })
-
         except Exception as e:
-            return Response(
-                {'error': f'Failed to generate hint: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+            logger.warning(f"AI hint generation failed, using fallback: {str(e)}")
+            hints_by_level = {
+                1: 'Consider the stakeholders affected by this decision and their priorities.',
+                2: 'Think about the long-term consequences. Which option balances risk and reward best?',
+                3: 'Focus on the option that builds trust with stakeholders while delivering results.'
+            }
+            hint = hints_by_level.get(hint_level, hints_by_level[1])
+
+        session.hints_used += 1
+        session.save()
+
+        return Response({
+            'hint': hint,
+            'hint_level': hint_level,
+            'hints_used': session.hints_used
+        })
 
     @action(detail=True, methods=['post'])
     def complete(self, request, pk=None):

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useMachine } from '@xstate/react';
 import { simulationMachine } from '../machines/simulationMachine';
 import { simulationService } from '../services/simulationService';
+import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import NarrativeInterface from '../components/simulation/NarrativeInterface';
 import SimulationHUD from '../components/simulation/SimulationHUD';
 import ConsequenceReveal from '../components/simulation/ConsequenceReveal';
@@ -28,7 +29,14 @@ const SimulationPlayer = () => {
         .startSimulation(state.context.templateSlug)
         .then((data) => {
           if (data.redirect === 'dynamic') {
-            navigate(`/simulations/dynamic/start/${state.context.templateSlug}`, { replace: true });
+            dynamicSimulationService.startSimulation({
+              template_slug: state.context.templateSlug,
+              seniority_level: 'mid'
+            }).then((session) => {
+              navigate(`/simulations/dynamic/${session.id}`, { replace: true });
+            }).catch((err) => {
+              send({ type: 'LOAD_ERROR', error: err?.response?.data?.error || 'Failed to start dynamic simulation' });
+            });
             return;
           }
           send({ type: 'LOADED', data });

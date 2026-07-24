@@ -77,18 +77,23 @@ export default function CoursePlayer() {
       }
 
       // Fetch certificate (with retry logic as it may be generating)
+      let retries = 0;
       const fetchCertificate = async () => {
         try {
           const response = await certificatesApi.fetchAll();
           const courseCerts = response.data.filter((cert: Certificate) => cert.course.id === content?.id);
           if (courseCerts.length > 0) {
             setCertificate(courseCerts[0]);
-          } else {
-            // Retry after 2 seconds if certificate not found (might still be generating)
+          } else if (retries < 5) {
+            retries++;
             setTimeout(fetchCertificate, 2000);
           }
         } catch (error) {
           console.error('Failed to fetch certificate:', error);
+          if (retries < 3) {
+            retries++;
+            setTimeout(fetchCertificate, 3000);
+          }
         }
       };
       fetchCertificate();
