@@ -535,18 +535,18 @@ class CertificateService:
             ]
 
         # Calculate rank in class (top X%)
-        if enrollment and enrollment.final_score:
+        if enrollment and getattr(enrollment, 'points_earned', None):
             from api.courses.models import CourseEnrollment
 
             total_completions = CourseEnrollment.objects.filter(
-                course=course, is_completed=True
+                course=course, status='completed'
             ).count()
 
             if total_completions > 0:
                 higher_scores = CourseEnrollment.objects.filter(
                     course=course,
-                    is_completed=True,
-                    final_score__gt=enrollment.final_score,
+                    status='completed',
+                    points_earned__gt=enrollment.points_earned,
                 ).count()
 
                 rank_percentile = (

@@ -383,7 +383,11 @@ Return a JSON array of regenerated cards:
         # Parse response - handle various AI output formats
         data = self._parse_ai_json(response_text)
 
-        regenerated_cards = data.get("cards", [])
+        # Handle case where data is a list directly
+        if isinstance(data, list):
+            regenerated_cards = data
+        else:
+            regenerated_cards = data.get("cards", [])
 
         # Apply regenerated content to database
         card_map = {card.id: card for card in cards}
@@ -418,9 +422,20 @@ Return a JSON array of regenerated cards:
 
         # Try direct parse first
         try:
-            return json.loads(text)
+            result = json.loads(text)
+            return result
         except json.JSONDecodeError:
             pass
+
+        # Try to find a JSON array
+        if '[' in text:
+            import re
+            array_match = re.search(r'\[[\s\S]*\]', text)
+            if array_match:
+                try:
+                    return json.loads(array_match.group())
+                except json.JSONDecodeError:
+                    pass
 
         # Try to extract all JSON objects (AI may return multiple concatenated)
         objects = []
