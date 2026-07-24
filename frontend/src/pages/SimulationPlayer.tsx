@@ -26,7 +26,13 @@ const SimulationPlayer = () => {
     if (state.matches('loading') && state.context.templateSlug) {
       simulationService
         .startSimulation(state.context.templateSlug)
-        .then((data) => send({ type: 'LOADED', data }))
+        .then((data) => {
+          if (data.redirect === 'dynamic') {
+            navigate(`/simulations/dynamic/start/${state.context.templateSlug}`, { replace: true });
+            return;
+          }
+          send({ type: 'LOADED', data });
+        })
         .catch((err) =>
           send({ type: 'LOAD_ERROR', error: err.message || 'Failed to start' })
         );

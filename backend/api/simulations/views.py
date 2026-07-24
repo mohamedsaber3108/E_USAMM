@@ -214,6 +214,25 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
         template_slug = serializer.validated_data['template_slug']
         template = get_object_or_404(SimulationTemplate, slug=template_slug, is_active=True)
 
+        # If template has no phases, redirect to dynamic mode
+        first_phase = template.phases.first()
+        if not first_phase and template.simulation_mode == 'dynamic':
+            return Response(
+                {'redirect': 'dynamic', 'template_slug': template_slug},
+                status=status.HTTP_200_OK
+            )
+
+        if not first_phase:
+            return Response(
+                {
+                    'error': 'This simulation is not yet configured for guided play. Please try again later.',
+                    'simulation_mode': 'dynamic',
+                    'redirect': 'dynamic',
+                    'template_slug': template_slug
+                },
+                status=status.HTTP_200_OK
+            )
+
         # Check for existing in-progress session
         existing = SimulationSession.objects.filter(
             user=request.user,
@@ -231,14 +250,11 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                 template=template
             ).count() + 1
 
-            # Create new session
-            first_phase = template.phases.first()
-
             # Initialize resources
             resources_state = {
                 res['id']: res['initial_value']
                 for res in template.resources_config
-            }
+            } if template.resources_config else {}
 
             session = SimulationSession.objects.create(
                 user=request.user,
@@ -267,17 +283,25 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             )
         except Exception as e:
             # Fallback to static narrative if AI fails
-            narrative = session.current_phase.static_narrative or session.current_phase.narrative_prompt
+            if session.current_phase:
+                narrative = session.current_phase.static_narrative or session.current_phase.narrative_prompt
+            else:
+                narrative = template.description
 
         response_data = SimulationSessionSerializer(session).data
         response_data['current_narrative'] = narrative
-        response_data['current_phase_data'] = {
-            'phase_id': session.current_phase.phase_id,
-            'title': session.current_phase.title_ar if language == 'ar' else session.current_phase.title,
-            'input_mode': session.current_phase.input_mode,
-            'available_actions': session.current_phase.available_actions,
-            'time_limit_seconds': session.current_phase.time_limit_seconds
-        }
+
+        if session.current_phase:
+            response_data['current_phase_data'] = {
+                'phase_id': session.current_phase.phase_id,
+                'title': session.current_phase.title_ar if language == 'ar' else session.current_phase.title,
+                'input_mode': session.current_phase.input_mode,
+                'available_actions': session.current_phase.available_actions,
+                'time_limit_seconds': session.current_phase.time_limit_seconds
+            }
+        else:
+            response_data['current_phase_data'] = None
+            response_data['simulation_mode'] = 'dynamic'
 
         return Response(response_data, status=status.HTTP_201_CREATED)
 

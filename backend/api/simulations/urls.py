@@ -1,5 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+from .views import SimulationTemplateViewSet, SimulationSessionViewSet
 from .views_risk_mitigation import (
     SmartRecommendationViewSet,
     RecommendationReasonViewSet,
@@ -13,6 +14,8 @@ from .views_risk_mitigation import (
 from .views_admin import generate_simulation
 
 router = DefaultRouter()
+router.register(r'templates', SimulationTemplateViewSet, basename='simulation-templates')
+router.register(r'sessions', SimulationSessionViewSet, basename='simulation-sessions')
 router.register(r'recommendations', SmartRecommendationViewSet, basename='recommendations')
 router.register(r'recommendation-reasons', RecommendationReasonViewSet, basename='recommendation-reasons')
 router.register(r'versions', SimulationVersionViewSet, basename='versions')
@@ -22,7 +25,7 @@ router.register(r'feedback', SimulationFeedbackViewSet, basename='feedback')
 urlpatterns = [
     # Admin simulation generation endpoint
     path('admin/generate/', generate_simulation, name='admin-simulation-generate'),
-    
+
     # Risk mitigation endpoints
     path('', include(router.urls)),
     path('unlock/', unlock_simulation, name='unlock-simulation'),
