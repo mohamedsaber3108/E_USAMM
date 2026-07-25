@@ -1,0 +1,167 @@
+===========================================
+  DEPLOY ASSESSMENT SYSTEM NOW
+===========================================
+
+Status: Code committed ✅ | Frontend built ✅ | Ready to deploy
+
+-------------------------------------------
+OPTION A: Automated (Recommended)
+-------------------------------------------
+
+1. Upload script to server:
+   scp deploy-assessment.sh mohamed@69.49.244.214:/tmp/
+
+2. Run on server:
+   ssh mohamed@69.49.244.214
+   sudo bash /tmp/deploy-assessment.sh
+
+-------------------------------------------
+OPTION B: Manual Steps
+-------------------------------------------
+
+### 1. SSH to Server
+ssh mohamed@69.49.244.214
+
+### 2. Pull Latest Code
+cd /root/.openclaw/workspace-architect/E-USAM
+git pull origin main
+
+Expected: "12 files changed, 2060 insertions(+), 127 deletions(-)"
+
+### 3. Run Migration
+cd backend
+source .venv/bin/activate
+python manage.py migrate courses
+
+Expected: "Applying courses.0105_course_assessment_models... OK"
+
+Verify:
+python manage.py showmigrations courses | grep 0105
+Should show: [X] 0105_course_assessment_models
+
+### 4. Build Frontend
+cd /root/.openclaw/workspace-architect/E-USAM/frontend
+npm run build
+
+Expected: Completes in ~10s, creates dist/
+
+### 5. Deploy Frontend
+sudo cp -r dist/* /var/www/hub/
+
+Verify:
+ls -la /var/www/hub/index.html
+
+### 6. Restart Django
+cd /root/.openclaw/workspace-architect/E-USAM/backend
+source .venv/bin/activate
+
+pkill -f 'gunicorn.*8002'
+sleep 2
+
+gunicorn config.wsgi:application --bind 127.0.0.1:8002 --workers 3 --timeout 120 --daemon
+
+Verify:
+curl -s http://127.0.0.1:8002/api/v1/health/ | jq .
+
+Expected: {"status": "ok", "time": "..."}
+
+-------------------------------------------
+ENABLE ASSESSMENT FOR A COURSE
+-------------------------------------------
+
+cd /root/.openclaw/workspace-architect/E-USAM/backend
+source .venv/bin/activate
+python manage.py shell
+
+from api.courses.models import Course
+from services.assessment_generator import get_assessment_generator
+
+# Choose your course
+course = Course.objects.get(slug='career-success-lab')
+
+# Enable assessment
+course.require_assessment = True
+course.require_card_completion = True
+course.save()
+print(f"Assessment enabled for: {course.title}")
+
+# Generate questions
+print("\nGenerating assessment questions...")
+generator = get_assessment_generator()
+result = generator.generate_assessment(course, question_count=20)
+assessment = generator.save_assessment(course, result['questions'])
+
+print(f"\n✓ Generated {assessment.questions.count()} questions")
+print(f"  Passing score: {assessment.passing_score}%")
+print(f"  Max attempts: {assessment.max_attempts}")
+
+exit()
+
+-------------------------------------------
+TEST THE FLOW
+-------------------------------------------
+
+As a learner:
+
+1. Enroll in the course with assessment enabled
+2. Complete all cards (must answer interactive cards)
+3. Last card completion:
+   - Modal: "Final Assessment Required"
+   - Button: "Take Assessment"
+4. Click button → /course/{slug}/assessment
+5. Assessment page shows: passing score, attempts, time limit
+6. Take assessment: questions, progress bar, navigation
+7. Submit and see results
+8. On pass: certificate auto-generates
+
+-------------------------------------------
+TROUBLESHOOTING
+-------------------------------------------
+
+### Migration fails
+python manage.py migrate courses 0105 --fake
+
+### Frontend old version
+# Clear cache: Ctrl+Shift+R
+ls -lt /var/www/hub/assets/*.js | head -3
+
+### Questions not generating
+cd /root/.openclaw/workspace-architect/E-USAM/backend
+cat .env | grep AWS
+# Should show AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
+
+### Assessment not showing
+python manage.py shell
+from api.courses.models import Course
+c = Course.objects.get(slug='your-slug')
+print(c.require_assessment)  # Should be True
+
+from api.courses.models import CourseEnrollment
+e = CourseEnrollment.objects.filter(course=c).first()
+print(f"Progress: {e.progress_percentage}%")  # Should be 100%
+
+### API errors
+tail -50 /root/.openclaw/workspace-architect/E-USAM/backend/logs/gunicorn-error.log
+
+-------------------------------------------
+SUCCESS CRITERIA
+-------------------------------------------
+
+✓ Migration applied (0105 shows [X])
+✓ Gunicorn running on port 8002
+✓ Health check returns {"status": "ok"}
+✓ Frontend updated in /var/www/hub
+✓ Course has require_assessment=True
+✓ Assessment questions generated
+✓ Learner sees assessment prompt
+✓ Assessment page loads
+✓ Submit works
+✓ Pass triggers certificate
+
+-------------------------------------------
+COMMIT: 12ddf30
+FILES: 12 changed (+2060, -127)
+DATE: 2026-07-25
+-------------------------------------------
+
+Deploy now! 🚀
