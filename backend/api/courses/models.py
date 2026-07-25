@@ -341,6 +341,14 @@ class Course(TimeStampedModel):
         default=True, help_text="Issue certificates on completion"
     )
 
+    # Assessment Settings
+    require_assessment = models.BooleanField(
+        default=False, help_text="Require passing final assessment before certificate"
+    )
+    require_card_completion = models.BooleanField(
+        default=True, help_text="Require completing (not just revealing) interactive cards"
+    )
+
     # QUALITY ASSURANCE
     quality_score = models.PositiveIntegerField(
         _("Quality Score"),
@@ -613,33 +621,62 @@ class CourseEnrollment(TimeStampedModel):
         return f"{self.user.email} - {self.course.title} ({self.progress_percentage}%)"
 
     def update_progress(self):
-        """Recalculate progress based on revealed cards"""
+        """Recalculate progress based on card completion."""
         total_cards = self.course.cards.filter(is_active=True).count()
-        if total_cards > 0:
-            revealed = self.card_progress.filter(is_revealed=True).count()
-            self.cards_revealed = revealed
-            self.progress_percentage = (revealed / total_cards) * 100
+        if total_cards == 0:
+            return
 
-            # Calculate points
-            revealed_cards = self.card_progress.filter(is_revealed=True).select_related(
-                "card"
-            )
-            self.points_earned = sum(cp.card.points for cp in revealed_cards)
+        if getattr(self.course, 'require_card_completion', True):
+            # Strict mode: interactive cards must be completed
+            passive_types = ['knowledge', 'power']
 
-            # Check completion
-            if self.progress_percentage >= 100 and self.status != "completed":
+            # Passive cards: count as done when revealed
+            passive_done = self.card_progress.filter(
+                is_revealed=True,
+                card__card_type__in=passive_types,
+                card__is_active=True,
+            ).count()
+
+            # Interactive cards: must be completed (answered/submitted)
+            interactive_done = self.card_progress.filter(
+                is_completed=True,
+                card__card_type__in=['quiz', 'action', 'discussion'],
+                card__is_active=True,
+            ).count()
+
+            completed_count = passive_done + interactive_done
+        else:
+            # Legacy mode: reveal-based
+            completed_count = self.card_progress.filter(is_revealed=True).count()
+
+        self.cards_revealed = completed_count
+        self.progress_percentage = (completed_count / total_cards) * 100
+
+        # Calculate points from revealed cards
+        revealed_cards = self.card_progress.filter(is_revealed=True).select_related(
+            "card"
+        )
+        self.points_earned = sum(cp.card.points for cp in revealed_cards)
+
+        # Check completion - now also checks assessment requirement
+        if self.progress_percentage >= 100 and self.status != "completed":
+            # If course requires assessment, don't auto-complete
+            if getattr(self.course, 'require_assessment', False):
+                # Don't set to completed yet - assessment must be passed first
+                pass
+            else:
                 self.status = "completed"
                 self.completed_at = timezone.now()
 
-            self.save(
-                update_fields=[
-                    "cards_revealed",
-                    "progress_percentage",
-                    "points_earned",
-                    "status",
-                    "completed_at",
-                ]
-            )
+        self.save(
+            update_fields=[
+                "cards_revealed",
+                "progress_percentage",
+                "points_earned",
+                "status",
+                "completed_at",
+            ]
+        )
 
 
 class CardProgress(TimeStampedModel):
@@ -1449,3 +1486,142 @@ class CourseBundle(TimeStampedModel):
                 enrollments_created.append(course.title)
 
         return enrollments_created
+
+
+# ============================================================================
+# ASSESSMENT & CERTIFICATION MODELS
+# ============================================================================
+
+
+class CourseAssessment(models.Model):
+    course = models.OneToOneField(Course, on_delete=models.CASCADE, related_name='assessment')
+
+    # Configuration
+    title = models.CharField(max_length=200, default="Final Assessment")
+    title_ar = models.CharField(max_length=200, blank=True, default="الاختبار النهائي")
+    description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True)
+
+    # Settings
+    passing_score = models.PositiveIntegerField(
+        default=70,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Minimum percentage to pass"
+    )
+    max_attempts = models.PositiveIntegerField(default=3, help_text="0 = unlimited")
+    time_limit_minutes = models.PositiveIntegerField(default=0, help_text="0 = no time limit")
+    question_count = models.PositiveIntegerField(default=20, help_text="Number of questions presented per attempt")
+    shuffle_questions = models.BooleanField(default=True)
+    shuffle_options = models.BooleanField(default=True)
+    show_correct_answers = models.BooleanField(default=True, help_text="Show correct answers after submission")
+
+    # Status
+    is_active = models.BooleanField(default=True)
+    generated_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Course Assessment"
+        verbose_name_plural = "Course Assessments"
+
+    def __str__(self):
+        return f"Assessment: {self.course.title}"
+
+
+class AssessmentQuestion(models.Model):
+    QUESTION_TYPES = [
+        ('mcq', 'Multiple Choice'),
+        ('true_false', 'True/False'),
+        ('multi_select', 'Multi-Select'),
+    ]
+    DIFFICULTY_CHOICES = [
+        ('easy', 'Easy'),
+        ('medium', 'Medium'),
+        ('hard', 'Hard'),
+    ]
+
+    assessment = models.ForeignKey(CourseAssessment, on_delete=models.CASCADE, related_name='questions')
+    source_card = models.ForeignKey(
+        'Card', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='assessment_questions',
+        help_text="Card this question was derived from"
+    )
+
+    # Question content
+    question_type = models.CharField(max_length=20, choices=QUESTION_TYPES, default='mcq')
+    difficulty = models.CharField(max_length=10, choices=DIFFICULTY_CHOICES, default='medium')
+
+    question_text = models.TextField()
+    question_text_ar = models.TextField(blank=True)
+
+    # Options stored as JSON array: [{"text": "...", "text_ar": "...", "is_correct": bool}]
+    options = models.JSONField(default=list)
+
+    # Explanation shown after answering
+    explanation = models.TextField(blank=True)
+    explanation_ar = models.TextField(blank=True)
+
+    # Metadata
+    topic = models.CharField(max_length=200, blank=True, help_text="Topic/concept being tested")
+    points = models.PositiveIntegerField(default=1)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order']
+        verbose_name = "Assessment Question"
+        verbose_name_plural = "Assessment Questions"
+
+    def __str__(self):
+        return f"Q{self.order}: {self.question_text[:80]}"
+
+
+class AssessmentAttempt(models.Model):
+    STATUS_CHOICES = [
+        ('in_progress', 'In Progress'),
+        ('submitted', 'Submitted'),
+        ('passed', 'Passed'),
+        ('failed', 'Failed'),
+        ('expired', 'Expired'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='assessment_attempts')
+    assessment = models.ForeignKey(CourseAssessment, on_delete=models.CASCADE, related_name='attempts')
+
+    # Attempt data
+    attempt_number = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='in_progress')
+
+    # Questions presented in this attempt (ordered list of question IDs)
+    questions_presented = models.JSONField(default=list, help_text="Ordered list of question IDs for this attempt")
+
+    # Answers: {question_id: selected_option_index_or_list}
+    answers = models.JSONField(default=dict, blank=True)
+
+    # Results
+    score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    passed = models.BooleanField(null=True, blank=True)
+    total_questions = models.PositiveIntegerField(default=0)
+    correct_answers = models.PositiveIntegerField(default=0)
+
+    # Timing
+    started_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    time_spent_seconds = models.PositiveIntegerField(default=0)
+
+    # AI Feedback
+    feedback = models.TextField(blank=True, help_text="AI-generated feedback on performance")
+    feedback_ar = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-started_at']
+        unique_together = [['user', 'assessment', 'attempt_number']]
+        verbose_name = "Assessment Attempt"
+        verbose_name_plural = "Assessment Attempts"
+
+    def __str__(self):
+        return f"{self.user.email} - Attempt {self.attempt_number} ({self.status})"

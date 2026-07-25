@@ -19,6 +19,9 @@ from .models import (
     CertificateTemplate,
     CourseRequest,
     CourseBundle,
+    CourseAssessment,
+    AssessmentQuestion,
+    AssessmentAttempt,
 )
 
 
@@ -1127,3 +1130,37 @@ class ExcelImportView:
             form = ExcelImportForm()
         
         return render(request, 'admin/excel_import.html', {'form': form})
+
+
+# ============================================================================
+# ASSESSMENT ADMIN
+# ============================================================================
+
+
+class AssessmentQuestionInline(TabularInline):
+    model = AssessmentQuestion
+    extra = 0
+    fields = ('order', 'question_type', 'difficulty', 'question_text', 'points', 'is_active')
+    readonly_fields = ('question_type', 'difficulty')
+    ordering = ('order',)
+
+
+@admin.register(CourseAssessment)
+class CourseAssessmentAdmin(ModelAdmin):
+    list_display = ('course', 'passing_score', 'max_attempts', 'question_count', 'is_active', 'generated_at')
+    list_filter = ('is_active',)
+    search_fields = ('course__title',)
+    inlines = [AssessmentQuestionInline]
+    fieldsets = (
+        (None, {'fields': ('course', 'title', 'title_ar', 'description', 'description_ar')}),
+        ('Settings', {'fields': ('passing_score', 'max_attempts', 'time_limit_minutes', 'question_count', 'shuffle_questions', 'shuffle_options', 'show_correct_answers')}),
+        ('Status', {'fields': ('is_active', 'generated_at')}),
+    )
+
+
+@admin.register(AssessmentAttempt)
+class AssessmentAttemptAdmin(ModelAdmin):
+    list_display = ('user', 'assessment', 'attempt_number', 'status', 'score', 'passed', 'started_at')
+    list_filter = ('status', 'passed')
+    search_fields = ('user__email', 'assessment__course__title')
+    readonly_fields = ('user', 'assessment', 'attempt_number', 'answers', 'questions_presented', 'score', 'correct_answers', 'started_at', 'submitted_at')

@@ -29,6 +29,13 @@ from .views_ai_generator import (
     AIBulkGenerateCoursesView,
 )
 from .views_pricing import CoursePricingViewSet, BundlePricingViewSet, BulkPricingUpdateView
+from .views_assessment import (
+    AssessmentDetailView,
+    AssessmentStartView,
+    AssessmentSubmitView,
+    AssessmentResultsView,
+    AssessmentGenerateView,
+)
 
 router = DefaultRouter()
 router.register(r"courses", CourseViewSet, basename="course")
@@ -77,4 +84,13 @@ urlpatterns += [
     path("pricing/courses/", CoursePricingViewSet.as_view({'get': 'list'}), name="course-pricing-list"),
     path("pricing/bundles/", BundlePricingViewSet.as_view({'get': 'list'}), name="bundle-pricing-list"),
     path("pricing/bulk-update/", BulkPricingUpdateView.as_view(), name="bulk-pricing-update"),
+]
+
+# Assessment endpoints
+urlpatterns += [
+    path("courses/<slug:slug>/assessment/", AssessmentDetailView.as_view(), name="assessment-detail"),
+    path("courses/<slug:slug>/assessment/start/", AssessmentStartView.as_view(), name="assessment-start"),
+    path("courses/<slug:slug>/assessment/submit/", AssessmentSubmitView.as_view(), name="assessment-submit"),
+    path("courses/<slug:slug>/assessment/results/", AssessmentResultsView.as_view(), name="assessment-results"),
+    path("courses/<slug:slug>/assessment/generate/", AssessmentGenerateView.as_view(), name="assessment-generate"),
 ]

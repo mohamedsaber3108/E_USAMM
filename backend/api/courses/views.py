@@ -376,6 +376,11 @@ class CardActionView(generics.GenericAPIView):
         # === COURSE COMPLETION & CERTIFICATE INTEGRATION ===
         certificate_generated = None
         course_completed = enrollment.status == "completed"
+        assessment_required = (
+            not course_completed
+            and float(enrollment.progress_percentage) >= 100
+            and getattr(enrollment.course, 'require_assessment', False)
+        )
 
         if course_completed:
             # Award completion XP bonus
@@ -452,6 +457,7 @@ class CardActionView(generics.GenericAPIView):
                 },
                 # Course completion data
                 "course_completed": course_completed,
+                "assessment_required": assessment_required,
                 "certificate": (
                     {
                         "generated": certificate_generated is not None,

@@ -39,6 +39,7 @@ export default function CoursePlayer() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
+  const [assessmentRequired, setAssessmentRequired] = useState(false);
 
   const { data, isPending, error } = useQuery({
     queryKey: ['course-content', slug],
@@ -72,31 +73,21 @@ export default function CoursePlayer() {
       const fetchCertificate = async () => {
         if (cancelled) return;
         try {
-          console.log('[Certificate] Fetching certificates for course ID:', content?.id);
           const response = await certificatesApi.fetchAll();
-          console.log('[Certificate] API response:', response);
           const data = response.data as any;
           const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
-          console.log('[Certificate] Parsed certificates:', certs);
-          console.log('[Certificate] Looking for course ID:', content?.id);
 
           const courseCert = certs.find((cert: Certificate) => {
-            console.log('[Certificate] Checking cert:', cert.certificate_id, 'course ID:', cert.course?.id, 'vs', content?.id);
             return Number(cert.course?.id) === Number(content?.id);
           });
 
           if (courseCert && !cancelled) {
-            console.log('[Certificate] Found matching certificate:', courseCert);
             setCertificate(courseCert);
           } else if (retries < 5 && !cancelled) {
-            console.log(`[Certificate] No match found, retry ${retries + 1}/5 in 2s`);
             retries++;
             setTimeout(fetchCertificate, 2000);
-          } else {
-            console.error('[Certificate] Failed to find certificate after all retries');
           }
-        } catch (error) {
-          console.error('[Certificate] Fetch error:', error);
+        } catch {
           if (retries < 3 && !cancelled) {
             retries++;
             setTimeout(fetchCertificate, 3000);
@@ -184,44 +175,31 @@ export default function CoursePlayer() {
           }
 
           // Handle course completion with certificate
-          console.log('[Completion] Response data:', res.data);
           if (res.data.course_completed && res.data.certificate?.generated) {
-            console.log('[Completion] Course completed with certificate!', res.data.certificate);
             setShowConfetti(true);
             setShowCompletionModal(true);
             setTimeout(() => setShowConfetti(false), 8000);
             if (content?.title) {
               triggerCourseCompleted(content.title);
             }
-            // Fetch the full certificate data
             const fetchCert = async () => {
               try {
-                console.log('[Completion] Fetching full certificate data...');
                 const response = await certificatesApi.fetchAll();
                 const data = response.data as any;
                 const certs: Certificate[] = Array.isArray(data) ? data : data.results ?? [];
-                console.log('[Completion] All certificates:', certs);
-                const courseCert = certs.find((c: Certificate) => {
-                  console.log('[Completion] Checking:', c.certificate_id, 'vs', res.data.certificate.certificate_id, 'or course', c.course?.id, 'vs', content?.id);
-                  return c.certificate_id === res.data.certificate.certificate_id ||
-                    Number(c.course?.id) === Number(content?.id);
-                });
-                if (courseCert) {
-                  console.log('[Completion] Found certificate!', courseCert);
-                  setCertificate(courseCert);
-                } else {
-                  console.error('[Completion] No matching certificate found!');
-                }
-              } catch (err) {
-                console.error('[Completion] Certificate fetch failed:', err);
+                const courseCert = certs.find((c: Certificate) =>
+                  c.certificate_id === res.data.certificate.certificate_id ||
+                  Number(c.course?.id) === Number(content?.id)
+                );
+                if (courseCert) setCertificate(courseCert);
+              } catch {
+                // Certificate fetch failed silently
               }
             };
             fetchCert();
-          } else {
-            console.log('[Completion] No certificate in response or not completed:', {
-              completed: res.data.course_completed,
-              certificate: res.data.certificate
-            });
+          } else if (res.data.assessment_required) {
+            setAssessmentRequired(true);
+            setShowCompletionModal(true);
           }
         }
       }
@@ -351,75 +329,97 @@ export default function CoursePlayer() {
               {t('player.completion.congrats')} {content?.total_cards} {t('player.completion.cardsAndEarned')} {enrollment.points_earned} {t('player.completion.pointsExclaim')}
             </p>
 
-            {/* Certificate preview */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mb-6 p-6 bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded-xl border-2 border-amber-200 dark:border-amber-800"
-            >
-              <div className="text-4xl mb-3">🎓</div>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
-                {isAr ? 'شهادة إتمام' : 'Certificate of Completion'}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
-                {content?.title}
-              </p>
-              {certificate ? (
-                <div className="flex gap-2 justify-center">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => window.open(certificate.pdf_file, '_blank')}
-                    className="gap-1"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                    {isAr ? 'عرض' : 'View'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      const link = document.createElement('a');
-                      link.href = certificate.pdf_file;
-                      link.download = `certificate-${content?.slug}.pdf`;
-                      link.click();
-                      toast.success(isAr ? 'جاري التحميل...' : 'Downloading...');
-                    }}
-                    className="gap-1"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    {isAr ? 'تحميل' : 'Download'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      navigator.clipboard.writeText(certificate.share_url);
-                      toast.success(isAr ? 'تم نسخ الرابط!' : 'Link copied!');
-                    }}
-                    className="gap-1"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                    </svg>
-                    {isAr ? 'مشاركة' : 'Share'}
-                  </Button>
-                </div>
-              ) : (
-                <div className="text-center py-2">
-                  <div className="inline-flex items-center gap-2 text-sm text-gray-500">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-teal-700"></div>
-                    {isAr ? 'جاري إنشاء الشهادة...' : 'Generating certificate...'}
-                  </div>
-                </div>
-              )}
-            </motion.div>
+            {assessmentRequired ? (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mb-6 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border-2 border-blue-200 dark:border-blue-800"
+              >
+                <div className="text-4xl mb-3">📝</div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+                  {isAr ? 'الاختبار النهائي مطلوب' : 'Final Assessment Required'}
+                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
+                  {isAr ? 'أكمل الاختبار النهائي للحصول على الشهادة' : 'Pass the final assessment to earn your certificate'}
+                </p>
+                <Button onClick={() => { setShowCompletionModal(false); navigate(`/course/${slug}/assessment`); }}>
+                  {isAr ? 'ابدأ الاختبار' : 'Take Assessment'}
+                </Button>
+              </motion.div>
+            ) : (
+              <>
+                {/* Certificate preview */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="mb-6 p-6 bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded-xl border-2 border-amber-200 dark:border-amber-800"
+                >
+                  <div className="text-4xl mb-3">🎓</div>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+                    {isAr ? 'شهادة إتمام' : 'Certificate of Completion'}
+                  </p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
+                    {content?.title}
+                  </p>
+                  {certificate ? (
+                    <div className="flex gap-2 justify-center">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => window.open(certificate.pdf_file, '_blank')}
+                        className="gap-1"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        {isAr ? 'عرض' : 'View'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const link = document.createElement('a');
+                          link.href = certificate.pdf_file;
+                          link.download = `certificate-${content?.slug}.pdf`;
+                          link.click();
+                          toast.success(isAr ? 'جاري التحميل...' : 'Downloading...');
+                        }}
+                        className="gap-1"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        {isAr ? 'تحميل' : 'Download'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          navigator.clipboard.writeText(certificate.share_url);
+                          toast.success(isAr ? 'تم نسخ الرابط!' : 'Link copied!');
+                        }}
+                        className="gap-1"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                        {isAr ? 'مشاركة' : 'Share'}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center py-2">
+                      <div className="inline-flex items-center gap-2 text-sm text-gray-500">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-teal-700"></div>
+                        {isAr ? 'جاري إنشاء الشهادة...' : 'Generating certificate...'}
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              </>
+            )}
 
             {/* Action buttons */}
             <div className="flex gap-3 justify-center">

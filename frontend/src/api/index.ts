@@ -144,6 +144,7 @@ export interface CardActionResponse {
   points_awarded?: number;
   progress: ProgressStats;
   course_completed?: boolean;
+  assessment_required?: boolean;
   certificate?: {
     generated: boolean;
     certificate_id: string | null;
