@@ -14,6 +14,7 @@ Engines:
 - NotificationEngine: Event-driven notification dispatch
 - AnalyticsEngine: Automatic activity tracking
 - PermissionsEngine: Centralized role-based access control
+- CertificateEngine: Unified certificate generation, verification, and revocation
 """
 
 from .event_bus import EventBus, event_handler

@@ -1,0 +1,253 @@
+{
+  "source": "seed_courses_batch9.py",
+  "course": {
+    "title": "Brand Identity Design",
+    "slug": "brand-identity-design",
+    "subtitle": "Build a Brand That Looks Professional and Feels Unforgettable",
+    "description": "A brand is not a logo — it's a feeling. This course teaches you the principles behind building a cohesive visual identity: logo design thinking, color psychology, typography pairing, and how to create a brand guide that keeps every touchpoint consistent. Whether you're designing for a client or yourself, you'll think and work like a brand designer.",
+    "category_slug": "ui-ux-design",
+    "difficulty": "beginner",
+    "pricing_type": "one_time",
+    "price": "54.00",
+    "duration_hours": 7,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Understand the difference between a logo and a brand identity",
+      "Apply color psychology to trigger specific emotional responses",
+      "Pair fonts that create personality and hierarchy",
+      "Build a simple but complete brand style guide",
+      "Design a logo concept using a structured process"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: course title\n\nEnglish: Brand Identity Design\n\nArabic: تصميم هوية العلامة التجارية",
+    "subtitle_ar": "Context: عنوان فرعي\n\nEnglish: Build a Brand That Looks Professional and Feels Unforgettable\n\nArabic: بنِ علامةً تجاريةً تبدو احترافيةً وتُلهم الذكرى",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: العلامة التجارية ليست شعارًا — إنها شعور. يعلمك هذا المقرر المبادئ الكامنة وراء بناء هوية بصرية متماسكة: التفكير في تصميم الشعار، علم نفس الألوان، إقران الخطوط، وكيفية إنشاء دليل العلامة التجارية الذي يحافظ على اتساق كل نقطة تلامس. سواء كنت تقوم بالتصميم لعميل أو لنفسك، ستفكر وتعمل كمصمم علامة تجارية.\n\nالعربية: العلامة التجارية ليست شعارًا — إنها شعور. يعلمك هذا المقرر المبادئ الكامنة وراء بناء هوية بصرية متماسكة: التفكير في تصميم الشعار، علم نفس الألوان، إقران الخطوط، وكيفية إنشاء دليل العلامة التجارية الذي يحافظ على اتساق كل نقطة تلامس. سواء كنت تقوم بالتصميم لعميل أو لنفسك، ستفكر وتعمل كمصمم علامة تجارية.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة نتائج التعلم",
+      "فهم الفرق بين الشعار وهوية العلامة التجارية",
+      "تطبيق علم نفس الألوان لإثارة استجابات عاطفية محددة",
+      "إقران الخطوط التي تخلق شخصية وتسلسل هرمي",
+      "بناء دليل نمط علامة تجارية بسيط ولكن كامل"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Logo vs Brand Identity — The Crucial Difference",
+      "content": "A logo is one piece of a brand. A brand identity is the full system: logo, colors, typography, imagery, voice, and the feeling all of it creates together.",
+      "details": {
+        "explanation": "Brand identity = the visual and emotional language of a company.\n\nIt includes:\n• Logo (the mark)\n• Color palette (primary, secondary, neutral)\n• Typography (headline font, body font)\n• Imagery style (photo style, illustration style)\n• Tone of voice (how the brand speaks)\n• Spacing and layout rules\n\nWhen all of these are consistent, a brand becomes recognizable instantly — even without showing the logo.",
+        "example": "Cover the Apple logo on any Apple ad. You still know it's Apple — the clean white space, the product photography, the minimal typography. That's brand identity doing its job.\n\nCompare to a small business with a beautiful logo but Comic Sans on their invoice, a cluttered website, and a neon green email newsletter. The logo can't save that.",
+        "whyItMatters": "Consistent brand presentation increases revenue by 23% (Lucidpress). People buy from brands they recognize and trust. A coherent identity builds both — a great logo alone builds neither."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: الشعار مقابل هوية العلامة التجارية — الفرق الحاسم\n\nالعربية: الشعار مقابل هوية العلامة التجارية — الفرق الحاسم",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: الشعار هو جزء واحد من العلامة التجارية. هوية العلامة التجارية هي النظام الكامل: الشعار، الألوان، الطباعة، الصور، الصوت، والشعور الذي يخلقه كل ذلك معًا.\n\nالعربية: الشعار هو جزء واحد من العلامة التجارية. هوية العلامة التجارية هي النظام الكامل: الشعار، الألوان، الطباعة، الصور، الصوت، والشعور الذي يخلقه كل ذلك معًا.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالهوية التجارية = اللغة البصرية والعاطفية للشركة.\n\nتتضمن:\n• الشعار (العلامة)\n• لوحة الألوان (الأساسية، الثانوية، المحايدة)\n• الطباعة (خط العنوان، خط الجسم)\n• أسلوب التصوير (أسلوب الصورة، أسلوب الرسوم التوضيحية)\n• نبرة الصوت (كيف يتحدث العلامة التجارية)\n• قواعد التباعد والتخطيط\n\nعندما تكون كل هذه العناصر متسقة، تصبح العلامة التجارية قابلة للتعرف عليها فوراً — حتى بدون عرض الشعار.\n\n---\n\nNote: Technical terms such as \"API\", \"REST\", \"Python\", etc., are preserved as they are, since they are not mentioned in the provided context. If they were to be included, they would also remain unchanged.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: تغطية شعار Apple على أي إعلان من Apple. لا تزال تعرف أنه Apple — الفراغ الأبيض النظيف، تصوير المنتج، الطباعة البسيطة. هذا هو هوية العلامة التجارية تؤدي عملها.\n\nقارن بأعمال تجارية صغيرة ذات شعار جميل ولكن تستخدم Comic Sans في فواتيرهم، وموقع إلكتروني مكتظ، ورسالة إخبارية بالبريد الإلكتروني باللون الأخضر النيون. لا يمكن للشعار إنقاذ ذلك.\n\nالعربية: تغطية شعار Apple على أي إعلان من Apple. لا تزال تعرف أنه Apple — الفراغ الأبيض النظيف، تصوير المنتج، الطباعة البسيطة. هذا هو هوية العلامة التجارية تؤدي عملها.\n\nقارن بأعمال تجارية صغيرة ذات شعار جميل ولكن تستخدم Comic Sans في فواتيرهم، وموقع إلكتروني مكتظ، ورسالة إخبارية بالبريد الإلكتروني باللون الأخضر النيون. لا يمكن للشعار إنقاذ ذلك.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Consistent brand presentation increases revenue by 23% (Lucidpress). People buy from brands they recognize and trust. A coherent identity builds both — a great logo alone builds neither.\n\nArabic: يزيد العرض الموحد للعلامة التجارية من الإيرادات بنسبة 23% (وفقًا لشركة Lucidpress). يشتري الناس من العلامات التجارية التي يتعرفون عليها ويثقون بها. تبني الهوية المتماسكة كلا الأمرين — فالشعار الرائع وحده لا يبني شيئًا."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "Color Psychology in Branding",
+      "content": "Color is the fastest emotional trigger in design. Before a customer reads a single word, color has already told them how to feel about your brand.",
+      "details": {
+        "explanation": "Color associations (Western context):\n• Red: energy, urgency, passion — Coca-Cola, Netflix, YouTube\n• Blue: trust, calm, professionalism — Facebook, PayPal, IBM\n• Green: growth, health, nature — Whole Foods, Spotify, John Deere\n• Yellow: optimism, warmth, caution — McDonald's, IKEA, Snapchat\n• Black: luxury, sophistication, power — Chanel, Apple, Nike\n• Purple: creativity, royalty, wisdom — Cadbury, Hallmark, Twitch\n\nRule: choose colors that match what you want customers to FEEL, not what you personally like.",
+        "example": "Why does every hospital use blue and green? Blue = calm and trust (reduces anxiety). Green = healing and nature.\n\nWhy does every fast food chain use red and yellow? Red triggers hunger and urgency. Yellow triggers happiness and impulse. This is not a coincidence — it's decades of research.",
+        "whyItMatters": "93% of purchasing decisions are influenced by visual appearance. Color alone accounts for 85% of the reason people buy a product. Wrong color = right product, wrong feeling = lost sale."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "Context: عنوان المعرفة\n\nالإنجليزية: علم نفس اللون في العلامات التجارية\n\nالعربية: علم نفس اللون في العلامات التجارية",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: اللون هو أسرع محفز عاطفي في التصميم. قبل أن يقرأ العميل كلمة واحدة، يكون اللون قد أخبرهم بالفعل كيف يشعرون تجاه علامتك التجارية.\n\nالعربية: اللون هو أسرع محفز عاطفي في التصميم. قبل أن يقرأ العميل كلمة واحدة، يكون اللون قد أخبرهم بالفعل كيف يشعرون تجاه علامتك التجارية.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالارتباطات اللونية (السياق الغربي):\n• الأحمر: الطاقة، الإلحاح، الشغف — كوكا كولا، نتفليكس، يوتيوب\n• الأزرق: الثقة، الهدوء، الاحتراف — فيسبوك، باي بال، آي بي إم\n• الأخضر: النمو، الصحة، الطبيعة — وول فودز، سبوتيفاي، جون ديري\n• الأصفر: التفاؤل، الدفء، الحذر — ماكدونالدز، أيكيا، سناب شات\n• الأسود: الفخامة، الرقي، القوة — شانيل، أبل، نايك\n• البنفسجي: الإبداع، الملكية، الحكمة — كادبري، هولمارك، تيتش\n\nالقاعدة: اختر الألوان التي تتناسب مع ما تريد أن يشعر به العملاء، وليس ما تفضله أنت شخصيًا.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: لماذا يستخدم كل مستشفى اللونين الأزرق والأخضر؟ الأزرق = الهدوء والثقة (يقلل من القلق). الأخضر = الشفاء والطبيعة.\n\nلماذا تستخدم كل سلسلة للوجبات السريعة اللونين الأحمر والأصفر؟ الأحمر يثير الشهية والإلحاح. الأصفر يثير السعادة والاندفاع. هذا ليس صدفة — بل هو نتاج عقود من البحث.\n\nالعربية:\nلماذا يستخدم كل مستشفى اللونين الأزرق والأخضر؟ الأزرق = الهدوء والثقة (يقلل من القلق). الأخضر = الشفاء والطبيعة.\n\nلماذا تستخدم كل سلسلة للوجبات السريعة اللونين الأحمر والأصفر؟ الأحمر يثير الشهية والإلحاح. الأصفر يثير السعادة والاندفاع. هذا ليس صدفة — بل هو نتاج عقود من البحث.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: يتأثر 93% من قرارات الشراء بالمظهر البصري. يمثل اللون وحده 85% من السبب الذي يجعل الناس يشترون منتجًا معينًا. اللون الخاطئ = المنتج الصحيح، الشعور الخاطئ = فقدان عملية بيع.\n\nالعربية: يتأثر 93% من قرارات الشراء بالمظهر البصري. يمثل اللون وحده 85% من السبب الذي يجعل الناس يشترون منتجًا معينًا. اللون الخاطئ = المنتج الصحيح، الشعور الخاطئ = فقدان عملية بيع."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Typography — Fonts Have Personality",
+      "content": "Every font makes a statement before a word is read. Serif fonts feel traditional. Sans-serifs feel modern. Scripts feel personal. Choosing wrong undermines your entire message.",
+      "details": {
+        "explanation": "Font categories and their personalities:\n\nSerif (Times New Roman, Georgia, Playfair Display):\n→ Traditional, trustworthy, editorial. Banks, law firms, luxury brands.\n\nSans-serif (Helvetica, Inter, Poppins):\n→ Modern, clean, tech-forward. Startups, apps, SaaS.\n\nScript (Pacifico, Dancing Script):\n→ Personal, creative, handcrafted. Bakeries, wedding brands, lifestyle.\n\nDisplay/Decorative:\n→ Strong personality, limited use. Headlines only — never body text.\n\nThe golden rule: use 2 fonts max. One for headlines, one for body.",
+        "example": "Good pairing: Playfair Display (headline) + Inter (body)\n→ Elegant headline authority + clean readable body\n\nBad pairing: Comic Sans + Papyrus\n→ Both are display fonts, both are overused, both clash\n\nRule of thumb: pair a serif with a sans-serif. Contrast in style, harmony in weight.",
+        "whyItMatters": "Font choice affects perceived trustworthiness, professionalism, and even purchase intent. A study found that changing a font on a website increased donation rates by 18% — same words, different typeface."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: الطباعة — الخطوط لها شخصية\n\nالعربية: الطباعة — الخطوط لها شخصية",
+      "content_ar": "السياق: محتوى المعرفة\n\nإن كل خط يُصدر بيانًا قبل قراءة الكلمة. الخطوط المزخرفة تبدو تقليدية. الخطوط العارية تبدو حديثة. الخطوط المخطوطة تبدو شخصية. اختيار الخط الخاطئ يقوض رسالتك بأكملها.\n\n---\n\nفي عالم البرمجة والتصميم، تلعب الخطوط دورًا حاسمًا في توصيل الرسالة بشكل فعال. تمنح الخطوط المزخرفة (Serif) إحساسًا بالتقليدية والثقة، مما يجعلها مناسبة للمستندات الرسمية والكتب. من ناحية أخرى، تقدم الخطوط العارية (Sans-serif) مظهرًا عصريًا وبسيطًا، وهي مثالية للتطبيقات الرقمية ومواقع الويب. الخطوط المخطوطة (Scripts) تضيف لمسة شخصية وإبداعية، مما يجعلها مثالية للشعارات والدعوات.\n\nعند اختيار الخط المناسب، يجب مراعاة السياق واستخدام اللغة التقنية المناسبة. على سبيل المثال، في تطوير التطبيقات باستخدام لغة Python، قد يكون من المفيد استخدام خطوط سهلة القراءة لضمان وضوح التعليمات البرمجية. في تصميم واجهات برمجة التطبيقات (API) وخدمات REST، تكون الواجهة سهلة الاستخدام ومفهومة هي الأهم، لذا فإن اختيار الخط المناسب يمكن أن يسهل عملية الفهم والتطوير.\n\nفي الختام، اختيار الخط الخاطئ يمكن أن يقوض جودة الرسالة ويؤثر على فهم المستخدمين، لذا يجب اختيار الخطوط بعناية وفقًا للغرض والجمهور المستهدف.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nفئات الخطوط وشخصياتها:\n\nالخطوط ذات الأذرع (Times New Roman, Georgia, Playfair Display):\n→ تقليدية، موثوقة، تحريرية. البنوك، مكاتب المحاماة، العلامات التجارية الفاخرة.\n\nالخطوط بدون أذرعات (Helvetica, Inter, Poppins):\n→ حديثة، نظيفة، متجهة نحو التقنية. الشركات الناشئة، التطبيقات، البرمجيات كخدمة (SaaS).\n\nالخطوط المخطوطة (Pacifico, Dancing Script):\n→ شخصية، إبداعية، مصنوعة يدويًا. المخابز، علامات الزفاف، أسلوب الحياة.\n\nالخطوط العرضية/الزخرفية:\n→ شخصية قوية، استخدام محدود. العناوين فقط — لا تستخدم أبدًا في النص الرئيسي.\n\nالقاعدة الذهبية: استخدم خطين كحد أقصى. واحد للعناوين، واحد للنص الرئيسي.",
+        "example": "Context: مثال على المعرفة\n\nالاقتران الجيد: Playfair Display (العنوان) + Inter (النص)\n→ سلطة عنوان أنيقة + نص مقروء بسيط\n\nالاقتران السيئ: Comic Sans + Papyrus\n→ كلاهما خطان للعرض، وكلاهما مستخدم بشكل مفرط، وكلاهما يتعارضان\n\nقاعدة عامة: اقرّن خطًا مسطّحًا بخط مدور. تباين في الأسلوب، وتناغم في الوزن.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تؤثر اختيار الخط على مستوى الثقة المتصورة، والاحترافية، وحتى نية الشراء. وجدت دراسة أن تغيير الخط على موقع ويب أدى إلى زيادة معدلات التبرع بنسبة 18% — نفس الكلمات، نوع خط مختلف.\n\nالعربية: اختيار الخط يؤثر على مستوى الثقة المتصورة، والاحترافية، وحتى نية الشراء. وجدت دراسة أن تغيير الخط على موقع ويب أدى إلى زيادة معدلات التبرع بنسبة 18% — نفس الكلمات، نوع خط مختلف."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Build a 3-Color Brand Palette",
+      "content": "Pick a real or imagined brand. Define its 3-color palette: one primary, one secondary, one neutral. For each color, write the emotion it's meant to trigger and why it fits the brand.",
+      "details": {
+        "timeLimit": "20 minutes",
+        "expectedOutput": "Brand name + one-sentence description.\n3 colors with hex codes (use coolors.co to explore).\nFor each: the emotion it triggers and why it fits this brand.\nBonus: name one competitor and explain how your palette differentiates from theirs.",
+        "instructorTip": "Use coolors.co to generate and lock colors. Start with your primary color (the brand's dominant emotion). Then find a secondary that complements (not clashes). Your neutral should be a near-white or near-black — it's for backgrounds and text, not attention."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Build a 3-Color Brand Palette\n\nArabic: إنشاء لوحة ألوان العلامة التجارية المكونة من 3 ألوان",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر علامة تجارية حقيقية أو خيالية. حدد لوحة الألوان المكونة من 3 ألوان: لون أساسي واحد، لون ثانوي واحد، لون محايد واحد. لكل لون، اكتب العاطفة التي من المفترض أن يثيرها ولماذا يتناسب مع العلامة التجارية.\n\nالعربية: اختر علامة تجارية حقيقية أو خيالية. حدد لوحة الألوان المكونة من 3 ألوان: لون أساسي واحد، لون ثانوي واحد، لون محايد واحد. لكل لون، اكتب العاطفة التي من المفترض أن يثيرها ولماذا يتناسب مع العلامة التجارية.\n\n- للون الأساسي، اكتب العاطفة التي يهدف إلى تحفيزها ولماذا يتناسب مع العلامة التجارية.\n- للون الثانوي، اكتب العاطفة التي يهدف إلى تحفيزها ولماذا يتناسب مع العلامة التجارية.\n- للون المحايد، اكتب العاطفة التي يهدف إلى تحفيزها ولماذا يتناسب مع العلامة التجارية.\n\nفيما يلي مثال لتطبيق هذه الفكرة على علامة تجارية افتراضية:\n\n- العلامة التجارية: \"EcoTech\"\n- اللوحة اللونية:\n  - اللون الأساسي: أخضر نابض بالحياة (يرمز إلى الاستدامة والطبيعة)\n  - اللون الثانوي: أزرق سماوي (يرمز إلى الثقة والابتكار)\n  - اللون المحايد: رمادي فاتح (يرمز إلى التوازن والحداثة)\n\n- للون الأساسي (الأخضر): يهدف إلى تحفيز مشاعر الثقة بالطبيعة والاستدامة، حيث يتناسب مع شعار العلامة التجارية \"EcoTech\" الذي يركز على التقنيات الصديقة للبيئة.\n- للون الثانوي (الأزرق): يهدف إلى تحفيز مشاعر الثقة والابتكار، حيث يتناسب مع طموحات العلامة التجارية في الابتكار التكنولوجي.\n- للون المحايد (الرمادي): يهدف إلى تحفيز مشاعر التوازن والحداثة، حيث يتناسب مع هوية العلامة التجارية العصرية والمتطورة.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت حد العمل\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
+        "expectedOutput": "السياق: النتيجة المتوقعة\n\nالإنجليزية: اسم العلامة التجارية + وصف جملة واحدة.\n3 ألوان مع أكواد سداسية عشرية (استخدم coolors.co للاستكشاف).\nبالنسبة لكل لون: المشاعر التي يثيرها ولماذا يتناسب مع هذه العلامة التجارية.\nمكافأة: قم بتسمية منافس واحد ووضح كيف يختلف مجموعتك اللونية عن مجموعتهم.\n\nالعربيّة: الاسم التجاري + وصف جملة واحدة.\n3 ألوان مع أكواد سداسية عشرية (استخدم coolors.co للاستكشاف).\nبالنسبة لكل لون: المشاعر التي يثيرها ولماذا يتناسب مع هذه العلامة التجارية.\nمكافأة: قم بتسمية منافس واحد ووضح كيف يختلف مجموعتك اللونية عن مجموعتهم.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: استخدم coolors.co لتوليد الألوان وقفلها. ابدأ باللون الأساسي (العاطفة المهيمنة للعلامة التجارية). ثم ابحث عن لون ثانوي يكمل (ولا يتعارض). يجب أن يكون لوني محايد قريب من الأبيض أو الأسود — هو للاستخدام في الخلفيات والنصوص، وليس لجذب الانتباه.\n\nالعربية: استخدم coolors.co لتوليد الألوان وقفلها. ابدأ باللون الأساسي (العاطفة المهيمنة للعلامة التجارية). ثم ابحث عن لون ثانوي يكمل (ولا يتعارض). يجب أن يكون لوني محايد قريب من الأبيض أو الأسود — هو للاستخدام في الخلفيات والنصوص، وليس لجذب الانتباه."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Color Psychology Quiz",
+      "content": "You're designing a brand for a cybersecurity company. Their key message is 'We keep your data safe and your business trusted.' Which color palette is most strategically appropriate?",
+      "details": {
+        "options": [
+          "Red and orange — to show urgency and energy",
+          "Yellow and green — to feel friendly and approachable",
+          "Deep blue and dark grey — to convey trust and professionalism",
+          "Purple and pink — to stand out and be creative"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Blue = trust and security (why IBM, PayPal, and most banks are blue). Dark grey = sophistication and seriousness. Together they communicate exactly what a cybersecurity brand needs: calm authority and reliability. Red would create anxiety. Yellow feels too casual. Purple is off-brand."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Color Psychology Quiz\n\nArabic: اختبار علم نفس الألوان",
+      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: أنت تصمم علامة تجارية لشركة أمن سيبراني. رسالتهم الرئيسية هي \"نحافظ على أمان بياناتك وثقة عملك.\" ما هي لوحة الألوان الأكثر ملاءمة من الناحية الإستراتيجية؟\n\nالعربية: أنت بصدد تصميم علامة تجارية لشركة أمن سيبراني. رسالتهم الرئيسية هي \"نحافظ على أمان بياناتك وثقة عملك.\" ما هي لوحة الألوان الأكثر ملاءمة من الناحية الإستراتيجية؟",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: الأحمر والبرتقالي — لإظهار الإلحاح والطاقة\n\nالعربية: الأحمر والبرتقالي — لإظهار الإلحاح والطاقة",
+          "السياق: خيار المسابقة\n\nالإنجليزية: الأصفر والأخضر — للشعور بالود والانفتاح\n\nالعربية: الأصفر والأخضر — للشعور بالود والانفتاح",
+          "السياق: خيار الاختبار\n\nالإنجليزية: أزرق عميق ورمادي غامق — للتعبير عن الثقة والاحترافية\n\nالعربية: أزرق عميق ورمادي غامق — للتعبير عن الثقة والاحترافية",
+          "Context: خيار المسابقة\n\nالإنجليزية: الأرجواني والوردي — للتميز والإبداع\n\nالعربية: الأرجواني والوردي — للتميز والإبداع"
+        ],
+        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: الأزرق = الثقة والأمن (لماذا تعتبر IBM وPayPal ومعظم البنوك باللون الأزرق). الرمادي الداكن = التطور والجدية. معًا يوصلان تمامًا ما يحتاجه العلامة التجارية للأمن السيبراني: السلطة الهادئة والموثوقية. الأحمر من شأنه أن يخلق قلقًا. الأصفر يبدو غير رسمي للغاية. الأرجواني لا يتناسب مع العلامة التجارية."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "The Brand Style Guide",
+      "content": "A brand style guide is the rulebook for your identity. It ensures that a designer in Cairo, a developer in Berlin, and a marketer in London all produce work that looks like it came from the same brand.",
+      "details": {
+        "explanation": "A minimal brand style guide includes:\n\n1. Logo usage: variations (full, icon, white, black), minimum size, clear space, don'ts\n2. Color palette: hex, RGB, CMYK values for each color + usage rules\n3. Typography: font names, sizes, weights for H1/H2/body/caption\n4. Imagery style: photo direction, illustration style, what to avoid\n5. Voice & tone: 3 adjectives that describe how the brand speaks\n\nFormat: PDF or Figma file. Share with everyone who creates brand content.",
+        "example": "Airbnb's brand guide is public. It defines:\n• Celadon (their signature color) with exact hex\n• Circular font for all communication\n• Photography style: real people, real homes, warm light\n• Voice: warm, personal, community-first\n\nEvery designer at Airbnb — and every agency they hire — follows the same guide. That's why Airbnb looks like Airbnb everywhere.",
+        "whyItMatters": "Without a style guide, every designer makes different decisions. The brand fragments. Trust erodes. Companies with strong style guides are valued 20% higher than those without consistent branding (Forbes)."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: The Brand Style Guide\n\nالعربية: دليل نمط العلامة التجارية",
+      "content_ar": "Context: دليل نمط العلامة التجارية\n\nالإنجليزية: دليل نمط العلامة التجارية هو كتاب القواعد لهويتك. يضمن أن يقوم مصمم في القاهرة، ومطور في برلين، ومسوق في لندن جميعهم بإنتاج أعمال تبدو وكأنها جاءت من نفس العلامة التجارية.\n\nالعربية: دليل نمط العلامة التجارية هو كتاب القواعد لهويتك. يضمن أن يقوم مصمم في القاهرة، ومطور في برلين، ومسوق في لندن جميعهم بإنتاج أعمال تبدو وكأنها جاءت من نفس العلامة التجارية.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: واجهة برمجة التطبيقات (API) هي مجموعة من البروتوكولات والأدوات التي تسمح لتطبيقات مختلفة بالتواصل مع بعضها البعض. واجهة برمجة التطبيقات من نوع REST (RESTful API) هي نوع من واجهات برمجة التطبيقات التي تعتمد على بروتوكول نقل النص الفائق (HTTP) لتنفيذ العمليات.\n\nالعربية: واجهة برمجة التطبيقات (API) هي مجموعة من البروتوكولات والأدوات التي تسمح لتطبيقات مختلفة بالتواصل مع بعضها البعض. واجهة برمجة التطبيقات من نوع REST (RESTful API) هي نوع من واجهات برمجة التطبيقات التي تعتمد على بروتوكول نقل النص الفائق (HTTP) لتنفيذ العمليات.\n\nالسياق: البرمجة\n\nالإنجليزية: بايثون (Python) هي لغة برمجة قوية وسهلة الاستخدام، شائعة الاستخدام في العديد من المجالات مثل تطوير الويب، والذكاء الاصطناعي، وتحليل البيانات.\n\nالعربية: بايثون (Python) هي لغة برمجة قوية وسهلة الاستخدام، شائعة الاستخدام في العديد من المجالات مثل تطوير الويب، والذكاء الاصطناعي، وتحليل البيانات.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nEnglish: A minimal brand style guide includes:\n\n1. Logo usage: variations (full, icon, white, black), minimum size, clear space, don'ts\n2. Color palette: hex, RGB, CMYK values for each color + usage rules\n3. Typography: font names, sizes, weights for H1/H2/body/caption\n4. Imagery style: photo direction, illustration style, what to avoid\n5. Voice & tone: 3 adjectives that describe how the brand speaks\n\nArabic: يشمل دليل نمط العلامة التجارية الأدنى:\n\n1. استخدام الشعار: الأشكال المختلفة (كاملة، أيقونة، بيضاء، سوداء)، الحد الأدنى للحجم، الفراغات الواضحة، ما يجب تجنبه\n2. لوحة الألوان: قيم hex، RGB، CMYK لكل لون + قواعد الاستخدام\n3. الطباعة: أسماء الخطوط، الأحجام، الأوزان لـ H1/H2/النص/العنوان الفرعي\n4. نمط الصور: اتجاه الصورة، نمط الرسوم التوضيحية، ما يجب تجنبه\n5. الصوت والنغمة: 3 صفات تصف كيف تتحدث العلامة التجارية\n\nالصيغة: ملف PDF أو Figma. شارك مع كل شخص يقوم بإنشاء محتوى العلامة التجارية.",
+        "example": "Context: مثال على المعرفة\n\nإن دليل العلامة التجارية لشركة Airbnb مفتوح للجميع. يحدد:\n• Celadon (لونهم المميز) مع رمز السداسي الدقيق\n• خط دائري لجميع الاتصالات\n• أسلوب التصوير: أشخاص حقيقيون، منازل حقيقية، إضاءة دافئة\n• الصوت: دافئ، شخصي، المجتمع أولاً\n\nكل مصمم في Airbnb - وكل وكالة يوظفونها - يتبعون نفس الدليل. لهذا السبب يبدو Airbnb مثل Airbnb في كل مكان.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Without a style guide, every designer makes different decisions. The brand fragments. Trust erodes. Companies with strong style guides are valued 20% higher than those without consistent branding (Forbes).\n\nArabic: بدون دليل الأسلوب، يتخذ كل مصمم قرارات مختلفة. تتفكك العلامة التجارية. يتآكل الثقة. يتم تقييم الشركات التي لديها أدلة أسلوب قوية بنسبة 20٪ أعلى من تلك التي لا تمتلك علامات تجارية متسقة (فوربس)."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "Typography Pairing Quiz",
+      "content": "You're designing a brand for a modern fintech startup. Which font pairing best fits the brand personality?",
+      "details": {
+        "options": [
+          "Comic Sans (headline) + Times New Roman (body)",
+          "Playfair Display (headline) + Playfair Display (body)",
+          "Inter (headline) + Inter (body) in different weights",
+          "Dancing Script (headline) + Courier New (body)"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Using one clean sans-serif (Inter) in different weights is a modern, professional approach — perfect for fintech. Bold Inter for headlines, Regular Inter for body creates hierarchy without clashing. Option A is a design crime. Option B lacks contrast. Option D is mismatched in personality."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Typography Pairing Quiz\n\nArabic: اختبار اقتران الخطوطTypography Pairing Quiz",
+      "content_ar": "Context: محتوى الاختبار\n\nEnglish: You're designing a brand for a modern fintech startup. Which font pairing best fits the brand personality?\n\nArabic: أنت تقوم بتصميم علامة تجارية لشركة ناشئة حديثة في مجال التكنولوجيا المالية. أي إقران للخطوط يناسب شخصية العلامة التجارية بشكل أفضل؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: Comic Sans (العنوان) + Times New Roman (النص الرئيسي)\n\nArabic: كومك سانز (العنوان) + تايمز نيو رومان (النص الرئيسي)",
+          "Context: خيار المسابقة\n\nEnglish: Playfair Display (عنوان) + Playfair Display (نص)\n\nArabic: بلايفير ديسبلاي (العنوان) + بلايفير ديسبلاي (النص)",
+          "العنوان: انترفي (العنوان الرئيسي) + انترفي (المحتوى) بأوزان مختلفة\n\nالنص: انترفي (العنوان الرئيسي) + انترفي (المحتوى) بأوزان مختلفة",
+          "Context: خيار الاختبار\n\nEnglish: Dancing Script (العنوان) + Courier New (النص الرئيسي)\n\nArabic: دانسينغز سكربت (العنوان) + كورير نيو (النص الرئيسي)"
+        ],
+        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: استخدام خط بسيط بدون زخرفة (Inter) بأوزان مختلفة هو أسلوب حديث ومحترف — مثالي لتكنولوجيا المالية. استخدام خط Inter عريض للعناوين وخط Inter العادي للنص الرئيسي يخلق تسلسلاً هرميًا دون تعارض. الخيار أ هو جريمة تصميمية. الخيار ب يفتقر إلى التباين. الخيار د غير متطابق في الشخصية."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "A Brand That Nailed It",
+      "content": "Name a brand whose visual identity you genuinely admire. What specific design decisions make it work — color, typography, logo, imagery? What emotion does it trigger in you and why?",
+      "details": {
+        "discussionGoal": "Brand analysis is how designers develop taste. Articulating WHY something works — not just that it looks good — is the skill that separates designers from people who just copy trends.",
+        "followUp": "Now the harder question: name a brand with a weak identity. What specifically is broken? What is the single most impactful change you'd make if you were redesigning it?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "العنوان: علامة تجارية ناجحّة\n\nالسياق: عنوان المناقشة\n\nإنجليزية: A Brand That Nailed It\n\nالعربية: علامة تجارية حققت النجاح",
+      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: اذكر علامة تجارية تعجبك حقًا من حيث هويتها البصرية. ما هي القرارات التصميمية المحددة التي تجعلها فعالة — اللون، الطباعة، الشعار، الصور؟ ما المشاعر التي تثيرها فيك ولماذا؟\n\nالعربية: اذكر علامة تجارية تعجبك حقًا من حيث هويتها البصرية. ما هي القرارات التصميمية المحددة التي تجعلها فعالة — اللون، الطباعة، الشعار، الصور؟ ما المشاعر التي تثيرها فيك ولماذا؟",
+      "details_ar": {
+        "discussionGoal": "السياق: تحليل العلامة التجارية هو الطريقة التي يطور بها المصممون الذوق. التعبير عن سبب نجاح شيء ما — وليس فقط أنه يبدو جيدًا — هو المهارة التي تميز المصممين عن الأشخاص الذين ينسجون فقط الاتجاهات.\n\nإن تحليل العلامة التجارية هو الطريقة التي يكتسب بها المصممون فهمًا عميقًا لما يجعل العلامة التجارية فريدة ومؤثرة. القدرة على توضيح سبب نجاح تصميم معين — وليس فقط جماله الظاهري — هي المهارة التي تميز المصممين المحترفين عن أولئك الذين يكتفون بتقليد الاتجاهات السائدة.\n\nيعتمد نجاح العلامة التجارية على فهم عميق لسبب ارتباط العملاء بالعلامة التجارية ولماذا يفضلون منتجاتها أو خدماتها. هذا الفهم العميق هو ما يمكن المصممين من تطوير تصاميم تتجاوز الجماليات السطحية وتلامس القيم والمشاعر العميقة للعملاء.\n\nإن مهارة المصممين في تحليل العلامة التجارية تتجاوز مجرد تقليد التصاميم الناجحة؛ بل تمتد إلى فهم الأسباب الكامنة وراء نجاح هذه التصاميم وتطبيق هذه المعرفة لتطوير تصاميم جديدة ومبتكرة تتناسب مع احتياجات السوق وتوقعات العملاء.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: الآن السؤال الأصعب: اذكر علامة تجارية ذات هوية ضعيفة. ما الذي بالتحديد معطوب؟ ما هو التغيير الأبرز الذي ستقوم به إذا كنت ستعيد تصميمها؟\n\nالعربية: الآن السؤال الأصعب: اذكر علامة تجارية ذات هوية ضعيفة. ما الذي تحديدًا معطوب؟ ما هو التغيير الأبرز الذي ستقوم به إذا كنت ستعيد تصميمها؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Create a Mini Brand Style Guide",
+      "content": "Using your 3-color palette from the earlier action card, build a one-page brand style guide for the same brand. Include: logo concept sketch, color palette with hex codes, font pairing, and 3 voice adjectives.",
+      "details": {
+        "timeLimit": "35 minutes",
+        "expectedOutput": "A one-page document (Figma, Canva, or even a well-structured Word doc) with:\n• Logo: a rough concept sketch or description (name + icon idea)\n• Colors: 3 swatches with hex codes and usage notes\n• Fonts: headline font + body font with example text\n• Voice: 3 adjectives (e.g., 'bold, approachable, expert')\n• One 'don't' rule (e.g., 'Never use the logo on a busy background')",
+        "instructorTip": "You don't need to be a logo designer for this exercise. Describe the logo concept in words or sketch it roughly. The point is the system — how all the elements work together. Use Google Fonts to pick real fonts. Canva has a free brand kit feature that structures this perfectly."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "العنوان: إنشاء دليل نمط علامة تجارية صغيرة\n\nالإنجليزية: Create a Mini Brand Style Guide\n\nالعربية: إنشاء دليل نمط علامة تجارية صغيرة",
+      "content_ar": "Context: محتوى الإجراء\n\nالإنجليزية: باستخدام لوحة الألوان المكونة من 3 ألوان من بطاقة الإجراء السابقة، قم ببناء دليل نمط العلامة التجارية لنفس العلامة التجارية على صفحة واحدة. يشمل: رسم تخطيطي لمفهوم الشعار، لوحة ألوان مع رموز الهكس، إقران الخطوط، و3 صفات للصوت.\n\nالعربية: باستخدام لوحة الألوان المكونة من 3 ألوان من بطاقة الإجراء السابقة، قم ببناء دليل نمط العلامة التجارية لنفس العلامة التجارية على صفحة واحدة. يشمل: رسم تخطيطي لمفهوم الشعار، لوحة ألوان مع رموز الهكس، إقران الخطوط، و3 صفات للصوت.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 35 دقيقة\n\nالعربية: 35 دقيقة",
+        "expectedOutput": "Context: action expectedOutput\n\nEnglish: A one-page document (Figma, Canva, or even a well-structured Word doc) with:\n• Logo: a rough concept sketch or description (name + icon idea)\n• Colors: 3 swatches with hex codes and usage notes\n• Fonts: headline font + body font with example text\n• Voice: 3 adjectives (e.g., 'bold, approachable, expert')\n• One 'don't' rule (e.g., 'Never use the logo on a busy background')\n\nArabic: مستند من صفحة واحدة (Figma، Canva، أو حتى مستند Word منظم جيدًا) يحتوي على:\n• الشعار: رسم تخطيطي تقريبي للمفهوم أو وصف (الاسم + فكرة الأيقونة)\n• الألوان: 3 عينات مع رموز الألوان السداسية وملاحظات الاستخدام\n• الخطوط: خط العناوين + خط النص مع نص مثال\n• الشخصية: 3 صفات (مثلاً: 'جريء، سهل الوصول، خبير')\n• قاعدة واحدة من 'ما يجب عدم فعله' (مثلاً: 'لا تستخدم الشعار على خلفية مزدحمة')",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: لست بحاجة إلى أن تكون مصمم شعارات لأداء هذا التمرين. قم بوصف مفهوم الشعار بالكلمات أو ارسمه بشكل تقريبي. الهدف هو النظام - كيف تعمل جميع العناصر معًا. استخدم Google Fonts لاختيار الخطوط الحقيقية. لدى Canva ميزة مجموعة علامات تجارية مجانية تنظم هذا بشكل مثالي.\n\nالعربية: السياق: action instructorTip\n\nالإنجليزية: لا تحتاج إلى أن تكون مصمم شعارات لهذا التمرين. قم بوصف مفهوم الشعار بالكلمات أو ارسمه بشكل تقريبي. الهدف هو النظام - كيف تعمل جميع العناصر معًا. استخدم Google Fonts لاختيار الخطوط الحقيقية. لدى Canva ميزة مجموعة علامات تجارية مجانية تنظم هذا بشكل مثالي."
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Brand Roast 🔥",
+      "content": "Play this card to trigger the most fun exercise in the course: post your brand style guide and invite the group to give it a brutal, honest critique. Harsh but constructive — no sugarcoating.",
+      "details": {
+        "usageRule": "Post your mini style guide from the action card. Write: 'Roast me.' Each responder must give: one genuine compliment, one genuine problem, and one specific fix. No vague feedback allowed.",
+        "learningEffect": "Design gets better through honest critique, not polite encouragement. The design industry calls this a 'crit' — it's how every design school trains professionals. Learning to give and receive direct feedback is as valuable as the design skill itself."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: Brand Roast 🔥\n\nArabic: تحميص العلامة التجارية 🔥",
+      "content_ar": "السياق: محتوى القوة\n\nالإنجليزية: قم بتشغيل هذه البطاقة لتحريك التمرين الأكثر متعة في الدورة: انشر دليل نمط علامتك التجارية وقم بدعوة المجموعة لتقديم نقدها القاسي والصادق. قاسٍ ولكن بنّاء — بدون لف أو تحريف.\n\nالعربية: قم بتشغيل هذه البطاقة لتحريك التمرين الأكثر متعة في الدورة: انشر دليل نمط علامتك التجارية وقم بدعوة المجموعة لتقديم نقدها القاسي والصادق. قاسٍ ولكن بنّاء — بدون لف أو تحريف.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر دليل الأسلوب الصغير الخاص بك من بطاقة الإجراء. اكتب: \"حرقني.\" يجب على كل مستجيب تقديم: مجاملة حقيقية واحدة، مشكلة حقيقية واحدة، وإصلاح محدد واحد. لا يُسمح بأي ملاحظات غامضة.\n\nالعربية: انشر دليل الأسلوب الصغير من بطاقة الإجراء. اكتب: \"حرقني.\" يجب على كل مستجيب تقديم: مجاملة حقيقية واحدة، مشكلة حقيقية واحدة، وإصلاح محدد واحد. لا يُسمح بأي ملاحظات غامضة.",
+        "learningEffect": "Context: تأثير التعلم القوي\n\nالإنجليزية: يصبح التصميم أفضل من خلال النقد الصادق، وليس التشجيع المجاني. يطلق عليه قطاع التصميم \"جلسة نقدية\" — وهي الطريقة التي تدرب بها كل كلية للتصميم المحترفين. إن تعلم إعطاء واستقبال الملاحظات المباشرة قيمة مثل مهارة التصميم نفسها.\n\nالعربية: تأثير التعلم القوي\n\nالإنجليزية: يتحسن التصميم من خلال النقد الصادق، وليس التشجيع المجاني. يطلق عليه قطاع التصميم \"جلسة نقدية\" — وهي الطريقة التي تدرب بها كل كلية للتصميم المحترفين. إن تعلم إعطاء واستقبال الملاحظات المباشرة قيمة مثل مهارة التصميم نفسها."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:58:40"
+}

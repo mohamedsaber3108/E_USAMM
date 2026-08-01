@@ -90,29 +90,7 @@ def on_enrollment_change(sender, instance, created, **kwargs):
             related_id=instance.course_id,
         )
 
-        # Auto-generate certificate on course completion
-        try:
-            from .models import Certificate
-            from services.certificate_service import get_certificate_service
-
-            if not instance.course.has_certificates:
-                return
-
-            if not Certificate.objects.filter(user=instance.user, course=instance.course, is_revoked=False).exists():
-                logger.info(f"Generating certificate for user {instance.user_id} completing course {instance.course_id}")
-                cert_service = get_certificate_service()
-                certificate = cert_service.generate_certificate(
-                    user=instance.user,
-                    course=instance.course,
-                    enrollment=instance
-                )
-                if certificate:
-                    logger.info(f"Certificate generated successfully: {certificate.certificate_id}")
-                    _emit_event('certificate.generated', user=instance.user, course=instance.course, certificate=certificate)
-                else:
-                    logger.error(f"Failed to generate certificate for user {instance.user_id}, course {instance.course_id}")
-        except Exception as e:
-            logger.error(f"Error generating certificate: {e}", exc_info=True)
+        # Certificate generation now handled by CertificateEngine (listens to course.completed event)
 
 
 @receiver(post_save, sender=CourseRequest)

@@ -1,0 +1,871 @@
+======================================================================
+E-USAM Arabic Translation - Simplified Version
+======================================================================
+
+Processing all seed files...
+Cost: ~$0.50 per course, ~$25 total
+
+Starting in 3 seconds...
+
+Found 48 courses
+
+
+[1/48]
+============================================================
+seed_c26.py
+  Course: REST API Design Best Practices
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c26_ar.json
+
+Progress: 1/48 | Cost: $0.01 | 1.6min elapsed, 74.9min remaining
+
+[2/48]
+============================================================
+seed_c27.py
+  Course: Habit Building Science
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c27_ar.json
+
+Progress: 2/48 | Cost: $0.02 | 2.6min elapsed, 59.2min remaining
+
+[3/48]
+============================================================
+seed_c28.py
+  Course: Sales Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c28_ar.json
+
+Progress: 3/48 | Cost: $0.04 | 4.1min elapsed, 61.9min remaining
+
+[4/48]
+============================================================
+seed_c29.py
+  Course: Critical Thinking & Problem Solving
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c29_ar.json
+
+Progress: 4/48 | Cost: $0.05 | 5.2min elapsed, 57.6min remaining
+
+[5/48]
+============================================================
+seed_c30.py
+  Course: CV & LinkedIn Mastery
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c30_ar.json
+
+Progress: 5/48 | Cost: $0.07 | 6.4min elapsed, 55.4min remaining
+
+[6/48]
+============================================================
+seed_c31.py
+  Course: Node.js & Express Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c31_ar.json
+
+Progress: 6/48 | Cost: $0.08 | 7.5min elapsed, 52.5min remaining
+
+[7/48]
+============================================================
+seed_c32.py
+  Course: Machine Learning for Beginners
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c32_ar.json
+
+Progress: 7/48 | Cost: $0.09 | 8.5min elapsed, 49.7min remaining
+
+[8/48]
+============================================================
+seed_c33.py
+  Course: Emotional Resilience
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c33_ar.json
+
+Progress: 8/48 | Cost: $0.10 | 9.4min elapsed, 47.2min remaining
+
+[9/48]
+============================================================
+seed_c34.py
+  Course: Customer Success Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c34_ar.json
+
+Progress: 9/48 | Cost: $0.11 | 10.4min elapsed, 45.2min remaining
+
+[10/48]
+============================================================
+seed_c35.py
+  Course: Figma for UI Designers
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c35_ar.json
+
+Progress: 10/48 | Cost: $0.12 | 11.3min elapsed, 43.1min remaining
+
+[11/48]
+============================================================
+seed_c36.py
+  Course: Content Marketing Strategy
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c36_ar.json
+
+Progress: 11/48 | Cost: $0.14 | 12.9min elapsed, 43.4min remaining
+
+[12/48]
+============================================================
+seed_c37.py
+  Course: JavaScript Essentials
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c37_ar.json
+
+Progress: 12/48 | Cost: $0.15 | 13.8min elapsed, 41.4min remaining
+
+[13/48]
+============================================================
+seed_c38.py
+  Course: Agile & Scrum for Teams
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c38_ar.json
+
+Progress: 13/48 | Cost: $0.17 | 15.1min elapsed, 40.7min remaining
+
+[14/48]
+============================================================
+seed_c39.py
+  Course: Email Marketing Automation
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c39_ar.json
+
+Progress: 14/48 | Cost: $0.18 | 16.4min elapsed, 39.9min remaining
+
+[15/48]
+============================================================
+seed_c40.py
+  Course: Freelance Client Management
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c40_ar.json
+
+Progress: 15/48 | Cost: $0.20 | 17.7min elapsed, 39.0min remaining
+
+[16/48]
+============================================================
+seed_c41.py
+  Course: Python for Data Analysis
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c41_ar.json
+
+Progress: 16/48 | Cost: $0.21 | 18.7min elapsed, 37.4min remaining
+
+[17/48]
+============================================================
+seed_c42.py
+  Course: Presentation Design
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c42_ar.json
+
+Progress: 17/48 | Cost: $0.22 | 19.8min elapsed, 36.1min remaining
+
+[18/48]
+============================================================
+seed_c43.py
+  Course: E-commerce Business Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c43_ar.json
+
+Progress: 18/48 | Cost: $0.24 | 21.3min elapsed, 35.5min remaining
+
+[19/48]
+============================================================
+seed_c44.py
+  Course: Body Language & Confidence
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c44_ar.json
+
+Progress: 19/48 | Cost: $0.25 | 22.6min elapsed, 34.5min remaining
+
+[20/48]
+============================================================
+seed_c45.py
+  Course: Professional Networking
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c45_ar.json
+
+Progress: 20/48 | Cost: $0.27 | 23.8min elapsed, 33.4min remaining
+
+[21/48]
+============================================================
+seed_c46.py
+  Course: Startup Fundraising Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c46_ar.json
+
+Progress: 21/48 | Cost: $0.28 | 24.8min elapsed, 31.9min remaining
+
+[22/48]
+============================================================
+seed_c47.py
+  Course: Remote Work Productivity
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c47_ar.json
+
+Progress: 22/48 | Cost: $0.30 | 26.5min elapsed, 31.4min remaining
+
+[23/48]
+============================================================
+seed_c48.py
+  Course: CSS Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c48_ar.json
+
+Progress: 23/48 | Cost: $0.31 | 27.6min elapsed, 30.0min remaining
+
+[24/48]
+============================================================
+seed_c49.py
+  Course: Goal Setting & OKRs
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c49_ar.json
+
+Progress: 24/48 | Cost: $0.33 | 28.6min elapsed, 28.6min remaining
+
+[25/48]
+============================================================
+seed_c50.py
+  Course: UX Research Methods
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c50_ar.json
+
+Progress: 25/48 | Cost: $0.34 | 30.0min elapsed, 27.6min remaining
+
+[26/48]
+============================================================
+seed_c51.py
+  Course: Video Marketing Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c51_ar.json
+
+Progress: 26/48 | Cost: $0.35 | 31.2min elapsed, 26.4min remaining
+
+[27/48]
+============================================================
+seed_c52.py
+  Course: Financial Modeling for Startups
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c52_ar.json
+
+Progress: 27/48 | Cost: $0.37 | 32.3min elapsed, 25.1min remaining
+
+[28/48]
+============================================================
+seed_c53.py
+  Course: Career Pivot Masterclass
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c53_ar.json
+
+Progress: 28/48 | Cost: $0.38 | 33.6min elapsed, 24.0min remaining
+
+[29/48]
+============================================================
+seed_c54.py
+  Course: Excel for Business Analysis
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c54_ar.json
+
+Progress: 29/48 | Cost: $0.40 | 35.0min elapsed, 22.9min remaining
+
+[30/48]
+============================================================
+seed_c55.py
+  Course: Mindful Productivity
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_c55_ar.json
+
+Progress: 30/48 | Cost: $0.41 | 36.2min elapsed, 21.7min remaining
+
+[31/48]
+============================================================
+seed_c56.py
+  Course: Cybersecurity Fundamentals: Protect Your Digital World
+  Cards: 32
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (6)
+
+  Translating 32 cards...
+    5/32 cards done
+    10/32 cards done
+    15/32 cards done
+    20/32 cards done
+    25/32 cards done
+    30/32 cards done
+
+  Saved: seed_c56_ar.json
+
+Progress: 31/48 | Cost: $0.47 | 40.9min elapsed, 22.5min remaining
+
+[32/48]
+============================================================
+seed_course_2.py
+  ERROR: Could not extract COURSE
+
+Progress: 32/48 | Cost: $0.47 | 40.9min elapsed, 20.5min remaining
+
+[33/48]
+============================================================
+seed_courses_batch10.py
+  Course: SQL for Beginners
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch10_ar.json
+
+Progress: 33/48 | Cost: $0.48 | 42.1min elapsed, 19.1min remaining
+
+[34/48]
+============================================================
+seed_courses_batch11.py
+  Course: Growth Mindset & Resilience
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch11_ar.json
+
+Progress: 34/48 | Cost: $0.49 | 43.3min elapsed, 17.8min remaining
+
+[35/48]
+============================================================
+seed_courses_batch12.py
+  Course: Social Media Strategy
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch12_ar.json
+
+Progress: 35/48 | Cost: $0.51 | 44.9min elapsed, 16.7min remaining
+
+[36/48]
+============================================================
+seed_courses_batch13.py
+  Course: Building Your MVP
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch13_ar.json
+
+Progress: 36/48 | Cost: $0.53 | 46.2min elapsed, 15.4min remaining
+
+[37/48]
+============================================================
+seed_courses_batch14.py
+  Course: Product Management Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch14_ar.json
+
+Progress: 37/48 | Cost: $0.54 | 47.5min elapsed, 14.1min remaining
+
+[38/48]
+============================================================
+seed_courses_batch15.py
+  Course: Git & GitHub for Developers
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch15_ar.json
+
+Progress: 38/48 | Cost: $0.55 | 48.5min elapsed, 12.8min remaining
+
+[39/48]
+============================================================
+seed_courses_batch16.py
+  Course: TypeScript Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch16_ar.json
+
+Progress: 39/48 | Cost: $0.57 | 49.5min elapsed, 11.4min remaining
+
+[40/48]
+============================================================
+seed_courses_batch17.py
+  Course: Docker for Developers
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch17_ar.json
+
+Progress: 40/48 | Cost: $0.58 | 50.7min elapsed, 10.1min remaining
+
+[41/48]
+============================================================
+seed_courses_batch2.py
+  ERROR: Could not extract COURSE
+
+Progress: 41/48 | Cost: $0.58 | 50.7min elapsed, 8.7min remaining
+
+[42/48]
+============================================================
+seed_courses_batch3.py
+  Course: Data Science Fundamentals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch3_ar.json
+
+Progress: 42/48 | Cost: $0.60 | 52.4min elapsed, 7.5min remaining
+
+[43/48]
+============================================================
+seed_courses_batch4.py
+  Course: Freelance Pricing & Proposals
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch4_ar.json
+
+Progress: 43/48 | Cost: $0.61 | 53.5min elapsed, 6.2min remaining
+
+[44/48]
+============================================================
+seed_courses_batch5.py
+  Course: Negotiation Skills
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch5_ar.json
+
+Progress: 44/48 | Cost: $0.63 | 54.8min elapsed, 5.0min remaining
+
+[45/48]
+============================================================
+seed_courses_batch6.py
+  Course: Copywriting That Converts
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch6_ar.json
+
+Progress: 45/48 | Cost: $0.64 | 56.0min elapsed, 3.7min remaining
+
+[46/48]
+============================================================
+seed_courses_batch7.py
+  Course: Personal Finance for Freelancers
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch7_ar.json
+
+Progress: 46/48 | Cost: $0.66 | 57.1min elapsed, 2.5min remaining
+
+[47/48]
+============================================================
+seed_courses_batch8.py
+  Course: React.js for Beginners
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch8_ar.json
+
+Progress: 47/48 | Cost: $0.67 | 58.0min elapsed, 1.2min remaining
+
+[48/48]
+============================================================
+seed_courses_batch9.py
+  Course: Brand Identity Design
+  Cards: 10
+    title_ar
+    subtitle_ar
+    description_ar
+    learning_outcomes_ar (5)
+
+  Translating 10 cards...
+    5/10 cards done
+    10/10 cards done
+
+  Saved: seed_courses_batch9_ar.json
+
+Progress: 48/48 | Cost: $0.68 | 59.0min elapsed, 0.0min remaining
+
+======================================================================
+COMPLETE!
+======================================================================
+
+Courses: 46
+Cards: 482
+Cost: $0.68
+Time: 59.0 minutes
+Errors: 0
+
+Output: M:\E-USAM\backend\api\courses\management\commands\seed_c*_ar.json
+
+Next: Review quality, hire Arabic reviewer

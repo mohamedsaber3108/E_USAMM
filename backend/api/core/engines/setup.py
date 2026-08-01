@@ -30,6 +30,7 @@ def initialize_engines():
     from .content import content_engine
     from .analytics import analytics_engine
     from .permissions import permissions_engine
+    from .certificates import certificate_engine
 
     # Setup each engine (registers handlers)
     localization_engine.setup()
@@ -38,6 +39,7 @@ def initialize_engines():
     content_engine.setup()
     analytics_engine.setup()
     permissions_engine.setup()
+    certificate_engine.setup()
 
     from .registry import EngineRegistry
     engines = EngineRegistry.all()
