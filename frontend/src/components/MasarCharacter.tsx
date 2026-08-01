@@ -7,15 +7,33 @@ export type MasarExpression =
   | 'thinking'
   | 'waving'
   | 'celebrating'
-  | 'sleeping';
+  | 'sleeping'
+  | 'surprised'
+  | 'confused'
+  | 'empathetic'
+  | 'proud'
+  | 'concerned';
+
+export type MasarGesture =
+  | 'idle'
+  | 'waving'
+  | 'pointing_up'
+  | 'pointing_right'
+  | 'thumbs_up'
+  | 'peace_sign'
+  | 'clapping'
+  | 'thinking'
+  | 'presenting'
+  | 'high_five';
 
 interface MasarCharacterProps {
   size?: number;
   expression?: MasarExpression;
+  gesture?: MasarGesture;
   className?: string;
 }
 
-export function MasarCharacter({ size = 64, expression = 'idle', className = '' }: MasarCharacterProps) {
+export function MasarCharacter({ size = 64, expression = 'idle', gesture = 'idle', className = '' }: MasarCharacterProps) {
   return (
     <motion.svg
       width={size}
@@ -91,17 +109,8 @@ export function MasarCharacter({ size = 64, expression = 'idle', className = '' 
         <circle cx="40" cy="27" r="1.5" fill="hsl(45, 90%, 55%)" opacity="0.8" />
       </motion.g>
 
-      {/* Waving hand */}
-      {expression === 'waving' && (
-        <motion.g
-          animate={{ rotate: [0, 25, -10, 20, 0] }}
-          transition={{ duration: 0.7, repeat: Infinity, repeatDelay: 2.5 }}
-          style={{ transformOrigin: '60px 36px' }}
-        >
-          <ellipse cx="62" cy="32" rx="5" ry="6" fill="hsl(178, 50%, 48%)" />
-          <ellipse cx="62" cy="32" rx="3" ry="4" fill="hsl(178, 45%, 55%)" opacity="0.5" />
-        </motion.g>
-      )}
+      {/* Gesture Hands/Arms */}
+      <MasarGestureHands gesture={gesture} expression={expression} />
 
       {/* Celebration sparkles */}
       {expression === 'celebrating' && (
@@ -206,9 +215,12 @@ export function MasarCharacter({ size = 64, expression = 'idle', className = '' 
 }
 
 function MasarEye({ cx, cy, expression, side }: { cx: number; cy: number; expression: MasarExpression; side: 'left' | 'right' }) {
-  const isHappy = expression === 'happy' || expression === 'celebrating';
+  const isHappy = expression === 'happy' || expression === 'celebrating' || expression === 'proud';
   const isSleeping = expression === 'sleeping';
   const isExcited = expression === 'excited';
+  const isSurprised = expression === 'surprised';
+  const isEmpathetic = expression === 'empathetic';
+  const isConcerned = expression === 'concerned';
 
   if (isSleeping) {
     return (
@@ -234,6 +246,46 @@ function MasarEye({ cx, cy, expression, side }: { cx: number; cy: number; expres
         animate={{ opacity: [1, 1, 0.85, 1] }}
         transition={{ duration: 3, repeat: Infinity }}
       />
+    );
+  }
+
+  // Surprised - wide open eyes
+  if (isSurprised) {
+    return (
+      <g>
+        <ellipse cx={cx} cy={cy} rx="6" ry="7" fill="white" opacity="0.95" />
+        <motion.circle
+          cx={cx}
+          cy={cy}
+          r="3.5"
+          fill="hsl(178, 80%, 8%)"
+          animate={{ scale: [1, 1.1, 1] }}
+          transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
+        />
+        <circle cx={cx + 1.5} cy={cy - 1.5} r="1.2" fill="white" opacity="0.9" />
+      </g>
+    );
+  }
+
+  // Empathetic/Concerned - softer, gentle eyes
+  if (isEmpathetic || isConcerned) {
+    return (
+      <g>
+        <ellipse cx={cx} cy={cy} rx="5" ry="5" fill="white" opacity="0.95" />
+        <circle cx={cx} cy={cy} r="2.5" fill="hsl(178, 80%, 8%)" />
+        <circle cx={cx + 1} cy={cy - 1} r="1" fill="white" opacity="0.8" />
+        {/* Eyebrow for concerned look */}
+        {isConcerned && (
+          <motion.path
+            d={`M${cx - 5} ${cy - 7} Q${cx} ${cy - 8} ${cx + 5} ${cy - 6}`}
+            stroke="hsl(178, 60%, 35%)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.7"
+          />
+        )}
+      </g>
     );
   }
 
@@ -286,7 +338,7 @@ function MasarMouth({ expression }: { expression: MasarExpression }) {
   const cx = 40;
   const cy = 50;
 
-  if (expression === 'happy' || expression === 'celebrating' || expression === 'excited') {
+  if (expression === 'happy' || expression === 'celebrating' || expression === 'excited' || expression === 'proud') {
     return (
       <motion.path
         d={`M${cx - 7} ${cy - 1} Q${cx} ${cy + 7} ${cx + 7} ${cy - 1}`}
@@ -300,6 +352,67 @@ function MasarMouth({ expression }: { expression: MasarExpression }) {
             : {}
         }
         transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 2 }}
+      />
+    );
+  }
+
+  // Surprised - O shaped mouth
+  if (expression === 'surprised') {
+    return (
+      <motion.ellipse
+        cx={cx}
+        cy={cy + 2}
+        rx="4"
+        ry="5"
+        fill="none"
+        stroke="white"
+        strokeWidth="2"
+        animate={{ ry: [5, 6, 5] }}
+        transition={{ duration: 1, repeat: Infinity }}
+      />
+    );
+  }
+
+  // Confused - tilted uncertain mouth
+  if (expression === 'confused') {
+    return (
+      <motion.path
+        d={`M${cx - 6} ${cy} L${cx + 2} ${cy + 2} L${cx + 6} ${cy - 1}`}
+        stroke="white"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.8"
+      />
+    );
+  }
+
+  // Empathetic - gentle soft smile
+  if (expression === 'empathetic') {
+    return (
+      <motion.path
+        d={`M${cx - 6} ${cy} Q${cx} ${cy + 3} ${cx + 6} ${cy}`}
+        stroke="white"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.85"
+        animate={{ opacity: [0.85, 0.95, 0.85] }}
+        transition={{ duration: 2.5, repeat: Infinity }}
+      />
+    );
+  }
+
+  // Concerned - slight frown
+  if (expression === 'concerned') {
+    return (
+      <path
+        d={`M${cx - 5} ${cy + 1} Q${cx} ${cy - 1} ${cx + 5} ${cy + 1}`}
+        stroke="white"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.7"
       />
     );
   }
@@ -359,6 +472,155 @@ function MasarMouth({ expression }: { expression: MasarExpression }) {
       transition={{ duration: 3, repeat: Infinity }}
     />
   );
+}
+
+function MasarGestureHands({ gesture, expression }: { gesture: MasarGesture; expression: MasarExpression }) {
+  // Waving
+  if (gesture === 'waving' || expression === 'waving') {
+    return (
+      <motion.g
+        animate={{ rotate: [0, 25, -10, 20, 0] }}
+        transition={{ duration: 0.7, repeat: Infinity, repeatDelay: 2.5 }}
+        style={{ transformOrigin: '60px 36px' }}
+      >
+        <ellipse cx="62" cy="32" rx="5" ry="6" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="62" cy="32" rx="3" ry="4" fill="hsl(178, 45%, 55%)" opacity="0.5" />
+      </motion.g>
+    );
+  }
+
+  // Thumbs Up
+  if (gesture === 'thumbs_up') {
+    return (
+      <motion.g
+        animate={{ y: [0, -3, 0] }}
+        transition={{ duration: 1, repeat: Infinity, repeatDelay: 2 }}
+      >
+        {/* Thumb */}
+        <ellipse cx="64" cy="38" rx="3" ry="5" fill="hsl(178, 50%, 48%)" transform="rotate(-20 64 38)" />
+        {/* Fist */}
+        <ellipse cx="66" cy="45" rx="4" ry="6" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="66" cy="45" rx="2.5" ry="4" fill="hsl(178, 45%, 55%)" opacity="0.5" />
+      </motion.g>
+    );
+  }
+
+  // Peace Sign
+  if (gesture === 'peace_sign') {
+    return (
+      <g>
+        {/* Palm */}
+        <ellipse cx="62" cy="42" rx="4" ry="6" fill="hsl(178, 50%, 48%)" />
+        {/* Two fingers */}
+        <ellipse cx="60" cy="32" rx="2" ry="6" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="64" cy="32" rx="2" ry="6" fill="hsl(178, 50%, 48%)" />
+      </g>
+    );
+  }
+
+  // Pointing Up
+  if (gesture === 'pointing_up') {
+    return (
+      <motion.g
+        animate={{ y: [0, -2, 0] }}
+        transition={{ duration: 1.5, repeat: Infinity }}
+      >
+        {/* Arm/Hand base */}
+        <ellipse cx="64" cy="40" rx="3.5" ry="5" fill="hsl(178, 50%, 48%)" />
+        {/* Pointing finger */}
+        <ellipse cx="64" cy="28" rx="2" ry="8" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="64" cy="28" rx="1.5" ry="6" fill="hsl(178, 45%, 55%)" opacity="0.4" />
+      </motion.g>
+    );
+  }
+
+  // Pointing Right
+  if (gesture === 'pointing_right') {
+    return (
+      <g>
+        {/* Hand */}
+        <ellipse cx="58" cy="42" rx="5" ry="3.5" fill="hsl(178, 50%, 48%)" />
+        {/* Pointing finger */}
+        <ellipse cx="68" cy="42" rx="8" ry="2" fill="hsl(178, 50%, 48%)" />
+      </g>
+    );
+  }
+
+  // Clapping
+  if (gesture === 'clapping') {
+    return (
+      <>
+        {/* Left hand */}
+        <motion.ellipse
+          cx="24" cy="42" rx="5" ry="6"
+          fill="hsl(178, 50%, 48%)"
+          animate={{ cx: [24, 32, 24] }}
+          transition={{ duration: 0.6, repeat: Infinity }}
+        />
+        {/* Right hand */}
+        <motion.ellipse
+          cx="56" cy="42" rx="5" ry="6"
+          fill="hsl(178, 50%, 48%)"
+          animate={{ cx: [56, 48, 56] }}
+          transition={{ duration: 0.6, repeat: Infinity }}
+        />
+      </>
+    );
+  }
+
+  // Presenting (both hands open)
+  if (gesture === 'presenting') {
+    return (
+      <>
+        {/* Left hand */}
+        <motion.g
+          animate={{ rotate: [0, -5, 0] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          style={{ transformOrigin: '20px 45px' }}
+        >
+          <ellipse cx="20" cy="45" rx="6" ry="4" fill="hsl(178, 50%, 48%)" />
+        </motion.g>
+        {/* Right hand */}
+        <motion.g
+          animate={{ rotate: [0, 5, 0] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          style={{ transformOrigin: '60px 45px' }}
+        >
+          <ellipse cx="60" cy="45" rx="6" ry="4" fill="hsl(178, 50%, 48%)" />
+        </motion.g>
+      </>
+    );
+  }
+
+  // High Five
+  if (gesture === 'high_five') {
+    return (
+      <motion.g
+        animate={{ scale: [1, 1.1, 1], rotate: [0, 5, 0] }}
+        transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 2 }}
+        style={{ transformOrigin: '62px 35px' }}
+      >
+        {/* Palm */}
+        <ellipse cx="62" cy="35" rx="7" ry="9" fill="hsl(178, 50%, 48%)" />
+        {/* Fingers */}
+        <ellipse cx="58" cy="24" rx="2" ry="7" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="62" cy="22" rx="2" ry="8" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="66" cy="24" rx="2" ry="7" fill="hsl(178, 50%, 48%)" />
+      </motion.g>
+    );
+  }
+
+  // Thinking (hand on chin)
+  if (gesture === 'thinking') {
+    return (
+      <g>
+        <ellipse cx="50" cy="52" rx="4" ry="5" fill="hsl(178, 50%, 48%)" />
+        <ellipse cx="50" cy="52" rx="2.5" ry="3.5" fill="hsl(178, 45%, 55%)" opacity="0.4" />
+      </g>
+    );
+  }
+
+  return null;
 }
 
 // Compact mini version for headers/buttons
