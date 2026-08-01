@@ -32,6 +32,7 @@ def initialize_engines():
     from .permissions import permissions_engine
     from .certificates import certificate_engine
     from .ai_coach import ai_coach_engine
+    from .onboarding import onboarding_engine
 
     # Setup each engine (registers handlers)
     localization_engine.setup()
@@ -42,6 +43,7 @@ def initialize_engines():
     permissions_engine.setup()
     certificate_engine.setup()
     ai_coach_engine.setup()
+    onboarding_engine.setup()
 
     from .registry import EngineRegistry
     engines = EngineRegistry.all()

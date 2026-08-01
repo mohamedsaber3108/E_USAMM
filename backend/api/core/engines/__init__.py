@@ -16,6 +16,7 @@ Engines:
 - PermissionsEngine: Centralized role-based access control
 - CertificateEngine: Unified certificate generation, verification, and revocation
 - AICoachEngine: Intelligent learning assistance with event-driven triggers
+- OnboardingEngine: Standardized user onboarding with progress tracking
 """
 
 from .event_bus import EventBus, event_handler
