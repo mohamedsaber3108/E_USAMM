@@ -10,12 +10,14 @@ import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { TourProvider } from "@/contexts/TourContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
+import Tour from "@/components/tour/Tour";
 import client from "@/api/client";
 
 // Lazy load pages for better performance
@@ -217,6 +219,9 @@ function AppContent() {
       {/* Masar — Unified Learning Companion */}
       <MasarCompanion />
 
+      {/* Interactive Tour System */}
+      <Tour />
+
       {/* PWA Install Prompt */}
       <PWAPrompt />
     </>
@@ -230,13 +235,15 @@ const App = () => {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <AppContent />
-            </BrowserRouter>
-          </TooltipProvider>
+          <TourProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <AppContent />
+              </BrowserRouter>
+            </TooltipProvider>
+          </TourProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
