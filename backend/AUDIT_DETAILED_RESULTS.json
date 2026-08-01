@@ -1,0 +1,7723 @@
+[
+  {
+    "file": "seed_c26.py",
+    "course_title": "REST API Design Best Practices",
+    "course_slug": "rest-api-design-best-practices",
+    "course_description_length": 220,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "REST Principles — The 6 Constraints",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "URL Design — Resources, Not Actions",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "HTTP Status Codes — Speak the Protocol",
+        "content_length": 161,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Design a Blog API",
+        "content_length": 165,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Status Code Quiz",
+        "content_length": 111,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "API Versioning — Never Break Your Clients",
+        "content_length": 135,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "REST URL Design Quiz",
+        "content_length": 90,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "The Worst API You've Used",
+        "content_length": 209,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design an Error Response Standard",
+        "content_length": 191,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "API Review — Roast My Endpoints",
+        "content_length": 177,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c27.py",
+    "course_title": "Habit Building Science",
+    "course_slug": "habit-building-science",
+    "course_description_length": 246,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "The Habit Loop — Cue, Routine, Reward",
+        "content_length": 163,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Implementation Intentions — The If-Then Plan",
+        "content_length": 131,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Environment Design — Make It Easy",
+        "content_length": 139,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Design One New Habit",
+        "content_length": 194,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Habit Loop Quiz",
+        "content_length": 147,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Habit Stacking — Build on What Already Exists",
+        "content_length": 134,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Environment Design Quiz",
+        "content_length": 145,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Habit That Changed Your Life",
+        "content_length": 161,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build Your Habit Stack",
+        "content_length": 162,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "30-Day Habit Commitment",
+        "content_length": 173,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c28.py",
+    "course_title": "Sales Fundamentals",
+    "course_slug": "sales-fundamentals",
+    "course_description_length": 232,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "People Buy Emotions, Justify with Logic",
+        "content_length": 120,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "BANT — Qualify Before You Pitch",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The Discovery Call — Make Them Sell Themselves",
+        "content_length": 166,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Script Your Discovery Call",
+        "content_length": 201,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "BANT Quiz",
+        "content_length": 120,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The 5 Objections and How to Handle Them",
+        "content_length": 166,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Objection Handling Quiz",
+        "content_length": 82,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Sale That Got Away",
+        "content_length": 203,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Role-Play an Objection",
+        "content_length": 214,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Live Objection Drill",
+        "content_length": 162,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c29.py",
+    "course_title": "Critical Thinking & Problem Solving",
+    "course_slug": "critical-thinking-problem-solving",
+    "course_description_length": 256,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "First Principles Thinking",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The 7 Cognitive Biases That Kill Good Thinking",
+        "content_length": 155,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "MECE — Structure Any Problem",
+        "content_length": 162,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply First Principles to a Belief",
+        "content_length": 244,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Cognitive Bias Quiz",
+        "content_length": 121,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Decision Making Under Uncertainty",
+        "content_length": 159,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "MECE Quiz",
+        "content_length": 66,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Decision You'd Make Differently",
+        "content_length": 255,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build a MECE Problem Tree",
+        "content_length": 170,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Bias Detector",
+        "content_length": 189,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c30.py",
+    "course_title": "CV & LinkedIn Mastery",
+    "course_slug": "cv-linkedin-mastery",
+    "course_description_length": 243,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Duties vs Achievements — The Biggest CV Mistake",
+        "content_length": 149,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "ATS — Writing for the Algorithm First",
+        "content_length": 135,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "LinkedIn Profile — Rank in Recruiter Searches",
+        "content_length": 184,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Rewrite 3 CV Bullets",
+        "content_length": 167,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "ATS Optimization Quiz",
+        "content_length": 86,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The LinkedIn Summary — Your 2,000 Character Pitch",
+        "content_length": 179,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Headline Quiz",
+        "content_length": 87,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your CV/LinkedIn Honest Review",
+        "content_length": 208,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Write Your LinkedIn About Section",
+        "content_length": 206,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "The Warm Intro Challenge",
+        "content_length": 208,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c31.py",
+    "course_title": "Node.js & Express Fundamentals",
+    "course_slug": "nodejs-express-fundamentals",
+    "course_description_length": 275,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Node.js — JavaScript Everywhere",
+        "content_length": 161,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Express — The Minimal Framework",
+        "content_length": 142,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Middleware — The Express Superpower",
+        "content_length": 174,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Build a CRUD API",
+        "content_length": 173,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Middleware Quiz",
+        "content_length": 51,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Async/Await in Express",
+        "content_length": 161,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "HTTP Methods Quiz",
+        "content_length": 98,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "API Architecture Decision",
+        "content_length": 214,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Add Auth Middleware",
+        "content_length": 198,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "API Code Review",
+        "content_length": 181,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c32.py",
+    "course_title": "Machine Learning for Beginners",
+    "course_slug": "machine-learning-for-beginners",
+    "course_description_length": 222,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "What is Machine Learning?",
+        "content_length": 123,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The ML Workflow",
+        "content_length": 89,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Overfitting vs Underfitting",
+        "content_length": 124,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Train Your First Classifier",
+        "content_length": 189,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Overfitting Quiz",
+        "content_length": 116,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Evaluation Metrics — Beyond Accuracy",
+        "content_length": 104,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Metric Selection Quiz",
+        "content_length": 163,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "AI That Shaped Your Life",
+        "content_length": 191,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "End-to-End ML Project",
+        "content_length": 212,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Model Challenge",
+        "content_length": 197,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c33.py",
+    "course_title": "Emotional Resilience",
+    "course_slug": "emotional-resilience",
+    "course_description_length": 244,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Stress Is Not the Enemy",
+        "content_length": 154,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The STOP Technique",
+        "content_length": 148,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Cognitive Restructuring — Challenge the Story",
+        "content_length": 157,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply STOP to a Real Situation",
+        "content_length": 174,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Stress Response Quiz",
+        "content_length": 128,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Post-Traumatic Growth",
+        "content_length": 190,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Cognitive Distortion Quiz",
+        "content_length": 143,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Hardest Bounce-Back",
+        "content_length": 208,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build Your Resilience Toolkit",
+        "content_length": 171,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Reframe Challenge",
+        "content_length": 196,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c34.py",
+    "course_title": "Customer Success Fundamentals",
+    "course_slug": "customer-success-fundamentals",
+    "course_description_length": 311,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Support vs Success — A Critical Distinction",
+        "content_length": 141,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Onboarding — The Most Critical 30 Days",
+        "content_length": 183,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Customer Health Score — Predict Churn Before It Happens",
+        "content_length": 147,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Design an Onboarding Checklist",
+        "content_length": 169,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Health Score Quiz",
+        "content_length": 130,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The QBR — Quarterly Business Review",
+        "content_length": 158,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Onboarding Quiz",
+        "content_length": 48,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [
+          "Content is brief (< 50 chars)"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "The Product You Stopped Using",
+        "content_length": 186,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build a Customer Health Score",
+        "content_length": 160,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Rescue the At-Risk Customer",
+        "content_length": 183,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 3,
+    "quality_score": 98
+  },
+  {
+    "file": "seed_c35.py",
+    "course_title": "Figma for UI Designers",
+    "course_slug": "figma-for-ui-designers",
+    "course_description_length": 260,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Figma Won the Design Tool War",
+        "content_length": 142,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Frames, Layers, and the Figma Mental Model",
+        "content_length": 143,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Auto Layout — Responsive Design Without Code",
+        "content_length": 163,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Design a Mobile Login Screen",
+        "content_length": 204,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Auto Layout Quiz",
+        "content_length": 130,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Components and Variants — Design Systems at Scale",
+        "content_length": 178,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Components Quiz",
+        "content_length": 135,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Figma Disaster",
+        "content_length": 193,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build a Mini Design System",
+        "content_length": 225,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Design System Swap",
+        "content_length": 198,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c36.py",
+    "course_title": "Content Marketing Strategy",
+    "course_slug": "content-marketing-strategy",
+    "course_description_length": 255,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Content Compounds",
+        "content_length": 143,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Keyword Research — Find What Your Audience Is Searching",
+        "content_length": 153,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Content Pillars — Own a Topic, Not a Keyword",
+        "content_length": 156,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Build Your Content Pillar Map",
+        "content_length": 193,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Keyword Intent Quiz",
+        "content_length": 91,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "SEO Writing — Structure That Ranks",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Content Pillar Quiz",
+        "content_length": 73,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Content That Changed Your Mind",
+        "content_length": 201,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Write a Featured Snippet-Optimized Introduction",
+        "content_length": 217,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Content Audit Challenge",
+        "content_length": 209,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c37.py",
+    "course_title": "JavaScript Essentials",
+    "course_slug": "javascript-essentials",
+    "course_description_length": 271,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "JavaScript — The Language of the Web",
+        "content_length": 179,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Functions, Scope, and Closures",
+        "content_length": 183,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "DOM Manipulation — Make Pages Interactive",
+        "content_length": 134,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Build an Interactive Todo List",
+        "content_length": 197,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Scope Quiz",
+        "content_length": 118,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Async JavaScript — Promises and Async/Await",
+        "content_length": 162,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Async Quiz",
+        "content_length": 58,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "JavaScript: Love It or Hate It?",
+        "content_length": 194,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Fetch and Display API Data",
+        "content_length": 209,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "JS Quiz Blitz",
+        "content_length": 171,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c38.py",
+    "course_title": "Agile & Scrum for Teams",
+    "course_slug": "agile-scrum-for-teams",
+    "course_description_length": 282,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Agile Replaced Waterfall",
+        "content_length": 137,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Scrum Roles — Three People, Clear Accountability",
+        "content_length": 100,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The Sprint — Your 2-Week Delivery Engine",
+        "content_length": 160,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Write Your First Sprint Planning",
+        "content_length": 168,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Scrum Role Quiz",
+        "content_length": 176,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The Retrospective — Where Teams Actually Improve",
+        "content_length": 160,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Daily Standup Quiz",
+        "content_length": 140,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Worst Team Coordination Failure",
+        "content_length": 189,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Run a Retrospective on a Past Project",
+        "content_length": 201,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Scrum Anti-Pattern Hunt",
+        "content_length": 219,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c39.py",
+    "course_title": "Email Marketing Automation",
+    "course_slug": "email-marketing-automation",
+    "course_description_length": 255,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Email Beats Every Other Channel",
+        "content_length": 158,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Welcome Sequence — Your First Impression at Scale",
+        "content_length": 175,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Segmentation — Send the Right Message to the Right Person",
+        "content_length": 154,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Write Your Welcome Sequence",
+        "content_length": 162,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Segmentation Quiz",
+        "content_length": 80,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Email Metrics — What to Measure and What to Ignore",
+        "content_length": 116,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Email Metrics Quiz",
+        "content_length": 92,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "The Email That Made You Buy",
+        "content_length": 208,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design a Behavioral Trigger Automation",
+        "content_length": 210,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Subject Line Battle",
+        "content_length": 219,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c40.py",
+    "course_title": "Freelance Client Management",
+    "course_slug": "freelance-client-management",
+    "course_description_length": 227,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Client Qualification — Fire Them Before You Hire Them",
+        "content_length": 149,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Freelance Contract — 5 Clauses You Must Have",
+        "content_length": 126,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Scope Creep — The Silent Project Killer",
+        "content_length": 185,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Write Your Scope of Work",
+        "content_length": 176,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Scope Creep Quiz",
+        "content_length": 131,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Getting Paid — Handling Late Payments Professionally",
+        "content_length": 153,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Contract Quiz",
+        "content_length": 86,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Worst Client Story",
+        "content_length": 221,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Client Onboarding System",
+        "content_length": 171,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Contract Audit",
+        "content_length": 220,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c41.py",
+    "course_title": "Python for Data Analysis",
+    "course_slug": "python-for-data-analysis",
+    "course_description_length": 239,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Pandas — The Spreadsheet That Scales",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Data Cleaning — The 80% of Analysis Nobody Talks About",
+        "content_length": 156,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "GroupBy and Aggregation — Answer Real Business Questions",
+        "content_length": 150,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Analyze a Real Dataset",
+        "content_length": 208,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Pandas Quiz",
+        "content_length": 154,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Visualization — Make Data Speak",
+        "content_length": 125,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Visualization Quiz",
+        "content_length": 105,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Data Insight That Changed a Decision",
+        "content_length": 195,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build an EDA Notebook",
+        "content_length": 246,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Dataset Challenge",
+        "content_length": 197,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c42.py",
+    "course_title": "Presentation Design",
+    "course_slug": "presentation-design",
+    "course_description_length": 242,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 204,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 132,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 147,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 192,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 102,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 150,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 174,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c43.py",
+    "course_title": "E-commerce Business Fundamentals",
+    "course_slug": "ecommerce-business-fundamentals",
+    "course_description_length": 237,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 217,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 160,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 205,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 115,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 153,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 163,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 187,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c44.py",
+    "course_title": "Body Language & Confidence",
+    "course_slug": "body-language-confidence",
+    "course_description_length": 201,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 211,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 139,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 154,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 199,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 109,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 147,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 157,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 181,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c45.py",
+    "course_title": "Professional Networking",
+    "course_slug": "professional-networking",
+    "course_description_length": 291,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 208,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 136,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 151,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 196,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 106,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 154,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 178,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c46.py",
+    "course_title": "Startup Fundraising Fundamentals",
+    "course_slug": "startup-fundraising-fundamentals",
+    "course_description_length": 261,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 217,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 160,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 205,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 115,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 153,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 163,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 187,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c47.py",
+    "course_title": "Remote Work Productivity",
+    "course_slug": "remote-work-productivity",
+    "course_description_length": 260,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 209,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 137,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 152,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 197,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 107,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 155,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 179,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c48.py",
+    "course_title": "CSS Fundamentals",
+    "course_slug": "css-fundamentals",
+    "course_description_length": 257,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 201,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 129,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 189,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 99,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 137,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 147,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 171,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c49.py",
+    "course_title": "Goal Setting & OKRs",
+    "course_slug": "goal-setting-okrs",
+    "course_description_length": 287,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 204,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 132,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 147,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 192,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 102,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 150,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 174,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c50.py",
+    "course_title": "UX Research Methods",
+    "course_slug": "ux-research-methods",
+    "course_description_length": 251,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 204,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 132,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 147,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 192,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 102,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 150,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 174,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c51.py",
+    "course_title": "Video Marketing Fundamentals",
+    "course_slug": "video-marketing-fundamentals",
+    "course_description_length": 226,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 213,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 141,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 156,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 201,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 111,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 149,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 159,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 183,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c52.py",
+    "course_title": "Financial Modeling for Startups",
+    "course_slug": "financial-modeling-startups",
+    "course_description_length": 265,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 216,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 159,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 204,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 114,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 152,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 162,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 186,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c53.py",
+    "course_title": "Career Pivot Masterclass",
+    "course_slug": "career-pivot-masterclass",
+    "course_description_length": 266,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 209,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 137,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 152,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 197,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 107,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 155,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 179,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c54.py",
+    "course_title": "Excel for Business Analysis",
+    "course_slug": "excel-for-business-analysis",
+    "course_description_length": 267,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 212,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 155,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 200,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 110,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 148,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 158,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 182,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c55.py",
+    "course_title": "Mindful Productivity",
+    "course_slug": "mindful-productivity",
+    "course_description_length": 266,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why This Matters",
+        "content_length": 205,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Core Framework",
+        "content_length": 133,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Common Mistakes and How to Avoid Them",
+        "content_length": 148,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Apply the Framework",
+        "content_length": 193,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Principles Check",
+        "content_length": 103,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Building Your System",
+        "content_length": 141,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "System Thinking",
+        "content_length": 97,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Biggest Challenge",
+        "content_length": 151,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Personal System",
+        "content_length": 175,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Teach to Learn",
+        "content_length": 188,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_c56.py",
+    "course_title": "Cybersecurity Fundamentals: Protect Your Digital World",
+    "course_slug": "cybersecurity-fundamentals",
+    "course_description_length": 333,
+    "total_cards": 32,
+    "card_breakdown": {
+      "knowledge": 16,
+      "quiz": 8,
+      "action": 5,
+      "discussion": 2,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "The CIA Triad — Foundation of Security",
+        "content_length": 201,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Threat Actors — Who Wants to Attack You?",
+        "content_length": 170,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Social Engineering — The Human Vulnerability",
+        "content_length": 236,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "CIA Triad Scenario",
+        "content_length": 162,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Passwords & Authentication — Beyond 'Password123'",
+        "content_length": 159,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k5",
+        "title": "Encryption Fundamentals — Symmetric vs Asymmetric",
+        "content_length": 196,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Analyze a Phishing Email",
+        "content_length": 337,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k6",
+        "title": "TLS/SSL — How HTTPS Protects Data in Transit",
+        "content_length": 243,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k7",
+        "title": "Network Security Basics — Firewalls, IDS, and DMZ",
+        "content_length": 190,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Encryption Type Selection",
+        "content_length": 125,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k8",
+        "title": "Common Network Attacks — MITM, DDoS, DNS Spoofing",
+        "content_length": 167,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k9",
+        "title": "Wi-Fi Security — WPA3, Evil Twins, and VPNs",
+        "content_length": 210,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Personal Security Breach Experience",
+        "content_length": 189,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k10",
+        "title": "OWASP Top 10 — The Web's Most Critical Risks",
+        "content_length": 226,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k11",
+        "title": "SQL Injection — How It Works and Prevention",
+        "content_length": 261,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k12",
+        "title": "Cross-Site Scripting (XSS) — Injecting Malicious Scripts",
+        "content_length": 264,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q3",
+        "title": "SQL Injection Prevention",
+        "content_length": 75,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Find Vulnerabilities in Code",
+        "content_length": 512,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k13",
+        "title": "CSRF, Clickjacking, and Session Hijacking",
+        "content_length": 226,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q4",
+        "title": "Web Vulnerability Identification",
+        "content_length": 194,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k14",
+        "title": "Secure Development Lifecycle (SDL)",
+        "content_length": 259,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k15",
+        "title": "Input Validation & Output Encoding",
+        "content_length": 243,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a3",
+        "title": "Security Audit Checklist",
+        "content_length": 210,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q5",
+        "title": "Secure Coding Practices",
+        "content_length": 60,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k16",
+        "title": "Incident Response — The 6 Phases",
+        "content_length": 254,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a4",
+        "title": "Incident Response Plan",
+        "content_length": 263,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q6",
+        "title": "Incident Response Phases",
+        "content_length": 187,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d2",
+        "title": "The Biggest Cybersecurity Threat",
+        "content_length": 204,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q7",
+        "title": "Network Security Concepts",
+        "content_length": 68,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a5",
+        "title": "Personal Security Checklist",
+        "content_length": 210,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q8",
+        "title": "Comprehensive Security Quiz",
+        "content_length": 227,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Security Audit Challenge",
+        "content_length": 248,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 5,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch10.py",
+    "course_title": "SQL for Beginners",
+    "course_slug": "sql-for-beginners",
+    "course_description_length": 317,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "What is SQL and Why Does It Matter?",
+        "content_length": 194,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Your First SELECT Query",
+        "content_length": 120,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "GROUP BY & Aggregates — Summarize Your Data",
+        "content_length": 132,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Write 3 Business Queries",
+        "content_length": 273,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "WHERE vs HAVING",
+        "content_length": 113,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "JOINs — Combining Tables",
+        "content_length": 143,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "JOIN Type Quiz",
+        "content_length": 147,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Question You'd Answer with SQL",
+        "content_length": 161,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Mini Project: E-commerce Analysis",
+        "content_length": 329,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Query Challenge — Stump the Group",
+        "content_length": 163,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch11.py",
+    "course_title": "Growth Mindset & Resilience",
+    "course_slug": "growth-mindset-resilience",
+    "course_description_length": 325,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Fixed vs Growth Mindset",
+        "content_length": 161,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Neuroscience of Learning from Failure",
+        "content_length": 142,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The Failure Reframe — 4 Questions",
+        "content_length": 145,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Reframe a Recent Failure",
+        "content_length": 146,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Mindset Identification",
+        "content_length": 151,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The Power of 'Yet'",
+        "content_length": 161,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Neuroplasticity Quiz",
+        "content_length": 89,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Fixed Mindset Trigger",
+        "content_length": 196,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Design Your Resilience Practice",
+        "content_length": 189,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "The Vulnerability Card",
+        "content_length": 180,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch12.py",
+    "course_title": "Social Media Strategy",
+    "course_slug": "social-media-strategy",
+    "course_description_length": 344,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Strategy vs Posting — The Critical Difference",
+        "content_length": 156,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Choose Your Platform — The One Platform Rule",
+        "content_length": 127,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The 3-Type Content Framework",
+        "content_length": 140,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Define Your Social Media Strategy",
+        "content_length": 130,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Content Type Quiz",
+        "content_length": 191,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The Hook — You Have 3 Seconds",
+        "content_length": 137,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Platform Selection Quiz",
+        "content_length": 165,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Creator Who Changed How You Think",
+        "content_length": 197,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Write Your 30-Day Content Calendar",
+        "content_length": 201,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Hook Duel ⚡",
+        "content_length": 176,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch13.py",
+    "course_title": "Building Your MVP",
+    "course_slug": "building-your-mvp",
+    "course_description_length": 333,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "What an MVP Actually Is (And What It Isn't)",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Riskiest Assumption Test",
+        "content_length": 124,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Scope Ruthlessly — The Feature Knife",
+        "content_length": 146,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Define Your Riskiest Assumption",
+        "content_length": 178,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "MVP Type Quiz",
+        "content_length": 208,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "No-Code MVP Tools — Build Without Coding",
+        "content_length": 161,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Feature Scoping Quiz",
+        "content_length": 120,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your MVP Regret (or Dream)",
+        "content_length": 188,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Ship Your Landing Page MVP",
+        "content_length": 190,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "The Pivot or Persist Challenge",
+        "content_length": 217,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch14.py",
+    "course_title": "Product Management Fundamentals",
+    "course_slug": "product-management-fundamentals",
+    "course_description_length": 355,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "What Does a Product Manager Actually Do?",
+        "content_length": 183,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "User Stories — The Language of Product",
+        "content_length": 141,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Prioritization — RICE Framework",
+        "content_length": 125,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Write 3 User Stories",
+        "content_length": 155,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "RICE Prioritization Quiz",
+        "content_length": 98,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "User Interviews — Ask This, Not That",
+        "content_length": 154,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "User Interview Quiz",
+        "content_length": 78,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Feature That Shouldn't Have Been Built",
+        "content_length": 226,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build a Mini Product Roadmap",
+        "content_length": 197,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "PM Hot Seat 🔥",
+        "content_length": 204,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch15.py",
+    "course_title": "Git & GitHub for Developers",
+    "course_slug": "git-github-for-developers",
+    "course_description_length": 413,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Git Exists — The Problem It Solves",
+        "content_length": 188,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Core Git Workflow — Init, Add, Commit",
+        "content_length": 160,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Branches — Work Without Breaking Things",
+        "content_length": 153,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Your First Repository",
+        "content_length": 178,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Git Staging Quiz",
+        "content_length": 114,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Pull Requests — The Collaboration Superpower",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Branching Quiz",
+        "content_length": 139,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Worst Code Loss Story",
+        "content_length": 195,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Feature Branch Workflow",
+        "content_length": 228,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "First Contribution — Go Open Source",
+        "content_length": 150,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch16.py",
+    "course_title": "TypeScript Fundamentals",
+    "course_slug": "typescript-fundamentals",
+    "course_description_length": 405,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why TypeScript? The $1B Bug Argument",
+        "content_length": 174,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Basic Types & Type Annotations",
+        "content_length": 156,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Interfaces & Type Aliases — Defining Shapes",
+        "content_length": 123,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Type a Real-World Object",
+        "content_length": 206,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Type Annotation Quiz",
+        "content_length": 113,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Generics — Write Once, Use Anywhere",
+        "content_length": 163,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Interface vs Type Alias",
+        "content_length": 110,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Worst Runtime Bug",
+        "content_length": 207,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Build a Typed API Response Handler",
+        "content_length": 246,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Type Challenge ⚡",
+        "content_length": 198,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch17.py",
+    "course_title": "Docker for Developers",
+    "course_slug": "docker-for-developers",
+    "course_description_length": 339,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Containers vs VMs — Why Docker Won",
+        "content_length": 168,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Images vs Containers — The Blueprint & The Instance",
+        "content_length": 151,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Writing a Dockerfile",
+        "content_length": 159,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Dockerize a Simple App",
+        "content_length": 170,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Dockerfile Layer Cache Quiz",
+        "content_length": 121,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "docker-compose — Orchestrate Multi-Service Apps",
+        "content_length": 150,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "docker-compose Quiz",
+        "content_length": 190,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Environment Setup Horror Story",
+        "content_length": 189,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Full Stack docker-compose Setup",
+        "content_length": 200,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Container Escape Room 🐳",
+        "content_length": 182,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch3.py",
+    "course_title": "Data Science Fundamentals",
+    "course_slug": "data-science-fundamentals",
+    "course_description_length": 265,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "What Does a Data Scientist Actually Do?",
+        "content_length": 141,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Data Types You Must Know",
+        "content_length": 98,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The 3 Statistics Every Analyst Needs",
+        "content_length": 113,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Spot the Dirty Data",
+        "content_length": 182,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Mean vs Median",
+        "content_length": 109,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Data Visualization — Chart the Right Thing",
+        "content_length": 134,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Pick the Right Chart",
+        "content_length": 114,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Data Decision You've Seen Go Wrong",
+        "content_length": 155,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Mini Analysis: Find the Insight",
+        "content_length": 264,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Data Detective — Challenge the Claim",
+        "content_length": 176,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch4.py",
+    "course_title": "Freelance Pricing & Proposals",
+    "course_slug": "freelance-pricing-proposals",
+    "course_description_length": 269,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Freelancers Undercharge",
+        "content_length": 132,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The 3 Pricing Models",
+        "content_length": 118,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Calculate Your Minimum Viable Rate",
+        "content_length": 104,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The Anatomy of a Winning Proposal",
+        "content_length": 144,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Pricing Model Quiz",
+        "content_length": 149,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Handling the 'That's Too Expensive' Objection",
+        "content_length": 135,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Proposal Structure Quiz",
+        "content_length": 84,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Worst Client Pricing Story",
+        "content_length": 149,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Write Your Proposal Opening",
+        "content_length": 197,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Rate Roulette — Name Your Number",
+        "content_length": 173,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch5.py",
+    "course_title": "Negotiation Skills",
+    "course_slug": "negotiation-skills",
+    "course_description_length": 305,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Everything is a Negotiation",
+        "content_length": 165,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "BATNA — Your Secret Weapon",
+        "content_length": 146,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "The Anchoring Effect",
+        "content_length": 143,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Map Your BATNA",
+        "content_length": 147,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Anchoring Quiz",
+        "content_length": 116,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "Tactical Empathy — The Most Underrated Weapon",
+        "content_length": 153,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "BATNA Quiz",
+        "content_length": 138,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Deal You Wish You'd Negotiated",
+        "content_length": 163,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Script Your Salary Negotiation",
+        "content_length": 214,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "The Mirror Technique",
+        "content_length": 170,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch6.py",
+    "course_title": "Copywriting That Converts",
+    "course_slug": "copywriting-that-converts",
+    "course_description_length": 296,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Copywriting vs Content Writing",
+        "content_length": 146,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The AIDA Formula",
+        "content_length": 114,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Writing Headlines That Stop the Scroll",
+        "content_length": 146,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Rewrite 3 Weak Headlines",
+        "content_length": 122,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "AIDA in Action",
+        "content_length": 207,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "PAS — The Formula for Problem-First Copy",
+        "content_length": 137,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Headline Strength Quiz",
+        "content_length": 61,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Copy That Made You Buy",
+        "content_length": 166,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Write a PAS Landing Page Section",
+        "content_length": 183,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Copy Critique — Tear It Apart",
+        "content_length": 172,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch7.py",
+    "course_title": "Personal Finance for Freelancers",
+    "course_slug": "personal-finance-for-freelancers",
+    "course_description_length": 321,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why Freelancer Finances Are Different",
+        "content_length": 146,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "The Freelancer's 4-Account System",
+        "content_length": 87,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Budget on Your Lowest Month",
+        "content_length": 165,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Set Up Your 4-Account System",
+        "content_length": 113,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Tax Reserve Quiz",
+        "content_length": 136,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The Emergency Fund — Your Financial Immune System",
+        "content_length": 156,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Budget Strategy Quiz",
+        "content_length": 156,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your Money Stress Moment",
+        "content_length": 166,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Calculate Your Floor Budget",
+        "content_length": 216,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Money Talk — Break the Taboo",
+        "content_length": 184,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch8.py",
+    "course_title": "React.js for Beginners",
+    "course_slug": "react-js-for-beginners",
+    "course_description_length": 322,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Why React? The Problem It Solves",
+        "content_length": 221,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Components — The Building Blocks",
+        "content_length": 151,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "State & useState — Making UIs Dynamic",
+        "content_length": 149,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Build a Toggle Component",
+        "content_length": 156,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Props vs State",
+        "content_length": 55,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "useEffect — Syncing with the Outside World",
+        "content_length": 134,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "useEffect Dependency Array",
+        "content_length": 117,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "Your React 'Click' Moment",
+        "content_length": 144,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Mini App: GitHub Profile Viewer",
+        "content_length": 165,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Code Review Swap",
+        "content_length": 170,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  },
+  {
+    "file": "seed_courses_batch9.py",
+    "course_title": "Brand Identity Design",
+    "course_slug": "brand-identity-design",
+    "course_description_length": 350,
+    "total_cards": 10,
+    "card_breakdown": {
+      "knowledge": 4,
+      "action": 2,
+      "quiz": 2,
+      "discussion": 1,
+      "power": 1
+    },
+    "card_analyses": [
+      {
+        "card_type": "knowledge",
+        "card_id": "k1",
+        "title": "Logo vs Brand Identity — The Crucial Difference",
+        "content_length": 154,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k2",
+        "title": "Color Psychology in Branding",
+        "content_length": 146,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k3",
+        "title": "Typography — Fonts Have Personality",
+        "content_length": 176,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a1",
+        "title": "Build a 3-Color Brand Palette",
+        "content_length": 182,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q1",
+        "title": "Color Psychology Quiz",
+        "content_length": 181,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "knowledge",
+        "card_id": "k4",
+        "title": "The Brand Style Guide",
+        "content_length": 201,
+        "details_keys": [
+          "explanation",
+          "example",
+          "whyItMatters"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "quiz",
+        "card_id": "q2",
+        "title": "Typography Pairing Quiz",
+        "content_length": 106,
+        "details_keys": [
+          "options",
+          "correctAnswer",
+          "explanation"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "discussion",
+        "card_id": "d1",
+        "title": "A Brand That Nailed It",
+        "content_length": 181,
+        "details_keys": [
+          "discussionGoal",
+          "followUp"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      },
+      {
+        "card_type": "action",
+        "card_id": "a2",
+        "title": "Create a Mini Brand Style Guide",
+        "content_length": 209,
+        "details_keys": [
+          "timeLimit",
+          "expectedOutput",
+          "instructorTip"
+        ],
+        "issues": [],
+        "warnings": [
+          "timeLimit is brief"
+        ],
+        "quality_score": 95
+      },
+      {
+        "card_type": "power",
+        "card_id": "p1",
+        "title": "Brand Roast 🔥",
+        "content_length": 191,
+        "details_keys": [
+          "usageRule",
+          "learningEffect"
+        ],
+        "issues": [],
+        "warnings": [],
+        "quality_score": 100
+      }
+    ],
+    "issues_count": 0,
+    "warnings_count": 2,
+    "quality_score": 99
+  }
+]

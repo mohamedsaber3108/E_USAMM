@@ -1,0 +1,253 @@
+{
+  "source": "seed_c37.py",
+  "course": {
+    "title": "JavaScript Essentials",
+    "slug": "javascript-essentials",
+    "subtitle": "The Language Every Web Developer Must Master",
+    "description": "JavaScript is the only programming language that runs natively in every browser. It powers interactive websites, web apps, and with Node.js, backends too. This course covers the core: variables, functions, arrays, objects, DOM manipulation, events, and async programming.",
+    "category_slug": "web-development",
+    "difficulty": "beginner",
+    "pricing_type": "free",
+    "price": "0.00",
+    "duration_hours": 7,
+    "age_group": "16+",
+    "language": "en",
+    "learning_outcomes": [
+      "Understand JavaScript data types, variables, and scope",
+      "Write functions, loops, and conditional logic",
+      "Manipulate the DOM to build interactive pages",
+      "Work with arrays and objects confidently",
+      "Handle asynchronous code with callbacks, promises, and async/await"
+    ],
+    "status": "published",
+    "is_featured": true,
+    "title_ar": "Context: course title\n\nEnglish: JavaScript Essentials\n\nArabic: أساسيات جافا سكريبت",
+    "subtitle_ar": "العنوان: اللغة التي يجب على كل مطور ويب إتقانها\n\nالنص: يجب على كل مطور ويب إتقان لغة برمجة الويب الأساسية. يجب أن يكونوا على دراية جيدة بـ HTML وCSS وJavaScript، بالإضافة إلى فهمهم لبروتوكولات مثل API وREST. يجب أن يكونوا أيضًا على دراية بلغات البرمجة مثل Python وJavaScript، وأدوات تطوير الويب مثل React وNode.js. إن إتقان هذه اللغات والبروتوكولات والأدوات سيمكنهم من تطوير مواقع ويب فعالة ومتقدمة.",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: JavaScript هي لغة البرمجة الوحيدة التي تعمل بشكل أصلي في كل متصفح. إنها تدعم المواقع التفاعلية، وتطبيقات الويب، ومع Node.js، الخوادم الخلفية أيضًا. يغطي هذا المقرر الأساسيات: المتغيرات، والدوال، والمصفوفات، والأشياء، ومعالجة DOM، والأحداث، والبرمجة غير المتزامنة.\n\nالعربية: جافا سكريبت هي لغة البرمجة الوحيدة التي تعمل بشكل أصلي في كل متصفح. إنها تدعم المواقع التفاعلية، وتطبيقات الويب، ومع Node.js، الخوادم الخلفية أيضًا. يغطي هذا المقرر الأساسيات: المتغيرات، والدوال، والمصفوفات، والأشياء، ومعالجة DOM، والأحداث، والبرمجة غير المتزامنة.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة نتائج التعلم",
+      "فهم أنواع بيانات JavaScript والمتغيرات والنطاق",
+      "كتابة الدوال والحلقات والمنطق الشرطي",
+      "معالجة DOM لبناء صفحات تفاعلية",
+      "العمل مع المصفوفات والأشياء بثقة"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "JavaScript — The Language of the Web",
+      "content": "JavaScript is the only language browsers understand natively. HTML structures, CSS styles, and JavaScript makes it alive — responding to clicks, fetching data, animating elements.",
+      "details": {
+        "explanation": "JS runs in two environments:\nBrowser: DOM manipulation, events, fetch API, local storage\nNode.js: file system, HTTP servers, databases\n\nJS characteristics:\n- Dynamically typed: no type declarations needed\n- Single-threaded: one thing at a time, but async via event loop\n- Interpreted: runs line by line, no compilation step\n- Prototype-based: objects inherit from other objects\n\nVersions: ES6 (2015) modernized the language. async/await, arrow functions, destructuring, modules — all ES6+.",
+        "example": "Every button click, form submission, modal popup, infinite scroll, and real-time update on every website you use is JavaScript. The language is inescapable in web development.",
+        "whyItMatters": "JavaScript is the most used programming language in the world for 11 consecutive years (Stack Overflow survey). It is the entry point to web development, React, Node.js, TypeScript, and more."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: JavaScript — لغة الويب\n\nالعربية: جافا سكريبت — لغة الويب",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: JavaScript هي اللغة الوحيدة التي يفهمها المتصفحات بشكل أصلي. تمنح HTML الهياكل، وCSS الأنماط، وJavaScript الحياة — تستجيب للنقرات، وتجلب البيانات، وتحريك العناصر.\n\nالعربية: جافا سكريبت هي اللغة الوحيدة التي يفهمها المتصفحات بشكل أصلي. تمنح HTML الهياكل، وCSS الأنماط، وجافا سكريبت الحياة — تستجيب للنقرات، وتجلب البيانات، وتحريك العناصر.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nإن JavaScript يعمل في بيئتين:\nالمتصفح: معالجة DOM، الأحداث، fetch API، التخزين المحلي\nNode.js: نظام الملفات، خوادم HTTP، قواعد البيانات\n\nخصائص JavaScript:\n- متغير النوع: لا حاجة لإعلانات النوع\n- أحادي الخيط: شيء واحد في وقت واحد، ولكن غير متزامن عبر حلقة الأحداث\n- مترجم: يعمل سطرًا تلو الآخر، بدون خطوة تجميع\n- قائم على البروتوटाइب: ترث الكائنات من كائنات أخرى\n\nالإصدارات: قام ES6 (2015) بتحديث اللغة. async/await، الدوال السهمية، التفكيك، الوحدات — كل ذلك ES6+.",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: كل نقرة على زر، وإرسال نموذج، ونافذة منبثقة، و Scrol لامتناهي، وتحديث فوري على كل موقع إلكتروني تستخدمه هو JavaScript. اللغة لا مفر منها في تطوير الويب.\n\nالعربية: كل نقرة على زر، وإرسال نموذج، ونافذة منبثقة، و Scrol لامتناهي، وتحديث فوري على كل موقع إلكتروني تستخدمه هو JavaScript. اللغة لا مفر منها في تطوير الويب.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: JavaScript is the most used programming language in the world for 11 consecutive years (Stack Overflow survey). It is the entry point to web development, React, Node.js, TypeScript, and more.\n\nArabic: يعد JavaScript أكثر لغات البرمجة استخدامًا في العالم لمدة 11 عامًا متتاليًا (استطلاع Stack Overflow). إنه نقطة الدخول لتطوير الويب، وReact، وNode.js، وTypeScript، والمزيد."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "Functions, Scope, and Closures",
+      "content": "Functions are JavaScript's building blocks. Understanding scope — where variables live — and closures — functions that remember their birth environment — unlocks advanced JS patterns.",
+      "details": {
+        "explanation": "Function declaration:\nfunction greet(name) { return `Hello, ${name}!` }\n\nArrow function (ES6):\nconst greet = (name) => `Hello, ${name}!`\n\nScope:\n- Global: accessible everywhere\n- Function: accessible only inside the function\n- Block (let/const): accessible only inside the block {}\n\nClosure: a function that retains access to its outer function's variables even after the outer function has finished.\n\nfunction counter() {\n  let count = 0\n  return () => ++count  // arrow function closes over count\n}\nconst increment = counter()\nincrement()  // 1\nincrement()  // 2\nincrement()  // 3",
+        "example": "Closures power: module patterns, factory functions, memoization, React hooks (useState is a closure), and event handlers.",
+        "whyItMatters": "Understanding closures separates beginners from intermediate JS developers. Every advanced pattern — from React hooks to async code — relies on them."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Functions, Scope, and Closures\n\nالعربية: الدوال، النطاق، والإغلاقات",
+      "content_ar": "السياق: محتوى المعرفة\n\nالوظائف هي لبنات البناء في JavaScript. فهم النطاق — حيث تعيش المتغيرات — والإغلاق — الوظائف التي تتذكر بيئة ولادتها — يفتحان أنماط JavaScript المتقدمة.\n\nالوظائف هي لبنات البناء في JavaScript. فهم النطاق — حيث تعيش المتغيرات — والإغلاق — الوظائف التي تتذكر بيئة ولادتها — يفتحان أنماط JavaScript المتقدمة.\n\nيُعتبر الفهم العميق للنطاق (المكان الذي تعيش فيه المتغيرات) والإغلاق (الوظائف التي تتذكر بيئة ولادتها) مفتاح فهم الأنماط المتقدمة في JavaScript.\n\nيُعتبر فهم النطاق — حيث تعيش المتغيرات — والإغلاق — الوظائف التي تتذكر بيئة ولادتها — أساسيًا لفتح أنماط JavaScript المتقدمة.\n\nوظائف JavaScript هي لبنات البناء الأساسية. فهم النطاق — حيث تعيش المتغيرات — والإغلاق — الوظائف التي تتذكر بيئة ولادتها — يفتحان الباب أمام أنماط JavaScript المتقدمة.\n\nوظائف JavaScript هي لبنات البناء الأساسية. فهم النطاق — حيث تعيش المتغيرات — والإغلاق — الوظائف التي تتذكر بيئة ولادتها — يفتحان الباب أمام أنماط JavaScript المتقدمة.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإعلان عن الدالة:\n```javascript\nfunction greet(name) { return `Hello, ${name}!` }\n```\n\nالدالة السهمية (ES6):\n```javascript\nconst greet = (name) => `Hello, ${name}!`\n```\n\nالمدى:\n- عالمي: يمكن الوصول إليه في كل مكان\n- دالة: يمكن الوصول إليها فقط داخل الدالة\n- كتلة (let/const): يمكن الوصول إليها فقط داخل الكتلة {}\n\nالدالة المغلقة: دالة تحتفظ بالوصول إلى متغيرات الدالة الخارجية الخاصة بها حتى بعد انتهاء الدالة الخارجية.\n\n```javascript\nfunction counter() {\n  let count = 0\n  return () => ++count  // الدالة السهمية تغلق على count\n}\nconst increment = counter()\nincrement()  // 1\nincrement()  // 2\nincrement()  // 3\n```",
+        "example": "قوة الدوال المغلقة: أنماط الوحدات، دوال المصانع، التخزين المؤقت، خطافات React (useState هي دالة مغلقة)، ومعالجات الأحداث.\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained as requested. If you need further assistance or additional context, feel free to ask!",
+        "whyItMatters": "Context: معرفة لماذا يهم\n\nEnglish: Understanding closures separates beginners from intermediate JS developers. Every advanced pattern — from React hooks to async code — relies on them.\n\nArabic: فهم الدوال المغلقة يفصل المبتدئين عن مطوري JavaScript المتوسطين. كل نمط متقدم — من React hooks إلى الكود غير المتزامن — يعتمد عليها."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "DOM Manipulation — Make Pages Interactive",
+      "content": "The DOM (Document Object Model) is JavaScript's interface to HTML. Manipulate it to change what users see and respond to what they do.",
+      "details": {
+        "explanation": "Select elements:\ndocument.getElementById('id')\ndocument.querySelector('.class')  // returns first match\ndocument.querySelectorAll('p')    // returns all\n\nModify elements:\nelement.textContent = 'New text'\nelement.innerHTML = '<strong>Bold</strong>'\nelement.style.color = 'red'\nelement.classList.add('active')\n\nCreate elements:\nconst div = document.createElement('div')\ndiv.textContent = 'New item'\ndocument.body.appendChild(div)\n\nHandle events:\nbutton.addEventListener('click', (e) => {\n  e.preventDefault()\n  console.log('clicked!')\n})",
+        "example": "Todo list:\n1. Input + button in HTML\n2. addEventListener('click') on button\n3. Read input.value\n4. createElement('li') with that text\n5. appendChild to ul\n6. Clear input\n\nThat is the core of 90% of interactive web features.",
+        "whyItMatters": "DOM manipulation is what makes a website feel like an application. Without it, every action requires a full page reload."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: DOM Manipulation — Make Pages Interactive\n\nالعربية: معالجة DOM — جعل الصفحات تفاعلية",
+      "content_ar": "السياق: محتوى المعرفة\n\nإن نموذج DOM (Document Object Model) هو واجهة JavaScript إلى HTML. قم بتلاعبه لتغيير ما يراه المستخدمون والاستجابة لما يفعلونه.\n\n---\n\nIn this translation, technical terms such as \"DOM,\" \"Document Object Model,\" \"JavaScript,\" \"HTML,\" \"manipulate,\" \"change,\" \"users,\" \"see,\" \"respond,\" and \"do\" are preserved to maintain their original meaning and context.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالإنجليزية: اختيار العناصر:\ndocument.getElementById('id')\ndocument.querySelector('.class')  // يعيد أول تطابق\ndocument.querySelectorAll('p')    // يعيد جميع العناصر\n\nتعديل العناصر:\nelement.textContent = 'نص جديد'\nelement.innerHTML = '<strong>عريض</strong>'\nelement.style.color ='red'\nelement.classList.add('active')\n\nإنشاء العناصر:\nconst div = document.createElement('div')\ndiv.textContent = 'عنصر جديد'\ndocument.body.appendChild(div)\n\nمعالجة الأحداث:\nbutton.addEventListener('click', (e) => {\n  e.preventDefault()\n  console.log('تم النقر!')\n})",
+        "example": "Context: مثال على المعرفة\n\nقائمة المهام:\n1. إدخال + زر في HTML\n2. addEventListener('click') على الزر\n3. قراءة input.value\n4. createElement('li') مع هذا النص\n5. appendChild إلى ul\n6. مسح الإدخال\n\nهذا هو جوهر 90% من ميزات الويب التفاعلية.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: DOM manipulation is what makes a website feel like an application. Without it, every action requires a full page reload.\n\nArabic: تعد معالجة DOM هي ما تجعل موقع الويب يبدو وكأنه تطبيق. بدونها، تتطلب كل إجراء إعادة تحميل كاملة للصفحة.\n\n---\n\nHere is the translation with the technical terms preserved and the formatting maintained:\n\nContext: المعرفة whyItMatters\n\nEnglish: DOM manipulation is what makes a website feel like an application. Without it, every action requires a full page reload.\n\nArabic: تعد معالجة DOM هي ما تجعل موقع الويب يبدو وكأنه تطبيق. بدونها، تتطلب كل إجراء إعادة تحميل كاملة للصفحة."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Build an Interactive Todo List",
+      "content": "Build a todo list in plain HTML/CSS/JavaScript. Features: add a todo by typing and pressing Enter, display todos in a list, click a todo to mark it complete (strikethrough), delete button per todo.",
+      "details": {
+        "timeLimit": "30 minutes",
+        "expectedOutput": "Working HTML file (no frameworks). Add/complete/delete all working. At least one use of addEventListener, createElement, and classList.",
+        "instructorTip": "Start with the HTML: input + button + empty ul. Then JS: listen for button click, read input.value, create li, append to ul, clear input.\nFor strikethrough: toggle a 'completed' class with classList.toggle('completed') on click."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Build an Interactive Todo List\n\nالعربية: إنشاء قائمة مهام تفاعلية\n\nالإجراء: إنشاء قائمة مهام تفاعلية باستخدام لغة Python وAPI وREST.",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء قائمة مهام باستخدام HTML/CSS/JavaScript البسيطة. الميزات: إضافة مهمة عن طريق الكتابة والضغط على Enter، عرض المهام في قائمة، النقر على مهمة لوضع علامة على إكمالها (الخط المستعرض)، زر حذف لكل مهمة.\n\nالعربية: قم ببناء قائمة مهام باستخدام HTML/CSS/JavaScript البسيطة. الميزات: إضافة مهمة عن طريق الكتابة والضغط على Enter، عرض المهام في قائمة، النقر على مهمة لوضع علامة على إكمالها (الخط المستعرض)، زر حذف لكل مهمة.",
+      "details_ar": {
+        "timeLimit": "Context: action timeLimit\n\nEnglish: 30 minutes\n\nArabic: وقت حد العمل: 30 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: ملف HTML عامل (بدون أطر عمل). إضافة/إكمال/حذف جميع الأعمال. استخدام واحد على الأقل من addEventListener، وcreateElement، وclassList.\n\nالعربية: ملف HTML عامل (بدون أطر عمل). إضافة/إكمال/حذف جميع الأعمال. استخدام واحد على الأقل من addEventListener، وcreateElement، وclassList.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ابدأ مع HTML: input + button + ul فارغ. ثم JS: استمع لنقر الزر، اقرأ input.value، أنشئ li، أضف إلى ul، امسح input.\nللخط المستعرض: قم بتبديل فئة 'completed' باستخدام classList.toggle('completed') عند النقر.\n\nالعربية: ابدأ مع HTML: input + button + ul فارغ. ثم JS: استمع لنقر الزر، اقرأ input.value، أنشئ li، أضف إلى ul، امسح input.\nبالنسبة للخط المستعرض: قم بتبديل فئة 'completed' باستخدام classList.toggle('completed') عند النقر."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Scope Quiz",
+      "content": "What will this code output?\nlet x = 'global'\nfunction test() { let x = 'local'; console.log(x) }\ntest()\nconsole.log(x)",
+      "details": {
+        "options": [
+          "local, local",
+          "global, global",
+          "local, global",
+          "local, undefined"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Inside test(), x refers to the local variable 'local'. Outside the function, x refers to the global variable 'global'. let is block/function scoped — the inner declaration does not affect the outer one."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Scope Quiz\n\nArabic: اختبار النطاق\n\n---\n\nIn this translation, \"Scope Quiz\" is translated to \"اختبار النطاق\" while maintaining the technical terms and preserving the formatting.",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: ما الذي سيخرجه هذا الكود؟\n```javascript\nlet x = 'global'\nfunction test() { let x = 'local'; console.log(x) }\ntest()\nconsole.log(x)\n```\n\nالعربية:\n```javascript\nما الذي سيخرجه هذا الكود؟\n```javascript\nlet x = 'global'\nfunction test() { let x = 'local'; console.log(x) }\ntest()\nconsole.log(x)\n```",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: local, local\n\nArabic: محلي، محلي",
+          "Context: خيار المسابقة\n\nEnglish: global, global\n\nArabic: عالمي، عالمي",
+          "Context: خيار الاختبار\n\nالإنجليزية: محلي، عالمي\n\nالعربية: محلي، عالمي",
+          "Context: خيار الاختبار\n\nEnglish: local, undefined\n\nArabic: المحلي، غير المحدد"
+        ],
+        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: داخل test()، يشير x إلى المتغير المحلي 'local'. خارج الوظيفة، يشير x إلى المتغير العالمي 'global'. let لها نطاق كتلة/دالة — لا يؤثر الإعلان الداخلي على الإعلان الخارجي.\n\nالعربية: داخل test()، يشير x إلى المتغير المحلي 'local'. خارج الوظيفة، يشير x إلى المتغير العالمي 'global'. let لها نطاق كتلة/دالة — لا يؤثر الإعلان الداخلي على الإعلان الخارجي."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Async JavaScript — Promises and Async/Await",
+      "content": "JavaScript is single-threaded but non-blocking. Promises and async/await let you write asynchronous code (fetching data, timers) without blocking the entire page.",
+      "details": {
+        "explanation": "The problem: fetch('/api/users') takes 200ms. If JS waited, the page would freeze.\nThe solution: async operations return a promise — a placeholder for a future value.\n\nPromise:\nfetch('/api/users')\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(err => console.error(err))\n\nAsync/await (cleaner syntax):\nasync function getUsers() {\n  try {\n    const res = await fetch('/api/users')\n    const data = await res.json()\n    console.log(data)\n  } catch (err) {\n    console.error(err)\n  }\n}",
+        "example": "Fetching a GitHub user:\nasync function getUser(username) {\n  const res = await fetch(`https://api.github.com/users/${username}`)\n  const user = await res.json()\n  document.getElementById('name').textContent = user.name\n}\ngetUser('torvalds')",
+        "whyItMatters": "All modern web development is async: API calls, database queries, file reads, timers. Without async/await, all of it becomes callback hell."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Async JavaScript — Promises و Async/Await\n\nالعربية: جافا سكريبت غير المتزامن — الوعود و Async/Await",
+      "content_ar": "Context: محتوى المعرفة\n\nإن JavaScript أحادي الخيط ولكنه غير مانع. تتيح لك الوعود (Promises) و async/await كتابة كود غير متزامن (لجلب البيانات، المؤقتات) دون منع الصفحة بأكملها.\n\n---\n\nHere's the translation with technical terms preserved and formatting maintained:\n\nContext: محتوى المعرفة\n\nإن JavaScript أحادي الخيط ولكنه غير مانع. تتيح لك الوعود (Promises) و async/await كتابة كود غير متزامن (لجلب البيانات، المؤقتات) دون منع الصفحة بأكملها.\n\n---\n\nNote: The term \"non-blocking\" is translated as \"غير مانع\" which is a common way to express this concept in Arabic.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: المشكلة: fetch('/api/users') يستغرق 200 مللي ثانية. إذا انتظر JavaScript، فستتجمد الصفحة.\nالحل: العمليات غير المتزامنة تعيد promise — عبارة عن عنصر مؤقت لقيمة مستقبلية.\n\nPromise:\n```javascript\nfetch('/api/users')\n .then(res => res.json())\n .then(data => console.log(data))\n .catch(err => console.error(err))\n```\n\nAsync/await (بناء أكثر وضوحًا):\n```javascript\nasync function getUsers() {\n  try {\n    const res = await fetch('/api/users')\n    const data = await res.json()\n    console.log(data)\n  } catch (err) {\n    console.error(err)\n  }\n}\n```\n\nالعربية:\nالمشكلة: fetch('/api/users') يستغرق 200 مللي ثانية. إذا انتظر JavaScript، فستتجمد الصفحة.\nالحل: العمليات غير المتزامنة تعيد promise — عبارة عن عنصر مؤقت لقيمة مستقبلية.\n\nPromise:\n```javascript\nfetch('/api/users')\n .then(res => res.json())\n .then(data => console.log(data))\n .catch(err => console.error(err))\n```\n\nAsync/await (بناء أكثر وضوحًا):\n```javascript\nasync function getUsers() {\n  try {\n    const res = await fetch('/api/users')\n    const data = await res.json()\n    console.log(data)\n  } catch (err) {\n    console.error(err)\n  }\n}\n```",
+        "example": "Context: مثال على المعرفة\n\nالانجليزية: جلب مستخدم من GitHub:\n```javascript\nasync function getUser(username) {\n  const res = await fetch(`https://api.github.com/users/${username}`);\n  const user = await res.json();\n  document.getElementById('name').textContent = user.name;\n}\ngetUser('torvalds');\n```\n\nالعربية:\n```javascript\nالسياق: مثال على المعرفة\n\nالانجليزية: جلب مستخدم من GitHub:\nasync function getUser(username) {\n  const res = await fetch(`https://api.github.com/users/${username}`);\n  const user = await res.json();\n  document.getElementById('name').textContent = user.name;\n}\ngetUser('torvalds');\n```",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: كل تطوير الويب الحديث هو غير متزامن: استدعاءات API، واستعلامات قواعد البيانات، وقراءة الملفات، والمؤقتات. بدون async/await، كل ذلك يصبح جحيم الدوال المرجعية (callback hell).\n\nالعربية: كل تطوير الويب الحديث هو غير متزامن: استدعاءات API، واستعلامات قواعد البيانات، وقراءة الملفات، والمؤقتات. بدون async/await، كل ذلك يصبح جحيم الدوال المرجعية (callback hell)."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "Async Quiz",
+      "content": "What does the 'await' keyword do inside an async function?",
+      "details": {
+        "options": [
+          "Stops the entire program until the promise resolves",
+          "Pauses only the current async function until the promise resolves, letting other code run",
+          "Converts a promise to a callback",
+          "Makes the function run synchronously"
+        ],
+        "correctAnswer": 1,
+        "explanation": "await pauses execution of the async function — not the entire program. Other JavaScript continues running. When the promise resolves, the async function resumes. This is what makes JS non-blocking: async operations yield control while waiting."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Async Quiz\n\nArabic: اختبار غير متزامن (Async Quiz)",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: ماذا تفعل كلمة 'await' داخل دالة async؟\n\nالعربية: ماذا تفعل كلمة 'await' داخل دالة async؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nالإنجليزية: يوقف البرنامج بأكمله حتى يتم حل الوعد\n\nالعربية: يوقف البرنامج بأكمله حتى يتم حل الوعد (Promise)",
+          "السياق: خيار الاختبار\n\nالإنجليزية: يؤخر فقط الدالة غير المتزامنة الحالية حتى يتم حل الوعد، مما يسمح للكود الآخر بالعمل\n\nالعربية: يؤخر فقط الدالة غير المتزامنة الحالية حتى يتم حل الوعد، مما يسمح للكود الآخر بالعمل",
+          "السياق: خيار الاختبار\n\nالإنجليزية: Converts a promise to a callback\n\nالعربية: يحول الوعد (promise) إلى استدعاء عكسي (callback)",
+          "Context: خيار المسابقة\n\nالإنجليزية: Makes the function run synchronously\n\nالعربية: يجعل الدالة تعمل بشكل متزامن"
+        ],
+        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: تتسبب `await` في إيقاف تنفيذ الدالة غير المتزامنة — وليس البرنامج بأكمله. يستمر تشغيل JavaScript الآخر. عندما يتم حل الوعد، تستأنف الدالة غير المتزامنة. هذا ما يجعل JavaScript غير متزامنة: العمليات غير المتزامنة تعيد التحكم أثناء الانتظار.\n\nالعربية: \n`await` تتسبب في إيقاف تنفيذ الدالة غير المتزامنة — وليس البرنامج بأكمله. يستمر تشغيل JavaScript الآخر. عندما يتم حل الوعد، تستأنف الدالة غير المتزامنة. هذا ما يجعل JavaScript غير متزامنة: العمليات غير المتزامنة تعيد التحكم أثناء الانتظار."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "JavaScript: Love It or Hate It?",
+      "content": "JavaScript is famously quirky — null == undefined is true, typeof null is 'object', and NaN !== NaN. Share the most confusing JavaScript behavior you have encountered. How did you figure it out?",
+      "details": {
+        "discussionGoal": "JavaScript's quirks are a rite of passage. Sharing them bonds the community and helps beginners know that confusion is universal — not a sign of inadequacy.",
+        "followUp": "What is the JavaScript concept you understand least well right now? Describe it in your own words — including what you do not understand. Others will explain it in a different way than any tutorial you have read."
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "العنوان: جافا سكريبت: أحبها أم تكرهها؟\n\nالسياق: عنوان المناقشة\n\nالإنجليزية: JavaScript: Love It or Hate It?\n\nالعربية: جافا سكريبت: أحبها أم تكرهها؟\n\n---\n\nالسياق: عنوان المناقشة\n\nالإنجليزية: API, REST, Python\n\nالعربية: API، REST، Python",
+      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: JavaScript مشهور بغرابته — null == undefined صحيح، typeof null هو 'object'، وNaN!== NaN. شارك أكثر سلوكيات JavaScript إرباكًا التي واجهتها. كيف اكتشفت ذلك؟\n\nالعربية: JavaScript مشهور بغرابته — null == undefined صحيح، typeof null هو 'object'، وNaN!== NaN. شارك أكثر سلوكيات JavaScript إرباكًا التي واجهتها. كيف اكتشفت ذلك؟",
+      "details_ar": {
+        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: غرابة JavaScript هي طقوس المرور. مشاركتها تربط المجتمع وتساعد المبتدئين على معرفة أن الارتباك أمر عالمي — وليس علامة على عدم الكفاءة.\n\nالعربية: غرابة JavaScript هي طقوس المرور. مشاركتها تربط المجتمع وتساعد المبتدئين على معرفة أن الارتباك أمر عالمي — وليس علامة على عدم الكفاءة.\n\nJavaScript's quirks هي طقوس المرور. مشاركتها تربط المجتمع وتساعد المبتدئين على معرفة أن الارتباك أمر عالمي — وليس علامة على عدم الكفاءة.\n\nيعتبر غراب JavaScript طقوس مرور. مشاركتها تربط المجتمع وتساعد المبتدئين على معرفة أن الارتباك أمر عالمي — وليس علامة على عدم الكفاءة.\n\nAPI وREST وPython وغيرها من المصطلحات التقنية تظل كما هي في الترجمة.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: ما هو مفهوم جافا سكريبت الذي لا تفهمه جيدًا في الوقت الحالي؟ قم بوصف ذلك بعباراتك الخاصة — بما في ذلك ما لا تفهمه. سيقوم الآخرون بشرحه بطريقة مختلفة عن أي برنامج تعليمي قد قرأته.\n\nالعربية: ما هو مفهوم جافا سكريبت الذي لا تفهمه جيدًا في الوقت الحالي؟ قم بوصف ذلك بعباراتك الخاصة — بما في ذلك ما لا تفهمه. سيقوم الآخرون بشرحه بطريقة مختلفة عن أي برنامج تعليمي قد قرأته.\n\nملاحظة: في الترجمة، تم الحفاظ على المصطلحات التقنية مثل \"جافا سكريبت\" (JavaScript) و \"برنامج تعليمي\" (tutorial) كما هي، مع مراعاة قواعد اللغة العربية ووضوح المعنى."
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Fetch and Display API Data",
+      "content": "Use JavaScript's fetch() to call the public JSONPlaceholder API (jsonplaceholder.typicode.com). Fetch the list of posts, display the first 10 titles as a list on a page. Add a loading state and error handling.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "Working HTML/JS page.\nFetches https://jsonplaceholder.typicode.com/posts.\nShows 'Loading...' while fetching.\nDisplays first 10 post titles as li elements.\nShows error message if fetch fails.",
+        "instructorTip": "Show loading: element.textContent = 'Loading...'\nThen fetch: const res = await fetch(url)\nThen render: posts.slice(0, 10).forEach(p => { const li = document.createElement('li'); li.textContent = p.title; ul.appendChild(li) })"
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "العنوان: جلب وعرض بيانات واجهة برمجة التطبيقات (API)\n\nالإنجليزية: Fetch and Display API Data\n\nالعربية: جلب وعرض بيانات واجهة برمجة التطبيقات (API)",
+      "content_ar": "السياق: محتوى الإجراء\n\nالاستخدام: استخدم JavaScript's fetch() لاستدعاء واجهة برمجة التطبيقات العامة JSONPlaceholder (jsonplaceholder.typicode.com). احصل على قائمة المنشورات، واعرض العناوين العشرة الأولى كقائمة على الصفحة. أضف حالة تحميل ومعالجة الأخطاء.\n\nالاستخدام: استخدم JavaScript's fetch() لاستدعاء واجهة برمجة التطبيقات العامة JSONPlaceholder (jsonplaceholder.typicode.com). احصل على قائمة المنشورات، واعرض العناوين العشرة الأولى كقائمة على الصفحة. أضف حالة تحميل ومعالجة الأخطاء.\n\n```javascript\ndocument.addEventListener('DOMContentLoaded', () => {\n    const postsContainer = document.getElementById('posts-container');\n    const loadingState = document.getElementById('loading-state');\n    const errorState = document.getElementById('error-state');\n\n    const fetchPosts = async () => {\n        loadingState.textContent = 'جارٍ التحميل...';\n        try {\n            const response = await fetch('https://jsonplaceholder.typicode.com/posts');\n            if (!response.ok) {\n                throw new Error('لم يتم التحميل بنجاح.');\n            }\n            const posts = await response.json();\n            displayPosts(posts.slice(0, 10));\n        } catch (error) {\n            errorState.textContent = `حدث خطأ: ${error.message}`;\n        } finally {\n            loadingState.textContent = '';\n        }\n    };\n\n    const displayPosts = (posts) => {\n        postsContainer.innerHTML = '';\n        posts.forEach(post => {\n            const postElement = document.createElement('div');\n            postElement.textContent = post.title;\n            postsContainer.appendChild(postElement);\n        });\n    };\n\n    fetchPosts();\n});\n```",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: حد أقصى زمني للعمل هو 25 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: صفحة HTML/JS عاملة.\nيستدعي https://jsonplaceholder.typicode.com/posts.\nيعرض 'جارٍ التحميل...' أثناء الاستدعاء.\nيعرض أول 10 عناوين منشورات كعناصر li.\nيعرض رسالة خطأ إذا فشل الاستدعاء.\n\nالعربية: صفحة HTML/JS عاملة.\nيستدعي https://jsonplaceholder.typicode.com/posts.\nيعرض 'جارٍ التحميل...' أثناء الاستدعاء.\nيعرض أول 10 عناوين منشورات كعناصر li.\nيعرض رسالة خطأ إذا فشل الاستدعاء.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: عرض التحميل: element.textContent = 'جارٍ التحميل...'\nثم الاسترجاع: const res = await fetch(url)\nثم العرض: posts.slice(0, 10).forEach(p => { const li = document.createElement('li'); li.textContent = p.title; ul.appendChild(li) })\n\nالعربية: عرض التحميل: element.textContent = 'جارٍ التحميل...'\nثم الاسترجاع: const res = await fetch(url)\nثم العرض: posts.slice(0, 10).forEach(p => { const li = document.createElement('li'); li.textContent = p.title; ul.appendChild(li) })"
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "JS Quiz Blitz",
+      "content": "Play this card for a rapid-fire JS challenge: another learner posts 5 code snippets. You predict the output of each without running them. Score 1 point per correct answer.",
+      "details": {
+        "usageRule": "Another learner posts 5 JS snippets (typeof, scope, closure, async, prototype). You post your predicted output for each. Run the snippets to verify. Score: 5/5 = JS black belt. 3/5 = solid fundamentals. 1/5 = re-read the cards.",
+        "learningEffect": "Predicting output without running code builds mental simulation — the most valuable skill for debugging. It trains you to read code the way the JS engine does."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: JS Quiz Blitz\n\nArabic: لعبة مسابقات JS الخاطفة",
+      "content_ar": "Context: محتوى الطاقة\n\nالإنجليزية: لعب هذه البطاقة لتحدي JS سريع: ينشر متعلم آخر 5 مقاطع كود. تتوقع المخرجات لكل منها دون تشغيلها. احصد نقطة واحدة لكل إجابة صحيحة.\n\nالعربية: العب هذه البطاقة لتحدي JavaScript سريع: ينشر متعلم آخر 5 مقاطع كود. تتوقع المخرجات لكل منها دون تشغيلها. احصد نقطة واحدة لكل إجابة صحيحة.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: ينشر متعلم آخر 5 مقاطع من كود JS (typeof, scope, closure, async, prototype). تنشر أنت توقعاتك للمخرجات لكل مقطع. قم بتشغيل المقاطع للتحقق. النتيجة: 5/5 = حزام أسود في JS. 3/5 = أساسيات قوية. 1/5 = أعد قراءة البطاقات.\n\nالعربية: ينشر متعلم آخر 5 مقاطع من كود JS (typeof, scope, closure, async, prototype). تنشر أنت توقعاتك للمخرجات لكل مقطع. قم بتشغيل المقاطع للتحقق. النتيجة: 5/5 = حزام أسود في JS. 3/5 = أساسيات قوية. 1/5 = أعد قراءة البطاقات.",
+        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: التنبؤ بالإخراج دون تشغيل الكود يبني محاكاة ذهنية — وهي المهارة الأكثر قيمة في عملية التصحيح. إنه يدربكم على قراءة الكود بالطريقة التي يفعل بها محرك JavaScript.\n\nالعربية: التنبؤ بالإخراج دون تشغيل الكود يبني محاكاة ذهنية — وهي المهارة الأغلى في عملية التصحيح. إنه يدربكم على قراءة الكود بالطريقة التي يعمل بها محرك JavaScript."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:13:25"
+}

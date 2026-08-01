@@ -1,0 +1,253 @@
+{
+  "source": "seed_c31.py",
+  "course": {
+    "title": "Node.js & Express Fundamentals",
+    "slug": "nodejs-express-fundamentals",
+    "subtitle": "Build Fast, Scalable Backend APIs with JavaScript",
+    "description": "Node.js lets you run JavaScript on the server. Express is the most popular framework built on top of it. Together they power backends for Netflix, LinkedIn, and Uber. This course teaches you to build real REST APIs, handle middleware, manage routes, and connect to databases.",
+    "category_slug": "web-development",
+    "difficulty": "intermediate",
+    "pricing_type": "one_time",
+    "price": "54.00",
+    "duration_hours": 8,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Understand Node.js event loop and async programming",
+      "Build and structure an Express REST API",
+      "Use middleware for auth, logging, and error handling",
+      "Connect to a database and perform CRUD operations",
+      "Deploy a Node.js API to production"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: عنوان الدورة\n\nEnglish: Node.js & Express Fundamentals\n\nArabic: أساسيات Node.js وExpress",
+    "subtitle_ar": "العنوان: إنشاء واجهات برمجة التطبيقات (API) خلفية سريعة وقابلة للتوسيع باستخدام JavaScript\n\nالنص: إنشاء واجهات برمجة التطبيقات (API) الخلفية السريعة والقابلة للتوسيع باستخدام JavaScript يتطلب فهمًا عميقًا لتقنيات البرمجة الحديثة وتصميم الأنظمة. باستخدام JavaScript، يمكنك تطوير واجهات برمجة تطبيقات (API) تدعم بروتوكول REST وتعمل بكفاءة عالية. تشمل الأدوات والتقنيات المستخدمة في هذه العملية Python، Node.js، ومجموعة متنوعة من المكتبات التي تساعد في تحسين أداء التطبيق وقابليته للتطوير. من خلال اتباع أفضل الممارسات في تطوير واجهات برمجة التطبيقات (API)، يمكنك ضمان إنشاء أنظمة خلفية قوية ومرنة تلبية لمتطلبات المشاريع الحديثة.",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: Node.js يتيح لك تشغيل JavaScript على الخادم. Express هو الإطار العمل الأكثر شعبية المبني عليه. معًا، يدعمان أنظمة الخلفية لـ Netflix و LinkedIn و Uber. يعلمك هذا المساق كيفية بناء واجهات برمجة التطبيقات (API) REST الحقيقية، وإدارة برامج الوسيط، وإدارة المسارات، والاتصال بقواعد البيانات.\n\nالعربية: Node.js يتيح لك تشغيل JavaScript على الخادم. Express هو الإطار العمل الأكثر شعبية المبني عليه. معًا، يدعمان أنظمة الخلفية لـ Netflix و LinkedIn و Uber. يعلمك هذا المساق كيفية بناء واجهات برمجة التطبيقات (API) REST الحقيقية، وإدارة برامج الوسيط، وإدارة المسارات، والاتصال بقواعد البيانات.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة نتائج التعلم",
+      "فهم حلقة أحداث Node.js والبرمجة غير المتزامنة",
+      "بناء وهيكلة واجهة برمجة التطبيقات (API) REST باستخدام Express",
+      "استخدام برامج وسيطة (middleware) للمصادقة، والتسجيل، ومعالجة الأخطاء",
+      "الاتصال بقاعدة البيانات وتنفيذ عمليات CRUD"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Node.js — JavaScript Everywhere",
+      "content": "Node.js takes JavaScript out of the browser and onto the server. Its non-blocking, event-driven architecture makes it exceptionally fast for I/O-heavy workloads.",
+      "details": {
+        "explanation": "Traditional server (PHP, Ruby): each request spawns a thread. Thread waits for DB response. Thread is blocked. 1000 concurrent requests = 1000 blocked threads.\n\nNode.js: single thread. Event loop. When DB is processing, Node serves other requests. When DB responds, callback fires.\n\nResult: Node handles thousands of concurrent connections with minimal memory.",
+        "example": "Netflix switched from Java to Node.js. Result: startup time reduced by 70%, server count reduced by 40%. Same traffic, less infrastructure.",
+        "whyItMatters": "npm has 2.1 million packages — the largest ecosystem of any language. Node.js powers the backend of some of the most visited sites on earth."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Node.js — JavaScript Everywhere\n\nArabic: Node.js — JavaScript في كل مكان",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: Node.js يأخذ JavaScript من المتصفح إلى الخادم. تجعل هندسته المعمارية غير المتزامنة والقائمة على الأحداث من Node.js سريعًا بشكل استثنائي لمهام الإدخال/الإخراج الثقيلة. \n\nالعربية: Node.js يأخذ JavaScript من المتصفح إلى الخادم. تجعل هندسته المعمارية غير المتزامنة والقائمة على الأحداث من Node.js سريعًا بشكل استثنائي لمهام الإدخال/الإخراج الثقيلة.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: الخادم التقليدي (PHP، Ruby): كل طلب ينشئ خيطًا. ينتظر الخيط استجابة قاعدة البيانات. يتم حظر الخيط. 1000 طلبات متزامنة = 1000 خيوط محظورة.\n\nNode.js: خيط واحد. حلقة الأحداث. عندما تكون قاعدة البيانات قيد المعالجة، يخدم Node الطلبات الأخرى. عندما تستجيب قاعدة البيانات، يتم تشغيل الـ callback.\n\nالنتيجة: Node يتعامل مع آلاف الاتصالات المتزامنة بذاكرة قليلة.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: تحولت Netflix من Java إلى Node.js. النتيجة: انخفاض وقت بدء التشغيل بنسبة 70٪، انخفاض عدد الخوادم بنسبة 40٪. نفس حركة المرور، بنية تحتية أقل.\n\nالعربية: تحولت Netflix من Java إلى Node.js. النتيجة: انخفاض وقت بدء التشغيل بنسبة 70٪، انخفاض عدد الخوادم بنسبة 40٪. نفس حركة المرور، بنية تحتية أقل.",
+        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: npm لديها 2.1 مليون حزمة — أكبر نظام بيئي لأي لغة. Node.js يشغل الخلفية لبعض المواقع الأكثر زيارة على الأرض.\n\nالعربية: npm لديها 2.1 مليون حزمة — أكبر نظام بيئي لأي لغة. Node.js يشغل الخلفية لبعض المواقع الأكثر زيارة على الأرض."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "Express — The Minimal Framework",
+      "content": "Express adds routing, middleware, and request/response helpers to raw Node.js. It's intentionally minimal — you compose the features you need.",
+      "details": {
+        "explanation": "const express = require('express')\nconst app = express()\napp.use(express.json())\n\napp.get('/users', (req, res) => {\n  res.json({ users: [] })\n})\n\napp.post('/users', (req, res) => {\n  const user = req.body\n  // save to DB\n  res.status(201).json(user)\n})\n\napp.listen(3000, () => console.log('Running on 3000'))",
+        "example": "Express handles: routing (app.get/post/put/delete), middleware (app.use), request parsing (req.body, req.params, req.query), and response (res.json, res.status, res.send).",
+        "whyItMatters": "Express is used by 10+ million projects on npm. Learning Express means learning the patterns that NestJS, Fastify, and every Node framework builds on."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Express — The Minimal Framework\n\nArabic: إكسبريس — إطار العمل الأدنى\n\n---\n\nIn this translation, technical terms such as \"Express\" and \"Framework\" are preserved to maintain their original meaning and context. The phrase \"The Minimal Framework\" is translated to \"إطار العمل الأدنى\" to accurately convey the concept of a minimal or lightweight framework in Arabic.",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: يضيف Express توجيهات، وبرامج وسيطة، ومساعدات للطلب/الاستجابة إلى Node.js الأصلي. إنه بسيط عن عمد — يمكنك تكوين الميزات التي تحتاجها.\n\nالعربية: يضيف Express توجيهات، وبرامج وسيطة، ومساعدات للطلب/الاستجابة إلى Node.js الأصلي. إنه بسيط عن عمد — يمكنك تكوين الميزات التي تحتاجها.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nإنجليزية:\n```javascript\nconst express = require('express')\nconst app = express()\napp.use(express.json())\n\napp.get('/users', (req, res) => {\n  res.json({ users: [] })\n})\n\napp.post('/users', (req, res) => {\n  const user = req.body\n  // save to DB\n  res.status(201).json(user)\n})\n\napp.listen(3000, () => console.log('Running on 3000'))\n```\n\nعربية:\n```javascript\nconst express = require('express')\nconst app = express()\napp.use(express.json())\n\napp.get('/users', (req, res) => {\n  res.json({ users: [] })\n})\n\napp.post('/users', (req, res) => {\n  const user = req.body\n  // save to DB\n  res.status(201).json(user)\n})\n\napp.listen(3000, () => console.log('جارٍ التشغيل على المنفذ 3000'))\n```",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: يتعامل Express مع: التوجيه (app.get/post/put/delete)، البرمجيات الوسيطة (app.use)، تحليل الطلب (req.body, req.params, req.query)، والاستجابة (res.json, res.status, res.send).\n\nالعربية: يتعامل Express مع: التوجيه (app.get/post/put/delete)، البرمجيات الوسيطة (app.use)، تحليل الطلب (req.body, req.params, req.query)، والاستجابة (res.json, res.status, res.send).",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: يُستخدم Express من قبل أكثر من 10 ملايين مشروع على npm. تعلم Express يعني تعلم الأنماط التي تقوم عليها كل من NestJS، Fastify، وكل إطار عمل Node.\n\nالعربية: يُستخدم Express من قبل أكثر من 10 ملايين مشروع على npm. تعلم Express يعني تعلم الأنماط التي تقوم عليها كل من NestJS، Fastify، وكل إطار عمل Node."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Middleware — The Express Superpower",
+      "content": "Middleware functions run between the request and response. They're how you add authentication, logging, validation, and error handling without cluttering your route handlers.",
+      "details": {
+        "explanation": "Middleware signature: (req, res, next) => {}\n\nCall next() to pass to the next middleware.\nDon't call next() to end the request cycle.\n\nTypes:\n- Application-level: app.use() — runs on all routes\n- Router-level: router.use() — runs on specific route groups\n- Error-handling: (err, req, res, next) — 4 parameters\n- Built-in: express.json(), express.static()\n- Third-party: cors, morgan, helmet",
+        "example": "Auth middleware:\nconst authMiddleware = (req, res, next) => {\n  const token = req.headers.authorization\n  if (!token) return res.status(401).json({ error: 'Unauthorized' })\n  req.user = verifyToken(token)\n  next()\n}\n\napp.get('/dashboard', authMiddleware, (req, res) => {\n  res.json({ user: req.user })\n})\n\nOnly authenticated requests reach the route handler.",
+        "whyItMatters": "Middleware enables separation of concerns — auth logic, logging, error handling all live in their own place. Routes stay clean."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Middleware — The Express Superpower\n\nالعربية: البرمجيات المتوسطة — قوة Express الخارقة",
+      "content_ar": "السياق: محتوى المعرفة\n\nتعمل وظائف Middleware بين الطلب والاستجابة. إنها الطريقة التي تضيف بها المصادقة، والتسجيل، والتحقق، ومعالجة الأخطاء دون إشغال منصات معالجة المسار.\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nالسياق: محتوى المعرفة\n\nتعمل وظائف Middleware بين الطلب والاستجابة. إنها الطريقة التي تضيف بها المصادقة (authentication)، والتسجيل (logging)، والتحقق (validation)، ومعالجة الأخطاء (error handling) دون إشغال منصات معالجة المسارات (route handlers).",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالتوقيع في Middleware: (req, res, next) => {}\n\nاستخدم next() لتمرير إلى Middleware التالي.\nلا تستخدم next() لإنهاء دورة الطلب.\n\nالأنواع:\n- على مستوى التطبيق: app.use() — يعمل على جميع المسارات\n- على مستوى الموجه: router.use() — يعمل على مجموعات مسارات محددة\n- معالجة الأخطاء: (err, req, res, next) — 4 معاملات\n- المضمنة: express.json(), express.static()\n- الجهات الخارجية: cors, morgan, helmet",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: middleware المصادقة:\n```javascript\nconst authMiddleware = (req, res, next) => {\n  const token = req.headers.authorization\n  if (!token) return res.status(401).json({ error: 'غير مصرح به' })\n  req.user = verifyToken(token)\n  next()\n}\n\napp.get('/dashboard', authMiddleware, (req, res) => {\n  res.json({ user: req.user })\n})\n\nيصل فقط الطلبات المصرح بها إلى مناولة المسار.\n```\n\nالعربية: \n```javascript\nconst authMiddleware = (req, res, next) => {\n  const token = req.headers.authorization\n  if (!token) return res.status(401).json({ error: 'غير مصرح به' })\n  req.user = verifyToken(token)\n  next()\n}\n\napp.get('/dashboard', authMiddleware, (req, res) => {\n  res.json({ user: req.user })\n})\n\nيصل فقط الطلبات المصرح بها إلى مناولة المسار.\n```",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nإن Middleware يمكّن فصل المهام — منطق المصادقة، التسجيل، معالجة الأخطاء كل منها يعيش في مكانه الخاص. تظل المسارات نظيفة.\n\n```plaintext\nالسياق: معرفة لماذا يهم\nإن Middleware يمكّن فصل المهام — منطق المصادقة (auth logic)، التسجيل (logging)، معالجة الأخطاء (error handling) كل منها يعيش في مكانه الخاص. تظل المسارات نظيفة.\n```"
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Build a CRUD API",
+      "content": "Build an Express REST API for a 'todos' resource. Include: GET /todos, GET /todos/:id, POST /todos, PUT /todos/:id, DELETE /todos/:id. Use an in-memory array (no DB needed).",
+      "details": {
+        "timeLimit": "30 minutes",
+        "expectedOutput": "Working Express server with all 5 endpoints.\nTest with curl or Postman.\nProper status codes: 200, 201, 204, 404.",
+        "instructorTip": "Start with the array: let todos = []. Each todo: { id, title, completed }.\nFor POST: push to array, return 201 with the new todo.\nFor PUT: find by id, update, return 200.\nFor DELETE: filter out by id, return 204 (no body)."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Build a CRUD API\n\nالعربية: قم ببناء API لـ CRUD\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Use REST API\n\nالعربية: استخدام API REST\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write code in Python\n\nالعربية: كتابة كود في Python\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Integrate with third-party API\n\nالعربية: التكامل مع API الطرف الثالث",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء واجهة برمجة تطبيقات REST باستخدام Express لمورد 'المهام'. قم بتضمين: GET /todos، GET /todos/:id، POST /todos، PUT /todos/:id، DELETE /todos/:id. استخدم مصفوفة في الذاكرة (لا حاجة لقاعدة بيانات).\n\nالعربية: قم ببناء واجهة برمجة تطبيقات REST باستخدام Express لمورد 'المهام'. قم بتضمين: GET /todos، GET /todos/:id، POST /todos، PUT /todos/:id، DELETE /todos/:id. استخدم مصفوفة في الذاكرة (لا حاجة لقاعدة بيانات).",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 30 دقيقة\n\nالعربية: 30 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: خادم Express يعمل مع جميع نقاط النهاية الخمس.\nاختبار باستخدام curl أو Postman.\nرموز الحالة الصحيحة: 200, 201, 204, 404.\n\nالعربية: خادم Express يعمل مع جميع نقاط النهاية الخمس.\nاختبار باستخدام curl أو Postman.\nرموز الحالة الصحيحة: 200, 201, 204, 404.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ابدأ بالمصفوفة: دع todos = []. كل مهمة: { id, title, completed }.\nبالنسبة لـ POST: قم بإضافة العنصر إلى المصفوفة، وأعد 201 مع المهمة الجديدة.\nبالنسبة لـ PUT: ابحث عن العنصر بواسطة id، قم بالتحديث، وأعد 200.\nبالنسبة لـ DELETE: قم بتصفية العنصر بواسطة id، وأعد 204 (بدون جسم). \n\nالعربية:\nالسياق: action instructorTip\n\nالإنجليزية: ابدأ بالمصفوفة: دع todos = []. كل مهمة: { id, title, completed }.\nبالنسبة لـ POST: قم بإضافة العنصر إلى المصفوفة، وأعد 201 مع المهمة الجديدة.\nبالنسبة لـ PUT: ابحث عن العنصر بواسطة id، قم بالتحديث، وأعد 200.\nبالنسبة لـ DELETE: قم بتصفية العنصر بواسطة id، وأعد 204 (بدون جسم)."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Middleware Quiz",
+      "content": "In Express middleware, what does calling next() do?",
+      "details": {
+        "options": [
+          "Ends the request-response cycle",
+          "Passes control to the next matching middleware or route handler",
+          "Sends a 200 response",
+          "Moves to the next request in the queue"
+        ],
+        "correctAnswer": 1,
+        "explanation": "next() passes control to the next middleware function or route handler in the stack. Not calling next() (and not sending a response) results in a hanging request. Calling next(err) passes control to the error-handling middleware."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Middleware Quiz\n\nArabic: اختبار برامج الوسيط (Middleware)",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: ماذا تفعل استدعاء next() في middleware من Express؟\n\nالعربية: ماذا تفعل استدعاء next() في middleware من Express؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار المسابقة\n\nالإنجليزية: Ends the request-response cycle\n\nالعربية: ينهي دورة طلب-استجابة",
+          "السياق: خيار الاختبار\n\nالإنجليزية: ينقل التحكم إلى Middleware أو معالج المسار المطابق التالي\n\nالعربية: ينقل التحكم إلى Middleware أو معالج المسار المطابق التالي",
+          "Context: خيار الاختبار\n\nEnglish: Sends a 200 response\n\nArabic: يرسل استجابة 200\n\n---\n\nHere is the translation with the technical terms preserved and the formatting maintained:\n\nContext: خيار الاختبار\n\nEnglish: Sends a 200 response\n\nArabic: يرسل استجابة 200\n\n---\n\nIf you have any more content to translate or need further assistance, feel free to ask!",
+          "Context: خيار الاختبار\n\nEnglish: Moves to the next request in the queue\n\nArabic: ينتقل إلى الطلب التالي في قائمة الانتظار\n\n---\n\nContext: خيار الاختبار\n\nEnglish: Moves to the next request in the queue\n\nArabic: ينتقل إلى الطلب التالي في قائمة الانتظار\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., remain unchanged as they are universally recognized and do not require translation. The phrase \"Moves to the next request in the queue\" has been translated to \"ينتقل إلى الطلب التالي في قائمة الانتظار,\" maintaining the professional tone and clarity."
+        ],
+        "explanation": "Context: شرح اختبار\n\nالإنجليزية: يقوم next() بتمرير التحكم إلى وظيفة middleware التالية أو معالج المسار التالي في المكدس. عدم استدعاء next() (وليس إرسال استجابة) يؤدي إلى طلب معلق. يؤدي استدعاء next(err) إلى تمرير التحكم إلى middleware لمعالجة الأخطاء.\n\nالعربية: يقوم next() بتمرير التحكم إلى وظيفة middleware التالية أو معالج المسار التالي في المكدس. عدم استدعاء next() (وليس إرسال استجابة) يؤدي إلى طلب معلق. يؤدي استدعاء next(err) إلى تمرير التحكم إلى middleware لمعالجة الأخطاء."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Async/Await in Express",
+      "content": "Node.js is async by nature. Async/await makes asynchronous code readable. But unhandled promise rejections crash your server — you need to handle them correctly.",
+      "details": {
+        "explanation": "Without error handling:\napp.get('/users/:id', async (req, res) => {\n  const user = await db.findUser(req.params.id)  // throws if DB is down\n  res.json(user)  // never reached\n  // Express hangs — no response sent\n})\n\nWith error handling:\napp.get('/users/:id', async (req, res, next) => {\n  try {\n    const user = await db.findUser(req.params.id)\n    if (!user) return res.status(404).json({ error: 'Not found' })\n    res.json(user)\n  } catch (err) {\n    next(err)  // passes to error middleware\n  }\n})",
+        "example": "async wrapper utility:\nconst asyncHandler = fn => (req, res, next) =>\n  Promise.resolve(fn(req, res, next)).catch(next)\n\napp.get('/users', asyncHandler(async (req, res) => {\n  const users = await db.getAll()\n  res.json(users)\n}))\n\nNo try/catch in every route. Errors automatically forwarded to error middleware.",
+        "whyItMatters": "Unhandled promise rejections crash Node.js processes. Production APIs need comprehensive async error handling — this pattern is industry standard."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: Async/Await في Express\n\nالعربية: Async/Await في إكسبريس",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: Node.js هي غير متزامنة بطبيعتها. Async/await يجعل الكود غير المتزامن قابلاً للقراءة. لكن الرفض غير المعالج للوعد يؤدي إلى تعطل الخادم — تحتاج إلى التعامل معه بشكل صحيح.\n\nالعربية: Node.js هي غير متزامنة بطبيعتها. Async/await يجعل الكود غير المتزامن قابلاً للقراءة. لكن الرفض غير المعالج للوعد يؤدي إلى تعطل الخادم — تحتاج إلى التعامل معه بشكل صحيح.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالإنجليزية: بدون معالجة الأخطاء:\n```javascript\napp.get('/users/:id', async (req, res) => {\n  const user = await db.findUser(req.params.id)  // يلقي استثناء إذا كانت قاعدة البيانات معطلة\n  res.json(user)  // لم يتم الوصول إليها أبدًا\n  // يتعطل Express — لم يتم إرسال أي استجابة\n})\n```\n\nمع معالجة الأخطاء:\n```javascript\napp.get('/users/:id', async (req, res, next) => {\n  try {\n    const user = await db.findUser(req.params.id)\n    if (!user) return res.status(404).json({ error: 'Not found' })\n    res.json(user)\n  } catch (err) {\n    next(err)  // يمر إلى middleware للخطأ\n  }\n})\n```\n\nالعربية:\n```javascript\nالسياق: شرح المعرفة\n\nالإنجليزية: بدون معالجة الأخطاء:\napp.get('/users/:id', async (req, res) => {\n  const user = await db.findUser(req.params.id)  // يلقي استثناء إذا كانت قاعدة البيانات معطلة\n  res.json(user)  // لم يتم الوصول إليها أبدًا\n  // يتعطل Express — لم يتم إرسال أي استجابة\n})\n\nمع معالجة الأخطاء:\napp.get('/users/:id', async (req, res, next) => {\n  try {\n    const user = await db.findUser(req.params.id)\n    if (!user) return res.status(404).json({ error: 'Not found' })\n    res.json(user)\n  } catch (err) {\n    next(err)  // يمر إلى middleware للخطأ\n  }\n})\n```",
+        "example": "السياق: مثال على المعرفة\n\nالترجمة:\n\nأداة التغليف غير المتزامن:\n```javascript\nconst asyncHandler = fn => (req, res, next) =>\n  Promise.resolve(fn(req, res, next)).catch(next)\n\napp.get('/users', asyncHandler(async (req, res) => {\n  const users = await db.getAll()\n  res.json(users)\n}))\n\nلا يوجد محاولة/التقاط في كل مسار. يتم توجيه الأخطاء تلقائيًا إلى middleware للخطأ.\n```",
+        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: Unhandled promise rejections crash Node.js processes. Production APIs need comprehensive async error handling — this pattern is industry standard.\n\nالعربية: تؤدي رفض الوعود غير المعالج إلى تعطل عمليات Node.js. تحتاج واجهات برمجة التطبيقات (API) الإنتاجية إلى معالجة شاملة للأخطاء غير المتزامنة — هذا النمط هو المعيار في الصناعة."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "HTTP Methods Quiz",
+      "content": "A client sends a PATCH request to /users/42 with { bio: 'new bio' }. What should this endpoint do?",
+      "details": {
+        "options": [
+          "Replace the entire user object with the request body",
+          "Partially update the user — only the fields provided",
+          "Delete the user and recreate with new data",
+          "Return the user's current data without updating"
+        ],
+        "correctAnswer": 1,
+        "explanation": "PATCH is for partial updates — only the fields provided are updated, others remain unchanged. PUT replaces the entire resource. This distinction matters: a PATCH with only { bio } should not clear the user's email, name, or other fields."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: HTTP Methods Quiz\n\nArabic: اختبار طرق HTTP",
+      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: يرسل العميل طلب PATCH إلى /users/42 مع { bio: 'السيرة الذاتية الجديدة' }. ما الذي يجب أن يفعله هذا النقطة النهائية؟\n\nالعربية: يرسل العميل طلب PATCH إلى /users/42 مع { bio: 'السيرة الذاتية الجديدة' }. ما الذي يجب أن يفعله هذا النقطة النهائية؟",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: استبدل كائن المستخدم بالكامل بجسم الطلب\n\nالعربية: استبدل كائن المستخدم بالكامل بجسم الطلب",
+          "Context: خيار الاختبار\n\nEnglish: Partially update the user — only the fields provided\n\nArabic: قم بتحديث المستخدم جزئيًا — فقط الحقول المقدمة\n\n---\n\nIn this translation, the technical terms such as \"API,\" \"REST,\" and \"Python\" remain unchanged as they are widely recognized in their English forms even in professional Arabic contexts. The phrase \"قم بتحديث المستخدم جزئيًا — فقط الحقول المقدمة\" accurately conveys the meaning of \"Partially update the user — only the fields provided\" while maintaining the professional tone suitable for technical documentation.",
+          "Context: خيار المسابقة\n\nالإنجليزية: حذف المستخدم وإعادة إنشائه ببيانات جديدة\n\nالعربية: حذف المستخدم وإعادة إنشائه ببيانات جديدة",
+          "السياق: خيار الاختبار\n\nالإنجليزية: إرجاع البيانات الحالية للمستخدم دون تحديث\n\nالعربية: إرجاع البيانات الحالية للمستخدم دون تحديث"
+        ],
+        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: PATCH مخصص للتحديثات الجزئية — يتم تحديث الحقول المقدمّة فقط، بينما تبقى الحقول الأخرى بدون تغيير. PUT يستبدل المورد بأكمله. هذه التمييز مهم: يجب ألا يؤدي استخدام PATCH مع { bio } فقط إلى محو بريد المستخدم الإلكتروني أو اسمه أو الحقول الأخرى.\n\nالعربية: PATCH مخصص للتحديثات الجزئية — يتم تحديث الحقول المقدمّة فقط، بينما تبقى الحقول الأخرى بدون تغيير. PUT يستبدل المورد بأكمله. هذا التمييز مهم: يجب ألا يؤدي استخدام PATCH مع { bio } فقط إلى محو بريد المستخدم الإلكتروني أو اسمه أو الحقول الأخرى."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "API Architecture Decision",
+      "content": "You're building a new SaaS product solo. Should you use Node.js/Express (maximum flexibility, you write everything) or NestJS (opinionated, structured, more boilerplate)? What factors would influence your decision?",
+      "details": {
+        "discussionGoal": "Framework decisions are architectural decisions with long-term consequences. Debating them with concrete tradeoffs builds engineering judgment.",
+        "followUp": "What's your current backend stack? What would you change if you were starting today? What pain points does your current choice cause?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "Context: عنوان المناقشة\n\nالإنجليزية: API Architecture Decision\n\nالعربية: قرار بنية واجهة برمجة التطبيقات (API)",
+      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: أنت تقوم ببناء منتج SaaS جديد بمفردك. هل يجب أن تستخدم Node.js/Express (أقصى مرونة، تكتب كل شيء) أو NestJS (مقيد، منظم، المزيد من الأكواد الجاهزة)؟ ما هي العوامل التي ستؤثر على قرارك؟\n\nالعربية: أنت تقوم ببناء منتج SaaS جديد بمفردك. هل يجب أن تستخدم Node.js/Express (أقصى مرونة، تكتب كل شيء) أو NestJS (مقيد، منظم، المزيد من الأكواد الجاهزة)؟ ما هي العوامل التي ستؤثر على قرارك؟",
+      "details_ar": {
+        "discussionGoal": "السياق: قرارات الإطار هي قرارات معمارية لها عواقب طويلة الأمد. مناقشة هذه القرارات مع المقايضات الملموسة تبني حكمًا هندسيًا.\n\nEnglish: When choosing an API style, consider the following factors:\n\nArabic: عند اختيار نمط واجهة برمجة التطبيقات (API)، ضع في الاعتبار العوامل التالية:\n\nEnglish: - **Performance**: REST APIs are typically faster and more efficient than SOAP APIs.\n\nArabic: - **الأداء**: عادةً ما تكون واجهات برمجة التطبيقات (API) من نوع REST أسرع وأكثر كفاءة من واجهات SOAP.\n\nEnglish: - **Simplicity**: REST is simpler and more intuitive, making it easier to understand and use.\n\nArabic: - **البساطة**: يعتبر REST أبسط وأكثر بديهية، مما يجعله أسهل في الفهم والاستخدام.\n\nEnglish: - **Scalability**: REST APIs are more scalable due to their stateless nature.\n\nArabic: - **القابلية للتوسيع**: تكون واجهات برمجة التطبيقات (API) من نوع REST أكثر قابلية للتوسيع نظرًا لطبيعة عدم حفظ الحالة.\n\nEnglish: - **Language and platform independence**: REST APIs can be accessed using any programming language and on any platform.\n\nArabic: - **الاستقلالية عن اللغة والمنصة**: يمكن الوصول إلى واجهات برمجة التطبيقات (API) من نوع REST باستخدام أي لغة برمجة وعلى أي منصة.\n\nEnglish: - **Use cases**: Consider the specific use cases and requirements of your project.\n\nArabic: - **حالات الاستخدام**: ضع في الاعتبار حالات الاستخدام والمتطلبات المحددة لمشروعك.\n\nEnglish: When using Python for REST APIs, consider the following:\n\nArabic: عند استخدام Python لواجهات برمجة التطبيقات (API) من نوع REST، ضع في الاعتبار ما يلي:\n\nEnglish: - **Frameworks**: Popular frameworks for building REST APIs in Python include Flask and Django REST Framework.\n\nArabic: - **الإطارات**: تشمل الأطر الشائعة لبناء واجهات برمجة التطبيقات (API) من نوع REST في Python كلاً من Flask وDjango REST Framework.\n\nEnglish: - **Libraries**: Utilize libraries such as Requests for handling HTTP requests and responses.\n\nArabic: - **المكتبات**: استخدم مكتبات مثل Requests للتعامل مع طلبات HTTP وردودها.\n\nEnglish: - **Documentation**: Ensure thorough documentation of your API endpoints and usage.\n\nArabic: - **التوثيق**: تأكد من توثيق نقاط نهاية واجهة برمجة التطبيقات (API) واستخدامها بشكل كامل.\n\nEnglish: By considering these factors and utilizing the appropriate tools and frameworks, you can make informed decisions about your API style and implementation.\n\nArabic: من خلال أخذ هذه العوامل في الاعتبار واستخدام الأدوات والأطر المناسبة، يمكنك اتخاذ قرارات مستنيرة بشأن نمط واجهة برمجة التطبيقات (API) وتنفيذها.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: ما هو تكديس الخلفية الحالي لديك؟ ما الذي ستقوم بتغييره إذا كنت ستبدأ اليوم؟ ما هي النقاط المؤلمة التي يسببها اختيارك الحالي؟\n\nالعربية: ما هو تكديس الخلفية الحالي لديك؟ ما الذي ستقوم بتغييره إذا كنت ستبدأ اليوم؟ ما هي النقاط المؤلمة التي يسببها اختيارك الحالي؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Add Auth Middleware",
+      "content": "Extend your CRUD API with JWT authentication. Add: POST /auth/login (returns a token), a middleware that validates the token, and protect all write endpoints (POST, PUT, DELETE) with the middleware.",
+      "details": {
+        "timeLimit": "35 minutes",
+        "expectedOutput": "Working auth flow: login → get token → use token in Authorization header → access protected routes.\nUnprotected GET routes still work without token.\n401 returned for missing/invalid token.",
+        "instructorTip": "Use the jsonwebtoken npm package.\njwt.sign({ userId: 1 }, 'secret', { expiresIn: '1h' }) — generates token.\njwt.verify(token, 'secret') — validates it.\nMiddleware: extract from 'Bearer <token>' in Authorization header."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "Context: عنوان الإجراء\n\nالإنجليزية: Add Auth Middleware\n\nالعربية: إضافة واجهة برمجة التطبيقات (API) للتحقق من الهوية (Auth Middleware)",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم بتوسيع واجهة برمجة التطبيقات الخاصة بـ CRUD باستخدام مصادقة JWT. أضف: POST /auth/login (يعيد رمزًا مميزًا)، ووسيطًا يقوم بالتحقق من صحة الرمز المميز، وقم بحماية جميع نقاط نهاية الكتابة (POST, PUT, DELETE) بواسطة الوسيط.\n\nالعربية: قم بتوسيع واجهة برمجة التطبيقات الخاصة بـ CRUD باستخدام مصادقة JWT. أضف: POST /auth/login (يعيد رمزًا مميزًا)، ووسيطًا يقوم بالتحقق من صحة الرمز المميز، وقم بحماية جميع نقاط نهاية الكتابة (POST, PUT, DELETE) بواسطة الوسيط.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت العمل المحدد\n\nالإنجليزية: 35 دقيقة\n\nالعربية: 35 دقيقة",
+        "expectedOutput": "السياق: سير عمل المصادقة المتوقع\n\nالإنجليزية: سير عمل المصادقة: تسجيل الدخول → الحصول على الرمز المميز → استخدام الرمز المميز في رأس التفويض → الوصول إلى المسارات المحمية.\nلا تزال مسارات GET غير المحمية تعمل بدون رمز مميز.\nيتم إرجاع 401 في حالة عدم وجود/عدم صحة الرمز المميز.\n\nالعربية: سير عمل المصادقة المتوقع: تسجيل الدخول → الحصول على الرمز المميز → استخدام الرمز المميز في رأس التفويض → الوصول إلى المسارات المحمية.\nلا تزال مسارات GET غير المحمية تعمل بدون رمز مميز.\nيتم إرجاع 401 في حالة عدم وجود/عدم صحة الرمز المميز.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: استخدم حزمة jsonwebtoken npm.\n```javascript\njwt.sign({ userId: 1 },'secret', { expiresIn: '1h' }) — توليد التوكن.\njwt.verify(token,'secret') — التحقق من صحته.\nMiddleware: الاستخراج من 'Bearer <token>' في رأس Authorization.\n```\n\nالعربية:\n```arabic\nاستخدم حزمة jsonwebtoken npm.\n```javascript\njwt.sign({ userId: 1 },'secret', { expiresIn: '1h' }) — توليد التوكن.\njwt.verify(token, 'secret') — التحقق من صحته.\nMiddleware: الاستخراج من 'Bearer <token>' في رأس Authorization.\n```"
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "API Code Review",
+      "content": "Play this card: share your API code (from any action card) for group review. Others identify: security holes, missing error handling, incorrect status codes, and performance issues.",
+      "details": {
+        "usageRule": "Post your API code (GitHub link or paste). Others comment on: security, error handling, status codes, structure. You respond to each — fix or defend. Best review earns 15 bonus points.",
+        "learningEffect": "Security vulnerabilities in APIs are found through code review — not by waiting for attacks. Building the habit of review early prevents expensive production incidents."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: API Code Review\n\nArabic: مراجعة كود API\n\n---\n\nIn translating the phrase \"API Code Review\" to professional Arabic, it is crucial to maintain the technical terms and ensure the translation is accurate and contextually appropriate. Here is the translation:\n\nEnglish: API Code Review\n\nArabic: مراجعة كود API\n\nThis translation preserves the technical terms \"API\" and \"Code Review\" while ensuring the phrase is correctly understood in a professional context.",
+      "content_ar": "السياق: محتوى الطاقة\n\nالإنجليزية: العب هذه البطاقة: شارك كود API الخاص بك (من أي بطاقة حركة) لمراجعة المجموعة. يحدد الآخرون: ثغرات الأمان، معالجة الأخطاء المفقودة، أكواد الحالة غير الصحيحة، ومشاكل الأداء.\n\nالعربية: العب هذه البطاقة: شارك كود API الخاص بك (من أي بطاقة حركة) لمراجعة المجموعة. يحدد الآخرون: ثغرات الأمان، معالجة الأخطاء المفقودة، أكواد الحالة غير الصحيحة، ومشاكل الأداء.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر كود API الخاص بك (رابط GitHub أو الصقه). يعلق الآخرون على: الأمان، معالجة الأخطاء، أكواد الحالة، الهيكل. ترد على كل واحد — قم بالإصلاح أو الدفاع. أفضل مراجعة تكسب 15 نقطة إضافية.\n\nالعربية: انشر كود API الخاص بك (رابط GitHub أو الصقه). يعلق الآخرون على: الأمان، معالجة الأخطاء، أكواد الحالة، الهيكل. ترد على كل واحد — قم بالإصلاح أو الدفاع. أفضل مراجعة تكسب 15 نقطة إضافية.",
+        "learningEffect": "Context: تأثير التعلم القوي\n\nيتم اكتشاف نقاط الضعف الأمنية في واجهات برمجة التطبيقات (API) من خلال مراجعة الكود — وليس بانتظار الهجمات. بناء عادة المراجعة في وقت مبكر يمنع حوادث الإنتاج الباهظة التكلفة.\n\n---\n\nIn this translation, technical terms such as \"API\", \"REST\", \"Python\", etc., are preserved as they are, and the formatting is maintained to ensure clarity and professionalism."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:07:07"
+}

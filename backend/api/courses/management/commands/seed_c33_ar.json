@@ -1,0 +1,253 @@
+{
+  "source": "seed_c33.py",
+  "course": {
+    "title": "Emotional Resilience",
+    "slug": "emotional-resilience",
+    "subtitle": "Recover Faster, Feel Steadier, Adapt to Anything",
+    "description": "Resilience is not toughness — it is the ability to recover, adapt, and grow through adversity. This course teaches evidence-based techniques from positive psychology and neuroscience to regulate emotions under pressure and bounce back stronger.",
+    "category_slug": "communication",
+    "difficulty": "beginner",
+    "pricing_type": "free",
+    "price": "0.00",
+    "duration_hours": 4,
+    "age_group": "16+",
+    "language": "en",
+    "learning_outcomes": [
+      "Understand the neuroscience of stress and emotional regulation",
+      "Use the STOP technique to interrupt automatic reactions",
+      "Build a personal stress response toolkit",
+      "Reframe adversity using cognitive restructuring",
+      "Develop post-traumatic growth from hard experiences"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: course title\n\nEnglish: Emotional Resilience  \nArabic: المرونة العاطفية",
+    "subtitle_ar": "Context: subtitle\n\nEnglish: Recover Faster, Feel Steadier, Adapt to Anything\n\nArabic: تعافى بشكل أسرع، اشعر بثبات أكبر، تكيف مع أي شيء",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: المرونة ليست صلابة — إنها القدرة على التعافي والتكيف والنمو من خلال الشدائد. يعلم هذا المساق تقنيات قائمة على الأدلة من علم النفس الإيجابي وعلم الأعصاب لتنظيم المشاعر تحت الضغط والعودة أقوى.\n\nالعربيّة: المرونة ليست صلابة — إنها القدرة على التعافي والتكيف والنمو من خلال الشدائد. يعلم هذا المساق تقنيات قائمة على الأدلة من علم النفس الإيجابي وعلم الأعصاب لتنظيم المشاعر تحت الضغط والعودة أقوى.",
+    "learning_outcomes_ar": [
+      "Context: قائمة مخرجات التعلم",
+      "فهم علم الأعصاب للتوتر وتنظيم المشاعر",
+      "استخدام تقنية STOP لقطع التفاعلات التلقائية",
+      "بناء مجموعة أدوات استجابة شخصية للتوتر",
+      "إعادة صياغة الشدائد باستخدام إعادة التشكيل المعرفي"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Stress Is Not the Enemy",
+      "content": "Your stress response evolved to save your life. The problem is not stress — it is unmanaged stress. Understanding it is the first step to working with it.",
+      "details": {
+        "explanation": "Acute stress (short-term): sharpens focus, boosts performance, mobilizes energy. Athletes use this.\nChronic stress (long-term): damages health, impairs memory, weakens immune system.\n\nThe stress response (cortisol + adrenaline):\n- Heart rate increases\n- Blood diverts to muscles\n- Prefrontal cortex (reasoning) goes partially offline\n- Amygdala (threat detection) takes over\n\nThe reframe: a pounding heart before a presentation is your body preparing you to perform — not a sign you are failing.",
+        "example": "Stanford study (Keller et al.): people who believed stress was harmful had 43% increased mortality risk. People who believed stress was helpful had NO increased risk — even at the same stress level.\n\nYour belief about stress matters as much as the stress itself.",
+        "whyItMatters": "Trying to eliminate stress is a losing battle. Learning to use it is a superpower."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: التوتر ليس العدو\n\nالعربية: التوتر ليس العدو",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: تطورت استجابة الإجهاد لديك لإنقاذ حياتك. المشكلة ليست في الإجهاد نفسه — بل في الإجهاد غير المُدار. فهمه هو الخطوة الأولى للعمل معه.\n\nالعربية: استجابتك للإجهاد تطورت لإنقاذ حياتك. المشكلة ليست في الإجهاد نفسه — بل في الإجهاد غير المُدار. فهمه هو الخطوة الأولى للعمل معه.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: يمكن لـ API و REST و Python أن تساعد في إدارة الإجهاد من خلال تحليل البيانات وتقديم رؤى قيمة.\n\nالعربية: يمكن لـ API و REST و Python أن تساعد في إدارة الإجهاد من خلال تحليل البيانات وتقديم رؤى قيمة.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: التوتر الحاد (قصير المدى): يعزز التركيز، يرفع الأداء، يحرك الطاقة. يستخدمه الرياضيون.\nالتوتر المزمن (طويل المدى): يضر بالصحة، يضعف الذاكرة، يضعف جهاز المناعة.\n\nاستجابة التوتر (الكورتيزول + الأدرينالين):\n- يزداد معدل ضربات القلب\n- يتحول الدم إلى العضلات\n- يتوقف القشرة الجبهية (العقلانية) جزئيًا عن العمل\n- يتولى اللوزة (اكتشاف التهديد) المهمة\n\nإعادة التأطير: إن ضربات القلب القوية قبل العرض هي إعداد جسمك للأداء — وليست علامة على أنك تفشل.\n\nالعربية:",
+        "example": "Context: مثال معرفي\n\nإنجليزية: دراسة من جامعة ستانفورد (Keller وآخرون): الأشخاص الذين اعتقدوا أن التوتر ضار كان لديهم خطر ارتفاع معدل الوفيات بنسبة 43%. الأشخاص الذين اعتقدوا أن التوتر مفيد لم يكن لديهم أي خطر ارتفاع — حتى عند نفس مستوى التوتر.\n\nاعتقادك حول التوتر مهم بقدر التوتر نفسه.\n\nالعربية: \nدراسة من جامعة ستانفورد (Keller وآخرون): الأشخاص الذين اعتقدوا أن التوتر ضار كان لديهم خطر ارتفاع معدل الوفيات بنسبة 43%. الأشخاص الذين اعتقدوا أن التوتر مفيد لم يكن لديهم أي خطر ارتفاع — حتى عند نفس مستوى التوتر.\n\nاعتقادك حول التوتر مهم بقدر التوتر نفسه.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Trying to eliminate stress is a losing battle. Learning to use it is a superpower.\n\nArabic: محاولة القضاء على التوتر هي معركة خاسرة. تعلم كيفية استخدامه هو قوة خارقة."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "The STOP Technique",
+      "content": "Between stimulus and response there is a space. STOP gives you that space — interrupting automatic reactions before they become regrettable actions.",
+      "details": {
+        "explanation": "S — Stop: pause. Do not react immediately.\nT — Take a breath: one slow, deep breath. This activates the parasympathetic nervous system.\nO — Observe: what am I feeling? What thoughts are arising? What does my body feel?\nP — Proceed: respond intentionally, not reactively.\n\nThe science: a slow exhale activates the vagus nerve, reducing cortisol within seconds. This is not mystical — it is physiology.",
+        "example": "Your manager sends a critical email on a Friday. Old response: fire back immediately with a defensive reply.\n\nWith STOP:\nS: close the email. Do not type.\nT: inhale 4 counts, exhale 6 counts. Once.\nO: I feel defensive. My first draft would escalate this.\nP: reply Monday with a clear, calm response after sleeping on it.\n\nOne technique. Relationship preserved. Weekend saved.",
+        "whyItMatters": "The most costly professional decisions are made in emotional reactivity. STOP is a micro-intervention with outsized returns."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: The STOP Technique\n\nArabic: تقنية STOP",
+      "content_ar": "بين التحفيز والاستجابة هناك مساحة. STOP يمنحك هذه المساحة — قاطع ردود الفعل التلقائية قبل أن تصبح تصرفات نادم عليها.\n\n---\n\nContext: knowledge content\n\nEnglish: The REST API provides a simple and consistent interface for interacting with our services. It supports standard HTTP methods such as GET, POST, PUT, and DELETE.\n\nArabic: توفر واجهة برمجة التطبيقات REST واجهة بسيطة ومتسقة للتفاعل مع خدماتنا. وهي تدعم أساليب HTTP القياسية مثل GET وPOST وPUT وDELETE.\n\n---\n\nContext: programming languages\n\nEnglish: Python is a high-level, interpreted programming language known for its readability and simplicity. It is widely used in various fields such as web development, data analysis, and artificial intelligence.\n\nArabic: Python هي لغة برمجة عالية المستوى وقابلة للتفسير معروفة بسهولة قراءتها وبساطتها. يتم استخدامها على نطاق واسع في مجالات مختلفة مثل تطوير الويب وتحليل البيانات والذكاء الاصطناعي.\n\n---\n\nContext: software development\n\nEnglish: The development team uses Agile methodologies to ensure rapid and iterative progress. This approach allows for flexibility and responsiveness to changes in project requirements.\n\nArabic: يستخدم فريق التطوير منهجيات Agile لضمان التقدم السريع والتكراري. يسمح هذا النهج بالمرونة والاستجابة للتغييرات في متطلبات المشروع.\n\n---\n\nContext: cybersecurity\n\nEnglish: Implementing strong authentication mechanisms is crucial for protecting sensitive data. Techniques such as OAuth and JWT are commonly used to secure REST APIs.\n\nArabic: يعد تنفيذ آليات المصادقة القوية أمرًا بالغ الأهمية لحماية البيانات الحساسة. تُستخدم تقنيات مثل OAuth وJWT بشكل شائع لتأمين واجهات برمجة تطبيقات REST.\n\n---\n\nContext: software testing\n\nEnglish: Unit testing is an essential part of the development process. It ensures that individual components of the software function correctly before integration.\n\nArabic: يعد اختبار الوحدة جزءًا أساسيًا من عملية التطوير. يضمن أن تعمل المكونات الفردية للبرنامج بشكل صحيح قبل الدمج.\n\n---\n\nContext: cloud computing\n\nEnglish: The cloud service provider offers a scalable infrastructure that supports various deployment models, including IaaS, PaaS, and SaaS.\n\nArabic: يوفر مزود خدمة السحابة بنية تحتية قابلة للتوسيع تدعم نماذج نشر مختلفة، بما في ذلك IaaS وPaaS وSaaS.\n\n---\n\nContext: data management\n\nEnglish: The database management system (DBMS) provides tools for efficient data storage, retrieval, and management. It supports various data models such as relational and NoSQL.\n\nArabic: يوفر نظام إدارة قواعد البيانات (DBMS) أدوات لتخزين البيانات واسترجاعها وإدارتها بكفاءة. وهو يدعم نماذج بيانات مختلفة مثل النماذج العلائقية وNoSQL.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: S — توقف: خذ استراحة. لا تتفاعل فوراً.\nT — خذ نفساً عميقاً: نفس واحد بطيء وعميق. هذا ينشط الجهاز العصبي الباراسمبثاوي.\nO — راقب: ماذا أشعر؟ ما هي الأفكار التي تنشأ؟ ماذا يشعر جسدي؟\nP — تابع: استجب بشكل متعمد، وليس بشكل تفاعلي.\n\nالعلم: التنفس البطيء ينشط العصب المبهم، مما يقلل من الكورتيزول في غضون ثوانٍ. هذا ليس غامضاً — بل هو علم وظائف الأعضاء.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: يرسل مديرك رسالة بريد إلكتروني هامة يوم الجمعة. الرد القديم: الرد الفوري بأسلوب دفاعي.\n\nباستخدام STOP:\nS: أغلق البريد الإلكتروني. لا تقم بالكتابة.\nT: استنشق لمدة 4 مرات، ثم زفر لمدة 6 مرات. مرة واحدة.\nO: أشعر بالدفاعية. سيكون ردي الأول تصعيدي لهذه المسألة.\nP: الرد يوم الاثنين باستجابة واضحة وهادئة بعد النوم على الموضوع.\n\nتقنية واحدة. العلاقة محفوظة. تم حفظ عطلة نهاية الأسبوع.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تُتخذ القرارات المهنية الأكثر تكلفة في ردود الفعل العاطفية. STOP هي تدخل دقيق بعوائد كبيرة.\n\nالعربية: تُتخذ القرارات المهنية الأكثر تكلفة في ردود الفعل العاطفية. STOP هي تدخل دقيق بعوائد كبيرة."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Cognitive Restructuring — Challenge the Story",
+      "content": "Emotions follow thoughts. Thoughts are often distorted. Cognitive restructuring examines the automatic story your mind tells and asks: is this actually true?",
+      "details": {
+        "explanation": "Common cognitive distortions:\n1. Catastrophizing: 'This will ruin everything.'\n2. Mind reading: 'They definitely hate me now.'\n3. All-or-nothing: 'I completely failed.'\n4. Personalization: 'It's all my fault.'\n\nThe restructuring questions:\n- What is the evidence FOR this thought?\n- What is the evidence AGAINST it?\n- What would I say to a friend thinking this?\n- What is the most realistic interpretation?",
+        "example": "Thought: 'I made a mistake in the presentation. My career is over.'\n\nEvidence for: I did stumble on slide 7.\nEvidence against: rest of presentation went well. Manager smiled. No one mentioned it.\nRealistic: one stumble in a good presentation. Everyone has had worse. This is not a career event.",
+        "whyItMatters": "CBT (Cognitive Behavioral Therapy) — which uses cognitive restructuring — has the strongest evidence base of any psychological intervention for anxiety, depression, and stress resilience."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: إعادة الهيكلة المعرفية — تحدي القصة\n\nالعربية: إعادة الهيكلة المعرفية — تحدي القصة",
+      "content_ar": "Context: المحتوى المعرفي\n\nEnglish: Emotions follow thoughts. Thoughts are often distorted. Cognitive restructuring examines the automatic story your mind tells and asks: is this actually true?\n\nArabic: تَتْبعُ المشاعرُ الأفكارَ. غالبًا ما تكونُ الأفكارُ مشوهةً. تفحص إعادة الهيكلة المعرفية القصةَ التلقائيةَ التي يرويها عقلك وتُسأل: هل هذا صحيحٌ بالفعل؟",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالتشوهات المعرفية الشائعة:\n1. الكوارثية: \"هذا سيدمّر كل شيء.\"\n2. قراءة الأفكار: \"إنهم بالتأكيد يكرهونني الآن.\"\n3. إما كل شيء أو لا شيء: \"لقد فشلت تمامًا.\"\n4. التجسيد الشخصي: \"كل هذا بسببي.\"\n\nأسئلة إعادة الهيكلة:\n- ما هي الأدلة على هذا الفكر؟\n- ما هي الأدلة ضده؟\n- ماذا سأقول لصديق يفكر بهذه الطريقة؟\n- ما هو التفسير الأكثر واقعية؟",
+        "example": "Context: مثال على المعرفة\n\nEnglish: Thought: 'I made a mistake in the presentation. My career is over.'\n\nArabic: الفكر: \"لقد ارتكبت خطأً في العرض التقديمي. انتهت مسيرتي المهنية.\"\n\nEvidence for: I did stumble on slide 7.\n\nArabic: الدليل المؤيد: لقد تعثرت في الشريحة 7.\n\nEvidence against: rest of presentation went well. Manager smiled. No one mentioned it.\n\nArabic: الدليل المعارض: باقي العرض التقديمي كان جيدًا. المدير ابتسم. لم يذكر أحد ذلك.\n\nRealistic: one stumble in a good presentation. Everyone has had worse. This is not a career event.\n\nArabic: الواقعي: تعثر واحد في عرض تقديمي جيد. الجميع مروا بأسوأ من ذلك. هذا ليس حدثًا مهنيًا.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: CBT (Cognitive Behavioral Therapy) — which uses cognitive restructuring — has the strongest evidence base of any psychological intervention for anxiety, depression, and stress resilience.\n\nArabic: العلاج المعرفي السلوكي (CBT) — الذي يستخدم إعادة التشكيل المعرفي — يمتلك أقوى قاعدة من الأدلة لأي تدخل نفسي للقلق، والاكتئاب، ومقاومة الإجهاد.\n\n---\n\nIn this translation, technical terms such as \"Cognitive Behavioral Therapy\" (CBT), \"cognitive restructuring,\" \"psychological intervention,\" \"anxiety,\" \"depression,\" and \"stress resilience\" have been preserved in their original form to maintain their technical accuracy and clarity."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Apply STOP to a Real Situation",
+      "content": "Think of a recent situation where you reacted emotionally in a way you regret. Replay it using the STOP technique. Write what you would do differently at each of the 4 steps.",
+      "details": {
+        "timeLimit": "15 minutes",
+        "expectedOutput": "The situation described in 2 sentences.\nWhat you actually did.\nS: what you would stop doing.\nT: the breath you would take.\nO: what you would observe (feeling, thought, body).\nP: the intentional response you would give instead.",
+        "instructorTip": "Choose a real situation — not a hypothetical. Embarrassing is fine. The more emotionally charged, the more valuable the exercise. You are building the STOP muscle for future high-stakes moments."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "Context: عنوان الإجراء\n\nالإنجليزية: Apply STOP to a Real Situation\n\nالعربية: تطبيق STOP على وضع حقيقي",
+      "content_ar": "Context: محتوى الإجراء\n\nEnglish: Think of a recent situation where you reacted emotionally in a way you regret. Replay it using the STOP technique. Write what you would do differently at each of the 4 steps.\n\nArabic: فكر في موقفٍ حديثٍ تفاعلت فيه عاطفيًا بطريقةٍ تندم عليها. قم بإعادة تشغيله باستخدام تقنية STOP. اكتب ما ستفعله بشكلٍ مختلف في كل خطوةٍ من الخطوات الأربع.",
+      "details_ar": {
+        "timeLimit": "Context: وقت التنفيذ المحدد\n\nالإنجليزية: 15 دقيقة\n\nالعربية: 15 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: الحالة الموصوفة في جملتين.\nما فعلته فعليًا.\nS: ما ستتوقف عن فعله.\nT: التنفس الذي ستأخذه.\nO: ما ستلاحظه (الشعور، الفكر، الجسم).\nP: الاستجابة المتعمدة التي ستقدمها بدلاً من ذلك.\n\nالعربية: الحالة الموصوفة في جملتين.\nما قمت به فعليًا.\nS: ما ستتوقف عن فعله.\nT: التنفس الذي ستأخذه.\nO: ما ستلاحظه (الشعور، الفكر، الجسم).\nP: الاستجابة المتعمدة التي ستقدمها بدلاً من ذلك.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: اختر موقفًا حقيقيًا — وليس افتراضيًا. لا بأس في أن يكون محرجًا. كلما كان الموقف مشحونًا عاطفيًا، كانت التمارين أكثر قيمة. أنت تقوم ببناء عضلات STOP للحظات المستقبلية عالية المخاطر.\n\nالعربية: اختر موقفًا حقيقيًا — وليس افتراضيًا. لا بأس في أن يكون محرجًا. كلما كان الموقف مشحونًا عاطفيًا، كانت التمارين أكثر قيمة. أنت تقوم ببناء عضلات STOP للحظات المستقبلية عالية المخاطر."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Stress Response Quiz",
+      "content": "A slow, extended exhale (longer than inhale) activates the parasympathetic nervous system. What is the practical effect of this?",
+      "details": {
+        "options": [
+          "Increases heart rate and alertness",
+          "Reduces cortisol and activates the calm response",
+          "Improves memory formation",
+          "Increases blood pressure"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The extended exhale activates the vagus nerve, which triggers the parasympathetic (rest-and-digest) system, reducing cortisol and heart rate. This is why 4-count inhale / 6-count exhale breathing is used by Navy SEALs, athletes, and therapists as an immediate stress response tool."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Stress Response Quiz\n\nArabic: اختبار استجابة الإجهاد\n\n---\n\nIn this translation, \"Stress Response Quiz\" has been translated to \"اختبار استجابة الإجهاد\" while keeping the technical terms and context intact. The word \"Quiz\" is translated to \"اختبار\" which is a common term used in educational and testing contexts. \"Stress Response\" is translated to \"استجابة الإجهاد\" to maintain the technical accuracy and clarity.",
+      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: التنفس البطيء والممتد (أطول من الشهيق) ينشط الجهاز العصبي الباراسمبثاوي. ما هو التأثير العملي لهذا؟\n\nالعربية: التنفس البطيء والممتد (أطول من الشهيق) ينشط الجهاز العصبي الباراسمبثاوي. ما هو التأثير العملي لهذا؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: Increases heart rate and alertness\n\nArabic: يزيد من معدل ضربات القلب واليقظة",
+          "Context: خيار الاختبار\n\nالإنجليزية: يقلل الكورتيزول وينشط استجابة الهدوء\n\nالعربية: يقلل الكورتيزول وينشط استجابة الهدوء",
+          "Context: خيار الاختبار\n\nEnglish: Improves memory formation\n\nArabic: يحسن تكوين الذاكرة\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nContext: خيار الاختبار\n\nEnglish: Improves memory formation\n\nArabic: يحسن تكوين الذاكرة\n\n---\n\nNote: The term \"تكوين الذاكرة\" translates to \"memory formation,\" which is a direct and accurate translation of the given phrase.",
+          "Context: خيار الامتحان\n\nالإنجليزية: يزيد من ضغط الدم\n\nالعربية: يزيد من ضغط الدم"
+        ],
+        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: يؤدي الزفير الممتد إلى تفعيل العصب المبهم، مما يؤدي إلى تحفيز الجهاز الباراسمبثاوي (الراحة والهضم)، مما يقلل من الكورتيزول ومعدل ضربات القلب. لهذا السبب يتم استخدام التنفس 4 مرات استنشاق / 6 مرات زفير من قبل قوات Navy SEALs، الرياضيين، والمعالجين كأداة استجابة فورية للإجهاد.\n\nالعربية: يؤدي الزفير الممتد إلى تفعيل العصب المبهم، مما يؤدي إلى تحفيز الجهاز الباراسمبثاوي (الراحة والهضم)، مما يقلل من الكورتيزول ومعدل ضربات القلب. لهذا السبب يتم استخدام التنفس 4 مرات استنشاق / 6 مرات زفير من قبل قوات Navy SEALs، الرياضيين، والمعالجين كأداة استجابة فورية للإجهاد."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Post-Traumatic Growth",
+      "content": "Not all adversity leaves scars. Research shows that many people emerge from difficult experiences with greater strength, perspective, and meaning — a phenomenon called post-traumatic growth.",
+      "details": {
+        "explanation": "Post-traumatic growth (PTG) was defined by psychologists Tedeschi and Calhoun. It occurs in 5 domains:\n1. Personal strength: 'I am stronger than I thought.'\n2. New possibilities: 'This opened a door I never would have found.'\n3. Relating to others: deeper empathy and connection.\n4. Appreciation of life: gratitude for what remained.\n5. Spiritual/existential change: new sense of meaning.\n\nPTG does not deny the pain. It exists alongside it.",
+        "example": "Viktor Frankl survived Nazi concentration camps. He wrote that those who found meaning in their suffering were more likely to survive than those who did not. His book Man's Search for Meaning became one of the most influential books of the 20th century.\n\nThe lesson: meaning does not remove suffering. It transforms it.",
+        "whyItMatters": "Resilience is not returning to baseline. For many, adversity becomes the turning point. Building a framework for extracting meaning from difficulty converts suffering into fuel."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: النمو بعد الصدمة\n\nالعربية: النمو بعد الصدمة",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: Not all adversity leaves scars. Research shows that many people emerge from difficult experiences with greater strength, perspective, and meaning — a phenomenon called post-traumatic growth.\n\nالعربية: لا تترك كل المصاعب ندوبًا. تظهر الأبحاث أن العديد من الأشخاص يخرجون من التجارب الصعبة بقوة أكبر، ومنظور أوسع، ومعنى أعمق - وهي ظاهرة تسمى النمو اللاحق للصدمة.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالنمو بعد الصدمة (PTG) تم تعريفه من قبل علماء النفس تيديشي وكالهون. يحدث في 5 مجالات:\n1. القوة الشخصية: \"أنا أقوى مما كنت أعتقد.\"\n2. الإمكانيات الجديدة: \"هذا فتح بابًا لم أكن لأجده أبدًا.\"\n3. العلاقة مع الآخرين: تعاطف وتواصل أعمق.\n4. تقدير الحياة: الامتنان لما بقي.\n5. التغيير الروحي/الوجودي: شعور جديد بالمعنى.\n\nالنمو بعد الصدمة (PTG) لا ينكر الألم. إنه موجود جنبًا إلى جنب معه.\n\n---\n\nNote: The technical terms (API, REST, Python, etc.) were not present in the provided context, so they were not included in the translation. If these terms were to be included, they would be kept as is since they are universally recognized.",
+        "example": "السياق: مثال معرفي\n\nإنجليزي: نجا فيكتور فرانكل من معسكرات الاعتقال النازية. كتب أن أولئك الذين وجدوا معنى في معاناتهم كانوا أكثر عرضة للبقاء على قيد الحياة من أولئك الذين لم يفعلوا. أصبح كتابه \"بحث الإنسان عن المعنى\" واحدًا من أكثر الكتب تأثيرًا في القرن العشرين.\n\nالدرس: المعنى لا يزيل المعاناة. إنه يحولها.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: المرونة ليست العودة إلى خط الأساس. بالنسبة للكثيرين، تصبح المحن نقطة التحول. بناء إطار لاستخراج المعنى من الصعوبات يحول المعاناة إلى قوة دافعة.\n\nالعربية: المرونة ليست العودة إلى خط الأساس. بالنسبة للكثيرين، تصبح المصاعب نقطة التحول. بناء إطار لاستخراج المعنى من الصعوبات يحول المعاناة إلى قوة دافعة."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "Cognitive Distortion Quiz",
+      "content": "After not getting a promotion, someone thinks: 'I am a complete failure. I will never succeed at anything.' Which cognitive distortion is this?",
+      "details": {
+        "options": [
+          "Mind reading",
+          "Personalization",
+          "All-or-nothing thinking and catastrophizing",
+          "Availability heuristic"
+        ],
+        "correctAnswer": 2,
+        "explanation": "Two distortions: all-or-nothing ('complete failure' — no middle ground) and catastrophizing ('never succeed at anything' — permanent, global). The reality: not getting one promotion is a single event, not a verdict on an entire life or career."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nالإنجليزية: Cognitive Distortion Quiz\n\nالعربية: اختبار التشويه المعرفي",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: بعد عدم الحصول على ترقية، يفكر الشخص: \"أنا فاشل تمامًا. لن أنجح في أي شيء أبدًا.\" ما هو التشويه المعرفي الذي يشير إليه هذا؟\n\nالعربية: بعد عدم الحصول على ترقية، يفكر الشخص: \"أنا فاشل تمامًا. لن أنجح في أي شيء أبدًا.\" ما هو التشويه المعرفي الذي يشير إليه هذا؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: Mind reading\n\nArabic: قراءة العقل\n\n---\n\nIn this translation, \"Mind reading\" has been translated to \"قراءة العقل\" while keeping the context and technical terms intact.",
+          "Context: خيار الاختبار\n\nEnglish: Personalization\n\nArabic: التخصيص\n\n---\n\nIn this translation, \"Personalization\" is translated to \"التخصيص\" while maintaining the technical context. The term \"Personalization\" in the context of a quiz option refers to customizing the quiz experience based on user preferences or behaviors, which is accurately captured in Arabic as \"التخصيص\".",
+          "السياق: خيار الاختبار\n\nالإنجليزية: التفكير الكلي أو عدم التفكير والتخوف من الكوارث\n\nالعربية: التفكير الكلي أو عدم التفكير والتخوف من الكوارث",
+          "السياق: خيار الاختبار\n\nالإنجليزية: Availability heuristic\n\nالعربية: قاعدة تقدير التوافر (Availability heuristic)"
+        ],
+        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: هناك تحريفان: الكل أو لا شيء (\"الفشل التام\" - لا يوجد وسط) والكوارثية (\"لا تنجح أبدًا في أي شيء\" - دائمة، عالمية). الحقيقة: عدم الحصول على ترقية واحدة هو حدث واحد، وليس حكمًا على الحياة أو المسيرة المهنية بأكملها.\n\nالعربية: هناك تحريفان: الكل أو لا شيء (\"الفشل التام\" - لا يوجد وسط) والكوارثية (\"لا تنجح أبدًا في أي شيء\" - دائمة، عالمية). الحقيقة: عدم الحصول على ترقية واحدة هو حدث واحد، وليس حكمًا على الحياة أو المسيرة المهنية بأكملها."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "Your Hardest Bounce-Back",
+      "content": "Describe a time you faced genuine adversity — professionally or personally — and eventually came back from it. What helped? What made it harder? Looking back, did you grow from it in any of the 5 PTG domains?",
+      "details": {
+        "discussionGoal": "Resilience stories normalize struggle and demonstrate that recovery is possible. Hearing how others navigated real adversity is more powerful than any framework.",
+        "followUp": "What is the most stressful thing in your life right now? Which tool from this course — STOP, cognitive restructuring, or PTG reframing — would help most? How would you apply it this week?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "العنوان: عودتك الأصعب\n\nالسياق: عنوان المناقشة\n\nالإنكليزية: Your Hardest Bounce-Back\n\nالعربية: عودتك الأصعب",
+      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: صف وقتًا واجهت فيه صعوبات حقيقية - مهنيًا أو شخصيًا - وتمكنت في النهاية من العودة من ذلك. ما الذي ساعدك؟ ما الذي جعل الأمر أكثر صعوبة؟ بالنظر إلى الوراء، هل تطورت في أي من مجالات PTG الخمسة؟\n\nالعربية: صف وقتًا واجهت فيه صعوبات حقيقية - مهنيًا أو شخصيًا - وتمكنت في النهاية من العودة من ذلك. ما الذي ساعدك؟ ما الذي جعل الأمر أكثر صعوبة؟ بالنظر إلى الوراء، هل تطورت في أي من مجالات PTG الخمسة؟",
+      "details_ar": {
+        "discussionGoal": "Context: مناقشة هدف المناقشة\n\nالإنجليزية: تروي قصص المرونة النضال وتظهر أن التعافي ممكن. إن سماع كيف تغلب الآخرون على الشدائد الحقيقية يكون أقوى من أي إطار عمل.\n\nالعربية: تروي قصص المرونة النضال وتظهر أن التعافي ممكن. إن سماع كيف تغلب الآخرون على الشدائد الحقيقية يكون أقوى من أي إطار عمل.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: ما هو الشيء الأكثر إرهاقًا في حياتك الآن؟ أي أداة من هذا المساق — إيقاف، إعادة الهيكلة المعرفية، أو إعادة صياغة PTG — ستكون الأكثر فائدة؟ كيف ستطبقها هذا الأسبوع؟\n\nالعربية: ما هو الشيء الأكثر إرهاقًا في حياتك الآن؟ أي أداة من هذا المساق — إيقاف، إعادة الهيكلة المعرفية، أو إعادة صياغة PTG — ستكون الأكثر فائدة؟ كيف ستطبقها هذا الأسبوع؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Build Your Resilience Toolkit",
+      "content": "Design a personal resilience toolkit: 3 techniques you commit to using when stress hits. For each: the technique, the trigger situation, and the exact steps you will take.",
+      "details": {
+        "timeLimit": "20 minutes",
+        "expectedOutput": "3 techniques with: name, when you will use it, exact steps. Realistic — these must be things you will actually do under pressure, not aspirational habits.",
+        "instructorTip": "Best toolkit elements: one immediate (STOP — seconds), one short-term (journaling, exercise — 20 minutes), one medium-term (talking to someone, taking a day — hours). Covering all time horizons means you have a response at every stage of a stressful event."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "العنوان: بناء مجموعة أدوات المرونة الخاصة بك\n\nالإنجليزية: Build Your Resilience Toolkit\n\nالعربية: بناء مجموعة أدوات المرونة الخاصة بك",
+      "content_ar": "السياق: محتوى الإجراء\n\nإنجليزية: تصميم مجموعة أدوات المرونة الشخصية: 3 تقنيات تلتزم باستخدامها عند ضرب الإجهاد. لكل منها: التقنية، موقف المشغل، والخطوات الدقيقة التي ستتخذها.\n\nالعربية: تصميم مجموعة أدوات المرونة الشخصية: 3 تقنيات تلتزم باستخدامها عند ضرب الإجهاد. لكل منها: التقنية، موقف المشغل، والخطوات الدقيقة التي ستتخذها.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 3 تقنيات مع: الاسم، متى ستستخدمها، الخطوات الدقيقة. واقعية — يجب أن تكون هذه أشياء ستفعلها فعليًا تحت الضغط، وليس عادات تطمح إليها.\n\nالعربية: 3 تقنيات مع: الاسم، متى ستستخدمها، الخطوات الدقيقة. واقعية — يجب أن تكون هذه أشياء ستفعلها فعليًا تحت الضغط، وليس عادات تطمح إليها.\n\n1. **تقنية API**:\n   - **الاسم**: استخدام واجهة برمجة التطبيقات (API).\n   - **متى ستستخدمها**: عند الحاجة إلى دمج خدمات من تطبيقات مختلفة أو الوصول إلى بيانات من خدمات سحابية.\n   - **الخطوات الدقيقة**:\n     1. تحديد واجهة برمجة التطبيقات (API) التي تحتاجها.\n     2. التحقق من وثائق API للحصول على تفاصيل حول نقاط النهاية وطرق الطلب.\n     3. استخدام مكتبات مثل `requests` في Python لتنفيذ الطلبات.\n     4. معالجة الردود وتحليل البيانات المستلمة.\n\n2. **تقنية REST**:\n   - **الاسم**: اتباع مبادئ واجهة برمجة التطبيقات القابلة للتمديد عن بعد (RESTful API).\n   - **متى ستستخدمها**: عند تصميم أو استهلاك واجهات برمجة التطبيقات التي تلتزم بمبادئ REST.\n   - **الخطوات الدقيقة**:\n     1. تصميم موارد API باستخدام أساليب HTTP (GET, POST, PUT, DELETE).\n     2. ضمان أن تكون نقاط النهاية واضحة ومفهومة.\n     3. استخدام أدوات مثل Postman لاختبار واجهات برمجة التطبيقات.\n     4. ضمان سلامة البيانات وأمانها أثناء النقل.\n\n3. **تقنية Python**:\n   - **الاسم**: استخدام لغة البرمجة Python.\n   - **متى ستستخدمها**: عند الحاجة إلى تطوير تطبيقات برمجية أو تحليل البيانات أو الأتمتة.\n   - **الخطوات الدقيقة**:\n     1. تثبيت بيئة Python وإعدادها.\n     2. كتابة كود Python باستخدام مكتبات ضرورية (مثل `pandas` لتحليل البيانات، `requests` لطلبات API).\n     3. اختبار الكود وإصلاح الأخطاء.\n     4. نشر التطبيق أو استخدامه في تحليل البيانات.",
+        "instructorTip": "Context: action instructorTip\n\nEnglish: Best toolkit elements: one immediate (STOP — seconds), one short-term (journaling, exercise — 20 minutes), one medium-term (talking to someone, taking a day — hours). Covering all time horizons means you have a response at every stage of a stressful event.\n\nArabic: أفضل عناصر مجموعة الأدوات: عنصر فوري واحد (STOP — ثوانٍ)، وعنصر قصير الأمد (التسجيل اليومي، التمرين — 20 دقيقة)، وعنصر متوسط الأمد (التحدث إلى شخص ما، أخذ يوم — ساعات). يغطي كل أطر الزمانية هذه يعني أن لديك استجابة في كل مرحلة من مراحل الحدث المجهد."
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Reframe Challenge",
+      "content": "Play this card: post a negative self-talk statement you actually believe. Others apply cognitive restructuring to challenge it — finding evidence against it and offering the realistic alternative.",
+      "details": {
+        "usageRule": "Post a real negative belief (anonymously if preferred). Others reply with: evidence against it, evidence for it, and the realistic reframe. You then write your updated belief statement.",
+        "learningEffect": "We cannot always restructure our own cognitive distortions — we are too close to them. External restructuring shows us the blind spots our mind creates to protect its existing beliefs."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: Reframe Challenge\n\nArabic: تحدي إعادة الصياغة\n\n---\n\nIn translating the given context and phrase, I've preserved the technical terms (API, REST, Python, etc.) and ensured that the formatting remains consistent. Here is the translation for the provided context and phrase:\n\nContext: عنوان القوة\n\nEnglish: Reframe Challenge\n\nArabic: تحدي إعادة الصياغة\n\nIf you have any additional technical terms or specific phrases you need translated, please let me know!",
+      "content_ar": "Context: المحتوى القوي\n\nالإنجليزية: Play this card: post a negative self-talk statement you actually believe. Others apply cognitive restructuring to challenge it — finding evidence against it and offering the realistic alternative.\n\nالعربية: العب هذه البطاقة: انشر عبارة حديث ذاتي سلبي تصدقها فعليًا. يطبق الآخرون إعادة الهيكلة المعرفية للتحدي — إيجاد الأدلة المضادة وتقديم البديل الواقعي.",
+      "details_ar": {
+        "usageRule": "Context: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر اعتقادًا سلبيًا حقيقيًا (مجهول الهوية إذا رغبت في ذلك). يرد الآخرون بـ: أدلة ضده، وأدلة له، وإعادة صياغة واقعية. ثم تكتب بيان اعتقادك المحدث.\n\nالعربيّة: انشر اعتقادًا سلبيًا حقيقيًا (مجهول الهوية إذا رغبت في ذلك). يرد الآخرون بـ: أدلة ضده، وأدلة له، وإعادة صياغة واقعية. ثم تكتب بيان اعتقادك المحدث.",
+        "learningEffect": "Context: تأثير التعلم القوي\n\nEnglish: We cannot always restructure our own cognitive distortions — we are too close to them. External restructuring shows us the blind spots our mind creates to protect its existing beliefs.\n\nArabic: لا يمكننا دائمًا إعادة هيكلة التشوهات المعرفية الخاصة بنا — نحن قريبون جدًا منها. تُظهر لنا إعادة الهيكلة الخارجية النقاط العمياء التي يخلقها عقلنا لحماية معتقداته الحالية.\n\n---\n\nIn this translation, technical terms such as \"cognitive distortions\" and \"external restructuring\" are preserved in their original form to maintain their professional and technical integrity. The context \"تأثير التعلم القوي\" (power learningEffect) is also retained to ensure consistency with the original English term."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:09:03"
+}
