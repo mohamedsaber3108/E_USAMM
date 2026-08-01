@@ -17,7 +17,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
-import Tour from "@/components/tour/Tour";
+import { TourEngine } from "@/components/TourEngine";
 import client from "@/api/client";
 
 // Lazy load pages for better performance
@@ -220,7 +220,7 @@ function AppContent() {
       <MasarCompanion />
 
       {/* Interactive Tour System */}
-      <Tour />
+      <TourEngine />
 
       {/* PWA Install Prompt */}
       <PWAPrompt />

@@ -743,5 +743,19 @@
     "startLearning": "ابدأ التعلم",
     "viewDetails": "عرض التفاصيل",
     "noItems": "لم يتم العثور على دورات مطابقة للفلتر."
+  },
+  "tour": {
+    "title": "مرحباً بك في E-USAM!",
+    "subtitle": "دع مسار يرشدك عبر منصتنا",
+    "skip": "تخطي الجولة",
+    "next": "التالي",
+    "previous": "السابق",
+    "progress": "الخطوة {current} من {total}",
+    "clickToContinue": "انقر في أي مكان للمتابعة",
+    "autoAdvancing": "التقدم التلقائي...",
+    "completed": "تم إكمال الجولة!",
+    "completedDesc": "لقد أكملت الجولة التفاعلية. أنت جاهز لاستكشاف E-USAM!",
+    "startTour": "بدء الجولة التفاعلية",
+    "startTourDesc": "خذ جولة موجهة لتتعلم كيفية استخدام E-USAM"
   }
 }

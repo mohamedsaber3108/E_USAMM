@@ -744,5 +744,19 @@
     "startLearning": "Start Learning",
     "viewDetails": "View Details",
     "noItems": "No courses found matching your filter."
+  },
+  "tour": {
+    "title": "Welcome to E-USAM!",
+    "subtitle": "Let Masar guide you through our platform",
+    "skip": "Skip Tour",
+    "next": "Next",
+    "previous": "Previous",
+    "progress": "Step {current} of {total}",
+    "clickToContinue": "Click anywhere to continue",
+    "autoAdvancing": "Auto-advancing...",
+    "completed": "Tour Completed!",
+    "completedDesc": "You've completed the interactive tour. You're ready to explore E-USAM!",
+    "startTour": "Start Interactive Tour",
+    "startTourDesc": "Take a guided tour to learn how to use E-USAM"
   }
 }
