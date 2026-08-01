@@ -115,7 +115,7 @@ export default function Dashboard() {
         description={isAr ? 'نظرة عامة على تقدمك التعليمي' : 'Overview of your learning progress'}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-900 dark:to-purple-900/20">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-900 dark:to-purple-900/20" data-tour="dashboard">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
 
           {/* Welcome Section */}
@@ -134,7 +134,8 @@ export default function Dashboard() {
 
           {/* Stats Grid */}
           <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+            data-tour="progress-stats"
+            className="progress-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
             variants={{
               hidden: { opacity: 0 },
               show: {
@@ -191,7 +192,7 @@ export default function Dashboard() {
               }}
               whileHover={{ scale: 1.05, y: -5 }}
               transition={{ duration: 0.3 }}
-              className="bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-2xl cursor-pointer"
+              className="streak-widget bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-2xl cursor-pointer"
             >
               <div className="flex items-center justify-between mb-3">
                 <Flame className="w-8 h-8" />
@@ -225,10 +226,11 @@ export default function Dashboard() {
 
           {/* Quick Actions */}
           <motion.div
+            data-tour="my-courses"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mb-8"
+            className="my-learning-section mb-8"
           >
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <Zap className="w-5 h-5 text-purple-600" />
@@ -258,6 +260,7 @@ export default function Dashboard() {
 
           {/* Learning Progress Overview */}
           <motion.div
+            data-tour="leaderboard"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}

@@ -1,229 +1,240 @@
 """
-Onboarding API Views
+Onboarding & Tour Configuration Views
 """
 
-from rest_framework.views import APIView
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from rest_framework import status
+from django.db.models import Count, Avg, F, Q
 from django.utils import timezone
-from django.db import models
+from datetime import timedelta
 
-from .models import OnboardingQuiz, LearningPath
-from .questions import get_questions_for_user
-from .recommendation import generate_learning_path
-from api.courses.models import Course
-
-
-class QuizQuestionsView(APIView):
-    """GET /api/v1/onboarding/questions/ - Get adaptive quiz questions."""
-
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        # Check if user has partial responses
-        quiz, _ = OnboardingQuiz.objects.get_or_create(user=request.user)
-        questions = get_questions_for_user(quiz.responses)
-
-        return Response({
-            "questions": questions,
-            "current_responses": quiz.responses,
-            "is_completed": quiz.is_completed,
-        })
+from .models import OnboardingStep, TourAnalytics, TourConfig
+from .serializers import (
+    OnboardingStepSerializer,
+    TourAnalyticsSerializer,
+    TourConfigSerializer,
+    TourStepOrderSerializer,
+    TourAnalyticsSummarySerializer,
+)
 
 
-class QuizSubmitView(APIView):
-    """POST /api/v1/onboarding/submit/ - Submit quiz and generate recommendation."""
+class OnboardingStepViewSet(viewsets.ModelViewSet):
+    """ViewSet for OnboardingStep model with admin configurability."""
 
-    permission_classes = [IsAuthenticated]
+    queryset = OnboardingStep.objects.all().order_by("tour_name", "order")
+    serializer_class = OnboardingStepSerializer
 
-    def post(self, request):
-        responses = request.data.get("responses", {})
-        if not responses:
-            return Response({"error": "No responses provided"}, status=status.HTTP_400_BAD_REQUEST)
+    def get_queryset(self):
+        queryset = OnboardingStep.objects.all()
+        tour_name = self.request.query_params.get("tour_name")
+        variant = self.request.query_params.get("variant")
+        is_active = self.request.query_params.get("is_active")
 
-        # Save quiz
-        quiz, _ = OnboardingQuiz.objects.get_or_create(user=request.user)
-        quiz.responses = responses
-        quiz.skill_level = self._derive_skill_level(responses)
-        quiz.experience_type = responses.get("experience_level", "none")
-        quiz.primary_goal = responses.get("primary_goal", "")
-        quiz.hours_per_week = int(responses.get("hours_per_week", 5))
-        quiz.learning_pace = responses.get("pace", "self_paced")
-        quiz.preferred_style = responses.get("learning_style", "mixed")
-        quiz.selected_domain = responses.get("domain_interest", "")
-        quiz.specific_interests = [s.strip() for s in responses.get("specific_topics", "").split(",") if s.strip()]
-        quiz.is_completed = True
-        quiz.completed_at = timezone.now()
-        quiz.save()
+        if tour_name:
+            queryset = queryset.filter(tour_name=tour_name)
+        if variant:
+            queryset = queryset.filter(variant=variant)
+        if is_active is not None:
+            queryset = queryset.filter(is_active=is_active.lower() == "true")
 
-        # Generate learning path
-        quiz_data = {
-            "skill_level": quiz.skill_level,
-            "experience_type": quiz.experience_type,
-            "primary_goal": quiz.primary_goal,
-            "selected_domain": quiz.selected_domain,
-            "hours_per_week": quiz.hours_per_week,
-            "learning_pace": quiz.learning_pace,
-            "preferred_style": quiz.preferred_style,
-            "specific_interests": quiz.specific_interests,
-            "domain_answers": {k: v for k, v in responses.items() if k.startswith(("prog_", "data_", "mkt_", "biz_", "design_", "soft_", "freelance_"))},
-        }
+        return queryset
 
-        path_data = generate_learning_path(quiz_data)
+    @action(detail=False, methods=["post"])
+    def reorder(self, request):
+        """Reorder tour steps."""
+        serializer = TourStepOrderSerializer(data=request.data, many=True)
+        serializer.is_valid(raise_exception=True)
 
-        # Deactivate previous paths
-        LearningPath.objects.filter(user=request.user, is_active=True).update(is_active=False)
+        updates = serializer.validated_data
+        for update in updates:
+            step = OnboardingStep.objects.get(id=update["step_id"])
+            step.order = update["new_order"]
+            step.save()
 
-        # Save path
-        total_courses = sum(len(p.get("courses", [])) for p in path_data.get("phases", []))
-        total_hours = 0
-        course_ids = []
-        for phase in path_data.get("phases", []):
-            for item in phase.get("courses", []):
-                course_ids.append(item["course_id"])
+        return Response({"message": "Steps reordered successfully"})
 
-        if course_ids:
-            total_hours = Course.objects.filter(id__in=course_ids).aggregate(
-                total=models.Sum("duration_hours")
-            )["total"] or 0
+    @action(detail=False, methods=["get"])
+    def by_tour(self, request):
+        """Get all steps for a specific tour."""
+        tour_name = request.query_params.get("tour_name")
+        variant = request.query_params.get("variant", "control")
 
-        learning_path = LearningPath.objects.create(
-            user=request.user,
-            quiz=quiz,
-            title=path_data.get("title", "Your Learning Path"),
-            title_ar=path_data.get("title_ar", "مسار التعلم الخاص بك"),
-            description=path_data.get("description", ""),
-            description_ar=path_data.get("description_ar", ""),
-            goal_summary=path_data.get("goal_summary", ""),
-            goal_summary_ar=path_data.get("goal_summary_ar", ""),
-            path_data=path_data.get("phases", []),
-            estimated_weeks=path_data.get("estimated_weeks", total_courses * 2),
-            total_courses=total_courses,
-            total_hours=total_hours,
-            is_active=True,
+        if not tour_name:
+            return Response(
+                {"error": "tour_name query parameter is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        steps = OnboardingStep.objects.filter(
+            tour_name=tour_name, variant=variant, is_active=True
+        ).order_by("order")
+
+        serializer = self.get_serializer(steps, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["post"])
+    def track_view(self, request, pk=None):
+        """Track when a step is viewed."""
+        step = self.get_object()
+        step.increment_view()
+        return Response({"message": "View tracked"})
+
+    @action(detail=True, methods=["post"])
+    def track_completion(self, request, pk=None):
+        """Track when a step is completed."""
+        step = self.get_object()
+        step.increment_completion()
+        return Response({"message": "Completion tracked"})
+
+    @action(detail=True, methods=["post"])
+    def track_skip(self, request, pk=None):
+        """Track when a step is skipped."""
+        step = self.get_object()
+        step.increment_skip()
+        return Response({"message": "Skip tracked"})
+
+
+class TourAnalyticsViewSet(viewsets.ModelViewSet):
+    """ViewSet for TourAnalytics model."""
+
+    queryset = TourAnalytics.objects.all()
+    serializer_class = TourAnalyticsSerializer
+
+    def get_queryset(self):
+        queryset = TourAnalytics.objects.all()
+        tour_name = self.request.query_params.get("tour_name")
+        variant = self.request.query_params.get("variant")
+        status_filter = self.request.query_params.get("status")
+
+        if tour_name:
+            queryset = queryset.filter(tour_name=tour_name)
+        if variant:
+            queryset = queryset.filter(variant=variant)
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+
+        return queryset
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        """Get analytics summary for tours."""
+        tour_name = request.query_params.get("tour_name")
+
+        if not tour_name:
+            return Response(
+                {"error": "tour_name query parameter is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Get all variants for this tour
+        variants = TourAnalytics.objects.filter(tour_name=tour_name).values(
+            "variant"
+        ).annotate(
+            total_starts=Count("id"),
+            total_completions=Count("id", filter=Q(status="completed")),
+            avg_duration=Avg("total_duration_seconds"),
         )
 
-        return Response({
-            "path_id": learning_path.id,
-            "path": self._serialize_path(learning_path),
-        }, status=status.HTTP_201_CREATED)
+        # Get drop-off points
+        dropped_data = TourAnalytics.objects.filter(
+            tour_name=tour_name, status__in=["dropped", "skipped"]
+        ).values("last_step_index").annotate(count=Count("id")).order_by("-count")[:5]
 
-    def _derive_skill_level(self, responses):
-        exp = responses.get("experience_level", "none")
-        if exp == "professional":
-            return "advanced"
-        elif exp in ("academic", "self_taught"):
-            return "intermediate"
-        return "beginner"
+        # Get device breakdown
+        device_breakdown = TourAnalytics.objects.filter(tour_name=tour_name).values(
+            "device_type"
+        ).annotate(count=Count("id"))
 
-    def _serialize_path(self, path):
-        """Serialize a LearningPath with course details."""
-        # Collect all course IDs
-        course_ids = []
-        for phase in path.path_data:
-            for item in phase.get("courses", []):
-                course_ids.append(item["course_id"])
+        # Get language breakdown
+        language_breakdown = TourAnalytics.objects.filter(tour_name=tour_name).values(
+            "language"
+        ).annotate(count=Count("id"))
 
-        # Fetch courses
-        courses_map = {
-            c.id: c for c in Course.objects.filter(id__in=course_ids).select_related("category")
+        # Calculate completion rate
+        total_starts = TourAnalytics.objects.filter(tour_name=tour_name).count()
+        total_completions = TourAnalytics.objects.filter(
+            tour_name=tour_name, status="completed"
+        ).count()
+        completion_rate = (total_completions / total_starts * 100) if total_starts > 0 else 0
+
+        summary = {
+            "tour_name": tour_name,
+            "total_starts": total_starts,
+            "total_completions": total_completions,
+            "completion_rate": round(completion_rate, 2),
+            "variants": list(variants),
+            "dropped_at_step": list(dropped_data),
+            "device_breakdown": {item["device_type"]: item["count"] for item in device_breakdown},
+            "language_breakdown": {item["language"]: item["count"] for item in language_breakdown},
         }
 
-        # Build response
-        phases = []
-        for phase in path.path_data:
-            phase_courses = []
-            for item in phase.get("courses", []):
-                course = courses_map.get(item["course_id"])
-                if course:
-                    phase_courses.append({
-                        "course_id": course.id,
-                        "title": course.title,
-                        "slug": course.slug,
-                        "difficulty": course.difficulty,
-                        "duration_hours": course.duration_hours,
-                        "category": course.category.name if course.category else "",
-                        "thumbnail": course.thumbnail.url if course.thumbnail else None,
-                        "reason": item.get("reason", ""),
-                        "reason_ar": item.get("reason_ar", ""),
-                    })
-            phases.append({
-                "phase": phase.get("phase", 0),
-                "title": phase.get("title", ""),
-                "title_ar": phase.get("title_ar", ""),
-                "courses": phase_courses,
-            })
+        return Response(summary)
 
-        return {
-            "id": path.id,
-            "title": path.title,
-            "title_ar": path.title_ar,
-            "description": path.description,
-            "description_ar": path.description_ar,
-            "goal_summary": path.goal_summary,
-            "goal_summary_ar": path.goal_summary_ar,
-            "estimated_weeks": path.estimated_weeks,
-            "total_courses": path.total_courses,
-            "total_hours": path.total_hours,
-            "progress_percentage": path.progress_percentage,
-            "is_accepted": path.is_accepted,
-            "phases": phases,
-        }
+    @action(detail=False, methods=["post"])
+    def record_start(self, request):
+        """Record tour start."""
+        serializer = TourAnalyticsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        analytics = serializer.save()
+
+        return Response(
+            {"id": analytics.id, "message": "Tour started"},
+            status=status.HTTP_201_CREATED,
+        )
+
+    @action(detail=True, methods=["post"])
+    def record_complete(self, request, pk=None):
+        """Record tour completion."""
+        analytics = self.get_object()
+        analytics.status = "completed"
+        analytics.completed_at = timezone.now()
+        analytics.save()
+
+        return Response({"message": "Tour completed"})
 
 
-class LearningPathView(APIView):
-    """GET /api/v1/onboarding/path/ - Get user's active learning path."""
+class TourConfigViewSet(viewsets.ModelViewSet):
+    """ViewSet for TourConfig model."""
 
-    permission_classes = [IsAuthenticated]
+    queryset = TourConfig.objects.all()
+    serializer_class = TourConfigSerializer
 
-    def get(self, request):
-        path = LearningPath.objects.filter(user=request.user, is_active=True).first()
-        if not path:
-            return Response({"path": None, "has_completed_quiz": OnboardingQuiz.objects.filter(user=request.user, is_completed=True).exists()})
+    def get_object(self):
+        """Get the singleton TourConfig instance."""
+        return TourConfig.load()
 
-        # Update progress
-        path.update_progress()
+    def list(self, request):
+        """Get the tour configuration."""
+        config = TourConfig.load()
+        serializer = self.get_serializer(config)
+        return Response(serializer.data)
 
-        submit_view = QuizSubmitView()
-        return Response({"path": submit_view._serialize_path(path)})
+    def create(self, request):
+        """Create or update the tour configuration."""
+        config = TourConfig.load()
+        serializer = self.get_serializer(config, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
-    def post(self, request):
-        """Accept or reject the learning path."""
-        action = request.data.get("action")  # "accept" or "regenerate"
-        path = LearningPath.objects.filter(user=request.user, is_active=True).first()
+        return Response(serializer.data)
 
-        if not path:
-            return Response({"error": "No active path"}, status=status.HTTP_404_NOT_FOUND)
+    def update(self, request, *args, **kwargs):
+        """Update the tour configuration."""
+        config = TourConfig.load()
+        serializer = self.get_serializer(config, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
 
-        if action == "accept":
-            path.is_accepted = True
-            path.save(update_fields=["is_accepted"])
-            return Response({"status": "accepted"})
-        elif action == "regenerate":
-            # Re-generate from existing quiz
-            quiz = OnboardingQuiz.objects.filter(user=request.user, is_completed=True).first()
-            if not quiz:
-                return Response({"error": "No quiz found"}, status=status.HTTP_400_BAD_REQUEST)
-            # Trigger regeneration via submit view
-            request.data["responses"] = quiz.responses
-            return QuizSubmitView().post(request)
+        return Response(serializer.data)
 
-        return Response({"error": "Invalid action"}, status=status.HTTP_400_BAD_REQUEST)
+    def partial_update(self, request, *args, **kwargs):
+        """Partial update the tour configuration."""
+        return self.update(request, *args, **kwargs)
 
-
-class OnboardingStatusView(APIView):
-    """GET /api/v1/onboarding/status/ - Check if user needs onboarding."""
-
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        quiz = OnboardingQuiz.objects.filter(user=request.user).first()
-        path = LearningPath.objects.filter(user=request.user, is_active=True).first()
-
-        return Response({
-            "needs_onboarding": quiz is None or not quiz.is_completed,
-            "has_quiz": quiz is not None and quiz.is_completed,
-            "has_path": path is not None,
-            "path_accepted": path.is_accepted if path else False,
-        })
+    def destroy(self, request, *args, **kwargs):
+        """Delete is not allowed for TourConfig."""
+        return Response(
+            {"error": "Cannot delete tour configuration"},
+            status=status.HTTP_405_METHOD_NOT_ALLOWED,
+        )

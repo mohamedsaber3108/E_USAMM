@@ -382,6 +382,13 @@ export function TourEngine() {
   const { t, i18n } = useTranslation();
   const { isActive, currentStep, steps, currentStepData, nextStep, prevStep, skipTour, endTour, goToStep } = useTour();
   const isRTL = i18n.language === 'ar';
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Focus trap: keep focus within the tour dialog
+  useEffect(() => {
+    if (!isActive || !dialogRef.current) return;
+    dialogRef.current.focus();
+  }, [isActive, currentStep]);
 
   // Prevent body scroll when tour is active
   useEffect(() => {
@@ -414,6 +421,21 @@ export function TourEngine() {
         } else {
           prevStep();
         }
+      } else if (e.key === 'Tab') {
+        // Trap focus within the tour
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable || focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -434,11 +456,25 @@ export function TourEngine() {
 
   if (!isActive || !currentStepData) return null;
 
+  const title = isRTL && currentStepData.title_ar ? currentStepData.title_ar : currentStepData.title;
+
   return (
-    <>
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      tabIndex={-1}
+      className="contents"
+    >
+      {/* Live region for screen reader announcements */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {isRTL ? `الخطوة ${currentStep + 1} من ${steps.length}: ${title}` : `Step ${currentStep + 1} of ${steps.length}: ${title}`}
+      </div>
+
       {/* Spotlight overlay */}
-      <SpotlightOverlay 
-        targetSelector={currentStepData.target} 
+      <SpotlightOverlay
+        targetSelector={currentStepData.target}
         padding={currentStepData.spotlightPadding || 16}
         isActive={isActive}
       />
@@ -447,14 +483,14 @@ export function TourEngine() {
       <MasarNarrator step={currentStepData} isRTL={isRTL} />
 
       {/* Tooltip (positioned relative to target) */}
-      <TourTooltip 
-        step={currentStepData} 
+      <TourTooltip
+        step={currentStepData}
         position={currentStepData.tooltipPosition}
         isRTL={isRTL}
       />
 
       {/* Tour controls (bottom-right corner) */}
-      <TourControls 
+      <TourControls
         currentStep={currentStep}
         totalSteps={steps.length}
         canSkip={currentStepData.canSkip}
@@ -466,13 +502,16 @@ export function TourEngine() {
 
       {/* Full-screen overlay for click-to-advance */}
       {currentStepData.nextTrigger === 'action_complete' && (
-        <div 
+        <div
           className="fixed inset-0 z-[9997] cursor-pointer"
           onClick={nextStep}
-          aria-label="Click to continue tour"
+          role="button"
+          tabIndex={0}
+          aria-label={isRTL ? 'انقر للمتابعة' : 'Click to continue tour'}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') nextStep(); }}
         />
       )}
-    </>
+    </div>
   );
 }
 
