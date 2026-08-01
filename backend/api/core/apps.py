@@ -7,3 +7,5 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         import api.core.signals  # noqa
+        from api.core.engines.setup import initialize_engines
+        initialize_engines()

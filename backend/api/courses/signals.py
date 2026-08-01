@@ -9,6 +9,15 @@ import django_rq
 
 logger = logging.getLogger(__name__)
 
+
+def _emit_event(event_type, **kwargs):
+    """Safely emit an engine event (no-op if engines not loaded)."""
+    try:
+        from api.core.engines.event_bus import EventBus
+        EventBus.emit(event_type, event_type=event_type, **kwargs)
+    except Exception:
+        pass
+
 # ============================================================================
 # SIGNALS (for auto-updating calculated fields)
 # ============================================================================
@@ -31,6 +40,7 @@ def update_enrollment_progress(sender, instance, created, **kwargs):
     """Auto-update enrollment progress when cards are revealed"""
     if instance.is_revealed:
         instance.enrollment.update_progress()
+        _emit_event('card.completed', user=instance.enrollment.user, card=instance.card, course=instance.card.course)
 
 
 # ============================================================================
@@ -48,6 +58,7 @@ def on_enrollment_change(sender, instance, created, **kwargs):
     )
 
     if created:
+        _emit_event('course.enrolled', user=instance.user, course=instance.course, enrollment=instance)
         queue = django_rq.get_queue("default")
         queue.enqueue(
             create_notification,
@@ -61,6 +72,7 @@ def on_enrollment_change(sender, instance, created, **kwargs):
         )
 
     elif instance.status == "completed":
+        _emit_event('course.completed', user=instance.user, course=instance.course, enrollment=instance)
         queue = django_rq.get_queue("default")
         queue.enqueue(
             send_course_completion_email,
@@ -96,6 +108,7 @@ def on_enrollment_change(sender, instance, created, **kwargs):
                 )
                 if certificate:
                     logger.info(f"Certificate generated successfully: {certificate.certificate_id}")
+                    _emit_event('certificate.generated', user=instance.user, course=instance.course, certificate=certificate)
                 else:
                     logger.error(f"Failed to generate certificate for user {instance.user_id}, course {instance.course_id}")
         except Exception as e:

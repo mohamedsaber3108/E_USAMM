@@ -386,6 +386,12 @@ class AssessmentSubmitView(APIView):
             ])
             logger.info(f"Course completed via assessment: {user.email} - {course.title}")
 
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('assessment.passed', event_type='assessment.passed', user=user, course=course)
+        except Exception:
+            pass
+
 
 class AssessmentResultsView(APIView):
     """

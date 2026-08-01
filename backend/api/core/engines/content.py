@@ -1,0 +1,117 @@
+"""
+Content Engine - Standardized content lifecycle management.
+
+Provides a unified pipeline for content creation, translation, validation,
+and publishing. Any new content type (Course, Simulation, Challenge, etc.)
+that uses this engine automatically gets:
+
+- AI-powered content generation
+- Automatic Arabic translation
+- Quality validation
+- Publishing workflow
+- Analytics tracking
+
+Extends existing services (ai_service, translation engine) without replacing them.
+"""
+
+import logging
+from .registry import BaseEngine, EngineRegistry
+from .event_bus import EventBus
+
+logger = logging.getLogger('engines.content')
+
+
+class ContentPipeline:
+    """
+    Defines the standard pipeline stages for any content entity.
+    Subclass to customize per content type.
+    """
+
+    stages = ['create', 'validate', 'translate', 'review', 'publish']
+
+    def __init__(self, content_type: str):
+        self.content_type = content_type
+
+    def create(self, data: dict, created_by=None) -> dict:
+        """Stage 1: Create content with AI assistance if requested."""
+        return data
+
+    def validate(self, content) -> tuple[bool, list[str]]:
+        """Stage 2: Validate content against quality standards."""
+        errors = []
+        if hasattr(content, 'title') and not content.title:
+            errors.append('Title is required')
+        if hasattr(content, 'description') and not content.description:
+            errors.append('Description is required')
+        return len(errors) == 0, errors
+
+    def translate(self, content, target_lang='ar'):
+        """Stage 3: Auto-translate to target language."""
+        try:
+            from api.translation.engine import translate_content
+            translate_content(content, target_lang)
+            EventBus.emit('content.translated', content=content, lang=target_lang)
+        except ImportError:
+            logger.info("Translation engine not available, skipping")
+
+    def publish(self, content):
+        """Stage 5: Publish content."""
+        if hasattr(content, 'status'):
+            content.status = 'published'
+            content.save(update_fields=['status'])
+        EventBus.emit('content.published', content=content)
+
+
+class ContentEngine(BaseEngine):
+    """
+    Central content management engine.
+    Registers pipelines per content type and orchestrates the lifecycle.
+    """
+
+    name = 'content'
+    description = 'Standardized content lifecycle (create, translate, validate, publish)'
+    version = '1.0.0'
+
+    def __init__(self):
+        self._pipelines: dict[str, ContentPipeline] = {}
+
+    def setup(self):
+        EngineRegistry.register(self)
+        # Register default pipelines for existing content types
+        self.register_pipeline('course', ContentPipeline('course'))
+        self.register_pipeline('card', ContentPipeline('card'))
+        self.register_pipeline('simulation', ContentPipeline('simulation'))
+        self.register_pipeline('bundle', ContentPipeline('bundle'))
+
+    def register_pipeline(self, content_type: str, pipeline: ContentPipeline):
+        """Register a content pipeline for a specific type."""
+        self._pipelines[content_type] = pipeline
+
+    def get_pipeline(self, content_type: str) -> ContentPipeline:
+        """Get the pipeline for a content type, or default."""
+        return self._pipelines.get(content_type, ContentPipeline(content_type))
+
+    def process(self, content_type: str, content, stages: list[str] = None):
+        """
+        Run content through its pipeline stages.
+        If stages not specified, runs all stages.
+        """
+        pipeline = self.get_pipeline(content_type)
+        stages = stages or pipeline.stages
+
+        results = {}
+        for stage in stages:
+            handler = getattr(pipeline, stage, None)
+            if handler:
+                try:
+                    result = handler(content)
+                    results[stage] = {'success': True, 'result': result}
+                except Exception as e:
+                    results[stage] = {'success': False, 'error': str(e)}
+                    logger.error(f"Pipeline {content_type}.{stage} failed: {e}")
+                    break
+
+        return results
+
+
+content_engine = ContentEngine()

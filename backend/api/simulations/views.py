@@ -399,6 +399,11 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
 
         # If completed, generate result
         if session.status == 'completed':
+            try:
+                from api.core.engines.event_bus import EventBus
+                EventBus.emit('simulation.completed', event_type='simulation.completed', user=request.user, simulation=session.template, session=session)
+            except Exception:
+                pass
             result = self._generate_result(session, language)
             response_data = SimulationResultSerializer(result).data
         else:
