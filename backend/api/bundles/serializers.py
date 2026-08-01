@@ -157,13 +157,20 @@ class UserBundleCreateSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         user = self.context['request'].user
         bundle = validated_data['bundle_id']
-        
+
         user_bundle = UserBundle.objects.create(
             user=user,
             bundle=bundle,
             **validated_data
         )
-        
+
+        # Emit bundle purchased event
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('bundle.purchased', event_type='bundle.purchased', user=user, bundle=bundle, user_bundle=user_bundle)
+        except Exception:
+            pass
+
         return user_bundle
 
 

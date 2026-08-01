@@ -284,12 +284,21 @@ class UserBundle(models.Model):
         )
         
         self.progress_percentage = (completed_count / total_items) * 100
-        
+
+        was_completed = self.status == 'completed'
         if self.progress_percentage >= 100 and self.status != 'completed':
             self.status = 'completed'
             self.completed_at = models.functions.Now()
-        
+
         self.save(update_fields=['progress_percentage', 'status', 'completed_at'])
+
+        # Emit event if just completed
+        if not was_completed and self.status == 'completed':
+            try:
+                from api.core.engines.event_bus import EventBus
+                EventBus.emit('bundle.completed', event_type='bundle.completed', user=self.user, bundle=self.bundle, user_bundle=self)
+            except Exception:
+                pass
     
     def mark_course_completed(self, course_id: int):
         """Mark a course as completed"""

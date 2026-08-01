@@ -123,6 +123,13 @@ class UserCareerGoalViewSet(viewsets.ModelViewSet):
 
         user_career_goal.completed_milestones.add(milestone)
 
+        # Emit milestone completed event
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('career.milestone_completed', event_type='career.milestone_completed', user=request.user, milestone=milestone, career_goal=user_career_goal.career_goal)
+        except Exception:
+            pass
+
         # Update current stage if needed
         if milestone.stage != user_career_goal.current_stage:
             # Check if all milestones in current stage are completed

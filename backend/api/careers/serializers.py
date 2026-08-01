@@ -200,3 +200,16 @@ class UserCareerGoalCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserCareerGoal
         fields = ["career_goal"]
+
+    def create(self, validated_data):
+        user = self.context['request'].user
+        user_career_goal = UserCareerGoal.objects.create(user=user, **validated_data)
+
+        # Emit career goal selected event
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('career.goal_selected', event_type='career.goal_selected', user=user, career_goal=user_career_goal.career_goal, user_career_goal=user_career_goal)
+        except Exception:
+            pass
+
+        return user_career_goal

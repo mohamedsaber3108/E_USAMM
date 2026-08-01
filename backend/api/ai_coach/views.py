@@ -84,6 +84,13 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
 
         session.save()
 
+        # Emit session started event
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('coach.session_started', event_type='coach.session_started', user=request.user, session=session, session_type=session.session_type)
+        except Exception:
+            pass
+
         result_serializer = CoachSessionSerializer(session)
         return Response(result_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -119,6 +126,13 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
 
         session.message_count = len(session.messages)
         session.save()
+
+        # Emit feedback given event
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('coach.feedback_given', event_type='coach.feedback_given', user=request.user, session=session, message=user_message, response=ai_response)
+        except Exception:
+            pass
 
         return Response(
             {"message": ai_response, "session": CoachSessionSerializer(session).data}

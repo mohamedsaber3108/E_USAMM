@@ -34,5 +34,12 @@ def auto_translate_course(sender, instance, created, **kwargs):
         from .engine import translate_course_async
         translate_course_async(instance.id, triggered_by="auto")
         logger.info(f"Auto-translation queued for course: {instance.title}")
+
+        # Emit content.translated event
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit('content.translated', event_type='content.translated', content_type='course', content=instance, lang='ar')
+        except Exception:
+            pass
     except Exception as e:
         logger.warning(f"Failed to queue auto-translation for course {instance.id}: {e}")
