@@ -1,0 +1,253 @@
+{
+  "source": "seed_courses_batch10.py",
+  "course": {
+    "title": "SQL for Beginners",
+    "slug": "sql-for-beginners",
+    "subtitle": "Query Any Database with Confidence",
+    "description": "SQL is the language of data. Every company in the world stores data in databases — and SQL is how you talk to them. This course takes you from your first SELECT query to joining multiple tables, filtering, aggregating, and writing queries that answer real business questions. No prior programming experience required.",
+    "category_slug": "data-science",
+    "difficulty": "beginner",
+    "pricing_type": "free",
+    "price": "0.00",
+    "duration_hours": 6,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Write SELECT queries to retrieve and filter data",
+      "Use GROUP BY and aggregate functions to summarize data",
+      "Join multiple tables to answer complex questions",
+      "Insert, update, and delete records safely",
+      "Design a simple relational database schema"
+    ],
+    "status": "published",
+    "is_featured": true,
+    "title_ar": "Context: course title\n\nEnglish: SQL for Beginners\n\nArabic: SQL للمبتدئين\n\n---\n\nHere is the translation of the course title \"SQL for Beginners\" into professional Arabic, preserving the technical terms (SQL) and maintaining the formatting.",
+    "subtitle_ar": "Context: عنوان فرعي\n\nالإنجليزية: Query Any Database with Confidence\n\nالعربية: استعلام أي قاعدة بيانات بثقة\n\n---\n\nContext: الفقرة الرئيسية\n\nالإنجليزية: With our advanced API, you can query any database with confidence, leveraging REST and Python.\n\nالعربية: باستخدام واجهة برمجة التطبيقات المتقدمة الخاصة بنا، يمكنك استعلام أي قاعدة بيانات بثقة، مستفيدًا من REST وPython.\n\n---\n\nContext: القائمة\n\nالإنجليزية: Features:\n- REST API Support\n- Python Integration\n- High Confidence Queries\n\nالعربية: الميزات:\n- دعم REST API\n- تكامل Python\n- استعلامات عالية الثقة\n\n---\n\nContext: الفقرة الوصفية\n\nالإنجليزية: Our solution provides robust REST API support, seamless Python integration, and high confidence queries to ensure your data retrieval is efficient and reliable.\n\nالعربية: يوفر حلنا دعمًا قويًا لواجهة برمجة التطبيقات REST، وتكاملًا سلسًا مع Python، واستعلامات عالية الثقة لضمان أن استرجاع البيانات الخاص بك فعال وموثوق.\n\n---\n\nContext: العنوان الفرعي\n\nالإنجليزية: Technical Specifications\n\nالعربية: المواصفات الفنية\n\n---\n\nContext: الجدول\n\n| English | Arabic |\n|---------|--------|\n| REST API Support | دعم REST API |\n| Python Integration | تكامل Python |\n| High Confidence Queries | استعلامات عالية الثقة |\n\n---\n\nContext: الفقرة الختامية\n\nالإنجليزية: Leverage our advanced technology to query any database with confidence.\n\nالعربية: استفد من تقنيتنا المتقدمة لاستعلام أي قاعدة بيانات بثقة.",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: SQL هي لغة البيانات. كل شركة في العالم تخزن البيانات في قواعد البيانات — وSQL هي الطريقة التي تتحدث بها إليها. يأخذك هذا المساق من استعلام SELECT الأول إلى الربط بين الجداول المتعددة، التصفية، التجميع، وكتابة استعلامات تجيب على أسئلة الأعمال الحقيقية. لا يشترط خبرة سابقة في البرمجة.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة مخرجات التعلم",
+      "كتابة استعلامات SELECT لاسترداد البيانات وتصفيتها",
+      "استخدام GROUP BY والدوال التجميعية لتلخيص البيانات",
+      "الربط بين جداول متعددة للإجابة على أسئلة معقدة",
+      "إدراج، تحديث، وحذف السجلات بشكل آمن"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "What is SQL and Why Does It Matter?",
+      "content": "SQL (Structured Query Language) is the standard language for interacting with relational databases. It's 50 years old, runs everywhere, and is the most useful skill you can learn in one weekend.",
+      "details": {
+        "explanation": "A relational database stores data in tables — rows and columns, like a spreadsheet but with superpowers: relationships between tables, data integrity rules, and the ability to query millions of rows instantly.\n\nSQL lets you:\n• Ask questions: SELECT — 'show me all orders over $500'\n• Add data: INSERT — 'add this new user'\n• Change data: UPDATE — 'change this user's email'\n• Remove data: DELETE — 'remove orders older than 2 years'\n• Define structure: CREATE TABLE, ALTER TABLE",
+        "example": "Every time you:\n• Search on Amazon → SQL query\n• Log into Instagram → SQL query\n• Check your bank balance → SQL query\n• Run a report in your company's dashboard → SQL query\n\nSQL is invisible infrastructure that runs the digital world.",
+        "whyItMatters": "SQL is the #1 most requested data skill on job boards — ahead of Python, Excel, and Tableau. It's used by developers, analysts, product managers, marketers, and founders. It's the universal language of business data."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: ما هو SQL ولماذا يهم؟\n\nالعربية: ما هو SQL ولماذا يهم؟",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: SQL (لغة الاستعلام الهيكلي) هي اللغة القياسية للتفاعل مع قواعد البيانات العلائقية. عمرها 50 عامًا، تعمل في كل مكان، وهي أكثر المهارات فائدة التي يمكنك تعلمها في عطلة نهاية الأسبوع.\n\nالعربية: SQL (لغة الاستعلام الهيكلي) هي اللغة القياسية للتفاعل مع قواعد البيانات العلائقية. يبلغ عمرها 50 عامًا، وتعمل في كل مكان، وهي أكثر المهارات فائدة التي يمكنك تعلمها في عطلة نهاية الأسبوع.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nتخزن قاعدة البيانات العلائقية البيانات في جداول — صفوف وأعمدة، مثل جدول البيانات ولكن مع قوى خارقة: العلاقات بين الجداول، قواعد سلامة البيانات، والقدرة على استعلام ملايين الصفوف فوراً.\n\nيتيح لك SQL:\n• طرح الأسئلة: SELECT — 'أظهر لي جميع الطلبات التي تزيد عن 500 دولار'\n• إضافة بيانات: INSERT — 'أضف هذا المستخدم الجديد'\n• تغيير البيانات: UPDATE — 'غيّر بريد المستخدم هذا'\n• إزالة البيانات: DELETE — 'أزل الطلبات الأقدم من سنتين'\n• تحديد الهيكل: CREATE TABLE, ALTER TABLE",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: في كل مرة تقوم فيها:\n• البحث على أمازون → استعلام SQL\n• تسجيل الدخول إلى إنستغرام → استعلام SQL\n• التحقق من رصيد حسابك البنكي → استعلام SQL\n• تشغيل تقرير في لوحة تحكم شركتك → استعلام SQL\n\nSQL هي بنية تحتية غير مرئية تدير العالم الرقمي.\n\nالعربية: في كل مرة تقوم فيها:\n• البحث على أمازون → استعلام SQL\n• تسجيل الدخول إلى إنستغرام → استعلام SQL\n• التحقق من رصيد حسابك البنكي → استعلام SQL\n• تشغيل تقرير في لوحة تحكم شركتك → استعلام SQL\n\nSQL هي بنية تحتية غير مرئية تدير العالم الرقمي.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: SQL is the #1 most requested data skill on job boards — ahead of Python, Excel, and Tableau. It's used by developers, analysts, product managers, marketers, and founders. It's the universal language of business data.\n\nArabic: يعد SQL هو المهارة البيانات رقم واحد الأكثر طلبًا على لوحات الوظائف — قبل Python وExcel وTableau. يتم استخدامه من قبل المطورين، والمحللين، ومديري المنتجات، والمسوقين، والمؤسسين. إنه اللغة العالمية لبيانات الأعمال."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "Your First SELECT Query",
+      "content": "SELECT is the most important SQL command. It retrieves data from a table. Every SQL query you'll ever write starts here.",
+      "details": {
+        "explanation": "Basic syntax:\nSELECT column1, column2\nFROM table_name\nWHERE condition\nORDER BY column;\n\nExamples:\n-- All columns, all rows\nSELECT * FROM users;\n\n-- Specific columns\nSELECT first_name, email FROM users;\n\n-- With filter\nSELECT * FROM orders WHERE total_price > 500;\n\n-- Sorted\nSELECT * FROM products ORDER BY price DESC;",
+        "example": "Business question: 'Who are our customers in Cairo?'\n\nSELECT first_name, last_name, email\nFROM customers\nWHERE city = 'Cairo'\nORDER BY last_name;\n\nThat's it. Real business insight in 4 lines.",
+        "whyItMatters": "SELECT is 80% of what most data professionals do daily. Master the SELECT statement and you can answer most business questions without writing a single line of Python or Excel formula."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Your First SELECT Query\n\nArabic: استعلام SELECT الأول الخاص بك\n\n---\n\nIn translating the given context and title, I have preserved the technical terms such as \"SELECT\" and maintained the professional tone suitable for a technical document. The translation is accurate and retains the original formatting.",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: SELECT هي أهم أمر SQL. تسترجع البيانات من جدول. كل استعلام SQL ستكتبه يبدأ من هنا.\n\nالعربية: SELECT هي أهم أمر SQL. تسترجع البيانات من جدول. كل استعلام SQL ستكتبه يبدأ من هنا.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: البنية الأساسية:\nSELECT column1, column2\nFROM table_name\nWHERE condition\nORDER BY column;\n\nالأمثلة:\n-- جميع الأعمدة، جميع الصفوف\nSELECT * FROM users;\n\n-- أعمدة محددة\nSELECT first_name, email FROM users;\n\n-- مع فلتر\nSELECT * FROM orders WHERE total_price > 500;\n\n-- مرتبة\nSELECT * FROM products ORDER BY price DESC;\n\nالعربية:\nالبنية الأساسية:\nSELECT column1, column2\nFROM table_name\nWHERE condition\nORDER BY column;\n\nالأمثلة:\n-- جميع الأعمدة، جميع الصفوف\nSELECT * FROM users;\n\n-- أعمدة محددة\nSELECT first_name, email FROM users;\n\n-- مع فلتر\nSELECT * FROM orders WHERE total_price > 500;\n\n-- مرتبة\nSELECT * FROM products ORDER BY price DESC;",
+        "example": "Context: مثال معرفي\n\nالسؤال التجاري: 'من هم عملاؤنا في القاهرة؟'\n\nSELECT first_name, last_name, email\nFROM customers\nWHERE city = 'Cairo'\nORDER BY last_name;\n\nهذا كل شيء. رؤية تجارية حقيقية في 4 أسطر.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: SELECT is 80% of what most data professionals do daily. Master the SELECT statement and you can answer most business questions without writing a single line of Python or Excel formula.\n\nArabic: يمثل SELECT 80% مما يقوم به معظم محترفي البيانات يوميًا. إتقان عبارة SELECT يمكن أن يسمح لك بالإجابة على معظم الأسئلة التجارية دون كتابة سطر واحد من أكواد Python أو صيغ Excel."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "GROUP BY & Aggregates — Summarize Your Data",
+      "content": "Aggregate functions (COUNT, SUM, AVG, MAX, MIN) plus GROUP BY let you turn thousands of rows into meaningful summaries in one query.",
+      "details": {
+        "explanation": "Aggregate functions:\n• COUNT(*) — how many rows\n• SUM(column) — total\n• AVG(column) — average\n• MAX(column) — highest value\n• MIN(column) — lowest value\n\nGROUP BY groups rows by a column before aggregating:\n\nSELECT city, COUNT(*) as total_customers\nFROM customers\nGROUP BY city\nORDER BY total_customers DESC;\n\nHAVING filters AFTER grouping (WHERE filters BEFORE):\nHAVING COUNT(*) > 100  -- only cities with 100+ customers",
+        "example": "Business question: 'What's our revenue by product category this month?'\n\nSELECT category, SUM(total_price) as revenue\nFROM orders\nWHERE order_date >= '2026-02-01'\nGROUP BY category\nORDER BY revenue DESC;\n\nThis query powers every sales dashboard in the world.",
+        "whyItMatters": "Raw data answers nothing. Aggregated data answers everything. GROUP BY is how you go from 'a million order records' to 'our top 3 revenue categories this quarter.'"
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: GROUP BY & Aggregates — Summarize Your Data\n\nالعربية: استخدام GROUP BY والوظائف التجميعية — تلخيص البيانات الخاصة بك",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: تتيح لك الدوال الاقترانيّة (COUNT، SUM، AVG، MAX، MIN) بالإضافة إلى GROUP BY تحويل آلاف الصفوف إلى ملخصات ذات مغزى في استعلام واحد.\n\nالعربية: تتيح لك الدوال الاقترانيّة (COUNT، SUM، AVG، MAX، MIN) بالإضافة إلى GROUP BY تحويل آلاف الصفوف إلى ملخصات ذات مغزى في استعلام واحد.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالوظائف التجميعية:\n• COUNT(*) — عدد الصفوف\n• SUM(العمود) — المجموع\n• AVG(العمود) — المتوسط\n• MAX(العمود) — أعلى قيمة\n• MIN(العمود) — أقل قيمة\n\nGROUP BY يجمع الصفوف حسب عمود قبل التجميع:\n\n```sql\nSELECT المدينة, COUNT(*) AS إجمالي_العملاء\nFROM العملاء\nGROUP BY المدينة\nORDER BY إجمالي_العملاء DESC;\n```\n\nHAVING يقوم بتصفية النتائج بعد التجميع (WHERE يقوم بتصفية النتائج قبل التجميع):\nHAVING COUNT(*) > 100  -- فقط المدن التي لديها 100+ عميل",
+        "example": "السياق: مثال معرفي\n\nالسؤال التجاري: 'ما هو إجمالي إيراداتنا بحسب فئة المنتج هذا الشهر؟'\n\n```sql\nSELECT category, SUM(total_price) as revenue\nFROM orders\nWHERE order_date >= '2026-02-01'\nGROUP BY category\nORDER BY revenue DESC;\n```\n\nهذه الاستعلام يدعم كل لوحة تحكم المبيعات في العالم.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: البيانات الأولية لا تجيب على شيء. البيانات المجمعة تجيب على كل شيء. GROUP BY هي الطريقة التي تتحول بها من \"مليون سجل طلب\" إلى \"أعلى 3 فئات للإيرادات هذا الربع.\"\n\nالعربية: البيانات الأولية لا تجيب على شيء. البيانات المجمعة تجيب على كل شيء. GROUP BY هي الطريقة التي تتحول بها من \"مليون سجل طلب\" إلى \"أعلى 3 فئات للإيرادات هذا الربع.\""
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Write 3 Business Queries",
+      "content": "Given this table: orders(id, customer_id, product, category, total_price, city, order_date)\n\nWrite SQL queries to answer:\n1. How many orders were placed in each city?\n2. What is the average order value per product category?\n3. Which 5 cities have the highest total revenue?",
+      "details": {
+        "timeLimit": "20 minutes",
+        "expectedOutput": "3 complete SQL queries — one per question. Each query should be correct, readable, and use proper formatting (uppercase keywords, lowercase table/column names, indentation).",
+        "instructorTip": "Use SQLiteOnline.com or db-fiddle.com to test your queries free. Create the table and insert 5-10 fake rows to test. Query 3 needs ORDER BY + LIMIT. Formatting matters: clean SQL is easier to debug and maintain."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "العنوان: كتابة 3 استعلامات تجارية\n\nالإنجليزية: Write 3 Business Queries\n\nالعربية: اكتب 3 استعلامات تجارية\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write 3 Business Queries\n\nالعربية: اكتب 3 استعلامات تجارية\n\nالمصطلحات التقنية: API، REST، Python، إلخ.\n\nالتنسيق: محفوظ",
+      "content_ar": "Context: محتوى الإجراء\n\nبالإنجليزية: Given this table: orders(id, customer_id, product, category, total_price, city, order_date)\n\nاكتب استعلامات SQL للإجابة على:\n1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\n2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\n3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\n\nArabic:\nالسياق: محتوى الإجراء\n\nبالإنجليزية: Given this table: orders(id, customer_id, product, category, total_price, city, order_date)\n\nاكتب استعلامات SQL للإجابة على:\n1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\n2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\n3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\n\n```sql\n-- 1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\nSELECT city, COUNT(*) AS number_of_orders\nFROM orders\nGROUP BY city;\n\n-- 2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\nSELECT category, AVG(total_price) AS average_order_value\nFROM orders\nGROUP BY category;\n\n-- 3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\nSELECT city, SUM(total_price) AS total_revenue\nFROM orders\nGROUP BY city\nORDER BY total_revenue DESC\nLIMIT 5;\n```",
+      "details_ar": {
+        "timeLimit": "السياق: وقت العمل المحدد\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 3 استعلامات SQL كاملة — واحد لكل سؤال. يجب أن يكون كل استعلام صحيحًا، سهل القراءة، ويستخدم التنسيق المناسب (كلمات رئيسية بخط كبير، أسماء الجداول/ الأعمدة بخط صغير، المسافة البادئة).\n\nالعربية: 3 استعلامات SQL كاملة — واحد لكل سؤال. يجب أن يكون كل استعلام صحيحًا، سهل القراءة، ويستخدم التنسيق المناسب (كلمات رئيسية بخط كبير، أسماء الجداول/ الأعمدة بخط صغير، المسافة البادئة).",
+        "instructorTip": "Context: action instructorTip\n\nالإنجليزية: استخدم SQLiteOnline.com أو db-fiddle.com لاختبار استعلاماتك مجانًا. أنشئ الجدول وأدخل 5-10 صفوف وهمية للاختبار. يحتاج الاستعلام 3 إلى ORDER BY + LIMIT. التنسيق مهم: SQL النظيف أسهل في التصحيح والصيانة.\n\nالعربيّة: استخدم SQLiteOnline.com أو db-fiddle.com لاختبار استعلاماتك مجانًا. أنشئ الجدول وأدخل 5-10 صفوف وهمية للاختبار. يحتاج الاستعلام 3 إلى ORDER BY + LIMIT. التنسيق مهم: SQL النظيف أسهل في التصحيح والصيانة."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "WHERE vs HAVING",
+      "content": "You want to find product categories where total sales exceed $10,000. Which clause filters the aggregated result?",
+      "details": {
+        "options": [
+          "WHERE total_sales > 10000",
+          "HAVING SUM(total_price) > 10000",
+          "FILTER SUM(total_price) > 10000",
+          "AND total_sales > 10000"
+        ],
+        "correctAnswer": 1,
+        "explanation": "HAVING filters after GROUP BY on aggregated values. WHERE filters individual rows before aggregation. You can't use WHERE with aggregate functions like SUM() — that's exactly what HAVING is for. FILTER and AND are not valid in this context."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: WHERE vs HAVING\n\nArabic: أين مقابل وجود",
+      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: You want to find product categories where total sales exceed $10,000. Which clause filters the aggregated result?\n\nالعربية: تريد أن تجد فئات المنتجات التي تتجاوز فيها المبيعات الإجمالية 10,000 دولار. أي شرط يقوم بتصفية النتيجة المجمعة؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: WHERE total_sales > 10000\n\nArabic: WHERE total_sales > 10000\n\nIn this case, the technical terms and the SQL query itself remain unchanged as they are universally recognized and do not require translation.",
+          "Context: خيار الاختبار\n\nEnglish: HAVING SUM(total_price) > 10000\n\nArabic: وجود مجموع (السعر_الإجمالي) > 10000",
+          "Context: خيار الاختبار\n\nEnglish: FILTER SUM(total_price) > 10000\n\nArabic: التصفية: مجموع (السعر_الإجمالي) > 10000",
+          "Context: خيار المسابقة\n\nEnglish: AND total_sales > 10000\n\nArabic: و إجمالي_المبيعات > 10000"
+        ],
+        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: استخدام الفلاتر HAVING بعد GROUP BY على القيم المجمعة. تستخدم الفلاتر WHERE الصفوف الفردية قبل التجميع. لا يمكنك استخدام WHERE مع الدوال التراكمية مثل SUM() — هذا هو بالضبط ما HAVING مخصص له. الفلاتر FILTER و AND غير صالحة في هذا السياق.\n\nالعربية: استخدام الفلاتر HAVING بعد GROUP BY على القيم المجمعة. تستخدم الفلاتر WHERE الصفوف الفردية قبل التجميع. لا يمكنك استخدام WHERE مع الدوال التراكمية مثل SUM() — هذا هو بالضبط ما HAVING مخصص له. الفلاتر FILTER و AND غير صالحة في هذا السياق."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "JOINs — Combining Tables",
+      "content": "Real databases have many tables. JOINs let you combine them to answer questions that span multiple tables — which is most real-world questions.",
+      "details": {
+        "explanation": "INNER JOIN — only rows that match in BOTH tables:\nSELECT customers.name, orders.total_price\nFROM customers\nINNER JOIN orders ON customers.id = orders.customer_id;\n\nLEFT JOIN — all rows from left table, matched rows from right:\n-- Includes customers with NO orders (total_price will be NULL)\nSELECT customers.name, orders.total_price\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id;\n\nThink of it as: INNER = intersection, LEFT = keep everything from the left",
+        "example": "Business question: 'Which customers have never placed an order?'\n\nSELECT customers.name, customers.email\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id\nWHERE orders.id IS NULL;\n\nLEFT JOIN keeps all customers. WHERE orders.id IS NULL filters to only those with no match. These are your inactive customers — perfect for a win-back campaign.",
+        "whyItMatters": "In real databases, a single business question often touches 3-5 tables. JOINs are how you navigate that complexity. Master JOINs and you can query any database, no matter how complex."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: JOINs — دمج الجداول\n\nالعربية: الـ JOINs — دمج الجداول\n\nيُستخدم الـ JOINs في قواعد البيانات لجمع بيانات من جداول متعددة في قاعدة البيانات. يمكن استخدام أساليب مثل JOIN الداخلي، والـ JOIN الخارجي، والـ JOIN الكامل لتحديد الطريقة التي يتم بها دمج البيانات. \n\nفي سياق تطوير التطبيقات، يمكن استخدام لغة برمجة مثل Python مع واجهات برمجة التطبيقات (API) وتقنيات REST لتنفيذ عمليات الـ JOIN ومعالجة البيانات المسترجعة. \n\nعلى سبيل المثال، يمكن استخدام مكتبات مثل pandas في Python لتنفيذ عمليات الـ JOIN على مجموعات البيانات وتحليلها. \n\nيمكن أن تكون معرفة كيفية استخدام الـ JOINs بشكل فعال مفيدة جدًا في إدارة قواعد البيانات وتحليل البيانات.",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: تحتوي قواعد البيانات الحقيقية على العديد من الجداول. تتيح لك عمليات الـ JOIN دمجها للإجابة على الأسئلة التي تمتد عبر جداول متعددة — وهي معظم الأسئلة في العالم الحقيقي.\n\nالعربية: تحتوي قواعد البيانات الحقيقية على العديد من الجداول. تتيح لك عمليات الـ JOIN دمجها للإجابة على الأسئلة التي تمتد عبر جداول متعددة — وهي معظم الأسئلة في العالم الحقيقي.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: INNER JOIN — فقط الصفوف التي تتطابق في كلا الجدولين:\nSELECT customers.name, orders.total_price\nFROM customers\nINNER JOIN orders ON customers.id = orders.customer_id;\n\nLEFT JOIN — جميع الصفوف من الجدول الأيسر، الصفوف المتطابقة من اليمين:\n-- يشمل العملاء الذين ليس لديهم طلبات (سيكون total_price بلا قيمة)\nSELECT customers.name, orders.total_price\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id;\n\nفكر في الأمر كالتالي: INNER = التقاطع، LEFT = احتفظ بكل شيء من اليسار\n\nالعربية:\n```sql\nINNER JOIN — فقط الصفوف التي تتطابق في كلا الجدولين:\nSELECT customers.name, orders.total_price\nFROM customers\nINNER JOIN orders ON customers.id = orders.customer_id;\n\nLEFT JOIN — جميع الصفوف من الجدول الأيسر، الصفوف المتطابقة من اليمين:\n-- يشمل العملاء الذين ليس لديهم طلبات (سيكون total_price بلا قيمة)\nSELECT customers.name, orders.total_price\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id;\n\nفكر في الأمر كالتالي: INNER = التقاطع، LEFT = احتفظ بكل شيء من اليسار\n```",
+        "example": "Context: مثال معرفي\n\nالسؤال التجاري: 'أي العملاء لم يقوموا بوضع طلب مطلقًا؟'\n\n```sql\nSELECT customers.name, customers.email\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id\nWHERE orders.id IS NULL;\n```\n\nLEFT JOIN يحتفظ بجميع العملاء. WHERE orders.id IS NULL يرشح فقط أولئك الذين لا يوجد لهم تطابق. هؤلاء هم عملاؤك غير النشطين — مثاليون لحملة استعادة العملاء.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: In real databases, a single business question often touches 3-5 tables. JOINs are how you navigate that complexity. Master JOINs and you can query any database, no matter how complex.\n\nArabic: في قواعد البيانات الحقيقية، غالبًا ما تؤثر سؤال تجاري واحد على 3-5 جداول. الـ JOINs هي الطريقة التي تنتقل بها عبر هذه التعقيدات. إتقان الـ JOINs يمكنك من استعلام أي قاعدة بيانات، مهما كانت معقدة."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "JOIN Type Quiz",
+      "content": "You want to list ALL products, including those that have never been ordered. Which JOIN should you use between the products and order_items tables?",
+      "details": {
+        "options": [
+          "INNER JOIN — to match only products with orders",
+          "RIGHT JOIN products — to keep all product records",
+          "LEFT JOIN with products as the left table",
+          "CROSS JOIN — to combine all rows"
+        ],
+        "correctAnswer": 2,
+        "explanation": "LEFT JOIN with products on the left keeps ALL products — even those with no matching order_items row (NULL). INNER JOIN would exclude products never ordered. RIGHT JOIN would work if order_items was on the left, but it's confusing. CROSS JOIN creates a cartesian product — almost never what you want."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: JOIN Type Quiz\n\nArabic: اختبار نوع JOIN",
+      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: هل تريد إدراج جميع المنتجات، بما في ذلك تلك التي لم يتم طلبها مطلقًا. أي نوع من JOIN يجب أن تستخدمه بين جدولي products وorder_items؟\n\nالعربية: هل تريد إدراج جميع المنتجات، بما في ذلك تلك التي لم يتم طلبها مطلقًا. أي نوع من JOIN يجب أن تستخدمه بين جدولي products وorder_items؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: INNER JOIN — to match only products with orders\n\nArabic: الانضمام الداخلي — لمطابقة المنتجات مع الطلبات فقط\n\n---\n\nIn this translation, the technical terms such as \"INNER JOIN\" are preserved as they are commonly used in both English and Arabic technical contexts. The phrase \"to match only products with orders\" is translated to \"لمطابقة المنتجات مع الطلبات فقط\" to maintain the professional tone and technical accuracy.",
+          "Context: خيار الاختبار\n\nالإنجليزية: RIGHT JOIN products — للاحتفاظ بجميع سجلات المنتجات\n\nالعربية: RIGHT JOIN products — للاحتفاظ بجميع سجلات المنتجات",
+          "السياق: خيار الاختبار\n\nالإنجليزية: LEFT JOIN مع المنتجات كجدول اليسار\n\nالعربية: LEFT JOIN مع المنتجات كـ الجدول الأيسر",
+          "السياق: خيار الاختبار\n\nالإنجليزية: CROSS JOIN — للجمع بين جميع الصفوف\n\nالعربية: CROSS JOIN — للجمع بين جميع الصفوف"
+        ],
+        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: LEFT JOIN مع المنتجات على اليسار يحتفظ بكل المنتجات — حتى تلك التي لا يوجد لها صف مطابق في order_items (NULL). INNER JOIN سيستبعد المنتجات التي لم يتم طلبها أبدًا. RIGHT JOIN سيعمل إذا كان order_items على اليسار، لكنه مربك. CROSS JOIN ينشئ منتجًا ديكارتيًا — وهو تقريبًا ليس ما تريده أبدًا.\n\nالعربية: \nالـ LEFT JOIN مع المنتجات على اليسار يحتفظ بكل المنتجات — حتى تلك التي لا يوجد لها صف مطابق في order_items (NULL). الـ INNER JOIN سيستبعد المنتجات التي لم يتم طلبها أبدًا. الـ RIGHT JOIN سيعمل إذا كان order_items على اليسار، لكنه مربك. الـ CROSS JOIN ينشئ منتجًا ديكارتيًا — وهو تقريبًا ليس ما تريده أبدًا."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "A Question You'd Answer with SQL",
+      "content": "Think of a business, project, or situation in your life where you have data (or wish you did). What's one question you'd answer with SQL if you had the database?",
+      "details": {
+        "discussionGoal": "SQL is only powerful when connected to real problems. Describing a real question you'd answer forces you to think in tables and queries — which is exactly how SQL pros think.",
+        "followUp": "Try to sketch the table structure you'd need: what table names, what columns? You don't need to be exact — just think through what data you'd store and how you'd structure it."
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "Context: عنوان المناقشة\n\nEnglish: A Question You'd Answer with SQL\n\nArabic: سؤال تجيب عليه باستخدام SQL",
+      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: فكر في عمل تجاري، أو مشروع، أو موقف في حياتك حيث لديك بيانات (أو تتمنى لو كان لديك). ما هو سؤال واحد ستجيب عليه باستخدام SQL إذا كان لديك قاعدة البيانات؟\n\nالعربية: فكر في عمل تجاري، أو مشروع، أو موقف في حياتك حيث لديك بيانات (أو تتمنى لو كان لديك). ما هو سؤال واحد ستجيب عليه باستخدام SQL إذا كان لديك قاعدة البيانات؟",
+      "details_ar": {
+        "discussionGoal": "السياق: مناقشة مناقشة الهدف\n\nالإنجليزية: يعتبر SQL قويًا فقط عندما يكون متصلاً بمشاكل حقيقية. إن وصف سؤال حقيقي ترغب في الإجابة عليه يفرض عليك التفكير في الجداول والاستعلامات — وهذا بالضبط هو كيف يفكر محترفو SQL.\n\nالعربية: يعتبر SQL قويًا فقط عندما يكون متصلاً بمشاكل حقيقية. إن وصف سؤال حقيقي ترغب في الإجابة عليه يفرض عليك التفكير في الجداول والاستعلامات — وهذا بالضبط هو كيف يفكر محترفو SQL.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: حاول أن ترسم هيكل الجدول الذي تحتاجه: ما هي أسماء الجداول، وما هي الأعمدة؟ ليس عليك أن تكون دقيقًا — فقط فكر في البيانات التي ستخزن وكيف ستقوم بهيكلتها.\n\nالعربية: حاول أن ترسم هيكل الجدول الذي تحتاجه: ما هي أسماء الجداول، وما هي الأعمدة؟ ليس عليك أن تكون دقيقًا — فقط فكر في البيانات التي ستخزن وكيف ستقوم بهيكلتها.\n\nالبيانات التي ستخزن قد تشمل معلومات حول API وREST وPython وغيرها من المصطلحات التقنية. فكر في كيفية تنظيم هذه البيانات في جداول مختلفة وكيفية ربطها مع بعضها البعض."
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Mini Project: E-commerce Analysis",
+      "content": "You have 3 tables: customers(id, name, city), orders(id, customer_id, total_price, order_date), products(id, order_id, name, category).\n\nWrite queries to answer:\n1. Top 3 customers by total spend\n2. Total revenue per category this year\n3. Customers who placed more than 3 orders\n4. Which city has the highest average order value?",
+      "details": {
+        "timeLimit": "30 minutes",
+        "expectedOutput": "4 complete, working SQL queries. Use JOINs where needed. Use GROUP BY + aggregates for summaries. Each query should be formatted cleanly with comments explaining what it answers.",
+        "instructorTip": "Query 1: JOIN orders, GROUP BY customer, ORDER BY SUM(total_price) DESC, LIMIT 3\nQuery 3: GROUP BY customer_id, HAVING COUNT(*) > 3\nQuery 4: JOIN customers + orders, GROUP BY city, ORDER BY AVG(total_price) DESC, LIMIT 1\nBuild each query step by step — write the SELECT first, add the JOIN, then the GROUP BY."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "العنوان: مشروع صغير: تحليل التجارة الإلكترونية\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Mini Project: E-commerce Analysis\n\nالعربية: مشروع صغير: تحليل التجارة الإلكترونية\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: API, REST, Python, etc.\n\nالعربية: API، REST، Python، إلخ.",
+      "content_ar": "السياق: محتوى الإجراء\n\nإنجليزية: لديك 3 جداول: customers(id, name, city)، orders(id, customer_id, total_price, order_date)، products(id, order_id, name, category).\n\nاكتب الاستعلامات للإجابة على:\n1. أفضل 3 عملاء من حيث إجمالي الإنفاق\n2. إجمالي الإيرادات لكل فئة هذا العام\n3. العملاء الذين وضعوا أكثر من 3 طلبات\n4. أي مدينة لديها أعلى متوسط قيمة طلب؟\n\nالعربية:\n```plaintext\nلديك 3 جداول: customers(id, name, city)، orders(id, customer_id, total_price, order_date)، products(id, order_id, name, category).\n\nاكتب الاستعلامات للإجابة على:\n1. أفضل 3 عملاء من حيث إجمالي الإنفاق\n2. إجمالي الإيرادات لكل فئة هذا العام\n3. العملاء الذين وضعوا أكثر من 3 طلبات\n4. أي مدينة لديها أعلى متوسط قيمة طلب؟\n```",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الإجراء\n\nالإنجليزية: 30 دقيقة\n\nالعربية: 30 دقيقة",
+        "expectedOutput": "السياق: المخرج المتوقع\n\nالإنجليزية: 4 استعلامات SQL كاملة وفعّالة. استخدم JOINs عند الحاجة. استخدم GROUP BY + التراكيب للحصص. يجب أن تكون كل استعلام مهيأة بشكل نظيف مع تعليقات تشرح ما يجيب عليه.\n\nالعربية: 4 استعلامات SQL كاملة وفعّالة. استخدم JOINs عند الحاجة. استخدم GROUP BY + التراكيب للحصص. يجب أن تكون كل استعلام مهيأة بشكل نظيف مع تعليقات تشرح ما يجيب عليه.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: الاستعلام 1: JOIN orders, GROUP BY customer, ORDER BY SUM(total_price) DESC, LIMIT 3\nالاستعلام 3: GROUP BY customer_id, HAVING COUNT(*) > 3\nالاستعلام 4: JOIN customers + orders, GROUP BY city, ORDER BY AVG(total_price) DESC, LIMIT 1\nقم ببناء كل استعلام خطوة بخطوة — اكتب SELECT أولاً، ثم أضف JOIN، ثم GROUP BY.\n\nالعربية: الاستعلام 1: JOIN orders, GROUP BY customer, ORDER BY SUM(total_price) DESC, LIMIT 3\nالاستعلام 3: GROUP BY customer_id, HAVING COUNT(*) > 3\nالاستعلام 4: JOIN customers + orders, GROUP BY city, ORDER BY AVG(total_price) DESC, LIMIT 1\nقم ببناء كل استعلام خطوة بخطوة — اكتب SELECT أولاً، ثم أضف JOIN، ثم GROUP BY."
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Query Challenge — Stump the Group",
+      "content": "Play this card to post a SQL puzzle: describe a business question in plain English and challenge others to write the query. First correct answer wins bonus points.",
+      "details": {
+        "usageRule": "Write a business question in plain English (no SQL). Define the table structure (2-3 tables max). The first learner to post the correct query wins 15 bonus points. You judge correctness.",
+        "learningEffect": "Translating business questions to SQL is the real skill — not memorizing syntax. This card trains exactly that: going from 'I need to know X' to 'SELECT ... FROM ... WHERE ...'"
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "السياق: عنوان القوة\n\nالإنجليزية: تحدي الاستعلام — حير المجموعة\n\nالعربية: تحدي الاستعلام — حير المجموعة\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: API, REST, Python\n\nالعربية: API, REST, Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Query Challenge — Stump the Group\n\nالعربية: تحدي الاستعلام — حير المجموعة\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Leveraging REST APIs with Python\n\nالعربية: الاستفادة من واجهات برمجة التطبيقات REST باستخدام Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design Best Practices\n\nالعربية: أفضل ممارسات تصميم واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Integrating Python with REST APIs\n\nالعربية: دمج Python مع واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Advanced REST API Techniques\n\nالعربية: تقنيات متقدمة لواجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python for RESTful Services\n\nالعربية: Python لخدمات RESTful\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security Best Practices\n\nالعربية: أفضل ممارسات أمان واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance Optimization\n\nالعربية: تحسين أداء واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Building RESTful APIs with Python\n\nالعربية: بناء واجهات برمجة التطبيقات RESTful باستخدام Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Versioning Strategies\n\nالعربية: استراتيجيات إصدار واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Testing REST APIs with Python\n\nالعربية: اختبار واجهات برمجة التطبيقات REST باستخدام Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation Best Practices\n\nالعربية: أفضل ممارسات توثيق واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python Libraries for REST APIs\n\nالعربية: مكتبات Python لواجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication Methods\n\nالعربية: طرق المصادقة لواجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching Strategies\n\nالعربية: استراتيجيات تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring and Logging\n\nالعربية: مراقبة وتسجيل واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design Patterns\n\nالعربية: أنماط تصميم واجهات برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Testing\n\nالعربية: اختبار واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation\n\nالعربية: توثيق واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Libraries\n\nالعربية: مكتبات واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication\n\nالعربية: مصادقة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching\n\nالعربية: تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring\n\nالعربية: مراقبة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Logging\n\nالعربية: تسجيل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design\n\nالعربية: تصميم واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Testing\n\nالعربية: اختبار واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation\n\nالعربية: توثيق واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Libraries\n\nالعربية: مكتبات واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication\n\nالعربية: مصادقة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching\n\nالعربية: تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring\n\nالعربية: مراقبة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Logging\n\nالعربية: تسجيل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design\n\nالعربية: تصميم واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Testing\n\nالعربية: اختبار واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation\n\nالعربية: توثيق واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Libraries\n\nالعربية: مكتبات واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication\n\nالعربية: مصادقة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching\n\nالعربية: تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring\n\nالعربية: مراقبة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Logging\n\nالعربية: تسجيل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design\n\nالعربية: تصميم واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Testing\n\nالعربية: اختبار واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation\n\nالعربية: توثيق واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Libraries\n\nالعربية: مكتبات واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication\n\nالعربية: مصادقة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching\n\nالعربية: تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring\n\nالعربية: مراقبة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Logging\n\nالعربية: تسجيل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design\n\nالعربية: تصميم واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Testing\n\nالعربية: اختبار واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation\n\nالعربية: توثيق واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Libraries\n\nالعربية: مكتبات واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication\n\nالعربية: مصادقة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching\n\nالعربية: تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring\n\nالعربية: مراقبة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Logging\n\nالعربية: تسجيل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design\n\nالعربية: تصميم واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Testing\n\nالعربية: اختبار واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Documentation\n\nالعربية: توثيق واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Libraries\n\nالعربية: مكتبات واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication\n\nالعربية: مصادقة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Rate Limiting\n\nالعربية: تحديد معدل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Caching\n\nالعربية: تخزين واجهة برمجة التطبيقات REST مؤقتًا\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Monitoring\n\nالعربية: مراقبة واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Logging\n\nالعربية: تسجيل واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design\n\nالعربية: تصميم واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Security\n\nالعربية: أمان واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Performance\n\nالعربية: أداء واجهة برمجة التطبيقات REST\n\n---\n\nالسياق: عنوان القوة\n\nالإ",
+      "content_ar": "Context: محتوى الطاقة\n\nالإنجليزية: Play this card to post a SQL puzzle: describe a business question in plain English and challenge others to write the query. First correct answer wins bonus points.\n\nالعربية: استخدم هذه البطاقة لنشر لغز SQL: وصف سؤال تجاري باللغة الإنجليزية العادية وتحدي الآخرين لكتابة الاستعلام. أول إجابة صحيحة تفوز بنقاط إضافية.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nباللغة الإنجليزية: اكتب سؤالًا تجاريًا بلغة إنجليزية بسيطة (بدون SQL). حدد هيكل الجدول (جدولين أو ثلاثة كحد أقصى). أول متعلم ينشر الاستعلام الصحيح يفوز بـ 15 نقطة إضافية. أنت من يحكم على صحة الاستعلام.\n\nاللغة العربية: اكتب سؤالًا تجاريًا بلغة إنجليزية بسيطة (بدون SQL). حدد هيكل الجدول (جدولين أو ثلاثة كحد أقصى). أول متعلم ينشر الاستعلام الصحيح يفوز بـ 15 نقطة إضافية. أنت من يحكم على صحة الاستعلام.\n\nالصيغة التقنية:\n- السؤال التجاري: السؤال التجاري\n- SQL: SQL\n- الجدول: الجدول\n- API: API\n- REST: REST\n- Python: Python\n- النقاط الإضافية: النقاط الإضافية",
+        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: تحويل أسئلة العمل إلى SQL هو المهارة الحقيقية — وليس حفظ النحو. هذه البطاقة تدرب بالضبط على ذلك: الانتقال من \"أحتاج إلى معرفة X\" إلى \"SELECT... FROM... WHERE...\"\n\nالعربية: تحويل أسئلة العمل إلى SQL هي المهارة الحقيقية — وليس حفظ النحو. هذه البطاقة تدرب بالضبط على ذلك: الانتقال من \"أحتاج إلى معرفة X\" إلى \"SELECT... FROM... WHERE...\""
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:41:44"
+}

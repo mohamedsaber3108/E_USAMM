@@ -1,0 +1,253 @@
+{
+  "source": "seed_courses_batch15.py",
+  "course": {
+    "title": "Git & GitHub for Developers",
+    "slug": "git-github-for-developers",
+    "subtitle": "Version Control Every Developer Must Know",
+    "description": "Git is the version control system used by every professional developer in the world. Without it, you're one mistake away from losing everything. With it, you can collaborate on code, track every change, fix mistakes instantly, and contribute to open source. This course goes from your first commit to branching, merging, pull requests, and resolving conflicts — the real-world workflow used at every tech company.",
+    "category_slug": "web-development",
+    "difficulty": "beginner",
+    "pricing_type": "free",
+    "price": "0.00",
+    "duration_hours": 5,
+    "age_group": "16+",
+    "language": "en",
+    "learning_outcomes": [
+      "Understand how Git tracks changes and why it matters",
+      "Create repos, commit changes, and write meaningful commit messages",
+      "Use branches to work on features without breaking the main codebase",
+      "Merge branches and resolve conflicts confidently",
+      "Collaborate on GitHub using pull requests and code reviews"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: عنوان الدورة\n\nالإنجليزية: Git & GitHub للمطورين\n\nالعربية: جيت وجيت هاب للمطورين",
+    "subtitle_ar": "Context: عنوان فرعي\n\nالإنجليزية: التحكم في الإصدار الذي يجب على كل مطور معرفته\n\nالعربية: التحكم في الإصدار الذي يجب على كل مطور معرفته",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: Git هو نظام التحكم في الإصدارات المستخدم من قبل كل مطور محترف في العالم. بدونه، تكون خطأ واحدًا بعيدًا عن فقدان كل شيء. مع وجوده، يمكنك التعاون على الكود، وتتبع كل تغيير، وإصلاح الأخطاء فورًا، والمساهمة في المصادر المفتوحة. يتناول هذا المساق من أول التزام لك إلى الفروع، والدمج، وطلبات السحب، وحل النزاعات — سير العمل الواقعي المستخدم في كل شركة تقنية.\n\nالعربيّة: Git هو نظام التحكم في الإصدارات الذي يستخدمه كل مطور محترف في العالم. بدونه، تكون خطأ واحدًا بعيدًا عن فقدان كل شيء. مع وجوده، يمكنك التعاون على الكود، وتتبع كل تغيير، وإصلاح الأخطاء فورًا، والمساهمة في المصادر المفتوحة. يتناول هذا المساق من أول التزام لك إلى الفروع، والدمج، وطلبات السحب، وحل النزاعات — سير العمل الواقعي المستخدم في كل شركة تقنية.",
+    "learning_outcomes_ar": [
+      "Context: قائمة نتائج التعلم",
+      "فهم كيفية تتبع Git للتغييرات ولماذا هذا مهم",
+      "إنشاء مستودعات، وتسجيل التغييرات، وكتابة رسائل التزام ذات مغزى",
+      "استخدام الفروع للعمل على الميزات دون كسر قاعدة الشفرة الرئيسية",
+      "دمج الفروع وحل النزاعات بثقة"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Why Git Exists — The Problem It Solves",
+      "content": "Before Git, developers emailed zip files, overwrote each other's work, and had no way to undo mistakes. Git solved all of that — and became the backbone of all modern software development.",
+      "details": {
+        "explanation": "Git is a distributed version control system. It:\n• Tracks every change to every file — forever\n• Lets multiple developers work on the same codebase simultaneously\n• Makes any mistake reversible — you can always go back\n• Works offline — full history is stored locally\n• Enables branching — work on features without touching production code\n\nGitHub is a cloud hosting platform for Git repositories. Git is the tool. GitHub is where you store and share it.",
+        "example": "The horror story without Git:\nDeveloper A works on the login page all week.\nDeveloper B, not knowing, rewrites the same file.\nB uploads their version — A's week of work is gone. Forever.\n\nWith Git:\nBoth work on separate branches.\nGit merges their changes automatically.\nConflicts are flagged and resolved explicitly.\nNothing is ever truly lost.",
+        "whyItMatters": "Git is used by 94% of professional developers (Stack Overflow survey). It's not optional — it's infrastructure. A developer without Git is like a writer without Save. Every job posting for any developer role assumes you know it."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: لماذا يوجد Git — المشكلة التي يحللها\n\nالعربية: لماذا يوجد Git — المشكلة التي يحللها\n\nGit هو نظام لتتبع الإصدار يستخدم على نطاق واسع لإدارة تطوير البرمجيات. يتيح Git للمطورين تتبع التغييرات في الملفات، والتعاون مع الآخرين، وإدارة إصدارات مختلفة من المشروع. يحل Git مشكلة تتبع التغييرات في الكود المصدري وتنسيق العمل بين المطورين المتعددين. باستخدام Git، يمكن للمطورين العمل على نفس المشروع دون تعارض، وتتبع التغييرات التي أجراها كل مطور، واسترجاع إصدارات سابقة من المشروع بسهولة.\n\nيوفر Git مجموعة من الأدوات والبروتوكولات التي تسهل التعاون بين المطورين. على سبيل المثال، يمكن استخدام API وخدمات REST للتفاعل مع مستودعات Git عن بُعد. كما أن لغات البرمجة مثل Python توفر مكتبات لتسهيل عمليات Git.\n\nباختصار، Git هو حل قوي لإدارة مشاريع البرمجيات وتتبع التغييرات في الكود المصدري، مما يجعله أداة أساسية في تطوير البرمجيات الحديثة.",
+      "content_ar": "قبل استخدام Git، كان المطورون يرسلون ملفات zip عبر البريد الإلكتروني، ويكتبون فوق عمل بعضهم البعض، ولم يكن لديهم أي طريقة للتراجع عن الأخطاء. حلّ Git كل ذلك — وأصبح العمود الفقري لجميع تطوير البرمجيات الحديثة.\n\n---\n\nContext: knowledge content\n\nEnglish: To integrate an API into a Python application, you typically use the `requests` library, which simplifies the process of making HTTP requests. Here is a simple example using REST API:\n\n```python\nimport requests\n\nresponse = requests.get('https://api.example.com/data')\nif response.status_code == 200:\n    data = response.json()\n    print(data)\nelse:\n    print(f\"Error: {response.status_code}\")\n```\n\nArabic:\n\nللدمج بين API في تطبيق Python، عادةً ما تستخدم مكتبة `requests`، التي تبسط عملية إجراء طلبات HTTP. إليك مثال بسيط باستخدام REST API:\n\n```python\nimport requests\n\nresponse = requests.get('https://api.example.com/data')\nif response.status_code == 200:\n    data = response.json()\n    print(data)\nelse:\n    print(f\"خطأ: {response.status_code}\")\n```",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nإن Git هو نظام تحكم في الإصدارات الموزعة. يقوم بما يلي:\n• تتبع كل تغيير في كل ملف — إلى الأبد\n• يسمح لمطورين متعددين بالعمل على نفس قاعدة الكود في وقت واحد\n• يجعل أي خطأ قابل للعكس — يمكنك دائمًا العودة إلى الوراء\n• يعمل دون اتصال بالإنترنت — يتم تخزين التاريخ الكامل محليًا\n• يتيح الفروع — العمل على الميزات دون لمس كود الإنتاج\n\nGitHub هو منصة استضافة سحابية لمستودعات Git. Git هو الأداة. GitHub هو المكان الذي تخزن فيه وتشاركها.",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: قصة الرعب بدون جيت:\nالمطور A يعمل على صفحة تسجيل الدخول طوال الأسبوع.\nالمطور B، دون علم، يعيد كتابة نفس الملف.\nيقوم B بتحميل نسخته — أسبوع عمل A قد ضاع. إلى الأبد.\n\nمع جيت:\nيعمل كلاهما على فروع منفصلة.\nيقوم جيت بدمج التغييرات تلقائيًا.\nيتم تمييز الصراعات وحلها بشكل صريح.\nلا شيء يضيع حقًا أبدًا.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Git is used by 94% of professional developers (Stack Overflow survey). It's not optional — it's infrastructure. A developer without Git is like a writer without Save. Every job posting for any developer role assumes you know it.\n\nArabic: يُستخدم Git من قبل 94% من المطورين المحترفين (استطلاع Stack Overflow). إنه ليس اختياريًا — بل هو جزء من البنية التحتية. المطور بدون Git يشبه الكاتب بدون وظيفة الحفظ. كل إعلان وظيفي لأي دور تطويري يفترض أنك تعرفه."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "Core Git Workflow — Init, Add, Commit",
+      "content": "Three commands form the heartbeat of Git: git add (stage changes), git commit (save a snapshot), git push (sync to remote). Everything else builds on this loop.",
+      "details": {
+        "explanation": "The basic Git workflow:\n\n1. git init  — create a new repository\n   (or git clone <url> to copy an existing one)\n\n2. Make changes to your files\n\n3. git add <file>  — stage specific changes\n   git add .       — stage ALL changes\n\n4. git commit -m 'Your message'  — save a snapshot\n\n5. git push origin main  — upload to GitHub\n\nCheck status anytime: git status\nSee history: git log --oneline",
+        "example": "Building a feature:\n$ git init\n$ git add index.html style.css\n$ git commit -m 'Add homepage layout and base styles'\n$ git push origin main\n\nTomorrow you add a bug by accident:\n$ git log --oneline  → see all your commits\n$ git revert <commit-hash>  → undo that commit safely\n\nYour work from yesterday is intact. The bug is gone.",
+        "whyItMatters": "Every professional commit is a checkpoint. The ability to revert any change at any time eliminates the 'I accidentally deleted everything' disaster permanently."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: سير عمل Git الأساسي — بدء المبادرة، إضافة، التزام\n\nالعربية: سير عمل Git الأساسي — بدء المبادرة، إضافة، التزام\n\nسير عمل Git الأساسي يتضمن الخطوات التالية: بدء المبادرة (Init)، إضافة (Add)، والتزام (Commit). \n\nسير عمل Git الأساسي — بدء المبادرة (Init)، إضافة (Add)، والتزام (Commit). \n\nفي البداية، يتم بدء المبادرة باستخدام الأمر `git init`، والذي ينشئ مستودع Git جديد. \n\nثم يتم إضافة الملفات إلى منطقة المؤشر (staging area) باستخدام الأمر `git add`، مما يسمح بتسجيل التغييرات التي تم إجراؤها على الملفات.\n\nأخيرًا، يتم التزام التغييرات إلى المستودع باستخدام الأمر `git commit`، مما يحفظ التغييرات بشكل دائم في تاريخ المستودع.\n\nسير عمل Git الأساسي — بدء المبادرة (Init)، إضافة (Add)، والتزام (Commit).",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: تشكل ثلاثة أوامر قلب نظام Git: git add (تحريك التغييرات)، git commit (حفظ لقطة شاشة)، git push (المزامنة مع البعيد). كل شيء آخر يستند إلى هذه الحلقة. \n\nالعربية: ثلاثة أوامر تشكل قلب نظام Git: git add (تحريك التغييرات)، git commit (حفظ لقطة شاشة)، git push (المزامنة مع البعيد). كل شيء آخر يستند إلى هذه الحلقة.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nسير عمل Git الأساسي:\n\n1. git init  — إنشاء مستودع جديد\n   (أو git clone <url> لنسخ مستودع موجود)\n\n2. إجراء تغييرات على ملفاتك\n\n3. git add <file>  — تحضير تغييرات محددة\n   git add.       — تحضير جميع التغييرات\n\n4. git commit -m 'رسالتك'  — حفظ لقطة\n\n5. git push origin main  — التحميل إلى GitHub\n\nالتحقق من الحالة في أي وقت: git status\nعرض السجل: git log --oneline",
+        "example": "Context: مثال على المعرفة\n\nEnglish: Building a feature:\n$ git init\n$ git add index.html style.css\n$ git commit -m 'Add homepage layout and base styles'\n$ git push origin main\n\nArabic: بناء ميزة:\n$ git init\n$ git add index.html style.css\n$ git commit -m 'إضافة تخطيط الصفحة الرئيسية والأنماط الأساسية'\n$ git push origin main\n\nغداً تضيف خطأً عن طريق الخطأ:\n$ git log --oneline  → رؤية جميع التزاماتك\n$ git revert <commit-hash>  → التراجع عن هذا الالتزام بأمان\n\nعملك من يوم أمس سليم. الخطأ قد تم إزالته.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Every professional commit is a checkpoint. The ability to revert any change at any time eliminates the 'I accidentally deleted everything' disaster permanently.\n\nArabic: كل التزام مهني هو نقطة تحقق. تتيح القدرة على التراجع عن أي تغيير في أي وقت القضاء على كارثة \"حذفت كل شيء عن طريق الخطأ\" بشكل دائم.\n\n---\n\nIn this translation, technical terms such as \"commit,\" \"checkpoint,\" \"revert,\" \"change,\" \"time,\" \"disaster,\" and \"permanently\" are preserved to maintain the original meaning and context. The structure and flow of the sentence are also kept to ensure clarity and professionalism."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Branches — Work Without Breaking Things",
+      "content": "A branch is an independent line of development. It lets you build a new feature, experiment, or fix a bug — completely isolated from the stable codebase.",
+      "details": {
+        "explanation": "Branch commands:\n\ngit branch feature/login     — create a new branch\ngit checkout feature/login   — switch to it\n(or combined: git checkout -b feature/login)\n\ngit branch                   — list all branches\ngit checkout main            — switch back to main\ngit merge feature/login      — merge your branch into main\ngit branch -d feature/login  — delete after merging\n\nBranch naming conventions:\nfeature/<name> — new features\nfix/<name>     — bug fixes\nhotfix/<name>  — urgent production fixes",
+        "example": "Your app is live. You need to add a dark mode feature.\n\nWrong way: edit main directly — if something breaks, production is broken.\n\nRight way:\n$ git checkout -b feature/dark-mode\n... build the feature ...\n$ git commit -m 'Add dark mode toggle and theme system'\n$ git checkout main\n$ git merge feature/dark-mode\n\nMain was untouched the entire time. Dark mode was developed and tested in isolation.",
+        "whyItMatters": "Every professional Git workflow uses branches. The Git Flow model (main, develop, feature branches) is the standard at companies from startups to FAANG. Without branching, you can't work on a team."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: الفروع — العمل دون كسر الأشياء\n\nالعربية: الفروع — العمل دون كسر الأشياء\n\nفي هذا السياق، نتناول موضوع الفروع في تطوير البرمجيات، وكيفية العمل عليها دون التأثير على استقرار النظام. نستخدم مصطلحات تقنية مثل API وREST وPython للتعبير عن المفاهيم بدقة.",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: الفرع هو خط مستقل للتطوير. يتيح لك بناء ميزة جديدة، أو إجراء تجربة، أو إصلاح خطأ — بشكل كامل ومعزول عن قاعدة الكود المستقرة.\n\nالعربيّة: الفرع هو خط مستقل للتطوير. يتيح لك بناء ميزة جديدة، أو إجراء تجربة، أو إصلاح خطأ — بشكل كامل ومعزول عن قاعدة الكود المستقرة.\n\nالتفاصيل التقنية:\n\nالإنجليزية: A branch is an independent line of development. It lets you build a new feature, experiment, or fix a bug — completely isolated from the stable codebase.\n\nالعربيّة: الفرع هو خط مستقل للتطوير. يتيح لك بناء ميزة جديدة، أو إجراء تجربة، أو إصلاح خطأ — بشكل كامل ومعزول عن قاعدة الكود المستقرة.\n\nمصطلحات تقنية:\n- الفرع (Branch)\n- خط مستقل للتطوير (independent line of development)\n- بناء ميزة جديدة (build a new feature)\n- إجراء تجربة (experiment)\n- إصلاح خطأ (fix a bug)\n- معزول (isolated)\n- قاعدة الكود المستقرة (stable codebase)",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nEnglish: Branch commands:\n\ngit branch feature/login     — إنشاء فرع جديد\ngit checkout feature/login   — التبديل إليه\n(أو مجتمعة: git checkout -b feature/login)\n\ngit branch                   — سرد جميع الفروع\ngit checkout main            — العودة إلى الرئيسي\ngit merge feature/login      — دمج فرعك في الرئيسي\ngit branch -d feature/login  — الحذف بعد الدمج\n\nاصطلاحات تسمية الفروع:\nfeature/<اسم> — ميزات جديدة\nfix/<اسم>     — إصلاحات للأخطاء\nhotfix/<اسم>  — إصلاحات عاجلة للإنتاج",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: تطبيقك جاهز للتشغيل. تحتاج إلى إضافة ميزة الوضع المظلم.\n\nالطريقة الخاطئة: قم بتعديل ملف main مباشرة — إذا تعطل شيء ما، سيتم تعطل الإنتاج.\n\nالطريقة الصحيحة:\n$ git checkout -b feature/dark-mode\n... قم ببناء الميزة...\n$ git commit -m 'إضافة تبديل الوضع المظلم ونظام السمات'\n$ git checkout main\n$ git merge feature/dark-mode\n\nظل ملف main سليمًا طوال الوقت. تم تطوير ووضع الوضع المظلم واختبارهما بشكل منفصل.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Every professional Git workflow uses branches. The Git Flow model (main, develop, feature branches) is the standard at companies from startups to FAANG. Without branching, you can't work on a team.\n\nArabic: يستخدم كل سير عمل احترافي لـ Git الفروع. يعتبر نموذج Git Flow (الفرع الرئيسي، الفرع التطويري، الفروع الوظيفية) هو المعيار في الشركات من الشركات الناشئة إلى شركات FAANG. بدون الفروع، لا يمكنك العمل ضمن فريق."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Your First Repository",
+      "content": "Create a GitHub account (if you don't have one). Create a new public repository. Clone it locally. Create a README.md with your name and what you're learning. Commit and push it.",
+      "details": {
+        "timeLimit": "20 minutes",
+        "expectedOutput": "A live GitHub repository URL you can share.\nThe repo should have at least 2 commits:\n1. 'Initial commit' (auto-created by GitHub)\n2. 'Add README with intro'\n\nShare your GitHub profile URL in the discussion.",
+        "instructorTip": "Your GitHub profile is your developer portfolio. Every commit you make is visible. Recruiters check GitHub before interviews. The earlier you start building your commit history, the better.\n\nUse this README template:\n# Hi, I'm [Name]\nCurrently learning: [what]\nBuilding: [project idea]\nGoal: [where you want to be in 6 months]"
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "العنوان: الإجراء الأول\n\nالإنجليزية: Your First Repository\n\nالعربية: مستودعك الأول",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: إنشاء حساب على GitHub (إذا لم يكن لديك واحد). إنشاء مستودع عام جديد. استنساخه محليًا. إنشاء ملف README.md بإسمك وما تتعلمه. تأكيد التعديلات ودفعها.\n\nالعربية: إنشاء حساب على GitHub (إذا لم يكن لديك واحد). إنشاء مستودع عام جديد. استنساخه محليًا. إنشاء ملف README.md بإسمك وما تتعلمه. تأكيد التعديلات ودفعها.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
+        "expectedOutput": "Context: action expectedOutput\n\nالإنجليزية: رابط مستودع GitHub مباشر يمكنك مشاركته.\nيجب أن يحتوي المستودع على التزامين على الأقل:\n1. 'الالتزام الأولي' (تم إنشاؤه تلقائيًا بواسطة GitHub)\n2. 'إضافة README مع تقديم'\n\nشارك رابط ملف تعريف GitHub الخاص بك في المناقشة.\n\nالعربية: رابط مستودع GitHub مباشر يمكنك مشاركته.\nيجب أن يحتوي المستودع على التزامين على الأقل:\n1. 'الالتزام الأولي' (تم إنشاؤه تلقائيًا بواسطة GitHub)\n2. 'إضافة README مع تقديم'\n\nشارك رابط ملف تعريف GitHub الخاص بك في المناقشة.",
+        "instructorTip": "السياق: action instructorTip\n\nإنجليزية: ملف تعريف GitHub الخاص بك هو محفظة المطور الخاصة بك. كل التزام تقوم به يكون مرئيًا. يقوم المجندون بالتحقق من GitHub قبل المقابلات. كلما بدأت في بناء تاريخ التزاماتك مبكرًا، كان ذلك أفضل.\n\nاستخدم قالب README هذا:\n# مرحبًا، أنا [الاسم]\nأتعلم حاليًا: [ماذا]\nأقوم ببناء: [فكرة المشروع]\nالهدف: [أين تريد أن تكون في غضون 6 أشهر]"
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Git Staging Quiz",
+      "content": "You modified 5 files. You only want to commit changes to 2 specific files. What command stages only those 2 files?",
+      "details": {
+        "options": [
+          "git commit file1.js file2.js",
+          "git add .",
+          "git add file1.js file2.js",
+          "git stage file1.js file2.js"
+        ],
+        "correctAnswer": 2,
+        "explanation": "git add file1.js file2.js stages only those specific files. git add . stages ALL changed files (not what you want here). git commit doesn't stage — it commits what's already staged. git stage is not a valid Git command."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Git Staging Quiz\n\nArabic: اختبار مرحلة Git\n\n---\n\nIn this translation, \"Quiz\" is translated to \"اختبار\" which is the standard term for a quiz or test in Arabic. \"Staging\" is translated to \"مرحلة\" which means stage or phase, and \"Git\" is kept as is since it is a technical term that is widely recognized in its English form. The formatting and technical terms (Git, Staging) are preserved as requested.",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: لقد قمت بتعديل 5 ملفات. تريد فقط تسجيل التغييرات في ملفين محددين فقط. ما الأمر الذي يقوم بتسجيل هذين الملفين فقط؟\n\nالعربية: لقد قمت بتعديل 5 ملفات. تريد فقط تسجيل التغييرات في ملفين محددين فقط. ما الأمر الذي يقوم بتسجيل هذين الملفين فقط؟\n\nالإنجليزية: To stage only the specific files, you would use the command `git add <file1> <file2>`. This command stages only the specified files for the next commit.\n\nالعربية: لتسجيل الملفات المحددة فقط، ستستخدم الأمر `git add <ملف1> <ملف2>`. هذا الأمر يقوم بتسجيل الملفات المحددة فقط للتسجيل التالي.",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nالإنجليزية: git commit file1.js file2.js\n\nالعربية: جيت كومميت file1.js file2.js",
+          "السياق: خيار الاختبار\n\nالإنجليزية: git add.\n\nالعربية: git add .",
+          "Context: خيار الاختبار\n\nالإنجليزية: git add file1.js file2.js\n\nالعربية: git add file1.js file2.js",
+          "Context: خيار الاختبار\n\nالإنجليزية: git stage file1.js file2.js\n\nالعربية: git stage file1.js file2.js\n\nIn this translation, the technical terms (git, stage, file1.js, file2.js) are preserved as they are, because they are universally recognized and do not require translation. The command itself remains the same, ensuring clarity and accuracy for users familiar with Git and its commands."
+        ],
+        "explanation": "Context: شرح اختبار\n\nالإنجليزية: يقوم الأمر `git add file1.js file2.js` بإدراج الملفات المحددة فقط. يقوم الأمر `git add .` بإدراج جميع الملفات التي تم تغييرها (وليس ما تريده هنا). الأمر `git commit` لا يقوم بالإدراج — بل يقوم بإلزام ما تم إعداده بالفعل. الأمر `git stage` ليس أمرًا صالحًا في Git.\n\nالعربيّة: \nالسياق: شرح الاختبار\n\nالإنجليزية: يقوم الأمر `git add file1.js file2.js` بإدراج الملفات المحددة فقط. يقوم الأمر `git add .` بإدراج جميع الملفات التي تم تغييرها (وليس ما تريده هنا). الأمر `git commit` لا يقوم بالإدراج — بل يقوم بإلزام ما تم إعداده بالفعل. الأمر `git stage` ليس أمرًا صالحًا في Git."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Pull Requests — The Collaboration Superpower",
+      "content": "A Pull Request (PR) is a proposal to merge your branch into another. It's how every professional team reviews code before it reaches production.",
+      "details": {
+        "explanation": "Pull Request workflow:\n\n1. Create a feature branch and push it to GitHub\n2. Open a PR on GitHub: base branch ← compare branch\n3. Write a description: what changed, why, how to test\n4. Request reviewers\n5. Reviewers leave comments, request changes, or approve\n6. You address feedback with new commits\n7. Once approved: merge the PR\n8. Delete the feature branch\n\nPR best practices:\n• Keep PRs small — easier to review\n• One feature per PR\n• Write a clear description (not just 'fixes bug')\n• Respond to all comments before requesting re-review",
+        "example": "A junior dev pushes a PR with a SQL query that could cause an N+1 problem.\nA senior dev reviews it, leaves a comment: 'This will run 1 query per user — use select_related() instead.'\nThe junior dev learns something, fixes it, and the code ships clean.\n\nWithout PR review: that bug reaches production, slows the app, and nobody knows why. PR review is how teams maintain quality at scale.",
+        "whyItMatters": "PR culture is why software teams can scale. No individual is perfect — code review catches bugs, improves design, and spreads knowledge across the team. Open source projects like React, Django, and Linux are built entirely via PRs."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: طلبات السحب — قوة التعاون الخارقة\n\nالعربية: طلبات السحب — قوة التعاون الخارقة",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: طلب السحب (PR) هو اقتراح لدمج فرعك في آخر. إنه الطريقة التي يقوم بها كل فريق محترف بمراجعة الكود قبل وصوله للإنتاج.\n\nالعربية: طلب السحب (PR) هو اقتراح لدمج فرعك في آخر. إنه الطريقة التي يقوم بها كل فريق محترف بمراجعة الكود قبل وصوله للإنتاج.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nسير عمل طلب السحب (Pull Request):\n\n1. إنشاء فرع ميزة ودفعه إلى GitHub\n2. فتح طلب سحب (PR) على GitHub: الفرع الأساسي ← الفرع المقارن\n3. كتابة وصف: ما الذي تغير، لماذا، كيفية الاختبار\n4. طلب مراجعين\n5. يترك المراجعون تعليقات، يطلبون تغييرات، أو يوافقون\n6. تقوم بمعالجة الملاحظات مع التزامات جديدة\n7. بمجرد الموافقة: دمج طلب السحب (PR)\n8. حذف فرع الميزة\n\nأفضل ممارسات طلب السحب (PR):\n• حافظ على طلبات السحب صغيرة — أسهل في المراجعة\n• ميزة واحدة لكل طلب سحب\n• كتابة وصف واضح (ليس فقط \"يصلح خطأ\")\n• الرد على جميع التعليقات قبل طلب إعادة المراجعة",
+        "example": "السياق: مثال على المعرفة\n\nإن مطور مبتدئ يرسل طلب سحب (PR) مع استعلام SQL قد يسبب مشكلة N+1.\nيراجعه مطور متمرس، ويترك تعليقًا: \"سيؤدي هذا إلى تشغيل استعلام واحد لكل مستخدم — استخدم select_related() بدلاً من ذلك.\"\nيتعلم المطور المبتدئ شيئًا ما، ويصلحه، ويتم شحن الكود بشكل نظيف.\n\nدون مراجعة طلب السحب (PR): يصل هذا الخطأ إلى الإنتاج، ويبطئ التطبيق، ولا أحد يعرف السبب. مراجعة طلب السحب (PR) هي الطريقة التي تحافظ بها الفرق على الجودة على نطاق واسع.",
+        "whyItMatters": "الثقافة العامة للمراجعات (PR) هي السبب في أن فرق البرمجيات يمكنها النمو والتوسع. لا يوجد فرد كامل — فمراجعة الكود تكشف الأخطاء، وتحسن التصميم، وتنشر المعرفة عبر الفريق. مشاريع المصادر المفتوحة مثل React وDjango وLinux تم بناؤها بالكامل من خلال المراجعات العامة (PRs)."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "Branching Quiz",
+      "content": "You're on the 'main' branch. You want to create AND switch to a new branch called 'feature/search' in one command. Which command does this?",
+      "details": {
+        "options": [
+          "git branch feature/search",
+          "git checkout feature/search",
+          "git checkout -b feature/search",
+          "git switch --create feature/search"
+        ],
+        "correctAnswer": 2,
+        "explanation": "git checkout -b feature/search creates the branch AND switches to it in one step. git branch feature/search only creates it (you stay on main). git checkout feature/search switches to an existing branch (fails if it doesn't exist). Option D is also valid in newer Git versions, but C is the most universal."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Branching Quiz\n\nArabic: اختبار متفرّع",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أنت على الفرع 'main'. تريد إنشاء وتبديل إلى فرع جديد يسمى 'feature/search' في أمر واحد. أي أمر يقوم بذلك؟\n\nالعربية: أنت على الفرع 'main'. تريد إنشاء وتبديل إلى فرع جديد يسمى 'feature/search' في أمر واحد. أي أمر يقوم بذلك؟\n\nالأمر الذي يقوم بذلك هو:\n\n```bash\ngit checkout -b feature/search\n```",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: git branch feature/search\n\nالعربية: git branch feature/search",
+          "السياق: خيار الاختبار\n\nالإنجليزية: git checkout feature/search\n\nالعربية: git checkout feature/search",
+          "Context: خيار الاختبار\n\nالإنجليزية: git checkout -b feature/search\n\nالعربية: git checkout -b feature/search",
+          "السياق: خيار الاختبار\n\nالإنجليزية: git switch --create feature/search\n\nالعربية: git switch --create feature/search"
+        ],
+        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: يقوم الأمر `git checkout -b feature/search` بإنشاء الفرع والتبديل إليه في خطوة واحدة. الأمر `git branch feature/search` يقوم بإنشائه فقط (تظل على الفرع الرئيسي). الأمر `git checkout feature/search` يقوم بالتبديل إلى فرع موجود (يفشل إذا لم يكن موجودًا). الخيار D صالح أيضًا في إصدارات Git الأحدث، لكن الخيار C هو الأكثر عمومية.\n\nالعربية: \nيقوم الأمر `git checkout -b feature/search` بإنشاء الفرع والتبديل إليه في خطوة واحدة. الأمر `git branch feature/search` يقوم بإنشائه فقط (تظل على الفرع الرئيسي). الأمر `git checkout feature/search` يقوم بالتبديل إلى فرع موجود (يفشل إذا لم يكن موجودًا). الخيار D صالح أيضًا في إصدارات Git الأحدث، لكن الخيار C هو الأكثر عمومية."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "Your Worst Code Loss Story",
+      "content": "Describe a time you lost code, overwrote something important, or had a collaboration disaster — before you used Git (or before you used it properly). What happened? What would Git have prevented?",
+      "details": {
+        "discussionGoal": "Every developer has a horror story. Sharing them makes Git's value visceral — not theoretical. If you haven't had one yet, you will. This discussion is your warning.",
+        "followUp": "What's your current Git workflow? Do you use branches for every feature? Do you write meaningful commit messages? What's the one Git habit you want to build after this course?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "عنوان المناقشة\n\nالإنجليزية: Your Worst Code Loss Story\n\nالعربية: أسوأ قصة فقدان كود واجهتها",
+      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: صف وقتًا فقدت فيه كودًا، أو قمت بالكتابة فوق شيء مهم، أو واجهت كارثة تعاون — قبل استخدامك لـ Git (أو قبل استخدامك له بشكل صحيح). ماذا حدث؟ ما الذي كان يمكن أن يمنع Git حدوثه؟\n\nالعربية: صف وقتًا فقدت فيه كودًا، أو قمت بالكتابة فوق شيء مهم، أو واجهت كارثة تعاون — قبل استخدامك لـ Git (أو قبل استخدامك له بشكل صحيح). ماذا حدث؟ ما الذي كان يمكن أن يمنع Git حدوثه؟",
+      "details_ar": {
+        "discussionGoal": "السياق: مناقشة هدف المناقشة\n\nالإنجليزية: Every developer has a horror story. Sharing them makes Git's value visceral — not theoretical. If you haven't had one yet, you will. This discussion is your warning.\n\nالعربية: لكل مطور قصة رعب. مشاركة هذه القصص تجعل قيمة Git ملموسة — وليست نظرية. إذا لم تكن قد مررت بأي منها حتى الآن، فستواجه واحدة. هذه المناقشة هي تحذيرك.",
+        "followUp": "السياق: متابعة المناقشة\n\nإنجليزية: ما هو سير عمل Git الحالي لديك؟ هل تستخدم الفروع لكل ميزة؟ هل تكتب رسائل التزام مفيدة؟ ما هي عادة Git الواحدة التي ترغب في تطويرها بعد هذا المقرر؟\n\nعربي: ما هو سير عمل Git الحالي لديك؟ هل تستخدم الفروع لكل ميزة؟ هل تكتب رسائل التزام مفيدة؟ ما هي عادة Git الواحدة التي ترغب في تطويرها بعد هذا المقرر؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Feature Branch Workflow",
+      "content": "On your existing repo: create a new branch called 'feature/about-page'. Add an about.html file with a short bio. Commit with a meaningful message. Push the branch to GitHub. Open a Pull Request from feature/about-page into main.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "A GitHub Pull Request URL (open, not yet merged).\nThe PR should have:\n• A descriptive title: 'Add about page with bio'\n• A description: what you added and why\n• At least 1 commit on the branch",
+        "instructorTip": "Write your PR description like you're explaining the change to a teammate:\n'## What changed\nAdded about.html with personal bio and skills section.\n\n## Why\nThe repo was missing an about page for visitors.\n\n## How to test\nOpen about.html in a browser — should display name and bio.'\n\nThis is exactly how PRs look at professional companies. Practice it now and it'll be natural on the job."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "Context: عنوان الإجراء\n\nالإنجليزية: Feature Branch Workflow\n\nالعربية: سير عمل فرع الميزات (Feature Branch Workflow)",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: على مستودعك الحالي: قم بإنشاء فرع جديد يُسمى 'feature/about-page'. أضف ملف about.html يحتوي على سيرة ذاتية قصيرة. قم بالالتزام برسالة ذات مغزى. قم بدفع الفرع إلى GitHub. افتح طلب سحب (Pull Request) من feature/about-page إلى main.\n\nالعربية: \nفي مستودعك الحالي: قم بإنشاء فرع جديد يُسمى 'feature/about-page'. أضف ملف about.html يحتوي على سيرة ذاتية قصيرة. قم بالالتزام برسالة ذات مغزى. قم بدفع الفرع إلى GitHub. افتح طلب سحب (Pull Request) من feature/about-page إلى main.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
+        "expectedOutput": "Context: action expectedOutput\n\nEnglish: A GitHub Pull Request URL (open, not yet merged).\nThe PR should have:\n• A descriptive title: 'Add about page with bio'\n• A description: what you added and why\n• At least 1 commit on the branch\n\nArabic: رابط طلب سحب (Pull Request) في GitHub (مفتوح، لم يتم الدمج بعد).\nيجب أن يحتوي طلب السحب على:\n• عنوان وصفي: 'إضافة صفحة حول مع سيرة ذاتية'\n• وصف: ما الذي أضفته ولماذا\n• على الأقل 1 التزام (commit) على الفرع",
+        "instructorTip": "السياق: تعليمات العمل\n\nالإنجليزية: اكتب وصفًا لطلب السحب الخاص بك كما لو كنت تشرح التغيير لزميل في العمل:\n`## ما الذي تغير\nتمت إضافة ملف about.html مع سيرة شخصية وقسم المهارات.\n\n## السبب\nكان المستودع يفتقر إلى صفحة \"عن\" للزوار.\n\n## كيفية الاختبار\nافتح about.html في متصفح — يجب أن يعرض الاسم والسيرة الذاتية.'\n\nهذا هو بالضبط كيف تبدو طلبات السحب في الشركات المحترفة. مارسها الآن وستكون طبيعية في العمل.\n\nالعربية: \n```markdown\nالسياق: تعليمات العمل\n\nالإنجليزية: اكتب وصفًا لطلب السحب الخاص بك كما لو كنت تشرح التغيير لزميل في العمل:\n`## ما الذي تغير\nتمت إضافة ملف about.html مع سيرة شخصية وقسم المهارات.\n\n## السبب\nكان المستودع يفتقر إلى صفحة \"عن\" للزوار.\n\n## كيفية الاختبار\nافتح about.html في متصفح — يجب أن يعرض الاسم والسيرة الذاتية.'\n\nهذا هو بالضبط كيف تبدو طلبات السحب في الشركات المحترفة. مارسها الآن وستكون طبيعية في العمل.\n```"
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "First Contribution — Go Open Source",
+      "content": "Play this card for the ultimate Git challenge: make your first contribution to a real open source project. Even fixing a typo in documentation counts.",
+      "details": {
+        "usageRule": "Find a beginner-friendly open source repo on GitHub (search: 'good first issue' label). Fork the repo, make one improvement, open a PR. Share the PR link in the discussion — whether it gets merged or not, you did it.",
+        "learningEffect": "Contributing to open source teaches you real-world Git workflow faster than any tutorial. You'll face a real codebase, real maintainers, real review comments. Your first merged PR to an open source project is a career milestone."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: First Contribution — Go Open Source\n\nArabic: المساهمة الأولى — اذهب إلى المصدر المفتوح",
+      "content_ar": "Context: محتوى القوة\n\nالإنجليزية: لعب هذه البطاقة للتحدي النهائي في Git: قم بأول مساهمة لك في مشروع مفتوح المصدر حقيقي. حتى تصحيح خطأ إملائي في الوثائق يعد مساهمة.\n\nالعربية: لعب هذه البطاقة للتحدي النهائي في Git: قم بأول مساهمة لك في مشروع مفتوح المصدر حقيقي. حتى تصحيح خطأ إملائي في الوثائق يعد مساهمة.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: ابحث عن مستودع مفتوح المصدر سهل للمبتدئين على GitHub (ابحث عن التسمية 'good first issue'). قم بإنشاء نسخة من المستودع، قم بتحسين واحد، افتح طلب سحب (PR). شارك رابط طلب السحب في المناقشة — سواء تم دمج الطلب أم لا، لقد قمت به.\n\nالعربية: \nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: ابحث عن مستودع مفتوح المصدر سهل للمبتدئين على GitHub (ابحث عن التسمية 'good first issue'). قم بإنشاء نسخة من المستودع، قم بتحسين واحد، افتح طلب سحب (PR). شارك رابط طلب السحب في المناقشة — سواء تم دمج الطلب أم لا، لقد قمت به.",
+        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: المساهمة في المصادر المفتوحة تعلمك سير عمل Git في العالم الحقيقي بشكل أسرع من أي برنامج تعليمي. ستواجه قاعدة كود حقيقية، ومشرفين حقيقيين، وتعليقات مراجعة حقيقية. أول طلب سحب (PR) يتم دمجها في مشروع مفتوح المصدر هو علامة فارقة في حياتك المهنية.\n\nالعربية: المساهمة في المصادر المفتوحة تعلمك سير عمل Git في العالم الحقيقي بشكل أسرع من أي برنامج تعليمي. ستواجه قاعدة كود حقيقية، ومشرفين حقيقيين، وتعليقات مراجعة حقيقية. أول طلب سحب (PR) يتم دمجها في مشروع مفتوح المصدر هو علامة فارقة في حياتك المهنية."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:48:05"
+}

@@ -1,0 +1,253 @@
+{
+  "source": "seed_c54.py",
+  "course": {
+    "title": "Excel for Business Analysis",
+    "slug": "excel-for-business-analysis",
+    "subtitle": "Go From Spreadsheet User to Spreadsheet Expert",
+    "description": "Excel is in every office in the world. Knowing it beyond basic formulas separates analysts from data entry clerks. This course covers pivot tables, VLOOKUP/XLOOKUP, conditional formatting, dynamic charts, and Power Query — the tools that make Excel actually powerful.",
+    "category_slug": "data-science",
+    "difficulty": "beginner",
+    "pricing_type": "one_time",
+    "price": "39.00",
+    "duration_hours": 6,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Master core concepts and frameworks",
+      "Apply skills to real-world situations",
+      "Build practical projects and case studies",
+      "Develop professional-level competence",
+      "Measure results and continuously improve"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: عنوان الدورة التدريبية\n\nEnglish: Excel for Business Analysis  \nArabic: إكسل لتحليل الأعمال",
+    "subtitle_ar": "السياق: العنوان الفرعي\n\nالإنجليزية: انتقل من مستخدم جدول البيانات إلى خبير جداول البيانات\n\nالعربية: انتقل من مستخدم جداول البيانات إلى خبير جداول البيانات\n\n---\n\nالسياق: الفقرة الرئيسية\n\nالإنجليزية: In this course, you will learn how to master the use of APIs, REST, and Python to enhance your spreadsheet skills.\n\nالعربية: في هذه الدورة، ستتعلم كيفية إتقان استخدام واجهات برمجة التطبيقات (API)، وREST، وPython لتعزيز مهاراتك في جداول البيانات.\n\n---\n\nالسياق: العنوان الفرعي\n\nالإنجليزie: Learn to Automate Tasks with Python\n\nالعربية: تعلم كيفية أتمتة المهام باستخدام Python\n\n---\n\nالسياق: الفقرة الرئيسية\n\nالإنجليزية: Discover how to leverage Python to automate repetitive tasks and streamline your workflow.\n\nالعربية: اكتشف كيف يمكنك استخدام Python لأتمتة المهام المتكررة وتبسيط سير عملك.\n\n---\n\nالسياق: العنوان الفرعي\n\nالإنجليزية: Master REST APIs for Data Integration\n\nالعربية: إتقان واجهات برمجة التطبيقات REST لدمج البيانات\n\n---\n\nالسياق: الفقرة الرئيسية\n\nالإنجليزية: Gain expertise in integrating data from various sources using REST APIs.\n\nالعربية: اكتسب خبرة في دمج البيانات من مصادر مختلفة باستخدام واجهات برمجة التطبيقات REST.\n\n---\n\nالسياق: العنوان الفرعي\n\nالإنجليزية: Advanced Spreadsheet Techniques\n\nالعربية: تقنيات متقدمة لجداول البيانات\n\n---\n\nالسياق: الفقرة الرئيسية\n\nالإنجليزية: Explore advanced techniques and formulas to take your spreadsheet skills to the next level.\n\nالعربية: استكشف التقنيات والصيغ المتقدمة لرفع مهاراتك في جداول البيانات إلى المستوى التالي.\n\n---\n\nالسياق: العنوان الفرعي\n\nالإنجليزية: Real-World Applications\n\nالعربية: تطبيقات العالم الحقيقي\n\n---\n\nالسياق: الفقرة الرئيسية\n\nالإنجليزية: Apply your new skills to real-world scenarios and projects.\n\nالعربية: قم بتطبيق مهاراتك الجديدة على سيناريوهات ومشاريع من العالم الحقيقي.\n\n---\n\nالسياق: العنوان الفرعي\n\nالإنجليزية: Become a Spreadsheet Expert\n\nالعربية: كن خبيرًا في جداول البيانات\n\n---\n\nالسياق: الفقرة الرئيسية\n\nالإنجليزية: By the end of this course, you will have the skills and knowledge to become a spreadsheet expert.\n\nالعربية: بحلول نهاية هذه الدورة، سيكون لديك المهارات والمعرفة لتصبح خبيرًا في جداول البيانات.",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: يتواجد Excel في كل مكتب في العالم. معرفة استخدامه بما يتجاوز الصيغ الأساسية يميز المحللين عن موظفي إدخال البيانات. يغطي هذا المقرر جداول البيانات المحورية، VLOOKUP/XLOOKUP، التنسيق الشرطي، الرسوم البيانية الديناميكية، وPower Query — الأدوات التي تجعل Excel قويًا بالفعل.\n\nالعربية: يتواجد Excel في كل مكتب في العالم. معرفة استخدامه بما يتجاوز الصيغ الأساسية يميز المحللين عن موظفي إدخال البيانات. يغطي هذا المقرر الجداول المحورية، VLOOKUP/XLOOKUP، التنسيق الشرطي، الرسوم البيانية الديناميكية، وPower Query — الأدوات التي تجعل Excel قويًا بالفعل.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة مخرجات التعلم",
+      "إتقان المفاهيم الأساسية والأطر",
+      "تطبيق المهارات في المواقف الواقعية",
+      "بناء مشاريع عملية ودراسات حالة",
+      "تطوير الكفاءات على المستوى المهني"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Why This Matters",
+      "content": "Understanding the fundamentals of Excel for Business Analysis changes how you approach every related challenge. The professionals who excel here share one trait: they understood the principles before the tactics.",
+      "details": {
+        "explanation": "Every field has a set of first principles that explain why things work. Excel for Business Analysis is no different. When you understand the 'why', you can adapt any tactic to any situation — rather than copying approaches that worked in different contexts.",
+        "example": "The highest-performing practitioners in Excel for Business Analysis consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.",
+        "whyItMatters": "Tactics become obsolete. Principles compound. Investing in principle-level understanding of Excel for Business Analysis is the highest-leverage learning you can do in this field."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Why This Matters\n\nArabic: لماذا هذا مهم\n\n---\n\nIn translating the given context and title, I've preserved the technical terms and maintained the formatting as requested. Here’s the translation:\n\n**English:**\nContext: knowledge title\nWhy This Matters\n\n**Arabic:**\nالسياق: عنوان المعرفة\nلماذا هذا مهم\n\nIf you need further translation or additional context, feel free to ask!",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: فهم أساسيات Excel لتحليل الأعمال يغير الطريقة التي تتعامل بها مع كل تحدي ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nالعربية: فهم أساسيات Excel لتحليل الأعمال يغير الطريقة التي تتعامل بها مع كل تحدي ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Excel لتحليل الأعمال يغير الطريقة التي تتعامل بها مع كل تحدي ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Excel لتحليل الأعمال يغير الطريقة التي تتعامل بها مع كل تحدي ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Excel لتحليل الأعمال يغير الطريقة التي تتعامل بها مع كل تحدي ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Excel لتحليل الأعمال يغير الطريقة التي تتعامل بها مع كل تحدي ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالإنجليزية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. لا يختلف الأمر في استخدام Excel لتحليل الأعمال. عندما تفهم \"السبب\"، يمكنك تكييف أي تكتيك لأي موقف - بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.\n\nالعربية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. لا يختلف الأمر في استخدام Excel لتحليل الأعمال. عندما تفهم \"السبب\"، يمكنك تكييف أي تكتيك لأي موقف - بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.\n\nالمصطلحات التقنية مثل API وREST وPython تظل كما هي:\n\nالعربية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. لا يختلف الأمر في استخدام Excel لتحليل الأعمال. عندما تفهم \"السبب\"، يمكنك تكييف أي تكتيك لأي موقف - بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة. عندما تفهم الـ \"لماذا\"، يمكنك تكييف أي تكتيك لأي موقف باستخدام أدوات مثل API وREST وPython - بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.",
+        "example": "السياق: مثال معرفي\n\nالإنجليزية: The highest-performing practitioners in Excel for Business Analysis consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.\n\nالعربية: يتفق ممارسي Excel ذوو الأداء العالي في تحليل الأعمال باستمرار على أن انفراجتهم لم تأتي من تعلم أداة أو تكتيك جديد، بل من استيعاب مبدأ أساسي كانوا قد تجاهلوه سابقًا.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تصبح التكتيكات قديمة. تتضاعف المبادئ. الاستثمار في فهم مستوى المبدأ لإكسل لتحليل الأعمال هو أعلى مستوى من التعلم الذي يمكنك القيام به في هذا المجال.\n\nالعربية: تصبح التكتيكات قديمة. تتضاعف المبادئ. الاستثمار في فهم مستوى المبدأ لإكسل لتحليل الأعمال هو أعلى مستوى من التعلم الذي يمكنك القيام به في هذا المجال."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "The Core Framework",
+      "content": "The best practitioners in Excel for Business Analysis do not work harder — they work inside a framework that makes good decisions automatic.",
+      "details": {
+        "explanation": "A framework is a structured way of thinking about a problem. It reduces cognitive load, improves consistency, and makes your work reviewable and improvable. The framework in Excel for Business Analysis organizes the key variables into a decision tree you can apply to any situation.",
+        "example": "Without a framework: each new project starts from zero. Decisions are made by gut feel. Quality varies based on energy level and circumstances. With a framework: structure is automatic. Thinking is reserved for what is genuinely novel.",
+        "whyItMatters": "The gap between novice and expert in Excel for Business Analysis is rarely knowledge — it is the automatic application of a framework. This course builds that automation."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: The Core Framework\n\nArabic: إطار العمل الأساسي\n\n---\n\nContext: technical specifications\n\nEnglish: API, REST, Python\n\nArabic: واجهة برمجة التطبيقات (API)، REST، بايثون (Python)",
+      "content_ar": "Context: محتوى المعرفة\n\nEnglish: The best practitioners in Excel for Business Analysis do not work harder — they work inside a framework that makes good decisions automatic.\n\nArabic: أفضل الممارسين في استخدام Excel لتحليل الأعمال لا يعملون بجهد أكبر — فهم يعملون ضمن إطار يجعل اتخاذ القرارات الجيدة أمرًا تلقائيًا.\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nContext: محتوى المعرفة\n\nEnglish: The best practitioners in Excel for Business Analysis do not work harder — they work inside a framework that makes good decisions automatic.\n\nArabic: أفضل الممارسين في استخدام Excel لتحليل الأعمال لا يعملون بجهد أكبر — فهم يعملون ضمن إطار يجعل اتخاذ القرارات الجيدة أمرًا تلقائيًا.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: الإطار هو طريقة منظمة للتفكير في مشكلة ما. إنه يقلل من الحمل المعرفي، ويحسن التناسق، ويجعل عملك قابلاً للمراجعة والتحسين. الإطار في Excel لتحليل الأعمال ينظم المتغيرات الرئيسية في شجرة قرار يمكنك تطبيقها على أي موقف.\n\nالعربية: الإطار هو طريقة منظمة للتفكير في مشكلة ما. إنه يقلل من الحمل المعرفي، ويحسن التناسق، ويجعل عملك قابلاً للمراجعة والتحسين. الإطار في Excel لتحليل الأعمال ينظم المتغيرات الرئيسية في شجرة قرار يمكنك تطبيقها على أي موقف.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: بدون إطار عمل: يبدأ كل مشروع جديد من الصفر. يتم اتخاذ القرارات بناءً على الشعور الداخلي. تختلف الجودة بناءً على مستوى الطاقة والظروف. مع وجود إطار عمل: تكون البنية تلقائية. يتم تخصيص التفكير لما هو جديد تمامًا.\n\nالعربية: بدون إطار عمل: يبدأ كل مشروع جديد من الصفر. يتم اتخاذ القرارات بناءً على الشعور الداخلي. تختلف الجودة بناءً على مستوى الطاقة والظروف. مع وجود إطار عمل: تكون البنية تلقائية. يتم تخصيص التفكير لما هو جديد تمامًا.",
+        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: The gap between novice and expert in Excel for Business Analysis is rarely knowledge — it is the automatic application of a framework. This course builds that automation.\n\nالعربية: نادرًا ما يكون الفجوة بين المبتدئ والخبير في استخدام Excel لتحليل الأعمال هي المعرفة — بل هي التطبيق التلقائي لإطار عمل. يبني هذا المقرر الدراسي تلك الأتمتة."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Common Mistakes and How to Avoid Them",
+      "content": "In Excel for Business Analysis, the same mistakes appear repeatedly across practitioners at all levels. Knowing them is the shortest path to avoiding them.",
+      "details": {
+        "explanation": "Mistake 1: Starting with tactics before understanding strategy. Tactics without strategy are expensive experiments.\nMistake 2: Optimizing the wrong metric — improving something that does not move the needle.\nMistake 3: Not measuring results — you cannot improve what you do not track.\nMistake 4: Copying others without understanding context — what works for a large company may fail for a solo practitioner.",
+        "example": "A practitioner who avoided these four mistakes consistently produced better results with less effort than peers who had more experience but fell into common patterns. Awareness of failure modes is itself a competitive advantage.",
+        "whyItMatters": "In Excel for Business Analysis, the fastest learners are those who study what does not work as carefully as what does. Failure patterns are more consistent than success patterns."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "العنوان: الأخطاء الشائعة وكيفية تجنبها\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Common Mistakes and How to Avoid Them\n\nالعربية: الأخطاء الشائعة وكيفية تجنبها\n\nفي هذا القسم، سنتناول الأخطاء الشائعة التي قد تواجهها عند العمل مع تقنيات مثل API وREST وPython، وسنقدم لك نصائح حول كيفية تجنب هذه الأخطاء لضمان سير عملك بسلاسة.",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: في Excel لتحليل الأعمال، تظهر نفس الأخطاء بشكل متكرر بين الممارسين على جميع المستويات. معرفتها هي أقصر الطرق لتجنبها.\n\nالعربية: في Excel لتحليل الأعمال، تظهر نفس الأخطاء بشكل متكرر بين الممارسين على جميع المستويات. معرفتها هي أقصر الطرق لتجنبها.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: عند استخدام API وREST في تطوير التطبيقات، من المهم فهم المصطلحات التقنية مثل Python وJSON وHTTP.\n\nالعربية: عند استخدام API وREST في تطوير التطبيقات، من المهم فهم المصطلحات التقنية مثل Python وJSON وHTTP.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالخطأ 1: البدء بالتكتيكات قبل فهم الإستراتيجية. التكتيكات بدون إستراتيجية هي تجارب مكلفة.\nالخطأ 2: تحسين المقياس الخاطئ — تحسين شيء لا يؤثر على النتيجة.\nالخطأ 3: عدم قياس النتائج — لا يمكنك تحسين ما لا تتتبعه.\nالخطأ 4: تقليد الآخرين دون فهم السياق — ما ينجح لشركة كبيرة قد يفشل مع ممارس فردي.",
+        "example": "Context: مثال معرفي\n\nالإنجليزية: A practitioner who avoided these four mistakes consistently produced better results with less effort than peers who had more experience but fell into common patterns. Awareness of failure modes is itself a competitive advantage.\n\nالعربية: الممارس الذي تجنب هذه الأخطاء الأربع باستمرار أنتج نتائج أفضل بجهد أقل من نظرائه الذين كان لديهم خبرة أكبر لكنهم سقطوا في أنماط شائعة. الوعي بأساليب الفشل هو في حد ذاته ميزة تنافسية.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: In Excel for Business Analysis, the fastest learners are those who study what does not work as carefully as what does. Failure patterns are more consistent than success patterns.\n\nArabic: في تحليل الأعمال باستخدام Excel، يكون أسرع المتعلمين هم أولئك الذين يدرسون ما لا يعمل بعناية كما يدرسون ما يعمل. أنماط الفشل أكثر اتساقًا من أنماط النجاح."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Apply the Framework",
+      "content": "Choose a real situation in your work or life where Excel for Business Analysis is relevant. Apply the core framework step by step. Document your process, your decisions, and what you expect to happen.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "The situation described in 2-3 sentences. The framework applied step by step. Your decision or output. One metric you will use to measure whether it worked.",
+        "instructorTip": "The first application will feel mechanical. That is correct. Frameworks feel awkward before they feel natural. Internalization requires repetition — not waiting until it feels comfortable."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Apply the Framework\n\nArabic: تطبيق الإطار العمل (الإطار)",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر موقفًا حقيقيًا في عملك أو حياتك حيث يكون Excel لتحليل الأعمال ذا صلة. قم بتطبيق الإطار الأساسي خطوة بخطوة. قم بتوثيق عمليتك، وقراراتك، وما تتوقع أن يحدث.\n\nالعربية: اختر موقفًا حقيقيًا في عملك أو حياتك حيث يكون Excel لتحليل الأعمال ذا صلة. قم بتطبيق الإطار الأساسي خطوة بخطوة. قم بتوثيق عمليتك، وقراراتك، وما تتوقع أن يحدث.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: الحالة الموصوفة في 2-3 جمل. الإطار المطبق خطوة بخطوة. قرارك أو مخرجك. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.\n\nالعربية: الحالة الموصوفة في 2-3 جمل. الإطار المطبق خطوة بخطوة. قرارك أو مخرجك. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.\n\nالقرار أو المخرج: يجب تطوير واجهة برمجة التطبيقات (API) باستخدام معيار REST ولغة البرمجة Python.\n\nالمقياس: عدد الطلبات الناجحة لكل ثانية (RPS) التي يمكن أن يعالجها التطبيق.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ستشعر التطبيق الأول بأنه ميكانيكي. هذا صحيح. تبدو الأطر عمل غير مريحة قبل أن تصبح طبيعية. يتطلب التجسيد التكرار - وليس الانتظار حتى تصبح مريحة.\n\nالعربية: السياق: action instructorTip\n\nالإنجليزية: The first application will feel mechanical. That is correct. Frameworks feel awkward before they feel natural. Internalization requires repetition — not waiting until it feels comfortable.\n\nالعربية: التطبيق الأول سيبدو ميكانيكيًا. هذا صحيح. الإطارات تبدو غير مريحة قبل أن تصبح طبيعية. يتطلب التجسيد التكرار - وليس الانتظار حتى تصبح مريحة."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Principles Check",
+      "content": "Which statement best describes the relationship between principles and tactics in Excel for Business Analysis?",
+      "details": {
+        "options": [
+          "Tactics are more important — they produce immediate results",
+          "Principles are more important — they enable you to generate and evaluate tactics",
+          "They are equally important and should be learned simultaneously",
+          "Tactics should be mastered first, then principles can be inferred from experience"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Principles enable you to generate new tactics and evaluate existing ones. Tactics learned without principles cannot be adapted when context changes. The practitioner who understands principles can always create new tactics — the one who only knows tactics is lost when the environment shifts."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Principles Check\n\nArabic: اختبار المبادئ\n\n---\n\nIn this translation, \"Principles Check\" is translated to \"اختبار المبادئ\" while maintaining the technical context intact.",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي عبارة تصف بشكل أفضل العلاقة بين المبادئ والأساليب في Excel لتحليل الأعمال؟\n\nالعربية: أي عبارة تصف بشكل أفضل العلاقة بين المبادئ والأساليب في Excel لتحليل الأعمال؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nالإنجليزية: الأساليب أكثر أهمية — فهي تنتج نتائج فورية\n\nالعربية: الأساليب أكثر أهمية — فهي تنتج نتائج فورية",
+          "المبادئ أكثر أهمية — فهي تمكنك من توليد وتقييم التكتيكات\n\nContext: خيار الاختبار\n\nEnglish: Principles are more important — they enable you to generate and evaluate tactics\n\nArabic: المبادئ أكثر أهمية — فهي تمكنك من توليد وتقييم التكتيكات\n\n---\n\nContext: API\n\nEnglish: The API provides a way to interact with the service\n\nArabic: توفر واجهة برمجة التطبيقات (API) طريقة للتفاعل مع الخدمة\n\n---\n\nContext: REST\n\nEnglish: REST is an architectural style for designing networked applications\n\nArabic: REST هو أسلوب معماري لتصميم التطبيقات الشبكية\n\n---\n\nContext: Python\n\nEnglish: Python is a high-level programming language\n\nArabic: Python هي لغة برمجة عالية المستوى\n\n---\n\nContext: RESTful services\n\nEnglish: RESTful services are services that adhere to the REST architectural style\n\nArabic: الخدمات المتوافقة مع REST هي الخدمات التي تلتزم بأسلوب REST المعماري\n\n---\n\nContext: Python libraries\n\nEnglish: Python libraries are collections of code that can be used to perform specific tasks\n\nArabic: مكتبات Python هي مجموعات من الشفرات التي يمكن استخدامها لأداء مهام محددة\n\n---\n\nContext: API endpoints\n\nEnglish: API endpoints are URLs that are used to access specific resources or services\n\nArabic: نقاط نهاية واجهة برمجة التطبيقات (API) هي عناوين URL التي تُستخدم للوصول إلى موارد أو خدمات محددة\n\n---\n\nContext: RESTful API\n\nEnglish: A RESTful API is an API that adheres to the principles of REST\n\nArabic: واجهة برمجة التطبيقات المتوافقة مع REST (RESTful API) هي واجهة برمجة تطبيقات تلتزم بمبادئ REST\n\n---\n\nContext: Python frameworks\n\nEnglish: Python frameworks are collections of packages and modules that provide a foundation for developing web applications\n\nArabic: إطارات عمل Python هي مجموعات من الحزم والوحدات التي توفر أساسًا لتطوير تطبيقات الويب\n\n---\n\nContext: API documentation\n\nEnglish: API documentation provides detailed information about the API, including its endpoints, methods, and usage\n\nArabic: توفر وثائق واجهة برمجة التطبيقات (API) معلومات مفصلة حول واجهة برمجة التطبيقات، بما في ذلك نقاط انتهائها، وأساليبها، واستخدامها\n\n---\n\nContext: RESTful API design\n\nEnglish: RESTful API design involves creating APIs that follow the principles of REST\n\nArabic: تصميم واجهة برمجة التطبيقات المتوافقة مع REST (RESTful API) يتضمن إنشاء واجهات برمجة تطبيقات تتبع مبادئ REST\n\n---\n\nContext: Python modules\n\nEnglish: Python modules are files that contain Python code\n\nArabic: وحدات Python هي ملفات تحتوي على شفرة Python\n\n---\n\nContext: API security\n\nEnglish: API security involves protecting APIs from unauthorized access and attacks\n\nArabic: أمان واجهة برمجة التطبيقات (API) يتضمن حماية واجهات برمجة التطبيقات من الوصول غير المصرح به والهجمات\n\n---\n\nContext: Python packages\n\nEnglish: Python packages are collections of modules and libraries that can be installed and used in Python programs\n\nArabic: حزم Python هي مجموعات من الوحدات والlibraries التي يمكن تثبيتها واستخدامها في برامج Python\n\n---\n\nContext: RESTful API testing\n\nEnglish: RESTful API testing involves testing the functionality and performance of RESTful APIs\n\nArabic: اختبار واجهات برمجة التطبيقات المتوافقة مع REST (RESTful API) يتضمن اختبار وظائف وأداء واجهات برمجة التطبيقات المتوافقة مع REST\n\n---\n\nContext: Python IDE\n\nEnglish: A Python IDE is an integrated development environment for Python programming\n\nArabic: بيئة تطوير متكاملة (IDE) لـ Python هي بيئة تطوير متكاملة لبرمجة Python\n\n---\n\nContext: API versioning\n\nEnglish: API versioning is the practice of managing different versions of an API\n\nArabic: إصدار واجهة برمجة التطبيقات (API) هو ممارسة إدارة الإصدارات المختلفة لواجهة برمجة التطبيقات\n\n---\n\nContext: Python debugging\n\nEnglish: Python debugging involves identifying and fixing errors in Python code\n\nArabic: تصحيح أخطاء Python يتضمن تحديد الأخطاء في شفرة Python وإصلاحها\n\n---\n\nContext: RESTful API authentication\n\nEnglish: RESTful API authentication involves verifying the identity of users accessing the API\n\nArabic: المصادقة في واجهات برمجة التطبيقات المتوافقة مع REST (RESTful API) تتضمن التحقق من هوية المستخدمين الذين يدخلون إلى واجهة برمجة التطبيقات\n\n---\n\nContext: Python virtual environment\n\nEnglish: A Python virtual environment is an isolated environment for Python projects\n\nArabic: البيئة الافتراضية لـ Python هي بيئة معزولة لمشاريع Python\n\n---\n\nContext: API rate limiting\n\nEnglish: API rate limiting is the practice of limiting the number of requests that can be made to an API\n\nArabic: تحديد معدل واجهة برمجة التطبيقات (API) هو ممارسة تحديد عدد الطلبات التي يمكن تقديمها إلى واجهة برمجة التطبيقات\n\n---\n\nContext: Python web framework\n\nEnglish: A Python web framework is a framework for building web applications using Python\n\nArabic: إطار عمل الويب لـ Python هو إطار عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API monitoring\n\nEnglish: API monitoring involves tracking and analyzing the performance and usage of APIs\n\nArabic: مراقبة واجهة برمجة التطبيقات (API) تتضمن تتبع وتحليل أداء واستخدام واجهات برمجة التطبيقات\n\n---\n\nContext: Python testing framework\n\nEnglish: A Python testing framework is a framework for testing Python code\n\nArabic: إطار عمل اختبار Python هو إطار عمل لاختبار شفرة Python\n\n---\n\nContext: RESTful API documentation\n\nEnglish: RESTful API documentation provides detailed information about RESTful APIs, including their endpoints, methods, and usage\n\nArabic: توفر وثائق واجهات برمجة التطبيقات المتوافقة مع REST (RESTful API) معلومات مفصلة حول واجهات برمجة التطبيقات المتوافقة مع REST، بما في ذلك نقاط انتهائها، وأساليبها، واستخدامها\n\n---\n\nContext: Python deployment\n\nEnglish: Python deployment involves deploying Python applications to production environments\n\nArabic: نشر Python يتضمن نشر تطبيقات Python إلى بيئات الإنتاج\n\n---\n\nContext: API integration\n\nEnglish: API integration involves connecting different APIs to work together\n\nArabic: تكامل واجهة برمجة التطبيقات (API) يتضمن ربط واجهات برمجة التطبيقات المختلفة للعمل معًا\n\n---\n\nContext: Python web scraping\n\nEnglish: Python web scraping involves extracting data from websites using Python\n\nArabic: كشط الويب بـ Python يتضمن استخراج البيانات من المواقع الإلكترونية باستخدام Python\n\n---\n\nContext: API performance\n\nEnglish: API performance involves measuring and optimizing the speed and efficiency of APIs\n\nArabic: أداء واجهة برمجة التطبيقات (API) يتضمن قياس وتحسين سرعة وكفاءة واجهات برمجة التطبيقات\n\n---\n\nContext: Python web framework\n\nEnglish: A Python web framework is a framework for building web applications using Python\n\nArabic: إطار عمل الويب لـ Python هو إطار عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API security best practices\n\nEnglish: API security best practices involve implementing measures to protect APIs from security threats\n\nArabic: أفضل ممارسات أمان واجهة برمجة التطبيقات (API) تتضمن تنفيذ إجراءات لحماية واجهات برمجة التطبيقات من تهديدات الأمان\n\n---\n\nContext: Python ORM\n\nEnglish: A Python ORM is an Object-Relational Mapping library for Python\n\nArabic: ORM لـ Python هي مكتبة لـ Object-Relational Mapping لـ Python\n\n---\n\nContext: API documentation tools\n\nEnglish: API documentation tools are tools used to create and manage API documentation\n\nArabic: أدوات وثائق واجهة برمجة التطبيقات (API) هي أدوات تُستخدم لإنشاء وإدارة وثائق واجهة برمجة التطبيقات\n\n---\n\nContext: Python testing tools\n\nEnglish: Python testing tools are tools used for testing Python code\n\nArabic: أدوات اختبار Python هي أدوات تُستخدم لاختبار شفرة Python\n\n---\n\nContext: RESTful API design principles\n\nEnglish: RESTful API design principles involve creating APIs that follow the principles of REST\n\nArabic: مبادئ تصميم واجهات برمجة التطبيقات المتوافقة مع REST (RESTful API) تتضمن إنشاء واجهات برمجة تطبيقات تتبع مبادئ REST\n\n---\n\nContext: Python web development\n\nEnglish: Python web development involves building web applications using Python\n\nArabic: تطوير الويب بـ Python يتضمن بناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API error handling\n\nEnglish: API error handling involves managing and responding to errors in APIs\n\nArabic: معالجة أخطاء واجهة برمجة التطبيقات (API) تتضمن إدارة الأخطاء في واجهات برمجة التطبيقات والرد عليها\n\n---\n\nContext: Python web framework\n\nEnglish: A Python web framework is a framework for building web applications using Python\n\nArabic: إطار عمل الويب لـ Python هو إطار عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API testing tools\n\nEnglish: API testing tools are tools used for testing APIs\n\nArabic: أدوات اختبار واجهة برمجة التطبيقات (API) هي أدوات تُستخدم لاختبار واجهات برمجة التطبيقات\n\n---\n\nContext: Python web scraping libraries\n\nEnglish: Python web scraping libraries are libraries for extracting data from websites using Python\n\nArabic: مكتبات كشط الويب بـ Python هي مكتبات لاستخراج البيانات من المواقع الإلكترونية باستخدام Python\n\n---\n\nContext: API security testing\n\nEnglish: API security testing involves testing the security of APIs\n\nArabic: اختبار أمان واجهة برمجة التطبيقات (API) يتضمن اختبار أمان واجهات برمجة التطبيقات\n\n---\n\nContext: Python web development frameworks\n\nEnglish: Python web development frameworks are frameworks for building web applications using Python\n\nArabic: إطارات عمل تطوير الويب بـ Python هي إطارات عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API performance monitoring\n\nEnglish: API performance monitoring involves tracking and analyzing the performance of APIs\n\nArabic: مراقبة أداء واجهة برمجة التطبيقات (API) تتضمن تتبع وتحليل أداء واجهات برمجة التطبيقات\n\n---\n\nContext: Python web development tools\n\nEnglish: Python web development tools are tools used for developing web applications using Python\n\nArabic: أدوات تطوير الويب بـ Python هي أدوات تُستخدم لتطوير تطبيقات الويب باستخدام Python\n\n---\n\nContext: RESTful API security\n\nEnglish: RESTful API security involves protecting RESTful APIs from security threats\n\nArabic: أمان واجهة برمجة التطبيقات المتوافقة مع REST (RESTful API) يتضمن حماية واجهات برمجة التطبيقات المتوافقة مع REST من تهديدات الأمان\n\n---\n\nContext: Python web framework\n\nEnglish: A Python web framework is a framework for building web applications using Python\n\nArabic: إطار عمل الويب لـ Python هو إطار عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API documentation generation\n\nEnglish: API documentation generation involves creating documentation for APIs\n\nArabic: إنشاء وثائق واجهة برمجة التطبيقات (API) يتضمن إنشاء وثائق لواجهات برمجة التطبيقات\n\n---\n\nContext: Python web scraping frameworks\n\nEnglish: Python web scraping frameworks are frameworks for extracting data from websites using Python\n\nArabic: إطارات عمل كشط الويب بـ Python هي إطارات عمل لاستخراج البيانات من المواقع الإلكترونية باستخدام Python\n\n---\n\nContext: API security best practices\n\nEnglish: API security best practices involve implementing measures to protect APIs from security threats\n\nArabic: أفضل ممارسات أمان واجهة برمجة التطبيقات (API) تتضمن تنفيذ إجراءات لحماية واجهات برمجة التطبيقات من تهديدات الأمان\n\n---\n\nContext: Python web development libraries\n\nEnglish: Python web development libraries are libraries for building web applications using Python\n\nArabic: مكتبات تطوير الويب بـ Python هي مكتبات لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API rate limiting\n\nEnglish: API rate limiting is the practice of limiting the number of requests that can be made to an API\n\nArabic: تحديد معدل واجهة برمجة التطبيقات (API) هو ممارسة تحديد عدد الطلبات التي يمكن تقديمها إلى واجهة برمجة التطبيقات\n\n---\n\nContext: Python web framework\n\nEnglish: A Python web framework is a framework for building web applications using Python\n\nArabic: إطار عمل الويب لـ Python هو إطار عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API monitoring\n\nEnglish: API monitoring involves tracking and analyzing the performance and usage of APIs\n\nArabic: مراقبة واجهة برمجة التطبيقات (API) تتضمن تتبع وتحليل أداء واستخدام واجهات برمجة التطبيقات\n\n---\n\nContext: Python web development tools\n\nEnglish: Python web development tools are tools used for developing web applications using Python\n\nArabic: أدوات تطوير الويب بـ Python هي أدوات تُستخدم لتطوير تطبيقات الويب باستخدام Python\n\n---\n\nContext: API security testing\n\nEnglish: API security testing involves testing the security of APIs\n\nArabic: اختبار أمان واجهة برمجة التطبيقات (API) يتضمن اختبار أمان واجهات برمجة التطبيقات\n\n---\n\nContext: Python web framework\n\nEnglish: A Python web framework is a framework for building web applications using Python\n\nArabic: إطار عمل الويب لـ Python هو إطار عمل لبناء تطبيقات الويب باستخدام Python\n\n---\n\nContext: API documentation tools\n\nEnglish: API documentation tools are tools used to create and manage API documentation\n\nArabic: أدوات وثائق واجهة برمجة التطبيقات (API) هي أدوات تُستخدم لإنشاء وإدارة وثائق واجهة برمجة التطبيقات\n\n---\n\nContext: Python web scraping libraries\n\nEnglish: Python web scraping libraries are libraries for extracting data from websites using Python\n\nArabic: مكتبات كشط الويب بـ Python هي مكتبات لاستخراج البيانات من المواقع الإلكترونية باستخدام Python\n\n---\n\nContext: API security best practices\n\nEnglish: API security best practices involve implementing measures to protect APIs from security threats\n\nArabic: أفضل ممارسات أمان واجهة برمجة التطبيقات (API) تتضمن تنفيذ إجراءات لحماية واجهات برمجة التطبيقات من تهديدات الأمان\n\n---\n\nContext: Python web development frameworks\n\nEnglish: Python web development frameworks are frameworks for building web applications using Python\n\nArabic: إطارات عمل تطوير الويب ب",
+          "Context: خيار الاختبار\n\nEnglish: They are equally important and should be learned simultaneously\n\nArabic: إنهما مهمان بنفس القدر ويجب تعلمهما في وقت واحد\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., remain untranslated to preserve their technical accuracy and specificity. The phrase \"They are equally important and should be learned simultaneously\" is translated to \"إنهما مهمان بنفس القدر ويجب تعلمهما في وقت واحد,\" maintaining the formal tone suitable for a professional context.",
+          "Context: خيار الاختبار\n\nالإنجليزية: يجب إتقان التكتيكات أولاً، ثم يمكن استنتاج المبادئ من التجربة\n\nالعربية: يجب إتقان التكتيكات أولاً، ثم يمكن استنتاج المبادئ من التجربة"
+        ],
+        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: تُمكِّنك المبادئ من توليد تكتيكات جديدة وتقييم التكتيكات الحالية. لا يمكن تكييف التكتيكات المتعلمة بدون مبادئ عند تغير السياق. يمكن للممارس الذي يفهم المبادئ دائمًا إنشاء تكتيكات جديدة — ذلك الذي يعرف التكتيكات فقط يضيع عندما يتغير المحيط."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Building Your System",
+      "content": "Individual skills in Excel for Business Analysis compound when organized into a system. A system does not rely on motivation — it runs on structure.",
+      "details": {
+        "explanation": "System components for Excel for Business Analysis:\n1. Input: the information, habits, or triggers that initiate the process\n2. Process: the repeatable steps you follow\n3. Output: the deliverable or result\n4. Measurement: the metric that tells you if it worked\n5. Review: the scheduled time to analyze and improve\n\nA system without measurement drifts. A system without review stagnates. Both together compound.",
+        "example": "The difference between a practitioner who improves consistently and one who plateaus is almost always the presence of a review loop. Weekly review of results + deliberate adjustment is the engine of compounding improvement.",
+        "whyItMatters": "In Excel for Business Analysis, the practitioner with a system beats the one with talent every time at scale."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Building Your System\n\nالعربية: بناء نظامك\n\n---\n\nفي بناء نظامك، من المهم أن تفهم كيفية استخدام واجهات برمجة التطبيقات (API) وخدمات REST ولغات البرمجة مثل Python. تأكد من أن تتبع الخطوات الصحيحة لضمان استقرار النظام وفعاليته.",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: المهارات الفردية في Excel لتحليل الأعمال تتراكم عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على الهيكل.\n\nالعربية: المهارات الفردية في Excel لتحليل الأعمال تتراكم عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على الهيكل.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: مهارات الفرد في استخدام Excel لتحليل الأعمال تصبح أكثر فعالية عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على الهيكل.\n\nالعربية: مهارات الفرد في استخدام Excel لتحليل الأعمال تصبح أكثر فعالية عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على الهيكل.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: مهارات الفرد في استخدام Excel لتحليل الأعمال تتكامل عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على الهيكل.\n\nالعربية: مهارات الفرد في استخدام Excel لتحليل الأعمال تتكامل عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على الهيكل.",
+      "details_ar": {
+        "explanation": "المكونات النظامية لبرنامج Excel لتحليل الأعمال:\n1. الإدخال: المعلومات، العادات، أو المحفزات التي تبدأ العملية\n2. العملية: الخطوات المتكررة التي تتبعها\n3. المخرج: النتيجة النهائية أو الناتج\n4. القياس: المقياس الذي يخبرك إذا كانت العملية ناجحة\n5. المراجعة: الوقت المقرر لتحليل العملية وتحسينها\n\nالنظام بدون قياس يميل إلى الانحراف. النظام بدون مراجعة يتوقف عن التطور. كلاهما معًا يؤدي إلى تراكم.",
+        "example": "السياق: مثال معرفي\n\nالإنجليزية: The difference between a practitioner who improves consistently and one who plateaus is almost always the presence of a review loop. Weekly review of results + deliberate adjustment is the engine of compounding improvement.\n\nالعربية: الفرق بين الممارس الذي يتحسن بشكل مستمر والآخر الذي يصل إلى نقطة ركود هو وجود حلقة مراجعة دائمًا تقريبًا. المراجعة الأسبوعية للنتائج + التعديل المتعمد هو محرك التحسين المركّب.\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., are preserved as they are, since they are universally recognized and do not require translation. The context and the overall message are maintained to ensure clarity and professionalism.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: في تحليل الأعمال باستخدام Excel، يفوز الممارس الذي لديه نظام على الممارس الموهوب في كل مرة على نطاق واسع.\n\nالعربية: في تحليل الأعمال باستخدام Excel، يفوز الممارس الذي لديه نظام على الممارس الموهوب في كل مرة على نطاق واسع."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "System Thinking",
+      "content": "You have applied a framework twice with inconsistent results. What is the most likely root cause?",
+      "details": {
+        "options": [
+          "The framework does not work for your situation",
+          "You are applying it inconsistently or skipping steps",
+          "You need a more advanced framework",
+          "The results just take longer to appear"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Inconsistent application is the most common cause of inconsistent results. Before abandoning a framework, audit your application: did you skip steps? Did you adapt it before mastering the original? Consistency precedes optimization."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: System Thinking\n\nArabic: التفكير النظامي",
+      "content_ar": "Context: محتوى الاختبار\n\nEnglish: You have applied a framework twice with inconsistent results. What is the most likely root cause?\n\nArabic: لقد قمت بتطبيق إطار عمل مرتين مع نتائج غير متسقة. ما السبب الجذري الأكثر احتمالاً؟",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: The framework does not work for your situation\n\nالعربية: لا يعمل الإطار لعملية التنفيذ الخاصة بك",
+          "Context: خيار الاختبار\n\nEnglish: You are applying it inconsistently or skipping steps\n\nArabic: أنت تطبقه بشكل غير متسق أو تتجاهل الخطوات",
+          "Context: خيار الاختبار\n\nEnglish: You need a more advanced framework\n\nArabic: أنت بحاجة إلى إطار عمل أكثر تقدمًا\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nEnglish: You need a more advanced framework\n\nArabic: أنت بحاجة إلى إطار عمل أكثر تقدمًا\n\n---\n\nIf you have any specific technical terms or additional context, feel free to share!",
+          "السياق: خيار الاختبار\n\nالإنجليزية: تستغرق النتائج وقتًا أطول للظهور\n\nالعربية: تستغرق النتائج وقتًا أطول للظهور"
+        ],
+        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: التطبيق غير المتسق هو السبب الأكثر شيوعًا للنتائج غير المتسقة. قبل التخلي عن الإطار، قم بمراجعة تطبيقك: هل تخطيت خطوات؟ هل قمت بتكييفه قبل إتقان الأصل؟ التناسق يسبق التحسين.\n\nالعربيّة: التطبيق غير المتسق هو السبب الأكثر شيوعًا للنتائج غير المتسقة. قبل التخلي عن الإطار، قم بمراجعة تطبيقك: هل تخطيت خطوات؟ هل قمت بتكييفه قبل إتقان الأصل؟ التناسق يسبق التحسين."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "Your Biggest Challenge",
+      "content": "What is the single most frustrating or confusing aspect of Excel for Business Analysis in your current work? What have you tried? What has and has not worked?",
+      "details": {
+        "discussionGoal": "Naming a specific challenge is the first step to solving it. Generic problems stay stuck. Specific, named problems attract targeted solutions from others with exactly that experience.",
+        "followUp": "After reading others responses: who faces a similar challenge? What solution resonated? How will you apply it in the next 7 days?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "العنوان: التحدي الأعظم الخاص بك\n\nالسياق: عنوان المناقشة\n\nالكلمات الفنية (API, REST, Python، وغيرها) تبقى كما هي.",
+      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: ما هو الجانب الأكثر إحباطًا أو إرباكًا في استخدام Excel لتحليل الأعمال في عملك الحالي؟ ماذا جربت؟ ما الذي نجح وما الذي لم ينجح؟\n\nالعربية: ما هو الجانب الأكثر إحباطًا أو إرباكًا في استخدام Excel لتحليل الأعمال في عملك الحالي؟ ماذا جربت؟ ما الذي نجح وما الذي لم ينجح؟",
+      "details_ar": {
+        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تحديد تحدي محدد هو الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تحديد تحدي محدد هو الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تسمية تحدي معين هي الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تسمية تحدي معين هي الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تسمية تحديات محددة هي الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تسمية تحديات محددة هي الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: After reading others responses: who faces a similar challenge? What solution resonated? How will you apply it in the next 7 days?\n\nالعربية: بعد قراءة ردود الآخرين: من يواجه تحديًا مشابهًا؟ ما هو الحل الذي وجد صدى؟ كيف ستطبقه في الأيام السبعة المقبلة؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Design Your Personal System",
+      "content": "Build a repeatable personal system for Excel for Business Analysis: weekly inputs, process steps, outputs, and one KPI. It must be simple enough to follow consistently on a bad week.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "One-page system: inputs (what triggers it), process (numbered steps), outputs (what you produce), KPI (what you track weekly). Maximum 10 steps total.",
+        "instructorTip": "Simplicity is not laziness — it is the only way to achieve consistency. A perfect system followed 60% of the time is worse than a simple system followed 95% of the time. Start with fewer steps than you think you need."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Design Your Personal System\n\nArabic: صمم نظامك الشخصي",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء نظام شخصي قابل للتكرار لبرنامج Excel لتحليل الأعمال: المدخلات الأسبوعية، خطوات العملية، المخرجات، ومؤشر أداء رئيسي واحد. يجب أن يكون بسيطًا بما يكفي لاتباعه باستمرار في أسبوع سيء.\n\nالعربية: قم ببناء نظام شخصي قابل للتكرار لبرنامج Excel لتحليل الأعمال: المدخلات الأسبوعية، خطوات العملية، المخرجات، ومؤشر أداء رئيسي واحد. يجب أن يكون بسيطًا بما يكفي لاتباعه باستمرار في أسبوع سيء.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
+        "expectedOutput": "السياق: المخرج المتوقع\n\nالإنجليزية: نظام صفحة واحدة: المدخلات (ما يشغله)، العملية (الخطوات المرقمة)، المخرجات (ما تنتج)، KPI (ما تتتبعه أسبوعيًا). بحد أقصى 10 خطوات إجمالًا.\n\nالعربية: نظام صفحة واحدة: المدخلات (ما يشغله)، العملية (الخطوات المرقمة)، المخرجات (ما تنتج)، KPI (ما تتتبعه أسبوعيًا). بحد أقصى 10 خطوات إجمالًا.",
+        "instructorTip": "Context: action instructorTip\n\nEnglish: Simplicity is not laziness — it is the only way to achieve consistency. A perfect system followed 60% of the time is worse than a simple system followed 95% of the time. Start with fewer steps than you think you need.\n\nArabic: البساطة ليست كسلًا — إنها الطريقة الوحيدة لتحقيق التناسق. النظام المثالي الذي يتم اتباعه بنسبة 60٪ من الوقت يكون أسوأ من نظام بسيط يتم اتباعه بنسبة 95٪ من الوقت. ابدأ بضمّ عدد من الخطوات أقل مما تعتقد أنك بحاجة إليه."
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Teach to Learn",
+      "content": "Play this card: write a 200-word explanation of the most important concept in this course for someone who knows nothing about it. Post it. Others rate clarity, accuracy, and accessibility.",
+      "details": {
+        "usageRule": "Post your explanation. Others rate 1-10 and explain one thing that was unclear or could be simpler. Revise based on feedback. The final version becomes your personal teaching asset for this concept.",
+        "learningEffect": "The protege effect: teaching forces you to organize and expose gaps in your knowledge. Questions from beginners reveal the assumptions you did not know you were making."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: Teach to Learn\n\nArabic: تعلم لتعليم",
+      "content_ar": "السياق: محتوى قوي\n\nالإنجليزية: Play this card: write a 200-word explanation of the most important concept in this course for someone who knows nothing about it. Post it. Others rate clarity, accuracy, and accessibility.\n\nالعربية: العب هذه البطاقة: اكتب شرحًا مكونًا من 200 كلمة للمفهوم الأهم في هذا المقرر الدراسي لشخص لا يعرف شيئًا عنه. انشره. يقوم الآخرون بتقييم الوضوح والدقة وإمكانية الوصول.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بمراجعة بناءً على الملاحظات. تصبح النسخة النهائية رصيدك التعليمي الشخصي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بمراجعة بناءً على الملاحظات. تصبح النسخة النهائية رصيدك التعليمي الشخصي لهذا المفهوم.\n\nالتقنية: API، REST، Python، إلخ.",
+        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: تأثير المتعلم: التدريس يفرض عليك تنظيم وكشف الثغرات في معرفتك. تساؤلات المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها.\n\nالعربية: تأثير المتعلم: التدريس يفرض عليك تنظيم وكشف الثغرات في معرفتك. تساؤلات المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:34:32"
+}

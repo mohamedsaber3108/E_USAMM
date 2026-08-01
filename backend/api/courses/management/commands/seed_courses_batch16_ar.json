@@ -1,0 +1,253 @@
+{
+  "source": "seed_courses_batch16.py",
+  "course": {
+    "title": "TypeScript Fundamentals",
+    "slug": "typescript-fundamentals",
+    "subtitle": "Write JavaScript That Catches Bugs Before They Happen",
+    "description": "TypeScript is JavaScript with superpowers. It adds static typing to JS — catching entire classes of bugs at compile time instead of at 2am in production. Used by Google, Airbnb, Slack, and Microsoft, it's the standard for any serious JavaScript project. This course takes you from JS developer to TypeScript developer — types, interfaces, generics, and the patterns that make large codebases maintainable.",
+    "category_slug": "web-development",
+    "difficulty": "intermediate",
+    "pricing_type": "one_time",
+    "price": "54.00",
+    "duration_hours": 8,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Understand why TypeScript exists and what problems it solves",
+      "Annotate variables, functions, and objects with types",
+      "Design reusable code with interfaces and type aliases",
+      "Use generics to write flexible, type-safe functions",
+      "Configure TypeScript in a real project and migrate JS to TS"
+    ],
+    "status": "published",
+    "is_featured": true,
+    "title_ar": "Context: عنوان الدورة\n\nEnglish: TypeScript Fundamentals\n\nArabic: أساسيات TypeScript",
+    "subtitle_ar": "السياق: العنوان الفرعي\n\nالإنجليزية: Write JavaScript That Catches Bugs Before They Happen\n\nالعربية: اكتب جافا سكريبت التي تلتقط الأخطاء قبل حدوثها",
+    "description_ar": "Context: وصف\n\nالإنجليزية: TypeScript هو JavaScript مع قوى خارقة. يضيف TypeScript الكتابة الثابتة إلى JavaScript — حيث يتم اكتشاف فئات كاملة من الأخطاء في وقت الترجمة بدلاً من الساعة 2 صباحًا في الإنتاج. يتم استخدامه من قبل Google وAirbnb وSlack وMicrosoft، وهو المعيار لأي مشروع جافا سكريبت جاد. يأخذك هذا المقرر من مطور JavaScript إلى مطور TypeScript — الأنواع، والواجهات، والعموميات، والأنماط التي تجعل قواعد الأكواد الكبيرة قابلة للصيانة.\n\nالعربية: TypeScript هو JavaScript مع قوى خارقة. يضيف TypeScript الكتابة الثابتة إلى JavaScript — حيث يتم اكتشاف فئات كاملة من الأخطاء في وقت الترجمة بدلاً من الساعة 2 صباحًا في الإنتاج. يتم استخدامه من قبل Google وAirbnb وSlack وMicrosoft، وهو المعيار لأي مشروع جافا سكريبت جاد. يأخذك هذا المقرر من مطور JavaScript إلى مطور TypeScript — الأنواع، والواجهات، والعموميات، والأنماط التي تجعل قواعد الأكواد الكبيرة قابلة للصيانة.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة مخرجات التعلم",
+      "فهم سبب وجود TypeScript وما هي المشاكل التي يحلها",
+      "تسمية المتغيرات والوظائف والأشياء بالأنواع",
+      "تصميم كود قابل لإعادة الاستخدام باستخدام الواجهات وتسميات الأنواع",
+      "استخدام الأنواع العامة لكتابة وظائف مرنة وآمنة من حيث النوع"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Why TypeScript? The $1B Bug Argument",
+      "content": "JavaScript's dynamic typing is its biggest strength and biggest weakness. TypeScript adds a layer of safety that catches entire categories of bugs before your code ever runs.",
+      "details": {
+        "explanation": "The core problem with JavaScript:\n\nfunction getUser(id) {\n  return users.find(u => u.id === id)\n}\n\nconst user = getUser(42)\nconsole.log(user.name.toUpperCase())  // 💥 TypeError if user is undefined\n\nTypeScript catches this at compile time:\nconst user = getUser(42)  // type: User | undefined\nconsole.log(user.name.toUpperCase())  // ❌ Error: user might be undefined\nconsole.log(user?.name.toUpperCase())  // ✅ Safe",
+        "example": "Airbnb reported that 38% of their bugs could have been prevented by TypeScript. Microsoft rebuilt VS Code in TypeScript — 1.5M lines of type-safe code. The Angular framework rewrote itself in TypeScript in 2016.\n\nThe pattern: every major JS project eventually adopts TypeScript because the cost of runtime bugs at scale exceeds the cost of adding types.",
+        "whyItMatters": "TypeScript is the #1 most loved language in Stack Overflow's survey for 5 consecutive years. It's required knowledge for NestJS, Angular, and modern React with strict mode. If you write JavaScript professionally, TypeScript is inevitable."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: لماذا TypeScript؟ حجة الخلل التي تبلغ قيمتها 1 مليار دولار\n\nالعربية: لماذا TypeScript؟ حجة الخلل التي تبلغ قيمتها 1 مليار دولار",
+      "content_ar": "السياق: محتوى المعرفة\n\nإن الكتابة الديناميكية في JavaScript هي أقوى نقطة فيها وأضعفها في نفس الوقت. يضيف TypeScript طبقة من الأمان التي تكتشف فئات كاملة من الأخطاء قبل أن يتم تشغيل الكود.\n\n---\n\nHere is the translation with the requested preservation of technical terms and formatting. If you need any further adjustments or additional context, feel free to let me know!",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالمشكلة الأساسية مع JavaScript:\n\n```javascript\nfunction getUser(id) {\n  return users.find(u => u.id === id)\n}\n\nconst user = getUser(42)\nconsole.log(user.name.toUpperCase())  // 💥 TypeError إذا كان المستخدم غير معرف\n\nيكتشف TypeScript هذا في وقت التجميع:\nconst user = getUser(42)  // النوع: User | غير معرف\nconsole.log(user.name.toUpperCase())  // ❌ خطأ: قد يكون المستخدم غير معرف\nconsole.log(user?.name.toUpperCase())  // ✅ آمن\n```",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: أفاد موقع Airbnb أن 38% من الأخطاء في نظامهم كان من الممكن منعها باستخدام TypeScript. أعاد Microsoft بناء VS Code باستخدام TypeScript — 1.5 مليون سطر من الشفرات الآمنة من حيث النوع. أعاد إطار عمل Angular كتابة نفسه باستخدام TypeScript في عام 2016.\n\nالنمط: كل مشروع رئيسي في JavaScript يتبنى TypeScript في نهاية المطاف لأن تكلفة الأخطاء في وقت التشغيل على نطاق واسع تتجاوز تكلفة إضافة الأنواع. \n\nالعربية: أفاد موقع Airbnb أن 38% من الأخطاء في نظامهم كان من الممكن منعها باستخدام TypeScript. أعاد Microsoft بناء VS Code باستخدام TypeScript — 1.5 مليون سطر من الشفرات الآمنة من حيث النوع. أعاد إطار عمل Angular كتابة نفسه باستخدام TypeScript في عام 2016.\n\nالنمط: كل مشروع رئيسي في JavaScript يتبنى TypeScript في نهاية المطاف لأن تكلفة الأخطاء في وقت التشغيل على نطاق واسع تتجاوز تكلفة إضافة الأنواع.",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: TypeScript is the #1 most loved language in Stack Overflow's survey for 5 consecutive years. It's required knowledge for NestJS, Angular, and modern React with strict mode. If you write JavaScript professionally, TypeScript is inevitable.\n\nArabic: يعد TypeScript اللغة الأكثر محبة في استطلاع Stack Overflow لمدة 5 سنوات متتالية. إنه معرفة مطلوبة لـ NestJS وAngular وReact الحديثة مع الوضع الصارم. إذا كنت تكتب JavaScript بشكل احترافي، فإن TypeScript لا مفر منه."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "Basic Types & Type Annotations",
+      "content": "TypeScript's type system starts simple: annotate variables and function parameters with their expected types, and the compiler catches mismatches instantly.",
+      "details": {
+        "explanation": "Primitive types:\nlet name: string = 'Mahmoud'\nlet age: number = 25\nlet isActive: boolean = true\n\nArrays:\nlet scores: number[] = [88, 92, 71]\nlet tags: string[] = ['react', 'typescript']\n\nFunctions:\nfunction greet(name: string): string {\n  return `Hello, ${name}!`\n}\n\nOptional parameters:\nfunction log(message: string, level?: string): void {\n  console.log(`[${level ?? 'INFO'}] ${message}`)\n}\n\nSpecial types:\n• any — disables type checking (avoid)\n• unknown — like any but safe\n• void — function returns nothing\n• never — function never returns (throws or infinite loop)",
+        "example": "// JavaScript (no safety)\nfunction add(a, b) { return a + b }\nadd(5, '10')  // Returns '510' — silent bug\n\n// TypeScript (compile-time safety)\nfunction add(a: number, b: number): number { return a + b }\nadd(5, '10')  // ❌ Error: Argument of type 'string' not assignable to 'number'",
+        "whyItMatters": "Type annotations are documentation that the compiler enforces. A function signature like calculateTax(price: number, rate: number): number tells you exactly what it expects and returns — without reading the implementation."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: الأنواع الأساسية وتعليقات النوع\n\nالعربية: الأنواع الأساسية وتعليقات النوع",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: يبدأ نظام نوع TypeScript بالبساطة: تعيين التعليقات التوضيحية للمتغيرات ومعلمات الوظيفة بنوعها المتوقع، ويقوم المترجم بالكشف عن عدم التطابقات فوراً.\n\nالعربية: يبدأ نظام نوع TypeScript بالبساطة: تعيين التعليقات التوضيحية للمتغيرات ومعلمات الوظيفة بنوعها المتوقع، ويقوم المترجم بالكشف عن عدم التطابقات فوراً.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nأنواع بدائية:\n```typescript\nlet name: string = 'محمود'\nlet age: number = 25\nlet isActive: boolean = true\n```\n\nمصفوفات:\n```typescript\nlet scores: number[] = [88, 92, 71]\nlet tags: string[] = ['react', 'typescript']\n```\n\nالدوال:\n```typescript\nfunction greet(name: string): string {\n  return `Hello, ${name}!`\n}\n```\n\nمعلمات اختيارية:\n```typescript\nfunction log(message: string, level?: string): void {\n  console.log(`[${level?? 'INFO'}] ${message}`)\n}\n```\n\nأنواع خاصة:\n• any — يعطل التحقق من النوع (تجنب)\n• unknown — مثل any ولكن آمن\n• void — الدالة لا تعيد أي شيء\n• never — الدالة لا تعيد أي شيء أبدًا (ترمي استثناء أو حلقة لا نهائية)",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: // JavaScript (بدون أمان)\nfunction add(a, b) { return a + b }\nadd(5, '10')  // يعيد '510' — خطأ صامت\n\n// TypeScript (أمان وقت التجميع)\nfunction add(a: number, b: number): number { return a + b }\nadd(5, '10')  // ❌ خطأ: نوع الحجة 'string' غير قابل للتعيين إلى 'number'\n\nالعربية: // JavaScript (بدون أمان)\nfunction add(a, b) { return a + b }\nadd(5, '10')  // يعيد '510' — خطأ صامت\n\n// TypeScript (أمان وقت التجميع)\nfunction add(a: number, b: number): number { return a + b }\nadd(5, '10')  // ❌ خطأ: نوع الحجة 'string' غير قابل للتعيين إلى 'number'",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالترجمة: تُعد التعليقات التوضيحية للنوع من الوثائق التي يفرضها المترجم. توقيع الدالة مثل `calculateTax(price: number, rate: number): number` يخبرك بالضبط بما يتوقعه وما يعيد قيمته — دون الحاجة إلى قراءة التنفيذ.\n\nالمصطلحات التقنية محفوظة كما هي: API، REST، Python، وغيرها."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Interfaces & Type Aliases — Defining Shapes",
+      "content": "Interfaces and type aliases let you define the shape of objects — the contract that every object of that type must satisfy.",
+      "details": {
+        "explanation": "Interface:\ninterface User {\n  id: number\n  email: string\n  firstName: string\n  lastName: string\n  role?: 'admin' | 'student' | 'instructor'  // optional + union\n}\n\nType alias (more flexible):\ntype ApiResponse<T> = {\n  data: T\n  status: number\n  message: string\n}\n\nWhen to use which:\n• Interface: for object shapes, especially when extending/implementing\n• Type alias: for unions, intersections, primitives, or complex types",
+        "example": "interface Course {\n  id: number\n  title: string\n  cards: Card[]\n  instructor: User\n  status: 'draft' | 'published' | 'archived'\n}\n\nfunction publishCourse(course: Course): Course {\n  return { ...course, status: 'published' }\n}\n\nNow if you try to pass an object missing 'instructor', TypeScript tells you before you even run the code.",
+        "whyItMatters": "Interfaces are how TypeScript enforces contracts between parts of your system. In a NestJS or Angular codebase, every DTO, entity, and service uses interfaces or classes with types. They're the backbone of any large, maintainable TypeScript project."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: الواجهات وأسماء الأنواع — تحديد الأشكال\n\nالعربية: الواجهات وتسميات الأنواع — تحديد الأشكال",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: Interfaces and type aliases let you define the shape of objects — the contract that every object of that type must satisfy.\n\nالعربية: تتيح لك واجهات ومسمّيات الأنواع تحديد شكل الكائنات — العقد الذي يجب أن يستوفيه كل كائن من هذا النوع.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nإنجليزية:\nواجهة:\n```typescript\ninterface User {\n  id: number\n  email: string\n  firstName: string\n  lastName: string\n  role?: 'admin' |'student' | 'instructor'  // اختياري + اتحاد\n}\n```\n\nبديل النوع (أكثر مرونة):\n```typescript\ntype ApiResponse<T> = {\n  data: T\n  status: number\n  message: string\n}\n```\n\nمتى تستخدم أيًا منهما:\n• الواجهة: لأشكال الكائنات، خاصةً عند التمديد/التنفيذ\n• بديل النوع: للاتحادات، والتقاطعات، والأنواع البدائية، أو الأنواع المعقدة\n\nالعربية:\nواجهة:\n```typescript\ninterface User {\n  id: number\n  email: string\n  firstName: string\n  lastName: string\n  role?: 'admin' |'student' | 'instructor'  // اختياري + اتحاد\n}\n```\n\nبديل النوع (أكثر مرونة):\n```typescript\ntype ApiResponse<T> = {\n  data: T\n  status: number\n  message: string\n}\n```\n\nمتى تستخدم أيًا منهما:\n• الواجهة: لأشكال الكائنات، خاصةً عند التمديد/التنفيذ\n• بديل النوع: للاتحادات، والتقاطعات، والأنواع البدائية، أو الأنواع المعقدة",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية:\n```typescript\ninterface Course {\n  id: number\n  title: string\n  cards: Card[]\n  instructor: User\n  status: 'draft' | 'published' | 'archived'\n}\n\nfunction publishCourse(course: Course): Course {\n  return {...course, status: 'published' }\n}\n```\n\nالعربية:\n```typescript\nالسياق: مثال على المعرفة\n\nالإنكليزية:\n```typescript\nواجهة Course {\n  id: عدد\n  title: سلسلة\n  cards: مجموعة من Card\n  instructor: User\n  status: 'draft' | 'published' | 'archived'\n}\n\nوظيفة publishCourse(course: Course): Course {\n  عود {...course, status: 'published' }\n}\n```\n\nالآن إذا حاولت تمرير كائن مفقود 'instructor'، يخبرك TypeScript قبل تشغيل الكود حتى.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالعربية: الواجهات هي الطريقة التي يفرض بها TypeScript العقود بين أجزاء نظامك. في قاعدة كود NestJS أو Angular، كل DTO، والكيان، والخدمة تستخدم واجهات أو فئات مع أنواع. إنها العمود الفقري لأي مشروع TypeScript كبير وقابل للصيانة."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Type a Real-World Object",
+      "content": "Model an e-commerce system in TypeScript. Define interfaces for: Product, CartItem, Order, and User. Each interface must have at least 4 properties with appropriate types. Use union types where appropriate.",
+      "details": {
+        "timeLimit": "20 minutes",
+        "expectedOutput": "4 TypeScript interfaces with meaningful property names and types.\nAt least one optional property per interface.\nAt least one union type (e.g., status: 'pending' | 'shipped' | 'delivered').\nA function signature that takes one of these interfaces as a parameter.",
+        "instructorTip": "Think about what data each object actually needs:\nProduct: id, name, price, category, inStock\nCartItem: product, quantity, subtotal\nOrder: id, items, total, status, createdAt\nUser: id, email, firstName, lastName, role\n\nUse TypeScript Playground (typescriptlang.org/play) to test your code instantly."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Type a Real-World Object\n\nالعربية: اكتب كائنًا من العالم الحقيقي\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create an API using REST\n\nالعربية: إنشاء واجهة برمجة التطبيقات (API) باستخدام REST\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write a Function in Python\n\nالعربية: كتابة دالة في Python\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Define a Class in Python\n\nالعربية: تحديد فئة في Python\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Use a Library in Python\n\nالعربية: استخدام مكتبة في Python\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Call an API Endpoint\n\nالعربية: استدعاء نقطة نهاية واجهة برمجة التطبيقات (API)\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Handle Exceptions in Python\n\nالعربية: معالجة الاستثناءات في Python",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم بتصميم نظام للتجارة الإلكترونية باستخدام TypeScript. قم بتعريف واجهات لـ: المنتج، وعنصر السلة، والطلب، والمستخدم. يجب أن تحتوي كل واجهة على 4 خصائص على الأقل بأنواع مناسبة. استخدم الأنواع الاتحادية عند الاقتضاء.\n\nالعربية: قم بتصميم نظام للتجارة الإلكترونية باستخدام TypeScript. قم بتعريف واجهات لـ: المنتج، وعنصر السلة، والطلب، والمستخدم. يجب أن تحتوي كل واجهة على 4 خصائص على الأقل بأنواع مناسبة. استخدم الأنواع الاتحادية عند الاقتضاء.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت حد العمل\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 4 واجهات TypeScript بأسماء خصائص وأنواع ذات مغزى.\nعلى الأقل خاصية اختيارية واحدة لكل واجهة.\nعلى الأقل نوع اتحاد واحد (مثلاً، status: 'pending' | 'shipped' | 'delivered').\nتوقيع دالة تأخذ واحدة من هذه الواجهات كمعامل.\n\nالعربيّة: 4 واجهات TypeScript بأسماء خصائص وأنواع ذات مغزى.\nعلى الأقل خاصية اختيارية واحدة لكل واجهة.\nعلى الأقل نوع اتحاد واحد (مثلاً، status: 'pending' |'shipped' | 'delivered').\nتوقيع دالة يأخذ واحدة من هذه الواجهات كمعامل.",
+        "instructorTip": "Context: action instructorTip\n\nEnglish: Think about what data each object actually needs:\nProduct: id, name, price, category, inStock\nCartItem: product, quantity, subtotal\nOrder: id, items, total, status, createdAt\nUser: id, email, firstName, lastName, role\n\nUse TypeScript Playground (typescriptlang.org/play) to test your code instantly.\n\nArabic: فكر في البيانات التي يحتاجها كل كائن فعليًا:\nProduct: id, name, price, category, inStock\nCartItem: product, quantity, subtotal\nOrder: id, items, total, status, createdAt\nUser: id, email, firstName, lastName, role\n\nاستخدم TypeScript Playground (typescriptlang.org/play) لاختبار كودك فورًا."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Type Annotation Quiz",
+      "content": "A function receives a user's age and returns whether they are an adult. What is the correct TypeScript signature?",
+      "details": {
+        "options": [
+          "function isAdult(age): bool { return age >= 18 }",
+          "function isAdult(age: number): boolean { return age >= 18 }",
+          "function isAdult(age: int): boolean { return age >= 18 }",
+          "function isAdult(age: Number): Boolean { return age >= 18 }"
+        ],
+        "correctAnswer": 1,
+        "explanation": "TypeScript uses lowercase 'number' and 'boolean' for primitives. 'int' doesn't exist in TypeScript (use 'number'). Uppercase 'Number' and 'Boolean' refer to wrapper objects — never use these for primitives. 'bool' is not a TypeScript type."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Type Annotation Quiz\n\nArabic: اختبار التعليقات النوعية (Type Annotation Quiz)",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: تتلقى الدالة عمر المستخدم وتعيد ما إذا كان بالغًا أم لا. ما هو التوقيع الصحيح لـ TypeScript؟\n\nالعربية: تتلقى الدالة عمر المستخدم وتعيد ما إذا كان بالغًا أم لا. ما هو التوقيع الصحيح لـ TypeScript؟",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: function isAdult(age): bool { return age >= 18 }\n\nالعربية: الدالة isAdult(العمر): قيمة منطقية { return العمر >= 18 }",
+          "السياق: خيار الاختبار\n\nالإنجليزية: function isAdult(age: number): boolean { return age >= 18 }\n\nالعربية: الوظيفة isAdult(age: عدد): منطقيّ { return عمر >= 18 }",
+          "Context: خيار الاختبار\n\nEnglish: function isAdult(age: int): boolean { return age >= 18 }\n\nArabic: الدالة isAdult(age: int): boolean { return age >= 18 }",
+          "Context: خيار الاختبار\n\nEnglish:\n```javascript\nfunction isAdult(age: Number): Boolean {\n    return age >= 18;\n}\n```\n\nArabic:\n```javascript\nدالة isAdult(age: عدد): صحيح {\n    return age >= 18;\n}\n```"
+        ],
+        "explanation": "Context: شرح اختبار\n\nإن TypeScript تستخدم الحروف الصغيرة 'number' و 'boolean' للأنواع البدائية. 'int' غير موجود في TypeScript (استخدم 'number'). 'Number' و 'Boolean' بالحرف الكبير تشير إلى كائنات التغليف — لا تستخدم هذه أبدًا للأنواع البدائية. 'bool' ليس نوعًا في TypeScript."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Generics — Write Once, Use Anywhere",
+      "content": "Generics let you write functions and interfaces that work with any type — while still being fully type-safe. They're the key to reusable, flexible TypeScript code.",
+      "details": {
+        "explanation": "Without generics — you lose type safety:\nfunction first(arr: any[]): any { return arr[0] }\nconst x = first([1, 2, 3])  // x is 'any' — no type info\n\nWith generics — type-safe AND flexible:\nfunction first<T>(arr: T[]): T { return arr[0] }\nconst x = first([1, 2, 3])  // x is 'number' ✅\nconst y = first(['a', 'b'])  // y is 'string' ✅\n\nGeneric interfaces:\ninterface ApiResponse<T> {\n  data: T\n  error: string | null\n  loading: boolean\n}\n\nconst userResponse: ApiResponse<User> = ...\nconst courseResponse: ApiResponse<Course[]> = ...",
+        "example": "Real use case — a typed API wrapper:\n\nasync function fetchApi<T>(url: string): Promise<ApiResponse<T>> {\n  const res = await fetch(url)\n  const data: T = await res.json()\n  return { data, error: null, loading: false }\n}\n\n// Usage:\nconst { data } = await fetchApi<User[]>('/api/users')\n// data is User[] — fully typed, no casting needed",
+        "whyItMatters": "Generics are used throughout every major TypeScript framework. React's useState<T>, NestJS's Repository<T>, Angular's Observable<T> — all generics. Understanding them unlocks the full power of any TypeScript ecosystem."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: الأنواع العامة — اكتب مرة واحدة، واستخدم في أي مكان\n\nالعربية: الأنواع العامة — اكتب مرة واحدة، واستخدم في أي مكان\n\nالأنواع العامة — اكتب مرة واحدة، واستخدم في أي مكان\n\nالأنواع العامة (Generics) — هي مفهوم في تطوير البرمجيات يسمح لك بكتابة كود يمكن إعادة استخدامه في سياقات مختلفة دون الحاجة إلى إعادة كتابته. باستخدام الأنواع العامة، يمكنك كتابة كود Python واحد يمكن استخدامه مع أنواع مختلفة من البيانات دون الحاجة إلى تعديل الكود الأساسي.\n\nAPI — واجهة برمجة التطبيقات (Application Programming Interface) هي مجموعة من التعريفات والبروتوكولات التي تسمح لتطبيقات البرامج بالتفاعل مع بعضها البعض. باستخدام API، يمكن لتطبيقات مختلفة أن تتواصل وتتبادل البيانات بسهولة.\n\nREST — نموذج REST (Representational State Transfer) هو معمارية لتصميم خدمات الويب التي تستخدم بروتوكول HTTP لنقل البيانات. تعتمد خدمات REST على الموارد التي يتم تحديدها بواسطة URIs (Uniform Resource Identifiers) وتستخدم أساليب HTTP القياسية مثل GET وPOST وPUT وDELETE لإجراء العمليات.\n\nPython — Python هي لغة برمجة عالية المستوى معروفة ببساطتها وسهولة تعلمها. تُستخدم Python على نطاق واسع في العديد من المجالات، بما في ذلك تطوير الويب، والذكاء الاصطناعي، وتحليل البيانات، وأكثر من ذلك.",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: تتيح لك الأنواع العامة كتابة وظائف وواجهات تعمل مع أي نوع - بينما تظل آمنة تمامًا من حيث النوع. إنها المفتاح لكتابة كود TypeScript قابل لإعادة الاستخدام ومرن.\n\nالعربية: تتيح لك الأنواع العامة (Generics) كتابة دوال وواجهات تعمل مع أي نوع - بينما تظل آمنة تمامًا من حيث النوع. إنها المفتاح لكتابة كود TypeScript قابل لإعادة الاستخدام ومرن.\n\n---\n\nContext: واجهة برمجة التطبيقات (API)\n\nالإنجليزية: REST APIs allow you to interact with web services in a simple and efficient manner. They use standard HTTP methods like GET, POST, PUT, and DELETE.\n\nالعربية: تتيح لك واجهات برمجة التطبيقات (API) المستندة إلى REST التفاعل مع خدمات الويب بطريقة بسيطة وفعالة. تستخدم أساليب HTTP القياسية مثل GET وPOST وPUT وDELETE.\n\n---\n\nContext: لغة البرمجة Python\n\nالإنجليزية: Python is a high-level, interpreted programming language known for its simplicity and readability. It is widely used for web development, data analysis, and automation.\n\nالعربية: Python هي لغة برمجة عالية المستوى ومترجمة معروفة ببساطتها وقابليتها للقراءة. تُستخدم على نطاق واسع في تطوير الويب وتحليل البيانات والأتمتة.\n\n---\n\nContext: تطوير البرمجيات\n\nالإنجليزية: Software development involves the process of creating, designing, deploying, and supporting software products. It includes various stages such as requirement analysis, design, coding, testing, and maintenance.\n\nالعربية: يتضمن تطوير البرمجيات عملية إنشاء وتصميم ونشر ودعم منتجات البرمجيات. يشمل مراحل مختلفة مثل تحليل المتطلبات والتصميم والترميز والاختبار والصيانة.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nبالإنجليزية: بدون الأنواع العامة — تفقد سلامة النوع:\n```typescript\nfunction first(arr: any[]): any { return arr[0] }\nconst x = first([1, 2, 3])  // x هو 'any' — لا معلومات عن النوع\n\nمع الأنواع العامة — آمنة من حيث النوع ومرنة:\n```typescript\nfunction first<T>(arr: T[]): T { return arr[0] }\nconst x = first([1, 2, 3])  // x هو 'number' ✅\nconst y = first(['a', 'b'])  // y هو'string' ✅\n```\n\nالواجهات العامة:\n```typescript\ninterface ApiResponse<T> {\n  data: T\n  error: string | null\n  loading: boolean\n}\n\nconst userResponse: ApiResponse<User> =...\nconst courseResponse: ApiResponse<Course[]> =...\n```\n\nالعربية:\nبدون الأنواع العامة — تفقد سلامة النوع:\n```typescript\nfunction first(arr: any[]): any { return arr[0] }\nconst x = first([1, 2, 3])  // x هو 'any' — لا معلومات عن النوع\n\nمع الأنواع العامة — آمنة من حيث النوع ومرنة:\n```typescript\nfunction first<T>(arr: T[]): T { return arr[0] }\nconst x = first([1, 2, 3])  // x هو 'number' ✅\nconst y = first(['a', 'b'])  // y هو'string' ✅\n```\n\nالواجهات العامة:\n```typescript\ninterface ApiResponse<T> {\n  data: T\n  error: string | null\n  loading: boolean\n}\n\nconst userResponse: ApiResponse<User> =...\nconst courseResponse: ApiResponse<Course[]> =...\n```",
+        "example": "Context: مثال على المعرفة\n\nالاستخدام الحقيقي — غلاف API محدد النوع:\n\n```typescript\nasync function fetchApi<T>(url: string): Promise<ApiResponse<T>> {\n  const res = await fetch(url);\n  const data: T = await res.json();\n  return { data, error: null, loading: false };\n}\n\n// الاستخدام:\nconst { data } = await fetchApi<User[]>('/api/users');\n// data هي User[] — مكتوبة بالكامل، لا حاجة إلى التحويل\n```\n\n```arabic\nالسياق: مثال على المعرفة\n\nالحالة العملية الحقيقية — غلاف API محدد النوع:\n\n```typescript\nasync function fetchApi<T>(url: string): Promise<ApiResponse<T>> {\n  const res = await fetch(url);\n  const data: T = await res.json();\n  return { data, error: null, loading: false };\n}\n\n// الاستخدام:\nconst { data } = await fetchApi<User[]>('/api/users');\n// data هي User[] — مكتوبة بالكامل، لا حاجة إلى التحويل\n```\n\n```arabic\nالسياق: مثال على المعرفة\n\nالحالة العملية الحقيقية — غلاف API محدد النوع:\n\n```typescript\nasync function fetchApi<T>(url: string): Promise<ApiResponse<T>> {\n  const res = await fetch(url);\n  const data: T = await res.json();\n  return { data, error: null, loading: false };\n}\n\n// الاستخدام:\nconst { data } = await fetchApi<User[]>('/api/users');\n// data هي User[] — مكتوبة بالكامل، لا حاجة إلى التحويل\n```",
+        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Generics are used throughout every major TypeScript framework. React's useState<T>, NestJS's Repository<T>, Angular's Observable<T> — all generics. Understanding them unlocks the full power of any TypeScript ecosystem.\n\nArabic: تُستخدم العموميات (Generics) في كل إطار عمل رئيسي من TypeScript. مثل useState<T> في React، وRepository<T> في NestJS، وObservable<T> في Angular — كلها عموميات. فهمها يفتح القوة الكاملة لأي نظام بيئي TypeScript."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "Interface vs Type Alias",
+      "content": "You need to define a type that is EITHER a string OR a number. Which TypeScript construct is most appropriate?",
+      "details": {
+        "options": [
+          "interface StringOrNumber { value: string | number }",
+          "type StringOrNumber = string | number",
+          "enum StringOrNumber { string, number }",
+          "class StringOrNumber extends string | number {}"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Type aliases handle union types directly: type StringOrNumber = string | number\n\nInterfaces can't directly represent union types — they define object shapes, not primitive unions. Enums are for fixed sets of named constants. Classes can't extend primitive types."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Interface vs Type Alias\n\nArabic: الواجهة مقابل تسمية النوع\n\n---\n\nContext: Description\n\nEnglish: In this quiz, we will explore the differences between using an Interface and a Type Alias in programming, specifically focusing on their usage in Python and REST APIs.\n\nArabic: في هذا الاختبار، سنستكشف الاختلافات بين استخدام الواجهة وتسمية النوع في البرمجة، مع التركيز بشكل خاص على استخدامها في بايثون وواجهات برمجة التطبيقات (API) من نوع REST.\n\n---\n\nContext: Question\n\nEnglish: What is the primary difference between an Interface and a Type Alias in Python?\n\nArabic: ما هو الفرق الرئيسي بين الواجهة وتسمية النوع في بايثون؟\n\n---\n\nContext: Answer\n\nEnglish: An Interface in Python is a way to define a contract for classes, ensuring that they implement certain methods. A Type Alias, on the other hand, is a way to give a name to a specific data type, making the code more readable and maintainable.\n\nArabic: الواجهة في بايثون هي طريقة لتحديد عقد للفئات، مما يضمن أنها تنفذ أساليب معينة. أما تسمية النوع، فهي طريقة لمنح اسم لنوع بيانات معين، مما يجعل الكود أكثر قابلية للقراءة والصيانة.\n\n---\n\nContext: Additional Information\n\nEnglish: When using REST APIs, Interfaces can be used to define the structure of request and response objects, while Type Aliases can be used to simplify complex data types.\n\nArabic: عند استخدام واجهات برمجة التطبيقات (API) من نوع REST، يمكن استخدام الواجهات لتحديد هيكل كائنات الطلب والاستجابة، بينما يمكن استخدام تسميات النوع لتبسيط أنواع البيانات المعقدة.\n\n---\n\nContext: Example\n\nEnglish: Example of an Interface in Python:\n\n```python\nclass Drawable(metaclass=ABCMeta):\n    @abstractmethod\n    def draw(self):\n        pass\n```\n\nArabic: مثال على الواجهة في بايثون:\n\n```python\nclass Drawable(metaclass=ABCMeta):\n    @abstractmethod\n    def draw(self):\n        pass\n```\n\n---\n\nContext: Example\n\nEnglish: Example of a Type Alias in Python:\n\n```python\nfrom typing import List\n\nUserID = int\nUserList = List[UserID]\n```\n\nArabic: مثال على تسمية النوع في بايثون:\n\n```python\nfrom typing import List\n\nUserID = int\nUserList = List[UserID]\n```",
+      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: تحتاج إلى تحديد نوع يكون إما سلسلة أو رقم. ما هو بناء TypeScript الأنسب؟\n\nالعربية: تحتاج إلى تحديد نوع يكون إما سلسلة أو رقم. ما هو بناء TypeScript الأنسب؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nEnglish: interface StringOrNumber { value: string | number }\n\nArabic: واجهة StringOrNumber { value: string | number }",
+          "السياق: خيار الاختبار\n\nالإنجليزية: type StringOrNumber = string | number\n\nالعربية: نوع StringOrNumber = سلسلة | رقم",
+          "Context: خيار الاختبار\n\nEnglish: enum StringOrNumber { string, number }\n\nArabic: enum StringOrNumber { string, number }",
+          "Context: خيار المسابقة\n\nEnglish:\n```javascript\nclass StringOrNumber extends string | number {}\n```\n\nArabic:\n```javascript\nفئة StringOrNumber تمتد string | number {}\n```"
+        ],
+        "explanation": "السياق: شرح الاختبار\n\nتتعامل الأسماء المستعارة للأنواع مع أنواع الاتحاد مباشرة: نوع StringOrNumber = string | number\n\nلا يمكن للواجهات أن تمثل أنواع الاتحاد مباشرة — فهي تحدد أشكال الكائنات، وليس الاتحادات البدائية. القيم المحددة (Enums) مخصصة لمجموعات ثابتة من الثوابت المسماة. لا يمكن للفئات أن تمتد إلى الأنواع البدائية.\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nالسياق: شرح الاختبار\n\nتتعامل الأسماء المستعارة للأنواع مع أنواع الاتحاد مباشرة: نوع StringOrNumber = string | number\n\nلا يمكن للواجهات أن تمثل أنواع الاتحاد مباشرة — فهي تحدد أشكال الكائنات، وليس الاتحادات البدائية. القيم المحددة (Enums) مخصصة لمجموعات ثابتة من الثوابت المسماة. لا يمكن للفئات أن تمتد إلى الأنواع البدائية."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "Your Worst Runtime Bug",
+      "content": "Describe a JavaScript bug that took you a long time to find — a TypeError, undefined is not a function, or a silent wrong-type issue. How long did it take to debug? Could TypeScript have caught it instantly?",
+      "details": {
+        "discussionGoal": "TypeScript's value is abstract until you've been burned by the bugs it prevents. Sharing real debugging horror stories makes the case for typed languages more powerfully than any benchmark.",
+        "followUp": "If you haven't used TypeScript yet: what's the first project you'd convert to TypeScript? What's holding you back? What type annotation would you add first?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "Context: عنوان المناقشة\n\nEnglish: Your Worst Runtime Bug\n\nArabic: أسوأ خطأ تنفيذي واجهته (Runtime Bug)",
+      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: صف خطأ في جافا سكريبت استغرق منك وقتًا طويلاً للعثور عليه — خطأ من نوع TypeError، أو خطأ \"غير معرف ليس دالة\"، أو مشكلة صامتة من نوع خاطئ. كم من الوقت استغرقت في عملية التصحيح؟ هل كان من الممكن أن يكتشف TypeScript ذلك فورًا؟\n\nالعربية: صف خطأ في جافا سكريبت استغرق منك وقتًا طويلاً للعثور عليه — خطأ من نوع TypeError، أو خطأ \"غير معرف ليس دالة\"، أو مشكلة صامتة من نوع خاطئ. كم من الوقت استغرقت في عملية التصحيح؟ هل كان من الممكن أن يكتشف TypeScript ذلك فورًا؟",
+      "details_ar": {
+        "discussionGoal": "Context: مناقشة هدف المناقشة\n\nالإنجليزية: قيمة TypeScript مجردة حتى تتعرض للمشاكل التي تمنعها. مشاركة قصص الرعب الحقيقية في عملية التصحيح تجعل الحجة للغات المحددة نوعًا أكثر قوة من أي معيار مرجعي.\n\nالعربية: قيمة TypeScript مجردة حتى تتعرض للمشاكل التي تمنعها. مشاركة قصص الرعب الحقيقية في عملية التصحيح تجعل الحجة للغات المحددة نوعًا أكثر قوة من أي معيار مرجعي.\n\nالإنجليزية: API وREST وPython وغيرها من المصطلحات التقنية تظل كما هي في الترجمة.\n\nالعربية: API وREST وPython وغيرها من المصطلحات التقنية تظل كما هي في الترجمة.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: If you haven't used TypeScript yet: what's the first project you'd convert to TypeScript? What's holding you back? What type annotation would you add first?\n\nالعربية: إذا لم تكن قد استخدمت TypeScript بعد: ما هو أول مشروع ستحوّله إلى TypeScript؟ ما الذي يعيقك؟ ما هي أول التعليقات التوضيحية للنوع التي ستضيفها؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Build a Typed API Response Handler",
+      "content": "Write a TypeScript function called handleResponse<T> that accepts an API response object, checks for errors, and returns the typed data. Include: a generic ApiResponse<T> interface, error handling, and a typed example usage with a User interface.",
+      "details": {
+        "timeLimit": "30 minutes",
+        "expectedOutput": "Working TypeScript code with:\n• ApiResponse<T> generic interface\n• User interface (4+ properties)\n• handleResponse<T> generic function\n• Example: handleResponse<User>(mockResponse)\n• TypeScript Playground link or .ts file\n\nBonus: add a loading state and a custom error type.",
+        "instructorTip": "Start with the interfaces:\ninterface ApiResponse<T> { data: T | null; error: string | null; status: number }\n\nThen the function:\nfunction handleResponse<T>(response: ApiResponse<T>): T {\n  if (response.error) throw new Error(response.error)\n  if (!response.data) throw new Error('No data')\n  return response.data\n}\n\nThis pattern is used in every production React/NestJS app."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "العنوان: إنشاء معالج استجابة API محدد النوع\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Build a Typed API Response Handler\n\nالعربية: إنشاء معالج استجابة API محدد النوع",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اكتب دالة TypeScript تسمى handleResponse<T> تقبل كائن استجابة API، تتحقق من الأخطاء، وتعيد البيانات المحددة. قم بتضمين: واجهة ApiResponse<T> عامة، ومعالجة الأخطاء، واستخدام مثال محدد النوع مع واجهة User.\n\nالعربية: اكتب دالة TypeScript تسمى handleResponse<T> تقبل كائن استجابة API، تتحقق من الأخطاء، وتعيد البيانات المحددة. قم بتضمين: واجهة ApiResponse<T> عامة، ومعالجة الأخطاء، واستخدام مثال محدد النوع مع واجهة User.\n\n```typescript\n// واجهة ApiResponse عامة\ninterface ApiResponse<T> {\n    data: T;\n    error: string | null;\n}\n\n// دالة handleResponse\nfunction handleResponse<T>(response: ApiResponse<T>): T | null {\n    if (response.error) {\n        console.error('خطأ في الاستجابة:', response.error);\n        return null;\n    }\n    return response.data;\n}\n\n// واجهة User\ninterface User {\n    id: number;\n    name: string;\n}\n\n// استخدام مثال محدد النوع مع handleResponse\nconst apiResponse: ApiResponse<User> = {\n    data: {\n        id: 1,\n        name: 'John Doe'\n    },\n    error: null\n};\n\nconst user = handleResponse<User>(apiResponse);\nif (user) {\n    console.log('المستخدم:', user.name);\n}\n```",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 30 دقيقة\n\nالعربية: 30 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: كود TypeScript عامل مع:\n• واجهة ApiResponse<T> العامة\n• واجهة User (4+ خصائص)\n• دالة handleResponse<T> العامة\n• مثال: handleResponse<User>(mockResponse)\n• رابط TypeScript Playground أو ملف.ts\n\nمكافأة: إضافة حالة تحميل ونوع خطأ مخصص.\n\nالعربية: كود TypeScript عامل مع:\n• واجهة ApiResponse<T> العامة\n• واجهة User (4+ خصائص)\n• دالة handleResponse<T> العامة\n• مثال: handleResponse<User>(mockResponse)\n• رابط TypeScript Playground أو ملف.ts\n\nمكافأة: إضافة حالة تحميل ونوع خطأ مخصص.",
+        "instructorTip": "Context: action instructorTip\n\nEnglish: Start with the interfaces:\n```typescript\ninterface ApiResponse<T> {\n  data: T | null;\n  error: string | null;\n  status: number;\n}\n```\n\nThen the function:\n```typescript\nfunction handleResponse<T>(response: ApiResponse<T>): T {\n  if (response.error) throw new Error(response.error);\n  if (!response.data) throw new Error('No data');\n  return response.data;\n}\n```\n\nThis pattern is used in every production React/NestJS app.\n\nArabic:\n```arabic\nالسياق: action instructorTip\n\nالإنجليزية: ابدأ بالواجهات:\n```typescript\ninterface ApiResponse<T> {\n  data: T | null;\n  error: string | null;\n  status: number;\n}\n```\n\nثم الدالة:\n```typescript\nfunction handleResponse<T>(response: ApiResponse<T>): T {\n  if (response.error) throw new Error(response.error);\n  if (!response.data) throw new Error('No data');\n  return response.data;\n}\n```\n\nيُستخدم هذا النمط في كل تطبيق إنتاجي في React/NestJS.\n```"
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Type Challenge ⚡",
+      "content": "Play this card to enter the type arena: post a JavaScript function with no types. Another learner fully annotates it in TypeScript — types, return type, interfaces, generics where needed. Then swap.",
+      "details": {
+        "usageRule": "Post a JS function (5-15 lines) in the discussion with 'Type this:' as the title. The first responder fully annotates it in TypeScript. You review their types and give feedback: too strict, too loose, or just right? Why?",
+        "learningEffect": "Typing someone else's code forces you to think about edge cases they may not have considered. What happens if this argument is null? What does this function really return? These questions make you a better developer — in any language."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: Type Challenge ⚡\n\nArabic: تحدي النوع ⚡",
+      "content_ar": "Context: محتوى الطاقة\n\nالإنجليزية: قم بتشغيل هذه البطاقة للدخول إلى ساحة النوع: انشر دالة JavaScript بدون أنواع. يقوم متعلم آخر بتعليقها بالكامل في TypeScript — الأنواع، نوع الإرجاع، الواجهات، العموميات عند الحاجة. ثم قم بالتبديل.\n\nالعربية: قم بتشغيل هذه البطاقة لدخول ساحة النوع: انشر دالة JavaScript بدون أنواع. يقوم متعلم آخر بتعليقها بالكامل في TypeScript — الأنواع، نوع الإرجاع، الواجهات، العموميات عند الحاجة. ثم قم بالتبديل.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر دالة JS (من 5 إلى 15 سطر) في المناقشة مع \"اكتب هذا:\" كعنوان. يقوم أول مستجيب بشرحها بالكامل في TypeScript. تقوم بمراجعة أنواعها وتقديم الملاحظات: هل هي صارمة للغاية، أو مرنة للغاية، أم أنها مناسبة؟ لماذا؟\n\nالعربية: انشر دالة JS (من 5 إلى 15 سطر) في المناقشة مع \"اكتب هذا:\" كعنوان. يقوم أول مستجيب بشرحها بالكامل في TypeScript. تقوم بمراجعة أنواعها وتقديم الملاحظات: هل هي صارمة للغاية، أو مرنة للغاية، أم أنها مناسبة؟ لماذا؟",
+        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: إن كتابة كود شخص آخر يجبرك على التفكير في الحالات الخاصة التي ربما لم يأخذوها في الاعتبار. ماذا يحدث إذا كان هذا المتغير فارغًا؟ ماذا تعيد هذه الدالة حقًا؟ هذه الأسئلة تجعلك مطورًا أفضل — بأي لغة كانت.\n\nالعربية: \nتجبر كتابة كود شخص آخر على التفكير في الحالات الخاصة التي ربما لم يأخذوها في الاعتبار. ماذا يحدث إذا كان هذا المتغير فارغًا؟ ماذا تعيد هذه الدالة حقًا؟ هذه الأسئلة تجعلك مطورًا أفضل — بأي لغة تكنولوجية كانت."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:49:07"
+}

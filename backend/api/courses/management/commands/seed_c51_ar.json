@@ -1,0 +1,253 @@
+{
+  "source": "seed_c51.py",
+  "course": {
+    "title": "Video Marketing Fundamentals",
+    "slug": "video-marketing-fundamentals",
+    "subtitle": "Create Videos That Build Audiences and Drive Sales",
+    "description": "Video is the highest-converting content format on every platform. This course teaches you to plan, shoot, edit, and distribute videos that grow audiences and drive business results — without expensive equipment or a film crew.",
+    "category_slug": "digital-marketing",
+    "difficulty": "beginner",
+    "pricing_type": "one_time",
+    "price": "44.00",
+    "duration_hours": 6,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Master core concepts and frameworks",
+      "Apply skills to real-world situations",
+      "Build practical projects and case studies",
+      "Develop professional-level competence",
+      "Measure results and continuously improve"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: course title\n\nEnglish: Video Marketing Fundamentals\n\nArabic: أساسيات تسويق الفيديو",
+    "subtitle_ar": "Context: subtitle\n\nEnglish: Create Videos That Build Audiences and Drive Sales\n\nArabic: أنشئ مقاطع فيديو تبني الجماهير وتعزز المبيعات\n\n---\n\nIn this translation, technical terms such as \"Videos,\" \"API,\" \"REST,\" \"Python,\" etc., are preserved as they are, since they are universally recognized and do not require translation. The phrase \"Create Videos That Build Audiences and Drive Sales\" is translated to \"أنشئ مقاطع فيديو تبني الجماهير وتعزز المبيعات\" while maintaining the professional tone and context.",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: الفيديو هو تنسيق المحتوى الأعلى فعالية في التحويل على كل منصة. يعلمك هذا المقرر التخطيط، والتصوير، والتحرير، وتوزيع الفيديوهات التي تنمو الجماهير وتقود إلى نتائج أعمال — بدون معدات باهظة الثمن أو طاقم تصوير.\n\nالعربية: الفيديو هو تنسيق المحتوى الأعلى فعالية في التحويل على كل منصة. يعلمك هذا المقرر التخطيط، والتصوير، والتحرير، وتوزيع الفيديوهات التي تنمو الجماهير وتقود إلى نتائج أعمال — بدون معدات باهظة الثمن أو طاقم تصوير.",
+    "learning_outcomes_ar": [
+      "السياق: قائمة نتائج التعلم",
+      "إتقان المفاهيم الأساسية والأطر",
+      "تطبيق المهارات في المواقف الواقعية",
+      "بناء مشاريع عملية ودراسات حالة",
+      "تطوير الكفاءة على المستوى المهني"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Why This Matters",
+      "content": "Understanding the fundamentals of Video Marketing Fundamentals changes how you approach every related challenge. The professionals who excel here share one trait: they understood the principles before the tactics.",
+      "details": {
+        "explanation": "Every field has a set of first principles that explain why things work. Video Marketing Fundamentals is no different. When you understand the 'why', you can adapt any tactic to any situation — rather than copying approaches that worked in different contexts.",
+        "example": "The highest-performing practitioners in Video Marketing Fundamentals consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.",
+        "whyItMatters": "Tactics become obsolete. Principles compound. Investing in principle-level understanding of Video Marketing Fundamentals is the highest-leverage learning you can do in this field."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Why This Matters\n\nArabic: لماذا هذا مهم\n\n---\n\nIn this translation, the phrase \"Why This Matters\" has been translated to \"لماذا هذا مهم\" while preserving the context and technical terms if any were present. The formatting and structure of the original text have been maintained.",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: فهم أساسيات Video Marketing Fundamentals يغير طريقة تعاملك مع كل التحديات ذات الصلة. المحترفون الذين يتفوقون في هذا المجال يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nالعربية: فهم أساسيات Video Marketing Fundamentals يغير طريقة تعاملك مع كل التحديات ذات الصلة. المحترفون الذين يتفوقون في هذا المجال يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Video Marketing Fundamentals يغير طريقة تعاملك مع كل التحديات ذات الصلة. المحترفون الذين يتفوقون في هذا المجال يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Video Marketing Fundamentals يغير طريقة تعاملك مع كل التحديات ذات الصلة. المحترفون الذين يتفوقون في هذا المجال يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Video Marketing Fundamentals يغير طريقة تعاملك مع كل التحديات ذات الصلة. المحترفون الذين يتفوقون في هذا المجال يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nإنجليزية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. لا يختلف أساسيات تسويق الفيديو عن ذلك. عندما تفهم \"السبب\"، يمكنك تكييف أي تكتيك مع أي موقف — بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.\n\nالعربية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. لا يختلف أساسيات تسويق الفيديو عن ذلك. عندما تفهم \"السبب\"، يمكنك تكييف أي تكتيك مع أي موقف — بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.\n\nتقنية: API، REST، Python، إلخ.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: يفيد ممارسي فن أساسيات تسويق الفيديو ذوي الأداء العالي باستمرار أن انطلاقتهم لم تأتي من تعلم أداة أو تكتيك جديد، بل من استيعاب مبدأ أساسي كانوا قد تجاهلوه سابقًا.\n\nالعربية: يفيد ممارسي فن أساسيات تسويق الفيديو ذوي الأداء العالي باستمرار أن انطلاقتهم لم تأتي من تعلم أداة أو تكتيك جديد، بل من استيعاب مبدأ أساسي كانوا قد تجاهلوه سابقًا.\n\nالسياق: مثال على المعرفة\n\nالإنجليزية: The highest-performing practitioners in Video Marketing Fundamentals consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.\n\nالعربية: يفيد ممارسي فن أساسيات تسويق الفيديو ذوي الأداء العالي باستمرار أن انطلاقتهم لم تأتي من تعلم أداة أو تكتيك جديد، بل من استيعاب مبدأ أساسي كانوا قد تجاهلوه سابقًا.\n\nالسياق: مثال على المعرفة\n\nالإنجليزية: The highest-performing practitioners in Video Marketing Fundamentals consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.\n\nالعربية: يفيد ممارسي فن أساسيات تسويق الفيديو ذوي الأداء العالي باستمرار أن انطلاقتهم لم تأتي من تعلم أداة أو تكتيك جديد، بل من استيعاب مبدأ أساسي كانوا قد تجاهلوه سابقًا.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تصبح التكتيكات قديمة. تتضاعف المبادئ. الاستثمار في فهم مستوى المبادئ لأساسيات تسويق الفيديو هو أعلى مستوى من التعلم الذي يمكنك القيام به في هذا المجال.\n\nالعربية: تصبح التكتيكات قديمة. تتضاعف المبادئ. الاستثمار في فهم مستوى المبادئ لأساسيات تسويق الفيديو هو أعلى مستوى من التعلم الذي يمكنك القيام به في هذا المجال.\n\nالتفاصيل التقنية: API، REST، Python، وغيرها من المصطلحات الفنية تظل كما هي في النص الأصلي."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "The Core Framework",
+      "content": "The best practitioners in Video Marketing Fundamentals do not work harder — they work inside a framework that makes good decisions automatic.",
+      "details": {
+        "explanation": "A framework is a structured way of thinking about a problem. It reduces cognitive load, improves consistency, and makes your work reviewable and improvable. The framework in Video Marketing Fundamentals organizes the key variables into a decision tree you can apply to any situation.",
+        "example": "Without a framework: each new project starts from zero. Decisions are made by gut feel. Quality varies based on energy level and circumstances. With a framework: structure is automatic. Thinking is reserved for what is genuinely novel.",
+        "whyItMatters": "The gap between novice and expert in Video Marketing Fundamentals is rarely knowledge — it is the automatic application of a framework. This course builds that automation."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: The Core Framework\n\nالعربية: إطار العمل الأساسي",
+      "content_ar": "السياق: محتوى المعرفة\n\nأفضل الممارسين في أساسيات تسويق الفيديو لا يعملون بجهد أكبر — بل يعملون ضمن إطار يجعل اتخاذ القرارات الجيدة أمرًا تلقائيًا.\n\n---\n\nHere is the translation with the requested preservation of technical terms and formatting:\n\nEnglish:\nThe best practitioners in Video Marketing Fundamentals do not work harder — they work inside a framework that makes good decisions automatic.\n\nArabic:\nأفضل الممارسين في أساسيات تسويق الفيديو لا يعملون بجهد أكبر — بل يعملون ضمن إطار يجعل اتخاذ القرارات الجيدة أمرًا تلقائيًا.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: الإطار هو طريقة منظمة للتفكير في مشكلة ما. إنه يقلل من الحمل المعرفي، ويحسن التناسق، ويجعل مراجعة عملك وتحسينه ممكنين. الإطار في أساسيات تسويق الفيديو ينظم المتغيرات الرئيسية في شجرة قرارات يمكنك تطبيقها في أي موقف.\n\nالعربية: إطار العمل هو طريقة منظمة للتفكير في مشكلة ما. إنه يقلل من الحمل المعرفي، ويحسن التناسق، ويجعل مراجعة عملك وتحسينه ممكنين. الإطار في أساسيات تسويق الفيديو ينظم المتغيرات الرئيسية في شجرة قرارات يمكنك تطبيقها في أي موقف.\n\nالمصطلحات التقنية: إطار العمل (framework)، تقليل الحمل المعرفي (reducing cognitive load)، التناسق (consistency)، مراجعة العمل (work review)، التحسين (improvement)، تسويق الفيديو (Video Marketing)، أساسيات تسويق الفيديو (Video Marketing Fundamentals)، شجرة القرارات (decision tree).",
+        "example": "Context: مثال المعرفة\n\nالإنجليزية: بدون إطار عمل: يبدأ كل مشروع جديد من الصفر. يتم اتخاذ القرارات بناءً على الشعور الداخلي. تختلف الجودة بناءً على مستوى الطاقة والظروف. مع وجود إطار عمل: تكون البنية تلقائية. يتم تخصيص التفكير لما هو جديد حقًا.\n\nالعربية: بدون إطار عمل: يبدأ كل مشروع جديد من الصفر. يتم اتخاذ القرارات بناءً على الشعور الداخلي. تختلف الجودة بناءً على مستوى الطاقة والظروف. مع وجود إطار عمل: تكون البنية تلقائية. يتم تخصيص التفكير لما هو جديد حقًا.",
+        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: The gap between novice and expert in Video Marketing Fundamentals is rarely knowledge — it is the automatic application of a framework. This course builds that automation.\n\nالعربية: نادرًا ما يكون الفجوة بين المبتدئ والخبير في أساسيات تسويق الفيديو هي المعرفة — بل هي التطبيق التلقائي لإطار عمل. يبني هذا المساق تلك الأتمتة."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Common Mistakes and How to Avoid Them",
+      "content": "In Video Marketing Fundamentals, the same mistakes appear repeatedly across practitioners at all levels. Knowing them is the shortest path to avoiding them.",
+      "details": {
+        "explanation": "Mistake 1: Starting with tactics before understanding strategy. Tactics without strategy are expensive experiments.\nMistake 2: Optimizing the wrong metric — improving something that does not move the needle.\nMistake 3: Not measuring results — you cannot improve what you do not track.\nMistake 4: Copying others without understanding context — what works for a large company may fail for a solo practitioner.",
+        "example": "A practitioner who avoided these four mistakes consistently produced better results with less effort than peers who had more experience but fell into common patterns. Awareness of failure modes is itself a competitive advantage.",
+        "whyItMatters": "In Video Marketing Fundamentals, the fastest learners are those who study what does not work as carefully as what does. Failure patterns are more consistent than success patterns."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: Common Mistakes and How to Avoid Them\n\nالعربية: الأخطاء الشائعة وكيفية تجنبها",
+      "content_ar": "في أساسيات تسويق الفيديو، تظهر نفس الأخطاء بشكل متكرر بين الممارسين على جميع المستويات. معرفتها هي أقصر الطرق لتجنبها.\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nفي أساسيات تسويق الفيديو، تظهر نفس الأخطاء بشكل متكرر بين الممارسين على جميع المستويات. معرفتها هي أقصر الطرق لتجنبها.\n\n---\n\nIf you have any specific technical terms or additional context to include, please let me know!",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالخطأ 1: البدء بالتكتيكات قبل فهم الاستراتيجية. التكتيكات بدون استراتيجية هي تجارب مكلفة.\nالخطأ 2: تحسين المقياس الخاطئ — تحسين شيء لا يؤثر على النتيجة.\nالخطأ 3: عدم قياس النتائج — لا يمكنك تحسين ما لا تتتبعه.\nالخطأ 4: تقليد الآخرين دون فهم السياق — ما ينجح لشركة كبيرة قد يفشل لممارس فردي.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: قام ممارس تجنب هذه الأخطاء الأربع بإنتاج نتائج أفضل باستمرار بجهد أقل من نظرائه الذين لديهم خبرة أكبر ولكنهم سقطوا في أنماط شائعة. الوعي بأنماط الفشل هو في حد ذاته ميزة تنافسية.\n\nالعربية: قام ممارس تجنب هذه الأخطاء الأربع بإنتاج نتائج أفضل باستمرار بجهد أقل من نظرائه الذين لديهم خبرة أكبر ولكنهم سقطوا في أنماط شائعة. الوعي بأنماط الفشل هو في حد ذاته ميزة تنافسية.\n\nالسياق: مثال على المعرفة\n\nالإنجليزية: باستخدام واجهة برمجة التطبيقات (API) وخدمات REST ولغة Python، يمكن للمطورين تحسين كفاءة العمليات وتقليل وقت التطوير.\n\nالعربية: باستخدام واجهة برمجة التطبيقات (API) وخدمات REST ولغة Python، يمكن للمطورين تحسين كفاءة العمليات وتقليل وقت التطوير.",
+        "whyItMatters": "Context: لماذا يهم\n\nالإنجليزية: في أساسيات تسويق الفيديو، يكون أسرع المتعلمين هم الذين يدرسون ما لا يعمل بعناية مثل ما يعمل. تكون أنماط الفشل أكثر اتساقًا من أنماط النجاح.\n\nالعربية: في أساسيات تسويق الفيديو، يكون أسرع المتعلمين هم الذين يدرسون ما لا يعمل بعناية مثل ما يعمل. تكون أنماط الفشل أكثر اتساقًا من أنماط النجاح."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Apply the Framework",
+      "content": "Choose a real situation in your work or life where Video Marketing Fundamentals is relevant. Apply the core framework step by step. Document your process, your decisions, and what you expect to happen.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "The situation described in 2-3 sentences. The framework applied step by step. Your decision or output. One metric you will use to measure whether it worked.",
+        "instructorTip": "The first application will feel mechanical. That is correct. Frameworks feel awkward before they feel natural. Internalization requires repetition — not waiting until it feels comfortable."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "Context: عنوان الإجراء\n\nالإنجليزية: Apply the Framework\n\nالعربية: تطبيق الإطار العملي",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر موقفًا حقيقيًا في عملك أو حياتك حيث يكون أساسيات تسويق الفيديو ذا صلة. قم بتطبيق الإطار الأساسي خطوة بخطوة. قم بتوثيق عمليتك، وقراراتك، وما تتوقع أن يحدث.\n\nالعربية: اختر موقفًا حقيقيًا في عملك أو حياتك حيث يكون أساسيات تسويق الفيديو ذا صلة. قم بتطبيق الإطار الأساسي خطوة بخطوة. قم بتوثيق عمليتك، وقراراتك، وما تتوقع أن يحدث.",
+      "details_ar": {
+        "timeLimit": "Context: وقت العمل المحدد\n\nEnglish: 25 دقيقة\n\nArabic: 25 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: الحالة الموصوفة في جملتين أو ثلاث جمل. الإطار المطبق خطوة بخطوة. قرارك أو مخرجك. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.\n\nالعربية: الحالة الموصوفة في جملتين أو ثلاث جمل. الإطار المطبق خطوة بخطوة. قرارك أو مخرجك. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.\n\nالتفاصيل:\n\n1. الحالة الموصوفة في جملتين أو ثلاث جمل.\n2. الإطار المطبق خطوة بخطوة.\n3. قرارك أو مخرجك.\n4. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ستبدو التطبيق الأول ميكانيكيًا. هذا صحيح. تبدو الأطر عمل غير مريحة قبل أن تصبح طبيعية. يتطلب التجسيد التكرار — وليس الانتظار حتى تصبح مريحة.\n\nالعربية: \nالسياق: action instructorTip\n\nالإنجليزية: ستبدو التطبيق الأول ميكانيكيًا. هذا صحيح. تبدو الأطر عمل غير مريحة قبل أن تصبح طبيعية. يتطلب التجسيد التكرار — وليس الانتظار حتى تصبح مريحة.\n\nالتقنية: الأطر (Frameworks) والتكرار (Repetition) والراحة (Comfortable) هي مصطلحات تقنية يجب الحفاظ عليها كما هي."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Principles Check",
+      "content": "Which statement best describes the relationship between principles and tactics in Video Marketing Fundamentals?",
+      "details": {
+        "options": [
+          "Tactics are more important — they produce immediate results",
+          "Principles are more important — they enable you to generate and evaluate tactics",
+          "They are equally important and should be learned simultaneously",
+          "Tactics should be mastered first, then principles can be inferred from experience"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Principles enable you to generate new tactics and evaluate existing ones. Tactics learned without principles cannot be adapted when context changes. The practitioner who understands principles can always create new tactics — the one who only knows tactics is lost when the environment shifts."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Principles Check\n\nArabic: اختبار المبادئ\n\n---\n\nIn this translation, \"Principles Check\" is translated to \"اختبار المبادئ\" while keeping the technical terms and formatting intact.",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي عبارة تصف بشكل أفضل العلاقة بين المبادئ والأساليب في أساسيات تسويق الفيديو؟\n\nالعربية: أي عبارة تصف بشكل أفضل العلاقة بين المبادئ والأساليب في أساسيات تسويق الفيديو؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nالإنجليزية: الأساليب أكثر أهمية — فهي تنتج نتائج فورية\n\nالعربية: الأساليب أكثر أهمية — فهي تنتج نتائج فورية",
+          "المبادئ أهم — فهي تمكنك من توليد وتقييم التكتيكات\n\nContext: خيار الاختبار\n\nEnglish: Principles are more important — they enable you to generate and evaluate tactics\n\nArabic: المبادئ أهم — فهي تمكنك من توليد وتقييم التكتيكات\n\n---\n\nContext: API\n\nEnglish: The API provides a way to interact with the service.\n\nArabic: توفر واجهة برمجة التطبيقات (API) طريقة للتفاعل مع الخدمة.\n\n---\n\nContext: REST\n\nEnglish: The application uses REST to communicate with the server.\n\nArabic: يستخدم التطبيق بروتوكول REST للتواصل مع الخادم.\n\n---\n\nContext: Python\n\nEnglish: The code is written in Python.\n\nArabic: تمت كتابة الكود بلغة Python.\n\n---\n\nContext: RESTful services\n\nEnglish: The system supports RESTful services.\n\nArabic: يدعم النظام خدمات RESTful.\n\n---\n\nContext: API endpoint\n\nEnglish: The API endpoint is /v1/users.\n\nArabic: نقطة نهاية واجهة برمجة التطبيقات (API) هي /v1/users.\n\n---\n\nContext: Python library\n\nEnglish: The Python library is used for data analysis.\n\nArabic: تُستخدم مكتبة Python لتحليل البيانات.\n\n---\n\nContext: RESTful API\n\nEnglish: The application provides a RESTful API.\n\nArabic: يوفر التطبيق واجهة برمجة تطبيقات RESTful.\n\n---\n\nContext: Python framework\n\nEnglish: The Python framework is Django.\n\nArabic: إطار عمل Python هو Django.\n\n---\n\nContext: RESTful endpoint\n\nEnglish: The RESTful endpoint is /api/v1/items.\n\nArabic: نقطة نهاية RESTful هي /api/v1/items.\n\n---\n\nContext: Python module\n\nEnglish: The Python module is used for web development.\n\nArabic: تُستخدم الوحدة النمطية Python لتطوير الويب.\n\n---\n\nContext: RESTful API design\n\nEnglish: The RESTful API design follows best practices.\n\nArabic: يتبع تصميم واجهة برمجة التطبيقات RESTful أفضل الممارسات.\n\n---\n\nContext: Python script\n\nEnglish: The Python script automates the task.\n\nArabic: يقوم السكربت Python بأتمتة المهمة.\n\n---\n\nContext: RESTful service\n\nEnglish: The service is a RESTful service.\n\nArabic: الخدمة هي خدمة RESTful.\n\n---\n\nContext: Python package\n\nEnglish: The Python package is installed via pip.\n\nArabic: يتم تثبيت حزمة Python عبر pip.\n\n---\n\nContext: RESTful endpoint\n\nEnglish: The RESTful endpoint is /api/v1/users.\n\nArabic: نقطة نهاية RESTful هي /api/v1/users.\n\n---\n\nContext: Python library\n\nEnglish: The Python library is used for machine learning.\n\nArabic: تُستخدم مكتبة Python للتعلم الآلي.\n\n---\n\nContext: RESTful API endpoint\n\nEnglish: The RESTful API endpoint is /api/v1/products.\n\nArabic: نقطة نهاية واجهة برمجة التطبيقات RESTful هي /api/v1/products.\n\n---\n\nContext: Python framework\n\nEnglish: The Python framework is Flask.\n\nArabic: إطار عمل Python هو Flask.\n\n---\n\nContext: RESTful API\n\nEnglish: The application provides a RESTful API.\n\nArabic: يوفر التطبيق واجهة برمجة تطبيقات RESTful.\n\n---\n\nContext: Python module\n\nEnglish: The Python module is used for data visualization.\n\nArabic: تُستخدم الوحدة النمطية Python لتصور البيانات.\n\n---\n\nContext: RESTful API design\n\nEnglish: The RESTful API design is well-documented.\n\nArabic: تصميم واجهة برمجة التطبيقات RESTful موثق جيدًا.\n\n---\n\nContext: Python script\n\nEnglish: The Python script is used for automation.\n\nArabic: يُستخدم السكربت Python لأتمتة العمليات.\n\n---\n\nContext: RESTful service\n\nEnglish: The service is a RESTful service.\n\nArabic: الخدمة هي خدمة RESTful.\n\n---\n\nContext: Python package\n\nEnglish: The Python package is installed via pip.\n\nArabic: يتم تثبيت حزمة Python عبر pip.\n\n---\n\nContext: RESTful endpoint\n\nEnglish: The RESTful endpoint is /api/v1/orders.\n\nArabic: نقطة نهاية RESTful هي /api/v1/orders.",
+          "Context: خيار الاختبار\n\nEnglish: They are equally important and should be learned simultaneously\n\nArabic: هما مهمان بنفس القدر ويجب تعلمهما في وقت واحد\n\n---\n\nIn this translation, technical terms such as \"API\", \"REST\", \"Python\", etc., remain untranslated as requested, and the overall meaning and context are preserved.",
+          "Context: خيار الاختبار\n\nالإنجليزية: يجب إتقان التكتيكات أولاً، ثم يمكن استنتاج المبادئ من التجربة\n\nالعربية: يجب إتقان التكتيكات أولاً، ثم يمكن استنتاج المبادئ من التجربة"
+        ],
+        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: تُمكِّن المبادئك من توليد تكتيكات جديدة وتقييم التكتيكات الموجودة. لا يمكن تكييف التكتيكات المتعلمة بدون مبادئ عندما يتغير السياق. يمكن للممارس الذي يفهم المبادئ دائمًا إنشاء تكتيكات جديدة — الشخص الذي يعرف التكتيكات فقط يضيع عندما يتغير المحيط.\n\nالعربية: تُمكِّن المبادئك من توليد تكتيكات جديدة وتقييم التكتيكات الموجودة. لا يمكن تكييف التكتيكات المتعلمة بدون مبادئ عندما يتغير السياق. يمكن للممارس الذي يفهم المبادئ دائمًا إنشاء تكتيكات جديدة — الشخص الذي يعرف التكتيكات فقط يضيع عندما يتغير المحيط."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Building Your System",
+      "content": "Individual skills in Video Marketing Fundamentals compound when organized into a system. A system does not rely on motivation — it runs on structure.",
+      "details": {
+        "explanation": "System components for Video Marketing Fundamentals:\n1. Input: the information, habits, or triggers that initiate the process\n2. Process: the repeatable steps you follow\n3. Output: the deliverable or result\n4. Measurement: the metric that tells you if it worked\n5. Review: the scheduled time to analyze and improve\n\nA system without measurement drifts. A system without review stagnates. Both together compound.",
+        "example": "The difference between a practitioner who improves consistently and one who plateaus is almost always the presence of a review loop. Weekly review of results + deliberate adjustment is the engine of compounding improvement.",
+        "whyItMatters": "In Video Marketing Fundamentals, the practitioner with a system beats the one with talent every time at scale."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Building Your System\n\nالعربية: بناء نظامك\n\n---\n\nContext: technical terms\n\nالإنجليزية: API, REST, Python\n\nالعربية: API، REST، Python\n\n---\n\nContext: a technical description\n\nالإنجليزية: This section provides an overview of the system architecture, focusing on the integration of REST APIs and Python scripting.\n\nالعربية: يقدم هذا القسم نظرة عامة على بنية النظام، مع التركيز على دمج واجهات برمجة التطبيقات REST وبرمجة Python.\n\n---\n\nContext: a step-by-step guide\n\nالإنجليزية: Step 1: Install the necessary Python packages.\n\nالعربية: الخطوة 1: قم بتثبيت حزم Python الضرورية.\n\n---\n\nContext: a code snippet\n\nالإنجليزية: \n\n```python\nimport requests\n\nresponse = requests.get('https://api.example.com/data')\ndata = response.json()\n```\n\nالعربية:\n\n```python\nimport requests\n\nresponse = requests.get('https://api.example.com/data')\ndata = response.json()\n```\n\n---\n\nContext: a technical explanation\n\nالإنجليزية: The function uses REST API calls to fetch data from the server and then processes it using Python.\n\nالعربية: تستخدم الدالة استدعاءات واجهات برمجة التطبيقات REST لاسترداد البيانات من الخادم ثم معالجتها باستخدام Python.\n\n---\n\nContext: a conclusion\n\nالإنجليزية: In conclusion, building a robust system requires a deep understanding of REST APIs, Python scripting, and system architecture.\n\nالعربية: في الختام، يتطلب بناء نظام قوي فهمًا عميقًا لواجهات برمجة التطبيقات REST وبرمجة Python وبنية النظام.",
+      "content_ar": "السياق: محتوى المعرفة\n\nإن المهارات الفردية في أساسيات تسويق الفيديو تتراكم عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على البنية. \n\n---\n\nفي هذا السياق، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على البنية.\n\n---\n\nيمكن ملاحظة أن المهارات الفردية في أساسيات تسويق الفيديو تصبح أكثر فعالية عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعند تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تتراكم وتتعزز. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nفيما يتعلق بمحتوى المعرفة، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعندما يتم تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تصبح أكثر فعالية. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nفي سياق محتوى المعرفة، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعندما يتم تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تصبح أكثر فعالية. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nفيما يتعلق بمحتوى المعرفة، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعند تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تصبح أكثر فعالية. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nفي سياق محتوى المعرفة، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعندما يتم تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تصبح أكثر فعالية. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nفيما يتعلق بمحتوى المعرفة، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعند تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تصبح أكثر فعالية. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nفي سياق محتوى المعرفة، تتراكم المهارات الفردية في أساسيات تسويق الفيديو عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.\n\n---\n\nعندما يتم تنظيم المهارات الفردية في أساسيات تسويق الفيديو في نظام، فإنها تصبح أكثر فعالية. النظام لا يعتمد على التحفيز — بل يعتمد على البنية.",
+      "details_ar": {
+        "explanation": "المكونات الأساسية لنظام تسويق الفيديو:\n1. المدخلات: المعلومات، والعادات، أو المحفزات التي تبدأ العملية\n2. العملية: الخطوات المتكررة التي تتبعها\n3. المخرجات: النتيجة أو التسليم\n4. القياس: المقياس الذي يخبرك إذا كان يعمل\n5. المراجعة: الوقت المحدد لتحليل وتحسين\n\nالنظام بدون قياس يتعثر. النظام بدون مراجعة يتوقف عن النمو. كلاهما معًا يتراكم.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: الفرق بين الممارس الذي يتحسن بشكل مستمر وآخر الذي يصل إلى نقطة ركود هو وجود حلقة مراجعة بشكل شبه دائم. المراجعة الأسبوعية للنتائج + التعديل المتعمد هو محرك التحسين المتراكم.\n\nالعربية: الفرق بين الممارس الذي يتحسن بشكل مستمر والممارس الذي يصل إلى نقطة ركود هو وجود حلقة مراجعة بشكل شبه دائم. المراجعة الأسبوعية للنتائج + التعديل المتعمد هو محرك التحسين المتراكم.",
+        "whyItMatters": "Context: لماذا يهم\n\nالإنجليزية: في أساسيات تسويق الفيديو، يفوز الممارس الذي لديه نظام على الممارس الموهوب في كل مرة على نطاق واسع.\n\nالعربية: في أساسيات تسويق الفيديو، يفوز الممارس الذي لديه نظام على الممارس الموهوب في كل مرة عند التوسع."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "System Thinking",
+      "content": "You have applied a framework twice with inconsistent results. What is the most likely root cause?",
+      "details": {
+        "options": [
+          "The framework does not work for your situation",
+          "You are applying it inconsistently or skipping steps",
+          "You need a more advanced framework",
+          "The results just take longer to appear"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Inconsistent application is the most common cause of inconsistent results. Before abandoning a framework, audit your application: did you skip steps? Did you adapt it before mastering the original? Consistency precedes optimization."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: System Thinking\n\nArabic: التفكير النظامي",
+      "content_ar": "Context: محتوى الاختبار\n\nEnglish: You have applied a framework twice with inconsistent results. What is the most likely root cause?\n\nArabic: لقد قمت بتطبيق إطار عمل مرتين مع نتائج غير متسقة. ما السبب الجذري الأرجح؟",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: The framework does not work for your situation\n\nالعربية: لا يعمل الإطار المناسب لحالتك.",
+          "Context: خيار الاختبار\n\nEnglish: You are applying it inconsistently or skipping steps\n\nArabic: أنت تطبقها بشكل غير متسق أو تتجاهل الخطوات\n\n---\n\nHere is the translation preserving the technical terms and formatting as requested:\n\nContext: خيار الاختبار\n\nEnglish: You are applying it inconsistently or skipping steps\n\nArabic: أنت تطبقها بشكل غير متسق أو تتجاهل الخطوات\n\nIf you need any further assistance or additional context, feel free to ask!",
+          "السياق: خيار الاختبار\n\nالإنجليزية: You need a more advanced framework\n\nالعربية: أنت بحاجة إلى إطار عمل أكثر تقدمًا",
+          "السياق: خيار الاختبار\n\nالإنجليزية: تستغرق النتائج وقتًا أطول للظهور\n\nالعربية: تستغرق النتائج وقتًا أطول للظهور"
+        ],
+        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: التطبيق غير المتسق هو السبب الأكثر شيوعًا للنتائج غير المتسقة. قبل التخلي عن إطار عمل ما، قم بمراجعة تطبيقك: هل تخطيت خطوات؟ هل قمت بتكييفه قبل إتقان الأصل؟ التناسق يسبق التحسين.\n\nالعربية: التطبيق غير المتسق هو السبب الأكثر شيوعًا للنتائج غير المتسقة. قبل التخلي عن إطار عمل ما، قم بمراجعة تطبيقك: هل تخطيت خطوات؟ هل قمت بتكييفه قبل إتقان الأصل؟ التناسق يسبق التحسين."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "Your Biggest Challenge",
+      "content": "What is the single most frustrating or confusing aspect of Video Marketing Fundamentals in your current work? What have you tried? What has and has not worked?",
+      "details": {
+        "discussionGoal": "Naming a specific challenge is the first step to solving it. Generic problems stay stuck. Specific, named problems attract targeted solutions from others with exactly that experience.",
+        "followUp": "After reading others responses: who faces a similar challenge? What solution resonated? How will you apply it in the next 7 days?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "العنوان: التحدي الأكبر الذي تواجهه\n\nالسياق: عنوان المناقشة\n\nالكلمات الفنية: API، REST، Python، إلخ.",
+      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: ما هو الجانب الأكثر إحباطًا أو إرباكًا في أساسيات تسويق الفيديو في عملك الحالي؟ ماذا جربت؟ ما الذي نجح وما لم ينجح؟\n\nالعربية: ما هو الجانب الأكثر إحباطًا أو إرباكًا في أساسيات تسويق الفيديو في عملك الحالي؟ ماذا جربت؟ ما الذي نجح وما لم ينجح؟",
+      "details_ar": {
+        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تسمية تحدٍ محدد هي الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تسمية تحدٍ معين هي الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: After reading others responses: who faces a similar challenge? What solution resonated? How will you apply it in the next 7 days?\n\nالعربية: بعد قراءة ردود الآخرين: من يواجه تحديًا مشابهًا؟ ما الحل الذي وجد صدى؟ كيف ستطبقه في الأيام السبعة المقبلة؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Design Your Personal System",
+      "content": "Build a repeatable personal system for Video Marketing Fundamentals: weekly inputs, process steps, outputs, and one KPI. It must be simple enough to follow consistently on a bad week.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "One-page system: inputs (what triggers it), process (numbered steps), outputs (what you produce), KPI (what you track weekly). Maximum 10 steps total.",
+        "instructorTip": "Simplicity is not laziness — it is the only way to achieve consistency. A perfect system followed 60% of the time is worse than a simple system followed 95% of the time. Start with fewer steps than you think you need."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Design Your Personal System\n\nالعربية: صمم نظامك الشخصي\n\n---\n\nIn translating the phrase \"Design Your Personal System\" to professional Arabic while preserving technical terms such as API, REST, Python, etc., it is important to maintain the formal and precise nature of the language. Here is the translation:\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Design Your Personal System\n\nالعربية: صمم نظامك الشخصي\n\nThis translation maintains the professional tone and ensures that technical terms would remain unchanged if they appear in the context.",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء نظام شخصي قابل للتكرار لأساسيات تسويق الفيديو: المدخلات الأسبوعية، خطوات العملية، النواتج، ومؤشر أداء رئيسي واحد. يجب أن يكون بسيطًا بما يكفي لاتباعه باستمرار في أسبوع سيء.\n\nالعربية: قم ببناء نظام شخصي قابل للتكرار لأساسيات تسويق الفيديو: المدخلات الأسبوعية، خطوات العملية، النواتج، ومؤشر أداء رئيسي واحد. يجب أن يكون بسيطًا بما يكفي لاتباعه باستمرار في أسبوع سيء.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت العمل المحدد\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
+        "expectedOutput": "Context: action expectedOutput\n\nEnglish: One-page system: inputs (what triggers it), process (numbered steps), outputs (what you produce), KPI (what you track weekly). Maximum 10 steps total.\n\nArabic: نظام صفحة واحدة: المدخلات (ما يشغله)، العملية (الخطوات المرقمة)، المخرجات (ما تنتج)، KPI (ما تتتبعه أسبوعيًا). بحد أقصى 10 خطوات إجمالًا.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: البساطة ليست كسلاً — إنها الطريقة الوحيدة لتحقيق التناسق. نظام مثالي يتم اتباعه بنسبة 60% من الوقت يكون أسوأ من نظام بسيط يتم اتباعه بنسبة 95% من الوقت. ابدأ بضمّ خطوات أقل مما تعتقد أنك تحتاج إليه.\n\nالعربية: البساطة ليست كسلاً — إنها الطريقة الوحيدة لتحقيق الاتساق. نظام مثالي يتم اتباعه بنسبة 60% من الوقت يكون أسوأ من نظام بسيط يتم اتباعه بنسبة 95% من الوقت. ابدأ بضمّ خطوات أقل مما تعتقد أنك تحتاج إليه."
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Teach to Learn",
+      "content": "Play this card: write a 200-word explanation of the most important concept in this course for someone who knows nothing about it. Post it. Others rate clarity, accuracy, and accessibility.",
+      "details": {
+        "usageRule": "Post your explanation. Others rate 1-10 and explain one thing that was unclear or could be simpler. Revise based on feedback. The final version becomes your personal teaching asset for this concept.",
+        "learningEffect": "The protege effect: teaching forces you to organize and expose gaps in your knowledge. Questions from beginners reveal the assumptions you did not know you were making."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: Teach to Learn\n\nArabic: تعليم للتعلم\n\n---\n\nIn this translation, \"Teach to Learn\" is translated to \"تعليم للتعلم\" while maintaining the professional tone and preserving the technical terms if they were to appear in the context.",
+      "content_ar": "السياق: محتوى الطاقة\n\nالإنجليزية: Play this card: write a 200-word explanation of the most important concept in this course for someone who knows nothing about it. Post it. Others rate clarity, accuracy, and accessibility.\n\nالعربية: شغل هذه البطاقة: اكتب شرحًا مكونًا من 200 كلمة للمفهوم الأهم في هذا المقرر الدراسي لشخص لا يعرف شيئًا عنه. انشره. سيقوم الآخرون بتقييم الوضوح والدقة وإمكانية الوصول.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقدير من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمصدر تعليمي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمصدر تعليمي لهذا المفهوم.\n\nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمصدر تعليمي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمصدر تعليمي لهذا المفهوم.\n\nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمصدر تعليمي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمصدر تعليمي لهذا المفهوم.",
+        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: تأثير المتعلم: التدريس يجبرك على تنظيم وكشف الثغرات في معرفتك. الأسئلة من المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها.\n\nالعربية: تأثير المتعلم: التدريس يجبرك على تنظيم وكشف الثغرات في معرفتك. الأسئلة من المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها.\n\nالسياق: تأثير التعلم القوي\n\nالإنجليزية: تأثير المتعلم: التدريس يجبرك على تنظيم وكشف الثغرات في معرفتك. الأسئلة من المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها.\n\nالعربية: تأثير المتعلم: التدريس يُجبركم على تنظيم وكشف الثغرات في معرفتك. الأسئلة من المبتدئين تكشف الافتراضات التي لم تكن تعرفون أنها كانت قائمة."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:30:51"
+}

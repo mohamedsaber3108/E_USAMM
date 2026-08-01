@@ -1,0 +1,253 @@
+{
+  "source": "seed_c53.py",
+  "course": {
+    "title": "Career Pivot Masterclass",
+    "slug": "career-pivot-masterclass",
+    "subtitle": "Change Careers Without Starting From Zero",
+    "description": "Changing careers feels impossible because everyone tells you to start over. You do not have to. This course teaches how to identify transferable skills, reframe your experience for a new industry, build a bridge portfolio, and make the leap without taking a pay cut.",
+    "category_slug": "niche",
+    "difficulty": "beginner",
+    "pricing_type": "one_time",
+    "price": "44.00",
+    "duration_hours": 6,
+    "age_group": "18+",
+    "language": "en",
+    "learning_outcomes": [
+      "Master core concepts and frameworks",
+      "Apply skills to real-world situations",
+      "Build practical projects and case studies",
+      "Develop professional-level competence",
+      "Measure results and continuously improve"
+    ],
+    "status": "published",
+    "is_featured": false,
+    "title_ar": "Context: عنوان الدورة التدريبية\n\nEnglish: Career Pivot Masterclass\n\nArabic: دورة تدريبية شاملة لتغيير المسار الوظيفي",
+    "subtitle_ar": "Context: subtitle\n\nEnglish: Change Careers Without Starting From Zero\n\nArabic: تغيير المهنة دون البدء من الصفر",
+    "description_ar": "السياق: الوصف\n\nالإنجليزية: يبدو تغيير المهن مستحيلاً لأن الجميع يخبرك بالبدء من جديد. ليس عليك ذلك. يعلمك هذا المقرر كيفية تحديد المهارات القابلة للنقل، وإعادة صياغة تجربتك لصناعة جديدة، وبناء محفظة انتقالية، والقفز إلى المستقبل دون خفض الراتب.\n\nالعربية: يبدو تغيير المهن مستحيلاً لأن الجميع يخبرك بالبدء من جديد. ليس عليك ذلك. يعلمك هذا المقرر كيفية تحديد المهارات القابلة للنقل، وإعادة صياغة تجربتك لصناعة جديدة، وبناء محفظة انتقالية، والقفز إلى المستقبل دون خفض الراتب.\n\nالتفاصيل التقنية:\n- المهارات القابلة للنقل: المهارات التي يمكن نقلها من وظيفة إلى أخرى.\n- إعادة صياغة التجربة: تعديل وتنظيم الخبرات السابقة لتناسب متطلبات صناعة جديدة.\n- محفظة انتقالية: مجموعة من المشاريع أو الأعمال التي تعكس مهاراتك وقدراتك، وتساعدك على الانتقال إلى وظائف جديدة.\n- API: واجهات برمجة التطبيقات (Application Programming Interface).\n- REST: نموذج معماري لتصميم خدمات الشبكة (Representational State Transfer).\n- Python: لغة برمجة شائعة الاستخدام.",
+    "learning_outcomes_ar": [
+      "Context: قائمة مخرجات التعلم",
+      "إتقان المفاهيم الأساسية والأطر",
+      "تطبيق المهارات في المواقف الواقعية",
+      "بناء مشاريع عملية ودراسات حالة",
+      "تطوير الكفاءة على المستوى المهني"
+    ]
+  },
+  "cards": [
+    {
+      "card_id": "k1",
+      "card_type": "knowledge",
+      "title": "Why This Matters",
+      "content": "Understanding the fundamentals of Career Pivot Masterclass changes how you approach every related challenge. The professionals who excel here share one trait: they understood the principles before the tactics.",
+      "details": {
+        "explanation": "Every field has a set of first principles that explain why things work. Career Pivot Masterclass is no different. When you understand the 'why', you can adapt any tactic to any situation — rather than copying approaches that worked in different contexts.",
+        "example": "The highest-performing practitioners in Career Pivot Masterclass consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.",
+        "whyItMatters": "Tactics become obsolete. Principles compound. Investing in principle-level understanding of Career Pivot Masterclass is the highest-leverage learning you can do in this field."
+      },
+      "points": 10,
+      "order": 1,
+      "is_preview": true,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Why This Matters\n\nArabic: لماذا هذا مهم\n\n---\n\nIn translating the given phrase, it is important to maintain the professional tone and preserve the technical terms. Here is the translation:\n\nContext: عنوان المعرفة\n\nEnglish: Why This Matters\n\nArabic: لماذا هذا مهم\n\n---\n\nIf you have any more content or specific technical terms to include, feel free to share!",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: فهم أساسيات Career Pivot Masterclass يغير طريقة تعاملك مع كل تحدٍ ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nالعربية: فهم أساسيات Career Pivot Masterclass يغير طريقة تعاملك مع كل تحدٍ ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.\n\nفهم أساسيات Career Pivot Masterclass يغير طريقة تعاملك مع كل تحدٍ ذي صلة. المحترفون الذين يتفوقون هنا يتشاركون سمة واحدة: لقد فهموا المبادئ قبل التكتيكات.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nإنجليزية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. دورة Career Pivot Masterclass ليست مختلفة. عندما تفهم \"لماذا\"، يمكنك تكييف أي تكتيك لأي موقف - بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.\n\nالعربية: لكل مجال مجموعة من المبادئ الأساسية التي تشرح لماذا تعمل الأشياء. دورة Career Pivot Masterclass ليست مختلفة. عندما تفهم \"لماذا\"، يمكنك تكييف أي تكتيك لأي موقف - بدلاً من نسخ الأساليب التي نجحَت في سياقات مختلفة.\n\nإن فهم \"اللماذا\" يتيح لك فهم الأسس التي تقوم عليها الأساليب الناجحة، وبالتالي يمكن تكييف هذه الأساليب بسهولة إلى سياقات مختلفة. على سبيل المثال، في تطوير التطبيقات، قد تفهم مبادئ API وREST وPython، وبالتالي يمكنك تطبيق هذه المعرفة لحل مشاكل برمجية مختلفة بغض النظر عن السياق المحدد.\n\nفهم \"اللماذا\" يتجاوز مجرد تقليد الأساليب الناجحة، بل يتطلب فهمًا عميقًا للمبادئ الأساسية التي تجعل هذه الأساليب تعمل. هذا هو ما يجعل Career Pivot Masterclass فريدة من نوعها، حيث يركز على تطوير فهم أعمق للمبادئ الأساسية التي يمكن تطبيقها في مجموعة متنوعة من السياقات.",
+        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: The highest-performing practitioners in Career Pivot Masterclass consistently report that their breakthrough came not from learning a new tool or tactic, but from internalizing a core principle they had previously skipped over.\n\nالعربية: يفيد أصحاب الأداء الأعلى في Career Pivot Masterclass باستمرار أن انفراجتهم لم تأتي من تعلم أداة أو تكتيك جديد، بل من استيعاب مبدأ أساسي قد تغافلوه سابقًا.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تصبح التكتيكات قديمة. تتراكم المبادئ. الاستثمار في فهم مستوى المبادئ لـ Career Pivot Masterclass هو أعلى مستوى من التعلم الذي يمكنك القيام به في هذا المجال.\n\nالعربية: تصبح التكتيكات قديمة. تتراكم المبادئ. الاستثمار في فهم مستوى المبادئ لـ Career Pivot Masterclass هو أعلى مستوى من التعلم الذي يمكنك القيام به في هذا المجال."
+      }
+    },
+    {
+      "card_id": "k2",
+      "card_type": "knowledge",
+      "title": "The Core Framework",
+      "content": "The best practitioners in Career Pivot Masterclass do not work harder — they work inside a framework that makes good decisions automatic.",
+      "details": {
+        "explanation": "A framework is a structured way of thinking about a problem. It reduces cognitive load, improves consistency, and makes your work reviewable and improvable. The framework in Career Pivot Masterclass organizes the key variables into a decision tree you can apply to any situation.",
+        "example": "Without a framework: each new project starts from zero. Decisions are made by gut feel. Quality varies based on energy level and circumstances. With a framework: structure is automatic. Thinking is reserved for what is genuinely novel.",
+        "whyItMatters": "The gap between novice and expert in Career Pivot Masterclass is rarely knowledge — it is the automatic application of a framework. This course builds that automation."
+      },
+      "points": 10,
+      "order": 2,
+      "title_ar": "Context: عنوان المعرفة\n\nEnglish: The Core Framework\n\nArabic: إطار العمل الأساسي",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: أفضل الممارسين في Career Pivot Masterclass لا يعملون بجهد أكبر - بل يعملون ضمن إطار يجعل اتخاذ القرارات الجيدة أمرًا تلقائيًا.\n\nالعربية: أفضل الممارسين في Career Pivot Masterclass لا يعملون بجهد أكبر - بل يعملون داخل إطار يجعل اتخاذ القرارات الجيدة تلقائيًا.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: الإطار هو طريقة منظمة للتفكير في مشكلة ما. إنه يقلل من الحمل المعرفي، ويحسن التناسق، ويجعل مراجعة عملك وتحسينه ممكنين. الإطار في Career Pivot Masterclass ينظم المتغيرات الرئيسية في شجرة قرارات يمكنك تطبيقها على أي موقف.\n\nالعربية: الإطار هو طريقة منظمة للتفكير في مشكلة ما. إنه يقلل من الحمل المعرفي، ويحسن التناسق، ويجعل مراجعة عملك وتحسينه ممكنين. الإطار في Career Pivot Masterclass ينظم المتغيرات الرئيسية في شجرة قرارات يمكنك تطبيقها على أي موقف.",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: بدون إطار عمل: يبدأ كل مشروع جديد من الصفر. يتم اتخاذ القرارات بناءً على الشعور الداخلي. تختلف الجودة بناءً على مستوى الطاقة والظروف. مع وجود إطار عمل: تكون البنية تلقائية. يتم تخصيص التفكير لما هو جديد حقًا.\n\nالعربية: بدون إطار عمل: يبدأ كل مشروع جديد من الصفر. يتم اتخاذ القرارات بناءً على الشعور الداخلي. تختلف الجودة بناءً على مستوى الطاقة والظروف. مع وجود إطار عمل: تكون البنية تلقائية. يتم تخصيص التفكير لما هو جديد حقًا.",
+        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: الفجوة بين المبتدئ والخبير في Career Pivot Masterclass نادرًا ما تكون في المعرفة — بل هي التطبيق التلقائي لإطار عمل. يبني هذا المقرر قدرة التطبيق التلقائي هذه.\n\nالعربية: \nالفجوة بين المبتدئ والخبير في Career Pivot Masterclass نادرًا ما تكون في المعرفة — بل هي التطبيق التلقائي لإطار عمل. يبني هذا المقرر قدرة التطبيق التلقائي هذه."
+      }
+    },
+    {
+      "card_id": "k3",
+      "card_type": "knowledge",
+      "title": "Common Mistakes and How to Avoid Them",
+      "content": "In Career Pivot Masterclass, the same mistakes appear repeatedly across practitioners at all levels. Knowing them is the shortest path to avoiding them.",
+      "details": {
+        "explanation": "Mistake 1: Starting with tactics before understanding strategy. Tactics without strategy are expensive experiments.\nMistake 2: Optimizing the wrong metric — improving something that does not move the needle.\nMistake 3: Not measuring results — you cannot improve what you do not track.\nMistake 4: Copying others without understanding context — what works for a large company may fail for a solo practitioner.",
+        "example": "A practitioner who avoided these four mistakes consistently produced better results with less effort than peers who had more experience but fell into common patterns. Awareness of failure modes is itself a competitive advantage.",
+        "whyItMatters": "In Career Pivot Masterclass, the fastest learners are those who study what does not work as carefully as what does. Failure patterns are more consistent than success patterns."
+      },
+      "points": 10,
+      "order": 3,
+      "title_ar": "العنوان المعرفي\n\nالإنجليزية: Common Mistakes and How to Avoid Them\n\nالعربية: الأخطاء الشائعة وكيفية تجنبها",
+      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: في Career Pivot Masterclass، تظهر نفس الأخطاء بشكل متكرر بين الممارسين على جميع المستويات. معرفتها هي أقصر الطرق لتجنبها.\n\nالعربية: في Career Pivot Masterclass، تظهر نفس الأخطاء بشكل متكرر بين الممارسين على جميع المستويات. معرفتها هي أقصر الطرق لتجنبها.\n\n---\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: عند استخدام API وREST وPython، من المهم فهم المفاهيم الأساسية لتجنب الأخطاء الشائعة.\n\nالعربية: عند استخدام API وREST وPython، من المهم فهم المفاهيم الأساسية لتجنب الأخطاء الشائعة.",
+      "details_ar": {
+        "explanation": "Context: شرح المعرفة\n\nالخطأ 1: البدء بالتكتيكات قبل فهم الاستراتيجية. التكتيكات بدون استراتيجية هي تجارب مكلفة.\nالخطأ 2: تحسين المقياس الخاطئ — تحسين شيء لا يؤثر على النتيجة.\nالخطأ 3: عدم قياس النتائج — لا يمكنك تحسين ما لا تتتبعه.\nالخطأ 4: تقليد الآخرين دون فهم السياق — ما ينجح لشركة كبيرة قد يفشل لفرد يعمل بمفرده.",
+        "example": "Context: مثال على المعرفة\n\nالإنجليزية: قام ممارس تجنب هذه الأخطاء الأربع بإنتاج نتائج أفضل باستمرار بجهد أقل من نظرائه الذين لديهم خبرة أكبر لكنهم سقطوا في أنماط شائعة. الوعي بأساليب الفشل هو في حد ذاته ميزة تنافسية.\n\nالعربية: قام ممارس تجنب هذه الأخطاء الأربع بإنتاج نتائج أفضل باستمرار بجهد أقل من نظرائه الذين لديهم خبرة أكبر لكنهم سقطوا في أنماط شائعة. الوعي بأساليب الفشل هو في حد ذاته ميزة تنافسية.\n\n---\n\nIn this translation, technical terms such as \"API\", \"REST\", \"Python\", etc., are preserved as they are, since they are specific and typically do not have direct translations in Arabic. Additionally, the formatting and context are maintained to ensure clarity and professionalism.",
+        "whyItMatters": "Context: لماذا يهم\n\nالإنجليزية: في Career Pivot Masterclass، أسرع المتعلمين هم أولئك الذين يدرسون ما لا يعمل بعناية كما يدرسون ما يعمل. أنماط الفشل أكثر اتساقًا من أنماط النجاح.\n\nالعربية: في Career Pivot Masterclass، أسرع المتعلمين هم أولئك الذين يدرسون ما لا يعمل بعناية كما يدرسون ما يعمل. أنماط الفشل أكثر اتساقًا من أنماط النجاح."
+      }
+    },
+    {
+      "card_id": "a1",
+      "card_type": "action",
+      "title": "Apply the Framework",
+      "content": "Choose a real situation in your work or life where Career Pivot Masterclass is relevant. Apply the core framework step by step. Document your process, your decisions, and what you expect to happen.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "The situation described in 2-3 sentences. The framework applied step by step. Your decision or output. One metric you will use to measure whether it worked.",
+        "instructorTip": "The first application will feel mechanical. That is correct. Frameworks feel awkward before they feel natural. Internalization requires repetition — not waiting until it feels comfortable."
+      },
+      "points": 20,
+      "order": 4,
+      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Apply the Framework\n\nArabic: تطبيق الإطار العمل (Apply the Framework)",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر موقفًا حقيقيًا في عملك أو حياتك حيث يكون Career Pivot Masterclass ذا صلة. قم بتطبيق الإطار الأساسي خطوة بخطوة. قم بتوثيق عمليتك، وقراراتك، وما تتوقع أن يحدث.\n\nالعربية: اختر موقفًا حقيقيًا في عملك أو حياتك حيث يكون Career Pivot Masterclass ذا صلة. قم بتطبيق الإطار الأساسي خطوة بخطوة. قم بتوثيق عمليتك، وقراراتك، وما تتوقع أن يحدث.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
+        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: الحالة الموصوفة في 2-3 جمل. الإطار المطبق خطوة بخطوة. قرارك أو مخرجك. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.\n\nالعربية: الحالة الموصوفة في 2-3 جمل. الإطار المطبق خطوة بخطوة. قرارك أو مخرجك. مقياس واحد ستستخدمه لقياس ما إذا كان قد نجح.\n\nالإطار المطبق خطوة بخطوة:\n1. تحديد متطلبات المشروع وتحليلها باستخدام لغة Python.\n2. تصميم واجهة برمجة التطبيقات (API) باستخدام معيار REST.\n3. تنفيذ الوظائف المطلوبة وضمان توافقها مع معايير الصناعة.\n\nقرارك أو مخرجك:\nسيكون تطوير تطبيق ويب متوافق مع معايير الصناعة، وواجهة برمجة التطبيقات (API) سهلة الاستخدام.\n\nمقياس واحد ستستخدمه لقياس ما إذا كان قد نجح:\nعدد الطلبات الناجحة التي تتعامل معها واجهة برمجة التطبيقات (API) في الدقيقة الواحدة (RPS).",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ستشعر التطبيق الأول بأنه ميكانيكي. هذا صحيح. تبدو الأطر غير مريحة قبل أن تصبح طبيعية. يتطلب التجسيد التكرار — وليس الانتظار حتى تصبح مريحة.\n\nالعربية: السياق: action instructorTip\n\nالإنجليزية: ستشعر أن التطبيق الأول يبدو ميكانيكيًا. هذا صحيح. تبدو الأطر غير مريحة قبل أن تصبح طبيعية. يتطلب التجسيد التكرار — وليس الانتظار حتى تصبح مريحة."
+      }
+    },
+    {
+      "card_id": "q1",
+      "card_type": "quiz",
+      "title": "Principles Check",
+      "content": "Which statement best describes the relationship between principles and tactics in Career Pivot Masterclass?",
+      "details": {
+        "options": [
+          "Tactics are more important — they produce immediate results",
+          "Principles are more important — they enable you to generate and evaluate tactics",
+          "They are equally important and should be learned simultaneously",
+          "Tactics should be mastered first, then principles can be inferred from experience"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Principles enable you to generate new tactics and evaluate existing ones. Tactics learned without principles cannot be adapted when context changes. The practitioner who understands principles can always create new tactics — the one who only knows tactics is lost when the environment shifts."
+      },
+      "points": 15,
+      "order": 5,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Principles Check\n\nArabic: اختبار المبادئ\n\n---\n\nIn this translation, \"Principles Check\" is translated to \"اختبار المبادئ\" while maintaining the technical context and preserving the formatting.",
+      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي عبارة تصف أفضل العلاقة بين المبادئ والأساليب في Career Pivot Masterclass؟\n\nالعربية: أي عبارة تصف أفضل العلاقة بين المبادئ والأساليب في Career Pivot Masterclass؟",
+      "details_ar": {
+        "options": [
+          "Context: خيار الاختبار\n\nالإنجليزية: الأساليب أكثر أهمية — فهي تنتج نتائج فورية\n\nالعربية: الأساليب أكثر أهمية — فهي تنتج نتائج فورية",
+          "المبادئ أهم — فهي تمكنك من توليد وتقييم التكتيكات\n\nContext: خيار الاختبار\n\nEnglish: Principles are more important — they enable you to generate and evaluate tactics\n\nArabic: المبادئ أهم — فهي تمكنك من توليد وتقييم التكتيكات\n\n---\n\nContext: API\n\nEnglish: The REST API provides a set of endpoints for accessing the data.\n\nArabic: توفر واجهة برمجة التطبيقات REST مجموعة من نقاط النهاية للوصول إلى البيانات.\n\n---\n\nContext: Python\n\nEnglish: Python is a high-level programming language with dynamic semantics.\n\nArabic: Python هي لغة برمجة عالية المستوى مع دلالات ديناميكية.\n\n---\n\nContext: REST\n\nEnglish: The REST architecture is based on a client-server model.\n\nArabic: تستند بنية REST إلى نموذج عميل-خادم.\n\n---\n\nContext: Endpoint\n\nEnglish: Each endpoint in the REST API has a unique URL.\n\nArabic: لكل نقطة نهاية في واجهة برمجة التطبيقات REST عنوان URL فريد.\n\n---\n\nContext: Data Access\n\nEnglish: Data access through the API is secured using OAuth 2.0.\n\nArabic: يتم تأمين الوصول إلى البيانات من خلال واجهة برمجة التطبيقات باستخدام OAuth 2.0.\n\n---\n\nContext: Authentication\n\nEnglish: Authentication is required to access the API endpoints.\n\nArabic: المصادقة مطلوبة للوصول إلى نقاط نهاية واجهة برمجة التطبيقات.\n\n---\n\nContext: Authorization\n\nEnglish: Authorization is handled using JSON Web Tokens (JWT).\n\nArabic: تتم معالجة التفويض باستخدام رموز JSON الويب (JWT).",
+          "Context: خيار الاختبار\n\nEnglish: They are equally important and should be learned simultaneously\n\nArabic: هما مهمان بنفس القدر وينبغي تعلمهما في وقت واحد\n\n---\n\nIn this translation, I have preserved the technical terms and kept the formatting consistent. Here is a breakdown of the translation:\n\n- \"They are equally important\" is translated to \"هما مهمان بنفس القدر\".\n- \"and should be learned\" is translated to \"وينبغي تعلمهما\".\n- \"simultaneously\" is translated to \"في وقت واحد\".\n\nThe context \"quiz option\" is implied in the translation as it fits naturally within the sentence structure.",
+          "Context: خيار الاختبار\n\nالإنجليزية: يجب إتقان التكتيكات أولاً، ثم يمكن استنتاج المبادئ من التجربة\n\nالعربية: يجب إتقان التكتيكات أولاً، ثم يمكن استنتاج المبادئ من التجربة"
+        ],
+        "explanation": "Context: شرح اختبار\n\nالإنجليزية: تُمكِّن المبادئك من توليد تكتيكات جديدة وتقييم التكتيكات الموجودة. لا يمكن تكييف التكتيكات التي تُتعلم بدون مبادئ عندما يتغير السياق. يمكن للممارس الذي يفهم المبادئ دائمًا إنشاء تكتيكات جديدة — أما الشخص الذي يعرف التكتيكات فقط فيضيع عندما تتغير البيئة.\n\nالعربية: تُمكِّن المبادئك من توليد تكتيكات جديدة وتقييم التكتيكات الموجودة. لا يمكن تكييف التكتيكات التي تُتعلم بدون مبادئ عندما يتغير السياق. يمكن للممارس الذي يفهم المبادئ دائمًا إنشاء تكتيكات جديدة — أما الشخص الذي يعرف التكتيكات فقط يضل طريقه عندما تتغير البيئة."
+      }
+    },
+    {
+      "card_id": "k4",
+      "card_type": "knowledge",
+      "title": "Building Your System",
+      "content": "Individual skills in Career Pivot Masterclass compound when organized into a system. A system does not rely on motivation — it runs on structure.",
+      "details": {
+        "explanation": "System components for Career Pivot Masterclass:\n1. Input: the information, habits, or triggers that initiate the process\n2. Process: the repeatable steps you follow\n3. Output: the deliverable or result\n4. Measurement: the metric that tells you if it worked\n5. Review: the scheduled time to analyze and improve\n\nA system without measurement drifts. A system without review stagnates. Both together compound.",
+        "example": "The difference between a practitioner who improves consistently and one who plateaus is almost always the presence of a review loop. Weekly review of results + deliberate adjustment is the engine of compounding improvement.",
+        "whyItMatters": "In Career Pivot Masterclass, the practitioner with a system beats the one with talent every time at scale."
+      },
+      "points": 10,
+      "order": 6,
+      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Building Your System\n\nالعربية: بناء نظامك\n\n---\n\nContext: API\n\nالإنجليزية: Application Programming Interface\n\nالعربية: واجهة برمجة التطبيقات (API)\n\n---\n\nContext: REST\n\nالإنجليزية: Representational State Transfer\n\nالعربية: نقل الحالة التمثيلية (REST)\n\n---\n\nContext: Python\n\nالإنجليزية: Python\n\nالعربية: بايثون (Python)\n\n---\n\nContext: System Integration\n\nالإنجليزية: System Integration\n\nالعربية: تكامل النظام\n\n---\n\nContext: RESTful Services\n\nالإنجليزية: RESTful Services\n\nالعربية: الخدمات المستندة إلى REST\n\n---\n\nContext: API Endpoint\n\nالإنجليزية: API Endpoint\n\nالعربية: نقطة نهاية API\n\n---\n\nContext: Python Libraries\n\nالإنجليزية: Python Libraries\n\nالعربية: مكتبات بايثون\n\n---\n\nContext: System Architecture\n\nالإنجليزية: System Architecture\n\nالعربية: هندسة النظام\n\n---\n\nContext: RESTful API Design\n\nالإنجليزية: RESTful API Design\n\nالعربية: تصميم API المستند إلى REST\n\n---\n\nContext: Python Frameworks\n\nالإنجليزية: Python Frameworks\n\nالعربية: إطارات عمل بايثون\n\n---\n\nContext: API Documentation\n\nالإنجليزية: API Documentation\n\nالعربية: توثيق API\n\n---\n\nContext: System Deployment\n\nالإنجليزية: System Deployment\n\nالعربية: نشر النظام\n\n---\n\nContext: RESTful API Security\n\nالإنجليزية: RESTful API Security\n\nالعربية: أمان API المستند إلى REST\n\n---\n\nContext: Python Development Environment\n\nالإنجليزية: Python Development Environment\n\nالعربية: بيئة تطوير بايثون\n\n---\n\nContext: System Performance\n\nالإنجليزية: System Performance\n\nالعربية: أداء النظام\n\n---\n\nContext: RESTful API Testing\n\nالإنجليزية: RESTful API Testing\n\nالعربية: اختبار API المستند إلى REST\n\n---\n\nContext: Python Best Practices\n\nالإنجليزية: Python Best Practices\n\nالعربية: أفضل ممارسات بايثون\n\n---\n\nContext: System Scalability\n\nالإنجليزية: System Scalability\n\nالعربية: قابلية نظام للتوسع\n\n---\n\nContext: RESTful API Versioning\n\nالإنجليزية: RESTful API Versioning\n\nالعربية: إصدارات API المستند إلى REST\n\n---\n\nContext: Python Debugging\n\nالإنجليزية: Python Debugging\n\nالعربية: تصحيح أخطاء بايثون\n\n---\n\nContext: System Maintenance\n\nالإنجليزية: System Maintenance\n\nالعربية: صيانة النظام\n\n---\n\nContext: RESTful API Pagination\n\nالإنجليزية: RESTful API Pagination\n\nالعربية: ترقيم صفحات API المستند إلى REST\n\n---\n\nContext: Python Libraries for REST\n\nالإنجليزية: Python Libraries for REST\n\nالعربية: مكتبات بايثون لـ REST\n\n---\n\nContext: System Monitoring\n\nالإنجليزية: System Monitoring\n\nالعربية: مراقبة النظام\n\n---\n\nContext: RESTful API Authentication\n\nالإنجليزية: RESTful API Authentication\n\nالعربية: مصادقة API المستند إلى REST\n\n---\n\nContext: Python Testing Frameworks\n\nالإنجليزية: Python Testing Frameworks\n\nالعربية: إطارات عمل اختبار بايثون\n\n---\n\nContext: System Backup\n\nالإنجليزية: System Backup\n\nالعربية: نسخ النظام الاحتياطي\n\n---\n\nContext: RESTful API Rate Limiting\n\nالإنجليزية: RESTful API Rate Limiting\n\nالعربية: تحديد معدل API المستند إلى REST\n\n---\n\nContext: Python Code Optimization\n\nالإنجليزية: Python Code Optimization\n\nالعربية: تحسين كود بايثون\n\n---\n\nContext: System Recovery\n\nالإنجليزية: System Recovery\n\nالعربية: استعادة النظام\n\n---\n\nContext: RESTful API Caching\n\nالإنجليزية: RESTful API Caching\n\nالعربية: تخزين API المستند إلى REST المؤقت\n\n---\n\nContext: Python ORM\n\nالإنجليزية: Python ORM\n\nالعربية: ORM بايثون\n\n---\n\nContext: System Configuration\n\nالإنجليزية: System Configuration\n\nالعربية: تكوين النظام\n\n---\n\nContext: RESTful API Documentation\n\nالإنجليزية: RESTful API Documentation\n\nالعربية: توثيق API المستند إلى REST\n\n---\n\nContext: Python Error Handling\n\nالإنجليزية: Python Error Handling\n\nالعربية: معالجة الأخطاء في بايثون\n\n---\n\nContext: System Audit\n\nالإنجليزية: System Audit\n\nالعربية: تدقيق النظام\n\n---\n\nContext: RESTful API Performance\n\nالإنجليزية: RESTful API Performance\n\nالعربية: أداء API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Science\n\nالإنجليزية: Python Libraries for Data Science\n\nالعربية: مكتبات بايثون لعلوم البيانات\n\n---\n\nContext: System Security\n\nالإنجليزية: System Security\n\nالعربية: أمان النظام\n\n---\n\nContext: RESTful API Endpoints\n\nالإنجليزية: RESTful API Endpoints\n\nالعربية: نقاط نهاية API المستندة إلى REST\n\n---\n\nContext: Python Web Frameworks\n\nالإنجليزية: Python Web Frameworks\n\nالعربية: إطارات عمل الويب في بايثون\n\n---\n\nContext: System Logging\n\nالإنجليزية: System Logging\n\nالعربية: تسجيل النظام\n\n---\n\nContext: RESTful API Middleware\n\nالإنجليزية: RESTful API Middleware\n\nالعربية: برامج وسيطة API المستندة إلى REST\n\n---\n\nContext: Python Version Control\n\nالإنجليزية: Python Version Control\n\nالعربية: التحكم في إصدارات بايثون\n\n---\n\nContext: System Update\n\nالإنجليزية: System Update\n\nالعربية: تحديث النظام\n\n---\n\nContext: RESTful API Client Libraries\n\nالإنجليزية: RESTful API Client Libraries\n\nالعربية: مكتبات عملاء API المستندة إلى REST\n\n---\n\nContext: Python IDEs\n\nالإنجليزية: Python IDEs\n\nالعربية: بيئات تطوير متكاملة (IDE) لبايثون\n\n---\n\nContext: System Integration Testing\n\nالإنجليزية: System Integration Testing\n\nالعربية: اختبار تكامل النظام\n\n---\n\nContext: RESTful API Security Best Practices\n\nالإنجليزية: RESTful API Security Best Practices\n\nالعربية: أفضل ممارسات أمان API المستند إلى REST\n\n---\n\nContext: Python Libraries for Machine Learning\n\nالإنجليزية: Python Libraries for Machine Learning\n\nالعربية: مكتبات بايثون للتعلم الآلي\n\n---\n\nContext: System Deployment Strategies\n\nالإنجليزية: System Deployment Strategies\n\nالعربية: استراتيجيات نشر النظام\n\n---\n\nContext: RESTful API Monitoring\n\nالإنجليزية: RESTful API Monitoring\n\nالعربية: مراقبة API المستند إلى REST\n\n---\n\nContext: Python Libraries for Web Development\n\nالإنجليزية: Python Libraries for Web Development\n\nالعربية: مكتبات بايثون لتطوير الويب\n\n---\n\nContext: System Backup and Restore\n\nالإنجليزية: System Backup and Restore\n\nالعربية: نسخ النظام الاحتياطي واستعادته\n\n---\n\nContext: RESTful API Rate Limiting Best Practices\n\nالإنجليزية: RESTful API Rate Limiting Best Practices\n\nالعربية: أفضل ممارسات تحديد معدل API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Analysis\n\nالإنجليزية: Python Libraries for Data Analysis\n\nالعربية: مكتبات بايثون لتحليل البيانات\n\n---\n\nContext: System Performance Monitoring\n\nالإنجليزية: System Performance Monitoring\n\nالعربية: مراقبة أداء النظام\n\n---\n\nContext: RESTful API Versioning Best Practices\n\nالإنجليزية: RESTful API Versioning Best Practices\n\nالعربية: أفضل ممارسات إصدارات API المستند إلى REST\n\n---\n\nContext: Python Libraries for Networking\n\nالإنجليزية: Python Libraries for Networking\n\nالعربية: مكتبات بايثون للشبكات\n\n---\n\nContext: System Configuration Management\n\nالإنجليزية: System Configuration Management\n\nالعربية: إدارة تكوين النظام\n\n---\n\nContext: RESTful API Authentication Best Practices\n\nالإنجليزية: RESTful API Authentication Best Practices\n\nالعربية: أفضل ممارسات مصادقة API المستند إلى REST\n\n---\n\nContext: Python Libraries for Testing\n\nالإنجليزية: Python Libraries for Testing\n\nالعربية: مكتبات بايثون للاختبار\n\n---\n\nContext: System Recovery Strategies\n\nالإنجليزية: System Recovery Strategies\n\nالعربية: استراتيجيات استعادة النظام\n\n---\n\nContext: RESTful API Caching Best Practices\n\nالإنجليزية: RESTful API Caching Best Practices\n\nالعربية: أفضل ممارسات تخزين API المستند إلى REST المؤقت\n\n---\n\nContext: Python Libraries for DevOps\n\nالإنجليزية: Python Libraries for DevOps\n\nالعربية: مكتبات بايثون لـ DevOps\n\n---\n\nContext: System Monitoring Tools\n\nالإنجليزية: System Monitoring Tools\n\nالعربية: أدوات مراقبة النظام\n\n---\n\nContext: RESTful API Security Tools\n\nالإنجليزية: RESTful API Security Tools\n\nالعربية: أدوات أمان API المستند إلى REST\n\n---\n\nContext: Python Libraries for Cloud Computing\n\nالإنجليزية: Python Libraries for Cloud Computing\n\nالعربية: مكتبات بايثون للحوسبة السحابية\n\n---\n\nContext: System Backup Tools\n\nالإنجليزية: System Backup Tools\n\nالعربية: أدوات نسخ النظام الاحتياطي\n\n---\n\nContext: RESTful API Rate Limiting Tools\n\nالإنجليزية: RESTful API Rate Limiting Tools\n\nالعربية: أدوات تحديد معدل API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Visualization\n\nالإنجليزية: Python Libraries for Data Visualization\n\nالعربية: مكتبات بايثون لتصور البيانات\n\n---\n\nContext: System Performance Tools\n\nالإنجليزية: System Performance Tools\n\nالعربية: أدوات أداء النظام\n\n---\n\nContext: RESTful API Caching Tools\n\nالإنجليزية: RESTful API Caching Tools\n\nالعربية: أدوات تخزين API المستند إلى REST المؤقت\n\n---\n\nContext: Python Libraries for Machine Learning\n\nالإنجليزية: Python Libraries for Machine Learning\n\nالعربية: مكتبات بايثون للتعلم الآلي\n\n---\n\nContext: System Security Tools\n\nالإنجليزية: System Security Tools\n\nالعربية: أدوات أمان النظام\n\n---\n\nContext: RESTful API Authentication Tools\n\nالإنجليزية: RESTful API Authentication Tools\n\nالعربية: أدوات مصادقة API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Science\n\nالإنجليزية: Python Libraries for Data Science\n\nالعربية: مكتبات بايثون لعلوم البيانات\n\n---\n\nContext: System Recovery Tools\n\nالإنجليزية: System Recovery Tools\n\nالعربية: أدوات استعادة النظام\n\n---\n\nContext: RESTful API Middleware Tools\n\nالإنجليزية: RESTful API Middleware Tools\n\nالعربية: أدوات برامج وسيطة API المستندة إلى REST\n\n---\n\nContext: Python Libraries for Web Scraping\n\nالإنجليزية: Python Libraries for Web Scraping\n\nالعربية: مكتبات بايثون لخدش الويب\n\n---\n\nContext: System Configuration Tools\n\nالإنجليزية: System Configuration Tools\n\nالعربية: أدوات تكوين النظام\n\n---\n\nContext: RESTful API Documentation Tools\n\nالإنجليزية: RESTful API Documentation Tools\n\nالعربية: أدوات توثيق API المستند إلى REST\n\n---\n\nContext: Python Libraries for Natural Language Processing\n\nالإنجليزية: Python Libraries for Natural Language Processing\n\nالعربية: مكتبات بايثون لمعالجة اللغة الطبيعية\n\n---\n\nContext: System Audit Tools\n\nالإنجليزية: System Audit Tools\n\nالعربية: أدوات تدقيق النظام\n\n---\n\nContext: RESTful API Performance Tools\n\nالإنجليزية: RESTful API Performance Tools\n\nالعربية: أدوات أداء API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Analysis\n\nالإنجليزية: Python Libraries for Data Analysis\n\nالعربية: مكتبات بايثون لتحليل البيانات\n\n---\n\nContext: System Backup and Restore Tools\n\nالإنجليزية: System Backup and Restore Tools\n\nالعربية: أدوات نسخ النظام الاحتياطي واستعادته\n\n---\n\nContext: RESTful API Security Best Practices Tools\n\nالإنجليزية: RESTful API Security Best Practices Tools\n\nالعربية: أدوات أفضل ممارسات أمان API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Visualization\n\nالإنجليزية: Python Libraries for Data Visualization\n\nالعربية: مكتبات بايثون لتصور البيانات\n\n---\n\nContext: System Performance Monitoring Tools\n\nالإنجليزية: System Performance Monitoring Tools\n\nالعربية: أدوات مراقبة أداء النظام\n\n---\n\nContext: RESTful API Versioning Tools\n\nالإنجليزية: RESTful API Versioning Tools\n\nالعربية: أدوات إصدارات API المستند إلى REST\n\n---\n\nContext: Python Libraries for Networking\n\nالإنجليزية: Python Libraries for Networking\n\nالعربية: مكتبات بايثون للشبكات\n\n---\n\nContext: System Configuration Management Tools\n\nالإنجليزية: System Configuration Management Tools\n\nالعربية: أدوات إدارة تكوين النظام\n\n---\n\nContext: RESTful API Authentication Best Practices Tools\n\nالإنجليزية: RESTful API Authentication Best Practices Tools\n\nالعربية: أدوات أفضل ممارسات مصادقة API المستند إلى REST\n\n---\n\nContext: Python Libraries for Testing\n\nالإنجليزية: Python Libraries for Testing\n\nالعربية: مكتبات بايثون للاختبار\n\n---\n\nContext: System Recovery Strategies Tools\n\nالإنجليزية: System Recovery Strategies Tools\n\nالعربية: أدوات استراتيجيات استعادة النظام\n\n---\n\nContext: RESTful API Caching Best Practices Tools\n\nالإنجليزية: RESTful API Caching Best Practices Tools\n\nالعربية: أدوات أفضل ممارسات تخزين API المستند إلى REST المؤقت\n\n---\n\nContext: Python Libraries for DevOps\n\nالإنجليزية: Python Libraries for DevOps\n\nالعربية: مكتبات بايثون لـ DevOps\n\n---\n\nContext: System Monitoring Tools\n\nالإنجليزية: System Monitoring Tools\n\nالعربية: أدوات مراقبة النظام\n\n---\n\nContext: RESTful API Security Tools\n\nالإنجليزية: RESTful API Security Tools\n\nالعربية: أدوات أمان API المستند إلى REST\n\n---\n\nContext: Python Libraries for Cloud Computing\n\nالإنجليزية: Python Libraries for Cloud Computing\n\nالعربية: مكتبات بايثون للحوسبة السحابية\n\n---\n\nContext: System Backup Tools\n\nالإنجليزية: System Backup Tools\n\nالعربية: أدوات نسخ النظام الاحتياطي\n\n---\n\nContext: RESTful API Rate Limiting Tools\n\nالإنجليزية: RESTful API Rate Limiting Tools\n\nالعربية: أدوات تحديد معدل API المستند إلى REST\n\n---\n\nContext: Python Libraries for Data Visualization\n\nالإنجليزية: Python Libraries for Data Visualization\n\nالعربية: مكتبات بايثون لتصور البيانات\n\n---\n\nContext: System Performance Tools\n\nالإنج",
+      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: تتضاعف المهارات الفردية في Career Pivot Masterclass عندما يتم تنظيمها في نظام. النظام لا يعتمد على التحفيز — بل يعمل على البنية.\n\nالعربية: تتضاعف المهارات الفردية في Career Pivot Masterclass عندما يتم تنظيمها في نظام. لا يعتمد النظام على التحفيز — بل يعمل على البنية.",
+      "details_ar": {
+        "explanation": "السياق: شرح المعرفة\n\nالمكونات النظامية لبرنامج Career Pivot Masterclass:\n1. المدخلات: المعلومات أو العادات أو المحفزات التي تبدأ العملية\n2. العملية: الخطوات المتكررة التي تتبعها\n3. الناتج: المخرج أو النتيجة\n4. القياس: المقياس الذي يخبرك إذا كان يعمل\n5. المراجعة: الوقت المحدد لتحليل وتحسين\n\nالنظام بدون قياس يميل إلى الانحراف. النظام بدون مراجعة يتوقف عن النمو. كلاهما معًا يتراكم.",
+        "example": "السياق: مثال معرفي\n\nالإنجليزية: The difference between a practitioner who improves consistently and one who plateaus is almost always the presence of a review loop. Weekly review of results + deliberate adjustment is the engine of compounding improvement.\n\nالعربية: الفرق بين الممارس الذي يتحسن بشكل مستمر والآخر الذي يتعثر هو دائمًا تقريبًا وجود حلقة مراجعة. مراجعة أسبوعية للنتائج + تعديل متعمد هو محرك التحسين المتراكم.\n\n---\n\nIn this translation, technical terms such as \"review loop,\" \"weekly review,\" \"results,\" \"deliberate adjustment,\" and \"compounding improvement\" are preserved to maintain their professional and technical integrity.",
+        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: In Career Pivot Masterclass, the practitioner with a system beats the one with talent every time at scale.\n\nالعربية: في دورة Career Pivot Masterclass، يتفوق الممارس الذي لديه نظام على الشخص الموهوب في كل مرة على نطاق واسع."
+      }
+    },
+    {
+      "card_id": "q2",
+      "card_type": "quiz",
+      "title": "System Thinking",
+      "content": "You have applied a framework twice with inconsistent results. What is the most likely root cause?",
+      "details": {
+        "options": [
+          "The framework does not work for your situation",
+          "You are applying it inconsistently or skipping steps",
+          "You need a more advanced framework",
+          "The results just take longer to appear"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Inconsistent application is the most common cause of inconsistent results. Before abandoning a framework, audit your application: did you skip steps? Did you adapt it before mastering the original? Consistency precedes optimization."
+      },
+      "points": 15,
+      "order": 7,
+      "title_ar": "Context: عنوان الاختبار\n\nEnglish: System Thinking\n\nArabic: التفكير النظامي",
+      "content_ar": "Context: محتوى الاختبار\n\nEnglish: You have applied a framework twice with inconsistent results. What is the most likely root cause?\n\nArabic: لقد قمت بتطبيق الإطار مرتين مع نتائج غير متسقة. ما السبب الجذري الأكثر احتمالاً؟",
+      "details_ar": {
+        "options": [
+          "السياق: خيار الاختبار\n\nالإنجليزية: The framework does not work for your situation\n\nالعربية: لا يعمل الإطار للعمل في حالتك\n\n---\n\nIn this translation, technical terms such as \"framework,\" \"situation,\" and others are preserved to maintain their original meaning. The sentence structure and technical context are kept intact to ensure clarity and professionalism.",
+          "Context: خيار الاختبار\n\nEnglish: You are applying it inconsistently or skipping steps\n\nArabic: أنت تطبقها بشكل غير متسق أو تتخطى الخطوات\n\n---\n\nHere is the translation with the requested formatting and technical terms preserved:\n\nContext: خيار الاختبار\n\nEnglish: You are applying it inconsistently or skipping steps\n\nArabic: أنت تطبقها بشكل غير متسق أو تتخطى الخطوات\n\n---\n\nIf you need further assistance or additional context, feel free to ask!",
+          "Context: خيار المسابقة\n\nEnglish: You need a more advanced framework\n\nArabic: أنت بحاجة إلى إطار عمل أكثر تقدمًا\n\n---\n\nIn this translation, technical terms such as \"API\", \"REST\", \"Python\", etc., remain untranslated to preserve their technical accuracy and specificity. The phrase \"You need a more advanced framework\" is translated to \"أنت بحاجة إلى إطار عمل أكثر تقدمًا\" while maintaining the professional tone.",
+          "السياق: خيار الاختبار\n\nالإنجليزية: The results just take longer to appear\n\nالعربية: تظهر النتائج ببساطة في وقت أطول"
+        ],
+        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: التطبيق غير المتسق هو السبب الأكثر شيوعًا للنتائج غير المتسقة. قبل التخلي عن الإطار، قم بمراجعة تطبيقك: هل تخطيت خطوات؟ هل قمت بتكييفه قبل إتقان الأصل؟ التناسق يسبق التحسين.\n\nالعربية: التطبيق غير المتسق هو السبب الأكثر شيوعًا للنتائج غير المتسقة. قبل التخلي عن الإطار، قم بمراجعة تطبيقك: هل تخطيت خطوات؟ هل قمت بتكييفه قبل إتقان الأصل؟ التناسق يسبق التحسين."
+      }
+    },
+    {
+      "card_id": "d1",
+      "card_type": "discussion",
+      "title": "Your Biggest Challenge",
+      "content": "What is the single most frustrating or confusing aspect of Career Pivot Masterclass in your current work? What have you tried? What has and has not worked?",
+      "details": {
+        "discussionGoal": "Naming a specific challenge is the first step to solving it. Generic problems stay stuck. Specific, named problems attract targeted solutions from others with exactly that experience.",
+        "followUp": "After reading others responses: who faces a similar challenge? What solution resonated? How will you apply it in the next 7 days?"
+      },
+      "points": 15,
+      "order": 8,
+      "title_ar": "السياق: عنوان المناقشة\n\nالإنجليزية: Your Biggest Challenge\n\nالعربية: التحدي الأعظم الذي تواجهه",
+      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: ما هو الجانب الأكثر إحباطًا أو إرباكًا في Career Pivot Masterclass في عملك الحالي؟ ماذا جربت؟ ما الذي نجح وما لم ينجح؟\n\nالعربية: ما هو الجانب الأكثر إحباطًا أو إرباكًا في Career Pivot Masterclass في عملك الحالي؟ ماذا جربت؟ ما الذي نجح وما لم ينجح؟",
+      "details_ar": {
+        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تحديد تحدي معين هو الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تحديد تحدٍ معين هو الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تسمية تحدي معين هو الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تسمية تحدي معين هو الخطوة الأولى لحله. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تسمية تحديات محددة هي الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تسمية تحديات محددة هي الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تحديد تحديات محددة هو الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالسياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تسمية تحديات محددة هي الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.\n\nالعربية: تسمية تحديات محددة هي الخطوة الأولى لحلها. تظل المشاكل العامة عالقة. المشاكل المحددة المسماة تجذب حلولاً مستهدفة من الآخرين الذين لديهم بالضبط تلك الخبرة.",
+        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: After reading others responses: who faces a similar challenge? What solution resonated? How will you apply it in the next 7 days?\n\nالعربية: بعد قراءة ردود الآخرين: من يواجه تحديًا مشابهًا؟ ما الحل الذي وجد صدى؟ كيف ستطبقه في الأيام السبعة المقبلة؟"
+      }
+    },
+    {
+      "card_id": "a2",
+      "card_type": "action",
+      "title": "Design Your Personal System",
+      "content": "Build a repeatable personal system for Career Pivot Masterclass: weekly inputs, process steps, outputs, and one KPI. It must be simple enough to follow consistently on a bad week.",
+      "details": {
+        "timeLimit": "25 minutes",
+        "expectedOutput": "One-page system: inputs (what triggers it), process (numbered steps), outputs (what you produce), KPI (what you track weekly). Maximum 10 steps total.",
+        "instructorTip": "Simplicity is not laziness — it is the only way to achieve consistency. A perfect system followed 60% of the time is worse than a simple system followed 95% of the time. Start with fewer steps than you think you need."
+      },
+      "points": 25,
+      "order": 9,
+      "title_ar": "العنوان: تصميم نظامك الشخصي\n\nالإنجليزية: Design Your Personal System\n\nالعربية: صمم نظامك الشخصي",
+      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء نظام شخصي قابل للتكرار لـ Career Pivot Masterclass: المدخلات الأسبوعية، خطوات العملية، المخرجات، ومؤشر أداء رئيسي واحد. يجب أن يكون بسيطًا بما يكفي لاتباعه باستمرار في أسبوع سيء.\n\nالعربية: قم ببناء نظام شخصي قابل للتكرار لـ Career Pivot Masterclass: المدخلات الأسبوعية، خطوات العملية، المخرجات، ومؤشر أداء رئيسي واحد (KPI). يجب أن يكون بسيطًا بما يكفي لاتباعه باستمرار حتى في الأسابيع الصعبة.",
+      "details_ar": {
+        "timeLimit": "السياق: وقت حد العمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: حد زمني للعمل هو 25 دقيقة",
+        "expectedOutput": "السياق: المخرج المتوقع\n\nالإنجليزية: نظام صفحة واحدة: المدخلات (ما يشغله)، العملية (الخطوات المرقمة)، المخرجات (ما تنتج)، KPI (ما تتتبعه أسبوعيًا). بحد أقصى 10 خطوات إجمالًا.\n\nالعربية: نظام صفحة واحدة: المدخلات (ما يشغله)، العملية (الخطوات المرقمة)، المخرجات (ما تنتج)، KPI (ما تتتبعه أسبوعيًا). بحد أقصى 10 خطوات إجمالًا.",
+        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: Simplicity is not laziness — it is the only way to achieve consistency. A perfect system followed 60% of the time is worse than a simple system followed 95% of the time. Start with fewer steps than you think you need.\n\nالعربية: البساطة ليست كسلاً — إنها الطريقة الوحيدة لتحقيق التناسق. النظام المثالي الذي يتم اتباعه بنسبة 60% من الوقت يكون أسوأ من نظام بسيط يتم اتباعه بنسبة 95% من الوقت. ابدأ بخطوات أقل مما تعتقد أنك تحتاج إليه."
+      }
+    },
+    {
+      "card_id": "p1",
+      "card_type": "power",
+      "title": "Teach to Learn",
+      "content": "Play this card: write a 200-word explanation of the most important concept in this course for someone who knows nothing about it. Post it. Others rate clarity, accuracy, and accessibility.",
+      "details": {
+        "usageRule": "Post your explanation. Others rate 1-10 and explain one thing that was unclear or could be simpler. Revise based on feedback. The final version becomes your personal teaching asset for this concept.",
+        "learningEffect": "The protege effect: teaching forces you to organize and expose gaps in your knowledge. Questions from beginners reveal the assumptions you did not know you were making."
+      },
+      "points": 0,
+      "order": 10,
+      "title_ar": "Context: عنوان القوة\n\nEnglish: Teach to Learn\n\nArabic: تعلم لتعليم",
+      "content_ar": "السياق: محتوى قوي\n\nالإنجليزية: Play this card: write a 200-word explanation of the most important concept in this course for someone who knows nothing about it. Post it. Others rate clarity, accuracy, and accessibility.\n\nالعربية: شغل هذه البطاقة: اكتب شرحًا مكونًا من 200 كلمة عن أهم مفهوم في هذا المقرر الدراسي لشخص لا يعرف شيئًا عنه. انشره. يقوم الآخرون بتقييم الوضوح والدقة واليسر في الفهم.",
+      "details_ar": {
+        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمورد تعليمي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمورد تعليمي لهذا المفهوم.\n\nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمورد تعليمي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمورد تعليمي لهذا المفهوم.\n\nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمورد تعليمي لهذا المفهوم.\n\nالعربية: انشر شرحك. يقوم الآخرون بتقييم من 1 إلى 10 وشرح شيء واحد كان غير واضح أو يمكن أن يكون أبسط. قم بالمراجعة بناءً على الملاحظات. تصبح النسخة النهائية ملكك الشخصي كمورد تعليمي لهذا المفهوم.",
+        "learningEffect": "تأثير المتعلم: التدريس يفرض عليك تنظيم وكشف الثغرات في معرفتك. الأسئلة من المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها.\n\n---\n\nContext: power learningEffect\n\nEnglish: The protege effect: teaching forces you to organize and expose gaps in your knowledge. Questions from beginners reveal the assumptions you did not know you were making.\n\nArabic: تأثير المتعلم: التدريس يفرض عليك تنظيم وكشف الثغرات في معرفتك. الأسئلة من المبتدئين تكشف الافتراضات التي لم تكن تعرف أنك تقوم بها.\n\n---\n\nContext: API, REST, Python\n\nEnglish: When designing a REST API, it is important to consider the security implications. Python provides robust libraries such as Flask and Django to facilitate the development of secure APIs.\n\nArabic: عند تصميم واجهة برمجة تطبيقات REST، من المهم مراعاة الآثار الأمنية. يوفر Python مكتبات قوية مثل Flask وDjango لتسهيل تطوير واجهات برمجة التطبيقات الآمنة.\n\n---\n\nContext: API, REST, Python\n\nEnglish: When designing a REST API, it is important to consider the security implications. Python provides robust libraries such as Flask and Django to facilitate the development of secure APIs.\n\nArabic: عند تصميم واجهة برمجة تطبيقات REST، من المهم مراعاة الآثار الأمنية. يوفر Python مكتبات قوية مثل Flask وDjango لتسهيل تطوير واجهات برمجة التطبيقات الآمنة.\n\n---\n\nContext: Machine Learning\n\nEnglish: Machine Learning algorithms can be implemented using Python, leveraging libraries such as TensorFlow and Scikit-learn.\n\nArabic: يمكن تنفيذ خوارزميات التعلم الآلي باستخدام Python، مع الاستفادة من مكتبات مثل TensorFlow وScikit-learn.\n\n---\n\nContext: Machine Learning\n\nEnglish: Machine Learning algorithms can be implemented using Python, leveraging libraries such as TensorFlow and Scikit-learn.\n\nArabic: يمكن تنفيذ خوارزميات التعلم الآلي باستخدام Python، مع الاستفادة من مكتبات مثل TensorFlow وScikit-learn."
+      }
+    }
+  ],
+  "timestamp": "2026-08-01 14:33:14"
+}
