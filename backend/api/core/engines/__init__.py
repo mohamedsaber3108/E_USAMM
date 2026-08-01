@@ -17,6 +17,7 @@ Engines:
 - CertificateEngine: Unified certificate generation, verification, and revocation
 - AICoachEngine: Intelligent learning assistance with event-driven triggers
 - OnboardingEngine: Standardized user onboarding with progress tracking
+- CareerEngine: Career path recommendations and intelligent job matching
 """
 
 from .event_bus import EventBus, event_handler

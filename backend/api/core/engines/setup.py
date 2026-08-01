@@ -33,6 +33,7 @@ def initialize_engines():
     from .certificates import certificate_engine
     from .ai_coach import ai_coach_engine
     from .onboarding import onboarding_engine
+    from .career import career_engine
 
     # Setup each engine (registers handlers)
     localization_engine.setup()
@@ -44,6 +45,7 @@ def initialize_engines():
     certificate_engine.setup()
     ai_coach_engine.setup()
     onboarding_engine.setup()
+    career_engine.setup()
 
     from .registry import EngineRegistry
     engines = EngineRegistry.all()
