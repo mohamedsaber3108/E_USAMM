@@ -383,12 +383,56 @@ export function TourEngine() {
   const { isActive, currentStep, steps, currentStepData, nextStep, prevStep, skipTour, endTour, goToStep } = useTour();
   const isRTL = i18n.language === 'ar';
   const dialogRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
 
   // Focus trap: keep focus within the tour dialog
   useEffect(() => {
     if (!isActive || !dialogRef.current) return;
     dialogRef.current.focus();
   }, [isActive, currentStep]);
+
+  // Touch gesture handlers for mobile swipe
+  const handleTouchStart = useCallback((e: TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback((e: TouchEvent) => {
+    touchEndX.current = e.changedTouches[0].clientX;
+    const swipeDistance = touchEndX.current - touchStartX.current;
+    const minSwipeDistance = 50;
+
+    if (Math.abs(swipeDistance) > minSwipeDistance) {
+      if (swipeDistance > 0) {
+        // Swipe right
+        if (isRTL) {
+          nextStep();
+        } else {
+          prevStep();
+        }
+      } else {
+        // Swipe left
+        if (isRTL) {
+          prevStep();
+        } else {
+          nextStep();
+        }
+      }
+    }
+  }, [isRTL, nextStep, prevStep]);
+
+  // Add touch event listeners
+  useEffect(() => {
+    if (!isActive) return;
+
+    document.addEventListener('touchstart', handleTouchStart);
+    document.addEventListener('touchend', handleTouchEnd);
+
+    return () => {
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [isActive, handleTouchStart, handleTouchEnd]);
 
   // Prevent body scroll when tour is active
   useEffect(() => {

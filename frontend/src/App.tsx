@@ -17,10 +17,10 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
-import { TourEngine } from "@/components/TourEngine";
 import client from "@/api/client";
 
-// Lazy load pages for better performance
+// Lazy load pages and heavy components for better performance
+const TourEngine = lazy(() => import("@/components/TourEngine").then(m => ({ default: m.TourEngine })));
 const Landing = lazy(() => import("./pages/Landing"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Categories = lazy(() => import("./pages/Categories"));
@@ -219,8 +219,10 @@ function AppContent() {
       {/* Masar — Unified Learning Companion */}
       <MasarCompanion />
 
-      {/* Interactive Tour System */}
-      <TourEngine />
+      {/* Interactive Tour System - Lazy loaded */}
+      <Suspense fallback={null}>
+        <TourEngine />
+      </Suspense>
 
       {/* PWA Install Prompt */}
       <PWAPrompt />

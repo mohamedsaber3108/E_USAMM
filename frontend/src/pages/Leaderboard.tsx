@@ -353,9 +353,9 @@ export default function Leaderboard() {
       )}
 
       {/* Leaderboard List */}
-      <div className="space-y-3">
+      <div className="leaderboard-table space-y-3" data-tour="leaderboard">
         {displayedUsers.map(entry => (
-          <LeaderboardRow 
+          <LeaderboardRow
             key={entry.user.id}
             entry={entry}
             isCurrentUser={user?.id === entry.user.id}

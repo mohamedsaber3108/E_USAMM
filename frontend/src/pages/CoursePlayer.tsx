@@ -444,6 +444,7 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
 
   return (
     <div
+      data-tour="card"
       onClick={onClick}
       className="cursor-pointer group"
       style={{ perspective: '1000px' }}
@@ -457,6 +458,7 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
       >
         {/* Back face (unrevealed) */}
         <div
+          data-tour="reveal-button"
           className="absolute inset-0 rounded-xl bg-gradient-to-b from-teal-700 to-teal-900 flex items-center justify-center border-2 border-teal-600 shadow-md group-hover:shadow-lg transition-shadow"
           style={{ backfaceVisibility: 'hidden' }}
         >
