@@ -8,8 +8,8 @@ export default function QuickActions() {
   const actions = [
     { label: t('quickActions.browseCourses'), icon: '📚', to: '/courses' },
     { label: t('quickActions.askMasar'), icon: '🤖', to: '/ai-coach' },
-    { label: t('quickActions.careerPaths'), icon: '🎯', to: '/career-paths' },
-    { label: t('quickActions.retakeQuiz'), icon: '🔄', to: '/onboarding' },
+    { label: t('quickActions.careerPaths'), icon: '🎯', to: '/careers' },
+    { label: t('quickActions.retakeQuiz'), icon: '🔄', to: '/ai-coach' },
   ];
 
   return (

@@ -9,18 +9,22 @@ export default function MasarSuggestions() {
   const { isAuthenticated } = useAuth();
   const isArabic = i18n.language === 'ar';
 
-  const { data: suggestions, isLoading } = useQuery({
+  const { data: suggestions, isLoading, error } = useQuery({
     queryKey: ['masar-suggestions'],
     queryFn: () => aiCoachApi.getSuggestions(),
     enabled: isAuthenticated,
+    retry: 1,
   });
 
   const items: CourseSuggestion[] = suggestions?.data || [];
 
+  // Don't render anything if not authenticated or if there's an error
+  if (!isAuthenticated || error) return null;
+
   if (isLoading) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2 text-gray-900 dark:text-white">
           <span>✨</span> {t('suggestions.title')}
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -32,6 +36,7 @@ export default function MasarSuggestions() {
     );
   }
 
+  // Don't show section if no suggestions
   if (items.length === 0) return null;
 
   return (
