@@ -243,24 +243,15 @@ function TourTooltip({
 
 // ─── Masar Narrator Component ────────────────────────────────────────────────
 
-function MasarNarrator({ 
-  step, 
-  isRTL 
-}: { 
-  step: TourStep; 
+function MasarNarrator({
+  step,
+  isRTL
+}: {
+  step: TourStep;
   isRTL: boolean;
 }) {
-  const [showNarrator, setShowNarrator] = useState(true);
-
-  useEffect(() => {
-    // Show narrator for 3 seconds, then auto-hide
-    const timer = setTimeout(() => {
-      setShowNarrator(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [step.id]);
-
-  if (!showNarrator) return null;
+  // KEEP IT ALWAYS VISIBLE - don't auto-hide
+  const showNarrator = true;
 
   const content = isRTL ? step.description_ar || step.description : step.description;
   const title = isRTL ? step.title_ar || step.title : step.title;
@@ -295,12 +286,6 @@ function MasarNarrator({
             {content}
           </p>
         </div>
-        <button 
-          onClick={() => setShowNarrator(false)}
-          className="text-gray-400 hover:text-gray-600 p-0.5"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
       </div>
     </motion.div>
   );
