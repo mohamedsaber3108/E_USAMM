@@ -9,6 +9,11 @@ from .views import (
     TourAnalyticsViewSet,
     TourConfigViewSet,
 )
+from .quiz_views import (
+    OnboardingQuestionsView,
+    OnboardingSubmitView,
+    OnboardingPathView,
+)
 
 router = DefaultRouter()
 router.register(r"steps", OnboardingStepViewSet, basename="onboarding-step")
@@ -17,4 +22,8 @@ router.register(r"config", TourConfigViewSet, basename="tour-config")
 
 urlpatterns = [
     path("", include(router.urls)),
+    # Quiz flow endpoints
+    path("questions/", OnboardingQuestionsView.as_view(), name="onboarding-questions"),
+    path("submit/", OnboardingSubmitView.as_view(), name="onboarding-submit"),
+    path("path/", OnboardingPathView.as_view(), name="onboarding-path"),
 ]

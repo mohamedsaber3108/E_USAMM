@@ -66,9 +66,20 @@ export default function Onboarding() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Redirect to AI Coach since onboarding quiz API is not implemented
-    navigate('/ai-coach');
-  }, [navigate]);
+    loadQuestions();
+  }, []);
+
+  const loadQuestions = async () => {
+    try {
+      const res = await client.get('/onboarding/questions/');
+      setQuestions(res.data.questions);
+      if (res.data.current_responses && Object.keys(res.data.current_responses).length > 0) {
+        setResponses(res.data.current_responses);
+      }
+    } catch {
+      setError('Failed to load questions');
+    }
+  };
 
   // Reload questions when domain is selected (adaptive)
   useEffect(() => {
