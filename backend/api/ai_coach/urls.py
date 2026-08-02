@@ -11,11 +11,17 @@ from .views import (
     SubmissionEvaluationView,
     MasarSuggestionsView,
 )
+from .nudge_views import (
+    LearningAnalyticsViewSet,
+    SmartNudgeViewSet,
+)
 
 router = DefaultRouter()
 router.register(r"sessions", CoachSessionViewSet, basename="coach-session")
 router.register(r"tutor", TutorSessionViewSet, basename="tutor-session")
 router.register(r"insights", AIInsightViewSet, basename="ai-insight")
+router.register(r"analytics", LearningAnalyticsViewSet, basename="learning-analytics")
+router.register(r"nudges", SmartNudgeViewSet, basename="smart-nudge")
 
 urlpatterns = [
     path("", include(router.urls)),

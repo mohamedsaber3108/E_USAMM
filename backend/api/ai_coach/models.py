@@ -5,6 +5,13 @@ AI Coach Models - Career coaching and tutoring sessions
 from django.db import models
 from django.conf import settings
 
+# Import learning analytics models
+from .learning_analytics import (
+    UserLearningPattern,
+    StudySession,
+    SmartNudge,
+)
+
 
 class CoachSession(models.Model):
     """AI Career Coach conversation session"""
