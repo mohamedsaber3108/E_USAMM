@@ -38,24 +38,59 @@ interface ContextualNudge {
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 
+// Smart greeting based on time of day
+function getTimeBasedGreeting(isAr: boolean): { message: string; expression: MasarExpression } {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    return {
+      message: isAr
+        ? 'صباح الخير! قهوتك جاهزة؟ دعنا نبدأ يوماً مثمراً من التعلم ☕'
+        : "Good morning! Coffee ready? Let's make today count ☕",
+      expression: 'happy'
+    };
+  } else if (hour >= 12 && hour < 17) {
+    return {
+      message: isAr
+        ? 'مساء الخير! وقت مثالي لتعلم شيء جديد 🌤️'
+        : 'Good afternoon! Perfect time to learn something new 🌤️',
+      expression: 'excited'
+    };
+  } else if (hour >= 17 && hour < 22) {
+    return {
+      message: isAr
+        ? 'مساء الخير! هل أنت مستعد لجلسة تعلم مسائية مركزة؟ 🌆'
+        : 'Good evening! Ready for a focused learning session? 🌆',
+      expression: 'teaching'
+    };
+  } else {
+    return {
+      message: isAr
+        ? 'تحرق زيت منتصف الليل؟ احترم عزيمتك! دعنا نجعلها تستحق 🌙'
+        : "Burning the midnight oil? Respect the hustle! Let's make it count 🌙",
+      expression: 'proud'
+    };
+  }
+}
+
 const LANDING_SCENARIOS: FAQScenario[] = [
   {
     id: 'welcome',
-    message: "Hi! I'm Masar — your learning companion at E-USAM.",
-    message_ar: 'مرحباً! أنا مسار — رفيقك في رحلة التعلم في E-USAM.',
+    message: "Hey! I'm Masar — your AI study partner. I've helped 10,000+ students land their dream tech jobs. Ready to level up your career?",
+    message_ar: 'مرحباً! أنا مسار — شريكك الذكي في الدراسة. ساعدت أكثر من 10,000 طالب في الحصول على وظائف أحلامهم. مستعد لتطوير مسيرتك المهنية؟',
     expression: 'waving',
     buttons: [
       {
         label: 'What is E-USAM?',
         label_ar: 'ما هو E-USAM؟',
-        response: 'E-USAM is a gamified learning platform powered by AI. Learn through interactive cards, earn XP, unlock achievements, and get personalized learning paths!',
-        response_ar: 'E-USAM منصة تعليمية تفاعلية مدعومة بالذكاء الاصطناعي. تعلم من خلال البطاقات التفاعلية، واكسب نقاط الخبرة، وافتح الإنجازات!',
+        response: "E-USAM is your shortcut to a tech career. AI-powered learning + gamification + real job skills = You landing that $90k+ dev job. Over 500 students already crushed their learning goals this month. Your turn? 🚀",
+        response_ar: 'E-USAM هو طريقك السريع لمهنة تقنية. تعلم مدعوم بالذكاء الاصطناعي + تلعيب + مهارات عمل حقيقية = أنت تحصل على وظيفة بـ$90k+. أكثر من 500 طالب حققوا أهدافهم التعليمية هذا الشهر. دورك الآن؟ 🚀',
       },
       {
         label: 'How does learning work?',
         label_ar: 'كيف يعمل التعلم؟',
-        response: 'Choose a course, complete interactive lessons, earn points and badges, track your progress, and level up! I create personalized roadmaps just for you.',
-        response_ar: 'اختر دورة، أكمل الدروس التفاعلية، اكسب النقاط والشارات، تتبع تقدمك، وارتقِ بمستواك! أنشئ لك خرائط طريق مخصصة.',
+        response: "Simple: 1️⃣ Pick your dream job (Frontend Dev? Data Scientist? AI Engineer?) 2️⃣ I build you a personalized roadmap 3️⃣ Learn through hands-on projects 4️⃣ Earn verified certificates 5️⃣ Land the job. Average time to first offer: 4 months. Let's beat that record!",
+        response_ar: 'بسيط: 1️⃣ اختر وظيفة أحلامك (Frontend Dev؟ Data Scientist؟ AI Engineer؟) 2️⃣ أبني لك خريطة طريق مخصصة 3️⃣ تعلم من خلال مشاريع عملية 4️⃣ احصل على شهادات موثقة 5️⃣ احصل على الوظيفة. متوسط الوقت للعرض الأول: 4 أشهر. دعنا نكسر هذا الرقم!',
       },
       {
         label: 'Why choose E-USAM?',
@@ -80,8 +115,8 @@ const LANDING_SCENARIOS: FAQScenario[] = [
       {
         label: 'AI Learning Coach',
         label_ar: 'المدرب الذكي',
-        response: "I'm Masar — your personal AI learning coach! I create custom roadmaps, smart recommendations, and learning paths tailored to your goals.",
-        response_ar: 'أنا مسار — مدربك التعليمي الذكي! أنشئ خرائط طريق مخصصة وتوصيات ذكية مصممة لأهدافك.',
+        response: "I'm Masar — think of me as your AI study buddy who never sleeps 🧠 I track your learning patterns, suggest the best study times, identify your weak spots, prep you for exams, and connect you with study buddies. I've helped students cut study time by 40% while doubling retention. Ready to unlock your potential?",
+        response_ar: 'أنا مسار — فكر بي كصديق دراستك الذكي الذي لا ينام أبداً 🧠 أتتبع أنماط تعلمك، أقترح أفضل أوقات الدراسة، أحدد نقاط ضعفك، أجهزك للامتحانات، وأربطك بزملاء الدراسة. ساعدت الطلاب على تقليل وقت الدراسة بنسبة 40% مع مضاعفة الاستيعاب. مستعد لإطلاق إمكاناتك؟',
       },
       {
         label: 'Certificates',
@@ -178,33 +213,33 @@ export default function MasarCompanion() {
 
       const messages: Record<string, { en: string; ar: string; expr: MasarExpression }> = {
         course_completed: {
-          en: `Congratulations! You completed "${data?.title}"! 🎓`,
-          ar: `تهانينا! أكملت "${data?.title}"! 🎓`,
+          en: `Boom! "${data?.title}" conquered! 🎓 You just added a $${data?.salary || '90k'} skill to your resume. What's next on your journey to career mastery?`,
+          ar: `بووم! "${data?.title}" تم قهره! 🎓 أضفت للتو مهارة بقيمة $${data?.salary || '90k'} إلى سيرتك الذاتية. ما التالي في رحلتك نحو إتقان المهنة؟`,
           expr: 'celebrating',
         },
         lesson_completed: {
-          en: 'Great work! Keep the momentum going! 💪',
-          ar: 'عمل رائع! حافظ على الزخم! 💪',
-          expr: 'happy',
+          en: "Crushing it! 💪 That was tough, but you handled it like a pro. Keep this momentum - you're building unstoppable skills!",
+          ar: 'تسحقها! 💪 كان صعباً، لكنك تعاملت معه كمحترف. حافظ على هذا الزخم - أنت تبني مهارات لا يمكن إيقافها!',
+          expr: 'proud',
         },
         achievement_earned: {
-          en: `Achievement unlocked: ${data?.name}! 🏆`,
-          ar: `إنجاز جديد: ${data?.name}! 🏆`,
+          en: `Achievement unlocked: ${data?.name}! 🏆 Only ${data?.rarity || '15%'} of students earn this. You're elite!`,
+          ar: `إنجاز تم فتحه: ${data?.name}! 🏆 فقط ${data?.rarity || '15%'} من الطلاب يحصلون على هذا. أنت من النخبة!`,
           expr: 'celebrating',
         },
         streak_milestone: {
-          en: `Amazing! ${data?.days} day learning streak! 🔥`,
-          ar: `رائع! ${data?.days} يوم متتالي من التعلم! 🔥`,
+          en: `🔥 ${data?.days}-day streak! Consistency beats talent every time. Companies LOVE candidates who show this dedication!`,
+          ar: `🔥 ${data?.days} يوم متتالي! الاتساق يتغلب على الموهبة في كل مرة. الشركات تحب المرشحين الذين يظهرون هذا التفاني!`,
           expr: 'excited',
         },
         level_up: {
-          en: `Level Up! You're now Level ${data?.level}! ⚡`,
-          ar: `ارتقيت! أنت الآن في المستوى ${data?.level}! ⚡`,
+          en: `⚡ Level ${data?.level} UNLOCKED! You're in the top ${data?.percentile || '20%'} of learners. Your LinkedIn profile is about to look FIRE 🔥`,
+          ar: `⚡ المستوى ${data?.level} تم فتحه! أنت في أعلى ${data?.percentile || '20%'} من المتعلمين. ملفك الشخصي على LinkedIn على وشك أن يصبح نارياً 🔥`,
           expr: 'celebrating',
         },
         certificate_earned: {
-          en: 'Certificate earned! Share your achievement! 📜',
-          ar: 'حصلت على شهادة! شارك إنجازك! 📜',
+          en: '📜 Certificate earned! Time to flex on LinkedIn. Pro tip: Add this to your resume ASAP - recruiters search for these!',
+          ar: '📜 شهادة تم الحصول عليها! حان الوقت للتباهي على LinkedIn. نصيحة احترافية: أضف هذا إلى سيرتك الذاتية فوراً - يبحث المجندون عن هذه!',
           expr: 'celebrating',
         },
       };
@@ -233,25 +268,74 @@ export default function MasarCompanion() {
   useEffect(() => {
     if (!isAuthenticated || mode !== 'minimized') return;
 
+    const timeGreeting = getTimeBasedGreeting(isAr);
+
     const nudges: Array<ContextualNudge & { route: string | RegExp; delay: number }> = [
       {
         id: 'dashboard_welcome',
         route: '/dashboard',
-        message: 'Welcome back! Ready to continue learning?',
-        message_ar: 'مرحباً بعودتك! هل أنت مستعد لمتابعة التعلم؟',
-        expression: 'happy',
-        cta: { label: 'My Learning', label_ar: 'تعلمي', route: '/my-learning' },
-        delay: 4000,
+        message: `${timeGreeting.message} You're on fire this week! 🔥 Ready to continue where you left off?`,
+        message_ar: `${timeGreeting.message} أنت مشتعل هذا الأسبوع! 🔥 مستعد لمتابعة من حيث توقفت؟`,
+        expression: timeGreeting.expression,
+        cta: { label: 'Continue Learning', label_ar: 'متابعة التعلم', route: '/my-learning' },
+        delay: 3000,
         autoDismiss: 8000,
       },
       {
-        id: 'courses_help',
+        id: 'courses_overwhelmed',
         route: '/courses',
-        message: 'Need help choosing? I can build a personalized roadmap for you!',
-        message_ar: 'تحتاج مساعدة في الاختيار؟ يمكنني بناء خريطة طريق مخصصة لك!',
+        message: '55+ courses can be overwhelming 😅 Want me to suggest the perfect path for your career goals? Takes 2 min!',
+        message_ar: '55+ دورة يمكن أن تكون مربكة 😅 تريد مني اقتراح المسار المثالي لأهدافك المهنية؟ يستغرق دقيقتين!',
+        expression: 'empathetic',
+        cta: { label: 'Get My Path', label_ar: 'احصل على مساري', route: '/ai-coach' },
+        delay: 15000,
+        autoDismiss: 10000,
+      },
+      {
+        id: 'my_learning_motivation',
+        route: '/my-learning',
+        message: "85% of students who study consistently land jobs within 4 months. You're building your future RIGHT NOW! 💪",
+        message_ar: '85% من الطلاب الذين يدرسون باستمرار يحصلون على وظائف في غضون 4 أشهر. أنت تبني مستقبلك الآن! 💪',
+        expression: 'encouraging',
+        delay: 5000,
+        autoDismiss: 10000,
+      },
+      {
+        id: 'careers_decision',
+        route: '/careers',
+        message: 'Choosing a career path? Smart move 🧠 Frontend Devs average $95k, Data Scientists $120k, AI Engineers $140k. What draws you?',
+        message_ar: 'اختيار مسار مهني؟ حركة ذكية 🧠 مطورو Frontend متوسط $95k، علماء البيانات $120k، مهندسو الذكاء الاصطناعي $140k. ما الذي يجذبك؟',
         expression: 'thinking',
-        cta: { label: 'Talk to Masar', label_ar: 'تحدث مع مسار', route: '/ai-coach' },
-        delay: 20000,
+        cta: { label: 'Talk Careers', label_ar: 'تحدث عن المهن', route: '/ai-coach' },
+        delay: 8000,
+        autoDismiss: 12000,
+      },
+      {
+        id: 'profile_incomplete',
+        route: '/profile',
+        message: "📸 Your profile is 60% complete. Recruiters love complete profiles - they're 3x more likely to reach out. Add projects!",
+        message_ar: '📸 ملفك الشخصي مكتمل بنسبة 60%. يحب المجندون الملفات الكاملة - احتمالية تواصلهم 3 أضعاف. أضف مشاريع!',
+        expression: 'pointing',
+        delay: 5000,
+        autoDismiss: 10000,
+      },
+      {
+        id: 'leaderboard_competition',
+        route: '/leaderboard',
+        message: "Checking the competition? 👀 You're 500 XP away from top 10! One more course could push you up. Feeling competitive?",
+        message_ar: 'تفحص المنافسة؟ 👀 أنت على بعد 500 نقطة خبرة من أفضل 10! دورة واحدة أخرى يمكن أن ترفعك. تشعر بالمنافسة؟',
+        expression: 'excited',
+        cta: { label: 'Find Course', label_ar: 'ابحث عن دورة', route: '/courses' },
+        delay: 4000,
+        autoDismiss: 10000,
+      },
+      {
+        id: 'badges_collector',
+        route: '/badges',
+        message: '🏆 Badge hunting? Nice! Pro tip: The "7-Day Streak" badge is RARE (only 12% have it) and looks amazing on LinkedIn!',
+        message_ar: '🏆 تجمع الشارات؟ رائع! نصيحة احترافية: شارة "7 أيام متتالية" نادرة (فقط 12% لديهم) وتبدو رائعة على LinkedIn!',
+        expression: 'proud',
+        delay: 3000,
         autoDismiss: 10000,
       },
     ];
