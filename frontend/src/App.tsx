@@ -17,6 +17,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
+import { TourTestButton } from "@/components/TourTestButton";
 import client from "@/api/client";
 
 // Lazy load pages and heavy components for better performance
@@ -233,6 +234,9 @@ function AppContent() {
 
       {/* PWA Install Prompt */}
       <PWAPrompt />
+
+      {/* TEST: Manual tour trigger button */}
+      <TourTestButton />
     </>
   );
 }
