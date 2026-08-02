@@ -205,6 +205,168 @@ class UserChallenge(models.Model):
         return f"{self.user.email} - {self.challenge.title} ({self.progress}/{self.challenge.target_count})"
 
 
+class GlobalChallenge(models.Model):
+    """
+    Platform-wide competition events managed from Admin Dashboard.
+    Extends the basic Challenge model with scheduling, rewards, eligibility, and live tracking.
+    """
+
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("scheduled", "Scheduled"),
+        ("active", "Active"),
+        ("paused", "Paused"),
+        ("completed", "Completed"),
+        ("cancelled", "Cancelled"),
+    ]
+
+    RECURRENCE_CHOICES = [
+        ("none", "One-time"),
+        ("daily", "Daily"),
+        ("weekly", "Weekly"),
+        ("monthly", "Monthly"),
+    ]
+
+    ACTION_TYPE_CHOICES = [
+        ("complete_courses", "Complete Courses"),
+        ("complete_bundles", "Complete Bundles"),
+        ("complete_roadmap", "Complete a Roadmap"),
+        ("earn_certificates", "Earn Certificates"),
+        ("reach_xp", "Reach XP Target"),
+        ("maintain_streak", "Maintain Streak"),
+        ("complete_simulations", "Complete Simulations"),
+        ("complete_domain", "Complete a Domain"),
+        ("earn_badges", "Earn Badges"),
+        ("complete_cards", "Complete Cards"),
+        ("custom", "Custom"),
+    ]
+
+    VISIBILITY_CHOICES = [
+        ("public", "Public — All Users"),
+        ("enrolled", "Enrolled Users Only"),
+        ("invited", "Invited Users Only"),
+    ]
+
+    # Basic info
+    title = models.CharField(max_length=255)
+    title_ar = models.CharField(max_length=255, blank=True)
+    description = models.TextField()
+    description_ar = models.TextField(blank=True)
+    icon = models.CharField(max_length=50, default="🏆", help_text="Emoji or icon")
+    cover_color = models.CharField(max_length=7, default="#0d9488")
+
+    # Challenge goal
+    action_type = models.CharField(max_length=50, choices=ACTION_TYPE_CHOICES)
+    target_count = models.PositiveIntegerField(help_text="Target number to achieve")
+    custom_rule = models.TextField(blank=True, help_text="Custom rule description for 'custom' type")
+
+    # Scheduling
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    timezone = models.CharField(max_length=50, default="UTC")
+    registration_opens_at = models.DateTimeField(null=True, blank=True)
+    registration_closes_at = models.DateTimeField(null=True, blank=True)
+    recurrence = models.CharField(max_length=20, choices=RECURRENCE_CHOICES, default="none")
+
+    # Status
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="draft")
+
+    # Eligibility
+    visibility = models.CharField(max_length=20, choices=VISIBILITY_CHOICES, default="public")
+    min_level = models.PositiveIntegerField(default=0, help_text="Minimum user level to participate")
+    max_participants = models.PositiveIntegerField(default=0, help_text="0 = unlimited")
+
+    # Rewards
+    xp_reward = models.PositiveIntegerField(default=100)
+    badge_reward = models.ForeignKey(
+        Badge, null=True, blank=True, on_delete=models.SET_NULL, related_name="challenge_rewards"
+    )
+    reward_title = models.CharField(max_length=100, blank=True, help_text="Special title awarded to winners")
+    reward_description = models.TextField(blank=True)
+
+    # Meta
+    featured = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="created_challenges"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-featured", "-starts_at"]
+        verbose_name = "Global Challenge"
+        verbose_name_plural = "Global Challenges"
+        indexes = [
+            models.Index(fields=["status", "starts_at"]),
+            models.Index(fields=["status", "ends_at"]),
+        ]
+
+    def __str__(self):
+        return f"[{self.get_status_display()}] {self.title}"
+
+    @property
+    def is_active(self):
+        from django.utils import timezone as tz
+        now = tz.now()
+        return self.status == "active" and self.starts_at <= now <= self.ends_at
+
+    @property
+    def is_registration_open(self):
+        from django.utils import timezone as tz
+        now = tz.now()
+        if self.registration_opens_at and self.registration_closes_at:
+            return self.registration_opens_at <= now <= self.registration_closes_at
+        return self.status in ("scheduled", "active") and now <= self.ends_at
+
+    @property
+    def participants_count(self):
+        return self.participants.count()
+
+    @property
+    def time_remaining(self):
+        from django.utils import timezone as tz
+        now = tz.now()
+        if now >= self.ends_at:
+            return None
+        return (self.ends_at - now).total_seconds()
+
+
+class ChallengeParticipant(models.Model):
+    """User participation in a GlobalChallenge"""
+
+    STATUS_CHOICES = [
+        ("active", "Active"),
+        ("completed", "Completed"),
+        ("withdrawn", "Withdrawn"),
+    ]
+
+    challenge = models.ForeignKey(
+        GlobalChallenge, on_delete=models.CASCADE, related_name="participants"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="global_challenges"
+    )
+    progress = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="active")
+    joined_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ["challenge", "user"]
+        ordering = ["-progress", "joined_at"]
+        verbose_name = "Challenge Participant"
+        verbose_name_plural = "Challenge Participants"
+
+    def __str__(self):
+        return f"{self.user.email} in {self.challenge.title} ({self.progress}/{self.challenge.target_count})"
+
+    @property
+    def progress_percentage(self):
+        if self.challenge.target_count == 0:
+            return 100
+        return min(100, (self.progress / self.challenge.target_count) * 100)
+
+
 class DailyStreak(models.Model):
     """User's daily learning streak"""
 

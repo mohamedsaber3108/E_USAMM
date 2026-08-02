@@ -375,7 +375,7 @@ class TourAnalytics(TimeStampedModel):
     session_id = models.CharField(max_length=100, blank=True)
 
     # Tour progress
-    started_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(auto_now_add=True, null=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     last_step_index = models.PositiveIntegerField(default=0)
     total_steps = models.PositiveIntegerField(default=0)

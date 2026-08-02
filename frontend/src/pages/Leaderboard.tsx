@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { Flame, Target, Clock, Users, Zap } from 'lucide-react';
 
 // Rank badge component
 function RankBadge({ rank }: { rank: number }) {
@@ -243,12 +244,124 @@ function EmptyState() {
   );
 }
 
-type Period = 'all_time' | 'weekly' | 'monthly';
+// ─── Global Challenges Section ──────────────────────────────────────────────
+
+function GlobalChallengesSection() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['globalChallenges'],
+    queryFn: () => gamificationApi.fetchGlobalChallenges('active'),
+  });
+
+  const challenges = data?.data?.results || data?.data || [];
+
+  if (isLoading || challenges.length === 0) return null;
+
+  return (
+    <div className="mt-10 pt-8 border-t border-gray-200 dark:border-gray-700">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+          <Target className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Active Challenges</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Compete and earn rewards</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {challenges.map((challenge: any) => (
+          <ChallengeCard key={challenge.id} challenge={challenge} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ChallengeCard({ challenge }: { challenge: any }) {
+  const timeRemaining = challenge.time_remaining;
+  const days = timeRemaining ? Math.floor(timeRemaining / 86400) : 0;
+  const hours = timeRemaining ? Math.floor((timeRemaining % 86400) / 3600) : 0;
+
+  return (
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+      <div className="h-2" style={{ background: challenge.cover_color || '#0d9488' }} />
+      <CardContent className="pt-4">
+        <div className="flex items-start justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">{challenge.icon || '🏆'}</span>
+            <div>
+              <h3 className="font-semibold text-gray-900 dark:text-white text-sm">{challenge.title}</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1">{challenge.description}</p>
+            </div>
+          </div>
+          {challenge.featured && (
+            <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs shrink-0">
+              <Flame className="w-3 h-3 mr-1" /> Featured
+            </Badge>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-400 mb-3">
+          <span className="flex items-center gap-1">
+            <Users className="w-3.5 h-3.5" /> {challenge.participants_count || 0} joined
+          </span>
+          <span className="flex items-center gap-1">
+            <Zap className="w-3.5 h-3.5 text-amber-500" /> {challenge.xp_reward} XP
+          </span>
+          {timeRemaining && (
+            <span className="flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" /> {days}d {hours}h left
+            </span>
+          )}
+        </div>
+
+        {/* Progress bar */}
+        {challenge.user_progress && (
+          <div className="mb-3">
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-gray-600 dark:text-gray-400">Your progress</span>
+              <span className="font-medium text-teal-600">{challenge.user_progress.progress}/{challenge.target_count}</span>
+            </div>
+            <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-teal-500 to-teal-400 rounded-full transition-all"
+                style={{ width: `${challenge.user_progress.percentage}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {!challenge.user_joined && (
+          <Button
+            size="sm"
+            className="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs"
+            onClick={() => gamificationApi.joinChallenge(challenge.id)}
+          >
+            Join Challenge
+          </Button>
+        )}
+        {challenge.user_joined && !challenge.user_progress?.status?.includes('completed') && (
+          <Badge className="bg-teal-50 text-teal-700 border-teal-200 w-full justify-center py-1">
+            ✓ Joined — Keep going!
+          </Badge>
+        )}
+        {challenge.user_progress?.status === 'completed' && (
+          <Badge className="bg-green-50 text-green-700 border-green-200 w-full justify-center py-1">
+            🎉 Completed!
+          </Badge>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+type Period = 'all_time' | 'daily' | 'weekly' | 'monthly';
 
 const periodLabels: Record<Period, string> = {
-  all_time: 'All Time',
+  daily: 'Today',
   weekly: 'This Week',
   monthly: 'This Month',
+  all_time: 'All Time',
 };
 
 export default function Leaderboard() {
@@ -374,6 +487,9 @@ export default function Leaderboard() {
           </Button>
         </div>
       )}
+
+      {/* Global Challenges Section */}
+      <GlobalChallengesSection />
 
       {/* Stats Footer */}
       <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">

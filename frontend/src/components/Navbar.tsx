@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2 } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 
@@ -76,6 +76,7 @@ export function Navbar() {
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
     { to: '/ai-coach', label: t('nav.masar'), show: true, icon: Compass },
+    { to: '/leaderboard', label: t('nav.leaderboard', 'Leaderboard'), show: true, icon: Trophy },
   ];
 
   const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;

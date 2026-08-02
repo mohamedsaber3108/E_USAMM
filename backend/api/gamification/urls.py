@@ -12,6 +12,7 @@ from .views import (
     WeeklyGoalSetView,
 )
 from .leaderboard_view import LeaderboardView
+from .challenge_views import GlobalChallengeViewSet, GlobalChallengeAdminViewSet
 
 router = DefaultRouter()
 router.register(r"badges", BadgeViewSet, basename="badge")
@@ -19,6 +20,8 @@ router.register(r"my-badges", UserBadgeViewSet, basename="user-badge")
 router.register(r"xp-history", XPTransactionViewSet, basename="xp-transaction")
 router.register(r"challenges", ChallengeViewSet, basename="challenge")
 router.register(r"my-challenges", UserChallengeViewSet, basename="user-challenge")
+router.register(r"global-challenges", GlobalChallengeViewSet, basename="global-challenge")
+router.register(r"admin/global-challenges", GlobalChallengeAdminViewSet, basename="admin-global-challenge")
 
 urlpatterns = [
     path("", include(router.urls)),

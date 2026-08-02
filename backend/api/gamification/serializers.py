@@ -3,7 +3,7 @@ Gamification Serializers - XP, Badges, Levels, Streaks, Challenges
 """
 
 from rest_framework import serializers
-from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, WeeklyGoal
+from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, WeeklyGoal, GlobalChallenge, ChallengeParticipant
 
 
 class BadgeSerializer(serializers.ModelSerializer):
@@ -195,3 +195,81 @@ class WeeklyGoalSetSerializer(serializers.Serializer):
     """Serializer for setting weekly goal"""
 
     goal_cards = serializers.IntegerField(min_value=1, max_value=100)
+
+
+# ─── Global Challenges ───────────────────────────────────────────────────────
+
+class GlobalChallengeListSerializer(serializers.ModelSerializer):
+    participants_count = serializers.ReadOnlyField()
+    time_remaining = serializers.ReadOnlyField()
+    is_active = serializers.ReadOnlyField()
+    user_joined = serializers.SerializerMethodField()
+    user_progress = serializers.SerializerMethodField()
+
+    class Meta:
+        model = GlobalChallenge
+        fields = [
+            "id", "title", "title_ar", "description", "description_ar",
+            "icon", "cover_color", "action_type", "target_count",
+            "starts_at", "ends_at", "status", "visibility",
+            "xp_reward", "reward_title", "featured",
+            "participants_count", "time_remaining", "is_active",
+            "user_joined", "user_progress",
+        ]
+
+    def get_user_joined(self, obj):
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            return obj.participants.filter(user=request.user).exists()
+        return False
+
+    def get_user_progress(self, obj):
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            p = obj.participants.filter(user=request.user).first()
+            if p:
+                return {"progress": p.progress, "percentage": p.progress_percentage, "status": p.status}
+        return None
+
+
+class GlobalChallengeDetailSerializer(GlobalChallengeListSerializer):
+    top_participants = serializers.SerializerMethodField()
+
+    class Meta(GlobalChallengeListSerializer.Meta):
+        fields = GlobalChallengeListSerializer.Meta.fields + [
+            "custom_rule", "reward_description", "badge_reward",
+            "min_level", "max_participants", "recurrence",
+            "registration_opens_at", "registration_closes_at",
+            "top_participants",
+        ]
+
+    def get_top_participants(self, obj):
+        top = obj.participants.filter(status__in=["active", "completed"]).order_by("-progress")[:10]
+        return [
+            {
+                "username": p.user.email.split("@")[0],
+                "progress": p.progress,
+                "percentage": p.progress_percentage,
+                "status": p.status,
+            }
+            for p in top
+        ]
+
+
+class GlobalChallengeAdminSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GlobalChallenge
+        fields = "__all__"
+        read_only_fields = ["created_at", "updated_at", "created_by"]
+
+
+class ChallengeParticipantSerializer(serializers.ModelSerializer):
+    username = serializers.SerializerMethodField()
+    progress_percentage = serializers.ReadOnlyField()
+
+    class Meta:
+        model = ChallengeParticipant
+        fields = ["id", "username", "progress", "progress_percentage", "status", "joined_at", "completed_at"]
+
+    def get_username(self, obj):
+        return obj.user.email.split("@")[0]

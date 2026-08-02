@@ -436,7 +436,7 @@ export interface WeeklyGoal {
 }
 
 export const gamificationApi = {
-  fetchLeaderboard: (domainId?: number, limit = 100, period: 'all_time' | 'weekly' | 'monthly' = 'all_time') => {
+  fetchLeaderboard: (domainId?: number, limit = 100, period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') => {
     const params: Record<string, string> = { limit: limit.toString(), period };
     if (domainId) params.domain = domainId.toString();
     return client.get<LeaderboardResponse>('/gamification/leaderboard/', { params });
@@ -450,6 +450,21 @@ export const gamificationApi = {
 
   setWeeklyGoal: (goalCards: number) =>
     client.post<WeeklyGoal>('/gamification/weekly-goal/set/', { goal_cards: goalCards }),
+
+  fetchGlobalChallenges: (status?: string) => {
+    const params: Record<string, string> = {};
+    if (status) params.status = status;
+    return client.get('/gamification/global-challenges/', { params });
+  },
+
+  joinChallenge: (id: number) =>
+    client.post(`/gamification/global-challenges/${id}/join/`),
+
+  fetchChallengeLeaderboard: (id: number) =>
+    client.get(`/gamification/global-challenges/${id}/leaderboard/`),
+
+  fetchMyChallenges: () =>
+    client.get('/gamification/global-challenges/my_challenges/'),
 };
 
 export const domainsApi = {
