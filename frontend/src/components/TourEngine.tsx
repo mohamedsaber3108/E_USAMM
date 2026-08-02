@@ -157,11 +157,14 @@ function TourTooltip({
   const content = isRTL ? step.description_ar || step.description : step.description;
   const title = isRTL ? step.title_ar || step.title : step.title;
 
+  const isMobile = window.innerWidth < 768;
+
+  // On mobile, always anchor to bottom for better thumb reach
   const positionClasses = {
-    top: 'bottom-full mb-4 left-1/2 -translate-x-1/2',
-    bottom: 'top-full mt-4 left-1/2 -translate-x-1/2',
-    left: 'right-full mr-4 top-1/2 -translate-y-1/2',
-    right: 'left-full ml-4 top-1/2 -translate-y-1/2',
+    top: isMobile ? 'bottom-4 left-1/2 -translate-x-1/2' : 'bottom-full mb-4 left-1/2 -translate-x-1/2',
+    bottom: isMobile ? 'bottom-4 left-1/2 -translate-x-1/2' : 'top-full mt-4 left-1/2 -translate-x-1/2',
+    left: isMobile ? 'bottom-4 left-1/2 -translate-x-1/2' : 'right-full mr-4 top-1/2 -translate-y-1/2',
+    right: isMobile ? 'bottom-4 left-1/2 -translate-x-1/2' : 'left-full ml-4 top-1/2 -translate-y-1/2',
   };
 
   return (
@@ -171,7 +174,8 @@ function TourTooltip({
       exit={{ opacity: 0, y: 20, scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
       className={cn(
-        "fixed z-[9999] w-[340px] max-w-[calc(100vw-2rem)]",
+        "fixed z-[9999] max-w-[calc(100vw-2rem)]",
+        isMobile ? "w-[calc(100vw-2rem)]" : "w-[340px]",
         positionClasses[actualPosition]
       )}
       dir={isRTL ? 'rtl' : 'ltr'}

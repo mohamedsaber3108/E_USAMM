@@ -298,9 +298,9 @@ export default function Badges() {
                   ({badges.filter(b => b.earned).length}/{badges.length})
                 </span>
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="badges-collection grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" data-tour="badges">
                 {badges.map(badge => (
-                  <BadgeCard 
+                  <BadgeCard
                     key={badge.id}
                     badge={badge}
                     isEarned={badge.earned}

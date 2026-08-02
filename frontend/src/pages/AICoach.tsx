@@ -418,9 +418,10 @@ export default function AICoach() {
               onChange={(e) => setInput(e.target.value.slice(0, 500))}
               onKeyDown={handleKeyDown}
               placeholder={t('aiCoach.placeholder')}
-              className="min-h-[44px] max-h-[120px] resize-none pe-14 rounded-xl border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-teal-400 focus:ring-teal-400"
+              className="aicoach-chat-input min-h-[44px] max-h-[120px] resize-none pe-14 rounded-xl border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-teal-400 focus:ring-teal-400"
               disabled={isLoading}
               rows={1}
+              data-tour="ai-coach-input"
             />
             <span className="absolute bottom-2.5 end-3 text-[11px] text-gray-300">
               {input.length}/500

@@ -100,13 +100,13 @@ const Simulations = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900" data-tour="simulations">
       <div className="container mx-auto px-4 py-12">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
+          className="simulations-intro text-center mb-12"
         >
           <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
             Digital Simulations
