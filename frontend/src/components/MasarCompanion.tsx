@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { X, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { MasarCharacter, MasarCharacterMini, type MasarExpression } from './MasarCharacter';
+import { MasarCharacterFull, MasarExpression as FullExpression, MasarPose } from './MasarCharacterFull';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -323,15 +324,15 @@ export default function MasarCompanion() {
         </div>
       )}
 
-      {/* Minimized floating character button */}
+      {/* Minimized floating character button - FULL CHARACTER */}
       <AnimatePresence>
         {mode === 'minimized' && (
           <motion.button
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.94 }}
+            initial={{ scale: 0, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0, opacity: 0, y: 20 }}
+            whileHover={{ scale: 1.05, y: -5 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => {
               if (isAuthenticated) {
                 navigate('/ai-coach');
@@ -340,24 +341,58 @@ export default function MasarCompanion() {
                 setExpression('waving');
               }
             }}
-            className="fixed bottom-6 end-6 z-50 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-teal-500 to-teal-700 shadow-xl shadow-teal-600/20 flex items-center justify-center cursor-pointer group"
+            className="fixed bottom-6 end-6 z-50 cursor-pointer group"
             aria-label="Masar"
+            style={{ width: '100px', height: '100px' }}
           >
-            {/* Breathing glow ring */}
+            {/* Ambient glow */}
             <motion.div
-              className="absolute inset-0 rounded-full bg-teal-400/25"
-              animate={{ scale: [1, 1.25, 1], opacity: [0.4, 0.1, 0.4] }}
-              transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -inset-4 rounded-full bg-gradient-to-br from-teal-400/30 to-cyan-400/30 blur-xl"
+              animate={{
+                scale: [1, 1.2, 1],
+                opacity: [0.3, 0.5, 0.3]
+              }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             />
-            <MasarCharacterMini size={34} expression={expression} />
-            {/* Status dot */}
-            <span className="absolute -top-0.5 -end-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white dark:border-gray-900 shadow-sm" />
+
+            {/* Full Character */}
+            <motion.div
+              className="relative"
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <MasarCharacterFull
+                size={100}
+                expression={expression as FullExpression}
+                pose="waving"
+                animated={true}
+              />
+            </motion.div>
+
+            {/* Status indicator */}
+            <motion.div
+              className="absolute top-0 end-0 w-4 h-4 bg-green-400 rounded-full border-2 border-white dark:border-gray-900 shadow-lg"
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+
             {/* Tooltip on hover */}
-            <span className="absolute bottom-full mb-2 end-0 px-2.5 py-1 bg-gray-900 dark:bg-gray-700 text-white text-[10px] font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-              {isAuthenticated
-                ? (isAr ? 'تحدث مع مسار' : 'Talk to Masar')
-                : (isAr ? 'مرحباً! اسألني' : 'Hi! Ask me anything')}
-            </span>
+            <motion.div
+              className="absolute bottom-full mb-3 end-0 px-3 py-2 bg-gray-900 dark:bg-gray-800 text-white text-sm font-medium rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
+              initial={{ y: 10 }}
+              whileHover={{ y: 0 }}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-lg">👋</span>
+                <span>
+                  {isAuthenticated
+                    ? (isAr ? 'تحدث مع مسار' : 'Talk to Masar')
+                    : (isAr ? 'مرحباً! اسألني' : 'Hi! Ask me anything')}
+                </span>
+              </div>
+              {/* Tooltip arrow */}
+              <div className="absolute top-full end-4 -mt-1 w-3 h-3 bg-gray-900 dark:bg-gray-800 transform rotate-45" />
+            </motion.div>
           </motion.button>
         )}
       </AnimatePresence>
@@ -376,7 +411,9 @@ export default function MasarCompanion() {
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl shadow-teal-900/10 border border-teal-100 dark:border-teal-900/50 overflow-hidden">
               {/* Header */}
               <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-4 py-3 flex items-center gap-3">
-                <MasarCharacter size={42} expression={expression} />
+                <div className="w-16 h-16 flex items-center justify-center">
+                  <MasarCharacterFull size={60} expression={expression as FullExpression} pose="waving" animated={true} />
+                </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-white text-sm font-bold">{isAr ? 'مسار' : 'Masar'}</p>
                   <p className="text-teal-100 text-[10px]">{isAr ? 'رفيقك في التعلم' : 'Your learning companion'}</p>
@@ -455,7 +492,7 @@ export default function MasarCompanion() {
         )}
       </AnimatePresence>
 
-      {/* Celebration toast */}
+      {/* Celebration toast - FULL CHARACTER */}
       <AnimatePresence>
         {mode === 'celebration' && (
           <motion.div
@@ -463,25 +500,47 @@ export default function MasarCompanion() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-            className="fixed bottom-6 end-6 z-50 w-[320px] max-w-[calc(100vw-3rem)]"
+            className="fixed bottom-6 end-6 z-50 w-[380px] max-w-[calc(100vw-3rem)]"
             dir={isAr ? 'rtl' : 'ltr'}
           >
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl shadow-teal-900/10 border border-teal-100 dark:border-teal-900/50 p-4 flex items-start gap-3">
-              <MasarCharacter size={52} expression={expression} />
-              <div className="flex-1 pt-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 leading-relaxed">
+            <div className="bg-gradient-to-br from-white to-teal-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl shadow-2xl shadow-teal-900/20 border-2 border-teal-200 dark:border-teal-900/50 p-4 flex items-center gap-4 relative overflow-hidden">
+              {/* Celebration background effects */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-br from-teal-400/10 to-cyan-400/10"
+                animate={{ opacity: [0.3, 0.6, 0.3] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              />
+
+              <div className="relative z-10 flex-shrink-0">
+                <MasarCharacterFull
+                  size={80}
+                  expression="celebrating"
+                  pose="celebrating"
+                  animated={true}
+                />
+              </div>
+
+              <div className="flex-1 pt-1 min-w-0 relative z-10">
+                <p className="text-base font-bold text-gray-900 dark:text-white leading-relaxed mb-1">
                   {celebrationMessage}
                 </p>
+                <p className="text-xs text-teal-600 dark:text-teal-400">
+                  {isAr ? 'أحسنت! استمر في التقدم 🎉' : 'Great job! Keep it up! 🎉'}
+                </p>
               </div>
-              <button onClick={() => { setMode('minimized'); setExpression('idle'); }} className="text-gray-400 hover:text-gray-600 p-0.5">
-                <X className="w-3.5 h-3.5" />
+
+              <button
+                onClick={() => { setMode('minimized'); setExpression('idle'); }}
+                className="text-gray-400 hover:text-gray-600 p-1 relative z-10"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Contextual nudge */}
+      {/* Contextual nudge - FULL CHARACTER */}
       <AnimatePresence>
         {mode === 'nudge' && nudge && (
           <motion.div
@@ -489,27 +548,34 @@ export default function MasarCompanion() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-            className="fixed bottom-6 end-6 z-50 w-[300px] max-w-[calc(100vw-3rem)]"
+            className="fixed bottom-6 end-6 z-50 w-[340px] max-w-[calc(100vw-3rem)]"
             dir={isAr ? 'rtl' : 'ltr'}
           >
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl shadow-teal-900/10 border border-teal-100 dark:border-teal-900/50 p-4 flex items-start gap-3">
-              <MasarCharacter size={44} expression={expression} />
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl shadow-teal-900/10 border border-teal-100 dark:border-teal-900/50 p-4 flex items-center gap-3">
+              <div className="flex-shrink-0">
+                <MasarCharacterFull
+                  size={70}
+                  expression={expression as FullExpression}
+                  pose="pointing"
+                  animated={true}
+                />
+              </div>
               <div className="flex-1 pt-0.5 min-w-0">
-                <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">
+                <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed mb-2">
                   {isAr ? nudge.message_ar : nudge.message}
                 </p>
                 {nudge.cta && (
                   <button
                     onClick={() => { dismiss(); navigate(nudge.cta!.route); }}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-teal-600 hover:text-teal-800 dark:text-teal-400 transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition-colors"
                   >
                     {isAr ? nudge.cta.label_ar : nudge.cta.label}
                     <ArrowRight className="w-3 h-3 rtl:rotate-180" />
                   </button>
                 )}
               </div>
-              <button onClick={dismiss} className="text-gray-400 hover:text-gray-600 p-0.5">
-                <X className="w-3.5 h-3.5" />
+              <button onClick={dismiss} className="text-gray-400 hover:text-gray-600 p-0.5 self-start">
+                <X className="w-4 h-4" />
               </button>
             </div>
           </motion.div>

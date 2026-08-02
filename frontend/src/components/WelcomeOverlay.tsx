@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import client from '@/api/client';
+import { MasarCharacterFull } from '@/components/MasarCharacterFull';
 
 interface WelcomeOverlayProps {
   userName: string;
@@ -78,24 +79,20 @@ export default function WelcomeOverlay({ userName, onClose }: WelcomeOverlayProp
             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
 
             <div className="relative p-8 md:p-12">
-              {/* Welcome Header */}
+              {/* Welcome Header with Masar */}
               <div className="text-center mb-8">
                 <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.5, delay: 0.2, type: 'spring' }}
+                  initial={{ scale: 0, y: 20 }}
+                  animate={{ scale: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.2, type: 'spring', stiffness: 200 }}
                   className="inline-block mb-6"
                 >
-                  <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white shadow-lg">
-                    <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
-                      />
-                    </svg>
-                  </div>
+                  <MasarCharacterFull
+                    size={140}
+                    expression="waving"
+                    pose="waving"
+                    animated={true}
+                  />
                 </motion.div>
 
                 <motion.h1
@@ -177,14 +174,19 @@ export default function WelcomeOverlay({ userName, onClose }: WelcomeOverlayProp
                   >
                     <button
                       onClick={() => handlePathChoice('masar_guided')}
-                      className="w-full text-left p-6 rounded-2xl border-2 border-primary/50 bg-primary/5 hover:border-primary hover:bg-primary/10 transition-all duration-300 group relative overflow-hidden"
+                      className="w-full text-left p-6 rounded-2xl border-2 border-primary/50 bg-gradient-to-br from-primary/5 to-cyan-500/5 hover:border-primary hover:from-primary/10 hover:to-cyan-500/10 transition-all duration-300 group relative overflow-hidden"
                     >
                       {/* Recommended badge */}
                       <span className="absolute top-3 end-3 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full">
                         {isAr ? 'موصى به' : 'Recommended'}
                       </span>
 
-                      <div className="flex items-start gap-4" dir={isAr ? 'rtl' : 'ltr'}>
+                      {/* Mini Masar character */}
+                      <div className="absolute bottom-2 end-2 opacity-20 group-hover:opacity-40 transition-opacity pointer-events-none">
+                        <MasarCharacterFull size={60} expression="happy" pose="pointing" animated={false} />
+                      </div>
+
+                      <div className="flex items-start gap-4 relative z-10" dir={isAr ? 'rtl' : 'ltr'}>
                         <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center text-primary flex-shrink-0 group-hover:scale-110 transition-transform">
                           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path

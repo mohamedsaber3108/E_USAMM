@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { aiCoachApi, CourseSuggestion } from '@/api';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, ArrowRight } from 'lucide-react';
+import { MasarCharacterFull } from '@/components/MasarCharacterFull';
 
 export default function MasarSuggestions() {
   const { t, i18n } = useTranslation();
@@ -40,23 +41,33 @@ export default function MasarSuggestions() {
   // Show empty state with CTA if no suggestions
   if (items.length === 0 || error) {
     return (
-      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-xl p-6 shadow-sm border-2 border-teal-200 dark:border-teal-800">
-        <div className="flex items-start gap-4">
-          <div className="p-3 bg-teal-100 dark:bg-teal-900/40 rounded-lg">
-            <Sparkles className="w-6 h-6 text-teal-600 dark:text-teal-400" />
+      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-xl p-6 shadow-sm border-2 border-teal-200 dark:border-teal-800 relative overflow-hidden">
+        {/* Background decoration */}
+        <div className="absolute top-0 end-0 opacity-10 pointer-events-none">
+          <Sparkles className="w-32 h-32 text-teal-600" />
+        </div>
+
+        <div className="flex items-center gap-6 relative z-10">
+          <div className="flex-shrink-0">
+            <MasarCharacterFull
+              size={100}
+              expression="encouraging"
+              pose="pointing"
+              animated={true}
+            />
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">
+            <h2 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">
               {isArabic ? 'اختيارات مسار لك ✨' : 'Masar Suggestions ✨'}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 leading-relaxed">
               {isArabic
                 ? 'دعني أساعدك في اختيار الدورات المناسبة! تحدث معي لأنشئ مسار تعليمي مخصص لك بناءً على أهدافك ومستواك.'
                 : "Let me help you find the perfect courses! Chat with me to create a personalized learning path based on your goals and level."}
             </p>
             <Link
               to="/ai-coach"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-medium text-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-semibold text-sm shadow-md hover:shadow-lg"
             >
               {isArabic ? 'تحدث مع مسار' : 'Talk to Masar'}
               <ArrowRight className="w-4 h-4" />
