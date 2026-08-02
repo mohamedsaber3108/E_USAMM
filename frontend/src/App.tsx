@@ -166,6 +166,13 @@ function AppContent() {
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
   const hideFooter = FULL_SCREEN_ROUTES.includes(location.pathname) || location.pathname.startsWith('/player/');
 
+  // DEBUG: Test if React is even loading
+  useEffect(() => {
+    console.log('🚀 [APP] AppContent mounted');
+    console.log('🚀 [APP] Current path:', location.pathname);
+    console.log('🚀 [APP] Is authenticated:', isAuthenticated);
+  }, [location.pathname, isAuthenticated]);
+
   useEffect(() => {
     document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = i18n.language;
