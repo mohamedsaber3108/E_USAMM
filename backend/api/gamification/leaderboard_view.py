@@ -123,7 +123,10 @@ class LeaderboardView(generics.ListAPIView):
         """Get rank for a specific user"""
         queryset = XPTransaction.objects.all()
 
-        if period == "weekly":
+        if period == "daily":
+            start_date = timezone.now() - timedelta(days=1)
+            queryset = queryset.filter(created_at__gte=start_date)
+        elif period == "weekly":
             start_date = timezone.now() - timedelta(days=7)
             queryset = queryset.filter(created_at__gte=start_date)
         elif period == "monthly":
