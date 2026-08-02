@@ -85,16 +85,35 @@ export default function CourseAssessment() {
 
   // Fetch assessment info
   useEffect(() => {
-    if (!slug) return;
-    client.get(`/courses/${slug}/assessment/`)
+    if (!slug) {
+      setError('No course specified');
+      setPhase('info');
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+
+    client.get(`/courses/${slug}/assessment/`, { signal: controller.signal })
       .then(res => {
+        clearTimeout(timeoutId);
         setInfo(res.data);
         setPhase('info');
       })
       .catch(err => {
-        setError(err.response?.data?.error || 'Failed to load assessment');
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError' || err.name === 'CanceledError') {
+          setError('Request timed out. Please check your connection and try again.');
+        } else {
+          setError(err.response?.data?.error || 'Failed to load assessment. This course may not have an assessment yet.');
+        }
         setPhase('info');
       });
+
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [slug]);
 
   // Timer
@@ -172,12 +191,32 @@ export default function CourseAssessment() {
   if (phase === 'info') {
     return (
       <div className="container max-w-2xl mx-auto py-8 px-4" dir={isRTL ? 'rtl' : 'ltr'}>
-        <Button variant="ghost" onClick={() => navigate(`/course/${slug}`)} className="mb-4">
+        <Button variant="ghost" onClick={() => navigate(slug ? `/courses/${slug}` : '/my-learning')} className="mb-4">
           <ArrowLeft className="w-4 h-4 mr-2" />
-          {isRTL ? 'العودة للدورة' : 'Back to Course'}
+          {isRTL ? 'عودة' : 'Back'}
         </Button>
 
-        {error && (
+        {error && !info && (
+          <Card className="mb-4 border-destructive">
+            <CardContent className="pt-6 text-center">
+              <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-3" />
+              <h3 className="font-semibold text-lg mb-2">{isRTL ? 'خطأ في تحميل الاختبار' : 'Assessment Not Available'}</h3>
+              <p className="text-destructive mb-4">{error}</p>
+              <div className="flex gap-2 justify-center">
+                <Button onClick={() => navigate('/my-learning')}>
+                  {isRTL ? 'العودة إلى تعلمي' : 'Back to My Learning'}
+                </Button>
+                {slug && (
+                  <Button variant="outline" onClick={() => navigate(`/courses/${slug}`)}>
+                    {isRTL ? 'عرض الدورة' : 'View Course'}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {error && info && (
           <Card className="mb-4 border-destructive">
             <CardContent className="pt-4">
               <p className="text-destructive flex items-center gap-2">

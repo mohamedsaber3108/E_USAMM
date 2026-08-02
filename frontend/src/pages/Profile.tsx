@@ -412,8 +412,14 @@ export default function Profile() {
           {/* Connected Accounts Section */}
           <ProfileSection title={t('profile.connectedAccounts') || 'Connected Accounts'} icon={LinkIcon}>
             <div className="space-y-4">
-              {/* Google Account */}
-              <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+              <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                <p className="text-sm text-amber-800 dark:text-amber-200">
+                  {t('profile.oauthComingSoon') || '🔗 OAuth integrations (Google, GitHub) are coming soon! Connect your accounts to sync achievements and certificates.'}
+                </p>
+              </div>
+
+              {/* Google Account - Disabled */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 opacity-60">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-white dark:bg-gray-700 flex items-center justify-center shadow-sm">
                     <GoogleIcon className="h-5 w-5" />
@@ -421,17 +427,17 @@ export default function Profile() {
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">Google</p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {t('profile.notConnected') || 'Not connected'}
+                      {t('profile.comingSoon') || 'Coming soon'}
                     </p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" disabled>
                   {t('profile.connect') || 'Connect'}
                 </Button>
               </div>
-              
-              {/* GitHub Account */}
-              <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+
+              {/* GitHub Account - Disabled */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 opacity-60">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-white dark:bg-gray-700 flex items-center justify-center shadow-sm">
                     <Github className="h-5 w-5 text-gray-900 dark:text-white" />
@@ -439,11 +445,11 @@ export default function Profile() {
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">GitHub</p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {t('profile.notConnected') || 'Not connected'}
+                      {t('profile.comingSoon') || 'Coming soon'}
                     </p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" disabled>
                   {t('profile.connect') || 'Connect'}
                 </Button>
               </div>
