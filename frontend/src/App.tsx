@@ -18,6 +18,7 @@ import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
 import client from "@/api/client";
+import "@/lib/onboarding/resetTour"; // Makes window.resetTour() available
 
 // Lazy load pages and heavy components for better performance
 const TourEngine = lazy(() => import("@/components/TourEngine").then(m => ({ default: m.TourEngine })));
