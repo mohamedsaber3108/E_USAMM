@@ -6,6 +6,8 @@ import { X, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { MasarCharacter, MasarCharacterMini, type MasarExpression } from './MasarCharacter';
 import { MasarCharacterFull, MasarExpression as FullExpression, MasarPose } from './MasarCharacterFull';
+import { useSmartNudges } from '@/hooks/useSmartNudges';
+import type { SmartNudge } from '@/api/learningAnalytics';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -164,6 +166,9 @@ export default function MasarCompanion() {
   const location = useLocation();
   const navigate = useNavigate();
   const isAr = i18n.language === 'ar';
+
+  // Smart Nudges from Backend
+  const { nudges: backendNudges, dismiss: dismissBackendNudge, actionTaken, isLoading: nudgesLoading } = useSmartNudges();
 
   const [mode, setMode] = useState<'minimized' | 'faq' | 'nudge' | 'celebration'>('minimized');
   const [expression, setExpression] = useState<MasarExpression>('idle');
@@ -363,14 +368,71 @@ export default function MasarCompanion() {
     }
   }, [isAuthenticated, location.pathname, wasDismissed, mode]);
 
+  // ─── Backend Smart Nudges (Priority over local nudges) ─────────────────
+  useEffect(() => {
+    if (!isAuthenticated || mode !== 'minimized' || !backendNudges.length) return;
+
+    // Get highest priority backend nudge
+    const topNudge = backendNudges[0];
+
+    // Show backend nudge after 3 seconds
+    const timer = setTimeout(() => {
+      // Convert backend nudge to display format
+      const displayNudge: ContextualNudge = {
+        id: `backend_${topNudge.id}`,
+        message: isAr ? topNudge.message_ar : topNudge.message,
+        message_ar: topNudge.message_ar,
+        expression: topNudge.expression as MasarExpression,
+        cta: topNudge.cta_url ? {
+          label: topNudge.cta_label,
+          label_ar: topNudge.cta_label_ar,
+          route: topNudge.cta_url
+        } : undefined,
+        autoDismiss: 15000 // 15 seconds
+      };
+
+      setNudge(displayNudge);
+      setExpression(topNudge.expression as MasarExpression);
+      setMode('nudge');
+
+      // Auto dismiss
+      setTimeout(() => {
+        dismissBackendNudge(topNudge.id);
+        setMode('minimized');
+        setExpression('idle');
+        setNudge(null);
+      }, 15000);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [backendNudges, isAuthenticated, mode, isAr, dismissBackendNudge]);
+
   // ─── Dismiss helpers ────────────────────────────────────────────────────
   const dismiss = () => {
     if (mode === 'faq') markDismissed('landing_faq');
-    if (mode === 'nudge' && nudge) markDismissed(nudge.id);
+    if (mode === 'nudge' && nudge) {
+      // Check if it's a backend nudge
+      if (nudge.id.startsWith('backend_')) {
+        const backendId = parseInt(nudge.id.replace('backend_', ''));
+        dismissBackendNudge(backendId);
+      } else {
+        markDismissed(nudge.id);
+      }
+    }
     setMode('minimized');
     setExpression('idle');
     setSelectedResponse(null);
     setNudge(null);
+  };
+
+  // Handle CTA click for backend nudges
+  const handleNudgeCTA = (route: string) => {
+    if (nudge && nudge.id.startsWith('backend_')) {
+      const backendId = parseInt(nudge.id.replace('backend_', ''));
+      actionTaken(backendId);
+    }
+    navigate(route);
+    dismiss();
   };
 
   // Hide on AI Coach page and course player (full-screen experiences)
@@ -650,7 +712,7 @@ export default function MasarCompanion() {
                 </p>
                 {nudge.cta && (
                   <button
-                    onClick={() => { dismiss(); navigate(nudge.cta!.route); }}
+                    onClick={() => handleNudgeCTA(nudge.cta!.route)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition-colors"
                   >
                     {isAr ? nudge.cta.label_ar : nudge.cta.label}
