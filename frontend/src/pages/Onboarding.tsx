@@ -76,8 +76,9 @@ export default function Onboarding() {
       if (res.data.current_responses && Object.keys(res.data.current_responses).length > 0) {
         setResponses(res.data.current_responses);
       }
-    } catch {
-      setError('Failed to load questions');
+    } catch (err: any) {
+      console.error('Failed to load onboarding questions:', err);
+      setError(err.response?.data?.detail || 'Failed to load questions. Please refresh the page.');
     }
   };
 
@@ -375,10 +376,48 @@ export default function Onboarding() {
     );
   }
 
+  // Error state
+  if (error && questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 text-center">
+          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span className="text-3xl">⚠️</span>
+          </div>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+            {isAr ? 'فشل تحميل الأسئلة' : 'Failed to Load Questions'}
+          </h2>
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
+            {error}
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => { setError(''); loadQuestions(); }}
+              className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors"
+            >
+              {isAr ? 'إعادة المحاولة' : 'Try Again'}
+            </button>
+            <button
+              onClick={() => navigate('/courses')}
+              className="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg transition-colors"
+            >
+              {isAr ? 'تصفح الدورات' : 'Browse Courses'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Fallback loading
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-gray-600 dark:text-gray-300">
+          {isAr ? 'جاري التحميل...' : 'Loading...'}
+        </p>
+      </div>
     </div>
   );
 }
