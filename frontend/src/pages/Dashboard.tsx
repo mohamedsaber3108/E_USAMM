@@ -21,6 +21,7 @@ import {
   Star
 } from 'lucide-react';
 import { dashboardApi } from '@/api';
+import { useOnboardingTour } from '@/hooks/useOnboardingTour';
 
 // Animated Counter Component
 function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: number }) {
@@ -52,6 +53,8 @@ export default function Dashboard() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
 
+  // Initialize comprehensive platform tour for new users
+  useOnboardingTour();
 
   // Fetch unified dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery({
