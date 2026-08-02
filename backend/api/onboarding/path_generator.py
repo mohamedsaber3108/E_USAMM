@@ -64,8 +64,14 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
     ).order_by('-is_featured', '-enrollment_count', '-average_rating')[:12]
 
     if not courses.exists():
-        # Fallback: get any published courses
-        courses = Course.objects.filter(is_published=True, status='published')[:6]
+        # Fallback 1: Try without category filter
+        logger.warning(f"No courses found for domain {domain}, trying fallback")
+        courses = Course.objects.filter(course_filter).order_by('-is_featured', '-average_rating')[:6]
+
+    if not courses.exists():
+        # Fallback 2: Get ANY courses (ignore status)
+        logger.warning("No published courses found, using any available courses")
+        courses = Course.objects.all().order_by('-is_featured')[:6]
 
     # Build phases
     phases = []
