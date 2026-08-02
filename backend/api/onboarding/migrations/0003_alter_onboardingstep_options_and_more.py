@@ -4,6 +4,22 @@ import django.contrib.postgres.fields
 from django.db import migrations, models
 
 
+def convert_tags_jsonb_to_array(apps, schema_editor):
+    """Convert jsonb tags to text[], handling the type change."""
+    schema_editor.execute(
+        """
+        ALTER TABLE onboarding_onboardingstep
+        ALTER COLUMN "tags" TYPE varchar(50)[]
+        USING CASE
+            WHEN "tags" IS NULL THEN '{}'::varchar(50)[]
+            WHEN jsonb_typeof("tags") = 'array' THEN
+                ARRAY(SELECT jsonb_array_elements_text("tags"))::varchar(50)[]
+            ELSE '{}'::varchar(50)[]
+        END;
+        """
+    )
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -49,15 +65,6 @@ class Migration(migrations.Migration):
             name="updated_at",
             field=models.DateTimeField(auto_now=True),
         ),
-        migrations.AlterField(
-            model_name="onboardingstep",
-            name="tags",
-            field=django.contrib.postgres.fields.ArrayField(
-                base_field=models.CharField(max_length=50),
-                blank=True,
-                default=list,
-                help_text="Tags for filtering steps",
-                size=None,
-            ),
-        ),
+        # Use RunPython for the jsonb→array conversion instead of AlterField
+        migrations.RunPython(convert_tags_jsonb_to_array, migrations.RunPython.noop),
     ]
