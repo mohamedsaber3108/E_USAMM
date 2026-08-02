@@ -33,9 +33,10 @@ import { resetOnboarding, startOnboarding, isOnboardingComplete } from './engine
 
 // Expose to window for easy console access
 if (typeof window !== 'undefined') {
+  // Reset and reload
   (window as any).resetTour = () => {
     resetOnboardingTour();
-    alert('Tour reset! Refresh the page to see it again.');
+    console.log('✅ Tour reset! Reloading page...');
     window.location.reload();
   };
 
@@ -46,18 +47,41 @@ if (typeof window !== 'undefined') {
     };
     const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
 
-    console.log('🚀 Force starting tour...');
+    console.log('🚀 Force starting onboarding tour...');
     console.log('Language:', lang);
     console.log('Current path:', window.location.pathname);
+    console.log('localStorage before:', localStorage.getItem('eusam_onboarding'));
+
+    // Clear any existing state first
+    localStorage.removeItem('eusam_onboarding');
 
     startOnboarding(0, lang, navigate);
   };
 
-  // Check tour status
+  // Check tour status with detailed info
   (window as any).checkTour = () => {
+    const storage = localStorage.getItem('eusam_onboarding');
     const completed = isOnboardingComplete();
-    console.log('Tour completed?', completed);
-    console.log('localStorage:', localStorage.getItem('eusam_onboarding'));
-    return { completed, storage: localStorage.getItem('eusam_onboarding') };
+
+    console.log('════════════════════════════════════════');
+    console.log('📊 TOUR STATUS:');
+    console.log('════════════════════════════════════════');
+    console.log('Completed:', completed);
+    console.log('localStorage key:', 'eusam_onboarding');
+    console.log('localStorage value:', storage);
+    if (storage) {
+      try {
+        const parsed = JSON.parse(storage);
+        console.log('Parsed state:', parsed);
+      } catch (e) {
+        console.log('Failed to parse:', e);
+      }
+    }
+    console.log('════════════════════════════════════════');
+
+    return { completed, storage };
   };
+
+  // Debug: Show tour initialization
+  console.log('✅ Tour functions loaded: resetTour(), startTour(), checkTour()');
 }
