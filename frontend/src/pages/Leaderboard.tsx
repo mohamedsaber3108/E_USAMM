@@ -247,32 +247,64 @@ function EmptyState() {
 // ─── Global Challenges Section ──────────────────────────────────────────────
 
 function GlobalChallengesSection() {
+  const [tab, setTab] = useState<'active' | 'scheduled' | 'completed'>('active');
+
   const { data, isLoading } = useQuery({
-    queryKey: ['globalChallenges'],
-    queryFn: () => gamificationApi.fetchGlobalChallenges('active'),
+    queryKey: ['globalChallenges', tab],
+    queryFn: () => gamificationApi.fetchGlobalChallenges(tab),
+    refetchInterval: tab === 'active' ? 30000 : undefined,
   });
 
   const challenges = data?.data?.results || data?.data || [];
 
-  if (isLoading || challenges.length === 0) return null;
+  if (isLoading && challenges.length === 0) return null;
 
   return (
     <div className="mt-10 pt-8 border-t border-gray-200 dark:border-gray-700">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-          <Target className="w-5 h-5 text-white" />
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+            <Target className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Global Challenges</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Compete and earn rewards</p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Active Challenges</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Compete and earn rewards</p>
+
+        {/* Tabs */}
+        <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
+          {([['active', '🔥 Active'], ['scheduled', '📅 Upcoming'], ['completed', '✅ Finished']] as const).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                tab === key
+                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {challenges.map((challenge: any) => (
-          <ChallengeCard key={challenge.id} challenge={challenge} />
-        ))}
-      </div>
+      {challenges.length === 0 ? (
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+          <p className="text-sm">
+            {tab === 'active' && 'No active challenges right now. Check back soon!'}
+            {tab === 'scheduled' && 'No upcoming challenges scheduled yet.'}
+            {tab === 'completed' && 'No completed challenges yet.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {challenges.map((challenge: any) => (
+            <ChallengeCard key={challenge.id} challenge={challenge} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -378,10 +410,11 @@ export default function Leaderboard() {
     queryFn: () => domainsApi.fetchAll(),
   });
 
-  // Fetch leaderboard
+  // Fetch leaderboard — auto-refresh every 30s for live rankings
   const { data, isLoading, error } = useQuery({
     queryKey: ['leaderboard', selectedDomain, selectedPeriod],
     queryFn: () => gamificationApi.fetchLeaderboard(selectedDomain || undefined, 100, selectedPeriod),
+    refetchInterval: 30000,
   });
 
   if (isLoading) {
@@ -450,6 +483,41 @@ export default function Leaderboard() {
           selectedDomain={selectedDomain}
           onSelectDomain={setSelectedDomain}
         />
+      )}
+
+      {/* Hall of Fame — Top 3 */}
+      {leaderboard.length >= 3 && (
+        <div className="mb-8">
+          <div className="grid grid-cols-3 gap-4 max-w-xl mx-auto">
+            {/* 2nd place */}
+            <div className="text-center pt-6">
+              <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white font-bold text-lg mb-2">
+                {leaderboard[1].user.username.charAt(0).toUpperCase()}
+              </div>
+              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{leaderboard[1].user.username}</p>
+              <p className="text-xs text-amber-600 font-bold">{leaderboard[1].total_xp} XP</p>
+              <span className="text-lg">🥈</span>
+            </div>
+            {/* 1st place */}
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center text-white font-bold text-xl mb-2 ring-4 ring-amber-200">
+                {leaderboard[0].user.username.charAt(0).toUpperCase()}
+              </div>
+              <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{leaderboard[0].user.username}</p>
+              <p className="text-sm text-amber-600 font-bold">{leaderboard[0].total_xp} XP</p>
+              <span className="text-2xl">🥇</span>
+            </div>
+            {/* 3rd place */}
+            <div className="text-center pt-8">
+              <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center text-white font-bold mb-2">
+                {leaderboard[2].user.username.charAt(0).toUpperCase()}
+              </div>
+              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{leaderboard[2].user.username}</p>
+              <p className="text-xs text-amber-600 font-bold">{leaderboard[2].total_xp} XP</p>
+              <span className="text-lg">🥉</span>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* User's Rank Card */}
