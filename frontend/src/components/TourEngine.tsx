@@ -1,8 +1,13 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { driver, type DriveStep, type Config } from 'driver.js';
-import 'driver.js/dist/driver.css';
-import { useTour } from '@/contexts/TourContext';
+import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  setNavigate,
+  startOnboarding,
+  shouldShowOnboarding,
+  stopOnboarding,
+} from '@/lib/onboarding/engine';
 
 export interface TourStep {
   id: string;
@@ -11,7 +16,6 @@ export interface TourStep {
   title_ar?: string;
   description: string;
   description_ar?: string;
-  page?: string; // route to navigate to before showing this step
   masarExpression?: string;
   masarGesture?: string;
   action?: 'click' | 'hover' | 'type' | 'navigate';
@@ -20,98 +24,39 @@ export interface TourStep {
   spotlightPadding?: number;
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right' | 'auto';
   canSkip?: boolean;
-  media?: {
-    type: 'image' | 'video' | 'gif';
-    url: string;
-  };
+  media?: { type: 'image' | 'video' | 'gif'; url: string };
 }
 
 export function TourEngine() {
+  const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const { isActive, steps, currentStep, endTour, goToStep } = useTour();
-  const driverRef = useRef<ReturnType<typeof driver> | null>(null);
-  const isRTL = i18n.language === 'ar';
+  const { isAuthenticated } = useAuth();
+  const hasStarted = useRef(false);
 
-  const destroyDriver = useCallback(() => {
-    if (driverRef.current) {
-      driverRef.current.destroy();
-      driverRef.current = null;
+  // Register navigate function for cross-page tours
+  useEffect(() => {
+    setNavigate(navigate);
+  }, [navigate]);
+
+  // Auto-start onboarding for authenticated users who haven't completed it
+  useEffect(() => {
+    if (!isAuthenticated || hasStarted.current) return;
+
+    if (shouldShowOnboarding()) {
+      hasStarted.current = true;
+      const lang = i18n.language === 'ar' ? 'ar' : 'en';
+      // Delay to let the page fully render
+      const timer = setTimeout(() => {
+        startOnboarding(0, lang, navigate);
+      }, 1500);
+      return () => clearTimeout(timer);
     }
+  }, [isAuthenticated, navigate, i18n.language]);
+
+  // Clean up on unmount
+  useEffect(() => {
+    return () => stopOnboarding();
   }, []);
-
-  useEffect(() => {
-    if (!isActive || steps.length === 0) {
-      destroyDriver();
-      return;
-    }
-
-    // Convert our steps to driver.js format
-    const driveSteps: DriveStep[] = steps.map((step) => {
-      const title = isRTL && step.title_ar ? step.title_ar : step.title;
-      const description = isRTL && step.description_ar ? step.description_ar : step.description;
-
-      const popover: DriveStep['popover'] = {
-        title: `<div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:20px;">🧭</span>
-          <span>${title}</span>
-        </div>`,
-        description: `<p style="margin:0;line-height:1.6;color:#374151;">${description}</p>`,
-        side: step.tooltipPosition === 'auto' ? undefined : step.tooltipPosition,
-        align: 'center',
-      };
-
-      if (step.target) {
-        return { element: step.target, popover };
-      }
-      return { popover };
-    });
-
-    // Create driver instance
-    const driverInstance = driver({
-      showProgress: true,
-      animate: true,
-      smoothScroll: true,
-      allowClose: true,
-      overlayColor: 'rgba(0, 0, 0, 0.65)',
-      stagePadding: 12,
-      stageRadius: 12,
-      popoverClass: 'eusam-tour-popover',
-      progressText: isRTL ? '{{current}} من {{total}}' : '{{current}} of {{total}}',
-      nextBtnText: isRTL ? 'التالي ←' : 'Next →',
-      prevBtnText: isRTL ? '→ السابق' : '← Prev',
-      doneBtnText: isRTL ? 'تم ✓' : 'Done ✓',
-      steps: driveSteps,
-      onHighlightStarted: (_el, step) => {
-        const idx = driveSteps.indexOf(step);
-        if (idx >= 0) goToStep(idx);
-      },
-      onDestroyStarted: () => {
-        driverRef.current?.destroy();
-        driverRef.current = null;
-      },
-      onDestroyed: () => {
-        endTour();
-      },
-    } as Config);
-
-    driverRef.current = driverInstance;
-
-    // Small delay to ensure DOM is ready
-    requestAnimationFrame(() => {
-      driverInstance.drive(currentStep);
-    });
-
-    return () => {
-      destroyDriver();
-    };
-  }, [isActive, steps, isRTL]);
-
-  // Sync external step changes
-  useEffect(() => {
-    if (driverRef.current && isActive && driverRef.current.getActiveIndex() !== currentStep) {
-      driverRef.current.drive(currentStep);
-    }
-  }, [currentStep, isActive]);
 
   return null;
 }

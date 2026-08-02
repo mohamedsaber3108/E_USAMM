@@ -6,7 +6,6 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import SEO from '@/components/SEO';
-import { useOnboardingTour } from '@/hooks/useOnboardingTour';
 import {
   BookOpen,
   TrendingUp,
@@ -53,8 +52,6 @@ export default function Dashboard() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
 
-  // Initialize onboarding tour
-  useOnboardingTour();
 
   // Fetch unified dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery({
@@ -230,7 +227,7 @@ export default function Dashboard() {
 
           {/* Quick Actions */}
           <motion.div
-            data-tour="my-courses"
+            data-tour="quick-actions"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}

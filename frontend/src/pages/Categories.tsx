@@ -95,6 +95,7 @@ export default function Categories() {
             initial="hidden"
             animate="show"
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
+            data-tour="categories-grid"
           >
             {categories.flatMap((cat: any) => {
               // Show both parent categories and their subcategories as individual cards
