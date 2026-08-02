@@ -331,6 +331,16 @@ export default function AdminDashboard() {
         </p>
       </div>
 
+      {/* Quick Actions */}
+      <div className="flex gap-3 mb-6">
+        <a href="/admin/challenges" className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm font-medium">
+          <Award className="w-4 h-4" /> Manage Challenges
+        </a>
+        <a href="/admin/simulations/generate" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <Activity className="w-4 h-4" /> Generate Simulations
+        </a>
+      </div>
+
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard
