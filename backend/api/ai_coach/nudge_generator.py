@@ -6,7 +6,7 @@ from django.utils import timezone
 from datetime import timedelta
 from .models import SmartNudge, UserLearningPattern, StudySession
 from api.courses.models import CourseEnrollment, Course
-from api.gamification.models import UserProgress
+from api.users.models import UserProfile
 
 
 class NudgeGenerator:
@@ -205,11 +205,13 @@ class NudgeGenerator:
     def _achievement_close_nudge(self):
         """Nudge if close to earning achievement"""
         try:
-            progress = UserProgress.objects.get(user=self.user)
+            profile = UserProfile.objects.get(user=self.user)
 
-            # Check XP to next level
-            xp_needed = progress.xp_to_next_level()
-            if xp_needed and xp_needed <= 500:  # Within 500 XP
+            # Calculate XP to next level (simple: 1000 XP per level)
+            xp_for_next_level = profile.current_level * 1000
+            xp_needed = xp_for_next_level - profile.total_xp
+
+            if xp_needed > 0 and xp_needed <= 500:  # Within 500 XP
                 # Check if nudge exists
                 if SmartNudge.objects.filter(
                     user=self.user,
@@ -224,8 +226,8 @@ class NudgeGenerator:
                     nudge_type='achievement_close',
                     title=f"Level up in {xp_needed} XP! ⚡",
                     title_ar=f"ارتقِ في {xp_needed} نقطة خبرة! ⚡",
-                    message=f"You're SO CLOSE to Level {progress.level + 1}! Just {xp_needed} XP away. One quick lesson could push you over! 🚀",
-                    message_ar=f"أنت قريب جداً من المستوى {progress.level + 1}! فقط {xp_needed} نقطة خبرة بعيداً. درس سريع واحد يمكن أن يدفعك! 🚀",
+                    message=f"You're SO CLOSE to Level {profile.current_level + 1}! Just {xp_needed} XP away. One quick lesson could push you over! 🚀",
+                    message_ar=f"أنت قريب جداً من المستوى {profile.current_level + 1}! فقط {xp_needed} نقطة خبرة بعيداً. درس سريع واحد يمكن أن يدفعك! 🚀",
                     expression='excited',
                     pose='celebrating',
                     cta_label='Earn XP',
@@ -237,7 +239,7 @@ class NudgeGenerator:
 
                 return [nudge]
 
-        except UserProgress.DoesNotExist:
+        except UserProfile.DoesNotExist:
             pass
 
         return []
