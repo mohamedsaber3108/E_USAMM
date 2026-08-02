@@ -17,7 +17,6 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
-import { TourTestButton } from "@/components/TourTestButton";
 import client from "@/api/client";
 
 // Lazy load pages and heavy components for better performance
@@ -167,12 +166,6 @@ function AppContent() {
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
   const hideFooter = FULL_SCREEN_ROUTES.includes(location.pathname) || location.pathname.startsWith('/player/');
 
-  // DEBUG: Test if React is even loading
-  useEffect(() => {
-    console.log('🚀 [APP] AppContent mounted');
-    console.log('🚀 [APP] Current path:', location.pathname);
-    console.log('🚀 [APP] Is authenticated:', isAuthenticated);
-  }, [location.pathname, isAuthenticated]);
 
   useEffect(() => {
     document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
@@ -235,8 +228,6 @@ function AppContent() {
       {/* PWA Install Prompt */}
       <PWAPrompt />
 
-      {/* TEST: Manual tour trigger button */}
-      <TourTestButton />
     </>
   );
 }

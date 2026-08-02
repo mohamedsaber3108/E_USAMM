@@ -373,3 +373,119 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-muted-foreground/30;
 }
+
+/* ─── Driver.js Tour Customization ─────────────────────────────────────────── */
+.driver-popover.eusam-tour-popover {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(20, 184, 166, 0.1);
+  padding: 0;
+  max-width: 360px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.dark .driver-popover.eusam-tour-popover {
+  background: #1f2937;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(20, 184, 166, 0.2);
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-title {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 16px 20px 4px;
+  color: #0f766e;
+}
+
+.dark .driver-popover.eusam-tour-popover .driver-popover-title {
+  color: #5eead4;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-description {
+  font-size: 13.5px;
+  padding: 4px 20px 16px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.dark .driver-popover.eusam-tour-popover .driver-popover-description {
+  color: #d1d5db;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-progress-text {
+  font-size: 11px;
+  color: #6b7280;
+  padding: 0 20px;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-footer {
+  padding: 12px 20px 16px;
+  gap: 8px;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-footer button {
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-next-btn,
+.driver-popover.eusam-tour-popover .driver-popover-done-btn {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  color: white;
+  border: none;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-next-btn:hover,
+.driver-popover.eusam-tour-popover .driver-popover-done-btn:hover {
+  background: linear-gradient(135deg, #0f766e, #115e59);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.4);
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-prev-btn {
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+}
+
+.dark .driver-popover.eusam-tour-popover .driver-popover-prev-btn {
+  border-color: #374151;
+  color: #9ca3af;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-prev-btn:hover {
+  background: #f3f4f6;
+}
+
+.dark .driver-popover.eusam-tour-popover .driver-popover-prev-btn:hover {
+  background: #374151;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-close-btn {
+  color: #9ca3af;
+}
+
+.driver-popover.eusam-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow,
+.driver-popover.eusam-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow,
+.driver-popover.eusam-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow,
+.driver-popover.eusam-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-color: #ffffff;
+}
+
+.dark .driver-popover.eusam-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow,
+.dark .driver-popover.eusam-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow,
+.dark .driver-popover.eusam-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow,
+.dark .driver-popover.eusam-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-color: #1f2937;
+}
+
+[dir="rtl"] .driver-popover.eusam-tour-popover {
+  font-family: 'Cairo', sans-serif;
+}
+
+[dir="rtl"] .driver-popover.eusam-tour-popover .driver-popover-footer {
+  direction: rtl;
+}
