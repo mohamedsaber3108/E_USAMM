@@ -193,7 +193,9 @@ export default function MasarCompanion() {
       const dismissed = JSON.parse(localStorage.getItem(DISMISSED_KEY) || '{}');
       dismissed[id] = Date.now();
       localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed));
-    } catch {}
+    } catch (error) {
+      console.error('Failed to mark nudge as dismissed:', error);
+    }
   }, []);
 
   // ─── Landing page FAQ mode ──────────────────────────────────────────────

@@ -66,7 +66,9 @@ export default function AIWorkspace({
       }
       setAttempts(res.data.attempts || 0);
       setBestScore(res.data.best_score);
-    } catch {}
+    } catch (error) {
+      console.error('Failed to load workspace history:', error);
+    }
   };
 
   const sendMessage = useCallback(async () => {
@@ -154,7 +156,9 @@ export default function AIWorkspace({
       setMessages([]);
       setEvaluation(null);
       setHintLevel(0);
-    } catch {}
+    } catch (error) {
+      console.error('Failed to clear workspace history:', error);
+    }
   };
 
   return (

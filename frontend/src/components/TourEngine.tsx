@@ -40,30 +40,20 @@ export function TourEngine() {
 
   // Auto-start onboarding for authenticated users who haven't completed it
   useEffect(() => {
-    console.log('🎯 TourEngine: Checking conditions...');
-    console.log('  - isAuthenticated:', isAuthenticated);
-    console.log('  - hasStarted.current:', hasStarted.current);
-    console.log('  - shouldShowOnboarding():', shouldShowOnboarding());
-
     if (!isAuthenticated) {
-      console.log('❌ Tour blocked: User not authenticated');
       return;
     }
 
     if (hasStarted.current) {
-      console.log('❌ Tour blocked: Already started in this session');
       return;
     }
 
     if (shouldShowOnboarding()) {
       hasStarted.current = true;
       const lang = i18n.language === 'ar' ? 'ar' : 'en';
-      console.log('✅ Starting onboarding tour in 1.5s...');
-      console.log('  - Language:', lang);
 
       // Delay to let the page fully render
       const timer = setTimeout(() => {
-        console.log('🚀 Launching onboarding tour NOW!');
         startOnboarding(0, lang, navigate);
       }, 1500);
       return () => clearTimeout(timer);

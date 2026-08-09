@@ -153,6 +153,8 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
     estimated_weeks = max(1, total_hours // hours_per_week)
 
     # Generate title and description based on domain and goal
+    domain_ar = domain.replace("_", " ").title()  # Placeholder - should be proper Arabic
+
     goal_titles = {
         'career_change': f'Career Transition to {domain.replace("_", " ").title()}',
         'skill_upgrade': f'Upgrade Your {domain.replace("_", " ").title()} Skills',
@@ -162,7 +164,17 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
         'startup': f'Build Products with {domain.replace("_", " ").title()}',
     }
 
+    goal_titles_ar = {
+        'career_change': f'انتقال مهني إلى {domain_ar}',
+        'skill_upgrade': f'تطوير مهاراتك في {domain_ar}',
+        'hobby': f'استكشاف {domain_ar} كهواية',
+        'certification': f'الحصول على شهادة في {domain_ar}',
+        'freelancing': f'مسار العمل الحر في {domain_ar}',
+        'startup': f'بناء منتجات باستخدام {domain_ar}',
+    }
+
     title = goal_titles.get(quiz.primary_goal, f'{domain.replace("_", " ").title()} Learning Path')
+    title_ar = goal_titles_ar.get(quiz.primary_goal, f'مسار تعليمي في {domain_ar}')
 
     goal_descriptions = {
         'career_change': 'Transform your career with a structured path from fundamentals to job-ready skills.',
@@ -173,18 +185,28 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
         'startup': 'Learn everything you need to build, launch, and scale your own products.',
     }
 
+    goal_descriptions_ar = {
+        'career_change': 'حول مسارك المهني بمسار منظم من الأساسيات إلى المهارات الجاهزة للعمل.',
+        'skill_upgrade': 'ارتقِ بخبرتك من خلال دورات منسقة مصممة لسد الفجوات المعرفية.',
+        'hobby': 'تعلم بالسرعة التي تناسبك واستكشف التقنيات الجديدة للمتعة والنمو الشخصي.',
+        'certification': 'اتبع هذا المسار للتحضير للشهادات المعترف بها في الصناعة.',
+        'freelancing': 'ابنِ معرض أعمال وأتقن المهارات التي يبحث عنها العملاء.',
+        'startup': 'تعلم كل ما تحتاجه لبناء وإطلاق وتوسيع منتجاتك الخاصة.',
+    }
+
     goal_summary = goal_descriptions.get(quiz.primary_goal, 'Personalized learning path based on your goals and experience.')
+    goal_summary_ar = goal_descriptions_ar.get(quiz.primary_goal, 'مسار تعليمي مخصص بناءً على أهدافك وخبرتك.')
 
     # Create LearningPath
     path = LearningPath.objects.create(
         user=user,
         quiz=quiz,
         title=title,
-        title_ar=title,  # TODO: Add proper Arabic translation
+        title_ar=title_ar,
         description=f'A personalized {quiz.skill_level} level path with {total_courses} courses.',
         description_ar=f'مسار مخصص لمستوى {quiz.skill_level} يحتوي على {total_courses} دورة.',
         goal_summary=goal_summary,
-        goal_summary_ar=goal_summary,  # TODO: Add proper Arabic translation
+        goal_summary_ar=goal_summary_ar
         path_data=phases,
         estimated_weeks=estimated_weeks,
         total_courses=total_courses,

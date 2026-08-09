@@ -33,8 +33,8 @@ export default function PricingPage() {
   const fetchPricing = async () => {
     try {
       const [coursesRes, bundlesRes] = await Promise.all([
-        client.get('/api/v1/pricing/courses/'),
-        client.get('/api/v1/pricing/bundles/'),
+        client.get('/pricing/courses/'),
+        client.get('/pricing/bundles/'),
       ]);
 
       setCourses(coursesRes.data.map((item: any) => ({ ...item, type: 'course' })));
