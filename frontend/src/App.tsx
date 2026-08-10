@@ -56,6 +56,11 @@ const AdminDashboardV2 = lazy(() => import("./pages/admin/AdminDashboardV2"));
 const AIWorkspace = lazy(() => import("./pages/admin/AIWorkspace"));
 const UsersManagement = lazy(() => import("./pages/admin/Users"));
 const CoursesManagement = lazy(() => import("./pages/admin/Courses"));
+const BundlesManagement = lazy(() => import("./pages/admin/Bundles"));
+const AnalyticsDashboard = lazy(() => import("./pages/admin/Analytics"));
+const ContentQueue = lazy(() => import("./pages/admin/ContentQueue"));
+const NotificationsManagement = lazy(() => import("./pages/admin/Notifications"));
+const SettingsManagement = lazy(() => import("./pages/admin/Settings"));
 const Simulations = lazy(() => import("./pages/Simulations"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
@@ -157,9 +162,14 @@ function AnimatedRoutes() {
               <Route index element={<AdminDashboardV2 />} />
               <Route path="users" element={<UsersManagement />} />
               <Route path="courses" element={<CoursesManagement />} />
+              <Route path="bundles" element={<BundlesManagement />} />
               <Route path="ai-workspace" element={<AIWorkspace />} />
               <Route path="simulations/generate" element={<AdminSimulationGenerator />} />
               <Route path="challenges" element={<AdminChallenges />} />
+              <Route path="analytics" element={<AnalyticsDashboard />} />
+              <Route path="content-queue" element={<ContentQueue />} />
+              <Route path="notifications" element={<NotificationsManagement />} />
+              <Route path="settings" element={<SettingsManagement />} />
             </Route>
 
             {/* Legacy Admin Route (remove after migration) */}
