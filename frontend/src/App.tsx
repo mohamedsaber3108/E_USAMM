@@ -51,6 +51,8 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Bundles = lazy(() => import("./pages/Bundles"));
 const BundleDetail = lazy(() => import("./pages/BundleDetail"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminDashboardV2 = lazy(() => import("./pages/admin/AdminDashboardV2"));
 const Simulations = lazy(() => import("./pages/Simulations"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
@@ -146,9 +148,17 @@ function AnimatedRoutes() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/profile/edit" element={<Profile />} />
             <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/simulations/generate" element={<AdminSimulationGenerator />} />
-            <Route path="/admin/challenges" element={<AdminChallenges />} />
+
+            {/* New Admin Routes with Layout */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboardV2 />} />
+              <Route path="simulations/generate" element={<AdminSimulationGenerator />} />
+              <Route path="challenges" element={<AdminChallenges />} />
+            </Route>
+
+            {/* Legacy Admin Route (remove after migration) */}
+            <Route path="/admin-old" element={<AdminDashboard />} />
+
             <Route path="/masar" element={<MasarShowcase />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
