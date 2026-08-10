@@ -53,6 +53,8 @@ const BundleDetail = lazy(() => import("./pages/BundleDetail"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminDashboardV2 = lazy(() => import("./pages/admin/AdminDashboardV2"));
+const AIWorkspace = lazy(() => import("./pages/admin/AIWorkspace"));
+const UsersManagement = lazy(() => import("./pages/admin/Users"));
 const Simulations = lazy(() => import("./pages/Simulations"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
@@ -150,8 +152,10 @@ function AnimatedRoutes() {
             <Route path="/onboarding" element={<Onboarding />} />
 
             {/* New Admin Routes with Layout */}
-            <Route path="/admin" element={<AdminLayout />}>
+            <Route path="/control" element={<AdminLayout />}>
               <Route index element={<AdminDashboardV2 />} />
+              <Route path="users" element={<UsersManagement />} />
+              <Route path="ai-workspace" element={<AIWorkspace />} />
               <Route path="simulations/generate" element={<AdminSimulationGenerator />} />
               <Route path="challenges" element={<AdminChallenges />} />
             </Route>

@@ -20,17 +20,17 @@ import {
 import { useState } from 'react';
 
 const navItems = [
-  { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
-  { path: '/admin/users', icon: Users, label: 'Users' },
-  { path: '/admin/courses', icon: BookOpen, label: 'Courses' },
-  { path: '/admin/bundles', icon: Package, label: 'Bundles' },
-  { path: '/admin/ai-workspace', icon: Sparkles, label: 'AI Workspace' },
-  { path: '/admin/simulations', icon: Brain, label: 'Simulations' },
-  { path: '/admin/challenges', icon: Trophy, label: 'Challenges' },
-  { path: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
-  { path: '/admin/content-queue', icon: FileText, label: 'Content Queue' },
-  { path: '/admin/notifications', icon: Bell, label: 'Notifications' },
-  { path: '/admin/settings', icon: Settings, label: 'Settings' },
+  { path: '/control', icon: LayoutDashboard, label: 'Dashboard', exact: true },
+  { path: '/control/users', icon: Users, label: 'Users' },
+  { path: '/control/courses', icon: BookOpen, label: 'Courses' },
+  { path: '/control/bundles', icon: Package, label: 'Bundles' },
+  { path: '/control/ai-workspace', icon: Sparkles, label: 'AI Workspace' },
+  { path: '/control/simulations', icon: Brain, label: 'Simulations' },
+  { path: '/control/challenges', icon: Trophy, label: 'Challenges' },
+  { path: '/control/analytics', icon: BarChart3, label: 'Analytics' },
+  { path: '/control/content-queue', icon: FileText, label: 'Content Queue' },
+  { path: '/control/notifications', icon: Bell, label: 'Notifications' },
+  { path: '/control/settings', icon: Settings, label: 'Settings' },
 ];
 
 export default function AdminLayout() {
