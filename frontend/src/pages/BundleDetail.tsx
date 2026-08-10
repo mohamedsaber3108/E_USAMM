@@ -444,9 +444,9 @@ export default function BundleDetail() {
                   ))}
                 </div>
               </TabsContent>
-              
-              {bundle.simulations && bundle.simulations.length > 0 && (
-                <TabsContent value="simulations" className="space-y-4">
+
+              <TabsContent value="simulations" className="space-y-4">
+                {bundle.simulations && bundle.simulations.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {bundle.simulations.map((sim, index) => (
                       <motion.div
@@ -519,8 +519,12 @@ export default function BundleDetail() {
                       </motion.div>
                     ))}
                   </div>
-                </TabsContent>
-              )}
+                ) : (
+                  <div className="text-center py-16">
+                    <p className="text-muted-foreground">No simulations available in this bundle.</p>
+                  </div>
+                )}
+              </TabsContent>
             </Tabs>
           </motion.div>
         </motion.div>
