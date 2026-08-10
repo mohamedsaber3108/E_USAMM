@@ -8,7 +8,6 @@ import { motion } from 'framer-motion';
 import { BookOpen, Clock, TrendingUp, CheckCircle, ArrowLeft, Play, Package, Gamepad2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { useToast } from '@/components/ui/use-toast';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const difficultyClasses: Record<string, string> = {
   beginner: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
@@ -335,26 +334,14 @@ export default function BundleDetail() {
           viewport={{ once: true, margin: '-50px' }}
         >
           <motion.div variants={itemVariants} className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2 mb-6">
-              <Package className="w-6 h-6 text-teal-500" />
-              {t('bundles.bundleContent')}
-            </h2>
-            
-            <Tabs defaultValue="courses" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3 mb-6">
-                <TabsTrigger value="courses" className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4" />
-                  {t('bundles.courses')} ({bundle.courses.length})
-                </TabsTrigger>
-                {bundle.simulations && bundle.simulations.length > 0 && (
-                  <TabsTrigger value="simulations" className="flex items-center gap-2">
-                    <Gamepad2 className="w-4 h-4" />
-                    {t('bundles.simulations')} ({bundle.simulations.length})
-                  </TabsTrigger>
-                )}
-              </TabsList>
-              
-              <TabsContent value="courses" className="space-y-4">
+            {/* Courses Section */}
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold text-foreground flex items-center gap-2 mb-6">
+                <BookOpen className="w-6 h-6 text-teal-500" />
+                {t('bundles.courses')} ({bundle.courses.length})
+              </h2>
+
+              <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {bundle.courses.map((course, index) => (
                     <motion.div
@@ -443,10 +430,18 @@ export default function BundleDetail() {
                     </motion.div>
                   ))}
                 </div>
-              </TabsContent>
-              
-              {bundle.simulations && bundle.simulations.length > 0 && (
-                <TabsContent value="simulations" className="space-y-4">
+              </div>
+            </div>
+
+            {/* Simulations Section */}
+            {bundle.simulations && bundle.simulations.length > 0 && (
+              <div className="mb-12">
+                <h2 className="text-2xl font-bold text-foreground flex items-center gap-2 mb-6">
+                  <Gamepad2 className="w-6 h-6 text-teal-500" />
+                  {t('bundles.simulations')} ({bundle.simulations.length})
+                </h2>
+
+                <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {bundle.simulations.map((sim, index) => (
                       <motion.div
@@ -519,9 +514,9 @@ export default function BundleDetail() {
                       </motion.div>
                     ))}
                   </div>
-                </TabsContent>
-              )}
-            </Tabs>
+                </div>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       </section>
