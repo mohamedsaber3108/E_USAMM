@@ -341,7 +341,7 @@ export default function BundleDetail() {
             </h2>
             
             <Tabs defaultValue="courses" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3 mb-6">
+              <TabsList className={`grid w-full mb-6 ${bundle.simulations && bundle.simulations.length > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 <TabsTrigger value="courses" className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4" />
                   {t('bundles.courses')} ({bundle.courses.length})
