@@ -137,8 +137,12 @@ export default function Onboarding() {
   const acceptPath = async () => {
     try {
       await client.post('/onboarding/path/', { action: 'accept' });
-      navigate('/my-learning');
-    } catch {}
+      // Clear tour state so TourEngine will auto-start on dashboard
+      localStorage.removeItem('eusam_onboarding');
+      navigate('/dashboard');
+    } catch (err) {
+      console.error('Failed to accept path:', err);
+    }
   };
 
   const regeneratePath = async () => {

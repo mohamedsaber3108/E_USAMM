@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -29,40 +29,31 @@ export interface TourStep {
 
 export function TourEngine() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
   const hasStarted = useRef(false);
 
-  // Register navigate function for cross-page tours
   useEffect(() => {
     setNavigate(navigate);
   }, [navigate]);
 
-  // Auto-start onboarding for authenticated users who haven't completed it
   useEffect(() => {
-    if (!isAuthenticated) {
-      return;
-    }
+    if (!isAuthenticated) return;
+    if (hasStarted.current) return;
 
-    if (hasStarted.current) {
-      return;
-    }
-
-    if (shouldShowOnboarding()) {
+    // Only start on dashboard (after onboarding completes)
+    if (location.pathname === '/dashboard' && shouldShowOnboarding()) {
       hasStarted.current = true;
       const lang = i18n.language === 'ar' ? 'ar' : 'en';
-
-      // Delay to let the page fully render
       const timer = setTimeout(() => {
+        console.log('🎯 TourEngine: Starting onboarding tour');
         startOnboarding(0, lang, navigate);
       }, 1500);
       return () => clearTimeout(timer);
-    } else {
-      console.log('❌ Tour blocked: shouldShowOnboarding() returned false');
     }
-  }, [isAuthenticated, navigate, i18n.language]);
+  }, [isAuthenticated, navigate, i18n.language, location.pathname]);
 
-  // Clean up on unmount
   useEffect(() => {
     return () => stopOnboarding();
   }, []);
