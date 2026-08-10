@@ -63,21 +63,21 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
-      {/* Sidebar */}
+      {/* Sidebar - Light Blue Theme */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transform transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-blue-50 to-indigo-50 border-r border-blue-200 transform transition-transform duration-300 ease-in-out ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 lg:static lg:inset-auto`}
       >
         {/* Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-blue-200 bg-white/50">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
               <LayoutDashboard className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-sm font-bold text-gray-900 dark:text-white">E-USAM</h1>
-              <p className="text-xs text-gray-500">Admin Control</p>
+              <h1 className="text-sm font-bold text-gray-800">E-USAM</h1>
+              <p className="text-xs text-blue-600">Admin Control</p>
             </div>
           </div>
           <button
@@ -99,8 +99,8 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-gradient-to-r from-teal-500 to-emerald-600 text-white shadow-lg shadow-teal-500/25'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-white'
+                    ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20'
+                    : 'text-gray-700 hover:bg-white/60 hover:text-blue-600 hover:shadow-sm'
                 }`
               }
             >
@@ -111,21 +111,21 @@ export default function AdminLayout() {
         </nav>
 
         {/* User section */}
-        <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-3 px-3 py-2.5 mb-2">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white text-sm font-bold">
+        <div className="p-3 border-t border-blue-200 bg-white/30">
+          <div className="flex items-center gap-3 px-3 py-2.5 mb-2 bg-white/60 rounded-xl">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-sm">
               {user.first_name?.charAt(0) || user.email.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+              <p className="text-sm font-medium text-gray-800 truncate">
                 {user.first_name} {user.last_name}
               </p>
-              <p className="text-xs text-gray-500 truncate">{user.email}</p>
+              <p className="text-xs text-blue-600 truncate">{user.email}</p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 hover:shadow-sm transition-all"
           >
             <LogOut className="w-5 h-5" />
             Logout
@@ -142,9 +142,9 @@ export default function AdminLayout() {
       )}
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-h-screen">
+      <div className="flex-1 flex flex-col min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
         {/* Mobile header */}
-        <header className="lg:hidden h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4">
+        <header className="lg:hidden h-16 bg-white border-b border-blue-200 flex items-center justify-between px-4 shadow-sm">
           <button
             onClick={() => setSidebarOpen(true)}
             className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -152,10 +152,10 @@ export default function AdminLayout() {
             <Menu className="w-6 h-6" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
               <LayoutDashboard className="w-4 h-4 text-white" />
             </div>
-            <h1 className="text-sm font-bold text-gray-900 dark:text-white">E-USAM Admin</h1>
+            <h1 className="text-sm font-bold text-gray-800">E-USAM Admin</h1>
           </div>
           <div className="w-10" /> {/* Spacer */}
         </header>

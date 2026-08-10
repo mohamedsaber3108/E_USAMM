@@ -256,19 +256,19 @@ export default function AdminDashboardV2() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="container mx-auto px-4 py-8 max-w-7xl bg-white/50 min-h-screen rounded-2xl">
       <SEO title="Admin Dashboard" description="Platform control center" />
 
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 shadow-lg">
+            <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg">
                 <BarChart3 className="w-6 h-6 text-white" />
               </div>
               Platform Overview
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Real-time platform metrics and analytics</p>
+            <p className="text-sm text-blue-600 mt-1">Real-time platform metrics and analytics</p>
           </div>
           <div className="flex items-center gap-3">
             <SystemStatus />
