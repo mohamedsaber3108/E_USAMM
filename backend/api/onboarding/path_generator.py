@@ -206,7 +206,7 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
         description=f'A personalized {quiz.skill_level} level path with {total_courses} courses.',
         description_ar=f'مسار مخصص لمستوى {quiz.skill_level} يحتوي على {total_courses} دورة.',
         goal_summary=goal_summary,
-        goal_summary_ar=goal_summary_ar
+        goal_summary_ar=goal_summary_ar,
         path_data=phases,
         estimated_weeks=estimated_weeks,
         total_courses=total_courses,
