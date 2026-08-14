@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.db import IntegrityError
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +110,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 })
             except SimulationWorld.DoesNotExist:
                 # Orphaned session without world - delete it and create new one
+                logger.warning(f"Deleting orphaned session {existing.id} without world")
                 existing.delete()
 
         # Create new session
@@ -226,6 +228,13 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 'message': 'Simulation started successfully'
             }, status=status.HTTP_201_CREATED)
 
+        except IntegrityError as e:
+            logger.error(f"Database integrity error creating simulation: {traceback.format_exc()}")
+            session.delete()
+            return Response(
+                {'error': 'Database error starting simulation. Please try again or contact support if this persists.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
         except Exception as e:
             logger.error(f"Simulation creation failed: {traceback.format_exc()}")
             session.delete()
