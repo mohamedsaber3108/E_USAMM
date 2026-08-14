@@ -10,6 +10,7 @@ from .views import (
     DailyStreakUpdateView,
     WeeklyGoalView,
     WeeklyGoalSetView,
+    OnboardingTourCompleteView,
 )
 from .leaderboard_view import LeaderboardView
 from .challenge_views import GlobalChallengeViewSet, GlobalChallengeAdminViewSet
@@ -30,4 +31,5 @@ urlpatterns = [
     path("streak/update/", DailyStreakUpdateView.as_view(), name="daily-streak-update"),
     path("weekly-goal/", WeeklyGoalView.as_view(), name="weekly-goal"),
     path("weekly-goal/set/", WeeklyGoalSetView.as_view(), name="weekly-goal-set"),
+    path("onboarding/complete/", OnboardingTourCompleteView.as_view(), name="onboarding-complete"),
 ]

@@ -11,9 +11,21 @@
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import { ONBOARDING_STEPS, type OnboardingStep } from './steps';
+import client from '@/api/client';
 
 const STORAGE_KEY = 'eusam_onboarding';
 const WAIT_TIMEOUT = 4000; // ms to wait for element
+
+// Award completion rewards
+async function awardTourCompletion() {
+  try {
+    const response = await client.post('/gamification/onboarding/complete/');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to award tour completion:', error);
+    return null;
+  }
+}
 
 interface OnboardingState {
   currentIndex: number;
@@ -161,12 +173,31 @@ export async function startOnboarding(
         ? (isRTL ? 'التالي →' : 'Next →')
         : (isRTL ? 'إنهاء 🎉' : 'Finish 🎉'),
       prevBtnText: isRTL ? '← السابق' : '← Back',
-      onNextClick: () => {
+      onNextClick: async () => {
         stopOnboarding();
         if (index < ONBOARDING_STEPS.length - 1) {
           showStep(index + 1);
         } else {
+          // Tour completed!
           setState({ completed: true });
+
+          // Award completion rewards
+          const reward = await awardTourCompletion();
+
+          // Show celebration message
+          if (reward && !reward.already_claimed) {
+            const xpMsg = isRTL
+              ? `🎉 أحسنت! حصلت على ${reward.xp_awarded} نقطة XP`
+              : `🎉 Well done! You earned ${reward.xp_awarded} XP`;
+
+            const badgeMsg = reward.badge_awarded && reward.badge_name
+              ? (isRTL ? ` وشارة ${reward.badge_name}!` : ` and the ${reward.badge_name} badge!`)
+              : '!';
+
+            setTimeout(() => {
+              alert(xpMsg + badgeMsg);
+            }, 500);
+          }
         }
       },
       onPrevClick: () => {
@@ -192,13 +223,29 @@ export async function startOnboarding(
 
 function buildDescription(step: OnboardingStep, isRTL: boolean, index: number): string {
   const text = isRTL ? step.description_ar : step.description;
-  const progress = `<div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-    <div style="flex:1;height:3px;background:rgba(0,0,0,0.08);border-radius:4px;overflow:hidden;">
-      <div style="height:100%;width:${((index + 1) / ONBOARDING_STEPS.length) * 100}%;background:linear-gradient(90deg,#0d9488,#14b8a6);border-radius:4px;transition:width 0.3s;"></div>
+  const progressPercent = ((index + 1) / ONBOARDING_STEPS.length) * 100;
+  const isMilestone = (index + 1) % 5 === 0 && index + 1 < ONBOARDING_STEPS.length;
+
+  const milestoneMessage = isMilestone
+    ? `<div style="margin-top:8px;padding:8px 12px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:8px;color:white;font-size:12px;font-weight:600;text-align:center;box-shadow:0 2px 8px rgba(13,148,136,0.3);">
+        ${isRTL ? `🎯 رائع! وصلت إلى ${index + 1} خطوة!` : `🎯 Awesome! ${index + 1} steps down!`}
+      </div>`
+    : '';
+
+  const progress = `<div style="margin-top:12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <span style="font-size:12px;font-weight:600;color:#0d9488;">${isRTL ? 'تقدم الجولة' : 'Tour Progress'}</span>
+      <span style="font-size:12px;font-weight:700;color:#0d9488;">${Math.round(progressPercent)}%</span>
     </div>
-    <span style="font-size:11px;color:#6b7280;white-space:nowrap;">${index + 1}/${ONBOARDING_STEPS.length}</span>
+    <div style="height:6px;background:rgba(13,148,136,0.1);border-radius:8px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,0.1);">
+      <div style="height:100%;width:${progressPercent}%;background:linear-gradient(90deg,#0d9488,#14b8a6);border-radius:8px;transition:width 0.4s cubic-bezier(0.4, 0, 0.2, 1);box-shadow:0 0 8px rgba(13,148,136,0.4);"></div>
+    </div>
+    <div style="margin-top:4px;text-align:center;">
+      <span style="font-size:11px;color:#6b7280;">${isRTL ? `الخطوة ${index + 1} من ${ONBOARDING_STEPS.length}` : `Step ${index + 1} of ${ONBOARDING_STEPS.length}`}</span>
+    </div>
   </div>`;
-  return `<p style="margin:0 0 4px;line-height:1.6;">${text}</p>${progress}`;
+
+  return `<p style="margin:0 0 4px;line-height:1.6;">${text}</p>${progress}${milestoneMessage}`;
 }
 
 export function resumeOnboarding(lang: 'en' | 'ar' = 'en', navigate?: (path: string) => void) {

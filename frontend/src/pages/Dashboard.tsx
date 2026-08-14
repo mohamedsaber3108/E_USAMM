@@ -18,9 +18,11 @@ import {
   ChevronRight,
   Compass,
   Zap,
-  Star
+  Star,
+  PlayCircle
 } from 'lucide-react';
 import { dashboardApi } from '@/api';
+import { startOnboarding, isOnboardingComplete } from '@/lib/onboarding/engine';
 
 // Animated Counter Component
 function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: number }) {
@@ -51,6 +53,7 @@ export default function Dashboard() {
   const isAr = i18n.language === 'ar';
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
+  const [showTourButton, setShowTourButton] = useState(false);
 
   // Fetch unified dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery({
@@ -59,6 +62,17 @@ export default function Dashboard() {
     enabled: isAuthenticated,
     staleTime: 30000, // Match backend cache TTL
   });
+
+  // Check if user has completed the tour
+  useEffect(() => {
+    setShowTourButton(isOnboardingComplete());
+  }, []);
+
+  // Handler to restart the platform tour
+  const handleRestartTour = () => {
+    localStorage.removeItem('eusam_onboarding');
+    startOnboarding(0, i18n.language === 'ar' ? 'ar' : 'en', navigate);
+  };
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -124,12 +138,31 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-              {isAr ? `مرحباً، ${user?.first_name || 'المتعلم'}!` : `Welcome back, ${user?.first_name || 'Learner'}!`}
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              {isAr ? 'إليك نظرة عامة على رحلتك التعليمية' : "Here's an overview of your learning journey"}
-            </p>
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                  {isAr ? `مرحباً، ${user?.first_name || 'المتعلم'}!` : `Welcome back, ${user?.first_name || 'Learner'}!`}
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                  {isAr ? 'إليك نظرة عامة على رحلتك التعليمية' : "Here's an overview of your learning journey"}
+                </p>
+              </div>
+
+              {/* Take Tour Button */}
+              {showTourButton && (
+                <motion.button
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleRestartTour}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-medium shadow-md hover:shadow-lg transition-all"
+                >
+                  <PlayCircle className="w-5 h-5" />
+                  <span>{isAr ? 'بدء الجولة' : 'Take Tour'}</span>
+                </motion.button>
+              )}
+            </div>
           </motion.div>
 
           {/* Stats Grid */}

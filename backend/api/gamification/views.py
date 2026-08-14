@@ -418,3 +418,62 @@ class WeeklyGoalSetView(generics.GenericAPIView):
             result_serializer.data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
         )
+
+
+class OnboardingTourCompleteView(generics.GenericAPIView):
+    """
+    POST /api/v1/gamification/onboarding/complete/
+    Award XP and badge for completing the platform tour
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        """Award tour completion rewards"""
+        from services.gamification_service import get_gamification_service
+        from api.gamification.models import Badge, UserBadge
+
+        user = request.user
+        gamification = get_gamification_service()
+
+        # Check if user already completed tour (prevent duplicate rewards)
+        already_completed = UserBadge.objects.filter(
+            user=user,
+            badge__badge_type='achievement',
+            badge__name__icontains='Explorer'
+        ).exists()
+
+        if already_completed:
+            return Response({
+                'message': 'Tour completion reward already claimed',
+                'already_claimed': True
+            }, status=status.HTTP_200_OK)
+
+        # Award XP for completing tour
+        xp_result = gamification.award_xp(
+            user=user,
+            source='onboarding_tour_complete',
+            amount=50,
+            description='Completed platform tour'
+        )
+
+        # Try to award "Platform Explorer" badge
+        explorer_badge = Badge.objects.filter(
+            badge_type='achievement',
+            name__icontains='Explorer',
+            active=True
+        ).first()
+
+        badge_awarded = False
+        if explorer_badge:
+            badge_result = gamification.award_badge(user, explorer_badge, send_notification=True)
+            badge_awarded = badge_result.get('awarded', False)
+
+        return Response({
+            'message': 'Tour completion rewards granted!',
+            'xp_awarded': xp_result.get('xp_awarded', 50),
+            'new_total_xp': xp_result.get('new_total', 0),
+            'leveled_up': xp_result.get('leveled_up', False),
+            'new_level': xp_result.get('new_level'),
+            'badge_awarded': badge_awarded,
+            'badge_name': explorer_badge.name if explorer_badge and badge_awarded else None
+        }, status=status.HTTP_201_CREATED)
