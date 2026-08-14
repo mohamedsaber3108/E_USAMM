@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 
 logger = logging.getLogger(__name__)
 
@@ -119,22 +119,6 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             template=template
         ).count() + 1
 
-        session = SimulationSession.objects.create(
-            user=request.user,
-            template=template,
-            mode='dynamic',
-            status='in_progress',
-            attempt_number=attempt_number,
-            current_score=0,
-            decisions_made=0,
-            hints_used=0,
-            resources_state={},
-            environment_state={},
-            decision_history=[],
-            npc_states={},
-            active_events=[]
-        )
-
         # Generate initial world - try AI first, fallback to static generation
         language = getattr(request.user, 'preferred_language', 'en') or 'en'
         world_data = None
@@ -156,88 +140,108 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             used_fallback = True
             world_data = self._generate_fallback_world(template, seniority_level)
 
+        # Wrap session + world + tasks creation in atomic transaction
+        # This prevents FK constraint errors from race conditions
         try:
-            world = SimulationWorld.objects.create(
-                session=session,
-                company_context=world_data.get('company_context', {}),
-                market_state=world_data.get('market_state', {}),
-                stakeholders=world_data.get('stakeholders', []),
-                active_projects=[],
-                kpi_values=world_data.get('kpi_values', {}),
-                simulation_day=1,
-                simulation_week=1,
-                upcoming_events=world_data.get('upcoming_events', []),
-                world_log=[]
-            )
-
-            # Generate tasks - try AI, fallback to static
-            tasks_data = None
-            if not used_fallback:
-                try:
-                    ai_service = get_simulation_ai_service()
-                    tasks_data = ai_service.generate_tasks(
-                        world=world,
-                        profession_profile=template.profession_profile,
-                        session_state={
-                            'completed_tasks': [],
-                            'decision_history': [],
-                            'seniority_level': seniority_level,
-                            'duration_weeks': template.duration_weeks
-                        },
-                        language=language
-                    )
-                except Exception as e:
-                    logger.warning(f"AI task generation failed, using fallback: {str(e)}")
-                    tasks_data = None
-
-            if not tasks_data or len(tasks_data) == 0:
-                tasks_data = self._generate_fallback_tasks(template, seniority_level)
-
-            # Create task objects
-            tasks = []
-            for idx, task_data in enumerate(tasks_data[:3]):
-                task = SimulationTask.objects.create(
-                    session=session,
-                    responsibility_area=task_data.get('responsibility_area', 'general'),
-                    title=task_data.get('title', 'Task'),
-                    title_ar=task_data.get('title_ar', ''),
-                    description=task_data.get('description', ''),
-                    description_ar=task_data.get('description_ar', ''),
-                    context=task_data.get('context', {}),
-                    input_type=task_data.get('input_type', 'decision'),
-                    options=task_data.get('options', []),
-                    constraints=task_data.get('constraints', {}),
-                    status='active',
-                    order=idx,
-                    max_score=20
+            with transaction.atomic():
+                session = SimulationSession.objects.create(
+                    user=request.user,
+                    template=template,
+                    mode='dynamic',
+                    status='in_progress',
+                    attempt_number=attempt_number,
+                    current_score=0,
+                    decisions_made=0,
+                    hints_used=0,
+                    resources_state={},
+                    environment_state={},
+                    decision_history=[],
+                    npc_states={},
+                    active_events=[]
                 )
-                tasks.append(task)
 
-            return Response({
-                'session_id': session.id,
-                'resumed': False,
-                'world_state': {
-                    'week': world.simulation_week,
-                    'day': world.simulation_day,
-                    'company': world.company_context,
-                    'kpis': world.kpi_values,
-                    'stakeholders': world.stakeholders,
-                    'market': world.market_state
-                },
-                'active_tasks': [self._serialize_task(t) for t in tasks],
-                'message': 'Simulation started successfully'
-            }, status=status.HTTP_201_CREATED)
+                world = SimulationWorld.objects.create(
+                    session=session,
+                    company_context=world_data.get('company_context', {}),
+                    market_state=world_data.get('market_state', {}),
+                    stakeholders=world_data.get('stakeholders', []),
+                    active_projects=[],
+                    kpi_values=world_data.get('kpi_values', {}),
+                    simulation_day=1,
+                    simulation_week=1,
+                    upcoming_events=world_data.get('upcoming_events', []),
+                    world_log=[]
+                )
+
+                # Generate tasks - try AI, fallback to static
+                tasks_data = None
+                if not used_fallback:
+                    try:
+                        ai_service = get_simulation_ai_service()
+                        tasks_data = ai_service.generate_tasks(
+                            world=world,
+                            profession_profile=template.profession_profile,
+                            session_state={
+                                'completed_tasks': [],
+                                'decision_history': [],
+                                'seniority_level': seniority_level,
+                                'duration_weeks': template.duration_weeks
+                            },
+                            language=language
+                        )
+                    except Exception as e:
+                        logger.warning(f"AI task generation failed, using fallback: {str(e)}")
+                        tasks_data = None
+
+                if not tasks_data or len(tasks_data) == 0:
+                    tasks_data = self._generate_fallback_tasks(template, seniority_level)
+
+                # Create task objects
+                tasks = []
+                for idx, task_data in enumerate(tasks_data[:3]):
+                    task = SimulationTask.objects.create(
+                        session=session,
+                        responsibility_area=task_data.get('responsibility_area', 'general'),
+                        title=task_data.get('title', 'Task'),
+                        title_ar=task_data.get('title_ar', ''),
+                        description=task_data.get('description', ''),
+                        description_ar=task_data.get('description_ar', ''),
+                        context=task_data.get('context', {}),
+                        input_type=task_data.get('input_type', 'decision'),
+                        options=task_data.get('options', []),
+                        constraints=task_data.get('constraints', {}),
+                        status='active',
+                        order=idx,
+                        max_score=20
+                    )
+                    tasks.append(task)
+
+                # Transaction committed here - all objects are now in the database
+                return Response({
+                    'session_id': session.id,
+                    'resumed': False,
+                    'world_state': {
+                        'week': world.simulation_week,
+                        'day': world.simulation_day,
+                        'company': world.company_context,
+                        'kpis': world.kpi_values,
+                        'stakeholders': world.stakeholders,
+                        'market': world.market_state
+                    },
+                    'active_tasks': [self._serialize_task(t) for t in tasks],
+                    'message': 'Simulation started successfully'
+                }, status=status.HTTP_201_CREATED)
 
         except IntegrityError as e:
             logger.error(f"Database integrity error creating simulation: {traceback.format_exc()}")
-            session.delete()
+            # Transaction is automatically rolled back by transaction.atomic()
             return Response(
                 {'error': 'Database error starting simulation. Please try again or contact support if this persists.'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
         except Exception as e:
             logger.error(f"Simulation creation failed: {traceback.format_exc()}")
-            session.delete()
+            # Transaction is automatically rolled back by transaction.atomic()
             return Response(
                 {'error': f'Failed to start simulation: {str(e)}'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
