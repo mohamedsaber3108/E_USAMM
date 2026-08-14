@@ -493,7 +493,7 @@ export default function BundleDetail() {
 
                           {/* Action */}
                           <Link
-                            to={`/simulations/${sim.slug}`}
+                            to={`/simulations/play/${sim.slug}`}
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors mt-1"
                           >
                             {sim.is_completed ? (
