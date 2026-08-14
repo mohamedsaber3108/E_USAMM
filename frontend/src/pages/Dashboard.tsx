@@ -125,7 +125,7 @@ export default function Dashboard() {
             className="mb-8"
           >
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-              {isAr ? `مرحباً، ${user?.username || 'المتعلم'}!` : `Welcome back, ${user?.username || 'Learner'}!`}
+              {isAr ? `مرحباً، ${user?.first_name || 'المتعلم'}!` : `Welcome back, ${user?.first_name || 'Learner'}!`}
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
               {isAr ? 'إليك نظرة عامة على رحلتك التعليمية' : "Here's an overview of your learning journey"}

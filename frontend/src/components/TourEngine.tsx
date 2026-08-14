@@ -57,8 +57,6 @@ export function TourEngine() {
         startOnboarding(0, lang, navigate);
       }, 1500);
       return () => clearTimeout(timer);
-    } else {
-      console.log('❌ Tour blocked: shouldShowOnboarding() returned false');
     }
   }, [isAuthenticated, navigate, i18n.language]);
 
