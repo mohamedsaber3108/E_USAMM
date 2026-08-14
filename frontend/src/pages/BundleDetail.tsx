@@ -232,28 +232,26 @@ export default function BundleDetail() {
                     )}
                   </Button>
                 ) : (
-                  <Button
-                    size="lg"
-                    asChild
-                    className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-8 py-3 rounded-xl"
-                  >
-                    <Link to={`/courses/${bundle.courses[0]?.slug}`}>
+                  <Link to={`/courses/${bundle.courses[0]?.slug}`}>
+                    <Button
+                      size="lg"
+                      className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-8 py-3 rounded-xl"
+                    >
                       <Play className="w-4 h-4 me-2" />
                       {t('bundles.continueLearning')}
-                    </Link>
-                  </Button>
+                    </Button>
+                  </Link>
                 )}
 
-                <Button
-                  size="lg"
-                  variant="outline"
-                  asChild
-                  className="border-teal-400/30 text-teal-200 hover:bg-teal-500/10 hover:text-white rounded-xl"
-                >
-                  <Link to={`/ai-coach?topic=bundle-${bundle.id}`}>
+                <Link to={`/ai-coach?topic=bundle-${bundle.id}`}>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-teal-400/30 text-teal-200 hover:bg-teal-500/10 hover:text-white rounded-xl"
+                  >
                     {t('bundles.askMasar')}
-                  </Link>
-                </Button>
+                  </Button>
+                </Link>
               </div>
             </div>
 
