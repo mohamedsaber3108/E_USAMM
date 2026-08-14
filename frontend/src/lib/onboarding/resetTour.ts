@@ -81,7 +81,4 @@ if (typeof window !== 'undefined') {
 
     return { completed, storage };
   };
-
-  // Debug: Show tour initialization
-  console.log('✅ Tour functions loaded: resetTour(), startTour(), checkTour()');
 }

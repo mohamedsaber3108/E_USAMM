@@ -253,7 +253,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats'),
+    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {
@@ -263,12 +263,12 @@ export const reviewsApi = {
 
 export const authApi = {
   login: (email: string, password: string) =>
-    client.post('/auth/login', { email, password }),
+    client.post('/auth/login/', { email, password }),
 
   register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
     client.post('/auth/register/', data),
 
-  logout: () => client.post('/auth/logout'),
+  logout: () => client.post('/auth/logout/'),
 
   getUser: () => client.get('/auth/user/'),
 
