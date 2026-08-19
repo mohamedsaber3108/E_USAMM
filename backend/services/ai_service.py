@@ -1636,6 +1636,26 @@ Return your analysis as JSON."""
         }
 
 
+    def generate_text(
+        self,
+        prompt: str,
+        max_tokens: int = 500,
+        temperature: float = 0.7,
+        system_prompt: Optional[str] = None,
+    ) -> str:
+        """
+        Simple text generation using the default learning coach model.
+        Used by AI Coach engine and other lightweight generation tasks.
+        """
+        return self._call_api(
+            prompt=prompt,
+            task_type=TaskType.LEARNING_COACH,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            system_prompt=system_prompt,
+        )
+
+
 # Singleton instance
 _ai_service = None
 

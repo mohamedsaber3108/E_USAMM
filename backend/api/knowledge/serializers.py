@@ -1,0 +1,146 @@
+from rest_framework import serializers
+from .models import (
+    SourceTag,
+    SourceCollection,
+    KnowledgeSource,
+    ContentCitation,
+    QualityStandard,
+    PromptVersion,
+    GenerationAudit,
+)
+
+
+class SourceTagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SourceTag
+        fields = ["id", "name", "name_ar", "slug"]
+
+
+class KnowledgeSourceListSerializer(serializers.ModelSerializer):
+    source_type_display = serializers.CharField(
+        source="get_source_type_display", read_only=True
+    )
+    tags = SourceTagSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = KnowledgeSource
+        fields = [
+            "id", "title", "title_ar", "source_type", "source_type_display",
+            "credibility", "authors", "url", "collection", "tags",
+            "is_active", "created_at",
+        ]
+
+
+class KnowledgeSourceDetailSerializer(serializers.ModelSerializer):
+    source_type_display = serializers.CharField(
+        source="get_source_type_display", read_only=True
+    )
+    tags = SourceTagSerializer(many=True, read_only=True)
+    citation_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = KnowledgeSource
+        fields = [
+            "id", "title", "title_ar", "source_type", "source_type_display",
+            "credibility", "authors", "publisher", "publication_date",
+            "isbn_doi", "url", "description", "description_ar",
+            "key_topics", "language", "collection", "tags",
+            "is_active", "citation_count", "created_at", "updated_at",
+        ]
+
+    def get_citation_count(self, obj):
+        return obj.citations.count()
+
+
+class KnowledgeSourceCreateSerializer(serializers.ModelSerializer):
+    tag_ids = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=SourceTag.objects.all(),
+        source="tags", required=False
+    )
+
+    class Meta:
+        model = KnowledgeSource
+        fields = [
+            "title", "title_ar", "source_type", "credibility",
+            "authors", "publisher", "publication_date", "isbn_doi",
+            "url", "description", "description_ar", "key_topics",
+            "language", "collection", "tag_ids", "is_active",
+        ]
+
+    def create(self, validated_data):
+        tags = validated_data.pop("tags", [])
+        source = KnowledgeSource.objects.create(
+            added_by=self.context["request"].user,
+            **validated_data
+        )
+        if tags:
+            source.tags.set(tags)
+        return source
+
+
+class SourceCollectionSerializer(serializers.ModelSerializer):
+    source_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = SourceCollection
+        fields = [
+            "id", "title", "title_ar", "description", "description_ar",
+            "slug", "domain", "is_active", "source_count", "created_at",
+        ]
+
+
+class SourceCollectionDetailSerializer(serializers.ModelSerializer):
+    sources = KnowledgeSourceListSerializer(many=True, read_only=True)
+    source_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = SourceCollection
+        fields = [
+            "id", "title", "title_ar", "description", "description_ar",
+            "slug", "domain", "is_active", "source_count", "sources",
+            "created_at", "updated_at",
+        ]
+
+
+class ContentCitationSerializer(serializers.ModelSerializer):
+    source_title = serializers.CharField(source="source.title", read_only=True)
+    source_type = serializers.CharField(source="source.source_type", read_only=True)
+
+    class Meta:
+        model = ContentCitation
+        fields = [
+            "id", "source", "source_title", "source_type",
+            "content_type", "object_id", "page_or_section",
+            "quote", "citation_context", "created_at",
+        ]
+
+
+class QualityStandardSerializer(serializers.ModelSerializer):
+    domain_name = serializers.CharField(source="domain.name", read_only=True)
+
+    class Meta:
+        model = QualityStandard
+        fields = [
+            "id", "domain", "domain_name", "min_sources_per_course",
+            "min_sources_per_card", "min_quality_score", "min_cards_per_course",
+            "min_learning_outcomes", "require_peer_review",
+            "max_ai_temperature", "card_distribution", "notes",
+        ]
+
+
+class GenerationAuditSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GenerationAudit
+        fields = [
+            "id", "content_type", "object_id", "prompt_version",
+            "model_id", "temperature", "max_tokens",
+            "input_tokens", "output_tokens", "generation_time_ms",
+            "quality_score", "status", "reviewed_by", "reviewed_at",
+            "review_notes", "metadata", "created_at",
+        ]
+        read_only_fields = [
+            "id", "content_type", "object_id", "prompt_version",
+            "model_id", "temperature", "max_tokens",
+            "input_tokens", "output_tokens", "generation_time_ms",
+            "quality_score", "metadata", "created_at",
+        ]

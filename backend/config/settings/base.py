@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     "api.marketing",
      "api.simulations",
      "api.bundles",
+     "api.knowledge",
  ]
 
 # Auth

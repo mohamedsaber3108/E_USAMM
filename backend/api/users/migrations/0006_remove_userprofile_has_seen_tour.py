@@ -6,12 +6,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('users', '0005_userprofile_has_seen_tour'),
+        ('users', '0004_add_masar_personalization_fields'),
     ]
 
-    operations = [
-        migrations.RemoveField(
-            model_name='userprofile',
-            name='has_seen_tour',
-        ),
-    ]
+    operations = []

@@ -1,0 +1,343 @@
+"""
+Knowledge & Source Library Models
+
+Provides the foundation for evidence-based content:
+- KnowledgeSource: Books, papers, URLs, experts, standards
+- SourceCollection: Grouped sources by domain/topic
+- SourceTag: Flexible tagging for discovery
+- ContentCitation: Links any content (Card, Lesson, Course) to sources
+- QualityStandard: Per-domain configurable quality rules
+- GenerationAudit: Audit trail for AI-generated content
+- PromptVersion: Versioned prompts for reproducibility
+"""
+
+from django.db import models
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
+from api.core.models import TimeStampedModel
+from api.users.models import User
+
+
+class SourceTag(TimeStampedModel):
+    """Flexible tags for organizing and discovering sources."""
+
+    name = models.CharField(max_length=100, unique=True)
+    name_ar = models.CharField(max_length=100, blank=True)
+    slug = models.SlugField(unique=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Source Tag"
+        verbose_name_plural = "Source Tags"
+
+    def __str__(self):
+        return self.name
+
+
+class SourceCollection(TimeStampedModel):
+    """Groups of sources organized by domain or topic."""
+
+    title = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True)
+    description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True)
+    slug = models.SlugField(unique=True)
+
+    domain = models.ForeignKey(
+        "courses.Domain",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="source_collections",
+    )
+
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    class Meta:
+        ordering = ["title"]
+        verbose_name = "Source Collection"
+        verbose_name_plural = "Source Collections"
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def source_count(self):
+        return self.sources.count()
+
+
+class KnowledgeSource(TimeStampedModel):
+    """
+    A reference source for content generation and citation.
+    Can be a book, paper, URL, expert opinion, industry standard, etc.
+    """
+
+    SOURCE_TYPES = [
+        ("book", "Book"),
+        ("paper", "Academic Paper"),
+        ("article", "Article"),
+        ("url", "Web Resource"),
+        ("video", "Video"),
+        ("standard", "Industry Standard"),
+        ("expert", "Expert Opinion"),
+        ("course", "External Course"),
+        ("documentation", "Documentation"),
+        ("dataset", "Dataset"),
+    ]
+
+    CREDIBILITY_LEVELS = [
+        (1, "Low - Unverified"),
+        (2, "Medium - Community Accepted"),
+        (3, "High - Peer Reviewed"),
+        (4, "Very High - Authoritative Standard"),
+        (5, "Definitive - Primary Source"),
+    ]
+
+    title = models.CharField(max_length=300)
+    title_ar = models.CharField(max_length=300, blank=True)
+
+    source_type = models.CharField(max_length=20, choices=SOURCE_TYPES, default="article")
+    credibility = models.PositiveSmallIntegerField(
+        choices=CREDIBILITY_LEVELS, default=2
+    )
+
+    authors = models.CharField(
+        max_length=500, blank=True, help_text="Comma-separated author names"
+    )
+    publisher = models.CharField(max_length=200, blank=True)
+    publication_date = models.DateField(null=True, blank=True)
+    isbn_doi = models.CharField(
+        max_length=100, blank=True, verbose_name="ISBN/DOI",
+        help_text="ISBN for books, DOI for papers"
+    )
+
+    url = models.URLField(max_length=500, blank=True)
+    description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True)
+
+    key_topics = models.JSONField(
+        default=list, blank=True,
+        help_text="List of key topics covered by this source"
+    )
+    language = models.CharField(max_length=10, default="en")
+
+    collection = models.ForeignKey(
+        SourceCollection,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sources",
+    )
+    tags = models.ManyToManyField(SourceTag, blank=True, related_name="sources")
+
+    is_active = models.BooleanField(default=True)
+    added_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    class Meta:
+        ordering = ["-credibility", "title"]
+        verbose_name = "Knowledge Source"
+        verbose_name_plural = "Knowledge Sources"
+
+    def __str__(self):
+        return f"[{self.get_source_type_display()}] {self.title}"
+
+
+class ContentCitation(TimeStampedModel):
+    """
+    Links any content object (Card, Course, Lesson) to a KnowledgeSource.
+    Uses GenericForeignKey for flexibility across content types.
+    """
+
+    source = models.ForeignKey(
+        KnowledgeSource,
+        on_delete=models.CASCADE,
+        related_name="citations",
+    )
+
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    page_or_section = models.CharField(
+        max_length=100, blank=True,
+        help_text="Page number, section, or timestamp reference"
+    )
+    quote = models.TextField(
+        blank=True, help_text="Direct quote or paraphrased claim"
+    )
+    citation_context = models.CharField(
+        max_length=200, blank=True,
+        help_text="Why this source is cited here"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Content Citation"
+        verbose_name_plural = "Content Citations"
+        indexes = [
+            models.Index(fields=["content_type", "object_id"]),
+        ]
+
+    def __str__(self):
+        return f"{self.source.title} → {self.content_type.model}#{self.object_id}"
+
+
+class QualityStandard(TimeStampedModel):
+    """
+    Configurable quality rules per domain.
+    The QA service loads these dynamically; falls back to hardcoded defaults
+    when no domain standard exists.
+    """
+
+    domain = models.OneToOneField(
+        "courses.Domain",
+        on_delete=models.CASCADE,
+        related_name="quality_standard",
+    )
+
+    min_sources_per_course = models.PositiveSmallIntegerField(
+        default=3, help_text="Minimum cited sources required per course"
+    )
+    min_sources_per_card = models.PositiveSmallIntegerField(
+        default=0, help_text="Minimum citations per knowledge card (0=optional)"
+    )
+    min_quality_score = models.PositiveSmallIntegerField(
+        default=70, help_text="Minimum QA score for auto-publish"
+    )
+    min_cards_per_course = models.PositiveSmallIntegerField(default=30)
+    min_learning_outcomes = models.PositiveSmallIntegerField(default=5)
+
+    require_peer_review = models.BooleanField(
+        default=False, help_text="Require human review before publish"
+    )
+    max_ai_temperature = models.FloatField(
+        default=0.8, help_text="Max allowed temperature for AI generation"
+    )
+
+    card_distribution = models.JSONField(
+        default=dict, blank=True,
+        help_text="Override card type distribution targets {'knowledge': 45, 'quiz': 30, ...}"
+    )
+
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = "Quality Standard"
+        verbose_name_plural = "Quality Standards"
+
+    def __str__(self):
+        return f"Standards: {self.domain.name}"
+
+
+class PromptVersion(TimeStampedModel):
+    """
+    Versioned prompts for AI generation reproducibility.
+    Tracks which prompt template was used for each generation task.
+    """
+
+    TASK_CHOICES = [
+        ("course_generation", "Course Generation"),
+        ("card_generation", "Card Generation"),
+        ("assessment_generation", "Assessment Generation"),
+        ("simulation_generation", "Simulation Generation"),
+        ("translation", "Translation"),
+        ("coaching", "AI Coaching"),
+        ("roadmap", "Roadmap Generation"),
+    ]
+
+    task = models.CharField(max_length=50, choices=TASK_CHOICES)
+    version = models.CharField(max_length=20, help_text="Semantic version e.g. 1.0.0")
+    prompt_template = models.TextField(help_text="The prompt template with {placeholders}")
+    system_prompt = models.TextField(blank=True)
+
+    is_active = models.BooleanField(
+        default=True, help_text="Only one active version per task"
+    )
+    changelog = models.TextField(blank=True, help_text="What changed in this version")
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    class Meta:
+        ordering = ["task", "-created_at"]
+        unique_together = ["task", "version"]
+        verbose_name = "Prompt Version"
+        verbose_name_plural = "Prompt Versions"
+
+    def __str__(self):
+        return f"{self.get_task_display()} v{self.version}"
+
+
+class GenerationAudit(TimeStampedModel):
+    """
+    Audit trail for every AI generation call.
+    Tracks what was generated, which prompt/model was used, and quality scores.
+    """
+
+    STATUS_CHOICES = [
+        ("pending", "Pending Review"),
+        ("approved", "Approved"),
+        ("rejected", "Rejected"),
+        ("auto_approved", "Auto-Approved"),
+    ]
+
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    prompt_version = models.ForeignKey(
+        PromptVersion,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="generations",
+    )
+
+    model_id = models.CharField(max_length=100, help_text="Bedrock model ID used")
+    temperature = models.FloatField(default=0.7)
+    max_tokens = models.PositiveIntegerField(default=2000)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+
+    generation_time_ms = models.PositiveIntegerField(
+        default=0, help_text="Time taken for generation in milliseconds"
+    )
+
+    quality_score = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="QA score after generation"
+    )
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default="pending"
+    )
+
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_generations",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_notes = models.TextField(blank=True)
+
+    metadata = models.JSONField(
+        default=dict, blank=True,
+        help_text="Additional context (sources used, parameters, etc.)"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Generation Audit"
+        verbose_name_plural = "Generation Audits"
+        indexes = [
+            models.Index(fields=["content_type", "object_id"]),
+            models.Index(fields=["status", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"Gen #{self.id} [{self.status}] {self.model_id}"

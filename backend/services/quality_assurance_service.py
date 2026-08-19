@@ -399,14 +399,133 @@ class QualityAssuranceService:
         
         return recommendations
     
+    def calculate_evidence_score(self, course) -> Dict[str, Any]:
+        """
+        Calculate evidence/citation score for a course (bonus dimension).
+        Does NOT affect the base 100-point QA score — this is supplementary.
+
+        Returns dict with:
+        - evidence_score: 0-100
+        - citation_count: total citations
+        - source_credibility_avg: avg credibility of cited sources
+        - recommendations: list of evidence-related suggestions
+        """
+        from django.contrib.contenttypes.models import ContentType
+        from api.knowledge.models import ContentCitation, QualityStandard
+
+        result = {
+            "evidence_score": 0,
+            "citation_count": 0,
+            "source_credibility_avg": 0,
+            "cards_with_citations": 0,
+            "recommendations": [],
+        }
+
+        try:
+            # Get content type for cards
+            from api.courses.models import Card
+            card_ct = ContentType.objects.get_for_model(Card)
+            course_ct = ContentType.objects.get_for_model(course)
+
+            # Count course-level citations
+            course_citations = ContentCitation.objects.filter(
+                content_type=course_ct, object_id=course.pk
+            )
+
+            # Count card-level citations
+            card_ids = course.cards.filter(is_active=True).values_list("id", flat=True)
+            card_citations = ContentCitation.objects.filter(
+                content_type=card_ct, object_id__in=card_ids
+            )
+
+            total_citations = course_citations.count() + card_citations.count()
+            result["citation_count"] = total_citations
+
+            # Unique cards with citations
+            cited_card_ids = card_citations.values_list("object_id", flat=True).distinct()
+            result["cards_with_citations"] = len(cited_card_ids)
+
+            # Average credibility
+            all_citation_source_ids = (
+                list(course_citations.values_list("source__credibility", flat=True)) +
+                list(card_citations.values_list("source__credibility", flat=True))
+            )
+            if all_citation_source_ids:
+                result["source_credibility_avg"] = round(
+                    sum(all_citation_source_ids) / len(all_citation_source_ids), 1
+                )
+
+            # Load domain standard
+            standard = None
+            if hasattr(course, 'category') and course.category and hasattr(course.category, 'domain'):
+                try:
+                    standard = QualityStandard.objects.get(domain=course.category.domain)
+                except QualityStandard.DoesNotExist:
+                    pass
+
+            min_sources = standard.min_sources_per_course if standard else 3
+
+            # Score calculation (0-100)
+            score = 0
+
+            # Has any citations (25 pts)
+            if total_citations > 0:
+                score += 25
+
+            # Meets minimum source requirement (25 pts)
+            unique_sources = set(
+                list(course_citations.values_list("source_id", flat=True)) +
+                list(card_citations.values_list("source_id", flat=True))
+            )
+            if len(unique_sources) >= min_sources:
+                score += 25
+            elif len(unique_sources) > 0:
+                score += int(25 * (len(unique_sources) / min_sources))
+
+            # Coverage — % of knowledge cards with citations (25 pts)
+            knowledge_cards = course.cards.filter(is_active=True, card_type="knowledge")
+            knowledge_count = knowledge_cards.count()
+            if knowledge_count > 0:
+                coverage = len(cited_card_ids) / knowledge_count
+                score += int(25 * min(coverage, 1.0))
+
+            # Source quality — avg credibility (25 pts)
+            if result["source_credibility_avg"] >= 4:
+                score += 25
+            elif result["source_credibility_avg"] >= 3:
+                score += 18
+            elif result["source_credibility_avg"] >= 2:
+                score += 10
+
+            result["evidence_score"] = min(100, score)
+
+            # Recommendations
+            if total_citations == 0:
+                result["recommendations"].append("Add citations to knowledge sources")
+            if len(unique_sources) < min_sources:
+                result["recommendations"].append(
+                    f"Add more sources (have {len(unique_sources)}, need {min_sources})"
+                )
+            if knowledge_count > 0 and len(cited_card_ids) < knowledge_count * 0.3:
+                result["recommendations"].append(
+                    "Cite sources in more knowledge cards (aim for 30%+ coverage)"
+                )
+
+        except Exception as e:
+            logger.warning(f"Evidence score calculation failed: {e}")
+            result["recommendations"].append("Evidence scoring unavailable")
+
+        return result
+
     def validate_for_publishing(self, course) -> Dict[str, Any]:
         """
         Validate if a course is ready for publishing.
-        
+
         Returns:
             {
                 "valid": bool,
                 "quality_score": QualityScore,
+                "evidence_score": dict (supplementary),
                 "blocking_issues": list,
                 "warnings": list,
             }
@@ -414,35 +533,41 @@ class QualityAssuranceService:
         quality_score = self.calculate_quality_score(course)
         blocking_issues = []
         warnings = []
-        
+
         # Check minimum requirements
         cards_count = course.cards.filter(is_active=True).count()
-        
+
         if cards_count < MIN_CARDS:
             blocking_issues.append(f"Minimum {MIN_CARDS} cards required (current: {cards_count})")
-        
+
         if not course.title:
             blocking_issues.append("Course title is required")
-        
+
         if not course.description:
             blocking_issues.append("Course description is required")
-        
+
         if quality_score.total < MIN_QUALITY_SCORE:
             blocking_issues.append(f"Quality score must be at least {MIN_QUALITY_SCORE} (current: {quality_score.total})")
-        
+
         # Warnings (non-blocking)
         if not course.title_ar:
             warnings.append("Arabic title is missing")
-        
+
         if not course.description_ar:
             warnings.append("Arabic description is missing")
-        
+
         if quality_score.translations < 20:
             warnings.append("Bilingual content quality is low")
-        
+
+        # Evidence score (supplementary, non-blocking)
+        evidence_score = self.calculate_evidence_score(course)
+        if evidence_score["evidence_score"] < 25:
+            warnings.append("Course has no knowledge source citations")
+
         return {
             "valid": len(blocking_issues) == 0,
             "quality_score": quality_score,
+            "evidence_score": evidence_score,
             "blocking_issues": blocking_issues,
             "warnings": warnings,
         }

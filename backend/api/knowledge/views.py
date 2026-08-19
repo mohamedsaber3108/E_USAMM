@@ -1,0 +1,164 @@
+from rest_framework import viewsets, status, filters
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
+from django_filters.rest_framework import DjangoFilterBackend
+from django.contrib.contenttypes.models import ContentType
+
+from .models import (
+    SourceTag,
+    SourceCollection,
+    KnowledgeSource,
+    ContentCitation,
+    QualityStandard,
+    GenerationAudit,
+)
+from .serializers import (
+    SourceTagSerializer,
+    SourceCollectionSerializer,
+    SourceCollectionDetailSerializer,
+    KnowledgeSourceListSerializer,
+    KnowledgeSourceDetailSerializer,
+    KnowledgeSourceCreateSerializer,
+    ContentCitationSerializer,
+    QualityStandardSerializer,
+    GenerationAuditSerializer,
+)
+
+
+class SourceTagViewSet(viewsets.ModelViewSet):
+    queryset = SourceTag.objects.all()
+    serializer_class = SourceTagSerializer
+    permission_classes = [IsAuthenticated]
+    search_fields = ["name", "name_ar"]
+    filter_backends = [filters.SearchFilter]
+
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [AllowAny()]
+        return [IsAdminUser()]
+
+
+class SourceCollectionViewSet(viewsets.ModelViewSet):
+    queryset = SourceCollection.objects.filter(is_active=True)
+    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
+    search_fields = ["title", "title_ar", "description"]
+    filterset_fields = ["domain", "is_active"]
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return SourceCollectionDetailSerializer
+        return SourceCollectionSerializer
+
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [AllowAny()]
+        return [IsAdminUser()]
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+
+class KnowledgeSourceViewSet(viewsets.ModelViewSet):
+    queryset = KnowledgeSource.objects.filter(is_active=True)
+    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
+    search_fields = ["title", "title_ar", "authors", "description", "key_topics"]
+    filterset_fields = ["source_type", "credibility", "collection", "language"]
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return KnowledgeSourceDetailSerializer
+        if self.action in ["create", "update", "partial_update"]:
+            return KnowledgeSourceCreateSerializer
+        return KnowledgeSourceListSerializer
+
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [AllowAny()]
+        return [IsAdminUser()]
+
+    @action(detail=False, methods=["get"], url_path="by-topic")
+    def by_topic(self, request):
+        """Find sources by key topic."""
+        topic = request.query_params.get("topic", "")
+        if not topic:
+            return Response(
+                {"detail": "topic query param required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        sources = self.get_queryset().filter(key_topics__contains=[topic])
+        serializer = KnowledgeSourceListSerializer(sources, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["get"], url_path="citations")
+    def citations(self, request, pk=None):
+        """Get all citations for a specific source."""
+        source = self.get_object()
+        citations = ContentCitation.objects.filter(source=source)
+        serializer = ContentCitationSerializer(citations, many=True)
+        return Response(serializer.data)
+
+
+class ContentCitationViewSet(viewsets.ModelViewSet):
+    queryset = ContentCitation.objects.all()
+    serializer_class = ContentCitationSerializer
+    permission_classes = [IsAdminUser]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["source", "content_type"]
+
+    @action(detail=False, methods=["get"], url_path="for-content")
+    def for_content(self, request):
+        """Get citations for a specific content object."""
+        content_type_id = request.query_params.get("content_type")
+        object_id = request.query_params.get("object_id")
+        if not content_type_id or not object_id:
+            return Response(
+                {"detail": "content_type and object_id params required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        citations = self.get_queryset().filter(
+            content_type_id=content_type_id, object_id=object_id
+        )
+        serializer = self.get_serializer(citations, many=True)
+        return Response(serializer.data)
+
+
+class QualityStandardViewSet(viewsets.ModelViewSet):
+    queryset = QualityStandard.objects.all()
+    serializer_class = QualityStandardSerializer
+    permission_classes = [IsAdminUser]
+    filterset_fields = ["domain"]
+
+
+class GenerationAuditViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = GenerationAudit.objects.all()
+    serializer_class = GenerationAuditSerializer
+    permission_classes = [IsAdminUser]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["status", "model_id", "content_type"]
+
+    @action(detail=False, methods=["get"], url_path="pending-review")
+    def pending_review(self, request):
+        """Get all generations pending review."""
+        pending = self.get_queryset().filter(status="pending")
+        serializer = self.get_serializer(pending, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["post"], url_path="review")
+    def review(self, request, pk=None):
+        """Approve or reject a generation."""
+        audit = self.get_object()
+        new_status = request.data.get("status")
+        if new_status not in ["approved", "rejected"]:
+            return Response(
+                {"detail": "status must be 'approved' or 'rejected'"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        from django.utils import timezone
+
+        audit.status = new_status
+        audit.reviewed_by = request.user
+        audit.reviewed_at = timezone.now()
+        audit.review_notes = request.data.get("notes", "")
+        audit.save()
+        return Response(self.get_serializer(audit).data)

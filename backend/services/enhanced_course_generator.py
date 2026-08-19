@@ -90,18 +90,50 @@ class EnhancedCourseGenerator:
         difficulty: str = "beginner",
         language: str = "en",
         target_card_count: int = 30,
+        domain=None,
+        source_ids: List[int] = None,
     ) -> Dict:
         """
         Generate a complete platform-native course using Amazon Nova Pro.
 
         This method creates courses that match the exact design and structure
         of existing platform courses, ensuring perfect consistency.
+
+        Optional knowledge-powered enhancements:
+        - domain: Domain object for loading quality standards
+        - source_ids: Specific KnowledgeSource IDs to cite in generation
         """
         logger.info(f"🚀 Enhanced Generator (Nova Pro): {title}")
         logger.info(f"📊 Target: {target_card_count} cards, {difficulty} level")
 
         # Validate and adjust parameters
         target_card_count = max(target_card_count, self.MINIMUM_CARDS)
+
+        # Load knowledge context if available
+        self._source_context = ""
+        self._source_ids_used = []
+        try:
+            from services.knowledge_service import get_knowledge_service
+            ks = get_knowledge_service()
+
+            if source_ids:
+                from api.knowledge.models import KnowledgeSource
+                sources = KnowledgeSource.objects.filter(id__in=source_ids, is_active=True)
+                source_list = [
+                    {"id": s.id, "title": s.title, "type": s.source_type,
+                     "authors": s.authors, "credibility": s.credibility,
+                     "url": s.url, "key_topics": s.key_topics}
+                    for s in sources
+                ]
+            else:
+                source_list = ks.get_sources_for_topic(title, domain=domain)
+
+            if source_list:
+                self._source_context = ks.build_source_context(source_list)
+                self._source_ids_used = [s["id"] for s in source_list]
+                logger.info(f"📚 Knowledge context: {len(source_list)} sources loaded")
+        except Exception as e:
+            logger.debug(f"Knowledge service not available: {e}")
 
         # Determine category and duration
         category = self._determine_category(title, description)
@@ -191,6 +223,16 @@ CONTENT QUALITY STANDARDS:
 
 Return ONLY valid JSON (no markdown code blocks)."""
 
+        # Inject knowledge sources into prompt if available
+        source_instruction = ""
+        if getattr(self, '_source_context', ''):
+            source_instruction = f"""
+
+**EVIDENCE-BASED CONTENT REQUIREMENT:**
+Ground your content in the following verified sources. Cite source numbers [1], [2], etc. in knowledge cards where applicable.
+{self._source_context}
+"""
+
         prompt = f"""Create a complete, professional course for E-USAM platform:
 
 **COURSE DETAILS:**
@@ -200,6 +242,7 @@ Return ONLY valid JSON (no markdown code blocks)."""
 - Difficulty: {difficulty}
 - Duration: {duration_hours} hours
 - Primary Language: {language}
+{source_instruction}
 
 **REQUIRED OUTPUT:**
 
