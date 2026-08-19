@@ -109,13 +109,26 @@ class ContentCitationViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="for-content")
     def for_content(self, request):
         """Get citations for a specific content object."""
-        content_type_id = request.query_params.get("content_type")
+        content_type_param = request.query_params.get("content_type")
         object_id = request.query_params.get("object_id")
-        if not content_type_id or not object_id:
+        if not content_type_param or not object_id:
             return Response(
                 {"detail": "content_type and object_id params required"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        # Support both content_type ID (int) and model name (string)
+        try:
+            content_type_id = int(content_type_param)
+        except (ValueError, TypeError):
+            ct = ContentType.objects.filter(model=content_type_param).first()
+            if not ct:
+                return Response(
+                    {"detail": f"Unknown content type: {content_type_param}"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            content_type_id = ct.id
+
         citations = self.get_queryset().filter(
             content_type_id=content_type_id, object_id=object_id
         )

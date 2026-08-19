@@ -447,7 +447,9 @@ Generate EXACTLY {target_card_count} cards with this distribution:
 Generate the COMPLETE course now."""
 
         try:
+            import time as _time
             logger.info("🤖 Calling Amazon Nova Lite with enhanced prompts...")
+            _gen_start = _time.time()
 
             # Call Amazon Nova Lite via AWS Bedrock Converse API
             response_obj = bedrock.converse(
@@ -465,6 +467,8 @@ Generate the COMPLETE course now."""
                     "topP": 0.9,
                 }
             )
+
+            self._last_generation_time_ms = int((_time.time() - _gen_start) * 1000)
 
             # Extract response text
             response = response_obj["output"]["message"]["content"][0]["text"]
@@ -925,6 +929,40 @@ Generate the COMPLETE course now."""
             course.calculate_totals()
 
             logger.info(f"✅ Created {course.total_cards} cards, {course.total_points} total points")
+
+            # --- Knowledge Infrastructure Hooks ---
+            try:
+                from services.knowledge_service import get_knowledge_service
+                ks = get_knowledge_service()
+
+                # Auto-cite sources used during generation
+                source_ids_used = getattr(self, '_source_ids_used', [])
+                for source_id in source_ids_used:
+                    ks.create_citation(
+                        source_id=source_id,
+                        content_object=course,
+                        citation_context="Used as reference during AI generation",
+                    )
+                if source_ids_used:
+                    logger.info(f"📚 Auto-cited {len(source_ids_used)} sources")
+
+                # Log generation audit
+                generation_time = getattr(self, '_last_generation_time_ms', 0)
+                ks.log_generation(
+                    content_object=course,
+                    model_id=self.NOVA_MODEL,
+                    temperature=self.TEMPERATURE,
+                    max_tokens=self.MAX_TOKENS,
+                    generation_time_ms=generation_time,
+                    metadata={
+                        "title": course.title,
+                        "card_count": course.total_cards,
+                        "source_ids": source_ids_used,
+                    },
+                )
+                logger.info(f"📝 Generation audit logged")
+            except Exception as audit_err:
+                logger.debug(f"Knowledge hooks skipped: {audit_err}")
 
             return course
 

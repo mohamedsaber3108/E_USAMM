@@ -339,6 +339,9 @@ export default function AdminDashboard() {
         <a href="/admin/simulations/generate" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
           <Activity className="w-4 h-4" /> Generate Simulations
         </a>
+        <a href="/admin/knowledge" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <BookOpen className="w-4 h-4" /> Knowledge Library
+        </a>
       </div>
 
       {/* Stats Grid */}

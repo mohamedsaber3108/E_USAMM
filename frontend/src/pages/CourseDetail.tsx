@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger, AnimatedTabs } from '@/compon
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
+import client from '@/api/client';
 
 const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
   knowledge: { color: 'bg-teal-500', key: 'knowledge', icon: '📖' },
@@ -48,6 +49,54 @@ function AnimatedBar({ percentage, color, delay }: { percentage: number; color: 
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
       </motion.div>
     </div>
+  );
+}
+
+function CourseCitations({ courseId }: { courseId: number }) {
+  const { t } = useTranslation();
+  const { data: citations = [] } = useQuery({
+    queryKey: ['course-citations', courseId],
+    queryFn: async () => {
+      try {
+        const res = await client.get('/knowledge/citations/for-content/', {
+          params: { content_type: 'course', object_id: courseId },
+        });
+        return res.data.results || res.data || [];
+      } catch {
+        return [];
+      }
+    },
+    enabled: !!courseId,
+    staleTime: 60000,
+  });
+
+  if (!citations || (citations as Array<{ id: number; source_title: string; source_type: string }>).length === 0) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
+      className="mt-6"
+    >
+      <h2 className="text-xl font-bold text-foreground mb-3">
+        {t('courseDetail.sources', 'Sources & References')}
+      </h2>
+      <div className="space-y-2">
+        {(citations as Array<{ id: number; source_title: string; source_type: string }>).map((c) => (
+          <div
+            key={c.id}
+            className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg text-sm"
+          >
+            <span className="text-muted-foreground">📚</span>
+            <span className="font-medium">{c.source_title}</span>
+            <Badge variant="outline" className="text-xs ml-auto">
+              {c.source_type}
+            </Badge>
+          </div>
+        ))}
+      </div>
+    </motion.div>
   );
 }
 
@@ -341,6 +390,9 @@ export default function CourseDetail() {
                   <p className="text-muted-foreground">{course.prerequisites}</p>
                 </motion.div>
               )}
+
+              {/* Knowledge Sources / Citations */}
+              <CourseCitations courseId={course.id} />
             </motion.div>
           </TabsContent>
 

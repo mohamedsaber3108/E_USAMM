@@ -43,6 +43,18 @@ class ContentPipeline:
             errors.append('Title is required')
         if hasattr(content, 'description') and not content.description:
             errors.append('Description is required')
+
+        # Run full QA + evidence scoring for courses
+        if self.content_type == 'course' and hasattr(content, 'cards'):
+            try:
+                from services.quality_assurance_service import QualityAssuranceService
+                qa = QualityAssuranceService()
+                result = qa.validate_for_publishing(content)
+                if not result['valid']:
+                    errors.extend(result['blocking_issues'])
+            except Exception:
+                pass
+
         return len(errors) == 0, errors
 
     def translate(self, content, target_lang='ar'):
