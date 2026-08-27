@@ -106,6 +106,11 @@ class ContentCitationViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["source", "content_type"]
 
+    def get_permissions(self):
+        if self.action == "for_content":
+            return [AllowAny()]
+        return [IsAdminUser()]
+
     @action(detail=False, methods=["get"], url_path="for-content")
     def for_content(self, request):
         """Get citations for a specific content object."""
