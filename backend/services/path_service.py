@@ -15,9 +15,9 @@ class PathService:
     """Service for learning path management"""
 
     @transaction.atomic
-    def create_ai_path(self, user, ai_result: dict, career_goal) -> "LearningPath":
+    def create_ai_path(self, user, ai_result: dict, career_goal) -> dict:
         """
-        Create learning path from AI recommendation
+        Create learning path from AI recommendation and persist to database.
 
         Args:
             user: User object
@@ -25,33 +25,79 @@ class PathService:
             career_goal: CareerGoal object
 
         Returns:
-            LearningPath object
+            Dict with learning path data
         """
+        from api.onboarding.models import LearningPath
         from api.courses.models import Course
 
-        # Note: LearningPath model would need to be created in courses app
-        # This is a placeholder that creates a simple path structure
-        path_data = {
-            "title": f"Path to {career_goal.title}",
-            "title_ar": (
-                f"مسار إلى {career_goal.title_ar}" if career_goal.title_ar else ""
-            ),
-            "description": ai_result.get(
-                "description", f"Personalized path to become {career_goal.title}"
-            ),
-            "path_type": "ai_generated",
-            "user_id": user.id,
-            "career_goal_id": career_goal.id,
-            "assessment_data": ai_result,
-            "total_estimated_hours": ai_result.get("timeline_weeks", 12) * 5,
-            "courses": ai_result.get("courses", []),
-            "milestones": ai_result.get("milestones", []),
-        }
+        title = f"Path to {career_goal.title}"
+        title_ar = f"مسار إلى {career_goal.title_ar}" if career_goal.title_ar else title
+        description = ai_result.get(
+            "description", f"Personalized path to become {career_goal.title}"
+        )
+        estimated_weeks = ai_result.get("timeline_weeks", 12)
+        courses_list = ai_result.get("courses", [])
+        milestones = ai_result.get("milestones", [])
+
+        # Build path_data structure
+        path_data = [
+            {
+                "phase": 1,
+                "title": "AI Recommended Path",
+                "title_ar": "المسار الموصى به",
+                "courses": [
+                    {"course_id": c.get("id") or c, "order": idx + 1, "reason": c.get("reason", "") if isinstance(c, dict) else ""}
+                    for idx, c in enumerate(courses_list)
+                ],
+                "milestones": milestones,
+            }
+        ]
+
+        # Validate course IDs if they're provided
+        course_ids = [
+            c.get("id") if isinstance(c, dict) else c
+            for c in courses_list
+            if (c.get("id") if isinstance(c, dict) else c)
+        ]
+        valid_courses = Course.objects.filter(id__in=course_ids, status="published")
+        total_hours = sum(c.duration_hours or 0 for c in valid_courses)
+
+        # Deactivate other active paths for this user
+        LearningPath.objects.filter(user=user, is_active=True).update(is_active=False)
+
+        # Persist the LearningPath
+        learning_path = LearningPath.objects.create(
+            user=user,
+            title=title,
+            title_ar=title_ar,
+            description=description,
+            description_ar=description,
+            goal_summary=f"AI-generated path toward {career_goal.title}",
+            goal_summary_ar=f"مسار مُنشأ بالذكاء الاصطناعي نحو {career_goal.title_ar or career_goal.title}",
+            path_data=path_data,
+            estimated_weeks=estimated_weeks,
+            total_courses=len(course_ids),
+            total_hours=total_hours or estimated_weeks * 5,
+            is_active=True,
+            is_accepted=False,
+            path_type="recommended",
+        )
 
         logger.info(
-            f"Created AI learning path for user {user.id} - {career_goal.title}"
+            f"Created AI learning path {learning_path.id} for user {user.id} - {career_goal.title}"
         )
-        return path_data
+
+        return {
+            "id": learning_path.id,
+            "title": learning_path.title,
+            "title_ar": learning_path.title_ar,
+            "description": learning_path.description,
+            "estimated_weeks": learning_path.estimated_weeks,
+            "total_courses": learning_path.total_courses,
+            "total_hours": learning_path.total_hours,
+            "path_type": learning_path.path_type,
+            "courses": course_ids,
+        }
 
     @transaction.atomic
     def create_bundle_path(self, user, bundle) -> dict:

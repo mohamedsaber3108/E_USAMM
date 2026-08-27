@@ -114,7 +114,7 @@ class NotificationEngine(BaseEngine):
             )
 
             if rule.get('send_email'):
-                self._send_email(user, rule['title'], message)
+                self._send_email(user, rule['title'], body)
 
         except ImportError:
             logger.warning("Notification model not available")

@@ -162,3 +162,80 @@ class XPIdempotencyTest(TestCase):
 
         self.user.profile.refresh_from_db()
         self.assertEqual(self.user.profile.total_xp, 20)
+
+
+class PathServicePersistenceTest(TestCase):
+    """Test that create_ai_path persists a LearningPath row."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="pathtest@example.com",
+            password="testpass123",
+            first_name="Path",
+            last_name="Tester",
+        )
+
+    def test_create_ai_path_persists_learning_path(self):
+        """create_ai_path should create a LearningPath in the database."""
+        from api.onboarding.models import LearningPath
+        from services.path_service import get_path_service
+
+        # Create a mock career goal
+        from api.onboarding.models import CareerGoal
+        goal = CareerGoal.objects.create(
+            title="Data Scientist",
+            title_ar="عالم بيانات",
+            description="Become a data scientist",
+            active=True,
+        )
+
+        ai_result = {
+            "description": "A path to become a data scientist",
+            "timeline_weeks": 8,
+            "courses": [],
+            "milestones": ["Complete stats", "Complete ML basics"],
+        }
+
+        service = get_path_service()
+        result = service.create_ai_path(self.user, ai_result, goal)
+
+        # Should return a dict with the path ID
+        self.assertIn("id", result)
+        self.assertEqual(result["title"], "Path to Data Scientist")
+        self.assertEqual(result["estimated_weeks"], 8)
+
+        # Should be persisted in the database
+        path = LearningPath.objects.get(id=result["id"])
+        self.assertEqual(path.user, self.user)
+        self.assertEqual(path.title, "Path to Data Scientist")
+        self.assertTrue(path.is_active)
+        self.assertFalse(path.is_accepted)
+
+    def test_create_ai_path_deactivates_previous_paths(self):
+        """Creating a new AI path should deactivate previous active paths."""
+        from api.onboarding.models import LearningPath, CareerGoal
+        from services.path_service import get_path_service
+
+        goal = CareerGoal.objects.create(
+            title="Engineer",
+            title_ar="مهندس",
+            description="Become an engineer",
+            active=True,
+        )
+
+        # Create first path
+        LearningPath.objects.create(
+            user=self.user,
+            title="Old Path",
+            title_ar="مسار قديم",
+            description="Old",
+            path_data=[],
+            is_active=True,
+        )
+
+        service = get_path_service()
+        service.create_ai_path(self.user, {"timeline_weeks": 4, "courses": []}, goal)
+
+        # Old path should be deactivated
+        old_paths = LearningPath.objects.filter(user=self.user, title="Old Path")
+        self.assertFalse(old_paths.first().is_active)

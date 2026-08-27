@@ -199,6 +199,16 @@ class SimulationTemplate(models.Model):
         default='narrative',
         db_index=True)
 
+    # Learning Objectives & Skills
+    learning_objectives = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='["Objective 1", "Objective 2", ...] — What the learner will achieve')
+    target_skills = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='["Skill 1", "Skill 2", ...] — Skills practiced in this simulation')
+
     # World Setup
     scenario_context = models.JSONField(
         default=dict,

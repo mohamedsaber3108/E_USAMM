@@ -74,16 +74,18 @@ def generate_simulation(request):
             specialization=specialization,
             difficulty=data['difficulty'],
             experience_type=data['simulation_type'],
-            simulation_mode='guided',  # Can be 'dynamic' based on config
+            simulation_mode='guided',
             scenario_context=generated['scenario_context'],
             learner_role=generated['learner_role'],
             resources_config=generated.get('resources_config', []),
             personas=generated.get('personas', []),
             endings=generated.get('endings', []),
             random_events=generated.get('random_events', []),
+            learning_objectives=generated.get('learning_objectives', data.get('learning_objectives', [])),
+            target_skills=generated.get('target_skills', []),
             xp_reward=generated.get('xp_reward', 100),
             estimated_minutes=generated.get('estimated_minutes', 30),
-            is_active=False  # Requires manual review before activation
+            is_active=False,
         )
         
         # Create phases

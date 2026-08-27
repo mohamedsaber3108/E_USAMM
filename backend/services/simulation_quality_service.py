@@ -33,6 +33,7 @@ class SimulationQualityScore:
     choice_diversity: int
     consequence_depth: int
     ai_prompt_quality: int
+    objective_alignment: int
     details: Dict[str, Any]
     passed: bool
     recommendations: List[str]
@@ -55,45 +56,59 @@ class SimulationQualityAssuranceService:
     def calculate_quality_score(self, template) -> SimulationQualityScore:
         """
         Calculate the quality score for a simulation template.
-        
+
         Args:
             template: SimulationTemplate model instance
-            
+
         Returns:
             SimulationQualityScore with total score and breakdown
+
+        Scoring (0-115):
+        - Phase variety: 0-25
+        - Choice diversity: 0-25
+        - Consequence depth: 0-25
+        - AI prompt quality: 0-25
+        - Objective alignment: 0-15 (bonus)
         """
         details = {}
         recommendations = []
-        
+
         # Calculate each component
         phase_variety_score, phase_details = self._calculate_phase_variety(template)
         choice_diversity_score, choice_details = self._calculate_choice_diversity(template)
         consequence_depth_score, consequence_details = self._calculate_consequence_depth(template)
         ai_prompt_quality_score, ai_details = self._calculate_ai_prompt_quality(template)
-        
+        objective_alignment_score, objective_details = self._calculate_objective_alignment(template)
+
         # Combine details
         details["phase_variety"] = phase_details
         details["choice_diversity"] = choice_details
         details["consequence_depth"] = consequence_details
         details["ai_prompt_quality"] = ai_details
-        
+        details["objective_alignment"] = objective_details
+
         # Calculate total
-        total = phase_variety_score + choice_diversity_score + consequence_depth_score + ai_prompt_quality_score
-        
+        total = (
+            phase_variety_score + choice_diversity_score +
+            consequence_depth_score + ai_prompt_quality_score +
+            objective_alignment_score
+        )
+
         # Generate recommendations
         recommendations = self._generate_recommendations(
-            phase_details, choice_details, consequence_details, ai_details
+            phase_details, choice_details, consequence_details, ai_details, objective_details
         )
-        
+
         # Determine if passed
         passed = total >= MIN_QUALITY_SCORE
-        
+
         return SimulationQualityScore(
             total=total,
             phase_variety=phase_variety_score,
             choice_diversity=choice_diversity_score,
             consequence_depth=consequence_depth_score,
             ai_prompt_quality=ai_prompt_quality_score,
+            objective_alignment=objective_alignment_score,
             details=details,
             passed=passed,
             recommendations=recommendations,
@@ -395,12 +410,69 @@ class SimulationQualityAssuranceService:
         
         return score, details
     
+    def _calculate_objective_alignment(self, template) -> tuple:
+        """
+        Calculate objective alignment score (0-15 bonus points).
+
+        Breakdown:
+        - Has learning objectives defined (5 pts)
+        - Has target skills defined (5 pts)
+        - Objectives align with phases (5 pts)
+        """
+        score = 0
+        details = {
+            "has_objectives": False,
+            "objectives_count": 0,
+            "has_target_skills": False,
+            "target_skills_count": 0,
+            "phase_alignment": 0,
+        }
+
+        objectives = getattr(template, 'learning_objectives', None) or []
+        target_skills = getattr(template, 'target_skills', None) or []
+
+        # Has learning objectives (5 pts)
+        if objectives and len(objectives) >= 2:
+            score += 5
+            details["has_objectives"] = True
+            details["objectives_count"] = len(objectives)
+        elif objectives and len(objectives) >= 1:
+            score += 2
+            details["has_objectives"] = True
+            details["objectives_count"] = len(objectives)
+
+        # Has target skills (5 pts)
+        if target_skills and len(target_skills) >= 3:
+            score += 5
+            details["has_target_skills"] = True
+            details["target_skills_count"] = len(target_skills)
+        elif target_skills and len(target_skills) >= 1:
+            score += 2
+            details["has_target_skills"] = True
+            details["target_skills_count"] = len(target_skills)
+
+        # Objectives align with phases (5 pts)
+        if objectives and hasattr(template, 'phases'):
+            phases = template.phases.all()
+            phase_count = phases.count()
+            if phase_count > 0 and len(objectives) > 0:
+                ratio = min(phase_count / len(objectives), len(objectives) / max(phase_count, 1))
+                if ratio >= 0.5:
+                    score += 5
+                    details["phase_alignment"] = 5
+                elif ratio >= 0.3:
+                    score += 3
+                    details["phase_alignment"] = 3
+
+        return score, details
+
     def _generate_recommendations(
         self,
         phase_details: dict,
         choice_details: dict,
         consequence_details: dict,
-        ai_details: dict
+        ai_details: dict,
+        objective_details: dict = None,
     ) -> List[str]:
         """Generate improvement recommendations based on score details"""
         recommendations = []
@@ -448,7 +520,18 @@ class SimulationQualityAssuranceService:
             recommendations.append(
                 "Add detailed narrative prompts for each phase"
             )
-        
+
+        # Objective alignment recommendations
+        if objective_details:
+            if not objective_details.get("has_objectives"):
+                recommendations.append(
+                    "Add learning_objectives to define what the learner will achieve"
+                )
+            if not objective_details.get("has_target_skills"):
+                recommendations.append(
+                    "Add target_skills to specify which skills are practiced"
+                )
+
         return recommendations
     
     def validate_for_publishing(self, template) -> Dict[str, Any]:
