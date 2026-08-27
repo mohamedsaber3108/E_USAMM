@@ -1,253 +1,115 @@
 {
-  "source": "seed_courses_batch14.py",
-  "course": {
-    "title": "Product Management Fundamentals",
-    "slug": "product-management-fundamentals",
-    "subtitle": "Think Like a PM, Build What Users Actually Need",
-    "description": "Product managers sit at the intersection of business, technology, and user experience. They decide what gets built, why, and in what order — without managing anyone directly. This course covers the core PM toolkit: user research, writing specs, prioritization frameworks, roadmapping, and working with engineers and designers to ship products people love.",
-    "category_slug": "entrepreneurship",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "64.00",
-    "duration_hours": 9,
-    "age_group": "20+",
-    "language": "en",
-    "learning_outcomes": [
-      "Understand the PM role and how it differs from project management",
-      "Write user stories and acceptance criteria engineers actually understand",
-      "Prioritize features using the RICE and MoSCoW frameworks",
-      "Build a product roadmap that aligns teams and stakeholders",
-      "Conduct user interviews that surface real problems, not opinions"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: عنوان الدورة\n\nEnglish: Product Management Fundamentals\n\nArabic: أساسيات إدارة المنتجات",
-    "subtitle_ar": "Context: عنوان فرعي\n\nEnglish: Think Like a PM, Build What Users Actually Need\n\nArabic: فكر كمسؤول إدارة منتجات، قم ببناء ما يحتاجه المستخدمون فعليًا",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: يجلس مديرو المنتجات عند تقاطع الأعمال والتكنولوجيا وتجربة المستخدم. يقررون ما الذي سيتم بناؤه، ولماذا، وبأي ترتيب — دون إدارة أي شخص مباشرة. يغطي هذا المساق مجموعة أدوات مدير المنتجات الأساسية: أبحاث المستخدمين، كتابة المواصفات، أطر الترتيب الأولويات، تخطيط الطريق، والعمل مع المهندسين والمصممين لشحن المنتجات التي يحبها الناس.\n\nالعربية: يجلس مديرو المنتجات عند تقاطع الأعمال والتكنولوجيا وتجربة المستخدم. يقررون ما الذي سيتم بناؤه، ولماذا، وبأي ترتيب — دون إدارة أي شخص مباشرة. يغطي هذا المساق مجموعة أدوات مدير المنتجات الأساسية: أبحاث المستخدمين، كتابة المواصفات، أطر الترتيب الأولويات، تخطيط الطريق، والعمل مع المهندسين والمصممين لشحن المنتجات التي يحبها الناس.",
-    "learning_outcomes_ar": [
-      "Context: قائمة مخرجات التعلم",
-      "فهم دور مدير المشروع وكيفية تمييزه عن إدارة المشاريع",
-      "كتابة قصص المستخدم ومعايير القبول التي يفهمها المهندسون فعليًا",
-      "تحديد أولويات الميزات باستخدام أطر عمل RICE وMoSCoW",
-      "بناء خارطة طريق للمنتج توحد الفرق وأصحاب المصلحة"
-    ]
+  "courses": {
+    "product-management-fundamentals": {
+      "title_ar": "أساسيات إدارة المنتجات",
+      "subtitle_ar": "فكر كمسؤول إدارة منتجات، قم ببناء ما يحتاجه المستخدمون فعليًا",
+      "description_ar": "يجلس مديرو المنتجات عند تقاطع الأعمال والتكنولوجيا وتجربة المستخدم. يقررون ما الذي سيتم بناؤه، ولماذا، وبأي ترتيب — دون إدارة أي شخص مباشرة. يغطي هذا المساق مجموعة أدوات مدير المنتجات الأساسية: أبحاث المستخدمين، كتابة المواصفات، أطر الترتيب الأولويات، تخطيط الطريق، والعمل مع المهندسين والمصممين لشحن المنتجات التي يحبها الناس.",
+      "what_you_learn_ar": [
+        "فهم دور مدير المشروع وكيفية تمييزه عن إدارة المشاريع",
+        "كتابة قصص المستخدم ومعايير القبول التي يفهمها المهندسون فعليًا",
+        "تحديد أولويات الميزات باستخدام أطر عمل RICE وMoSCoW",
+        "بناء خارطة طريق للمنتج توحد الفرق وأصحاب المصلحة"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "What Does a Product Manager Actually Do?",
-      "content": "A PM is the CEO of the product — without the authority. They own the 'why' and 'what', partner with engineers on 'how', and are accountable for outcomes without controlling resources.",
-      "details": {
-        "explanation": "What PMs own:\n• Product vision and strategy (where are we going and why)\n• The roadmap (what we're building and in what order)\n• User and market understanding (who has this problem and how bad is it)\n• Prioritization (what NOT to build is as important as what to build)\n• Success metrics (how do we know if this feature worked)\n\nWhat PMs don't own:\n• How it's built (engineering)\n• How it looks (design, though they collaborate closely)\n• Sales or marketing (though they enable both)\n\nThe PM sits at the center of a Venn diagram: Business + Tech + User Experience.",
-        "example": "When Spotify decided to add podcasts, a PM:\n• Researched why users wanted audio content beyond music\n• Defined what 'podcasts on Spotify' actually means (discovery, playback, subscriptions)\n• Wrote the specs engineers built from\n• Defined success: podcast listening hours, new user acquisition\n• Prioritized which features shipped in v1 vs later\n\nThey didn't build it. They made sure the right thing got built.",
-        "whyItMatters": "PM is one of the highest-paid, highest-impact roles in tech. Average PM salary in the US: $130k-$180k. Senior PM at FAANG: $300k+. But the skills are also essential for founders, freelancers, and anyone who builds products — you ARE the PM."
+  "cards": {
+    "product-management-fundamentals": {
+      "k1": {
+        "title_ar": "ماذا يفعل مدير المنتج فعليًا؟\n\nمدير المنتج هو المسؤول عن توجيه تطوير المنتجات من الفكرة الأولية إلى الإطلاق النهائي. يتضمن ذلك فهم متطلبات السوق، وتحديد أولويات المهام، وتنسيق الجهود بين الفرق متعددة التخصصات، مثل فرق التطوير، والتصميم، والتسويق. يستخدم مدير المنتج أدوات مثل API وREST لضمان تواصل فعال بين الأنظمة المختلفة. كما يوظف لغات البرمجة مثل Python لتحليل البيانات واتخاذ قرارات مستنيرة. دور مدير المنتج حيوي لنجاح المنتج وتحقيق أهداف الشركة.",
+        "content_ar": "مدير المشروع هو الرئيس التنفيذي للمنتج — بدون السلطة. يمتلك \"اللماذا\" و\"ماذا\"، ويتعاون مع المهندسين على \"كيف\"، ويكون مسؤولاً عن النتائج دون التحكم في الموارد.",
+        "details_ar": {
+          "explanation": "ما لا يمتلكه مديرو المنتجات:\n• كيفية بنائها (الهندسة)\n• كيف ستبدو (التصميم، على الرغم من أنهم يتعاونون بشكل وثيق)\n• المبيعات أو التسويق (على الرغم من أنهم يمكّنون كلاهما)\n\nيقع مدير المنتج في مركز مخطط فين: الأعمال + التقنية + تجربة المستخدم.",
+          "example": "لم يبنوها. لقد تأكدوا من بناء الشيء الصحيح.",
+          "whyItMatters": "يعد دور مدير المنتجات (PM) أحد الأدوار الأعلى أجرًا والأكثر تأثيرًا في مجال التكنولوجيا. متوسط راتب مدير المنتجات في الولايات المتحدة: 130 ألف دولار - 180 ألف دولار. مدير المنتجات الأول في شركات FAANG: 300 ألف دولار فأكثر. لكن المهارات ضرورية أيضًا للمؤسسين، والمستقلين، وأي شخص يطور منتجات - أنت مدير المنتجات."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: What Does a Product Manager Actually Do?\n\nالعربية: ماذا يفعل مدير المنتج فعليًا؟\n\nمدير المنتج هو المسؤول عن توجيه تطوير المنتجات من الفكرة الأولية إلى الإطلاق النهائي. يتضمن ذلك فهم متطلبات السوق، وتحديد أولويات المهام، وتنسيق الجهود بين الفرق متعددة التخصصات، مثل فرق التطوير، والتصميم، والتسويق. يستخدم مدير المنتج أدوات مثل API وREST لضمان تواصل فعال بين الأنظمة المختلفة. كما يوظف لغات البرمجة مثل Python لتحليل البيانات واتخاذ قرارات مستنيرة. دور مدير المنتج حيوي لنجاح المنتج وتحقيق أهداف الشركة.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: مدير المشروع هو الرئيس التنفيذي للمنتج - بدون السلطة. يمتلك \"اللماذا\" و\"ماذا\"، ويتعاون مع المهندسين على \"كيف\"، ويكون مسؤولاً عن النتائج دون التحكم في الموارد.\n\nالعربية: مدير المشروع هو الرئيس التنفيذي للمنتج — بدون السلطة. يمتلك \"اللماذا\" و\"ماذا\"، ويتعاون مع المهندسين على \"كيف\"، ويكون مسؤولاً عن النتائج دون التحكم في الموارد.\n\n---\n\nContext: تقنية المعلومات\n\nالإنجليزية: API هي واجهة برمجة التطبيقات التي تتيح للتطبيقات التواصل مع بعضها البعض. REST هي معمارية تستخدم لتصميم خدمات الويب.\n\nالعربية: واجهة برمجة التطبيقات (API) هي مجموعة من البروتوكولات والأدوات التي تتيح للتطبيقات التواصل مع بعضها البعض. معمارية REST هي أسلوب تصميم لخدمات الويب التي تستخدم بروتوكول HTTP.\n\n---\n\nContext: البرمجة\n\nالإنجليزية: Python هي لغة برمجة قوية وسهلة الاستخدام، شائعة الاستخدام في العديد من المجالات مثل تطوير الويب، والذكاء الاصطناعي، وتحليل البيانات.\n\nالعربية: Python هي لغة برمجة قوية وسهلة الاستخدام، شائعة الاستخدام في العديد من المجالات مثل تطوير الويب، والذكاء الاصطناعي، وتحليل البيانات.\n\n---\n\nContext: البنية التحتية\n\nالإنجليزية: تقنية RESTful تتيح بناء خدمات ويب موزعة وقابلة للتطوير.\n\nالعربية: تقنية RESTful تتيح بناء خدمات ويب موزعة وقابلة للتطوير.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: ما يمتلكه مديرو المنتجات:\n• رؤية المنتج واستراتيجيته (إلى أين نتجه ولماذا)\n• خارطة الطريق (ما نقوم بإنشائه وترتيبه)\n• فهم المستخدم والسوق (من لديه هذه المشكلة ومدى سوءها)\n• الأولويات (ما لا يجب بناؤه لا يقل أهمية عن ما يجب بناؤه)\n• مقاييس النجاح (كيف نعرف إذا كانت هذه الميزة ناجحة)\n\nما لا يمتلكه مديرو المنتجات:\n• كيفية بنائها (الهندسة)\n• كيف ستبدو (التصميم، على الرغم من أنهم يتعاونون بشكل وثيق)\n• المبيعات أو التسويق (على الرغم من أنهم يمكّنون كلاهما)\n\nيقع مدير المنتج في مركز مخطط فين: الأعمال + التقنية + تجربة المستخدم.",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: عندما قررت Spotify إضافة البودكاست، قام مدير المنتج:\n• بالبحث عن سبب رغبة المستخدمين في محتوى صوتي بخلاف الموسيقى\n• بتحديد ما يعنيه حقًا \"البودكاست على Spotify\" (الاكتشاف، التشغيل، الاشتراكات)\n• بكتابة المواصفات التي بنى عليها المهندسون\n• بتحديد النجاح: ساعات الاستماع إلى البودكاست، اكتساب مستخدمين جدد\n• بتحديد الأولويات للميزات التي تم شحنها في الإصدار الأول مقابل الإصدارات اللاحقة\n\nلم يبنوها. لقد تأكدوا من بناء الشيء الصحيح.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: PM is one of the highest-paid, highest-impact roles in tech. Average PM salary in the US: $130k-$180k. Senior PM at FAANG: $300k+. But the skills are also essential for founders, freelancers, and anyone who builds products — you ARE the PM.\n\nArabic: يعد دور مدير المنتجات (PM) أحد الأدوار الأعلى أجرًا والأكثر تأثيرًا في مجال التكنولوجيا. متوسط راتب مدير المنتجات في الولايات المتحدة: 130 ألف دولار - 180 ألف دولار. مدير المنتجات الأول في شركات FAANG: 300 ألف دولار فأكثر. لكن المهارات ضرورية أيضًا للمؤسسين، والمستقلين، وأي شخص يطور منتجات - أنت مدير المنتجات."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "User Stories — The Language of Product",
-      "content": "A user story is a simple sentence that captures a user's need from their perspective. It's the foundation of every feature you'll ever build.",
-      "details": {
-        "explanation": "Format: As a [type of user], I want to [action], so that [benefit].\n\nGood user story: 'As a freelancer, I want to send automated payment reminders, so that I don't have to chase clients manually.'\n\nAcceptance criteria: the conditions that must be true for the story to be 'done'.\nExample:\n• Reminder sends automatically 7 days after invoice due date\n• User can customize reminder message\n• Reminder includes payment link\n• User receives confirmation when reminder is sent\n\nINVEST criteria for good stories:\nIndependent, Negotiable, Valuable, Estimable, Small, Testable",
-        "example": "Bad story: 'As a user, I want a better dashboard.'\n→ Vague, unmeasurable, no clear value\n\nGood story: 'As a sales manager, I want to see my team's weekly call volume on the main dashboard, so that I can identify underperforming reps without pulling a separate report.'\n→ Specific user, specific action, specific business value",
-        "whyItMatters": "Vague requirements are the #1 cause of features that miss the mark. A well-written user story with clear acceptance criteria means engineers build the right thing the first time — saving weeks of rework."
+      "k2": {
+        "title_ar": "قصص المستخدمين — لغة المنتج",
+        "content_ar": "Python هي لغة برمجة قوية وسهلة الاستخدام، تحظى بشعبية كبيرة في تطوير الويب وتحليل البيانات.",
+        "details_ar": {
+          "explanation": "التنسيق: بصفتي [نوع من المستخدم]، أريد [الإجراء]، بحيث [الفائدة].\n\nقصة مستخدم جيدة: 'بصفتي مستقلًا، أريد إرسال تذكيرات دفع آلية، بحيث لا أضطر إلى متابعة العملاء يدويًا.'\n\nمعايير القبول: الشروط التي يجب أن تكون صحيحة لتكون القصة 'مكتملة'.\nمثال:\n• يتم إرسال التذكير تلقائيًا بعد 7 أيام من تاريخ استحقاق الفاتورة\n• يمكن للمستخدم تخصيص رسالة التذكير\n• يتضمن التذكير رابط الدفع\n• يتلقى المستخدم تأكيدًا عند إرسال التذكير\n\nمعايير INVEST للقصص الجيدة:\nمستقل، قابل للتفاوض، قيّم، قابل للتقدير، صغير، قابل للاختبار",
+          "example": "قصة سيئة: \"كـمستخدم، أريد لوحة تحكم أفضل.\"\n→ غامضة، غير قابلة للقياس، لا قيمة واضحة\n\nقصة جيدة: \"كـمدير مبيعات، أريد أن أرى حجم المكالمات الأسبوعي لفريقي على لوحة التحكم الرئيسية، حتى أتمكن من تحديد المندوبين الذين يعانون من أداء ضعيف دون الحاجة إلى سحب تقرير منفصل.\"\n→ مستخدم محدد، إجراء محدد، قيمة تجارية محددة",
+          "whyItMatters": "المتطلبات الغامضة هي السبب الأول في فشل الميزات في تحقيق الهدف. قصة مستخدم مكتوبة بشكل جيد مع معايير قبول واضحة تعني أن المهندسين يبنون الشيء الصحيح في المرة الأولى — مما يوفر أسابيع من إعادة العمل."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: قصص المستخدمين — لغة المنتج\n\nالعربية: قصص المستخدمين — لغة المنتج",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: قصة المستخدم هي جملة بسيطة تلتقط حاجة المستخدم من منظوره. إنها أساس كل ميزة ستقوم بإنشائها.\n\nالعربية: قصة المستخدم هي جملة بسيطة تلتقط حاجة المستخدم من منظوره. إنها الأساس لكل ميزة ستقوم بإنشائها.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: API هي مجموعة من البروتوكولات والأدوات المستخدمة لبناء وتفاعل التطبيقات. REST هي معمارية تستخدم لتصميم خدمات الويب.\n\nالعربية: API هي مجموعة من البروتوكولات والأدوات المستخدمة لبناء وتفاعل التطبيقات. REST هي معمارية تستخدم لتصميم خدمات الويب.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: Python هي لغة برمجة قوية وسهلة الاستخدام، تحظى بشعبية كبيرة في تطوير الويب وتحليل البيانات.\n\nالعربية: Python هي لغة برمجة قوية وسهلة الاستخدام، تحظى بشعبية كبيرة في تطوير الويب وتحليل البيانات.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: التنسيق: بصفتي [نوع من المستخدم]، أريد [الإجراء]، بحيث [الفائدة].\n\nقصة مستخدم جيدة: 'بصفتي مستقلًا، أريد إرسال تذكيرات دفع آلية، بحيث لا أضطر إلى متابعة العملاء يدويًا.'\n\nمعايير القبول: الشروط التي يجب أن تكون صحيحة لتكون القصة 'مكتملة'.\nمثال:\n• يتم إرسال التذكير تلقائيًا بعد 7 أيام من تاريخ استحقاق الفاتورة\n• يمكن للمستخدم تخصيص رسالة التذكير\n• يتضمن التذكير رابط الدفع\n• يتلقى المستخدم تأكيدًا عند إرسال التذكير\n\nمعايير INVEST للقصص الجيدة:\nمستقل، قابل للتفاوض، قيّم، قابل للتقدير، صغير، قابل للاختبار\n\nالعربية: التنسيق: بصفتي [نوع من المستخدم]، أريد [الإجراء]، بحيث [الفائدة].\n\nقصة مستخدم جيدة: 'بصفتي مستقلًا، أريد إرسال تذكيرات دفع آلية، بحيث لا أضطر إلى متابعة العملاء يدويًا.'\n\nمعايير القبول: الشروط التي يجب أن تكون صحيحة لتكون القصة 'مكتملة'.\nمثال:\n• يتم إرسال التذكير تلقائيًا بعد 7 أيام من تاريخ استحقاق الفاتورة\n• يمكن للمستخدم تخصيص رسالة التذكير\n• يتضمن التذكير رابط الدفع\n• يتلقى المستخدم تأكيدًا عند إرسال التذكير\n\nمعايير INVEST للقصص الجيدة:\nمستقل، قابل للتفاوض، قيّم، قابل للتقدير، صغير، قابل للاختبار",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: قصة سيئة: \"كـمستخدم، أريد لوحة تحكم أفضل.\"\n→ غامضة، غير قابلة للقياس، لا قيمة واضحة\n\nقصة جيدة: \"كـمدير مبيعات، أريد أن أرى حجم المكالمات الأسبوعي لفريقي على لوحة التحكم الرئيسية، حتى أتمكن من تحديد المندوبين الذين يعانون من أداء ضعيف دون الحاجة إلى سحب تقرير منفصل.\"\n→ مستخدم محدد، إجراء محدد، قيمة تجارية محددة\n\nالعربية: \n\nقصة سيئة: \"كـمستخدم، أريد لوحة تحكم أفضل.\"\n→ غامضة، غير قابلة للقياس، لا قيمة واضحة\n\nقصة جيدة: \"كـمدير مبيعات، أريد أن أرى حجم المكالمات الأسبوعي لفريقي على لوحة التحكم الرئيسية، حتى أتمكن من تحديد المندوبين الذين يعانون من أداء ضعيف دون الحاجة إلى سحب تقرير منفصل.\"\n→ مستخدم محدد، إجراء محدد، قيمة تجارية محددة",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: المتطلبات الغامضة هي السبب الأول في فشل الميزات في تحقيق الهدف. قصة مستخدم مكتوبة بشكل جيد مع معايير قبول واضحة تعني أن المهندسين يبنون الشيء الصحيح في المرة الأولى — مما يوفر أسابيع من إعادة العمل.\n\nالعربية: المتطلبات الغامضة هي السبب الأول في فشل الميزات في تحقيق الهدف. قصة مستخدم مكتوبة بشكل جيد مع معايير قبول واضحة تعني أن المهندسين يبنون الشيء الصحيح في المرة الأولى — مما يوفر أسابيع من إعادة العمل."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "Prioritization — RICE Framework",
-      "content": "You will always have more ideas than time. Prioritization is how PMs make the hardest decision in product: what NOT to build.",
-      "details": {
-        "explanation": "RICE Score = (Reach × Impact × Confidence) / Effort\n\nReach: How many users does this affect per month? (number)\nImpact: How much does it move the needle per user? (0.25=minimal to 3=massive)\nConfidence: How sure are you about your estimates? (50%=low, 100%=high)\nEffort: How many person-months to build? (number)\n\nFeatures with the highest RICE score ship first.",
-        "example": "Feature A — Bulk email import:\nReach: 500 users/month | Impact: 2 | Confidence: 80% | Effort: 1 month\nRICE = (500 × 2 × 0.8) / 1 = 800\n\nFeature B — Dark mode:\nReach: 2000 users/month | Impact: 0.25 | Confidence: 90% | Effort: 0.5 months\nRICE = (2000 × 0.25 × 0.9) / 0.5 = 900\n\nDark mode wins — even though it seems trivial — because it affects more users at lower effort. RICE removes gut-feel debates.",
-        "whyItMatters": "Prioritization debates without a framework become political — the loudest voice or highest title wins. RICE makes the conversation data-driven. It's not perfect, but it's defensible and consistent."
+      "k3": {
+        "title_ar": "تحديد الأولويات — إطار عمل RICE",
+        "content_ar": "يمكن لتقنيات مثل نماذج الأولويات وتحليل SWOT أن تساعد في اتخاذ قرارات ذكية بشأن ما يجب تركه.",
+        "details_ar": {
+          "explanation": "درجة RICE = (الوصول × التأثير × الثقة) / الجهد\n\nالوصول: كم عدد المستخدمين الذين يؤثر عليهم هذا شهريًا؟ (عدد)\nالتأثير: إلى أي مدى يؤثر هذا على المستخدم؟ (0.25=أدنى إلى 3=هائل)\nالثقة: ما مدى تأكدك من تقديراتك؟ (50%=منخفض، 100%=مرتفع)\nالجهد: كم عدد أشهر الشخص المطلوبة للبناء؟ (عدد)\n\nالميزات ذات أعلى درجة RICE يتم شحنها أولاً.",
+          "example": "الميزة أ — استيراد البريد الإلكتروني بالجملة:\nالوصول: 500 مستخدم/شهر | التأثير: 2 | الثقة: 80% | الجهد: شهر واحد\nRICE = (500 × 2 × 0.8) / 1 = 800\n\nالميزة ب — الوضع المظلم:\nالوصول: 2000 مستخدم/شهر | التأثير: 0.25 | الثقة: 90% | الجهد: 0.5 أشهر\nRICE = (2000 × 0.25 × 0.9) / 0.5 = 900\n\nيفوز الوضع المظلم — على الرغم من أنه يبدو تافهًا — لأنه يؤثر على عدد أكبر من المستخدمين بجهود أقل. تزيل RICE مناقشات الشعور الداخلي.",
+          "whyItMatters": "تصبح مناقشات الأولويات بدون إطار عمل سياسية - الصوت الأعلى أو اللقب الأعلى يفوز. يجعل RICE المحادثة مدفوعة بالبيانات. إنها ليست مثالية، لكنها قابلة للدفاع عنها ومتسقة."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: تحديد الأولويات — إطار عمل RICE\n\nالعربية: تحديد الأولويات — إطار عمل RICE",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: ستحصل دائمًا على أفكار أكثر من الوقت. تحديد الأولويات هي الطريقة التي يتخذ بها مديرو المنتجات القرار الأصعب في المنتج: ما لا يجب بناؤه.\n\nالعربية: ستحصل دائمًا على أفكار أكثر من الوقت. تحديد الأولويات هي الطريقة التي يتخذ بها مديرو المنتجات القرار الأصعب في المنتج: ما لا يجب بناؤه.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: يجب أن تكون واقعيًا بشأن ما يمكن تحقيقه في إطار زمني معين، وتحديد الأولويات هو مفتاح إدارة المنتجات الناجحة.\n\nالعربية: يجب أن تكون واقعيًا بشأن ما يمكن تحقيقه في إطار زمني معين، وتحديد الأولويات هو مفتاح إدارة المنتجات الناجحة.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: استخدام أدوات مثل API وREST وPython يمكن أن يساعد في أتمتة عمليات تحديد الأولويات وتحليل البيانات.\n\nالعربية: استخدام أدوات مثل API وREST وPython يمكن أن يساعد في أتمتة عمليات تحديد الأولويات وتحليل البيانات.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: يجب على مديري المنتجات تقييم الفوائد مقابل التكاليف، وتحديد الأولويات بناءً على قيمة المستخدم والأعمال.\n\nالعربية: يجب على مديري المنتجات تقييم الفوائد مقابل التكاليف، وتحديد الأولويات بناءً على قيمة المستخدم والأعمال.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: يمكن لتقنيات مثل نماذج الأولويات وتحليل SWOT أن تساعد في اتخاذ قرارات ذكية بشأن ما يجب تركه.\n\nالعربية: يمكن لتقنيات مثل نماذج الأولويات وتحليل SWOT أن تساعد في اتخاذ قرارات ذكية بشأن ما يجب تركه.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nدرجة RICE = (الوصول × التأثير × الثقة) / الجهد\n\nالوصول: كم عدد المستخدمين الذين يؤثر عليهم هذا شهريًا؟ (عدد)\nالتأثير: إلى أي مدى يؤثر هذا على المستخدم؟ (0.25=أدنى إلى 3=هائل)\nالثقة: ما مدى تأكدك من تقديراتك؟ (50%=منخفض، 100%=مرتفع)\nالجهد: كم عدد أشهر الشخص المطلوبة للبناء؟ (عدد)\n\nالميزات ذات أعلى درجة RICE يتم شحنها أولاً.",
-        "example": "السياق: مثال على المعرفة\n\nالميزة أ — استيراد البريد الإلكتروني بالجملة:\nالوصول: 500 مستخدم/شهر | التأثير: 2 | الثقة: 80% | الجهد: شهر واحد\nRICE = (500 × 2 × 0.8) / 1 = 800\n\nالميزة ب — الوضع المظلم:\nالوصول: 2000 مستخدم/شهر | التأثير: 0.25 | الثقة: 90% | الجهد: 0.5 أشهر\nRICE = (2000 × 0.25 × 0.9) / 0.5 = 900\n\nيفوز الوضع المظلم — على الرغم من أنه يبدو تافهًا — لأنه يؤثر على عدد أكبر من المستخدمين بجهود أقل. تزيل RICE مناقشات الشعور الداخلي.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Prioritization debates without a framework become political — the loudest voice or highest title wins. RICE makes the conversation data-driven. It's not perfect, but it's defensible and consistent.\n\nArabic: تصبح مناقشات الأولويات بدون إطار عمل سياسية - الصوت الأعلى أو اللقب الأعلى يفوز. يجعل RICE المحادثة مدفوعة بالبيانات. إنها ليست مثالية، لكنها قابلة للدفاع عنها ومتسقة.\n\n---\n\nIn this translation, technical terms such as \"RICE\" are preserved as they are, since they are widely recognized in their English form even in professional Arabic contexts. The translation maintains the professional tone and clarity of the original text."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Write 3 User Stories",
-      "content": "Pick any product you use daily (app, website, tool). Identify 3 things it could do better. Write a user story + 3 acceptance criteria for each improvement.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "3 user stories in proper format: 'As a [user], I want [action], so that [benefit].'\nUnder each: 3 acceptance criteria (bullet points starting with a verb).\nTotal: 3 stories × 3 ACs = 9 criteria.",
-        "instructorTip": "The 'so that' clause is where most beginners struggle — they describe a feature instead of a benefit.\n\nWrong: '...so that I can use the feature.'\nRight: '...so that I save 20 minutes per week on X.'\n\nAcceptance criteria should be testable: a QA engineer should be able to look at your AC and know exactly what to test and what pass/fail looks like."
+      "a1": {
+        "title_ar": "النص: كتابة 3 قصص مستخدم",
+        "content_ar": "اختر أي منتج تستخدمه يوميًا (تطبيق، موقع ويب، أداة). حدد 3 أشياء يمكن أن يقوم بها بشكل أفضل. اكتب قصة مستخدم + 3 معايير قبول لكل تحسين.\n\n1. **قصة المستخدم**:\n   \"كـمستخدم، أود أن أتمكن من تسجيل الدخول بسهولة أكبر، لذا يمكنني الوصول إلى ميزاتي المفضلة بسرعة.\"\n\n   **معايير القبول**:\n   1. يجب أن يدعم التطبيق تسجيل الدخول عبر حسابات وسائل التواصل الاجتماعي.\n   2. يجب أن يدعم التطبيق خيار تسجيل الدخول باستخدام كلمة مرور.\n   3. يجب أن يكون هناك خيار لاستعادة كلمة المرور في حالة نسيانها.\n\n2. **قصة المستخدم**:\n   \"كـمستخدم، أود أن أتمكن من تصفح المنتجات بشكل أسرع، لذا يمكنني العثور على ما أبحث عنه بسهولة.\"\n\n   **معايير القبول**:\n   1. يجب أن يدعم التطبيق وظيفة البحث المتقدم مع التصفية.\n   2. يجب أن يكون هناك خيار لعرض المنتجات بترتيب مختلف (مثل الأكثر مبيعًا أو الأحدث).\n   3. يجب أن تكون هناك ميزة التنقل السريع للوصول إلى أقسام محددة.\n\n3. **قصة المستخدم**:\n   \"كـمستخدم، أود أن أتمكن من تتبع طلبي بسهولة، لذا يمكنني معرفة حالة طلبي في أي وقت.\"\n\n   **معايير القبول**:\n   1. يجب أن يدعم التطبيق تتبع الطلبات في الوقت الفعلي.\n   2. يجب أن يرسل التطبيق إشعارات حول حالة الطلب (مثل الشحن، التسليم).\n   3. يجب أن يكون هناك خيار لعرض سجل الطلبات السابقة.",
+        "details_ar": {
+          "timeLimit": "25 دقيقة",
+          "expectedOutput": "3 قصص مستخدمين بالصيغة الصحيحة: 'كـ [مستخدم]، أريد [عمل]، لكي [فائدة].'\nتحت كل قصة: 3 معايير قبول (نقاط تبدأ بفعل).\nالمجموع: 3 قصص × 3 معايير قبول = 9 معايير.\n\n1. كـ مستخدم، أريد أن أستطيع إنشاء حساب جديد، لكي أتمكن من استخدام خدمات الموقع.\n   - يجب أن يتضمن الحساب إدخال بيانات المستخدم الأساسية.\n   - يجب أن يرسل النظام رسالة تأكيد عبر البريد الإلكتروني.\n   - يجب أن يتيح النظام للمستخدم تسجيل الدخول بعد إنشاء الحساب.\n\n2. كـ مستخدم، أريد أن أستطيع تسجيل الدخول إلى حسابي، لكي أتمكن من الوصول إلى الميزات المقيدة.\n   - يجب أن يقبل النظام اسم المستخدم وكلمة المرور الصحيحين.\n   - يجب أن يوجه النظام المستخدم إلى صفحة الملف الشخصي بعد تسجيل الدخول.\n   - يجب أن يعرض النظام رسالة خطأ في حال إدخال بيانات تسجيل دخول خاطئة.\n\n3. كـ مستخدم، أريد أن أستطيع تحديث بياناتي الشخصية، لكي أبقيها محدثة.\n   - يجب أن يتيح النظام للمستخدم تعديل الاسم وعنوان البريد الإلكتروني.\n   - يجب أن يطلب النظام تأكيد كلمة المرور قبل تحديث البيانات.\n   - يجب أن يرسل النظام إشعارًا للمستخدم بعد تحديث البيانات بنجاح.",
+          "instructorTip": "سياق: action instructorTip\n\nغالبًا ما يواجه المبتدئون صعوبة في فهم عبارة \"حتى\" — إنهم يصفون ميزة بدلاً من الفائدة.\n\nخاطئ: '...حتى أتمكن من استخدام الميزة.'\nصحيح: '...حتى أتمكن من توفير 20 دقيقة في الأسبوع على X.'\n\nيجب أن تكون معايير القبول قابلة للاختبار: يجب أن يكون مهندس ضمان الجودة قادرًا على النظر في معايير القبول الخاصة بك ومعرفة بالضبط ما يجب اختباره وما هي معايير النجاح/الفشل."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "العنوان: كتابة 3 قصص مستخدم\n\nالنص: كتابة 3 قصص مستخدم\n\n---\n\nالعنوان: كتابة 3 قصص مستخدم\n\nالنص: قم بكتابة ثلاث قصص مستخدم (User Stories) تتضمن تفاصيل حول تفاعل المستخدمين مع النظام، واستخدامهم لواجهة برمجة التطبيقات (API)، وخدمات REST، ولغة Python، وغيرها من المصطلحات التقنية.",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر أي منتج تستخدمه يوميًا (تطبيق، موقع ويب، أداة). حدد 3 أشياء يمكن أن يقوم بها بشكل أفضل. اكتب قصة مستخدم + 3 معايير قبول لكل تحسين.\n\nالعربية: اختر أي منتج تستخدمه يوميًا (تطبيق، موقع ويب، أداة). حدد 3 أشياء يمكن أن يقوم بها بشكل أفضل. اكتب قصة مستخدم + 3 معايير قبول لكل تحسين.\n\n1. **قصة المستخدم**:\n   \"كـمستخدم، أود أن أتمكن من تسجيل الدخول بسهولة أكبر، لذا يمكنني الوصول إلى ميزاتي المفضلة بسرعة.\"\n\n   **معايير القبول**:\n   1. يجب أن يدعم التطبيق تسجيل الدخول عبر حسابات وسائل التواصل الاجتماعي.\n   2. يجب أن يدعم التطبيق خيار تسجيل الدخول باستخدام كلمة مرور.\n   3. يجب أن يكون هناك خيار لاستعادة كلمة المرور في حالة نسيانها.\n\n2. **قصة المستخدم**:\n   \"كـمستخدم، أود أن أتمكن من تصفح المنتجات بشكل أسرع، لذا يمكنني العثور على ما أبحث عنه بسهولة.\"\n\n   **معايير القبول**:\n   1. يجب أن يدعم التطبيق وظيفة البحث المتقدم مع التصفية.\n   2. يجب أن يكون هناك خيار لعرض المنتجات بترتيب مختلف (مثل الأكثر مبيعًا أو الأحدث).\n   3. يجب أن تكون هناك ميزة التنقل السريع للوصول إلى أقسام محددة.\n\n3. **قصة المستخدم**:\n   \"كـمستخدم، أود أن أتمكن من تتبع طلبي بسهولة، لذا يمكنني معرفة حالة طلبي في أي وقت.\"\n\n   **معايير القبول**:\n   1. يجب أن يدعم التطبيق تتبع الطلبات في الوقت الفعلي.\n   2. يجب أن يرسل التطبيق إشعارات حول حالة الطلب (مثل الشحن، التسليم).\n   3. يجب أن يكون هناك خيار لعرض سجل الطلبات السابقة.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 3 قصص مستخدمين بالصيغة الصحيحة: 'كـ [مستخدم]، أريد [عمل]، لكي [فائدة].'\nتحت كل قصة: 3 معايير قبول (نقاط تبدأ بفعل).\nالمجموع: 3 قصص × 3 معايير قبول = 9 معايير.\n\nالعربية:\n3 قصص مستخدمين بالصيغة الصحيحة: 'كـ [مستخدم]، أريد [عمل]، لكي [فائدة].'\nتحت كل قصة: 3 معايير قبول (نقاط تبدأ بفعل).\nالمجموع: 3 قصص × 3 معايير قبول = 9 معايير.\n\n1. كـ مستخدم، أريد أن أستطيع إنشاء حساب جديد، لكي أتمكن من استخدام خدمات الموقع.\n   - يجب أن يتضمن الحساب إدخال بيانات المستخدم الأساسية.\n   - يجب أن يرسل النظام رسالة تأكيد عبر البريد الإلكتروني.\n   - يجب أن يتيح النظام للمستخدم تسجيل الدخول بعد إنشاء الحساب.\n\n2. كـ مستخدم، أريد أن أستطيع تسجيل الدخول إلى حسابي، لكي أتمكن من الوصول إلى الميزات المقيدة.\n   - يجب أن يقبل النظام اسم المستخدم وكلمة المرور الصحيحين.\n   - يجب أن يوجه النظام المستخدم إلى صفحة الملف الشخصي بعد تسجيل الدخول.\n   - يجب أن يعرض النظام رسالة خطأ في حال إدخال بيانات تسجيل دخول خاطئة.\n\n3. كـ مستخدم، أريد أن أستطيع تحديث بياناتي الشخصية، لكي أبقيها محدثة.\n   - يجب أن يتيح النظام للمستخدم تعديل الاسم وعنوان البريد الإلكتروني.\n   - يجب أن يطلب النظام تأكيد كلمة المرور قبل تحديث البيانات.\n   - يجب أن يرسل النظام إشعارًا للمستخدم بعد تحديث البيانات بنجاح.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: غالباً ما يواجه المبتدئون صعوبة في فهم عبارة \"حتى\" — إنهم يصفون ميزة بدلاً من الفائدة.\n\nخاطئ: '...حتى أتمكن من استخدام الميزة.'\nصحيح: '...حتى أتمكن من توفير 20 دقيقة في الأسبوع على X.'\n\nيجب أن تكون معايير القبول قابلة للاختبار: يجب أن يكون مهندس ضمان الجودة قادراً على النظر في معايير القبول الخاصة بك ومعرفة بالضبط ما يجب اختباره وما هي معايير النجاح/الفشل.\n\nالعربية: \nسياق: action instructorTip\n\nغالبًا ما يواجه المبتدئون صعوبة في فهم عبارة \"حتى\" — إنهم يصفون ميزة بدلاً من الفائدة.\n\nخاطئ: '...حتى أتمكن من استخدام الميزة.'\nصحيح: '...حتى أتمكن من توفير 20 دقيقة في الأسبوع على X.'\n\nيجب أن تكون معايير القبول قابلة للاختبار: يجب أن يكون مهندس ضمان الجودة قادرًا على النظر في معايير القبول الخاصة بك ومعرفة بالضبط ما يجب اختباره وما هي معايير النجاح/الفشل."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "RICE Prioritization Quiz",
-      "content": "Feature X has RICE: Reach=1000, Impact=1, Confidence=70%, Effort=2 months. What is its RICE score?",
-      "details": {
-        "options": [
-          "700",
-          "350",
-          "1400",
-          "175"
-        ],
-        "correctAnswer": 1,
-        "explanation": "RICE = (Reach × Impact × Confidence) / Effort\n= (1000 × 1 × 0.7) / 2\n= 700 / 2\n= 350\n\nA score of 350 means this feature moves 350 'impact-weighted users' per month of effort. Compare against other features to decide priority."
+      "q1": {
+        "title_ar": "اختبار تحديد أولويات RICE",
+        "content_ar": "الميزة X لديها RICE: الوصول=1000، التأثير=1، الثقة=70%، الجهد=شهرين. ما هو درجة RICE الخاصة بها؟",
+        "details_ar": {
+          "options": [
+            "خيار الاختبار: 700",
+            "خدمة تمثيل الحالة الانتقالية (RESTful service)",
+            "خيار المسابقة: 1400",
+            "وثائق واجهة برمجة التطبيقات (API documentation)"
+          ],
+          "explanation": "RICE = (الوصول × التأثير × الثقة) / الجهد\n= (1000 × 1 × 0.7) / 2\n= 700 / 2\n= 350\n\nتعني النتيجة 350 أن هذه الميزة تنقل 350 'مستخدمًا مرجحًا بالتأثير' لكل شهر من الجهد. قم بالمقارنة مع الميزات الأخرى لتحديد الأولوية."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "عنوان الاختبار: اختبار تحديد أولويات RICE\n\nالسياق: عنوان الاختبار\n\nالإنجليزية: RICE Prioritization Quiz\n\nالعربية: اختبار تحديد أولويات RICE",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: الميزة X لديها RICE: الوصول=1000، التأثير=1، الثقة=70%، الجهد=شهرين. ما هو درجة RICE الخاصة بها؟\n\nالعربية: الميزة X لديها RICE: الوصول=1000، التأثير=1، الثقة=70%، الجهد=شهرين. ما هو درجة RICE الخاصة بها؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: 700\n\nArabic: خيار الاختبار: 700",
-          "Context: خيار الاختبار\n\nEnglish: 350\n\nArabic: خيار الاختبار: 350\n\n---\n\nContext: API\n\nEnglish: Application Programming Interface\n\nArabic: واجهة برمجة التطبيقات (API)\n\n---\n\nContext: REST\n\nEnglish: Representational State Transfer\n\nArabic: تمثيل الحالة الانتقالية (REST)\n\n---\n\nContext: Python\n\nEnglish: Python\n\nArabic: بايثون (Python)\n\n---\n\nContext: RESTful API\n\nEnglish: Representational State Transfer Application Programming Interface\n\nArabic: واجهة برمجة تطبيقات تمثيل الحالة الانتقالية (RESTful API)\n\n---\n\nContext: Python library\n\nEnglish: Python library\n\nArabic: مكتبة بايثون (Python library)\n\n---\n\nContext: RESTful service\n\nEnglish: Representational State Transfer service\n\nArabic: خدمة تمثيل الحالة الانتقالية (RESTful service)",
-          "Context: خيار المسابقة\n\nEnglish: 1400\n\nArabic: خيار المسابقة: 1400\n\nIn this translation, \"quiz option\" is translated to \"خيار المسابقة\" and \"1400\" remains unchanged as it is a numerical value. The formatting and technical terms are preserved as requested.",
-          "Context: خيار الاختبار\n\nEnglish: 175\n\nArabic: خيار الاختبار: 175\n\n---\n\nContext: API\n\nEnglish: Application Programming Interface\n\nArabic: واجهة برمجة التطبيقات (API)\n\n---\n\nContext: REST\n\nEnglish: Representational State Transfer\n\nArabic: نقل الحالة التمثيلية (REST)\n\n---\n\nContext: Python\n\nEnglish: Python\n\nArabic: بايثون (Python)\n\n---\n\nContext: RESTful API\n\nEnglish: RESTful Application Programming Interface\n\nArabic: واجهة برمجة تطبيقات نقل الحالة التمثيلية (RESTful API)\n\n---\n\nContext: API endpoint\n\nEnglish: API endpoint\n\nArabic: نقطة نهاية واجهة برمجة التطبيقات (API endpoint)\n\n---\n\nContext: HTTP method\n\nEnglish: HTTP method\n\nArabic: طريقة HTTP\n\n---\n\nContext: JSON\n\nEnglish: JavaScript Object Notation\n\nArabic: تدوين الكائنات JavaScript (JSON)\n\n---\n\nContext: Python library\n\nEnglish: Python library\n\nArabic: مكتبة بايثون\n\n---\n\nContext: RESTful service\n\nEnglish: RESTful service\n\nArabic: خدمة نقل الحالة التمثيلية (RESTful service)\n\n---\n\nContext: API documentation\n\nEnglish: API documentation\n\nArabic: وثائق واجهة برمجة التطبيقات (API documentation)"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nإنجليزي: RICE = (الوصول × التأثير × الثقة) / الجهد\n= (1000 × 1 × 0.7) / 2\n= 700 / 2\n= 350\n\nتعني النتيجة 350 أن هذه الميزة تنقل 350 'مستخدمًا مرجحًا بالتأثير' لكل شهر من الجهد. قم بالمقارنة مع الميزات الأخرى لتحديد الأولوية."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "User Interviews — Ask This, Not That",
-      "content": "Most user interviews are useless because PMs ask the wrong questions. The goal is to understand behavior and problems — not collect opinions on solutions.",
-      "details": {
-        "explanation": "Rules of a good user interview:\n\n✅ Ask about the past (real behavior): 'Tell me about the last time you...'\n✅ Follow the problem: 'Why did that frustrate you?'\n✅ Quantify the pain: 'How often does this happen? How long does it take?'\n✅ Stay curious: 'What do you do instead?'\n\n❌ Never ask: 'Would you use a feature that does X?'\n❌ Never ask: 'How much would you pay for this?'\n❌ Never pitch your solution during the interview\n❌ Never ask leading questions: 'Don't you think it's annoying that...?'",
-        "example": "Wrong interview (solution-focused):\n'Would you use a tool that automatically categorizes your expenses?'\n→ Most people say yes to anything. This teaches you nothing.\n\nRight interview (problem-focused):\n'Walk me through how you handle expense tracking today.'\n'What's the most painful part of that process?'\n'How long does it take? How often?'\n→ Now you understand the real problem and can build the right solution.",
-        "whyItMatters": "The Mom Test (Rob Fitzpatrick): your mom will lie to protect your feelings. So will users. Asking about past behavior is the only reliable signal. What people have done predicts what they will do. What they say they will do is mostly noise."
+      "k4": {
+        "title_ar": "مقابلات المستخدمين — اسأل هذا، لا ذلك\n\nمقابلات المستخدمين — اسأل هذا، لا ذلك\n\nعند إجراء مقابلات مع المستخدمين، من المهم أن تسأل الأسئلة الصحيحة للحصول على رؤى قيمة. يجب توجيه الأسئلة نحو فهم تجارب المستخدم واحتياجاتهم وتوقعاتهم، بدلاً من التركيز على تفاصيل غير مفيدة. فيما يلي بعض النصائح لتحسين أسئلة مقابلات المستخدمين:\n\n1. **اسأل أسئلة مفتوحة**: تجنب الأسئلة التي يمكن الإجابة عليها بنعم أو لا. بدلاً من ذلك، استخدم أسئلة تتطلب إجابات مطولة وتوضيحية.\n\n2. **ركز على التجربة**: اسأل المستخدمين عن تجربتهم مع المنتج أو الخدمة. على سبيل المثال، \"كيف وجدتَ تجربتك مع تطبيقنا؟\" بدلاً من \"هل أعجبك تطبيقنا؟\"\n\n3. **استخدم لغة بسيطة**: تجنب استخدام المصطلحات التقنية أو المعقدة التي قد لا يفهمها المستخدمون العاديون. تأكد من أن أسئلةك واضحة ومباشرة.\n\n4. **اسأل عن الاحتياجات والتحديات**: اسأل المستخدمين عن الاحتياجات التي لم يتم تلبيتها والتحديات التي واجهوها. على سبيل المثال، \"ما هي التحديات التي واجهتها أثناء استخدام تطبيقنا؟\"\n\n5. **استخدم أسئلة توجيهية**: أسئلة مثل \"كيف\" و \"لماذا\" هي أسئلة توجيهية تساعد في استكشاف أفكار المستخدمين ومشاعرهم. على سبيل المثال، \"كيف شعرت عند استخدام ميزة XYZ في تطبيقنا؟\"\n\n6. **تجنب الأسئلة المزدوجة**: تأكد من أن كل سؤال يتناول موضوعًا واحدًا فقط. على سبيل المثال، بدلاً من طرح سؤال مثل \"هل أعجبك التصميم وهل كان التطبيق سهل الاستخدام؟\"، قم بطرح أسئلة منفصلة لكل جانب.\n\nباتباع هذه النصائح، يمكنك تحسين مقابلات المستخدمين وجمع بيانات قيمة تساعد في تحسين المنتجات والخدمات.",
+        "content_ar": "معظم مقابلات المستخدمين غير مجدية لأن مديري المنتجات يطرحون الأسئلة الخاطئة. الهدف هو فهم السلوك والمشاكل — وليس جمع الآراء حول الحلول.",
+        "details_ar": {
+          "explanation": "قواعد مقابلة المستخدم الجيدة:\n\n✅ اسأل عن الماضي (السلوك الحقيقي): 'حدثني عن آخر مرة قمت فيها...'\n✅ تابع المشكلة: 'لماذا أزعجك ذلك؟'\n✅ قم بتحديد الألم كمياً: 'كم مرة يحدث هذا؟ كم من الوقت يستغرق؟'\n✅ حافظ على فضولك: 'ماذا تفعل بدلاً من ذلك؟'\n\n❌ لا تسأل أبداً: 'هل ستستخدم ميزة تقوم بـ X؟'\n❌ لا تسأل أبداً: 'كم ستدفع مقابل هذا؟'\n❌ لا تقدم حلك خلال المقابلة\n❌ لا تطرح أسئلة توجيهية: 'هل لا تعتقد أنه مزعج أن...?'",
+          "example": "المقابلة الصحيحة (تركيز المشكلة):\n'اشرح لي كيف تتعامل مع تتبع النفقات اليوم.'\n'ما هو الجزء الأكثر إيلامًا في هذه العملية؟'\n'كم من الوقت يستغرق؟ كم مرة؟'\n→ الآن تفهم المشكلة الحقيقية ويمكنك بناء الحل المناسب.",
+          "whyItMatters": "اختبار الأم (روب فيتزباتريك): ستكذب والدتك لحماية مشاعرك. وكذلك سيفعل المستخدمون. السؤال عن السلوك الماضي هو الإشارة الوحيدة الموثوقة. ما قام به الناس يتنبأ بما سيفعلونه. ما يقولون أنهم سيفعلونه هو في الغالب ضجيج."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: مقابلات المستخدمين — اسأل هذا، لا ذلك\n\nالعربية: مقابلات المستخدمين — اسأل هذا، لا ذلك\n\nمقابلات المستخدمين — اسأل هذا، لا ذلك\n\nعند إجراء مقابلات مع المستخدمين، من المهم أن تسأل الأسئلة الصحيحة للحصول على رؤى قيمة. يجب توجيه الأسئلة نحو فهم تجارب المستخدم واحتياجاتهم وتوقعاتهم، بدلاً من التركيز على تفاصيل غير مفيدة. فيما يلي بعض النصائح لتحسين أسئلة مقابلات المستخدمين:\n\n1. **اسأل أسئلة مفتوحة**: تجنب الأسئلة التي يمكن الإجابة عليها بنعم أو لا. بدلاً من ذلك، استخدم أسئلة تتطلب إجابات مطولة وتوضيحية.\n\n2. **ركز على التجربة**: اسأل المستخدمين عن تجربتهم مع المنتج أو الخدمة. على سبيل المثال، \"كيف وجدتَ تجربتك مع تطبيقنا؟\" بدلاً من \"هل أعجبك تطبيقنا؟\"\n\n3. **استخدم لغة بسيطة**: تجنب استخدام المصطلحات التقنية أو المعقدة التي قد لا يفهمها المستخدمون العاديون. تأكد من أن أسئلةك واضحة ومباشرة.\n\n4. **اسأل عن الاحتياجات والتحديات**: اسأل المستخدمين عن الاحتياجات التي لم يتم تلبيتها والتحديات التي واجهوها. على سبيل المثال، \"ما هي التحديات التي واجهتها أثناء استخدام تطبيقنا؟\"\n\n5. **استخدم أسئلة توجيهية**: أسئلة مثل \"كيف\" و \"لماذا\" هي أسئلة توجيهية تساعد في استكشاف أفكار المستخدمين ومشاعرهم. على سبيل المثال، \"كيف شعرت عند استخدام ميزة XYZ في تطبيقنا؟\"\n\n6. **تجنب الأسئلة المزدوجة**: تأكد من أن كل سؤال يتناول موضوعًا واحدًا فقط. على سبيل المثال، بدلاً من طرح سؤال مثل \"هل أعجبك التصميم وهل كان التطبيق سهل الاستخدام؟\"، قم بطرح أسئلة منفصلة لكل جانب.\n\nباتباع هذه النصائح، يمكنك تحسين مقابلات المستخدمين وجمع بيانات قيمة تساعد في تحسين المنتجات والخدمات.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: معظم مقابلات المستخدمين غير مجدية لأن مديري المنتجات يطرحون الأسئلة الخاطئة. الهدف هو فهم السلوك والمشاكل — وليس جمع الآراء حول الحلول.\n\nالعربية: معظم مقابلات المستخدمين غير مجدية لأن مديري المنتجات يطرحون الأسئلة الخاطئة. الهدف هو فهم السلوك والمشاكل — وليس جمع الآراء حول الحلول.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nقواعد مقابلة المستخدم الجيدة:\n\n✅ اسأل عن الماضي (السلوك الحقيقي): 'حدثني عن آخر مرة قمت فيها...'\n✅ تابع المشكلة: 'لماذا أزعجك ذلك؟'\n✅ قم بتحديد الألم كمياً: 'كم مرة يحدث هذا؟ كم من الوقت يستغرق؟'\n✅ حافظ على فضولك: 'ماذا تفعل بدلاً من ذلك؟'\n\n❌ لا تسأل أبداً: 'هل ستستخدم ميزة تقوم بـ X؟'\n❌ لا تسأل أبداً: 'كم ستدفع مقابل هذا؟'\n❌ لا تقدم حلك خلال المقابلة\n❌ لا تطرح أسئلة توجيهية: 'هل لا تعتقد أنه مزعج أن...?'",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: مقابلة خاطئة (تركيز الحل):\n'هل ستستخدم أداة تقوم تلقائيًا بتصنيف نفقاتك؟'\n→ يجيب معظم الأشخاص بنعم على أي شيء. هذا لا يعلمك شيئًا.\n\nالمقابلة الصحيحة (تركيز المشكلة):\n'اشرح لي كيف تتعامل مع تتبع النفقات اليوم.'\n'ما هو الجزء الأكثر إيلامًا في هذه العملية؟'\n'كم من الوقت يستغرق؟ كم مرة؟'\n→ الآن تفهم المشكلة الحقيقية ويمكنك بناء الحل المناسب.\n\n---\n\nNote: Technical terms such as API, REST, Python, etc., remain unchanged as they are widely recognized in both languages.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: The Mom Test (روب فيتزباتريك): والدتك ستكذب لحماية مشاعرك. وكذلك سيفعل المستخدمون. السؤال عن السلوك الماضي هو الإشارة الوحيدة الموثوقة. ما قام به الناس يتنبأ بما سيفعلونه. ما يقولون أنهم سيفعلونه هو في الغالب ضجيج. \n\nالعربية: اختبار الأم (روب فيتزباتريك): ستكذب والدتك لحماية مشاعرك. وكذلك سيفعل المستخدمون. السؤال عن السلوك الماضي هو الإشارة الوحيدة الموثوقة. ما قام به الناس يتنبأ بما سيفعلونه. ما يقولون أنهم سيفعلونه هو في الغالب ضجيج."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "User Interview Quiz",
-      "content": "Which question is BEST to ask in a user interview about a task management app?",
-      "details": {
-        "options": [
-          "'Would you use a feature that lets you share tasks with your team?'",
-          "'Don't you find it frustrating when tasks fall through the cracks?'",
-          "'Tell me about the last time a task or deadline was missed on your team. What happened?'",
-          "'On a scale of 1-10, how important is task sharing to you?'"
-        ],
-        "correctAnswer": 2,
-        "explanation": "Option C asks about a specific past event — real behavior, not hypothetical intent. It opens a story that reveals context, pain, frequency, and workarounds.\n\nOption A is a solution question (leading). Option B is leading and emotional. Option D gives you a number with no context — people rate everything 7/10."
+      "q2": {
+        "title_ar": "اختبار مقابلة المستخدم",
+        "content_ar": "أي سؤال هو الأفضل لطرحه في مقابلة مع المستخدم حول تطبيق إدارة المهام؟\n\nعند إجراء مقابلة مع المستخدم حول تطبيق إدارة المهام، من المهم طرح الأسئلة التي تكشف عن فهم المستخدم لاحتياجاته وتوقعاته. على سبيل المثال، قد يكون السؤال التالي جيدًا:\n\nما هي الميزات التي تتوقع أن تراها في تطبيق إدارة المهام المثالي؟\n\nكيف يمكن أن تساعد واجهة المستخدم في تحسين تجربة المستخدم؟\n\nما هي التحديات التي تواجهها حاليًا في إدارة المهام باستخدام التطبيقات الحالية؟\n\nما هي الوظائف الإضافية التي قد تحتاجها لتحسين فعاليتك في إدارة المهام؟\n\nما هي تجربة المستخدم التي تتوقعها عند استخدام تطبيق إدارة المهام؟\n\nهل لديك أي أفكار لتحسين واجهة المستخدم أو تجربة المستخدم في تطبيق إدارة المهام؟\n\nهل يمكن أن تساعدنا في اختبار بعض الوظائف التجريبية في تطبيق إدارة المهام؟\n\nما هي أهمية سهولة الاستخدام في تطبيق إدارة المهام بالنسبة لك؟\n\nكيف تتفاعل مع ميزات التكامل مع تطبيقات أخرى (مثل البريد الإلكتروني أو التقويم)؟\n\nما هي توقعاتك من حيث السرعة والأداء في تطبيق إدارة المهام؟\n\nمن خلال طرح هذه الأسئلة، يمكنك جمع معلومات قيمة حول متطلبات المستخدم وتحسين تطوير تطبيق إدارة المهام.",
+        "details_ar": {
+          "options": [
+            "'هل ستستخدم ميزة تتيح لك مشاركة المهام مع فريقك؟'",
+            "'ألا تجد أنه محبط عندما تسقط المهام بين الشقوق؟'",
+            "'أخبرني عن آخر مرة تم فيها تفويت مهمة أو موعد نهائي في فريقك. ماذا حدث؟'",
+            "'على مقياس من 1 إلى 10، ما مدى أهمية مشاركة المهام بالنسبة لك؟'"
+          ],
+          "explanation": "الاختيار ج يسأل عن حدث ماضي معين — سلوك حقيقي، وليس نية افتراضية. يفتح قصة تكشف السياق، الألم، التكرار، والحلول البديلة.\n\nالاختيار أ هو سؤال حل (توجيهي). الاختيار ب هو توجيهي وعاطفي. الاختيار د يعطيك رقمًا بدون سياق — الناس يقيمون كل شيء 7/10."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: User Interview Quiz\n\nArabic: اختبار مقابلة المستخدم",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي سؤال هو الأفضل لطرحه في مقابلة مع المستخدم حول تطبيق إدارة المهام؟\n\nالعربية: أي سؤال هو الأفضل لطرحه في مقابلة مع المستخدم حول تطبيق إدارة المهام؟\n\nعند إجراء مقابلة مع المستخدم حول تطبيق إدارة المهام، من المهم طرح الأسئلة التي تكشف عن فهم المستخدم لاحتياجاته وتوقعاته. على سبيل المثال، قد يكون السؤال التالي جيدًا:\n\nما هي الميزات التي تتوقع أن تراها في تطبيق إدارة المهام المثالي؟\n\nكيف يمكن أن تساعد واجهة المستخدم في تحسين تجربة المستخدم؟\n\nما هي التحديات التي تواجهها حاليًا في إدارة المهام باستخدام التطبيقات الحالية؟\n\nما هي الوظائف الإضافية التي قد تحتاجها لتحسين فعاليتك في إدارة المهام؟\n\nما هي تجربة المستخدم التي تتوقعها عند استخدام تطبيق إدارة المهام؟\n\nهل لديك أي أفكار لتحسين واجهة المستخدم أو تجربة المستخدم في تطبيق إدارة المهام؟\n\nهل يمكن أن تساعدنا في اختبار بعض الوظائف التجريبية في تطبيق إدارة المهام؟\n\nما هي أهمية سهولة الاستخدام في تطبيق إدارة المهام بالنسبة لك؟\n\nكيف تتفاعل مع ميزات التكامل مع تطبيقات أخرى (مثل البريد الإلكتروني أو التقويم)؟\n\nما هي توقعاتك من حيث السرعة والأداء في تطبيق إدارة المهام؟\n\nمن خلال طرح هذه الأسئلة، يمكنك جمع معلومات قيمة حول متطلبات المستخدم وتحسين تطوير تطبيق إدارة المهام.",
-      "details_ar": {
-        "options": [
-          "السياق: خيار الاختبار\n\nالإنجليزية: 'هل ستستخدم ميزة تتيح لك مشاركة المهام مع فريقك؟'\n\nالعربية: 'هل ستستخدم ميزة تتيح لك مشاركة المهام مع فريقك؟'",
-          "السياق: خيار الاختبار\n\nالإنجليزية: 'ألا تجد أنه محبط عندما تسقط المهام بين الشقوق؟'\n\nالعربية: 'ألا تجد أنه محبط عندما تسقط المهام بين الشقوق؟'",
-          "السياق: خيار الاختبار\n\nالإنجليزية: 'اخبرني عن آخر مرة تم فيها تفويت مهمة أو موعد نهائي في فريقك. ماذا حدث؟'\n\nالعربية: 'أخبرني عن آخر مرة تم فيها تفويت مهمة أو موعد نهائي في فريقك. ماذا حدث؟'",
-          "Context: خيار الامتحان\n\nEnglish: 'On a scale of 1-10, how important is task sharing to you?'\n\nArabic: 'على مقياس من 1 إلى 10، ما مدى أهمية مشاركة المهام بالنسبة لك؟'"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: تسأل الاختيار C عن حدث ماضي معين — سلوك حقيقي، وليس نية افتراضية. يفتح قصة تكشف السياق، الألم، التكرار، والحلول البديلة.\n\nالاختيار A هو سؤال حل (توجيهي). الاختيار B هو توجيهي وعاطفي. الاختيار D يعطيك رقمًا بدون سياق — الناس يقيمون كل شيء 7/10.\n\nالعربية: \nالاختيار ج يسأل عن حدث ماضي معين — سلوك حقيقي، وليس نية افتراضية. يفتح قصة تكشف السياق، الألم، التكرار، والحلول البديلة.\n\nالاختيار أ هو سؤال حل (توجيهي). الاختيار ب هو توجيهي وعاطفي. الاختيار د يعطيك رقمًا بدون سياق — الناس يقيمون كل شيء 7/10."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "A Feature That Shouldn't Have Been Built",
-      "content": "Think of a product you use — or a product you've worked on — where a feature clearly missed the mark. Nobody uses it, it solves the wrong problem, or it made things worse. What happened? What should have been done differently?",
-      "details": {
-        "discussionGoal": "Bad features get built when PMs skip user research, prioritize stakeholder pressure over user needs, or build solutions before understanding problems. Analyzing failures builds the judgment to avoid them.",
-        "followUp": "Apply RICE in reverse: if someone had scored this feature properly, what would the numbers have looked like? What would a proper user interview have revealed about the real need?"
+      "d1": {
+        "title_ar": "ميزة لم يكن من المفترض أن يتم بناؤها",
+        "content_ar": "فكر في منتج تستخدمه — أو منتج عملت عليه — حيث فشلت إحدى الميزات بشكل واضح. لا أحد يستخدمها، أو أنها تحل المشكلة الخاطئة، أو أنها جعلت الأمور أسوأ. ماذا حدث؟ ما الذي كان يجب القيام به بشكل مختلف؟\n\nفي سياق تطوير المنتجات، قد نجد أحيانًا ميزات لم تحقق التوقعات المرجوة. قد يكون ذلك بسبب عدم استخدامها، أو أنها تحل مشكلة غير صحيحة، أو أنها تسببت في تفاقم الأمور. ما الأسباب الكامنة وراء ذلك؟ ما هي الخطوات التي كان يجب اتخاذها لتجنب هذه النتائج؟\n\nفي عالم تطوير البرمجيات، قد نواجه تحديات تقنية تتعلق بـ API وREST وPython وغيرها من الأدوات التقنية. من المهم فهم كيفية تأثير هذه الأدوات على أداء المنتج وتجربة المستخدم. ما هي الأخطاء التقنية التي يمكن أن تؤدي إلى فشل الميزات؟ كيف يمكن تحسين أداء هذه الأدوات لضمان تحقيق الميزات لأهدافها المرجوة؟\n\nفي الختام، من الضروري تحليل الأسباب الكامنة وراء فشل الميزات في المنتجات وفهم كيفية تأثير الأدوات التقنية على أدائها. من خلال ذلك، يمكننا تحسين تطوير المنتجات وتحقيق تجربة مستخدم أفضل.",
+        "details_ar": {
+          "discussionGoal": "تنشأ الميزات السيئة عندما يتجاهل المدراء المختصون بإدارة المنتجات أبحاث المستخدمين، أو يعطون الأولوية لضغوط أصحاب المصلحة على احتياجات المستخدمين، أو يبنوا حلولاً قبل فهم المشاكل. تحليل الإخفاقات يبني الحكم لتجنبها.",
+          "followUp": "قم بتطبيق RICE بالعكس: إذا كان أحدهم قد قام بتسجيل هذه الميزة بشكل صحيح، كيف كانت ستبدو الأرقام؟ ماذا كان سيكشف مقابلة المستخدم المناسبة عن الحاجة الحقيقية؟"
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "عنوان المناقشة\n\nالإنجليزية: A Feature That Shouldn't Have Been Built\n\nالعربية: ميزة لم يكن من المفترض أن يتم بناؤها",
-      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: فكر في منتج تستخدمه — أو منتج عملت عليه — حيث فشلت إحدى الميزات بشكل واضح. لا أحد يستخدمها، أو أنها تحل المشكلة الخاطئة، أو أنها جعلت الأمور أسوأ. ماذا حدث؟ ما الذي كان يجب القيام به بشكل مختلف؟\n\nالعربية: فكر في منتج تستخدمه — أو منتج عملت عليه — حيث فشلت إحدى الميزات بشكل واضح. لا أحد يستخدمها، أو أنها تحل المشكلة الخاطئة، أو أنها جعلت الأمور أسوأ. ماذا حدث؟ ما الذي كان يجب القيام به بشكل مختلف؟\n\nفي سياق تطوير المنتجات، قد نجد أحيانًا ميزات لم تحقق التوقعات المرجوة. قد يكون ذلك بسبب عدم استخدامها، أو أنها تحل مشكلة غير صحيحة، أو أنها تسببت في تفاقم الأمور. ما الأسباب الكامنة وراء ذلك؟ ما هي الخطوات التي كان يجب اتخاذها لتجنب هذه النتائج؟\n\nفي عالم تطوير البرمجيات، قد نواجه تحديات تقنية تتعلق بـ API وREST وPython وغيرها من الأدوات التقنية. من المهم فهم كيفية تأثير هذه الأدوات على أداء المنتج وتجربة المستخدم. ما هي الأخطاء التقنية التي يمكن أن تؤدي إلى فشل الميزات؟ كيف يمكن تحسين أداء هذه الأدوات لضمان تحقيق الميزات لأهدافها المرجوة؟\n\nفي الختام، من الضروري تحليل الأسباب الكامنة وراء فشل الميزات في المنتجات وفهم كيفية تأثير الأدوات التقنية على أدائها. من خلال ذلك، يمكننا تحسين تطوير المنتجات وتحقيق تجربة مستخدم أفضل.",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة هدف المناقشة\n\nالإنجليزية: تنشأ الميزات السيئة عندما يتجاهل المدراء المختصون بإدارة المنتجات أبحاث المستخدمين، أو يعطون الأولوية لضغوط أصحاب المصلحة على احتياجات المستخدمين، أو يبنوا حلولاً قبل فهم المشاكل. تحليل الإخفاقات يبني الحكم لتجنبها.\n\nالعربية: تنشأ الميزات السيئة عندما يتجاهل المدراء المختصون بإدارة المنتجات أبحاث المستخدمين، أو يعطون الأولوية لضغوط أصحاب المصلحة على احتياجات المستخدمين، أو يبنوا حلولاً قبل فهم المشاكل. تحليل الإخفاقات يبني الحكم لتجنبها.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: قم بتطبيق RICE بالعكس: إذا كان أحدهم قد قام بتسجيل هذه الميزة بشكل صحيح، كيف كانت ستبدو الأرقام؟ ماذا كان سيكشف مقابلة المستخدم المناسبة عن الحاجة الحقيقية؟\n\nالعربية: قم بتطبيق RICE بالعكس: إذا كان أحدهم قد قام بتسجيل هذه الميزة بشكل صحيح، كيف كانت ستبدو الأرقام؟ ماذا كان سيكشف مقابلة المستخدم المناسبة عن الحاجة الحقيقية؟"
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Build a Mini Product Roadmap",
-      "content": "Pick a real or imagined product. List 6 potential features. Score each with RICE (make reasonable estimates). Rank them. Build a 3-month roadmap with your top 3 features and explain your decisions.",
-      "details": {
-        "timeLimit": "35 minutes",
-        "expectedOutput": "A table with 6 features scored by RICE (show the math).\nRanked list from highest to lowest RICE score.\nA 3-month roadmap: Month 1, Month 2, Month 3 — one feature per month.\n2-3 sentences explaining why you chose each feature in that order.",
-        "instructorTip": "Don't agonize over exact numbers — make reasonable estimates and be consistent. The power of RICE isn't precision, it's the conversation it forces: 'How many users does this affect? How confident are we?'\n\nYour Month 1 feature should be the one that:\n• Has the highest RICE score AND\n• Unblocks or enables the features in Month 2 and 3."
+      "a2": {
+        "title_ar": "1. تحديد الميزات الأساسية للمنتج.\n2. تحديد الجمهور المستهدف.\n3. تحديد مراحل التطوير.\n4. تحديد المراحل الهامة والمواعيد النهائية.\n5. دمج خدمات API و REST.\n6. استخدام Python لتطوير الواجهة الخلفية.",
+        "content_ar": "اختر منتجًا حقيقيًا أو متخيلًا. قم بإدراج 6 ميزات محتملة. قم بتقدير كل منها باستخدام RICE (قم بتقديرات معقولة). قم بترتيبها. قم ببناء خطة مدتها 3 أشهر لأفضل 3 ميزات لديك واشرح قرارك.\n\nالخطوات:\n\n1. اختر منتجًا حقيقيًا أو متخيلًا.\n2. قم بإدراج 6 ميزات محتملة.\n3. قم بتقدير كل ميزة باستخدام RICE (قم بتقديرات معقولة):\n   - R: مدى أهمية الميزة (Reach).\n   - I: مدى تأثير الميزة على المستخدمين (Impact).\n   - C: مدى تكلفة الميزة (Cost).\n   - E: مدى سهولة تحقيق الميزة (Effort).\n4. قم بترتيب الميزات بناءً على تقديرات RICE.\n5. اختر أفضل 3 ميزات بناءً على الترتيب.\n6. قم ببناء خطة مدتها 3 أشهر لأفضل 3 ميزات.\n7. اشرح قرارك في اختيار الميزات وترتيبها.",
+        "details_ar": {
+          "timeLimit": "35 دقيقة",
+          "expectedOutput": "جدول يحتوي على 6 ميزات تم تقييمها بواسطة RICE (أظهر الرياضيات).\nقائمة مرتبة من الأعلى إلى الأدنى حسب نقاط RICE.\nخارطة طريق لمدة 3 أشهر: الشهر الأول، الشهر الثاني، الشهر الثالث — ميزة واحدة لكل شهر.\nجملتان أو ثلاث جمل تشرح سبب اختيار كل ميزة بهذا الترتيب.",
+          "instructorTip": "يجب أن تكون ميزة الشهر الأول هي تلك:\n• التي لديها أعلى درجة RICE و\n• تزيل العوائق أو تمكن الميزات في الشهرين الثاني والثالث.\n\nالترجمة المهنية:"
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "العنوان: بناء خريطة طريق مصغرة للمنتج\n\nالإنجليزية: Build a Mini Product Roadmap\n\nالعربية: بناء خريطة طريق مصغرة للمنتج\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: \n1. Define the core features of the product.\n2. Identify the target audience.\n3. Outline the development phases.\n4. Set milestones and deadlines.\n5. Integrate API and REST services.\n6. Use Python for backend development.\n\nالعربية:\n1. تحديد الميزات الأساسية للمنتج.\n2. تحديد الجمهور المستهدف.\n3. تحديد مراحل التطوير.\n4. تحديد المراحل الهامة والمواعيد النهائية.\n5. دمج خدمات API و REST.\n6. استخدام Python لتطوير الواجهة الخلفية.",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر منتجًا حقيقيًا أو متخيلًا. قم بإدراج 6 ميزات محتملة. قم بتقدير كل منها باستخدام RICE (قم بتقديرات معقولة). قم بترتيبها. قم ببناء خطة مدتها 3 أشهر لأفضل 3 ميزات لديك واشرح قرارك.\n\nالعربية: اختر منتجًا حقيقيًا أو متخيلًا. قم بإدراج 6 ميزات محتملة. قم بتقدير كل منها باستخدام RICE (قم بتقديرات معقولة). قم بترتيبها. قم ببناء خطة مدتها 3 أشهر لأفضل 3 ميزات لديك واشرح قرارك.\n\nالخطوات:\n\n1. اختر منتجًا حقيقيًا أو متخيلًا.\n2. قم بإدراج 6 ميزات محتملة.\n3. قم بتقدير كل ميزة باستخدام RICE (قم بتقديرات معقولة):\n   - R: مدى أهمية الميزة (Reach).\n   - I: مدى تأثير الميزة على المستخدمين (Impact).\n   - C: مدى تكلفة الميزة (Cost).\n   - E: مدى سهولة تحقيق الميزة (Effort).\n4. قم بترتيب الميزات بناءً على تقديرات RICE.\n5. اختر أفضل 3 ميزات بناءً على الترتيب.\n6. قم ببناء خطة مدتها 3 أشهر لأفضل 3 ميزات.\n7. اشرح قرارك في اختيار الميزات وترتيبها.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 35 دقيقة\n\nالعربية: 35 دقيقة",
-        "expectedOutput": "Context: action expectedOutput\n\nEnglish: A table with 6 features scored by RICE (show the math).\nRanked list from highest to lowest RICE score.\nA 3-month roadmap: Month 1, Month 2, Month 3 — one feature per month.\n2-3 sentences explaining why you chose each feature in that order.\n\nArabic: جدول يحتوي على 6 ميزات تم تقييمها بواسطة RICE (أظهر الرياضيات).\nقائمة مرتبة من الأعلى إلى الأدنى حسب نقاط RICE.\nخارطة طريق لمدة 3 أشهر: الشهر الأول، الشهر الثاني، الشهر الثالث — ميزة واحدة لكل شهر.\nجملتان أو ثلاث جمل تشرح سبب اختيار كل ميزة بهذا الترتيب.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: لا تقلق بشأن الأرقام الدقيقة — قم بعمل تقديرات معقولة وكن متسقًا. قوة RICE ليست في الدقة، بل في المحادثة التي تفرضها: 'كم عدد المستخدمين الذين يؤثر عليهم هذا؟ ما مدى ثقتنا؟'\n\nيجب أن تكون ميزة الشهر الأول هي تلك:\n• التي لديها أعلى درجة RICE و\n• تزيل العوائق أو تمكن الميزات في الشهرين الثاني والثالث.\n\nالترجمة المهنية:\n\nالسياق: action instructorTip\n\nالإنجليزية: لا تقلق بشأن الأرقام الدقيقة — قم بعمل تقديرات معقولة وكن متسقًا. قوة RICE ليست في الدقة، بل في المحادثة التي تفرضها: 'كم عدد المستخدمين الذين يؤثر عليهم هذا؟ ما مدى ثقتنا؟'\n\nيجب أن تكون ميزة الشهر الأول هي تلك:\n• التي لديها أعلى درجة RICE و\n• تزيل العوائق أو تمكن الميزات في الشهرين الثاني والثالث."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "PM Hot Seat 🔥",
-      "content": "Play this card to simulate a real PM challenge: another learner gives you a product scenario with conflicting stakeholder demands. You have 5 minutes to present your prioritization decision and defend it.",
-      "details": {
-        "usageRule": "Post 'PM Hot Seat: ready.' Another learner posts a scenario:\ne.g., 'CEO wants a new dashboard, Sales wants CRM integration, users are asking for mobile app. You have 2 engineers for 1 month.'\nYou respond with your prioritization decision + RICE reasoning. The group challenges your logic.",
-        "learningEffect": "Real PM work is 50% deciding what to do and 50% defending why to stakeholders. This card trains both in a safe environment. The ability to make a defensible decision under pressure — and communicate it clearly — is what separates good PMs from great ones."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: power title\n\nEnglish: PM Hot Seat 🔥\n\nArabic: كرسي المدير التنفيذي الحار 🔥",
-      "content_ar": "السياق: محتوى القوة\n\nالإنجليزية: قم بتشغيل هذه البطاقة لمحاكاة تحدٍ حقيقي من إدارة المشاريع: يعطيك متعلم آخر سيناريو منتج مع مطالب متعارضة من أصحاب المصلحة. لديك 5 دقائق لتقديم قرارك في الأولويات والدفاع عنه.\n\nالعربية: قم بتشغيل هذه البطاقة لمحاكاة تحدٍ حقيقي من إدارة المشاريع: يعطيك متعلم آخر سيناريو منتج مع مطالب متعارضة من أصحاب المصلحة. لديك 5 دقائق لتقديم قرارك في الأولويات والدفاع عنه.\n\nالتفاصيل التقنية: في هذه المهمة، ستحتاج إلى استخدام مهاراتك في إدارة الصراع واتخاذ القرارات. قد تحتاج إلى استخدام أدوات مثل API وREST وPython لجمع البيانات وتحليلها وتقديمها بشكل فعال. تأكد من أنك تفهم المتطلبات الفنية للمهمة وكيفية تطبيقها في سياق إدارة المشاريع.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: أرسل \"PM Hot Seat: جاهز.\" ينشر متعلم آخر سيناريو:\nعلى سبيل المثال، \"يرغب المدير التنفيذي في لوحة تحكم جديدة، يرغب المبيعات في تكامل CRM، يطلب المستخدمون تطبيقًا جوالًا. لديك مهندسيين اثنين لمدة شهر واحد.\"\nتستجيب بقرار الأولوية الخاص بك + منطق RICE. يتحدى الفريق منطقك.\n\nالعربية: أرسل \"PM Hot Seat: جاهز.\" ينشر متعلم آخر سيناريو:\nعلى سبيل المثال، \"يرغب المدير التنفيذي في لوحة تحكم جديدة، يرغب المبيعات في تكامل CRM، يطلب المستخدمون تطبيقًا جوالًا. لديك مهندسيين اثنين لمدة شهر واحد.\"\nتستجيب بقرار الأولوية الخاص بك + منطق RICE. يتحدى الفريق منطقك.",
-        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: عمل مدير المشروع الحقيقي يتمثل في 50% من اتخاذ القرارات بشأن ما يجب القيام به و50% من الدفاع عن الأسباب أمام أصحاب المصلحة. تعمل هذه البطاقة على تدريب كلا الجانبين في بيئة آمنة. القدرة على اتخاذ قرار قابل للدفاع عنه تحت الضغط — وتوصيله بوضوح — هي ما يميز مديري المشاريع الجيدين عن العظماء. \n\nالعربية: عمل مدير المشروع الحقيقي يتمثل في 50% من اتخاذ القرارات بشأن ما يجب القيام به و50% من الدفاع عن الأسباب أمام أصحاب المصلحة. تعمل هذه البطاقة على تدريب كلا الجانبين في بيئة آمنة. القدرة على اتخاذ قرار قابل للدفاع عنه تحت الضغط — وتوصيله بوضوح — هي ما يميز مديري المشاريع الجيدين عن العظماء."
+      "p1": {
+        "title_ar": "كرسي المدير التنفيذي الحار 🔥",
+        "content_ar": "قم بتشغيل هذه البطاقة لمحاكاة تحدٍ حقيقي من إدارة المشاريع: يعطيك متعلم آخر سيناريو منتج مع مطالب متعارضة من أصحاب المصلحة. لديك 5 دقائق لتقديم قرارك في الأولويات والدفاع عنه.\n\nالتفاصيل التقنية: في هذه المهمة، ستحتاج إلى استخدام مهاراتك في إدارة الصراع واتخاذ القرارات. قد تحتاج إلى استخدام أدوات مثل API وREST وPython لجمع البيانات وتحليلها وتقديمها بشكل فعال. تأكد من أنك تفهم المتطلبات الفنية للمهمة وكيفية تطبيقها في سياق إدارة المشاريع.",
+        "details_ar": {
+          "usageRule": "أرسل \"PM Hot Seat: جاهز.\" ينشر متعلم آخر سيناريو:\nعلى سبيل المثال، \"يرغب المدير التنفيذي في لوحة تحكم جديدة، يرغب المبيعات في تكامل CRM، يطلب المستخدمون تطبيقًا جوالًا. لديك مهندسيين اثنين لمدة شهر واحد.\"\nتستجيب بقرار الأولوية الخاص بك + منطق RICE. يتحدى الفريق منطقك.",
+          "learningEffect": "عمل مدير المشروع الحقيقي يتمثل في 50% من اتخاذ القرارات بشأن ما يجب القيام به و50% من الدفاع عن الأسباب أمام أصحاب المصلحة. تعمل هذه البطاقة على تدريب كلا الجانبين في بيئة آمنة. القدرة على اتخاذ قرار قابل للدفاع عنه تحت الضغط — وتوصيله بوضوح — هي ما يميز مديري المشاريع الجيدين عن العظماء."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:47:06"
+  }
 }

@@ -1,253 +1,115 @@
 {
-  "source": "seed_c41.py",
-  "course": {
-    "title": "Python for Data Analysis",
-    "slug": "python-for-data-analysis",
-    "subtitle": "Turn Raw Data into Business Insights with Pandas and Matplotlib",
-    "description": "Python is the tool of choice for data analysis. With Pandas, you can manipulate datasets in minutes. With Matplotlib and Seaborn, you can visualize patterns instantly. This course builds the core data analysis workflow using real datasets.",
-    "category_slug": "data-science",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "59.00",
-    "duration_hours": 9,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Load, clean, and explore datasets with Pandas",
-      "Filter, group, and aggregate data to answer business questions",
-      "Create compelling visualizations with Matplotlib and Seaborn",
-      "Handle missing data and outliers correctly",
-      "Build a complete EDA notebook for any dataset"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: عنوان الدورة التدريبية\n\nEnglish: Python for Data Analysis\n\nArabic: بايثون لتحليل البيانات",
-    "subtitle_ar": "Context: عنوان فرعي\n\nالإنجليزية: تحويل البيانات الأولية إلى رؤى تجارية باستخدام Pandas و Matplotlib\n\nالعربية: تحويل البيانات الأولية إلى رؤى تجارية باستخدام Pandas و Matplotlib",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: Python هو أداة الاختيار المفضلة لتحليل البيانات. باستخدام Pandas، يمكنك معالجة مجموعات البيانات في دقائق. باستخدام Matplotlib و Seaborn، يمكنك تصور الأنماط على الفور. يبني هذا المساق سير عمل تحليل البيانات الأساسي باستخدام مجموعات بيانات حقيقية.\n\nالعربية: Python هو أداة الاختيار المفضلة لتحليل البيانات. باستخدام Pandas، يمكنك معالجة مجموعات البيانات في دقائق. باستخدام Matplotlib و Seaborn، يمكنك تصور الأنماط على الفور. يبني هذا المساق سير عمل تحليل البيانات الأساسي باستخدام مجموعات بيانات حقيقية.",
-    "learning_outcomes_ar": [
-      "Context: قائمة مخرجات التعلم",
-      "تحميل وتنظيف واستكشاف مجموعات البيانات باستخدام Pandas",
-      "تصفية البيانات وتجميعها وتلخيصها للإجابة على أسئلة الأعمال",
-      "إنشاء تصورات جذابة باستخدام Matplotlib وSeaborn",
-      "التعامل مع البيانات المفقودة والقيم المتطرفة بشكل صحيح"
-    ]
+  "courses": {
+    "python-for-data-analysis": {
+      "title_ar": "بايثون لتحليل البيانات",
+      "subtitle_ar": "تحويل البيانات الأولية إلى رؤى تجارية باستخدام Pandas و Matplotlib",
+      "description_ar": "Python هو أداة الاختيار المفضلة لتحليل البيانات. باستخدام Pandas، يمكنك معالجة مجموعات البيانات في دقائق. باستخدام Matplotlib و Seaborn، يمكنك تصور الأنماط على الفور. يبني هذا المساق سير عمل تحليل البيانات الأساسي باستخدام مجموعات بيانات حقيقية.",
+      "what_you_learn_ar": [
+        "تحميل وتنظيف واستكشاف مجموعات البيانات باستخدام Pandas",
+        "تصفية البيانات وتجميعها وتلخيصها للإجابة على أسئلة الأعمال",
+        "إنشاء تصورات جذابة باستخدام Matplotlib وSeaborn",
+        "التعامل مع البيانات المفقودة والقيم المتطرفة بشكل صحيح"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "Pandas — The Spreadsheet That Scales",
-      "content": "Pandas DataFrames are like Excel spreadsheets but with the full power of Python. They handle millions of rows instantly and automate everything.",
-      "details": {
-        "explanation": "import pandas as pd\n\n# Load data\ndf = pd.read_csv('sales.csv')\n\n# Explore\ndf.head()      # first 5 rows\ndf.info()      # column types and nulls\ndf.describe()  # statistics summary\ndf.shape       # (rows, columns)\n\n# Select\ndf['price']           # one column\ndf[['name', 'price']] # multiple columns\ndf[df['price'] > 100] # filter rows\n\n# New column\ndf['total'] = df['price'] * df['quantity']",
-        "example": "Business question: 'What is our total revenue by product category?'\ndf.groupby('category')['total'].sum().sort_values(ascending=False)\n\nOne line. In Excel this would be a pivot table taking 5 minutes to build and manually refresh.",
-        "whyItMatters": "Pandas processes 1 million rows in seconds. The same operation in Excel would crash or take minutes. For any serious data work, Pandas is non-negotiable."
+  "cards": {
+    "python-for-data-analysis": {
+      "k1": {
+        "title_ar": "باندا — جدول البيانات الذي يتسع",
+        "content_ar": "مجموعات البيانات في Pandas تشبه جداول البيانات في Excel ولكن مع القوة الكاملة لـ Python. إنها تتعامل مع ملايين الصفوف بشكل فوري وتقوم بأتمتة كل شيء.",
+        "details_ar": {
+          "explanation": "import pandas as pd\n\n# تحميل البيانات\ndf = pd.read_csv('sales.csv')\n\n# الاستكشاف\ndf.head()      # أول 5 صفوف\ndf.info()      # أنواع الأعمدة والقيم المفقودة\ndf.describe()  # ملخص الإحصاءات\ndf.shape       # (الصفوف، الأعمدة)\n\n# الاختيار\ndf['price']           # عمود واحد\ndf[['name', 'price']] # أعمدة متعددة\ndf[df['price'] > 100] # تصفية الصفوف\n\n# عمود جديد\ndf['total'] = df['price'] * df['quantity']",
+          "example": "السؤال التجاري: 'ما هو إجمالي إيراداتنا حسب فئة المنتج؟'\ndf.groupby('category')['total'].sum().sort_values(ascending=False)\n\nفي سطر واحد. في إكسل، سيكون هذا جدول تحويلي يستغرق 5 دقائق لإنشاء وتحديث يدويًا.",
+          "whyItMatters": "تقوم Pandas بمعالجة مليون صف في ثوانٍ. نفس العملية في Excel ستؤدي إلى تعطل أو تستغرق دقائق. لأي عمل جاد مع البيانات، Pandas لا يمكن المساومة عليه."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Pandas — The Spreadsheet That Scales\n\nArabic: باندا — جدول البيانات الذي يتسع",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: Pandas DataFrames تشبه جداول البيانات في Excel ولكن مع القوة الكاملة لـ Python. إنها تتعامل مع ملايين الصفوف بشكل فوري وتقوم بأتمتة كل شيء.\n\nالعربية: مجموعات البيانات في Pandas تشبه جداول البيانات في Excel ولكن مع القوة الكاملة لـ Python. إنها تتعامل مع ملايين الصفوف بشكل فوري وتقوم بأتمتة كل شيء.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nإنجليزي: import pandas as pd\n\n# تحميل البيانات\ndf = pd.read_csv('sales.csv')\n\n# الاستكشاف\ndf.head()      # أول 5 صفوف\ndf.info()      # أنواع الأعمدة والقيم المفقودة\ndf.describe()  # ملخص الإحصاءات\ndf.shape       # (الصفوف، الأعمدة)\n\n# الاختيار\ndf['price']           # عمود واحد\ndf[['name', 'price']] # أعمدة متعددة\ndf[df['price'] > 100] # تصفية الصفوف\n\n# عمود جديد\ndf['total'] = df['price'] * df['quantity']",
-        "example": "السياق: مثال معرفي\n\nالسؤال التجاري: 'ما هو إجمالي إيراداتنا حسب فئة المنتج؟'\ndf.groupby('category')['total'].sum().sort_values(ascending=False)\n\nفي سطر واحد. في إكسل، سيكون هذا جدول تحويلي يستغرق 5 دقائق لإنشاء وتحديث يدويًا.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Pandas processes 1 million rows in seconds. The same operation in Excel would crash or take minutes. For any serious data work, Pandas is non-negotiable.\n\nArabic: تقوم Pandas بمعالجة مليون صف في ثوانٍ. نفس العملية في Excel ستؤدي إلى تعطل أو تستغرق دقائق. لأي عمل جاد مع البيانات، Pandas لا يمكن المساومة عليه."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "Data Cleaning — The 80% of Analysis Nobody Talks About",
-      "content": "Real data is messy. Missing values, wrong types, duplicates, inconsistent formatting. Cleaning it correctly determines whether your analysis is trustworthy.",
-      "details": {
-        "explanation": "Handle missing values:\ndf.isnull().sum()           # count nulls per column\ndf.dropna()                 # drop rows with any null\ndf['col'].fillna(df['col'].median())  # fill with median\ndf['col'].fillna(method='ffill')      # forward fill\n\nFix data types:\ndf['date'] = pd.to_datetime(df['date'])\ndf['price'] = df['price'].astype(float)\n\nRemove duplicates:\ndf.drop_duplicates(inplace=True)\n\nStandardize text:\ndf['country'] = df['country'].str.strip().str.upper()",
-        "example": "Real dataset problem: a price column has values like '$1,200.00', 'N/A', and '1200'.\ndf['price'] = df['price'].replace('N/A', None).str.replace('[$,]', '', regex=True).astype(float)\n\nThree transformations. Now the column is usable.",
-        "whyItMatters": "Garbage in, garbage out. An analysis built on dirty data produces wrong conclusions. Every decision made from it is potentially harmful."
+      "k2": {
+        "title_ar": "تنقية البيانات — الـ 80% من التحليل الذي لا أحد يتحدث عنه",
+        "content_ar": "البيانات الحقيقية فوضوية. القيم المفقودة، الأنواع الخاطئة، التكرارات، التنسيق غير المتسق. تنظيفها بشكل صحيح يحدد ما إذا كان تحليلك جديراً بالثقة.",
+        "details_ar": {
+          "explanation": "```plaintext\nالتعامل مع القيم المفقودة:\ndf.isnull().sum()           # حساب القيم المفقودة لكل عمود\ndf.dropna()                 # حذف الصفوف التي تحتوي على أي قيمة مفقودة\ndf['col'].fillna(df['col'].median())  # الملء بالقيمة الوسطية\ndf['col'].fillna(method='ffill')      # الملء بالقيمة السابقة\n\nإصلاح أنواع البيانات:\ndf['date'] = pd.to_datetime(df['date'])\ndf['price'] = df['price'].astype(float)\n\nإزالة التكرارات:\ndf.drop_duplicates(inplace=True)\n\nتوحيد النص:\ndf['country'] = df['country'].str.strip().str.upper()\n```",
+          "example": "سياق: مثال على المعرفة\n\nمشكلة مجموعة البيانات الحقيقية: يحتوي عمود السعر على قيم مثل '$1,200.00'، 'N/A'، و'1200'.\ndf['price'] = df['price'].replace('N/A', None).str.replace('[$,]', '', regex=True).astype(float)\n\nثلاث تحويلات. الآن أصبح العمود قابلاً للاستخدام.",
+          "whyItMatters": "القمامة تدخل، والقمامة تخرج. التحليل المبني على بيانات غير نظيفة ينتج استنتاجات خاطئة. كل قرار يتم اتخاذه بناءً عليه قد يكون ضارًا."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Data Cleaning — The 80% of Analysis Nobody Talks About\n\nالعربية: تنقية البيانات — الـ 80% من التحليل الذي لا أحد يتحدث عنه",
-      "content_ar": "السياق: محتوى المعرفة\n\nالبيانات الحقيقية فوضوية. القيم المفقودة، الأنواع الخاطئة، التكرارات، التنسيق غير المتسق. تنظيفها بشكل صحيح يحدد ما إذا كان تحليلك جديراً بالثقة.\n\n---\n\nIn this translation, I've preserved the technical terms (API, REST, Python, etc.) and kept the formatting consistent with the original English text. Here's a breakdown of the translation:\n\n- \"Real data is messy\" is translated to \"البيانات الحقيقية فوضوية.\"\n- \"Missing values, wrong types, duplicates, inconsistent formatting\" is translated to \"القيم المفقودة، الأنواع الخاطئة، التكرارات، التنسيق غير المتسق.\"\n- \"Cleaning it correctly determines whether your analysis is trustworthy\" is translated to \"تنظيفها بشكل صحيح يحدد ما إذا كان تحليلك جديراً بالثقة.\"",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nEnglish: Handle missing values:\ndf.isnull().sum()           # count nulls per column\ndf.dropna()                 # drop rows with any null\ndf['col'].fillna(df['col'].median())  # fill with median\ndf['col'].fillna(method='ffill')      # forward fill\n\nFix data types:\ndf['date'] = pd.to_datetime(df['date'])\ndf['price'] = df['price'].astype(float)\n\nRemove duplicates:\ndf.drop_duplicates(inplace=True)\n\nStandardize text:\ndf['country'] = df['country'].str.strip().str.upper()\n\nArabic:\n```plaintext\nالتعامل مع القيم المفقودة:\ndf.isnull().sum()           # حساب القيم المفقودة لكل عمود\ndf.dropna()                 # حذف الصفوف التي تحتوي على أي قيمة مفقودة\ndf['col'].fillna(df['col'].median())  # الملء بالقيمة الوسطية\ndf['col'].fillna(method='ffill')      # الملء بالقيمة السابقة\n\nإصلاح أنواع البيانات:\ndf['date'] = pd.to_datetime(df['date'])\ndf['price'] = df['price'].astype(float)\n\nإزالة التكرارات:\ndf.drop_duplicates(inplace=True)\n\nتوحيد النص:\ndf['country'] = df['country'].str.strip().str.upper()\n```",
-        "example": "سياق: مثال على المعرفة\n\nمشكلة مجموعة البيانات الحقيقية: يحتوي عمود السعر على قيم مثل '$1,200.00'، 'N/A'، و'1200'.\ndf['price'] = df['price'].replace('N/A', None).str.replace('[$,]', '', regex=True).astype(float)\n\nثلاث تحويلات. الآن أصبح العمود قابلاً للاستخدام.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: القمامة داخلًا، والقمامة خارجًا. التحليل المبني على بيانات غير نظيفة ينتج استنتاجات خاطئة. كل قرار يتم اتخاذه بناءً عليه قد يكون ضارًا.\n\nالعربية: القمامة تدخل، والقمامة تخرج. التحليل المبني على بيانات غير نظيفة ينتج استنتاجات خاطئة. كل قرار يتم اتخاذه بناءً عليه قد يكون ضارًا."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "GroupBy and Aggregation — Answer Real Business Questions",
-      "content": "GroupBy is how you turn raw data into business intelligence. It answers: 'what is the X per Y?' — the most common analytical question in any business.",
-      "details": {
-        "explanation": "Basic groupby:\ndf.groupby('region')['revenue'].sum()\n\nMultiple aggregations:\ndf.groupby('category').agg({'revenue': 'sum', 'orders': 'count', 'price': 'mean'})\n\nGroupby + filter:\ndf[df['year'] == 2024].groupby('month')['sales'].sum()\n\nGroupby multiple columns:\ndf.groupby(['region', 'category'])['revenue'].sum().reset_index()\n\nRank within groups:\ndf['rank'] = df.groupby('category')['sales'].rank(ascending=False)",
-        "example": "E-commerce analysis:\ndf.groupby(['country', 'product_category'])['order_value'].agg(['mean', 'sum', 'count']).sort_values('sum', ascending=False).head(10)\n\nTop 10 country+category combinations by total revenue. What used to require a data warehouse now runs in one line.",
-        "whyItMatters": "GroupBy is the engine of business analytics. Every dashboard, report, and KPI is fundamentally a GroupBy with aggregation."
+      "k3": {
+        "title_ar": "GroupBy والتجميع — الإجابة على أسئلة الأعمال الحقيقية",
+        "content_ar": "GroupBy هي الطريقة التي تحول بها البيانات الأولية إلى ذكاء أعمال. تجيب على السؤال: \"ما هو X لكل Y؟\" — وهو السؤال التحليلي الأكثر شيوعًا في أي عمل تجاري.",
+        "details_ar": {
+          "explanation": "الـ groupby الأساسي:\ndf.groupby('region')['revenue'].sum()\n\nعمليات جمع متعددة:\ndf.groupby('category').agg({'revenue':'sum', 'orders': 'count', 'price':'mean'})\n\nالـ groupby + التصفية:\ndf[df['year'] == 2024].groupby('month')['sales'].sum()\n\nالـ groupby على عدة أعمدة:\ndf.groupby(['region', 'category'])['revenue'].sum().reset_index()\n\nالترتيب ضمن المجموعات:\ndf['rank'] = df.groupby('category')['sales'].rank(ascending=False)",
+          "example": "تحليل التجارة الإلكترونية:\ndf.groupby(['country', 'product_category'])['order_value'].agg(['mean','sum', 'count']).sort_values('sum', ascending=False).head(10)\n\nأعلى 10 مجموعات من البلد + الفئة من حيث إجمالي الإيرادات. ما كان يتطلب مستودع بيانات الآن يتم تنفيذه في سطر واحد.",
+          "whyItMatters": "GroupBy هو محرك تحليلات الأعمال. كل لوحة تحكم وتقرير ومؤشر أداء رئيسي (KPI) هو في الأساس GroupBy مع تجميع."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: GroupBy والتجميع — الإجابة على أسئلة الأعمال الحقيقية\n\nالعربية: GroupBy والتجميع — الإجابة على أسئلة الأعمال الحقيقية",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: GroupBy هي الطريقة التي تحول بها البيانات الأولية إلى ذكاء أعمال. تجيب على السؤال: \"ما هو X لكل Y؟\" — وهو السؤال التحليلي الأكثر شيوعًا في أي عمل تجاري.\n\nالعربية: GroupBy هي الطريقة التي تحول بها البيانات الأولية إلى ذكاء أعمال. تجيب على السؤال: \"ما هو X لكل Y؟\" — وهو السؤال التحليلي الأكثر شيوعًا في أي عمل تجاري.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nإنجليزي: الـ groupby الأساسي:\ndf.groupby('region')['revenue'].sum()\n\nعمليات جمع متعددة:\ndf.groupby('category').agg({'revenue':'sum', 'orders': 'count', 'price':'mean'})\n\nالـ groupby + التصفية:\ndf[df['year'] == 2024].groupby('month')['sales'].sum()\n\nالـ groupby على عدة أعمدة:\ndf.groupby(['region', 'category'])['revenue'].sum().reset_index()\n\nالترتيب ضمن المجموعات:\ndf['rank'] = df.groupby('category')['sales'].rank(ascending=False)\n\n---\n\nArabic:\nسياق: شرح المعرفة\n\nإنجليزي: الـ groupby الأساسي:\ndf.groupby('region')['revenue'].sum()\n\nعمليات جمع متعددة:\ndf.groupby('category').agg({'revenue':'sum', 'orders': 'count', 'price':'mean'})\n\nالـ groupby + التصفية:\ndf[df['year'] == 2024].groupby('month')['sales'].sum()\n\nالـ groupby على عدة أعمدة:\ndf.groupby(['region', 'category'])['revenue'].sum().reset_index()\n\nالترتيب ضمن المجموعات:\ndf['rank'] = df.groupby('category')['sales'].rank(ascending=False)",
-        "example": "السياق: مثال على المعرفة\n\nتحليل التجارة الإلكترونية:\ndf.groupby(['country', 'product_category'])['order_value'].agg(['mean','sum', 'count']).sort_values('sum', ascending=False).head(10)\n\nأعلى 10 مجموعات من البلد + الفئة من حيث إجمالي الإيرادات. ما كان يتطلب مستودع بيانات الآن يتم تنفيذه في سطر واحد.",
-        "whyItMatters": "Context: معرفة لماذا يهم\n\nالإنجليزية: GroupBy هو محرك تحليلات الأعمال. كل لوحة تحكم وتقرير ومؤشر أداء رئيسي (KPI) هو في الأساس GroupBy مع تجميع.\n\nالعربية: GroupBy هو محرك تحليلات الأعمال. كل لوحة تحكم وتقرير ومؤشر أداء رئيسي (KPI) هو في الأساس GroupBy مع تجميع."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Analyze a Real Dataset",
-      "content": "Download the Titanic dataset from Kaggle or use seaborn.load_dataset('titanic'). Answer: (1) survival rate overall, (2) survival rate by gender, (3) survival rate by passenger class, (4) average age by class.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "Python code with 4 GroupBy/aggregation queries.\nEach query's result displayed.\nOne sentence interpreting each result: what does this tell you?",
-        "instructorTip": "import seaborn as sns\ndf = sns.load_dataset('titanic')\n\nSurvival rate overall: df['survived'].mean()\nBy gender: df.groupby('sex')['survived'].mean()\nBy class: df.groupby('pclass')['survived'].mean()\nAge by class: df.groupby('pclass')['age'].mean()"
+      "a1": {
+        "title_ar": "تحليل مجموعة بيانات حقيقية",
+        "content_ar": "قم بتحميل مجموعة بيانات Titanic من Kaggle أو استخدم seaborn.load_dataset('titanic'). الإجابة: (1) معدل البقاء على قيد الحياة بشكل عام، (2) معدل البقاء على قيد الحياة حسب الجنس، (3) معدل البقاء على قيد الحياة حسب فئة الراكب، (4) متوسط العمر حسب الفئة.",
+        "details_ar": {
+          "timeLimit": "25 دقيقة",
+          "expectedOutput": "كود Python يحتوي على 4 استعلامات تجميع/تجميع GroupBy.\nعرض نتيجة كل استعلام.\nجملة واحدة تفسر كل نتيجة: ماذا يخبرك هذا؟",
+          "instructorTip": "```arabic\n```"
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Analyze a Real Dataset\n\nArabic: تحليل مجموعة بيانات حقيقية",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم بتحميل مجموعة بيانات Titanic من Kaggle أو استخدم seaborn.load_dataset('titanic'). الإجابة: (1) معدل البقاء على قيد الحياة بشكل عام، (2) معدل البقاء على قيد الحياة حسب الجنس، (3) معدل البقاء على قيد الحياة حسب فئة الراكب، (4) متوسط العمر حسب الفئة.\n\nالعربيّة: السياق: محتوى الإجراء\n\nالإنجليزية: قم بتحميل مجموعة بيانات Titanic من Kaggle أو استخدم seaborn.load_dataset('titanic'). الإجابة: (1) معدل البقاء على قيد الحياة بشكل عام، (2) معدل البقاء على قيد الحياة حسب الجنس، (3) معدل البقاء على قيد الحياة حسب فئة الراكب، (4) متوسط العمر حسب الفئة.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: كود Python يحتوي على 4 استعلامات تجميع/تجميع GroupBy.\nعرض نتيجة كل استعلام.\nجملة واحدة تفسر كل نتيجة: ماذا يخبرك هذا؟\n\nالعربية: كود Python يحتوي على 4 استعلامات تجميع/تجميع GroupBy.\nعرض نتيجة كل استعلام.\nجملة واحدة تفسر كل نتيجة: ماذا يخبرك هذا؟",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية:\n```python\nimport seaborn as sns\ndf = sns.load_dataset('titanic')\n\nمعدل البقاء الإجمالي: df['survived'].mean()\nحسب الجنس: df.groupby('sex')['survived'].mean()\nحسب الفئة: df.groupby('pclass')['survived'].mean()\nالعمر حسب الفئة: df.groupby('pclass')['age'].mean()\n```\n\nالعربية:\n```arabic\nالسياق: action instructorTip\n\nالانجليزية:\n```python\nاستيراد seaborn ك sns\ndf = sns.load_dataset('titanic')\n\nمعدل البقاء الإجمالي: df['survived'].mean()\nحسب الجنس: df.groupby('sex')['survived'].mean()\nحسب الفئة: df.groupby('pclass')['survived'].mean()\nالعمر حسب الفئة: df.groupby('pclass')['age'].mean()\n```\n\nالعربية:\n```arabic\n```"
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Pandas Quiz",
-      "content": "You have a DataFrame with a column 'price' that contains some NaN values. You want to replace all NaN values with the median price. Which code is correct?",
-      "details": {
-        "options": [
-          "df['price'] = df['price'].replace(NaN, median)",
-          "df['price'].fillna(df['price'].median(), inplace=True)",
-          "df.dropna('price')",
-          "df['price'] = df['price'].mean()"
-        ],
-        "correctAnswer": 1,
-        "explanation": "fillna() with the column's median is the correct approach. Replacing NaN with None won't work (NaN is a float, not None in pandas). dropna() removes rows. Replacing with mean would also work but median is more robust to outliers."
+      "q1": {
+        "title_ar": "اختبار باندا (Pandas)",
+        "content_ar": "لديك DataFrame تحتوي على عمود 'price' يحتوي على بعض قيم NaN. تريد استبدال جميع قيم NaN بالسعر المتوسط. أي كود صحيح؟\n\n```python\n# الكود الأول\nimport pandas as pd\nimport numpy as np\n\n# افترض أن لديك DataFrame بهذا الشكل\ndata = {'price': [10, np.nan, 20, np.nan, 30]}\ndf = pd.DataFrame(data)\n\n# استبدال قيم NaN بالسعر المتوسط\ndf['price'].fillna(df['price'].median(), inplace=True)\n\n# الكود الثاني\ndf['price'].fillna(df['price'].mean(), inplace=True)\n```",
+        "details_ar": {
+          "options": [
+            "df['price'] = df['price'].replace(NaN, median)",
+            "df['price'].fillna(df['price'].median(), inplace=True)",
+            "`df.dropna('price')`",
+            "df['price'] = df['price'].mean()"
+          ],
+          "explanation": "استخدام fillna() بوسيطة العمود هو النهج الصحيح. لن ينجح استبدال NaN بـ None (NaN هو رقم عائم، وليس None في pandas). dropna() يحذف الصفوف. سيعمل الاستبدال بالمتوسط أيضًا، لكن الوسيط أكثر قوة تجاه القيم المتطرفة."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Pandas Quiz\n\nArabic: اختبار باندا (Pandas)",
-      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: لديك DataFrame تحتوي على عمود 'price' يحتوي على بعض قيم NaN. تريد استبدال جميع قيم NaN بالسعر المتوسط. أي كود صحيح؟\n\nالعربية: لديك DataFrame تحتوي على عمود 'price' يحتوي على بعض قيم NaN. تريد استبدال جميع قيم NaN بالسعر المتوسط. أي كود صحيح؟\n\n```python\n# الكود الأول\nimport pandas as pd\nimport numpy as np\n\n# افترض أن لديك DataFrame بهذا الشكل\ndata = {'price': [10, np.nan, 20, np.nan, 30]}\ndf = pd.DataFrame(data)\n\n# استبدال قيم NaN بالسعر المتوسط\ndf['price'].fillna(df['price'].median(), inplace=True)\n\n# الكود الثاني\ndf['price'].fillna(df['price'].mean(), inplace=True)\n```",
-      "details_ar": {
-        "options": [
-          "Context: خيار المسابقة\n\nالإنجليزية: df['price'] = df['price'].replace(NaN, median)\n\nالعربية: df['price'] = df['price'].replace(NaN, median)",
-          "Context: خيار الاختبار\n\nالإنجليزية: df['price'].fillna(df['price'].median(), inplace=True)\n\nالعربية: df['price'].fillna(df['price'].median(), inplace=True)",
-          "السياق: خيار الاختبار\n\nالإنجليزية: `df.dropna('price')`\n\nالعربية: `df.dropna('price')`",
-          "Context: خيار الاختبار\n\nEnglish: df['price'] = df['price'].mean()\n\nArabic: df['price'] = df['price'].mean()"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: استخدام fillna() بوسيطة العمود هو النهج الصحيح. لن ينجح استبدال NaN بـ None (NaN هو رقم عائم، وليس None في pandas). dropna() يحذف الصفوف. سيعمل الاستبدال بالمتوسط أيضًا، لكن الوسيط أكثر قوة تجاه القيم المتطرفة.\n\nالعربية: استخدام fillna() بوسيطة العمود هو النهج الصحيح. لن ينجح استبدال NaN بـ None (NaN هو رقم عائم، وليس None في pandas). dropna() يحذف الصفوف. سيعمل الاستبدال بالمتوسط أيضًا، لكن الوسيط أكثر قوة تجاه القيم المتطرفة."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "Visualization — Make Data Speak",
-      "content": "Numbers tell. Charts show. Seaborn and Matplotlib turn DataFrames into publication-quality visualizations in 3 lines of code.",
-      "details": {
-        "explanation": "import matplotlib.pyplot as plt\nimport seaborn as sns\n\n# Distribution\nsns.histplot(df['age'], bins=20)\n\n# Relationship\nsns.scatterplot(x='age', y='fare', data=df, hue='survived')\n\n# Category comparison\nsns.barplot(x='pclass', y='survived', data=df)\n\n# Heatmap (correlation)\nsns.heatmap(df.corr(), annot=True, cmap='coolwarm')\n\n# Always add labels\nplt.title('Survival Rate by Class')\nplt.xlabel('Passenger Class')\nplt.ylabel('Survival Rate')\nplt.tight_layout()\nplt.show()",
-        "example": "Correlation heatmap in 2 lines:\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n\nShows every relationship between numeric variables instantly. What used to take hours in Excel.",
-        "whyItMatters": "Insights not communicated are insights wasted. Visualization is not a final step — it is how you discover patterns and how you persuade stakeholders to act on them."
+      "k4": {
+        "title_ar": "التصور — اجعل البيانات تتكلم",
+        "content_ar": "الأرقام تخبرنا. الرسوم البيانية تظهر. Seaborn و Matplotlib يحولان DataFrames إلى تصورات بجودة النشر في 3 أسطر من الكود.",
+        "details_ar": {
+          "explanation": "```python\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# التوزيع\nsns.histplot(df['age'], bins=20)\n\n# العلاقة\nsns.scatterplot(x='age', y='fare', data=df, hue='survived')\n\n# مقارنة الفئات\nsns.barplot(x='pclass', y='survived', data=df)\n\n# خريطة الحرارة (الارتباط)\nsns.heatmap(df.corr(), annot=True, cmap='coolwarm')\n\n# إضافة التسميات دائمًا\nplt.title('معدل البقاء على قيد الحياة حسب الفئة')\nplt.xlabel('فئة الراكب')\nplt.ylabel('معدل البقاء على قيد الحياة')\nplt.tight_layout()\nplt.show()\n```",
+          "example": "بالإنجليزية: خريطة حرارة الارتباط في سطرين:\n```python\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n```\nتعرض كل علاقة بين المتغيرات العددية على الفور. ما كان يستغرق ساعات في Excel.\n```",
+          "whyItMatters": "الرؤى التي لم تُنقل هي رؤى مُهدرة. التصور ليس الخطوة النهائية — بل هو الطريقة التي تكتشف بها الأنماط وطريقة إقناع أصحاب المصلحة بالتصرف بناءً عليها."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: التصور — اجعل البيانات تتكلم\n\nالعربية: التصور — اجعل البيانات تتكلم\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: API — واجهات برمجة التطبيقات\n\nالعربية: API — واجهات برمجة التطبيقات\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: REST — خدمات الشبكة المعمارية\n\nالعربية: REST — خدمات الشبكة المعمارية\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Python — لغة البرمجة\n\nالعربية: Python — لغة البرمجة\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Data Analysis — تحليل البيانات\n\nالعربية: تحليل البيانات — تحليل البيانات\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Machine Learning — التعلم الآلي\n\nالعربية: التعلم الآلي — التعلم الآلي\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Visualization Libraries — مكتبات التصور\n\nالعربية: مكتبات التصور — مكتبات التصور\n\n---\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Data Visualization — تصور البيانات\n\nالعربية: تصور البيانات — تصور البيانات",
-      "content_ar": "السياق: محتوى المعرفة\n\nالأرقام تخبرنا. الرسوم البيانية تظهر. Seaborn و Matplotlib يحولان DataFrames إلى تصورات بجودة النشر في 3 أسطر من الكود.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nEnglish:\n```python\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# التوزيع\nsns.histplot(df['age'], bins=20)\n\n# العلاقة\nsns.scatterplot(x='age', y='fare', data=df, hue='survived')\n\n# مقارنة الفئات\nsns.barplot(x='pclass', y='survived', data=df)\n\n# خريطة الحرارة (الارتباط)\nsns.heatmap(df.corr(), annot=True, cmap='coolwarm')\n\n# إضافة التسميات دائمًا\nplt.title('معدل البقاء على قيد الحياة حسب الفئة')\nplt.xlabel('فئة الراكب')\nplt.ylabel('معدل البقاء على قيد الحياة')\nplt.tight_layout()\nplt.show()\n```\n\nArabic:\n```python\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# التوزيع\nsns.histplot(df['age'], bins=20)\n\n# العلاقة\nsns.scatterplot(x='age', y='fare', data=df, hue='survived')\n\n# مقارنة الفئات\nsns.barplot(x='pclass', y='survived', data=df)\n\n# خريطة الحرارة (الارتباط)\nsns.heatmap(df.corr(), annot=True, cmap='coolwarm')\n\n# إضافة التسميات دائمًا\nplt.title('معدل البقاء على قيد الحياة حسب الفئة')\nplt.xlabel('فئة الراكب')\nplt.ylabel('معدل البقاء على قيد الحياة')\nplt.tight_layout()\nplt.show()\n```",
-        "example": "Context: مثال معرفي\n\nبالإنجليزية: خريطة حرارة الارتباط في سطرين:\n```python\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n```\nتعرض كل علاقة بين المتغيرات العددية على الفور. ما كان يستغرق ساعات في Excel. \n\nبالعربيّة:\n```plaintext\nالسياق: مثال معرفي\n\nبالإنجليزية: خريطة حرارة الارتباط في سطرين:\n```python\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n```\nتعرض كل علاقة بين المتغيرات العددية على الفور. ما كان يستغرق ساعات في Excel.\n\nبالعربية:\n```plaintext\nالسياق: مثال معرفي\n\nبالإنجليزية: خريطة حرارة الارتباط في سطرين:\n```python\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n```\nتعرض كل علاقة بين المتغيرات العددية على الفور. ما كان يستغرق ساعات في Excel.\n```",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: الرؤى التي لم تُنقل هي رؤى مُهدرة. التصور ليس الخطوة النهائية — بل هو الطريقة التي تكتشف بها الأنماط وطريقة إقناع أصحاب المصلحة بالتصرف بناءً عليها.\n\nالعربية: الرؤى التي لم تُنقل هي رؤى مُهدرة. التصور ليس الخطوة النهائية — بل هو الطريقة التي تكتشف بها الأنماط وطريقة إقناع أصحاب المصلحة بالتصرف بناءً عليها.\n\nالسياق: معرفة لماذا يهم\n\nالإنجليزية: الرؤى التي لم تُنقل هي رؤى مُهدرة. التصور ليس الخطوة النهائية — بل هو الطريقة التي تكتشف بها الأنماط وطريقة إقناع أصحاب المصلحة بالتصرف بناءً عليها.\n\nالعربية: الرؤى التي لم تُنقل هي رؤى مُهدرة. التصور ليس الخطوة النهائية — بل هو الطريقة التي تكتشف بها الأنماط وطريقة إقناع أصحاب المصلحة بالتصرف بناءً عليها."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "Visualization Quiz",
-      "content": "You want to show the distribution of customer ages in your dataset. Which chart type is most appropriate?",
-      "details": {
-        "options": [
-          "Bar chart",
-          "Line chart",
-          "Histogram",
-          "Pie chart"
-        ],
-        "correctAnswer": 2,
-        "explanation": "Histogram shows the distribution of a single continuous variable — perfect for age. Bar charts compare categories. Line charts show trends over time. Pie charts show parts of a whole (and are generally overused). sns.histplot(df['age']) is the one-line answer."
+      "q2": {
+        "title_ar": "اختبار التصور (Quiz التصور)",
+        "content_ar": "هل ترغب في عرض توزيع أعمار العملاء في مجموعة البيانات الخاصة بك. أي نوع من أنواع المخططات هو الأنسب؟",
+        "details_ar": {
+          "options": [
+            "الرسم البياني الشريطي",
+            "الرسم البياني الخطي",
+            "الرسم البياني الشريطي (Histogram)",
+            "مخطط دائري (Pie chart)"
+          ],
+          "explanation": "يعرض الرسم البياني التكراري توزيع متغير مستمر واحد — مثالي للعمر. تقارن المخططات الشريطية الفئات. تُظهر المخططات الخطية الاتجاهات بمرور الوقت. تُظهر المخططات الدائرية أجزاء من الكل (وعمومًا تُستخدم بشكل مفرط). sns.histplot(df['age']) هو الحل في سطر واحد."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Visualization Quiz\n\nArabic: اختبار التصور (Quiz التصور)",
-      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: You want to show the distribution of customer ages in your dataset. Which chart type is most appropriate?\n\nالعربية: هل ترغب في عرض توزيع أعمار العملاء في مجموعة البيانات الخاصة بك. أي نوع من أنواع المخططات هو الأنسب؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: Bar chart\n\nArabic: الرسم البياني الشريطي",
-          "Context: خيار الاختبار\n\nEnglish: Line chart\n\nArabic: الرسم البياني الخطي",
-          "Context: خيار الاختبار\n\nEnglish: Histogram\n\nArabic: الرسم البياني الشريطي (Histogram)",
-          "Context: خيار الاختبار\n\nEnglish: Pie chart\n\nArabic: مخطط دائري (Pie chart)"
-        ],
-        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: يعرض الرسم البياني التكراري توزيع متغير مستمر واحد — مثالي للعمر. تقارن المخططات الشريطية الفئات. تُظهر المخططات الخطية الاتجاهات بمرور الوقت. تُظهر المخططات الدائرية أجزاء من الكل (وعمومًا تُستخدم بشكل مفرط). sns.histplot(df['age']) هو الحل في سطر واحد.\n\nالعربية: يعرض الرسم البياني التكراري توزيع متغير مستمر واحد — مثالي للعمر. تقارن المخططات الشريطية الفئات. تُظهر المخططات الخطية الاتجاهات بمرور الوقت. تُظهر المخططات الدائرية أجزاء من الكل (وعمومًا تُستخدم بشكل مفرط). sns.histplot(df['age']) هو الحل في سطر واحد."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "A Data Insight That Changed a Decision",
-      "content": "Describe a time when looking at data changed your mind about something — a business decision, a personal habit, a belief about your audience. What did the data show that your intuition had wrong?",
-      "details": {
-        "discussionGoal": "Data literacy is ultimately about being willing to be proven wrong by evidence. Sharing a real story where data surprised you models intellectual honesty and builds analytical culture.",
-        "followUp": "What dataset do you wish you had for your current work or business? What questions would you ask it? What decisions would it change?"
+      "d1": {
+        "title_ar": "نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة",
+        "content_ar": "صف وقتًا غيّر فيه النظر إلى البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟",
+        "details_ar": {
+          "discussionGoal": "في النهاية، يتعلق إلمام البيانات بالرغبة في إثبات خطأك بالأدلة. مشاركة قصة حقيقية حيث فاجأتك البيانات يجسد النزاهة الفكرية ويبني ثقافة تحليلية.",
+          "followUp": "ما هي مجموعة البيانات التي تتمنى لو كانت متاحة لعملك الحالي أو عملك التجاري؟ ما هي الأسئلة التي كنت ستطرحها عليها؟ ما هي القرارات التي كانت ستتغير؟"
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "العنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعربية: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة\n\nالعنوان: نظرة ثاقبة للبيانات غيرت قرارًا\n\nالسياق: عنوان المناقشة",
-      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: صف وقتًا غيّر فيه النظر إلى البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: صف وقتًا غيّر فيه النظر إلى البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: تحدث عن وقت غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: تحدث عن وقت غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: صف لحظة غيّر فيها التحليل الإحصائي رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: صف لحظة غيّر فيها التحليل الإحصائي رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: وضح وقتًا غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: وضح وقتًا غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: وضح لحظة غيّر فيها تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: وضح لحظة غيّر فيها تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: صف لحظة غيّر فيها تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: صف لحظة غيّر فيها تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: وضح وقتًا غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: وضح وقتًا غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: صف لحظة غيّر فيها تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: صف لحظة غيّر فيها تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\n---\n\nالسياق: محتوى المناقشة\n\nالإنجليزية: وضح وقتًا غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟\n\nالعربية: وضح وقتًا غيّر فيه تحليل البيانات رأيك حول شيء ما — قرار تجاري، عادة شخصية، اعتقاد حول جمهورك. ماذا أظهرت البيانات أن حدسك كان مخطئًا فيه؟",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة هدف المناقشة\n\nالإنجليزية: إن إلمام البيانات في النهاية يتعلق بالرغبة في إثبات خطأك بالأدلة. مشاركة قصة حقيقية حيث فاجأتك البيانات يجسد النزاهة الفكرية ويبني ثقافة تحليلية.\n\nالعربية: في النهاية، يتعلق إلمام البيانات بالرغبة في إثبات خطأك بالأدلة. مشاركة قصة حقيقية حيث فاجأتك البيانات يجسد النزاهة الفكرية ويبني ثقافة تحليلية.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: ما هي مجموعة البيانات التي تتمنى لو كانت متاحة لعملك الحالي أو عملك التجاري؟ ما هي الأسئلة التي كنت ستطرحها عليها؟ ما هي القرارات التي كانت ستتغير؟\n\nالعربية: ما هي مجموعة البيانات التي تتمنى لو كانت متاحة لعملك الحالي أو عملك التجاري؟ ما هي الأسئلة التي كنت ستطرحها عليها؟ ما هي القرارات التي كانت ستتغير؟"
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Build an EDA Notebook",
-      "content": "Choose any public dataset (Kaggle, UCI, Seaborn datasets). Build an Exploratory Data Analysis notebook with: data overview, missing value report, 3 GroupBy insights, and 3 visualizations. Write one business recommendation based on what you found.",
-      "details": {
-        "timeLimit": "45 minutes",
-        "expectedOutput": "Jupyter notebook or Python script.\nSections: Load & Overview / Clean / Explore (3 GroupBys) / Visualize (3 charts) / Recommendation.\nThe recommendation must be specific and actionable — not 'improve sales.'",
-        "instructorTip": "Best public datasets for this exercise: Titanic (survival analysis), Superstore Sales (business analysis), or load any seaborn built-in dataset.\n\nThe recommendation is the most important part. Data without action is just art."
+      "a2": {
+        "title_ar": "إنشاء دفتر EDA",
+        "content_ar": "اختر أي مجموعة بيانات عامة (Kaggle، UCI، مجموعات بيانات Seaborn). قم بإنشاء دفتر تحليل استكشافي للبيانات مع: نظرة عامة على البيانات، تقرير القيم المفقودة، 3 رؤى من GroupBy، و3 تصورات. اكتب توصية تجارية واحدة بناءً على ما وجدته.",
+        "details_ar": {
+          "timeLimit": "45 دقيقة",
+          "expectedOutput": "ملاحظات Jupyter أو سكريبت Python.\nالأقسام: تحميل وإطلالة عامة / تنظيف / استكشاف (3 عمليات تجميع) / تصور (3 رسوم بيانية) / توصية.\nيجب أن تكون التوصية محددة وقابلة للتنفيذ — وليست \"تحسين المبيعات.\"",
+          "instructorTip": "التوصية هي الجزء الأكثر أهمية. البيانات بدون إجراء هي مجرد فن."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Build an EDA Notebook\n\nالعربية: إنشاء دفتر EDA",
-      "content_ar": "Context: محتوى الإجراء\n\nEnglish: Choose any public dataset (Kaggle, UCI, Seaborn datasets). Build an Exploratory Data Analysis notebook with: data overview, missing value report, 3 GroupBy insights, and 3 visualizations. Write one business recommendation based on what you found.\n\nArabic: اختر أي مجموعة بيانات عامة (Kaggle، UCI، مجموعات بيانات Seaborn). قم بإنشاء دفتر تحليل استكشافي للبيانات مع: نظرة عامة على البيانات، تقرير القيم المفقودة، 3 رؤى من GroupBy، و3 تصورات. اكتب توصية تجارية واحدة بناءً على ما وجدته.",
-      "details_ar": {
-        "timeLimit": "Context: وقت العمل المحدد\n\nEnglish: 45 دقيقة\n\nArabic: 45 دقيقة",
-        "expectedOutput": "Context: action expectedOutput\n\nالإنجليزية: Jupyter notebook أو سكريبت Python.\nالأقسام: تحميل وإطلالة عامة / تنظيف / استكشاف (3 عمليات تجميع) / تصور (3 رسوم بيانية) / توصية.\nيجب أن تكون التوصية محددة وقابلة للتنفيذ — وليست \"تحسين المبيعات.\"\n\nالعربية:\nملاحظات Jupyter أو سكريبت Python.\nالأقسام: تحميل وإطلالة عامة / تنظيف / استكشاف (3 عمليات تجميع) / تصور (3 رسوم بيانية) / توصية.\nيجب أن تكون التوصية محددة وقابلة للتنفيذ — وليست \"تحسين المبيعات.\"",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: أفضل مجموعات البيانات العامة لهذا التمرين: Titanic (تحليل البقاء على قيد الحياة)، Superstore Sales (تحليل الأعمال)، أو تحميل أي مجموعة بيانات مدمجة من seaborn.\n\nالتوصية هي الجزء الأكثر أهمية. البيانات بدون إجراء هي مجرد فن.\n\nالعربية: \nالسياق: action instructorTip\n\nالإنجليزية: أفضل مجموعات البيانات العامة لهذا التمرين: Titanic (تحليل البقاء على قيد الحياة)، Superstore Sales (تحليل الأعمال)، أو تحميل أي مجموعة بيانات مدمجة من seaborn.\n\nالتوصية هي الجزء الأكثر أهمية. البيانات بدون إجراء هي مجرد فن."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "Dataset Challenge",
-      "content": "Play this card for a competitive analysis: everyone gets the same dataset. Each person must find the single most interesting insight and prove it with a visualization. Most insightful finding wins.",
-      "details": {
-        "usageRule": "The group agrees on one public dataset. Each person has 30 minutes. Post: your insight (one sentence), your supporting chart (image), and your code (paste or link). Others vote on most insightful. Winner explains their analytical approach.",
-        "learningEffect": "Same dataset, different insights — this reveals that data analysis is a creative skill, not just a technical one. Seeing how others approach the same data expands your analytical range permanently."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: Dataset Challenge\n\nArabic: تحدي مجموعة البيانات",
-      "content_ar": "Context: قوة المحتوى\n\nEnglish: Play this card for a competitive analysis: everyone gets the same dataset. Each person must find the single most interesting insight and prove it with a visualization. Most insightful finding wins.\n\nArabic: استخدم هذه البطاقة لإجراء تحليل تنافسي: يحصل كل شخص على نفس مجموعة البيانات. يجب على كل شخص إيجاد الرؤية الأكثر إثارة للاهتمام وإثباتها باستخدام تصور مرئي. الرؤية الأكثر إثارة للاهتمام تفوز.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: يتفق الفريق على مجموعة بيانات عامة واحدة. لكل شخص 30 دقيقة. انشر: رؤيتك (جملة واحدة)، ومخططك الداعم (صورة)، ورمزك (لصقه أو رابطه). يصوت الآخرون على الأكثر إثارة للاهتمام. الفائز يشرح نهجه التحليلي.\n\nالعربية: يتفق الفريق على مجموعة بيانات عامة واحدة. لكل شخص 30 دقيقة. انشر: رؤيتك (جملة واحدة)، ومخططك الداعم (صورة)، ورمزك (لصقه أو رابطه). يصوت الآخرون على الأكثر إثارة للاهتمام. الفائز يشرح نهجه التحليلي.",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالإنجليزية: نفس مجموعة البيانات، رؤى مختلفة — هذا يكشف أن تحليل البيانات هو مهارة إبداعية، وليست مجرد مهارة فنية. رؤية كيفية تعامل الآخرين مع نفس البيانات توسع نطاقك التحليلي بشكل دائم.\n\nالعربية: نفس مجموعة البيانات، رؤى مختلفة — هذا يكشف أن تحليل البيانات هو مهارة إبداعية، وليست مجرد مهارة فنية. رؤية كيفية تعامل الآخرين مع نفس البيانات توسع نطاقك التحليلي بشكل دائم."
+      "p1": {
+        "title_ar": "تحدي مجموعة البيانات",
+        "content_ar": "استخدم هذه البطاقة لإجراء تحليل تنافسي: يحصل كل شخص على نفس مجموعة البيانات. يجب على كل شخص إيجاد الرؤية الأكثر إثارة للاهتمام وإثباتها باستخدام تصور مرئي. الرؤية الأكثر إثارة للاهتمام تفوز.",
+        "details_ar": {
+          "usageRule": "يتفق الفريق على مجموعة بيانات عامة واحدة. لكل شخص 30 دقيقة. انشر: رؤيتك (جملة واحدة)، ومخططك الداعم (صورة)، ورمزك (لصقه أو رابطه). يصوت الآخرون على الأكثر إثارة للاهتمام. الفائز يشرح نهجه التحليلي.",
+          "learningEffect": "نفس مجموعة البيانات، رؤى مختلفة — هذا يكشف أن تحليل البيانات هو مهارة إبداعية، وليست مجرد مهارة فنية. رؤية كيفية تعامل الآخرين مع نفس البيانات توسع نطاقك التحليلي بشكل دائم."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:18:19"
+  }
 }

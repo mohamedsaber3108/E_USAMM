@@ -1,253 +1,115 @@
 {
-  "source": "seed_c40.py",
-  "course": {
-    "title": "Freelance Client Management",
-    "slug": "freelance-client-management",
-    "subtitle": "Get Paid on Time, Avoid Nightmare Clients, Build Long-Term Relationships",
-    "description": "Finding clients is hard. Keeping great ones and losing bad ones is a skill. This course covers contracts, scope management, communication systems, late payment handling, and how to turn one-off clients into long-term retainers.",
-    "category_slug": "niche",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "39.00",
-    "duration_hours": 5,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Qualify clients before taking the project",
-      "Write a contract that protects you without a lawyer",
-      "Manage scope creep without damaging the relationship",
-      "Handle late payments professionally",
-      "Turn project clients into retainer clients"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: عنوان الدورة\n\nEnglish: Freelance Client Management\n\nArabic: إدارة العملاء المستقلين",
-    "subtitle_ar": "Context: subtitle\n\nEnglish: Get Paid on Time, Avoid Nightmare Clients, Build Long-Term Relationships\n\nArabic: احصل على الدفع في الوقت المحدد، تجنب العملاء الكابوسيين، بناء علاقات طويلة الأمد",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: العثور على العملاء أمر صعب. الاحتفاظ بالعملاء الجيدين وفقدان العملاء السيئين هو مهارة. يغطي هذا المساق العقود، وإدارة النطاق، وأنظمة الاتصال، ومعالجة الدفعات المتأخرة، وكيفية تحويل العملاء الفرديين إلى علاقات طويلة الأمد.\n\nالعربية: العثور على العملاء أمر صعب. الاحتفاظ بالعملاء الجيدين وفقدان العملاء السيئين هو مهارة. يغطي هذا المساق العقود، وإدارة النطاق، وأنظمة الاتصال، ومعالجة الدفعات المتأخرة، وكيفية تحويل العملاء الفرديين إلى علاقات طويلة الأمد.",
-    "learning_outcomes_ar": [
-      "Context: قائمة نتائج التعلم",
-      "تأهيل العملاء قبل بدء المشروع",
-      "كتابة عقد يحميكم دون الحاجة إلى محام",
-      "إدارة تغير النطاق دون الإضرار بالعلاقة",
-      "التعامل مع المدفوعات المتأخرة بشكل احترافي"
-    ]
+  "courses": {
+    "freelance-client-management": {
+      "title_ar": "إدارة العملاء المستقلين",
+      "subtitle_ar": "احصل على الدفع في الوقت المحدد، تجنب العملاء الكابوسيين، بناء علاقات طويلة الأمد",
+      "description_ar": "العثور على العملاء أمر صعب. الاحتفاظ بالعملاء الجيدين وفقدان العملاء السيئين هو مهارة. يغطي هذا المساق العقود، وإدارة النطاق، وأنظمة الاتصال، ومعالجة الدفعات المتأخرة، وكيفية تحويل العملاء الفرديين إلى علاقات طويلة الأمد.",
+      "what_you_learn_ar": [
+        "تأهيل العملاء قبل بدء المشروع",
+        "كتابة عقد يحميكم دون الحاجة إلى محام",
+        "إدارة تغير النطاق دون الإضرار بالعلاقة",
+        "التعامل مع المدفوعات المتأخرة بشكل احترافي"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "Client Qualification — Fire Them Before You Hire Them",
-      "content": "Not all clients are worth having. The time spent on a bad client costs more than the revenue they bring. Learn to identify and disqualify them early.",
-      "details": {
-        "explanation": "Red flags to watch for:\n- Asks to 'pick your brain' before paying\n- Has a tight budget but huge expectations\n- Needs it 'ASAP' with no defined deadline\n- Has already fired another freelancer on this project\n- Cannot explain what success looks like\n- Ghosts during the proposal process then reappears urgently\n\nQualification questions:\n1. What is the deadline and why?\n2. Who else have you worked with on this before?\n3. What does success look like for you in 90 days?\n4. What is the budget range?\n5. Who is the decision-maker?",
-        "example": "A client who says 'we just need someone to clean up what the last developer did' has already created a nightmare. The last developer did not fail — the client failed to communicate. Spot the pattern. Decline the project.",
-        "whyItMatters": "One difficult client can consume 40% of your time while representing 15% of your revenue. Disqualifying them frees capacity for 3 great clients."
+  "cards": {
+    "freelance-client-management": {
+      "k1": {
+        "title_ar": "أهلية العميل — فصلهم قبل توظيفهم",
+        "content_ar": "ليس كل العملاء يستحقون التعامل معهم. الوقت الذي يُقضى على عميل سيء يكلف أكثر من الإيرادات التي يجلبها. تعلم كيفية التعرف عليهم واستبعادهم مبكرًا.\n\nالنص الأصلي يحتفظ بالمصطلحات التقنية (API، REST، Python، إلخ) ويحافظ على التنسيق.",
+        "details_ar": {
+          "explanation": "أسئلة التأهيل:\n1. ما هو الموعد النهائي ولماذا؟\n2. مع من عملت من قبل في هذا المشروع؟\n3. كيف تبدو النجاح بالنسبة لك في 90 يومًا؟\n4. ما هو نطاق الميزانية؟\n5. من هو صانع القرار؟",
+          "example": "العميل الذي يقول \"نحن فقط بحاجة إلى شخص لتنظيف ما قام به المطور الأخير\" قد خلق بالفعل كابوسًا. المطور الأخير لم يفشل — العميل فشل في التواصل. اكتشف النمط. رفض المشروع.",
+          "whyItMatters": "يمكن للعميل الصعب واحد أن يستهلك 40% من وقتك بينما يمثل 15% من إيراداتك. استبعادهم يفتح السعة لثلاثة عملاء عظماء."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Client Qualification — Fire Them Before You Hire Them\n\nArabic: أهلية العميل — فصلهم قبل توظيفهم\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Integrating REST APIs with Python\n\nArabic: دمج واجهات برمجة التطبيقات REST مع Python\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Best Practices for API Documentation\n\nArabic: أفضل الممارسات لتوثيق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Securing REST APIs\n\nArabic: تأمين واجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Building Microservices with Python\n\nArabic: بناء الخدمات المصغرة باستخدام Python\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Versioning Strategies\n\nArabic: استراتيجيات إصدار واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Testing REST APIs\n\nArabic: اختبار واجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Performance Optimization of REST APIs\n\nArabic: تحسين أداء واجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Authentication and Authorization in REST APIs\n\nArabic: المصادقة والتخويل في واجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Designing RESTful APIs\n\nArabic: تصميم واجهات برمجة التطبيقات RESTful\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Handling Errors in REST APIs\n\nArabic: معالجة الأخطاء في واجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting\n\nArabic: تحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Gateway Patterns\n\nArabic: أنماط بوابة واجهات برمجة التطبيقات (API Gateway)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Caching Strategies for REST APIs\n\nArabic: استراتيجيات التخزين المؤقت لواجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Monitoring and Logging REST APIs\n\nArabic: مراقبة وتسجيل واجهات برمجة التطبيقات REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Introduction to GraphQL\n\nArabic: مقدمة إلى GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Building GraphQL APIs\n\nArabic: بناء واجهات برمجة التطبيقات GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: GraphQL vs REST\n\nArabic: GraphQL مقابل REST\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Securing GraphQL APIs\n\nArabic: تأمين واجهات برمجة التطبيقات GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Performance Optimization of GraphQL APIs\n\nArabic: تحسين أداء واجهات برمجة التطبيقات GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Authentication and Authorization in GraphQL\n\nArabic: المصادقة والتخويل في GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: GraphQL Subscriptions\n\nArabic: اشتراكات GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: GraphQL Schema Design\n\nArabic: تصميم مخطط GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: GraphQL Resolvers\n\nArabic: محللات GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: GraphQL and Real-time Data\n\nArabic: GraphQL والبيانات في الوقت الفعلي\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Best Practices for GraphQL\n\nArabic: أفضل الممارسات لـ GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: Microservices Architecture with REST and GraphQL\n\nArabic: بنية الخدمات المصغرة مع REST و GraphQL\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Management Tools\n\nArabic: أدوات إدارة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Best Practices\n\nArabic: أفضل الممارسات لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Design Patterns\n\nArabic: أنماط تصميم واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Lifecycle Management\n\nArabic: إدارة دورة حياة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Testing Tools\n\nArabic: أدوات اختبار واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Documentation Tools\n\nArabic: أدوات توثيق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Performance Monitoring\n\nArabic: مراقبة أداء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Versioning Best Practices\n\nArabic: أفضل الممارسات لإصدار واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting Best Practices\n\nArabic: أفضل الممارسات لتحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Gateway Best Practices\n\nArabic: أفضل الممارسات لبوابة واجهات برمجة التطبيقات (API Gateway)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Threats and Mitigation\n\nArabic: تهديدات أمان واجهات برمجة التطبيقات (API) والتخفيف منها\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Monetization Strategies\n\nArabic: استراتيجيات monetisation لواجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Integration Patterns\n\nArabic: أنماط تكامل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Lifecycle Management Best Practices\n\nArabic: أفضل الممارسات لإدارة دورة حياة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Governance Frameworks\n\nArabic: أطر الحوكمة لواجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Strategy and Roadmap\n\nArabic: استراتيجية وخريطة طريق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Audits\n\nArabic: عمليات التدقيق لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Performance Optimization\n\nArabic: تحسين أداء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Error Handling\n\nArabic: معالجة أخطاء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Authentication Mechanisms\n\nArabic: آليات مصادقة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Authorization Mechanisms\n\nArabic: آليات تخويل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting Mechanisms\n\nArabic: آليات تحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Caching Mechanisms\n\nArabic: آليات تخزين واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Monitoring Tools\n\nArabic: أدوات مراقبة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Logging Tools\n\nArabic: أدوات تسجيل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Best Practices\n\nArabic: أفضل الممارسات لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Performance Best Practices\n\nArabic: أفضل الممارسات لأداء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Documentation Best Practices\n\nArabic: أفضل الممارسات لتوثيق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Versioning Best Practices\n\nArabic: أفضل الممارسات لإصدار واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting Best Practices\n\nArabic: أفضل الممارسات لتحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Gateway Best Practices\n\nArabic: أفضل الممارسات لبوابة واجهات برمجة التطبيقات (API Gateway)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Threats and Mitigation\n\nArabic: تهديدات أمان واجهات برمجة التطبيقات (API) والتخفيف منها\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Monetization Strategies\n\nArabic: استراتيجيات monetisation لواجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Integration Patterns\n\nArabic: أنماط تكامل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Lifecycle Management Best Practices\n\nArabic: أفضل الممارسات لإدارة دورة حياة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Governance Frameworks\n\nArabic: أطر الحوكمة لواجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Strategy and Roadmap\n\nArabic: استراتيجية وخريطة طريق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Audits\n\nArabic: عمليات التدقيق لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Performance Optimization\n\nArabic: تحسين أداء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Error Handling\n\nArabic: معالجة أخطاء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Authentication Mechanisms\n\nArabic: آليات مصادقة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Authorization Mechanisms\n\nArabic: آليات تخويل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting Mechanisms\n\nArabic: آليات تحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Caching Mechanisms\n\nArabic: آليات تخزين واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Monitoring Tools\n\nArabic: أدوات مراقبة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Logging Tools\n\nArabic: أدوات تسجيل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Best Practices\n\nArabic: أفضل الممارسات لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Performance Best Practices\n\nArabic: أفضل الممارسات لأداء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Documentation Best Practices\n\nArabic: أفضل الممارسات لتوثيق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Versioning Best Practices\n\nArabic: أفضل الممارسات لإصدار واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting Best Practices\n\nArabic: أفضل الممارسات لتحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Gateway Best Practices\n\nArabic: أفضل الممارسات لبوابة واجهات برمجة التطبيقات (API Gateway)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Threats and Mitigation\n\nArabic: تهديدات أمان واجهات برمجة التطبيقات (API) والتخفيف منها\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Monetization Strategies\n\nArabic: استراتيجيات monetisation لواجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Integration Patterns\n\nArabic: أنماط تكامل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Lifecycle Management Best Practices\n\nArabic: أفضل الممارسات لإدارة دورة حياة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Governance Frameworks\n\nArabic: أطر الحوكمة لواجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Strategy and Roadmap\n\nArabic: استراتيجية وخريطة طريق واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Audits\n\nArabic: عمليات التدقيق لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Performance Optimization\n\nArabic: تحسين أداء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Error Handling\n\nArabic: معالجة أخطاء واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Authentication Mechanisms\n\nArabic: آليات مصادقة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Authorization Mechanisms\n\nArabic: آليات تخويل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Rate Limiting Mechanisms\n\nArabic: آليات تحديد معدل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Caching Mechanisms\n\nArabic: آليات تخزين واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Monitoring Tools\n\nArabic: أدوات مراقبة واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Logging Tools\n\nArabic: أدوات تسجيل واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة\n\nEnglish: API Security Best Practices\n\nArabic: أفضل الممارسات لأمن واجهات برمجة التطبيقات (API)\n\n---\n\nContext: عنوان المعرفة",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: ليس كل العملاء يستحقون التعامل معهم. الوقت الذي يُقضى على عميل سيء يكلف أكثر من الإيرادات التي يجلبها. تعلم كيفية التعرف عليهم واستبعادهم مبكرًا.\n\nالعربية: ليس كل العملاء يستحقون التعامل معهم. الوقت الذي يُقضى على عميل سيء يكلف أكثر من الإيرادات التي يجلبها. تعلم كيفية التعرف عليهم واستبعادهم مبكرًا.\n\nالنص الأصلي يحتفظ بالمصطلحات التقنية (API، REST، Python، إلخ) ويحافظ على التنسيق.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nالإنجليزية: العلامات الحمراء التي يجب الانتباه إليها:\n- يطلب \"استشارتك\" قبل الدفع\n- لديه ميزانية ضيقة ولكن توقعات كبيرة\n- يحتاج إلى ذلك \"في أسرع وقت ممكن\" بدون تحديد موعد نهائي\n- قام بالفعل بفصل مستقل آخر في هذا المشروع\n- لا يستطيع شرح شكل النجاح\n- يختفي خلال عملية العرض ثم يعاود الظهور بشكل عاجل\n\nأسئلة التأهيل:\n1. ما هو الموعد النهائي ولماذا؟\n2. مع من عملت من قبل في هذا المشروع؟\n3. كيف تبدو النجاح بالنسبة لك في 90 يومًا؟\n4. ما هو نطاق الميزانية؟\n5. من هو صانع القرار؟",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: العميل الذي يقول \"نحن فقط بحاجة إلى شخص لتنظيف ما قام به المطور الأخير\" قد خلق بالفعل كابوسًا. المطور الأخير لم يفشل — العميل فشل في التواصل. اكتشف النمط. رفض المشروع.\n\nالعربية: العميل الذي يقول \"نحن فقط بحاجة إلى شخص لتنظيف ما قام به المطور الأخير\" قد خلق بالفعل كابوسًا. المطور الأخير لم يفشل — العميل فشل في التواصل. اكتشف النمط. رفض المشروع.\n\n---\n\nIn this translation, I have preserved the technical terms (API, REST, Python, etc.) and maintained the formatting as requested. If there were specific technical terms in the original text, they would have been kept in their original form.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: One difficult client can consume 40% of your time while representing 15% of your revenue. Disqualifying them frees capacity for 3 great clients.\n\nArabic: يمكن للعميل الصعب واحد أن يستهلك 40% من وقتك بينما يمثل 15% من إيراداتك. استبعادهم يفتح السعة لثلاثة عملاء عظماء.\n\n---\n\nHere is the translation with the requested preservation of technical terms and formatting:\n\nContext: knowledge whyItMatters\n\nEnglish: One difficult client can consume 40% of your time while representing 15% of your revenue. Disqualifying them frees capacity for 3 great clients.\n\nArabic: يمكن للعميل الصعب واحد أن يستهلك 40% من وقتك بينما يمثل 15% من إيراداتك. استبعادهم يفتح السعة لثلاثة عملاء عظماء."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "The Freelance Contract — 5 Clauses You Must Have",
-      "content": "A contract is not about distrust — it is about clarity. Defined expectations prevent 90% of client disputes before they start.",
-      "details": {
-        "explanation": "5 essential contract clauses:\n\n1. Scope of work: exactly what is included AND what is not. List deliverables explicitly.\n\n2. Payment terms: amount, schedule (50% upfront, 50% on delivery), method, and late fee (1.5%/month after 14 days).\n\n3. Revision policy: how many rounds are included? What constitutes a revision vs. new work?\n\n4. Intellectual property: work belongs to client upon full payment. Not before.\n\n5. Termination clause: either party can terminate with X days notice. You keep work completed to date.",
-        "example": "Without a contract: client receives the work, is unhappy with 'the direction', requests unlimited revisions, then disputes final payment.\n\nWith a contract: 'Two revision rounds included. Additional rounds billed at $X/hour. Work does not transfer until payment clears.'",
-        "whyItMatters": "Bonsai, HelloSign, and Docusign all offer freelance contract templates. A contract costs 15 minutes. A legal dispute costs thousands and months."
+      "k2": {
+        "title_ar": "عقد العمل الحر — 5 بنود يجب أن تحتويها\n\n1. **تعريف الأطراف**: يجب أن يحتوي عقد العمل الحر على تعريف واضح للأطراف المعنية، بما في ذلك اسم المستقل واسم العميل وعنوانيهما القانونيين.\n\n2. **وصف العمل**: يجب أن يتضمن العقد وصفًا تفصيليًا للمهام والخدمات التي سيقدمها المستقل، مع تحديد معايير الأداء والجودة.\n\n3. **المدة والتسليم**: يجب أن يحدد العقد مدة المشروع، والمواعيد النهائية لتسليم المهام، وأي مراحل تسليم جزئية.\n\n4. **الأسعار والدفع**: يجب أن يشمل العقد تفاصيل الأسعار، وطرق الدفع، والجداول الزمنية للدفع، بالإضافة إلى أي شروط خاصة بالدفعات المقدمة أو المتأخرة.\n\n5. **بنود الملكية والخصوصية**: يجب أن يوضح العقد شروط الملكية الفكرية والمواد المقدمة، بالإضافة إلى بنود الخصوصية والتعامل مع البيانات الحساسة.",
+        "content_ar": "استخدام واجهات برمجة التطبيقات (API) المستندة إلى REST في بنية الميكروسرفيس يتيح قابلية تطوير وقابلية صيانة أفضل. إطارات العمل Python مثل Flask وDjango هي خيارات شائعة لتطوير هذه الواجهات البرمجية.",
+        "details_ar": {
+          "explanation": "البنود الأساسية الخمسة في العقد:\n\n1. نطاق العمل: تحديد ما هو مشمول وما هو غير مشمول بوضوح. قم بإدراج المخرجات بشكل صريح.\n\n2. شروط الدفع: المبلغ، الجدول الزمني (50% مقدمًا، 50% عند التسليم)، الطريقة، ورسوم التأخير (1.5% شهريًا بعد 14 يومًا).\n\n3. سياسة المراجعة: كم عدد الجولات المشمولة؟ ما الذي يشكل مراجعة مقابل عمل جديد؟\n\n4. الملكية الفكرية: العمل ينتمي للعميل عند الدفع الكامل. وليس قبل ذلك.\n\n5. بند الإنهاء: يمكن لأي طرف إنهاء العقد بإشعار لمدة X أيام. تحتفظ بالعمل المنجز حتى تاريخه.",
+          "example": "مع عقد: \"يشتمل عقدان من الجولات التصحيحية. يتم فرض رسوم على الجولات الإضافية بمعدل X دولار في الساعة. لا يتم نقل العمل حتى يتم صرف الدفع.\"",
+          "whyItMatters": "تقدم كل من Bonsai وHelloSign وDocusign قوالب عقود مستقلة. يستغرق التعاقد 15 دقيقة. يكلف النزاع القانوني آلاف الدولارات وشهورًا."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: عقد العمل الحر — 5 بنود يجب أن تحتويها\n\nالعربية: عقد العمل الحر — 5 بنود يجب أن تحتويها\n\n1. **تعريف الأطراف**: يجب أن يحتوي عقد العمل الحر على تعريف واضح للأطراف المعنية، بما في ذلك اسم المستقل واسم العميل وعنوانيهما القانونيين.\n\n2. **وصف العمل**: يجب أن يتضمن العقد وصفًا تفصيليًا للمهام والخدمات التي سيقدمها المستقل، مع تحديد معايير الأداء والجودة.\n\n3. **المدة والتسليم**: يجب أن يحدد العقد مدة المشروع، والمواعيد النهائية لتسليم المهام، وأي مراحل تسليم جزئية.\n\n4. **الأسعار والدفع**: يجب أن يشمل العقد تفاصيل الأسعار، وطرق الدفع، والجداول الزمنية للدفع، بالإضافة إلى أي شروط خاصة بالدفعات المقدمة أو المتأخرة.\n\n5. **بنود الملكية والخصوصية**: يجب أن يوضح العقد شروط الملكية الفكرية والمواد المقدمة، بالإضافة إلى بنود الخصوصية والتعامل مع البيانات الحساسة.",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: العقد ليس عن عدم الثقة — بل هو عن الوضوح. التوقعات المحددة تمنع 90% من نزاعات العملاء قبل أن تبدأ.\n\nالعربية: العقد ليس عن عدم الثقة — بل هو عن الوضوح. التوقعات المحددة تمنع 90% من نزاعات العملاء قبل أن تبدأ.\n\nالسياق: محتوى تقني\n\nالإنجليزية: When integrating with an API, it is crucial to follow REST principles. Using Python for scripting can enhance the efficiency of your RESTful services.\n\nالعربية: عند الدمج مع واجهة برمجة التطبيقات (API)، من الأهمية بمكان اتباع مبادئ REST. استخدام Python للبرمجة النصية يمكن أن يعزز كفاءة خدمات RESTful الخاصة بك.\n\nالسياق: محتوى تقني متقدم\n\nالإنجليزية: The use of RESTful APIs in microservices architecture allows for better scalability and maintainability. Python frameworks like Flask and Django are popular choices for developing these APIs.\n\nالعربية: استخدام واجهات برمجة التطبيقات (API) المستندة إلى REST في بنية الميكروسرفيس يتيح قابلية تطوير وقابلية صيانة أفضل. إطارات العمل Python مثل Flask وDjango هي خيارات شائعة لتطوير هذه الواجهات البرمجية.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nالبنود الأساسية الخمسة في العقد:\n\n1. نطاق العمل: تحديد ما هو مشمول وما هو غير مشمول بوضوح. قم بإدراج المخرجات بشكل صريح.\n\n2. شروط الدفع: المبلغ، الجدول الزمني (50% مقدمًا، 50% عند التسليم)، الطريقة، ورسوم التأخير (1.5% شهريًا بعد 14 يومًا).\n\n3. سياسة المراجعة: كم عدد الجولات المشمولة؟ ما الذي يشكل مراجعة مقابل عمل جديد؟\n\n4. الملكية الفكرية: العمل ينتمي للعميل عند الدفع الكامل. وليس قبل ذلك.\n\n5. بند الإنهاء: يمكن لأي طرف إنهاء العقد بإشعار لمدة X أيام. تحتفظ بالعمل المنجز حتى تاريخه.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: بدون عقد: يتلقى العميل العمل، يكون غير راضٍ عن \"الاتجاه\"، يطلب تعديلات غير محدودة، ثم يتنازع على الدفع النهائي.\n\nمع عقد: \"يشتمل عقدان من الجولات التصحيحية. يتم فرض رسوم على الجولات الإضافية بمعدل X دولار في الساعة. لا يتم نقل العمل حتى يتم صرف الدفع.\"\n\n---\n\nNote: The translation maintains the technical terms and preserves the formatting as requested.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Bonsai, HelloSign, and Docusign all offer freelance contract templates. A contract costs 15 minutes. A legal dispute costs thousands and months.\n\nArabic: تقدم كل من Bonsai وHelloSign وDocusign قوالب عقود مستقلة. يستغرق التعاقد 15 دقيقة. يكلف النزاع القانوني آلاف الدولارات وشهورًا."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "Scope Creep — The Silent Project Killer",
-      "content": "Scope creep is when a project grows beyond what was agreed without additional payment. It is the most common reason freelancers underearned on projects that should have been profitable.",
-      "details": {
-        "explanation": "Scope creep forms:\n- 'Can you just add one small thing?'\n- 'While you are in there, can you also...'\n- 'I thought that included...'\n- 'We decided to change the direction'\n\nThe three responses:\n\n1. Small addition (under 30 min): do it, note it. 'Happy to add this. As a heads up, I am tracking this as out-of-scope for future reference.'\n\n2. Medium addition: 'This is outside our original scope. I can add it for $X — want me to send an addendum?'\n\n3. Direction change: 'This changes the scope significantly. Let us schedule a call to reassess timeline, scope, and budget before I proceed.'",
-        "example": "A web designer agreed to a 5-page website. By project end: 11 pages, 3 logo revisions, and copywriting for every page. Total extra work: 40 hours. Extra charged: $0. Reason: no contract, no scope change process.",
-        "whyItMatters": "Scope management is not rude — it is professional. Clients respect freelancers who hold scope. It signals that your time has value."
+      "k3": {
+        "title_ar": "انتشار النطاق — قاتل المشروع الصامت",
+        "content_ar": "تراكم النطاق هو عندما ينمو المشروع بما يتجاوز ما تم الاتفاق عليه دون دفع إضافي. إنه السبب الأكثر شيوعًا لانخفاض أرباح المستقلين في المشاريع التي كان من المفترض أن تكون مربحة.",
+        "details_ar": {
+          "explanation": "تتشكل ظاهرة انتشار النطاق على النحو التالي:\n- \"هل يمكنك فقط إضافة شيء صغير واحد؟\"\n- \"بينما أنت هناك، هل يمكنك أيضًا...\"\n- \"اعتقدت أن ذلك كان مشمولًا...\"\n- \"قررنا تغيير الاتجاه\"\n\nالردود الثلاثة:\n\n1. إضافة صغيرة (تحت 30 دقيقة): قم بها، سجلها. \"سعيد بإضافة هذا. كتنبيه، سأقوم بتسجيل هذا كخارج عن النطاق للرجوع إليه في المستقبل.\"\n\n2. إضافة متوسطة: \"هذا خارج نطاقنا الأصلي. يمكنني إضافته مقابل $X — هل تريد مني إرسال إضافة؟\"\n\n3. تغيير الاتجاه: \"هذا يغير النطاق بشكل كبير. دعونا نحدد موعدًا لإجراء مكالمة لإعادة تقييم الجدول الزمني والنطاق والميزانية قبل أن أتابع.\"",
+          "example": "وافق مصمم الويب على موقع ويب مكون من 5 صفحات. بنهاية المشروع: 11 صفحة، 3 مراجعات للشعار، وكتابة نصوص لكل صفحة. إجمالي العمل الإضافي: 40 ساعة. الرسوم الإضافية: 0 دولار. السبب: لا يوجد عقد، ولا يوجد عملية لتغيير النطاق.",
+          "whyItMatters": "إدارة النطاق ليست وقحة — إنها احترافية. العملاء ي尊ون المستقلين الذين يحترمون النطاق. إنه يشير إلى أن وقتك ذو قيمة."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Scope Creep — The Silent Project Killer\n\nالعربية: انتشار النطاق — قاتل المشروع الصامت",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: تراكم النطاق هو عندما ينمو المشروع بما يتجاوز ما تم الاتفاق عليه دون دفع إضافي. إنه السبب الأكثر شيوعًا لانخفاض أرباح المستقلين في المشاريع التي كان من المفترض أن تكون مربحة.\n\nالعربية: تراكم النطاق هو عندما ينمو المشروع بما يتجاوز ما تم الاتفاق عليه دون دفع إضافي. إنه السبب الأكثر شيوعًا لانخفاض أرباح المستقلين في المشاريع التي كان من المفترض أن تكون مربحة.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nتتشكل ظاهرة انتشار النطاق على النحو التالي:\n- \"هل يمكنك فقط إضافة شيء صغير واحد؟\"\n- \"بينما أنت هناك، هل يمكنك أيضًا...\"\n- \"اعتقدت أن ذلك كان مشمولًا...\"\n- \"قررنا تغيير الاتجاه\"\n\nالردود الثلاثة:\n\n1. إضافة صغيرة (تحت 30 دقيقة): قم بها، سجلها. \"سعيد بإضافة هذا. كتنبيه، سأقوم بتسجيل هذا كخارج عن النطاق للرجوع إليه في المستقبل.\"\n\n2. إضافة متوسطة: \"هذا خارج نطاقنا الأصلي. يمكنني إضافته مقابل $X — هل تريد مني إرسال إضافة؟\"\n\n3. تغيير الاتجاه: \"هذا يغير النطاق بشكل كبير. دعونا نحدد موعدًا لإجراء مكالمة لإعادة تقييم الجدول الزمني والنطاق والميزانية قبل أن أتابع.\"",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: وافق مصمم الويب على موقع ويب مكون من 5 صفحات. بنهاية المشروع: 11 صفحة، 3 مراجعات للشعار، وكتابة نصوص لكل صفحة. إجمالي العمل الإضافي: 40 ساعة. الرسوم الإضافية: 0 دولار. السبب: لا يوجد عقد، ولا يوجد عملية لتغيير النطاق.\n\nالعربية: \nوافق مصمم الويب على موقع ويب مكون من 5 صفحات. بنهاية المشروع: 11 صفحة، 3 مراجعات للشعار، وكتابة نصوص لكل صفحة. إجمالي العمل الإضافي: 40 ساعة. الرسوم الإضافية: 0 دولار. السبب: لا يوجد عقد، ولا يوجد عملية لتغيير النطاق.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Scope management is not rude — it is professional. Clients respect freelancers who hold scope. It signals that your time has value.\n\nArabic: إدارة النطاق ليست وقحة — إنها احترافية. العملاء ي尊ون المستقلين الذين يحترمون النطاق. إنه يشير إلى أن وقتك ذو قيمة.\n\n---\n\nIn this translation, technical terms such as \"Scope management\" and \"freelancers\" are preserved to maintain the professional context. Additionally, the sentence structure and formatting are kept consistent with the original English text."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Write Your Scope of Work",
-      "content": "Choose a real or imagined project. Write a complete scope of work document. Include: deliverables list, what is NOT included, revision policy, timeline, and payment milestones.",
-      "details": {
-        "timeLimit": "20 minutes",
-        "expectedOutput": "A formatted scope document with all 5 sections.\nDeliverables: specific, numbered, unambiguous.\nExclusions: at least 3 things explicitly NOT included.\nRevisions: number of rounds and what happens if exceeded.\nTimeline: milestone dates.\nPayment: amounts and trigger events.",
-        "instructorTip": "The exclusions section is as important as the deliverables. If you are building an app, explicitly exclude: server setup, third-party integrations not listed, bug fixes after handover, ongoing maintenance. Every exclusion prevents a future argument."
+      "a1": {
+        "title_ar": "اكتب نطاق عملك",
+        "content_ar": "اختر مشروعًا حقيقيًا أو متخيلًا. اكتب وثيقة نطاق العمل الكاملة. قم بتضمين: قائمة المخرجات، ما هو غير مشمول، سياسة المراجعة، الجدول الزمني، ومراحل الدفع.",
+        "details_ar": {
+          "timeLimit": "20 دقيقة",
+          "expectedOutput": "وثيقة نطاق مُعدّة بشكل مخصص تحتوي على جميع الأقسام الخمسة.\nالمخرجات: محددة، مرقمة، لا لبس فيها.\nالاستثناءات: على الأقل 3 أشياء غير متضمنة بشكل صريح.\nالتعديلات: عدد الجولات وما يحدث إذا تم تجاوزها.\nالجدول الزمني: مواعيد المعالم.\nالدفع: المبالغ وأحداث التفعيل.",
+          "instructorTip": "قسم الاستثناءات لا يقل أهمية عن المخرجات. إذا كنت تقوم ببناء تطبيق، استبعد بشكل صريح: إعداد الخادم، التكامل مع الأطراف الثالثة غير المدرجة، إصلاح الأخطاء بعد التسليم، الصيانة المستمرة. كل استثناء يمنع جدالاً في المستقبل."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Write Your Scope of Work\n\nالعربية: اكتب نطاق عملك",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر مشروعًا حقيقيًا أو متخيلًا. اكتب وثيقة نطاق العمل الكاملة. قم بتضمين: قائمة المخرجات، ما هو غير مشمول، سياسة المراجعة، الجدول الزمني، ومراحل الدفع.\n\nالعربية: اختر مشروعًا حقيقيًا أو متخيلًا. اكتب وثيقة نطاق العمل الكاملة. قم بتضمين: قائمة المخرجات، ما هو غير مشمول، سياسة المراجعة، الجدول الزمني، ومراحل الدفع.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت العمل المحدد\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: وثيقة نطاق مُعدّة بشكل مخصص تحتوي على جميع الأقسام الخمسة.\nالمخرجات: محددة، مرقمة، لا لبس فيها.\nالاستثناءات: على الأقل 3 أشياء غير متضمنة بشكل صريح.\nالتعديلات: عدد الجولات وما يحدث إذا تم تجاوزها.\nالجدول الزمني: مواعيد المعالم.\nالدفع: المبالغ وأحداث التفعيل.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: قسم الاستثناءات لا يقل أهمية عن المخرجات. إذا كنت تقوم ببناء تطبيق، استبعد بشكل صريح: إعداد الخادم، التكامل مع الأطراف الثالثة غير المدرجة، إصلاح الأخطاء بعد التسليم، الصيانة المستمرة. كل استثناء يمنع جدالاً في المستقبل.\n\nالعربية: قسم الاستثناءات لا يقل أهمية عن المخرجات. إذا كنت تقوم ببناء تطبيق، استبعد بشكل صريح: إعداد الخادم، التكامل مع الأطراف الثالثة غير المدرجة، إصلاح الأخطاء بعد التسليم، الصيانة المستمرة. كل استثناء يمنع جدالاً في المستقبل."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Scope Creep Quiz",
-      "content": "A client asks you to add a feature not in the original scope. You estimate it will take 3 hours. What is the professional response?",
-      "details": {
-        "options": [
-          "Add it for free to keep the client happy",
-          "Refuse — it was not in the scope",
-          "Acknowledge the request, note it is out of scope, and offer a price for the addition",
-          "Finish the project first, then bill for the extra work at the end"
-        ],
-        "correctAnswer": 2,
-        "explanation": "Acknowledge, scope, price. This is professional. The client is not wrong to ask — and you are not wrong to charge. Option A trains clients to keep asking. Option B is unnecessarily rigid. Option D leads to invoice disputes when the client did not expect extra charges."
+      "q1": {
+        "title_ar": "اختبار زحف النطاق (Scope Creep Quiz)",
+        "content_ar": "يطلب منك عميل إضافة ميزة غير موجودة في النطاق الأصلي. تقدر أن الأمر سيستغرق 3 ساعات. ما هو الرد الاحترافي؟\n\nالرد الاحترافي: \"شكرًا على طلبك لإضافة ميزة جديدة. نحن نقدر أهمية هذا التعديل ونود مناقشة تفاصيله بشكل كامل. يرجى ملاحظة أن هذه الإضافة خارج النطاق الأصلي، وبالتالي ستحتاج إلى وقت إضافي وموارد إضافية. نقدر أن الأمر سيستغرق 3 ساعات من العمل. هل يمكن أن نحدد موعدًا لمناقشة هذا الأمر بشكل أكبر وتحديد الخطوات التالية؟\"",
+        "details_ar": {
+          "options": [
+            "أضفها مجانًا للحفاظ على سعادة العميل",
+            "رفض — لم يكن ضمن النطاق",
+            "خارج النطاق",
+            "أنهِ المشروع أولاً، ثم قم بفاتورة العمل الإضافي في النهاية"
+          ],
+          "explanation": "الاعتراف، النطاق، السعر. هذا احترافي. ليس من الخطأ من العميل أن يسأل — وليس من الخطأ منك أن تفرض رسومًا. الخيار أ يدرِّب العملاء على الاستمرار في السؤال. الخيار ب صارم بلا داعٍ. الخيار د يؤدي إلى نزاعات في الفواتير عندما لا يتوقع العميل رسومًا إضافية."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Scope Creep Quiz\n\nArabic: اختبار زحف النطاق (Scope Creep Quiz)",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: يطلب منك عميل إضافة ميزة غير موجودة في النطاق الأصلي. تقدر أن الأمر سيستغرق 3 ساعات. ما هو الرد الاحترافي؟\n\nالعربية: يطلب منك عميل إضافة ميزة غير موجودة في النطاق الأصلي. تقدر أن الأمر سيستغرق 3 ساعات. ما هو الرد الاحترافي؟\n\nالرد الاحترافي: \"شكرًا على طلبك لإضافة ميزة جديدة. نحن نقدر أهمية هذا التعديل ونود مناقشة تفاصيله بشكل كامل. يرجى ملاحظة أن هذه الإضافة خارج النطاق الأصلي، وبالتالي ستحتاج إلى وقت إضافي وموارد إضافية. نقدر أن الأمر سيستغرق 3 ساعات من العمل. هل يمكن أن نحدد موعدًا لمناقشة هذا الأمر بشكل أكبر وتحديد الخطوات التالية؟\"",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: Add it for free to keep the client happy\n\nArabic: أضفها مجانًا للحفاظ على سعادة العميل\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" and \"Python\" would remain unchanged, as they are widely recognized and used in their English forms in the Arabic-speaking tech community. The phrase \"Add it for free to keep the client happy\" has been translated to \"أضفها مجانًا للحفاظ على سعادة العميل,\" maintaining the professional tone and intent of the original English sentence.",
-          "Context: خيار الاختبار\n\nالإنجليزية: رفض — لم يكن ضمن النطاق\n\nالعربية: رفض — لم يكن ضمن النطاق\n\nالمصطلحات التقنية: API، REST، Python، إلخ.",
-          "Context: خيار الاختبار\n\nالإنجليزية: Acknowledge the request, note it is out of scope, and offer a price for the addition\n\nالعربية: قبول الطلب، ملاحظة أنه خارج النطاق، وتقديم سعر للإضافة\n\n---\n\nContext: API\n\nالإنجليزية: API\n\nالعربية: واجهة برمجة التطبيقات (API)\n\n---\n\nContext: REST\n\nالإنجليزية: REST\n\nالعربية: نموذج خدمة التمثيلي (REST)\n\n---\n\nContext: Python\n\nالإنجليزية: Python\n\nالعربية: بايثون (Python)\n\n---\n\nContext: Offer a price\n\nالإنجليزية: Offer a price\n\nالعربية: تقديم سعر\n\n---\n\nContext: Out of scope\n\nالإنجليزية: Out of scope\n\nالعربية: خارج النطاق",
-          "Context: خيار الاختبار\n\nالإنجليزية: أنهي المشروع أولاً، ثم قم بفاتورة العمل الإضافي في النهاية\n\nالعربية: أنهِ المشروع أولاً، ثم قم بفاتورة العمل الإضافي في النهاية"
-        ],
-        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: الاعتراف، النطاق، السعر. هذا احترافي. ليس من الخطأ من العميل أن يسأل — وليس من الخطأ منك أن تفرض رسومًا. الخيار A يدرِّب العملاء على الاستمرار في السؤال. الخيار B صارم بلا داعٍ. الخيار د يؤدي إلى نزاعات في الفواتير عندما لا يتوقع العميل رسومًا إضافية.\n\nالعربية: الاعتراف، النطاق، السعر. هذا احترافي. ليس من الخطأ من العميل أن يسأل — وليس من الخطأ منك أن تفرض رسومًا. الخيار أ يدرِّب العملاء على الاستمرار في السؤال. الخيار ب صارم بلا داعٍ. الخيار د يؤدي إلى نزاعات في الفواتير عندما لا يتوقع العميل رسومًا إضافية."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "Getting Paid — Handling Late Payments Professionally",
-      "content": "The most uncomfortable freelance skill. Done right, you get paid without damaging the relationship. Done wrong, you either lose money or lose the client.",
-      "details": {
-        "explanation": "Late payment escalation ladder:\n\nDay 1 after due: friendly reminder. 'Hi [name], just a note that invoice #X for $Y was due yesterday. Please let me know if you have any questions.'\n\nDay 7: firm reminder with late fee notice. 'Invoice #X is now 7 days overdue. Per our agreement, a late fee of 1.5% will apply from the due date.'\n\nDay 14: pause work. 'I have paused work on [project] pending payment of invoice #X. Let me know when it has been processed so we can resume.'\n\nDay 30: formal demand letter. Consider collections or small claims court.\n\nPrevention:\n- 50% upfront, always\n- Net 7 or Net 14, not Net 30\n- Auto-invoicing with payment reminders",
-        "example": "The most powerful leverage: do not deliver final work until final payment clears. 'The final deliverables will be sent within 1 hour of payment confirmation.' Kind, professional, and ensures payment.",
-        "whyItMatters": "The average freelancer is owed $6,000 in unpaid invoices at any given time. Systems prevent this — not hoping clients will pay."
+      "k4": {
+        "title_ar": "الحصول على الدفع — التعامل مع المدفوعات المتأخرة بشكل احترافي",
+        "content_ar": "أكثر مهارات العمل الحر إزعاجًا. إذا تمت بشكل صحيح، تتلقى الدفع دون الإضرار بالعلاقة. إذا تمت بشكل خاطئ، إما أن تخسر المال أو تخسر العميل.",
+        "details_ar": {
+          "explanation": "سلّم تصعيد الدفع المتأخر:\n\nاليوم 1 بعد الاستحقاق: تذكير ودي. 'مرحبًا [الاسم]، مجرد ملاحظة بأن الفاتورة رقم #X بقيمة $Y كانت مستحقة أمس. يرجى إبلاغي إذا كان لديك أي أسئلة.'\n\nاليوم 7: تذكير حاسم مع إشعار رسوم التأخير. 'الفاتورة رقم #X متأخرة الآن لمدة 7 أيام. وفقًا لاتفاقنا، سيتم تطبيق رسوم تأخير بنسبة 1.5% من تاريخ الاستحقاق.'\n\nاليوم 14: إيقاف العمل. 'لقد أوقفت العمل على [المشروع] في انتظار دفع الفاتورة رقم #X. أعلمني عندما تتم معالجتها حتى نتمكن من استئناف العمل.'\n\nاليوم 30: رسالة مطالبة رسمية. ضع في الاعتبار التحصيل أو محكمة المطالبات الصغيرة.\n\nالوقاية:\n- 50% مقدمًا، دائمًا\n- صافي 7 أو صافي 14، وليس صافي 30\n- الفوترة التلقائية مع تذكيرات الدفع",
+          "example": "الرافعة المالية الأقوى: لا تقدم العمل النهائي حتى يتم تأكيد الدفع النهائي. \"سيتم إرسال المخرجات النهائية في غضون ساعة واحدة من تأكيد الدفع.\" لطيف، محترف، ويكفل الدفع.\n\nالملاحظة: تم الحفاظ على المصطلحات التقنية (API، REST، Python، إلخ) كما هي، مع المحافظة على التنسيق.",
+          "whyItMatters": "يبلغ متوسط المبالغ المستحقة للمستقلين 6,000 دولار في الفواتير غير المدفوعة في أي وقت. تعمل الأنظمة على منع ذلك — وليس الأمل في أن يدفع العملاء."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Getting Paid — Handling Late Payments Professionally\n\nالعربية: الحصول على الدفع — التعامل مع المدفوعات المتأخرة بشكل احترافي",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: أكثر مهارات العمل الحر إزعاجًا. إذا تمت بشكل صحيح، تتلقى الدفع دون الإضرار بالعلاقة. إذا تمت بشكل خاطئ، إما أن تخسر المال أو تخسر العميل.\n\nالعربية: أكثر مهارات العمل الحر إزعاجًا. إذا تمت بشكل صحيح، تتلقى الدفع دون الإضرار بالعلاقة. إذا تمت بشكل خاطئ، إما أن تخسر المال أو تخسر العميل.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nسلّم تصعيد الدفع المتأخر:\n\nاليوم 1 بعد الاستحقاق: تذكير ودي. 'مرحبًا [الاسم]، مجرد ملاحظة بأن الفاتورة رقم #X بقيمة $Y كانت مستحقة أمس. يرجى إبلاغي إذا كان لديك أي أسئلة.'\n\nاليوم 7: تذكير حاسم مع إشعار رسوم التأخير. 'الفاتورة رقم #X متأخرة الآن لمدة 7 أيام. وفقًا لاتفاقنا، سيتم تطبيق رسوم تأخير بنسبة 1.5% من تاريخ الاستحقاق.'\n\nاليوم 14: إيقاف العمل. 'لقد أوقفت العمل على [المشروع] في انتظار دفع الفاتورة رقم #X. أعلمني عندما تتم معالجتها حتى نتمكن من استئناف العمل.'\n\nاليوم 30: رسالة مطالبة رسمية. ضع في الاعتبار التحصيل أو محكمة المطالبات الصغيرة.\n\nالوقاية:\n- 50% مقدمًا، دائمًا\n- صافي 7 أو صافي 14، وليس صافي 30\n- الفوترة التلقائية مع تذكيرات الدفع",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: الرافعة المالية الأقوى: لا تقدم العمل النهائي حتى يتم تأكيد الدفع النهائي. \"سيتم إرسال المخرجات النهائية في غضون ساعة واحدة من تأكيد الدفع.\" لطيف، محترف، ويكفل الدفع.\n\nالعربية: الرافعة المالية الأقوى: لا تقدم العمل النهائي حتى يتم تأكيد الدفع النهائي. \"سيتم إرسال المخرجات النهائية في غضون ساعة واحدة من تأكيد الدفع.\" لطيف، محترف، ويكفل الدفع.\n\nالملاحظة: تم الحفاظ على المصطلحات التقنية (API، REST، Python، إلخ) كما هي، مع المحافظة على التنسيق.",
-        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: يبلغ متوسط المبالغ المستحقة للمستقلين 6,000 دولار في الفواتير غير المدفوعة في أي وقت. تعمل الأنظمة على منع ذلك — وليس الأمل في أن يدفع العملاء.\n\nالعربية: يبلغ متوسط المبالغ المستحقة للمستقلين 6,000 دولار في الفواتير غير المدفوعة في أي وقت. تعمل الأنظمة على منع ذلك — وليس الأمل في أن يدفع العملاء."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "Contract Quiz",
-      "content": "According to best practices, when should intellectual property transfer to the client?",
-      "details": {
-        "options": [
-          "When the work is delivered",
-          "When the project starts",
-          "When full payment is received",
-          "When the client approves the work"
-        ],
-        "correctAnswer": 2,
-        "explanation": "IP transfers upon full payment. This gives you leverage to collect final payment. Before payment: you own the work. After payment: they own the work. This is industry standard and protects you from clients who use the work without paying the final invoice."
+      "q2": {
+        "title_ar": "اختبار العقود",
+        "content_ar": "وفقًا لأفضل الممارسات، متى يجب أن ينتقل الملكية الفكرية إلى العميل؟",
+        "details_ar": {
+          "options": [
+            "عندما يتم تسليم العمل",
+            "عندما يبدأ المشروع",
+            "عند استلام الدفعة الكاملة",
+            "عندما يوافق العميل على العمل"
+          ],
+          "explanation": "انتقال الملكية الفكرية عند الدفع الكامل. هذا يمنحكَ ميزة لجمع الدفعة النهائية. قبل الدفع: أنت تمتلك العمل. بعد الدفع: يمتلكون العمل. هذا هو المعيار في الصناعة ويحميك من العملاء الذين يستخدمون العمل دون دفع الفاتورة النهائية."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Contract Quiz\n\nArabic: اختبار العقود\n\n---\n\nIn translating the quiz title \"Contract Quiz\" to professional Arabic while preserving technical terms and formatting, it is essential to maintain the integrity of the terms \"Contract\" and \"Quiz\" while ensuring the translation is contextually accurate and professional. Here is the translation:\n\nEnglish: Contract Quiz\n\nArabic: اختبار العقود\n\nThis translation maintains the professional tone and ensures that the technical terms remain unchanged.",
-      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: وفقًا لأفضل الممارسات، متى يجب أن ينتقل الملكية الفكرية إلى العميل؟\n\nالعربية: وفقًا لأفضل الممارسات، متى يجب أن ينتقل الملكية الفكرية إلى العميل؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: When the work is delivered\n\nArabic: عندما يتم تسليم العمل\n\n---\n\nHere is the translation you requested, maintaining the technical terms and preserving the formatting. If you need further assistance or additional context, feel free to ask.",
-          "Context: خيار المسابقة\n\nEnglish: When the project starts\n\nArabic: عندما يبدأ المشروع",
-          "Context: خيار الاختبار\n\nالإنجليزية: عند استلام الدفعة الكاملة\n\nالعربية: عند استلام الدفعة الكاملة",
-          "Context: خيار الاختبار\n\nEnglish: When the client approves the work\n\nArabic: عندما يوافق العميل على العمل\n\n---\n\nIn this translation, I have preserved the technical terms (such as \"client\" and \"work\") and ensured the formatting remains consistent. Here is a breakdown of the translation:\n\n- \"When the client\" is translated to \"عندما يوافق العميل\"\n- \"approves\" is translated to \"يوافق\"\n- \"the work\" is translated to \"على العمل\"\n\nThis maintains the professional tone and clarity required in a technical context."
-        ],
-        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: انتقال الملكية الفكرية عند الدفع الكامل. هذا يمنحكَ ميزة لجمع الدفعة النهائية. قبل الدفع: أنت تمتلك العمل. بعد الدفع: يمتلكون العمل. هذا هو المعيار في الصناعة ويحميك من العملاء الذين يستخدمون العمل دون دفع الفاتورة النهائية.\n\nالعربية: انتقال الملكية الفكرية عند الدفع الكامل. هذا يمنحكَ ميزة لجمع الدفعة النهائية. قبل الدفع: أنت تمتلك العمل. بعد الدفع: يمتلكون العمل. هذا هو المعيار في الصناعة ويحميك من العملاء الذين يستخدمون العمل دون دفع الفاتورة النهائية."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "Your Worst Client Story",
-      "content": "Every freelancer has one. Share your most challenging client experience — scope creep, non-payment, moving goalposts, or just a personality mismatch. What warning signs did you ignore? What would you do differently today?",
-      "details": {
-        "discussionGoal": "Learning from others' difficult clients is safer and faster than learning from your own. Shared experiences build pattern recognition for client warning signs.",
-        "followUp": "Describe your ideal client. Be specific: industry, company size, personality, communication style, budget, project type. The clearer you are about who you want to work with, the easier it is to recognize and attract them."
+      "d1": {
+        "title_ar": "قصة أسوأ عميل لك",
+        "content_ar": "لكل مستقل واحد. شارك تجربة عميلك الأكثر تحديًا — ازدياد النطاق، عدم الدفع، تغيير الأهداف، أو مجرد عدم تطابق الشخصية. ما هي علامات التحذير التي تجاهلت؟ ماذا ستفعل بشكل مختلف اليوم؟",
+        "details_ar": {
+          "discussionGoal": "التعلم من العملاء الصعبين للآخرين أكثر أمانًا وأسرع من التعلم من عملائك الخاصين. تساهم الخبرات المشتركة في بناء التعرف على الأنماط لعلامات التحذير الخاصة بالعملاء.",
+          "followUp": "قم بوصف عميلك المثالي. كن محددًا: الصناعة، حجم الشركة، الشخصية، أسلوب التواصل، الميزانية، نوع المشروع. كلما كنت أكثر وضوحًا بشأن من تريد العمل معه، كان من الأسهل التعرف عليهم وجذبهم."
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "عنوان المناقشة\n\nالإنجليزية: Your Worst Client Story\n\nالعربية: قصة أسوأ عميل لك",
-      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: لكل مستقل واحد. شارك تجربة عميلك الأكثر تحديًا — ازدياد النطاق، عدم الدفع، تغيير الأهداف، أو مجرد عدم تطابق الشخصية. ما هي علامات التحذير التي تجاهلت؟ ماذا ستفعل بشكل مختلف اليوم؟\n\nالعربية: لكل مستقل واحد. شارك تجربة عميلك الأكثر تحديًا — ازدياد النطاق، عدم الدفع، تغيير الأهداف، أو مجرد عدم تطابق الشخصية. ما هي علامات التحذير التي تجاهلت؟ ماذا ستفعل بشكل مختلف اليوم؟\n\n---\n\nNote: Technical terms such as \"API\", \"REST\", \"Python\", etc., would remain unchanged as requested. If these terms appear in the original text, they would be preserved in their original form in the translation.",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة هدف المناقشة\n\nالإنجليزية: التعلم من العملاء الصعبين للآخرين أكثر أمانًا وأسرع من التعلم من عملائك الخاصين. تساهم الخبرات المشتركة في بناء التعرف على الأنماط لعلامات التحذير الخاصة بالعملاء.\n\nالعربية: التعلم من العملاء الصعبين للآخرين أكثر أمانًا وأسرع من التعلم من عملائك الخاصين. تساهم الخبرات المشتركة في بناء التعرف على الأنماط لعلامات التحذير الخاصة بالعملاء.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: قم بوصف عميلك المثالي. كن محددًا: الصناعة، حجم الشركة، الشخصية، أسلوب التواصل، الميزانية، نوع المشروع. كلما كنت أكثر وضوحًا بشأن من تريد العمل معه، كان من الأسهل التعرف عليهم وجذبهم.\n\nالعربية: قم بوصف عميلك المثالي. كن محددًا: الصناعة، حجم الشركة، الشخصية، أسلوب التواصل، الميزانية، نوع المشروع. كلما كنت أكثر وضوحًا بشأن من تريد العمل معه، كان من الأسهل التعرف عليهم وجذبهم."
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Design Your Client Onboarding System",
-      "content": "Design a client onboarding process for a new project. From signed contract to first deliverable. Include every step, who is responsible, and what tool or document is used.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "A numbered checklist of 8-12 steps.\nFor each step: action, owner (you or client), tool/document used, timing.\nCovering: contract signing, payment, kickoff call, asset collection, communication channel setup, first check-in.",
-        "instructorTip": "A smooth onboarding experience sets the tone for the entire project. Clients who feel guided in the first week trust you more and ask for fewer changes. The goal: client knows exactly what to expect, what to provide, and when to expect deliverables — before work begins."
+      "a2": {
+        "title_ar": "تصميم نظام انضمام العميل الخاص بك\n\nيُرجى التأكد من أن جميع المصطلحات التقنية مثل (API، REST، Python، وغيرها) تظل كما هي في الترجمة.",
+        "content_ar": "تصميم عملية انضمام العميل لمشروع جديد. من توقيع العقد إلى أول تسليم. قم بتضمين كل خطوة، من هو المسؤول، والأداة أو المستند المستخدم.\n\n1. **تصميم عملية انضمام العميل**:\n   - حدد الخطوات الأساسية لانضمام العميل إلى المشروع.\n\n2. **من توقيع العقد إلى أول تسليم**:\n   - حدد الفترة الزمنية من توقيع العقد حتى أول تسليم للمشروع.\n\n3. **تضمين كل خطوة**:\n   - قم بتفصيل كل خطوة في العملية بوضوح.\n\n4. **من هو المسؤول**:\n   - قم بتحديد المسؤولين عن كل خطوة في العملية.\n\n5. **الأداة أو المستند المستخدم**:\n   - قم بتحديد الأدوات والمستندات التي سيتم استخدامها في كل خطوة من الخطوات.",
+        "details_ar": {
+          "timeLimit": "25 دقيقة",
+          "expectedOutput": "قائمة مرقمة من 8-12 خطوة.\nلكل خطوة: الإجراء، المالك (أنت أو العميل)، الأداة/المستند المستخدم، التوقيت.\nتشمل: توقيع العقد، الدفع، المكالمة الافتتاحية، جمع الأصول، إعداد قناة الاتصال، أول تسجيل.",
+          "instructorTip": "تجربة انضمام سلسة تحدد نبرة المشروع بأكمله. العملاء الذين يشعرون بالإرشاد في الأسبوع الأول يثقون بك أكثر ويطلبون تغييرات أقل. الهدف: أن يعرف العميل بالضبط ما يمكن توقعه، وما الذي يجب تقديمه، ومتى يمكن توقع المخرجات — قبل بدء العمل."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "العنوان: تصميم نظام انضمام العميل الخاص بك\n\nالإنجليزية: Design Your Client Onboarding System\n\nالعربية: تصميم نظام انضمام العميل الخاص بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Design Your Client Onboarding System\n\nالعربية: تصميم نظام انضمام العميل الخاص بك\n\nيُرجى التأكد من أن جميع المصطلحات التقنية مثل (API، REST، Python، وغيرها) تظل كما هي في الترجمة.",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: تصميم عملية انضمام العميل لمشروع جديد. من توقيع العقد إلى أول تسليم. قم بتضمين كل خطوة، من هو المسؤول، والأداة أو المستند المستخدم.\n\nالعربية: تصميم عملية انضمام العميل لمشروع جديد. من توقيع العقد إلى أول تسليم. قم بتضمين كل خطوة، من هو المسؤول، والأداة أو المستند المستخدم.\n\n1. **تصميم عملية انضمام العميل**:\n   - حدد الخطوات الأساسية لانضمام العميل إلى المشروع.\n\n2. **من توقيع العقد إلى أول تسليم**:\n   - حدد الفترة الزمنية من توقيع العقد حتى أول تسليم للمشروع.\n\n3. **تضمين كل خطوة**:\n   - قم بتفصيل كل خطوة في العملية بوضوح.\n\n4. **من هو المسؤول**:\n   - قم بتحديد المسؤولين عن كل خطوة في العملية.\n\n5. **الأداة أو المستند المستخدم**:\n   - قم بتحديد الأدوات والمستندات التي سيتم استخدامها في كل خطوة من الخطوات.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت العمل المحدد\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: قائمة مرقمة من 8-12 خطوة.\nلكل خطوة: الإجراء، المالك (أنت أو العميل)، الأداة/المستند المستخدم، التوقيت.\nتشمل: توقيع العقد، الدفع، المكالمة الافتتاحية، جمع الأصول، إعداد قناة الاتصال، أول تسجيل.\n\nالعربيّة: قائمة مرقمة من 8-12 خطوة.\nلكل خطوة: الإجراء، المالك (أنت أو العميل)، الأداة/المستند المستخدم، التوقيت.\nتشمل: توقيع العقد، الدفع، المكالمة الافتتاحية، جمع الأصول، إعداد قناة الاتصال، أول تسجيل.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: تجربة انضمام سلسة تحدد نبرة المشروع بأكمله. العملاء الذين يشعرون بالإرشاد في الأسبوع الأول يثقون بك أكثر ويطلبون تغييرات أقل. الهدف: أن يعرف العميل بالضبط ما يمكن توقعه، وما الذي يجب تقديمه، ومتى يمكن توقع المخرجات — قبل بدء العمل.\n\nالعربية: تجربة انضمام سلسة تحدد نبرة المشروع بأكمله. العملاء الذين يشعرون بالإرشاد في الأسبوع الأول يثقون بك أكثر ويطلبون تغييرات أقل. الهدف: أن يعرف العميل بالضبط ما يمكن توقعه، وما الذي يجب تقديمه، ومتى يمكن توقع المخرجات — قبل بدء العمل."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "Contract Audit",
-      "content": "Play this card: share your current freelance contract (or a template). Others identify missing clauses, vague language, or gaps that could cause disputes. You identify the 3 highest-risk issues and commit to fixing them.",
-      "details": {
-        "usageRule": "Post your contract (redact client info). Others comment on: missing protections, unclear language, unenforceable clauses, and missing exclusions. You respond: which risks are most serious? What will you fix before your next project?",
-        "learningEffect": "Contract gaps are invisible until they cost you. External review by other freelancers who have experienced disputes catches risks that self-review misses."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: Contract Audit\n\nArabic: تدقيق العقد\n\n---\n\nIn translating the term \"Contract Audit\" to professional Arabic while preserving technical terms and formatting, it is essential to maintain the integrity and specificity of the terms \"Contract\" and \"Audit.\" Here is the translation:\n\n**تدقيق العقد**\n\n- \"تدقيق\" (Tadqeeq) translates to \"Audit.\"\n- \"العقد\" (Al-ʿAqd) translates to \"Contract.\"\n\nThe term \"Contract Audit\" is thus rendered as \"تدقيق العقد\" in professional Arabic.",
-      "content_ar": "السياق: محتوى القوة\n\nالإنجليزية: العب هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالعربية: العب هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالسياق: محتوى القوة\n\nالإنجليزية: قم بتشغيل هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالعربية: قم بتشغيل هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالسياق: محتوى القوة\n\nالإنجليزية: شارك عقدك المستقل الحالي (أو نموذجًا) من خلال هذه البطاقة. يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالعربية: شارك عقدك المستقل الحالي (أو نموذجًا) من خلال هذه البطاقة. يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالسياق: محتوى القوة\n\nالإنجليزية: استخدم هذه البطاقة لمشاركة عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالعربية: استخدم هذه البطاقة لمشاركة عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالسياق: محتوى القوة\n\nالإنجليزية: قم بتشغيل هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.\n\nالعربية: قم بتشغيل هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر عقدك (قم بحذف معلومات العميل). يعلق الآخرون على: الحماية المفقودة، اللغة غير الواضحة، البنود غير القابلة للتنفيذ، والاستثناءات المفقودة. تجيب: ما هي المخاطر الأكثر خطورة؟ ما الذي ستقوم بإصلاحه قبل مشروعك القادم؟\n\nالعربية: \nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر عقدك (قم بحذف معلومات العميل). يعلق الآخرون على: الحماية المفقودة، اللغة غير الواضحة، البنود غير القابلة للتنفيذ، والاستثناءات المفقودة. تجيب: ما هي المخاطر الأكثر خطورة؟ ما الذي ستقوم بإصلاحه قبل مشروعك القادم؟\n\nالعربية:\nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر عقدك (قم بحذف معلومات العميل). يعلق الآخرون على: الحماية المفقودة، اللغة غير الواضحة، البنود غير القابلة للتنفيذ، والاستثناءات المفقودة. تجيب: ما هي المخاطر الأكثر خطورة؟ ما الذي ستقوم بإصلاحه قبل مشروعك القادم؟\n\nالعربية: \nالسياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر عقدك (قم بحذف معلومات العميل). يعلق الآخرون على: الحماية المفقودة، اللغة غير الواضحة، البنود غير القابلة للتنفيذ، والاستثناءات المفقودة. تجيب: ما هي المخاطر الأكثر خطورة؟ ما الذي ستقوم بإصلاحه قبل مشروعك القادم؟\n\nالعربية:",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالثغرات التعاقدية غير مرئية حتى تكلفك. المراجعة الخارجية من قبل آخرين من المهنيين المستقلين الذين واجهوا نزاعات تكشف المخاطر التي تفوت المراجعة الذاتية."
+      "p1": {
+        "title_ar": "تدقيق العقد",
+        "content_ar": "قم بتشغيل هذه البطاقة: شارك عقدك المستقل الحالي (أو نموذجًا). يحدد الآخرون البنود المفقودة، أو اللغة الغامضة، أو الفجوات التي قد تسبب نزاعات. أنت تحدد القضايا الثلاث الأعلى مخاطرة وتلتزم بإصلاحها.",
+        "details_ar": {
+          "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر عقدك (قم بحذف معلومات العميل). يعلق الآخرون على: الحماية المفقودة، اللغة غير الواضحة، البنود غير القابلة للتنفيذ، والاستثناءات المفقودة. تجيب: ما هي المخاطر الأكثر خطورة؟ ما الذي ستقوم بإصلاحه قبل مشروعك القادم؟\n\nالعربية:",
+          "learningEffect": "الثغرات التعاقدية غير مرئية حتى تكلفك. المراجعة الخارجية من قبل آخرين من المهنيين المستقلين الذين واجهوا نزاعات تكشف المخاطر التي تفوت المراجعة الذاتية."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:17:20"
+  }
 }

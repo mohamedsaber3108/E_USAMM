@@ -1,253 +1,115 @@
 {
-  "source": "seed_c36.py",
-  "course": {
-    "title": "Content Marketing Strategy",
-    "slug": "content-marketing-strategy",
-    "subtitle": "Build Content That Grows Traffic While You Sleep",
-    "description": "Content marketing is the only channel that compounds. A blog post or video created today can drive traffic for years. This course teaches keyword research, content pillars, SEO writing, distribution strategy, and how to measure ROI on content investments.",
-    "category_slug": "digital-marketing",
-    "difficulty": "beginner",
-    "pricing_type": "one_time",
-    "price": "44.00",
-    "duration_hours": 6,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Build a content strategy around 3 core pillars",
-      "Do keyword research that finds low-competition, high-value topics",
-      "Write SEO articles that rank on page 1",
-      "Distribute content across channels for maximum reach",
-      "Measure content ROI with the right metrics"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: course title\n\nEnglish: Content Marketing Strategy\n\nArabic: استراتيجية تسويق المحتوى\n\n---\n\nIn translating the course title \"Content Marketing Strategy\" to professional Arabic, it is important to maintain the technical terms and the overall professional tone. Here is the translation:\n\nEnglish: Content Marketing Strategy\n\nArabic: استراتيجية تسويق المحتوى\n\nThis translation preserves the technical terms and the formal structure suitable for a professional context.",
-    "subtitle_ar": "السياق: العنوان الفرعي\n\nالإنجليزية: بنِ مضمونًا يزيد من حركة المرور أثناء نومك\n\nالعربية: بنِ مضمونًا يزيد من حركة المرور أثناء نومك",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: تسويق المحتوى هو القناة الوحيدة التي تتراكم. يمكن لمنشور مدونة أو فيديو تم إنشاؤه اليوم أن يدر حركة مرورية لسنوات. يعلم هذا المساق أبحاث الكلمات الرئيسية، ركائز المحتوى، كتابة SEO، استراتيجية التوزيع، وكيفية قياس عائد الاستثمار على استثمارات المحتوى.\n\nالعربية: تسويق المحتوى هو القناة الوحيدة التي تتراكم. يمكن لمنشور مدونة أو فيديو تم إنشاؤه اليوم أن يدر حركة مرورية لسنوات. يعلم هذا المساق أبحاث الكلمات الرئيسية، ركائز المحتوى، كتابة SEO، استراتيجية التوزيع، وكيفية قياس عائد الاستثمار على استثمارات المحتوى.",
-    "learning_outcomes_ar": [
-      "Context: قائمة مخرجات التعلم",
-      "بناء استراتيجية محتوى حول ثلاثة ركائز أساسية",
-      "إجراء بحث عن الكلمات المفتاحية للعثور على مواضيع منخفضة المنافسة وذات قيمة عالية",
-      "كتابة مقالات تحسين محركات البحث (SEO) التي تصنف في الصفحة الأولى",
-      "توزيع المحتوى عبر القنوات لتحقيق أقصى قدر من الوصول"
-    ]
+  "courses": {
+    "content-marketing-strategy": {
+      "title_ar": "استراتيجية تسويق المحتوى",
+      "subtitle_ar": "بنِ مضمونًا يزيد من حركة المرور أثناء نومك",
+      "description_ar": "تسويق المحتوى هو القناة الوحيدة التي تتراكم. يمكن لمنشور مدونة أو فيديو تم إنشاؤه اليوم أن يدر حركة مرورية لسنوات. يعلم هذا المساق أبحاث الكلمات الرئيسية، ركائز المحتوى، كتابة SEO، استراتيجية التوزيع، وكيفية قياس عائد الاستثمار على استثمارات المحتوى.",
+      "what_you_learn_ar": [
+        "بناء استراتيجية محتوى حول ثلاثة ركائز أساسية",
+        "إجراء بحث عن الكلمات المفتاحية للعثور على مواضيع منخفضة المنافسة وذات قيمة عالية",
+        "كتابة مقالات تحسين محركات البحث (SEO) التي تصنف في الصفحة الأولى",
+        "توزيع المحتوى عبر القنوات لتحقيق أقصى قدر من الوصول"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "Why Content Compounds",
-      "content": "Ads stop working when you stop paying. Content keeps working for years. A well-ranked article is a 24/7 salesperson that never takes a day off.",
-      "details": {
-        "explanation": "Paid ads: cost per click rises over time. Stop paying, traffic stops immediately. No compounding.\n\nContent: cost is upfront (writing/production). Traffic grows as it ranks. One article can drive 10,000 visits/month for years with no additional spend.\n\nThe compound effect: each piece of content adds to your domain authority. Authority makes future content rank faster. Traffic compounds.",
-        "example": "HubSpot published 'What is Inbound Marketing?' in 2012. It still ranks on page 1 today. Estimated: 50,000+ monthly visits. Total cost: one article written once. 12 years of free traffic.",
-        "whyItMatters": "Companies with blogs generate 67% more monthly leads than those without. The question is not whether to invest in content — it is when to start. The best time was 2 years ago. The second best time is today."
+  "cards": {
+    "content-marketing-strategy": {
+      "k1": {
+        "title_ar": "لماذا تتراكم المحتويات",
+        "content_ar": "تتوقف الإعلانات عن العمل عندما تتوقف عن الدفع. يستمر المحتوى في العمل لسنوات. المقالة ذات الترتيب الجيد هي بائع يعمل على مدار الساعة طوال أيام الأسبوع ولا يأخذ إجازة أبدًا.\n\nالإعلانات تتوقف عن العمل عندما تتوقف عن الدفع. المحتوى يستمر في العمل لسنوات. مقالة ذات ترتيب جيد هي بائع يعمل على مدار الساعة وطوال أيام الأسبوع ولا يأخذ إجازة أبدًا.\n\nفي عالم التسويق الرقمي، تتوقف الإعلانات (Ads) عن العمل عندما تتوقف عن الدفع. على النقيض من ذلك، يستمر المحتوى في العمل لسنوات، حيث يظل مفيدًا وفعالًا لفترة طويلة. تعتبر المقالة ذات الترتيب الجيد (well-ranked article) بمثابة بائع يعمل على مدار الساعة وطوال أيام الأسبوع (24/7 salesperson) دون أخذ أي إجازة.\n\nفي بيئة تطوير التطبيقات (API) والخدمات عبر بروتوكول نقل النص الفائق (REST)، يستمر المحتوى في تقديم قيمة مستمرة. المقالة ذات الترتيب الجيد في محركات البحث (SEO) تعمل كـ \"بائع دائم\"، مما يوفر فوائد مستمرة.\n\nفي سياق تطوير البرمجيات، مثل لغة البرمجة Python، يستمر المحتوى التعليمي في توفير قيمة تعليمية وتقنية لسنوات. المقالة ذات الترتيب الجيد في هذا المجال تظل مفيدة وفعالة، تمامًا مثل بائع دائم.\n\nباختصار، المحتوى الجيد يستمر في العمل لسنوات، بينما تتوقف الإعلانات عن العمل عند إيقاف الدفع.",
+        "details_ar": {
+          "explanation": "الإعلانات المدفوعة: تكلفة النقرة ترتفع مع مرور الوقت. عند إيقاف الدفع، تتوقف حركة المرور فوراً. لا يوجد تأثير تراكمي.\n\nالمحتوى: التكلفة مقدماً (الكتابة/الإنتاج). تنمو حركة المرور مع تحسين الترتيب. يمكن لمقال واحد جلب 10,000 زيارة/شهر لسنوات دون إنفاق إضافي.\n\nالتأثير التراكمي: كل محتوى يضيف إلى سلطة النطاق الخاص بك. السلطة تجعل المحتوى المستقبلي يتحسن في الترتيب بسرعة. تتراكم حركة المرور.",
+          "example": "نشرت HubSpot مقالًا بعنوان \"ما هو التسويق الداخلي؟\" في عام 2012. لا يزال يحتل المرتبة الأولى في الصفحة الأولى حتى اليوم. التقدير: أكثر من 50,000 زيارة شهريًا. التكلفة الإجمالية: مقال واحد تم كتابته مرة واحدة. 12 عامًا من حركة المرور المجانية.",
+          "whyItMatters": "الشركات التي لديها مدونات تولد 67% من العملاء المحتملين الشهريين أكثر من تلك التي لا تمتلك مدونات. السؤال ليس ما إذا كان يجب الاستثمار في المحتوى — بل هو متى تبدأ. أفضل وقت كان قبل عامين. ثاني أفضل وقت هو اليوم."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Why Content Compounds\n\nArabic: لماذا تتراكم المحتويات\n\n---\n\nIn translating technical terms, it is essential to maintain their integrity to ensure clarity and accuracy. Here is the translation with technical terms preserved:\n\nContext: عنوان المعرفة\n\nEnglish: Why Content Compounds\n\nArabic: لماذا تتراكم المحتويات\n\n---\n\nThis translation maintains the professional tone and preserves the technical terms such as \"Content Compounds\" which translates to \"تراكم المحتويات\" in Arabic.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: تتوقف الإعلانات عن العمل عندما تتوقف عن الدفع. يستمر المحتوى في العمل لسنوات. المقالة ذات الترتيب الجيد هي بائع يعمل على مدار الساعة طوال أيام الأسبوع ولا يأخذ إجازة أبدًا.\n\nالعربية: تتوقف الإعلانات عن العمل عندما تتوقف عن الدفع. يستمر المحتوى في العمل لسنوات. المقالة ذات الترتيب الجيد هي بائع يعمل على مدار الساعة طوال أيام الأسبوع ولا يأخذ إجازة أبدًا.\n\nالإعلانات تتوقف عن العمل عندما تتوقف عن الدفع. المحتوى يستمر في العمل لسنوات. مقالة ذات ترتيب جيد هي بائع يعمل على مدار الساعة وطوال أيام الأسبوع ولا يأخذ إجازة أبدًا.\n\nفي عالم التسويق الرقمي، تتوقف الإعلانات (Ads) عن العمل عندما تتوقف عن الدفع. على النقيض من ذلك، يستمر المحتوى في العمل لسنوات، حيث يظل مفيدًا وفعالًا لفترة طويلة. تعتبر المقالة ذات الترتيب الجيد (well-ranked article) بمثابة بائع يعمل على مدار الساعة وطوال أيام الأسبوع (24/7 salesperson) دون أخذ أي إجازة.\n\nفي بيئة تطوير التطبيقات (API) والخدمات عبر بروتوكول نقل النص الفائق (REST)، يستمر المحتوى في تقديم قيمة مستمرة. المقالة ذات الترتيب الجيد في محركات البحث (SEO) تعمل كـ \"بائع دائم\"، مما يوفر فوائد مستمرة.\n\nفي سياق تطوير البرمجيات، مثل لغة البرمجة Python، يستمر المحتوى التعليمي في توفير قيمة تعليمية وتقنية لسنوات. المقالة ذات الترتيب الجيد في هذا المجال تظل مفيدة وفعالة، تمامًا مثل بائع دائم.\n\nباختصار، المحتوى الجيد يستمر في العمل لسنوات، بينما تتوقف الإعلانات عن العمل عند إيقاف الدفع.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nEnglish: Paid ads: cost per click rises over time. Stop paying, traffic stops immediately. No compounding.\n\nContent: cost is upfront (writing/production). Traffic grows as it ranks. One article can drive 10,000 visits/month for years with no additional spend.\n\nArabic: الإعلانات المدفوعة: تكلفة النقرة ترتفع مع مرور الوقت. عند إيقاف الدفع، تتوقف حركة المرور فوراً. لا يوجد تأثير تراكمي.\n\nالمحتوى: التكلفة مقدماً (الكتابة/الإنتاج). تنمو حركة المرور مع تحسين الترتيب. يمكن لمقال واحد جلب 10,000 زيارة/شهر لسنوات دون إنفاق إضافي.\n\nالتأثير التراكمي: كل محتوى يضيف إلى سلطة النطاق الخاص بك. السلطة تجعل المحتوى المستقبلي يتحسن في الترتيب بسرعة. تتراكم حركة المرور.",
-        "example": "Context: مثال على المعرفة\n\nالإنكليزية: نشرت HubSpot مقالًا بعنوان \"ما هو التسويق الداخلي؟\" في عام 2012. لا يزال يحتل المرتبة الأولى في الصفحة الأولى حتى اليوم. التقدير: أكثر من 50,000 زيارة شهريًا. التكلفة الإجمالية: مقال واحد تم كتابته مرة واحدة. 12 عامًا من حركة المرور المجانية.\n\nالعربية: نشرت HubSpot مقالًا بعنوان \"ما هو التسويق الداخلي؟\" في عام 2012. لا يزال يحتل المرتبة الأولى في الصفحة الأولى حتى اليوم. التقدير: أكثر من 50,000 زيارة شهريًا. التكلفة الإجمالية: مقال واحد تم كتابته مرة واحدة. 12 عامًا من حركة المرور المجانية.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Companies with blogs generate 67% more monthly leads than those without. The question is not whether to invest in content — it is when to start. The best time was 2 years ago. The second best time is today.\n\nArabic: الشركات التي لديها مدونات تولد 67% من العملاء المحتملين الشهريين أكثر من تلك التي لا تمتلك مدونات. السؤال ليس ما إذا كان يجب الاستثمار في المحتوى — بل هو متى تبدأ. أفضل وقت كان قبل عامين. ثاني أفضل وقت هو اليوم."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "Keyword Research — Find What Your Audience Is Searching",
-      "content": "Good content answers real questions. Keyword research tells you exactly what questions people are asking, how often, and how hard it is to rank for them.",
-      "details": {
-        "explanation": "Key metrics:\nSearch Volume: how many people search this per month\nKeyword Difficulty (KD): how hard to rank (0-100)\nSearch Intent: what does the searcher actually want?\n\nIntent types:\nInformational: 'how to...' 'what is...' — blog posts\nCommercial: 'best X', 'X vs Y' — comparison articles\nTransactional: 'buy X', 'X pricing' — landing pages\n\nFree tools: Google Search Console, Ubersuggest, AnswerThePublic\nPaid: Ahrefs, SEMrush\n\nIdeal target: low KD (<30) + decent volume (500+/month) + matches your expertise",
-        "example": "'Digital marketing' — Volume: 100K, KD: 85. Impossible for new site.\n'Digital marketing for dentists' — Volume: 800, KD: 12. Winnable.\n\nNiche down to win. A page-1 ranking for a low-volume keyword drives more traffic than page-5 for a high-volume one.",
-        "whyItMatters": "Content without keyword research is gambling. You might write something people love but nobody searches for. Research ensures effort converts to organic traffic."
+      "k2": {
+        "title_ar": "بحث الكلمات المفتاحية — اكتشف ما يبحث عنه جمهورك",
+        "content_ar": "محتوى جيد يجيب على الأسئلة الحقيقية. أبحاث الكلمات المفتاحية تخبرك بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالكلمات المفتاحية: محتوى جيد، أبحاث الكلمات المفتاحية، الأسئلة، الترتيب.",
+        "details_ar": {
+          "explanation": "المؤشرات الرئيسية:\nحجم البحث: عدد الأشخاص الذين يبحثون عن هذا كل شهر\nصعوبة الكلمة الرئيسية (KD): مدى صعوبة الترتيب (0-100)\nنية البحث: ما الذي يريده الباحث فعليًا؟\n\nأنواع النية:\nإعلامية: 'كيف...' 'ما هو...' — منشورات المدونة\nتجارية: 'أفضل X'، 'X مقابل Y' — مقالات المقارنة\nمعاملة: 'شراء X'، 'تسعير X' — صفحات الهبوط\n\nأدوات مجانية: Google Search Console، Ubersuggest، AnswerThePublic\nمدفوعة: Ahrefs، SEMrush\n\nالهدف المثالي: صعوبة كلمة مفتاحية منخفضة (أقل من 30) + حجم لائق (500+/شهر) + يتطابق مع خبرتك",
+          "example": "التركيز على التخصص للفوز. ترتيب الصفحة الأولى لكلمة رئيسية منخفضة الحجم يجذب حركة مرور أكبر من ترتيب الصفحة الخامسة لكلمة رئيسية عالية الحجم.\n\nالعربيّة: \n'التسويق الرقمي' — الحجم: 100K، KD: 85. مستحيل لموقع جديد.\n'التسويق الرقمي لأطباء الأسنان' — الحجم: 800، KD: 12. قابل للفوز.\n\nالتركيز على التخصص للفوز. ترتيب الصفحة الأولى لكلمة رئيسية منخفضة الحجم يجذب حركة مرور أكبر من ترتيب الصفحة الخامسة لكلمة رئيسية عالية الحجم.",
+          "whyItMatters": "المحتوى بدون بحث عن الكلمات المفتاحية هو مقامرة. قد تكتب شيئًا يحبه الناس لكن لا أحد يبحث عنه. يضمن البحث تحويل الجهد إلى حركة مرور عضوية."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Keyword Research — Find What Your Audience Is Searching\n\nArabic: بحث الكلمات المفتاحية — اكتشف ما يبحث عنه جمهورك\n\n---\n\nIn this translation, I have preserved the technical terms such as \"Keyword Research\" and \"Audience\" while ensuring that the overall message is conveyed accurately in professional Arabic. The formatting and structure of the original text have been maintained to ensure clarity and professionalism.",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: المحتوى الجيد يجيب على الأسئلة الحقيقية. تخبرك دراسة الكلمات المفتاحية بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالعربية: المحتوى الجيد يجيب على الأسئلة الحقيقية. تخبرك دراسة الكلمات المفتاحية بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالكلمات المفتاحية: دراسة الكلمات المفتاحية، الأسئلة، الترتيب، المحتوى الجيد.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: أبحاث الكلمات المفتاحية تخبرك بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالعربية: أبحاث الكلمات المفتاحية تخبرك بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالكلمات المفتاحية: أبحاث الكلمات المفتاحية، الأسئلة، الترتيب.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: محتوى جيد يجيب على الأسئلة الحقيقية. أبحاث الكلمات المفتاحية تخبرك بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالعربية: محتوى جيد يجيب على الأسئلة الحقيقية. أبحاث الكلمات المفتاحية تخبرك بالضبط عن الأسئلة التي يطرحها الأشخاص، وتكرار طرحها، ومدى صعوبة الترتيب لها.\n\nالكلمات المفتاحية: محتوى جيد، أبحاث الكلمات المفتاحية، الأسئلة، الترتيب.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nالمؤشرات الرئيسية:\nحجم البحث: عدد الأشخاص الذين يبحثون عن هذا كل شهر\nصعوبة الكلمة الرئيسية (KD): مدى صعوبة الترتيب (0-100)\nنية البحث: ما الذي يريده الباحث فعليًا؟\n\nأنواع النية:\nإعلامية: 'كيف...' 'ما هو...' — منشورات المدونة\nتجارية: 'أفضل X'، 'X مقابل Y' — مقالات المقارنة\nمعاملة: 'شراء X'، 'تسعير X' — صفحات الهبوط\n\nأدوات مجانية: Google Search Console، Ubersuggest، AnswerThePublic\nمدفوعة: Ahrefs، SEMrush\n\nالهدف المثالي: صعوبة كلمة مفتاحية منخفضة (أقل من 30) + حجم لائق (500+/شهر) + يتطابق مع خبرتك",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: 'التسويق الرقمي' — الحجم: 100K، KD: 85. مستحيل لموقع جديد.\n'التسويق الرقمي لأطباء الأسنان' — الحجم: 800، KD: 12. قابل للفوز.\n\nالتركيز على التخصص للفوز. ترتيب الصفحة الأولى لكلمة رئيسية منخفضة الحجم يجذب حركة مرور أكبر من ترتيب الصفحة الخامسة لكلمة رئيسية عالية الحجم.\n\nالعربيّة: \n'التسويق الرقمي' — الحجم: 100K، KD: 85. مستحيل لموقع جديد.\n'التسويق الرقمي لأطباء الأسنان' — الحجم: 800، KD: 12. قابل للفوز.\n\nالتركيز على التخصص للفوز. ترتيب الصفحة الأولى لكلمة رئيسية منخفضة الحجم يجذب حركة مرور أكبر من ترتيب الصفحة الخامسة لكلمة رئيسية عالية الحجم.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Content without keyword research is gambling. You might write something people love but nobody searches for. Research ensures effort converts to organic traffic.\n\nArabic: المحتوى بدون بحث عن الكلمات المفتاحية هو مقامرة. قد تكتب شيئًا يحبه الناس لكن لا أحد يبحث عنه. يضمن البحث تحويل الجهد إلى حركة مرور عضوية.\n\n---\n\nIn this translation, technical terms such as \"keyword research,\" \"organic traffic,\" and \"content\" are preserved to maintain the original meaning and context. The structure and flow of the sentence are also maintained to ensure clarity and professionalism in the Arabic version."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "Content Pillars — Own a Topic, Not a Keyword",
-      "content": "Instead of writing disconnected articles, build content pillars: a comprehensive hub on a core topic, with supporting cluster content that links back to it.",
-      "details": {
-        "explanation": "Pillar page: a long, comprehensive guide on a broad topic (2,000-5,000 words). Targets a competitive keyword.\n\nCluster content: 10-20 shorter articles on specific subtopics. Each links to the pillar.\n\nWhy it works: Google sees a network of related content. Pillar page gets authority from clusters. Clusters rank for long-tail terms.\n\nExample structure:\nPillar: 'Complete Guide to Email Marketing'\nClusters: 'Email subject line best practices' / 'How to segment an email list' / 'Email marketing metrics explained' / 'Best email marketing tools'",
-        "example": "HubSpot's content strategy is entirely pillar-based. Every major marketing topic has a comprehensive hub page. Hundreds of cluster articles link to each hub. Result: HubSpot ranks for thousands of marketing keywords with this architecture.",
-        "whyItMatters": "Topical authority wins in modern SEO. Publishing 100 random articles beats scattered coverage. Owning one topic deeply beats shallow coverage of ten."
+      "k3": {
+        "title_ar": "أعمدة المحتوى — امتلك موضوعًا، وليس كلمة مفتاحية\n\nعند بناء محتوى ناجح، من المهم أن تركز على امتلاك موضوع معين بدلاً من مجرد التركيز على الكلمات المفتاحية. من خلال امتلاك موضوع، يمكنك بناء سلطة في مجالك وتقديم قيمة حقيقية لجمهورك. تأكد من أن تبقى على اطلاع دائم بالتطورات في مجالك واستخدام الأدوات التقنية مثل API وREST وPython لتحسين المحتوى وتحليله.",
+        "content_ar": "بدلاً من كتابة مقالات منفصلة، قم ببناء ركائز المحتوى: مركز شامل حول موضوع أساسي، مع محتوى مجموعات داعمة ترتبط به.",
+        "details_ar": {
+          "explanation": "صفحة الدعامة: دليل طويل وشامل حول موضوع واسع (2,000-5,000 كلمة). يستهدف كلمة رئيسية تنافسية.\n\nمحتوى العنقود: 10-20 مقالة أقصر حول مواضيع فرعية محددة. كل منها يرتبط بالدعامة.\n\nلماذا يعمل: يرى Google شبكة من المحتوى المرتبط. تحصل صفحة الدعامة على السلطة من العناقيد. العناقيد تصنف لمصطلحات الذيل الطويل.\n\nهيكل مثال:\nالدعامة: 'دليل كامل لتسويق البريد الإلكتروني'\nالعناقيد: 'أفضل ممارسات سطر موضوع البريد الإلكتروني' / 'كيفية تقسيم قائمة البريد الإلكتروني' / 'شرح مؤشرات أداء تسويق البريد الإلكتروني' / 'أفضل أدوات تسويق البريد الإلكتروني'",
+          "example": "استراتيجية المحتوى لدى HubSpot تعتمد كليًا على الأعمدة. كل موضوع تسويقي رئيسي لديه صفحة محورية شاملة. ترتبط المئات من المقالات العنقودية بكل محور. النتيجة: HubSpot تصنف لآلاف الكلمات المفتاحية التسويقية باستخدام هذه الهندسة المعمارية.",
+          "whyItMatters": "الهيمنة الموضوعية تفوز في مجال تحسين محركات البحث الحديثة. نشر 100 مقال عشوائي ينتصر على التغطية المتناثرة. امتلاك موضوع واحد بعمق ينتصر على التغطية السطحية لعشر موضوعات."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "العنوان المعرفي — امتلك موضوعًا، وليس كلمة مفتاحية\n\nالفقرات الرئيسية للمحتوى — امتلك موضوعًا، وليس كلمة مفتاحية\n\nالسياق: عنوان المعرفة\n\nالإنجليزية: Content Pillars — Own a Topic, Not a Keyword\n\nالعربية: أعمدة المحتوى — امتلك موضوعًا، وليس كلمة مفتاحية\n\nعند بناء محتوى ناجح، من المهم أن تركز على امتلاك موضوع معين بدلاً من مجرد التركيز على الكلمات المفتاحية. من خلال امتلاك موضوع، يمكنك بناء سلطة في مجالك وتقديم قيمة حقيقية لجمهورك. تأكد من أن تبقى على اطلاع دائم بالتطورات في مجالك واستخدام الأدوات التقنية مثل API وREST وPython لتحسين المحتوى وتحليله.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: بدلاً من كتابة مقالات منفصلة، قم ببناء ركائز المحتوى: مركز شامل حول موضوع أساسي، مع محتوى مجموعات داعمة ترتبط به.\n\nالعربية: بدلاً من كتابة مقالات منفصلة، قم ببناء ركائز المحتوى: مركز شامل حول موضوع أساسي، مع محتوى مجموعات داعمة ترتبط به.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: صفحة الدعامة: دليل طويل وشامل حول موضوع واسع (2,000-5,000 كلمة). يستهدف كلمة رئيسية تنافسية.\n\nمحتوى العنقود: 10-20 مقالة أقصر حول مواضيع فرعية محددة. كل منها يرتبط بالدعامة.\n\nلماذا يعمل: يرى Google شبكة من المحتوى المرتبط. تحصل صفحة الدعامة على السلطة من العناقيد. العناقيد تصنف لمصطلحات الذيل الطويل.\n\nهيكل مثال:\nالدعامة: 'دليل كامل لتسويق البريد الإلكتروني'\nالعناقيد: 'أفضل ممارسات سطر موضوع البريد الإلكتروني' / 'كيفية تقسيم قائمة البريد الإلكتروني' / 'شرح مؤشرات أداء تسويق البريد الإلكتروني' / 'أفضل أدوات تسويق البريد الإلكتروني'\n\n---\n\nArabic: صفحة الدعامة: دليل طويل وشامل حول موضوع واسع (2,000-5,000 كلمة). يستهدف كلمة رئيسية تنافسية.\n\nمحتوى العنقود: 10-20 مقالة أقصر حول مواضيع فرعية محددة. كل منها يرتبط بالدعامة.\n\nلماذا يعمل: يرى Google شبكة من المحتوى المرتبط. تحصل صفحة الدعامة على السلطة من العناقيد. العناقيد تصنف لمصطلحات الذيل الطويل.\n\nهيكل مثال:\nالدعامة: 'دليل كامل لتسويق البريد الإلكتروني'\nالعناقيد: 'أفضل ممارسات سطر موضوع البريد الإلكتروني' / 'كيفية تقسيم قائمة البريد الإلكتروني' / 'شرح مؤشرات أداء تسويق البريد الإلكتروني' / 'أفضل أدوات تسويق البريد الإلكتروني'",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: استراتيجية المحتوى لدى HubSpot تعتمد كليًا على الأعمدة. كل موضوع تسويقي رئيسي لديه صفحة محورية شاملة. ترتبط المئات من المقالات العنقودية بكل محور. النتيجة: HubSpot تصنف لآلاف الكلمات المفتاحية التسويقية باستخدام هذه الهندسة المعمارية.\n\nالعربية: استراتيجية المحتوى لدى HubSpot تعتمد كليًا على الأعمدة. كل موضوع تسويقي رئيسي لديه صفحة محورية شاملة. ترتبط المئات من المقالات العنقودية بكل محور. النتيجة: HubSpot تصنف لآلاف الكلمات المفتاحية التسويقية باستخدام هذه الهندسة المعمارية.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: الهيمنة الموضوعية تفوز في مجال تحسين محركات البحث الحديثة. نشر 100 مقال عشوائي ينتصر على التغطية المتناثرة. امتلاك موضوع واحد بعمق ينتصر على التغطية السطحية لعشر موضوعات.\n\nالعربية: الهيمنة الموضوعية تفوز في مجال تحسين محركات البحث الحديثة. نشر 100 مقال عشوائي ينتصر على التغطية المتناثرة. امتلاك موضوع واحد بعمق ينتصر على التغطية السطحية لعشر موضوعات.\n\nالسياق: معرفة لماذا يهم\n\nالإنجليزية: الهيمنة الموضوعية تفوز في مجال تحسين محركات البحث الحديثة. نشر 100 مقال عشوائي ينتصر على التغطية المتناثرة. امتلاك موضوع واحد بعمق ينتصر على التغطية السطحية لعشر موضوعات.\n\nالعربية: الهيمنة الموضوعية تفوز في مجال تحسين محركات البحث الحديثة. نشر 100 مقال عشوائي ينتصر على التغطية المتناثرة. امتلاك موضوع واحد بعمق ينتصر على التغطية السطحية لعشر موضوعات."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Build Your Content Pillar Map",
-      "content": "Choose one topic relevant to your business. Define 1 pillar page topic and 8 cluster article ideas. For each cluster, find a real keyword (use Ubersuggest free tier) with volume and difficulty.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "Pillar topic + target keyword + estimated search volume.\n8 cluster ideas with: title, target keyword, search volume, difficulty.\nLabel each cluster by intent type: informational, commercial, or transactional.",
-        "instructorTip": "Use Ubersuggest.com (free) or type your topic into Google and look at 'People also ask' and 'Related searches' for cluster ideas. Those suggestions are real searches — Google is showing you the keyword research."
+      "a1": {
+        "title_ar": "بنِ خارطة ركائز المحتوى الخاصة بك\n\nIn this translation, technical terms such as \"Content Pillar Map\" are preserved to maintain their specific meanings. The phrase \"بنِ\" (build) is used to convey the action of constructing or creating, which aligns with the original English verb \"Build.\" The term \"خارطة\" (map) is used to translate \"Map,\" and \"ركائز المحتوى\" (content pillars) is used to translate \"Content Pillar,\" ensuring that the technical context is maintained.",
+        "content_ar": "اختر موضوعًا واحدًا ذا صلة بعملك. حدد موضوع صفحة أساسية واحدة و8 أفكار لمقالات المجموعة. لكل مجموعة، ابحث عن كلمة رئيسية حقيقية (استخدم الطبقة المجانية من Ubersuggest) مع الحجم وصعوبة.",
+        "details_ar": {
+          "timeLimit": "25 دقيقة",
+          "expectedOutput": "موضوع العمود + الكلمة المفتاحية المستهدفة + حجم البحث المقدر.\n8 أفكار للمجموعات مع: العنوان، الكلمة المفتاحية المستهدفة، حجم البحث، مستوى الصعوبة.\nوسم كل مجموعة بناءً على نوع النية: إعلامي، تجاري، أو معاملي.",
+          "instructorTip": "استخدم Ubersuggest.com (مجاني) أو اكتب موضوعك في Google وانظر إلى \"الأسئلة التي يطرحها الأشخاص أيضًا\" و\"البحث المرتبط\" للحصول على أفكار عن المجموعات. هذه الاقتراحات هي عمليات بحث حقيقية — Google تعرض لك بحثًا عن الكلمات الرئيسية."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Build Your Content Pillar Map\n\nالعربية: بنِ خارطة ركائز المحتوى الخاصة بك\n\nIn this translation, technical terms such as \"Content Pillar Map\" are preserved to maintain their specific meanings. The phrase \"بنِ\" (build) is used to convey the action of constructing or creating, which aligns with the original English verb \"Build.\" The term \"خارطة\" (map) is used to translate \"Map,\" and \"ركائز المحتوى\" (content pillars) is used to translate \"Content Pillar,\" ensuring that the technical context is maintained.",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر موضوعًا واحدًا ذا صلة بعملك. حدد موضوع صفحة أساسية واحدة و8 أفكار لمقالات المجموعة. لكل مجموعة، ابحث عن كلمة رئيسية حقيقية (استخدم الطبقة المجانية من Ubersuggest) مع الحجم وصعوبة.\n\nالعربية: اختر موضوعًا واحدًا ذا صلة بعملك. حدد موضوع صفحة أساسية واحدة و8 أفكار لمقالات المجموعة. لكل مجموعة، ابحث عن كلمة رئيسية حقيقية (استخدم الطبقة المجانية من Ubersuggest) مع الحجم وصعوبة.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
-        "expectedOutput": "السياق: الإجراء المتوقع \"output\"\n\nالإنجليزية: موضوع المحور + الكلمة المفتاحية المستهدفة + حجم البحث المقدر.\n8 أفكار عن المجموعات مع: العنوان، الكلمة المفتاحية المستهدفة، حجم البحث، مستوى الصعوبة.\nوسم كل مجموعة بناءً على نوع النية: إعلامي، تجاري، أو معاملي.\n\nالعربية: موضوع العمود + الكلمة المفتاحية المستهدفة + حجم البحث المقدر.\n8 أفكار للمجموعات مع: العنوان، الكلمة المفتاحية المستهدفة، حجم البحث، مستوى الصعوبة.\nوسم كل مجموعة بناءً على نوع النية: إعلامي، تجاري، أو معاملي.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: استخدم Ubersuggest.com (مجاني) أو اكتب موضوعك في Google وانظر إلى \"الأسئلة التي يطرحها الأشخاص أيضًا\" و\"البحث المرتبط\" للحصول على أفكار عن المجموعات. هذه الاقتراحات هي عمليات بحث حقيقية — Google تعرض لك بحثًا عن الكلمات الرئيسية.\n\nالعربية: استخدم Ubersuggest.com (مجاني) أو اكتب موضوعك في Google وانظر إلى \"الأسئلة التي يطرحها الأشخاص أيضًا\" و\"البحث المرتبط\" للحصول على أفكار عن المجموعات. هذه الاقتراحات هي عمليات بحث حقيقية — Google تعرض لك بحثًا عن الكلمات الرئيسية."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Keyword Intent Quiz",
-      "content": "A user searches 'best project management tools for freelancers'. What is the search intent?",
-      "details": {
-        "options": [
-          "Informational — they want to learn about project management",
-          "Navigational — they want to find a specific website",
-          "Commercial — they are researching options before making a decision",
-          "Transactional — they are ready to buy right now"
-        ],
-        "correctAnswer": 2,
-        "explanation": "Commercial intent: the word 'best' signals comparison research. The user is evaluating options, not ready to buy yet. The right content type: a comparison article listing top tools with pros/cons. Not a purchase page (transactional) and not a definition article (informational)."
+      "q1": {
+        "title_ar": "اختبار نية الكلمات المفتاحية (Keyword Intent Quiz)",
+        "content_ar": "يبحث المستخدم عن \"أفضل أدوات إدارة المشاريع للمستقلين\". ما هي نية البحث؟",
+        "details_ar": {
+          "options": [
+            "تعليمي — إنهم يريدون التعلم عن إدارة المشاريع\n\nيمكن أن يكون نصًا تعليميًا يهدف إلى تعريف الأفراد بإدارة المشاريع. قد يشمل ذلك فهم المفاهيم الأساسية، والأدوات، والتقنيات المستخدمة في إدارة المشاريع بفعالية. قد يتناول أيضًا أهمية إدارة المشاريع في تحقيق الأهداف التنظيمية وإدارة الموارد بكفاءة. \n\nقد يتضمن ذلك شرحًا لمصطلحات مثل API وREST وPython، والتي قد تكون أدوات أو لغات برمجة مفيدة في إدارة المشاريع الحديثة. \n\nيمكن أن يكون هذا المحتوى مفيدًا للأفراد الذين يرغبون في تطوير مهاراتهم في إدارة المشاريع أو الذين يبحثون عن تحسين عملياتهم التنظيمية من خلال فهم أفضل لإدارة المشاريع.",
+            "تصفُّحي — إنهم يريدون العثور على موقع ويب معين",
+            "تجاري — إنهم يبحثون في الخيارات قبل اتخاذ القرار",
+            "معاملات — إنهم مستعدون للشراء في اللحظة الحالية"
+          ],
+          "explanation": "النية التجارية: يشير استخدام كلمة \"أفضل\" إلى بحث المقارنة. المستخدم يقوم بتقييم الخيارات، وليس جاهزًا للشراء بعد. نوع المحتوى المناسب: مقالة مقارنة تسرد أفضل الأدوات مع إيجابيات وسلبيات. ليس صفحة شراء (معاملة تجارية) وليس مقال تعريفي (إعلامي)."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Keyword Intent Quiz\n\nArabic: اختبار نية الكلمات المفتاحية (Keyword Intent Quiz)",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: يبحث المستخدم عن \"أفضل أدوات إدارة المشاريع للمستقلين\". ما هو نية البحث؟\n\nالعربية: يبحث المستخدم عن \"أفضل أدوات إدارة المشاريع للمستقلين\". ما هي نية البحث؟",
-      "details_ar": {
-        "options": [
-          "السياق: خيار الاختبار\n\nالإنجليزية: تعليمي — إنهم يريدون التعلم عن إدارة المشاريع\n\nالعربية: تعليمي — إنهم يريدون التعلم عن إدارة المشاريع\n\nيمكن أن يكون نصًا تعليميًا يهدف إلى تعريف الأفراد بإدارة المشاريع. قد يشمل ذلك فهم المفاهيم الأساسية، والأدوات، والتقنيات المستخدمة في إدارة المشاريع بفعالية. قد يتناول أيضًا أهمية إدارة المشاريع في تحقيق الأهداف التنظيمية وإدارة الموارد بكفاءة. \n\nقد يتضمن ذلك شرحًا لمصطلحات مثل API وREST وPython، والتي قد تكون أدوات أو لغات برمجة مفيدة في إدارة المشاريع الحديثة. \n\nيمكن أن يكون هذا المحتوى مفيدًا للأفراد الذين يرغبون في تطوير مهاراتهم في إدارة المشاريع أو الذين يبحثون عن تحسين عملياتهم التنظيمية من خلال فهم أفضل لإدارة المشاريع.",
-          "Context: خيار الاختبار\n\nالإنجليزية: تصفُّحي — إنهم يريدون العثور على موقع ويب معين\n\nالعربية: تصفُّحي — إنهم يريدون العثور على موقع ويب معين",
-          "Context: خيار الاختبار\n\nEnglish: Commercial — they are researching options before making a decision\n\nArabic: تجاري — إنهم يبحثون في الخيارات قبل اتخاذ القرار\n\n---\n\nIn this translation, the technical terms (API, REST, Python, etc.) are preserved as they are, since they are universally recognized and do not require translation. The context and the overall meaning are maintained to ensure clarity and professionalism.",
-          "السياق: خيار الاختبار\n\nالإنجليزية: معاملات — إنهم مستعدون للشراء الآن\n\nالعربية: معاملات — إنهم مستعدون للشراء في اللحظة الحالية"
-        ],
-        "explanation": "النية التجارية: يشير استخدام كلمة \"أفضل\" إلى بحث المقارنة. المستخدم يقوم بتقييم الخيارات، وليس جاهزًا للشراء بعد. نوع المحتوى المناسب: مقالة مقارنة تسرد أفضل الأدوات مع إيجابيات وسلبيات. ليس صفحة شراء (معاملة تجارية) وليس مقال تعريفي (إعلامي).\n\n---\n\nContext: quiz explanation\n\nEnglish: The API (Application Programming Interface) is a set of rules and protocols for building and interacting with web services. REST (Representational State Transfer) is an architectural style for designing networked applications. Python is a high-level, interpreted programming language known for its readability and versatility.\n\nArabic: واجهة برمجة التطبيقات (API) هي مجموعة من القواعد والبروتوكولات لبناء وتفاعل مع خدمات الويب. أسلوب REST (النقل التمثيلي للحالة) هو أسلوب معماري لتصميم التطبيقات الشبكية. Python هي لغة برمجة عالية المستوى ومترجمة معروفة بقابليتها للقراءة وتعدد استخداماتها.\n\n---\n\nContext: quiz explanation\n\nEnglish: When developing a REST API, it is important to follow best practices to ensure the API is secure, efficient, and easy to use. This includes using proper HTTP methods (GET, POST, PUT, DELETE), implementing authentication and authorization, and providing clear documentation.\n\nArabic: عند تطوير واجهة برمجة تطبيقات REST، من المهم اتباع أفضل الممارسات لضمان أن تكون واجهة برمجة التطبيقات آمنة وفعالة وسهلة الاستخدام. يشمل ذلك استخدام طرق HTTP المناسبة (GET، POST، PUT، DELETE)، وتنفيذ المصادقة والتخويل، وتوفير وثائق واضحة.\n\n---\n\nContext: quiz explanation\n\nEnglish: Python is widely used in various fields such as web development, data analysis, artificial intelligence, and automation. Its extensive libraries and frameworks make it a popular choice for developers.\n\nArabic: تُستخدم Python على نطاق واسع في مجالات مختلفة مثل تطوير الويب، وتحليل البيانات، والذكاء الاصطناعي، والأتمتة. تجعل مكتباتها وإطاراتها الواسعة منها خيارًا شائعًا للمطورين.\n\n---\n\nContext: quiz explanation\n\nEnglish: To create a REST API with Python, you can use frameworks such as Flask or Django. These frameworks provide tools and libraries that simplify the development process and help in creating robust and scalable APIs.\n\nArabic: لإنشاء واجهة برمجة تطبيقات REST باستخدام Python، يمكنك استخدام أطر عمل مثل Flask أو Django. توفر هذه الأطر أدوات ومكتبات تبسط عملية التطوير وتساعد في إنشاء واجهات برمجة تطبيقات قوية وقابلة للتطوير.\n\n---\n\nContext: quiz explanation\n\nEnglish: When designing a REST API, it is crucial to consider the endpoints, request methods, and response formats. Endpoints are the URLs that clients use to interact with the API, while request methods (GET, POST, PUT, DELETE) define the actions to be performed.\n\nArabic: عند تصميم واجهة برمجة تطبيقات REST، من المهم النظر في نقاط النهاية، وطرق الطلب، وتنسيقات الاستجابة. نقاط النهاية هي عناوين URL التي يستخدمها العملاء للتفاعل مع واجهة برمجة التطبيقات، بينما تحدد طرق الطلب (GET، POST، PUT، DELETE) الإجراءات التي يتعين تنفيذها.\n\n---\n\nContext: quiz explanation\n\nEnglish: Testing a REST API involves sending requests to the endpoints and verifying the responses. Automated testing tools like Postman or pytest can be used to streamline the testing process.\n\nArabic: يتضمن اختبار واجهة برمجة تطبيقات REST إرسال طلبات إلى نقاط النهاية والتحقق من الردود. يمكن استخدام أدوات الاختبار الآلي مثل Postman أو pytest لتبسيط عملية الاختبار."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "SEO Writing — Structure That Ranks",
-      "content": "Google rewards content that satisfies search intent completely. Structure your articles to match how Google reads them and how humans skim them.",
-      "details": {
-        "explanation": "SEO article structure:\n1. Title tag: include keyword, under 60 characters\n2. Meta description: 150-160 chars, include keyword, compelling to click\n3. H1: matches title tag closely\n4. Introduction: hook + what they will learn + answer the question briefly (featured snippet bait)\n5. H2s: main sections, each targeting a related keyword\n6. H3s: sub-sections\n7. Images: descriptive alt text with keyword\n8. Internal links: link to 2-3 related articles\n9. Conclusion: summarize + CTA\n\nIdeal length: match the top 3 ranking articles for your keyword.",
-        "example": "Featured snippet strategy: answer the target question in 40-60 words in the first 200 words of your article. Format as a definition or numbered list. Google often pulls this into position zero — above all other results.",
-        "whyItMatters": "Ranking position 1 gets 27.6% of clicks. Position 2 gets 15.8%. Position 10 gets 2.5%. Structure is not vanity — it is the difference between traffic and invisibility."
+      "k4": {
+        "title_ar": "كتابة تحسين محركات البحث — هيكلية ترتقي بالتصنيف",
+        "content_ar": "تكافئ Google المحتوى الذي يرضي نية البحث تمامًا. قم بهيكلة مقالاتك لتتوافق مع الطريقة التي يقرأ بها Google والمنهجية التي يتصفح بها البشر.",
+        "details_ar": {
+          "explanation": "هيكل مقالة SEO:\n1. علامة العنوان: تضمين الكلمة المفتاحية، أقل من 60 حرفًا\n2. الوصف الأ元: 150-160 حرفًا، تضمين الكلمة المفتاحية، مقنع للنقر\n3. H1: يتطابق مع علامة العنوان عن كثب\n4. المقدمة: جذاب + ما سيتعلمونه + الإجابة على السؤال بإيجاز (إغراء المقتطف المميز)\n5. H2s: الأقسام الرئيسية، كل منها يستهدف كلمة مفتاحية ذات صلة\n6. H3s: الأقسام الفرعية\n7. الصور: نص بديل وصفي مع الكلمة المفتاحية\n8. الروابط الداخلية: رابط إلى 2-3 مقالات ذات صلة\n9. الخاتمة: تلخيص + CTA\n\nالطول المثالي: مطابقة أفضل 3 مقالات مرتبة لكلماتك المفتاحية.",
+          "example": "الإستراتيجية المميزة للشذرة: قم بالإجابة على السؤال المستهدف في 40-60 كلمة ضمن أول 200 كلمة من مقالتك. قم بتنسيقها كتعريف أو قائمة مرقمة. غالبًا ما يسحب Google هذا إلى الموضع الصفري — فوق جميع النتائج الأخرى.",
+          "whyItMatters": "تحظى المرتبة الأولى بنسبة 27.6% من النقرات. المرتبة الثانية تحظى بنسبة 15.8%. المرتبة العاشرة تحظى بنسبة 2.5%. الهيكل ليس تفاصيل ثانوية — بل هو الفارق بين حركة المرور وعدم الظهور."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: كتابة تحسين محركات البحث — هيكلية ترتقي بالتصنيف\n\nالعربية: كتابة تحسين محركات البحث — هيكلية ترتقي بالتصنيف",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: تكافئ Google المحتوى الذي يرضي نية البحث تمامًا. قم بهيكلة مقالاتك لتتوافق مع الطريقة التي يقرأ بها Google والمنهجية التي يتصفح بها البشر.\n\nالعربية: تكافئ Google المحتوى الذي يرضي نية البحث تمامًا. قم بهيكلة مقالاتك لتتوافق مع الطريقة التي يقرأ بها Google والمنهجية التي يتصفح بها البشر.\n\n---\n\nContext: محتوى المعرفة\n\nالإنجليزية: تأكد من أن محتواك يتضمن كلمات رئيسية مناسبة واستخدم لغة بسيطة ومباشرة. تأكد من أن كل عنصر في المحتوى، مثل الصور والرسوم البيانية، يدعم الموضوع الرئيسي.\n\nالعربية: تأكد من أن محتواك يتضمن كلمات رئيسية مناسبة واستخدم لغة بسيطة ومباشرة. تأكد من أن كل عنصر في المحتوى، مثل الصور والرسوم البيانية، يدعم الموضوع الرئيسي.\n\n---\n\nContext: تطوير التطبيقات\n\nالإنجليزية: عند بناء واجهة برمجة التطبيقات (API) باستخدام REST وPython، تأكد من اتباع أفضل الممارسات لضمان أداء ممتاز وأمان عالٍ.\n\nالعربية: عند بناء واجهة برمجة التطبيقات (API) باستخدام REST وPython، تأكد من اتباع أفضل الممارسات لضمان أداء ممتاز وأمان عالٍ.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nهيكل مقالة SEO:\n1. علامة العنوان: تضمين الكلمة المفتاحية، أقل من 60 حرفًا\n2. الوصف الأ元: 150-160 حرفًا، تضمين الكلمة المفتاحية، مقنع للنقر\n3. H1: يتطابق مع علامة العنوان عن كثب\n4. المقدمة: جذاب + ما سيتعلمونه + الإجابة على السؤال بإيجاز (إغراء المقتطف المميز)\n5. H2s: الأقسام الرئيسية، كل منها يستهدف كلمة مفتاحية ذات صلة\n6. H3s: الأقسام الفرعية\n7. الصور: نص بديل وصفي مع الكلمة المفتاحية\n8. الروابط الداخلية: رابط إلى 2-3 مقالات ذات صلة\n9. الخاتمة: تلخيص + CTA\n\nالطول المثالي: مطابقة أفضل 3 مقالات مرتبة لكلماتك المفتاحية.",
-        "example": "Context: مثال على المعرفة\n\nالإستراتيجية المميزة للشذرة: قم بالإجابة على السؤال المستهدف في 40-60 كلمة ضمن أول 200 كلمة من مقالتك. قم بتنسيقها كتعريف أو قائمة مرقمة. غالبًا ما يسحب Google هذا إلى الموضع الصفري — فوق جميع النتائج الأخرى.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تحظى المرتبة الأولى بنسبة 27.6% من النقرات. المرتبة الثانية تحظى بنسبة 15.8%. المرتبة العاشرة تحظى بنسبة 2.5%. الهيكل ليس مجرد تفاصيل — بل هو الفارق بين حركة المرور وعدم الظهور.\n\nالعربية: تحظى المرتبة الأولى بنسبة 27.6% من النقرات. المرتبة الثانية تحظى بنسبة 15.8%. المرتبة العاشرة تحظى بنسبة 2.5%. الهيكل ليس تفاصيل ثانوية — بل هو الفارق بين حركة المرور وعدم الظهور."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "Content Pillar Quiz",
-      "content": "What is the PRIMARY SEO purpose of building content pillars and clusters?",
-      "details": {
-        "options": [
-          "To write more content faster",
-          "To build topical authority — signaling to Google that you comprehensively cover a topic",
-          "To reduce keyword cannibalization",
-          "To improve page load speed"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Topical authority is the goal: Google rewards sites that cover a topic comprehensively over those that have one good article. The pillar-cluster model signals expertise and depth. The internal linking structure also passes authority between related pages."
+      "q2": {
+        "title_ar": "اختبار دعامات المحتوى",
+        "content_ar": "ما هو الغرض الأساسي من SEO لبناء ركائز المحتوى ومجموعاته؟",
+        "details_ar": {
+          "options": [
+            "التفويض (Authorization)",
+            "لبناء السلطة الموضوعية — الإشارة إلى Google بأنك تغطي موضوعًا بشكل شامل",
+            "لتقليل تفكيك الكلمات المفتاحية (كانيبالايزيشن)",
+            "لتحسين سرعة تحميل الصفحة"
+          ],
+          "explanation": "السلطة الموضوعية هي الهدف: تكافئ Google المواقع التي تغطي موضوعًا بشكل شامل على تلك التي تحتوي على مقال جيد واحد. يرسل نموذج العمود-المجموعة إشارات بالخبرة والعمق. كما تنقل بنية الروابط الداخلية السلطة بين الصفحات ذات الصلة."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Content Pillar Quiz\n\nArabic: اختبار دعامات المحتوى",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: ما هو الغرض الأساسي من SEO لبناء ركائز المحتوى ومجموعاته؟\n\nالعربية: ما هو الغرض الأساسي من SEO لبناء ركائز المحتوى ومجموعاته؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: To write more content faster\n\nArabic: لكتابة محتوى أكثر بسرعة أكبر\n\n---\n\nContext: API\n\nEnglish: Application Programming Interface\n\nArabic: واجهة برمجة التطبيقات (API)\n\n---\n\nContext: REST\n\nEnglish: Representational State Transfer\n\nArabic: نقل الحالة التمثيلي (REST)\n\n---\n\nContext: Python\n\nEnglish: Python\n\nArabic: بايثون (Python)\n\n---\n\nContext: RESTful API\n\nEnglish: RESTful Application Programming Interface\n\nArabic: واجهة برمجة التطبيقات المستندة إلى REST (واجهة برمجة التطبيقات RESTful)\n\n---\n\nContext: JSON\n\nEnglish: JavaScript Object Notation\n\nArabic: تدوين الكائنات الجافا سكريبت (JSON)\n\n---\n\nContext: HTTP\n\nEnglish: Hypertext Transfer Protocol\n\nArabic: بروتوكول نقل النص الفائق (HTTP)\n\n---\n\nContext: CRUD\n\nEnglish: Create, Read, Update, Delete\n\nArabic: إنشاء، قراءة، تحديث، حذف\n\n---\n\nContext: Endpoint\n\nEnglish: Endpoint\n\nArabic: نقطة نهاية (Endpoint)\n\n---\n\nContext: Authentication\n\nEnglish: Authentication\n\nArabic: المصادقة (Authentication)\n\n---\n\nContext: Authorization\n\nEnglish: Authorization\n\nArabic: التفويض (Authorization)",
-          "Context: خيار الاختبار\n\nالإنجليزية: لبناء السلطة الموضوعية — الإشارة إلى Google بأنك تغطي موضوعًا بشكل شامل\n\nالعربية: لبناء السلطة الموضوعية — الإشارة إلى Google بأنك تغطي موضوعًا بشكل شامل\n\nملاحظة: نظرًا لأن المصطلحات التقنية مثل \"API\" و \"REST\" و \"Python\" هي نفسها في اللغة العربية، فإنها تظل كما هي في الترجمة.",
-          "Context: خيار الاختبار\n\nالإنجليزية: To reduce keyword cannibalization\n\nالعربية: لتقليل تفكيك الكلمات المفتاحية (كانيبالايزيشن)",
-          "Context: خيار المسابقة\n\nEnglish: To improve page load speed\n\nArabic: لتحسين سرعة تحميل الصفحة\n\n---\n\nHere is the translation with the technical terms preserved and the formatting maintained:\n\nContext: خيار المسابقة\n\nEnglish: To improve page load speed\n\nArabic: لتحسين سرعة تحميل الصفحة\n\n---\n\nIf you need further assistance or additional context, feel free to ask!"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: السلطة الموضوعية هي الهدف: تكافئ Google المواقع التي تغطي موضوعًا بشكل شامل على تلك التي تحتوي على مقال جيد واحد. يرسل نموذج العمود-المجموعة إشارات بالخبرة والعمق. كما تنقل بنية الروابط الداخلية السلطة بين الصفحات ذات الصلة.\n\nالعربية: السلطة الموضوعية هي الهدف: تكافئ Google المواقع التي تغطي موضوعًا بشكل شامل على تلك التي تحتوي على مقال جيد واحد. يرسل نموذج العمود-المجموعة إشارات بالخبرة والعمق. كما تنقل بنية الروابط الداخلية السلطة بين الصفحات ذات الصلة."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "Content That Changed Your Mind",
-      "content": "Name a piece of content — article, video, podcast, newsletter — that genuinely changed how you think about something in your field. Why was it effective? What can you take from it for your own content?",
-      "details": {
-        "discussionGoal": "The best content education comes from reverse-engineering content that moved you. Articulating why it worked builds intuition for creating content that moves others.",
-        "followUp": "What is the content you are most proud of creating — or most want to create? What is stopping you from publishing it this week?"
+      "d1": {
+        "title_ar": "المحتوى الذي غير وجهة نظرك",
+        "content_ar": "قم بتسمية قطعة من المحتوى — مقال، فيديو، بودكاست، نشرة إخبارية — التي غيرت حقًا طريقة تفكيرك بشأن شيء ما في مجالك. لماذا كانت فعالة؟ ما الذي يمكنك أخذه منها لاستخدامه في محتواك الخاص؟",
+        "details_ar": {
+          "discussionGoal": "أفضل تعليم للمحتوى يأتي من الهندسة العكسية للمحتوى الذي أثارك. التعبير عن سبب نجاحه يبني حدسًا لإنشاء محتوى يؤثر في الآخرين.",
+          "followUp": "ما هو المحتوى الذي تفخر بإنشائه - أو الذي ترغب في إنشائه أكثر من غيره؟ ما الذي يمنعك من نشره هذا الأسبوع؟"
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "العنوان: محتوى غير وجهة نظرك\n\nالسياق: عنوان المناقشة\n\nإنجليزية: Content That Changed Your Mind\n\nالعربية: المحتوى الذي غير وجهة نظرك",
-      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: قم بتسمية قطعة من المحتوى — مقال، فيديو، بودكاست، نشرة إخبارية — التي غيرت حقًا طريقة تفكيرك بشأن شيء ما في مجالك. لماذا كانت فعالة؟ ما الذي يمكنك أخذه منها لاستخدامه في محتواك الخاص؟\n\nالعربية: قم بتسمية قطعة من المحتوى — مقال، فيديو، بودكاست، نشرة إخبارية — التي غيرت حقًا طريقة تفكيرك بشأن شيء ما في مجالك. لماذا كانت فعالة؟ ما الذي يمكنك أخذه منها لاستخدامه في محتواك الخاص؟",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: تأتي أفضل تعليمات المحتوى من الهندسة العكسية للمحتوى الذي أثارك. التعبير عن سبب نجاحه يبني حدسًا لإنشاء محتوى يؤثر في الآخرين.\n\nالعربية: أفضل تعليم للمحتوى يأتي من الهندسة العكسية للمحتوى الذي أثارك. التعبير عن سبب نجاحه يبني حدسًا لإنشاء محتوى يؤثر في الآخرين.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: ما هو المحتوى الذي تفخر بإنشاءه - أو الذي ترغب في إنشائه أكثر من غيره؟ ما الذي يمنعك من نشره هذا الأسبوع؟\n\nالعربية: ما هو المحتوى الذي تفخر بإنشائه - أو الذي ترغب في إنشائه أكثر من غيره؟ ما الذي يمنعك من نشره هذا الأسبوع؟"
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Write a Featured Snippet-Optimized Introduction",
-      "content": "Choose one of your cluster article ideas. Write the first 250 words of the article: a hook, a 50-word direct answer to the target question (featured snippet format), and an outline of what the full article will cover.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "250-word article opening.\nThe 50-word answer clearly labeled 'Featured Snippet Section'.\nAn H2 outline showing the full article structure (5-7 sections).\nTarget keyword mentioned naturally in the first sentence.",
-        "instructorTip": "The 50-word answer must directly answer the question someone would ask. Start with the answer — not 'In this article, we will cover...' Google rewards directness. Readers reward it too."
+      "a2": {
+        "title_ar": "تنفيذ التحكم في إصدار واجهة برمجة",
+        "content_ar": "اختر إحدى أفكار مقالات الكتلة الخاصة بك. اكتب أول 250 كلمة من المقالة: جذاب، إجابة مباشرة 50 كلمة على السؤال المستهدف (صيغة المقتطف المميز)، ومخطط لما ستغطيه المقالة الكاملة.\n\nالتفاصيل التقنية:\n- استخدم صيغة الجذاب (hook) لجذب انتباه القارئ.\n- تأكد من أن الإجابة المباشرة 50 كلمة تتوافق مع صيغة المقتطف المميز (featured snippet).\n- قم بتوضيح المخطط (outline) الذي يشمل ما ستغطيه المقالة الكاملة، مع الحفاظ على المصطلحات التقنية مثل (API، REST، Python، إلخ).",
+        "details_ar": {
+          "timeLimit": "حد زمني للعمل هو 25 دقيقة",
+          "expectedOutput": "المقالة الإفتتاحية المكونة من 250 كلمة.\nالإجابة المكونة من 50 كلمة والتي تم تمييزها بوضوح باسم 'قسم المقتطف المميز'.\nمخطط H2 يوضح هيكل المقالة الكامل (5-7 أقسام).\nذكر الكلمة المفتاحية المستهدفة بشكل طبيعي في الجملة الأولى.",
+          "instructorTip": "يجب أن يكون الرد المكون من 50 كلمة يجيب مباشرةً على السؤال الذي قد يطرحه أحدهم. ابدأ بالإجابة — وليس بعبارة \"في هذا المقال، سنغطي...\" جوجل تكافئ المباشرة. القراء يكافئونها أيضًا."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "العنوان: كتابة مقدمة محسنة لميزة المقتطف المميز\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write a Featured Snippet-Optimized Introduction\n\nالعربية: كتابة مقدمة محسنة لميزة المقتطف المميز\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a REST API using Python\n\nالعربية: تطوير واجهة برمجة التطبيقات REST باستخدام Python\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement authentication in your API\n\nالعربية: تنفيذ المصادقة في واجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a Python script for data analysis\n\nالعربية: إنشاء سكريبت Python لتحليل البيانات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database queries for performance\n\nالعربية: تحسين استعلامات قاعدة البيانات للأداء\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Deploy your application using Docker\n\nالعربية: نشر تطبيقك باستخدام Docker\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Integrate third-party services with your API\n\nالعربية: دمج خدمات الجهات الخارجية مع واجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write unit tests for your Python code\n\nالعربية: كتابة اختبارات الوحدة لكود Python الخاص بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Secure your API with HTTPS\n\nالعربية: تأمين واجهة برمجة التطبيقات الخاصة بك باستخدام HTTPS\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Monitor API performance and usage\n\nالعربية: مراقبة أداء واجهة برمجة التطبيقات واستخدامها\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement caching strategies for your API\n\nالعربية: تنفيذ استراتيجيات التخزين المؤقت لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Set up CI/CD pipelines for your project\n\nالعربية: إعداد خطوط الأنابيب CI/CD لمشروعك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize your code for better performance\n\nالعربية: تحسين كودك لأداء أفضل\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Document your API using Swagger\n\nالعربية: توثيق واجهة برمجة التطبيقات الخاصة بك باستخدام Swagger\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Integrate real-time data processing with your API\n\nالعربية: دمج معالجة البيانات في الوقت الحقيقي مع واجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct security audits for your API\n\nالعربية: إجراء عمليات تدقيق أمنية لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database schema for better performance\n\nالعربية: تحسين مخطط قاعدة البيانات لأداء أفضل\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement logging and monitoring for your API\n\nالعربية: تنفيذ التسجيل والمراقبة لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write integration tests for your API\n\nالعربية: كتابة اختبارات التكامل لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response times\n\nالعربية: تحسين أوقات استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement rate limiting for your API\n\nالعربية: تنفيذ تحديد معدل لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Use versioning for your API\n\nالعربية: استخدام الإصدار لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize your API for mobile devices\n\nالعربية: تحسين واجهة برمجة التطبيقات الخاصة بك للأجهزة المحمولة\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API throttling\n\nالعربية: تنفيذ تقليل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Integrate payment gateways with your API\n\nالعربية: دمج بوابات الدفع مع واجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database indexing for better performance\n\nالعربية: تحسين فهرسة قاعدة البيانات لأداء أفضل\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API gateway for better management\n\nالعربية: تنفيذ بوابة واجهة برمجة التطبيقات لإدارة أفضل\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write performance tests for your API\n\nالعربية: كتابة اختبارات الأداء لواجهة برمجة التطبيقات الخاصة بك\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API caching strategies\n\nالعربية: تنفيذ استراتيجيات تخزين واجهة برمجة التطبيقات المؤقت\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API endpoints for better performance\n\nالعربية: تحسين نقاط نهاية واجهة برمجة التطبيقات لأداء أفضل\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API documentation\n\nالعربية: كتابة توثيق لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API versioning\n\nالعربية: تنفيذ إصدار واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response size\n\nالعربية: تحسين حجم استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API authentication and authorization\n\nالعربية: تنفيذ مصادقة واجهة برمجة التطبيقات والصلاحية\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API integration tests\n\nالعربية: كتابة اختبارات تكامل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request handling\n\nالعربية: تحسين معالجة طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API rate limiting\n\nالعربية: تنفيذ تحديد معدل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API performance tests\n\nالعربية: كتابة اختبارات أداء واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API caching\n\nالعربية: تنفيذ تخزين واجهة برمجة التطبيقات المؤقت\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response time\n\nالعربية: تحسين وقت استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security\n\nالعربية: تنفيذ أمان واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API documentation\n\nالعربية: كتابة توثيق لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API version control\n\nالعربية: تنفيذ التحكم في إصدار واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request size\n\nالعربية: تحسين حجم طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API authentication\n\nالعربية: تنفيذ مصادقة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API authorization tests\n\nالعربية: كتابة اختبارات صلاحية واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response format\n\nالعربية: تحسين تنسيق استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API integration documentation\n\nالعربية: كتابة توثيق تكامل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request handling efficiency\n\nالعربية: تحسين كفاءة معالجة طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API rate limiting best practices\n\nالعربية: تنفيذ أفضل الممارسات لتحديد معدل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API performance documentation\n\nالعربية: كتابة توثيق أداء واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API caching best practices\n\nالعربية: تنفيذ أفضل الممارسات لتخزين واجهة برمجة التطبيقات المؤقت\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response time efficiency\n\nالعربية: تحسين كفاءة وقت استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API documentation\n\nالعربية: كتابة توثيق لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API version control\n\nالعربية: تنفيذ التحكم في إصدار واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request size\n\nالعربية: تحسين حجم طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API authentication\n\nالعربية: تنفيذ مصادقة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API authorization tests\n\nالعربية: كتابة اختبارات صلاحية واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response format\n\nالعربية: تحسين تنسيق استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API integration documentation\n\nالعربية: كتابة توثيق تكامل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request handling efficiency\n\nالعربية: تحسين كفاءة معالجة طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API rate limiting best practices\n\nالعربية: تنفيذ أفضل الممارسات لتحديد معدل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API performance documentation\n\nالعربية: كتابة توثيق أداء واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API caching best practices\n\nالعربية: تنفيذ أفضل الممارسات لتخزين واجهة برمجة التطبيقات المؤقت\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response time efficiency\n\nالعربية: تحسين كفاءة وقت استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API documentation\n\nالعربية: كتابة توثيق لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API version control\n\nالعربية: تنفيذ التحكم في إصدار واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request size\n\nالعربية: تحسين حجم طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API authentication\n\nالعربية: تنفيذ مصادقة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API authorization tests\n\nالعربية: كتابة اختبارات صلاحية واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response format\n\nالعربية: تحسين تنسيق استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API integration documentation\n\nالعربية: كتابة توثيق تكامل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API request handling efficiency\n\nالعربية: تحسين كفاءة معالجة طلب واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API rate limiting best practices\n\nالعربية: تنفيذ أفضل الممارسات لتحديد معدل واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API performance documentation\n\nالعربية: كتابة توثيق أداء واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API caching best practices\n\nالعربية: تنفيذ أفضل الممارسات لتخزين واجهة برمجة التطبيقات المؤقت\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize API response time efficiency\n\nالعربية: تحسين كفاءة وقت استجابة واجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API security best practices\n\nالعربية: تنفيذ أفضل الممارسات الأمنية لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write API documentation\n\nالعربية: كتابة توثيق لواجهة برمجة التطبيقات\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API version control\n\nالعربية: تنفيذ التحكم في إصدار واجهة برمجة",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر إحدى أفكار مقالات الكتلة الخاصة بك. اكتب أول 250 كلمة من المقالة: جذاب، إجابة مباشرة 50 كلمة على السؤال المستهدف (صيغة المقتطف المميز)، ومخطط لما ستغطيه المقالة الكاملة.\n\nالعربية: اختر إحدى أفكار مقالات الكتلة الخاصة بك. اكتب أول 250 كلمة من المقالة: جذاب، إجابة مباشرة 50 كلمة على السؤال المستهدف (صيغة المقتطف المميز)، ومخطط لما ستغطيه المقالة الكاملة.\n\nالتفاصيل التقنية:\n- استخدم صيغة الجذاب (hook) لجذب انتباه القارئ.\n- تأكد من أن الإجابة المباشرة 50 كلمة تتوافق مع صيغة المقتطف المميز (featured snippet).\n- قم بتوضيح المخطط (outline) الذي يشمل ما ستغطيه المقالة الكاملة، مع الحفاظ على المصطلحات التقنية مثل (API، REST، Python، إلخ).",
-      "details_ar": {
-        "timeLimit": "السياق: وقت حد العمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: حد زمني للعمل هو 25 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالمقالة الإفتتاحية المكونة من 250 كلمة.\nالإجابة المكونة من 50 كلمة والتي تم تمييزها بوضوح باسم 'قسم المقتطف المميز'.\nمخطط H2 يوضح هيكل المقالة الكامل (5-7 أقسام).\nذكر الكلمة المفتاحية المستهدفة بشكل طبيعي في الجملة الأولى.\n\n---\n\nالمقالة الإفتتاحية المكونة من 250 كلمة.\nالإجابة المكونة من 50 كلمة والتي تم تمييزها بوضوح باسم 'قسم المقتطف المميز'.\nمخطط H2 يوضح هيكل المقالة الكامل (5-7 أقسام).\nذكر الكلمة المفتاحية المستهدفة بشكل طبيعي في الجملة الأولى.\n\n---\n\nفي هذا المقال، سنستكشف كيفية استخدام API وREST في تطوير تطبيقات Python. تبدأ المقالة بمقدمة موجزة عن أهمية هذه التقنيات في العصر الحديث. \n\n### مخطط المقالة\n\n1. **مقدمة**: مقدمة موجزة حول API وREST.\n2. **فهم API**: شرح مفصل لمفهوم API وتطبيقاته.\n3. **REST**: تعريف REST وكيفية عملها.\n4. **استخدام Python مع API**: كيفية دمج Python مع خدمات API.\n5. **أمثلة عملية**: أمثلة على استخدام API وREST في مشاريع Python.\n6. **الخاتمة**: ملخص للفوائد والتطبيقات المحتملة.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: يجب أن يكون الرد المكون من 50 كلمة يجيب مباشرةً على السؤال الذي قد يطرحه أحدهم. ابدأ بالإجابة — وليس بعبارة \"في هذا المقال، سنغطي...\" جوجل تكافئ المباشرة. القراء يكافئونها أيضًا.\n\nالعربية: يجب أن يكون الرد المكون من 50 كلمة يجيب مباشرةً على السؤال الذي قد يطرحه أحدهم. ابدأ بالإجابة — وليس بعبارة \"في هذا المقال، سنغطي...\" جوجل تكافئ المباشرة. القراء يكافئونها أيضًا."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "Content Audit Challenge",
-      "content": "Play this card to audit a real website's content strategy: pick any company's blog and analyze 5 articles. Rate each on: keyword targeting, SEO structure, content depth, and call to action. Post your findings.",
-      "details": {
-        "usageRule": "Choose any company blog (competitor or brand you admire). Analyze 5 articles. For each: does it target a keyword? Does it have proper H1/H2 structure? Is the intent match correct? What grade do you give it (A/B/C/D)?",
-        "learningEffect": "Auditing others content is 10x faster than learning from tutorials. You see real decisions, real results, and real mistakes — in minutes."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: Content Audit Challenge\n\nArabic: تحدي تدقيق المحتوى\n\n---\n\nIn this translation, I've preserved the technical terms and kept the formatting consistent with the original. Here is the breakdown:\n\n- \"Content Audit Challenge\" is translated to \"تحدي تدقيق المحتوى\".\n- \"Content\" is translated to \"المحتوى\".\n- \"Audit\" is translated to \"تدقيق\".\n- \"Challenge\" is translated to \"تحدي\".\n\nThe context \"power title\" is retained as \"عنوان القوة\" in Arabic.",
-      "content_ar": "Context: محتوى قوي\n\nالإنجليزية: استخدم هذه البطاقة لمراجعة استراتيجية محتوى موقع ويب حقيقي: اختر مدونة لأي شركة وحلّل 5 مقالات. قيم كل منها على: استهداف الكلمات المفتاحية، هيكل SEO، عمق المحتوى، ودعوة إلى العمل. انشر نتائجك.\n\nالعربية: استخدم هذه البطاقة لمراجعة استراتيجية محتوى موقع ويب حقيقي: اختر مدونة لأي شركة وحلّل 5 مقالات. قيم كل منها على: استهداف الكلمات المفتاحية، هيكل SEO، عمق المحتوى، ودعوة إلى العمل. انشر نتائجك.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: اختر أي مدونة لشركة (منافس أو علامة تجارية تعجبك). قم بتحليل 5 مقالات. لكل منها: هل تستهدف كلمة مفتاحية؟ هل تحتوي على هيكل H1/H2 مناسب؟ هل التطابق مع النية صحيح؟ ما الدرجة التي تمنحها لها (A/B/C/D)؟\n\nالعربية: اختر أي مدونة لشركة (منافس أو علامة تجارية تعجبك). قم بتحليل 5 مقالات. لكل منها: هل تستهدف كلمة مفتاحية؟ هل تحتوي على هيكل H1/H2 مناسب؟ هل التطابق مع النية صحيح؟ ما الدرجة التي تمنحها لها (A/B/C/D)؟",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالترجمة: تدقيق محتوى الآخرين أسرع بـ 10 أضعاف من التعلم من خلال البرامج التعليمية. ترى قرارات حقيقية، ونتائج حقيقية، وأخطاء حقيقية — في دقائق."
+      "p1": {
+        "title_ar": "تحدي تدقيق المحتوى",
+        "content_ar": "استخدم هذه البطاقة لمراجعة استراتيجية محتوى موقع ويب حقيقي: اختر مدونة لأي شركة وحلّل 5 مقالات. قيم كل منها على: استهداف الكلمات المفتاحية، هيكل SEO، عمق المحتوى، ودعوة إلى العمل. انشر نتائجك.",
+        "details_ar": {
+          "usageRule": "اختر أي مدونة لشركة (منافس أو علامة تجارية تعجبك). قم بتحليل 5 مقالات. لكل منها: هل تستهدف كلمة مفتاحية؟ هل تحتوي على هيكل H1/H2 مناسب؟ هل التطابق مع النية صحيح؟ ما الدرجة التي تمنحها لها (A/B/C/D)؟",
+          "learningEffect": "الترجمة: تدقيق محتوى الآخرين أسرع بـ 10 أضعاف من التعلم من خلال البرامج التعليمية. ترى قرارات حقيقية، ونتائج حقيقية، وأخطاء حقيقية — في دقائق."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:12:30"
+  }
 }

@@ -1,253 +1,115 @@
 {
-  "source": "seed_courses_batch13.py",
-  "course": {
-    "title": "Building Your MVP",
-    "slug": "building-your-mvp",
-    "subtitle": "Ship a Real Product in 30 Days Without Writing a Line of Code",
-    "description": "Most startup ideas die in planning. An MVP (Minimum Viable Product) is the fastest, cheapest way to test if your idea is worth building — before you invest months of development. This course teaches you how to scope, design, and ship a working MVP using no-code tools, get your first real users, and learn faster than any competitor.",
-    "category_slug": "entrepreneurship",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "59.00",
-    "duration_hours": 8,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Define the single core value of your product ruthlessly",
-      "Scope an MVP to its true minimum — cut 80% of your original plan",
-      "Choose the right no-code or low-code tool for your product type",
-      "Launch to your first 10 real users within 30 days",
-      "Measure what matters and decide: pivot, persist, or kill"
-    ],
-    "status": "published",
-    "is_featured": true,
-    "title_ar": "Context: عنوان الدورة التدريبية\n\nالإنجليزية: Building Your MVP\n\nالعربية: بناء الحد الأدنى من المنتج (MVP) الخاص بك",
-    "subtitle_ar": "Context: subtitle\n\nEnglish: Ship a Real Product in 30 Days Without Writing a Line of Code\n\nArabic: قم بإطلاق منتج حقيقي في 30 يومًا دون كتابة سطر واحد من الكود\n\n---\n\nContext: paragraph\n\nEnglish: In this course, you will learn how to use APIs and REST to create a fully functional product. You will not need to write any Python code, as we will provide you with all the necessary tools and templates.\n\nArabic: في هذا المقرر، ستتعلم كيفية استخدام واجهات برمجة التطبيقات (API) وREST لإنشاء منتج كامل وظيفيًا. لن تحتاج إلى كتابة أي كود Python، حيث سنوفر لك جميع الأدوات والقوالب الضرورية.\n\n---\n\nContext: bullet points\n\nEnglish:\n- Learn to use REST APIs\n- Create a real product\n- No coding required\n\nArabic:\n- تعلم استخدام واجهات برمجة التطبيقات (REST)\n- إنشاء منتج حقيقي\n- لا يتطلب الأمر كتابة أي كود\n\n---\n\nContext: heading\n\nEnglish: Master the Art of No-Code Product Development\n\nArabic: اتقن فن تطوير المنتجات بدون كود\n\n---\n\nContext: call to action\n\nEnglish: Enroll Now and Start Building Your Product Today!\n\nArabic: سجّل الآن وابدأ في بناء منتجك اليوم!\n\n---\n\nFeel free to let me know if you need any further adjustments or additional content.",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: معظم أفكار الشركات الناشئة تموت في مرحلة التخطيط. MVP (الحد الأدنى من المنتج القابل للتطبيق) هو أسرع وأرخص طريقة لاختبار ما إذا كانت فكرتك تستحق البناء — قبل أن تستثمر شهورًا من التطوير. يعلمك هذا المساق كيفية تحديد نطاق وتصميم وتسليم MVP عامل باستخدام أدوات بدون كود، والحصول على أول مستخدمين حقيقيين، والتعلم بشكل أسرع من أي منافس.\n\n---\n\nالكلمات التقنية محتفظ بها كما هي:\n- MVP (الحد الأدنى من المنتج القابل للتطبيق)\n- no-code (بدون كود)",
-    "learning_outcomes_ar": [
-      "Context: قائمة نتائج التعلم",
-      "تحديد القيمة الأساسية الواحدة لمنتجك بلا رحمة",
-      "تحديد نطاق الحد الأدنى من المنتج (MVP) إلى الحد الأدنى الحقيقي — خفض 80% من خطتك الأصلية",
-      "اختيار الأداة المناسبة بدون كود أو قليلة الكود لنوع منتجك",
-      "الإطلاق للمستخدمين الـ 10 الحقيقيين الأوائل في غضون 30 يومًا"
-    ]
+  "courses": {
+    "building-your-mvp": {
+      "title_ar": "بناء الحد الأدنى من المنتج (MVP) الخاص بك",
+      "subtitle_ar": "قم بإطلاق منتج حقيقي في 30 يومًا دون كتابة سطر واحد من الكود",
+      "description_ar": "معظم أفكار الشركات الناشئة تموت في مرحلة التخطيط. MVP (الحد الأدنى من المنتج القابل للتطبيق) هو أسرع وأرخص طريقة لاختبار ما إذا كانت فكرتك تستحق البناء — قبل أن تستثمر شهورًا من التطوير. يعلمك هذا المساق كيفية تحديد نطاق وتصميم وتسليم MVP عامل باستخدام أدوات بدون كود، والحصول على أول مستخدمين حقيقيين، والتعلم بشكل أسرع من أي منافس.",
+      "what_you_learn_ar": [
+        "تحديد القيمة الأساسية الواحدة لمنتجك بلا رحمة",
+        "تحديد نطاق الحد الأدنى من المنتج (MVP) إلى الحد الأدنى الحقيقي — خفض 80% من خطتك الأصلية",
+        "اختيار الأداة المناسبة بدون كود أو قليلة الكود لنوع منتجك",
+        "الإطلاق للمستخدمين الـ 10 الحقيقيين الأوائل في غضون 30 يومًا"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "What an MVP Actually Is (And What It Isn't)",
-      "content": "An MVP is not a bad version of your product. It's the smallest thing you can build that delivers your core value and teaches you something real.",
-      "details": {
-        "explanation": "MVP myths:\n❌ 'MVP means build it cheap and buggy'\n❌ 'MVP means include every basic feature'\n❌ 'MVP is version 1.0'\n\nMVP truth:\n✅ The minimum to test your core assumption\n✅ Could be a landing page, a spreadsheet, a manual process\n✅ Designed to generate learning — not revenue (yet)\n\nThe question is not 'what's the smallest product I can build?' It's 'what's the smallest experiment that tests my riskiest assumption?'",
-        "example": "Dropbox MVP: a 3-minute demo video. No product existed. Drew Houston posted a video explaining what Dropbox would do. Overnight signups went from 5,000 to 75,000. The video WAS the MVP — it tested demand before a single line of code.\n\nZappos MVP: no inventory, no warehouse. Nick Swinmurn took photos of shoes in local stores and posted them online. When orders came in, he bought the shoes at retail and shipped them manually. Proved people would buy shoes online before building anything.",
-        "whyItMatters": "CB Insights studied 101 failed startups. #1 reason: built something nobody wanted (42%). An MVP exists to prevent this. Ship fast, learn fast, adjust — or stop before wasting years."
+  "cards": {
+    "building-your-mvp": {
+      "k1": {
+        "title_ar": "ما هو MVP حقاً (وما هو ليس كذلك)",
+        "content_ar": "MVP ليست نسخة سيئة من منتجك. إنها أصغر شيء يمكنك بناؤه والذي يقدم قيمتك الأساسية ويعلمك شيئًا حقيقيًا.\n\nالتفسير: في الترجمة، تم الحفاظ على المصطلحات التقنية مثل \"MVP\" و \"القيمة الأساسية\" كما هي، مع التأكد من أن المعنى العام للنص يتم الحفاظ عليه بدقة.",
+        "details_ar": {
+          "explanation": "أساطير MVP:\n❌ \"MVP تعني البناء الرخيص والمليئ بالأخطاء\"\n❌ \"MVP تعني تضمين كل ميزة أساسية\"\n❌ \"MVP هي النسخة 1.0\"\n\nحقيقة MVP:\n✅ الحد الأدنى لاختبار افتراضك الأساسي\n✅ يمكن أن تكون صفحة هبوط، جدول بيانات، عملية يدوية\n✅ مصممة لتوليد التعلم — وليس الإيرادات (حتى الآن)\n\nالسؤال ليس \"ما هو أصغر منتج يمكنني بناؤه؟\" بل هو \"ما هو أصغر تجربة تختبر افتراضي الأكثر خطورة؟\"",
+          "example": "إنجليزية: Dropbox MVP: فيديو توضيحي مدته 3 دقائق. لم يكن هناك منتج. نشر Drew Houston فيديو يشرح ما سيفعله Dropbox. خلال ليلة واحدة، ارتفع عدد الاشتراكات من 5,000 إلى 75,000. كان الفيديو هو MVP — اختبر الطلب قبل كتابة سطر واحد من الكود.\n\nZappos MVP: لا مخزون، لا مستودع. التقط Nick Swinmurn صورًا للأحذية في المتاجر المحلية ونشرها عبر الإنترنت. عندما تأتي الطلبات، كان يشتري الأحذية بسعر التجزئة ويشحنها يدويًا. أثبت أن الناس سيشترون الأحذية عبر الإنترنت قبل بناء أي شيء.\n\nعربية:",
+          "whyItMatters": "درست CB Insights 101 شركة ناشئة فاشلة. السبب الرئيسي: بناء شيء لا يريده أحد (42%). يوجد حد أدنى قابل للتسويق (MVP) لمنع ذلك. قم بالشحن بسرعة، وتعلم بسرعة، وقم بالتعديل — أو توقف قبل إضاعة سنوات."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: What an MVP Actually Is (And What It Isn't)\n\nالعربية: ما هو MVP حقاً (وما هو ليس كذلك)\n\n---\n\nفي هذا السياق، سنتناول مفهوم MVP (الحد الأدنى من المنتج القابل للاستخدام) وتوضيح ماهيته وما لا يتضمنه. \n\nإن MVP هو نسخة أولية من منتج تهدف إلى اختبار أفكارك الأساسية وفهم كيفية تفاعل المستخدمين معها. يتضمن MVP الميزات الأساسية التي تسمح للمستخدمين بتجربة المنتج وتقديم ملاحظاتهم. \n\nمن المهم ملاحظة أن MVP ليس منتجاً نهائياً كامل الميزات. بل هو أداة لجمع البيانات وفهم السوق. يجب أن يكون بسيطاً بما يكفي لبناءه بسرعة واختباره، ولكنه كافٍ لجمع ردود الفعل القيمة.\n\nباختصار، MVP هو خطوة تجريبية لاختبار فرضياتك وفهم احتياجات المستخدمين. وهو يختلف عن المنتج النهائي الذي قد يتضمن ميزات إضافية وتحسينات بناءً على الملاحظات التي تم جمعها من خلال MVP.",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: MVP ليست نسخة سيئة من منتجك. إنها أصغر شيء يمكنك بناؤه والذي يقدم قيمتك الأساسية ويعلمك شيئًا حقيقيًا.\n\nالعربية: MVP ليست نسخة سيئة من منتجك. إنها أصغر شيء يمكنك بناؤه والذي يقدم قيمتك الأساسية ويعلمك شيئًا حقيقيًا.\n\nالتفسير: في الترجمة، تم الحفاظ على المصطلحات التقنية مثل \"MVP\" و \"القيمة الأساسية\" كما هي، مع التأكد من أن المعنى العام للنص يتم الحفاظ عليه بدقة.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nأساطير MVP:\n❌ \"MVP تعني البناء الرخيص والمليئ بالأخطاء\"\n❌ \"MVP تعني تضمين كل ميزة أساسية\"\n❌ \"MVP هي النسخة 1.0\"\n\nحقيقة MVP:\n✅ الحد الأدنى لاختبار افتراضك الأساسي\n✅ يمكن أن تكون صفحة هبوط، جدول بيانات، عملية يدوية\n✅ مصممة لتوليد التعلم — وليس الإيرادات (حتى الآن)\n\nالسؤال ليس \"ما هو أصغر منتج يمكنني بناؤه؟\" بل هو \"ما هو أصغر تجربة تختبر افتراضي الأكثر خطورة؟\"",
-        "example": "Context: مثال على المعرفة\n\nإنجليزية: Dropbox MVP: فيديو توضيحي مدته 3 دقائق. لم يكن هناك منتج. نشر Drew Houston فيديو يشرح ما سيفعله Dropbox. خلال ليلة واحدة، ارتفع عدد الاشتراكات من 5,000 إلى 75,000. كان الفيديو هو MVP — اختبر الطلب قبل كتابة سطر واحد من الكود.\n\nZappos MVP: لا مخزون، لا مستودع. التقط Nick Swinmurn صورًا للأحذية في المتاجر المحلية ونشرها عبر الإنترنت. عندما تأتي الطلبات، كان يشتري الأحذية بسعر التجزئة ويشحنها يدويًا. أثبت أن الناس سيشترون الأحذية عبر الإنترنت قبل بناء أي شيء.\n\nعربية:",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: CB Insights studied 101 failed startups. #1 reason: built something nobody wanted (42%). An MVP exists to prevent this. Ship fast, learn fast, adjust — or stop before wasting years.\n\nArabic: درست CB Insights 101 شركة ناشئة فاشلة. السبب الرئيسي: بناء شيء لا يريده أحد (42%). يوجد حد أدنى قابل للتسويق (MVP) لمنع ذلك. قم بالشحن بسرعة، وتعلم بسرعة، وقم بالتعديل — أو توقف قبل إضاعة سنوات."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "The Riskiest Assumption Test",
-      "content": "Every startup has one assumption that, if wrong, kills the whole idea. Find it. Test it first. Everything else is secondary.",
-      "details": {
-        "explanation": "Most founders test the wrong things first — they build features when they haven't tested whether anyone wants the core thing.\n\nHow to find your riskiest assumption:\n1. Write out all the assumptions your business depends on\n2. Ask: if THIS assumption is wrong, does the whole idea collapse?\n3. That's your riskiest assumption — test it before building anything else\n\nCommon riskiest assumptions:\n• 'People have this problem' (demand)\n• 'People will pay for a solution' (willingness to pay)\n• 'We can deliver this at a viable cost' (unit economics)\n• 'Users can figure out how to use this' (usability)",
-        "example": "Food delivery startup's assumptions:\nA. People want food delivered (tested — obvious yes)\nB. Restaurants will partner with us (unknown)\nC. We can deliver profitably at $3/order (unknown — actually kills most delivery startups)\nD. People will pay $5 delivery fee (unknown)\n\nRiskiest: C. Unit economics. Test this before building the app, hiring drivers, or signing restaurants.",
-        "whyItMatters": "Most founders spend 6 months building a product before discovering their riskiest assumption was wrong. The Riskiest Assumption Test compresses that discovery to days or weeks."
+      "k2": {
+        "title_ar": "اختبار الافتراض الأكثر خطورة",
+        "content_ar": "كل شركة ناشئة لديها افتراض واحد، وإذا كان خاطئًا، يفسد الفكرة بأكملها. ابحث عنه. اختبره أولاً. كل شيء آخر يأتي في المرتبة الثانية.",
+        "details_ar": {
+          "explanation": "كيفية العثور على افتراضك الأكثر خطورة:\n1. اكتب جميع الافتراضات التي يعتمد عليها عملك\n2. اسأل: إذا كان هذا الافتراض خاطئًا، هل ستنهار الفكرة بأكملها؟\n3. هذا هو افتراضك الأكثر خطورة — اختبره قبل بناء أي شيء آخر\n\nالافتراضات الأكثر خطورة الشائعة:\n• \"يعاني الناس من هذه المشكلة\" (الطلب)\n• \"سيدفع الناس مقابل حل\" (الاستعداد للدفع)\n• \"يمكننا تقديم هذا بتكلفة قابلة للتطبيق\" (الاقتصاديات الفردية)\n• \"يمكن للمستخدمين معرفة كيفية استخدام هذا\" (سهولة الاستخدام)",
+          "example": "افتراضات شركة توصيل الطعام الناشئة:\nأ. يريد الناس توصيل الطعام (تم اختباره — نعم واضح)\nب. ستتعاون المطاعم معنا (غير معروف)\nج. يمكننا التوصيل بشكل مربح بـ 3 دولارات لكل طلب (غير معروف — في الواقع يقتل معظم شركات توصيل الطعام الناشئة)\nد. سيدفع الناس رسوم توصيل بقيمة 5 دولارات (غير معروف)\n\nأخطرها: ج. اقتصاديات الوحدة. اختبر هذا قبل بناء التطبيق، وتوظيف السائقين، أو توقيع عقود مع المطاعم.",
+          "whyItMatters": "يقضي معظم المؤسسين 6 أشهر في بناء منتج قبل اكتشاف أن أكثر افتراضاتهم خطورة كانت خاطئة. يقوم اختبار الافتراض الأكثر خطورة بضغط هذا الاكتشاف إلى أيام أو أسابيع."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: The Riskiest Assumption Test\n\nArabic: اختبار الافتراض الأكثر خطورة\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., remain unchanged as they are universally recognized in the professional and technical fields. The context and title have been translated to maintain the professional tone and clarity.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: كل شركة ناشئة لديها افتراض واحد، إذا كان خاطئًا، يفسد الفكرة بأكملها. ابحث عنه. اختبره أولاً. كل شيء آخر يأتي في المرتبة الثانية.\n\nالعربية: كل شركة ناشئة لديها افتراض واحد، وإذا كان خاطئًا، يفسد الفكرة بأكملها. ابحث عنه. اختبره أولاً. كل شيء آخر يأتي في المرتبة الثانية.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: يقوم معظم المؤسسين باختبار الأشياء الخاطئة أولاً — يبنون ميزات عندما لم يختبروا ما إذا كان أي شخص يريد الشيء الأساسي.\n\nكيفية العثور على افتراضك الأكثر خطورة:\n1. اكتب جميع الافتراضات التي يعتمد عليها عملك\n2. اسأل: إذا كان هذا الافتراض خاطئًا، هل ستنهار الفكرة بأكملها؟\n3. هذا هو افتراضك الأكثر خطورة — اختبره قبل بناء أي شيء آخر\n\nالافتراضات الأكثر خطورة الشائعة:\n• \"يعاني الناس من هذه المشكلة\" (الطلب)\n• \"سيدفع الناس مقابل حل\" (الاستعداد للدفع)\n• \"يمكننا تقديم هذا بتكلفة قابلة للتطبيق\" (الاقتصاديات الفردية)\n• \"يمكن للمستخدمين معرفة كيفية استخدام هذا\" (سهولة الاستخدام)",
-        "example": "Context: مثال على المعرفة\n\nافتراضات شركة توصيل الطعام الناشئة:\nأ. يريد الناس توصيل الطعام (تم اختباره — نعم واضح)\nب. ستتعاون المطاعم معنا (غير معروف)\nج. يمكننا التوصيل بشكل مربح بـ 3 دولارات لكل طلب (غير معروف — في الواقع يقتل معظم شركات توصيل الطعام الناشئة)\nد. سيدفع الناس رسوم توصيل بقيمة 5 دولارات (غير معروف)\n\nأخطرها: ج. اقتصاديات الوحدة. اختبر هذا قبل بناء التطبيق، وتوظيف السائقين، أو توقيع عقود مع المطاعم.",
-        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: Most founders spend 6 months building a product before discovering their riskiest assumption was wrong. The Riskiest Assumption Test compresses that discovery to days or weeks.\n\nالعربية: يقضي معظم المؤسسين 6 أشهر في بناء منتج قبل اكتشاف أن أكثر افتراضاتهم خطورة كانت خاطئة. يقوم اختبار الافتراض الأكثر خطورة بضغط هذا الاكتشاف إلى أيام أو أسابيع."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "Scope Ruthlessly — The Feature Knife",
-      "content": "Your first MVP feature list has 20 items. Your actual MVP needs 3. Learning to cut is the hardest and most important skill in product development.",
-      "details": {
-        "explanation": "The Feature Knife — 3 questions for every feature:\n\n1. Does this test my riskiest assumption?\n   → No? Cut it.\n\n2. Would a user refuse to try the product without this?\n   → No? Cut it.\n\n3. Can I fake this manually instead of building it?\n   → Yes? Fake it.\n\nWhat survives the knife: your ONE core value proposition. That's all version 1 needs to do — and do well.",
-        "example": "Uber's MVP feature list (hypothetical):\n❌ Driver ratings ❌ Surge pricing ❌ Scheduled rides\n❌ Multiple car types ❌ Split fare ❌ In-app chat\n\nActual Uber MVP: Request a car. See it arrive on a map. Pay automatically.\n\nThat's it. Three features. Every other feature came after proving people wanted this core loop.",
-        "whyItMatters": "Every feature you add to an MVP doubles the time to ship. Time is your scarcest resource as a founder. A focused MVP shipped in 3 weeks beats a feature-rich product shipped in 6 months — because you learn 6 months faster."
+      "k3": {
+        "title_ar": "نطاق بلا رحمة — سكين الميزة",
+        "content_ar": "تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.",
+        "details_ar": {
+          "explanation": "إنه سكين الميزة — 3 أسئلة لكل ميزة:\n\n1. هل يختبر هذا افتراضي الأكثر خطورة؟\n   → لا؟ قطعه.\n\n2. هل سيرفض المستخدم تجربة المنتج بدون هذا؟\n   → لا؟ قطعه.\n\n3. هل يمكنني تزوير هذا يدويًا بدلاً من بنائه؟\n   → نعم؟ تزويره.\n\nما يبقى على قيد الحياة من السكين: قيمة الاقتراح الأساسية الواحدة الخاصة بك. هذا كل ما تحتاج النسخة 1 إلى القيام به — والقيام به جيدًا.\n\nالمصطلحات التقنية:\n- الافتراض الأكثر خطورة (riskiest assumption)\n- السكين (the knife)\n- تزوير (fake)\n- يدوي (manually)\n- API\n- REST\n- Python\n- قيمة الاقتراح الأساسية (core value proposition)",
+          "example": "قائمة ميزات MVP الافتراضية لتطبيق أوبر:\n❌ تقييمات السائقين ❌ أسعار الطلب المرتفع ❌ الحجوزات المجدولة\n❌ أنواع متعددة من السيارات ❌ تقسيم الأجرة ❌ الدردشة داخل التطبيق\n\nMVP الفعلي لأوبر: طلب سيارة. رؤية وصولها على الخريطة. الدفع تلقائيًا.\n\nهذا كل شيء. ثلاث ميزات. جاءت كل الميزات الأخرى بعد إثبات أن الناس يريدون هذا الجوهر الأساسي.",
+          "whyItMatters": "كل ميزة تضيفها إلى حد أدنى قابل للتسويق (MVP) تضاعف الوقت المطلوب للتسليم. الوقت هو أندر الموارد لديك كصاحب فكرة. حد أدنى قابل للتسويق (MVP) مركّز يتم شحنه في 3 أسابيع ينتصر على منتج غني بالميزات يتم شحنه في 6 أشهر — لأنك تتعلم بسرعة أكبر لمدة 6 أشهر."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Scope Ruthlessly — The Feature Knife\n\nArabic: نطاق بلا رحمة — سكين الميزة\n\n---\n\nIn translating the given context, I've preserved the technical terms such as \"Scope,\" \"Feature Knife,\" and maintained the professional tone suitable for a knowledge title. The translation ensures that the essence and formality of the original English title are retained in Arabic.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالعربية: تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: يجب أن تتضمن قائمة ميزات MVP الأولى لديك 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالعربية: يجب أن تتضمن قائمة ميزات MVP الأولى لديك 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالعربية: تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.\n\nالعربية: تحتوي قائمة ميزات MVP الأولى لديك على 20 عنصرًا. يحتاج MVP الفعلي لديك إلى 3 عناصر فقط. تعلم كيفية القطع هي أصعب وأهم مهارة في تطوير المنتجات.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nإنه سكين الميزة — 3 أسئلة لكل ميزة:\n\n1. هل يختبر هذا افتراضي الأكثر خطورة؟\n   → لا؟ قطعه.\n\n2. هل سيرفض المستخدم تجربة المنتج بدون هذا؟\n   → لا؟ قطعه.\n\n3. هل يمكنني تزوير هذا يدويًا بدلاً من بنائه؟\n   → نعم؟ تزويره.\n\nما يبقى على قيد الحياة من السكين: قيمة الاقتراح الأساسية الواحدة الخاصة بك. هذا كل ما تحتاج النسخة 1 إلى القيام به — والقيام به جيدًا.\n\nالمصطلحات التقنية:\n- الافتراض الأكثر خطورة (riskiest assumption)\n- السكين (the knife)\n- تزوير (fake)\n- يدوي (manually)\n- API\n- REST\n- Python\n- قيمة الاقتراح الأساسية (core value proposition)",
-        "example": "Context: مثال على المعرفة\n\nقائمة ميزات MVP الافتراضية لتطبيق أوبر:\n❌ تقييمات السائقين ❌ أسعار الطلب المرتفع ❌ الحجوزات المجدولة\n❌ أنواع متعددة من السيارات ❌ تقسيم الأجرة ❌ الدردشة داخل التطبيق\n\nMVP الفعلي لأوبر: طلب سيارة. رؤية وصولها على الخريطة. الدفع تلقائيًا.\n\nهذا كل شيء. ثلاث ميزات. جاءت كل الميزات الأخرى بعد إثبات أن الناس يريدون هذا الجوهر الأساسي.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: كل ميزة تضيفها إلى حد أدنى قابل للتسويق (MVP) تضاعف الوقت المطلوب للتسليم. الوقت هو أندر الموارد لديك كصاحب فكرة. حد أدنى قابل للتسويق (MVP) مركّز يتم شحنه في 3 أسابيع ينتصر على منتج غني بالميزات يتم شحنه في 6 أشهر — لأنك تتعلم بسرعة أكبر لمدة 6 أشهر.\n\nالعربية: كل ميزة تضيفها إلى حد أدنى قابل للتسويق (MVP) تضاعف الوقت المطلوب للتسليم. الوقت هو أندر الموارد لديك كصاحب فكرة. حد أدنى قابل للتسويق (MVP) مركّز يتم شحنه في 3 أسابيع ينتصر على منتج غني بالميزات يتم شحنه في 6 أشهر — لأنك تتعلم بسرعة أكبر لمدة 6 أشهر."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Define Your Riskiest Assumption",
-      "content": "Take your startup idea (real or imagined). List every assumption it depends on. Identify the single riskiest one and design a test you could run in 7 days or less to validate it.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "1. Your idea in one sentence\n2. List of 5-8 assumptions (bullet points)\n3. Circled riskiest assumption with justification\n4. A 7-day test: what you'd do, what success looks like (define a number), what failure looks like",
-        "instructorTip": "A good test is cheap, fast, and gives you a clear yes/no signal. Bad test: 'I'll build a landing page and see what happens.'\nGood test: 'I'll post in 3 Facebook groups and DM 20 people. If 3 say they'd pay $50 for this, assumption validated.'\n\nDefine your success threshold BEFORE running the test — otherwise you'll move the goalposts."
+      "a1": {
+        "title_ar": "حدد افتراضك الأكثر خطورة",
+        "content_ar": "خذ فكرة بدء شركتك (الحقيقية أو المتخيلة). قم بإدراج كل افتراض يعتمد عليه. حدد الافتراض الأكثر خطورة وصمّم اختبارًا يمكنك تنفيذه في 7 أيام أو أقل للتحقق من صحته.\n\nالخطوات:\n\n1. قم بإدراج كل افتراض يعتمد عليه مشروعك.\n2. حدد الافتراض الأكثر خطورة.\n3. صمّم اختبارًا يمكن تنفيذه في 7 أيام أو أقل.\n4. قم بتنفيذ الاختبار للتحقق من صحة الافتراض الأكثر خطورة.",
+        "details_ar": {
+          "timeLimit": "25 دقيقة",
+          "expectedOutput": "1. فكرتك في جملة واحدة\n2. قائمة من 5-8 افتراضات (نقاط مرقمة)\n    - افتراض 1\n    - افتراض 2\n    - افتراض 3\n    - افتراض 4\n    - افتراض 5\n    - افتراض 6\n    - افتراض 7\n    - افتراض 8\n3. الافتراض الأكثر خطورة مع دائرة حوله مع تبرير\n4. اختبار لمدة 7 أيام: ما ستفعله، ما يبدو عليه النجاح (حدد رقمًا)، ما يبدو عليه الفشل\n    - ما ستفعله\n    - ما يبدو عليه النجاح (حدد رقمًا)\n    - ما يبدو عليه الفشل",
+          "instructorTip": "حدد عتبة نجاحك قبل إجراء الاختبار — وإلا فسوف تقوم بتغيير الأهداف."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Define Your Riskiest Assumption\n\nArabic: حدد افتراضك الأكثر خطورة\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., remain unchanged as they are universally recognized and do not require translation. The phrase \"Define Your Riskiest Assumption\" has been translated to \"حدد افتراضك الأكثر خطورة\" while maintaining the professional tone and context.",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: خذ فكرة بدء شركتك (الحقيقية أو المتخيلة). قم بإدراج كل افتراض يعتمد عليه. حدد الافتراض الأكثر خطورة وصمّم اختبارًا يمكنك تنفيذه في 7 أيام أو أقل للتحقق من صحته.\n\nالعربية: خذ فكرة بدء شركتك (الحقيقية أو المتخيلة). قم بإدراج كل افتراض يعتمد عليه. حدد الافتراض الأكثر خطورة وصمّم اختبارًا يمكنك تنفيذه في 7 أيام أو أقل للتحقق من صحته.\n\nالخطوات:\n\n1. قم بإدراج كل افتراض يعتمد عليه مشروعك.\n2. حدد الافتراض الأكثر خطورة.\n3. صمّم اختبارًا يمكن تنفيذه في 7 أيام أو أقل.\n4. قم بتنفيذ الاختبار للتحقق من صحة الافتراض الأكثر خطورة.",
-      "details_ar": {
-        "timeLimit": "Context: وقت العمل المحدد\n\nEnglish: 25 دقيقة\n\nArabic: 25 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 1. فكرتك في جملة واحدة\n2. قائمة من 5-8 افتراضات (نقاط مرقمة)\n3. الافتراض الأكثر خطورة مع دائرة حوله مع تبرير\n4. اختبار لمدة 7 أيام: ما ستفعله، ما يبدو عليه النجاح (حدد رقمًا)، ما يبدو عليه الفشل\n\nالعربية: 1. فكرتك في جملة واحدة\n2. قائمة من 5-8 افتراضات (نقاط مرقمة)\n    - افتراض 1\n    - افتراض 2\n    - افتراض 3\n    - افتراض 4\n    - افتراض 5\n    - افتراض 6\n    - افتراض 7\n    - افتراض 8\n3. الافتراض الأكثر خطورة مع دائرة حوله مع تبرير\n4. اختبار لمدة 7 أيام: ما ستفعله، ما يبدو عليه النجاح (حدد رقمًا)، ما يبدو عليه الفشل\n    - ما ستفعله\n    - ما يبدو عليه النجاح (حدد رقمًا)\n    - ما يبدو عليه الفشل",
-        "instructorTip": "السياق: نصيحة التنفيذ\n\nالإنجليزية: الاختبار الجيد رخيص وسريع ويعطيك إشارة واضحة بنعم/لا. اختبار سيء: 'سأقوم بإنشاء صفحة هبوط ورؤية ما يحدث.'\nاختبار جيد: 'سأقوم بالنشر في 3 مجموعات على فيسبوك وإرسال رسالة خاصة إلى 20 شخصًا. إذا قال 3 منهم أنهم سيدفعون 50 دولارًا مقابل هذا، تكون الفرضية قد تم التحقق منها.'\n\nحدد عتبة نجاحك قبل إجراء الاختبار — وإلا فسوف تقوم بتغيير الأهداف."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "MVP Type Quiz",
-      "content": "A founder wants to test if busy professionals will pay for a meal planning service. They create a simple Google Form and manually email customized meal plans to 20 paying beta users. What type of MVP is this?",
-      "details": {
-        "options": [
-          "Concierge MVP — manually delivering the service to learn before automating",
-          "Wizard of Oz MVP — users think it's automated but it's manual",
-          "Landing page MVP — testing demand with a sign-up page",
-          "Prototype MVP — a clickable mockup of the product"
-        ],
-        "correctAnswer": 0,
-        "explanation": "This is a Concierge MVP — the founder manually delivers the service to real paying users. It's transparent (users know it's manual). It tests: do people want this? Will they pay? What do they actually need?\n\nWizard of Oz is similar but users don't know it's manual. Both are valid — Concierge is more transparent and relationship-building."
+      "q1": {
+        "title_ar": "اختبار نوع MVP",
+        "content_ar": "مؤسس يريد اختبار ما إذا كان المحترفون المشغولون سيدفعون مقابل خدمة تخطيط الوجبات. يقومون بإنشاء نموذج بسيط على Google Forms ويرسلون يدويًا خطط وجبات مخصصة إلى 20 مستخدمًا تجريبيًا مدفوعي الأجر. ما نوع MVP هذا؟",
+        "details_ar": {
+          "options": [
+            "Automation — الأتمتة",
+            "سحري أوز MVP — يعتقد المستخدمون أنه مؤتمت ولكنه يدوي",
+            "صفحة الهبوط MVP — اختبار الطلب مع صفحة التسجيل",
+            "النموذج الأولي MVP — نموذج محاكي قابل للنقر للمنتج"
+          ],
+          "explanation": "هذه خدمة MVP من نوع Concierge — يقوم المؤسس بتسليم الخدمة يدويًا للمستخدمين الفعليين الذين يدفعون. إنها شفافة (يعرف المستخدمون أنها يدوية). يختبر ذلك: هل يريد الناس هذا؟ هل سيدفعون؟ ماذا يحتاجون فعليًا؟\n\nيشبه سحري أوز، لكن المستخدمين لا يعرفون أنها يدوية. كلاهما صالح — Concierge أكثر شفافية وبناءً للعلاقات."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: MVP Type Quiz\n\nArabic: اختبار نوع MVP",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: يريد مؤسس اختبار ما إذا كان المحترفون المشغولون سيدفعون مقابل خدمة تخطيط الوجبات. يقومون بإنشاء نموذج بسيط على Google Forms ويرسلون يدويًا خطط وجبات مخصصة إلى 20 مستخدمًا تجريبيًا مدفوعي الأجر. ما نوع MVP هذا؟\n\nالعربية: مؤسس يريد اختبار ما إذا كان المحترفون المشغولون سيدفعون مقابل خدمة تخطيط الوجبات. يقومون بإنشاء نموذج بسيط على Google Forms ويرسلون يدويًا خطط وجبات مخصصة إلى 20 مستخدمًا تجريبيًا مدفوعي الأجر. ما نوع MVP هذا؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار المسابقة\n\nالإنجليزية: Concierge MVP — تقديم الخدمة يدويًا للتعلم قبل الأتمتة\n\nالعربية: Concierge MVP — تقديم الخدمة يدويًا للتعلم قبل الأتمتة\n\n---\n\nContext: API\n\nالإنجليزية: API — واجهة برمجة التطبيقات\n\nالعربية: API — واجهة برمجة التطبيقات\n\n---\n\nContext: REST\n\nالإنجليزية: REST — نموذج معماري لخدمات الشبكة\n\nالعربية: REST — نموذج معماري لخدمات الشبكة\n\n---\n\nContext: Python\n\nالإنجليزية: Python — لغة برمجة\n\nالعربية: Python — لغة برمجة\n\n---\n\nContext: Automation\n\nالإنجليزية: Automation — الأتمتة\n\nالعربية: Automation — الأتمتة",
-          "السياق: خيار الاختبار\n\nالإنجليزية: Wizard of Oz MVP — يعتقد المستخدمون أنه مؤتمت ولكنه يدوي\n\nالعربية: سحري أوز MVP — يعتقد المستخدمون أنه مؤتمت ولكنه يدوي",
-          "السياق: خيار الاختبار\n\nالإنجليزية: صفحة الهبوط MVP — اختبار الطلب مع صفحة التسجيل\n\nالعربية: صفحة الهبوط MVP — اختبار الطلب مع صفحة التسجيل",
-          "السياق: خيار الاختبار\n\nالإنجليزية: النموذج الأولي MVP — نموذج محاكي قابل للنقر للمنتج\n\nالعربية: النموذج الأولي MVP — نموذج محاكي قابل للنقر للمنتج"
-        ],
-        "explanation": "Context: شرح اختبار\n\nالإنجليزية: هذه خدمة MVP من نوع Concierge — يقوم المؤسس بتسليم الخدمة يدويًا للمستخدمين الفعليين الذين يدفعون. إنها شفافة (يعرف المستخدمون أنها يدوية). يختبر ذلك: هل يريد الناس هذا؟ هل سيدفعون؟ ماذا يحتاجون فعليًا؟\n\nيشبه سحري أوز، لكن المستخدمين لا يعرفون أنها يدوية. كلاهما صالح — Concierge أكثر شفافية وبناءً للعلاقات.\n\nالعربية: هذه خدمة MVP من نوع Concierge — يقوم المؤسس بتسليم الخدمة يدويًا للمستخدمين الفعليين الذين يدفعون. إنها شفافة (يعرف المستخدمون أنها يدوية). يختبر ذلك: هل يريد الناس هذا؟ هل سيدفعون؟ ماذا يحتاجون فعليًا؟\n\nيشبه سحري أوز، لكن المستخدمين لا يعرفون أنها يدوية. كلاهما صالح — Concierge أكثر شفافية وبناءً للعلاقات."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "No-Code MVP Tools — Build Without Coding",
-      "content": "You don't need a developer to ship an MVP. No-code tools can build most products in days. The right tool for the right product type cuts weeks off your timeline.",
-      "details": {
-        "explanation": "By product type:\n\nLanding page / waitlist:\n→ Carrd, Webflow, Framer (build in hours)\n\nMarketplace / directory:\n→ Bubble, Glide, Softr + Airtable\n\nSaaS / web app:\n→ Bubble, Glide, AppGyver\n\nE-commerce:\n→ Shopify (live in 1 day)\n\nMobile app:\n→ FlutterFlow, Adalo, Glide\n\nAutomation / workflow:\n→ Make (Integromat), Zapier + existing tools\n\nCommunity / membership:\n→ Circle, Notion + Gumroad",
-        "example": "A founder built a job board for remote designers in 3 days:\n• Airtable (database of jobs)\n• Softr (turns Airtable into a website)\n• Carrd (landing page for job posters)\n• Stripe (payments)\n\nTotal cost: $0 (free tiers). Got 200 signups in week 1. Built the real product 3 months later — with real data on what users wanted.",
-        "whyItMatters": "No-code removes the 'I need to find a developer' bottleneck. You can test your idea THIS WEEK. And if it fails, you lost 3 days — not 6 months and $50,000."
+      "k4": {
+        "title_ar": "أدوات MVP بدون كود — البناء بدون كتابة الأكواد",
+        "content_ar": "لا تحتاج إلى مطور لإطلاق نسخة أولية من المنتج (MVP). يمكن لأدوات عدم الحاجة إلى كود بناء معظم المنتجات في أيام. الأداة المناسبة لنوع المنتج المناسب تقلل أسابيع من جدولك الزمني.",
+        "details_ar": {
+          "explanation": "بالنسبة لنوع المنتج:\n\nصفحة الهبوط / قائمة الانتظار:\n→ Carrd, Webflow, Framer (يتم البناء في ساعات)\n\nالسوق / الدليل:\n→ Bubble, Glide, Softr + Airtable\n\nSaaS / تطبيق الويب:\n→ Bubble, Glide, AppGyver\n\nالتجارة الإلكترونية:\n→ Shopify (مباشرة في يوم واحد)\n\nتطبيق الجوال:\n→ FlutterFlow, Adalo, Glide\n\nالأتمتة / سير العمل:\n→ Make (Integromat), Zapier + الأدوات الحالية\n\nالمجتمع / العضوية:\n→ Circle, Notion + Gumroad",
+          "example": "قام مؤسس ببناء لوحة وظائف للمصممين عن بُعد في 3 أيام:\n• Airtable (قاعدة بيانات للوظائف)\n• Softr (يحول Airtable إلى موقع ويب)\n• Carrd (صفحة هبوط لنشر الوظائف)\n• Stripe (المدفوعات)\n\nالتكلفة الإجمالية: $0 (المستويات المجانية). حصل على 200 اشتراك في الأسبوع الأول. تم بناء المنتج الفعلي بعد 3 أشهر — مع بيانات حقيقية حول ما أراده المستخدمون.",
+          "whyItMatters": "لا يحتاج تطوير البرمجيات بدون كود إلى إيجاد مطور. يمكنك اختبار فكرتك هذا الأسبوع. وإذا فشلت، تكون قد خسرت 3 أيام — وليس 6 أشهر و50,000 دولار."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: No-Code MVP Tools — Build Without Coding\n\nArabic: أدوات MVP بدون كود — البناء بدون كتابة الأكواد\n\n---\n\nContext: technical description\n\nEnglish: This platform offers a suite of No-Code MVP tools that allow users to build applications without writing a single line of code. It supports integration with various APIs and REST services, and it includes a Python-based scripting environment for advanced customization.\n\nArabic: تقدم هذه المنصة مجموعة من أدوات MVP بدون كود التي تتيح للمستخدمين بناء التطبيقات دون كتابة سطر واحد من الأكواد. وهي تدعم التكامل مع مجموعة متنوعة من واجهات برمجة التطبيقات (API) وخدمات REST، وتتضمن بيئة برمجة مستندة إلى Python للتخصيص المتقدم.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: You don't need a developer to ship an MVP. No-code tools can build most products in days. The right tool for the right product type cuts weeks off your timeline.\n\nالعربية: لا تحتاج إلى مطور لإطلاق نسخة أولية من المنتج (MVP). يمكن لأدوات عدم الحاجة إلى كود بناء معظم المنتجات في أيام. الأداة المناسبة لنوع المنتج المناسب تقلل أسابيع من جدولك الزمني.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nبالنسبة لنوع المنتج:\n\nصفحة الهبوط / قائمة الانتظار:\n→ Carrd, Webflow, Framer (يتم البناء في ساعات)\n\nالسوق / الدليل:\n→ Bubble, Glide, Softr + Airtable\n\nSaaS / تطبيق الويب:\n→ Bubble, Glide, AppGyver\n\nالتجارة الإلكترونية:\n→ Shopify (مباشرة في يوم واحد)\n\nتطبيق الجوال:\n→ FlutterFlow, Adalo, Glide\n\nالأتمتة / سير العمل:\n→ Make (Integromat), Zapier + الأدوات الحالية\n\nالمجتمع / العضوية:\n→ Circle, Notion + Gumroad",
-        "example": "Context: مثال على المعرفة\n\nEnglish: A founder built a job board for remote designers in 3 days:\n• Airtable (database of jobs)\n• Softr (turns Airtable into a website)\n• Carrd (landing page for job posters)\n• Stripe (payments)\n\nTotal cost: $0 (free tiers). Got 200 signups in week 1. Built the real product 3 months later — with real data on what users wanted.\n\nArabic: قام مؤسس ببناء لوحة وظائف للمصممين عن بُعد في 3 أيام:\n• Airtable (قاعدة بيانات للوظائف)\n• Softr (يحول Airtable إلى موقع ويب)\n• Carrd (صفحة هبوط لنشر الوظائف)\n• Stripe (المدفوعات)\n\nالتكلفة الإجمالية: $0 (المستويات المجانية). حصل على 200 اشتراك في الأسبوع الأول. تم بناء المنتج الفعلي بعد 3 أشهر — مع بيانات حقيقية حول ما أراده المستخدمون.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: No-code removes the 'I need to find a developer' bottleneck. You can test your idea THIS WEEK. And if it fails, you lost 3 days — not 6 months and $50,000.\n\nArabic: لا يحتاج تطوير البرمجيات بدون كود إلى إيجاد مطور. يمكنك اختبار فكرتك هذا الأسبوع. وإذا فشلت، تكون قد خسرت 3 أيام — وليس 6 أشهر و50,000 دولار."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "Feature Scoping Quiz",
-      "content": "A founder is building an MVP for a freelance project management tool. Which feature set is most appropriate for the MVP?",
-      "details": {
-        "options": [
-          "Project board, time tracking, invoicing, client portal, team chat, file sharing",
-          "Project board and client-facing status view only",
-          "Time tracking, invoicing, and payment processing",
-          "All features but with limited storage and users"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Option B tests the core assumption: 'freelancers need a simple way to manage projects and keep clients updated.' One board, one client view. That's the riskiest assumption — does this solve the core pain?\n\nEverything else (invoicing, time tracking, chat) is valuable — but not what determines if the core idea works. Add them after users validate the core."
+      "q2": {
+        "title_ar": "اختبار تحديد النطاق الوظيفي",
+        "content_ar": "إن أحد المؤسسين يبني نموذجًا أوليًا (MVP) لأداة إدارة مشاريع العمل الحر. أي مجموعة من الميزات هي الأنسب لنموذج MVP؟",
+        "details_ar": {
+          "options": [
+            "لوحة المشروع، تتبع الوقت، الفواتير، بوابة العميل، دردشة الفريق، مشاركة الملفات",
+            "لوحة المشروع وعرض الحالة الموجهة للعميل فقط",
+            "تتبع الوقت، والفواتير، ومعالجة الدفع",
+            "جميع الميزات ولكن مع تخزين محدود ومستخدمين محدودين"
+          ],
+          "explanation": "الخيار ب يختبر الافتراض الأساسي: 'يحتاج المستقلون إلى طريقة بسيطة لإدارة المشاريع وإبقاء العملاء على اطلاع.' لوحة واحدة، عرض واحد للعميل. هذا هو الافتراض الأكثر خطورة — هل يحل هذا المشكلة الأساسية؟\n\nكل شيء آخر (الفواتير، تتبع الوقت، الدردشة) قيم — لكن لا يحدد ما إذا كانت الفكرة الأساسية تعمل. أضفها بعد تأكيد المستخدمين للفكرة الأساسية."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Feature Scoping Quiz\n\nArabic: اختبار تحديد النطاق الوظيفي",
-      "content_ar": "السياق: محتوى الاختبار\n\nإن أحد المؤسسين يبني نموذجًا أوليًا (MVP) لأداة إدارة مشاريع العمل الحر. أي مجموعة من الميزات هي الأنسب لنموذج MVP؟\n\n---\n\nفي هذه الترجمة، تم الاحتفاظ بالمصطلحات التقنية (MVP، API، REST، Python، وغيرها) كما هي، مع الحفاظ على التنسيق الموجود في النص الأصلي.",
-      "details_ar": {
-        "options": [
-          "Context: خيار المسابقة\n\nالإنجليزية: لوحة المشروع، تتبع الوقت، الفواتير، بوابة العميل، دردشة الفريق، مشاركة الملفات\n\nالعربية: لوحة المشروع، تتبع الوقت، الفواتير، بوابة العميل، دردشة الفريق، مشاركة الملفات",
-          "Context: خيار الاختبار\n\nالإنجليزية: Project board وعرض الحالة الموجهة للعميل فقط\n\nالعربية: لوحة المشروع وعرض الحالة الموجهة للعميل فقط",
-          "Context: خيار المسابقة\n\nالإنجليزية: تتبع الوقت، والفواتير، ومعالجة الدفع\n\nالعربية: تتبع الوقت، والفواتير، ومعالجة الدفع",
-          "Context: خيار الاختبار\n\nالإنجليزية: جميع الميزات ولكن مع تخزين محدود ومستخدمين محدودين\n\nالعربية: جميع الميزات ولكن مع تخزين محدود ومستخدمين محدودين"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: الخيار B يختبر الافتراض الأساسي: 'يحتاج المستقلون إلى طريقة بسيطة لإدارة المشاريع وإبقاء العملاء على اطلاع.' لوحة واحدة، عرض واحد للعميل. هذا هو الافتراض الأكثر خطورة — هل يحل هذا المشكلة الأساسية؟\n\nكل شيء آخر (الفواتير، تتبع الوقت، الدردشة) قيم — لكن لا يحدد ما إذا كانت الفكرة الأساسية تعمل. أضفها بعد تأكيد المستخدمين للفكرة الأساسية.\n\nالعربية: الخيار ب يختبر الافتراض الأساسي: 'يحتاج المستقلون إلى طريقة بسيطة لإدارة المشاريع وإبقاء العملاء على اطلاع.' لوحة واحدة، عرض واحد للعميل. هذا هو الافتراض الأكثر خطورة — هل يحل هذا المشكلة الأساسية؟\n\nكل شيء آخر (الفواتير، تتبع الوقت، الدردشة) قيم — لكن لا يحدد ما إذا كانت الفكرة الأساسية تعمل. أضفها بعد تأكيد المستخدمين للفكرة الأساسية."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "Your MVP Regret (or Dream)",
-      "content": "Either: describe a project or business you over-built before testing — what would the MVP have been? OR: describe your current idea and what you think the real MVP is (strip it down live).",
-      "details": {
-        "discussionGoal": "MVP thinking is a muscle. It atrophies when you're not using it and gets stronger with practice. Applying it to real ideas — yours or others' — builds the habit of asking 'what's the minimum test?' before asking 'what should we build?'",
-        "followUp": "After sharing, ask the group: 'Am I still thinking too big?' Often the first answer is still 50% bigger than a true MVP. Let the group push you toward the real minimum."
+      "d1": {
+        "title_ar": "ندمك على الحد الأدنى من المنتج (MVP) (أو حلمك)",
+        "content_ar": "إما: قم بوصف مشروع أو عمل تجاري قمت ببنائه بشكل موسع قبل الاختبار — ماذا كان سيبدو عليه الحد الأدنى من المنتج القابل للتسويق (MVP)؟ أو: قم بوصف فكرتك الحالية وما تعتقد أنه الحد الأدنى من المنتج القابل للتسويق (MVP) (قم بتبسيطها مباشرة).",
+        "details_ar": {
+          "discussionGoal": "التفكير في الحد الأدنى من المنتج (MVP) هو عضلة. يضعف عندما لا تستخدمه ويزداد قوة مع الممارسة. تطبيقه على الأفكار الحقيقية - سواء كانت أفكارك أو أفكار الآخرين - يبني عادة طرح السؤال \"ما هو الحد الأدنى من الاختبار؟\" قبل طرح السؤال \"ماذا يجب أن نبني؟\"",
+          "followUp": "بعد المشاركة، اسأل المجموعة: 'هل ما زلت أفكر بشكل كبير؟' غالبًا ما يكون الجواب الأول أكبر بنسبة 50% من الحد الأدنى الأساسي (MVP). دع المجموعة تدفعك نحو الحد الأدنى الحقيقي."
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "العنوان: ندمك على الحد الأدنى من المنتج (MVP) (أو حلمك)\n\nالسياق: عنوان المناقشة\n\nالإنجليزية: Your MVP Regret (or Dream)\n\nالعربية: ندمك على الحد الأدنى من المنتج (MVP) (أو حلمك)",
-      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: إما: قم بوصف مشروع أو عمل تجاري قمت ببنائه بشكل موسع قبل الاختبار — ماذا كان سيبدو عليه الحد الأدنى من المنتج القابل للتسويق (MVP)؟ أو: قم بوصف فكرتك الحالية وما تعتقد أنه الحد الأدنى من المنتج القابل للتسويق (MVP) (قم بتبسيطها مباشرة).\n\nالعربية: إما: قم بوصف مشروع أو عمل تجاري قمت ببنائه بشكل موسع قبل الاختبار — ماذا كان سيبدو عليه الحد الأدنى من المنتج القابل للتسويق (MVP)؟ أو: قم بوصف فكرتك الحالية وما تعتقد أنه الحد الأدنى من المنتج القابل للتسويق (MVP) (قم بتبسيطها مباشرة).",
-      "details_ar": {
-        "discussionGoal": "التفكير في الحد الأدنى من المنتج (MVP) هو عضلة. يضعف عندما لا تستخدمه ويزداد قوة مع الممارسة. تطبيقه على الأفكار الحقيقية - سواء كانت أفكارك أو أفكار الآخرين - يبني عادة طرح السؤال \"ما هو الحد الأدنى من الاختبار؟\" قبل طرح السؤال \"ماذا يجب أن نبني؟\"\n\n---\n\nContext: discussion discussionGoal\n\nEnglish: When designing an API, REST principles should be followed to ensure that the interface is intuitive and easy to use. Using Python for backend development can significantly enhance the performance and scalability of the application.\n\nArabic: عند تصميم واجهة برمجة التطبيقات (API)، يجب اتباع مبادئ REST لضمان أن تكون الواجهة بديهية وسهلة الاستخدام. استخدام Python لتطوير الواجهة الخلفية يمكن أن يعزز بشكل كبير من أداء التطبيق وقابليته للتطوير.",
-        "followUp": "Context: متابعة المناقشة\n\nالإنجليزية: بعد المشاركة، اسأل المجموعة: 'هل ما زلت أفكر بشكل كبير؟' غالبًا ما يكون الجواب الأول أكبر بنسبة 50% من الحد الأدنى الأساسي (MVP). دع المجموعة تدفعك نحو الحد الأدنى الحقيقي.\n\nالعربية: بعد المشاركة، اسأل المجموعة: 'هل ما زلت أفكر بشكل كبير؟' غالبًا ما يكون الجواب الأول أكبر بنسبة 50% من الحد الأدنى الأساسي (MVP). دع المجموعة تدفعك نحو الحد الأدنى الحقيقي."
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Ship Your Landing Page MVP",
-      "content": "Build a landing page for your idea using Carrd (free). It must include: a headline (what it does), 3 bullet benefits, a social proof element (real or placeholder), and an email sign-up form.",
-      "details": {
-        "timeLimit": "45 minutes",
-        "expectedOutput": "A live Carrd URL (free .carrd.co domain is fine). The page must clearly answer: what is it, who is it for, why should I sign up. Share the link in the discussion for feedback.",
-        "instructorTip": "Use this headline formula: 'The [what] for [who] that [core benefit]'\nExample: 'The project board for freelancers that shows clients real-time progress'\n\nCarrd takes 20 minutes to learn. Your page doesn't need to be beautiful — it needs to be clear. Clarity converts. Design is optional at the MVP stage."
+      "a2": {
+        "title_ar": "قم بشحن صفحة الهبوط MVP الخاصة بك",
+        "content_ar": "قم ببناء صفحة هبوط لفكرتك باستخدام Carrd (مجاني). يجب أن تتضمن: عنوانًا (ماذا تفعل)، 3 فوائد منقطة، عنصر إثبات اجتماعي (حقيقي أو وهمي)، ونموذج اشتراك بالبريد الإلكتروني.",
+        "details_ar": {
+          "timeLimit": "45 دقيقة",
+          "expectedOutput": "رابط Carrd مباشر (النطاق المجاني.carrd.co جيد). يجب أن تجيب الصفحة بوضوح على: ما هو؟ لمن هو؟ لماذا يجب علي التسجيل؟ شارك الرابط في المناقشة للحصول على الملاحظات.",
+          "instructorTip": "يستغرق Carrd 20 دقيقة للتعلم. لست بحاجة إلى أن تكون صفحتك جميلة — بل يجب أن تكون واضحة. الوضوح هو المحول. التصميم اختياري في مرحلة الحد الأدنى من المنتج (MVP)."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Ship Your Landing Page MVP\n\nArabic: قم بشحن صفحة الهبوط MVP الخاصة بك",
-      "content_ar": "Context: محتوى الإجراء\n\nالإنجليزية: قم ببناء صفحة هبوط لفكرتك باستخدام Carrd (مجاني). يجب أن تتضمن: عنوانًا (ماذا تفعل)، 3 فوائد منقطة، عنصر إثبات اجتماعي (حقيقي أو وهمي)، ونموذج اشتراك بالبريد الإلكتروني.\n\nالعربية: قم ببناء صفحة هبوط لفكرتك باستخدام Carrd (مجاني). يجب أن تتضمن: عنوانًا (ماذا تفعل)، 3 فوائد منقطة، عنصر إثبات اجتماعي (حقيقي أو وهمي)، ونموذج اشتراك بالبريد الإلكتروني.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 45 دقيقة\n\nالعربية: 45 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: رابط Carrd مباشر (نطاق .carrd.co المجاني جيد). يجب أن تجيب الصفحة بوضوح على: ما هو؟ لمن هو؟ لماذا يجب علي التسجيل؟ شارك الرابط في المناقشة للحصول على الملاحظات.\n\nالعربية: رابط Carrd مباشر (النطاق المجاني.carrd.co جيد). يجب أن تجيب الصفحة بوضوح على: ما هو؟ لمن هو؟ لماذا يجب علي التسجيل؟ شارك الرابط في المناقشة للحصول على الملاحظات.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: استخدم صيغة العنوان هذه: 'الـ [ما] لـ [من] الذي [الفائدة الأساسية]'\nالمثال: 'لوحة المشروع للمستقلين التي تعرض تقدم العملاء في الوقت الفعلي'\n\nيستغرق Carrd 20 دقيقة للتعلم. لست بحاجة إلى أن تكون صفحتك جميلة — بل يجب أن تكون واضحة. الوضوح هو المحول. التصميم اختياري في مرحلة الحد الأدنى من المنتج (MVP).\n\nالعربيّة: \nالسياق: action instructorTip\n\nاستخدم صيغة العنوان هذه: 'الـ [ما] لـ [من] الذي [الفائدة الأساسية]'\nالمثال: 'لوحة المشروع للمستقلين التي تعرض تقدم العملاء في الوقت الفعلي'\n\nيستغرق Carrd 20 دقيقة للتعلم. لست بحاجة إلى أن تكون صفحتك جميلة — بل يجب أن تكون واضحة. الوضوح هو المحول. التصميم اختياري في مرحلة الحد الأدنى من المنتج (MVP)."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "The Pivot or Persist Challenge",
-      "content": "Play this card to stress-test your idea: present your MVP concept and your riskiest assumption. The group has 5 minutes to try to kill it. If they can't — your assumption is solid. If they can — you just saved months.",
-      "details": {
-        "usageRule": "Post: your idea (1 sentence), your riskiest assumption, and your 7-day test plan. Other learners respond with the strongest counter-argument they can make. You must respond to each challenge with evidence or a pivot. After 3 challenges: are you more or less confident? What changed?",
-        "learningEffect": "The best founders are ruthlessly honest about their assumptions. Getting your idea challenged in a safe space — before the market does it — is the most valuable feedback you can get. Ideas that survive this challenge are much stronger for it."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "السياق: عنوان القوة\n\nالإنجليزية: The Pivot or Persist Challenge\n\nالعربية: تحدي التحول أو الاستمرار\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Leveraging API and REST in Python\n\nالعربية: استخدام API وREST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Integrating REST APIs with Python\n\nالعربية: دمج واجهات برمجة التطبيقات (API) REST مع Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: RESTful Services with Python\n\nالعربية: الخدمات المستندة إلى REST مع Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Building RESTful APIs with Python\n\nالعربية: بناء واجهات برمجة التطبيقات (API) المستندة إلى REST باستخدام Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Design in Python\n\nالعربية: تصميم واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python for RESTful Web Services\n\nالعربية: Python لخدمات الويب المستندة إلى REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: RESTful Web Services with Python\n\nالعربية: خدمات الويب المستندة إلى REST مع Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: RESTful API Development with Python\n\nالعربية: تطوير واجهات برمجة التطبيقات (API) المستندة إلى REST باستخدام Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python and RESTful API Best Practices\n\nالعربية: Python وأفضل الممارسات لواجهة برمجة التطبيقات (API) المستندة إلى REST\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Tutorial\n\nالعربية: برنامج تعليمي لواجهة برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: REST API Authentication in Python\n\nالعربية: مصادقة واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Security\n\nالعربية: أمان واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Performance\n\nالعربية: أداء واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Testing\n\nالعربية: اختبار واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Documentation\n\nالعربية: توثيق واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Versioning\n\nالعربية: إصدار واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Pagination\n\nالعربية: ترقيم صفحات واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Error Handling\n\nالعربية: معالجة الأخطاء في واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Caching\n\nالعربية: تخزين واجهات برمجة التطبيقات (API) المستندة إلى REST في ذاكرة التخزين المؤقت في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Rate Limiting\n\nالعربية: تحديد معدل واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Monitoring\n\nالعربية: مراقبة واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Logging\n\nالعربية: تسجيل واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Middleware\n\nالعربية: واجهة برمجة التطبيقات (API) المستندة إلى REST في Python للبرامج المساعدة\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Frameworks\n\nالعربية: إطارات عمل واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Libraries\n\nالعربية: مكتبات واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Tools\n\nالعربية: أدوات واجهات برمجة التطبيقات (API) المستندة إلى REST في Python\n\n---\n\nالسياق: عنوان القوة\n\nالإنجليزية: Python REST API Best Practices\n\nالعربية: أفضل الممارسات لواجهة برمجة التطبيقات (API) المستندة إلى REST في Python",
-      "content_ar": "Context: محتوى الطاقة\n\nالإنجليزية: قم بتشغيل هذه البطاقة لاختبار فكرةك تحت الضغط: قدم مفهوم MVP الخاص بك وافتراضك الأكثر خطورة. المجموعة لديها 5 دقائق لمحاولة رفضه. إذا لم يتمكنوا — فإن افتراضك قوي. إذا تمكنوا — فإنك قد وفت أشهراً. \n\nالعربية: قم بتشغيل هذه البطاقة لاختبار فكرتك تحت الضغط: قدم مفهوم MVP الخاص بك وافتراضك الأكثر خطورة. المجموعة لديها 5 دقائق لمحاولة رفضه. إذا لم يتمكنوا — فإن افتراضك قوي. إذا تمكنوا — فإنك قد وفت أشهراً.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر: فكرتك (جملة واحدة)، وافتراضك الأكثر خطورة، وخطة اختبارك لمدة 7 أيام. يرد المتعلمون الآخرون بأقوى حجة مضادة يمكنهم تقديمها. يجب عليك الرد على كل تحدي بدليل أو تغيير اتجاه. بعد 3 تحديات: هل أصبحت أكثر أو أقل ثقة؟ ما الذي تغير؟\n\nالعربية: انشر: فكرتك (جملة واحدة)، وافتراضك الأكثر خطورة، وخطة اختبارك لمدة 7 أيام. يرد المتعلمون الآخرون بأقوى حجة مضادة يمكنهم تقديمها. يجب عليك الرد على كل تحدي بدليل أو تغيير اتجاه. بعد 3 تحديات: هل أصبحت أكثر أو أقل ثقة؟ ما الذي تغير؟",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالإنجليزية: أفضل المؤسسين صادقون بلا هوادة بشأن افتراضاتهم. تحدي فكرتك في مساحة آمنة — قبل أن يقوم السوق بذلك — هو أكثر الملاحظات قيمة التي يمكنك الحصول عليها. الأفكار التي تنجو من هذا التحدي تكون أقوى بكثير نتيجة لذلك.\n\nالعربية: أفضل المؤسسين صادقون بلا هوادة بشأن افتراضاتهم. تحدي فكرتك في مساحة آمنة — قبل أن يقوم السوق بذلك — هو أكثر الملاحظات قيمة التي يمكنك الحصول عليها. الأفكار التي تنجو من هذا التحدي تكون أقوى بكثير نتيجة لذلك.\n\n---\n\nNote: The translation preserves the technical terms (like \"الأفكار\" for \"ideas\" and \"السوق\" for \"market\") and maintains the overall professional tone."
+      "p1": {
+        "title_ar": "تحدي التحول أو الاستمرار",
+        "content_ar": "قم بتشغيل هذه البطاقة لاختبار فكرتك تحت الضغط: قدم مفهوم MVP الخاص بك وافتراضك الأكثر خطورة. المجموعة لديها 5 دقائق لمحاولة رفضه. إذا لم يتمكنوا — فإن افتراضك قوي. إذا تمكنوا — فإنك قد وفت أشهراً.",
+        "details_ar": {
+          "usageRule": "انشر: فكرتك (جملة واحدة)، وافتراضك الأكثر خطورة، وخطة اختبارك لمدة 7 أيام. يرد المتعلمون الآخرون بأقوى حجة مضادة يمكنهم تقديمها. يجب عليك الرد على كل تحدي بدليل أو تغيير اتجاه. بعد 3 تحديات: هل أصبحت أكثر أو أقل ثقة؟ ما الذي تغير؟",
+          "learningEffect": "أفضل المؤسسين صادقون بلا هوادة بشأن افتراضاتهم. تحدي فكرتك في مساحة آمنة — قبل أن يقوم السوق بذلك — هو أكثر الملاحظات قيمة التي يمكنك الحصول عليها. الأفكار التي تنجو من هذا التحدي تكون أقوى بكثير نتيجة لذلك."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:45:48"
+  }
 }

@@ -1,253 +1,115 @@
 {
-  "source": "seed_c35.py",
-  "course": {
-    "title": "Figma for UI Designers",
-    "slug": "figma-for-ui-designers",
-    "subtitle": "Design Real Products with the Industry Standard Tool",
-    "description": "Figma is used by designers at Google, Airbnb, Uber, and every modern tech company. This course teaches the full Figma workflow: frames, auto-layout, components, variants, prototyping, and developer handoff — so you can design real, production-ready interfaces.",
-    "category_slug": "ui-ux-design",
-    "difficulty": "beginner",
-    "pricing_type": "one_time",
-    "price": "49.00",
-    "duration_hours": 8,
-    "age_group": "16+",
-    "language": "en",
-    "learning_outcomes": [
-      "Navigate Figma's interface and core tools with confidence",
-      "Build reusable components and a design system",
-      "Use Auto Layout to create responsive designs",
-      "Prototype interactions and flows without code",
-      "Hand off designs to developers with specs and assets"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: عنوان الدورة التدريبية\n\nالإنجليزية: Figma لمصممي واجهات المستخدم\n\nالعربية: Figma لمصممي واجهات المستخدم",
-    "subtitle_ar": "السياق: العنوان الفرعي\n\nالإنجليزية: تصميم منتجات حقيقية باستخدام أداة معيار الصناعة\n\nالعربية: تصميم منتجات حقيقية باستخدام أداة معيار الصناعة",
-    "description_ar": "Context: وصف\n\nالإنجليزية: يتم استخدام Figma من قبل المصممين في Google و Airbnb و Uber وكل شركة تقنية حديثة. يعلم هذا المساق سير عمل Figma الكامل: الإطارات، التخطيط التلقائي، المكونات، المتغيرات، النماذج الأولية، وتسليم المطورين — حتى تتمكن من تصميم واجهات جاهزة للإنتاج الفعلي.\n\nالعربية: يستخدم Figma من قبل المصممين في Google و Airbnb و Uber وكل شركة تقنية حديثة. يعلم هذا المساق سير عمل Figma الكامل: الإطارات، التخطيط التلقائي، المكونات، المتغيرات، النماذج الأولية، وتسليم المطورين — حتى تتمكن من تصميم واجهات جاهزة للإنتاج الفعلي.",
-    "learning_outcomes_ar": [
-      "Context: قائمة مخرجات التعلم",
-      "التنقل في واجهة Figma والأدوات الأساسية بثقة",
-      "إنشاء مكونات قابلة لإعادة الاستخدام ونظام تصميم",
-      "استخدام Auto Layout لإنشاء تصميمات متجاوبة",
-      "إنشاء نماذج تفاعلية وتدفقات بدون كود"
-    ]
+  "courses": {
+    "figma-for-ui-designers": {
+      "title_ar": "Figma لمصممي واجهات المستخدم",
+      "subtitle_ar": "تصميم منتجات حقيقية باستخدام أداة معيار الصناعة",
+      "description_ar": "يستخدم Figma من قبل المصممين في Google و Airbnb و Uber وكل شركة تقنية حديثة. يعلم هذا المساق سير عمل Figma الكامل: الإطارات، التخطيط التلقائي، المكونات، المتغيرات، النماذج الأولية، وتسليم المطورين — حتى تتمكن من تصميم واجهات جاهزة للإنتاج الفعلي.",
+      "what_you_learn_ar": [
+        "التنقل في واجهة Figma والأدوات الأساسية بثقة",
+        "إنشاء مكونات قابلة لإعادة الاستخدام ونظام تصميم",
+        "استخدام Auto Layout لإنشاء تصميمات متجاوبة",
+        "إنشاء نماذج تفاعلية وتدفقات بدون كود"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "Why Figma Won the Design Tool War",
-      "content": "Figma replaced Sketch, Adobe XD, and InVision by doing something none of them could: run entirely in the browser with real-time collaboration.",
-      "details": {
-        "explanation": "Before Figma: designer works in Sketch → exports → developer downloads file → they are already out of sync.\n\nWith Figma: designer, developer, and PM are all in the same file simultaneously. No exports. No version conflicts. No email chains of design files.\n\nFigma advantages:\n- Browser-based: works on any OS\n- Real-time multiplayer: like Google Docs for design\n- Free tier: full functionality for 3 projects\n- Developer mode: specs, CSS, assets — built in\n- Components: design systems at scale",
-        "example": "Figma's 2022 acquisition by Adobe for $20B was blocked by regulators. The reason: Figma had already won. Its market share in professional UI design was dominant enough that regulators considered the acquisition anti-competitive.",
-        "whyItMatters": "Figma is the required tool for UI/UX jobs at essentially every tech company. Learning it is not optional if you want to work in product design."
+  "cards": {
+    "figma-for-ui-designers": {
+      "k1": {
+        "title_ar": "لماذا فازت Figma في حرب أدوات التصميم\n\nفي هذا المقال، سنستكشف الأسباب التي جعلت Figma تفوز في حرب أدوات التصميم. تعد Figma أداة قوية لتصميم الواجهة الرسومية (UI) وواجهة المستخدم (UX)، وتعتمد على تقنية API وREST، وتدعم لغات برمجة مثل Python وJavaScript. سنتناول بالتفصيل المزايا التي جعلت Figma تحظى بشعبية كبيرة بين المصممين والمطورين على حد سواء.\n\nمن بين الأسباب الرئيسية لنجاح Figma هو نموذج العمل القائم على السحابة (cloud-based) الذي يوفر مرونة وتعاونًا غير مسبوقين. باستخدام Figma، يمكن للفرق العمل معًا في الوقت الفعلي، مما يسهل عملية التصميم والتطوير. كما أن واجهة المستخدم البسيطة وسهولة الاستخدام تجعل Figma خيارًا مثاليًا للمستخدمين من جميع المستويات.\n\nإضافة إلى ذلك، تدعم Figma مجموعة واسعة من الأدوات والمكونات التي تسهّل عملية التصميم. تتيح تقنية API وREST للمطورين دمج ميزات مخصصة بسهولة. كما أن دعم لغات البرمجة مثل Python وJavaScript يفتح آفاقًا واسعة لتوسيع قدرات Figma.\n\nفي الختام، يمكن القول إن مزيجًا من التعاون في الوقت الفعلي، وسهولة الاستخدام، ودعم التقنيات الحديثة، قد جعل Figma الأداة المفضلة في حرب أدوات التصميم.",
+        "content_ar": "استبدل Figma كلاً من Sketch و Adobe XD و InVision بفعل شيء لا يستطيع أي منها فعله: التشغيل الكامل في المتصفح مع التعاون في الوقت الحقيقي.",
+        "details_ar": {
+          "explanation": "مع Figma: يعمل المصمم والمطور ومسؤول المشروع جميعهم في نفس الملف في وقت واحد. لا حاجة للتصدير. لا تعارض في الإصدارات. لا سلاسل بريد إلكتروني لملفات التصميم.\n\nمزايا Figma:\n- قائم على المتصفح: يعمل على أي نظام تشغيل\n- تعدد اللاعبين في الوقت الحقيقي: مثل Google Docs للتصميم\n- طبقة مجانية: وظائف كاملة لـ 3 مشاريع\n- وضع المطور: المواصفات، CSS، الأصول — مدمجة\n- المكونات: أنظمة التصميم على نطاق واسع",
+          "example": "تم منع استحواذ Adobe على Figma في عام 2022 بقيمة 20 مليار دولار من قبل الجهات التنظيمية. والسبب: كان Figma قد فاز بالفعل. كانت حصته السوقية في تصميم واجهات المستخدم الاحترافية مهيمنة بما يكفي لدرجة أن الجهات التنظيمية اعتبروا الاستحواذ منافسًا غير عادل.",
+          "whyItMatters": "يعتبر Figma هو الأداة المطلوبة لوظائف UI/UX في جميع شركات التكنولوجيا تقريبًا. تعلم استخدامه ليس اختياريًا إذا كنت ترغب في العمل في تصميم المنتجات."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: لماذا فازت Figma في حرب أدوات التصميم\n\nالعربية: لماذا فازت Figma في حرب أدوات التصميم\n\nفي هذا المقال، سنستكشف الأسباب التي جعلت Figma تفوز في حرب أدوات التصميم. تعد Figma أداة قوية لتصميم الواجهة الرسومية (UI) وواجهة المستخدم (UX)، وتعتمد على تقنية API وREST، وتدعم لغات برمجة مثل Python وJavaScript. سنتناول بالتفصيل المزايا التي جعلت Figma تحظى بشعبية كبيرة بين المصممين والمطورين على حد سواء.\n\nمن بين الأسباب الرئيسية لنجاح Figma هو نموذج العمل القائم على السحابة (cloud-based) الذي يوفر مرونة وتعاونًا غير مسبوقين. باستخدام Figma، يمكن للفرق العمل معًا في الوقت الفعلي، مما يسهل عملية التصميم والتطوير. كما أن واجهة المستخدم البسيطة وسهولة الاستخدام تجعل Figma خيارًا مثاليًا للمستخدمين من جميع المستويات.\n\nإضافة إلى ذلك، تدعم Figma مجموعة واسعة من الأدوات والمكونات التي تسهّل عملية التصميم. تتيح تقنية API وREST للمطورين دمج ميزات مخصصة بسهولة. كما أن دعم لغات البرمجة مثل Python وJavaScript يفتح آفاقًا واسعة لتوسيع قدرات Figma.\n\nفي الختام، يمكن القول إن مزيجًا من التعاون في الوقت الفعلي، وسهولة الاستخدام، ودعم التقنيات الحديثة، قد جعل Figma الأداة المفضلة في حرب أدوات التصميم.",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: استبدل Figma كلاً من Sketch و Adobe XD و InVision بفعل شيء لا يستطيع أي منها فعله: التشغيل الكامل في المتصفح مع التعاون في الوقت الحقيقي.\n\nالعربية: استبدل Figma كلاً من Sketch و Adobe XD و InVision بفعل شيء لا يستطيع أي منها فعله: التشغيل الكامل في المتصفح مع التعاون في الوقت الحقيقي.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nالإنجليزية: قبل Figma: يعمل المصمم في Sketch → تصدير → يقوم المطور بتحميل الملف → يكونان بالفعل غير متزامنين.\n\nمع Figma: يعمل المصمم والمطور ومسؤول المشروع جميعهم في نفس الملف في وقت واحد. لا حاجة للتصدير. لا تعارض في الإصدارات. لا سلاسل بريد إلكتروني لملفات التصميم.\n\nمزايا Figma:\n- قائم على المتصفح: يعمل على أي نظام تشغيل\n- تعدد اللاعبين في الوقت الحقيقي: مثل Google Docs للتصميم\n- طبقة مجانية: وظائف كاملة لـ 3 مشاريع\n- وضع المطور: المواصفات، CSS، الأصول — مدمجة\n- المكونات: أنظمة التصميم على نطاق واسع",
-        "example": "السياق: مثال معرفي\n\nالإنجليزية: تم منع استحواذ Adobe على Figma في عام 2022 بقيمة 20 مليار دولار من قبل الجهات التنظيمية. والسبب: كان Figma قد فاز بالفعل. كانت حصته السوقية في تصميم واجهات المستخدم الاحترافية مهيمنة بما يكفي لدرجة أن الجهات التنظيمية اعتبروا الاستحواذ منافسًا غير عادل.\n\nالعربية: تم منع استحواذ Adobe على Figma في عام 2022 بقيمة 20 مليار دولار من قبل الجهات التنظيمية. والسبب: كان Figma قد فاز بالفعل. كانت حصته السوقية في تصميم واجهات المستخدم الاحترافية مهيمنة بما يكفي لدرجة أن الجهات التنظيمية اعتبروا الاستحواذ منافسًا غير عادل.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Figma is the required tool for UI/UX jobs at essentially every tech company. Learning it is not optional if you want to work in product design.\n\nArabic: يعتبر Figma هو الأداة المطلوبة لوظائف UI/UX في جميع شركات التكنولوجيا تقريبًا. تعلم استخدامه ليس اختياريًا إذا كنت ترغب في العمل في تصميم المنتجات."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "Frames, Layers, and the Figma Mental Model",
-      "content": "Figma organizes everything into frames and layers. Understanding this hierarchy is the foundation of building structured, maintainable designs.",
-      "details": {
-        "explanation": "Frame: a container for your design. Represents a screen, component, or section. Always start with a frame.\n\nLayers panel (left sidebar): everything in your design is a layer — frames, shapes, text, images, components. Organize with groups and proper naming.\n\nNaming convention:\n- Screens: 01-Home, 02-Login, 03-Dashboard\n- Components: Button/Primary, Button/Secondary\n- Layers: use descriptive names, not 'Rectangle 7'\n\nShortcuts to learn first:\nF = frame\nR = rectangle\nT = text\nV = move\nK = scale\nCtrl/Cmd + D = duplicate",
-        "example": "A mobile app frame:\nFrame: iPhone 14 (390×844)\n  Header layer\n    Logo\n    Nav icons\n  Hero section\n    Background image\n    Headline text\n    CTA button\n  Card list\n    Card 1\n    Card 2\n\nNamed layers = navigable design = maintainable file.",
-        "whyItMatters": "Unnamed, unorganized Figma files are impossible to hand off to developers and painful to update. Naming discipline from day one saves hours every week."
+      "k2": {
+        "title_ar": "الإطارات، الطبقات، والنموذج العقلي لـ Figma",
+        "content_ar": "ينظم Figma كل شيء في إطارات وطبقات. فهم هذا التسلسل الهرمي هو أساس بناء تصميمات منظمة وقابلة للصيانة.",
+        "details_ar": {
+          "explanation": "لوحة الطبقات (شريط الجانب الأيسر): كل شيء في تصميمك هو طبقة — الإطارات، الأشكال، النص، الصور، المكونات. قم بالتنظيم باستخدام المجموعات والتسميات المناسبة.\n\nاتفاقية التسمية:\n- الشاشات: 01-الرئيسية, 02-تسجيل الدخول, 03-لوحة التحكم\n- المكونات: زر/رئيسي, زر/ثانوي\n- الطبقات: استخدم أسماء وصفية، وليس 'المستطيل 7'\n\nاختصارات للتعلم أولاً:\nF = إطار\nR = مستطيل\nT = نص\nV = تحريك\nK = تكبير/تصغير\nCtrl/Cmd + D = تكرار",
+          "example": "الطبقات المسماة = تصميم قابل للتنقل = ملف قابل للصيانة.\n\nالعربيّة:\nإطار تطبيق جوال:\nالإطار: iPhone 14 (390×844)\n  طبقة الرأس\n    الشعار\n    أيقونات التنقل\n  القسم الرئيسي\n    صورة الخلفية\n    نص العنوان\n    زر CTA\n  قائمة البطاقات\n    البطاقة 1\n    البطاقة 2\n\nالطبقات المسماة = تصميم قابل للتنقل = ملف قابل للصيانة.",
+          "whyItMatters": "الملفات غير المسماة وغير المنظمة في Figma لا يمكن تسليمها للمطورين وتحديثها أمر مؤلم. اتباع نظام تسمية الملفات منذ اليوم الأول يوفر ساعات كل أسبوع."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: الإطارات، الطبقات، ونموذج Figma العقلي\n\nالعربية: الإطارات، الطبقات، والنموذج العقلي لـ Figma",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: ينظم Figma كل شيء في إطارات وطبقات. فهم هذا التسلسل الهرمي هو أساس بناء تصميمات منظمة وقابلة للصيانة.\n\nالعربية: ينظم Figma كل شيء في إطارات وطبقات. فهم هذا التسلسل الهرمي هو أساس بناء تصميمات منظمة وقابلة للصيانة.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: الإطار: حاوية لتصميمك. يمثل الشاشة أو المكون أو القسم. ابدأ دائمًا بإطار.\n\nلوحة الطبقات (شريط الجانب الأيسر): كل شيء في تصميمك هو طبقة — الإطارات، الأشكال، النص، الصور، المكونات. قم بالتنظيم باستخدام المجموعات والتسميات المناسبة.\n\nاتفاقية التسمية:\n- الشاشات: 01-الرئيسية, 02-تسجيل الدخول, 03-لوحة التحكم\n- المكونات: زر/رئيسي, زر/ثانوي\n- الطبقات: استخدم أسماء وصفية، وليس 'المستطيل 7'\n\nاختصارات للتعلم أولاً:\nF = إطار\nR = مستطيل\nT = نص\nV = تحريك\nK = تكبير/تصغير\nCtrl/Cmd + D = تكرار",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: إطار تطبيق جوال:\nالإطار: iPhone 14 (390×844)\n  طبقة الرأس\n    الشعار\n    أيقونات التنقل\n  القسم الرئيسي\n    صورة الخلفية\n    نص العنوان\n    زر CTA\n  قائمة البطاقات\n    البطاقة 1\n    البطاقة 2\n\nالطبقات المسماة = تصميم قابل للتنقل = ملف قابل للصيانة.\n\nالعربيّة:\nإطار تطبيق جوال:\nالإطار: iPhone 14 (390×844)\n  طبقة الرأس\n    الشعار\n    أيقونات التنقل\n  القسم الرئيسي\n    صورة الخلفية\n    نص العنوان\n    زر CTA\n  قائمة البطاقات\n    البطاقة 1\n    البطاقة 2\n\nالطبقات المسماة = تصميم قابل للتنقل = ملف قابل للصيانة.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: الملفات غير المسماة وغير المنظمة في Figma لا يمكن تسليمها للمطورين وتحديثها أمر مؤلم. اتباع نظام تسمية الملفات منذ اليوم الأول يوفر ساعات كل أسبوع.\n\nالعربية: \nالملفات غير المسماة وغير المنظمة في Figma لا يمكن تسليمها للمطورين وتحديثها أمر مؤلم. اتباع نظام تسمية الملفات منذ اليوم الأول يوفر ساعات كل أسبوع."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "Auto Layout — Responsive Design Without Code",
-      "content": "Auto Layout makes your frames respond to content — like CSS flexbox, but visual. It's the most important Figma feature for building real, production-ready designs.",
-      "details": {
-        "explanation": "Auto Layout converts a frame into a flex container:\n- Direction: horizontal or vertical\n- Spacing: gap between items\n- Padding: space around content\n- Fill/Fixed: items grow or stay fixed width\n\nWhy it matters:\n- Buttons resize as text changes\n- Lists grow as items are added\n- Components adapt across screen sizes\n- Designs match how CSS actually works\n\nShortcut: Shift + A on a selected frame or group.",
-        "example": "Without Auto Layout: button has fixed width. Change the text to 'Add to Cart' and text overflows.\n\nWith Auto Layout: button wraps around its text. Change text to anything — button adjusts. Padding stays consistent. This is how real buttons work in code.",
-        "whyItMatters": "Designs built without Auto Layout break when text changes, translations are added, or screen sizes vary. Auto Layout designs behave like real interfaces."
+      "k3": {
+        "title_ar": "التخطيط التلقائي — تصميم متجاوب بدون كود",
+        "content_ar": "إنّ ميزة التخطيط التلقائي تجعل إطاراتك تستجيب للمحتوى — مثل صندوق CSS المرن، ولكن بشكل مرئي. إنها أهم ميزة في Figma لبناء تصميمات حقيقية وجاهزة للإنتاج.",
+        "details_ar": {
+          "explanation": "إن Auto Layout يحول الإطار إلى حاوية مرنة:\n- الاتجاه: أفقيًا أو رأسيًا\n- التباعد: الفجوة بين العناصر\n- الحشو: الفضاء المحيط بالمحتوى\n- الملء/الثابت: تنمو العناصر أو تظل بعرض ثابت\n\nلماذا هو مهم:\n- يتم تغيير حجم الأزرار مع تغيير النص\n- تنمو القوائم مع إضافة العناصر\n- تتكيف المكونات عبر أحجام الشاشات\n- تتطابق التصميمات مع طريقة عمل CSS فعليًا\n\nالاختصار: Shift + A على إطار أو مجموعة محددة.",
+          "example": "بدون تخطيط تلقائي: الزر لديه عرض ثابت. قم بتغيير النص إلى 'إضافة إلى السلة' ويتعدى النص.\n\nمع التخطيط التلقائي: الزر يتلاءم مع نصه. قم بتغيير النص إلى أي شيء — الزر يتكيف. يبقى الحشو ثابتًا. هكذا تعمل الأزرار الحقيقية في الكود.",
+          "whyItMatters": "التصاميم التي تم إنشاؤها بدون Auto Layout تتعطل عند تغيير النص، أو إضافة ترجمات، أو اختلاف أحجام الشاشات. تتصرف تصميمات Auto Layout مثل الواجهات الحقيقية."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "العنوان المعرفي\n\nالإنجليزية: Auto Layout — تصميم متجاوب بدون كود\n\nالعربية: التخطيط التلقائي — تصميم متجاوب بدون كود",
-      "content_ar": "السياق: محتوى المعرفة\n\nإنّ ميزة التخطيط التلقائي تجعل إطاراتك تستجيب للمحتوى — مثل صندوق CSS المرن، ولكن بشكل مرئي. إنها أهم ميزة في Figma لبناء تصميمات حقيقية وجاهزة للإنتاج.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nإن Auto Layout يحول الإطار إلى حاوية مرنة:\n- الاتجاه: أفقيًا أو رأسيًا\n- التباعد: الفجوة بين العناصر\n- الحشو: الفضاء المحيط بالمحتوى\n- الملء/الثابت: تنمو العناصر أو تظل بعرض ثابت\n\nلماذا هو مهم:\n- يتم تغيير حجم الأزرار مع تغيير النص\n- تنمو القوائم مع إضافة العناصر\n- تتكيف المكونات عبر أحجام الشاشات\n- تتطابق التصميمات مع طريقة عمل CSS فعليًا\n\nالاختصار: Shift + A على إطار أو مجموعة محددة.",
-        "example": "السياق: مثال على المعرفة\n\nبالإنجليزية: بدون تخطيط تلقائي: الزر لديه عرض ثابت. قم بتغيير النص إلى 'إضافة إلى السلة' ويتعدى النص.\n\nمع التخطيط التلقائي: الزر يتلاءم مع نصه. قم بتغيير النص إلى أي شيء — الزر يتكيف. يبقى الحشو ثابتًا. هكذا تعمل الأزرار الحقيقية في الكود.\n\nبالعربية: بدون تخطيط تلقائي: الزر لديه عرض ثابت. قم بتغيير النص إلى 'إضافة إلى السلة' ويتعدى النص.\n\nمع التخطيط التلقائي: الزر يتلاءم مع نصه. قم بتغيير النص إلى أي شيء — الزر يتكيف. يبقى الحشو ثابتًا. هكذا تعمل الأزرار الحقيقية في الكود.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Designs built without Auto Layout break when text changes, translations are added, or screen sizes vary. Auto Layout designs behave like real interfaces.\n\nArabic: التصاميم التي تم إنشاؤها بدون Auto Layout تتعطل عند تغيير النص، أو إضافة ترجمات، أو اختلاف أحجام الشاشات. تتصرف تصميمات Auto Layout مثل الواجهات الحقيقية."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Design a Mobile Login Screen",
-      "content": "In Figma (free at figma.com), create a mobile login screen using Auto Layout. Must include: logo, headline, email input, password input, login button, and forgot password link. All built with Auto Layout.",
-      "details": {
-        "timeLimit": "30 minutes",
-        "expectedOutput": "A shareable Figma link (File → Share → Anyone with link can view).\nAll elements in named layers.\nLogin button built with Auto Layout (resizes with text).\nInputs built with proper padding.",
-        "instructorTip": "Start with the frame (F key, select iPhone 14 from presets).\nBuild the button first — it's the simplest Auto Layout component.\nFrame → Shift+A → set padding 12px vertical, 24px horizontal.\nThen build the form fields, then stack them all in a parent Auto Layout frame."
+      "a1": {
+        "title_ar": "تصميم شاشة تسجيل الدخول للجوال",
+        "content_ar": "في Figma (مجاني على figma.com)، قم بإنشاء شاشة تسجيل دخول للهاتف المحمول باستخدام Auto Layout. يجب أن يشمل: الشعار، العنوان الرئيسي، إدخال البريد الإلكتروني، إدخال كلمة المرور، زر تسجيل الدخول، ورابط نسيان كلمة المرور. كل ذلك مبني باستخدام Auto Layout.",
+        "details_ar": {
+          "timeLimit": "30 دقيقة",
+          "expectedOutput": "رابط Figma قابل للمشاركة (File → Share → Anyone with link can view).\nجميع العناصر في طبقات مسماة.\nزر تسجيل الدخول مُنشأ باستخدام Auto Layout (يتم تغيير حجمه مع النص).\nالمدخلات مُنشأة مع حشو مناسب.",
+          "instructorTip": "ابدأ بالإطار (مفتاح F، حدد iPhone 14 من الإعدادات المسبقة).\nأنشئ الزر أولاً — فهو أبسط عنصر في Auto Layout.\nالإطار → Shift+A → تعيين الهامش 12 بكسل عموديًا، 24 بكسل أفقيًا.\nثم أنشئ حقول النموذج، ثم قم بتكديسها جميعًا في إطار Auto Layout رئيسي."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "عنوان الإجراء\n\nالإنجليزية: Design a Mobile Login Screen\n\nالعربية: تصميم شاشة تسجيل الدخول للجوال",
-      "content_ar": "Context: محتوى الإجراء\n\nالإنجليزية: في Figma (مجاني على figma.com)، قم بإنشاء شاشة تسجيل دخول للهاتف المحمول باستخدام Auto Layout. يجب أن يشمل: الشعار، العنوان الرئيسي، إدخال البريد الإلكتروني، إدخال كلمة المرور، زر تسجيل الدخول، ورابط نسيان كلمة المرور. كل ذلك مبني باستخدام Auto Layout.\n\nالعربية: في Figma (مجاني على figma.com)، قم بإنشاء شاشة تسجيل دخول للهاتف المحمول باستخدام Auto Layout. يجب أن يشمل: الشعار، العنوان الرئيسي، إدخال البريد الإلكتروني، إدخال كلمة المرور، زر تسجيل الدخول، ورابط نسيان كلمة المرور. كل ذلك مبني باستخدام Auto Layout.",
-      "details_ar": {
-        "timeLimit": "Context: وقت حد العمل (action timeLimit)\n\nEnglish: 30 دقيقة\n\nArabic: 30 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: A shareable Figma link (File → Share → Anyone with link can view).\nAll elements in named layers.\nLogin button built with Auto Layout (resizes with text).\nInputs built with proper padding.\n\nالعربية: رابط Figma قابل للمشاركة (File → Share → Anyone with link can view).\nجميع العناصر في طبقات مسماة.\nزر تسجيل الدخول مُنشأ باستخدام Auto Layout (يتم تغيير حجمه مع النص).\nالمدخلات مُنشأة مع حشو مناسب.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ابدأ بالإطار (مفتاح F، حدد iPhone 14 من الإعدادات المسبقة).\nأنشئ الزر أولاً — فهو أبسط عنصر في Auto Layout.\nالإطار → Shift+A → تعيين الهامش 12 بكسل عموديًا، 24 بكسل أفقيًا.\nثم أنشئ حقول النموذج، ثم قم بتكديسها جميعًا في إطار Auto Layout رئيسي. \n\nالعربية:\nالسياق: action instructorTip\n\nابدأ بالإطار (مفتاح F، حدد iPhone 14 من الإعدادات المسبقة).\nأنشئ الزر أولاً — فهو أبسط عنصر في Auto Layout.\nالإطار → Shift+A → تعيين الهامش 12 بكسل عموديًا، 24 بكسل أفقيًا.\nثم أنشئ حقول النموذج، ثم قم بتكديسها جميعًا في إطار Auto Layout رئيسي."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Auto Layout Quiz",
-      "content": "You have a button component with Auto Layout. You change the label from 'Save' to 'Save and Continue'. What happens to the button?",
-      "details": {
-        "options": [
-          "The text overflows outside the button boundary",
-          "The button width adjusts automatically to fit the new text",
-          "The font size shrinks to fit",
-          "Nothing — Auto Layout only affects vertical layouts"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Auto Layout makes the button resize to fit its content. This is the core benefit — the button behaves like a real CSS button, growing and shrinking with its label. Without Auto Layout, the text would overflow or you'd need to manually resize the button."
+      "q1": {
+        "title_ar": "اختبار التخطيط التلقائي",
+        "content_ar": "لديك مكون زر مع تخطيط تلقائي. تقوم بتغيير التسمية من \"حفظ\" إلى \"حفظ والمتابعة\". ماذا يحدث للزر؟",
+        "details_ar": {
+          "options": [
+            "يتجاوز النص حدود الزر",
+            "يتكيف عرض الزر تلقائيًا ليناسب النص الجديد",
+            "يتقلص حجم الخط ليتناسب",
+            "لا شيء — يؤثر التخطيط التلقائي فقط على التخطيطات الرأسية"
+          ],
+          "explanation": "يجعل Auto Layout زر إعادة التحجيم ليناسب محتواه. هذا هو الفائدة الأساسية — يتصرف الزر مثل زر CSS حقيقي، ينمو وينكمش مع تسميته. بدون Auto Layout، ستتعدى النصوص أو ستحتاج إلى إعادة تحجيم الزر يدويًا."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Auto Layout Quiz\n\nArabic: اختبار التخطيط التلقائي",
-      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: لديك مكون زر مع تخطيط تلقائي. تقوم بتغيير التسمية من \"حفظ\" إلى \"حفظ والمتابعة\". ماذا يحدث للزر؟\n\nالعربية: لديك مكون زر مع تخطيط تلقائي. تقوم بتغيير التسمية من \"حفظ\" إلى \"حفظ والمتابعة\". ماذا يحدث للزر؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: The text overflows outside the button boundary\n\nArabic: يتجاوز النص حدود الزر",
-          "السياق: خيار الاختبار\n\nالإنجليزية: يتكيف عرض الزر تلقائيًا ليناسب النص الجديد\n\nالعربية: يتكيف عرض الزر تلقائيًا ليناسب النص الجديد",
-          "Context: خيار الاختبار\n\nEnglish: The font size shrinks to fit\n\nArabic: يتقلص حجم الخط ليتناسب",
-          "السياق: خيار المسابقة\n\nالإنجليزية: لا شيء — يؤثر تخطيط التلقائي فقط على التخطيطات الرأسية\n\nالعربية: لا شيء — يؤثر التخطيط التلقائي فقط على التخطيطات الرأسية"
-        ],
-        "explanation": "Context: شرح الاختبار\n\nEnglish: Auto Layout makes the button resize to fit its content. This is the core benefit — the button behaves like a real CSS button, growing and shrinking with its label. Without Auto Layout, the text would overflow or you'd need to manually resize the button.\n\nArabic: يجعل Auto Layout زر إعادة التحجيم ليناسب محتواه. هذا هو الفائدة الأساسية — يتصرف الزر مثل زر CSS حقيقي، ينمو وينكمش مع تسميته. بدون Auto Layout، ستتعدى النصوص أو ستحتاج إلى إعادة تحجيم الزر يدويًا."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "Components and Variants — Design Systems at Scale",
-      "content": "A component is a reusable design element. A variant is a version of a component (default, hover, disabled). Together they form a design system that keeps every screen consistent.",
-      "details": {
-        "explanation": "Component: create a master component (Ctrl/Cmd + Alt + K). Every instance is linked — change the master, all instances update.\n\nVariants: one component with multiple states.\nButton component variants:\n- Type: Primary / Secondary / Destructive\n- Size: Small / Medium / Large\n- State: Default / Hover / Disabled / Loading\n\nWhen to create a component:\nIf you use something more than twice, it should be a component.\n\nDesign system = organized library of components used across all screens.",
-        "example": "Without components: 50 screens. Button style changes. Must update 50 screens manually.\n\nWith components: one Button master component. Update once. All 50 screens update instantly.\n\nThis is how Figma design systems power products like Airbnb's DLS and Google's Material Design.",
-        "whyItMatters": "Consistency is trust. Inconsistent UIs feel broken. Components enforce consistency at zero ongoing cost."
+      "k4": {
+        "title_ar": "المكونات والمتغيرات — أنظمة التصميم على نطاق واسع",
+        "content_ar": "المكون هو عنصر تصميم قابل لإعادة الاستخدام. البديل هو نسخة من المكون (الافتراضي، التمرير، المعطل). معًا يشكلون نظام تصميم يحافظ على اتساق كل شاشة.",
+        "details_ar": {
+          "explanation": "المتغيرات: مكون واحد مع حالات متعددة.\nمتغيرات مكون الزر:\n- النوع: رئيسي / ثانوي / مدمر\n- الحجم: صغير / متوسط / كبير\n- الحالة: افتراضي / تحوم / معطل / محمل\n\nمتى تقوم بإنشاء مكون:\nإذا كنت تستخدم شيئًا أكثر من مرتين، يجب أن يكون مكونًا.\n\nنظام التصميم = مكتبة منظمة من المكونات المستخدمة عبر جميع الشاشات.",
+          "example": "مع المكونات: مكون رئيسي واحد للأزرار. التحديث مرة واحدة. يتم تحديث جميع الشاشات الـ 50 فورًا.\n\nهذه هي الطريقة التي تعمل بها أنظمة تصميم Figma لمنتجات مثل DLS من Airbnb وتصميم Material من Google.",
+          "whyItMatters": "الثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: Components and Variants — Design Systems at Scale\n\nالعربية: المكونات والمتغيرات — أنظمة التصميم على نطاق واسع",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: المكون هو عنصر تصميم قابل لإعادة الاستخدام. البديل هو نسخة من المكون (الافتراضي، التمرير، المعطل). معًا يشكلون نظام تصميم يحافظ على اتساق كل شاشة.\n\nالعربية: المكون هو عنصر تصميم قابل لإعادة الاستخدام. البديل هو نسخة من المكون (الافتراضي، التمرير، المعطل). معًا يشكلون نظام تصميم يحافظ على اتساق كل شاشة.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: المكون: إنشاء مكون رئيسي (Ctrl/Cmd + Alt + K). كل مثيل مرتبط — تغيير الرئيسي، يتم تحديث جميع المثيلات.\n\nالمتغيرات: مكون واحد مع حالات متعددة.\nمتغيرات مكون الزر:\n- النوع: رئيسي / ثانوي / مدمر\n- الحجم: صغير / متوسط / كبير\n- الحالة: افتراضي / تحوم / معطل / محمل\n\nمتى تقوم بإنشاء مكون:\nإذا كنت تستخدم شيئًا أكثر من مرتين، يجب أن يكون مكونًا.\n\nنظام التصميم = مكتبة منظمة من المكونات المستخدمة عبر جميع الشاشات.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: بدون مكونات: 50 شاشة. تغييرات في نمط الأزرار. يجب تحديث 50 شاشة يدويًا.\n\nمع المكونات: مكون رئيسي واحد للأزرار. التحديث مرة واحدة. يتم تحديث جميع الشاشات الـ 50 فورًا.\n\nهذه هي الطريقة التي تعمل بها أنظمة تصميم Figma لمنتجات مثل DLS من Airbnb وتصميم Material من Google.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: الثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالعربية: الثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة.\n\nالثبات هو الثقة. تبدو واجهات المستخدم غير المتسقة معطوبة. تفرض المكونات الثبات دون أي تكلفة مستمرة."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "Components Quiz",
-      "content": "You have a button component used on 40 different screens. You need to change the border radius on all buttons. What is the fastest way?",
-      "details": {
-        "options": [
-          "Select each button individually and update",
-          "Use Edit → Find and Replace",
-          "Edit the master component — all instances update automatically",
-          "Export all screens and update in CSS"
-        ],
-        "correctAnswer": 2,
-        "explanation": "Editing the master component propagates the change to all instances instantly — across all 40 screens simultaneously. This is the core power of components: single source of truth. Change once, update everywhere."
+      "q2": {
+        "title_ar": "اختبار المكونات",
+        "content_ar": "لديك مكون زر (button component) مُستخدم في 40 شاشة مختلفة. تحتاج إلى تغيير نصف قطر الحدود (border radius) على كل الأزرار. ما هي الطريقة الأسرع؟",
+        "details_ar": {
+          "options": [
+            "حدد كل زر بشكل فردي وقم بالتحديث",
+            "استخدم التحرير → البحث والاستبدال",
+            "تعديل المكون الرئيسي — يتم تحديث جميع الحالات تلقائيًا",
+            "تصدير جميع الشاشات والتحديث في CSS"
+          ],
+          "explanation": "يؤدي تعديل المكون الرئيسي إلى نشر التغيير إلى جميع النُسخ فورًا — عبر جميع الشاشات الـ 40 في وقت واحد. هذه هي القوة الأساسية للمكوّنات: مصدر وحيد للحقيقة. قم بالتغيير مرة واحدة، وتحديثه في كل مكان."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Components Quiz\n\nArabic: اختبار المكونات",
-      "content_ar": "Context: محتوى الاختبار\n\nEnglish: You have a button component used on 40 different screens. You need to change the border radius on all buttons. What is the fastest way?\n\nArabic: لديك مكون زر (button component) مُستخدم في 40 شاشة مختلفة. تحتاج إلى تغيير نصف قطر الحدود (border radius) على كل الأزرار. ما هي الطريقة الأسرع؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: Select each button individually and update\n\nArabic: حدد كل زر بشكل فردي وقم بالتحديث\n\n---\n\nIn this translation, technical terms such as \"button\" and \"update\" are preserved in their original form to maintain their specific meanings. The phrase \"Select each button individually\" is translated to \"حدد كل زر بشكل فردي,\" and \"update\" is translated to \"قم بالتحديث.\" This ensures that the professional and technical context of the original English text is accurately conveyed in Arabic.",
-          "Context: خيار الاختبار\n\nالإنجليزية: Use Edit → Find and Replace\n\nالعربية: استخدم التحرير → البحث والاستبدال",
-          "Context: خيار المسابقة\n\nالإنجليزية: تعديل المكون الرئيسي — يتم تحديث جميع الحالات تلقائيًا\n\nالعربية: تعديل المكون الرئيسي — يتم تحديث جميع الحالات تلقائيًا",
-          "السياق: خيار الاختبار\n\nالإنجليزية: تصدير جميع الشاشات والتحديث في CSS\n\nالعربية: تصدير جميع الشاشات والتحديث في CSS"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: يؤدي تعديل المكون الرئيسي إلى نشر التغيير إلى جميع النُسخ فورًا — عبر جميع الشاشات الـ 40 في وقت واحد. هذه هي القوة الأساسية للمكوّنات: مصدر وحيد للحقيقة. قم بالتغيير مرة واحدة، وتحديثه في كل مكان.\n\nالعربية: يؤدي تعديل المكون الرئيسي إلى نشر التغيير إلى جميع النُسخ فورًا — عبر جميع الشاشات الـ 40 في وقت واحد. هذه هي القوة الأساسية للمكوّنات: مصدر وحيد للحقيقة. قم بالتغيير مرة واحدة، وتحديثه في كل مكان."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "Your Figma Disaster",
-      "content": "Share a Figma file that went wrong — disorganized layers, missing components, no Auto Layout, inconsistent spacing. What happened when you had to update it? What would you do differently today?",
-      "details": {
-        "discussionGoal": "Every designer has a horror file. Sharing bad practices normalizes learning from mistakes and cements why components, naming, and Auto Layout matter.",
-        "followUp": "Post a link to your best Figma work (or the login screen from the action card). Give and receive one specific piece of feedback on the structure — not just the aesthetics."
+      "d1": {
+        "title_ar": "كارثة Figma الخاصة بك",
+        "content_ar": "شارك ملف Figma الذي واجه مشاكل — طبقات غير منظمة، مكونات مفقودة، عدم وجود تخطيط تلقائي، تباعد غير متسق. ماذا حدث عندما كان عليك تحديثه؟ ما الذي ستفعله بشكل مختلف اليوم؟",
+        "details_ar": {
+          "discussionGoal": "كل مصمم لديه ملف فظيع. مشاركة الممارسات السيئة تطبيع التعلم من الأخطاء وتؤكد أهمية المكونات والتسميات وAuto Layout.",
+          "followUp": "انشر رابطًا لأفضل عمل لك في Figma (أو شاشة تسجيل الدخول من بطاقة الإجراء). قدم واستلم قطعة واحدة محددة من الملاحظات حول الهيكل — وليس فقط الجماليات.\n\nملاحظة: تم الحفاظ على المصطلحات التقنية (Figma، API، REST، Python، إلخ) كما هي، مع الاحتفاظ بالتنسيق الأصلي."
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "عنوان المناقشة\n\nالإنجليزية: Your Figma Disaster\n\nالعربية: كارثة Figma الخاصة بك",
-      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: شارك ملف Figma الذي واجه مشاكل — طبقات غير منظمة، مكونات مفقودة، عدم وجود تخطيط تلقائي، تباعد غير متسق. ماذا حدث عندما كان عليك تحديثه؟ ما الذي ستفعله بشكل مختلف اليوم؟\n\nالعربية: شارك ملف Figma الذي واجه مشاكل — طبقات غير منظمة، مكونات مفقودة، عدم وجود تخطيط تلقائي، تباعد غير متسق. ماذا حدث عندما كان عليك تحديثه؟ ما الذي ستفعله بشكل مختلف اليوم؟",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة هدف المناقشة\n\nالإنجليزية: Every designer has a horror file. Sharing bad practices normalizes learning from mistakes and cements why components, naming, and Auto Layout matter.\n\nالعربية: كل مصمم لديه ملف فظيع. مشاركة الممارسات السيئة تطبيع التعلم من الأخطاء وتؤكد أهمية المكونات والتسميات وAuto Layout.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: انشر رابطًا لأفضل عمل لك في Figma (أو شاشة تسجيل الدخول من بطاقة الإجراء). قدم واستلم قطعة واحدة محددة من الملاحظات حول الهيكل — وليس فقط الجماليات.\n\nالعربية: انشر رابطًا لأفضل عمل لك في Figma (أو شاشة تسجيل الدخول من بطاقة الإجراء). قدم واستلم قطعة واحدة محددة من الملاحظات حول الهيكل — وليس فقط الجماليات.\n\nملاحظة: تم الحفاظ على المصطلحات التقنية (Figma، API، REST، Python، إلخ) كما هي، مع الاحتفاظ بالتنسيق الأصلي."
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Build a Mini Design System",
-      "content": "Create a Figma page called 'Design System'. Build: a color palette (4 colors with hex codes), a typography scale (H1/H2/Body/Caption as text styles), and 3 components (Button, Input field, Card). Use Auto Layout on all three.",
-      "details": {
-        "timeLimit": "40 minutes",
-        "expectedOutput": "Figma link with a Design System page.\n4 color styles defined.\n4 text styles defined.\n3 Auto Layout components.\nAll layers named.\nBonus: add hover variants to the button.",
-        "instructorTip": "Define colors as Figma styles first (click the fill color → Style icon → +). Then reference them in your components. This way, if you change the primary color, every component updates.\n\nSame for text: define styles, don't just set font sizes manually."
+      "a2": {
+        "title_ar": "إنشاء نظام تصميم صغير",
+        "content_ar": "قم بإنشاء صفحة في Figma تسمى 'نظام التصميم'. قم ببناء: لوحة ألوان (4 ألوان مع أكواد hex)، مقياس طباعي (H1/H2/Body/Caption كأنماط نص)، و3 مكونات (زر، حقل إدخال، بطاقة). استخدم Auto Layout على الثلاثة جميعًا.",
+        "details_ar": {
+          "timeLimit": "40 دقيقة",
+          "expectedOutput": "رابط Figma مع صفحة Design System.\n4 أنماط ألوان محددة.\n4 أنماط نصوص محددة.\n3 مكونات Auto Layout.\nتمت تسمية جميع الطبقات.\nمكافأة: إضافة أشكال مختلفة عند تحريك المؤشر فوق الزر.",
+          "instructorTip": "نفس الأمر بالنسبة للنص: قم بتعريف الأنماط، لا تقم بضبط أحجام الخطوط يدويًا فقط."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "العنوان: إنشاء نظام تصميم صغير\n\nالإنجليزية: Build a Mini Design System\n\nالعربية: إنشاء نظام تصميم صغير",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم بإنشاء صفحة في Figma تسمى 'Design System'. قم ببناء: لوحة ألوان (4 ألوان مع أكواد hex)، مقياس طباعي (H1/H2/Body/Caption كأنماط نص)، و3 مكونات (زر، حقل إدخال، بطاقة). استخدم Auto Layout على الثلاثة جميعًا.\n\nالعربية: قم بإنشاء صفحة في Figma تسمى 'نظام التصميم'. قم ببناء: لوحة ألوان (4 ألوان مع أكواد hex)، مقياس طباعي (H1/H2/Body/Caption كأنماط نص)، و3 مكونات (زر، حقل إدخال، بطاقة). استخدم Auto Layout على الثلاثة جميعًا.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت حد العمل\n\nالإنجليزية: 40 دقيقة\n\nالعربية: 40 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: رابط Figma مع صفحة Design System.\n4 أنماط ألوان محددة.\n4 أنماط نصوص محددة.\n3 مكونات Auto Layout.\nتمت تسمية جميع الطبقات.\nمكافأة: إضافة أشكال مختلفة عند تحريك المؤشر فوق الزر.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: قم بتعريف الألوان كأنماط في Figma أولاً (انقر على لون التعبئة → أيقونة النمط → +). ثم قم بالإشارة إليها في مكوناتك. بهذه الطريقة، إذا قمت بتغيير اللون الأساسي، سيتم تحديث كل مكون.\n\nنفس الأمر بالنسبة للنص: قم بتعريف الأنماط، لا تقم بضبط أحجام الخطوط يدويًا فقط.\n\nالعربيّة: \nالسياق: action instructorTip\n\nالإنجليزية: قم بتعريف الألوان كأنماط في Figma أولاً (انقر على لون التعبئة → أيقونة النمط → +). ثم قم بالإشارة إليها في مكوناتك. بهذه الطريقة، إذا قمت بتغيير اللون الأساسي، سيتم تحديث كل مكون.\n\nنفس الأمر بالنسبة للنص: قم بتعريف الأنماط، لا تقم بضبط أحجام الخطوط يدويًا فقط."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "Design System Swap",
-      "content": "Play this card: share your design system Figma link. Another learner must redesign one screen using ONLY your components. You review: were your components flexible enough? What gaps did they expose?",
-      "details": {
-        "usageRule": "Share your design system. Another learner builds one screen using only your components. Post the result. You review: what was missing? What needed improvising? This reveals design system gaps you cannot see by yourself.",
-        "learningEffect": "A design system is only good if others can use it without asking questions. Testing it with a real user reveals documentation gaps, flexibility limits, and missing states that solo review never catches."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: Design System Swap\n\nArabic: استبدال نظام التصميم",
-      "content_ar": "Context: محتوى الطاقة\n\nEnglish: Play this card: share your design system Figma link. Another learner must redesign one screen using ONLY your components. You review: were your components flexible enough? What gaps did they expose?\n\nArabic: شغل هذه البطاقة: شارك رابط نظام التصميم الخاص بك على Figma. يجب على متعلم آخر إعادة تصميم شاشة واحدة باستخدام مكوناتك فقط. قم بمراجعة: هل كانت مكوناتك مرنة بما يكفي؟ ما الفجوات التي كشفتها؟",
-      "details_ar": {
-        "usageRule": "Context: استخدام الطاقة Rule\n\nالإنجليزية: شارك نظام التصميم الخاص بك. يقوم متعلم آخر ببناء شاشة واحدة باستخدام مكوناتك فقط. انشر النتيجة. قم بمراجعة: ما الذي كان مفقودًا؟ ما الذي يحتاج إلى ارتجال؟ هذا يكشف عن ثغرات في نظام التصميم التي لا يمكنك رؤيتها بنفسك.\n\nالعربية: شارك نظام التصميم الخاص بك. يقوم متعلم آخر ببناء شاشة واحدة باستخدام مكوناتك فقط. انشر النتيجة. قم بمراجعة: ما الذي كان مفقودًا؟ ما الذي يحتاج إلى ارتجال؟ هذا يكشف عن ثغرات في نظام التصميم التي لا يمكنك رؤيتها بنفسك.\n\nالمصطلحات التقنية محفوظة كما هي (نظام التصميم، المكونات، الشاشة، ارتجال، الثغرات).",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالإنجليزية: لا يكون نظام التصميم جيدًا إلا إذا تمكن الآخرون من استخدامه دون طرح أسئلة. يكشف اختباره مع مستخدم حقيقي عن فجوات في الوثائق، وحدود المرونة، وحالات مفقودة لا يكتشفها المراجعة الفردية أبدًا.\n\nالعربية: نظام التصميم لا يكون جيدًا إلا إذا تمكن الآخرون من استخدامه دون طرح أسئلة. يكشف اختباره مع مستخدم حقيقي عن فجوات في الوثائق، وحدود المرونة، وحالات مفقودة لا يكتشفها المراجعة الفردية أبدًا."
+      "p1": {
+        "title_ar": "استبدال نظام التصميم",
+        "content_ar": "شغل هذه البطاقة: شارك رابط نظام التصميم الخاص بك على Figma. يجب على متعلم آخر إعادة تصميم شاشة واحدة باستخدام مكوناتك فقط. قم بمراجعة: هل كانت مكوناتك مرنة بما يكفي؟ ما الفجوات التي كشفتها؟",
+        "details_ar": {
+          "usageRule": "شارك نظام التصميم الخاص بك. يقوم متعلم آخر ببناء شاشة واحدة باستخدام مكوناتك فقط. انشر النتيجة. قم بمراجعة: ما الذي كان مفقودًا؟ ما الذي يحتاج إلى ارتجال؟ هذا يكشف عن ثغرات في نظام التصميم التي لا يمكنك رؤيتها بنفسك.\n\nالمصطلحات التقنية محفوظة كما هي (نظام التصميم، المكونات، الشاشة، ارتجال، الثغرات).",
+          "learningEffect": "نظام التصميم لا يكون جيدًا إلا إذا تمكن الآخرون من استخدامه دون طرح أسئلة. يكشف اختباره مع مستخدم حقيقي عن فجوات في الوثائق، وحدود المرونة، وحالات مفقودة لا يكتشفها المراجعة الفردية أبدًا."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:10:57"
+  }
 }

@@ -1,253 +1,115 @@
 {
-  "source": "seed_c30.py",
-  "course": {
-    "title": "CV & LinkedIn Mastery",
-    "slug": "cv-linkedin-mastery",
-    "subtitle": "Land More Interviews in Less Time",
-    "description": "Your CV and LinkedIn profile are your first impression. Most people write them wrong — listing duties instead of achievements, ignoring keywords, and missing the human element that gets a callback. This course rewrites both from the ground up.",
-    "category_slug": "niche",
-    "difficulty": "beginner",
-    "pricing_type": "one_time",
-    "price": "34.00",
-    "duration_hours": 4,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Write achievement-based bullet points using the CAR formula",
-      "Optimize your CV for Applicant Tracking Systems (ATS)",
-      "Build a LinkedIn profile that ranks in recruiter searches",
-      "Write a summary that makes someone want to read further",
-      "Get referrals and warm introductions through LinkedIn"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: عنوان الدورة التدريبية\n\nEnglish: CV & LinkedIn Mastery\n\nArabic: إتقان السيرة الذاتية ولينكدإن",
-    "subtitle_ar": "Context: subtitle\n\nEnglish: Land More Interviews in Less Time\n\nArabic: احجز المزيد من المقابلات في وقت أقل",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: سيرتك الذاتية وملفك الشخصي على LinkedIn هما انطباعك الأول. معظم الناس يكتبونهما بشكل خاطئ — بسرد الواجبات بدلاً من الإنجازات، وتجاهل الكلمات المفتاحية، وغياب العنصر البشري الذي يجلب رد الاتصال. يعيد هذا المقرر الدراسي كتابة كليهما من الصفر.\n\nالعربية: سيرتك الذاتية وملفك الشخصي على LinkedIn هما انطباعك الأول. معظم الناس يكتبونهما بشكل خاطئ — بسرد الواجبات بدلاً من الإنجازات، وتجاهل الكلمات المفتاحية، وغياب العنصر البشري الذي يجلب رد الاتصال. يعيد هذا المقرر الدراسي كتابة كليهما من الصفر.",
-    "learning_outcomes_ar": [
-      "السياق: قائمة نتائج التعلم",
-      "كتابة نقاط إنجاز قائمة على الأداء باستخدام صيغة CAR",
-      "تحسين سيرتك الذاتية لأنظمة تعقب المتقدمين (ATS)",
-      "إنشاء ملف تعريف LinkedIn الذي يظهر في عمليات بحث المجندين",
-      "كتابة ملخص يجعل الآخرين يرغبون في قراءة المزيد"
-    ]
+  "courses": {
+    "cv-linkedin-mastery": {
+      "title_ar": "إتقان السيرة الذاتية ولينكدإن",
+      "subtitle_ar": "احجز المزيد من المقابلات في وقت أقل",
+      "description_ar": "سيرتك الذاتية وملفك الشخصي على LinkedIn هما انطباعك الأول. معظم الناس يكتبونهما بشكل خاطئ — بسرد الواجبات بدلاً من الإنجازات، وتجاهل الكلمات المفتاحية، وغياب العنصر البشري الذي يجلب رد الاتصال. يعيد هذا المقرر الدراسي كتابة كليهما من الصفر.",
+      "what_you_learn_ar": [
+        "كتابة نقاط إنجاز قائمة على الأداء باستخدام صيغة CAR",
+        "تحسين سيرتك الذاتية لأنظمة تعقب المتقدمين (ATS)",
+        "إنشاء ملف تعريف LinkedIn الذي يظهر في عمليات بحث المجندين",
+        "كتابة ملخص يجعل الآخرين يرغبون في قراءة المزيد"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "Duties vs Achievements — The Biggest CV Mistake",
-      "content": "Most CVs list job duties. Hiring managers want achievements. Duties tell them what you were supposed to do. Achievements prove what you actually did.",
-      "details": {
-        "explanation": "The CAR formula for achievement bullets:\nContext: the situation\nAction: what you specifically did\nResult: the measurable outcome\n\nDuty: 'Responsible for managing social media accounts.'\nAchievement: 'Grew Instagram following from 2,000 to 28,000 in 9 months by implementing a daily Reels strategy, increasing lead generation by 40%.'\n\nSame job. The achievement version shows impact, scale, and method.",
-        "example": "Before: 'Led development of new features.'\nAfter: 'Led a team of 4 engineers to ship a real-time notification system 2 weeks ahead of schedule, reducing customer support tickets by 35%.'\n\nEvery bullet should answer: so what? How many? By how much? Compared to what?",
-        "whyItMatters": "Recruiters spend an average of 7 seconds on a CV before deciding to read or discard. Achievement bullets make those 7 seconds count."
+  "cards": {
+    "cv-linkedin-mastery": {
+      "k1": {
+        "title_ar": "الواجبات مقابل الإنجازات — أكبر خطأ في السيرة الذاتية\n\nعند كتابة سيرتك الذاتية، من الشائع أن تركز على الواجبات التي قمت بها في مناصبك السابقة. ومع ذلك، فإن التركيز على الواجبات فقط يمكن أن يكون أكبر خطأ في السيرة الذاتية. بدلاً من ذلك، يجب أن تسلط الضوء على الإنجازات التي حققتها.\n\nعند الحديث عن الواجبات، من المهم ذكر المهام التي قمت بها بوضوح. ومع ذلك، فإن التركيز فقط على الواجبات يمكن أن يجعل سيرتك الذاتية تبدو مملة وغير مثيرة للإهتمام. من الأفضل أن تركز على النتائج التي حققتتها من خلال هذه الواجبات.\n\nعند كتابة سيرتك الذاتية، يجب أن تسلط الضوء على الإنجازات التي حققتها في مناصبك السابقة. يجب أن توضح كيف ساهمت في تحقيق أهداف الشركة وكيف ساعدت في تحسين الأداء العام. يجب أن تركز على النتائج التي حققتتها، بدلاً من المهام التي قمت بها.\n\nعند استخدام مصطلحات تقنية مثل API و REST و Python، يجب أن تتأكد من أن سيرتك الذاتية تعكس مهاراتك وخبرتك في هذه المجالات. يجب أن توضح كيف استخدمت هذه الأدوات والتقنيات في مشاريعك السابقة وكيف ساعدتك في تحقيق النجاح.\n\nفي الختام، يجب أن تركز سيرتك الذاتية على الإنجازات التي حققتها بدلاً من الواجبات التي قمت بها. يجب أن تسلط الضوء على النتائج التي حققتتها وكيف ساهمت في تحقيق أهداف الشركة. يجب أن تتأكد من أن سيرتك الذاتية تعكس مهاراتك وخبرتك في المجالات التقنية التي تعمل فيها.",
+        "content_ar": "عند كتابة سيرتك الذاتية، ركز على الإنجازات بدلاً من الواجبات. استخدم لغة تقنية مثل API وREST وPython لوصف مهاراتك وخبرتك.",
+        "details_ar": {
+          "explanation": "الصيغة CAR لنقاط الإنجاز:\nالسياق: الموقف\nالإجراء: ما قمت به تحديدًا\nالنتيجة: النتيجة القابلة للقياس\n\nالواجب: 'مسؤول عن إدارة حسابات وسائل التواصل الاجتماعي.'\nالإنجاز: 'زود عدد المتابعين على Instagram من 2,000 إلى 28,000 في 9 أشهر من خلال تنفيذ استراتيجية يومية للReels، مما أدى إلى زيادة توليد العملاء المحتملين بنسبة 40%.'\n\nنفس الوظيفة. تُظهر نسخة الإنجاز التأثير، النطاق، والطريقة.",
+          "example": "قبل: 'قاد تطوير ميزات جديدة.'\nبعد: 'قاد فريقًا من 4 مهندسين لتسليم نظام إشعارات في الوقت الحقيقي قبل أسبوعين من الموعد المحدد، مما قلل من تذاكر دعم العملاء بنسبة 35٪.'",
+          "whyItMatters": "يقضي المجندون في المتوسط 7 ثوانٍ على السيرة الذاتية قبل أن يقرروا القراءة أو التخلص منها. تجعل نقاط الإنجازات تلك الـ 7 ثوانٍ مهمة."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: الواجبات مقابل الإنجازات — أكبر خطأ في السيرة الذاتية\n\nالعربية: الواجبات مقابل الإنجازات — أكبر خطأ في السيرة الذاتية\n\nعند كتابة سيرتك الذاتية، من الشائع أن تركز على الواجبات التي قمت بها في مناصبك السابقة. ومع ذلك، فإن التركيز على الواجبات فقط يمكن أن يكون أكبر خطأ في السيرة الذاتية. بدلاً من ذلك، يجب أن تسلط الضوء على الإنجازات التي حققتها.\n\nعند الحديث عن الواجبات، من المهم ذكر المهام التي قمت بها بوضوح. ومع ذلك، فإن التركيز فقط على الواجبات يمكن أن يجعل سيرتك الذاتية تبدو مملة وغير مثيرة للإهتمام. من الأفضل أن تركز على النتائج التي حققتتها من خلال هذه الواجبات.\n\nعند كتابة سيرتك الذاتية، يجب أن تسلط الضوء على الإنجازات التي حققتها في مناصبك السابقة. يجب أن توضح كيف ساهمت في تحقيق أهداف الشركة وكيف ساعدت في تحسين الأداء العام. يجب أن تركز على النتائج التي حققتتها، بدلاً من المهام التي قمت بها.\n\nعند استخدام مصطلحات تقنية مثل API و REST و Python، يجب أن تتأكد من أن سيرتك الذاتية تعكس مهاراتك وخبرتك في هذه المجالات. يجب أن توضح كيف استخدمت هذه الأدوات والتقنيات في مشاريعك السابقة وكيف ساعدتك في تحقيق النجاح.\n\nفي الختام، يجب أن تركز سيرتك الذاتية على الإنجازات التي حققتها بدلاً من الواجبات التي قمت بها. يجب أن تسلط الضوء على النتائج التي حققتتها وكيف ساهمت في تحقيق أهداف الشركة. يجب أن تتأكد من أن سيرتك الذاتية تعكس مهاراتك وخبرتك في المجالات التقنية التي تعمل فيها.",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: تسرد معظم السير الذاتية واجبات العمل. يريد مديرو التوظيف الإنجازات. الواجبات تخبرهم بما كان من المفترض أن تفعله. تثبت الإنجازات ما فعلته فعليًا.\n\nالعربية: تسرد معظم السير الذاتية واجبات العمل. يريد مديرو التوظيف الإنجازات. الواجبات تخبرهم بما كان من المفترض أن تفعله. تثبت الإنجازات ما فعلته فعليًا.\n\nالسياق: محتوى المعرفة\n\nالإنجليزية: عند كتابة سيرتك الذاتية، ركز على الإنجازات بدلاً من الواجبات. استخدم لغة تقنية مثل API وREST وPython لوصف مهاراتك وخبرتك.\n\nالعربية: عند كتابة سيرتك الذاتية، ركز على الإنجازات بدلاً من الواجبات. استخدم لغة تقنية مثل API وREST وPython لوصف مهاراتك وخبرتك.",
-      "details_ar": {
-        "explanation": "الصيغة CAR لنقاط الإنجاز:\nالسياق: الموقف\nالإجراء: ما قمت به تحديدًا\nالنتيجة: النتيجة القابلة للقياس\n\nالواجب: 'مسؤول عن إدارة حسابات وسائل التواصل الاجتماعي.'\nالإنجاز: 'زود عدد المتابعين على Instagram من 2,000 إلى 28,000 في 9 أشهر من خلال تنفيذ استراتيجية يومية للReels، مما أدى إلى زيادة توليد العملاء المحتملين بنسبة 40%.'\n\nنفس الوظيفة. تُظهر نسخة الإنجاز التأثير، النطاق، والطريقة.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: قبل: 'قاد تطوير ميزات جديدة.'\nبعد: 'قاد فريقًا من 4 مهندسين لتسليم نظام إشعارات في الوقت الحقيقي قبل أسبوعين من الموعد المحدد، مما قلل من تذاكر دعم العملاء بنسبة 35٪.'\n\nيجب أن يجيب كل بند على: إذن ماذا؟ كم عدد؟ بمقدار ماذا؟ مقارنة بماذا؟\n\nالعربية: \nقبل: 'قاد تطوير ميزات جديدة.'\nبعد: 'قاد فريقًا من 4 مهندسين لتسليم نظام إشعارات في الوقت الحقيقي قبل أسبوعين من الموعد المحدد، مما قلل من تذاكر دعم العملاء بنسبة 35٪.'",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: يقضي المجندون في المتوسط 7 ثوانٍ على السيرة الذاتية قبل أن يقرروا القراءة أو التخلص منها. تجعل نقاط الإنجازات تلك الـ 7 ثوانٍ مهمة.\n\nالعربية: يقضي المجندون في المتوسط 7 ثوانٍ على السيرة الذاتية قبل أن يقرروا القراءة أو التخلص منها. تجعل نقاط الإنجازات تلك الـ 7 ثوانٍ مهمة.\n\nالسياق: معرفة لماذا يهم\n\nالإنجليزية: تقضي المجندون في المتوسط 7 ثوانٍ على السيرة الذاتية قبل أن يقرروا القراءة أو التخلص منها. تجعل نقاط الإنجازات تلك الـ 7 ثوانٍ مهمة.\n\nالعربية: يقضي المجندون في المتوسط 7 ثوانٍ على السيرة الذاتية قبل أن يقرروا القراءة أو التخلص منها. تجعل نقاط الإنجازات تلك الـ 7 ثوانٍ مهمة."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "ATS — Writing for the Algorithm First",
-      "content": "75% of CVs are rejected by Applicant Tracking Systems before a human sees them. Knowing how ATS works is not cheating — it's essential.",
-      "details": {
-        "explanation": "How ATS works:\n1. Scans your CV for keywords from the job description\n2. Scores your CV on keyword match\n3. Only high-scoring CVs reach a human\n\nATS rules:\n- Use standard section headings: Work Experience, Education, Skills\n- Avoid tables, columns, headers/footers — ATS can't parse them\n- Include exact keywords from the job description\n- Use the job title they use (if you were 'Growth Engineer', use their title 'Product Manager' if that's what they're hiring)\n- Save as .docx or .pdf (check which they prefer)",
-        "example": "Job requires: 'Experience with Agile methodologies and Jira.'\nYour CV says: 'Used Scrum in fast-paced environments with project tracking tools.'\nATS score: 0 for Agile and Jira — even though you have the experience.\n\nFix: 'Managed sprints using Agile/Scrum methodology with Jira for backlog management.'\nATS score: match on Agile, Scrum, and Jira.",
-        "whyItMatters": "You can be the most qualified candidate and never get an interview because an algorithm filtered you out. ATS optimization is the minimum viable step before applying anywhere."
+      "k2": {
+        "title_ar": "ATS — الكتابة للخوارزمية أولاً",
+        "content_ar": "يتم رفض 75% من السير الذاتية بواسطة أنظمة تتبع المتقدمين قبل أن يراها إنسان. معرفة كيفية عمل أنظمة تتبع المتقدمين (ATS) ليست غشًا — إنها ضرورية.",
+        "details_ar": {
+          "explanation": "قواعد نظام ATS:\n- استخدم عناوين الأقسام القياسية: الخبرة العملية، التعليم، المهارات\n- تجنب الجداول، الأعمدة، الرؤوس/التراويس — لا يمكن لنظام ATS تحليلها\n- قم بتضمين الكلمات الرئيسية الدقيقة من وصف الوظيفة\n- استخدم العنوان الوظيفي الذي يستخدمونه (إذا كنت 'مهندس نمو'، استخدم عنوانهم 'مدير منتج' إذا كان هذا ما يبحثون عنه للتوظيف)\n- احفظ كملف.docx أو.pdf (تحقق من أيهما يفضلون)",
+          "example": "الحل: 'إدارة الدورات باستخدام منهجية Agile/Scrum مع Jira لإدارة قائمة المهام.'\nدرجة ATS: مطابقة لأجل Agile وScrum وJira.",
+          "whyItMatters": "يمكنك أن تكون المرشح الأكثر تأهيلاً ولا تحصل على مقابلة عمل أبداً لأن خوارزمية قد قامت بتصفيتك. يعد تحسين نظام ATS (نظام تتبع المتقدمين) هو الخطوة الدنيا القابلة للتطبيق قبل التقديم إلى أي مكان."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: ATS — الكتابة للخوارزمية أولاً\n\nالعربية: ATS — الكتابة للخوارزمية أولاً",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: يتم رفض 75% من السير الذاتية بواسطة أنظمة تتبع المتقدمين قبل أن يراها إنسان. معرفة كيفية عمل أنظمة تتبع المتقدمين ليست غشًا — إنها ضرورية.\n\nالعربية: يتم رفض 75% من السير الذاتية بواسطة أنظمة تتبع المتقدمين قبل أن يراها إنسان. معرفة كيفية عمل أنظمة تتبع المتقدمين (ATS) ليست غشًا — إنها ضرورية.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: كيف يعمل نظام ATS:\n1. يقوم بمسح سيرتك الذاتية بحثًا عن الكلمات الرئيسية من وصف الوظيفة\n2. يحرز نقاطًا على سيرتك الذاتية بناءً على مطابقة الكلمات الرئيسية\n3. فقط سير العمل ذات النقاط العالية تصل إلى إنسان\n\nقواعد نظام ATS:\n- استخدم عناوين الأقسام القياسية: الخبرة العملية، التعليم، المهارات\n- تجنب الجداول، الأعمدة، الرؤوس/التراويس — لا يمكن لنظام ATS تحليلها\n- قم بتضمين الكلمات الرئيسية الدقيقة من وصف الوظيفة\n- استخدم العنوان الوظيفي الذي يستخدمونه (إذا كنت 'مهندس نمو'، استخدم عنوانهم 'مدير منتج' إذا كان هذا ما يبحثون عنه للتوظيف)\n- احفظ كملف.docx أو.pdf (تحقق من أيهما يفضلون)",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: الوظيفة تتطلب: 'خبرة في منهجيات Agile وJira.'\nسيرتك الذاتية تقول: 'استخدمت Scrum في بيئات سريعة الخطى مع أدوات تتبع المشاريع.'\nدرجة ATS: 0 لأجل Agile وJira — على الرغم من أن لديك الخبرة.\n\nالحل: 'إدارة الدورات باستخدام منهجية Agile/Scrum مع Jira لإدارة قائمة المهام.'\nدرجة ATS: مطابقة لأجل Agile وScrum وJira.\n\nالعربيّة: \n\nالسياق: مثال على المعرفة\n\nالوظيفة تتطلب: 'خبرة في مناهج Agile وJira.'\nسيرتك الذاتية تقول: 'استخدمت Scrum في بيئات سريعة الخطى مع أدوات تتبع المشاريع.'\nدرجة ATS: 0 لأجل Agile وJira — على الرغم من أن لديك الخبرة.\n\nالحل: 'إدارة الدورات باستخدام منهجية Agile/Scrum مع Jira لإدارة قائمة المهام.'\nدرجة ATS: مطابقة لأجل Agile وScrum وJira.",
-        "whyItMatters": "Context: معرفة لماذا يهم\n\nالإنجليزية: يمكنك أن تكون المرشح الأكثر تأهيلاً ولا تحصل على مقابلة عمل أبداً لأن خوارزمية قد قامت بتصفيتك. يعد تحسين نظام ATS (نظام تتبع المتقدمين) هو الخطوة الدنيا القابلة للتطبيق قبل التقديم إلى أي مكان.\n\nالعربية: يمكنك أن تكون المرشح الأكثر تأهيلاً ولا تحصل على مقابلة عمل أبداً لأن خوارزمية قد قامت بتصفيتك. يعد تحسين نظام ATS (نظام تتبع المتقدمين) هو الخطوة الدنيا القابلة للتطبيق قبل التقديم إلى أي مكان."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "LinkedIn Profile — Rank in Recruiter Searches",
-      "content": "LinkedIn's search algorithm ranks profiles like Google ranks websites. The right keywords in the right places put you in front of recruiters who are actively searching for your skills.",
-      "details": {
-        "explanation": "LinkedIn SEO — what to optimize:\n\n1. Headline (most important): not just your job title. Include keywords + value.\n   Bad: 'Software Engineer at Company X'\n   Good: 'Full-Stack Developer | React · NestJS · PostgreSQL | Building scalable web products'\n\n2. About section: write in first person. First 3 lines are visible without clicking 'more' — make them count.\n\n3. Experience: use CAR bullets. Same as CV.\n\n4. Skills section: add all relevant skills. Endorsements boost ranking.\n\n5. URL: customize to linkedin.com/in/yourname — removes random numbers.",
-        "example": "A recruiter searches: 'React developer Cairo.'\nLinkedIn returns profiles where 'React' appears in: headline + current title + skills + about + experience.\nA profile with 'React' in only the skills section ranks lower than one with 'React' in headline + experience + skills.",
-        "whyItMatters": "500 million people are on LinkedIn. 40 million jobs are posted per year. Recruiters search every day. Your profile is either showing up or it isn't — there's no middle ground."
+      "k3": {
+        "title_ar": "ملف تعريف LinkedIn — الترتيب في عمليات البحث عن المُعينين",
+        "content_ar": "باستخدام واجهات برمجة التطبيقات REST، يمكنك دمج بيانات LinkedIn مع الأنظمة الأخرى، مثل أدوات إدارة علاقات العملاء (CRM)، لأتمتة المهام وتبسيط عملية التوظيف. Python هي لغة شائعة لتطوير مثل هذه التكاملات نظرًا لبساطتها وتوافر العديد من المكتبات.",
+        "details_ar": {
+          "explanation": "تحسين محركات البحث على LinkedIn — ما يجب تحسينه:\n\n1. العنوان (الأكثر أهمية): ليس فقط عنوان وظيفتك. قم بتضمين الكلمات الرئيسية + القيمة.\n   سيئ: 'مهندس برمجيات في الشركة X'\n   جيّد: 'مطور تطبيقات كامل | React · NestJS · PostgreSQL | بناء منتجات ويب قابلة للتطوير'\n\n2. قسم \"نبذة عني\": اكتب بصيغة المتكلم. أول 3 سطرًا مرئي بدون النقر على \"المزيد\" — اجعلها مهمة.\n\n3. الخبرة: استخدم نقاط أسلوب CAR. نفس الشيء في السيرة الذاتية.\n\n4. قسم المهارات: أضف جميع المهارات ذات الصلة. التأكيدات ترفع الترتيب.\n\n5. عنوان URL: قم بتخصيصه إلى linkedin.com/in/yourname — يزيل الأرقام العشوائية.",
+          "example": "يبحث المجند: 'مطور React القاهرة.'\nيعيد LinkedIn الملفات الشخصية التي يظهر فيها 'React' في: العنوان + العنوان الحالي + المهارات + معلومات إضافية + الخبرة.\nالملف الشخصي الذي يحتوي على 'React' في قسم المهارات فقط يحصل على ترتيب أقل من الملف الشخصي الذي يحتوي على 'React' في العنوان + الخبرة + المهارات.",
+          "whyItMatters": "يوجد 500 مليون شخص على LinkedIn. يتم نشر 40 مليون وظيفة كل عام. يقوم المجندون بالبحث كل يوم. ملفك الشخصي إما يظهر أو لا يظهر — لا يوجد مجال وسط."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: ملف تعريف LinkedIn — الترتيب في عمليات البحث للمُعينين\n\nالعربية: ملف تعريف LinkedIn — الترتيب في عمليات البحث عن المُعينين",
-      "content_ar": "Context: محتوى المعرفة\n\nإن خوارزمية البحث في LinkedIn تصنف الملفات الشخصية كما تصنف جوجل المواقع الإلكترونية. إن الكلمات المفتاحية الصحيحة في الأماكن الصحيحة تضعك أمام المجندين الذين يبحثون بنشاط عن مهاراتك.\n\nEnglish: To improve your visibility on LinkedIn, you should use relevant keywords in your profile, especially in the headline, summary, and experience sections. This will help the platform's search algorithm to identify your profile as relevant to the searches conducted by recruiters.\n\nArabic: لتحسين ظهورك على LinkedIn، يجب عليك استخدام الكلمات المفتاحية ذات الصلة في ملفك الشخصي، خاصة في العناوين، والملخص، وأقسام الخبرة. هذا سيساعد خوارزمية البحث في المنصة على تحديد ملفك الشخصي كوثيق الصلة بالبحث الذي يقوم به المجندون.\n\nEnglish: Using REST APIs, you can integrate LinkedIn's data with other systems, such as CRM tools, to automate tasks and streamline your recruitment process. Python is a popular language for developing such integrations due to its simplicity and the availability of numerous libraries.\n\nArabic: باستخدام واجهات برمجة التطبيقات REST، يمكنك دمج بيانات LinkedIn مع الأنظمة الأخرى، مثل أدوات إدارة علاقات العملاء (CRM)، لأتمتة المهام وتبسيط عملية التوظيف. Python هي لغة شائعة لتطوير مثل هذه التكاملات نظرًا لبساطتها وتوافر العديد من المكتبات.",
-      "details_ar": {
-        "explanation": "تحسين محركات البحث على LinkedIn — ما يجب تحسينه:\n\n1. العنوان (الأكثر أهمية): ليس فقط عنوان وظيفتك. قم بتضمين الكلمات الرئيسية + القيمة.\n   سيئ: 'مهندس برمجيات في الشركة X'\n   جيّد: 'مطور تطبيقات كامل | React · NestJS · PostgreSQL | بناء منتجات ويب قابلة للتطوير'\n\n2. قسم \"نبذة عني\": اكتب بصيغة المتكلم. أول 3 سطرًا مرئي بدون النقر على \"المزيد\" — اجعلها مهمة.\n\n3. الخبرة: استخدم نقاط أسلوب CAR. نفس الشيء في السيرة الذاتية.\n\n4. قسم المهارات: أضف جميع المهارات ذات الصلة. التأكيدات ترفع الترتيب.\n\n5. عنوان URL: قم بتخصيصه إلى linkedin.com/in/yourname — يزيل الأرقام العشوائية.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: يبحث المجند: 'مطور React القاهرة.'\nيعيد LinkedIn الملفات الشخصية التي يظهر فيها 'React' في: العنوان + العنوان الحالي + المهارات + معلومات إضافية + الخبرة.\nالملف الشخصي الذي يحتوي على 'React' في قسم المهارات فقط يحصل على ترتيب أقل من الملف الشخصي الذي يحتوي على 'React' في العنوان + الخبرة + المهارات.\n\nالعربية: يبحث المجند: 'مطور React القاهرة.'\nيعيد LinkedIn الملفات الشخصية التي يظهر فيها 'React' في: العنوان + العنوان الحالي + المهارات + معلومات إضافية + الخبرة.\nالملف الشخصي الذي يحتوي على 'React' في قسم المهارات فقط يحصل على ترتيب أقل من الملف الشخصي الذي يحتوي على 'React' في العنوان + الخبرة + المهارات.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: 500 million people are on LinkedIn. 40 million jobs are posted per year. Recruiters search every day. Your profile is either showing up or it isn't — there's no middle ground.\n\nArabic: يوجد 500 مليون شخص على LinkedIn. يتم نشر 40 مليون وظيفة كل عام. يقوم المجندون بالبحث كل يوم. ملفك الشخصي إما يظهر أو لا يظهر — لا يوجد مجال وسط."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Rewrite 3 CV Bullets",
-      "content": "Take 3 bullet points from your current CV (or write new ones if you don't have one). Rewrite each using the CAR formula. Every bullet must include at least one number.",
-      "details": {
-        "timeLimit": "20 minutes",
-        "expectedOutput": "3 before/after pairs.\nEach 'after' bullet: Context (1 phrase) + Action (what you did) + Result (number).\nLabel each: C / A / R",
-        "instructorTip": "Can't find numbers? Estimate and note it: 'Reduced onboarding time by approximately 40%.'\nTypes of numbers to include: time saved, revenue generated, cost reduced, team size, user count, percentage improvement, ranking achieved.\n\nIf you truly have no numbers, describe scale: 'across 3 countries', 'for a team of 50', 'handling $2M in transactions'."
+      "a1": {
+        "title_ar": "إعادة كتابة 3 نقاط في السيرة الذاتية",
+        "content_ar": "خذ 3 نقاط من سيرتك الذاتية الحالية (أو اكتب نقاطًا جديدة إذا لم يكن لديك واحدة). أعد كتابة كل نقطة باستخدام صيغة CAR. يجب أن تحتوي كل نقطة على رقم واحد على الأقل.",
+        "details_ar": {
+          "timeLimit": "20 دقيقة",
+          "expectedOutput": "3 أزواج قبل/بعد.\nكل نقطة 'بعد': السياق (عبارة واحدة) + الإجراء (ما قمت به) + النتيجة (رقم).\nوسم كل منها: C / A / R",
+          "instructorTip": "إذا لم تكن لديك أرقام فعلية، قم بوصف الحجم: 'عبر 3 دول'، 'لفريق مكون من 50 شخصًا'، 'معالجة معاملات بقيمة 2 مليون دولار'."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "Context: عنوان الإجراء\n\nالإنجليزية: Rewrite 3 CV Bullets\n\nالعربية: إعادة كتابة 3 نقاط في السيرة الذاتية",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: خذ 3 نقاط من سيرتك الذاتية الحالية (أو اكتب نقاطًا جديدة إذا لم يكن لديك واحدة). أعد كتابة كل نقطة باستخدام صيغة CAR. يجب أن تحتوي كل نقطة على رقم واحد على الأقل.\n\nالعربية: خذ 3 نقاط من سيرتك الذاتية الحالية (أو اكتب نقاطًا جديدة إذا لم يكن لديك واحدة). أعد كتابة كل نقطة باستخدام صيغة CAR. يجب أن تحتوي كل نقطة على رقم واحد على الأقل.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 3 أزواج قبل/بعد.\nكل نقطة 'بعد': السياق (عبارة واحدة) + الإجراء (ما قمت به) + النتيجة (رقم).\nوسم كل منها: C / A / R\n\nالعربية: 3 أزواج قبل/بعد.\nكل نقطة 'بعد': السياق (عبارة واحدة) + الإجراء (ما قمت به) + النتيجة (رقم).\nوسم كل منها: C / A / R",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: Can't find numbers? Estimate and note it: 'Reduced onboarding time by approximately 40%.'\nأنواع الأرقام التي يجب تضمينها: وقت موفر، إيرادات مولد، تكلفة مخفضة، حجم الفريق، عدد المستخدمين، نسبة التحسين، الترتيب الذي تم تحقيقه.\n\nإذا لم تكن لديك أرقام فعلية، قم بوصف الحجم: 'عبر 3 دول'، 'لفريق مكون من 50 شخصًا'، 'معالجة معاملات بقيمة 2 مليون دولار'.\n\nالعربية:\nالسياق: action instructorTip\n\nالإنجليزية: Can't find numbers? Estimate and note it: 'Reduced onboarding time by approximately 40%.'\nأنواع الأرقام التي يجب تضمينها: وقت موفر، إيرادات مولد، تكلفة مخفضة، حجم الفريق، عدد المستخدمين، نسبة التحسين، الترتيب الذي تم تحقيقه.\n\nإذا لم تكن لديك أرقام فعلية، قم بوصف الحجم: 'عبر 3 دول'، 'لفريق مكون من 50 شخصًا'، 'معالجة معاملات بقيمة 2 مليون دولار'."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "ATS Optimization Quiz",
-      "content": "Which CV format is MOST likely to be correctly parsed by an Applicant Tracking System?",
-      "details": {
-        "options": [
-          "A visually designed CV with two columns and icons",
-          "A simple single-column CV with standard section headings saved as .docx",
-          "A CV embedded in a table for clean alignment",
-          "A CV with your photo and a creative header design"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Single-column, standard headings, .docx format is ATS-safe. Two-column layouts confuse ATS parsing order. Tables are often read incorrectly. Photos and creative headers add HTML elements that break parsers. Simple and standard wins every time for ATS."
+      "q1": {
+        "title_ar": "اختبار تحسين نظام أتمتة التوظيف (ATS)",
+        "content_ar": "أي شكل من أشكال السيرة الذاتية (CV) هو الأكثر احتمالية لتحليله بشكل صحيح بواسطة نظام تتبع المتقدمين؟",
+        "details_ar": {
+          "options": [
+            "CV مصمم بصريًا مع عمودين وأيقونات",
+            "CV بسيط ذو عمود واحد مع عناوين أقسام قياسية محفوظة بصيغة .docx",
+            "CV مضمن في جدول لمحاذاة نظيفة",
+            "CV مع صورتك وتصميم عنوان مبتكِر"
+          ],
+          "explanation": "العمود الواحد، العناوين القياسية، صيغة .docx آمنة لنظام ATS. التخطيطات ذات العمودين تربك ترتيب تحليل نظام ATS. غالبًا ما تُقرأ الجداول بشكل غير صحيح. الصور والعناوين الإبداعية تضيف عناصر HTML التي تكسر المحلّلات. البساطة والمعايير تفوزان في كل مرة لنظام ATS."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nالإنجليزية: ATS Optimization Quiz\n\nالعربية: اختبار تحسين نظام أتمتة التوظيف (ATS)",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي شكل من أشكال السيرة الذاتية (CV) هو الأكثر احتمالية لتحليله بشكل صحيح بواسطة نظام تتبع المتقدمين؟\n\nالعربية: أي شكل من أشكال السيرة الذاتية (CV) هو الأكثر احتمالية لتحليله بشكل صحيح بواسطة نظام تتبع المتقدمين؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار المسابقة\n\nالإنجليزية: CV مصمم بصريًا مع عمودين وأيقونات\n\nالعربية: CV مصمم بصريًا مع عمودين وأيقونات",
-          "سياق: خيار الاختبار\n\nالإنجليزية: CV بسيط ذو عمود واحد مع عناوين أقسام قياسية محفوظة بصيغة .docx\n\nالعربية: CV بسيط ذو عمود واحد مع عناوين أقسام قياسية محفوظة بصيغة .docx",
-          "السياق: خيار الاختبار\n\nالإنجليزية: CV مضمن في جدول لمحاذاة نظيفة\n\nالعربية: CV مضمن في جدول لمحاذاة نظيفة",
-          "السياق: خيار الاختبار\n\nالإنجليزية: CV مع صورتك وتصميم رأس مبتكِر\n\nالعربية: CV مع صورتك وتصميم عنوان مبتكِر"
-        ],
-        "explanation": "السياق: شرح اختبار\n\nالإنجليزية: العمود الواحد، العناوين القياسية، صيغة .docx آمنة لنظام ATS. التخطيطات ذات العمودين تربك ترتيب تحليل نظام ATS. غالبًا ما تُقرأ الجداول بشكل غير صحيح. الصور والعناوين الإبداعية تضيف عناصر HTML التي تكسر المحلّلات. البساطة والمعايير تفوزان في كل مرة لنظام ATS.\n\nالعربية: العمود الواحد، العناوين القياسية، صيغة .docx آمنة لنظام ATS. التخطيطات ذات العمودين تربك ترتيب تحليل نظام ATS. غالبًا ما تُقرأ الجداول بشكل غير صحيح. الصور والعناوين الإبداعية تضيف عناصر HTML التي تكسر المحلّلات. البساطة والمعايير تفوزان في كل مرة لنظام ATS."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "The LinkedIn Summary — Your 2,000 Character Pitch",
-      "content": "The About section is the only place on LinkedIn where you control the narrative completely. Most people waste it with 'I am a passionate professional.' Here's how to make it work.",
-      "details": {
-        "explanation": "About section structure (5 paragraphs, 300-500 words):\n\n1. Hook: A bold statement, surprising fact, or problem you solve. NOT 'Hi, I'm [name].'\n2. Story: 1-3 sentences on how you got here. Make it human.\n3. What you do: specific skills, technologies, domains.\n4. Results: 2-3 achievements with numbers.\n5. CTA: what you want — open to opportunities, speaking engagements, collaborations.",
-        "example": "Bad About: 'I am a passionate software developer with 5 years of experience who loves building things and working in teams.'\n\nGood About: 'I build the backend systems that keep products running at 3am when nobody's watching. Over the last 5 years I've shipped APIs handling 2M+ requests/day, cut infrastructure costs by $40k/year at [Company], and trained 3 junior engineers who are now senior developers at top companies. Currently open to senior backend roles at product companies that care about reliability as much as features.'\n\nSame person. Different gravity.",
-        "whyItMatters": "LinkedIn reports that profiles with complete About sections get 4x more profile views and 2x more InMail messages from recruiters."
+      "k4": {
+        "title_ar": "ملخص LinkedIn — عرضك التقديمي الذي يبلغ 2,000 حرف",
+        "content_ar": "قسم \"عن\" هو المكان الوحيد على LinkedIn حيث يمكنك التحكم في السرد بالكامل. معظم الأشخاص يضيعونه بعبارة \"أنا محترف متحمس.\" وإليك كيفية جعله يعمل.\n\n1. قسم \"عن\" هو المكان الوحيد على LinkedIn حيث يمكنك التحكم في السرد بالكامل.\n2. معظم الأشخاص يضيعونه بعبارة \"أنا محترف متحمس.\"\n3. وإليك كيفية جعله يعمل.\n\nفيما يلي بعض النصائح لتحسين قسم \"عن\" على LinkedIn:\n\n1. **استخدم عنوانًا قويًا**: عنوانك يجب أن يكون واضحًا ومحددًا ويعكس خبرتك ومهاراتك.\n2. **اكتب وصفًا مفصلًا**: اشرح خبرتك وإنجازاتك بطريقة جذابة. استخدم مصطلحات تقنية مثل API وREST وPython إذا كانت متعلقة بمجال عملك.\n3. **أضف روابط**: قم بتضمين روابط لمشاريعك أو مشاركاتك على المدونة أو أي محتوى آخر يعكس خبرتك.\n4. **استخدم لغة مهنية**: حافظ على لغة مهنية ومختصرة. تجنب العبارات الشائعة والمبتذلة.\n5. **اطلب مراجع**: قم بتضمين مراجع من زملاء العمل أو العملاء الذين يمكنهم تأكيد مهاراتك وخبرتك.\n\nباتباع هذه النصائح، يمكنك تحويل قسم \"عن\" إلى أداة قوية لتعزيز علامتك الشخصية وعرض مهاراتك وخبرتك بشكل فعال.",
+        "details_ar": {
+          "explanation": "الجزء الأول: هيكل القسم (5 فقرات، 300-500 كلمة):\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.",
+          "example": "سيء عن: \"أنا مطور برمجيات متحمس ذو 5 سنوات من الخبرة وأحب بناء الأشياء والعمل في فرق.\"\n\nجيد عن: \"أقوم ببناء أنظمة الخلفية التي تحافظ على تشغيل المنتجات في الساعة 3 صباحًا عندما لا يكون هناك أحد يشاهد. على مدار السنوات الخمس الماضية، قمت بتطوير واجهات برمجة التطبيقات (API) التي تتعامل مع أكثر من 2 مليون طلب في اليوم، وخفضت تكاليف البنية التحتية بمقدار 40 ألف دولار سنويًا في [الشركة]، ودربت 3 مهندسين مبتدئين أصبحوا الآن مهندسين كبار في شركات كبرى. حاليًا، أنا منفتح على وظائف تطوير الخلفية العليا في الشركات المنتجة التي تهتم بالموثوقية بقدر الاهتمام بالميزات.\"",
+          "whyItMatters": "تشير تقارير LinkedIn إلى أن الملفات الشخصية التي تحتوي على أقسام \"حولي\" كاملة تحصل على 4 أضعاف المشاهدات وضعف الرسائل في InMail من المجندين."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: ملخص LinkedIn — عرضك التقديمي الذي يبلغ 2,000 حرف\n\nالعربية: ملخص LinkedIn — عرضك التقديمي الذي يبلغ 2,000 حرف",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: قسم \"حول\" هو المكان الوحيد على LinkedIn حيث يمكنك التحكم في السرد بالكامل. معظم الناس يضيعونه بعبارة \"أنا محترف متحمس.\" وإليك كيفية جعله يعمل.\n\nالعربية: قسم \"عن\" هو المكان الوحيد على LinkedIn حيث يمكنك التحكم في السرد بالكامل. معظم الأشخاص يضيعونه بعبارة \"أنا محترف متحمس.\" وإليك كيفية جعله يعمل.\n\n1. قسم \"عن\" هو المكان الوحيد على LinkedIn حيث يمكنك التحكم في السرد بالكامل.\n2. معظم الأشخاص يضيعونه بعبارة \"أنا محترف متحمس.\"\n3. وإليك كيفية جعله يعمل.\n\nفيما يلي بعض النصائح لتحسين قسم \"عن\" على LinkedIn:\n\n1. **استخدم عنوانًا قويًا**: عنوانك يجب أن يكون واضحًا ومحددًا ويعكس خبرتك ومهاراتك.\n2. **اكتب وصفًا مفصلًا**: اشرح خبرتك وإنجازاتك بطريقة جذابة. استخدم مصطلحات تقنية مثل API وREST وPython إذا كانت متعلقة بمجال عملك.\n3. **أضف روابط**: قم بتضمين روابط لمشاريعك أو مشاركاتك على المدونة أو أي محتوى آخر يعكس خبرتك.\n4. **استخدم لغة مهنية**: حافظ على لغة مهنية ومختصرة. تجنب العبارات الشائعة والمبتذلة.\n5. **اطلب مراجع**: قم بتضمين مراجع من زملاء العمل أو العملاء الذين يمكنهم تأكيد مهاراتك وخبرتك.\n\nباتباع هذه النصائح، يمكنك تحويل قسم \"عن\" إلى أداة قوية لتعزيز علامتك الشخصية وعرض مهاراتك وخبرتك بشكل فعال.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالجزء الأول: هيكل القسم (5 فقرات، 300-500 كلمة):\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.\n\n1. الجذاب: بيان جريء، حقيقة مفاجئة، أو مشكلة تحلونها. وليس \"مرحبًا، أنا [الاسم].\"\n2. القصة: 1-3 جمل حول كيفية وصولك إلى هنا. اجعلها بشرية.\n3. ماذا تفعل: المهارات المحددة، التقنيات، المجالات.\n4. النتائج: 2-3 إنجازات مع أرقام.\n5. CTA: ما تريد — الانفتاح على الفرص، فعاليات التحدث، التعاون.",
-        "example": "Context: مثال على المعرفة\n\nسيء عن: \"أنا مطور برمجيات متحمس ذو 5 سنوات من الخبرة وأحب بناء الأشياء والعمل في فرق.\"\n\nجيد عن: \"أقوم ببناء أنظمة الخلفية التي تحافظ على تشغيل المنتجات في الساعة 3 صباحًا عندما لا يكون هناك أحد يشاهد. على مدار السنوات الخمس الماضية، قمت بتطوير واجهات برمجة التطبيقات (API) التي تتعامل مع أكثر من 2 مليون طلب في اليوم، وخفضت تكاليف البنية التحتية بمقدار 40 ألف دولار سنويًا في [الشركة]، ودربت 3 مهندسين مبتدئين أصبحوا الآن مهندسين كبار في شركات كبرى. حاليًا، أنا منفتح على وظائف تطوير الخلفية العليا في الشركات المنتجة التي تهتم بالموثوقية بقدر الاهتمام بالميزات.\"",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: LinkedIn reports that profiles with complete About sections get 4x more profile views and 2x more InMail messages from recruiters.\n\nArabic: تشير تقارير LinkedIn إلى أن الملفات الشخصية التي تحتوي على أقسام \"حولي\" كاملة تحصل على 4 أضعاف المشاهدات وضعف الرسائل في InMail من المجندين."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "Headline Quiz",
-      "content": "Which LinkedIn headline is most effective for a data analyst seeking new opportunities?",
-      "details": {
-        "options": [
-          "Data Analyst",
-          "Data Analyst at XYZ Corp",
-          "Data Analyst | SQL · Python · Tableau | Turning messy data into business decisions",
-          "Passionate data professional looking for exciting opportunities"
-        ],
-        "correctAnswer": 2,
-        "explanation": "Option C wins: job title (for search ranking) + skills (keywords recruiters search for) + value proposition (what you do for the business). Option A is too generic. Option B is just your current job. Option D is vague and adds no keywords."
+      "q2": {
+        "title_ar": "اختبار العناوين الرئيسية",
+        "content_ar": "أي عنوان LinkedIn هو الأكثر فعالية لمحلل بيانات يبحث عن فرص جديدة؟",
+        "details_ar": {
+          "options": [
+            "محلل بيانات",
+            "محلل بيانات في شركة XYZ",
+            "محلل بيانات | SQL · Python · Tableau | تحويل البيانات الفوضوية إلى قرارات تجارية",
+            "محترف بيانات متحمس يبحث عن فرص مثيرة"
+          ],
+          "explanation": "الخيار ج يفوز: عنوان الوظيفة (لترتيب البحث) + المهارات (الكلمات الرئيسية التي يبحث عنها المجندون) + عرض القيمة (ماذا تفعل للأعمال). الخيار أ عام جدًا. الخيار ب هو وظيفتك الحالية فقط. الخيار د غامض ولا يضيف كلمات رئيسية."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Headline Quiz\n\nArabic: اختبار العناوين الرئيسية",
-      "content_ar": "Context: محتوى الاختبار\n\nEnglish: Which LinkedIn headline is most effective for a data analyst seeking new opportunities?\n\nArabic: أي عنوان LinkedIn هو الأكثر فعالية لمحلل بيانات يبحث عن فرص جديدة؟\n\n---\n\nIn this translation, technical terms such as \"LinkedIn\" and \"data analyst\" are preserved as they are widely recognized internationally. The structure and professional tone are maintained to ensure clarity and formality.",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: Data Analyst\n\nArabic: محلل بيانات",
-          "Context: خيار المسابقة\n\nEnglish: Data Analyst at XYZ Corp\n\nArabic: محلل بيانات في شركة XYZ\n\n---\n\nIn this translation, technical terms such as \"Data Analyst\" and \"XYZ Corp\" are preserved, and the context \"quiz option\" is translated as \"خيار المسابقة\" to maintain the intended meaning.",
-          "Context: خيار المسابقة\n\nEnglish: Data Analyst | SQL · Python · Tableau | Turning messy data into business decisions\n\nArabic: محلل بيانات | SQL · Python · Tableau | تحويل البيانات الفوضوية إلى قرارات تجارية",
-          "Context: خيار الاختبار\n\nEnglish: Passionate data professional looking for exciting opportunities\n\nArabic: محترف بيانات متحمس يبحث عن فرص مثيرة"
-        ],
-        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: الخيار C يفوز: عنوان الوظيفة (لترتيب البحث) + المهارات (الكلمات الرئيسية التي يبحث عنها المجندون) + عرض القيمة (ماذا تفعل للأعمال). الخيار A عام جدًا. الخيار B هو وظيفتك الحالية فقط. الخيار D غامض ولا يضيف كلمات رئيسية.\n\nالعربية: \nالخيار ج يفوز: عنوان الوظيفة (لترتيب البحث) + المهارات (الكلمات الرئيسية التي يبحث عنها المجندون) + عرض القيمة (ماذا تفعل للأعمال). الخيار أ عام جدًا. الخيار ب هو وظيفتك الحالية فقط. الخيار د غامض ولا يضيف كلمات رئيسية."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "Your CV/LinkedIn Honest Review",
-      "content": "Share your current LinkedIn headline and one CV bullet point. The group gives honest feedback: does the headline have keywords? Does the bullet have a result? What is the single highest-impact change to make?",
-      "details": {
-        "discussionGoal": "Public CV review accelerates improvement 10x over self-review. You can't see your own blind spots. Others can. This discussion is a peer review session.",
-        "followUp": "After getting feedback: make the changes within 24 hours and share the updated version. Speed of implementation after feedback is what separates learners who improve from those who just collect advice."
+      "d1": {
+        "title_ar": "مراجعة صادقة لسيرتك الذاتية/صفحتك على لينكد إن",
+        "content_ar": "شارك عنوان لينكدإن الحالي ونقطة واحدة من نقاط السيرة الذاتية. يقدم الفريق ملاحظات صادقة: هل يحتوي العنوان على كلمات رئيسية؟ هل تحتوي النقطة على نتيجة؟ ما هو التغيير الوحيد ذو التأثير الأكبر الذي يمكن apportه؟",
+        "details_ar": {
+          "discussionGoal": "مراجعة السيرة الذاتية العامة تسرع التحسين بمعدل 10 أضعاف مقارنة بالمراجعة الذاتية. لا يمكنك رؤية نقاط ضعفك. يمكن للآخرين ذلك. هذه المناقشة هي جلسة مراجعة الأقران.",
+          "followUp": "بعد الحصول على الملاحظات: قم بإجراء التغييرات في غضون 24 ساعة وشارك النسخة المحدثة. سرعة التنفيذ بعد الملاحظات هي ما يميز المتعلمين الذين يتحسنون عن أولئك الذين يجمعون النصائح فقط."
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "عنوان المناقشة\n\nالإنجليزية: Your CV/LinkedIn Honest Review\n\nالعربية: مراجعة صادقة لسيرتك الذاتية/صفحتك على لينكد إن",
-      "content_ar": "Context: محتوى المناقشة\n\nالإنجليزية: شارك عنوان لينكدإن الحالي ونقطة واحدة من نقاط السيرة الذاتية. يقدم الفريق ملاحظات صادقة: هل يحتوي العنوان على كلمات رئيسية؟ هل تحتوي النقطة على نتيجة؟ ما هو التغيير الوحيد ذو التأثير الأكبر الذي يمكن apportه؟\n\nالعربية: شارك عنوان لينكدإن الحالي ونقطة واحدة من نقاط السيرة الذاتية. يقدم الفريق ملاحظات صادقة: هل يحتوي العنوان على كلمات رئيسية؟ هل تحتوي النقطة على نتيجة؟ ما هو التغيير الوحيد ذو التأثير الأكبر الذي يمكن apportه؟",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة مناقشة الهدف\n\nالإنجليزية: مراجعة السيرة الذاتية العامة تسرع التحسين بمعدل 10 أضعاف مقارنة بالمراجعة الذاتية. لا يمكنك رؤية نقاط ضعفك. يمكن للآخرين ذلك. هذه المناقشة هي جلسة مراجعة الأقران.\n\nالعربية: مراجعة السيرة الذاتية العامة تسرع التحسين بمعدل 10 أضعاف مقارنة بالمراجعة الذاتية. لا يمكنك رؤية نقاط ضعفك. يمكن للآخرين ذلك. هذه المناقشة هي جلسة مراجعة الأقران.",
-        "followUp": "بعد الحصول على الملاحظات: قم بإجراء التغييرات في غضون 24 ساعة وشارك النسخة المحدثة. سرعة التنفيذ بعد الملاحظات هي ما يميز المتعلمين الذين يتحسنون عن أولئك الذين يجمعون النصائح فقط.\n\n---\n\nIn this translation, technical terms such as \"feedback\" (الملاحظات), \"changes\" (التغييرات), \"24 hours\" (24 ساعة), \"updated version\" (النسخة المحدثة), \"speed of implementation\" (سرعة التنفيذ), and \"advice\" (النصائح) are preserved to maintain their original meaning and context. The structure and intent of the original English text are faithfully conveyed in the Arabic translation."
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Write Your LinkedIn About Section",
-      "content": "Write a complete LinkedIn About section using the 5-paragraph structure. Maximum 500 words. It must include: a hook (not your name), your story, specific skills, at least 2 numbered achievements, and a CTA.",
-      "details": {
-        "timeLimit": "30 minutes",
-        "expectedOutput": "500 words max, 5 paragraphs labeled: Hook / Story / Skills / Results / CTA.\nAt least 2 numbers in the Results paragraph.\nThe hook must NOT start with 'I' or 'Hi'.",
-        "instructorTip": "Read it aloud. Does it sound like a human or a corporate bio?\nTest: would your smartest friend send this to a recruiter on your behalf?\nIf you'd be embarrassed for a friend to read it, rewrite it."
+      "a2": {
+        "title_ar": "اكتب قسم \"نبذة عني\" على LinkedIn الخاص بك",
+        "content_ar": "اكتب قسم \"نبذة عني\" كامل على LinkedIn باستخدام هيكل الفقرات الخمس. الحد الأقصى 500 كلمة. يجب أن يتضمن: عنوانًا (ليس اسمك)، قصتك، مهارات محددة، على الأقل إنجازين مرقمين، ودعوة للعمل (CTA).\n\n**فقرة 1: العنوان (الحافز)**  \nفي عالم اليوم المتصل رقميًا، أصبحت القدرة على التواصل والابتكار ضرورية. كمطور برامج متخصص في Python وREST APIs، أسعى لتحويل الأفكار إلى واقع ملموس.\n\n**فقرة 2: قصتي**  \nبدأت رحلتي في عالم البرمجة عندما اكتشفت شغفي بالتكنولوجيا في سن مبكرة. بعد سنوات من الدراسة والممارسة، اكتسبت خبرة واسعة في تطوير التطبيقات البرمجية وتصميم واجهات برمجة التطبيقات (API).\n\n**فقرة 3: مهاراتي**  \nأمتلك مهارات تقنية قوية في Python، وخبرةً في تطوير واجهات برمجة التطبيقات (API) باستخدام REST. كما أنني متمكن في استخدام أدوات تطوير مثل Git وDocker لتحسين كفاءة العمل.\n\n**فقرة 4: إنجازاتي**  \n1. قمت بتطوير تطبيق برمجي نجح في تحسين كفاءة العمليات في شركة كبرى، مما أدى إلى توفير الوقت بنسبة 30%.\n2. قادت مشاريعي في تصميم واجهات برمجة التطبيقات (API) إلى زيادة تفاعل المستخدمين بنسبة 40%.\n\n**فقرة 5: دعوة للعمل (CTA)**  \nإذا كنت مهتمًا بالتعاون أو تعلم المزيد عن خبرتي، فلا تتردد في التواصل معي. دعونا نعمل معًا لابتكار حلول مبتكرة ومستدامة.",
+        "details_ar": {
+          "timeLimit": "30 دقيقة",
+          "expectedOutput": "500 كلمة كحد أقصى، 5 فقرات مسمَّاة: هوك / قصة / مهارات / نتائج / CTA.\nيجب أن تحتوي فقرة النتائج على رقمين على الأقل.\nيجب ألا يبدأ الـ هوك بـ 'I' أو 'Hi'.\n\nالهوك / هوك:\nاكتشف كيف يمكن لفريقنا أن يحول رؤيتك إلى واقع ملموس.\n\nالقصة / قصة:\nفي عالم مليء بالتحديات، نجحنا في مساعدة العديد من الشركات على تحقيق أهدافها من خلال استراتيجيات فعّالة وتقنيات متقدمة.\n\nالمهارات / مهارات:\nنحن متخصصون في استخدام تقنيات مثل API و REST و Python لتطوير حلول مبتكرة تلبي احتياجاتك.\n\nالنتائج / نتائج:\nحققنا نجاحًا كبيرًا، حيث وصلنا إلى معدل رضا بنسبة 95% وزيادة في الإيرادات بنسبة 30% في السنة الماضية.\n\nCTA / CTA:\nتواصل معنا اليوم لمعرفة المزيد عن كيفية مساعدة فريقنا لشركتك في تحقيق النجاح.",
+          "instructorTip": "اقرأها بصوت عالٍ. هل تبدو وكأنها سيرة ذاتية لإنسان أم لسيرة ذاتية لشركة؟\nالاختبار: هل سيرسل أذكى أصدقائك هذا إلى جهة توظيف نيابة عنك؟\nإذا كنت ستشعر بالحرج من أن يقرأ صديقك هذا، فأعد كتابته."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "Context: عنوان الإجراء\n\nEnglish: Write Your LinkedIn About Section\n\nArabic: اكتب قسم \"نبذة عني\" على LinkedIn الخاص بك\n\n---\n\nHere's the translation with the technical terms preserved and the formatting maintained:\n\nContext: عنوان الإجراء\n\nEnglish: Write Your LinkedIn About Section\n\nArabic: اكتب قسم \"نبذة عني\" على LinkedIn الخاص بك\n\n---\n\nIf you need further assistance or additional context, feel free to ask!",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اكتب قسم \"نبذة عني\" كامل على LinkedIn باستخدام هيكل الفقرات الخمسة. الحد الأقصى 500 كلمة. يجب أن يتضمن: عنوانًا (ليس اسمك)، قصتك، مهارات محددة، على الأقل إنجازين مرقمين، ودعوة للعمل (CTA).\n\nالعربية: اكتب قسم \"نبذة عني\" كامل على LinkedIn باستخدام هيكل الفقرات الخمس. الحد الأقصى 500 كلمة. يجب أن يتضمن: عنوانًا (ليس اسمك)، قصتك، مهارات محددة، على الأقل إنجازين مرقمين، ودعوة للعمل (CTA).\n\n**فقرة 1: العنوان (الحافز)**  \nفي عالم اليوم المتصل رقميًا، أصبحت القدرة على التواصل والابتكار ضرورية. كمطور برامج متخصص في Python وREST APIs، أسعى لتحويل الأفكار إلى واقع ملموس.\n\n**فقرة 2: قصتي**  \nبدأت رحلتي في عالم البرمجة عندما اكتشفت شغفي بالتكنولوجيا في سن مبكرة. بعد سنوات من الدراسة والممارسة، اكتسبت خبرة واسعة في تطوير التطبيقات البرمجية وتصميم واجهات برمجة التطبيقات (API).\n\n**فقرة 3: مهاراتي**  \nأمتلك مهارات تقنية قوية في Python، وخبرةً في تطوير واجهات برمجة التطبيقات (API) باستخدام REST. كما أنني متمكن في استخدام أدوات تطوير مثل Git وDocker لتحسين كفاءة العمل.\n\n**فقرة 4: إنجازاتي**  \n1. قمت بتطوير تطبيق برمجي نجح في تحسين كفاءة العمليات في شركة كبرى، مما أدى إلى توفير الوقت بنسبة 30%.\n2. قادت مشاريعي في تصميم واجهات برمجة التطبيقات (API) إلى زيادة تفاعل المستخدمين بنسبة 40%.\n\n**فقرة 5: دعوة للعمل (CTA)**  \nإذا كنت مهتمًا بالتعاون أو تعلم المزيد عن خبرتي، فلا تتردد في التواصل معي. دعونا نعمل معًا لابتكار حلول مبتكرة ومستدامة.",
-      "details_ar": {
-        "timeLimit": "Context: وقت الحد من الإجراء\n\nEnglish: 30 دقيقة\n\nArabic: 30 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nإنجليزية: 500 كلمة كحد أقصى، 5 فقرات مسمَّاة: Hook / Story / Skills / Results / CTA.\nيجب أن تحتوي فقرة النتائج على رقمين على الأقل.\nيجب ألا يبدأ الـ Hook بـ 'I' أو 'Hi'.\n\nالعربية: 500 كلمة كحد أقصى، 5 فقرات مسمَّاة: هوك / قصة / مهارات / نتائج / CTA.\nيجب أن تحتوي فقرة النتائج على رقمين على الأقل.\nيجب ألا يبدأ الـ هوك بـ 'I' أو 'Hi'.\n\nالهوك / هوك:\nاكتشف كيف يمكن لفريقنا أن يحول رؤيتك إلى واقع ملموس.\n\nالقصة / قصة:\nفي عالم مليء بالتحديات، نجحنا في مساعدة العديد من الشركات على تحقيق أهدافها من خلال استراتيجيات فعّالة وتقنيات متقدمة.\n\nالمهارات / مهارات:\nنحن متخصصون في استخدام تقنيات مثل API و REST و Python لتطوير حلول مبتكرة تلبي احتياجاتك.\n\nالنتائج / نتائج:\nحققنا نجاحًا كبيرًا، حيث وصلنا إلى معدل رضا بنسبة 95% وزيادة في الإيرادات بنسبة 30% في السنة الماضية.\n\nCTA / CTA:\nتواصل معنا اليوم لمعرفة المزيد عن كيفية مساعدة فريقنا لشركتك في تحقيق النجاح.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: اقرأها بصوت عالٍ. هل تبدو وكأنها سيرة ذاتية لإنسان أم لشركة؟\nالاختبار: هل سيرسل أذكى أصدقائك هذا إلى جهة توظيف نيابة عنك؟\nإذا كنت ستشعر بالحرج من أن يقرأ صديقك هذا، فأعد كتابته.\n\nالنص المترجم:\n\nالسياق: action instructorTip\n\nالإنجليزية: اقرأها بصوت عالٍ. هل تبدو وكأنها سيرة ذاتية لإنسان أم لشركة؟\nالاختبار: هل سيرسل أذكى أصدقائك هذا إلى جهة توظيف نيابة عنك؟\nإذا كنت ستشعر بالحرج من أن يقرأ صديقك هذا، فأعد كتابته.\n\nالنص المترجم:\n\nالسياق: action instructorTip\n\nالإنجليزية: اقرأها بصوت عالٍ. هل تبدو وكأنها سيرة ذاتية لإنسان أم لسيرة ذاتية لشركة؟\nالاختبار: هل سيرسل أذكى أصدقائك هذا إلى جهة توظيف نيابة عنك؟\nإذا كنت ستشعر بالحرج من أن يقرأ صديقك هذا، فأعد كتابته."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "The Warm Intro Challenge",
-      "content": "Play this card for the highest-leverage career move: identify 3 people on LinkedIn who work at companies you want to work with. Write a personalized connection message for each. Share all 3 in the discussion.",
-      "details": {
-        "usageRule": "Post 3 LinkedIn connection messages (one per target). Each must be personalized — mention something specific about their work. No generic 'I'd like to add you to my network.' Others rate: would they accept this? Why or why not?",
-        "learningEffect": "80% of jobs are filled through network connections before they're publicly posted. Cold outreach quality determines whether you access that hidden job market. Writing 3 messages publishes your skill and gets immediate feedback."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nالإنجليزية: The Warm Intro Challenge\n\nالعربية: تحدي المقدمة الدافئة",
-      "content_ar": "السياق: محتوى قوي\n\nالإنجليزية: استخدم هذه البطاقة لتحقيق أعلى استفادة في تحركك الوظيفي: حدد 3 أشخاص على LinkedIn يعملون في الشركات التي ترغب في العمل معها. اكتب رسالة تواصل مخصصة لكل منهم. شارك جميع الرسائل الثلاث في المناقشة.\n\nالعربية: استخدم هذه البطاقة لتحقيق أعلى استفادة في تحركك الوظيفي: حدد 3 أشخاص على LinkedIn يعملون في الشركات التي ترغب في العمل معها. اكتب رسالة تواصل مخصصة لكل منهم. شارك جميع الرسائل الثلاث في المناقشة.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: أرسل 3 رسائل اتصال على LinkedIn (واحدة لكل هدف). يجب أن تكون كل رسالة مخصصة — اذكر شيئًا محددًا عن عملهم. لا تستخدم عبارات عامة مثل \"أود أن أضيفك إلى شبكتي.\" الآخرين يقيمون: هل سيقبلون هذا؟ لماذا أو لماذا لا؟\n\nالعربية: أرسل 3 رسائل اتصال على LinkedIn (واحدة لكل هدف). يجب أن تكون كل رسالة مخصصة — اذكر شيئًا محددًا عن عملهم. لا تستخدم عبارات عامة مثل \"أود أن أضيفك إلى شبكتي.\" الآخرين يقيمون: هل سيقبلون هذا؟ لماذا أو لماذا لا؟",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالإنجليزية: يتم ملء 80% من الوظائف من خلال اتصالات الشبكة قبل نشرها علنًا. تحدد جودة التواصل البارد ما إذا كنت ستتمكن من الوصول إلى سوق العمل المخفي هذا. كتابة 3 رسائل تنشر مهاراتك وتحصل على ردود فعل فورية.\n\nالعربية: تأثير التعلم القوي\n\n80% من الوظائف يتم ملؤها من خلال اتصالات الشبكة قبل نشرها علنًا. تحدد جودة التواصل البارد ما إذا كنت ستتمكن من الوصول إلى سوق العمل المخفي هذا. كتابة 3 رسائل تنشر مهاراتك وتحصل على ردود فعل فورية."
+      "p1": {
+        "title_ar": "تحدي المقدمة الدافئة",
+        "content_ar": "استخدم هذه البطاقة لتحقيق أعلى استفادة في تحركك الوظيفي: حدد 3 أشخاص على LinkedIn يعملون في الشركات التي ترغب في العمل معها. اكتب رسالة تواصل مخصصة لكل منهم. شارك جميع الرسائل الثلاث في المناقشة.",
+        "details_ar": {
+          "usageRule": "أرسل 3 رسائل اتصال على LinkedIn (واحدة لكل هدف). يجب أن تكون كل رسالة مخصصة — اذكر شيئًا محددًا عن عملهم. لا تستخدم عبارات عامة مثل \"أود أن أضيفك إلى شبكتي.\" الآخرين يقيمون: هل سيقبلون هذا؟ لماذا أو لماذا لا؟",
+          "learningEffect": "تأثير التعلم القوي\n\n80% من الوظائف يتم ملؤها من خلال اتصالات الشبكة قبل نشرها علنًا. تحدد جودة التواصل البارد ما إذا كنت ستتمكن من الوصول إلى سوق العمل المخفي هذا. كتابة 3 رسائل تنشر مهاراتك وتحصل على ردود فعل فورية."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:06:03"
+  }
 }

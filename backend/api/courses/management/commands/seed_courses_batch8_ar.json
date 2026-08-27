@@ -1,253 +1,115 @@
 {
-  "source": "seed_courses_batch8.py",
-  "course": {
-    "title": "React.js for Beginners",
-    "slug": "react-js-for-beginners",
-    "subtitle": "Build Modern Web UIs from Scratch",
-    "description": "React is the most in-demand frontend library in the world — used by Facebook, Airbnb, Netflix, and thousands of startups. This course takes you from zero to building real interactive UIs. You'll understand components, state, props, hooks, and how React actually thinks — so you can build anything, not just copy tutorials.",
-    "category_slug": "web-development",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "59.00",
-    "duration_hours": 10,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Understand the React mental model: components, props, and state",
-      "Build and compose reusable UI components",
-      "Manage state with useState and useEffect hooks",
-      "Fetch and display data from a REST API",
-      "Build a complete mini-app from scratch"
-    ],
-    "status": "published",
-    "is_featured": true,
-    "title_ar": "Context: course title\n\nEnglish: React.js for Beginners\n\nArabic: React.js للمبتدئين",
-    "subtitle_ar": "السياق: العنوان الفرعي\n\nالإنجليزية: Build Modern Web UIs from Scratch\n\nالعربية: بناء واجهات مستخدم ويب حديثة من الصفر\n\n---\n\nIn this translation, I've preserved the technical terms (Web UIs, Modern, Scratch) and ensured the context and meaning remain intact. Here's a breakdown of the translation:\n\n- \"Build\" is translated to \"بناء\" (binaa), which means constructing or building.\n- \"Modern\" is translated to \"حديثة\" (hadithat), which means contemporary or modern.\n- \"Web UIs\" is translated to \"واجهات مستخدم ويب\" (wajahat mustakhdim weeb), where \"واجهات\" (wajahat) means interfaces, \"مستخدم\" (mustakhdim) means user, and \"ويب\" (weeb) means web.\n- \"from Scratch\" is translated to \"من الصفر\" (min al-sifr), which means from the beginning or from scratch.",
-    "description_ar": "السياق: الوصف\n\nإنجليزية: React هي مكتبة الواجهة الأمامية الأكثر طلبًا في العالم — والتي يستخدمها Facebook وAirbnb وNetflix وآلاف الشركات الناشئة. يأخذك هذا المساق من الصفر إلى بناء واجهات مستخدم تفاعلية حقيقية. ستفهم المكونات، والحالة، والممتلكات، والخطافات، وكيف يفكر React فعليًا — حتى تتمكن من بناء أي شيء، وليس فقط نسخ الدروس.\n\nالعربية: \nReact هي مكتبة الواجهة الأمامية الأكثر طلبًا في العالم — المستخدمة من قبل Facebook وAirbnb وNetflix وآلاف الشركات الناشئة. يأخذك هذا المساق من الصفر إلى بناء واجهات مستخدم تفاعلية حقيقية. ستفهم المكونات، والحالة، والممتلكات، والخطافات، وكيف يفكر React فعليًا — حتى تتمكن من بناء أي شيء، وليس فقط نسخ الدروس.",
-    "learning_outcomes_ar": [
-      "السياق: قائمة نتائج التعلم",
-      "فهم النموذج العقلي لـ React: المكونات، والخصائص، والحالة",
-      "بناء وتكوين مكونات واجهة المستخدم القابلة لإعادة الاستخدام",
-      "إدارة الحالة باستخدام خطافات useState و useEffect",
-      "جلب وعرض البيانات من واجهة برمجة التطبيقات REST"
-    ]
+  "courses": {
+    "react-js-for-beginners": {
+      "title_ar": "React.js للمبتدئين",
+      "subtitle_ar": "بناء واجهات مستخدم ويب حديثة من الصفر",
+      "description_ar": "React هي مكتبة الواجهة الأمامية الأكثر طلبًا في العالم — المستخدمة من قبل Facebook وAirbnb وNetflix وآلاف الشركات الناشئة. يأخذك هذا المساق من الصفر إلى بناء واجهات مستخدم تفاعلية حقيقية. ستفهم المكونات، والحالة، والممتلكات، والخطافات، وكيف يفكر React فعليًا — حتى تتمكن من بناء أي شيء، وليس فقط نسخ الدروس.",
+      "what_you_learn_ar": [
+        "فهم النموذج العقلي لـ React: المكونات، والخصائص، والحالة",
+        "بناء وتكوين مكونات واجهة المستخدم القابلة لإعادة الاستخدام",
+        "إدارة الحالة باستخدام خطافات useState و useEffect",
+        "جلب وعرض البيانات من واجهة برمجة التطبيقات REST"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "Why React? The Problem It Solves",
-      "content": "Before React, building dynamic UIs meant manually updating the DOM — tedious, error-prone, and impossible to scale. React introduced a better mental model: describe what the UI should look like, React handles the updates.",
-      "details": {
-        "explanation": "The old way (jQuery/vanilla JS):\n1. User clicks a button\n2. You manually find the DOM element\n3. You manually update it\n4. You manually sync other elements that depend on it\nAt scale: spaghetti code that nobody can maintain.\n\nThe React way:\n1. Define state (the data)\n2. Describe the UI as a function of that state\n3. When state changes, React re-renders automatically\nYou just manage data — React handles the DOM.",
-        "example": "A like button counter in vanilla JS: find element, read current value, increment, update innerHTML, update aria-label, update button style...\n\nIn React:\nconst [likes, setLikes] = useState(0)\nreturn <button onClick={() => setLikes(likes + 1)}>{likes} Likes</button>\n\nSame result. One-tenth the code. Zero DOM manipulation.",
-        "whyItMatters": "React developers earn an average of $120k+ in the US. It's the #1 requested frontend skill on job boards globally. Once you understand React's model, learning Vue, Angular, or any other framework takes days — not months."
+  "cards": {
+    "react-js-for-beginners": {
+      "k1": {
+        "title_ar": "لماذا React؟ المشكلة التي يحللها",
+        "content_ar": "قبل React، كان بناء واجهات المستخدم الديناميكية يعني التحديث اليدوي لـ DOM — عملية مملة، عرضة للأخطاء، وغير قابلة للتطوير. قدم React نموذجًا عقليًا أفضل: وصف ما يجب أن تبدو عليه واجهة المستخدم، ويتولى React تحديثاتها.",
+        "details_ar": {
+          "explanation": "الطريقة القديمة (jQuery/vanilla JS):\n1. يضغط المستخدم على زر\n2. تجد عنصر DOM يدويًا\n3. تقوم بتحديثه يدويًا\n4. تقوم بمزامنة العناصر الأخرى التي تعتمد عليه يدويًا\nعند التوسع: كود \"سباغيتي\" لا يمكن لأحد صيانته.\n\nطريقة React:\n1. تحديد الحالة (البيانات)\n2. وصف واجهة المستخدم كدالة لتلك الحالة\n3. عندما تتغير الحالة، يقوم React بإعادة العرض تلقائيًا\nأنت فقط تدير البيانات — React يتعامل مع DOM.",
+          "example": "عداد أزرار الإعجاب في جافا سكريبت الأساسية: العثور على العنصر، قراءة القيمة الحالية، الزيادة، تحديث innerHTML، تحديث aria-label، تحديث نمط الزر...\n\nفي React:\nconst [likes, setLikes] = useState(0)\nreturn <button onClick={() => setLikes(likes + 1)}>{likes} Likes</button>\n\nنفس النتيجة. واحد من عشرة من الكود. بدون تعامل مع DOM.\n```",
+          "whyItMatters": "يكسب مطورو React متوسط دخل يزيد عن 120 ألف دولار في الولايات المتحدة. إنها المهارة الأولى المطلوبة في مجال الواجهة الأمامية على لوحات الوظائف عالميًا. بمجرد فهمك لنموذج React، فإن تعلم Vue أو Angular أو أي إطار عمل آخر يستغرق أيامًا — وليس شهورًا."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Why React? The Problem It Solves\n\nArabic: لماذا React؟ المشكلة التي يحللها",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: قبل React، كان بناء واجهات المستخدم الديناميكية يعني التحديث اليدوي لـ DOM — عملية مملة، عرضة للأخطاء، وغير قابلة للتطوير. قدم React نموذجًا عقليًا أفضل: وصف ما يجب أن تبدو عليه واجهة المستخدم، ويتولى React تحديثاتها.\n\nالعربية: قبل React، كان بناء واجهات المستخدم الديناميكية يعني التحديث اليدوي لـ DOM — عملية مملة، عرضة للأخطاء، وغير قابلة للتطوير. قدم React نموذجًا عقليًا أفضل: وصف ما يجب أن تبدو عليه واجهة المستخدم، ويتولى React تحديثاتها.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالطريقة القديمة (jQuery/vanilla JS):\n1. يضغط المستخدم على زر\n2. تجد عنصر DOM يدويًا\n3. تقوم بتحديثه يدويًا\n4. تقوم بمزامنة العناصر الأخرى التي تعتمد عليه يدويًا\nعند التوسع: كود \"سباغيتي\" لا يمكن لأحد صيانته.\n\nطريقة React:\n1. تحديد الحالة (البيانات)\n2. وصف واجهة المستخدم كدالة لتلك الحالة\n3. عندما تتغير الحالة، يقوم React بإعادة العرض تلقائيًا\nأنت فقط تدير البيانات — React يتعامل مع DOM.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: عداد أزرار الإعجاب في جافا سكريبت الأساسية: العثور على العنصر، قراءة القيمة الحالية، الزيادة، تحديث innerHTML، تحديث aria-label، تحديث نمط الزر...\n\nفي React:\nconst [likes, setLikes] = useState(0)\nreturn <button onClick={() => setLikes(likes + 1)}>{likes} Likes</button>\n\nنفس النتيجة. واحد من عشرة من الكود. بدون تعامل مع DOM.\n\nالعربية:\n```plaintext\nالسياق: مثال على المعرفة\n\nالإنجليزية: عداد أزرار الإعجاب في جافا سكريبت الأساسية: العثور على العنصر، قراءة القيمة الحالية، الزيادة، تحديث innerHTML، تحديث aria-label، تحديث نمط الزر...\n\nفي React:\nconst [likes, setLikes] = useState(0)\nreturn <button onClick={() => setLikes(likes + 1)}>{likes} Likes</button>\n\nنفس النتيجة. واحد من عشرة من الكود. بدون تعامل مع DOM.\n```",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: React developers earn an average of $120k+ in the US. It's the #1 requested frontend skill on job boards globally. Once you understand React's model, learning Vue, Angular, or any other framework takes days — not months.\n\nArabic: يكسب مطورو React متوسط دخل يزيد عن 120 ألف دولار في الولايات المتحدة. إنها المهارة الأولى المطلوبة في مجال الواجهة الأمامية على لوحات الوظائف عالميًا. بمجرد فهمك لنموذج React، فإن تعلم Vue أو Angular أو أي إطار عمل آخر يستغرق أيامًا — وليس شهورًا."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "Components — The Building Blocks",
-      "content": "A React component is a reusable piece of UI. Everything in React is a component — from a button to an entire page. Think in components, build anything.",
-      "details": {
-        "explanation": "A component is a JavaScript function that returns JSX (HTML-like syntax).\n\nfunction Greeting({ name }) {\n  return <h1>Hello, {name}!</h1>\n}\n\nUse it like an HTML tag: <Greeting name='Mahmoud' />\n\nRules:\n• Component names start with uppercase (Greeting, not greeting)\n• One root element per return (wrap in <div> or <>...)</> if needed)\n• Props flow DOWN (parent to child), never up",
-        "example": "A product card on an e-commerce site:\n\nfunction ProductCard({ title, price, image }) {\n  return (\n    <div className='card'>\n      <img src={image} alt={title} />\n      <h2>{title}</h2>\n      <p>${price}</p>\n    </div>\n  )\n}\n\nNow render 100 products: products.map(p => <ProductCard key={p.id} {...p} />)",
-        "whyItMatters": "Composability is React's superpower. Build 20 small, focused components and combine them into any UI. Change one component — every place it's used updates instantly."
+      "k2": {
+        "title_ar": "المكونات — لبنات البناء",
+        "content_ar": "إنّ مكون React هو قطعة قابلة لإعادة الاستخدام من واجهة المستخدم. كل شيء في React هو مكون — من زر إلى صفحة كاملة. فكر في المكونات، وقم ببناء أي شيء.",
+        "details_ar": {
+          "explanation": "إن المكون هو دالة جافا سكريبت تعيد JSX (بناءً شبيهًا بـ HTML).\n\n```javascript\nfunction تحية({ اسم }) {\n  return <h1>مرحبًا، {اسم}!</h1>\n}\n```\n\nاستخدمه مثل علامة HTML: <تحية اسم='محمود' />\n\nالقواعد:\n• تبدأ أسماء المكونات بحرف كبير (تحية، وليس تحية)\n• عنصر واحد في كل إرجاع (ضع في <div> أو <>...</> إذا لزم)\n• تتدفق الخصائص من الأعلى إلى الأسفل (من الوالد إلى الطفل)، وليس العكس أبدًا",
+          "example": "بطاقة منتج على موقع للتجارة الإلكترونية:\n\n```javascript\nfunction ProductCard({ title, price, image }) {\n  return (\n    <div className='card'>\n      <img src={image} alt={title} />\n      <h2>{title}</h2>\n      <p>${price}</p>\n    </div>\n  )\n}\n\nالآن قم بعرض 100 منتج: products.map(p => <ProductCard key={p.id} {...p} />)\n```",
+          "whyItMatters": "القابلية للتجميع هي القوة الخارقة لـ React. قم ببناء 20 مكونًا صغيرًا ومركزًا وقم بدمجها في أي واجهة مستخدم. قم بتغيير مكون واحد — يتم تحديث كل مكان يتم استخدامه فيه على الفور."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: المكونات — لبنات البناء\n\nالعربية: المكونات — لبنات البناء",
-      "content_ar": "Context: محتوى المعرفة\n\nإنّ مكون React هو قطعة قابلة لإعادة الاستخدام من واجهة المستخدم. كل شيء في React هو مكون — من زر إلى صفحة كاملة. فكر في المكونات، وقم ببناء أي شيء.\n\n---\n\nإنّ مكون React هو قطعة قابلة لإعادة الاستخدام من واجهة المستخدم. كل شيء في React هو مكون — بدءًا من زر وحتى صفحة كاملة. فكر في المكونات، وقم ببناء أي شيء.\n\n---\n\nإنّ مكون React هو قطعة قابلة لإعادة الاستخدام من واجهة المستخدم. كل شيء في React هو مكون — بدءًا من زر وحتى صفحة كاملة. فكر في المكونات، وقم ببناء أي شيء.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nإن المكون هو دالة جافا سكريبت تعيد JSX (بناءً شبيهًا بـ HTML).\n\n```javascript\nfunction تحية({ اسم }) {\n  return <h1>مرحبًا، {اسم}!</h1>\n}\n```\n\nاستخدمه مثل علامة HTML: <تحية اسم='محمود' />\n\nالقواعد:\n• تبدأ أسماء المكونات بحرف كبير (تحية، وليس تحية)\n• عنصر واحد في كل إرجاع (ضع في <div> أو <>...</> إذا لزم)\n• تتدفق الخصائص من الأعلى إلى الأسفل (من الوالد إلى الطفل)، وليس العكس أبدًا",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: بطاقة منتج على موقع للتجارة الإلكترونية:\n\n```javascript\nfunction ProductCard({ title, price, image }) {\n  return (\n    <div className='card'>\n      <img src={image} alt={title} />\n      <h2>{title}</h2>\n      <p>${price}</p>\n    </div>\n  )\n}\n\nالآن قم بعرض 100 منتج: products.map(p => <ProductCard key={p.id} {...p} />)\n```\n\nالعربية:\n\n```javascript\nالسياق: مثال على المعرفة\n\nالعربية: بطاقة منتج على موقع للتجارة الإلكترونية:\n\n```javascript\nfunction ProductCard({ title, price, image }) {\n  return (\n    <div className='card'>\n      <img src={image} alt={title} />\n      <h2>{title}</h2>\n      <p>${price}</p>\n    </div>\n  )\n}\n\nالآن قم بعرض 100 منتج: products.map(p => <ProductCard key={p.id} {...p} />)\n```",
-        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: القابلية للتجميع هي القوة الخارقة لـ React. قم ببناء 20 مكونًا صغيرًا ومركزًا وقم بدمجها في أي واجهة مستخدم. قم بتغيير مكون واحد — يتم تحديث كل مكان يتم استخدامه فيه على الفور.\n\nالعربية: القابلية للتجميع هي القوة الخارقة لـ React. قم ببناء 20 مكونًا صغيرًا ومركزًا وقم بدمجها في أي واجهة مستخدم. قم بتغيير مكون واحد — يتم تحديث كل مكان يتم استخدامه فيه على الفور."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "State & useState — Making UIs Dynamic",
-      "content": "State is data that changes over time. When state changes, React re-renders the component. useState is the hook that gives a component its own memory.",
-      "details": {
-        "explanation": "import { useState } from 'react'\n\nfunction Counter() {\n  const [count, setCount] = useState(0)  // [value, setter]\n\n  return (\n    <div>\n      <p>Count: {count}</p>\n      <button onClick={() => setCount(count + 1)}>+</button>\n    </div>\n  )\n}\n\nRules:\n• Never mutate state directly (no count++)\n• Always use the setter function (setCount)\n• State updates trigger a re-render",
-        "example": "A shopping cart badge:\nconst [cartItems, setCartItems] = useState([])\n\nWhen user clicks 'Add to Cart':\nsetCartItems([...cartItems, newItem])\n\nThe cart badge updates instantly — no DOM manipulation, no manual sync.",
-        "whyItMatters": "State is what separates a static page from an interactive app. Master useState and you can build: forms, counters, toggles, shopping carts, filters, modals — any interactive UI element."
+      "k3": {
+        "title_ar": "حالة & useState — جعل واجهات المستخدم ديناميكية\n\nفي سياق تطوير واجهات المستخدم الديناميكية، تُعتبر `State` و`useState` في React أدوات أساسية. تعمل `State` على تخزين البيانات التي تؤثر على ظهور التطبيق، بينما تُستخدم `useState` لتحديث هذه البيانات ديناميكيًا استنادًا إلى تفاعل المستخدم. باستخدام `API` و`REST`، يمكن لدالة `Python` تحديث البيانات في الوقت الفعلي، مما يعزز تجربة المستخدم.",
+        "content_ar": "الحالة هي البيانات التي تتغير بمرور الوقت. عندما تتغير الحالة، يقوم React بإعادة عرض المكون. useState هو الوصلة (hook) التي تمنح المكون ذاكرته الخاصة.",
+        "details_ar": {
+          "explanation": "function Counter() {\n  const [count, setCount] = useState(0)  // [القيمة، الدالة المحددة]\n\n  return (\n    <div>\n      <p>العدد: {count}</p>\n      <button onClick={() => setCount(count + 1)}>+</button>\n    </div>\n  )\n}\n```\n\nالقواعد:\n• عدم تغيير الحالة مباشرة (عدم استخدام count++)\n• استخدام دالة المحدد دائمًا (setCount)\n• تحديثات الحالة تؤدي إلى إعادة العرض",
+          "example": "شارة عربة التسوق:\nconst [cartItems, setCartItems] = useState([])\n\nعندما ينقر المستخدم على 'إضافة إلى عربة التسوق':\nsetCartItems([...cartItems, newItem])\n\nيتم تحديث شارة عربة التسوق فورًا — بدون معالجة DOM، بدون مزامنة يدوية.",
+          "whyItMatters": "الحالة هي ما يميز الصفحة الثابتة عن التطبيق التفاعلي. بإتقان استخدام useState يمكنك بناء: نماذج، عدادات، تبديلات، عربات تسوق، فلاتر، نوافذ منبثقة — أي عنصر واجهة مستخدم تفاعلي."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "Context: عنوان المعرفة\n\nالإنجليزية: State & useState — جعل واجهات المستخدم ديناميكية\n\nالعربية: حالة & useState — جعل واجهات المستخدم ديناميكية\n\nفي سياق تطوير واجهات المستخدم الديناميكية، تُعتبر `State` و`useState` في React أدوات أساسية. تعمل `State` على تخزين البيانات التي تؤثر على ظهور التطبيق، بينما تُستخدم `useState` لتحديث هذه البيانات ديناميكيًا استنادًا إلى تفاعل المستخدم. باستخدام `API` و`REST`، يمكن لدالة `Python` تحديث البيانات في الوقت الفعلي، مما يعزز تجربة المستخدم.",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: الحالة هي البيانات التي تتغير بمرور الوقت. عندما تتغير الحالة، يقوم React بإعادة عرض المكون. useState هو الوصلة (hook) التي تمنح المكون ذاكرته الخاصة.\n\nالعربية: الحالة هي البيانات التي تتغير بمرور الوقت. عندما تتغير الحالة، يقوم React بإعادة عرض المكون. useState هو الوصلة (hook) التي تمنح المكون ذاكرته الخاصة.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية:\n```javascript\nimport { useState } from'react'\n\nfunction Counter() {\n  const [count, setCount] = useState(0)  // [القيمة، الدالة المحددة]\n\n  return (\n    <div>\n      <p>العدد: {count}</p>\n      <button onClick={() => setCount(count + 1)}>+</button>\n    </div>\n  )\n}\n```\n\nالقواعد:\n• عدم تغيير الحالة مباشرة (عدم استخدام count++)\n• استخدام دالة المحدد دائمًا (setCount)\n• تحديثات الحالة تؤدي إلى إعادة العرض",
-        "example": "Context: مثال على المعرفة\n\nEnglish: A shopping cart badge:\nconst [cartItems, setCartItems] = useState([])\n\nWhen user clicks 'Add to Cart':\nsetCartItems([...cartItems, newItem])\n\nThe cart badge updates instantly — no DOM manipulation, no manual sync.\n\nArabic: شارة عربة التسوق:\nconst [cartItems, setCartItems] = useState([])\n\nعندما ينقر المستخدم على 'إضافة إلى عربة التسوق':\nsetCartItems([...cartItems, newItem])\n\nيتم تحديث شارة عربة التسوق فورًا — بدون معالجة DOM، بدون مزامنة يدوية.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: الحالة هي ما يفصل بين صفحة ثابتة وتطبيق تفاعلي. بإتقان استخدام useState يمكنك بناء: نماذج، عدادات، تبديلات، عربات تسوق، فلاتر، نوافذ منبثقة — أي عنصر واجهة مستخدم تفاعلي.\n\nالعربية: الحالة هي ما يميز الصفحة الثابتة عن التطبيق التفاعلي. بإتقان استخدام useState يمكنك بناء: نماذج، عدادات، تبديلات، عربات تسوق، فلاتر، نوافذ منبثقة — أي عنصر واجهة مستخدم تفاعلي."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Build a Toggle Component",
-      "content": "Build a React component called <DarkModeToggle /> that switches between light and dark mode. When clicked, it changes the background color and button label.",
-      "details": {
-        "timeLimit": "20 minutes",
-        "expectedOutput": "A working component using useState. State: isDark (boolean). On click: toggle isDark. UI: button shows 'Switch to Dark' or 'Switch to Light' based on state. Background color changes when toggled.",
-        "instructorTip": "Start with the state: const [isDark, setIsDark] = useState(false)\nThen the toggle: () => setIsDark(!isDark)\nThen the conditional style: style={{ backgroundColor: isDark ? '#1a1a1a' : '#ffffff' }}\nThen the label: {isDark ? 'Switch to Light' : 'Switch to Dark'}\nBuild it in steps — don't try to write it all at once."
+      "a1": {
+        "title_ar": "إنشاء مكون تبديل (Toggle Component)",
+        "content_ar": "قم ببناء مكون React يسمى <DarkModeToggle /> يقوم بالتبديل بين الوضع الفاتح والوضع الداكن. عند النقر عليه، يغير لون الخلفية وتسمية الزر.",
+        "details_ar": {
+          "timeLimit": "20 دقيقة",
+          "expectedOutput": "مكون عامل باستخدام useState. الحالة: isDark (boolean). عند النقر: تبديل isDark. واجهة المستخدم: يظهر الزر 'التحول إلى الوضع المظلم' أو 'التحول إلى الوضع الفاتح' بناءً على الحالة. يتغير لون الخلفية عند التبديل.",
+          "instructorTip": "ابدأ بالحالة: const [isDark, setIsDark] = useState(false)\nثم التبديل: () => setIsDark(!isDark)\nثم النمط الشرطي: style={{ backgroundColor: isDark? '#1a1a1a' : '#ffffff' }}\nثم التسمية: {isDark ? 'Switch to Light' : 'Switch to Dark'}\nقم ببنائها على مراحل — لا تحاول كتابتها كلها مرة واحدة."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "العنوان: إنشاء مكون التبديل\n\nالإنجليزية: Build a Toggle Component\n\nالعربية: إنشاء مكون تبديل (Toggle Component)",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء مكون React يسمى <DarkModeToggle /> يقوم بالتبديل بين الوضع الفاتح والوضع الداكن. عند النقر عليه، يغير لون الخلفية وتسمية الزر.\n\nالعربية: قم ببناء مكون React يسمى <DarkModeToggle /> يقوم بالتبديل بين الوضع الفاتح والوضع الداكن. عند النقر عليه، يغير لون الخلفية وتسمية الزر.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
-        "expectedOutput": "Context: action expectedOutput\n\nإنجليزية: A working component using useState. State: isDark (boolean). On click: toggle isDark. UI: button shows 'Switch to Dark' or 'Switch to Light' based on state. Background color changes when toggled.\n\nالعربية: مكون عامل باستخدام useState. الحالة: isDark (boolean). عند النقر: تبديل isDark. واجهة المستخدم: يظهر الزر 'التحول إلى الوضع المظلم' أو 'التحول إلى الوضع الفاتح' بناءً على الحالة. يتغير لون الخلفية عند التبديل.",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ابدأ بالحالة: const [isDark, setIsDark] = useState(false)\nثم التبديل: () => setIsDark(!isDark)\nثم النمط الشرطي: style={{ backgroundColor: isDark ? '#1a1a1a' : '#ffffff' }}\nثم التسمية: {isDark? 'Switch to Light' : 'Switch to Dark'}\nقم ببنائها على مراحل — لا تحاول كتابتها كلها مرة واحدة.\n\nالعربيّة: \nابدأ بالحالة: const [isDark, setIsDark] = useState(false)\nثم التبديل: () => setIsDark(!isDark)\nثم النمط الشرطي: style={{ backgroundColor: isDark? '#1a1a1a' : '#ffffff' }}\nثم التسمية: {isDark ? 'Switch to Light' : 'Switch to Dark'}\nقم ببنائها على مراحل — لا تحاول كتابتها كلها مرة واحدة."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Props vs State",
-      "content": "Which statement about props and state in React is TRUE?",
-      "details": {
-        "options": [
-          "State is passed from parent to child; props are managed inside the component",
-          "Props are passed from parent to child; state is managed inside the component",
-          "Both props and state can be modified directly inside the component",
-          "State and props are the same thing with different names"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Props flow DOWN from parent to child — the child cannot modify them. State lives INSIDE the component and is managed by it. This one-way data flow is core to React's design. It makes apps predictable: you always know where data comes from."
+      "q1": {
+        "title_ar": "البروب مقابل الحالة (Props vs State)",
+        "content_ar": "أي عبارة عن props و state في React هي صحيحة؟\n\n1. **props** تظل كما هي لأنها مصطلح فني.\n2. **state** تظل كما هي لأنها مصطلح فني.\n3. **React** تظل كما هي لأنها مصطلح فني.",
+        "details_ar": {
+          "options": [
+            "يتم تمرير الحالة (State) من العنصر الأصلي إلى العنصر الفرعي؛ تتم إدارة الخصائص (props) داخل المكون",
+            "يتم تمرير الخصائص (Props) من العنصر الأصلي إلى العنصر الفرعي؛ يتم إدارة الحالة داخل المكون",
+            "يمكن تعديل كل من props والحالة مباشرة داخل المكون",
+            "الـ state والمتغيرات (props) هي نفس الشيء ولكن بأسماء مختلفة"
+          ],
+          "explanation": "الخصائص تتدفق للأسفل من الوالد إلى الطفل — لا يمكن للطفل تعديلها. الحالة تعيش داخل المكون وتدار من قبله. هذا التدفق الأحادي للبيانات هو جوهر تصميم React. يجعل التطبيقات يمكن التنبؤ بها: دائمًا تعرف من أين تأتي البيانات."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Props vs State\n\nArabic: البروب مقابل الحالة (Props vs State)",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي عبارة عن props و state في React هي صحيحة؟\n\nالعربية: أي عبارة عن props و state في React هي صحيحة؟\n\n1. **props** تظل كما هي لأنها مصطلح فني.\n2. **state** تظل كما هي لأنها مصطلح فني.\n3. **React** تظل كما هي لأنها مصطلح فني.",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nالإنجليزية: يتم تمرير الحالة من العنصر الأصلي إلى العنصر الفرعي؛ تتم إدارة الخصائص داخل المكون\n\nالعربية: يتم تمرير الحالة (State) من العنصر الأصلي إلى العنصر الفرعي؛ تتم إدارة الخصائص (props) داخل المكون",
-          "Context: خيار الاختبار\n\nالإنجليزية: يتم تمرير الخصائص (Props) من العنصر الأصلي إلى العنصر الفرعي؛ يتم إدارة الحالة داخل المكون\n\nالعربية: يتم تمرير الخصائص (Props) من العنصر الأصلي إلى العنصر الفرعي؛ يتم إدارة الحالة داخل المكون",
-          "السياق: خيار الاختبار\n\nالإنجليزية: يمكن تعديل كل من props والحالة مباشرة داخل المكون\n\nالعربية: يمكن تعديل كل من props والحالة مباشرة داخل المكون",
-          "Context: خيار المسابقة\n\nالإنجليزية: State and props are the same thing with different names\n\nالعربية: الـ state والمتغيرات (props) هي نفس الشيء ولكن بأسماء مختلفة\n\n---\n\nIn this translation, \"State\" and \"props\" are kept as technical terms, and the sentence structure is preserved to maintain the original meaning."
-        ],
-        "explanation": "Context: شرح الاختبار\n\nالخصائص تتدفق للأسفل من الوالد إلى الطفل — لا يمكن للطفل تعديلها. الحالة تعيش داخل المكون وتدار من قبله. هذا التدفق الأحادي للبيانات هو جوهر تصميم React. يجعل التطبيقات يمكن التنبؤ بها: دائمًا تعرف من أين تأتي البيانات.\n\n---\n\nإذا كنت بحاجة إلى تعديل أو توضيحات إضافية، يرجى إعلامي."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "useEffect — Syncing with the Outside World",
-      "content": "useEffect lets you run code after a render — for fetching data, subscriptions, timers, or anything that reaches outside React's world.",
-      "details": {
-        "explanation": "import { useState, useEffect } from 'react'\n\nfunction UserProfile({ userId }) {\n  const [user, setUser] = useState(null)\n\n  useEffect(() => {\n    fetch(`/api/users/${userId}`)\n      .then(res => res.json())\n      .then(data => setUser(data))\n  }, [userId])  // dependency array: re-run when userId changes\n\n  if (!user) return <p>Loading...</p>\n  return <h1>{user.name}</h1>\n}\n\nThe dependency array controls WHEN the effect runs:\n• [] — run once on mount\n• [userId] — run when userId changes\n• no array — run after every render (usually wrong)",
-        "example": "Common useEffect use cases:\n• Fetch data from an API on page load\n• Set a page title: document.title = 'My App'\n• Start/stop a timer\n• Subscribe to a websocket\n• Sync with localStorage",
-        "whyItMatters": "Without useEffect, React components are isolated bubbles. useEffect is the bridge between your UI and the rest of the world: APIs, databases, browser APIs, and external services."
+      "k4": {
+        "title_ar": "useEffect — المزامنة مع العالم الخارجي",
+        "content_ar": "يسمح لك useEffect بتشغيل الكود بعد العرض — لطلب البيانات، الاشتراكات، المؤقتات، أو أي شيء يصل إلى خارج عالم React.",
+        "details_ar": {
+          "explanation": "function UserProfile({ userId }) {\n  const [user, setUser] = useState(null)\n\n  useEffect(() => {\n    fetch(`/api/users/${userId}`)\n     .then(res => res.json())\n     .then(data => setUser(data))\n  }, [userId])  // مصفوفة التبعية: إعادة التشغيل عند تغيير userId\n\n  if (!user) return <p>جارٍ التحميل...</p>\n  return <h1>{user.name}</h1>\n}\n```\n\nمصفوفة التبعية تتحكم في متى يتم تشغيل التأثير:\n• [] — يتم التشغيل مرة واحدة عند التحميل\n• [userId] — يتم التشغيل عند تغيير userId\n• بدون مصفوفة — يتم التشغيل بعد كل عرض (عادةً يكون خطأ)",
+          "example": "حالات استخدام useEffect الشائعة:\n• جلب البيانات من API عند تحميل الصفحة\n• تعيين عنوان الصفحة: document.title = 'تطبيقي'\n• بدء/إيقاف مؤقت\n• الاشتراك في websocket\n• المزامنة مع localStorage",
+          "whyItMatters": "بدون استخدام useEffect، تكون مكونات React كفقاعات معزولة. useEffect هو الجسر بين واجهة المستخدم الخاصة بك وبقية العالم: APIs، وقواعد البيانات، وAPIs للمتصفح، والخدمات الخارجية."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: useEffect — المزامنة مع العالم الخارجي\n\nالعربية: useEffect — المزامنة مع العالم الخارجي",
-      "content_ar": "السياق: محتوى المعرفة\n\nالإنجليزية: يسمح لك useEffect بتشغيل الكود بعد العرض — لطلب البيانات، الاشتراكات، المؤقتات، أو أي شيء يصل إلى خارج عالم React.\n\nالعربية: يسمح لك useEffect بتشغيل الكود بعد العرض — لطلب البيانات، الاشتراكات، المؤقتات، أو أي شيء يصل إلى خارج عالم React.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية:\n```javascript\nimport { useState, useEffect } from 'react'\n\nfunction UserProfile({ userId }) {\n  const [user, setUser] = useState(null)\n\n  useEffect(() => {\n    fetch(`/api/users/${userId}`)\n     .then(res => res.json())\n     .then(data => setUser(data))\n  }, [userId])  // مصفوفة التبعية: إعادة التشغيل عند تغيير userId\n\n  if (!user) return <p>جارٍ التحميل...</p>\n  return <h1>{user.name}</h1>\n}\n```\n\nمصفوفة التبعية تتحكم في متى يتم تشغيل التأثير:\n• [] — يتم التشغيل مرة واحدة عند التحميل\n• [userId] — يتم التشغيل عند تغيير userId\n• بدون مصفوفة — يتم التشغيل بعد كل عرض (عادةً يكون خطأ)",
-        "example": "Context: مثال على المعرفة\n\nحالات استخدام useEffect الشائعة:\n• جلب البيانات من API عند تحميل الصفحة\n• تعيين عنوان الصفحة: document.title = 'تطبيقي'\n• بدء/إيقاف مؤقت\n• الاشتراك في websocket\n• المزامنة مع localStorage",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: Without useEffect, React components are isolated bubbles. useEffect is the bridge between your UI and the rest of the world: APIs, databases, browser APIs, and external services.\n\nArabic: بدون استخدام useEffect، تكون مكونات React كفقاعات معزولة. useEffect هو الجسر بين واجهة المستخدم الخاصة بك وبقية العالم: APIs، وقواعد البيانات، وAPIs للمتصفح، والخدمات الخارجية."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "useEffect Dependency Array",
-      "content": "You want to fetch user data ONLY when the component first mounts — never again. What dependency array should you use?",
-      "details": {
-        "options": [
-          "No dependency array at all",
-          "[userId]",
-          "[]  (empty array)",
-          "[user]"
-        ],
-        "correctAnswer": 2,
-        "explanation": "An empty array [] means 'run this effect once — on mount only.' No dependencies = nothing to watch = never re-run. Omitting the array entirely runs the effect after every render (performance nightmare). [userId] would re-fetch every time userId prop changes."
+      "q2": {
+        "title_ar": "مصفوفة تبعية useEffect",
+        "content_ar": "تريد جلب بيانات المستخدم فقط عندما يتم تحميل المكون لأول مرة — وليس مرة أخرى أبدًا. ما مصفوفة التبعية التي يجب أن تستخدمها؟",
+        "details_ar": {
+          "options": [
+            "لا يوجد مصفوفة تبعية على الإطلاق",
+            "[معرف المستخدم]",
+            "[]  (مصفوفة فارغة)",
+            "[المستخدم]"
+          ],
+          "explanation": "المصفوفة الفارغة [] تعني \"تشغيل هذا التأثير مرة واحدة — عند التركيب فقط.\" عدم وجود تبعيات = لا شيء للمراقبة = عدم إعادة التشغيل أبدًا. حذف المصفوفة تمامًا يؤدي إلى تشغيل التأثير بعد كل عرض (كابوس الأداء). [userId] سيعيد الاسترجاع في كل مرة يتغير فيها خاصية userId."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: useEffect Dependency Array\n\nArabic: مصفوفة تبعية useEffect",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: تريد جلب بيانات المستخدم فقط عندما يتم تحميل المكون لأول مرة — وليس مرة أخرى أبدًا. ما مصفوفة التبعية التي يجب أن تستخدمها؟\n\nالعربية: تريد جلب بيانات المستخدم فقط عندما يتم تحميل المكون لأول مرة — وليس مرة أخرى أبدًا. ما مصفوفة التبعية التي يجب أن تستخدمها؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: No dependency array at all\n\nArabic: لا يوجد مصفوفة تبعية على الإطلاق",
-          "Context: خيار الاختبار\n\nEnglish: [userId]\n\nArabic: [معرف المستخدم]",
-          "Context: خيار الاختبار\n\nالإنجليزية: []  (مصفوفة فارغة)\n\nالعربية: []  (مصفوفة فارغة)",
-          "Context: خيار المسابقة\n\nEnglish: [user]\n\nArabic: [المستخدم]"
-        ],
-        "explanation": "Context: شرح الاختبار\n\nالإنجليزية: المصفوفة الفارغة [] تعني \"تشغيل هذا التأثير مرة واحدة — عند التركيب فقط.\" عدم وجود تبعيات = لا شيء للمراقبة = عدم إعادة التشغيل أبدًا. حذف المصفوفة تمامًا يؤدي إلى تشغيل التأثير بعد كل عرض (كابوس الأداء). [userId] سيعيد الاسترجاع في كل مرة يتغير فيها خاصية userId.\n\nالعربية: المصفوفة الفارغة [] تعني \"تشغيل هذا التأثير مرة واحدة — عند التركيب فقط.\" عدم وجود تبعيات = لا شيء للمراقبة = عدم إعادة التشغيل أبدًا. حذف المصفوفة تمامًا يؤدي إلى تشغيل التأثير بعد كل عرض (كابوس الأداء). [userId] سيعيد الاسترجاع في كل مرة يتغير فيها خاصية userId."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "Your React 'Click' Moment",
-      "content": "Many developers struggle with React until something suddenly clicks. What concept was hardest for you to grasp? What finally made it make sense?",
-      "details": {
-        "discussionGoal": "React has a steep conceptual curve — not a syntax curve. The component model, one-way data flow, and declarative rendering are genuinely different from how most people learned to code. Sharing your struggle helps others who are currently stuck.",
-        "followUp": "If you're new to React: what is the one concept from this course that still feels fuzzy? Describe it in plain English — sometimes explaining your confusion is how you resolve it."
+      "d1": {
+        "title_ar": "لحظة 'النقرة' الخاصة بك في React",
+        "content_ar": "يواجه العديد من المطورين صعوبات مع React حتى يأتي اللحظة التي ينقر فيها شيء ما فجأة. ما هو المفهوم الذي كان الأصعب بالنسبة لك في فهمه؟ ما الذي جعله في النهاية منطقيًا؟",
+        "details_ar": {
+          "discussionGoal": "إن React لديه منحنى مفاهيمي شديد الانحدار — وليس منحنى بناء الجملة. إن نموذج المكونات، وتدفق البيانات أحادي الاتجاه، والعرض التصريحي يختلفون حقًا عن الطريقة التي تعلم بها معظم الناس البرمجة. مشاركة صعوباتك تساعد الآخرين الذين هم عالقون حاليًا.",
+          "followUp": "ما هي أدوات Python المفضلة لديك لاستخدامها في مشاريع تطوير التطبيقات؟"
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "Context: عنوان المناقشة\n\nالإنجليزية: Your React 'Click' Moment\n\nالعربية: لحظة 'النقرة' الخاصة بك في React",
-      "content_ar": "Context: محتوى المناقشة\n\nEnglish: Many developers struggle with React until something suddenly clicks. What concept was hardest for you to grasp? What finally made it make sense?\n\nArabic: يواجه العديد من المطورين صعوبات مع React حتى يأتي اللحظة التي ينقر فيها شيء ما فجأة. ما هو المفهوم الذي كان الأصعب بالنسبة لك في فهمه؟ ما الذي جعله في النهاية منطقيًا؟",
-      "details_ar": {
-        "discussionGoal": "Context: مناقشة هدف المناقشة\n\nإن React لديه منحنى مفاهيمي شديد الانحدار — وليس منحنى بناء الجملة. إن نموذج المكونات، وتدفق البيانات أحادي الاتجاه، والعرض التصريحي يختلفون حقًا عن الطريقة التي تعلم بها معظم الناس البرمجة. مشاركة صعوباتك تساعد الآخرين الذين هم عالقون حاليًا.\n\n---\n\nHere is the translation with technical terms preserved and formatting maintained:\n\nإن React لديه منحنى مفاهيمي شديد الانحدار — وليس منحنى بناء الجملة. إن نموذج المكونات، وتدفق البيانات أحادي الاتجاه، والعرض التصريحي يختلفون حقًا عن الطريقة التي تعلم بها معظم الناس البرمجة. مشاركة صعوباتك تساعد الآخرين الذين هم عالقون حاليًا.\n\nإذا كنت تعمل مع تقنيات مثل API وREST وPython، فإن فهم نموذج المكونات في React سيساعدك في بناء تطبيقات أكثر فعالية وكفاءة. تذكر أن تدفق البيانات أحادي الاتجاه في React يجعل من السهل تتبع تغييرات البيانات في التطبيق، مما يقلل من الأخطاء المحتملة. كما أن العرض التصريحي يجعل من السهل فهم وتنظيم الكود، مما يسهل عملية الصيانة والتحديث.",
-        "followUp": "Context: متابعة المناقشة\n\nإنجليزية: إذا كنت جديدًا في React: ما هو المفهوم الواحد من هذا الكورس الذي لا يزال يبدو غامضًا؟ وصفه بلغة إنجليزية بسيطة — في بعض الأحيان يكون شرح ارتباكك هو الطريقة التي تحل بها المشكلة.\n\nالعربية: إذا كنت جديدًا في React: ما هو المفهوم الواحد من هذا الكورس الذي لا يزال يبدو غامضًا؟ وصفه بلغة إنجليزية بسيطة — في بعض الأحيان يكون شرح ارتباكك هو الطريقة التي تحل بها المشكلة.\n\nإذا كنت جديدًا في React: ما هو المفهوم الواحد من هذا الكورس الذي لا يزال يبدو غامضًا؟ وصفه بلغة إنجليزية بسيطة — في بعض الأحيان يكون شرح ارتباكك هو الطريقة التي تحل بها المشكلة.\n\nContext: متابعة المناقشة\n\nإنجليزية: ما هي وجهة نظرك حول استخدام API وREST في تطوير التطبيقات مع Python؟ هل هناك أي تحديات واجهتها؟\n\nالعربية: ما هي وجهة نظرك حول استخدام API وREST في تطوير التطبيقات مع Python؟ هل هناك أي تحديات واجهتها؟\n\nContext: متابعة المناقشة\n\nإنجليزية: ما هي أدوات Python المفضلة لديك لاستخدامها في مشاريع تطوير التطبيقات؟\n\nالعربية: ما هي أدوات Python المفضلة لديك لاستخدامها في مشاريع تطوير التطبيقات؟"
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Mini App: GitHub Profile Viewer",
-      "content": "Build a React app that takes a GitHub username as input, fetches the user's profile from the GitHub API, and displays their avatar, name, bio, and public repo count.",
-      "details": {
-        "timeLimit": "40 minutes",
-        "expectedOutput": "A working React app with:\n• A text input for the username\n• A search button\n• useEffect (or fetch on click) to hit https://api.github.com/users/{username}\n• Displays: avatar, name, bio, public_repos\n• Loading state while fetching\n• Error message for invalid usernames",
-        "instructorTip": "Break it into steps:\n1. Input + state for username\n2. Fetch function that hits the API\n3. State for user data, loading, error\n4. Conditional render: loading → error → data\n\nThe GitHub API is free and requires no auth for basic profile data. Test with: https://api.github.com/users/torvalds"
+      "a2": {
+        "title_ar": "تطبيق صغير: عارض ملفات تعريف GitHub",
+        "content_ar": "قم ببناء تطبيق React يأخذ اسم مستخدم GitHub كمدخل، ويحصل على ملف تعريف المستخدم من واجهة برمجة تطبيقات GitHub، ويعرض الصورة الرمزية، الاسم، السيرة الذاتية، وعدد المستودعات العامة.",
+        "details_ar": {
+          "timeLimit": "40 دقيقة",
+          "expectedOutput": "تطبيق React يعمل مع:\n• حقل إدخال نص لاسم المستخدم\n• زر بحث\n• useEffect (أو fetch عند النقر) للوصول إلى https://api.github.com/users/{username}\n• يعرض: الصورة الرمزية، الاسم، السيرة الذاتية، الريبو العامة\n• حالة التحميل أثناء الاسترجاع\n• رسالة خطأ لأسماء المستخدمين غير الصالحة",
+          "instructorTip": "قسّمها إلى خطوات:\n1. الإدخال + الحالة لاسم المستخدم\n2. دالة جلب (fetch) تضرب واجهة برمجة التطبيقات (API)\n3. الحالة لبيانات المستخدم، التحميل، الخطأ\n4. العرض الشرطي: التحميل → الخطأ → البيانات\n\nواجهة برمجة تطبيقات GitHub مجانية ولا تتطلب مصادقة (auth) للحصول على بيانات الملف الشخصي الأساسية. جرب مع: https://api.github.com/users/torvalds"
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "العنوان: تطبيق صغير: عارض ملفات تعريف GitHub\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Mini App: GitHub Profile Viewer\n\nالعربية: تطبيق صغير: عارض ملفات تعريف GitHub",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم ببناء تطبيق React يأخذ اسم مستخدم GitHub كمدخل، ويحصل على ملف تعريف المستخدم من واجهة برمجة تطبيقات GitHub، ويعرض الصورة الرمزية، الاسم، السيرة الذاتية، وعدد المستودعات العامة.\n\nالعربية: قم ببناء تطبيق React يأخذ اسم مستخدم GitHub كمدخل، ويحصل على ملف تعريف المستخدم من واجهة برمجة تطبيقات GitHub، ويعرض الصورة الرمزية، الاسم، السيرة الذاتية، وعدد المستودعات العامة.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد من الإجراء\n\nالإنجليزية: 40 دقيقة\n\nالعربية: 40 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: تطبيق React يعمل مع:\n• حقل إدخال نص لاسم المستخدم\n• زر بحث\n• useEffect (أو fetch عند النقر) للوصول إلى https://api.github.com/users/{username}\n• يعرض: الصورة الرمزية، الاسم، السيرة الذاتية، الريبو العامة\n• حالة التحميل أثناء الاسترجاع\n• رسالة خطأ لأسماء المستخدمين غير الصالحة\n\nالعربية: تطبيق React يعمل مع:\n• حقل إدخال نص لاسم المستخدم\n• زر بحث\n• useEffect (أو fetch عند النقر) للوصول إلى https://api.github.com/users/{username}\n• يعرض: الصورة الرمزية، الاسم، السيرة الذاتية، الريبو العامة\n• حالة التحميل أثناء الاسترجاع\n• رسالة خطأ لأسماء المستخدمين غير الصالحة",
-        "instructorTip": "Context: action instructorTip\n\nEnglish: Break it into steps:\n1. Input + state for username\n2. Fetch function that hits the API\n3. State for user data, loading, error\n4. Conditional render: loading → error → data\n\nThe GitHub API is free and requires no auth for basic profile data. Test with: https://api.github.com/users/torvalds\n\nArabic:\nقسّمها إلى خطوات:\n1. الإدخال + الحالة لاسم المستخدم\n2. دالة جلب (fetch) تضرب واجهة برمجة التطبيقات (API)\n3. الحالة لبيانات المستخدم، التحميل، الخطأ\n4. العرض الشرطي: التحميل → الخطأ → البيانات\n\nواجهة برمجة تطبيقات GitHub مجانية ولا تتطلب مصادقة (auth) للحصول على بيانات الملف الشخصي الأساسية. جرب مع: https://api.github.com/users/torvalds"
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "Code Review Swap",
-      "content": "Play this card to get your code reviewed. Share your component code in the discussion. Another learner will review it and suggest one improvement. Then you review theirs.",
-      "details": {
-        "usageRule": "Post a component you wrote (from any action card). Ask for one specific type of feedback: structure, naming, performance, or readability. The next person to reply gives that feedback AND posts their own component for review.",
-        "learningEffect": "Code review is how professional developers improve fastest. Reading other people's code exposes you to patterns you'd never discover alone. Reviewing their code forces you to articulate why something is better or worse — which deepens your own understanding."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: Code Review Swap\n\nArabic: تبديل مراجعة الكود",
-      "content_ar": "Context: محتوى الطاقة\n\nالإنجليزية: قم بتشغيل هذه البطاقة للحصول على مراجعة لكودك. شارك كود المكون الخاص بك في المناقشة. سيقوم متعلم آخر بمراجعته ويقترح تحسينًا واحدًا. ثم قم بمراجعة كودهم. \n\nالعربية: قم بتشغيل هذه البطاقة للحصول على مراجعة لكودك. شارك كود المكون الخاص بك في المناقشة. سيقوم متعلم آخر بمراجعته ويقترح تحسينًا واحدًا. ثم قم بمراجعة كودهم.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر مكونًا كتبته (من أي بطاقة مهام). اطلب نوعًا محددًا من الملاحظات: الهيكل، التسمية، الأداء، أو القراءة. الشخص التالي الذي يرد يقدم تلك الملاحظات وينشر مكونًا خاصًا به للمراجعة.\n\nالعربية: انشر مكونًا كتبته (من أي بطاقة مهام). اطلب نوعًا محددًا من الملاحظات: الهيكل، التسمية، الأداء، أو القراءة. الشخص التالي الذي يرد يقدم تلك الملاحظات وينشر مكونًا خاصًا به للمراجعة.",
-        "learningEffect": "Context: تأثير التعلم القوي\n\nالمراجعة البرمجية هي الطريقة التي يتحسن بها المطورون المحترفون بأسرع سرعة. قراءة كود الآخرين تعرِّضك لأنماط لن تكتشفها بمفردك. مراجعة كودهم تجبرك على توضيح سبب كون شيء ما أفضل أو أسوأ — مما يعمق فهمك الخاص.\n\n---\n\nIn this translation, technical terms such as \"Code review\" (المراجعة البرمجية), \"patterns\" (أنماط), and \"articulate\" (توضيح) are preserved to maintain the original meaning and context. The professional tone is maintained throughout the translation."
+      "p1": {
+        "title_ar": "تبديل مراجعة الكود",
+        "content_ar": "قم بتشغيل هذه البطاقة للحصول على مراجعة لكودك. شارك كود المكون الخاص بك في المناقشة. سيقوم متعلم آخر بمراجعته ويقترح تحسينًا واحدًا. ثم قم بمراجعة كودهم.",
+        "details_ar": {
+          "usageRule": "انشر مكونًا كتبته (من أي بطاقة مهام). اطلب نوعًا محددًا من الملاحظات: الهيكل، التسمية، الأداء، أو القراءة. الشخص التالي الذي يرد يقدم تلك الملاحظات وينشر مكونًا خاصًا به للمراجعة.",
+          "learningEffect": "المراجعة البرمجية هي الطريقة التي يتحسن بها المطورون المحترفون بأسرع سرعة. قراءة كود الآخرين تعرِّضك لأنماط لن تكتشفها بمفردك. مراجعة كودهم تجبرك على توضيح سبب كون شيء ما أفضل أو أسوأ — مما يعمق فهمك الخاص."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:57:39"
+  }
 }

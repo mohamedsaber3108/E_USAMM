@@ -1,253 +1,115 @@
 {
-  "source": "seed_c29.py",
-  "course": {
-    "title": "Critical Thinking & Problem Solving",
-    "slug": "critical-thinking-problem-solving",
-    "subtitle": "Think Clearer, Decide Faster, Solve Smarter",
-    "description": "Most people react to problems. Critical thinkers analyze them. This course teaches structured thinking frameworks, cognitive bias recognition, logical reasoning, and systematic problem-solving methods used by consultants, analysts, and top decision-makers.",
-    "category_slug": "leadership",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "49.00",
-    "duration_hours": 6,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Identify and overcome the 7 most common cognitive biases",
-      "Apply first-principles thinking to any problem",
-      "Use the MECE framework to structure complex problems",
-      "Make better decisions under uncertainty",
-      "Communicate your reasoning clearly to any audience"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "العنوان: التفكير النقدي وحل المشكلات\n\nالسياق: عنوان الدورة التدريبية\n\nالإنجليزية: Critical Thinking & Problem Solving\n\nالعربية: التفكير النقدي وحل المشكلات\n\nالسياق: عنوان الدورة التدريبية\n\nالإنجليزية: API و REST و Python وغيرها\n\nالعربية: API و REST و Python وغيرها",
-    "subtitle_ar": "Context: subtitle\n\nEnglish: Think Clearer, Decide Faster, Solve Smarter\n\nArabic: فكر بشكل أوضح، احسم القرارات بشكل أسرع، حل المشكلات بشكل أكثر ذكاءً",
-    "description_ar": "السياق: الوصف\n\nالإنجليزية: معظم الناس يتفاعلون مع المشكلات. المفكرون الناقدون يحللونهم. يعلم هذا المساق أطر التفكير المنظمة، والتعرف على التحيز المعرفي، والتفكير المنطقي، وأساليب حل المشكلات المنهجية التي يستخدمها الاستشاريون والمحللون وكبار صناع القرار.\n\nالعربية: معظم الناس يتفاعلون مع المشكلات. المفكرون الناقدون يحللونهم. يعلم هذا المساق أطر التفكير المنظمة، والتعرف على التحيز المعرفي، والتفكير المنطقي، وأساليب حل المشكلات المنهجية التي يستخدمها الاستشاريون والمحللون وكبار صناع القرار.",
-    "learning_outcomes_ar": [
-      "Context: قائمة مخرجات التعلم",
-      "تحديد وتخطي أكثر 7 تحيزات معرفية شيوعًا",
-      "تطبيق تفكير المبادئ الأساسية على أي مشكلة",
-      "استخدام إطار عمل MECE لهيكلة المشاكل المعقدة",
-      "اتخاذ قرارات أفضل في ظل عدم اليقين"
-    ]
+  "courses": {
+    "critical-thinking-problem-solving": {
+      "title_ar": "API و REST و Python وغيرها",
+      "subtitle_ar": "فكر بشكل أوضح، احسم القرارات بشكل أسرع، حل المشكلات بشكل أكثر ذكاءً",
+      "description_ar": "معظم الناس يتفاعلون مع المشكلات. المفكرون الناقدون يحللونهم. يعلم هذا المساق أطر التفكير المنظمة، والتعرف على التحيز المعرفي، والتفكير المنطقي، وأساليب حل المشكلات المنهجية التي يستخدمها الاستشاريون والمحللون وكبار صناع القرار.",
+      "what_you_learn_ar": [
+        "تحديد وتخطي أكثر 7 تحيزات معرفية شيوعًا",
+        "تطبيق تفكير المبادئ الأساسية على أي مشكلة",
+        "استخدام إطار عمل MECE لهيكلة المشاكل المعقدة",
+        "اتخاذ قرارات أفضل في ظل عدم اليقين"
+      ]
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "First Principles Thinking",
-      "content": "First principles thinking means breaking a problem down to its fundamental truths and reasoning up from there — rather than reasoning by analogy.",
-      "details": {
-        "explanation": "Reasoning by analogy: 'This is how everyone does it.'\nFirst principles: 'WHY is it done this way? What are the actual constraints?'\n\nSteps:\n1. Identify the problem\n2. List all assumptions\n3. Question each assumption: is this actually true?\n4. Rebuild from what's verified true\n\nElon Musk applied this to rocket costs. Industry assumption: rockets cost $65M. First principles: what do the raw materials actually cost? $2M. The assumption was wrong — they were paying for tradition, not physics.",
-        "example": "Battery assumption: 'Batteries cost $600/kWh — that's just the price.'\nFirst principles: what are the component materials? Cobalt, nickel, aluminum, carbon. Market price? ~$80/kWh.\nConclusion: the $600 price was based on historical manufacturing inefficiency, not fundamental limits.\nTesla Gigafactory brought the cost to under $100/kWh.",
-        "whyItMatters": "Analogy thinking produces incremental improvement. First-principles thinking produces transformation. Every major innovation in history broke from analogy and rebuilt from fundamentals."
+  "cards": {
+    "critical-thinking-problem-solving": {
+      "k1": {
+        "title_ar": "تفكير المبادئ الأساسية",
+        "content_ar": "التفكير بالمبادئ الأولى يعني تحليل المشكلة إلى حقائقها الأساسية والاستدلال من هناك — بدلاً من الاستدلال بالقياس.",
+        "details_ar": {
+          "explanation": "الخطوات:\n1. تحديد المشكلة\n2. سرد جميع الافتراضات\n3. استجواب كل فرضية: هل هذا صحيح فعليًا؟\n4. إعادة البناء من ما تم التحقق من صحته\n\nإيلون ماسك طبق هذا على تكاليف الصواريخ. افتراض الصناعة: تكلف الصواريخ 65 مليون دولار. المبادئ الأولى: ما هي تكلفة المواد الخام فعليًا؟ 2 مليون دولار. كان الافتراض خاطئًا — كانوا يدفعون من أجل التقليد، وليس الفيزياء.",
+          "example": "افتراض البطارية: 'تبلغ تكلفة البطاريات 600 دولار لكل كيلوواط ساعة — هذا السعر فقط.'\nالمبادئ الأولى: ما هي المواد المكونة؟ الكوبالت، النيكل، الألمنيوم، الكربون. سعر السوق؟ ~80 دولار لكل كيلوواط ساعة.\nالخلاصة: كان سعر الـ 600 دولار مبنيًا على عدم كفاءة التصنيع التاريخية، وليس القيود الأساسية.\nجلبت مصنع تسلا العملاق التكلفة إلى أقل من 100 دولار لكل كيلوواط ساعة.",
+          "whyItMatters": "التفكير بالقياس ينتج تحسينًا تدريجيًا. التفكير بالمبادئ الأساسية ينتج تحولًا. كل ابتكار كبير في التاريخ انفصل عن القياس وأعيد بناؤه من الأساسيات."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: First Principles Thinking\n\nArabic: تفكير المبادئ الأساسية",
-      "content_ar": "Context: محتوى المعرفة\n\nEnglish: First principles thinking means breaking a problem down to its fundamental truths and reasoning up from there — rather than reasoning by analogy.\n\nArabic: التفكير بالمبادئ الأولى يعني تحليل المشكلة إلى حقائقها الأساسية والاستدلال من هناك — بدلاً من الاستدلال بالقياس.",
-      "details_ar": {
-        "explanation": "السياق: شرح المعرفة\n\nالإنجليزية: التفكير بالقياس: \"هذا ما يفعله الجميع.\"\nالمبادئ الأولى: \"لماذا يتم ذلك بهذه الطريقة؟ ما هي القيود الفعلية؟\"\n\nالخطوات:\n1. تحديد المشكلة\n2. سرد جميع الافتراضات\n3. استجواب كل فرضية: هل هذا صحيح فعليًا؟\n4. إعادة البناء من ما تم التحقق من صحته\n\nطبق إيلون ماسك هذا على تكاليف الصواريخ. افتراض الصناعة: تكلف الصواريخ 65 مليون دولار. المبادئ الأولى: ما هي تكلفة المواد الخام فعليًا؟ 2 مليون دولار. كان الافتراض خاطئًا — كانوا يدفعون من أجل التقليد، وليس الفيزياء.\n\nالعربية:\nالإنجليزية: Reasoning by analogy: 'This is how everyone does it.'\nالمبادئ الأولى: 'WHY is it done this way? What are the actual constraints?'\n\nالخطوات:\n1. تحديد المشكلة\n2. سرد جميع الافتراضات\n3. استجواب كل فرضية: هل هذا صحيح فعليًا؟\n4. إعادة البناء من ما تم التحقق من صحته\n\nإيلون ماسك طبق هذا على تكاليف الصواريخ. افتراض الصناعة: تكلف الصواريخ 65 مليون دولار. المبادئ الأولى: ما هي تكلفة المواد الخام فعليًا؟ 2 مليون دولار. كان الافتراض خاطئًا — كانوا يدفعون من أجل التقليد، وليس الفيزياء.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: افتراض البطارية: 'تبلغ تكلفة البطاريات 600 دولار لكل كيلوواط ساعة — هذا السعر فقط.'\nالمبادئ الأولى: ما هي المواد المكونة؟ الكوبالت، النيكل، الألمنيوم، الكربون. سعر السوق؟ ~80 دولار لكل كيلوواط ساعة.\nالخلاصة: كان سعر الـ 600 دولار مبنيًا على عدم كفاءة التصنيع التاريخية، وليس القيود الأساسية.\nجلبت مصنع تسلا العملاق التكلفة إلى أقل من 100 دولار لكل كيلوواط ساعة.\n\nالعربية: افتراض البطارية: 'تبلغ تكلفة البطاريات 600 دولار لكل كيلوواط ساعة — هذا السعر فقط.'\nالمبادئ الأولى: ما هي المواد المكونة؟ الكوبالت، النيكل، الألمنيوم، الكربون. سعر السوق؟ ~80 دولار لكل كيلوواط ساعة.\nالخلاصة: كان سعر الـ 600 دولار مبنيًا على عدم كفاءة التصنيع التاريخية، وليس القيود الأساسية.\nجلبت مصنع تسلا العملاق التكلفة إلى أقل من 100 دولار لكل كيلوواط ساعة.",
-        "whyItMatters": "Context: معرفة لماذا يهم\n\nالإنجليزية: التفكير بالقياس ينتج تحسينًا تدريجيًا. التفكير بالمبادئ الأساسية ينتج تحولًا. كل ابتكار كبير في التاريخ انفصل عن القياس وإعادة البناء من الأساسيات.\n\nالعربية: التفكير بالقياس ينتج تحسينًا تدريجيًا. التفكير بالمبادئ الأساسية ينتج تحولًا. كل ابتكار كبير في التاريخ انفصل عن القياس وأعيد بناؤه من الأساسيات."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "The 7 Cognitive Biases That Kill Good Thinking",
-      "content": "Your brain takes shortcuts. Some are useful — most lead to systematically wrong decisions. Knowing these biases is the first step to thinking more clearly.",
-      "details": {
-        "explanation": "1. Confirmation bias: seeking info that confirms what you already believe\n2. Sunk cost fallacy: continuing because of past investment, not future value\n3. Availability heuristic: judging probability by how easily examples come to mind\n4. Anchoring: over-relying on the first number you hear\n5. Dunning-Kruger: the less you know, the more confident you feel\n6. Survivorship bias: learning only from successes, ignoring failures\n7. Bandwagon effect: believing something because many people do",
-        "example": "Survivorship bias in business:\nWe study successful startups and look for patterns. But we're ignoring the thousands of failed startups with the SAME patterns.\n\nA VC who invested in 100 companies, 95 of which failed, could generate 5 success stories that all share the same founder traits — by pure luck. We write books about those 5.",
-        "whyItMatters": "Daniel Kahneman (Nobel Prize): cognitive biases affect everyone — including experts. The only defense is knowing they exist and building processes that account for them."
+      "k2": {
+        "title_ar": "التحيزات المعرفية السبعة التي تقتل التفكير الجيد",
+        "content_ar": "يأخذ عقلك طرقًا مختصرة. بعضها مفيد — معظمها يؤدي إلى قرارات خاطئة بشكل منهجي. معرفة هذه التحيزات هي الخطوة الأولى للتفكير بشكل أوضح.",
+        "details_ar": {
+          "explanation": "1. تحيز التأكيد: البحث عن المعلومات التي تؤكد ما تعتقده بالفعل.\n2. وهم التكلفة الغارقة: الاستمرار بسبب الاستثمار الماضي، وليس القيمة المستقبلية.\n3. قاعدة التوفر: الحكم على الاحتمالية من خلال مدى سهولة تذكر الأمثلة.\n4. الارتساء: الاعتماد المفرط على أول رقم تسمعه.\n5. تأثير دنينغ-كروجر: كلما قل ما تعرفه، زادت ثقتك بنفسك.\n6. تحيز الناجين: التعلم فقط من النجاحات، تجاهل الإخفاقات.\n7. تأثير القطيع: تصديق شيء ما لأن العديد من الأشخاص يفعلون ذلك.",
+          "example": "التحيز للناجين في الأعمال التجارية:\nندرس الشركات الناشئة الناجحة ونبحث عن الأنماط. لكننا نتجاهل الآلاف من الشركات الناشئة الفاشلة التي تمتلك نفس الأنماط.\n\nقد يتمكن مستثمر رأس المال المخاطر الذي استثمر في 100 شركة، فشلت 95 منها، من إنتاج 5 قصص نجاح تشترك جميعها في سمات مؤسس واحد — بمحض الصدفة. نكتب كتبًا عن هؤلاء الـ 5.",
+          "whyItMatters": "دانيال كانمان (جائزة نوبل): التحيزات المعرفية تؤثر على الجميع — بما في ذلك الخبراء. الحماية الوحيدة هي معرفة وجودها وبناء عمليات تأخذها في الاعتبار."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "العنوان المعرفي\n\nالإنجليزية: The 7 Cognitive Biases That Kill Good Thinking\n\nالعربية: التحيزات المعرفية السبعة التي تقتل التفكير الجيد",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: Your brain takes shortcuts. Some are useful — most lead to systematically wrong decisions. Knowing these biases is the first step to thinking more clearly.\n\nالعربية: يأخذ عقلك طرقًا مختصرة. بعضها مفيد — معظمها يؤدي إلى قرارات خاطئة بشكل منهجي. معرفة هذه التحيزات هي الخطوة الأولى للتفكير بشكل أوضح.\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., would remain unchanged as they are universally recognized and do not require translation. The context and the overall message are preserved to maintain the professional tone and clarity of the original text.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\n1. تحيز التأكيد: البحث عن المعلومات التي تؤكد ما تعتقده بالفعل.\n2. وهم التكلفة الغارقة: الاستمرار بسبب الاستثمار الماضي، وليس القيمة المستقبلية.\n3. قاعدة التوفر: الحكم على الاحتمالية من خلال مدى سهولة تذكر الأمثلة.\n4. الارتساء: الاعتماد المفرط على أول رقم تسمعه.\n5. تأثير دنينغ-كروجر: كلما قل ما تعرفه، زادت ثقتك بنفسك.\n6. تحيز الناجين: التعلم فقط من النجاحات، تجاهل الإخفاقات.\n7. تأثير القطيع: تصديق شيء ما لأن العديد من الأشخاص يفعلون ذلك.",
-        "example": "التحيز للناجين في الأعمال التجارية:\nندرس الشركات الناشئة الناجحة ونبحث عن الأنماط. لكننا نتجاهل الآلاف من الشركات الناشئة الفاشلة التي تمتلك نفس الأنماط.\n\nقد يتمكن مستثمر رأس المال المخاطر الذي استثمر في 100 شركة، فشلت 95 منها، من إنتاج 5 قصص نجاح تشترك جميعها في سمات مؤسس واحد — بمحض الصدفة. نكتب كتبًا عن هؤلاء الـ 5.",
-        "whyItMatters": "السياق: knowledge whyItMatters\n\nالإنجليزية: Daniel Kahneman (جائزة نوبل): التحيزات المعرفية تؤثر على الجميع — بما في ذلك الخبراء. الحماية الوحيدة هي معرفة وجودها وبناء عمليات تأخذها في الاعتبار.\n\nالعربية: دانيال كانمان (جائزة نوبل): التحيزات المعرفية تؤثر على الجميع — بما في ذلك الخبراء. الحماية الوحيدة هي معرفة وجودها وبناء عمليات تأخذها في الاعتبار.\n\n---\n\nNote: Technical terms such as \"API\", \"REST\", and \"Python\" are preserved as they are."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "MECE — Structure Any Problem",
-      "content": "MECE (Mutually Exclusive, Collectively Exhaustive) is McKinsey's framework for breaking down complex problems. It ensures no overlap and no gaps in your analysis.",
-      "details": {
-        "explanation": "Mutually Exclusive: categories don't overlap. No item fits in two buckets.\nCollectively Exhaustive: categories cover everything. No item is left out.\n\nMECE issue tree:\n1. Define the problem\n2. Break into 2-4 sub-problems (mutually exclusive)\n3. Each sub-problem breaks into 2-4 sub-sub-problems\n4. Continue until you reach actionable items\n5. Solve each leaf — the tree solution solves the root",
-        "example": "Problem: 'Our revenue dropped 20%.'\nNon-MECE: 'Bad marketing, bad product, bad economy' (overlap, incomplete)\n\nMECE:\nRevenue = Volume × Price\nVolume drop:\n  - Fewer new customers (acquisition problem)\n  - More churn (retention problem)\nPrice drop:\n  - Discounting (sales problem)\n  - Mix shift (product problem)\n\nNow you can diagnose each branch independently.",
-        "whyItMatters": "Without MECE, complex problems feel overwhelming because they're unstructured. MECE converts chaos into a tree you can climb. McKinsey, BCG, and Bain use it on every engagement."
+      "k3": {
+        "title_ar": "MECE — هيكلة أي مشكلة\n\nMECE هي طريقة منهجية لهيكلة أي مشكلة بشكل كامل وشامل. تتضمن هذه التقنية تقسيم المسألة إلى أجزاء مترابطة وغير متداخلة (Mutually Exclusive and Collectively Exhaustive). باستخدام MECE، يمكنك التأكد من أنك قد غطيت جميع الجوانب الممكنة للمشكلة دون تكرار أو نسيان أي جزء.\n\nعند تطبيق MECE مع واجهات برمجة التطبيقات (API) وخدمات REST ولغات البرمجة مثل Python، يمكنك هيكلة مشاريعك وحلولك التقنية بشكل أكثر فعالية. على سبيل المثال، يمكنك استخدام MECE لتنظيم وظائف API المختلفة وتقسيمها إلى وحدات فرعية مستقلة، مما يضمن سهولة الصيانة والتطوير.\n\nباستخدام Python، يمكنك تنفيذ MECE من خلال إنشاء دوال ووحدات نمطية تتعامل مع كل جزء من المشكلة بشكل منفصل، ثم دمجها معًا للحصول على حل شامل. هذا النهج يساعد في إدارة المشاريع التقنية المعقدة وضمان تغطية جميع السيناريوهات المحتملة.\n\nMECE هي أداة قوية يمكن أن تساعدك في تحسين هيكلة مشاريعك التقنية وضمان تغطية جميع الجوانب الهامة دون تكرار أو نسيان أي جزء.",
+        "content_ar": "عند تصميم واجهة برمجة التطبيقات (API)، من المهم اتباع مبادئ REST لضمان أن تكون واجهة برمجة التطبيقات قابلة للتطوير والمحافظة عليها.",
+        "details_ar": {
+          "explanation": "حصري متبادل: الفئات لا تتداخل. لا يناسب أي عنصر صنفين.\nشامل بشكل جماعي: الفئات تغطي كل شيء. لا يتم ترك أي عنصر خارجاً.\n\nشجرة مشكلات MECE:\n1. تحديد المشكلة\n2. تقسيمها إلى 2-4 مشكلات فرعية (حصرية متبادلة)\n3. كل مشكلة فرعية تنقسم إلى 2-4 مشكلات فرعية فرعية\n4. تواصل حتى تصل إلى عناصر قابلة للتنفيذ\n5. حل كل ورقة — حل الشجرة يحل الجذر",
+          "example": "MECE:\nالإيرادات = الحجم × السعر\nانخفاض الحجم:\n  - انخفاض عدد العملاء الجدد (مشكلة في الاكتساب)\n  - زيادة في الإلغاء (مشكلة في الاحتفاظ)\nانخفاض السعر:\n  - التخفيضات (مشكلة في المبيعات)\n  - تغيير في المزيج (مشكلة في المنتج)\n\nالآن يمكنك تشخيص كل فرع بشكل مستقل.",
+          "whyItMatters": "بدون MECE، تبدو المشاكل المعقدة مربكة لأنها غير منظمة. MECE يحول الفوضى إلى شجرة يمكنك تسلقها. تستخدمها McKinsey وBCG وBain في كل مهمة."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: MECE — هيكلة أي مشكلة\n\nالعربية: MECE — هيكلة أي مشكلة\n\nMECE هي طريقة منهجية لهيكلة أي مشكلة بشكل كامل وشامل. تتضمن هذه التقنية تقسيم المسألة إلى أجزاء مترابطة وغير متداخلة (Mutually Exclusive and Collectively Exhaustive). باستخدام MECE، يمكنك التأكد من أنك قد غطيت جميع الجوانب الممكنة للمشكلة دون تكرار أو نسيان أي جزء.\n\nعند تطبيق MECE مع واجهات برمجة التطبيقات (API) وخدمات REST ولغات البرمجة مثل Python، يمكنك هيكلة مشاريعك وحلولك التقنية بشكل أكثر فعالية. على سبيل المثال، يمكنك استخدام MECE لتنظيم وظائف API المختلفة وتقسيمها إلى وحدات فرعية مستقلة، مما يضمن سهولة الصيانة والتطوير.\n\nباستخدام Python، يمكنك تنفيذ MECE من خلال إنشاء دوال ووحدات نمطية تتعامل مع كل جزء من المشكلة بشكل منفصل، ثم دمجها معًا للحصول على حل شامل. هذا النهج يساعد في إدارة المشاريع التقنية المعقدة وضمان تغطية جميع السيناريوهات المحتملة.\n\nMECE هي أداة قوية يمكن أن تساعدك في تحسين هيكلة مشاريعك التقنية وضمان تغطية جميع الجوانب الهامة دون تكرار أو نسيان أي جزء.",
-      "content_ar": "السياق: محتوى المعرفة\n\nإن MECE (المت互زة حصريًا، الشاملة بشكل جماعي) هي إطار عمل ماكنزي لتحليل المشاكل المعقدة. يضمن عدم وجود تداخل أو ثغرات في تحليلك.\n\n---\n\nEnglish: When designing an API, it is important to follow REST principles to ensure that the API is scalable and maintainable.\n\nArabic: عند تصميم واجهة برمجة التطبيقات (API)، من المهم اتباع مبادئ REST لضمان أن تكون واجهة برمجة التطبيقات قابلة للتطوير والمحافظة عليها.\n\n---\n\nEnglish: Python is a versatile programming language that is widely used for web development, data analysis, and automation.\n\nArabic: Python هي لغة برمجة متعددة الاستخدامات تُستخدم على نطاق واسع لتطوير الويب وتحليل البيانات والأتمتة.\n\n---\n\nEnglish: To integrate the REST API with your Python application, you need to use libraries such as requests or http.client.\n\nArabic: لتكامِل واجهة برمجة تطبيقات REST مع تطبيق Python الخاص بك، تحتاج إلى استخدام مكتبات مثل requests أو http.client.\n\n---\n\nEnglish: The following code snippet demonstrates how to make a GET request using the requests library in Python.\n\nArabic: يوضح مقتطف الكود التالي كيفية إجراء طلب GET باستخدام مكتبة requests في Python.\n\n```python\nimport requests\n\nresponse = requests.get('https://api.example.com/data')\nif response.status_code == 200:\n    data = response.json()\n    print(data)\n```\n\n---\n\nEnglish: Ensure that your API keys and sensitive information are stored securely using environment variables.\n\nArabic: تأكد من تخزين مفاتيح API والمعلومات الحساسة بشكل آمن باستخدام متغيرات البيئة.\n\n```python\nimport os\n\napi_key = os.getenv('API_KEY')\n```\n\n---\n\nEnglish: Use version control systems like Git to manage your codebase and collaborate with other developers.\n\nArabic: استخدم أنظمة التحكم في الإصدار مثل Git لإدارة قاعدة الكود والتعاون مع المطورين الآخرين.\n\n```bash\ngit init\ngit add.\ngit commit -m \"Initial commit\"\ngit remote add origin https://github.com/username/repo.git\ngit push -u origin master\n```\n\n---\n\nEnglish: When writing unit tests for your Python code, use frameworks like unittest or pytest.\n\nArabic: عند كتابة اختبارات الوحدة لشفرة Python الخاصة بك، استخدم إطارات عمل مثل unittest أو pytest.\n\n```python\nimport unittest\n\nclass TestMyFunction(unittest.TestCase):\n    def test_addition(self):\n        self.assertEqual(my_function(2, 3), 5)\n\nif __name__ == '__main__':\n    unittest.main()\n```",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nإنجليزي: حصري متبادل: الفئات لا تتداخل. لا يناسب أي عنصر صنفين.\nشامل بشكل جماعي: الفئات تغطي كل شيء. لا يتم ترك أي عنصر خارجاً.\n\nشجرة مشكلات MECE:\n1. تحديد المشكلة\n2. تقسيمها إلى 2-4 مشكلات فرعية (حصرية متبادلة)\n3. كل مشكلة فرعية تنقسم إلى 2-4 مشكلات فرعية فرعية\n4. تواصل حتى تصل إلى عناصر قابلة للتنفيذ\n5. حل كل ورقة — حل الشجرة يحل الجذر",
-        "example": "السياق: مثال على المعرفة\n\nالإنجليزية: المشكلة: 'انخفضت إيراداتنا بنسبة 20%.'\nغير MECE: 'تسويق سيء، منتج سيء، اقتصاد سيء' (تداخل، غير كامل)\n\nMECE:\nالإيرادات = الحجم × السعر\nانخفاض الحجم:\n  - انخفاض عدد العملاء الجدد (مشكلة في الاكتساب)\n  - زيادة في الإلغاء (مشكلة في الاحتفاظ)\nانخفاض السعر:\n  - التخفيضات (مشكلة في المبيعات)\n  - تغيير في المزيج (مشكلة في المنتج)\n\nالآن يمكنك تشخيص كل فرع بشكل مستقل.\n\n---\n\nNote: The translation maintains the technical terms (API, REST, Python, etc.) and preserves the formatting as requested.",
-        "whyItMatters": "Context: معرفة لماذا يهم\n\nالإنجليزية: بدون MECE، تبدو المشاكل المعقدة مربكة لأنها غير منظمة. MECE يحول الفوضى إلى شجرة يمكنك تسلقها. تستخدمها McKinsey وBCG وBain في كل مهمة.\n\nالعربية: بدون MECE، تبدو المشاكل المعقدة مربكة لأنها غير منظمة. MECE يحول الفوضى إلى شجرة يمكنك تسلقها. تستخدمها McKinsey وBCG وBain في كل مهمة."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Apply First Principles to a Belief",
-      "content": "Pick one belief you hold about your industry, career, or business — something you've accepted as true without questioning. Apply first-principles thinking: what assumptions does this belief rely on? Which of those assumptions are actually true?",
-      "details": {
-        "timeLimit": "20 minutes",
-        "expectedOutput": "The belief stated clearly.\nList of 4-6 assumptions it depends on.\nFor each assumption: is it verified true, probably true, or unexamined?\nConclusion: does the belief hold up? What changes if one assumption is wrong?",
-        "instructorTip": "Good candidates: 'I need X years of experience before I can charge premium rates.' 'Social media is essential for my business.' 'I need a degree to get this job.'\n\nBreak each down: what would need to be true for this to be a fact vs. a tradition?"
+      "a1": {
+        "title_ar": "تطبيق المبادئ الأساسية على الاعتقاد",
+        "content_ar": "اختر اعتقادًا واحدًا تؤمن به عن مجالك أو مهنتك أو عملك — شيء قبلته كحقيقة دون طرح أسئلة. قم بتطبيق تفكير المبادئ الأولى: ما هي الافتراضات التي يعتمد عليها هذا الاعتقاد؟ أي من هذه الافتراضات صحيحة فعليًا؟",
+        "details_ar": {
+          "timeLimit": "20 دقيقة",
+          "expectedOutput": "الإيمان المذكور بوضوح.\nقائمة من 4-6 افتراضات يعتمد عليها.\nبالنسبة لكل افتراض: هل تم التحقق من صحته، أم أنه صحيح على الأرجح، أم أنه لم يتم فحصه؟\nالاستنتاج: هل الإيمان يثبت صحته؟ ما التغيرات التي تحدث إذا كان أحد الافتراضات خاطئًا؟",
+          "instructorTip": "1. \"أحتاج إلى X سنوات من الخبرة قبل أن أتمكن من فرض أسعار مميزة.\"\n   - حقيقة: هناك معيار يمكن قياسه والتحقق منه يربط بين X سنوات من الخبرة والقدرة على فرض أسعار مميزة.\n   - تقليد: هذا يعتمد على معايير وتوقعات الصناعة التي تم تأسيسها على مر الزمن.\n\n2. \"وسائل التواصل الاجتماعي ضرورية لأعمالي.\"\n   - حقيقة: هناك أدلة تجريبية ونتائج قابلة للقياس تثبت الدور الأساسي لوسائل التواصل الاجتماعي في نجاح ونمو العمل.\n   - تقليد: هذا يعتمد على الاعتقاد السائد والممارسات داخل الصناعة بأن وسائل التواصل الاجتماعي ضرورية لنجاح الأعمال.\n\n3. \"أحتاج إلى شهادة جامعية للحصول على هذه الوظيفة.\"\n   - حقيقة: هناك متطلبات رسمية أو مؤهلات تتطلب شهادة جامعية لدور الوظيفة المحدد.\n   - تقليد: هذا يعتمد على الممارسة والتوقعات السائدة داخل الصناعة بأن الشهادة الجامعية هي شرط أساسي للوظيفة."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Apply First Principles to a Belief\n\nالعربية: تطبيق المبادئ الأساسية على الاعتقاد",
-      "content_ar": "Context: محتوى الإجراء\n\nالإنجليزية: اختر اعتقادًا واحدًا تؤمن به عن مجالك أو مهنتك أو عملك — شيء قبلته كحقيقة دون طرح أسئلة. قم بتطبيق تفكير المبادئ الأولى: ما هي الافتراضات التي يعتمد عليها هذا الاعتقاد؟ أي من هذه الافتراضات صحيحة فعليًا؟\n\nالعربية: اختر اعتقادًا واحدًا تؤمن به عن مجالك أو مهنتك أو عملك — شيء قبلته كحقيقة دون طرح أسئلة. قم بتطبيق تفكير المبادئ الأولى: ما هي الافتراضات التي يعتمد عليها هذا الاعتقاد؟ أي من هذه الافتراضات صحيحة فعليًا؟",
-      "details_ar": {
-        "timeLimit": "Context: وقت الحد الزمني\n\nEnglish: 20 دقيقة\n\nArabic: 20 دقيقة",
-        "expectedOutput": "السياق: التوقعات المتوقعة\n\nالإنجليزية: الإيمان المذكور بوضوح.\nقائمة من 4-6 افتراضات يعتمد عليها.\nبالنسبة لكل افتراض: هل تم التحقق من صحته، أو أنه صحيح على الأرجح، أم أنه لم يتم فحصه؟\nالاستنتاج: هل الإيمان يثبت صحته؟ ما التغيرات التي تحدث إذا كان أحد الافتراضات خاطئًا؟\n\nالعربية: الإيمان المذكور بوضوح.\nقائمة من 4-6 افتراضات يعتمد عليها.\nبالنسبة لكل افتراض: هل تم التحقق من صحته، أم أنه صحيح على الأرجح، أم أنه لم يتم فحصه؟\nالاستنتاج: هل الإيمان يثبت صحته؟ ما التغيرات التي تحدث إذا كان أحد الافتراضات خاطئًا؟",
-        "instructorTip": "Context: action instructorTip\n\nEnglish: Good candidates: 'I need X years of experience before I can charge premium rates.' 'Social media is essential for my business.' 'I need a degree to get this job.'\n\nArabic: مرشحون جيدون: \"أحتاج إلى X سنوات من الخبرة قبل أن أتمكن من فرض أسعار مميزة.\" \"وسائل التواصل الاجتماعي ضرورية لأعمالي.\" \"أحتاج إلى شهادة جامعية للحصول على هذه الوظيفة.\"\n\nBreak each down: what would need to be true for this to be a fact vs. a tradition?\n\nEnglish: \n1. \"I need X years of experience before I can charge premium rates.\"\n   - Fact: There is a measurable and verifiable standard that correlates X years of experience with the ability to charge premium rates.\n   - Tradition: This is based on industry norms and expectations that have been established over time.\n\n2. \"Social media is essential for my business.\"\n   - Fact: There is empirical evidence and measurable outcomes that demonstrate the essential role of social media in the success and growth of the business.\n   - Tradition: This is based on the prevailing belief and practices within the industry that social media is crucial for business success.\n\n3. \"I need a degree to get this job.\"\n   - Fact: There is a formal requirement or qualification that necessitates a degree for the specific job role.\n   - Tradition: This is based on the long-standing practice and expectations within the industry that a degree is a prerequisite for the job.\n\nArabic:\n1. \"أحتاج إلى X سنوات من الخبرة قبل أن أتمكن من فرض أسعار مميزة.\"\n   - حقيقة: هناك معيار يمكن قياسه والتحقق منه يربط بين X سنوات من الخبرة والقدرة على فرض أسعار مميزة.\n   - تقليد: هذا يعتمد على معايير وتوقعات الصناعة التي تم تأسيسها على مر الزمن.\n\n2. \"وسائل التواصل الاجتماعي ضرورية لأعمالي.\"\n   - حقيقة: هناك أدلة تجريبية ونتائج قابلة للقياس تثبت الدور الأساسي لوسائل التواصل الاجتماعي في نجاح ونمو العمل.\n   - تقليد: هذا يعتمد على الاعتقاد السائد والممارسات داخل الصناعة بأن وسائل التواصل الاجتماعي ضرورية لنجاح الأعمال.\n\n3. \"أحتاج إلى شهادة جامعية للحصول على هذه الوظيفة.\"\n   - حقيقة: هناك متطلبات رسمية أو مؤهلات تتطلب شهادة جامعية لدور الوظيفة المحدد.\n   - تقليد: هذا يعتمد على الممارسة والتوقعات السائدة داخل الصناعة بأن الشهادة الجامعية هي شرط أساسي للوظيفة."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Cognitive Bias Quiz",
-      "content": "A startup founder continues investing in a failing product because 'we've already spent $500k on it.' Which bias is this?",
-      "details": {
-        "options": [
-          "Confirmation bias",
-          "Sunk cost fallacy",
-          "Availability heuristic",
-          "Dunning-Kruger effect"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Sunk cost fallacy: continuing based on past investment rather than future expected value. The $500k is gone regardless. The only relevant question is: 'Given current data, should we continue?' Past spending should not influence that decision."
+      "q1": {
+        "title_ar": "اختبار التحيز المعرفي",
+        "content_ar": "يواصل مؤسس شركة ناشئة الاستثمار في منتج فاشل لأنه \"لقد أنفقنا بالفعل 500 ألف دولار عليه.\" أي التحيز هو هذا؟",
+        "details_ar": {
+          "options": [
+            "تحيز التأكيد",
+            "مغالطة التكلفة الغارقة (Sunk cost fallacy)",
+            "قاعدة التوافر التحفيزية (قاعدة التوافر)",
+            "تأثير دنينغ-كروجر (Dunning-Kruger effect)"
+          ],
+          "explanation": "مغالطة التكلفة الغارقة: الاستمرار بناءً على الاستثمار الماضي بدلاً من القيمة المتوقعة في المستقبل. الـ 500 ألف دولار قد ضاعت مهما كان. السؤال الوحيد ذي الصلة هو: \"بالنظر إلى البيانات الحالية، هل يجب أن نستمر؟\" لا ينبغي أن تؤثر الإنفاقات السابقة على هذا القرار."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Cognitive Bias Quiz\n\nArabic: اختبار التحيز المعرفي",
-      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: يواصل مؤسس شركة ناشئة الاستثمار في منتج فاشل لأنه \"لقد أنفقنا بالفعل 500 ألف دولار عليه.\" أي التحيز هو هذا؟\n\nالعربية: يواصل مؤسس شركة ناشئة الاستثمار في منتج فاشل لأنه \"لقد أنفقنا بالفعل 500 ألف دولار عليه.\" أي التحيز هو هذا؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار المسابقة\n\nالإنجليزية: التحيز في التأكيد\n\nالعربيّة: تحيز التأكيد",
-          "Context: خيار الاختبار\n\nEnglish: Sunk cost fallacy\n\nArabic: مغالطة التكلفة الغارقة (Sunk cost fallacy)",
-          "Context: خيار المسابقة\n\nEnglish: Availability heuristic\n\nArabic: قاعدة التوافر التحفيزية (قاعدة التوافر)",
-          "Context: خيار الاختبار\n\nEnglish: Dunning-Kruger effect\n\nArabic: تأثير دنينغ-كروجر (Dunning-Kruger effect)"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: مغالطة التكلفة الغارقة: الاستمرار بناءً على الاستثمار الماضي بدلاً من القيمة المتوقعة في المستقبل. الـ 500 ألف دولار قد ضاعت مهما كان. السؤال الوحيد ذي الصلة هو: \"بالنظر إلى البيانات الحالية، هل يجب أن نستمر؟\" لا ينبغي أن تؤثر الإنفاقات السابقة على هذا القرار.\n\nالعربية: مغالطة التكلفة الغارقة: الاستمرار بناءً على الاستثمار الماضي بدلاً من القيمة المتوقعة في المستقبل. الـ 500 ألف دولار قد ضاعت مهما كان. السؤال الوحيد ذي الصلة هو: \"بالنظر إلى البيانات الحالية، هل يجب أن نستمر؟\" لا ينبغي أن تؤثر الإنفاقات السابقة على هذا القرار."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "Decision Making Under Uncertainty",
-      "content": "You will never have perfect information. Great decision-makers don't wait for certainty — they build frameworks for making good decisions with incomplete data.",
-      "details": {
-        "explanation": "Decision quality vs decision outcome:\nA good decision can have a bad outcome (bad luck).\nA bad decision can have a good outcome (good luck).\nJudge the process, not the result.\n\nExpected value thinking:\nEV = (probability of outcome A × value of A) + (probability of outcome B × value of B)\n\nReversibility test:\n- Reversible decision: decide fast, learn, adjust\n- Irreversible decision: slow down, gather data, think harder\n\nPre-mortem: before deciding, imagine it's 1 year later and the decision failed. What went wrong? Fix those risks now.",
-        "example": "Amazon's Jeff Bezos: 'Most decisions should be made with around 70% of the information you wish you had. If you wait for 90%, in most cases, you're slow.'\n\nBut for irreversible decisions (culture, architecture, partnerships): take the time.",
-        "whyItMatters": "Decision fatigue is real — the quality of decisions decreases as the number increases. Pre-deciding rules, using frameworks, and categorizing decisions saves cognitive resources for what matters."
+      "k4": {
+        "title_ar": "اتخاذ القرارات في ظل عدم اليقين",
+        "content_ar": "لن تحصل أبدًا على معلومات مثالية. صانعو القرار العظماء لا ينتظرون اليقين — إنهم يبنون أطر عمل لاتخاذ قرارات جيدة بناءً على بيانات غير مكتملة.",
+        "details_ar": {
+          "explanation": "جودة القرار مقابل نتيجة القرار:\nيمكن أن يكون للقرار الجيد نتيجة سيئة (سوء الحظ).\nيمكن أن يكون للقرار السيء نتيجة جيدة (حسن الحظ).\nاحكِم على العملية، وليس النتيجة.\n\nتفكير القيمة المتوقعة:\nEV = (احتمالية النتيجة A × قيمة A) + (احتمالية النتيجة B × قيمة B)\n\nاختبار القابلية للعكس:\n- قرار قابل للعكس: اتخاذ القرار بسرعة، التعلم، التعديل\n- قرار غير قابل للعكس: التباطؤ، جمع البيانات، التفكير بجدية أكبر\n\nما قبل الموت: قبل اتخاذ القرار، تخيل أنه بعد سنة واحدة والقرار فشل. ما الذي حدث؟ قم بإصلاح هذه المخاطر الآن.",
+          "example": "جيف بيزوس من أمازون: \"يجب اتخاذ معظم القرارات بحوالي 70% من المعلومات التي تتمنى لو كانت لديك. إذا انتظرت حتى 90%، فإنك في معظم الحالات ستكون بطيئًا.\"\n\nولكن بالنسبة للقرارات التي لا رجعة فيها (الثقافة، الهندسة المعمارية، الشراكات): خذ الوقت اللازم.",
+          "whyItMatters": "الإرهاق من اتخاذ القرارات أمر حقيقي — جودة القرارات تقل مع زيادة عددها. تحديد القواعد مسبقًا، واستخدام الأطر، وتصنيف القرارات يوفر الموارد المعرفية لما هو مهم."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: Decision Making Under Uncertainty\n\nArabic: اتخاذ القرارات في ظل عدم اليقين",
-      "content_ar": "Context: محتوى المعرفة\n\nEnglish: You will never have perfect information. Great decision-makers don't wait for certainty — they build frameworks for making good decisions with incomplete data.\n\nArabic: لن تحصل أبدًا على معلومات مثالية. صانعو القرار العظماء لا ينتظرون اليقين — إنهم يبنون أطر عمل لاتخاذ قرارات جيدة بناءً على بيانات غير مكتملة.\n\n---\n\nIn this translation, technical terms such as \"API,\" \"REST,\" \"Python,\" etc., would remain unchanged as they are universally recognized and do not require translation. The context and the essence of the message are preserved to maintain the professional tone.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nجودة القرار مقابل نتيجة القرار:\nيمكن أن يكون للقرار الجيد نتيجة سيئة (سوء الحظ).\nيمكن أن يكون للقرار السيء نتيجة جيدة (حسن الحظ).\nاحكِم على العملية، وليس النتيجة.\n\nتفكير القيمة المتوقعة:\nEV = (احتمالية النتيجة A × قيمة A) + (احتمالية النتيجة B × قيمة B)\n\nاختبار القابلية للعكس:\n- قرار قابل للعكس: اتخاذ القرار بسرعة، التعلم، التعديل\n- قرار غير قابل للعكس: التباطؤ، جمع البيانات، التفكير بجدية أكبر\n\nما قبل الموت: قبل اتخاذ القرار، تخيل أنه بعد سنة واحدة والقرار فشل. ما الذي حدث؟ قم بإصلاح هذه المخاطر الآن.",
-        "example": "Context: مثال معرفي\n\nإنجليزية: جيف بيزوس من أمازون: \"يجب اتخاذ معظم القرارات بحوالي 70% من المعلومات التي تتمنى لو كانت لديك. إذا انتظرت حتى 90%، فإنك في معظم الحالات ستكون بطيئًا.\"\n\nولكن بالنسبة للقرارات التي لا رجعة فيها (الثقافة، الهندسة المعمارية، الشراكات): خذ الوقت اللازم.\n\nالعربية: جيف بيزوس من أمازون: \"يجب اتخاذ معظم القرارات بحوالي 70% من المعلومات التي تتمنى لو كانت لديك. إذا انتظرت حتى 90%، فإنك في معظم الحالات ستكون بطيئًا.\"\n\nولكن بالنسبة للقرارات التي لا رجعة فيها (الثقافة، الهندسة المعمارية، الشراكات): خذ الوقت اللازم.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإرهاق من اتخاذ القرارات أمر حقيقي — جودة القرارات تقل مع زيادة عددها. تحديد القواعد مسبقًا، واستخدام الأطر، وتصنيف القرارات يوفر الموارد المعرفية لما هو مهم.\n\n---\n\nIn this translation, technical terms such as \"API\", \"REST\", \"Python\", etc., are preserved as they are, since they are not present in the provided context. The translation maintains the professional tone and formatting of the original text."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "MECE Quiz",
-      "content": "You're categorizing website traffic sources. Which option is MECE?",
-      "details": {
-        "options": [
-          "Organic, Paid, Social, Google",
-          "Direct, Referral, Organic Search, Paid Search, Social, Email",
-          "Google, Facebook, Twitter, Everything else",
-          "Online, Offline, Digital"
-        ],
-        "correctAnswer": 1,
-        "explanation": "Option B is MECE: each source is distinct (mutually exclusive) and together they cover all possible traffic sources (collectively exhaustive). Option A has overlap (Google is a subset of Paid and Organic). Option C has overlap (Google could be paid or organic). Option D: 'Online' and 'Digital' overlap significantly."
+      "q2": {
+        "title_ar": "اختبار MECE",
+        "content_ar": "أنت بصدد تصنيف مصادر حركة مرور الموقع الإلكتروني. أي خيار هو MECE؟",
+        "details_ar": {
+          "options": [
+            "عضوي، مدفوع، اجتماعي، جوجل",
+            "مباشر، إحالة، بحث عضوي، بحث مدفوع، وسائل التواصل الاجتماعي، بريد إلكتروني",
+            "جوجل، فيسبوك، تويتر، كل شيء آخر",
+            "عبر الإنترنت، غير متصل، رقمي"
+          ],
+          "explanation": "الخيار ب هو MECE: كل مصدر متميز (مستبعد بشكل متبادل) وجميعهم معًا يغطي جميع مصادر الزيارات الممكنة (شاملة بشكل جماعي). الخيار أ لديه تداخل (جوجل هي مجموعة فرعية من المدفوع والعضوي). الخيار ج لديه تداخل (جوجل يمكن أن يكون مدفوعًا أو عضويًا). الخيار د: 'عبر الإنترنت' و'رقمي' يتداخلان بشكل كبير."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: MECE Quiz\n\nArabic: اختبار MECE",
-      "content_ar": "Context: محتوى الاختبار\n\nالإنجليزية: You're categorizing website traffic sources. Which option is MECE?\n\nالعربية: أنت بصدد تصنيف مصادر حركة مرور الموقع الإلكتروني. أي خيار هو MECE؟\n\n---\n\nNote: MECE is an acronym that stands for \"Mutually Exclusive, Collectively Exhaustive\" and is often used in strategic thinking and problem-solving. It is kept in English as it is a technical term commonly used in professional settings.",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nالإنجليزية: Organic, Paid, Social, Google\n\nالعربية: عضوي، مدفوع، اجتماعي، جوجل",
-          "Context: خيار المسابقة\n\nالإنجليزية: مباشر، إحالة، بحث عضوي، بحث مدفوع، وسائل التواصل الاجتماعي، بريد إلكتروني\n\nالعربية: مباشر، إحالة، بحث عضوي، بحث مدفوع، وسائل التواصل الاجتماعي، بريد إلكتروني",
-          "Context: خيار الاختبار\n\nEnglish: Google, Facebook, Twitter, كل شيء آخر\n\nArabic: جوجل، فيسبوك، تويتر، كل شيء آخر",
-          "Context: خيار الاختبار\n\nالإنجليزية: عبر الإنترنت، غير متصل، رقمي\n\nالعربية: عبر الإنترنت، غير متصل، رقمي"
-        ],
-        "explanation": "Context: شرح اختبار\n\nالإنجليزية: الخيار B هو MECE: كل مصدر متميز (مستبعد بشكل متبادل) وجميعهم معًا يغطي جميع مصادر الزيارات الممكنة (شاملة بشكل جماعي). الخيار A لديه تداخل (جوجل هي مجموعة فرعية من المدفوع والعضوي). الخيار C لديه تداخل (جوجل يمكن أن يكون مدفوعًا أو عضويًا). الخيار D: 'عبر الإنترنت' و'رقمي' يتداخلان بشكل كبير.\n\nالعربية: الخيار ب هو MECE: كل مصدر متميز (مستبعد بشكل متبادل) وجميعهم معًا يغطي جميع مصادر الزيارات الممكنة (شاملة بشكل جماعي). الخيار أ لديه تداخل (جوجل هي مجموعة فرعية من المدفوع والعضوي). الخيار ج لديه تداخل (جوجل يمكن أن يكون مدفوعًا أو عضويًا). الخيار د: 'عبر الإنترنت' و'رقمي' يتداخلان بشكل كبير."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "A Decision You'd Make Differently",
-      "content": "Describe a significant decision you made — in work, business, or life — that didn't go as expected. Apply what you've learned: which cognitive bias influenced it? What information were you missing? How would you apply the pre-mortem technique to it today?",
-      "details": {
-        "discussionGoal": "Analyzing past decisions with new frameworks builds judgment faster than any hypothetical case study. The goal is not to feel regret but to extract maximum learning.",
-        "followUp": "What is the biggest decision you're facing in the next 90 days? Is it reversible or irreversible? What's the minimum information you need to make a good decision?"
+      "d1": {
+        "title_ar": "قرار قد تتخذه بشكل مختلف",
+        "content_ar": "صف قرارًا مهمًا اتخذته - في العمل أو الأعمال أو الحياة - لم يسير كما هو متوقع. قم بتطبيق ما تعلمته: أي التحيز المعرفي أثر عليه؟ ما هي المعلومات التي كانت مفقودة لديك؟ كيف يمكنك تطبيق تقنية ما قبل الموت عليه اليوم؟",
+        "details_ar": {
+          "discussionGoal": "تحليل القرارات السابقة باستخدام أطر عمل جديدة يبني الحكم بشكل أسرع من أي دراسة حالة افتراضية. الهدف ليس الشعور بالندم ولكن استخراج التعلم الأقصى.",
+          "followUp": "ما هو أكبر قرار تواجهه في الأيام التسعين المقبلة؟ هل هو قرار قابل للعكس أم لا رجعة فيه؟ ما هي الحد الأدنى من المعلومات التي تحتاجها لاتخاذ قرار جيد؟"
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "Context: عنوان المناقشة\n\nEnglish: A Decision You'd Make Differently\n\nArabic: قرار قد تتخذه بشكل مختلف",
-      "content_ar": "السياق: محتوى المناقشة\n\nالإنجليزية: صف قرارًا مهمًا اتخذته - في العمل أو الأعمال أو الحياة - لم يسير كما هو متوقع. قم بتطبيق ما تعلمته: ما هو التحيز المعرفي الذي أثر عليه؟ ما هي المعلومات التي كانت مفقودة لديك؟ كيف يمكنك تطبيق تقنية ما قبل الموت عليه اليوم؟\n\nالعربية: صف قرارًا مهمًا اتخذته - في العمل أو الأعمال أو الحياة - لم يسير كما هو متوقع. قم بتطبيق ما تعلمته: أي التحيز المعرفي أثر عليه؟ ما هي المعلومات التي كانت مفقودة لديك؟ كيف يمكنك تطبيق تقنية ما قبل الموت عليه اليوم؟",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: Analyzing past decisions with new frameworks builds judgment faster than any hypothetical case study. The goal is not to feel regret but to extract maximum learning.\n\nالعربية: تحليل القرارات السابقة باستخدام أطر عمل جديدة يبني الحكم بشكل أسرع من أي دراسة حالة افتراضية. الهدف ليس الشعور بالندم ولكن استخراج التعلم الأقصى.\n\n---\n\nIn this translation, technical terms such as \"frameworks,\" \"judgment,\" \"hypothetical case study,\" \"goal,\" \"regret,\" \"extract,\" and \"maximum learning\" are preserved in their original form to maintain their specific meanings. The structure and intent of the original sentence are also maintained in the Arabic translation.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: ما هو أكبر قرار تواجهه في الأيام التسعين المقبلة؟ هل هو قرار قابل للعكس أم لا رجعة فيه؟ ما هي الحد الأدنى من المعلومات التي تحتاجها لاتخاذ قرار جيد؟\n\nالعربية: ما هو أكبر قرار تواجهه في الأيام التسعين المقبلة؟ هل هو قرار قابل للعكس أم لا رجعة فيه؟ ما هي الحد الأدنى من المعلومات التي تحتاجها لاتخاذ قرار جيد؟"
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Build a MECE Problem Tree",
-      "content": "Choose a real problem you're facing (in business, work, or life). Build a full MECE issue tree breaking it into root causes. Minimum 3 levels deep. At least 8 leaf nodes.",
-      "details": {
-        "timeLimit": "30 minutes",
-        "expectedOutput": "A visual tree (diagram or indented list).\nRoot problem at the top.\nLevel 1: 2-3 MECE categories\nLevel 2: each category broken into 2-3 sub-issues\nLevel 3: actionable diagnostics or solutions\nLabel each split: is it MECE? Any overlaps?",
-        "instructorTip": "Use a simple format: Problem → [Branch A, Branch B] → [A1, A2] → [A1a, A1b]\n\nFor each split, ask: 'Are these truly separate? Do they cover ALL possibilities?'\n\nThe most common error: splitting by solution instead of by cause. Diagnose first, solve second."
+      "a2": {
+        "title_ar": "إنشاء شجرة مشاكل MECE",
+        "content_ar": "اختر مشكلة حقيقية تواجهها (في العمل، أو الحياة). قم ببناء شجرة قضايا MECE كاملة تقسمها إلى الأسباب الجذرية. على الأقل 3 مستويات عمق. على الأقل 8 عقد أوراق.",
+        "details_ar": {
+          "timeLimit": "وقت حد العمل: 30 دقيقة",
+          "expectedOutput": "شجرة مرئية (رسم تخطيطي أو قائمة مرقمة).\nالمشكلة الأساسية في الأعلى.\nالمستوى 1: 2-3 فئات MECE\nالمستوى 2: كل فئة مقسمة إلى 2-3 قضايا فرعية\nالمستوى 3: تشخيصات أو حلول قابلة للتنفيذ\nوسم كل انقسام: هل هو MECE؟ هل هناك أي تداخلات؟",
+          "instructorTip": "استخدم تنسيقًا بسيطًا: المشكلة → [الفرع أ، الفرع ب] → [أ1، أ2] → [أ1أ، أ1ب]\n\nلكل انقسام، اسأل: 'هل هذه بالفعل منفصلة؟ هل تغطي جميع الاحتمالات؟'\n\nالخطأ الأكثر شيوعًا: الانقسام حسب الحل بدلاً من السبب. قم بالتشخيص أولاً، ثم الحل."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Build a MECE Problem Tree\n\nالعربية: إنشاء شجرة مشاكل MECE",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: اختر مشكلة حقيقية تواجهها (في العمل، أو الحياة). قم ببناء شجرة قضايا MECE كاملة تقسمها إلى الأسباب الجذرية. على الأقل 3 مستويات عمق. على الأقل 8 عقد أوراق.\n\nالعربية: اختر مشكلة حقيقية تواجهها (في العمل، أو الحياة). قم ببناء شجرة قضايا MECE كاملة تقسمها إلى الأسباب الجذرية. على الأقل 3 مستويات عمق. على الأقل 8 عقد أوراق.",
-      "details_ar": {
-        "timeLimit": "Context: action timeLimit\n\nEnglish: 30 minutes\n\nArabic: وقت حد العمل: 30 دقيقة",
-        "expectedOutput": "Context: action expectedOutput\n\nإنجليزية: شجرة مرئية (رسم تخطيطي أو قائمة مرقمة).\nالمشكلة الأساسية في الأعلى.\nالمستوى 1: 2-3 فئات MECE\nالمستوى 2: كل فئة مقسمة إلى 2-3 قضايا فرعية\nالمستوى 3: تشخيصات أو حلول قابلة للتنفيذ\nوسم كل انقسام: هل هو MECE؟ هل هناك أي تداخلات؟\n\nالعربية:\nشجرة مرئية (رسم تخطيطي أو قائمة مرقمة).\nالمشكلة الأساسية في الأعلى.\nالمستوى 1: 2-3 فئات MECE\nالمستوى 2: كل فئة مقسمة إلى 2-3 قضايا فرعية\nالمستوى 3: تشخيصات أو حلول قابلة للتنفيذ\nوسم كل انقسام: هل هو MECE؟ هل هناك أي تداخلات؟",
-        "instructorTip": "Context: action instructorTip\n\nEnglish: Use a simple format: Problem → [Branch A, Branch B] → [A1, A2] → [A1a, A1b]\n\nللترجمة إلى العربية المهنية مع الحفاظ على المصطلحات التقنية (API، REST، Python، إلخ) والتنسيق:\n\nالسياق: action instructorTip\n\nالعربية: استخدم تنسيقًا بسيطًا: المشكلة → [الفرع أ، الفرع ب] → [أ1، أ2] → [أ1أ، أ1ب]\n\nلكل انقسام، اسأل: 'هل هذه بالفعل منفصلة؟ هل تغطي جميع الاحتمالات؟'\n\nالخطأ الأكثر شيوعًا: الانقسام حسب الحل بدلاً من السبب. قم بالتشخيص أولاً، ثم الحل."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "Bias Detector",
-      "content": "Play this card to sharpen your bias radar: post a real headline, business decision, or argument you've read recently. Others identify every cognitive bias present. Most biases spotted wins.",
-      "details": {
-        "usageRule": "Post a real piece of reasoning (news article excerpt, business case, argument). Others reply listing every bias they can identify with evidence. The post author confirms or challenges each identification.",
-        "learningEffect": "Detecting biases in others' reasoning is the fastest path to detecting them in your own. Once you see confirmation bias in a political article, you start noticing it in your own thinking."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: Bias Detector\n\nArabic: كاشف التحيز\n\n---\n\nIn this translation, \"Bias Detector\" is translated to \"كاشف التحيز\" while maintaining the technical terms and formatting as requested.",
-      "content_ar": "السياق: محتوى القوة\n\nالإنجليزية: Play this card to sharpen your bias radar: post a real headline, business decision, or argument you've read recently. Others identify every cognitive bias present. Most biases spotted wins.\n\nالعربية: استخدم هذه البطاقة لتعزيز رادارك التحيزي: انشر عنوانًا حقيقيًا، أو قرارًا تجاريًا، أو حجة قرأتها مؤخرًا. سيقوم الآخرون بتحديد كل تحيز إدراكي موجود. الفائز هو من يكتشف أكبر عدد من التحيزات.",
-      "details_ar": {
-        "usageRule": "السياق: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر قطعة فكرية حقيقية (مقتطف من مقال صحفي، حالة تجارية، حجة). يرد الآخرون بسرد كل تحيز يمكنهم تحديده مع الأدلة. يؤكد مؤلف المنشور أو يتحدى كل تعريف. \n\nالعربية: انشر قطعة فكرية حقيقية (مقتطف من مقال صحفي، حالة تجارية، حجة). يرد الآخرون بسرد كل تحيز يمكنهم تحديده مع الأدلة. يؤكد مؤلف المنشور أو يتحدى كل تعريف.",
-        "learningEffect": "السياق: تأثير التعلم القوي\n\nالإنجليزية: اكتشاف التحيزات في تفكير الآخرين هو أسرع طريق لاكتشافها في تفكيرك الخاص. بمجرد أن ترى التحيز في التأكيد في مقال سياسي، تبدأ في ملاحظة ذلك في تفكيرك الخاص.\n\nالعربية: اكتشاف التحيزات في تفكير الآخرين هو أسرع طريق لاكتشافها في تفكيرك الخاص. بمجرد أن ترى تحيز التأكيد في مقال سياسي، تبدأ في ملاحظة ذلك في تفكيرك الخاص."
+      "p1": {
+        "title_ar": "كاشف التحيز",
+        "content_ar": "استخدم هذه البطاقة لتعزيز رادارك التحيزي: انشر عنوانًا حقيقيًا، أو قرارًا تجاريًا، أو حجة قرأتها مؤخرًا. سيقوم الآخرون بتحديد كل تحيز إدراكي موجود. الفائز هو من يكتشف أكبر عدد من التحيزات.",
+        "details_ar": {
+          "usageRule": "انشر قطعة فكرية حقيقية (مقتطف من مقال صحفي، حالة تجارية، حجة). يرد الآخرون بسرد كل تحيز يمكنهم تحديده مع الأدلة. يؤكد مؤلف المنشور أو يتحدى كل تعريف.",
+          "learningEffect": "اكتشاف التحيزات في تفكير الآخرين هو أسرع طريق لاكتشافها في تفكيرك الخاص. بمجرد أن ترى تحيز التأكيد في مقال سياسي، تبدأ في ملاحظة ذلك في تفكيرك الخاص."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:04:51"
+  }
 }
