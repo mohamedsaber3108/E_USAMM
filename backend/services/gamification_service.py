@@ -70,7 +70,8 @@ class GamificationService:
         description: str = "",
     ) -> dict:
         """
-        Award XP to user and check for level up
+        Award XP to user and check for level up.
+        Idempotent: duplicate (user, source, source_type, source_id) returns zero XP.
 
         Returns:
             dict with keys: xp_awarded, new_total, leveled_up, new_level, badges_earned
@@ -81,6 +82,28 @@ class GamificationService:
         # Get XP amount from config if not specified
         if amount is None:
             amount = XP_REWARDS.get(source, 10)
+
+        # Idempotency check — prevent duplicate XP for same event
+        unique_key = {
+            "user": user,
+            "source": source,
+            "source_type": source_type or "",
+            "source_id": source_id or 0,
+        }
+        if XPTransaction.objects.filter(**unique_key).exists():
+            profile, _ = UserProfile.objects.get_or_create(user=user)
+            level_data = self.get_level_for_xp(profile.total_xp)
+            return {
+                "xp_awarded": 0,
+                "old_total": profile.total_xp,
+                "new_total": profile.total_xp,
+                "leveled_up": False,
+                "old_level": profile.current_level,
+                "new_level": profile.current_level,
+                "level_name": level_data["name"],
+                "badges_earned": [],
+                "duplicate": True,
+            }
 
         # Get or create user profile
         profile, created = UserProfile.objects.get_or_create(user=user)

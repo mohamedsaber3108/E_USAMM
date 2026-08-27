@@ -104,16 +104,13 @@ class NotificationEngine(BaseEngine):
         try:
             from api.notifications.models import Notification
 
-            message = rule['template'].format(**kwargs)
-            message_ar = rule['template_ar'].format(**kwargs)
+            body = rule['template'].format(**kwargs)
 
             Notification.objects.create(
                 user=user,
                 title=rule['title'],
-                title_ar=rule.get('title_ar', ''),
-                message=message,
-                message_ar=message_ar,
-                notification_type=rule.get('type', 'info'),
+                body=body,
+                notif_type=rule.get('type', 'system'),
             )
 
             if rule.get('send_email'):

@@ -115,8 +115,8 @@ class XPTransaction(models.Model):
     )
     description = models.CharField(max_length=200, blank=True)
 
-    source_type = models.CharField(max_length=30, blank=True)
-    source_id = models.PositiveIntegerField(null=True, blank=True)
+    source_type = models.CharField(max_length=30, blank=True, default="")
+    source_id = models.PositiveIntegerField(default=0)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -124,6 +124,12 @@ class XPTransaction(models.Model):
         ordering = ["-created_at"]
         verbose_name = "XP Transaction"
         verbose_name_plural = "XP Transactions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "source", "source_type", "source_id"],
+                name="unique_xp_transaction_per_source",
+            )
+        ]
 
     def __str__(self):
         return f"{self.user.email}: {self.amount} XP from {self.source}"

@@ -84,10 +84,9 @@ class EventBus:
         for handler in handlers:
             try:
                 handler(**kwargs)
-            except Exception as e:
-                logger.error(
-                    f"Event handler error: {event} -> {handler.__name__}: {e}",
-                    exc_info=True
+            except Exception:
+                logger.exception(
+                    f"Event handler error: {event} -> {handler.__name__}"
                 )
 
     @classmethod

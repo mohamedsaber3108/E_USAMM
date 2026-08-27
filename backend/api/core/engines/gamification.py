@@ -65,40 +65,36 @@ class GamificationEngine(BaseEngine):
             return
 
         try:
-            from services.gamification_service import GamificationService
-            GamificationService.award_xp(
+            from services.gamification_service import get_gamification_service
+            service = get_gamification_service()
+            result = service.award_xp(
                 user=user,
                 amount=xp_amount,
                 source=event_type,
                 description=kwargs.get('description', f'XP for {event_type}'),
-                reference_id=kwargs.get('reference_id'),
-                reference_type=kwargs.get('reference_type'),
+                source_id=kwargs.get('reference_id'),
+                source_type=kwargs.get('reference_type'),
             )
             EventBus.emit('xp.awarded', user=user, amount=xp_amount, source=event_type)
+            if result and result.get('leveled_up'):
+                EventBus.emit('level.up', user=user, level=result.get('new_level'))
         except ImportError:
             logger.warning("GamificationService not available")
         except Exception as e:
             logger.error(f"XP award failed: {e}")
 
     def _check_level_up(self, user=None, **kwargs):
-        """Check if user leveled up after XP award."""
-        if not user:
-            return
-        try:
-            from services.gamification_service import GamificationService
-            leveled_up = GamificationService.check_level_up(user)
-            if leveled_up:
-                EventBus.emit('level.up', user=user)
-        except (ImportError, AttributeError):
-            pass
+        """Level-up is already detected in _handle_xp_event via award_xp return value."""
+        pass
 
     def _check_badges(self, user=None, **kwargs):
         """Check if user earned any badges after XP award."""
         if not user:
             return
         try:
-            from services.gamification_service import GamificationService
-            GamificationService.check_and_award_badges(user)
+            from services.gamification_service import get_gamification_service
+            service = get_gamification_service()
+            service.check_all_badges(user)
         except (ImportError, AttributeError):
             pass
 
