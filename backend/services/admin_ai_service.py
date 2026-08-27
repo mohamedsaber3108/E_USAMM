@@ -21,16 +21,10 @@ class AdminAIService:
     """
 
     def __init__(self):
-        """Initialize with AI client."""
-        self._bedrock_client = None
-
-    def _get_bedrock_client(self):
-        """Get AWS Bedrock client."""
-        if self._bedrock_client is None:
-            from services.enhanced_course_generator import EnhancedCourseGenerator
-            generator = EnhancedCourseGenerator()
-            self._bedrock_client = generator._get_bedrock_client()
-        return self._bedrock_client
+        """Initialize with central AIService."""
+        from services.ai_service import get_ai_service, TaskType
+        self._ai_service = get_ai_service()
+        self._task_type = TaskType.COURSE_GENERATION
 
     def analyze_admin_intent(self, message: str, conversation_history: list = None) -> Dict:
         """
@@ -204,8 +198,6 @@ class AdminAIService:
             ...
         ]
         """
-        bedrock = self._get_bedrock_client()
-
         system_prompt = """You are a curriculum designer for E-USAM educational platform.
 Generate a list of courses that should be included in a learning bundle.
 
@@ -231,26 +223,19 @@ Create {course_count} courses that:
 Return ONLY the JSON array."""
 
         try:
-            response_obj = bedrock.converse(
-                modelId="amazon.nova-lite-v1:0",
-                messages=[{"role": "user", "content": [{"text": prompt}]}],
-                system=[{"text": system_prompt}],
-                inferenceConfig={
-                    "maxTokens": 2000,
-                    "temperature": 0.7,
-                    "topP": 0.9,
-                }
+            response_text = self._ai_service._call_api(
+                prompt=prompt,
+                task_type=self._task_type,
+                max_tokens=2000,
+                temperature=0.7,
+                system_prompt=system_prompt,
             )
 
-            response_text = response_obj["output"]["message"]["content"][0]["text"]
-
-            # Parse JSON
             courses = json.loads(response_text)
 
             if isinstance(courses, list) and len(courses) > 0:
                 return courses[:course_count]
             else:
-                # Fallback
                 return self._fallback_bundle_courses(bundle_title, course_count)
 
         except Exception as e:

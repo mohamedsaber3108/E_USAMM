@@ -216,6 +216,41 @@ class Command(BaseCommand):
         )
         course.calculate_totals()
         COURSE["category_slug"] = cat_slug
+
+        ar_count = self._apply_arabic(course)
         self.stdout.write(
-            self.style.SUCCESS(f"Created: {course.title} — {course.total_cards} cards")
+            self.style.SUCCESS(
+                f"Created: {course.title} — {course.total_cards} cards, {ar_count} Arabic fields applied"
+            )
         )
+
+    def _apply_arabic(self, course):
+        import json
+        from pathlib import Path
+
+        ar_file = Path(__file__).parent / "seed_c26_ar.json"
+        if not ar_file.exists():
+            return 0
+
+        data = json.loads(ar_file.read_text(encoding="utf-8"))
+        count = 0
+
+        course_data = data.get("courses", {}).get(course.slug, {})
+        for field, value in course_data.items():
+            setattr(course, field, value)
+            count += 1
+        if course_data:
+            course.save()
+
+        cards_data = data.get("cards", {}).get(course.slug, {})
+        for card_id, card_fields in cards_data.items():
+            try:
+                card = Card.objects.get(course=course, card_id=card_id)
+                for field, value in card_fields.items():
+                    setattr(card, field, value)
+                    count += 1
+                card.save()
+            except Card.DoesNotExist:
+                pass
+
+        return count

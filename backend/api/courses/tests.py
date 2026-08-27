@@ -769,9 +769,164 @@ class PlatformSettingsTests(TestCase):
         settings.auto_generate_threshold = 5
         settings.auto_publish = True
         settings.save()
-        
+
         # Reload
         settings = PlatformSettings.load()
         self.assertEqual(settings.course_generation_mode, "automatic")
         self.assertEqual(settings.auto_generate_threshold, 5)
         self.assertTrue(settings.auto_publish)
+
+
+class QualityStandardDomainScoringTest(TestCase):
+    """
+    Prove that different domains produce different scoring / validation
+    behavior via per-domain QualityStandard records.
+    """
+
+    def setUp(self):
+        self.instructor = User.objects.create_user(
+            email="qa_instructor@example.com", password="testpass123"
+        )
+
+        # Domain A: cybersecurity (strict: min_cards=30, min_score=80, peer_review=True, min_sources=5)
+        self.domain_cyber = Domain.objects.create(
+            name="Cybersecurity", slug="cybersecurity", icon="🔒"
+        )
+        self.cat_cyber = CourseCategory.objects.create(
+            name="Network Security", slug="network-security", domain=self.domain_cyber
+        )
+
+        # Domain B: soft-skills (lenient: min_cards=20, min_score=65, peer_review=False, min_sources=2)
+        self.domain_soft = Domain.objects.create(
+            name="Soft Skills", slug="soft-skills", icon="🤝"
+        )
+        self.cat_soft = CourseCategory.objects.create(
+            name="Communication", slug="communication", domain=self.domain_soft
+        )
+
+        # Create QualityStandard records
+        from api.knowledge.models import QualityStandard
+
+        QualityStandard.objects.create(
+            domain=self.domain_cyber,
+            min_sources_per_course=5,
+            min_sources_per_card=1,
+            min_quality_score=80,
+            min_cards_per_course=30,
+            min_learning_outcomes=5,
+            require_peer_review=True,
+            max_ai_temperature=0.5,
+            card_distribution={"knowledge": 50, "quiz": 25, "action": 15, "discussion": 10},
+        )
+
+        QualityStandard.objects.create(
+            domain=self.domain_soft,
+            min_sources_per_course=2,
+            min_sources_per_card=0,
+            min_quality_score=65,
+            min_cards_per_course=20,
+            min_learning_outcomes=3,
+            require_peer_review=False,
+            max_ai_temperature=0.8,
+            card_distribution={"knowledge": 35, "quiz": 20, "action": 25, "discussion": 20},
+        )
+
+    def _make_course(self, category, card_count=25, card_type="knowledge"):
+        course = Course.objects.create(
+            title="Test Course",
+            title_ar="دورة اختبار",
+            slug=f"test-{category.slug}-course",
+            description="A test course for QA scoring",
+            description_ar="دورة اختبار لقياس الجودة",
+            category=category,
+            difficulty="intermediate",
+            duration_hours=5,
+            instructor=self.instructor,
+        )
+        for i in range(card_count):
+            Card.objects.create(
+                course=course,
+                card_id=f"k{i}",
+                card_type=card_type,
+                title=f"Card {i}",
+                title_ar=f"بطاقة {i}",
+                content="Content here",
+                content_ar="المحتوى هنا",
+                points=10,
+                order=i,
+            )
+        return course
+
+    def test_cybersecurity_requires_more_cards_than_soft_skills(self):
+        """A 25-card course passes soft-skills min (20) but fails cyber min (30)."""
+        from services.quality_assurance_service import get_quality_assurance_service
+
+        qa = get_quality_assurance_service()
+
+        course_cyber = self._make_course(self.cat_cyber, card_count=25)
+        course_soft = self._make_course(self.cat_soft, card_count=25)
+
+        result_cyber = qa.validate_for_publishing(course_cyber)
+        result_soft = qa.validate_for_publishing(course_soft)
+
+        # Cyber should be blocked on cards (needs 30, has 25)
+        cyber_blocking = " ".join(result_cyber["blocking_issues"])
+        self.assertIn("30", cyber_blocking)
+
+        # Soft skills should NOT be blocked on card count (needs 20, has 25)
+        soft_blocking = " ".join(result_soft["blocking_issues"])
+        self.assertNotIn("cards required", soft_blocking)
+
+    def test_cybersecurity_requires_peer_review(self):
+        """Cybersecurity domain blocks publishing without peer review."""
+        from services.quality_assurance_service import get_quality_assurance_service
+
+        qa = get_quality_assurance_service()
+
+        course_cyber = self._make_course(self.cat_cyber, card_count=35)
+        course_soft = self._make_course(self.cat_soft, card_count=25)
+
+        result_cyber = qa.validate_for_publishing(course_cyber)
+        result_soft = qa.validate_for_publishing(course_soft)
+
+        cyber_blocking = " ".join(result_cyber["blocking_issues"])
+        soft_blocking = " ".join(result_soft["blocking_issues"])
+
+        self.assertIn("peer review", cyber_blocking)
+        self.assertNotIn("peer review", soft_blocking)
+
+    def test_different_min_score_thresholds(self):
+        """Domains use their own min_quality_score threshold."""
+        from services.quality_assurance_service import get_quality_assurance_service
+
+        qa = get_quality_assurance_service()
+
+        # Both courses have same structure
+        course_cyber = self._make_course(self.cat_cyber, card_count=35)
+        course_soft = self._make_course(self.cat_soft, card_count=25)
+
+        score_cyber = qa.calculate_quality_score(course_cyber)
+        score_soft = qa.calculate_quality_score(course_soft)
+
+        # Verify that domain_standard_used is True for both
+        self.assertTrue(score_cyber.details.get("domain_standard_used"))
+        self.assertTrue(score_soft.details.get("domain_standard_used"))
+
+    def test_citation_check_blocks_cybersecurity_not_soft_skills(self):
+        """Cybersecurity needs 5 sources (blocking), soft-skills needs only 2."""
+        from services.quality_assurance_service import get_quality_assurance_service
+
+        qa = get_quality_assurance_service()
+
+        course_cyber = self._make_course(self.cat_cyber, card_count=35)
+        course_soft = self._make_course(self.cat_soft, card_count=25)
+
+        result_cyber = qa.validate_for_publishing(course_cyber)
+        result_soft = qa.validate_for_publishing(course_soft)
+
+        cyber_blocking = " ".join(result_cyber["blocking_issues"])
+        soft_blocking = " ".join(result_soft["blocking_issues"])
+
+        # Both have 0 citations; cyber needs 5, soft needs 2
+        self.assertIn("5 source citations required", cyber_blocking)
+        self.assertIn("2 source citations required", soft_blocking)

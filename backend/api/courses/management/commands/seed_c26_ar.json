@@ -1,253 +1,114 @@
 {
-  "source": "seed_c26.py",
-  "course": {
-    "title": "REST API Design Best Practices",
-    "slug": "rest-api-design-best-practices",
-    "subtitle": "Build APIs Developers Actually Love to Use",
-    "description": "A well-designed API is a joy to use. A poorly designed one costs weeks of debugging. This course teaches the principles, patterns, and conventions behind RESTful APIs that are intuitive, consistent, and production-ready.",
-    "category_slug": "web-development",
-    "difficulty": "intermediate",
-    "pricing_type": "one_time",
-    "price": "54.00",
-    "duration_hours": 7,
-    "age_group": "18+",
-    "language": "en",
-    "learning_outcomes": [
-      "Design resource-oriented URLs that are intuitive and consistent",
-      "Use HTTP methods and status codes correctly",
-      "Version APIs without breaking existing clients",
-      "Handle errors in a way that helps developers debug fast",
-      "Secure and document a production-ready API"
-    ],
-    "status": "published",
-    "is_featured": false,
-    "title_ar": "Context: عنوان الدورة\n\nالإنجليزية: REST API Design Best Practices\n\nالعربية: أفضل ممارسات تصميم واجهات برمجة التطبيقات (API) باستخدام REST",
-    "subtitle_ar": "العنوان: بناء واجهات برمجة التطبيقات (API) التي يحب المطورون استخدامها فعليًا\n\nالنص: بناء واجهات برمجة التطبيقات (API) التي يحب المطورون استخدامها فعليًا يتطلب فهمًا عميقًا لاحتياجات المطورين وتحسين تجربة الاستخدام. من خلال استخدام معايير مثل REST ولغات برمجة مثل Python، يمكن إنشاء واجهات برمجة التطبيقات (API) سهلة الاستخدام والفعالة. يجب أن تشمل الممارسات الجيدة توثيقًا شاملًا وتصميمًا معياريًا واختبارًا شاملًا لضمان الأداء العالي والموثوقية.",
-    "description_ar": "Context: وصف\n\nإن واجهة برمجة التطبيقات (API) المصممة جيدًا هي متعة في الاستخدام. أما تلك المصممة بشكل سيئ فتستغرق أسابيع من التصحيح. يعلم هذا المساق المبادئ والأنماط والأعراف الكامنة وراء واجهات برمجة التطبيقات (API) التي تستند إلى معايير REST والتي تكون بديهية ومتسقة وجاهزة للإنتاج.\n\n---\n\nHere is the translation with the requested formatting and technical terms preserved:\n\nContext: وصف\n\nإن واجهة برمجة التطبيقات (API) المصممة جيدًا هي متعة في الاستخدام. أما تلك المصممة بشكل سيئ فتستغرق أسابيع من التصحيح. يعلم هذا المساق المبادئ والأنماط والأعراف الكامنة وراء واجهات برمجة التطبيقات (API) التي تستند إلى معايير REST والتي تكون بديهية ومتسقة وجاهزة للإنتاج.\n\n---\n\nNote: The term \"RESTful APIs\" is preserved as is, since it is a technical term commonly used in the industry.",
-    "learning_outcomes_ar": [
-      "السياق: قائمة مخرجات التعلم",
-      "تصميم عناوين URL موجهة نحو الموارد تكون بديهية ومتسقة",
-      "استخدام أساليب HTTP وأكواد الحالة بشكل صحيح",
-      "إصدار واجهات برمجة التطبيقات (API) دون كسر العملاء الحاليين",
-      "التعامل مع الأخطاء بطريقة تساعد المطورين على تصحيح الأخطاء بسرعة"
-    ]
+  "courses": {
+    "rest-api-design-best-practices": {
+      "title_ar": "أفضل ممارسات تصميم REST API",
+      "subtitle_ar": "ابنِ واجهات برمجية يحبّ المطورون استخدامها",
+      "description_ar": "الواجهة البرمجية المصمَّمة جيدًا متعةٌ في الاستخدام، أما السيئة فتكلّفك أسابيع من تتبّع الأخطاء. يعلّمك هذا المساق المبادئ والأنماط والاصطلاحات الكامنة وراء واجهات RESTful البرمجية التي تكون بديهية ومتسقة وجاهزة للإنتاج.",
+      "what_you_learn_ar": [
+        "تصميم عناوين URL موجَّهة بالموارد تكون بديهية ومتسقة",
+        "استخدام HTTP methods وstatus codes بالشكل الصحيح",
+        "إدارة إصدارات API دون كسر التوافق مع العملاء الحاليين",
+        "التعامل مع الأخطاء بطريقة تساعد المطورين على التصحيح بسرعة",
+        "تأمين وتوثيق واجهة برمجية جاهزة للإنتاج"
+      ],
+      "meta_description_ar": "تعلّم تصميم واجهات REST API احترافية: عناوين URL منظّمة، أكواد الحالة الصحيحة، إدارة الإصدارات، معالجة الأخطاء، والتوثيق."
+    }
   },
-  "cards": [
-    {
-      "card_id": "k1",
-      "card_type": "knowledge",
-      "title": "REST Principles — The 6 Constraints",
-      "content": "REST is not a protocol — it's an architectural style with 6 constraints. Understanding them explains why good APIs are designed the way they are.",
-      "details": {
-        "explanation": "1. Client-Server: UI and data storage are separated\n2. Stateless: each request contains all info needed — no session on server\n3. Cacheable: responses must define themselves as cacheable or not\n4. Uniform Interface: consistent resource identification via URIs\n5. Layered System: client doesn't know if it's talking to server or proxy\n6. Code on Demand (optional): server can send executable code\n\nThe most important for API design: Stateless + Uniform Interface.",
-        "example": "Stateless means: never store 'current user' in server session. Every request must include auth (JWT token). This makes APIs horizontally scalable — any server can handle any request.",
-        "whyItMatters": "These constraints are why REST APIs work at web scale. Instagram, Twitter, Stripe — all REST. The constraints force good design decisions."
+  "cards": {
+    "rest-api-design-best-practices": {
+      "k1": {
+        "title_ar": "مبادئ REST — القيود الستة",
+        "content_ar": "REST ليس بروتوكولًا — إنه نمط معماري يعتمد على 6 قيود. فهم هذه القيود يفسّر لماذا تُصمَّم الواجهات البرمجية الجيدة بالطريقة التي هي عليها.",
+        "details_ar": {
+          "explanation": "1. Client-Server: فصل واجهة المستخدم عن تخزين البيانات\n2. Stateless: كل طلب يحتوي على جميع المعلومات اللازمة — لا جلسات على الخادم\n3. Cacheable: يجب أن تحدّد الاستجابات ما إذا كانت قابلة للتخزين المؤقت أم لا\n4. Uniform Interface: تعريف متسق للموارد عبر URIs\n5. Layered System: لا يعرف العميل إن كان يتواصل مع الخادم مباشرة أم عبر وسيط\n6. Code on Demand (اختياري): يمكن للخادم إرسال كود قابل للتنفيذ\n\nالأهم لتصميم API: Stateless + Uniform Interface.",
+          "example": "Stateless يعني: لا تخزّن أبدًا بيانات 'المستخدم الحالي' في جلسة الخادم. كل طلب يجب أن يتضمّن المصادقة (JWT token). هذا يجعل الواجهات البرمجية قابلة للتوسع الأفقي — أي خادم يمكنه معالجة أي طلب.",
+          "whyItMatters": "هذه القيود هي السبب في أن واجهات REST API تعمل على نطاق الويب الواسع. Instagram وTwitter وStripe — كلها REST. القيود تفرض قرارات تصميم سليمة."
+        }
       },
-      "points": 10,
-      "order": 1,
-      "is_preview": true,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: مبادئ REST — القيود الستة\n\nالعربية: مبادئ REST — القيود الستة",
-      "content_ar": "السياق: محتوى المعرفة\n\nإن REST ليس بروتوكولًا — بل هو أسلوب معماري مع 6 قيود. فهمها يوضح لماذا تم تصميم واجهات برمجة التطبيقات (API) الجيدة بالطريقة التي هي عليها.\n\n---\n\nIn this translation, technical terms such as \"REST\", \"بروتوكول\" (protocol), \"أسلوب معماري\" (architectural style), \"قيود\" (constraints), and \"واجهات برمجة التطبيقات (API)\" (APIs) are preserved to maintain the original meaning and technical accuracy. The context and the structure of the sentence are also maintained to ensure clarity and professionalism.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\n1. العميل-الخادم: يتم فصل واجهة المستخدم وتخزين البيانات\n2. بدون حالة: يحتوي كل طلب على جميع المعلومات المطلوبة — لا توجد جلسة على الخادم\n3. قابلية للتخزين المؤقت: يجب أن تحدد الردود نفسها على أنها قابلة للتخزين المؤقت أم لا\n4. واجهة موحدة: تحديد موحد للموارد عبر عناوين الموارد الموحدة (URIs)\n5. نظام متعدّد الطبقات: لا يعرف العميل إذا كان يتحدث إلى الخادم أو الوكيل\n6. الكود عند الطلب (اختياري): يمكن للخادم إرسال كود قابل للتنفيذ\n\nالأهم في تصميم API: بدون حالة + واجهة موحدة.",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: يعني عديم الحالة: عدم تخزين \"المستخدم الحالي\" أبدًا في جلسة الخادم. يجب أن تتضمن كل طلب مصادقة (رمز JWT). هذا يجعل واجهات برمجة التطبيقات (API) قابلة للتوسيع أفقيًا — يمكن لأي خادم معالجة أي طلب.\n\nالعربية: يعني عديم الحالة: عدم تخزين \"المستخدم الحالي\" أبدًا في جلسة الخادم. يجب أن تتضمن كل طلب مصادقة (رمز JWT). هذا يجعل واجهات برمجة التطبيقات (API) قابلة للتوسيع أفقيًا — يمكن لأي خادم معالجة أي طلب.",
-        "whyItMatters": "Context: معرفة لماذا يهم\n\nإنجليزية: هذه القيود هي السبب في أن واجهات برمجة التطبيقات REST تعمل على نطاق الويب. Instagram وTwitter وStripe — جميعها تعمل بنظام REST. تفرض القيود اتخاذ قرارات تصميمية جيدة.\n\nالعربية: هذه القيود هي السبب في أن واجهات برمجة التطبيقات REST تعمل على نطاق الويب. Instagram وTwitter وStripe — جميعها تعمل بنظام REST. تفرض القيود اتخاذ قرارات تصميمية جيدة."
-      }
-    },
-    {
-      "card_id": "k2",
-      "card_type": "knowledge",
-      "title": "URL Design — Resources, Not Actions",
-      "content": "REST URLs represent resources (nouns), not actions (verbs). The HTTP method IS the action. This distinction is the most common REST mistake.",
-      "details": {
-        "explanation": "Wrong (action-based):\nPOST /getUser\nPOST /createOrder\nGET  /deleteProduct?id=5\n\nRight (resource-based):\nGET    /users/:id\nPOST   /orders\nDELETE /products/:id\n\nURL conventions:\n- Plural nouns: /users, /orders, /products\n- Lowercase with hyphens: /blog-posts not /blogPosts\n- Nested for relationships: /users/:id/orders\n- No trailing slash: /users not /users/",
-        "example": "Stripe's API:\nGET  /v1/customers/:id\nPOST /v1/customers\nPOST /v1/customers/:id/subscriptions\nDELETE /v1/subscriptions/:id\n\nEvery URL is a noun. Every action is an HTTP method. Clean, predictable, learnable.",
-        "whyItMatters": "Consistent URL design means developers can guess your API structure. A developer using Stripe knows that if GET /customers exists, POST /customers probably creates one. Intuitive APIs reduce integration time by hours."
+      "k2": {
+        "title_ar": "تصميم URL — موارد لا أفعال",
+        "content_ar": "عناوين REST URL تمثّل موارد (أسماء) وليس أفعالًا. HTTP method هو الفعل. هذا التمييز هو أكثر أخطاء REST شيوعًا.",
+        "details_ar": {
+          "explanation": "خطأ (مبني على الأفعال):\nPOST /getUser\nPOST /createOrder\nGET  /deleteProduct?id=5\n\nصحيح (مبني على الموارد):\nGET    /users/:id\nPOST   /orders\nDELETE /products/:id\n\nاصطلاحات URL:\n- أسماء بصيغة الجمع: /users, /orders, /products\n- أحرف صغيرة مع شرطات: /blog-posts وليس /blogPosts\n- تداخل للعلاقات: /users/:id/orders\n- بدون شرطة مائلة في النهاية: /users وليس /users/",
+          "example": "واجهة Stripe البرمجية:\nGET  /v1/customers/:id\nPOST /v1/customers\nPOST /v1/customers/:id/subscriptions\nDELETE /v1/subscriptions/:id\n\nكل عنوان URL هو اسم. كل إجراء هو HTTP method. نظيف، متوقَّع، وسهل التعلّم.",
+          "whyItMatters": "تصميم URL المتسق يعني أن المطورين يستطيعون تخمين بنية واجهتك البرمجية. المطور الذي يستخدم Stripe يعرف أنه إذا وُجد GET /customers، فغالبًا POST /customers ينشئ واحدًا. الواجهات البديهية تقلّل وقت التكامل بساعات."
+        }
       },
-      "points": 10,
-      "order": 2,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: تصميم URL — الموارد، وليس الإجراءات\n\nالعربية: تصميم URL — الموارد، وليس الإجراءات\n\n---\n\nفي تصميم URL، يجب أن تركز على تحديد الموارد وليس الإجراءات. يجب أن تكون عناوين URL واضحة ومباشرة، مما يسهل على العملاء فهم الموارد المتاحة وكيفية التفاعل معها. في سياق تطوير التطبيقات، تعد واجهات برمجة التطبيقات (API) من نوع REST ولغات البرمجة مثل Python أدوات قوية لتنفيذ هذه المبادئ. من خلال استخدام واجهات برمجة التطبيقات (API) التي تستند إلى الموارد، يمكنك ضمان أن تكون عناوين URL مفهومة وسهلة الاستخدام.",
-      "content_ar": "السياق: محتوى المعرفة\n\nإن عناوين URL في REST تمثل الموارد (الأسماء)، وليست الإجراءات (الأفعال). طريقة HTTP هي الإجراء الفعلي. هذا التمييز هو أكثر الأخطاء شيوعًا في REST.\n\n---\n\nIn this translation, I've preserved the technical terms such as \"REST\", \"URLs\", \"HTTP method\", and \"actions\" in their English forms, as these terms are universally recognized in the tech community. The translation maintains the formal tone and structure of the original English text.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nالإنجليزية: خاطئة (على أساس الحركة):\nPOST /getUser\nPOST /createOrder\nGET  /deleteProduct?id=5\n\nصحيحة (على أساس المورد):\nGET    /users/:id\nPOST   /orders\nDELETE /products/:id\n\nاصطلاحات URL:\n- الأسماء المتعددة: /users, /orders, /products\n- بالحروف الصغيرة مع استخدام الواصلات: /blog-posts وليس /blogPosts\n- متداخلة للعلاقات: /users/:id/orders\n- بدون شرطة خلفية: /users وليس /users/",
-        "example": "Context: مثال على المعرفة\n\nإنهاء API من Stripe:\nGET  /v1/customers/:id\nPOST /v1/customers\nPOST /v1/customers/:id/subscriptions\nDELETE /v1/subscriptions/:id\n\nكل عنوان URL هو اسم. كل إجراء هو طريقة HTTP. نظيف، يمكن التنبؤ به، سهل التعلم.",
-        "whyItMatters": "Context: معرفة لماذا يهم\n\nالإنجليزية: تصميم URL متسق يعني أن المطورين يمكنهم تخمين هيكل API الخاص بك. يعرف المطور الذي يستخدم Stripe أنه إذا كان GET /customers موجودًا، فإن POST /customers على الأرجح يقوم بإنشائه. تقلل الواجهات البرمجية البديهية وقت التكامل بساعات.\n\nالعربية: تصميم URL متسق يعني أن المطورين يمكنهم تخمين هيكل API الخاص بك. يعرف المطور الذي يستخدم Stripe أنه إذا كان GET /customers موجودًا، فإن POST /customers على الأرجح يقوم بإنشائه. تقلل الواجهات البرمجية البديهية وقت التكامل بساعات."
-      }
-    },
-    {
-      "card_id": "k3",
-      "card_type": "knowledge",
-      "title": "HTTP Status Codes — Speak the Protocol",
-      "content": "Status codes are your API's primary communication channel. Using them correctly means developers know exactly what happened without reading a wall of error text.",
-      "details": {
-        "explanation": "Key status codes every API must use correctly:\n\n2xx Success:\n200 OK — general success\n201 Created — resource created (POST)\n204 No Content — success, no body (DELETE)\n\n4xx Client Errors:\n400 Bad Request — invalid input\n401 Unauthorized — not authenticated\n403 Forbidden — authenticated but not allowed\n404 Not Found — resource doesn't exist\n409 Conflict — e.g., duplicate email\n422 Unprocessable — validation failed\n\n5xx Server Errors:\n500 Internal Server Error — something broke\n503 Service Unavailable — down for maintenance",
-        "example": "User tries to register with an email already taken:\n❌ Wrong: 200 OK with body {success: false, message: 'email exists'}\n✅ Right: 409 Conflict with body {error: 'email_taken', message: 'A user with this email already exists'}\n\nWith the wrong approach, every HTTP client has to parse the body to detect errors. With 409, any HTTP library handles it automatically.",
-        "whyItMatters": "Correct status codes let frontend developers write clean error handling. They can check response.status === 401 and redirect to login — without parsing JSON."
+      "k3": {
+        "title_ar": "أكواد حالة HTTP — تحدّث بلغة البروتوكول",
+        "content_ar": "أكواد الحالة هي قناة التواصل الرئيسية لواجهتك البرمجية. استخدامها بشكل صحيح يعني أن المطورين يعرفون بالضبط ما حدث دون قراءة نص خطأ طويل.",
+        "details_ar": {
+          "explanation": "أكواد الحالة الأساسية التي يجب أن تستخدمها كل API بشكل صحيح:\n\n2xx نجاح:\n200 OK — نجاح عام\n201 Created — تم إنشاء المورد (POST)\n204 No Content — نجاح بدون محتوى (DELETE)\n\n4xx أخطاء العميل:\n400 Bad Request — مدخلات غير صالحة\n401 Unauthorized — غير مصادَق\n403 Forbidden — مصادَق لكن غير مصرَّح\n404 Not Found — المورد غير موجود\n409 Conflict — مثلاً بريد إلكتروني مكرر\n422 Unprocessable — فشل التحقق\n\n5xx أخطاء الخادم:\n500 Internal Server Error — حدث خلل\n503 Service Unavailable — معطّل للصيانة",
+          "example": "مستخدم يحاول التسجيل ببريد إلكتروني مسجَّل مسبقًا:\n❌ خطأ: 200 OK مع {success: false, message: 'email exists'}\n✅ صحيح: 409 Conflict مع {error: 'email_taken', message: 'A user with this email already exists'}\n\nمع الأسلوب الخاطئ، كل HTTP client يحتاج لتحليل المحتوى لاكتشاف الأخطاء. مع 409، أي مكتبة HTTP تتعامل معه تلقائيًا.",
+          "whyItMatters": "أكواد الحالة الصحيحة تمكّن مطوري الواجهة الأمامية من كتابة معالجة أخطاء نظيفة. يمكنهم التحقق من response.status === 401 وإعادة التوجيه لصفحة الدخول — بدون تحليل JSON."
+        }
       },
-      "points": 10,
-      "order": 3,
-      "title_ar": "Context: عنوان المعرفة\n\nEnglish: HTTP Status Codes — Speak the Protocol\n\nArabic: رموز حالة HTTP — تحدث البروتوكول\n\n---\n\nIn this translation, technical terms such as \"HTTP Status Codes\" and \"Protocol\" are preserved to maintain their original meaning and context. The phrase \"Speak the Protocol\" is translated to \"تحدث البروتوكول\" to convey the idea of communicating or discussing the protocol in Arabic.",
-      "content_ar": "Context: محتوى المعرفة\n\nالرموز الحالة هي قناة الاتصال الأساسية لواجهة برمجة التطبيقات (API) الخاصة بك. استخدامها بشكل صحيح يعني أن المطورين يعرفون بالضبط ما حدث دون قراءة صفحة من نص الأخطاء.\n\n---\n\nIn this translation, technical terms such as \"Status codes,\" \"API,\" and \"developers\" are preserved in their original form to maintain their specific meanings. The context \"محتوى المعرفة\" (knowledge content) is also kept to ensure the professional tone is maintained.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nEnglish: Key status codes every API must use correctly:\n\nArabic: أكواد الحالة الرئيسية التي يجب على كل API استخدامها بشكل صحيح:\n\n2xx Success:\n200 OK — general success\n201 Created — resource created (POST)\n204 No Content — success, no body (DELETE)\n\n4xx Client Errors:\n400 Bad Request — invalid input\n401 Unauthorized — not authenticated\n403 Forbidden — authenticated but not allowed\n404 Not Found — resource doesn't exist\n409 Conflict — e.g., duplicate email\n422 Unprocessable — validation failed\n\n5xx Server Errors:\n500 Internal Server Error — something broke\n503 Service Unavailable — down for maintenance\n\n2xx النجاح:\n200 OK — نجاح عام\n201 Created — تم إنشاء المورد (POST)\n204 No Content — نجاح، بدون محتوى (DELETE)\n\n4xx أخطاء العميل:\n400 Bad Request — إدخال غير صالح\n401 Unauthorized — غير مصادق\n403 Forbidden — مصادق ولكن غير مصرح\n404 Not Found — المورد غير موجود\n409 Conflict — مثلاً، بريد إلكتروني مكرر\n422 Unprocessable — فشل التحقق\n\n5xx أخطاء الخادم:\n500 Internal Server Error — حدث خلل ما\n503 Service Unavailable — غير متاح للصيانة",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: يحاول المستخدم التسجيل باستخدام بريد إلكتروني مستخدم بالفعل:\n❌ خطأ: 200 OK مع الرسالة {success: false, message: 'البريد الإلكتروني موجود بالفعل'}\n✅ صحيح: 409 Conflict مع الرسالة {error: 'email_taken', message: 'يوجد مستخدم بهذا البريد الإلكتروني بالفعل'}\n\nمع النهج الخاطئ، يتعين على كل عميل HTTP تحليل الرسالة لاكتشاف الأخطاء. مع 409، تتعامل أي مكتبة HTTP معها تلقائيًا.\n\nالعربية: \nالسياق: مثال على المعرفة\n\nالإنجليزية: يحاول المستخدم التسجيل باستخدام بريد إلكتروني مستخدم بالفعل:\n❌ خطأ: 200 OK مع الرسالة {success: false, message: 'البريد الإلكتروني موجود بالفعل'}\n✅ صحيح: 409 Conflict مع الرسالة {error: 'email_taken', message: 'يوجد مستخدم بهذا البريد الإلكتروني بالفعل'}\n\nمع النهج الخاطئ، يتعين على كل عميل HTTP تحليل الرسالة لاكتشاف الأخطاء. مع 409، تتعامل أي مكتبة HTTP معها تلقائيًا.",
-        "whyItMatters": "السياق: معرفة لماذا يهم\n\nالإنجليزية: تتيح أكواد الحالة الصحيحة لمطوري الواجهة الأمامية كتابة معالجة نظيفة للأخطاء. يمكنهم التحقق من response.status === 401 وإعادة التوجيه إلى تسجيل الدخول — دون تحليل JSON.\n\nالعربية: تتيح أكواد الحالة الصحيحة لمطوري الواجهة الأمامية كتابة معالجة نظيفة للأخطاء. يمكنهم التحقق من response.status === 401 وإعادة التوجيه إلى تسجيل الدخول — دون تحليل JSON."
-      }
-    },
-    {
-      "card_id": "a1",
-      "card_type": "action",
-      "title": "Design a Blog API",
-      "content": "Design the full REST API for a blog platform with: posts, comments, users, and tags. Define every endpoint with method, URL, request body, and response status codes.",
-      "details": {
-        "timeLimit": "25 minutes",
-        "expectedOutput": "A table with columns: Method | URL | Description | Request Body | Success Status | Error Statuses\nMinimum 12 endpoints covering all 4 resources.\nAt least one nested resource (e.g., /posts/:id/comments).",
-        "instructorTip": "Start with the resources: User, Post, Comment, Tag.\nFor each resource think: Create (POST), Read one (GET /:id), Read all (GET /), Update (PUT/PATCH /:id), Delete (DELETE /:id).\nNot all resources need all 5 operations — be intentional."
+      "a1": {
+        "title_ar": "صمّم واجهة برمجية لمدوّنة",
+        "content_ar": "صمّم واجهة REST API كاملة لمنصة مدوّنة تحتوي على: مقالات، تعليقات، مستخدمين، ووسوم. حدّد كل نقطة نهاية مع الطريقة، العنوان، محتوى الطلب، وأكواد حالة الاستجابة.",
+        "details_ar": {
+          "timeLimit": "25 دقيقة",
+          "expectedOutput": "جدول بأعمدة: Method | URL | الوصف | محتوى الطلب | كود النجاح | أكواد الخطأ\nحد أدنى 12 نقطة نهاية تغطي الموارد الأربعة.\nمورد متداخل واحد على الأقل (مثل /posts/:id/comments).",
+          "instructorTip": "ابدأ بالموارد: User, Post, Comment, Tag.\nلكل مورد فكّر في: إنشاء (POST)، قراءة واحد (GET /:id)، قراءة الكل (GET /)، تحديث (PUT/PATCH /:id)، حذف (DELETE /:id).\nليس كل مورد يحتاج العمليات الخمس جميعها — كن واعيًا باختياراتك."
+        }
       },
-      "points": 20,
-      "order": 4,
-      "title_ar": "العنوان: تصميم واجهة برمجة تطبيقات (API) لمدونة\n\nالنص: تصميم واجهة برمجة تطبيقات (API) لمدونة باستخدام تقنيات REST ولغة Python.",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم بتصميم واجهة برمجة التطبيقات (API) الكاملة لنظام أساسي للمدونات مع: المنشورات، التعليقات، المستخدمين، والعلامات. قم بتعريف كل نقطة نهاية مع الطريقة، وعنوان URL، وجسم الطلب، وأكواد حالة الاستجابة.\n\nالعربية: قم بتصميم واجهة برمجة التطبيقات (API) الكاملة لنظام أساسي للمدونات مع: المنشورات، التعليقات، المستخدمين، والعلامات. قم بتعريف كل نقطة نهاية مع الطريقة، وعنوان URL، وجسم الطلب، وأكواد حالة الاستجابة.",
-      "details_ar": {
-        "timeLimit": "السياق: وقت الحد الأقصى للعمل\n\nالإنجليزية: 25 دقيقة\n\nالعربية: 25 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: جدول يحتوي على الأعمدة: الأسلوب | عنوان URL | الوصف | جسم الطلب | حالة النجاح | حالات الخطأ\nيجب أن يغطي الحد الأدنى 12 نقطة نهاية جميع الموارد الأربعة.\nعلى الأقل مصدر متداخل واحد (على سبيل المثال، /posts/:id/comments).\n\nالعربية: جدول يحتوي على الأعمدة: الأسلوب | عنوان URL | الوصف | جسم الطلب | حالة النجاح | حالات الخطأ\nيجب أن يغطي الحد الأدنى 12 نقطة نهاية جميع الموارد الأربعة.\nعلى الأقل مصدر متداخل واحد (على سبيل المثال، /posts/:id/comments).",
-        "instructorTip": "السياق: action instructorTip\n\nالإنجليزية: ابدأ بالموارد: المستخدم، المنشور، التعليق، العلامة.\nلكل مورد، فكر في: إنشاء (POST)، قراءة واحد (GET /:id)، قراءة الكل (GET /)، تحديث (PUT/PATCH /:id)، حذف (DELETE /:id).\nليس كل الموارد تحتاج إلى جميع العمليات الخمسة — كن متعمدًا.\n\nالعربية:\nالسياق: action instructorTip\n\nابدأ بالموارد: المستخدم، المنشور، التعليق، العلامة.\nلكل مورد، فكر في: إنشاء (POST)، قراءة واحد (GET /:id)، قراءة الكل (GET /)، تحديث (PUT/PATCH /:id)، حذف (DELETE /:id).\nليس كل الموارد تحتاج إلى جميع العمليات الخمسة — كن متعمدًا."
-      }
-    },
-    {
-      "card_id": "q1",
-      "card_type": "quiz",
-      "title": "Status Code Quiz",
-      "content": "A user sends a DELETE request to /posts/999 but post 999 doesn't exist. What status code should the API return?",
-      "details": {
-        "options": [
-          "200 OK",
-          "204 No Content",
-          "404 Not Found",
-          "400 Bad Request"
-        ],
-        "correctAnswer": 2,
-        "explanation": "404 Not Found — the resource doesn't exist. 204 would mean deletion succeeded with no content to return. 200 would imply success. 400 would mean the request itself was malformed. When a resource can't be found, always return 404."
+      "q1": {
+        "title_ar": "اختبار أكواد الحالة",
+        "content_ar": "مستخدم يرسل طلب DELETE إلى /posts/999 لكن المقال 999 غير موجود. ما كود الحالة الذي يجب أن تعيده الواجهة البرمجية؟",
+        "details_ar": {
+          "options": ["200 OK", "204 No Content", "404 Not Found", "400 Bad Request"],
+          "correctAnswer": 2,
+          "explanation": "404 Not Found — المورد غير موجود. 204 تعني أن الحذف نجح بدون محتوى للإرجاع. 200 تعني نجاحًا عامًا. 400 تعني أن الطلب نفسه كان مشوّهًا. عندما لا يُعثَر على مورد، دائمًا أعِد 404."
+        }
       },
-      "points": 15,
-      "order": 5,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: Status Code Quiz\n\nArabic: اختبار أكواد الحالة",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: يرسل المستخدم طلب DELETE إلى /posts/999 ولكن المنشور رقم 999 غير موجود. ما هو كود الحالة الذي يجب أن تعيدها واجهة برمجة التطبيقات (API)?\n\nالعربية: يرسل المستخدم طلب DELETE إلى /posts/999 ولكن المنشور رقم 999 غير موجود. ما هو كود الحالة الذي يجب أن تعيدها واجهة برمجة التطبيقات (API)؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: 200 OK\n\nArabic: 200 حسنًا",
-          "Context: خيار الاختبار\n\nEnglish: 204 No Content\n\nArabic: 204 لا محتوى",
-          "Context: خيار الاختبار\n\nEnglish: 404 Not Found\n\nArabic: 404 غير موجود",
-          "Context: خيار الاختبار\n\nEnglish: 400 Bad Request  \nArabic: 400 طلب غير صالح"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: 404 Not Found — المورد غير موجود. 204 يعني أن الحذف نجح بدون محتوى لإعادته. 200 يعني النجاح. 400 يعني أن الطلب نفسه كان مشوهًا. عندما لا يمكن العثور على المورد، دائمًا ما يتم إرجاع 404.\n\nالعربية: 404 Not Found — المورد غير موجود. 204 يعني أن الحذف نجح بدون محتوى لإعادته. 200 يعني النجاح. 400 يعني أن الطلب نفسه كان مشوهًا. عندما لا يمكن العثور على المورد، دائمًا ما يتم إرجاع 404."
-      }
-    },
-    {
-      "card_id": "k4",
-      "card_type": "knowledge",
-      "title": "API Versioning — Never Break Your Clients",
-      "content": "APIs are contracts. Once published, clients depend on them. Versioning lets you evolve your API without breaking existing integrations.",
-      "details": {
-        "explanation": "Versioning strategies:\n\nURL versioning (most common, most explicit):\nGET /v1/users\nGET /v2/users\n\nHeader versioning:\nGET /users\nAccept: application/vnd.myapi.v2+json\n\nQuery param versioning:\nGET /users?version=2\n\nBest practice: URL versioning.\nWhy: visible, cacheable, bookmarkable, works with all HTTP clients.\n\nWhen to bump version: any breaking change\n- Removing a field\n- Changing a field's type\n- Changing URL structure\n- Changing behavior\n\nNon-breaking (no version bump needed):\n- Adding new fields\n- Adding new endpoints",
-        "example": "Stripe has run v1 of their API since 2011 — 13+ years. They add new fields freely but never remove old ones from v1. When they need breaking changes, they version at the account level, letting each integration stay on its version indefinitely.",
-        "whyItMatters": "An API without versioning strategy eventually forces all clients to update simultaneously — an impossible coordination problem at scale."
+      "k4": {
+        "title_ar": "إدارة الإصدارات — لا تكسر عملاءك أبدًا",
+        "content_ar": "الواجهات البرمجية عقود. بمجرد نشرها، يعتمد عليها العملاء. إدارة الإصدارات تتيح لك تطوير واجهتك دون كسر التكاملات القائمة.",
+        "details_ar": {
+          "explanation": "استراتيجيات إدارة الإصدارات:\n\nURL versioning (الأكثر شيوعًا والأوضح):\nGET /v1/users\nGET /v2/users\n\nHeader versioning:\nGET /users\nAccept: application/vnd.myapi.v2+json\n\nQuery param versioning:\nGET /users?version=2\n\nأفضل ممارسة: URL versioning.\nالسبب: مرئي، قابل للتخزين المؤقت، قابل للحفظ كإشارة مرجعية، يعمل مع جميع عملاء HTTP.\n\nمتى ترفع الإصدار: أي تغيير كاسر\n- حذف حقل\n- تغيير نوع حقل\n- تغيير بنية URL\n- تغيير السلوك\n\nتغييرات غير كاسرة (لا تحتاج رفع إصدار):\n- إضافة حقول جديدة\n- إضافة نقاط نهاية جديدة",
+          "example": "Stripe تشغّل الإصدار v1 من واجهتها منذ 2011 — أكثر من 13 عامًا. يضيفون حقولًا جديدة بحرية لكن لا يحذفون القديمة من v1. عندما يحتاجون تغييرات كاسرة، يديرون الإصدارات على مستوى الحساب، مما يتيح لكل تكامل البقاء على إصداره لأجل غير مسمى.",
+          "whyItMatters": "واجهة برمجية بدون استراتيجية إصدارات تجبر في النهاية جميع العملاء على التحديث في وقت واحد — مشكلة تنسيق مستحيلة على نطاق واسع."
+        }
       },
-      "points": 10,
-      "order": 6,
-      "title_ar": "السياق: عنوان المعرفة\n\nالإنجليزية: إصدارات الـ API — لا تكسر عملاءك أبدًا\n\nالعربية: إصدارات الـ API — لا تكسر عملاءك أبدًا\n\nالإصدارات المختلفة للـ API (واجهة برمجة التطبيقات) ضرورية لضمان استمرارية عمل العملاء دون انقطاع. باستخدام تقنيات مثل REST وPython، يمكن للفرق التطويرية الحفاظ على استقرار النظام وتقديم تحديثات تدريجية. من خلال اتباع أفضل الممارسات في إصدارات الـ API، يمكن تجنب المشكلات المحتملة وضمان تجربة مستخدم سلسة.",
-      "content_ar": "Context: محتوى المعرفة\n\nالإنجليزية: الـ APIs هي عقود. بمجرد نشرها، يعتمد عليها العملاء. يتيح لك الإصدار تطوير واجهة برمجة التطبيقات (API) دون كسر التكاملات الحالية.\n\nالعربية: الـ APIs هي عقود. بمجرد نشرها، يعتمد عليها العملاء. يتيح لك الإصدار تطوير واجهة برمجة التطبيقات (API) دون كسر التكاملات الحالية.",
-      "details_ar": {
-        "explanation": "Context: شرح المعرفة\n\nEnglish: Versioning strategies:\n\nاستراتيجيات الإصدار:\n\nإصدار الإصدار عن طريق URL (الأكثر شيوعًا، الأكثر وضوحًا):\nGET /v1/users\nGET /v2/users\n\nإصدار الإصدار عن طريق الـ Header:\nGET /users\nAccept: application/vnd.myapi.v2+json\n\nإصدار الإصدار عن طريق معلم الاستعلام:\nGET /users?version=2\n\nأفضل الممارسات: إصدار الإصدار عن طريق URL.\nالسبب: مرئي، قابل للتخزين المؤقت، قابل للإشارة المرجعية، يعمل مع جميع عملاء HTTP.\n\nمتى يتم زيادة الإصدار: أي تغيير جذري\n- إزالة حقل\n- تغيير نوع الحقل\n- تغيير هيكل URL\n- تغيير السلوك\n\nغير جذري (لا حاجة لزيادة الإصدار):\n- إضافة حقول جديدة\n- إضافة نقاط نهاية جديدة",
-        "example": "Context: مثال على المعرفة\n\nالإنجليزية: تعمل Stripe على تشغيل الإصدار v1 من واجهة برمجة التطبيقات (API) الخاصة بها منذ عام 2011 — أي أكثر من 13 عامًا. يضيفون حقولًا جديدة بحرية ولكنهم لا يزيلون الحقول القديمة من الإصدار v1 أبدًا. عندما يحتاجون إلى تغييرات جوهرية، يقومون بإصدار النسخة على مستوى الحساب، مما يسمح لكل تكامل بالبقاء على نسخته إلى أجل غير مسمى.\n\nالعربية: تعمل Stripe على تشغيل الإصدار v1 من واجهة برمجة التطبيقات (API) الخاصة بها منذ عام 2011 — أي أكثر من 13 عامًا. يضيفون حقولًا جديدة بحرية ولكنهم لا يزيلون الحقول القديمة من الإصدار v1 أبدًا. عندما يحتاجون إلى تغييرات جوهرية، يقومون بإصدار النسخة على مستوى الحساب، مما يسمح لكل تكامل بالبقاء على نسخته إلى أجل غير مسمى.",
-        "whyItMatters": "Context: knowledge whyItMatters\n\nEnglish: An API without versioning strategy eventually forces all clients to update simultaneously — an impossible coordination problem at scale.\n\nArabic: تؤدي واجهة برمجة التطبيقات (API) التي تفتقر إلى استراتيجية الإصدار في نهاية المطاف إلى إجبار جميع العملاء على التحديث في وقت واحد — وهو مشكلة تنسيق مستحيلة على نطاق واسع.\n\n---\n\nHere is the translation with the technical terms preserved and the formatting maintained:\n\nContext: knowledge whyItMatters\n\nEnglish: An API without versioning strategy eventually forces all clients to update simultaneously — an impossible coordination problem at scale.\n\nArabic: تؤدي واجهة برمجة التطبيقات (API) التي تفتقر إلى استراتيجية الإصدار في نهاية المطاف إلى إجبار جميع العملاء على التحديث في وقت واحد — وهو مشكلة تنسيق مستحيلة على نطاق واسع."
-      }
-    },
-    {
-      "card_id": "q2",
-      "card_type": "quiz",
-      "title": "REST URL Design Quiz",
-      "content": "Which URL correctly follows REST conventions for fetching all orders belonging to user 42?",
-      "details": {
-        "options": [
-          "/getOrdersForUser?userId=42",
-          "/user/42/orders",
-          "/users/42/orders",
-          "/orders/user/42"
-        ],
-        "correctAnswer": 2,
-        "explanation": "/users/42/orders is correct: plural resource name (/users), ID parameter (/42), nested relationship (/orders). Option B uses singular 'user'. Option A uses a verb. Option D inverts the hierarchy (orders don't own users)."
+      "q2": {
+        "title_ar": "اختبار تصميم REST URL",
+        "content_ar": "أي عنوان URL يتبع اصطلاحات REST بشكل صحيح لجلب جميع طلبات المستخدم رقم 42؟",
+        "details_ar": {
+          "options": [
+            "/getOrdersForUser?userId=42",
+            "/user/42/orders",
+            "/users/42/orders",
+            "/orders/user/42"
+          ],
+          "correctAnswer": 2,
+          "explanation": "/users/42/orders هو الصحيح: اسم مورد بصيغة الجمع (/users)، معامل المعرّف (/42)، علاقة متداخلة (/orders). الخيار B يستخدم المفرد 'user'. الخيار A يستخدم فعلًا. الخيار D يعكس التسلسل الهرمي (الطلبات لا تملك المستخدمين)."
+        }
       },
-      "points": 15,
-      "order": 7,
-      "title_ar": "Context: عنوان الاختبار\n\nEnglish: REST URL Design Quiz\n\nArabic: اختبار تصميم URL REST",
-      "content_ar": "السياق: محتوى الاختبار\n\nالإنجليزية: أي عنوان URL يتبع بشكل صحيح اتفاقيات REST للحصول على جميع الطلبات التي تخص المستخدم رقم 42؟\n\nالعربية: أي عنوان URL يتبع بشكل صحيح اتفاقيات REST للحصول على جميع الطلبات التي تخص المستخدم رقم 42؟",
-      "details_ar": {
-        "options": [
-          "Context: خيار الاختبار\n\nEnglish: /getOrdersForUser?userId=42\n\nArabic: /getOrdersForUser?userId=42",
-          "السياق: خيار الاختبار\n\nالإنجليزية: /user/42/orders\n\nالعربية: /user/42/orders\n\nفي هذا السياق، يتم الاحتفاظ بالمصطلحات التقنية مثل \"API\" و \"REST\" و \"Python\" كما هي، مع الحفاظ على التنسيق الأصلي.",
-          "Context: خيار الاختبار\n\nEnglish: /users/42/orders\n\nArabic: /users/42/orders",
-          "Context: خيار الاختبار\n\nEnglish: /orders/user/42\n\nArabic: /orders/user/42"
-        ],
-        "explanation": "السياق: شرح الاختبار\n\nالإنجليزية: /users/42/orders صحيح: اسم المورد المتعدد (/users)، معامل المعرف (/42)، العلاقة المتداخلة (/orders). الخيار ب يستخدم \"user\" المفرد. الخيار أ يستخدم فعلًا. الخيار د يعكس التسلسل الهرمي (الطلبات لا تمتلك المستخدمين).\n\nالعربية: /users/42/orders صحيح: اسم المورد المتعدد (/users)، معامل المعرف (/42)، العلاقة المتداخلة (/orders). الخيار ب يستخدم \"user\" المفرد. الخيار أ يستخدم فعلًا. الخيار د يعكس التسلسل الهرمي (الطلبات لا تمتلك المستخدمين)."
-      }
-    },
-    {
-      "card_id": "d1",
-      "card_type": "discussion",
-      "title": "The Worst API You've Used",
-      "content": "Every developer has worked with a terrible API — inconsistent URLs, wrong status codes, no documentation, or confusing naming. Describe your worst API experience. What specific design decision made it painful?",
-      "details": {
-        "discussionGoal": "Frustration with bad APIs is the best motivation to design good ones. Analyzing what went wrong builds the instinct to avoid the same mistakes.",
-        "followUp": "Now describe the best-designed API you've used. What made it pleasant? What specific convention or decision would you steal for your own APIs?"
+      "d1": {
+        "title_ar": "أسوأ واجهة برمجية استخدمتها",
+        "content_ar": "كل مطور عمل مع واجهة برمجية سيئة — عناوين URL غير متسقة، أكواد حالة خاطئة، بدون توثيق، أو تسمية محيّرة. صِف أسوأ تجربة لك مع واجهة برمجية. ما قرار التصميم المحدد الذي جعلها مؤلمة؟",
+        "details_ar": {
+          "discussionGoal": "الإحباط من الواجهات البرمجية السيئة هو أفضل حافز لتصميم واجهات جيدة. تحليل ما أخطأ يبني الحدس لتجنب نفس الأخطاء.",
+          "followUp": "الآن صِف أفضل واجهة برمجية مصمَّمة استخدمتها. ما الذي جعلها ممتعة؟ ما الاصطلاح أو القرار المحدد الذي ستأخذه لواجهاتك البرمجية الخاصة؟"
+        }
       },
-      "points": 15,
-      "order": 8,
-      "title_ar": "Context: عنوان المناقشة\n\nالإنجليزية: The Worst API You've Used\n\nالعربية: أسوأ API استخدمتها\n\n---\n\nContext: discussion content\n\nالإنجليزية: When it comes to APIs, some have proven to be less than ideal. In this discussion, we want to hear from you about the worst API you've used. What were the main issues? Were there problems with the documentation, performance, or reliability? Did the API fail to meet your expectations in terms of functionality or usability? Share your experiences and let's learn from each other.\n\nالعربية: عندما يتعلق الأمر بـ APIs، أثبت البعض أنهم أقل من المثالي. في هذه المناقشة، نريد أن نسمع منك عن أسوأ API استخدمتها. ما هي المشاكل الرئيسية؟ هل كانت هناك مشاكل في الوثائق، الأداء، أو الموثوقية؟ هل فشلت API في تلبية توقعاتك من حيث الوظيفة أو سهولة الاستخدام؟ شارك تجاربك ودعنا نتعلم من بعضنا البعض.\n\n---\n\nContext: technical terms\n\nالإنجليزية: API, REST, Python\n\nالعربية: API، REST، Python\n\n---\n\nContext: user comment\n\nالإنجليزية: I had a terrible experience with the XYZ API. The documentation was unclear, and the API was very slow. It also had frequent outages.\n\nالعربية: لقد مررت بتجربة سيئة مع API XYZ. كانت الوثائق غير واضحة، وكانت API بطيئة جدًا. كما أنها كانت تعاني من انقطاعات متكررة.",
-      "content_ar": "السياق: محتوى المناقشة\n\nإنجليزي: Every developer has worked with a terrible API — inconsistent URLs, wrong status codes, no documentation, or confusing naming. Describe your worst API experience. What specific design decision made it painful?\n\nعربي: لقد عمل كل مطور مع واجهة برمجة تطبيقات (API) رهيبة — عناوين URL غير متسقة، أكواد حالة خاطئة، عدم وجود وثائق، أو تسميات مربكة. قم بوصف أسوأ تجربة واجهتها مع واجهة برمجة تطبيقات (API). ما هو القرار التصميمي المحدد الذي جعلها مؤلمة؟",
-      "details_ar": {
-        "discussionGoal": "السياق: مناقشة الهدف من المناقشة\n\nالإنجليزية: الإحباط من واجهات برمجة التطبيقات (API) السيئة هو أفضل دافع لتصميم واجهات برمجة تطبيقات جيدة. تحليل ما حدث يبني الغريزة لتجنب نفس الأخطاء.\n\nالعربية: الإحباط من واجهات برمجة التطبيقات (API) السيئة هو أفضل دافع لتصميم واجهات برمجة تطبيقات جيدة. تحليل ما حدث يبني الغريزة لتجنب نفس الأخطاء.",
-        "followUp": "السياق: متابعة المناقشة\n\nالإنجليزية: الآن قم بوصف أفضل API التي استخدمتها. ما الذي جعلها ممتعة؟ ما هي الاتفاقية أو القرار المحدد الذي ستستلهم منه لتصميم واجهات برمجة التطبيقات (APIs) الخاصة بك؟\n\nالعربية: الآن قم بوصف أفضل API التي استخدمتها. ما الذي جعلها ممتعة؟ ما هي الاتفاقية أو القرار المحدد الذي ستستلهم منه لتصميم واجهات برمجة التطبيقات (APIs) الخاصة بك؟"
-      }
-    },
-    {
-      "card_id": "a2",
-      "card_type": "action",
-      "title": "Design an Error Response Standard",
-      "content": "Design a consistent error response format for an API. It must handle: validation errors (multiple fields), auth errors, not found errors, and server errors. Write the JSON structure for each.",
-      "details": {
-        "timeLimit": "20 minutes",
-        "expectedOutput": "4 example JSON error responses (one per error type).\nA consistent structure across all 4 (same fields, different values).\nA brief explanation of each field and why it's included.",
-        "instructorTip": "Good error response fields:\n- error: machine-readable code (e.g., 'validation_failed')\n- message: human-readable description\n- details: array of field-level errors for validation\n- statusCode: the HTTP status (redundant but helpful)\n- timestamp: when it happened\n- path: the request URL\n\nLook at how Stripe, GitHub, or Twilio format their errors for inspiration."
+      "a2": {
+        "title_ar": "صمّم معيارًا لاستجابات الأخطاء",
+        "content_ar": "صمّم تنسيقًا متسقًا لاستجابات الأخطاء في واجهة برمجية. يجب أن يتعامل مع: أخطاء التحقق (حقول متعددة)، أخطاء المصادقة، أخطاء عدم العثور، وأخطاء الخادم. اكتب بنية JSON لكل نوع.",
+        "details_ar": {
+          "timeLimit": "20 دقيقة",
+          "expectedOutput": "4 أمثلة لاستجابات خطأ بصيغة JSON (واحدة لكل نوع).\nبنية متسقة عبر الأربعة (نفس الحقول، قيم مختلفة).\nشرح موجز لكل حقل ولماذا هو مُضمَّن.",
+          "instructorTip": "حقول استجابة الخطأ الجيدة:\n- error: كود قابل للقراءة الآلية (مثل 'validation_failed')\n- message: وصف مقروء للبشر\n- details: مصفوفة أخطاء على مستوى الحقل للتحقق\n- statusCode: كود HTTP (مكرر لكن مفيد)\n- timestamp: متى حدث\n- path: عنوان URL للطلب\n\nاطّلع على كيفية تنسيق Stripe وGitHub وTwilio لأخطائهم كمصدر إلهام."
+        }
       },
-      "points": 25,
-      "order": 9,
-      "title_ar": "السياق: عنوان الإجراء\n\nالإنجليزية: Design an Error Response Standard\n\nالعربية: تصميم معيار استجابة الخطأ\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement REST API in Python\n\nالعربية: تنفيذ REST API في Python\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a data validation framework\n\nالعربية: تطوير إطار عمل للتحقق من صحة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Integrate third-party libraries\n\nالعربية: دمج مكتبات الجهات الخارجية\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database queries\n\nالعربية: تحسين استعلامات قاعدة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a logging mechanism\n\nالعربية: إنشاء آلية للتسجيل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Secure API endpoints\n\nالعربية: تأمين نقاط نهاية API\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a user authentication system\n\nالعربية: تطوير نظام مصادقة المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct performance testing\n\nالعربية: إجراء اختبار الأداء\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Deploy application using Docker\n\nالعربية: نشر التطبيق باستخدام Docker\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Monitor system logs\n\nالعربية: مراقبة سجلات النظام\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Write unit tests\n\nالعربية: كتابة اختبارات الوحدة\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Refactor code for better maintainability\n\nالعربية: إعادة هيكلة الكود لتحسين قابلية الصيانة\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Set up continuous integration pipeline\n\nالعربية: إعداد خط أنابيب التكامل المستمر\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Generate API documentation\n\nالعربية: إنشاء وثائق API\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Perform code review\n\nالعربية: إجراء مراجعة للكود\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize resource usage\n\nالعربية: تحسين استخدام الموارد\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement caching strategy\n\nالعربية: تنفيذ استراتيجية التخزين المؤقت\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a notification system\n\nالعربية: تطوير نظام إشعارات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Ensure data privacy and security\n\nالعربية: ضمان خصوصية البيانات وأمنها\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a deployment strategy\n\nالعربية: إنشاء استراتيجية نشر\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Integrate version control system\n\nالعربية: دمج نظام التحكم في الإصدار\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize load balancing\n\nالعربية: تحسين توزيع الحمل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a reporting module\n\nالعربية: تطوير وحدة إعداد التقارير\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement security patches\n\nالعربية: تنفيذ تصحيحات الأمان\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct user acceptance testing\n\nالعربية: إجراء اختبار قبول المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize network performance\n\nالعربية: تحسين أداء الشبكة\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a logging and monitoring system\n\nالعربية: تطوير نظام للتسجيل والمراقبة\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a backup and recovery plan\n\nالعربية: إنشاء خطة النسخ الاحتياطي والاسترداد\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement CI/CD pipeline\n\nالعربية: تنفيذ خط أنابيب CI/CD\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database indexing\n\nالعربية: تحسين فهرسة قاعدة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a user interface\n\nالعربية: تطوير واجهة المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement data encryption\n\nالعربية: تنفيذ تشفير البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct security audits\n\nالعربية: إجراء عمليات تدقيق الأمان\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a disaster recovery plan\n\nالعربية: تطوير خطة التعافي من الكوارث\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize server performance\n\nالعربية: تحسين أداء الخادم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API rate limiting\n\nالعربية: تنفيذ تحديد معدل API\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a logging mechanism\n\nالعربية: تطوير آلية للتسجيل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a user feedback system\n\nالعربية: إنشاء نظام تغذية راجعة للمستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement multi-factor authentication\n\nالعربية: تنفيذ المصادقة متعددة العوامل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize application startup time\n\nالعربية: تحسين وقت بدء تشغيل التطبيق\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a notification system\n\nالعربية: تطوير نظام إشعارات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement data validation\n\nالعربية: تنفيذ التحقق من صحة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct load testing\n\nالعربية: إجراء اختبار الحمل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a user onboarding process\n\nالعربية: تطوير عملية توجيه المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API versioning\n\nالعربية: تنفيذ إصدارات API\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database queries\n\nالعربية: تحسين استعلامات قاعدة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a deployment strategy\n\nالعربية: إنشاء استراتيجية نشر\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a reporting module\n\nالعربية: تطوير وحدة إعداد التقارير\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement security patches\n\nالعربية: تنفيذ تصحيحات الأمان\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct user acceptance testing\n\nالعربية: إجراء اختبار قبول المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize network performance\n\nالعربية: تحسين أداء الشبكة\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a logging and monitoring system\n\nالعربية: تطوير نظام للتسجيل والمراقبة\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a backup and recovery plan\n\nالعربية: إنشاء خطة النسخ الاحتياطي والاسترداد\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement CI/CD pipeline\n\nالعربية: تنفيذ خط أنابيب CI/CD\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize database indexing\n\nالعربية: تحسين فهرسة قاعدة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a user interface\n\nالعربية: تطوير واجهة المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement data encryption\n\nالعربية: تنفيذ تشفير البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct security audits\n\nالعربية: إجراء عمليات تدقيق الأمان\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a disaster recovery plan\n\nالعربية: تطوير خطة التعافي من الكوارث\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize server performance\n\nالعربية: تحسين أداء الخادم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API rate limiting\n\nالعربية: تنفيذ تحديد معدل API\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a logging mechanism\n\nالعربية: تطوير آلية للتسجيل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Create a user feedback system\n\nالعربية: إنشاء نظام تغذية راجعة للمستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement multi-factor authentication\n\nالعربية: تنفيذ المصادقة متعددة العوامل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Optimize application startup time\n\nالعربية: تحسين وقت بدء تشغيل التطبيق\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a notification system\n\nالعربية: تطوير نظام إشعارات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement data validation\n\nالعربية: تنفيذ التحقق من صحة البيانات\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Conduct load testing\n\nالعربية: إجراء اختبار الحمل\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Develop a user onboarding process\n\nالعربية: تطوير عملية توجيه المستخدم\n\n---\n\nالسياق: عنوان الإجراء\n\nالإنجليزية: Implement API versioning\n\nالعربية: تنفيذ إصدارات API",
-      "content_ar": "السياق: محتوى الإجراء\n\nالإنجليزية: قم بتصميم تنسيق استجابة خطأ متسق لواجهة برمجة التطبيقات (API). يجب أن يتعامل مع: أخطاء التحقق (عدة حقول)، وأخطاء المصادقة، وأخطاء عدم العثور، وأخطاء الخادم. اكتب هيكل JSON لكل منها.\n\nالعربية: قم بتصميم تنسيق استجابة خطأ متسق لواجهة برمجة التطبيقات (API). يجب أن يتعامل مع: أخطاء التحقق (عدة حقول)، وأخطاء المصادقة، وأخطاء عدم العثور، وأخطاء الخادم. اكتب هيكل JSON لكل منها.\n\nهيكل JSON لأخطاء التحقق:\n```json\n{\n  \"status\": \"error\",\n  \"code\": \"validation_error\",\n  \"message\": \"تحقق من الحقول التالية:\",\n  \"errors\": [\n    {\n      \"field\": \"field_name_1\",\n      \"error\": \"error_message_1\"\n    },\n    {\n      \"field\": \"field_name_2\",\n      \"error\": \"error_message_2\"\n    }\n  ]\n}\n```\n\nهيكل JSON لأخطاء المصادقة:\n```json\n{\n  \"status\": \"error\",\n  \"code\": \"auth_error\",\n  \"message\": \"خطأ في المصادقة. تحقق من بيانات اعتمادك.\"\n}\n```\n\nهيكل JSON لأخطاء عدم العثور:\n```json\n{\n  \"status\": \"error\",\n  \"code\": \"not_found_error\",\n  \"message\": \"المورد المطلوب غير موجود.\"\n}\n```\n\nهيكل JSON لأخطاء الخادم:\n```json\n{\n  \"status\": \"error\",\n  \"code\": \"server_error\",\n  \"message\": \"حدث خطأ داخلي في الخادم. يرجى المحاولة مرة أخرى لاحقًا.\"\n}\n```",
-      "details_ar": {
-        "timeLimit": "السياق: وقت العمل المحدد\n\nالإنجليزية: 20 دقيقة\n\nالعربية: 20 دقيقة",
-        "expectedOutput": "السياق: action expectedOutput\n\nالإنجليزية: 4 أمثلة لاستجابات JSON خاطئة (واحدة لكل نوع خطأ).\nهيكل متسق عبر جميع الـ 4 (نفس الحقول، قيم مختلفة).\nشرح موجز لكل حقل وسبب تضمينه.\n\nالعربية: 4 أمثلة لاستجابات JSON خاطئة (واحدة لكل نوع خطأ).\nهيكل متسق عبر جميع الـ 4 (نفس الحقول، قيم مختلفة).\nشرح موجز لكل حقل وسبب تضمينه.\n\n1. **errorType**: نوع الخطأ الذي حدث.\n2. **errorMessage**: وصف مختصر للخطأ.\n3. **errorCode**: رمز الخطأ الفريد.\n4. **timestamp**: الوقت الذي حدث فيه الخطأ.\n5. **requestID**: معرف الطلب الذي أدى إلى الخطأ.\n6. **API**: واجهة برمجة التطبيقات التي حدث فيها الخطأ.\n7. **REST**: نوع واجهة برمجة التطبيقات (RESTful).\n8. **Python**: اللغة التي تم استخدام API بها.\n\n### شرح لكل حقل:\n\n1. **errorType**:\n   - **الغرض**: تحديد نوع الخطأ الذي حدث.\n   - **الأهمية**: يساعد في فهم طبيعة الخطأ بسرعة.\n\n2. **errorMessage**:\n   - **الغرض**: تقديم وصف مختصر للخطأ.\n   - **الأهمية**: يوفر تفاصيل إضافية حول الخطأ لتسهيل عملية الإصلاح.\n\n3. **errorCode**:\n   - **الغرض**: توفير رمز فريد للخطأ.\n   - **الأهمية**: يسهل عملية البحث والتتبع للخطأ.\n\n4. **timestamp**:\n   - **الغرض**: تسجيل الوقت الذي حدث فيه الخطأ.\n   - **الأهمية**: يساعد في تحليل الأخطاء عبر الزمن وتحديد الأنماط.\n\n5. **requestID**:\n   - **الغرض**: تحديد معرف الطلب الذي أدى إلى الخطأ.\n   - **الأهمية**: يساعد في تتبع الطلبات وإرجاع الأخطاء إلى الطلب الصحيح.\n\n6. **API**:\n   - **الغرض**: الإشارة إلى واجهة برمجة التطبيقات التي حدث فيها الخطأ.\n   - **الأهمية**: يساعد في تحديد مكان الخطأ وفهم السياق.\n\n7. **REST**:\n   - **الغرض**: الإشارة إلى نوع واجهة برمجة التطبيقات (RESTful).\n   - **الأهمية**: يساعد في فهم نوع البنية المستخدمة.\n\n8. **Python**:\n   - **الغرض**: الإشارة إلى اللغة التي تم استخدام API بها.\n   - **الأهمية**: يساعد في تحديد الأدوات والتقنيات المستخدمة في التطوير.",
-        "instructorTip": "Context: action instructorTip\n\nEnglish: Good error response fields:\n- error: machine-readable code (e.g., 'validation_failed')\n- message: human-readable description\n- details: array of field-level errors for validation\n- statusCode: the HTTP status (redundant but helpful)\n- timestamp: when it happened\n- path: the request URL\n\nLook at how Stripe, GitHub, or Twilio format their errors for inspiration.\n\nArabic:\nحقول استجابة الخطأ الجيدة:\n- error: رمز قابل للقراءة من قبل الآلة (على سبيل المثال، 'validation_failed')\n- message: وصف قابل للقراءة من قبل الإنسان\n- details: مجموعة من الأخطاء على مستوى الحقول للتحقق من الصحة\n- statusCode: حالة HTTP (مكررة ولكنها مفيدة)\n- timestamp: متى حدث ذلك\n- path: عنوان URL للطلب\n\nانظر إلى كيفية تنسيق Stripe أو GitHub أو Twilio لأخطائهم للحصول على الإلهام."
-      }
-    },
-    {
-      "card_id": "p1",
-      "card_type": "power",
-      "title": "API Review — Roast My Endpoints",
-      "content": "Play this card to get expert feedback: post your API design (from the action cards) and invite the group to find every REST violation, inconsistency, or improvement opportunity.",
-      "details": {
-        "usageRule": "Post your API endpoint list. Others review and flag: wrong HTTP methods, bad URL structure, missing status codes, naming inconsistencies. You must respond to each critique with either a fix or a defense.",
-        "learningEffect": "API design is subjective but not arbitrary. Defending your decisions forces you to internalize the principles. Hearing alternative perspectives expands your design vocabulary."
-      },
-      "points": 0,
-      "order": 10,
-      "title_ar": "Context: عنوان القوة\n\nEnglish: API Review — Roast My Endpoints\n\nArabic: مراجعة واجهة برمجة التطبيقات — قم بتحميص نقاط نهايةي",
-      "content_ar": "Context: محتوى القوة\n\nالإنجليزية: لعب هذه البطاقة للحصول على تعليقات الخبراء: انشر تصميم API الخاص بك (من بطاقات العمل) وقم بدعوة المجموعة لإيجاد كل انتهاك لـ REST، أو عدم اتساق، أو فرصة للتحسين.\n\nالعربية: لعب هذه البطاقة للحصول على تعليقات الخبراء: انشر تصميم API الخاص بك (من بطاقات العمل) وقم بدعوة المجموعة لإيجاد كل انتهاك لـ REST، أو عدم اتساق، أو فرصة للتحسين.",
-      "details_ar": {
-        "usageRule": "Context: قاعدة استخدام الطاقة\n\nالإنجليزية: انشر قائمة نقاط نهاية واجهة برمجة التطبيقات (API) الخاصة بك. يقوم الآخرون بمراجعة ووضع علامة على: طرق HTTP خاطئة، بنية URL سيئة، رموز حالة مفقودة، تناقضات في التسمية. يجب عليك الرد على كل نقد إما بإصلاح أو دفاع.\n\nالعربية: انشر قائمة نقاط نهاية واجهة برمجة التطبيقات (API) الخاصة بك. يقوم الآخرون بمراجعة ووضع علامة على: طرق HTTP خاطئة، بنية URL سيئة، رموز حالة مفقودة، تناقضات في التسمية. يجب عليك الرد على كل نقد إما بإصلاح أو دفاع.",
-        "learningEffect": "التصميم البرمجي للمواصفات البرمجية (API) هو أمر شخصي ولكنه ليس تعسفيًا. الدفاع عن قرارك يفرض عليك استيعاب المبادئ. الاستماع إلى وجهات النظر البديلة يوسع مفردات التصميم الخاصة بك.\n\nالتصميم البرمجي للمواصفات البرمجية (API) هو أمر شخصي ولكنه ليس تعسفيًا. الدفاع عن قرارك يفرض عليك استيعاب المبادئ. الاستماع إلى وجهات النظر البديلة يوسع مفردات التصميم الخاصة بك.\n\nالتصميم البرمجي للمواصفات البرمجية (API) هو أمر شخصي ولكنه ليس تعسفيًا. الدفاع عن قرارك يفرض عليك استيعاب المبادئ. الاستماع إلى وجهات النظر البديلة يوسع مفردات التصميم الخاصة بك.\n\nالتصميم البرمجي للمواصفات البرمجية (API) هو أمر شخصي ولكنه ليس تعسفيًا. الدفاع عن قرارك يفرض عليك استيعاب المبادئ. الاستماع إلى وجهات النظر البديلة يوسع مفردات التصميم الخاصة بك."
+      "p1": {
+        "title_ar": "مراجعة API — انتقد نقاط نهايتي",
+        "content_ar": "العب هذه البطاقة للحصول على تقييم خبير: انشر تصميم واجهتك البرمجية (من بطاقات الأنشطة) وادعُ المجموعة لإيجاد كل مخالفة REST أو عدم اتساق أو فرصة تحسين.",
+        "details_ar": {
+          "usageRule": "انشر قائمة نقاط النهاية. يراجع الآخرون ويحددون: HTTP methods خاطئة، بنية URL سيئة، أكواد حالة مفقودة، عدم اتساق في التسمية. يجب أن تردّ على كل ملاحظة إما بإصلاح أو دفاع.",
+          "learningEffect": "تصميم API ذاتي لكنه ليس عشوائيًا. الدفاع عن قراراتك يجعلك تستوعب المبادئ. سماع وجهات نظر بديلة يوسّع مفرداتك التصميمية."
+        }
       }
     }
-  ],
-  "timestamp": "2026-08-01 14:01:12"
+  }
 }

@@ -56,31 +56,10 @@ class EnhancedCourseGenerator:
     TEMPERATURE = 0.8  # Higher creativity for varied content
 
     def __init__(self):
-        """Initialize with enhanced AI client."""
-        self._bedrock_client = None
-
-    def _get_bedrock_client(self):
-        """Get AWS Bedrock client configured for Amazon Nova Lite."""
-        if self._bedrock_client is None:
-            import os
-            import boto3
-            from botocore.config import Config
-
-            # Configure for us-east-2 (your configured region)
-            config = Config(
-                retries={"max_attempts": 3, "mode": "adaptive"},
-                connect_timeout=10,
-                read_timeout=120,  # Longer timeout for comprehensive content
-            )
-
-            self._bedrock_client = boto3.client(
-                "bedrock-runtime",
-                aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
-                aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
-                region_name=self.AWS_REGION,
-                config=config,
-            )
-        return self._bedrock_client
+        """Initialize with central AIService."""
+        from services.ai_service import get_ai_service, TaskType
+        self._ai_service = get_ai_service()
+        self._task_type = TaskType.COURSE_ENHANCEMENT
 
     def generate_course(
         self,
@@ -179,8 +158,6 @@ class EnhancedCourseGenerator:
         This ensures consistency across all content and maintains the exact
         design standards of the platform.
         """
-        bedrock = self._get_bedrock_client()
-
         # Calculate exact card distribution
         distribution = self._calculate_distribution(target_card_count)
 
@@ -448,30 +425,18 @@ Generate the COMPLETE course now."""
 
         try:
             import time as _time
-            logger.info("🤖 Calling Amazon Nova Lite with enhanced prompts...")
+            logger.info("Calling AI service for course generation...")
             _gen_start = _time.time()
 
-            # Call Amazon Nova Lite via AWS Bedrock Converse API
-            response_obj = bedrock.converse(
-                modelId=self.NOVA_MODEL,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": [{"text": prompt}]
-                    }
-                ],
-                system=[{"text": system_prompt}],
-                inferenceConfig={
-                    "maxTokens": self.MAX_TOKENS,
-                    "temperature": self.TEMPERATURE,
-                    "topP": 0.9,
-                }
+            response = self._ai_service._call_api(
+                prompt=prompt,
+                task_type=self._task_type,
+                max_tokens=self.MAX_TOKENS,
+                temperature=self.TEMPERATURE,
+                system_prompt=system_prompt,
             )
 
             self._last_generation_time_ms = int((_time.time() - _gen_start) * 1000)
-
-            # Extract response text
-            response = response_obj["output"]["message"]["content"][0]["text"]
 
             if not response:
                 logger.warning("Amazon Nova Lite returned empty response, using fallback")

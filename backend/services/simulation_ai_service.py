@@ -1,59 +1,41 @@
 """
 Simulation AI Service - Handles AI interactions for simulations.
 
-Uses model routing:
-- DeepSeek v3.2: Decision evaluation, debrief generation
-- Mistral Large 3: Phase narrative generation
-- Qwen3 Next 80B A3B: Quick hints, simple feedback
+Routes all AI calls through the central AIService/ModelRouter.
+Model selection per ULTRA_CHEAP_AI_STRATEGY:
+- meta.llama3-3-70b-instruct-v1:0 for all main simulation tasks
+- amazon.nova-micro-v1:0 for hints only
 """
 
-import boto3
 import json
-from typing import Dict, Any, List, Optional
-from services.ai_service import BedrockClient
+from typing import Dict, Any, List
+from services.ai_service import TaskType, get_ai_service
 from api.simulations.models import SimulationPhase, SimulationSession, SimulationAIConfig
 
 
 class SimulationAIService:
-    """Handles AI generation for simulation gameplay."""
-
-    # FINAL RECOMMENDATION: Use DeepSeek v3 for EVERYTHING
-    # Why: Best quality-to-cost ratio for educational content
-    # Cost: ~$0.01-0.02 per simulation (acceptable for quality)
-    # Quality: 90/100 - Excellent reasoning, context awareness, rubric following
-    #
-    # Alternative: meta.llama3-3-70b-instruct-v1:0 (cheaper but 85/100 quality)
-    PRIMARY_MODEL = "deepseek.v3.2"  # Correct Bedrock model ID
+    """Handles AI generation for simulation gameplay via central AIService."""
 
     def __init__(self):
-        self.bedrock = boto3.client('bedrock-runtime', region_name='us-east-2')
+        self._ai = get_ai_service()
 
     def _call_model(
         self,
-        model_id: str,
+        task_type: TaskType,
         system_prompt: str,
         user_message: str,
-        temperature: float = 0.7,
-        max_tokens: int = 2000
+        temperature: float = None,
+        max_tokens: int = None
     ) -> str:
-        """Call Bedrock model using Converse API."""
-        try:
-            response = self.bedrock.converse(
-                modelId=model_id,
-                messages=[{
-                    "role": "user",
-                    "content": [{"text": user_message}]
-                }],
-                system=[{"text": system_prompt}],
-                inferenceConfig={
-                    "temperature": temperature,
-                    "maxTokens": max_tokens
-                }
-            )
-            return response['output']['message']['content'][0]['text']
-        except Exception as e:
-            print(f"Error calling {model_id}: {e}")
-            raise
+        """Route through central AIService._call_api()."""
+        prompt = f"{user_message}"
+        return self._ai._call_api(
+            prompt=prompt,
+            task_type=task_type,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            system_prompt=system_prompt,
+        )
 
     def generate_phase_narrative(
         self,
@@ -106,7 +88,7 @@ Generate an engaging narrative (2-4 paragraphs) that:
 """
 
         return self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_NARRATIVE,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.8,
@@ -169,7 +151,7 @@ Language: {language.upper()}
 """
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_EVALUATION,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.3,  # Lower temp for structured output
@@ -235,7 +217,7 @@ Language: {language.upper()}
 """
 
         return self._call_model(
-            model_id=self.PRIMARY_MODEL,  # Same high-quality model for hints
+            task_type=TaskType.SIMULATION_HINT,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.6,
@@ -305,7 +287,7 @@ Language: {language.upper()}
 """
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_DEBRIEF,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.4,
@@ -388,7 +370,7 @@ JSON format:
 """
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_EVALUATION,
             system_prompt=system_prompt,
             user_message=user_message_full,
             temperature=0.8,  # Higher temp for varied NPC behavior
@@ -516,7 +498,7 @@ LANGUAGE: {language.upper()}
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_WORLD_GEN,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.7,
@@ -668,7 +650,7 @@ Generate 1-3 tasks. Language: {language.upper()}
 Respond ONLY with valid JSON array."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_WORLD_GEN,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.7,
@@ -738,7 +720,7 @@ Language: {language.upper()}
 """
 
         return self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_HINT,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.6,
@@ -820,7 +802,7 @@ LANGUAGE: {language.upper()}
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_EVALUATION,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.4,
@@ -949,7 +931,7 @@ LANGUAGE: {language.upper()}
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_WORLD_GEN,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.6,
@@ -1046,7 +1028,7 @@ Be specific. Reference actual decisions and outcomes. LANGUAGE: {language.upper(
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_DEBRIEF,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.5,
@@ -1154,7 +1136,7 @@ LANGUAGE: {language.upper()}
 Respond ONLY with valid JSON array."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_TEMPLATE,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.8,
@@ -1260,7 +1242,7 @@ LANGUAGE: {language.upper()}
 Respond ONLY with valid JSON array."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_WORLD_GEN,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.7,
@@ -1345,7 +1327,7 @@ LANGUAGE: {language.upper()}
 Respond ONLY with valid JSON."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_EVALUATION,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.5,
@@ -1478,7 +1460,7 @@ Requirements:
 Generate complete simulation template now."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_TEMPLATE,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.7,
@@ -1649,7 +1631,7 @@ Requirements:
 Generate complete simulation template now."""
 
         response_text = self._call_model(
-            model_id=self.PRIMARY_MODEL,
+            task_type=TaskType.SIMULATION_TEMPLATE,
             system_prompt=system_prompt,
             user_message=user_message,
             temperature=0.7,

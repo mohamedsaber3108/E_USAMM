@@ -34,6 +34,16 @@ class TaskType(Enum):
     QUIZ_VARIANTS = "quiz_variants"
     REENGAGEMENT = "reengagement"
     COURSE_REQUEST_DETECTION = "course_request_detection"
+    # Simulation task types
+    SIMULATION_NARRATIVE = "simulation_narrative"
+    SIMULATION_EVALUATION = "simulation_evaluation"
+    SIMULATION_HINT = "simulation_hint"
+    SIMULATION_DEBRIEF = "simulation_debrief"
+    SIMULATION_WORLD_GEN = "simulation_world_gen"
+    SIMULATION_TEMPLATE = "simulation_template"
+    # Course enhancement / assessment generation
+    COURSE_ENHANCEMENT = "course_enhancement"
+    ASSESSMENT_GENERATION = "assessment_generation"
 
 
 @dataclass
@@ -143,7 +153,57 @@ class ModelRouter:
             model_id="amazon.nova-lite-v1:0",
             provider="amazon",
             max_tokens=800,
-            temperature=0.3,  # Lower temperature for more consistent detection
+            temperature=0.3,
+        ),
+        # Simulation tasks: meta.llama3-3-70b per ULTRA_CHEAP_AI_STRATEGY
+        TaskType.SIMULATION_NARRATIVE: ModelConfig(
+            model_id="meta.llama3-3-70b-instruct-v1:0",
+            provider="meta",
+            max_tokens=1000,
+            temperature=0.8,
+        ),
+        TaskType.SIMULATION_EVALUATION: ModelConfig(
+            model_id="meta.llama3-3-70b-instruct-v1:0",
+            provider="meta",
+            max_tokens=1500,
+            temperature=0.3,
+        ),
+        TaskType.SIMULATION_HINT: ModelConfig(
+            model_id="amazon.nova-micro-v1:0",
+            provider="amazon",
+            max_tokens=200,
+            temperature=0.6,
+        ),
+        TaskType.SIMULATION_DEBRIEF: ModelConfig(
+            model_id="meta.llama3-3-70b-instruct-v1:0",
+            provider="meta",
+            max_tokens=3000,
+            temperature=0.4,
+        ),
+        TaskType.SIMULATION_WORLD_GEN: ModelConfig(
+            model_id="meta.llama3-3-70b-instruct-v1:0",
+            provider="meta",
+            max_tokens=3000,
+            temperature=0.7,
+        ),
+        TaskType.SIMULATION_TEMPLATE: ModelConfig(
+            model_id="meta.llama3-3-70b-instruct-v1:0",
+            provider="meta",
+            max_tokens=4000,
+            temperature=0.7,
+        ),
+        # Course enhancement and assessment generation
+        TaskType.COURSE_ENHANCEMENT: ModelConfig(
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
+            max_tokens=4000,
+            temperature=0.7,
+        ),
+        TaskType.ASSESSMENT_GENERATION: ModelConfig(
+            model_id="amazon.nova-lite-v1:0",
+            provider="amazon",
+            max_tokens=8000,
+            temperature=0.6,
         ),
     }
 
@@ -244,89 +304,28 @@ class BedrockClient:
             return ""
 
         try:
-            # Build request body based on model provider
-            if "nova" in model_id.lower() or "amazon" in model_id.lower():
-                # Amazon Nova models use messages API format
-                messages = [{"role": "user", "content": [{"text": prompt}]}]
-                system_list = [{"text": system_prompt}] if system_prompt else None
-                
-                kwargs = {
-                    "modelId": model_id,
-                    "messages": messages,
-                    "inferenceConfig": {
-                        "maxTokens": max_tokens,
-                        "temperature": temperature,
-                        "topP": 0.9,
-                    },
-                }
-                if system_list:
-                    kwargs["system"] = system_list
-                
-                response = self.client.converse(**kwargs)
-                return response["output"]["message"]["content"][0]["text"]
-            elif "llama" in model_id.lower():
-                # Meta Llama models
-                body = {
-                    "prompt": (
-                        f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-                    ),
-                    "max_gen_len": max_tokens,
-                    "temperature": temperature,
-                    "top_p": 0.9,
-                }
-            elif "gemma" in model_id.lower():
-                # Google Gemma models
-                body = {
-                    "prompt": (
-                        f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-                    ),
-                    "max_gen_len": max_tokens,
-                    "temperature": temperature,
-                    "top_p": 0.9,
-                }
-            elif "qwen" in model_id.lower():
-                # Qwen models
-                body = {
-                    "prompt": (
-                        f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-                    ),
-                    "max_gen_len": max_tokens,
-                    "temperature": temperature,
-                    "top_p": 0.9,
-                }
-            else:
-                # Generic format
-                body = {
-                    "prompt": prompt,
-                    "max_gen_len": max_tokens,
-                    "temperature": temperature,
-                }
+            # Use the Converse API for all supported models (Nova, Llama, Meta,
+            # DeepSeek, Mistral, etc.) — it's the unified Bedrock interface.
+            messages = [{"role": "user", "content": [{"text": prompt}]}]
+            system_list = [{"text": system_prompt}] if system_prompt else None
 
-            response = self.client.invoke_model(
-                modelId=model_id,
-                contentType="application/json",
-                accept="application/json",
-                body=json.dumps(body),
-            )
+            kwargs = {
+                "modelId": model_id,
+                "messages": messages,
+                "inferenceConfig": {
+                    "maxTokens": max_tokens,
+                    "temperature": temperature,
+                    "topP": 0.9,
+                },
+            }
+            if system_list:
+                kwargs["system"] = system_list
 
-            response_body = json.loads(response["body"].read())
-
-            # Extract generated text based on model provider
-            if "generation" in response_body:
-                return response_body["generation"]
-            elif "generated_text" in response_body:
-                return response_body["generated_text"]
-            elif "outputs" in response_body:
-                return response_body["outputs"][0].get("text", "")
-            else:
-                # Fallback to first text field found
-                for key in ["text", "content", "completion"]:
-                    if key in response_body:
-                        return response_body[key]
-                return str(response_body)
+            response = self.client.converse(**kwargs)
+            return response["output"]["message"]["content"][0]["text"]
 
         except Exception as e:
-            logger.error(f"Bedrock API call failed: {e}")
+            logger.error(f"Bedrock API call failed for {model_id}: {e}")
             return ""
 
 

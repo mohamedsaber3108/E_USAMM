@@ -21,15 +21,9 @@ class RoadmapService:
 
     def __init__(self):
         """Initialize roadmap service."""
-        self._bedrock_client = None
-
-    def _get_bedrock_client(self):
-        """Get AWS Bedrock client."""
-        if self._bedrock_client is None:
-            from services.enhanced_course_generator import EnhancedCourseGenerator
-            generator = EnhancedCourseGenerator()
-            self._bedrock_client = generator._get_bedrock_client()
-        return self._bedrock_client
+        from services.ai_service import get_ai_service, TaskType
+        self._ai_service = get_ai_service()
+        self._task_type = TaskType.COURSE_GENERATION
 
     def create_roadmap(
         self,
@@ -132,9 +126,8 @@ class RoadmapService:
 
     def _analyze_coverage(self, topic: str, existing_courses: List) -> Dict:
         """Analyze how well existing courses cover the topic."""
-        bedrock = self._get_bedrock_client()
+        import json
 
-        # Get course titles for analysis
         course_list = "\n".join([f"- {c.title}: {c.description[:100]}" for c in existing_courses])
 
         system_prompt = """You are a curriculum analyst for E-USAM educational platform.
@@ -157,21 +150,15 @@ Return ONLY valid JSON:
 }}"""
 
         try:
-            response_obj = bedrock.converse(
-                modelId="amazon.nova-lite-v1:0",
-                messages=[{"role": "user", "content": [{"text": prompt}]}],
-                system=[{"text": system_prompt}],
-                inferenceConfig={
-                    "maxTokens": 2000,
-                    "temperature": 0.7,
-                }
+            response_text = self._ai_service._call_api(
+                prompt=prompt,
+                task_type=self._task_type,
+                max_tokens=2000,
+                temperature=0.7,
+                system_prompt=system_prompt,
             )
 
-            response_text = response_obj["output"]["message"]["content"][0]["text"]
-
-            import json
             analysis = json.loads(response_text)
-
             return analysis
 
         except Exception as e:
@@ -189,7 +176,7 @@ Return ONLY valid JSON:
         difficulty: str
     ) -> List[Dict]:
         """Suggest courses to fill identified gaps."""
-        bedrock = self._get_bedrock_client()
+        import json
 
         gaps_text = "\n".join([f"- {gap}" for gap in gaps])
 
@@ -221,21 +208,15 @@ Return ONLY valid JSON:
 ]"""
 
         try:
-            response_obj = bedrock.converse(
-                modelId="amazon.nova-lite-v1:0",
-                messages=[{"role": "user", "content": [{"text": prompt}]}],
-                system=[{"text": system_prompt}],
-                inferenceConfig={
-                    "maxTokens": 3000,
-                    "temperature": 0.7,
-                }
+            response_text = self._ai_service._call_api(
+                prompt=prompt,
+                task_type=self._task_type,
+                max_tokens=3000,
+                temperature=0.7,
+                system_prompt=system_prompt,
             )
 
-            response_text = response_obj["output"]["message"]["content"][0]["text"]
-
-            import json
             suggestions = json.loads(response_text)
-
             return suggestions if isinstance(suggestions, list) else []
 
         except Exception as e:

@@ -24,10 +24,8 @@ class AssessmentGenerator:
     a comprehensive question pool that covers the majority of course content.
     """
 
-    NOVA_MODEL = "amazon.nova-lite-v1:0"
-    AWS_REGION = "us-east-2"
     MAX_TOKENS = 8000
-    TEMPERATURE = 0.6  # Lower than course gen for more precise questions
+    TEMPERATURE = 0.6
 
     DIFFICULTY_DISTRIBUTION = {
         "easy": 0.30,
@@ -36,29 +34,9 @@ class AssessmentGenerator:
     }
 
     def __init__(self):
-        self._bedrock_client = None
-
-    def _get_bedrock_client(self):
-        """Get AWS Bedrock client."""
-        if self._bedrock_client is None:
-            import os
-            import boto3
-            from botocore.config import Config
-
-            config = Config(
-                retries={"max_attempts": 3, "mode": "adaptive"},
-                connect_timeout=10,
-                read_timeout=120,
-            )
-
-            self._bedrock_client = boto3.client(
-                "bedrock-runtime",
-                aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
-                aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
-                region_name=self.AWS_REGION,
-                config=config,
-            )
-        return self._bedrock_client
+        from services.ai_service import get_ai_service, TaskType
+        self._ai_service = get_ai_service()
+        self._task_type = TaskType.ASSESSMENT_GENERATION
 
     def generate_assessment(self, course, question_count: int = 25) -> Dict:
         """
@@ -270,20 +248,13 @@ RULES:
 
 Return a JSON object: {{"questions": [<question objects>]}}"""
 
-        # Call Amazon Nova Lite
-        bedrock = self._get_bedrock_client()
-        response = bedrock.converse(
-            modelId=self.NOVA_MODEL,
-            messages=[{"role": "user", "content": [{"text": prompt}]}],
-            system=[{"text": system_prompt}],
-            inferenceConfig={
-                "maxTokens": self.MAX_TOKENS,
-                "temperature": self.TEMPERATURE,
-                "topP": 0.9,
-            },
+        response_text = self._ai_service._call_api(
+            prompt=prompt,
+            task_type=self._task_type,
+            max_tokens=self.MAX_TOKENS,
+            temperature=self.TEMPERATURE,
+            system_prompt=system_prompt,
         )
-
-        response_text = response["output"]["message"]["content"][0]["text"]
         data = self._parse_ai_json(response_text)
 
         if isinstance(data, list):

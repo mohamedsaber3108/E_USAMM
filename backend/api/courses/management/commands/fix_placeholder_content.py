@@ -223,23 +223,8 @@ class Command(BaseCommand):
 
     def _regenerate_batch(self, course, cards):
         """Regenerate content for a batch of cards using AI."""
-        import os
-        import boto3
-        from botocore.config import Config
-
-        config = Config(
-            retries={"max_attempts": 3, "mode": "adaptive"},
-            connect_timeout=10,
-            read_timeout=120,
-        )
-
-        bedrock = boto3.client(
-            "bedrock-runtime",
-            aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
-            aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
-            region_name="us-east-2",
-            config=config,
-        )
+        from services.ai_service import get_ai_service, TaskType
+        ai_service = get_ai_service()
 
         cards_info = []
         for card in cards:
@@ -367,18 +352,13 @@ IMPORTANT:
 Return a JSON array of regenerated cards:
 {{"cards": [<card objects as described above>]}}"""
 
-        response_obj = bedrock.converse(
-            modelId="amazon.nova-lite-v1:0",
-            messages=[{"role": "user", "content": [{"text": prompt}]}],
-            system=[{"text": system_prompt}],
-            inferenceConfig={
-                "maxTokens": 8000,
-                "temperature": 0.7,
-                "topP": 0.9,
-            }
+        response_text = ai_service._call_api(
+            prompt=prompt,
+            task_type=TaskType.COURSE_ENHANCEMENT,
+            max_tokens=8000,
+            temperature=0.7,
+            system_prompt=system_prompt,
         )
-
-        response_text = response_obj["output"]["message"]["content"][0]["text"]
 
         # Parse response - handle various AI output formats
         data = self._parse_ai_json(response_text)

@@ -59,40 +59,87 @@ class QualityAssuranceService:
     Minimum for approval: 70 points
     """
     
+    def _load_domain_standard(self, course) -> dict:
+        """
+        Load QualityStandard for the course's domain via knowledge_service.
+        Falls back to module-level globals if no standard exists.
+        """
+        domain = getattr(course, "domain", None)
+        if not domain and hasattr(course, "category") and course.category:
+            domain = getattr(course.category, "domain", None)
+
+        if not domain:
+            return None
+
+        try:
+            from services.knowledge_service import get_knowledge_service
+            ks = get_knowledge_service()
+            standard = ks.get_quality_standard(domain)
+            if standard:
+                return standard
+        except Exception as e:
+            logger.warning(f"Failed to load domain standard: {e}")
+
+        return None
+
     def calculate_quality_score(self, course) -> QualityScore:
         """
         Calculate the quality score for a course.
-        
+
+        Loads per-domain QualityStandard if available; otherwise falls back to
+        module-level constants.
+
         Args:
             course: Course model instance
-            
+
         Returns:
             QualityScore with total score and breakdown
         """
+        # Load domain-specific standards (or None to use globals)
+        standard = self._load_domain_standard(course)
+
+        # Resolve effective thresholds
+        effective_min_cards = (
+            standard["min_cards_per_course"] if standard else MIN_CARDS
+        )
+        effective_min_score = (
+            standard["min_quality_score"] if standard else MIN_QUALITY_SCORE
+        )
+        effective_distribution = (
+            self._normalize_distribution(standard["card_distribution"])
+            if standard and standard.get("card_distribution")
+            else CARD_DISTRIBUTION_TARGETS
+        )
+
         details = {}
         recommendations = []
-        
-        # Calculate each component
-        completeness_score, completeness_details = self._calculate_completeness(course)
-        balance_score, balance_details = self._calculate_balance(course)
+
+        # Calculate each component (pass effective config)
+        completeness_score, completeness_details = self._calculate_completeness(
+            course, min_cards=effective_min_cards
+        )
+        balance_score, balance_details = self._calculate_balance(
+            course, distribution_targets=effective_distribution
+        )
         translation_score, translation_details = self._calculate_translations(course)
-        
+
         # Combine details
         details["completeness"] = completeness_details
         details["balance"] = balance_details
         details["translations"] = translation_details
-        
+        details["domain_standard_used"] = standard is not None
+
         # Calculate total
         total = completeness_score + balance_score + translation_score
-        
+
         # Generate recommendations
         recommendations = self._generate_recommendations(
             completeness_details, balance_details, translation_details
         )
-        
-        # Determine if passed
-        passed = total >= MIN_QUALITY_SCORE
-        
+
+        # Determine if passed using domain-specific threshold
+        passed = total >= effective_min_score
+
         return QualityScore(
             total=total,
             completeness=completeness_score,
@@ -102,19 +149,50 @@ class QualityAssuranceService:
             passed=passed,
             recommendations=recommendations,
         )
+
+    @staticmethod
+    def _normalize_distribution(card_dist: dict) -> dict:
+        """
+        Convert QualityStandard.card_distribution (integer percentages like
+        {'knowledge': 45, 'quiz': 30}) into the fraction-based format used
+        internally ({'knowledge': {'min': 0.35, 'target': 0.45, 'max': 0.55}}).
+        """
+        if not card_dist:
+            return CARD_DISTRIBUTION_TARGETS
+
+        normalized = {}
+        for card_type, value in card_dist.items():
+            if isinstance(value, dict):
+                normalized[card_type] = value
+            else:
+                pct = value / 100.0 if value > 1 else value
+                normalized[card_type] = {
+                    "min": max(0, pct - 0.10),
+                    "target": pct,
+                    "max": min(1.0, pct + 0.10),
+                }
+
+        # Fill in any missing types from defaults
+        for card_type, default in CARD_DISTRIBUTION_TARGETS.items():
+            if card_type not in normalized:
+                normalized[card_type] = default
+
+        return normalized
     
-    def _calculate_completeness(self, course) -> tuple:
+    def _calculate_completeness(self, course, min_cards: int = None) -> tuple:
         """
         Calculate completeness score (0-40 points).
-        
+
         Breakdown:
         - Has title (5 pts)
         - Has description (5 pts)
         - Has learning outcomes (10 pts)
         - Has prerequisites (5 pts)
-        - Minimum 10 cards (10 pts)
+        - Minimum cards met (10 pts)
         - All cards have content (5 pts)
         """
+        effective_min_cards = min_cards if min_cards is not None else MIN_CARDS
+
         score = 0
         details = {
             "has_title": False,
@@ -123,18 +201,19 @@ class QualityAssuranceService:
             "has_prerequisites": False,
             "min_cards": False,
             "all_cards_have_content": False,
+            "min_cards_required": effective_min_cards,
         }
-        
+
         # Check title (5 pts)
         if course.title and len(course.title.strip()) > 0:
             score += 5
             details["has_title"] = True
-        
+
         # Check description (5 pts)
         if course.description and len(course.description.strip()) > 50:
             score += 5
             details["has_description"] = True
-        
+
         # Check learning outcomes (10 pts)
         outcomes = course.learning_outcomes or course.what_you_learn or []
         if outcomes and len(outcomes) >= 5:
@@ -142,25 +221,24 @@ class QualityAssuranceService:
             details["has_learning_outcomes"] = True
         elif outcomes and len(outcomes) >= 3:
             score += 5  # Partial credit
-        
+
         # Check prerequisites (5 pts)
         if course.prerequisites and len(course.prerequisites.strip()) > 0:
             score += 5
             details["has_prerequisites"] = True
         elif course.difficulty == "beginner":
-            # Beginner courses can have empty prerequisites
             score += 5
             details["has_prerequisites"] = True
-        
+
         # Check minimum cards (10 pts)
         cards = course.cards.filter(is_active=True)
         card_count = cards.count()
-        if card_count >= MIN_CARDS:
+        if card_count >= effective_min_cards:
             score += 10
             details["min_cards"] = True
-        elif card_count >= 5:
+        elif card_count >= effective_min_cards * 0.5:
             score += 5  # Partial credit
-        
+
         # Check all cards have content (5 pts)
         if card_count > 0:
             cards_with_content = cards.exclude(content="").exclude(content__isnull=True).count()
@@ -169,33 +247,31 @@ class QualityAssuranceService:
                 details["all_cards_have_content"] = True
             elif cards_with_content >= card_count * 0.8:
                 score += 3  # Partial credit
-        
+
         return score, details
     
-    def _calculate_balance(self, course) -> tuple:
+    def _calculate_balance(self, course, distribution_targets: dict = None) -> tuple:
         """
         Calculate card type balance score (0-30 points).
-        
-        Breakdown:
-        - Knowledge cards 40-50% (10 pts)
-        - Quiz cards 25-30% (10 pts)
-        - Action cards 15-20% (5 pts)
-        - Discussion cards 5-10% (5 pts)
+
+        Uses per-domain distribution_targets if provided, else module globals.
         """
+        targets_map = distribution_targets or CARD_DISTRIBUTION_TARGETS
+
         score = 0
         details = {
             "card_counts": {},
             "card_percentages": {},
             "balance_scores": {},
         }
-        
+
         # Get card counts by type
         cards = course.cards.filter(is_active=True)
         total_cards = cards.count()
-        
+
         if total_cards == 0:
             return 0, details
-        
+
         # Count by type
         card_counts = {}
         for card_type in ["knowledge", "quiz", "action", "discussion", "power"]:
@@ -204,14 +280,13 @@ class QualityAssuranceService:
             percentage = (count / total_cards) * 100 if total_cards > 0 else 0
             details["card_counts"][card_type] = count
             details["card_percentages"][card_type] = round(percentage, 1)
-        
+
         # Score each card type
-        for card_type, targets in CARD_DISTRIBUTION_TARGETS.items():
+        for card_type, targets in targets_map.items():
             actual_pct = card_counts.get(card_type, 0) / total_cards if total_cards > 0 else 0
-            
+
             # Check if within range
             if targets["min"] <= actual_pct <= targets["max"]:
-                # Full points for being in range
                 if card_type == "knowledge":
                     score += 10
                     details["balance_scores"][card_type] = 10
@@ -225,16 +300,15 @@ class QualityAssuranceService:
                     score += 5
                     details["balance_scores"][card_type] = 5
                 elif card_type == "power":
-                    details["balance_scores"][card_type] = 0  # Optional
+                    details["balance_scores"][card_type] = 0
             else:
-                # Partial credit based on distance from target
                 distance = abs(actual_pct - targets["target"])
                 max_points = 10 if card_type in ["knowledge", "quiz"] else 5
                 partial = max(0, max_points - int(distance * 20))
-                if card_type != "power":  # Power is optional
+                if card_type != "power":
                     score += partial
                 details["balance_scores"][card_type] = partial
-        
+
         return score, details
     
     def _calculate_translations(self, course) -> tuple:
@@ -521,6 +595,8 @@ class QualityAssuranceService:
         """
         Validate if a course is ready for publishing.
 
+        Uses per-domain QualityStandard thresholds when available.
+
         Returns:
             {
                 "valid": bool,
@@ -534,11 +610,28 @@ class QualityAssuranceService:
         blocking_issues = []
         warnings = []
 
+        # Load domain standard for thresholds
+        standard = self._load_domain_standard(course)
+        effective_min_cards = (
+            standard.get("min_cards_per_course", MIN_CARDS) if standard else MIN_CARDS
+        )
+        effective_min_score = (
+            standard.get("min_quality_score", MIN_QUALITY_SCORE) if standard else MIN_QUALITY_SCORE
+        )
+        effective_min_sources = (
+            standard.get("min_sources_per_course", 0) if standard else 0
+        )
+        require_peer_review = (
+            standard.get("require_peer_review", False) if standard else False
+        )
+
         # Check minimum requirements
         cards_count = course.cards.filter(is_active=True).count()
 
-        if cards_count < MIN_CARDS:
-            blocking_issues.append(f"Minimum {MIN_CARDS} cards required (current: {cards_count})")
+        if cards_count < effective_min_cards:
+            blocking_issues.append(
+                f"Minimum {effective_min_cards} cards required (current: {cards_count})"
+            )
 
         if not course.title:
             blocking_issues.append("Course title is required")
@@ -546,8 +639,30 @@ class QualityAssuranceService:
         if not course.description:
             blocking_issues.append("Course description is required")
 
-        if quality_score.total < MIN_QUALITY_SCORE:
-            blocking_issues.append(f"Quality score must be at least {MIN_QUALITY_SCORE} (current: {quality_score.total})")
+        if quality_score.total < effective_min_score:
+            blocking_issues.append(
+                f"Quality score must be at least {effective_min_score} (current: {quality_score.total})"
+            )
+
+        # Evidence score
+        evidence_score = self.calculate_evidence_score(course)
+
+        # Citation count check (blocking if domain requires sources)
+        if effective_min_sources > 0:
+            citation_count = evidence_score.get("citation_count", 0)
+            if citation_count < effective_min_sources:
+                blocking_issues.append(
+                    f"Minimum {effective_min_sources} source citations required "
+                    f"(current: {citation_count})"
+                )
+
+        # Peer review gate
+        if require_peer_review:
+            is_reviewed = getattr(course, "is_peer_reviewed", False)
+            if not is_reviewed:
+                blocking_issues.append(
+                    "This domain requires peer review before publishing"
+                )
 
         # Warnings (non-blocking)
         if not course.title_ar:
@@ -559,9 +674,7 @@ class QualityAssuranceService:
         if quality_score.translations < 20:
             warnings.append("Bilingual content quality is low")
 
-        # Evidence score (supplementary, non-blocking)
-        evidence_score = self.calculate_evidence_score(course)
-        if evidence_score["evidence_score"] < 25:
+        if evidence_score["evidence_score"] < 25 and effective_min_sources == 0:
             warnings.append("Course has no knowledge source citations")
 
         return {
