@@ -108,7 +108,7 @@ def global_search(request):
     if search_type in ("all", "courses"):
         from api.courses.models import Course
         courses = Course.objects.filter(
-            is_published=True
+            status="published"
         ).filter(
             models.Q(title__icontains=query) |
             models.Q(title_ar__icontains=query) |
@@ -145,7 +145,7 @@ def global_search(request):
                 "subtitle": s.description[:100] if s.description else "",
                 "url": f"/simulations/play/{s.slug}",
                 "image": None,
-                "meta": {"difficulty": s.difficulty, "domain": s.domain},
+                "meta": {"difficulty": s.difficulty, "domain": str(s.domain) if s.domain else ""},
             })
 
     if search_type in ("all", "knowledge"):
