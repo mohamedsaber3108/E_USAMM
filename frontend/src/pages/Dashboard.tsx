@@ -110,14 +110,14 @@ export default function Dashboard() {
     },
     {
       icon: Trophy,
-      label: isAr ? 'الإنجازات' : 'Achievements',
-      href: '/badges',
+      label: isAr ? 'التحديات' : 'Challenges',
+      href: '/challenges',
       color: 'from-amber-500 to-orange-500',
     },
     {
-      icon: Award,
-      label: isAr ? 'الشهادات' : 'Certificates',
-      href: '/certificates',
+      icon: TrendingUp,
+      label: isAr ? 'تحليلات التعلم' : 'My Analytics',
+      href: '/analytics',
       color: 'from-emerald-500 to-teal-500',
     },
   ];

@@ -35,7 +35,9 @@ export function Footer() {
             <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider mb-4">{t('footer.platform')}</h4>
             <ul className="space-y-3">
               <li><Link to="/courses" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.courses')}</Link></li>
-              <li><Link to="/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.faq')}</Link></li>
+              <li><Link to="/challenges" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.challenges', 'Challenges')}</Link></li>
+              <li><Link to="/knowledge" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.knowledge', 'Knowledge Library')}</Link></li>
+              <li><Link to="/learning-paths" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.learningPaths', 'Learning Paths')}</Link></li>
               <li><Link to="/ai-coach" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.masar')}</Link></li>
             </ul>
           </div>

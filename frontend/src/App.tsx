@@ -37,9 +37,11 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const CareerPaths = lazy(() => import("./pages/CareerPaths"));
+const LearningPaths = lazy(() => import("./pages/LearningPaths"));
 const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
 const MyCareerPath = lazy(() => import("./pages/MyCareerPath"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Challenges = lazy(() => import("./pages/Challenges"));
 const Badges = lazy(() => import("./pages/Badges"));
 const Certificates = lazy(() => import("./pages/Certificates"));
 const CertificateVerify = lazy(() => import("./pages/CertificateVerify"));
@@ -57,8 +59,12 @@ const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlay
 const CareerJourney = lazy(() => import("./pages/CareerJourney"));
 const AdminSimulationGenerator = lazy(() => import("./pages/AdminSimulationGenerator"));
 const AdminChallenges = lazy(() => import("./pages/AdminChallenges"));
+const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 const AdminKnowledge = lazy(() => import("./pages/AdminKnowledge"));
+const AdminCourses = lazy(() => import("./pages/AdminCourses"));
+const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const MasarShowcase = lazy(() => import("./pages/MasarShowcase"));
+const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -132,13 +138,16 @@ function AnimatedRoutes() {
             <Route path="/careers" element={<CareerPaths />} />
             <Route path="/careers/:slug" element={<RoadmapDetail />} />
             <Route path="/my-path" element={<MyCareerPath />} />
+            <Route path="/learning-paths" element={<LearningPaths />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/challenges" element={<Challenges />} />
             <Route path="/badges" element={<Badges />} />
             <Route path="/certificates" element={<Certificates />} />
             <Route path="/certificates/verify/:certificate_id" element={<CertificateVerify />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/bundles" element={<Bundles />} />
             <Route path="/bundles/:id" element={<BundleDetail />} />
+            <Route path="/knowledge" element={<KnowledgeLibrary />} />
             <Route path="/simulations" element={<Simulations />} />
             <Route path="/simulations/play/:slug" element={<SimulationPlayer />} />
             <Route path="/simulations/dynamic/:sessionId" element={<DynamicSimulationPlayer />} />
@@ -146,11 +155,14 @@ function AnimatedRoutes() {
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/profile/edit" element={<Profile />} />
+            <Route path="/analytics" element={<LearningAnalytics />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/simulations/generate" element={<AdminSimulationGenerator />} />
             <Route path="/admin/challenges" element={<AdminChallenges />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/knowledge" element={<AdminKnowledge />} />
+            <Route path="/admin/courses" element={<AdminCourses />} />
             <Route path="/masar" element={<MasarShowcase />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

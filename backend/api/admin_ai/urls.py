@@ -2,7 +2,14 @@
 Admin AI Chat URL Configuration
 """
 from django.urls import path
-from .views import AdminAIChatView, AdminDashboardView, AdminAnalyticsView
+from .views import (
+    AdminAIChatView,
+    AdminDashboardView,
+    AdminAnalyticsView,
+    AdminUsersView,
+    AdminUserDetailView,
+    AdminUserStatsView,
+)
 
 app_name = 'admin_ai'
 
@@ -10,4 +17,7 @@ urlpatterns = [
     path('chat/', AdminAIChatView.as_view(), name='chat'),
     path('dashboard/', AdminDashboardView.as_view(), name='dashboard'),
     path('analytics/', AdminAnalyticsView.as_view(), name='analytics'),
+    path('users/', AdminUsersView.as_view(), name='admin-users-list'),
+    path('users/stats/', AdminUserStatsView.as_view(), name='admin-users-stats'),
+    path('users/<int:user_id>/', AdminUserDetailView.as_view(), name='admin-user-detail'),
 ]

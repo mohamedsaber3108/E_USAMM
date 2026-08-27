@@ -48,7 +48,16 @@ class RateLimitedLoginView(APIView):
         view = LoginView()
         view.request = request
         view.format_kwarg = None
-        return view.post(request)
+        response = view.post(request)
+
+        if response.status_code == 200:
+            try:
+                from api.core.engines.event_bus import EventBus
+                EventBus.emit('user.login', event_type='user.login', user=request.user)
+            except Exception:
+                pass
+
+        return response
 
 
 class RateLimitedLogoutView(APIView):

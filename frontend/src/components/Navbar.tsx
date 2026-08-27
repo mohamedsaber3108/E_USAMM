@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
+import GlobalSearch from '@/components/GlobalSearch';
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -167,6 +168,7 @@ export function Navbar() {
 
         {/* Desktop right section */}
         <div className="hidden md:flex items-center gap-1.5">
+          <GlobalSearch />
           <Button
             variant="ghost"
             size="icon"

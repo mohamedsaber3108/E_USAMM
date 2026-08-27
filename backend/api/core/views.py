@@ -5,6 +5,7 @@ from rest_framework import status as http_status
 from django.db import connection
 from django.core.cache import cache
 from django.utils import timezone
+from django.db import models
 from django.db.models import Sum, Count
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
@@ -86,6 +87,115 @@ def contact_form(request):
         logger.warning(f"Contact form email failed: {e}")
 
     return Response({'status': 'Message received successfully.'})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def global_search(request):
+    """
+    Global search across courses, simulations, knowledge sources, and career goals.
+    GET /api/v1/search/?q=term&type=all|courses|simulations|knowledge|careers&limit=10
+    """
+    query = request.query_params.get("q", "").strip()
+    search_type = request.query_params.get("type", "all")
+    limit = min(int(request.query_params.get("limit", 10)), 25)
+
+    if not query or len(query) < 2:
+        return Response({"results": [], "query": query, "total": 0})
+
+    results = []
+
+    if search_type in ("all", "courses"):
+        from api.courses.models import Course
+        courses = Course.objects.filter(
+            is_published=True
+        ).filter(
+            models.Q(title__icontains=query) |
+            models.Q(title_ar__icontains=query) |
+            models.Q(description__icontains=query) |
+            models.Q(subtitle__icontains=query)
+        )[:limit]
+        for c in courses:
+            results.append({
+                "type": "course",
+                "id": c.id,
+                "title": c.title,
+                "title_ar": c.title_ar or "",
+                "subtitle": c.subtitle or "",
+                "url": f"/courses/{c.slug}",
+                "image": c.thumbnail.url if c.thumbnail else None,
+                "meta": {"difficulty": c.difficulty, "duration": c.duration_hours},
+            })
+
+    if search_type in ("all", "simulations"):
+        from api.simulations.models import SimulationTemplate
+        sims = SimulationTemplate.objects.filter(
+            is_active=True
+        ).filter(
+            models.Q(title__icontains=query) |
+            models.Q(title_ar__icontains=query) |
+            models.Q(description__icontains=query)
+        )[:limit]
+        for s in sims:
+            results.append({
+                "type": "simulation",
+                "id": s.id,
+                "title": s.title,
+                "title_ar": getattr(s, "title_ar", "") or "",
+                "subtitle": s.description[:100] if s.description else "",
+                "url": f"/simulations/play/{s.slug}",
+                "image": None,
+                "meta": {"difficulty": s.difficulty, "domain": s.domain},
+            })
+
+    if search_type in ("all", "knowledge"):
+        from api.knowledge.models import KnowledgeSource
+        sources = KnowledgeSource.objects.filter(
+            is_active=True
+        ).filter(
+            models.Q(title__icontains=query) |
+            models.Q(title_ar__icontains=query) |
+            models.Q(authors__icontains=query) |
+            models.Q(description__icontains=query)
+        )[:limit]
+        for src in sources:
+            results.append({
+                "type": "knowledge",
+                "id": src.id,
+                "title": src.title,
+                "title_ar": src.title_ar or "",
+                "subtitle": src.authors or src.publisher or "",
+                "url": src.url or f"/knowledge",
+                "image": None,
+                "meta": {"source_type": src.source_type, "credibility": src.credibility},
+            })
+
+    if search_type in ("all", "careers"):
+        from api.careers.models import CareerGoal
+        goals = CareerGoal.objects.filter(
+            is_active=True
+        ).filter(
+            models.Q(title__icontains=query) |
+            models.Q(title_ar__icontains=query) |
+            models.Q(description__icontains=query)
+        )[:limit]
+        for g in goals:
+            results.append({
+                "type": "career",
+                "id": g.id,
+                "title": g.title,
+                "title_ar": getattr(g, "title_ar", "") or "",
+                "subtitle": g.description[:100] if g.description else "",
+                "url": f"/careers/{g.slug}",
+                "image": None,
+                "meta": {},
+            })
+
+    return Response({
+        "results": results[:limit],
+        "query": query,
+        "total": len(results),
+    })
 
 
 def dashboard_callback(request, context):

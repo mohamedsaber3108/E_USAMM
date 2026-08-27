@@ -334,6 +334,11 @@ class AssessmentSubmitView(APIView):
             self._handle_pass(request.user, course)
         else:
             attempt.status = 'failed'
+            try:
+                from api.core.engines.event_bus import EventBus
+                EventBus.emit('assessment.failed', event_type='assessment.failed', user=request.user, course=course, score=float(score))
+            except Exception:
+                pass
 
         attempt.save()
 

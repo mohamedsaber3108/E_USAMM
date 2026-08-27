@@ -814,3 +814,124 @@ class AdminAnalyticsView(APIView):
                 {"error": str(e)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+class AdminUsersView(APIView):
+    """
+    Admin user management API.
+    GET  /api/v1/admin/users/?page=1&page_size=20&search=term
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from django.contrib.auth import get_user_model
+        from api.courses.models import CourseEnrollment
+        from django.db.models import Q, Count
+
+        User = get_user_model()
+
+        page = int(request.query_params.get('page', 1))
+        page_size = min(int(request.query_params.get('page_size', 20)), 100)
+        search = request.query_params.get('search', '').strip()
+
+        qs = User.objects.select_related('profile').all().order_by('-date_joined')
+
+        if search:
+            qs = qs.filter(
+                Q(email__icontains=search) |
+                Q(first_name__icontains=search) |
+                Q(last_name__icontains=search)
+            )
+
+        total = qs.count()
+        start = (page - 1) * page_size
+        users = qs[start:start + page_size]
+
+        results = []
+        for u in users:
+            profile = getattr(u, 'profile', None)
+            completed = CourseEnrollment.objects.filter(user=u, status='completed').count()
+            results.append({
+                'id': u.id,
+                'email': u.email,
+                'first_name': u.first_name,
+                'last_name': u.last_name,
+                'is_active': u.is_active,
+                'is_staff': u.is_staff,
+                'date_joined': u.date_joined.isoformat(),
+                'last_login': u.last_login.isoformat() if u.last_login else None,
+                'total_xp': profile.total_xp if profile else 0,
+                'current_level': profile.current_level if profile else 1,
+                'courses_completed': completed,
+            })
+
+        return Response({
+            'results': results,
+            'count': total,
+            'page': page,
+            'page_size': page_size,
+            'total_pages': (total + page_size - 1) // page_size,
+        })
+
+
+class AdminUserDetailView(APIView):
+    """
+    Admin user detail/update API.
+    PATCH /api/v1/admin/users/<id>/  — toggle is_active, is_staff
+    """
+    permission_classes = [IsAdminUser]
+
+    def patch(self, request, user_id):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+
+        try:
+            target = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+
+        if target == request.user:
+            return Response({'error': 'Cannot modify your own account'}, status=status.HTTP_400_BAD_REQUEST)
+
+        allowed_fields = ('is_active', 'is_staff')
+        for field in allowed_fields:
+            if field in request.data:
+                setattr(target, field, bool(request.data[field]))
+
+        target.save(update_fields=[f for f in allowed_fields if f in request.data])
+
+        return Response({
+            'id': target.id,
+            'email': target.email,
+            'is_active': target.is_active,
+            'is_staff': target.is_staff,
+        })
+
+
+class AdminUserStatsView(APIView):
+    """
+    GET /api/v1/admin/users/stats/ — aggregate user stats
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from django.contrib.auth import get_user_model
+        from django.utils import timezone as tz
+        from datetime import timedelta
+
+        User = get_user_model()
+        now = tz.now()
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        week_ago = now - timedelta(days=7)
+
+        total = User.objects.count()
+        active_today = User.objects.filter(last_login__gte=today_start).count()
+        new_this_week = User.objects.filter(date_joined__gte=week_ago).count()
+        staff_count = User.objects.filter(is_staff=True).count()
+
+        return Response({
+            'total_users': total,
+            'active_today': active_today,
+            'new_this_week': new_this_week,
+            'staff_count': staff_count,
+        })
