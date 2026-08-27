@@ -173,7 +173,7 @@ def global_search(request):
     if search_type in ("all", "careers"):
         from api.careers.models import CareerGoal
         goals = CareerGoal.objects.filter(
-            is_active=True
+            active=True
         ).filter(
             models.Q(title__icontains=query) |
             models.Q(title_ar__icontains=query) |
