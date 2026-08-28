@@ -5,7 +5,7 @@ import {
   CheckCircle, Clock, Star, ChevronRight, Target,
   Trophy, Zap, X
 } from 'lucide-react';
-import { useLanguage } from '../../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 
 interface Milestone {
   week: number;
@@ -51,7 +51,7 @@ export const CareerMapPanel: React.FC<CareerMapPanelProps> = ({
   stakeholders,
   onClose
 }) => {
-  const { t } = useLanguage();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'timeline' | 'projects' | 'relationships'>('timeline');
 
   const progressPercentage = (currentWeek / totalWeeks) * 100;

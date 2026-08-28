@@ -758,5 +758,110 @@
     "completedDesc": "You've completed the interactive tour. You're ready to explore E-USAM!",
     "startTour": "Start Interactive Tour",
     "startTourDesc": "Take a guided tour to learn how to use E-USAM"
+  },
+  "sim": {
+    "title": "Digital Simulations",
+    "subtitle": "Practice real-world decision-making in immersive scenarios. Learn by doing, not just watching",
+    "filter": {
+      "modes": "All Modes",
+      "types": "All Types",
+      "difficulties": "All Difficulties",
+      "domains": "All Domains"
+    },
+    "start": "Start Dynamic Sim",
+    "play": "Play Simulation",
+    "loading": "Loading simulations...",
+    "empty": "No simulations found",
+    "minutes": "min",
+    "plays": "plays"
+  },
+  "simPlayer": {
+    "week": "Week",
+    "day": "Day",
+    "score": "Score",
+    "submit": "Submit",
+    "submitAllocation": "Submit Allocation",
+    "submitDecision": "Submit Decision",
+    "submitResponse": "Submit Response",
+    "advance": "Advance Time",
+    "complete": "Complete Simulation",
+    "tasksComplete": "All Tasks Complete!",
+    "readyAdvance": "Ready to advance to the next period",
+    "askMentor": "Ask Mentor",
+    "budgetAvailable": "Budget Available",
+    "totalAllocated": "Total Allocated"
+  },
+  "simFeedback": {
+    "taskComplete": "Task Complete!",
+    "wellDone": "Well Done:",
+    "consider": "Consider:",
+    "consequences": "Consequences:",
+    "autoContinuing": "Auto-continuing in 3 seconds..."
+  },
+  "debrief": {
+    "complete": "Simulation Complete!",
+    "finalScore": "Final Score",
+    "xpEarned": "XP Earned",
+    "strengths": "Strengths",
+    "improvements": "Areas for Improvement",
+    "strongestArea": "Strongest Area",
+    "riskProfile": "Risk Profile",
+    "recommendations": "Recommendations",
+    "back": "Back to Simulations",
+    "tryAgain": "Try Again"
+  },
+  "hint": {
+    "title": "Ask Your Mentor",
+    "subtitle": "Choose how much guidance you need",
+    "subtle": "Subtle Hint",
+    "subtleDesc": "A guiding question to help you think",
+    "moderate": "Moderate Hint",
+    "moderateDesc": "Points to a relevant concept or framework",
+    "direct": "Direct Hint",
+    "directDesc": "Suggests a specific approach to consider",
+    "consulting": "Consulting your mentor...",
+    "gotIt": "Got It!",
+    "needMore": "Need More Help"
+  },
+  "workspace": {
+    "title": "Workspace",
+    "format": "Format",
+    "examples": "Examples & Guidance",
+    "progress": "Progress",
+    "sections": "sections",
+    "characters": "characters",
+    "submit": "Submit Work",
+    "requirements": "Requirements",
+    "minimum": "Minimum",
+    "completeSection": "Complete",
+    "section": "section"
+  },
+  "comm": {
+    "title": "Communication Center",
+    "stakeholders": "Stakeholders",
+    "previousMessages": "Previous Messages",
+    "compose": "Compose Message",
+    "selectTone": "Select tone",
+    "writeMessage": "Write your message here...",
+    "send": "Send Message",
+    "to": "To",
+    "situation": "Situation"
+  },
+  "analysis": {
+    "title": "Data Analysis",
+    "visualization": "Data Visualization",
+    "insights": "Key Insights",
+    "questions": "Analysis Questions",
+    "yourAnswer": "Your answer...",
+    "selectOption": "Select the best option"
+  },
+  "priority": {
+    "title": "Task Prioritization",
+    "instructions": "Drag items to reorder by priority (most important first)",
+    "criteria": "Prioritization Criteria",
+    "urgency": "Urgency",
+    "impact": "Impact",
+    "effort": "Effort",
+    "submit": "Submit Priority List"
   }
 }

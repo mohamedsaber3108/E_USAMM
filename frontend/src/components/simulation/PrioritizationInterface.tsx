@@ -3,8 +3,7 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, CheckCircle, Clock, AlertCircle } from 'lucide-react';
-import { useLanguage } from '../../contexts/LanguageContext';
-import LanguageToggle from '../LanguageToggle';
+import { useTranslation } from 'react-i18next';
 import HintButton from './HintButton';
 
 interface PrioritizationItem {
@@ -157,7 +156,8 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
   tasks,
   onSubmitTask
 }) => {
-  const { language } = useLanguage();
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   const [activeTask, setActiveTask] = useState<PrioritizationTask | null>(
     tasks.length > 0 ? tasks[0] : null
   );
@@ -219,9 +219,6 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-slate-900 to-purple-900 text-white p-6">
       <div className="max-w-4xl mx-auto">
-        <div className="flex justify-end mb-4">
-          <LanguageToggle />
-        </div>
         <h1 className="text-3xl font-bold mb-6">Task Prioritization</h1>
 
         {activeTask ? (

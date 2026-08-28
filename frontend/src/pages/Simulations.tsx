@@ -5,7 +5,7 @@ import { simulationService, SimulationTemplate } from '../services/simulationSer
 import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import { Play, Clock, Trophy, TrendingUp, Zap } from 'lucide-react';
 import api from '../api/client';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { SkeletonGrid, SimulationCardSkeleton } from '../components/LoadingSkeletons';
 
 interface Domain {
@@ -23,7 +23,8 @@ interface Specialization {
 
 const Simulations = () => {
   const navigate = useNavigate();
-  const { language } = useLanguage();
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [domains, setDomains] = useState<Domain[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +75,7 @@ const Simulations = () => {
         const session = await dynamicSimulationService.startSimulation({
           template_slug: template.slug,
           seniority_level: 'mid',
-          language: language // استخدام لغة المستخدم / Use user's language
+          language: language as 'en' | 'ar'
         });
         navigate(`/simulations/dynamic/${session.id}`);
       } catch (error: any) {

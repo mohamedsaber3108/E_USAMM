@@ -758,5 +758,110 @@
     "completedDesc": "لقد أكملت الجولة التفاعلية. أنت جاهز لاستكشاف E-USAM!",
     "startTour": "بدء الجولة التفاعلية",
     "startTourDesc": "خذ جولة موجهة لتتعلم كيفية استخدام E-USAM"
+  },
+  "sim": {
+    "title": "المحاكاة الرقمية",
+    "subtitle": "تدرب على اتخاذ القرارات الواقعية في سيناريوهات غامرة. تعلم بالممارسة، ليس فقط بالمشاهدة",
+    "filter": {
+      "modes": "كل الأنماط",
+      "types": "كل الأنواع",
+      "difficulties": "كل المستويات",
+      "domains": "كل المجالات"
+    },
+    "start": "بدء المحاكاة الديناميكية",
+    "play": "تشغيل المحاكاة",
+    "loading": "جاري تحميل المحاكاة...",
+    "empty": "لم يتم العثور على محاكاة",
+    "minutes": "دقيقة",
+    "plays": "مرة"
+  },
+  "simPlayer": {
+    "week": "الأسبوع",
+    "day": "اليوم",
+    "score": "النقاط",
+    "submit": "إرسال",
+    "submitAllocation": "إرسال التخصيص",
+    "submitDecision": "إرسال القرار",
+    "submitResponse": "إرسال الرد",
+    "advance": "التقدم في الوقت",
+    "complete": "إكمال المحاكاة",
+    "tasksComplete": "اكتملت جميع المهام!",
+    "readyAdvance": "جاهز للانتقال إلى الفترة التالية",
+    "askMentor": "اسأل المرشد",
+    "budgetAvailable": "الميزانية المتاحة",
+    "totalAllocated": "الإجمالي المخصص"
+  },
+  "simFeedback": {
+    "taskComplete": "اكتملت المهمة!",
+    "wellDone": "أحسنت:",
+    "consider": "ضع في اعتبارك:",
+    "consequences": "العواقب:",
+    "autoContinuing": "المتابعة التلقائية خلال 3 ثوانٍ..."
+  },
+  "debrief": {
+    "complete": "اكتملت المحاكاة!",
+    "finalScore": "النتيجة النهائية",
+    "xpEarned": "نقاط الخبرة المكتسبة",
+    "strengths": "نقاط القوة",
+    "improvements": "مجالات التحسين",
+    "strongestArea": "أقوى مجال",
+    "riskProfile": "ملف المخاطر",
+    "recommendations": "التوصيات",
+    "back": "العودة إلى المحاكاة",
+    "tryAgain": "حاول مرة أخرى"
+  },
+  "hint": {
+    "title": "اسأل مرشدك",
+    "subtitle": "اختر مقدار التوجيه الذي تحتاجه",
+    "subtle": "تلميح خفيف",
+    "subtleDesc": "سؤال إرشادي لمساعدتك على التفكير",
+    "moderate": "تلميح متوسط",
+    "moderateDesc": "يشير إلى مفهوم أو إطار عمل ذي صلة",
+    "direct": "تلميح مباشر",
+    "directDesc": "يقترح نهجًا محددًا للنظر فيه",
+    "consulting": "جاري استشارة مرشدك...",
+    "gotIt": "فهمت!",
+    "needMore": "أحتاج المزيد من المساعدة"
+  },
+  "workspace": {
+    "title": "مساحة العمل",
+    "format": "التنسيق",
+    "examples": "أمثلة وإرشادات",
+    "progress": "التقدم",
+    "sections": "أقسام",
+    "characters": "حرف",
+    "submit": "إرسال العمل",
+    "requirements": "المتطلبات",
+    "minimum": "الحد الأدنى",
+    "completeSection": "إكمال قسم",
+    "section": "قسم"
+  },
+  "comm": {
+    "title": "مركز الاتصالات",
+    "stakeholders": "أصحاب المصلحة",
+    "previousMessages": "الرسائل السابقة",
+    "compose": "كتابة رسالة",
+    "selectTone": "اختر النبرة",
+    "writeMessage": "اكتب رسالتك هنا...",
+    "send": "إرسال الرسالة",
+    "to": "إلى",
+    "situation": "الموقف"
+  },
+  "analysis": {
+    "title": "تحليل البيانات",
+    "visualization": "تصور البيانات",
+    "insights": "رؤى رئيسية",
+    "questions": "أسئلة التحليل",
+    "yourAnswer": "إجابتك...",
+    "selectOption": "اختر الخيار الأفضل"
+  },
+  "priority": {
+    "title": "ترتيب أولويات المهام",
+    "instructions": "اسحب العناصر لإعادة ترتيبها حسب الأولوية (الأهم أولاً)",
+    "criteria": "معايير تحديد الأولويات",
+    "urgency": "الاستعجال",
+    "impact": "التأثير",
+    "effort": "الجهد",
+    "submit": "إرسال قائمة الأولويات"
   }
 }

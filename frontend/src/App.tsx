@@ -9,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { LanguageProvider } from "@/contexts/LanguageContext";
 import { TourProvider } from "@/contexts/TourContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -256,7 +255,6 @@ const App = () => {
   <HelmetProvider>
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
-      <LanguageProvider>
         <AuthProvider>
           <TourProvider>
             <TooltipProvider>
@@ -268,7 +266,6 @@ const App = () => {
             </TooltipProvider>
           </TourProvider>
         </AuthProvider>
-      </LanguageProvider>
     </ThemeProvider>
   </QueryClientProvider>
   </HelmetProvider>

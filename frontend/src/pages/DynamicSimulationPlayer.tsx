@@ -8,15 +8,15 @@ import WorkspaceInterface from '../components/simulation/WorkspaceInterface';
 import AnalysisInterface from '../components/simulation/AnalysisInterface';
 import PrioritizationInterface from '../components/simulation/PrioritizationInterface';
 import { Clock, CheckCircle, TrendingUp, ArrowRight, Award, Map } from 'lucide-react';
-import { useLanguage } from '../contexts/LanguageContext';
-import LanguageToggle from '../components/LanguageToggle';
+import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
 import CareerMapPanel from '../components/simulation/CareerMapPanel';
 
 export const DynamicSimulationPlayer = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
-  const { language, t } = useLanguage();
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
 
   const [session, setSession] = useState<DynamicSimulationSession | null>(null);
   const [loading, setLoading] = useState(true);
@@ -160,10 +160,6 @@ export const DynamicSimulationPlayer = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 text-white p-6">
         <div className="max-w-4xl mx-auto">
-          {/* Language Toggle */}
-          <div className="flex justify-end mb-4">
-            <LanguageToggle />
-          </div>
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -180,10 +176,10 @@ export const DynamicSimulationPlayer = () => {
                 {debrief.grade}
               </div>
               <h1 className="text-4xl font-bold mt-4">{t('debrief.complete')}</h1>
-              <div className="text-xl text-gray-400 mt-2">{t('debrief.final_score')}: {debrief.final_score}</div>
+              <div className="text-xl text-gray-400 mt-2">{t('debrief.finalScore')}: {debrief.final_score}</div>
               <div className="flex items-center justify-center gap-2 mt-4">
                 <Award className="w-5 h-5 text-yellow-400" />
-                <span className="text-lg">+{debrief.xp_earned} {t('debrief.xp_earned')}</span>
+                <span className="text-lg">+{debrief.xp_earned} {t('debrief.xpEarned')}</span>
               </div>
             </div>
 
@@ -222,11 +218,11 @@ export const DynamicSimulationPlayer = () => {
             {/* Decision Patterns */}
             <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-gray-700/50 rounded-lg p-4">
-                <div className="text-sm text-gray-400">{t('debrief.strongest_area')}</div>
+                <div className="text-sm text-gray-400">{t('debrief.strongestArea')}</div>
                 <div className="font-semibold">{debrief.decision_patterns.strongest_area}</div>
               </div>
               <div className="bg-gray-700/50 rounded-lg p-4">
-                <div className="text-sm text-gray-400">{t('debrief.risk_profile')}</div>
+                <div className="text-sm text-gray-400">{t('debrief.riskProfile')}</div>
                 <div className="font-semibold">{debrief.decision_patterns.risk_profile}</div>
               </div>
             </div>
@@ -256,7 +252,7 @@ export const DynamicSimulationPlayer = () => {
                 onClick={() => window.location.reload()}
                 className="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
               >
-                {t('debrief.try_again')}
+                {t('debrief.tryAgain')}
               </button>
             </div>
           </motion.div>
@@ -274,12 +270,12 @@ export const DynamicSimulationPlayer = () => {
           animate={{ scale: 1, opacity: 1 }}
           className="bg-gray-800 rounded-xl p-8 max-w-2xl w-full border border-gray-700"
         >
-          <h2 className="text-3xl font-bold mb-4">{t('feedback.task_complete')}</h2>
-          <div className="text-2xl text-blue-400 mb-6">{t('player.score')}: {feedback.score}/100</div>
+          <h2 className="text-3xl font-bold mb-4">{t('simFeedback.taskComplete')}</h2>
+          <div className="text-2xl text-blue-400 mb-6">{t('simPlayer.score')}: {feedback.score}/100</div>
 
           {feedback.positive_points.length > 0 && (
             <div className="mb-4">
-              <h3 className="text-lg font-semibold text-green-400 mb-2">✓ {t('feedback.well_done')}</h3>
+              <h3 className="text-lg font-semibold text-green-400 mb-2">✓ {t('simFeedback.wellDone')}</h3>
               <ul className="list-disc list-inside space-y-1">
                 {feedback.positive_points.map((point: string, idx: number) => (
                   <li key={idx} className="text-gray-300">{point}</li>
@@ -290,7 +286,7 @@ export const DynamicSimulationPlayer = () => {
 
           {feedback.improvement_areas.length > 0 && (
             <div className="mb-4">
-              <h3 className="text-lg font-semibold text-yellow-400 mb-2">! {t('feedback.consider')}</h3>
+              <h3 className="text-lg font-semibold text-yellow-400 mb-2">! {t('simFeedback.consider')}</h3>
               <ul className="list-disc list-inside space-y-1">
                 {feedback.improvement_areas.map((area: string, idx: number) => (
                   <li key={idx} className="text-gray-300">{area}</li>
@@ -301,7 +297,7 @@ export const DynamicSimulationPlayer = () => {
 
           {feedback.consequences.length > 0 && (
             <div className="mb-6">
-              <h3 className="text-lg font-semibold text-blue-400 mb-2">→ {t('feedback.consequences')}</h3>
+              <h3 className="text-lg font-semibold text-blue-400 mb-2">→ {t('simFeedback.consequences')}</h3>
               <ul className="list-disc list-inside space-y-1">
                 {feedback.consequences.map((cons: string, idx: number) => (
                   <li key={idx} className="text-gray-300">{cons}</li>
@@ -312,7 +308,7 @@ export const DynamicSimulationPlayer = () => {
 
           <div className="text-center text-gray-400">
             <Clock className="w-6 h-6 mx-auto mb-2" />
-            {t('feedback.auto_continuing')}
+            {t('simFeedback.autoContinuing')}
           </div>
         </motion.div>
       </div>

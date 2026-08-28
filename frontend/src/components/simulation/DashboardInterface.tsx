@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import HintButton from './HintButton';
-import { useLanguage } from '../../contexts/LanguageContext';
-import LanguageToggle from '../LanguageToggle';
+import { useTranslation } from 'react-i18next';
 
 interface KPI {
   id: string;
@@ -81,7 +80,8 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
   score,
   onSubmitTask
 }) => {
-  const { language, t } = useLanguage();
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
   const [activeTask, setActiveTask] = useState<DashboardTask | null>(
     tasks.length > 0 ? tasks[0] : null
   );
@@ -158,19 +158,15 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 text-white p-6">
-      {/* Language Toggle */}
-      <div className="flex justify-end mb-4">
-        <LanguageToggle />
-      </div>
 
       {/* Header */}
       <div className="mb-6 flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">{companyName}</h1>
-          <p className="text-gray-400">{t('player.week')} {week}, {t('player.day')} {day}</p>
+          <p className="text-gray-400">{t('simPlayer.week')} {week}, {t('simPlayer.day')} {day}</p>
         </div>
         <div className="text-right">
-          <div className="text-sm text-gray-400">{t('player.score')}</div>
+          <div className="text-sm text-gray-400">{t('simPlayer.score')}</div>
           <div className="text-3xl font-bold text-blue-400">{score}</div>
         </div>
       </div>
@@ -252,7 +248,7 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
               {activeTask.input_type === 'allocation' && (
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-400">{t('player.budget_available')}</span>
+                    <span className="text-sm text-gray-400">{t('simPlayer.budgetAvailable')}</span>
                     <span className="text-lg font-bold text-blue-400">
                       ${(activeTask.constraints.budget_limit || 100000).toLocaleString()}
                     </span>
@@ -295,7 +291,7 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
 
                   <div className="pt-4 border-t border-gray-700">
                     <div className="flex justify-between mb-4">
-                      <span>{t('player.total_allocated')}</span>
+                      <span>{t('simPlayer.totalAllocated')}</span>
                       <span className="font-bold">
                         ${Object.values(allocations).reduce((sum, val) => sum + val, 0).toLocaleString()}
                       </span>
@@ -306,7 +302,7 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
                         onClick={handleSubmitAllocation}
                         className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition"
                       >
-                        {t('player.submit_allocation')}
+                        {t('simPlayer.submitAllocation')}
                       </button>
                     </div>
                   </div>
@@ -337,7 +333,7 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
                       disabled={!selectedOption}
                       className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-semibold transition"
                     >
-                      {t('player.submit_decision')}
+                      {t('simPlayer.submitDecision')}
                     </button>
                   </div>
                 </div>

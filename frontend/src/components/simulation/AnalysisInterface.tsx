@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { TrendingUp, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
-import { useLanguage } from '../../contexts/LanguageContext';
-import LanguageToggle from '../LanguageToggle';
+import { useTranslation } from 'react-i18next';
 import HintButton from './HintButton';
 
 interface AnalysisTask {
@@ -38,7 +37,8 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
   tasks,
   onSubmitTask
 }) => {
-  const { language } = useLanguage();
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   const [activeTask, setActiveTask] = useState<AnalysisTask | null>(
     tasks.length > 0 ? tasks[0] : null
   );
@@ -195,9 +195,6 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-slate-900 to-emerald-900 text-white p-6">
       <div className="max-w-6xl mx-auto">
-        <div className="flex justify-end mb-4">
-          <LanguageToggle />
-        </div>
         <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
           <FileSpreadsheet className="w-8 h-8" />
           Data Analysis
