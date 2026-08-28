@@ -34,6 +34,7 @@ Reads from a JSON file with the structure:
 import json
 from django.core.management.base import BaseCommand
 from api.courses.models import Course, Card, CourseCategory
+from api.translation.validators import validate_arabic_content, contains_scaffolding
 
 
 class Command(BaseCommand):
@@ -70,6 +71,14 @@ class Command(BaseCommand):
                 course = Course.objects.get(slug=slug)
                 for field, value in course_data.items():
                     if isinstance(value, str):
+                        # Reject scaffolding in Arabic fields
+                        if field.endswith("_ar"):
+                            marker = contains_scaffolding(value)
+                            if marker:
+                                self.stderr.write(
+                                    f"REJECTED {slug}.{field}: scaffolding marker '{marker}' detected"
+                                )
+                                continue
                         model_field = Course._meta.get_field(field) if hasattr(Course, field) else None
                         if model_field and hasattr(model_field, 'max_length') and model_field.max_length:
                             value = value[:model_field.max_length]
@@ -93,13 +102,40 @@ class Command(BaseCommand):
             for card_id, card_data in cards_data.items():
                 try:
                     card = Card.objects.get(course=course, card_id=card_id)
+                    skip_card = False
                     for field, value in card_data.items():
                         if isinstance(value, str):
+                            # Reject scaffolding in Arabic fields
+                            if field.endswith("_ar"):
+                                marker = contains_scaffolding(value)
+                                if marker:
+                                    self.stderr.write(
+                                        f"REJECTED {course_slug}/{card_id}.{field}: "
+                                        f"scaffolding marker '{marker}' detected"
+                                    )
+                                    skip_card = True
+                                    break
                             # Truncate to field max_length if applicable
                             model_field = Card._meta.get_field(field) if hasattr(Card, field) else None
                             if model_field and hasattr(model_field, 'max_length') and model_field.max_length:
                                 value = value[:model_field.max_length]
+                        elif isinstance(value, dict) and field.endswith("_ar"):
+                            # Check nested dict values for scaffolding
+                            for sub_key, sub_val in value.items():
+                                if isinstance(sub_val, str):
+                                    marker = contains_scaffolding(sub_val)
+                                    if marker:
+                                        self.stderr.write(
+                                            f"REJECTED {course_slug}/{card_id}.{field}.{sub_key}: "
+                                            f"scaffolding marker '{marker}' detected"
+                                        )
+                                        skip_card = True
+                                        break
+                            if skip_card:
+                                break
                         setattr(card, field, value)
+                    if skip_card:
+                        continue
                     if not dry_run:
                         card.save()
                     stats["cards"] += 1

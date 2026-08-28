@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 
 from services.ai_service import get_ai_service, TaskType
 from .models import TranslationJob, TranslationGlossary
+from .validators import contains_scaffolding
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +121,13 @@ Output ({target_name}):"""
                 for key in fields:
                     if key not in result:
                         result[key] = ""
+                # Reject any field containing LLM scaffolding markers
+                for key, val in list(result.items()):
+                    if isinstance(val, str) and contains_scaffolding(val):
+                        logger.warning(
+                            f"Scaffolding detected in translated field '{key}', dropping"
+                        )
+                        result[key] = ""
                 return result
 
             raise ValueError("No JSON found in response")
@@ -178,7 +186,15 @@ Output (Arabic values, English keys):"""
         start = response.find("{")
         end = response.rfind("}") + 1
         if start >= 0 and end > start:
-            return json.loads(response[start:end])
+            parsed = json.loads(response[start:end])
+            # Reject scaffolding in any nested string value
+            for key, val in list(parsed.items()):
+                if isinstance(val, str) and contains_scaffolding(val):
+                    logger.warning(
+                        f"Scaffolding detected in details field '{key}', dropping"
+                    )
+                    parsed[key] = ""
+            return parsed
 
     except Exception as e:
         logger.error(f"Details translation failed: {e}")
@@ -216,14 +232,17 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
             result = translate_fields(fields_to_translate, context=context)
             if result:
                 if "title" in result and result["title"]:
-                    course.title_ar = result["title"][:200]
-                    translated_fields.append("title_ar")
+                    if not contains_scaffolding(result["title"]):
+                        course.title_ar = result["title"][:200]
+                        translated_fields.append("title_ar")
                 if "subtitle" in result and result["subtitle"]:
-                    course.subtitle_ar = result["subtitle"][:300]
-                    translated_fields.append("subtitle_ar")
+                    if not contains_scaffolding(result["subtitle"]):
+                        course.subtitle_ar = result["subtitle"][:300]
+                        translated_fields.append("subtitle_ar")
                 if "description" in result and result["description"]:
-                    course.description_ar = result["description"]
-                    translated_fields.append("description_ar")
+                    if not contains_scaffolding(result["description"]):
+                        course.description_ar = result["description"]
+                        translated_fields.append("description_ar")
                 course.save(update_fields=[f for f in translated_fields if hasattr(course, f)])
 
         # Translate cards
@@ -239,10 +258,13 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
                 card_result = translate_fields(card_fields, context=f"{context}, Card: {card.card_type}")
                 if card_result:
                     if "title" in card_result and card_result["title"]:
-                        card.title_ar = card_result["title"][:200]
+                        if not contains_scaffolding(card_result["title"]):
+                            card.title_ar = card_result["title"][:200]
+                            translated_fields.append("card_title_ar")
                     if "content" in card_result and card_result["content"]:
-                        card.content_ar = card_result["content"]
-                    translated_fields.extend(["card_title_ar", "card_content_ar"])
+                        if not contains_scaffolding(card_result["content"]):
+                            card.content_ar = card_result["content"]
+                            translated_fields.append("card_content_ar")
 
             # Translate details
             if card.details and not card.details_ar:
