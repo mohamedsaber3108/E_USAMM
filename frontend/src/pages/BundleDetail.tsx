@@ -42,11 +42,6 @@ export default function BundleDetail() {
   const { toast } = useToast();
   const isAr = i18n.language === 'ar';
 
-  // Redirect unauthenticated users
-  if (!isAuthenticated) {
-    return <Navigate to={`/login?redirect=/bundles/${id}`} replace />;
-  }
-
   const { data, isLoading, error } = useQuery({
     queryKey: ['bundle', id],
     queryFn: () => bundlesApi.fetchById(id!),
@@ -71,6 +66,10 @@ export default function BundleDetail() {
       });
     },
   });
+
+  if (!isAuthenticated) {
+    return <Navigate to={`/login?redirect=/bundles/${id}`} replace />;
+  }
 
   if (isLoading) {
     return (
