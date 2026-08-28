@@ -67,13 +67,14 @@ function UserAvatar({ username, avatar }: { username: string; avatar?: string })
 }
 
 // Leaderboard row component
-function LeaderboardRow({ 
-  entry, 
-  isCurrentUser 
-}: { 
-  entry: LeaderboardEntry; 
+function LeaderboardRow({
+  entry,
+  isCurrentUser
+}: {
+  entry: LeaderboardEntry;
   isCurrentUser: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div 
       className={`flex items-center gap-4 p-4 rounded-lg transition ${
@@ -97,7 +98,7 @@ function LeaderboardRow({
             </span>
             {isCurrentUser && (
               <Badge className="bg-teal-100 text-teal-800 border-teal-200 text-xs">
-                You
+                {t('leaderboard.you')}
               </Badge>
             )}
           </div>
@@ -105,7 +106,7 @@ function LeaderboardRow({
             variant="outline" 
             className={`text-xs mt-1 ${getLevelColor(entry.level_title)}`}
           >
-            Level {entry.current_level} • {entry.level_title}
+            {t('leaderboard.level')} {entry.current_level} • {entry.level_title}
           </Badge>
         </div>
       </div>
@@ -114,15 +115,15 @@ function LeaderboardRow({
       <div className="flex items-center gap-6 shrink-0">
         <div className="text-center">
           <p className="font-bold text-amber-600">{entry.total_xp.toLocaleString()}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">XP</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('leaderboard.xp')}</p>
         </div>
         <div className="text-center hidden sm:block">
           <p className="font-bold text-gray-700 dark:text-gray-200 dark:text-gray-200">{entry.badges_count}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">Badges</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('leaderboard.badges')}</p>
         </div>
         <div className="text-center hidden md:block">
           <p className="font-bold text-gray-700 dark:text-gray-200 dark:text-gray-200">{entry.courses_completed}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">Courses</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('leaderboard.courses')}</p>
         </div>
       </div>
     </div>
@@ -130,19 +131,20 @@ function LeaderboardRow({
 }
 
 // User rank card (sticky at top)
-function UserRankCard({ 
-  rank, 
-  totalXp, 
-  currentLevel, 
+function UserRankCard({
+  rank,
+  totalXp,
+  currentLevel,
   levelTitle,
   username
-}: { 
-  rank: number; 
-  totalXp: number; 
+}: {
+  rank: number;
+  totalXp: number;
   currentLevel: number;
   levelTitle?: string;
   username: string;
 }) {
+  const { t } = useTranslation();
   return (
     <Card className="border-teal-200 bg-gradient-to-r from-teal-50 to-blue-50 sticky top-4 z-10 shadow-md">
       <CardContent className="pt-4">
@@ -151,17 +153,17 @@ function UserRankCard({
             #{rank}
           </div>
           <div className="flex-1">
-            <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">Your Position</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 dark:text-gray-300">{t('leaderboard.yourPosition')}</p>
             <p className="font-semibold text-gray-900 dark:text-white dark:text-white">{username}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-center">
               <p className="font-bold text-xl text-amber-600">{totalXp.toLocaleString()}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">Total XP</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('leaderboard.totalXP')}</p>
             </div>
             <div className="text-center">
               <p className="font-bold text-xl text-teal-600">{currentLevel}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{levelTitle || 'Level'}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-400">{levelTitle || t('leaderboard.level')}</p>
             </div>
           </div>
         </div>
@@ -170,16 +172,53 @@ function UserRankCard({
   );
 }
 
+// Map ASCII icon names (e.g. Lucide names) to emoji equivalents
+const ICON_NAME_TO_EMOJI: Record<string, string> = {
+  box: '📦',
+  briefcase: '💼',
+  code: '💻',
+  chart: '📊',
+  'trending-up': '📈',
+  palette: '🎨',
+  shield: '🔒',
+  cloud: '☁️',
+  smartphone: '📱',
+  globe: '🌐',
+  zap: '⚡',
+  book: '📖',
+  rocket: '🚀',
+  target: '🎯',
+  users: '👥',
+  'dollar-sign': '💰',
+  cpu: '🤖',
+  database: '💾',
+  package: '📦',
+  clipboard: '📋',
+};
+
+/** Returns the icon as-is if it's already an emoji, or maps an icon name to emoji */
+function resolveIcon(icon: string | undefined | null): string | null {
+  if (!icon) return null;
+  const trimmed = icon.trim();
+  if (!trimmed) return null;
+  // If it contains non-ASCII characters, it's already an emoji
+  // eslint-disable-next-line no-control-regex
+  if (/[^\x00-\x7F]/.test(trimmed)) return trimmed;
+  // Otherwise look up the icon name
+  return ICON_NAME_TO_EMOJI[trimmed.toLowerCase()] || null;
+}
+
 // Domain filter tabs
-function DomainTabs({ 
-  domains, 
-  selectedDomain, 
-  onSelectDomain 
-}: { 
-  domains: Domain[]; 
+function DomainTabs({
+  domains,
+  selectedDomain,
+  onSelectDomain
+}: {
+  domains: Domain[];
   selectedDomain: number | null;
   onSelectDomain: (domainId: number | null) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap gap-2 mb-6">
       <Button
@@ -188,7 +227,7 @@ function DomainTabs({
         onClick={() => onSelectDomain(null)}
         className={selectedDomain === null ? 'bg-teal-600 hover:bg-teal-700' : ''}
       >
-        All
+        {t('leaderboard.all')}
       </Button>
       {domains.map(domain => (
         <Button
@@ -198,7 +237,7 @@ function DomainTabs({
           onClick={() => onSelectDomain(domain.id)}
           className={selectedDomain === domain.id ? 'bg-teal-600 hover:bg-teal-700' : ''}
         >
-          {domain.icon && <span className="ms-1">{domain.icon}</span>}
+          {resolveIcon(domain.icon) && <span className="ms-1">{resolveIcon(domain.icon)}</span>}
           {domain.name}
         </Button>
       ))}
@@ -231,14 +270,15 @@ function LoadingSkeleton() {
 
 // Empty state
 function EmptyState() {
+  const { t } = useTranslation();
   return (
     <div className="text-center py-16">
       <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
         <span className="text-4xl">🏆</span>
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Rankings Yet</h3>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('leaderboard.noRankings')}</h3>
       <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300">
-        Start learning to appear on the leaderboard!
+        {t('leaderboard.startLearning')}
       </p>
     </div>
   );
@@ -247,6 +287,7 @@ function EmptyState() {
 // ─── Global Challenges Section ──────────────────────────────────────────────
 
 function GlobalChallengesSection() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<'active' | 'scheduled' | 'completed'>('active');
 
   const { data, isLoading } = useQuery({
@@ -267,14 +308,14 @@ function GlobalChallengesSection() {
             <Target className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Global Challenges</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Compete and earn rewards</p>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('leaderboard.globalChallenges')}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('leaderboard.competeRewards')}</p>
           </div>
         </div>
 
         {/* Tabs */}
         <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
-          {([['active', '🔥 Active'], ['scheduled', '📅 Upcoming'], ['completed', '✅ Finished']] as const).map(([key, label]) => (
+          {([['active', t('leaderboard.active')], ['scheduled', t('leaderboard.upcoming')], ['completed', t('leaderboard.finished')]] as ['active' | 'scheduled' | 'completed', string][]).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setTab(key)}
@@ -293,9 +334,9 @@ function GlobalChallengesSection() {
       {challenges.length === 0 ? (
         <div className="text-center py-8 text-gray-500 dark:text-gray-400">
           <p className="text-sm">
-            {tab === 'active' && 'No active challenges right now. Check back soon!'}
-            {tab === 'scheduled' && 'No upcoming challenges scheduled yet.'}
-            {tab === 'completed' && 'No completed challenges yet.'}
+            {tab === 'active' && t('leaderboard.noActiveChallenges')}
+            {tab === 'scheduled' && t('leaderboard.noUpcoming')}
+            {tab === 'completed' && t('leaderboard.noCompleted')}
           </p>
         </div>
       ) : (
@@ -310,6 +351,7 @@ function GlobalChallengesSection() {
 }
 
 function ChallengeCard({ challenge }: { challenge: any }) {
+  const { t } = useTranslation();
   const timeRemaining = challenge.time_remaining;
   const days = timeRemaining ? Math.floor(timeRemaining / 86400) : 0;
   const hours = timeRemaining ? Math.floor((timeRemaining % 86400) / 3600) : 0;
@@ -328,21 +370,21 @@ function ChallengeCard({ challenge }: { challenge: any }) {
           </div>
           {challenge.featured && (
             <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs shrink-0">
-              <Flame className="w-3 h-3 mr-1" /> Featured
+              <Flame className="w-3 h-3 mr-1" /> {t('leaderboard.featured')}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-400 mb-3">
           <span className="flex items-center gap-1">
-            <Users className="w-3.5 h-3.5" /> {challenge.participants_count || 0} joined
+            <Users className="w-3.5 h-3.5" /> {challenge.participants_count || 0} {t('leaderboard.joined')}
           </span>
           <span className="flex items-center gap-1">
             <Zap className="w-3.5 h-3.5 text-amber-500" /> {challenge.xp_reward} XP
           </span>
           {timeRemaining && (
             <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" /> {days}d {hours}h left
+              <Clock className="w-3.5 h-3.5" /> {days}d {hours}h {t('leaderboard.left')}
             </span>
           )}
         </div>
@@ -351,7 +393,7 @@ function ChallengeCard({ challenge }: { challenge: any }) {
         {challenge.user_progress && (
           <div className="mb-3">
             <div className="flex justify-between text-xs mb-1">
-              <span className="text-gray-600 dark:text-gray-400">Your progress</span>
+              <span className="text-gray-600 dark:text-gray-400">{t('leaderboard.yourProgress')}</span>
               <span className="font-medium text-teal-600">{challenge.user_progress.progress}/{challenge.target_count}</span>
             </div>
             <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -369,17 +411,17 @@ function ChallengeCard({ challenge }: { challenge: any }) {
             className="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs"
             onClick={() => gamificationApi.joinChallenge(challenge.id)}
           >
-            Join Challenge
+            {t('leaderboard.joinChallenge')}
           </Button>
         )}
         {challenge.user_joined && !challenge.user_progress?.status?.includes('completed') && (
           <Badge className="bg-teal-50 text-teal-700 border-teal-200 w-full justify-center py-1">
-            ✓ Joined — Keep going!
+            {t('leaderboard.keepGoing')}
           </Badge>
         )}
         {challenge.user_progress?.status === 'completed' && (
           <Badge className="bg-green-50 text-green-700 border-green-200 w-full justify-center py-1">
-            🎉 Completed!
+            {t('leaderboard.completed')}
           </Badge>
         )}
       </CardContent>
@@ -397,7 +439,7 @@ const periodLabels: Record<Period, string> = {
 };
 
 export default function Leaderboard() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const [selectedDomain, setSelectedDomain] = useState<number | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<Period>('all_time');
@@ -425,7 +467,7 @@ export default function Leaderboard() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-16">
-          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">Failed to load leaderboard. Please try again.</p>
+          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">{t('leaderboard.failedLoad')}</p>
         </div>
       </div>
     );
@@ -439,8 +481,8 @@ export default function Leaderboard() {
   if (leaderboard.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>🏆 Leaderboard</h1>
-        <p className="text-gray-600 dark:text-gray-300 mb-8" dir={isAr ? 'rtl' : 'ltr'}>Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.heading')}</h1>
+        <p className="text-gray-600 dark:text-gray-300 mb-8" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.subtitle')}</p>
         <EmptyState />
       </div>
     );
@@ -455,13 +497,13 @@ export default function Leaderboard() {
       />
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>🏆 Leaderboard</h1>
-        <p className="text-gray-600 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>Top learners by XP</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.heading')}</h1>
+        <p className="text-gray-600 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.subtitle')}</p>
       </div>
 
       {/* Period Tabs */}
       <div className="flex gap-1 mb-6 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg w-fit">
-        {(Object.entries(periodLabels) as [Period, string][]).map(([key, label]) => (
+        {(Object.entries(periodLabels) as [Period, string][]).map(([key]) => (
           <button
             key={key}
             onClick={() => setSelectedPeriod(key)}
@@ -471,7 +513,7 @@ export default function Leaderboard() {
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
-            {label}
+            {t(`leaderboard.period.${key}`)}
           </button>
         ))}
       </div>
@@ -551,7 +593,7 @@ export default function Leaderboard() {
             variant="outline"
             onClick={() => setDisplayCount(prev => prev + 50)}
           >
-            Load More
+            {t('leaderboard.loadMore')}
           </Button>
         </div>
       )}
@@ -564,19 +606,19 @@ export default function Leaderboard() {
         <div className="flex justify-center gap-8 text-center">
           <div>
             <p className="text-2xl font-bold text-gray-900 dark:text-white">{leaderboard.length}</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Total Learners</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('leaderboard.totalLearners')}</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-amber-600">
               {leaderboard.reduce((sum: number, e: LeaderboardEntry) => sum + e.total_xp, 0).toLocaleString()}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Total XP Earned</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('leaderboard.totalXPEarned')}</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-teal-600">
               {leaderboard.reduce((sum: number, e: LeaderboardEntry) => sum + (e.badges_count || 0), 0)}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Badges Earned</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('leaderboard.badgesEarned')}</p>
           </div>
         </div>
       </div>

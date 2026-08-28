@@ -51,7 +51,7 @@ export default function Categories() {
             className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4"
           >
             <span className="w-8 h-px bg-primary/40" />
-            BROWSE BY TOPIC
+            {t('categories.browseByTopic')}
             <span className="w-8 h-px bg-primary/40" />
           </motion.span>
 
@@ -71,10 +71,10 @@ export default function Categories() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
             </motion.div>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground">Find Your Path</h1>
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground">{t('categories.findYourPath')}</h1>
           </div>
           <p className="text-lg text-muted-foreground">
-            {rootCategories.length} categories covering everything from code to leadership.
+            {t('categories.subtitle', { count: rootCategories.length })}
           </p>
         </motion.div>
 

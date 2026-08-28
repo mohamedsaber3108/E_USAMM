@@ -260,17 +260,71 @@
   },
   "leaderboard": {
     "title": "Leaderboard",
+    "heading": "🏆 Leaderboard",
+    "subtitle": "Top learners by XP",
     "rank": "Rank",
     "player": "Player",
     "points": "Points",
     "level": "Level",
-    "noRankings": "No Rankings Yet"
+    "noRankings": "No Rankings Yet",
+    "you": "You",
+    "xp": "XP",
+    "badges": "Badges",
+    "courses": "Courses",
+    "yourPosition": "Your Position",
+    "totalXP": "Total XP",
+    "all": "All",
+    "startLearning": "Start learning to appear on the leaderboard!",
+    "globalChallenges": "Global Challenges",
+    "competeRewards": "Compete and earn rewards",
+    "active": "🔥 Active",
+    "upcoming": "📅 Upcoming",
+    "finished": "✅ Finished",
+    "noActiveChallenges": "No active challenges right now. Check back soon!",
+    "noUpcoming": "No upcoming challenges scheduled yet.",
+    "noCompleted": "No completed challenges yet.",
+    "featured": "Featured",
+    "joined": "joined",
+    "left": "left",
+    "yourProgress": "Your progress",
+    "joinChallenge": "Join Challenge",
+    "keepGoing": "✓ Joined — Keep going!",
+    "completed": "🎉 Completed!",
+    "loadMore": "Load More",
+    "totalLearners": "Total Learners",
+    "totalXPEarned": "Total XP Earned",
+    "badgesEarned": "Badges Earned",
+    "failedLoad": "Failed to load leaderboard. Please try again.",
+    "period": {
+      "daily": "Today",
+      "weekly": "This Week",
+      "monthly": "This Month",
+      "all_time": "All Time"
+    }
   },
   "badges": {
     "title": "Badges",
     "earned": "Earned",
     "locked": "Locked",
-    "progress": "Progress"
+    "progress": "Progress",
+    "heading": "🏆 Achievements",
+    "subtitle": "Collect badges by completing learning milestones",
+    "badgesEarned": "Badges Earned",
+    "xpFromBadges": "XP from Badges",
+    "completion": "Completion",
+    "currentStreak": "Current Streak",
+    "overallProgress": "Overall Progress",
+    "badgesEarnedOf": "{{earned}} of {{total}} badges earned",
+    "noBadges": "No Badges Available",
+    "startLearning": "Start learning to earn badges!",
+    "recentlyEarned": "Recently Earned",
+    "filter": {
+      "all": "All",
+      "achievements": "Achievements",
+      "streaks": "Streaks",
+      "milestones": "Milestones",
+      "special": "Special"
+    }
   },
   "myLearning": {
     "title": "My Learning",
@@ -438,7 +492,9 @@
     "emailNotificationsDesc": "Receive updates about your progress",
     "preferencesSaved": "Preferences saved",
     "preferencesError": "Failed to save preferences",
-    "verified": "Verified"
+    "verified": "Verified",
+    "oauthComingSoon": "Google OAuth coming soon",
+    "comingSoon": "Coming soon"
   },
   "streak": {
     "days": "days",
@@ -617,6 +673,17 @@
     "errorTitle": "Error",
     "errorDesc": "An error occurred while sending your message. Please try again."
   },
+  "categories": {
+    "browseByTopic": "BROWSE BY TOPIC",
+    "findYourPath": "Find Your Path",
+    "subtitle": "{{count}} categories covering everything from code to leadership."
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "description": "The page you're looking for doesn't exist or has been moved.",
+    "goHome": "Go Home",
+    "browseCourses": "Browse Courses"
+  },
   "bundles": {
     "title": "Learning Bundles",
     "seo": {
@@ -676,7 +743,8 @@
     "difficulty": {
       "beginner": "Beginner",
       "intermediate": "Intermediate",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "mixed": "Mixed"
     }
   },
   "roadmaps": {
@@ -766,12 +834,24 @@
       "modes": "All Modes",
       "types": "All Types",
       "difficulties": "All Difficulties",
-      "domains": "All Domains"
+      "domains": "All Domains",
+      "specializations": "All Specializations",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "scenario": "Decision Scenario",
+      "debug": "Debug Challenge",
+      "incident": "Incident Response",
+      "negotiation": "Negotiation",
+      "guided": "Guided (Story-Based)",
+      "dynamic": "Dynamic (AI-Powered)"
     },
     "start": "Start Dynamic Sim",
     "play": "Play Simulation",
+    "startSim": "Start Simulation",
     "loading": "Loading simulations...",
     "empty": "No simulations found",
+    "emptyHint": "Try adjusting your filters or check back later.",
     "minutes": "min",
     "plays": "plays"
   },

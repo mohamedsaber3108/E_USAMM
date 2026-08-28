@@ -256,17 +256,71 @@
   },
   "leaderboard": {
     "title": "المتصدرين",
+    "heading": "🏆 المتصدرين",
+    "subtitle": "أفضل المتعلمين حسب نقاط الخبرة",
     "rank": "الترتيب",
     "player": "اللاعب",
     "points": "النقاط",
     "level": "المستوى",
-    "noRankings": "لا يوجد ترتيب بعد"
+    "noRankings": "لا يوجد ترتيب بعد",
+    "you": "أنت",
+    "xp": "XP",
+    "badges": "الشارات",
+    "courses": "الدورات",
+    "yourPosition": "ترتيبك",
+    "totalXP": "إجمالي XP",
+    "all": "الكل",
+    "startLearning": "ابدأ التعلم لتظهر على لوحة المتصدرين!",
+    "globalChallenges": "التحديات العامة",
+    "competeRewards": "تنافس واكسب مكافآت",
+    "active": "🔥 نشطة",
+    "upcoming": "📅 قادمة",
+    "finished": "✅ منتهية",
+    "noActiveChallenges": "لا توجد تحديات نشطة حالياً. تحقق لاحقاً!",
+    "noUpcoming": "لا توجد تحديات مجدولة بعد.",
+    "noCompleted": "لا توجد تحديات مكتملة بعد.",
+    "featured": "مميز",
+    "joined": "انضموا",
+    "left": "متبقي",
+    "yourProgress": "تقدمك",
+    "joinChallenge": "انضم للتحدي",
+    "keepGoing": "✓ انضممت — واصل!",
+    "completed": "🎉 مكتمل!",
+    "loadMore": "تحميل المزيد",
+    "totalLearners": "إجمالي المتعلمين",
+    "totalXPEarned": "إجمالي XP المكتسب",
+    "badgesEarned": "الشارات المكتسبة",
+    "failedLoad": "فشل تحميل لوحة المتصدرين. يرجى المحاولة مرة أخرى.",
+    "period": {
+      "daily": "اليوم",
+      "weekly": "هذا الأسبوع",
+      "monthly": "هذا الشهر",
+      "all_time": "كل الأوقات"
+    }
   },
   "badges": {
     "title": "الشارات",
     "earned": "مكتسبة",
     "locked": "مقفلة",
-    "progress": "التقدم"
+    "progress": "التقدم",
+    "heading": "🏆 الإنجازات",
+    "subtitle": "اجمع الشارات بإكمال مراحل التعلم",
+    "badgesEarned": "الشارات المكتسبة",
+    "xpFromBadges": "XP من الشارات",
+    "completion": "الإكمال",
+    "currentStreak": "السلسلة الحالية",
+    "overallProgress": "التقدم العام",
+    "badgesEarnedOf": "{{earned}} من {{total}} شارات مكتسبة",
+    "noBadges": "لا توجد شارات متاحة",
+    "startLearning": "ابدأ التعلم لتكسب شارات!",
+    "recentlyEarned": "المكتسبة مؤخراً",
+    "filter": {
+      "all": "الكل",
+      "achievements": "الإنجازات",
+      "streaks": "السلاسل",
+      "milestones": "المراحل",
+      "special": "خاصة"
+    }
   },
   "myLearning": {
     "title": "تعلّمي",
@@ -504,7 +558,9 @@
     "emailNotificationsDesc": "استلم تحديثات حول تقدمك",
     "preferencesSaved": "تم حفظ التفضيلات",
     "preferencesError": "فشل حفظ التفضيلات",
-    "verified": "موثّق"
+    "verified": "موثّق",
+    "oauthComingSoon": "تسجيل دخول جوجل قريباً",
+    "comingSoon": "قريباً"
   },
   "achievements": {
     "types": {
@@ -617,6 +673,17 @@
     "errorTitle": "خطأ",
     "errorDesc": "حدث خطأ أثناء إرسال رسالتك. يرجى المحاولة مرة أخرى."
   },
+  "categories": {
+    "browseByTopic": "تصفح حسب الموضوع",
+    "findYourPath": "اعثر على مسارك",
+    "subtitle": "{{count}} تصنيفات تغطي كل شيء من البرمجة إلى القيادة."
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "goHome": "العودة للرئيسية",
+    "browseCourses": "تصفح الدورات"
+  },
   "bundles": {
     "title": "حزم التعلم",
     "seo": {
@@ -676,7 +743,8 @@
     "difficulty": {
       "beginner": "مبتدئ",
       "intermediate": "متوسط",
-      "advanced": "متقدم"
+      "advanced": "متقدم",
+      "mixed": "متنوع"
     }
   },
   "roadmaps": {
@@ -766,12 +834,24 @@
       "modes": "كل الأنماط",
       "types": "كل الأنواع",
       "difficulties": "كل المستويات",
-      "domains": "كل المجالات"
+      "domains": "كل المجالات",
+      "specializations": "كل التخصصات",
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم",
+      "scenario": "سيناريو قرار",
+      "debug": "تحدي تصحيح الأخطاء",
+      "incident": "استجابة للحوادث",
+      "negotiation": "التفاوض",
+      "guided": "موجّه (قصصي)",
+      "dynamic": "ديناميكي (بالذكاء الاصطناعي)"
     },
     "start": "بدء المحاكاة الديناميكية",
     "play": "تشغيل المحاكاة",
+    "startSim": "بدء المحاكاة",
     "loading": "جاري تحميل المحاكاة...",
     "empty": "لم يتم العثور على محاكاة",
+    "emptyHint": "جرّب تعديل الفلاتر أو تحقق لاحقاً.",
     "minutes": "دقيقة",
     "plays": "مرة"
   },

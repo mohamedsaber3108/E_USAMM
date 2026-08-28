@@ -14,17 +14,17 @@ class Command(BaseCommand):
         domains_created = 0
 
         domains_data = [
-            {'name': 'Marketing', 'slug': 'marketing', 'description': 'Marketing strategy, campaigns, and growth'},
-            {'name': 'Business', 'slug': 'business', 'description': 'Business management, strategy, and operations'},
-            {'name': 'Product Management', 'slug': 'product-management', 'description': 'Product strategy, roadmaps, and delivery'},
-            {'name': 'Project Management', 'slug': 'project-management', 'description': 'Project planning, execution, and delivery'},
-            {'name': 'Entrepreneurship', 'slug': 'entrepreneurship', 'description': 'Startup building, fundraising, and growth'},
-            {'name': 'Sales', 'slug': 'sales', 'description': 'Sales strategy, pipeline management, and closing'},
-            {'name': 'Human Resources', 'slug': 'human-resources', 'description': 'Talent management, culture, and employee relations'},
-            {'name': 'Finance', 'slug': 'finance', 'description': 'Financial planning, analysis, and management'},
-            {'name': 'Programming', 'slug': 'programming', 'description': 'Software development, coding, and engineering'},
-            {'name': 'Software Engineering', 'slug': 'software-engineering', 'description': 'System design, architecture, and development'},
-            {'name': 'UX/UI Design', 'slug': 'ux-ui-design', 'description': 'User experience, interface design, and usability'},
+            {'name': 'Marketing', 'slug': 'marketing', 'description': 'Marketing strategy, campaigns, and growth', 'icon': '📢'},
+            {'name': 'Business', 'slug': 'business', 'description': 'Business management, strategy, and operations', 'icon': '📊'},
+            {'name': 'Product Management', 'slug': 'product-management', 'description': 'Product strategy, roadmaps, and delivery', 'icon': '📦'},
+            {'name': 'Project Management', 'slug': 'project-management', 'description': 'Project planning, execution, and delivery', 'icon': '📋'},
+            {'name': 'Entrepreneurship', 'slug': 'entrepreneurship', 'description': 'Startup building, fundraising, and growth', 'icon': '🚀'},
+            {'name': 'Sales', 'slug': 'sales', 'description': 'Sales strategy, pipeline management, and closing', 'icon': '💰'},
+            {'name': 'Human Resources', 'slug': 'human-resources', 'description': 'Talent management, culture, and employee relations', 'icon': '👥'},
+            {'name': 'Finance', 'slug': 'finance', 'description': 'Financial planning, analysis, and management', 'icon': '💵'},
+            {'name': 'Programming', 'slug': 'programming', 'description': 'Software development, coding, and engineering', 'icon': '💻'},
+            {'name': 'Software Engineering', 'slug': 'software-engineering', 'description': 'System design, architecture, and development', 'icon': '⚙️'},
+            {'name': 'UX/UI Design', 'slug': 'ux-ui-design', 'description': 'User experience, interface design, and usability', 'icon': '🎨'},
         ]
 
         for data in domains_data:
@@ -33,6 +33,7 @@ class Command(BaseCommand):
                 defaults={
                     'name': data['name'],
                     'description': data.get('description', ''),
+                    'icon': data.get('icon', ''),
                 }
             )
 

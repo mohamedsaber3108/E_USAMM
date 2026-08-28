@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Home, Search } from "lucide-react";
+import { useTranslation } from 'react-i18next';
 
 const NotFound = () => {
+  const { t } = useTranslation();
   const location = useLocation();
 
   useEffect(() => {
@@ -14,10 +16,10 @@ const NotFound = () => {
       <div className="text-center px-4">
         <h1 className="text-9xl font-bold text-teal-700">404</h1>
         <h2 className="text-3xl font-semibold text-gray-800 dark:text-gray-100 mt-4">
-          Page Not Found
+          {t('notFound.title')}
         </h2>
         <p className="text-gray-600 dark:text-gray-300 mt-2 mb-8 max-w-md mx-auto">
-          The page you're looking for doesn't exist or has been moved.
+          {t('notFound.description')}
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
           <Link
@@ -25,14 +27,14 @@ const NotFound = () => {
             className="flex items-center gap-2 px-6 py-3 bg-teal-700 text-white rounded-lg hover:bg-teal-800 transition"
           >
             <Home size={20} />
-            Go Home
+            {t('notFound.goHome')}
           </Link>
           <Link
             to="/categories"
             className="flex items-center gap-2 px-6 py-3 border border-teal-700 text-teal-700 rounded-lg hover:bg-teal-50 transition"
           >
             <Search size={20} />
-            Browse Courses
+            {t('notFound.browseCourses')}
           </Link>
         </div>
       </div>

@@ -23,7 +23,7 @@ interface Specialization {
 
 const Simulations = () => {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const language = i18n.language;
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [domains, setDomains] = useState<Domain[]>([]);
@@ -110,11 +110,10 @@ const Simulations = () => {
           className="simulations-intro text-center mb-12"
         >
           <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            Digital Simulations
+            {t('sim.title')}
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-            Practice real-world decision-making in immersive scenarios.
-            Learn by doing, not just watching.
+            {t('sim.subtitle')}
           </p>
         </motion.div>
 
@@ -127,7 +126,7 @@ const Simulations = () => {
             }
             className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
           >
-            <option value="">All Domains</option>
+            <option value="">{t('sim.filter.domains')}</option>
             {domains.map((d) => (
               <option key={d.slug} value={d.slug}>
                 {d.name}
@@ -143,7 +142,7 @@ const Simulations = () => {
               }
               className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
             >
-              <option value="">All Specializations</option>
+              <option value="">{t('sim.filter.specializations')}</option>
               {specializations.map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {s.name}
@@ -159,10 +158,10 @@ const Simulations = () => {
             }
             className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
           >
-            <option value="">All Difficulties</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
+            <option value="">{t('sim.filter.difficulties')}</option>
+            <option value="beginner">{t('sim.filter.beginner')}</option>
+            <option value="intermediate">{t('sim.filter.intermediate')}</option>
+            <option value="advanced">{t('sim.filter.advanced')}</option>
           </select>
 
           <select
@@ -172,11 +171,11 @@ const Simulations = () => {
             }
             className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
           >
-            <option value="">All Types</option>
-            <option value="scenario">Decision Scenario</option>
-            <option value="debug">Debug Challenge</option>
-            <option value="incident">Incident Response</option>
-            <option value="conversation">Negotiation</option>
+            <option value="">{t('sim.filter.types')}</option>
+            <option value="scenario">{t('sim.filter.scenario')}</option>
+            <option value="debug">{t('sim.filter.debug')}</option>
+            <option value="incident">{t('sim.filter.incident')}</option>
+            <option value="conversation">{t('sim.filter.negotiation')}</option>
           </select>
 
           <select
@@ -186,9 +185,9 @@ const Simulations = () => {
             }
             className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
           >
-            <option value="">All Modes</option>
-            <option value="guided">Guided (Story-Based)</option>
-            <option value="dynamic">Dynamic (AI-Powered)</option>
+            <option value="">{t('sim.filter.modes')}</option>
+            <option value="guided">{t('sim.filter.guided')}</option>
+            <option value="dynamic">{t('sim.filter.dynamic')}</option>
           </select>
         </div>
 
@@ -310,7 +309,7 @@ const Simulations = () => {
                     }`}
                   >
                     <Play className="w-5 h-5 group-hover/btn:translate-x-0.5 transition-transform" />
-                    {template.simulation_mode === 'dynamic' ? 'Start Dynamic Sim' : 'Start Simulation'}
+                    {template.simulation_mode === 'dynamic' ? t('sim.start') : t('sim.startSim')}
                   </motion.button>
                 </div>
               </motion.div>
@@ -323,10 +322,10 @@ const Simulations = () => {
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🎮</div>
             <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              No simulations found
+              {t('sim.empty')}
             </h3>
             <p className="text-gray-600 dark:text-gray-400">
-              Try adjusting your filters or check back later.
+              {t('sim.emptyHint')}
             </p>
           </div>
         )}

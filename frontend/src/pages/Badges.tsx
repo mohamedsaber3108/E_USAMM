@@ -133,12 +133,13 @@ function FilterTabs({
   selectedType: string | null;
   onSelectType: (type: string | null) => void;
 }) {
+  const { t } = useTranslation();
   const types = [
-    { value: null, label: 'All' },
-    { value: 'achievement', label: 'Achievements' },
-    { value: 'streak', label: 'Streaks' },
-    { value: 'milestone', label: 'Milestones' },
-    { value: 'special', label: 'Special' },
+    { value: null, label: t('badges.filter.all') },
+    { value: 'achievement', label: t('badges.filter.achievements') },
+    { value: 'streak', label: t('badges.filter.streaks') },
+    { value: 'milestone', label: t('badges.filter.milestones') },
+    { value: 'special', label: t('badges.filter.special') },
   ];
   
   return (
@@ -233,31 +234,31 @@ export default function Badges() {
       />
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>🏆 Achievements</h1>
-        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>Collect badges by completing learning milestones</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>{t('badges.heading')}</h1>
+        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>{t('badges.subtitle')}</p>
       </div>
       
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatsCard 
-          icon="🏅" 
-          title="Badges Earned" 
+        <StatsCard
+          icon="🏅"
+          title={t('badges.badgesEarned')}
           value={`${earnedCount}/${totalBadges}`}
         />
-        <StatsCard 
-          icon="⭐" 
-          title="XP from Badges" 
+        <StatsCard
+          icon="⭐"
+          title={t('badges.xpFromBadges')}
           value={totalXpFromBadges.toLocaleString()}
         />
-        <StatsCard 
-          icon="📊" 
-          title="Completion" 
+        <StatsCard
+          icon="📊"
+          title={t('badges.completion')}
           value={`${progressPercentage}%`}
         />
-        <StatsCard 
-          icon="🔥" 
-          title="Current Streak" 
-          value="—" 
+        <StatsCard
+          icon="🔥"
+          title={t('badges.currentStreak')}
+          value="—"
         />
       </div>
       
@@ -265,7 +266,7 @@ export default function Badges() {
       <Card className="mb-8">
         <CardContent className="pt-6">
           <div className="flex justify-between text-sm mb-2">
-            <span className="font-medium text-gray-700 dark:text-gray-200 dark:text-gray-200">Overall Progress</span>
+            <span className="font-medium text-gray-700 dark:text-gray-200 dark:text-gray-200">{t('badges.overallProgress')}</span>
             <span className="font-bold text-teal-600">{progressPercentage}%</span>
           </div>
           <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -275,7 +276,7 @@ export default function Badges() {
             />
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-            {earnedCount} of {totalBadges} badges earned
+            {t('badges.badgesEarnedOf', { earned: earnedCount, total: totalBadges })}
           </p>
         </CardContent>
       </Card>
@@ -331,9 +332,9 @@ export default function Badges() {
           <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-4xl">🏆</span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>No Badges Available</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>{t('badges.noBadges')}</h3>
           <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>
-            Start learning to earn badges!
+            {t('badges.startLearning')}
           </p>
         </div>
       )}
@@ -341,7 +342,7 @@ export default function Badges() {
       {/* Recent Badges Section */}
       {myBadges.length > 0 && (
         <div className="mt-12">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4" dir={isAr ? 'rtl' : 'ltr'}>Recently Earned</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4" dir={isAr ? 'rtl' : 'ltr'}>{t('badges.recentlyEarned')}</h2>
           <div className="flex flex-wrap gap-3">
             {myBadges.slice(0, 5).map(userBadge => (
               <div 
