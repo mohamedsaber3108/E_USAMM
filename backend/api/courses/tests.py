@@ -930,3 +930,132 @@ class QualityStandardDomainScoringTest(TestCase):
         # Both have 0 citations; cyber needs 5, soft needs 2
         self.assertIn("5 source citations required", cyber_blocking)
         self.assertIn("2 source citations required", soft_blocking)
+
+
+class ScaffoldingValidationTests(TestCase):
+    """Test that LLM scaffolding is rejected at the model save() level."""
+
+    def setUp(self):
+        self.domain = Domain.objects.create(
+            name="Test Domain", slug="test-domain", icon="🧪"
+        )
+        self.category = CourseCategory.objects.create(
+            name="Test", slug="test-cat", domain=self.domain
+        )
+
+    def _make_course(self, **overrides):
+        defaults = {
+            "title": "Test Course",
+            "slug": "test-course-scaffolding",
+            "subtitle": "A test",
+            "description": "Test description",
+            "category": self.category,
+            "difficulty": "beginner",
+            "duration_hours": 5,
+            "total_cards": 10,
+            "total_points": 100,
+            "status": "published",
+        }
+        defaults.update(overrides)
+        return Course(**defaults)
+
+    def test_course_clean_arabic_saves_ok(self):
+        """Valid Arabic content should save without issues."""
+        course = self._make_course(
+            title_ar="دورة اختبارية",
+            description_ar="وصف باللغة العربية بدون مشاكل",
+        )
+        course.save()
+        self.assertEqual(Course.objects.filter(slug="test-course-scaffolding").count(), 1)
+
+    def test_course_rejects_scaffolding_in_title_ar(self):
+        """title_ar with scaffolding marker must be rejected."""
+        from django.core.exceptions import ValidationError
+
+        course = self._make_course(
+            title_ar="Note: The translation of this title is: دورة اختبارية",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            course.save()
+        self.assertIn("title_ar", ctx.exception.message_dict)
+
+    def test_course_rejects_scaffolding_in_description_ar(self):
+        """description_ar with scaffolding marker must be rejected."""
+        from django.core.exceptions import ValidationError
+
+        course = self._make_course(
+            description_ar="Here is the translation: وصف الدورة",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            course.save()
+        self.assertIn("description_ar", ctx.exception.message_dict)
+
+    def test_course_rejects_scaffolding_in_what_you_learn_ar(self):
+        """what_you_learn_ar list items with scaffolding must be rejected."""
+        from django.core.exceptions import ValidationError
+
+        course = self._make_course(
+            what_you_learn_ar=["تعلم البرمجة", "I have translated: تعلم التصميم"],
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            course.save()
+        self.assertIn("what_you_learn_ar", ctx.exception.message_dict)
+
+    def test_card_clean_arabic_saves_ok(self):
+        """Valid Arabic card content should save without issues."""
+        course = self._make_course()
+        course.save()
+
+        card = Card(
+            course=course,
+            card_id="k1",
+            card_type="knowledge",
+            title="Test Card",
+            content="Test content",
+            title_ar="بطاقة اختبارية",
+            content_ar="محتوى باللغة العربية",
+            details_ar={"explanation": "شرح نظيف بدون مشاكل"},
+        )
+        card.save()
+        self.assertEqual(Card.objects.filter(course=course).count(), 1)
+
+    def test_card_rejects_scaffolding_in_content_ar(self):
+        """content_ar with scaffolding marker must be rejected."""
+        from django.core.exceptions import ValidationError
+
+        course = self._make_course(slug="test-course-card-reject")
+        course.save()
+
+        card = Card(
+            course=course,
+            card_id="k1",
+            card_type="knowledge",
+            title="Test Card",
+            content="Test content",
+            content_ar="Below is the translation of the content: محتوى",
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            card.save()
+        self.assertIn("content_ar", ctx.exception.message_dict)
+
+    def test_card_rejects_scaffolding_in_details_ar_nested(self):
+        """details_ar with nested scaffolding must be rejected (recursive)."""
+        from django.core.exceptions import ValidationError
+
+        course = self._make_course(slug="test-course-card-nested")
+        course.save()
+
+        card = Card(
+            course=course,
+            card_id="d1",
+            card_type="discussion",
+            title="Test Card",
+            content="Test content",
+            details_ar={
+                "discussionGoal": "هدف نظيف",
+                "followUp": "Note: The translation preserves the meaning of the question",
+            },
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            card.save()
+        self.assertIn("details_ar", ctx.exception.message_dict)

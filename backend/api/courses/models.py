@@ -381,6 +381,37 @@ class Course(TimeStampedModel):
     def __str__(self):
         return f"{self.title} ({self.get_difficulty_display()})"
 
+    def save(self, *args, **kwargs):
+        from api.translation.validators import contains_scaffolding
+
+        ar_string_fields = [
+            "title_ar", "subtitle_ar", "description_ar", "meta_description_ar",
+        ]
+        for field_name in ar_string_fields:
+            value = getattr(self, field_name, None)
+            if value and isinstance(value, str):
+                marker = contains_scaffolding(value)
+                if marker:
+                    from django.core.exceptions import ValidationError
+                    raise ValidationError({
+                        field_name: f"LLM scaffolding detected: '{marker}'"
+                    })
+
+        ar_list_fields = ["what_you_learn_ar"]
+        for field_name in ar_list_fields:
+            value = getattr(self, field_name, None)
+            if value and isinstance(value, list):
+                for i, item in enumerate(value):
+                    if isinstance(item, str):
+                        marker = contains_scaffolding(item)
+                        if marker:
+                            from django.core.exceptions import ValidationError
+                            raise ValidationError({
+                                field_name: f"LLM scaffolding detected in item {i}: '{marker}'"
+                            })
+
+        super().save(*args, **kwargs)
+
     def calculate_totals(self):
         """Recalculate total_cards and total_points from all cards"""
         cards = self.cards.filter(is_active=True)
@@ -557,6 +588,49 @@ class Card(TimeStampedModel):
 
     def __str__(self):
         return f"{self.course.title} - {self.get_card_type_display()}: {self.title}"
+
+    def save(self, *args, **kwargs):
+        from api.translation.validators import contains_scaffolding
+
+        for field_name in ("title_ar", "content_ar"):
+            value = getattr(self, field_name, None)
+            if value and isinstance(value, str):
+                marker = contains_scaffolding(value)
+                if marker:
+                    from django.core.exceptions import ValidationError
+                    raise ValidationError({
+                        field_name: f"LLM scaffolding detected: '{marker}'"
+                    })
+
+        if self.details_ar and isinstance(self.details_ar, dict):
+            self._validate_details_ar(self.details_ar, "details_ar")
+
+        super().save(*args, **kwargs)
+
+    def _validate_details_ar(self, data, path):
+        from api.translation.validators import contains_scaffolding
+        from django.core.exceptions import ValidationError
+
+        for key, value in data.items():
+            current_path = f"{path}.{key}"
+            if isinstance(value, str):
+                marker = contains_scaffolding(value)
+                if marker:
+                    raise ValidationError({
+                        "details_ar": f"LLM scaffolding in {current_path}: '{marker}'"
+                    })
+            elif isinstance(value, dict):
+                self._validate_details_ar(value, current_path)
+            elif isinstance(value, list):
+                for i, item in enumerate(value):
+                    if isinstance(item, str):
+                        marker = contains_scaffolding(item)
+                        if marker:
+                            raise ValidationError({
+                                "details_ar": f"LLM scaffolding in {current_path}[{i}]: '{marker}'"
+                            })
+                    elif isinstance(item, dict):
+                        self._validate_details_ar(item, f"{current_path}[{i}]")
 
 
 # ============================================================================

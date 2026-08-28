@@ -1,7 +1,19 @@
 """
 Arabic content validation — rejects LLM scaffolding markers before save.
 
-Wired into: populate_bilingual command, translation engine, Course/Card model save.
+Enforced at:
+- Course.save() — validates title_ar, subtitle_ar, description_ar,
+  meta_description_ar, what_you_learn_ar (list items)
+- Card.save() — validates title_ar, content_ar, details_ar (recursive into
+  nested dicts/lists)
+- translate_fields() / translate_json_details() — rejects scaffolded output
+  before returning to callers
+- populate_bilingual management command — pre-checks seed data
+- backfill_learning_outcomes_ar management command — post-checks each result
+
+Coverage note: Django admin, DRF API, management commands, and shell all go
+through model save(), so all write paths are covered. bulk_create/bulk_update
+bypass save() — callers using those must validate explicitly.
 """
 
 import logging
