@@ -245,6 +245,31 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
                         translated_fields.append("description_ar")
                 course.save(update_fields=[f for f in translated_fields if hasattr(course, f)])
 
+        # Translate learning_outcomes → what_you_learn_ar
+        if course.learning_outcomes and not course.what_you_learn_ar:
+            outcomes = course.learning_outcomes
+            if isinstance(outcomes, list) and outcomes:
+                outcome_fields = {
+                    f"outcome_{i}": item
+                    for i, item in enumerate(outcomes)
+                    if isinstance(item, str) and item.strip()
+                }
+                if outcome_fields:
+                    result = translate_fields(outcome_fields, context=context)
+                    if result:
+                        translated_outcomes = [
+                            result.get(f"outcome_{i}", outcomes[i])
+                            for i in range(len(outcomes))
+                        ]
+                        translated_outcomes = [
+                            o for o in translated_outcomes
+                            if isinstance(o, str) and o.strip() and not contains_scaffolding(o)
+                        ]
+                        if translated_outcomes:
+                            course.what_you_learn_ar = translated_outcomes
+                            course.save(update_fields=["what_you_learn_ar"])
+                            translated_fields.append("what_you_learn_ar")
+
         # Translate cards
         cards = Card.objects.filter(course=course, is_active=True)
         for card in cards:

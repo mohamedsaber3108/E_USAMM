@@ -224,6 +224,7 @@ class CourseListSerializer(serializers.ModelSerializer):
     user_progress = serializers.SerializerMethodField()
     title = serializers.SerializerMethodField()
     subtitle = serializers.SerializerMethodField()
+    learning_outcomes = serializers.SerializerMethodField()
     # WebP responsive image fields
     thumbnail_webp = serializers.SerializerMethodField()
     thumbnail_webp_retina = serializers.SerializerMethodField()
@@ -269,6 +270,12 @@ class CourseListSerializer(serializers.ModelSerializer):
 
     def get_subtitle(self, obj):
         return localized(obj, "subtitle", self.context)
+
+    def get_learning_outcomes(self, obj):
+        lang = get_lang(self.context)
+        if lang == "ar" and obj.what_you_learn_ar:
+            return obj.what_you_learn_ar
+        return obj.learning_outcomes
 
     def get_category_name(self, obj):
         if not obj.category:
