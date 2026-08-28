@@ -22,6 +22,93 @@ from .path_generator import generate_learning_path
 logger = logging.getLogger(__name__)
 
 
+class LearningPathListView(APIView):
+    """
+    GET /onboarding/learning-paths/
+    Returns all learning paths for the current user (browsable catalog).
+    Supports ?domain= and ?difficulty= filters derived from quiz data.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        paths = LearningPath.objects.filter(user=request.user)
+
+        # Filter by domain (derived from quiz selected_domain)
+        domain = request.query_params.get("domain")
+        if domain:
+            paths = paths.filter(
+                quiz__selected_domain__icontains=domain
+            )
+
+        # Filter by difficulty (derived from quiz skill_level)
+        difficulty = request.query_params.get("difficulty")
+        if difficulty:
+            paths = paths.filter(
+                quiz__skill_level=difficulty
+            )
+
+        results = []
+        for path in paths:
+            quiz = path.quiz
+            results.append({
+                "id": path.id,
+                "title": path.title,
+                "title_ar": path.title_ar,
+                "description": path.description,
+                "description_ar": path.description_ar,
+                "domain": quiz.selected_domain if quiz else "",
+                "difficulty": quiz.skill_level if quiz else "beginner",
+                "estimated_duration_weeks": path.estimated_weeks,
+                "phases": path.path_data,
+                "total_courses": path.total_courses,
+                "is_active": path.is_active,
+                "progress_percentage": path.progress_percentage,
+                "path_type": path.path_type,
+                "created_at": path.created_at.isoformat() if path.created_at else None,
+            })
+
+        return Response(results)
+
+
+class MyPathView(APIView):
+    """
+    GET /onboarding/my-path/
+    Returns the user's currently active learning path (alias for path/ GET).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        path = LearningPath.objects.filter(
+            user=request.user, is_active=True
+        ).first()
+
+        if not path:
+            return Response(
+                {"error": "No active learning path found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        quiz = path.quiz
+        return Response({
+            "id": path.id,
+            "title": path.title,
+            "title_ar": path.title_ar,
+            "description": path.description,
+            "description_ar": path.description_ar,
+            "goal_summary": path.goal_summary,
+            "goal_summary_ar": path.goal_summary_ar,
+            "domain": quiz.selected_domain if quiz else "",
+            "difficulty": quiz.skill_level if quiz else "beginner",
+            "estimated_duration_weeks": path.estimated_weeks,
+            "total_courses": path.total_courses,
+            "total_hours": path.total_hours,
+            "progress_percentage": path.progress_percentage,
+            "is_accepted": path.is_accepted,
+            "phases": path.path_data,
+            "path_type": path.path_type,
+        })
+
+
 class OnboardingQuestionsView(APIView):
     """
     GET /onboarding/questions/

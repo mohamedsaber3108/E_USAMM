@@ -2,6 +2,7 @@
 Career Serializers - Career goals, roadmaps, and user progress
 """
 
+from django.db.models import Sum
 from rest_framework import serializers
 from .models import CareerGoal, Roadmap, RoadmapStage, RoadmapMilestone, UserCareerGoal
 
@@ -172,6 +173,11 @@ class UserCareerGoalSerializer(serializers.ModelSerializer):
     career_goal = serializers.SerializerMethodField()
     current_stage = serializers.SerializerMethodField()
     progress_percentage = serializers.FloatField(read_only=True)
+    completed_milestones = serializers.SerializerMethodField()
+    next_milestone = serializers.SerializerMethodField()
+    xp_earned = serializers.SerializerMethodField()
+    estimated_days_remaining = serializers.SerializerMethodField()
+    roadmap = serializers.SerializerMethodField()
 
     class Meta:
         model = UserCareerGoal
@@ -183,6 +189,11 @@ class UserCareerGoalSerializer(serializers.ModelSerializer):
             "is_active",
             "started_at",
             "completed_at",
+            "completed_milestones",
+            "next_milestone",
+            "xp_earned",
+            "estimated_days_remaining",
+            "roadmap",
         ]
 
     def get_career_goal(self, obj):
@@ -192,6 +203,52 @@ class UserCareerGoalSerializer(serializers.ModelSerializer):
         if obj.current_stage:
             return RoadmapStageSerializer(obj.current_stage, context=self.context).data
         return None
+
+    def get_completed_milestones(self, obj):
+        return list(obj.completed_milestones.values_list("id", flat=True))
+
+    def get_next_milestone(self, obj):
+        completed_ids = set(obj.completed_milestones.values_list("id", flat=True))
+        try:
+            roadmap = obj.career_goal.roadmap
+        except Roadmap.DoesNotExist:
+            return None
+        stage = obj.current_stage or roadmap.stages.first()
+        if not stage:
+            return None
+        milestone = stage.milestones.exclude(id__in=completed_ids).order_by("position").first()
+        if not milestone:
+            next_stage = roadmap.stages.filter(position__gt=stage.position).first()
+            if next_stage:
+                milestone = next_stage.milestones.exclude(id__in=completed_ids).order_by("position").first()
+        if not milestone:
+            return None
+        result = {"id": milestone.id, "title": localized(milestone, "title", self.context)}
+        if milestone.course:
+            result["course"] = {"id": milestone.course.id, "title": milestone.course.title, "slug": milestone.course.slug}
+        return result
+
+    def get_xp_earned(self, obj):
+        return obj.completed_milestones.aggregate(
+            total=Sum("xp_reward")
+        )["total"] or 0
+
+    def get_estimated_days_remaining(self, obj):
+        try:
+            roadmap = obj.career_goal.roadmap
+        except Roadmap.DoesNotExist:
+            return 0
+        total_milestones = RoadmapMilestone.objects.filter(stage__roadmap=roadmap).count()
+        completed = obj.completed_milestones.count()
+        remaining = total_milestones - completed
+        return remaining * 3
+
+    def get_roadmap(self, obj):
+        try:
+            roadmap = obj.career_goal.roadmap
+        except Roadmap.DoesNotExist:
+            return None
+        return RoadmapSerializer(roadmap, context=self.context).data
 
 
 class UserCareerGoalCreateSerializer(serializers.ModelSerializer):

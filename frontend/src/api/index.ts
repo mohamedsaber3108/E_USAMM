@@ -348,7 +348,7 @@ export const careersApi = {
     client.post(`/careers/goals/${slug}/select/`),
 
   fetchMyPath: () =>
-    client.get<UserCareerGoal>('/careers/my-path/'),
+    client.get<UserCareerGoal>('/careers/my-goals/active/'),
 };
 
 // User Career Goal types

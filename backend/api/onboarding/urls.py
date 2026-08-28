@@ -13,6 +13,8 @@ from .quiz_views import (
     OnboardingQuestionsView,
     OnboardingSubmitView,
     OnboardingPathView,
+    LearningPathListView,
+    MyPathView,
 )
 
 router = DefaultRouter()
@@ -26,4 +28,7 @@ urlpatterns = [
     path("questions/", OnboardingQuestionsView.as_view(), name="onboarding-questions"),
     path("submit/", OnboardingSubmitView.as_view(), name="onboarding-submit"),
     path("path/", OnboardingPathView.as_view(), name="onboarding-path"),
+    # Learning path catalog & active path
+    path("learning-paths/", LearningPathListView.as_view(), name="learning-path-list"),
+    path("my-path/", MyPathView.as_view(), name="my-path"),
 ]
