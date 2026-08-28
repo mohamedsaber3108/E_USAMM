@@ -18,16 +18,17 @@ const demandColors: Record<string, string> = {
 };
 
 function CareerCard({ goal }: { goal: CareerGoal }) {
+  const { t } = useTranslation();
   return (
     <Link to={`/careers/${goal.slug}`} className="group block">
-      <div 
+      <div
         className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full"
         style={{ borderTopColor: goal.color_hex, borderTopWidth: '4px' }}
       >
         <div className="p-6">
           {/* Icon and Title */}
           <div className="flex items-start gap-4 mb-4">
-            <div 
+            <div
               className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl shrink-0"
               style={{ backgroundColor: `${goal.color_hex}15` }}
             >
@@ -46,19 +47,19 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
           {/* Badges */}
           <div className="flex flex-wrap gap-2 mb-4">
             <span className={`text-xs font-medium px-2.5 py-1 rounded-full border ${difficultyColors[goal.difficulty_level]}`}>
-              {goal.difficulty_level}
+              {t(`careerPaths.difficulty.${goal.difficulty_level}`)}
             </span>
-            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 dark:border-gray-700">
-              {goal.avg_timeline_months} months
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700">
+              {goal.avg_timeline_months} {t('careerPaths.months')}
             </span>
             <span className={`text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 ${demandColors[goal.demand_level]}`}>
-              {goal.demand_level} demand
+              {t(`careerPaths.demand.${goal.demand_level}`)}
             </span>
           </div>
 
           {/* Skills */}
           <div className="mb-4">
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Key Skills:</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('careerPaths.keySkills')}</p>
             <div className="flex flex-wrap gap-1">
               {goal.skills_required.slice(0, 4).map((skill, idx) => (
                 <span key={idx} className="text-xs bg-gray-50 dark:bg-gray-900 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded">
@@ -66,14 +67,14 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
                 </span>
               ))}
               {goal.skills_required.length > 4 && (
-                <span className="text-xs text-gray-400">+{goal.skills_required.length - 4} more</span>
+                <span className="text-xs text-gray-400">+{goal.skills_required.length - 4} {t('careerPaths.more')}</span>
               )}
             </div>
           </div>
 
           {/* Salary */}
           <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">Salary Range</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('careerPaths.salaryRange')}</span>
             <span className="font-semibold text-teal-700">{goal.salary_range}</span>
           </div>
         </div>
@@ -83,8 +84,7 @@ function CareerCard({ goal }: { goal: CareerGoal }) {
 }
 
 export default function CareerPaths() {
-  const { i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const difficulty = searchParams.get('difficulty') || '';
 
@@ -109,14 +109,14 @@ export default function CareerPaths() {
   return (
     <div className="container mx-auto px-4 py-8">
       <SEO
-        title="Career Paths"
-        description="Explore career opportunities and find your path to success. Discover roles in tech, business, marketing, and more with personalized learning roadmaps."
+        title={t('careerPaths.title')}
+        description={t('careerPaths.seoDescription')}
         url="/careers"
       />
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2" dir={isAr ? 'rtl' : 'ltr'}>Career Paths</h1>
-        <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>Explore career opportunities and find your path to success</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t('careerPaths.title')}</h1>
+        <p className="text-gray-600 dark:text-gray-300">{t('careerPaths.subtitle')}</p>
       </div>
 
       {/* Filters */}
@@ -124,31 +124,31 @@ export default function CareerPaths() {
         <button
           onClick={() => updateFilter('difficulty', '')}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-            !difficulty 
-              ? 'bg-teal-600 text-white' 
+            !difficulty
+              ? 'bg-teal-600 text-white'
               : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
           }`}
         >
-          All
+          {t('careerPaths.all')}
         </button>
         {['beginner', 'intermediate', 'advanced'].map(d => (
           <button
             key={d}
             onClick={() => updateFilter('difficulty', difficulty === d ? '' : d)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition capitalize ${
-              difficulty === d 
-                ? 'bg-teal-600 text-white' 
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+              difficulty === d
+                ? 'bg-teal-600 text-white'
                 : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
             }`}
           >
-            {d}
+            {t(`careerPaths.difficulty.${d}`)}
           </button>
         ))}
       </div>
 
       {/* Results count */}
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-        Showing {filteredGoals.length} career {filteredGoals.length === 1 ? 'path' : 'paths'}
+        {t('careerPaths.showing', { count: filteredGoals.length })}
       </p>
 
       {/* Grid */}
@@ -156,8 +156,8 @@ export default function CareerPaths() {
         <SkeletonGrid count={6} CardComponent={CareerCardSkeleton} />
       ) : filteredGoals.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-gray-500 dark:text-gray-400 text-lg" dir={isAr ? 'rtl' : 'ltr'}>No career paths found</p>
-          <p className="text-gray-400 text-sm mt-2" dir={isAr ? 'rtl' : 'ltr'}>Try adjusting your filters</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">{t('careerPaths.noResults')}</p>
+          <p className="text-gray-400 text-sm mt-2">{t('careerPaths.adjustFilters')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

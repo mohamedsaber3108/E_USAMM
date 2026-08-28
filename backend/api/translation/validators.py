@@ -23,6 +23,13 @@ SCAFFOLDING_MARKERS = [
     "العنوان باللغة الإنجليزية:",
     "التفاصيل التقنية:",
     "إنجليزي:",
+    "Note: The translation",
+    "Note: I ",
+    "Here is the translation",
+    "Below is the translation",
+    "I have translated",
+    "Here's the translated",
+    "Translation notes:",
 ]
 
 SCAFFOLDING_PATTERN = re.compile(

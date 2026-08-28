@@ -943,5 +943,53 @@
     "impact": "Impact",
     "effort": "Effort",
     "submit": "Submit Priority List"
+  },
+  "careerPaths": {
+    "title": "Career Paths",
+    "subtitle": "Explore career opportunities and find your path to success",
+    "seoDescription": "Explore career opportunities and find your path to success. Discover roles in tech, business, marketing, and more with personalized learning roadmaps.",
+    "all": "All",
+    "showing": "Showing {{count}} career paths",
+    "noResults": "No career paths found",
+    "adjustFilters": "Try adjusting your filters",
+    "months": "months",
+    "keySkills": "Key Skills:",
+    "more": "more",
+    "salaryRange": "Salary Range",
+    "difficulty": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "demand": {
+      "low": "Low demand",
+      "medium": "Medium demand",
+      "high": "High demand"
+    }
+  },
+  "challenges": {
+    "title": "Challenges",
+    "seoDesc": "Join learning challenges, compete with peers, and earn XP rewards.",
+    "subtitle": "Compete and earn rewards",
+    "loginTitle": "Login to Participate",
+    "loginDesc": "Sign in to join challenges, track your progress, and earn rewards.",
+    "signIn": "Sign In",
+    "noChallenges": "No Challenges",
+    "expired": "Expired",
+    "starts": "Starts",
+    "completedBadge": "Completed!",
+    "badgeReward": "Badge reward included",
+    "joining": "Joining...",
+    "joinChallenge": "Join Challenge",
+    "inProgress": "In Progress",
+    "startingSoon": "Starting Soon",
+    "participants": "participants",
+    "joinedOn": "Joined",
+    "done": "Done",
+    "completed": "Completed",
+    "missed": "Missed",
+    "finalResult": "Final Result",
+    "ended": "Ended",
+    "progress": "Progress"
   }
 }

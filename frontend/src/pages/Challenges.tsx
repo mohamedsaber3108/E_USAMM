@@ -68,7 +68,7 @@ const challengeTypeIcons: Record<string, React.ReactNode> = {
   custom: <Target className="w-3 h-3" />,
 };
 
-function useCountdown(endDate: string) {
+function useCountdown(endDate: string, expiredLabel: string = 'Expired') {
   const [timeLeft, setTimeLeft] = useState('');
 
   useEffect(() => {
@@ -78,7 +78,7 @@ function useCountdown(endDate: string) {
       const diff = end - now;
 
       if (diff <= 0) {
-        setTimeLeft('Expired');
+        setTimeLeft(expiredLabel);
         return;
       }
 
@@ -98,7 +98,7 @@ function useCountdown(endDate: string) {
     calculate();
     const interval = setInterval(calculate, 60000);
     return () => clearInterval(interval);
-  }, [endDate]);
+  }, [endDate, expiredLabel]);
 
   return timeLeft;
 }
@@ -116,7 +116,8 @@ function ChallengeCard({
   onJoin: (id: number) => void;
   isJoining: boolean;
 }) {
-  const timeLeft = useCountdown(challenge.end_date);
+  const { t } = useTranslation();
+  const timeLeft = useCountdown(challenge.end_date, t('challenges.expired'));
   const title = isAr && challenge.title_ar ? challenge.title_ar : challenge.title;
   const description = isAr && challenge.description_ar ? challenge.description_ar : challenge.description;
   const isJoined = challenge.my_progress !== null;
@@ -185,7 +186,7 @@ function ChallengeCard({
             {challenge.status === 'upcoming' && (
               <span className="flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
-                Starts {new Date(challenge.start_date).toLocaleDateString()}
+                {t('challenges.starts')} {new Date(challenge.start_date).toLocaleDateString()}
               </span>
             )}
           </div>
@@ -194,7 +195,7 @@ function ChallengeCard({
           {isJoined && !isCompleted && (
             <div className="mb-3">
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Progress</span>
+                <span className="text-gray-600 dark:text-gray-400">{t('challenges.progress')}</span>
                 <span className="font-medium text-teal-600">
                   {challenge.my_progress!.current_value}/{challenge.target_value}
                 </span>
@@ -208,7 +209,7 @@ function ChallengeCard({
             <div className="mb-3">
               <Badge className="bg-green-50 text-green-700 border-green-200 w-full justify-center py-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 me-1" />
-                Completed!
+                {t('challenges.completedBadge')}
               </Badge>
             </div>
           )}
@@ -217,7 +218,7 @@ function ChallengeCard({
           {challenge.reward_badge && (
             <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mb-3">
               <Trophy className="w-3 h-3" />
-              <span>Badge reward included</span>
+              <span>{t('challenges.badgeReward')}</span>
             </div>
           )}
 
@@ -229,19 +230,19 @@ function ChallengeCard({
               onClick={() => onJoin(challenge.id)}
               disabled={isJoining}
             >
-              {isJoining ? 'Joining...' : 'Join Challenge'}
+              {isJoining ? t('challenges.joining') : t('challenges.joinChallenge')}
             </Button>
           )}
           {challenge.status === 'active' && isJoined && !isCompleted && (
             <Badge className="bg-teal-50 text-teal-700 border-teal-200 w-full justify-center py-1.5">
               <ChevronRight className="w-3.5 h-3.5 me-1" />
-              In Progress — {progressPercent}%
+              {t('challenges.inProgress')} — {progressPercent}%
             </Badge>
           )}
           {challenge.status === 'upcoming' && (
             <Badge className="bg-gray-50 text-gray-600 border-gray-200 w-full justify-center py-1.5 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700">
               <Calendar className="w-3.5 h-3.5 me-1" />
-              Starting Soon
+              {t('challenges.startingSoon')}
             </Badge>
           )}
         </CardContent>
@@ -268,6 +269,7 @@ function LoadingSkeleton() {
 }
 
 function EmptyState({ message, icon }: { message: string; icon: string }) {
+  const { t } = useTranslation();
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -277,28 +279,29 @@ function EmptyState({ message, icon }: { message: string; icon: string }) {
       <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
         <span className="text-4xl">{icon}</span>
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Challenges</h3>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('challenges.noChallenges')}</h3>
       <p className="text-gray-600 dark:text-gray-300">{message}</p>
     </motion.div>
   );
 }
 
 function LoginPrompt() {
+  const { t } = useTranslation();
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="text-center py-20">
         <div className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
           <Lock className="w-8 h-8 text-gray-400" />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Login to Participate</h2>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('challenges.loginTitle')}</h2>
         <p className="text-gray-600 dark:text-gray-300 mb-6">
-          Sign in to join challenges, track your progress, and earn rewards.
+          {t('challenges.loginDesc')}
         </p>
         <Button
           className="bg-teal-600 hover:bg-teal-700 text-white"
           onClick={() => (window.location.href = '/login')}
         >
-          Sign In
+          {t('challenges.signIn')}
         </Button>
       </div>
     </div>
@@ -370,8 +373,8 @@ export default function Challenges() {
     return (
       <>
         <SEO
-          title="Challenges"
-          description="Join learning challenges, compete with peers, and earn XP rewards."
+          title={t('challenges.title')}
+          description={t('challenges.seoDesc')}
           url="/challenges"
         />
         <LoginPrompt />
@@ -382,8 +385,8 @@ export default function Challenges() {
   return (
     <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
       <SEO
-        title="Challenges"
-        description="Join learning challenges, compete with peers, and earn XP rewards."
+        title={t('challenges.title')}
+        description={t('challenges.seoDesc')}
         url="/challenges"
       />
 
@@ -549,7 +552,7 @@ export default function Challenges() {
                             {progress?.completed && (
                               <Badge className="bg-green-50 text-green-700 border-green-200 text-xs">
                                 <CheckCircle2 className="w-3 h-3 me-1" />
-                                Done
+                                {t('challenges.done')}
                               </Badge>
                             )}
                           </div>
@@ -572,12 +575,12 @@ export default function Challenges() {
                         <div className="flex items-center gap-4 mt-3 text-xs text-gray-500 dark:text-gray-400">
                           <span className="flex items-center gap-1">
                             <Users className="w-3 h-3" />
-                            {challenge.participants_count} participants
+                            {challenge.participants_count} {t('challenges.participants')}
                           </span>
                           {progress?.joined_at && (
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
-                              Joined {new Date(progress.joined_at).toLocaleDateString()}
+                              {t('challenges.joinedOn')} {new Date(progress.joined_at).toLocaleDateString()}
                             </span>
                           )}
                         </div>
@@ -645,11 +648,11 @@ export default function Challenges() {
                           {wasCompleted ? (
                             <Badge className="bg-green-50 text-green-700 border-green-200 text-xs shrink-0">
                               <CheckCircle2 className="w-3 h-3 me-1" />
-                              Completed
+                              {t('challenges.completed')}
                             </Badge>
                           ) : (
                             <Badge className="bg-gray-50 text-gray-600 border-gray-200 text-xs shrink-0 dark:bg-gray-800 dark:text-gray-400">
-                              Missed
+                              {t('challenges.missed')}
                             </Badge>
                           )}
                         </div>
@@ -674,7 +677,7 @@ export default function Challenges() {
                         {challenge.my_progress && (
                           <div className="mt-2">
                             <div className="flex justify-between text-xs mb-1">
-                              <span className="text-gray-500 dark:text-gray-400">Final Result</span>
+                              <span className="text-gray-500 dark:text-gray-400">{t('challenges.finalResult')}</span>
                               <span className="font-medium">
                                 {challenge.my_progress.current_value}/{challenge.target_value}
                               </span>
@@ -692,7 +695,7 @@ export default function Challenges() {
                         )}
 
                         <p className="text-xs text-gray-400 mt-2">
-                          Ended {new Date(challenge.end_date).toLocaleDateString()}
+                          {t('challenges.ended')} {new Date(challenge.end_date).toLocaleDateString()}
                         </p>
                       </CardContent>
                     </Card>

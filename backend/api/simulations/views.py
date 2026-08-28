@@ -733,7 +733,7 @@ class UserCareerJourneyViewSet(viewsets.ModelViewSet):
         
         # Set next simulation if available
         current_week = user_journey.current_week
-        next_journey_sim = journey.journey_simulations.filter(
+        next_journey_sim = user_journey.journey.journey_simulations.filter(
             week_number=current_week + 1
         ).first()
         

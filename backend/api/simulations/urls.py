@@ -1,6 +1,13 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import SimulationTemplateViewSet, SimulationSessionViewSet
+from .views import (
+    SimulationTemplateViewSet,
+    SimulationSessionViewSet,
+    DomainSpecializationViewSet,
+    CareerJourneyViewSet,
+    SimulationSequenceViewSet,
+    UserCareerJourneyViewSet,
+)
 from .views_dynamic import DynamicSimulationViewSet
 from .views_risk_mitigation import (
     SmartRecommendationViewSet,
@@ -18,6 +25,10 @@ router = DefaultRouter()
 router.register(r'templates', SimulationTemplateViewSet, basename='simulation-templates')
 router.register(r'sessions', SimulationSessionViewSet, basename='simulation-sessions')
 router.register(r'dynamic', DynamicSimulationViewSet, basename='dynamic-simulations')
+router.register(r'specializations', DomainSpecializationViewSet, basename='specializations')
+router.register(r'career-journeys', CareerJourneyViewSet, basename='career-journeys')
+router.register(r'sequences', SimulationSequenceViewSet, basename='sequences')
+router.register(r'user-journeys', UserCareerJourneyViewSet, basename='user-journeys')
 router.register(r'recommendations', SmartRecommendationViewSet, basename='recommendations')
 router.register(r'recommendation-reasons', RecommendationReasonViewSet, basename='recommendation-reasons')
 router.register(r'versions', SimulationVersionViewSet, basename='versions')
