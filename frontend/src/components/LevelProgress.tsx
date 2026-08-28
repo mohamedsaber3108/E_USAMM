@@ -131,7 +131,7 @@ export default function LevelProgress({
               </p>
             )}
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-xl font-bold text-gray-900 dark:text-white">
               {totalXp.toLocaleString()}
             </p>
@@ -161,7 +161,7 @@ export default function LevelProgress({
             )}
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <p className="text-2xl font-bold text-gray-900 dark:text-white">
             {totalXp.toLocaleString()}
           </p>

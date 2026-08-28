@@ -92,7 +92,7 @@ export const HintButton: React.FC<HintButtonProps> = ({ sessionId, taskId, onHin
                 <div className="space-y-3 mb-6">
                   <button
                     onClick={() => requestHint(1)}
-                    className="w-full text-left p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition border-2 border-transparent hover:border-yellow-600"
+                    className="w-full text-start p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition border-2 border-transparent hover:border-yellow-600"
                   >
                     <div className="font-semibold text-white mb-1">💡 Subtle Hint</div>
                     <div className="text-sm text-gray-400">A guiding question to help you think</div>
@@ -100,7 +100,7 @@ export const HintButton: React.FC<HintButtonProps> = ({ sessionId, taskId, onHin
 
                   <button
                     onClick={() => requestHint(2)}
-                    className="w-full text-left p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition border-2 border-transparent hover:border-yellow-600"
+                    className="w-full text-start p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition border-2 border-transparent hover:border-yellow-600"
                   >
                     <div className="font-semibold text-white mb-1">💭 Moderate Hint</div>
                     <div className="text-sm text-gray-400">Points to a relevant concept or framework</div>
@@ -108,7 +108,7 @@ export const HintButton: React.FC<HintButtonProps> = ({ sessionId, taskId, onHin
 
                   <button
                     onClick={() => requestHint(3)}
-                    className="w-full text-left p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition border-2 border-transparent hover:border-yellow-600"
+                    className="w-full text-start p-4 bg-gray-700 hover:bg-gray-600 rounded-lg transition border-2 border-transparent hover:border-yellow-600"
                   >
                     <div className="font-semibold text-white mb-1">🎯 Direct Hint</div>
                     <div className="text-sm text-gray-400">Suggests a specific approach to consider</div>

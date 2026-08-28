@@ -370,7 +370,7 @@ function ChallengeCard({ challenge }: { challenge: any }) {
           </div>
           {challenge.featured && (
             <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs shrink-0">
-              <Flame className="w-3 h-3 mr-1" /> {t('leaderboard.featured')}
+              <Flame className="w-3 h-3 me-1" /> {t('leaderboard.featured')}
             </Badge>
           )}
         </div>

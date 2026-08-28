@@ -118,7 +118,7 @@ export const CareerMapPanel: React.FC<CareerMapPanelProps> = ({
               : 'text-gray-400 hover:text-white'
           }`}
         >
-          <Calendar className="w-4 h-4 inline mr-2" />
+          <Calendar className="w-4 h-4 inline me-2" />
           Timeline
         </button>
         <button
@@ -129,7 +129,7 @@ export const CareerMapPanel: React.FC<CareerMapPanelProps> = ({
               : 'text-gray-400 hover:text-white'
           }`}
         >
-          <Briefcase className="w-4 h-4 inline mr-2" />
+          <Briefcase className="w-4 h-4 inline me-2" />
           Projects
         </button>
         <button
@@ -140,7 +140,7 @@ export const CareerMapPanel: React.FC<CareerMapPanelProps> = ({
               : 'text-gray-400 hover:text-white'
           }`}
         >
-          <Users className="w-4 h-4 inline mr-2" />
+          <Users className="w-4 h-4 inline me-2" />
           People
         </button>
       </div>

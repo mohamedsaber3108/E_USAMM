@@ -34,7 +34,7 @@ function MilestoneCard({ milestone, colorHex }: { milestone: Milestone; colorHex
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{milestone.description}</p>
         )}
       </div>
-      <div className="text-right shrink-0">
+      <div className="text-end shrink-0">
         <span className="text-xs font-medium text-amber-600">+{milestone.xp_reward} XP</span>
         {milestone.is_completed && (
           <span className="block text-xs text-green-600 mt-1">✓ Done</span>

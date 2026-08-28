@@ -150,7 +150,7 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
               <thead>
                 <tr className="border-b border-gray-700">
                   {headers.map(header => (
-                    <th key={header} className="px-4 py-3 text-left font-semibold text-gray-300">
+                    <th key={header} className="px-4 py-3 text-start font-semibold text-gray-300">
                       {header}
                     </th>
                   ))}
@@ -253,7 +253,7 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
                     <button
                       key={option.id}
                       onClick={() => setSelectedOption(option.id)}
-                      className={`w-full text-left p-4 rounded-lg border-2 transition ${
+                      className={`w-full text-start p-4 rounded-lg border-2 transition ${
                         selectedOption === option.id
                           ? 'bg-emerald-600 border-emerald-500'
                           : 'bg-gray-700 border-gray-600 hover:border-gray-500'

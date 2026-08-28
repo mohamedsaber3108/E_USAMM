@@ -472,7 +472,7 @@ export const DynamicSimulationPlayer = () => {
             }`}
           >
             <span className="text-white text-sm">{notification.message}</span>
-            <button onClick={() => setNotification(null)} className="text-white/70 hover:text-white ml-2">✕</button>
+            <button onClick={() => setNotification(null)} className="text-white/70 hover:text-white ms-2">✕</button>
           </motion.div>
         )}
       </AnimatePresence>

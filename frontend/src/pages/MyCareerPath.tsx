@@ -88,7 +88,7 @@ function MilestoneCard({
           </p>
         )}
       </div>
-      <div className="text-right shrink-0">
+      <div className="text-end shrink-0">
         <span className={`text-xs font-medium ${status === 'locked' ? 'text-gray-400' : 'text-amber-600'}`}>
           +{milestone.xp_reward} XP
         </span>

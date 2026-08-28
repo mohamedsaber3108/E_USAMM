@@ -76,7 +76,7 @@ const NarrativeInterface = ({
               onClick={() => handleActionClick(action.id)}
               disabled={isDeciding}
               className={`
-                w-full text-left p-6 rounded-xl border-2 transition-all
+                w-full text-start p-6 rounded-xl border-2 transition-all
                 ${
                   selectedAction === action.id
                     ? 'border-blue-500 bg-blue-500/10'

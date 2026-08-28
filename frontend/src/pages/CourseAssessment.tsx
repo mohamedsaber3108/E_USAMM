@@ -192,7 +192,7 @@ export default function CourseAssessment() {
     return (
       <div className="container max-w-2xl mx-auto py-8 px-4" dir={isRTL ? 'rtl' : 'ltr'}>
         <Button variant="ghost" onClick={() => navigate(slug ? `/courses/${slug}` : '/my-learning')} className="mb-4">
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          <ArrowLeft className="w-4 h-4 me-2" />
           {isRTL ? 'عودة' : 'Back'}
         </Button>
 
@@ -307,7 +307,7 @@ export default function CourseAssessment() {
           </span>
           {timeLeft !== null && (
             <Badge variant={timeLeft < 60 ? 'destructive' : 'secondary'} className="text-sm">
-              <Clock className="w-3 h-3 mr-1" />
+              <Clock className="w-3 h-3 me-1" />
               {formatTime(timeLeft)}
             </Badge>
           )}
@@ -339,7 +339,7 @@ export default function CourseAssessment() {
                 <button
                   key={opt.index}
                   onClick={() => selectAnswer(current.id, opt.index, isMultiSelect)}
-                  className={`w-full text-${isRTL ? 'right' : 'left'} p-4 rounded-lg border-2 transition-all ${
+                  className={`w-full text-start p-4 rounded-lg border-2 transition-all ${
                     selected
                       ? 'border-primary bg-primary/5 ring-1 ring-primary'
                       : 'border-border hover:border-primary/50'
@@ -466,7 +466,7 @@ export default function CourseAssessment() {
                       </span>
                     </div>
                     {r.explanation && (
-                      <p className="text-xs text-muted-foreground mt-1 ml-6">{r.explanation}</p>
+                      <p className="text-xs text-muted-foreground mt-1 ms-6">{r.explanation}</p>
                     )}
                   </div>
                 ))}

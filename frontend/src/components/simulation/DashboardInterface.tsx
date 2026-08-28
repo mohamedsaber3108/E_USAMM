@@ -165,7 +165,7 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
           <h1 className="text-3xl font-bold">{companyName}</h1>
           <p className="text-gray-400">{t('simPlayer.week')} {week}, {t('simPlayer.day')} {day}</p>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-sm text-gray-400">{t('simPlayer.score')}</div>
           <div className="text-3xl font-bold text-blue-400">{score}</div>
         </div>
@@ -315,7 +315,7 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
                     <button
                       key={option.id}
                       onClick={() => setSelectedOption(option.id)}
-                      className={`w-full text-left p-4 rounded-lg border-2 transition ${
+                      className={`w-full text-start p-4 rounded-lg border-2 transition ${
                         selectedOption === option.id
                           ? 'bg-blue-600 border-blue-500'
                           : 'bg-gray-700 border-gray-600 hover:border-gray-500'
