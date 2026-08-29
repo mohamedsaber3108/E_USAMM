@@ -629,13 +629,10 @@ RATELIMIT_ENABLE = True
 RATELIMIT_USE_CACHE = "default"
 RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 
-# Email Configuration - Gmail OAuth2
-EMAIL_BACKEND = "services.email_service.GmailOAuth2Backend"
+# Email Configuration - AWS SES
+EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "career@usamif.com")
-GMAIL_CLIENT_SECRETS_FILE = os.getenv(
-    "GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json"
-)
-GMAIL_SENDER_EMAIL = os.getenv("GMAIL_SENDER_EMAIL", "career@usamif.com")
+AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))
 
 # AWS Cognito Configuration
 AWS_COGNITO_REGION = os.getenv("AWS_COGNITO_REGION", os.getenv("AWS_BEDROCK_REGION", "us-east-2"))

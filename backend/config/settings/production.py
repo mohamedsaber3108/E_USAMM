@@ -106,12 +106,11 @@ MIDDLEWARE = [
     ]
 ]
 
-# Email settings for production - Gmail OAuth2
-# =============================================
-EMAIL_BACKEND = "services.email_service.GmailOAuth2Backend"
+# Email settings for production - AWS SES
+# =========================================
+EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "career@usamif.com")
-GMAIL_CLIENT_SECRETS_FILE = os.environ.get("GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json")
-GMAIL_SENDER_EMAIL = os.environ.get("GMAIL_SENDER_EMAIL", "career@usamif.com")
+AWS_SES_REGION = os.environ.get("AWS_SES_REGION", os.environ.get("AWS_REGION", "us-east-2"))
 
 # Throttling for production
 # =========================
