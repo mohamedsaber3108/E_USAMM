@@ -603,7 +603,7 @@ class MasarSuggestionsView(APIView):
 
     def get(self, request):
         """Get 3 recommended courses based on user's progress"""
-        from api.courses.models import Course, Enrollment
+        from api.courses.models import Course, CourseEnrollment as Enrollment
         from django.db.models import Count
 
         user = request.user

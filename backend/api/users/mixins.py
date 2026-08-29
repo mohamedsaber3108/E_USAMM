@@ -6,7 +6,7 @@ from django.template.loader import render_to_string
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.html import strip_tags
-from api.core.tasks import send_email_in_background
+from django.core.mail import EmailMultiAlternatives
 
 
 class UserOperationsMixin:
@@ -37,11 +37,12 @@ class UserOperationsMixin:
         html_body = render_to_string("emails/forget_password.html", context)
         plain_body = strip_tags(html_body)
 
-        send_email_in_background.delay(
-            subject,
-            html_body,
-            [self.email],
-            getattr(settings, "DEFAULT_FROM_EMAIL", None),
-            plain_body,
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_body,
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+            to=[self.email],
         )
+        msg.attach_alternative(html_body, "text/html")
+        msg.send(fail_silently=False)
         return True
