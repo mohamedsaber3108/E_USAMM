@@ -49,6 +49,11 @@ def resolve_term_rendering(
             term_en__iexact=term_lower
         ).select_related("domain").first()
     except Exception:
+        logger.exception(
+            "TranslationGlossary lookup failed for term=%r (course_id=%s); "
+            "falling back to unresolved rendering.",
+            term_en, course_id,
+        )
         entry = None
 
     if entry is None:

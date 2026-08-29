@@ -16,6 +16,10 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
+# STANDALONE SCRIPT NOTE: runs outside Django, no access to
+# services/ai_service.py's ModelRouter. Env-overridable to stay in sync.
+BEDROCK_MODEL_ID = os.getenv("EUSAM_TRANSLATE_MODEL_ID", "amazon.nova-lite-v1:0")
+
 # AWS Bedrock
 AWS_REGION = os.getenv("AWS_BEDROCK_REGION", "us-east-2")
 bedrock = boto3.client(
@@ -48,7 +52,7 @@ Arabic:"""
 
     try:
         resp = bedrock.invoke_model(
-            modelId='us.amazon.nova-lite-v1:0',
+            modelId=BEDROCK_MODEL_ID,
             body=json.dumps({
                 "messages": [{"role": "user", "content": [{"text": prompt}]}],
                 "inferenceConfig": {"temperature": 0.3, "maxTokens": 3000}

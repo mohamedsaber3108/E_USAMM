@@ -13,6 +13,12 @@ from pathlib import Path
 # Use existing AWS credentials from .env
 AWS_REGION = os.getenv("AWS_BEDROCK_REGION", "us-east-2")
 
+# STANDALONE SCRIPT NOTE: this script runs outside Django and does not have
+# access to services/ai_service.py's ModelRouter. Model ID is env-overridable
+# so it can be kept in sync with ModelRouter's TaskType.TRANSLATION default
+# without a code edit here.
+BEDROCK_MODEL_ID = os.getenv("EUSAM_TRANSLATE_MODEL_ID", "amazon.nova-lite-v1:0")
+
 # Initialize Bedrock client
 bedrock = boto3.client(
     service_name='bedrock-runtime',
@@ -44,7 +50,7 @@ Arabic translation:"""
 
     # Use Amazon Nova Lite (same model you use for course generation)
     response = bedrock.invoke_model(
-        modelId='us.amazon.nova-lite-v1:0',
+        modelId=BEDROCK_MODEL_ID,
         body=json.dumps({
             "messages": [{"role": "user", "content": [{"text": prompt}]}],
             "inferenceConfig": {
