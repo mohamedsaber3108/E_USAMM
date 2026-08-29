@@ -84,7 +84,7 @@ Add a `register` parameter (`msa` / `egyptian_colloquial`) to every AI-service c
 
 ---
 
-## PHASE 3 — Educational methodology rules (per Round 2's evidence review — implement only the MANDATORY items now)
+## PHASE 3 — Educational methodology rules (per Round 2's evidence review — implement only the MANDATORY items now) ✅ COMPLETE (2026-08-29)
 
 Per Round 2 §7's synthesis, implement as genuinely enforced pipeline checks:
 1. **Retrieval practice**: every lesson's card sequence must include at least one knowledge-check/quiz card reinforcing a PRIOR concept, not only new-concept cards — checkable structurally in Phase 2.1's curriculum plan.

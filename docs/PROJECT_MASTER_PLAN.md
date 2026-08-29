@@ -252,7 +252,7 @@ Earlier reports characterized Arabic course-content quality using file-based/pre
 | 2.6 | EN↔AR Parity Checker (BUILD NEW) | ✅ DONE | `parity_checker.py`: compares outcomes count, card AR coverage, type distribution, terminology coverage. Flags for review, does NOT auto-block. 6/6 tests pass. |
 | 2.7 | MSA/Dialect Policy (BUILD NEW) | ✅ DONE | `dialect_policy.py`: MSA for courses/assessments, Egyptian colloquial for coach/tutor/nudges. Injected into `ai_service.py`. No CAMeL Tools. 11/11 tests pass. |
 | 2.8 | Quality Score dead-loop fix | Not started | |
-| 3 | Methodology rules | Not started | |
+| 3 | Methodology rules (4 mandatory) | ✅ DONE | `methodology_rules.py`: retrieval practice (quiz per module), spaced practice (concept revisitation), feedback guardrail (rejects person-directed praise without task focus), backward design (objectives↔assessments). 15/15 tests pass. |
 | 4 | Model orchestration | Not started | |
 | 2.4/2.7 | **LEGAL GATE: CAMeL Tools GPL-2.0** | **BLOCKED** | CAMeL Tools MSA/Egyptian data packages are GPL-2.0. Must NOT import into Django codebase. Requires: (a) isolate behind service boundary, (b) legal sign-off. |
 
