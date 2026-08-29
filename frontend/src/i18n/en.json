@@ -1020,5 +1020,32 @@
   "simulations": {
     "loginRequired": "Please log in to start a simulation.",
     "startFailed": "Failed to start simulation. Please try again."
+  },
+  "simDetail": {
+    "notFound": "Simulation not found",
+    "backToList": "Back to Simulations",
+    "backToSimulations": "Back to Simulations",
+    "estimatedTime": "Estimated Time",
+    "minutes": "min",
+    "xpReward": "XP Reward",
+    "passingScore": "Passing Score",
+    "timeMode": "Time Mode",
+    "yourBestScore": "Your Best Score",
+    "attempts": "attempt(s)",
+    "notAttempted": "Not attempted yet",
+    "learningObjectives": "Learning Objectives",
+    "targetSkills": "Target Skills",
+    "startSimulation": "Start Simulation",
+    "viewLeaderboard": "View Leaderboard"
+  },
+  "simHistory": {
+    "title": "Simulation History",
+    "subtitle": "Review your past simulation sessions and track your progress",
+    "fetchError": "Failed to load simulation history",
+    "emptyTitle": "No simulations yet",
+    "browseSimulations": "Browse Simulations",
+    "score": "Score",
+    "continue": "Continue",
+    "viewResult": "View Result"
   }
 }

@@ -1020,5 +1020,32 @@
   "simulations": {
     "loginRequired": "يرجى تسجيل الدخول لبدء المحاكاة.",
     "startFailed": "فشل بدء المحاكاة. يرجى المحاولة مرة أخرى."
+  },
+  "simDetail": {
+    "notFound": "المحاكاة غير موجودة",
+    "backToList": "العودة للمحاكاات",
+    "backToSimulations": "العودة للمحاكاات",
+    "estimatedTime": "الوقت المقدر",
+    "minutes": "دقيقة",
+    "xpReward": "مكافأة XP",
+    "passingScore": "درجة النجاح",
+    "timeMode": "وضع الوقت",
+    "yourBestScore": "أفضل نتيجة لك",
+    "attempts": "محاولة/محاولات",
+    "notAttempted": "لم تُجرَب بعد",
+    "learningObjectives": "أهداف التعلم",
+    "targetSkills": "المهارات المستهدفة",
+    "startSimulation": "بدء المحاكاة",
+    "viewLeaderboard": "عرض لوحة المتصدرين"
+  },
+  "simHistory": {
+    "title": "سجل المحاكاات",
+    "subtitle": "راجع جلسات المحاكاة السابقة وتتبع تقدمك",
+    "fetchError": "فشل تحميل سجل المحاكاة",
+    "emptyTitle": "لا توجد محاكاات بعد",
+    "browseSimulations": "تصفح المحاكاات",
+    "score": "النتيجة",
+    "continue": "متابعة",
+    "viewResult": "عرض النتيجة"
   }
 }

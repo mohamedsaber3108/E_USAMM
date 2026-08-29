@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { simulationService, SimulationTemplate } from '../services/simulationService';
+import { simulationService, SimulationTemplate, SimulationSession } from '../services/simulationService';
 import { dynamicSimulationService } from '../services/dynamicSimulationService';
-import { Play, Clock, Trophy, TrendingUp, Zap } from 'lucide-react';
+import { Play, Clock, Trophy, TrendingUp, Zap, RotateCcw, History } from 'lucide-react';
 import api from '../api/client';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/ui/use-toast';
@@ -38,10 +38,15 @@ const Simulations = () => {
     mode?: 'guided' | 'dynamic';
   }>({});
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
+  const [inProgressSessions, setInProgressSessions] = useState<SimulationSession[]>([]);
 
   useEffect(() => {
     api.get('/domains/').then((res) => {
       setDomains(res.data);
+    }).catch(() => {});
+
+    simulationService.getMyHistory().then((sessions) => {
+      setInProgressSessions(sessions.filter((s) => s.status === 'in_progress'));
     }).catch(() => {});
   }, []);
 
@@ -114,9 +119,16 @@ const Simulations = () => {
           <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
             {t('sim.title')}
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-4">
             {t('sim.subtitle')}
           </p>
+          <Link
+            to="/simulations/history"
+            className="inline-flex items-center gap-2 text-sm text-blue-500 hover:text-blue-400 transition-colors"
+          >
+            <History className="w-4 h-4" />
+            {t('sim.viewHistory', 'View My History')}
+          </Link>
         </motion.div>
 
         {/* Filters */}
@@ -271,9 +283,12 @@ const Simulations = () => {
                       {template.domain_name}
                     </span>
                   )}
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                  <Link
+                    to={`/simulations/${template.slug}`}
+                    className="text-xl font-bold text-gray-900 dark:text-white mb-2 block hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
+                  >
                     {template.title}
-                  </h3>
+                  </Link>
 
                   <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
                     {template.description}
@@ -299,20 +314,38 @@ const Simulations = () => {
                     )}
                   </div>
 
-                  {/* Start Button */}
-                  <motion.button
-                    onClick={() => handleStartSimulation(template)}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className={`w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all duration-200 group/btn ${
-                      template.simulation_mode === 'dynamic'
-                        ? 'bg-purple-600 hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-500/50'
-                        : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/50'
-                    }`}
-                  >
-                    <Play className="w-5 h-5 group-hover/btn:translate-x-0.5 transition-transform" />
-                    {template.simulation_mode === 'dynamic' ? t('sim.start') : t('sim.startSim')}
-                  </motion.button>
+                  {/* Resume or Start Button */}
+                  {inProgressSessions.find((s) => s.template === template.id) ? (
+                    <motion.button
+                      onClick={() => {
+                        const session = inProgressSessions.find((s) => s.template === template.id)!;
+                        navigate(template.simulation_mode === 'dynamic'
+                          ? `/simulations/dynamic/${session.id}`
+                          : `/simulations/play/${template.slug}`
+                        );
+                      }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold bg-green-600 hover:bg-green-700 hover:shadow-lg hover:shadow-green-500/50 transition-all duration-200"
+                    >
+                      <RotateCcw className="w-5 h-5" />
+                      {t('sim.continue', 'Continue')}
+                    </motion.button>
+                  ) : (
+                    <motion.button
+                      onClick={() => handleStartSimulation(template)}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className={`w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all duration-200 group/btn ${
+                        template.simulation_mode === 'dynamic'
+                          ? 'bg-purple-600 hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-500/50'
+                          : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/50'
+                      }`}
+                    >
+                      <Play className="w-5 h-5 group-hover/btn:translate-x-0.5 transition-transform" />
+                      {template.simulation_mode === 'dynamic' ? t('sim.start') : t('sim.startSim')}
+                    </motion.button>
+                  )}
                 </div>
               </motion.div>
             ))}

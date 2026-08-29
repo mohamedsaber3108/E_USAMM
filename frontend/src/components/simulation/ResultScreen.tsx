@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { simulationService, SimulationResult } from '../../services/simulationService';
-import { Trophy, Target, Lightbulb, Clock, RotateCcw, Home } from 'lucide-react';
+import { Trophy, Target, Lightbulb, Clock, RotateCcw, Home, Medal } from 'lucide-react';
 import Confetti from 'react-confetti';
 
 interface ResultScreenProps {
@@ -237,6 +238,14 @@ const ResultScreen = ({
             <Home className="w-5 h-5" />
             Browse Simulations
           </button>
+
+          <Link
+            to="/leaderboard"
+            className="flex items-center gap-2 px-8 py-4 bg-yellow-600 hover:bg-yellow-700 text-white rounded-xl font-semibold transition"
+          >
+            <Medal className="w-5 h-5" />
+            Leaderboard
+          </Link>
         </motion.div>
       </div>
     </div>
