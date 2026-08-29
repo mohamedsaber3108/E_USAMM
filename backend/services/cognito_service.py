@@ -1,0 +1,295 @@
+"""
+AWS Cognito authentication service.
+
+Validates Cognito JWT tokens and syncs users with the Django User model.
+The frontend handles all Cognito interactions (sign up, verify, login, MFA,
+forgot password). This backend service validates the resulting tokens and
+issues local JWT cookies for subsequent API calls.
+"""
+
+import os
+import json
+import time
+import logging
+import hmac
+import hashlib
+import base64
+
+import boto3
+import requests
+from jose import jwt, JWTError
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+
+logger = logging.getLogger(__name__)
+User = get_user_model()
+
+COGNITO_REGION = os.getenv("AWS_COGNITO_REGION", os.getenv("AWS_BEDROCK_REGION", "us-east-2"))
+COGNITO_USER_POOL_ID = os.getenv("AWS_COGNITO_USER_POOL_ID", "")
+COGNITO_APP_CLIENT_ID = os.getenv("AWS_COGNITO_APP_CLIENT_ID", "")
+COGNITO_APP_CLIENT_SECRET = os.getenv("AWS_COGNITO_APP_CLIENT_SECRET", "")
+
+_jwks_cache = {"keys": None, "fetched_at": 0}
+JWKS_CACHE_TTL = 3600
+
+
+def _get_secret_hash(username: str) -> str:
+    """Compute SecretHash for Cognito calls when app client has a secret."""
+    if not COGNITO_APP_CLIENT_SECRET:
+        return ""
+    msg = username + COGNITO_APP_CLIENT_ID
+    dig = hmac.new(
+        COGNITO_APP_CLIENT_SECRET.encode("utf-8"),
+        msg.encode("utf-8"),
+        hashlib.sha256,
+    ).digest()
+    return base64.b64encode(dig).decode("utf-8")
+
+
+def _get_cognito_client():
+    return boto3.client(
+        "cognito-idp",
+        region_name=COGNITO_REGION,
+        aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID", ""),
+        aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY", ""),
+    )
+
+
+def _get_jwks():
+    """Fetch and cache Cognito JWKS (JSON Web Key Set)."""
+    now = time.time()
+    if _jwks_cache["keys"] and (now - _jwks_cache["fetched_at"]) < JWKS_CACHE_TTL:
+        return _jwks_cache["keys"]
+
+    jwks_url = (
+        f"https://cognito-idp.{COGNITO_REGION}.amazonaws.com/"
+        f"{COGNITO_USER_POOL_ID}/.well-known/jwks.json"
+    )
+    resp = requests.get(jwks_url, timeout=10)
+    resp.raise_for_status()
+    keys = resp.json()["keys"]
+    _jwks_cache["keys"] = keys
+    _jwks_cache["fetched_at"] = now
+    return keys
+
+
+def validate_cognito_token(id_token: str) -> dict:
+    """
+    Validate a Cognito ID token and return its claims.
+
+    Raises ValueError on invalid token.
+    """
+    if not COGNITO_USER_POOL_ID or not COGNITO_APP_CLIENT_ID:
+        raise ValueError("Cognito is not configured (missing POOL_ID or CLIENT_ID)")
+
+    try:
+        headers = jwt.get_unverified_headers(id_token)
+        kid = headers.get("kid")
+    except JWTError as e:
+        raise ValueError(f"Invalid token header: {e}")
+
+    jwks = _get_jwks()
+    key = next((k for k in jwks if k["kid"] == kid), None)
+    if not key:
+        _jwks_cache["keys"] = None
+        jwks = _get_jwks()
+        key = next((k for k in jwks if k["kid"] == kid), None)
+        if not key:
+            raise ValueError("Token signed with unknown key")
+
+    issuer = f"https://cognito-idp.{COGNITO_REGION}.amazonaws.com/{COGNITO_USER_POOL_ID}"
+
+    try:
+        claims = jwt.decode(
+            id_token,
+            key,
+            algorithms=["RS256"],
+            audience=COGNITO_APP_CLIENT_ID,
+            issuer=issuer,
+        )
+    except JWTError as e:
+        raise ValueError(f"Token validation failed: {e}")
+
+    if claims.get("token_use") != "id":
+        raise ValueError("Not an ID token")
+
+    return claims
+
+
+def get_or_create_user_from_cognito(claims: dict) -> User:
+    """
+    Find or create a Django User from Cognito ID token claims.
+    Syncs name and email on each login.
+    """
+    email = claims.get("email", "")
+    if not email:
+        raise ValueError("Cognito token missing email claim")
+
+    cognito_sub = claims.get("sub", "")
+    first_name = claims.get("given_name", "")
+    last_name = claims.get("family_name", "")
+
+    user, created = User.objects.get_or_create(
+        email=email,
+        defaults={
+            "first_name": first_name,
+            "last_name": last_name,
+        },
+    )
+
+    if not created:
+        changed = False
+        if first_name and user.first_name != first_name:
+            user.first_name = first_name
+            changed = True
+        if last_name and user.last_name != last_name:
+            user.last_name = last_name
+            changed = True
+        if changed:
+            user.save(update_fields=["first_name", "last_name"])
+
+    return user
+
+
+def cognito_sign_up(email: str, password: str, first_name: str, last_name: str) -> dict:
+    """
+    Register a user in the Cognito User Pool.
+    Returns the Cognito response (includes UserSub, CodeDeliveryDetails).
+    """
+    client = _get_cognito_client()
+    kwargs = {
+        "ClientId": COGNITO_APP_CLIENT_ID,
+        "Username": email,
+        "Password": password,
+        "UserAttributes": [
+            {"Name": "email", "Value": email},
+            {"Name": "given_name", "Value": first_name},
+            {"Name": "family_name", "Value": last_name},
+        ],
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        kwargs["SecretHash"] = secret_hash
+
+    return client.sign_up(**kwargs)
+
+
+def cognito_confirm_sign_up(email: str, confirmation_code: str) -> dict:
+    """Confirm sign up with the verification code sent to email."""
+    client = _get_cognito_client()
+    kwargs = {
+        "ClientId": COGNITO_APP_CLIENT_ID,
+        "Username": email,
+        "ConfirmationCode": confirmation_code,
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        kwargs["SecretHash"] = secret_hash
+
+    return client.confirm_sign_up(**kwargs)
+
+
+def cognito_resend_confirmation_code(email: str) -> dict:
+    """Resend the email verification code."""
+    client = _get_cognito_client()
+    kwargs = {
+        "ClientId": COGNITO_APP_CLIENT_ID,
+        "Username": email,
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        kwargs["SecretHash"] = secret_hash
+
+    return client.resend_confirmation_code(**kwargs)
+
+
+def cognito_initiate_auth(email: str, password: str) -> dict:
+    """
+    Authenticate with Cognito using USER_PASSWORD_AUTH flow.
+    Returns tokens on success, or a challenge (MFA) that needs resolution.
+    """
+    client = _get_cognito_client()
+    auth_params = {
+        "USERNAME": email,
+        "PASSWORD": password,
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        auth_params["SECRET_HASH"] = secret_hash
+
+    return client.initiate_auth(
+        ClientId=COGNITO_APP_CLIENT_ID,
+        AuthFlow="USER_PASSWORD_AUTH",
+        AuthParameters=auth_params,
+    )
+
+
+def cognito_respond_to_mfa_challenge(
+    session: str, mfa_code: str, email: str,
+    challenge_name: str = "SMS_MFA",
+) -> dict:
+    """Respond to an MFA challenge from Cognito."""
+    client = _get_cognito_client()
+    challenge_responses = {
+        "USERNAME": email,
+        "SMS_MFA_CODE" if challenge_name == "SMS_MFA" else "SOFTWARE_TOKEN_MFA_CODE": mfa_code,
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        challenge_responses["SECRET_HASH"] = secret_hash
+
+    return client.respond_to_auth_challenge(
+        ClientId=COGNITO_APP_CLIENT_ID,
+        ChallengeName=challenge_name,
+        Session=session,
+        ChallengeResponses=challenge_responses,
+    )
+
+
+def cognito_forgot_password(email: str) -> dict:
+    """Initiate forgot password flow — Cognito sends code via SES/SNS."""
+    client = _get_cognito_client()
+    kwargs = {
+        "ClientId": COGNITO_APP_CLIENT_ID,
+        "Username": email,
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        kwargs["SecretHash"] = secret_hash
+
+    return client.forgot_password(**kwargs)
+
+
+def cognito_confirm_forgot_password(
+    email: str, confirmation_code: str, new_password: str,
+) -> dict:
+    """Confirm forgot password with the code and new password."""
+    client = _get_cognito_client()
+    kwargs = {
+        "ClientId": COGNITO_APP_CLIENT_ID,
+        "Username": email,
+        "ConfirmationCode": confirmation_code,
+        "Password": new_password,
+    }
+    secret_hash = _get_secret_hash(email)
+    if secret_hash:
+        kwargs["SecretHash"] = secret_hash
+
+    return client.confirm_forgot_password(**kwargs)
+
+
+def cognito_change_password(access_token: str, old_password: str, new_password: str) -> dict:
+    """Change password for authenticated user."""
+    client = _get_cognito_client()
+    return client.change_password(
+        PreviousPassword=old_password,
+        ProposedPassword=new_password,
+        AccessToken=access_token,
+    )
+
+
+def cognito_global_sign_out(access_token: str) -> dict:
+    """Sign out user from all devices (invalidates all refresh tokens)."""
+    client = _get_cognito_client()
+    return client.global_sign_out(AccessToken=access_token)

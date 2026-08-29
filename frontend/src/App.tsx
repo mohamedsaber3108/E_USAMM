@@ -35,6 +35,10 @@ const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const MFAVerify = lazy(() => import("./pages/MFAVerify"));
 const CareerPaths = lazy(() => import("./pages/CareerPaths"));
 const LearningPaths = lazy(() => import("./pages/LearningPaths"));
 const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
@@ -171,6 +175,10 @@ function AnimatedRoutes() {
             <Route path="/masar" element={<MasarShowcase />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/mfa-verify" element={<MFAVerify />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

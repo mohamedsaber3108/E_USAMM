@@ -62,7 +62,15 @@ export default function Login() {
       await login(email, password);
       navigate(redirect);
     } catch (err: any) {
-      setError(err.response?.data?.non_field_errors?.[0] || t('auth.loginFailed'));
+      if (err.mfaRequired) {
+        navigate('/mfa-verify');
+        return;
+      }
+      if (err.requiresVerification) {
+        navigate(`/verify-email?email=${encodeURIComponent(err.email || email)}`);
+        return;
+      }
+      setError(err.response?.data?.detail || err.response?.data?.non_field_errors?.[0] || t('auth.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -131,7 +139,15 @@ export default function Login() {
               />
             </motion.div>
             <motion.div variants={itemVariants}>
-              <Label htmlFor="password">{t('auth.password')}</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">{t('auth.password')}</Label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-primary hover:underline"
+                >
+                  {t('auth.forgotPassword', 'Forgot password?')}
+                </Link>
+              </div>
               <Input
                 id="password"
                 type="password"

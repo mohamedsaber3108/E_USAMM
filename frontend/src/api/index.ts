@@ -262,17 +262,39 @@ export const reviewsApi = {
 };
 
 export const authApi = {
+  // Legacy auth (still works)
   login: (email: string, password: string) =>
-    client.post('/auth/login/', { email, password }),
+    client.post('/auth/cognito/login/', { email, password }),
 
   register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
-    client.post('/auth/register/', data),
+    client.post('/auth/cognito/register/', {
+      email: data.email,
+      password: data.password1,
+      first_name: data.first_name,
+      last_name: data.last_name,
+    }),
 
   logout: () => client.post('/auth/logout/'),
 
   getUser: () => client.get('/auth/user/'),
 
   refreshToken: () => client.post('/auth/token/refresh/'),
+
+  // Cognito-specific
+  verifyEmail: (email: string, code: string) =>
+    client.post('/auth/cognito/verify-email/', { email, code }),
+
+  resendCode: (email: string) =>
+    client.post('/auth/cognito/resend-code/', { email }),
+
+  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string }) =>
+    client.post('/auth/cognito/mfa/verify/', data),
+
+  forgotPassword: (email: string) =>
+    client.post('/auth/cognito/forgot-password/', { email }),
+
+  resetPassword: (email: string, code: string, new_password: string) =>
+    client.post('/auth/cognito/reset-password/', { email, code, new_password }),
 };
 
 // Career Goal types

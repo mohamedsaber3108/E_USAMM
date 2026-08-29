@@ -7,6 +7,15 @@ from .views import (
     RateLimitedLogoutView,
     DashboardStatsView,
 )
+from .cognito_views import (
+    CognitoRegisterView,
+    CognitoVerifyEmailView,
+    CognitoResendCodeView,
+    CognitoLoginView,
+    CognitoMFAVerifyView,
+    CognitoForgotPasswordView,
+    CognitoResetPasswordView,
+)
 from dj_rest_auth.views import UserDetailsView
 from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework.routers import DefaultRouter
@@ -14,10 +23,19 @@ from rest_framework.routers import DefaultRouter
 urlpatterns = [
     path("users/me/", UserView.as_view(), name="delete-users"),
     path("users/me/dashboard-stats/", DashboardStatsView.as_view(), name="dashboard-stats"),
+    # Legacy auth (preserved)
     path("login/", RateLimitedLoginView.as_view(), name="login"),
     path("logout/", RateLimitedLogoutView.as_view(), name="logout"),
     path("user/", UserDetailsView.as_view(), name="user-details"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    # Cognito auth
+    path("cognito/register/", CognitoRegisterView.as_view(), name="cognito-register"),
+    path("cognito/verify-email/", CognitoVerifyEmailView.as_view(), name="cognito-verify-email"),
+    path("cognito/resend-code/", CognitoResendCodeView.as_view(), name="cognito-resend-code"),
+    path("cognito/login/", CognitoLoginView.as_view(), name="cognito-login"),
+    path("cognito/mfa/verify/", CognitoMFAVerifyView.as_view(), name="cognito-mfa-verify"),
+    path("cognito/forgot-password/", CognitoForgotPasswordView.as_view(), name="cognito-forgot-password"),
+    path("cognito/reset-password/", CognitoResetPasswordView.as_view(), name="cognito-reset-password"),
 ]
 
 router = DefaultRouter()

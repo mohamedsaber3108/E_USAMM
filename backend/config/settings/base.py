@@ -637,6 +637,12 @@ GMAIL_CLIENT_SECRETS_FILE = os.getenv(
 )
 GMAIL_SENDER_EMAIL = os.getenv("GMAIL_SENDER_EMAIL", "career@usamif.com")
 
+# AWS Cognito Configuration
+AWS_COGNITO_REGION = os.getenv("AWS_COGNITO_REGION", os.getenv("AWS_BEDROCK_REGION", "us-east-2"))
+AWS_COGNITO_USER_POOL_ID = os.getenv("AWS_COGNITO_USER_POOL_ID", "")
+AWS_COGNITO_APP_CLIENT_ID = os.getenv("AWS_COGNITO_APP_CLIENT_ID", "")
+AWS_COGNITO_APP_CLIENT_SECRET = os.getenv("AWS_COGNITO_APP_CLIENT_SECRET", "")
+
 # CORS Configuration - Environment-specific settings are in dev.py and production.py
 # Only define common CORS headers here
 CORS_ALLOW_HEADERS = [
