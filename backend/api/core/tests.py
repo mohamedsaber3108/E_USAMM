@@ -2,6 +2,7 @@
 Regression tests for EventBus event cascade and XP idempotency.
 """
 
+from unittest.mock import patch, MagicMock
 from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
@@ -512,3 +513,24 @@ class LeaderboardTimeWindowTest(TestCase):
         leaderboard = response.data["leaderboard"]
         self.assertEqual(leaderboard[0]["user"]["first_name"], "Alice")
         self.assertEqual(leaderboard[1]["user"]["first_name"], "Bob")
+
+
+class NotificationEngineEmailTest(TestCase):
+    """Verify _send_email calls the background task with correct kwargs."""
+
+    def test_send_email_kwargs_match_task_signature(self):
+        """Ensure kwargs (subject, html_body, recipient_list) match tasks.py signature."""
+        from api.core.engines.notifications import NotificationEngine
+
+        engine = NotificationEngine()
+        user = MagicMock()
+        user.email = 'notify@example.com'
+
+        with patch('api.core.tasks.send_email_in_background') as mock_task:
+            mock_task.delay = MagicMock()
+            engine._send_email(user, 'Welcome!', '<h1>Hello</h1>')
+            mock_task.delay.assert_called_once_with(
+                subject='Welcome!',
+                html_body='<h1>Hello</h1>',
+                recipient_list=['notify@example.com'],
+            )

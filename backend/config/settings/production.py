@@ -4,6 +4,7 @@ These settings override base.py for secure production deployment.
 """
 
 import os
+from django.core.exceptions import ImproperlyConfigured
 from .base import *
 
 # SECURITY SETTINGS
@@ -12,7 +13,7 @@ from .base import *
 
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
-    raise RuntimeError("SECRET_KEY environment variable is required in production")
+    raise ImproperlyConfigured("SECRET_KEY environment variable is required in production")
 
 # DEBUG must be False in production
 DEBUG = False
@@ -165,12 +166,16 @@ LOGGING = {
 
 # Database - PostgreSQL for production
 # =====================================
+_POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD")
+if not _POSTGRES_PASSWORD:
+    raise ImproperlyConfigured("POSTGRES_PASSWORD environment variable is required in production")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("POSTGRES_DB", "eusam_db"),
         "USER": os.environ.get("POSTGRES_USER", "eusam_user"),
-        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+        "PASSWORD": _POSTGRES_PASSWORD,
         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }
