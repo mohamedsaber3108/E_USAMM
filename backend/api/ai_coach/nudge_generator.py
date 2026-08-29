@@ -1,5 +1,16 @@
 """
 Smart Nudge Generator - AI-powered personalized nudges for users
+
+DIALECT POLICY NOTE (Phase 2.7): per services/dialect_policy.py's
+REGISTER_POLICY, nudge_generation is classified as Egyptian colloquial
+Arabic (informal, conversational tone), NOT Modern Standard Arabic.
+This file's message_ar/title_ar strings are hand-written literals (not
+LLM-generated), so they cannot call get_register_instruction() directly
+(that function returns a system-prompt fragment for an LLM call, and
+there is no LLM call in this file) - the register is instead enforced
+by writing the literals themselves in genuine Egyptian colloquial Arabic.
+See services/dialect_policy.py's EGYPTIAN_COLLOQUIAL_INSTRUCTION for the
+target tone examples this file's strings are written to match.
 """
 
 from django.utils import timezone
@@ -60,9 +71,9 @@ class NudgeGenerator:
             user=self.user,
             nudge_type='streak_risk',
             title=f"Your {streak}-day streak is at risk! 🔥",
-            title_ar=f"سلسلتك المكونة من {streak} يوم في خطر! 🔥",
+            title_ar=f"سلسلتك {streak} يوم في خطر! 🔥",
             message=f"You've been crushing it with a {streak}-day streak! Don't break the chain now - just 10 minutes today keeps it alive. Companies LOVE consistency!",
-            message_ar=f"كنت تسحقها بسلسلة {streak} يوم! لا تكسر السلسلة الآن - فقط 10 دقائق اليوم تبقيها حية. الشركات تحب الاتساق!",
+            message_ar=f"إنت شغال بسلسلة {streak} يوم، جامد! متكسرهاش دلوقتي - 10 دقايق بس النهاردة وهتفضل شغالة. أصل الاستمرارية دي حاجة الشركات بتحبها جدًا!",
             expression='concerned',
             pose='pointing',
             cta_label='Study Now',
@@ -106,9 +117,9 @@ class NudgeGenerator:
             user=self.user,
             nudge_type='study_reminder',
             title=f"Your best study time is NOW! ⏰",
-            title_ar=f"أفضل وقت للدراسة هو الآن! ⏰",
+            title_ar=f"أحسن وقت للمذاكرة دلوقتي! ⏰",
             message=f"You learn 2x better in the {time_name}! 78% of your progress happens around this time. Ready to make today count?",
-            message_ar=f"تتعلم 2x بشكل أفضل في {time_name_ar}! 78% من تقدمك يحدث في هذا الوقت. مستعد لجعل اليوم مثمراً؟",
+            message_ar=f"إنت بتذاكر أحسن بمرتين في {time_name_ar}! 78% من تقدمك بيحصل في الوقت ده. جاهز نستفيد من النهاردة؟",
             expression='encouraging',
             pose='waving',
             cta_label='Start Learning',
@@ -138,9 +149,9 @@ class NudgeGenerator:
             user=self.user,
             nudge_type='break_reminder',
             title="Time for a break! 🌿",
-            title_ar="حان وقت الاستراحة! 🌿",
+            title_ar="وقت الاستراحة! 🌿",
             message="You've been studying 5+ hours today - impressive hustle! But your brain needs rest to retain info. Take 20 min, grab water, stretch. You'll come back sharper! 💪",
-            message_ar="كنت تدرس 5+ ساعات اليوم - عزيمة مثيرة! لكن دماغك يحتاج راحة للاحتفاظ بالمعلومات. خذ 20 دقيقة، اشرب ماء، تمدد. ستعود أقوى! 💪",
+            message_ar="إنت بتذاكر من 5 ساعات كذا اليوم، عاش! بس دماغك محتاجة ترتاح عشان تفضل الحاجة في راسك. خد 20 دقيقة، اشرب ميه، مد شوية. وترجع أقوى! 💪",
             expression='empathetic',
             pose='sitting',
             cta_label='Set Timer',
@@ -183,9 +194,9 @@ class NudgeGenerator:
                 user=self.user,
                 nudge_type='course_suggestion',
                 title=f"Continue where you left off! 🎯",
-                title_ar=f"تابع من حيث توقفت! 🎯",
+                title_ar=f"كمل من حيث ما وقفت! 🎯",
                 message=f"You're {enrollment.progress_percentage:.0f}% done with '{course.title}'. Just {100 - enrollment.progress_percentage:.0f}% to go! Finish strong?",
-                message_ar=f"أنت {enrollment.progress_percentage:.0f}% منتهي من '{course.title}'. فقط {100 - enrollment.progress_percentage:.0f}% للذهاب! أكمل بقوة؟",
+                message_ar=f"إنت خلصت {enrollment.progress_percentage:.0f}% من '{course.title}'. باقي {100 - enrollment.progress_percentage:.0f}% بس! نخلصها بقوة؟",
                 expression='happy',
                 pose='pointing',
                 cta_label='Continue Course',
@@ -225,9 +236,9 @@ class NudgeGenerator:
                     user=self.user,
                     nudge_type='achievement_close',
                     title=f"Level up in {xp_needed} XP! ⚡",
-                    title_ar=f"ارتقِ في {xp_needed} نقطة خبرة! ⚡",
+                    title_ar=f"باقي لك {xp_needed} نقطة وترتقي! ⚡",
                     message=f"You're SO CLOSE to Level {profile.current_level + 1}! Just {xp_needed} XP away. One quick lesson could push you over! 🚀",
-                    message_ar=f"أنت قريب جداً من المستوى {profile.current_level + 1}! فقط {xp_needed} نقطة خبرة بعيداً. درس سريع واحد يمكن أن يدفعك! 🚀",
+                    message_ar=f"إنت قريب جدًا من المستوى {profile.current_level + 1}! باقي بس {xp_needed} نقطة خبرة. درس واحد سريع ممكن يوصلك! 🚀",
                     expression='excited',
                     pose='celebrating',
                     cta_label='Earn XP',
@@ -268,9 +279,9 @@ class NudgeGenerator:
             user=self.user,
             nudge_type='social_proof',
             title=f"{recent_enrollments}+ students joined this week! 🚀",
-            title_ar=f"{recent_enrollments}+ طالب انضموا هذا الأسبوع! 🚀",
+            title_ar=f"{recent_enrollments}+ طالب اشتركوا الأسبوع ده! 🚀",
             message=f"The community is BUZZING! {recent_enrollments} students just like you started learning this week. Don't get left behind - join the movement! 💪",
-            message_ar=f"المجتمع يضج! {recent_enrollments} طالب مثلك بدأوا التعلم هذا الأسبوع. لا تتخلف عن الركب - انضم إلى الحركة! 💪",
+            message_ar=f"المجتمع كله متحمس! {recent_enrollments} طالب زيك بالضبط بدأوا يتعلموا الأسبوع ده. متفوّتهاش على نفسك - يلا اشترك معانا! 💪",
             expression='proud',
             pose='presenting',
             cta_label='Browse Courses',

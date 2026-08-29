@@ -100,3 +100,30 @@ class AIServiceIntegrationTest(TestCase):
             source = f.read()
         self.assertIn("Modern Standard Arabic", source)
         self.assertIn("فصحى", source)
+
+    def test_nudge_generator_strings_use_egyptian_colloquial(self):
+        """
+        Phase 2.7 gap closure: nudge_generator.py's message_ar/title_ar are
+        hand-written literals with no LLM call to inject a register
+        instruction into. Verify the literals themselves genuinely contain
+        Egyptian colloquial markers (not formal MSA), matching the
+        nudge_generation: EGYPTIAN_COLLOQUIAL policy assignment.
+        """
+        with open("api/ai_coach/nudge_generator.py", "r", encoding="utf-8") as f:
+            source = f.read()
+
+        # Documented connection to the dialect policy must exist.
+        self.assertIn("Phase 2.7", source)
+        self.assertIn("dialect_policy", source)
+
+        # At least one genuine Egyptian colloquial marker (e.g. إنت / دلوقتي /
+        # النهاردة / ده / بقى) must appear in the Arabic message strings -
+        # these forms do not occur in formal MSA.
+        egyptian_markers = ["إنت", "دلوقتي", "النهاردة", "بقى", "هتفضل", "كمان"]
+        found = [m for m in egyptian_markers if m in source]
+        self.assertTrue(
+            found,
+            f"Expected at least one Egyptian colloquial marker "
+            f"({egyptian_markers}) in nudge_generator.py's Arabic strings, "
+            f"found none — strings may still be formal MSA.",
+        )
