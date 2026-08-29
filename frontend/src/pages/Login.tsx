@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { InlineSpinner } from '@/components/LoadingSpinner';
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 
 // Animation variants
 const containerVariants = {
@@ -62,14 +63,6 @@ export default function Login() {
       await login(email, password);
       navigate(redirect);
     } catch (err: any) {
-      if (err.mfaRequired) {
-        navigate('/mfa-verify');
-        return;
-      }
-      if (err.requiresVerification) {
-        navigate(`/verify-email?email=${encodeURIComponent(err.email || email)}`);
-        return;
-      }
       setError(err.response?.data?.detail || err.response?.data?.non_field_errors?.[0] || t('auth.loginFailed'));
     } finally {
       setLoading(false);
@@ -190,6 +183,20 @@ export default function Login() {
               </Button>
             </motion.div>
           </form>
+
+          <motion.div variants={itemVariants} className="mt-6">
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">
+                  {t('auth.orContinueWith', 'Or continue with')}
+                </span>
+              </div>
+            </div>
+            <SocialLoginButtons />
+          </motion.div>
 
           <motion.p
             className="text-sm text-muted-foreground text-center mt-6"

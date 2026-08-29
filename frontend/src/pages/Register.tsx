@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(form);
-      navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
+      navigate('/');
     } catch (err: any) {
       const data = err.response?.data;
       const msg = data?.email?.[0] || data?.password1?.[0] || data?.non_field_errors?.[0] || t('auth.registrationFailed');
@@ -70,6 +71,20 @@ export default function Register() {
               {loading ? t('auth.creating') : t('auth.registerBtn')}
             </Button>
           </form>
+
+          <div className="mt-6">
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">
+                  {t('auth.orContinueWith', 'Or continue with')}
+                </span>
+              </div>
+            </div>
+            <SocialLoginButtons />
+          </div>
 
           <p className="text-sm text-muted-foreground text-center mt-6">
             {t('auth.hasAccount')} <Link to="/login" className="text-primary font-medium hover:underline">{t('auth.signIn')}</Link>

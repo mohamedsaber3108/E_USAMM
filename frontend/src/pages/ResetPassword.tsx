@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,33 @@ export default function ResetPassword() {
   const { t } = useTranslation();
   const { resetPassword } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [email, setEmail] = useState(searchParams.get('email') || '');
-  const [code, setCode] = useState('');
+  const { uid, token } = useParams<{ uid: string; token: string }>();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  if (!uid || !token) {
+    return (
+      <div className="min-h-[80vh] flex items-center justify-center px-4">
+        <div className="w-full max-w-md">
+          <div className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center">
+            <div className="text-4xl mb-4">&#9888;</div>
+            <h1 className="text-2xl font-bold text-foreground mb-2">
+              {t('auth.invalidResetLink', 'Invalid Reset Link')}
+            </h1>
+            <p className="text-sm text-muted-foreground mb-6">
+              {t('auth.invalidResetLinkMsg', 'This password reset link is invalid or has expired. Please request a new one.')}
+            </p>
+            <Link to="/forgot-password">
+              <Button className="w-full">{t('auth.requestNewLink', 'Request New Link')}</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,11 +54,13 @@ export default function ResetPassword() {
 
     setLoading(true);
     try {
-      await resetPassword(email, code, newPassword);
+      await resetPassword(uid, token, newPassword);
       setSuccess(true);
       setTimeout(() => navigate('/login'), 3000);
     } catch (err: any) {
-      setError(err.response?.data?.detail || t('auth.resetFailed', 'Password reset failed.'));
+      const data = err.response?.data;
+      const msg = data?.new_password1?.[0] || data?.non_field_errors?.[0] || data?.detail || t('auth.resetFailed', 'Password reset failed. The link may have expired.');
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -74,7 +95,7 @@ export default function ResetPassword() {
             {t('auth.resetPasswordTitle', 'Reset Password')}
           </h1>
           <p className="text-sm text-muted-foreground mb-6">
-            {t('auth.resetPasswordSubtitle', 'Enter the code from your email and your new password.')}
+            {t('auth.resetPasswordSubtitle', 'Choose a new password for your account.')}
           </p>
 
           {error && (
@@ -84,31 +105,6 @@ export default function ResetPassword() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">{t('auth.email')}</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <Label htmlFor="code">{t('auth.resetCode', 'Reset Code')}</Label>
-              <Input
-                id="code"
-                type="text"
-                inputMode="numeric"
-                value={code}
-                onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                required
-                placeholder="123456"
-                maxLength={6}
-                className="text-center text-2xl tracking-widest font-mono"
-              />
-            </div>
             <div>
               <Label htmlFor="newPassword">{t('auth.newPassword', 'New Password')}</Label>
               <Input

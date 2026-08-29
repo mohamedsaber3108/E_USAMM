@@ -32,7 +32,7 @@ class UserOperationsMixin:
 
         reset_link = f"{base.rstrip('/')}/reset-password/{uid}/{token}/"
 
-        subject = "Reset your Yumi Store password"
+        subject = "Reset your E-USAM password"
         context = {"user": self, "reset_url": reset_link}
         html_body = render_to_string("emails/forget_password.html", context)
         plain_body = strip_tags(html_body)

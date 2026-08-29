@@ -16,6 +16,7 @@ from .cognito_views import (
     CognitoForgotPasswordView,
     CognitoResetPasswordView,
 )
+from .social_views import GoogleSocialLoginView, GitHubSocialLoginView
 from dj_rest_auth.views import UserDetailsView
 from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework.routers import DefaultRouter
@@ -36,6 +37,9 @@ urlpatterns = [
     path("cognito/mfa/verify/", CognitoMFAVerifyView.as_view(), name="cognito-mfa-verify"),
     path("cognito/forgot-password/", CognitoForgotPasswordView.as_view(), name="cognito-forgot-password"),
     path("cognito/reset-password/", CognitoResetPasswordView.as_view(), name="cognito-reset-password"),
+    # Social login
+    path("social/google/", GoogleSocialLoginView.as_view(), name="social-google"),
+    path("social/github/", GitHubSocialLoginView.as_view(), name="social-github"),
 ]
 
 router = DefaultRouter()

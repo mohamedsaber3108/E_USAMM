@@ -262,17 +262,11 @@ export const reviewsApi = {
 };
 
 export const authApi = {
-  // Legacy auth (still works)
   login: (email: string, password: string) =>
-    client.post('/auth/cognito/login/', { email, password }),
+    client.post('/auth/login/', { email, password }),
 
   register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
-    client.post('/auth/cognito/register/', {
-      email: data.email,
-      password: data.password1,
-      first_name: data.first_name,
-      last_name: data.last_name,
-    }),
+    client.post('/auth/register/', data),
 
   logout: () => client.post('/auth/logout/'),
 
@@ -280,7 +274,26 @@ export const authApi = {
 
   refreshToken: () => client.post('/auth/token/refresh/'),
 
-  // Cognito-specific
+  forgotPassword: (email: string) =>
+    client.post('/auth/user/reset-password/', { email }),
+
+  resetPassword: (uid: string, token: string, new_password1: string, new_password2: string) =>
+    client.post('/auth/user/reset-password/confirm/', { uid, token, new_password1, new_password2 }),
+
+  // Social login
+  googleLogin: (credential: string) =>
+    client.post('/auth/social/google/', { credential }),
+
+  githubLogin: (code: string) =>
+    client.post('/auth/social/github/', { code }),
+
+  // Cognito (available when configured)
+  cognitoLogin: (email: string, password: string) =>
+    client.post('/auth/cognito/login/', { email, password }),
+
+  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string }) =>
+    client.post('/auth/cognito/register/', data),
+
   verifyEmail: (email: string, code: string) =>
     client.post('/auth/cognito/verify-email/', { email, code }),
 
@@ -289,12 +302,6 @@ export const authApi = {
 
   verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string }) =>
     client.post('/auth/cognito/mfa/verify/', data),
-
-  forgotPassword: (email: string) =>
-    client.post('/auth/cognito/forgot-password/', { email }),
-
-  resetPassword: (email: string, code: string, new_password: string) =>
-    client.post('/auth/cognito/reset-password/', { email, code, new_password }),
 };
 
 // Career Goal types
