@@ -61,11 +61,38 @@ function generateFallbackOptions(task: DashboardTask) {
       { id: 'operations', label: 'Operations', description: 'Operations & support' },
     ];
   }
+  if (desc.includes('budget') || desc.includes('invest') || desc.includes('fund') || desc.includes('spend')) {
+    return [
+      { id: 'product_dev', label: 'Product Development', description: 'R&D and feature development' },
+      { id: 'growth', label: 'Growth & Acquisition', description: 'User acquisition and marketing' },
+      { id: 'infrastructure', label: 'Infrastructure', description: 'Systems and tooling' },
+      { id: 'reserve', label: 'Cash Reserve', description: 'Keep as financial buffer' },
+    ];
+  }
+  if (desc.includes('priorit') || desc.includes('focus') || desc.includes('strateg')) {
+    return [
+      { id: 'quality', label: 'Quality & Reliability', description: 'Focus on product quality' },
+      { id: 'speed', label: 'Speed to Market', description: 'Ship faster, iterate quickly' },
+      { id: 'customer', label: 'Customer Experience', description: 'Optimize user satisfaction' },
+      { id: 'innovation', label: 'Innovation', description: 'Explore new opportunities' },
+    ];
+  }
+  if (desc.includes('design') || desc.includes('ui') || desc.includes('ux') || desc.includes('layout')) {
+    return [
+      { id: 'minimal', label: 'Minimal & Clean', description: 'Simple, focused interface' },
+      { id: 'feature_rich', label: 'Feature-Rich', description: 'Comprehensive with more options' },
+      { id: 'data_driven', label: 'Data-Driven', description: 'Analytics and metrics focused' },
+      { id: 'visual', label: 'Visual & Interactive', description: 'Rich visuals and animations' },
+    ];
+  }
+  // Generic fallback — use task title words to create meaningful labels
+  const titleWords = task.title?.split(/\s+/).filter((w: string) => w.length > 3) || [];
+  const context = titleWords.slice(0, 2).join(' ') || 'Resource';
   return [
-    { id: 'category_a', label: 'Category A', description: 'Primary allocation' },
-    { id: 'category_b', label: 'Category B', description: 'Secondary allocation' },
-    { id: 'category_c', label: 'Category C', description: 'Tertiary allocation' },
-    { id: 'category_d', label: 'Category D', description: 'Additional allocation' },
+    { id: 'option_high', label: `High ${context}`, description: 'Aggressive approach — higher risk, higher reward' },
+    { id: 'option_medium', label: `Balanced ${context}`, description: 'Moderate approach — balanced tradeoffs' },
+    { id: 'option_low', label: `Conservative ${context}`, description: 'Safe approach — lower risk, steady progress' },
+    { id: 'option_custom', label: `Custom ${context}`, description: 'Alternative approach — outside the box' },
   ];
 }
 

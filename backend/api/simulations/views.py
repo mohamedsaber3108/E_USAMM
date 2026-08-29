@@ -388,9 +388,8 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             session.status = 'completed'
             session.completed_at = timezone.now()
 
-            # Determine ending
-            # (Simplified - in production, evaluate against ending conditions)
-            best_ending = session.template.endings[0] if session.template.endings else None
+            # Determine ending based on session performance
+            best_ending = self._select_ending(session)
             if best_ending:
                 session.ending_achieved = best_ending['id']
                 session.final_grade = best_ending['grade']
@@ -495,6 +494,93 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             result = self._generate_result(session, language)
 
         return Response(SimulationResultSerializer(result).data)
+
+    def _select_ending(self, session):
+        """Select the appropriate ending based on session performance."""
+        endings = session.template.endings
+        if not endings:
+            return None
+
+        max_score = session.template.max_score or 100
+        score_pct = (session.current_score / max_score) * 100
+
+        # Separate default endings from conditional ones
+        default_ending = None
+        conditional_endings = []
+        for ending in endings:
+            conditions = ending.get('conditions', {})
+            if conditions.get('default'):
+                default_ending = ending
+            else:
+                conditional_endings.append(ending)
+
+        # Sort by min_score descending so we match the highest threshold first
+        sorted_endings = sorted(
+            conditional_endings,
+            key=lambda e: e.get('conditions', {}).get('min_score', 0),
+            reverse=True,
+        )
+
+        for ending in sorted_endings:
+            conditions = ending.get('conditions', {})
+            if self._ending_conditions_met(conditions, session, score_pct):
+                return ending
+
+        # Fallback: explicit default ending, or lowest-threshold conditional
+        if default_ending:
+            return default_ending
+        return sorted_endings[-1] if sorted_endings else endings[-1]
+
+    def _ending_conditions_met(self, conditions, session, score_pct):
+        """Check if all conditions for an ending are satisfied."""
+        if not conditions:
+            return True
+
+        # Score threshold (percentage of max_score)
+        min_score = conditions.get('min_score')
+        if min_score is not None and score_pct < min_score:
+            return False
+
+        # Resource thresholds: {"min_resources": {"budget": 20, "reputation": 50}}
+        min_resources = conditions.get('min_resources')
+        if min_resources:
+            for resource_id, threshold in min_resources.items():
+                current = session.resources_state.get(resource_id, 0)
+                if current < threshold:
+                    return False
+
+        # Required choices: {"required_choices": ["action_id_1", "action_id_2"]}
+        required_choices = conditions.get('required_choices')
+        if required_choices:
+            made = {
+                d.get('decision', {}).get('action_id')
+                for d in session.decision_history
+                if isinstance(d.get('decision'), dict)
+            }
+            if not all(c in made for c in required_choices):
+                return False
+
+        # Max hints: {"max_hints": 2}
+        max_hints = conditions.get('max_hints')
+        if max_hints is not None and session.hints_used > max_hints:
+            return False
+
+        # Decision pattern: ordered sequence of action_ids taken
+        decision_pattern = conditions.get('decision_pattern')
+        if decision_pattern:
+            made_sequence = [
+                d.get('decision', {}).get('action_id')
+                for d in session.decision_history
+                if isinstance(d.get('decision'), dict)
+            ]
+            if not all(action in made_sequence for action in decision_pattern):
+                return False
+
+        # Default ending (always matches — used as catch-all)
+        if conditions.get('default'):
+            return True
+
+        return True
 
     def _generate_result(self, session, language='en'):
         """Generate comprehensive result with AI debrief."""

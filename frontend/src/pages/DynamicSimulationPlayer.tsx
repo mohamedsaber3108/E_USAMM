@@ -508,23 +508,26 @@ const AdvanceButton = ({
 }: {
   onAdvance: () => void;
   onComplete: () => void;
-}) => (
-  <div className="fixed bottom-6 right-6 flex gap-4">
-    <button
-      onClick={onAdvance}
-      className="px-6 py-4 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
-    >
-      <ArrowRight className="w-5 h-5" />
-      Advance Time
-    </button>
-    <button
-      onClick={onComplete}
-      className="px-6 py-4 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
-    >
-      <CheckCircle className="w-5 h-5" />
-      Complete Simulation
-    </button>
-  </div>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div className="fixed bottom-6 right-6 flex gap-4">
+      <button
+        onClick={onAdvance}
+        className="px-6 py-4 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
+      >
+        <ArrowRight className="w-5 h-5" />
+        {t('simPlayer.advance', 'Advance Time')}
+      </button>
+      <button
+        onClick={onComplete}
+        className="px-6 py-4 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
+      >
+        <CheckCircle className="w-5 h-5" />
+        {t('simPlayer.complete', 'Complete Simulation')}
+      </button>
+    </div>
+  );
+};
 
 export default DynamicSimulationPlayer;

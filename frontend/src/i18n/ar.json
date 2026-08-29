@@ -991,5 +991,34 @@
     "finalResult": "النتيجة النهائية",
     "ended": "انتهى",
     "progress": "التقدم"
+  },
+  "simulation": {
+    "loadingPhase": "جاري تحميل المرحلة...",
+    "timeLimit": "الحد الزمني",
+    "minutes": "دقائق",
+    "whatWillYouDo": "ماذا ستفعل؟",
+    "yourResponse": "إجابتك",
+    "typeResponse": "اكتب إجابتك هنا...",
+    "ctrlEnterSubmit": "Ctrl+Enter للإرسال",
+    "submit": "إرسال",
+    "npc": "شخصية",
+    "conversationWith": "محادثة مع",
+    "startConversation": "ابدأ المحادثة...",
+    "you": "أنت",
+    "typeMessage": "اكتب رسالتك...",
+    "chooseApproach": "اختر أسلوبك",
+    "addDetails": "أضف تفاصيل أو مبررات",
+    "explainReasoning": "اشرح أسبابك أو أضف تفاصيل إضافية...",
+    "score": "النتيجة",
+    "decisions": "القرارات",
+    "hints": "التلميحات",
+    "hint": "تلميح",
+    "quit": "خروج",
+    "requestHint": "اطلب تلميحاً",
+    "abandonSimulation": "التخلي عن المحاكاة"
+  },
+  "simulations": {
+    "loginRequired": "يرجى تسجيل الدخول لبدء المحاكاة.",
+    "startFailed": "فشل بدء المحاكاة. يرجى المحاولة مرة أخرى."
   }
 }

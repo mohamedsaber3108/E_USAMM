@@ -84,7 +84,7 @@ class SimulationDecisionRequestSerializer(serializers.Serializer):
     """Request to submit a decision."""
 
     decision_type = serializers.ChoiceField(
-        choices=['choice', 'open_ended', 'code', 'conversation'],
+        choices=['choice', 'open_ended', 'code', 'conversation', 'hybrid'],
         required=True
     )
     decision_data = serializers.JSONField(required=True)

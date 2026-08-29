@@ -52,10 +52,13 @@ const SimulationPlayer = () => {
       if (!state.context.sessionId) return;
       send({ type: 'DECIDE', decision });
 
+      const decisionType = decision.decision_type || 'choice';
+      const { decision_type: _, ...decisionData } = decision;
+
       simulationService
         .submitDecision(state.context.sessionId, {
-          decision_type: 'choice',
-          decision_data: decision,
+          decision_type: decisionType,
+          decision_data: decisionData,
           time_spent_seconds: 0,
         })
         .then((data) => send({ type: 'DECISION_RESULT', data }))

@@ -6,6 +6,7 @@ import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import { Play, Clock, Trophy, TrendingUp, Zap } from 'lucide-react';
 import api from '../api/client';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '@/components/ui/use-toast';
 import { SkeletonGrid, SimulationCardSkeleton } from '../components/LoadingSkeletons';
 
 interface Domain {
@@ -24,6 +25,7 @@ interface Specialization {
 const Simulations = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { toast } = useToast();
   const language = i18n.language;
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [domains, setDomains] = useState<Domain[]>([]);
@@ -82,11 +84,11 @@ const Simulations = () => {
         console.error('Failed to start dynamic simulation:', error);
         const status = error?.response?.status;
         if (status === 401 || status === 403) {
-          alert('Please log in to start a simulation.');
+          toast({ title: t('simulations.loginRequired', 'Please log in to start a simulation.'), variant: 'destructive' });
           navigate('/login');
         } else {
-          const msg = error?.response?.data?.error || 'Failed to start simulation. Please try again.';
-          alert(msg);
+          const msg = error?.response?.data?.error || t('simulations.startFailed', 'Failed to start simulation. Please try again.');
+          toast({ title: msg, variant: 'destructive' });
         }
       }
     } else {

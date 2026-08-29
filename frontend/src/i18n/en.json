@@ -991,5 +991,34 @@
     "finalResult": "Final Result",
     "ended": "Ended",
     "progress": "Progress"
+  },
+  "simulation": {
+    "loadingPhase": "Loading phase...",
+    "timeLimit": "Time limit",
+    "minutes": "minutes",
+    "whatWillYouDo": "What will you do?",
+    "yourResponse": "Your Response",
+    "typeResponse": "Type your response here...",
+    "ctrlEnterSubmit": "Ctrl+Enter to submit",
+    "submit": "Submit",
+    "npc": "NPC",
+    "conversationWith": "Conversation with",
+    "startConversation": "Start the conversation...",
+    "you": "You",
+    "typeMessage": "Type your message...",
+    "chooseApproach": "Choose your approach",
+    "addDetails": "Add details or reasoning",
+    "explainReasoning": "Explain your reasoning or add custom details...",
+    "score": "Score",
+    "decisions": "Decisions",
+    "hints": "Hints",
+    "hint": "Hint",
+    "quit": "Quit",
+    "requestHint": "Request a hint",
+    "abandonSimulation": "Abandon simulation"
+  },
+  "simulations": {
+    "loginRequired": "Please log in to start a simulation.",
+    "startFailed": "Failed to start simulation. Please try again."
   }
 }
