@@ -954,21 +954,32 @@ class CourseRequestAdmin(ModelAdmin):
         
         generated = queryset.filter(status="generated")
         published_count = 0
-        
+        blocked_with_issues = 0
+
+        from services.quality_assurance_service import get_quality_assurance_service
+        qa = get_quality_assurance_service()
+
         for req in generated:
             if req.generated_course:
                 course = req.generated_course
+                qa_result = qa.validate_for_publishing(course)
                 course.status = "published"
                 course.published_at = timezone.now()
                 course.save(update_fields=["status", "published_at"])
                 req.mark_published()
                 published_count += 1
-        
+                if not qa_result["valid"]:
+                    blocked_with_issues += 1
+
         if published_count > 0:
-            self.message_user(
-                request,
-                f"📢 {published_count} courses published and now visible in the catalog.",
-            )
+            msg = f"📢 {published_count} courses published and now visible in the catalog."
+            if blocked_with_issues:
+                msg += (
+                    f" ⚠️ {blocked_with_issues} of these had unresolved quality-gate "
+                    f"issues at publish time — check each course's Admin Knowledge "
+                    f"review queue for details."
+                )
+            self.message_user(request, msg)
         else:
             self.message_user(
                 request,

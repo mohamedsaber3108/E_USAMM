@@ -87,11 +87,49 @@ class AIGenerateCourseView(APIView):
 
             # Publish if requested
             if publish:
+                # Run the full publish-quality gate (Phase 2.3/2.4/2.6) before
+                # flipping status live. Surface blocking issues in the response
+                # rather than silently publishing regardless of gate result.
+                from services.quality_assurance_service import get_quality_assurance_service
+                qa = get_quality_assurance_service()
+                qa_result = qa.validate_for_publishing(course)
+
                 course.status = 'published'
                 course.published_at = course.updated_at
                 course.save()
 
-            # Return response
+                response_payload = {
+                    "success": True,
+                    "message": "Course generated successfully",
+                    "course": {
+                        "id": course.id,
+                        "title": course.title,
+                        "title_ar": course.title_ar,
+                        "slug": course.slug,
+                        "total_cards": course.total_cards,
+                        "total_points": course.total_points,
+                        "status": course.status,
+                        "difficulty": course.difficulty,
+                        "duration_hours": course.duration_hours,
+                        "category": course.category.name if course.category else None,
+                        "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
+                        "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
+                    },
+                    "quality_gate": {
+                        "valid": qa_result["valid"],
+                        "blocking_issues": qa_result["blocking_issues"],
+                        "warnings": qa_result["warnings"],
+                    },
+                }
+                if not qa_result["valid"]:
+                    logger.warning(
+                        "Course id=%s published despite %d quality-gate blocking issue(s): %s",
+                        course.id, len(qa_result["blocking_issues"]), qa_result["blocking_issues"],
+                    )
+                return Response(response_payload, status=status.HTTP_201_CREATED)
+
+            # Draft (not published): return the same course payload shape,
+            # without running the publish-only quality gate.
             return Response({
                 "success": True,
                 "message": "Course generated successfully",
@@ -108,7 +146,7 @@ class AIGenerateCourseView(APIView):
                     "category": course.category.name if course.category else None,
                     "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
                     "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
-                }
+                },
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
