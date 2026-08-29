@@ -431,3 +431,140 @@ class GenerationAudit(TimeStampedModel):
 
     def __str__(self):
         return f"Gen #{self.id} [{self.status}] {self.model_id}"
+
+
+# ============================================================================
+# CONCEPT GRAPH (Phase 1.3) — BUILD NEW, additive to CourseRelationship
+# ============================================================================
+#
+# CourseRelationship (api/onboarding/models.py) is PRESERVED unchanged — it
+# remains the correct model for flat, pairwise course-to-course edges
+# (prerequisite / alternative / complementary / next_step) and nothing here
+# migrates its data or replaces its use.
+#
+# This is genuinely new infrastructure: a Concept-level graph (finer-grained
+# than whole courses) connecting Domain -> Topic/Concept -> Prerequisite ->
+# Course/Lesson coverage. Backed by RDFLib (BSD-3-Clause, pure Python, no
+# separate service) per the tooling decision in
+# docs/CONTENT_KNOWLEDGE_RESEARCH_ROUND2.md §11 — chosen over Neo4j (real
+# infra weight: GPL-3.0 server + separate JVM service) specifically because
+# it pairs with the Terminology Engine's UNESCO Thesaurus SKOS/RDF work
+# (Phase 1.1) using one consistent RDF-based approach across both systems.
+# No mature purpose-built "education concept graph" open-source project was
+# found to exist (confirmed via explicit research) — this is genuinely
+# build-it-yourself, not an integration task.
+
+
+class Concept(TimeStampedModel):
+    """
+    A single domain concept (finer-grained than a whole Course), e.g.
+    "Linked Lists" within Computer Science, or "Supply and Demand" within
+    Economics. Concepts are the nodes of the concept graph; ConceptRelationship
+    rows are its edges.
+    """
+
+    domain = models.ForeignKey(
+        "courses.Domain",
+        on_delete=models.CASCADE,
+        related_name="concepts",
+        null=True,
+        blank=True,
+    )
+    name_en = models.CharField(max_length=200)
+    name_ar = models.CharField(max_length=200, blank=True)
+    description = models.TextField(blank=True)
+
+    # Optional link to the Terminology Engine (Phase 1.1) so a concept can
+    # resolve to its controlled bilingual term rendering.
+    terminology = models.ForeignKey(
+        "translation.TranslationGlossary",
+        on_delete=models.SET_NULL,
+        related_name="concepts",
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        ordering = ["name_en"]
+        verbose_name = "Concept"
+        verbose_name_plural = "Concepts"
+        indexes = [
+            models.Index(fields=["domain", "name_en"]),
+        ]
+
+    def __str__(self):
+        return self.name_ar and f"{self.name_en} / {self.name_ar}" or self.name_en
+
+    def to_rdf_uri(self, base_uri: str = "https://edu.usamif.com/concepts/") -> str:
+        """URI for this concept when represented as an RDFLib graph node."""
+        return f"{base_uri}{self.pk}"
+
+
+class ConceptRelationship(TimeStampedModel):
+    """
+    A directed edge between two Concepts: prerequisite / related / part_of.
+    Mirrors CourseRelationship's shape deliberately (same field names,
+    same relationship-type vocabulary style) for consistency, but operates
+    at the Concept level rather than the whole-Course level.
+    """
+
+    RELATIONSHIP_TYPES = [
+        ("prerequisite", "Prerequisite"),
+        ("related", "Related"),
+        ("part_of", "Part Of"),
+    ]
+
+    source_concept = models.ForeignKey(
+        Concept, on_delete=models.CASCADE, related_name="outgoing_relationships"
+    )
+    target_concept = models.ForeignKey(
+        Concept, on_delete=models.CASCADE, related_name="incoming_relationships"
+    )
+    relationship_type = models.CharField(max_length=20, choices=RELATIONSHIP_TYPES)
+    strength = models.FloatField(default=1.0, help_text="0-1 strength of relationship")
+
+    class Meta:
+        unique_together = ["source_concept", "target_concept", "relationship_type"]
+        verbose_name = "Concept Relationship"
+        verbose_name_plural = "Concept Relationships"
+
+    def __str__(self):
+        return f"{self.source_concept.name_en} --{self.relationship_type}--> {self.target_concept.name_en}"
+
+
+class CourseConceptMap(TimeStampedModel):
+    """
+    Many-to-many link: which concepts a given course/lesson covers.
+    Uses a GenericForeignKey (content_type/object_id) so it can point at
+    either a Course or a Card/Lesson without a hard dependency on the
+    courses app's exact model shape — matching the existing pattern used
+    by ContentCitation above.
+    """
+
+    concept = models.ForeignKey(
+        Concept, on_delete=models.CASCADE, related_name="course_maps"
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    coverage_depth = models.CharField(
+        max_length=20,
+        choices=[
+            ("introduces", "Introduces"),
+            ("reinforces", "Reinforces"),
+            ("masters", "Masters / Assessed"),
+        ],
+        default="introduces",
+    )
+
+    class Meta:
+        unique_together = ["concept", "content_type", "object_id"]
+        verbose_name = "Course-Concept Map"
+        verbose_name_plural = "Course-Concept Maps"
+        indexes = [
+            models.Index(fields=["content_type", "object_id"]),
+        ]
+
+    def __str__(self):
+        return f"{self.concept.name_en} @ {self.content_type.model}#{self.object_id} ({self.coverage_depth})"

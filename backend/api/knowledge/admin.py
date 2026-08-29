@@ -9,6 +9,9 @@ from .models import (
     SourceScoreModifier,
     PromptVersion,
     GenerationAudit,
+    Concept,
+    ConceptRelationship,
+    CourseConceptMap,
 )
 
 
@@ -136,3 +139,39 @@ class GenerationAuditAdmin(ModelAdmin):
             "classes": ("collapse",)
         }),
     )
+
+
+# ============================================================================
+# Concept Graph admin (Phase 1.3) — real CRUD, no fake/decorative controls.
+# ============================================================================
+
+class ConceptRelationshipInline(admin.TabularInline):
+    model = ConceptRelationship
+    fk_name = "source_concept"
+    extra = 1
+    fields = ["target_concept", "relationship_type", "strength"]
+
+
+@admin.register(Concept)
+class ConceptAdmin(ModelAdmin):
+    list_display = ["name_en", "name_ar", "domain", "terminology", "created_at"]
+    list_filter = ["domain"]
+    search_fields = ["name_en", "name_ar", "description"]
+    autocomplete_fields = ["terminology"]
+    inlines = [ConceptRelationshipInline]
+
+
+@admin.register(ConceptRelationship)
+class ConceptRelationshipAdmin(ModelAdmin):
+    list_display = ["source_concept", "relationship_type", "target_concept", "strength"]
+    list_filter = ["relationship_type"]
+    search_fields = ["source_concept__name_en", "target_concept__name_en"]
+    autocomplete_fields = ["source_concept", "target_concept"]
+
+
+@admin.register(CourseConceptMap)
+class CourseConceptMapAdmin(ModelAdmin):
+    list_display = ["concept", "content_type", "object_id", "coverage_depth", "created_at"]
+    list_filter = ["coverage_depth", "content_type"]
+    search_fields = ["concept__name_en"]
+    autocomplete_fields = ["concept"]

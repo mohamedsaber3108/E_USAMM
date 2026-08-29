@@ -1,3 +1,4 @@
+import logging
 from rest_framework import serializers
 from .models import (
     Course,
@@ -11,6 +12,8 @@ from .models import (
     CertificateTemplate,
     Domain,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def get_image_url(image_field):
@@ -341,6 +344,7 @@ class CourseDetailSerializer(CourseListSerializer):
     reviews_summary = serializers.SerializerMethodField()
     preview_cards = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
+    related_concepts = serializers.SerializerMethodField()
 
     class Meta(CourseListSerializer.Meta):
         fields = CourseListSerializer.Meta.fields + [
@@ -354,6 +358,7 @@ class CourseDetailSerializer(CourseListSerializer):
             "card_breakdown",
             "reviews_summary",
             "preview_cards",
+            "related_concepts",
         ]
 
     def get_description(self, obj):
@@ -385,6 +390,45 @@ class CourseDetailSerializer(CourseListSerializer):
     def get_preview_cards(self, obj):
         cards = obj.cards.filter(is_active=True, is_preview=True)
         return CardSerializer(cards, many=True, context=self.context).data
+
+    def get_related_concepts(self, obj):
+        """
+        Phase 1.3 Concept Graph integration: surfaces which concepts this
+        course covers, and any directly-related concepts from the graph.
+        Additive/read-only — returns an empty list for courses with no
+        CourseConceptMap rows yet (no data migration required for existing
+        courses; this is a net-new, opt-in feature).
+        """
+        try:
+            from services.concept_graph_service import (
+                get_concepts_for_content,
+                get_related_concepts,
+            )
+            covered = get_concepts_for_content(obj)
+            related_ids = set()
+            related = []
+            for concept in covered:
+                for r in get_related_concepts(concept):
+                    if r.pk not in related_ids and r.pk not in {c.pk for c in covered}:
+                        related_ids.add(r.pk)
+                        related.append(r)
+            return {
+                "covered": [
+                    {"id": c.pk, "name_en": c.name_en, "name_ar": c.name_ar}
+                    for c in covered
+                ],
+                "related": [
+                    {"id": c.pk, "name_en": c.name_en, "name_ar": c.name_ar}
+                    for c in related
+                ],
+            }
+        except Exception:
+            logger.exception(
+                "Concept graph lookup failed for course id=%s; "
+                "returning empty related_concepts rather than failing the request.",
+                getattr(obj, "id", None),
+            )
+            return {"covered": [], "related": []}
 
 
 class CourseContentSerializer(serializers.ModelSerializer):
