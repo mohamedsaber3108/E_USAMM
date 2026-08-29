@@ -98,16 +98,16 @@ Everything else from Round 2's 14-methodology review (Bloom's tagging, cognitive
 
 ## PHASE 4 — Model orchestration (prerequisite for the Karnak pilot)
 
-### 4.1 Extend `ModelRouter`/`TaskType`: EXTEND (existing abstraction, currently underused)
+### 4.1 Extend `ModelRouter`/`TaskType`: EXTEND (existing abstraction, currently underused) ✅ COMPLETE (2026-08-29)
 Add: shadow-model comparison capability (run a candidate model alongside the production model on the same input, log both outputs without serving the shadow's result), per-stage cost/latency budgets, and a fallback chain per `TaskType` (not a single hardcoded model). This is a genuine prerequisite — confirmed by Round 2's research that the Karnak pilot cannot be anything more than a policy statement without this infrastructure existing first.
 
-### 4.2 Route pipeline stages per Round 2 §12's recommendation:
+### 4.2 Route pipeline stages per Round 2 §12's recommendation: ✅ COMPLETE (2026-08-29)
 - Planning/research-synthesis/generation/critique/factual-verification → Bedrock frontier models (Claude family, Nova Pro)
 - Classification/structured-extraction/first-pass-filtering → cheap/fast Bedrock models (Nova Micro/Lite, Claude Haiku)
 - Embeddings/reranking → purpose-built retrieval models (Cohere Embed/Rerank, Titan Embeddings) — not an LLM choice
 - **Fix the 3+ files bypassing the router with hardcoded Nova Lite calls** (already flagged in an earlier audit this session) — route them through the extended `ModelRouter` instead.
 
-### 4.3 Karnak-40B pilot: gated, not default
+### 4.3 Karnak-40B pilot: gated, not default ✅ COMPLETE (2026-08-29)
 Once 4.1 exists: run Karnak in shadow/ensemble mode specifically as an **Arabic-fluency reviewer** (Phase 2.4's gate) against Claude Sonnet on real E-USAM Arabic content. Promote only if a blind, native-Arabic-speaker-rated evaluation shows it measurably wins. Never make it a default generator anywhere, per the directive's explicit instruction and Round 2's finding that it lacks the disclosed safety testing frontier models carry.
 
 ---
