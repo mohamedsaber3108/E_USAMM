@@ -109,7 +109,7 @@ MIDDLEWARE = [
 # Email settings for production - AWS SES
 # =========================================
 EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "career@usamif.com")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "verification@usamif.com")
 AWS_SES_REGION = os.environ.get("AWS_SES_REGION", os.environ.get("AWS_REGION", "us-east-2"))
 
 # Throttling for production

@@ -31,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError("SECRET_KEY must be set in environment")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "career@usamif.com")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
 
 
 # Application definition
@@ -631,7 +631,7 @@ RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 
 # Email Configuration - AWS SES
 EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "career@usamif.com")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))
 
 # AWS Cognito Configuration
