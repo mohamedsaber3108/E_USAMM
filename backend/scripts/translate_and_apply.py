@@ -17,6 +17,7 @@ django.setup()
 
 import boto3
 from api.courses.models import Course, Card, Domain, CourseCategory
+from services.ai_service import ModelRouter, TaskType
 
 AWS_REGION = os.getenv("AWS_BEDROCK_REGION", "us-east-2")
 bedrock = boto3.client(
@@ -48,8 +49,9 @@ TEXT TO TRANSLATE:
 
     for attempt in range(max_retries + 1):
         try:
+            _translation_model = ModelRouter.get_model_for_task(TaskType.COURSE_ENHANCEMENT)
             resp = bedrock.invoke_model(
-                modelId='us.amazon.nova-lite-v1:0',
+                modelId=_translation_model.model_id,
                 body=json.dumps({
                     "messages": [{"role": "user", "content": [{"text": prompt}]}],
                     "inferenceConfig": {"temperature": 0.2, "maxTokens": 3000}

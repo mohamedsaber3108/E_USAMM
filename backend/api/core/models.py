@@ -129,22 +129,23 @@ class PlatformSettings(TimeStampedModel):
         verbose_name = "Platform Settings"
         verbose_name_plural = "Platform Settings"
 
-    # AI Configuration
+    # AI Configuration — defaults match ModelRouter tier assignments (Phase 4.2)
+    # These are overrideable per-deployment; ModelRouter is the runtime authority
     ai_primary_model = models.CharField(
-        max_length=100, default="us.amazon.nova-lite-v1:0",
-        help_text="Primary model ID for general AI tasks"
+        max_length=100, default="amazon.nova-pro-v1:0",
+        help_text="Primary model ID for general AI tasks (frontier tier)"
     )
     ai_recommendation_model = models.CharField(
-        max_length=100, default="us.amazon.nova-lite-v1:0",
-        help_text="Model for course recommendations"
+        max_length=100, default="amazon.nova-lite-v1:0",
+        help_text="Model for course recommendations (standard tier)"
     )
     ai_translation_model = models.CharField(
-        max_length=100, default="us.amazon.nova-lite-v1:0",
-        help_text="Model for translation pipeline"
+        max_length=100, default="amazon.nova-pro-v1:0",
+        help_text="Model for translation pipeline (frontier tier)"
     )
     ai_evaluation_model = models.CharField(
-        max_length=100, default="us.amazon.nova-lite-v1:0",
-        help_text="Model for quiz/discussion evaluation"
+        max_length=100, default="amazon.nova-lite-v1:0",
+        help_text="Model for quiz/discussion evaluation (standard tier)"
     )
     ai_temperature = models.FloatField(default=0.7, help_text="Default temperature (0.0-1.0)")
     ai_max_tokens = models.IntegerField(default=2000, help_text="Default max tokens per response")

@@ -48,12 +48,10 @@ class EnhancedCourseGenerator:
     MINIMUM_CARDS = 35
     MINIMUM_LEARNING_OUTCOMES = 5
 
-    # Amazon Nova Lite configuration for course generation (AWS Bedrock)
-    # Note: Nova Pro requires inference profile, using Nova Lite for reliability
-    NOVA_MODEL = "amazon.nova-lite-v1:0"
-    AWS_REGION = "us-east-2"  # Your configured region
-    MAX_TOKENS = 8000  # Higher for comprehensive content
-    TEMPERATURE = 0.8  # Higher creativity for varied content
+    # Model routing via ModelRouter (Phase 4.2) — no hardcoded model IDs
+    AWS_REGION = "us-east-2"
+    MAX_TOKENS = 8000
+    TEMPERATURE = 0.8
 
     def __init__(self):
         """Initialize with central AIService."""
@@ -980,9 +978,11 @@ Generate the COMPLETE course now."""
 
                 # Log generation audit
                 generation_time = getattr(self, '_last_generation_time_ms', 0)
+                from services.ai_service import ModelRouter
+                _model_cfg = ModelRouter.get_model_for_task(self._task_type)
                 ks.log_generation(
                     content_object=course,
-                    model_id=self.NOVA_MODEL,
+                    model_id=_model_cfg.model_id,
                     temperature=self.TEMPERATURE,
                     max_tokens=self.MAX_TOKENS,
                     generation_time_ms=generation_time,

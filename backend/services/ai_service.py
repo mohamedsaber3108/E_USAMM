@@ -55,157 +55,271 @@ class ModelConfig:
     max_tokens: int = 2000
     temperature: float = 0.7
     supports_system_prompt: bool = True
+    cost_per_1k_input: float = 0.0  # USD per 1K input tokens
+    cost_per_1k_output: float = 0.0  # USD per 1K output tokens
+    avg_latency_ms: int = 0  # typical response latency
+
+
+@dataclass
+class TaskBudget:
+    """Per-stage cost/latency budget."""
+    max_cost_per_call_usd: float = 0.10
+    max_latency_ms: int = 30000
+    tier: str = "standard"  # "frontier", "standard", "cheap", "embedding"
+
+
+@dataclass
+class ShadowResult:
+    """Result of a shadow-model comparison run."""
+    task_type: str
+    primary_model: str
+    shadow_model: str
+    primary_output: str
+    shadow_output: str
+    primary_latency_ms: int = 0
+    shadow_latency_ms: int = 0
+    metadata: dict = None
+
+    def __post_init__(self):
+        if self.metadata is None:
+            self.metadata = {}
+
+
+# --- Model catalog (Phase 4.2 routing per Research §12) ---
+
+FRONTIER_MODELS = {
+    "claude_sonnet": ModelConfig(
+        model_id="anthropic.claude-3-5-sonnet-20241022-v2:0",
+        provider="anthropic",
+        max_tokens=4096,
+        temperature=0.7,
+        cost_per_1k_input=0.003,
+        cost_per_1k_output=0.015,
+        avg_latency_ms=8000,
+    ),
+    "nova_pro": ModelConfig(
+        model_id="amazon.nova-pro-v1:0",
+        provider="amazon",
+        max_tokens=5000,
+        temperature=0.7,
+        cost_per_1k_input=0.0008,
+        cost_per_1k_output=0.0032,
+        avg_latency_ms=5000,
+    ),
+}
+
+STANDARD_MODELS = {
+    "nova_lite": ModelConfig(
+        model_id="amazon.nova-lite-v1:0",
+        provider="amazon",
+        max_tokens=4000,
+        temperature=0.7,
+        cost_per_1k_input=0.00006,
+        cost_per_1k_output=0.00024,
+        avg_latency_ms=2000,
+    ),
+    "llama3_70b": ModelConfig(
+        model_id="meta.llama3-3-70b-instruct-v1:0",
+        provider="meta",
+        max_tokens=4000,
+        temperature=0.7,
+        cost_per_1k_input=0.00072,
+        cost_per_1k_output=0.00072,
+        avg_latency_ms=4000,
+    ),
+}
+
+CHEAP_MODELS = {
+    "nova_micro": ModelConfig(
+        model_id="amazon.nova-micro-v1:0",
+        provider="amazon",
+        max_tokens=2000,
+        temperature=0.5,
+        cost_per_1k_input=0.000035,
+        cost_per_1k_output=0.00014,
+        avg_latency_ms=1000,
+    ),
+    "nova_lite": ModelConfig(
+        model_id="amazon.nova-lite-v1:0",
+        provider="amazon",
+        max_tokens=2000,
+        temperature=0.5,
+        cost_per_1k_input=0.00006,
+        cost_per_1k_output=0.00024,
+        avg_latency_ms=2000,
+    ),
+}
+
+EMBEDDING_MODELS = {
+    "titan_embed": ModelConfig(
+        model_id="amazon.titan-embed-text-v2:0",
+        provider="amazon",
+        max_tokens=0,
+        temperature=0.0,
+        cost_per_1k_input=0.00002,
+        cost_per_1k_output=0.0,
+        avg_latency_ms=500,
+    ),
+    "cohere_embed": ModelConfig(
+        model_id="cohere.embed-english-v3",
+        provider="cohere",
+        max_tokens=0,
+        temperature=0.0,
+        cost_per_1k_input=0.0001,
+        cost_per_1k_output=0.0,
+        avg_latency_ms=400,
+    ),
+}
+
+# Phase 4.3: Karnak pilot (shadow-only, never default)
+SHADOW_CANDIDATES = {
+    "karnak_40b": ModelConfig(
+        model_id="2024.12.karnak-40b-v1.0",
+        provider="custom",
+        max_tokens=4000,
+        temperature=0.4,
+        cost_per_1k_input=0.001,
+        cost_per_1k_output=0.003,
+        avg_latency_ms=6000,
+    ),
+}
 
 
 class ModelRouter:
     """
-    Smart model router that selects the optimal model for each task type.
-    All tasks use Amazon Nova Lite (available in us-east-2) via the Converse API.
+    Smart model router with fallback chains, shadow-model comparison,
+    and per-stage cost/latency budgets.
+
+    Phase 4.1: Fallback chain per TaskType — if primary fails, tries next.
+    Phase 4.2: Routes per research §12 (frontier/standard/cheap/embedding).
+    Phase 4.3: Shadow-model comparison for Karnak pilot evaluation.
     """
 
-    # Model configurations for each task type
-    MODEL_MAPPING: Dict[TaskType, ModelConfig] = {
-        TaskType.COURSE_GENERATION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=4000,
-            temperature=0.7,
-        ),
-        TaskType.SANDBOX_SEARCH: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=1000,
-            temperature=0.5,
-        ),
-        TaskType.TEMPLATE_GENERATION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=2000,
-            temperature=0.6,
-        ),
-        TaskType.CARD_FORMATTING: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=1500,
-            temperature=0.4,
-        ),
-        TaskType.DIAGNOSTIC_QUESTIONS: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=2000,
-            temperature=0.7,
-        ),
-        TaskType.BUNDLE_RECOMMENDATION: ModelConfig(
-            model_id="meta.llama4-maverick-17b-instruct-v1:0",
-            provider="amazon",
-            max_tokens=1500,
-            temperature=0.6,
-        ),
-        TaskType.ANSWER_CORRECTION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=1000,
-            temperature=0.3,
-        ),
-        TaskType.LEARNING_COACH: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=1000,
-            temperature=0.8,
-        ),
-        TaskType.ASSESSMENT_ANALYSIS: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=2000,
-            temperature=0.5,
-        ),
-        TaskType.PATH_RECOMMENDATION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=1500,
-            temperature=0.6,
-        ),
-        TaskType.TUTOR_RESPONSE: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=500,
-            temperature=0.7,
-        ),
-        TaskType.EVALUATION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=1000,
-            temperature=0.4,
-        ),
-        TaskType.QUIZ_VARIANTS: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=800,
-            temperature=0.7,
-        ),
-        TaskType.REENGAGEMENT: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=400,
-            temperature=0.8,
-        ),
-        TaskType.COURSE_REQUEST_DETECTION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=800,
-            temperature=0.3,
-        ),
-        # Simulation tasks: meta.llama3-3-70b per ULTRA_CHEAP_AI_STRATEGY
-        TaskType.SIMULATION_NARRATIVE: ModelConfig(
-            model_id="meta.llama3-3-70b-instruct-v1:0",
-            provider="meta",
-            max_tokens=1000,
-            temperature=0.8,
-        ),
-        TaskType.SIMULATION_EVALUATION: ModelConfig(
-            model_id="meta.llama3-3-70b-instruct-v1:0",
-            provider="meta",
-            max_tokens=1500,
-            temperature=0.3,
-        ),
-        TaskType.SIMULATION_HINT: ModelConfig(
-            model_id="amazon.nova-micro-v1:0",
-            provider="amazon",
-            max_tokens=200,
-            temperature=0.6,
-        ),
-        TaskType.SIMULATION_DEBRIEF: ModelConfig(
-            model_id="meta.llama3-3-70b-instruct-v1:0",
-            provider="meta",
-            max_tokens=3000,
-            temperature=0.4,
-        ),
-        TaskType.SIMULATION_WORLD_GEN: ModelConfig(
-            model_id="meta.llama3-3-70b-instruct-v1:0",
-            provider="meta",
-            max_tokens=3000,
-            temperature=0.7,
-        ),
-        TaskType.SIMULATION_TEMPLATE: ModelConfig(
-            model_id="meta.llama3-3-70b-instruct-v1:0",
-            provider="meta",
-            max_tokens=4000,
-            temperature=0.7,
-        ),
-        # Course enhancement and assessment generation
-        TaskType.COURSE_ENHANCEMENT: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=4000,
-            temperature=0.7,
-        ),
-        TaskType.ASSESSMENT_GENERATION: ModelConfig(
-            model_id="amazon.nova-lite-v1:0",
-            provider="amazon",
-            max_tokens=8000,
-            temperature=0.6,
-        ),
+    # Fallback chains per task type (ordered: try primary first, then fallbacks)
+    FALLBACK_CHAINS: Dict[TaskType, list] = {
+        # Frontier tier: reasoning-heavy stages
+        TaskType.COURSE_GENERATION: [
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["llama3_70b"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.COURSE_ENHANCEMENT: [
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["llama3_70b"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.ASSESSMENT_GENERATION: [
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["llama3_70b"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SIMULATION_NARRATIVE: [
+            STANDARD_MODELS["llama3_70b"],
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SIMULATION_EVALUATION: [
+            STANDARD_MODELS["llama3_70b"],
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SIMULATION_DEBRIEF: [
+            STANDARD_MODELS["llama3_70b"],
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SIMULATION_WORLD_GEN: [
+            STANDARD_MODELS["llama3_70b"],
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SIMULATION_TEMPLATE: [
+            STANDARD_MODELS["llama3_70b"],
+            FRONTIER_MODELS["nova_pro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        # Standard tier: coach/tutor/evaluation
+        TaskType.LEARNING_COACH: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.TUTOR_RESPONSE: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.EVALUATION: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.PATH_RECOMMENDATION: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.ASSESSMENT_ANALYSIS: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        # Cheap tier: classification/structured extraction/filtering
+        TaskType.CARD_FORMATTING: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.ANSWER_CORRECTION: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.COURSE_REQUEST_DETECTION: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.QUIZ_VARIANTS: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SIMULATION_HINT: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.REENGAGEMENT: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.SANDBOX_SEARCH: [
+            CHEAP_MODELS["nova_micro"],
+            STANDARD_MODELS["nova_lite"],
+        ],
+        TaskType.TEMPLATE_GENERATION: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.DIAGNOSTIC_QUESTIONS: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.BUNDLE_RECOMMENDATION: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
     }
+
+    # Per-stage budgets
+    TASK_BUDGETS: Dict[TaskType, TaskBudget] = {
+        TaskType.COURSE_GENERATION: TaskBudget(max_cost_per_call_usd=0.15, max_latency_ms=60000, tier="frontier"),
+        TaskType.COURSE_ENHANCEMENT: TaskBudget(max_cost_per_call_usd=0.10, max_latency_ms=45000, tier="frontier"),
+        TaskType.ASSESSMENT_GENERATION: TaskBudget(max_cost_per_call_usd=0.12, max_latency_ms=60000, tier="frontier"),
+        TaskType.SIMULATION_NARRATIVE: TaskBudget(max_cost_per_call_usd=0.08, max_latency_ms=30000, tier="standard"),
+        TaskType.SIMULATION_TEMPLATE: TaskBudget(max_cost_per_call_usd=0.10, max_latency_ms=45000, tier="standard"),
+        TaskType.LEARNING_COACH: TaskBudget(max_cost_per_call_usd=0.02, max_latency_ms=10000, tier="standard"),
+        TaskType.TUTOR_RESPONSE: TaskBudget(max_cost_per_call_usd=0.01, max_latency_ms=8000, tier="standard"),
+        TaskType.CARD_FORMATTING: TaskBudget(max_cost_per_call_usd=0.005, max_latency_ms=5000, tier="cheap"),
+        TaskType.ANSWER_CORRECTION: TaskBudget(max_cost_per_call_usd=0.005, max_latency_ms=5000, tier="cheap"),
+        TaskType.COURSE_REQUEST_DETECTION: TaskBudget(max_cost_per_call_usd=0.003, max_latency_ms=3000, tier="cheap"),
+        TaskType.SIMULATION_HINT: TaskBudget(max_cost_per_call_usd=0.003, max_latency_ms=3000, tier="cheap"),
+    }
+
+    # Shadow-model configuration (Phase 4.3)
+    # Maps task types to shadow models for A/B comparison
+    _shadow_config: Dict[TaskType, ModelConfig] = {}
 
     # Default fallback model
     DEFAULT_MODEL = ModelConfig(
@@ -215,26 +329,69 @@ class ModelRouter:
         temperature=0.7,
     )
 
+    # Legacy compatibility: flat mapping (primary model only)
+    MODEL_MAPPING: Dict[TaskType, ModelConfig] = {}
+
+    @classmethod
+    def _init_legacy_mapping(cls):
+        """Build flat MODEL_MAPPING from first entry in each fallback chain."""
+        if cls.MODEL_MAPPING:
+            return
+        for task_type, chain in cls.FALLBACK_CHAINS.items():
+            if chain:
+                cls.MODEL_MAPPING[task_type] = chain[0]
+
     @classmethod
     def get_model_for_task(cls, task_type: TaskType) -> ModelConfig:
         """
-        Get the optimal model configuration for a given task type.
-
-        Args:
-            task_type: The type of task to be performed
-
-        Returns:
-            ModelConfig with the appropriate model settings
+        Get the primary model for a task type.
+        Backward-compatible: returns a single ModelConfig.
         """
+        chain = cls.FALLBACK_CHAINS.get(task_type)
+        if chain:
+            return chain[0]
+        cls._init_legacy_mapping()
         return cls.MODEL_MAPPING.get(task_type, cls.DEFAULT_MODEL)
+
+    @classmethod
+    def get_fallback_chain(cls, task_type: TaskType) -> list:
+        """Get the full fallback chain for a task type."""
+        return cls.FALLBACK_CHAINS.get(task_type, [cls.DEFAULT_MODEL])
+
+    @classmethod
+    def get_budget(cls, task_type: TaskType) -> TaskBudget:
+        """Get cost/latency budget for a task type."""
+        return cls.TASK_BUDGETS.get(
+            task_type, TaskBudget(max_cost_per_call_usd=0.05, max_latency_ms=30000)
+        )
 
     @classmethod
     def get_all_models(cls) -> Dict[str, str]:
         """Get all available models and their task assignments"""
-        return {
-            task_type.value: config.model_id
-            for task_type, config in cls.MODEL_MAPPING.items()
-        }
+        cls._init_legacy_mapping()
+        result = {}
+        for task_type, chain in cls.FALLBACK_CHAINS.items():
+            if chain:
+                result[task_type.value] = chain[0].model_id
+        return result
+
+    @classmethod
+    def configure_shadow(cls, task_type: TaskType, shadow_model: ModelConfig):
+        """
+        Configure a shadow model for a task type (Phase 4.3).
+        The shadow runs alongside production but its output is never served.
+        """
+        cls._shadow_config[task_type] = shadow_model
+
+    @classmethod
+    def get_shadow_model(cls, task_type: TaskType) -> Optional[ModelConfig]:
+        """Get the shadow model for a task type, if configured."""
+        return cls._shadow_config.get(task_type)
+
+    @classmethod
+    def remove_shadow(cls, task_type: TaskType):
+        """Remove shadow model configuration for a task type."""
+        cls._shadow_config.pop(task_type, None)
 
 
 class BedrockClient:
@@ -329,6 +486,33 @@ class BedrockClient:
             return ""
 
 
+def _log_shadow_result(result: ShadowResult):
+    """Persist shadow comparison result for later analysis."""
+    try:
+        from django.conf import settings
+        import json
+        shadow_log_dir = os.path.join(settings.BASE_DIR, "logs", "shadow_comparisons")
+        os.makedirs(shadow_log_dir, exist_ok=True)
+
+        import time
+        filename = f"shadow_{result.task_type}_{int(time.time())}.json"
+        filepath = os.path.join(shadow_log_dir, filename)
+
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump({
+                "task_type": result.task_type,
+                "primary_model": result.primary_model,
+                "shadow_model": result.shadow_model,
+                "primary_output_preview": result.primary_output,
+                "shadow_output_preview": result.shadow_output,
+                "primary_latency_ms": result.primary_latency_ms,
+                "shadow_latency_ms": result.shadow_latency_ms,
+                "metadata": result.metadata,
+            }, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        logger.warning(f"Failed to log shadow result: {e}")
+
+
 class AIService:
     """
     Service for AI-powered features using AWS Bedrock with smart model routing.
@@ -385,6 +569,113 @@ class AIService:
             temperature=actual_temperature,
             system_prompt=system_prompt,
         )
+
+    def _call_api_with_fallback(
+        self,
+        prompt: str,
+        task_type: TaskType = TaskType.LEARNING_COACH,
+        max_tokens: Optional[int] = None,
+        temperature: Optional[float] = None,
+        system_prompt: Optional[str] = None,
+    ) -> str:
+        """
+        Call API with fallback chain — tries each model in the chain until
+        one succeeds. Never leaves the caller with an empty response if a
+        fallback is available.
+        """
+        chain = ModelRouter.get_fallback_chain(task_type)
+
+        for i, model_config in enumerate(chain):
+            actual_max_tokens = max_tokens or model_config.max_tokens
+            actual_temperature = temperature or model_config.temperature
+
+            try:
+                result = self.bedrock.invoke_model(
+                    model_id=model_config.model_id,
+                    prompt=prompt,
+                    max_tokens=actual_max_tokens,
+                    temperature=actual_temperature,
+                    system_prompt=system_prompt,
+                )
+                if result:
+                    if i > 0:
+                        logger.warning(
+                            f"Fallback triggered for {task_type.value}: "
+                            f"using {model_config.model_id} (chain position {i+1})"
+                        )
+                    return result
+            except Exception as e:
+                logger.warning(
+                    f"Model {model_config.model_id} failed for {task_type.value} "
+                    f"(chain position {i+1}/{len(chain)}): {e}"
+                )
+                continue
+
+        logger.error(f"All models in fallback chain failed for {task_type.value}")
+        return ""
+
+    def _call_api_with_shadow(
+        self,
+        prompt: str,
+        task_type: TaskType = TaskType.LEARNING_COACH,
+        max_tokens: Optional[int] = None,
+        temperature: Optional[float] = None,
+        system_prompt: Optional[str] = None,
+    ) -> str:
+        """
+        Call API and optionally run a shadow model in parallel for comparison.
+        Always returns the PRODUCTION result — shadow output is logged only.
+        """
+        import time
+        import threading
+
+        primary_result = self._call_api_with_fallback(
+            prompt=prompt,
+            task_type=task_type,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            system_prompt=system_prompt,
+        )
+
+        shadow_model = ModelRouter.get_shadow_model(task_type)
+        if shadow_model is None:
+            return primary_result
+
+        def _run_shadow():
+            try:
+                start = time.time()
+                shadow_output = self.bedrock.invoke_model(
+                    model_id=shadow_model.model_id,
+                    prompt=prompt,
+                    max_tokens=max_tokens or shadow_model.max_tokens,
+                    temperature=temperature or shadow_model.temperature,
+                    system_prompt=system_prompt,
+                )
+                elapsed_ms = int((time.time() - start) * 1000)
+
+                shadow_result = ShadowResult(
+                    task_type=task_type.value,
+                    primary_model=ModelRouter.get_model_for_task(task_type).model_id,
+                    shadow_model=shadow_model.model_id,
+                    primary_output=primary_result[:500],
+                    shadow_output=(shadow_output or "")[:500],
+                    shadow_latency_ms=elapsed_ms,
+                    metadata={"prompt_length": len(prompt)},
+                )
+                logger.info(
+                    f"Shadow comparison [{task_type.value}]: "
+                    f"primary={shadow_result.primary_model}, "
+                    f"shadow={shadow_result.shadow_model}, "
+                    f"shadow_latency={elapsed_ms}ms"
+                )
+                _log_shadow_result(shadow_result)
+            except Exception as e:
+                logger.warning(f"Shadow model {shadow_model.model_id} failed: {e}")
+
+        thread = threading.Thread(target=_run_shadow, daemon=True)
+        thread.start()
+
+        return primary_result
 
     def _parse_json_response(self, response: str) -> dict:
         """Parse JSON from API response, handling markdown code blocks"""
