@@ -658,6 +658,7 @@ class QualityAssuranceService:
 
             sources = KnowledgeSource.objects.filter(id__in=cited_source_ids)
             result["sources_checked"] = sources.count()
+            result["authority_scores"] = []
 
             for source in sources:
                 tier = source.authority_tier or "community"
@@ -668,6 +669,30 @@ class QualityAssuranceService:
                         "tier": tier,
                         "reason": f"Source tier '{tier}' below domain minimum '{min_tier}'",
                     })
+
+                # Phase 1.2: compute + persist the GRADE-style auditable score
+                # for every cited source, regardless of tier-block outcome above.
+                try:
+                    from services.source_authority_service import (
+                        compute_authority_score,
+                        persist_modifiers,
+                    )
+                    score_result = compute_authority_score(
+                        source, content_object=course, domain_standard=standard,
+                    )
+                    if score_result["modifiers"]:
+                        persist_modifiers(source, course, score_result["modifiers"])
+                    result["authority_scores"].append({
+                        "source_id": source.pk,
+                        "title": source.title,
+                        **score_result,
+                    })
+                except Exception:
+                    logger.exception(
+                        "compute_authority_score failed for source id=%s on course id=%s; "
+                        "tier-based blocking above is unaffected.",
+                        source.pk, getattr(course, "id", None),
+                    )
 
             result["passed"] = len(result["sources_blocked"]) == 0
 
@@ -757,6 +782,41 @@ class QualityAssuranceService:
                     f"Source '{blocked['title']}' blocked: {blocked['reason']}"
                 )
 
+        # Phase 2.4: Arabic Quality Gate (only meaningful once Arabic content exists)
+        arabic_quality_result = None
+        if course.title_ar or course.description_ar:
+            try:
+                from services.arabic_quality_gate import validate_arabic_quality, quality_result_to_dict
+                gate_result = validate_arabic_quality(course)
+                arabic_quality_result = quality_result_to_dict(gate_result)
+                for issue in gate_result.issues:
+                    if issue.severity == "block":
+                        blocking_issues.append(f"Arabic quality [{issue.location}]: {issue.detail}")
+                    else:
+                        warnings.append(f"Arabic quality [{issue.location}]: {issue.detail}")
+            except Exception:
+                logger.exception(
+                    "Arabic Quality Gate failed to run for course id=%s; "
+                    "not blocking publish on a gate-execution error.",
+                    getattr(course, "id", None),
+                )
+
+        # Phase 2.6: EN<->AR Parity Checker (flags drift, never auto-blocks per spec)
+        parity_result = None
+        if course.title_ar or course.description_ar:
+            try:
+                from services.parity_checker import check_parity, parity_report_to_dict
+                report = check_parity(course)
+                parity_result = parity_report_to_dict(report)
+                for drift in report.drifts:
+                    warnings.append(f"EN/AR parity [{drift.dimension}]: {drift.explanation}")
+            except Exception:
+                logger.exception(
+                    "Parity Checker failed to run for course id=%s; "
+                    "not blocking publish on a checker-execution error.",
+                    getattr(course, "id", None),
+                )
+
         # Warnings (non-blocking)
         if not course.title_ar:
             warnings.append("Arabic title is missing")
@@ -775,6 +835,8 @@ class QualityAssuranceService:
             "quality_score": quality_score,
             "evidence_score": evidence_score,
             "source_authority": authority_result,
+            "arabic_quality": arabic_quality_result,
+            "parity": parity_result,
             "blocking_issues": blocking_issues,
             "warnings": warnings,
         }

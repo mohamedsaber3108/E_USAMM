@@ -49,18 +49,20 @@ class SourceAuthorityValidationTest(TestCase):
         source.title = "Random Blog Post"
         source.authority_tier = "community"
 
-        with patch("services.quality_assurance_service.QualityStandard.objects") as mock_qs:
+        with patch("api.knowledge.models.QualityStandard.objects") as mock_qs:
             mock_qs.get.return_value = standard
 
-            with patch("services.quality_assurance_service.ContentType") as mock_ct:
+            with patch("django.contrib.contenttypes.models.ContentType") as mock_ct:
                 mock_ct.objects.get_for_model.return_value = MagicMock(pk=1)
 
-                with patch("services.quality_assurance_service.ContentCitation") as mock_cc:
+                with patch("api.knowledge.models.ContentCitation") as mock_cc:
                     mock_cc.objects.filter.return_value.values_list.return_value = [source.pk]
 
-                    with patch("services.quality_assurance_service.KnowledgeSource") as mock_ks:
-                        mock_ks.objects.filter.return_value = [source]
-                        mock_ks.objects.filter.return_value.count = lambda: 1
+                    with patch("api.knowledge.models.KnowledgeSource") as mock_ks:
+                        sources_qs = MagicMock()
+                        sources_qs.__iter__.return_value = iter([source])
+                        sources_qs.count.return_value = 1
+                        mock_ks.objects.filter.return_value = sources_qs
 
                         cards_qs = MagicMock()
                         cards_qs.filter.return_value.values_list.return_value = []
@@ -96,7 +98,7 @@ class SourceAuthorityValidationTest(TestCase):
         standard = MagicMock(spec=QualityStandard)
         standard.required_minimum_tier = ""
 
-        with patch("services.quality_assurance_service.QualityStandard.objects") as mock_qs:
+        with patch("api.knowledge.models.QualityStandard.objects") as mock_qs:
             mock_qs.get.return_value = standard
             result = self.service.validate_source_authority(course)
 
