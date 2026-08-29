@@ -591,6 +591,91 @@ class QualityAssuranceService:
 
         return result
 
+    def validate_source_authority(self, course) -> Dict[str, Any]:
+        """
+        Phase 2.3: Check if the course's cited sources meet the domain's
+        required_minimum_tier from QualityStandard.
+
+        Returns:
+            {
+                "passed": bool,
+                "sources_checked": int,
+                "sources_blocked": list of {"title", "tier", "reason"},
+                "minimum_tier_required": str or None,
+            }
+        """
+        from django.contrib.contenttypes.models import ContentType
+        from api.knowledge.models import KnowledgeSource, ContentCitation, QualityStandard
+
+        result = {
+            "passed": True,
+            "sources_checked": 0,
+            "sources_blocked": [],
+            "minimum_tier_required": None,
+        }
+
+        try:
+            # Get domain standard
+            domain = getattr(course, "domain", None)
+            if not domain and hasattr(course, "category") and course.category:
+                domain = getattr(course.category, "domain", None)
+
+            if not domain:
+                return result
+
+            try:
+                standard = QualityStandard.objects.get(domain=domain)
+            except QualityStandard.DoesNotExist:
+                return result
+
+            min_tier = standard.required_minimum_tier
+            if not min_tier:
+                return result
+
+            result["minimum_tier_required"] = min_tier
+
+            # Get all sources cited by this course
+            course_ct = ContentType.objects.get_for_model(course)
+            from api.courses.models import Card
+            card_ct = ContentType.objects.get_for_model(Card)
+            card_ids = course.cards.filter(is_active=True).values_list("id", flat=True)
+
+            cited_source_ids = set(
+                ContentCitation.objects.filter(
+                    content_type=course_ct, object_id=course.pk
+                ).values_list("source_id", flat=True)
+            ) | set(
+                ContentCitation.objects.filter(
+                    content_type=card_ct, object_id__in=card_ids
+                ).values_list("source_id", flat=True)
+            )
+
+            if not cited_source_ids:
+                return result
+
+            tier_order = ["community", "secondary", "professional", "official"]
+            min_idx = tier_order.index(min_tier) if min_tier in tier_order else 0
+
+            sources = KnowledgeSource.objects.filter(id__in=cited_source_ids)
+            result["sources_checked"] = sources.count()
+
+            for source in sources:
+                tier = source.authority_tier or "community"
+                cur_idx = tier_order.index(tier) if tier in tier_order else 0
+                if cur_idx < min_idx:
+                    result["sources_blocked"].append({
+                        "title": source.title,
+                        "tier": tier,
+                        "reason": f"Source tier '{tier}' below domain minimum '{min_tier}'",
+                    })
+
+            result["passed"] = len(result["sources_blocked"]) == 0
+
+        except Exception as e:
+            logger.warning(f"Source authority validation failed: {e}")
+
+        return result
+
     def validate_for_publishing(self, course) -> Dict[str, Any]:
         """
         Validate if a course is ready for publishing.
@@ -664,6 +749,14 @@ class QualityAssuranceService:
                     "This domain requires peer review before publishing"
                 )
 
+        # Phase 2.3: Source authority validation
+        authority_result = self.validate_source_authority(course)
+        if not authority_result["passed"]:
+            for blocked in authority_result["sources_blocked"]:
+                blocking_issues.append(
+                    f"Source '{blocked['title']}' blocked: {blocked['reason']}"
+                )
+
         # Warnings (non-blocking)
         if not course.title_ar:
             warnings.append("Arabic title is missing")
@@ -681,6 +774,7 @@ class QualityAssuranceService:
             "valid": len(blocking_issues) == 0,
             "quality_score": quality_score,
             "evidence_score": evidence_score,
+            "source_authority": authority_result,
             "blocking_issues": blocking_issues,
             "warnings": warnings,
         }

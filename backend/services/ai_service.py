@@ -543,13 +543,17 @@ Return ONLY valid JSON:
     ) -> str:
         """
         Generate AI Learning Coach response.
-        
+
         Masar is an intelligent learning coach that understands the full course catalog
         and creates personalized learning paths for users.
         """
-        # Build dynamic system prompt with course catalog context
+        from services.dialect_policy import get_register_instruction
+
+        # Build dynamic system prompt with course catalog context + register policy
         system_prompt = self._build_coach_system_prompt(context)
-        
+        register_instruction = get_register_instruction("coach_respond")
+        system_prompt += f"\n\nARABIC REGISTER POLICY:\n{register_instruction}"
+
         # Build conversation history
         history_text = ""
         for msg in session_history[-10:]:  # Increased to 10 for better context
@@ -732,10 +736,16 @@ E-USAM: Card-based gamified learning with XP, streaks, Learning Paths, and Profe
         self, card_content: str, user_question: str, context: dict = None
     ) -> str:
         """Generate AI tutor response for learning questions"""
-        system_prompt = """You are Masar (مسار), the AI tutor for E-USAM platform.
+        from services.dialect_policy import get_register_instruction
+
+        register_instruction = get_register_instruction("tutor_respond")
+
+        system_prompt = f"""You are Masar (مسار), the AI tutor for E-USAM platform.
 Help the student understand the concept without giving away answers directly.
 Respond in the same language the student writes in.
-Be clear, encouraging, and guide them toward understanding."""
+Be clear, encouraging, and guide them toward understanding.
+
+{register_instruction}"""
 
         prompt = f"""The student is studying this content:
 {card_content[:500]}
