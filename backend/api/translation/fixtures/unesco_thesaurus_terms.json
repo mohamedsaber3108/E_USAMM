@@ -1,0 +1,2502 @@
+[
+  {
+    "term_en": "AIDS",
+    "term_ar": "ايدز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1927"
+  },
+  {
+    "term_en": "AIDS education",
+    "term_ar": "توعية بمرض الايدز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1930"
+  },
+  {
+    "term_en": "ASEAN countries",
+    "term_ar": "دول اسيان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept932"
+  },
+  {
+    "term_en": "Abandoned children",
+    "term_ar": "اطفال مُتخلى عنهم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept977"
+  },
+  {
+    "term_en": "Abbreviations",
+    "term_ar": "مختصرات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept988"
+  },
+  {
+    "term_en": "Ability",
+    "term_ar": "قدرة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept993"
+  },
+  {
+    "term_en": "Ability grouping",
+    "term_ar": "تجميع حسب القدرات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1002"
+  },
+  {
+    "term_en": "Abortion",
+    "term_ar": "اجهاض",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1010"
+  },
+  {
+    "term_en": "Abstracting",
+    "term_ar": "استخلاص",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1022"
+  },
+  {
+    "term_en": "Abstracts",
+    "term_ar": "مسـتخلصات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1024"
+  },
+  {
+    "term_en": "Academic achievement",
+    "term_ar": "انجاز اكاديمي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept87"
+  },
+  {
+    "term_en": "Academic buildings",
+    "term_ar": "مباني اكاديمية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1055"
+  },
+  {
+    "term_en": "Academic failure",
+    "term_ar": "فشل دراسي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1045"
+  },
+  {
+    "term_en": "Academic fraud",
+    "term_ar": "احتيال اكاديمي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17071"
+  },
+  {
+    "term_en": "Academic freedom",
+    "term_ar": "حرية التعليم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1071"
+  },
+  {
+    "term_en": "Academic libraries",
+    "term_ar": "مكتبات اكاديمية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1060"
+  },
+  {
+    "term_en": "Academic standards",
+    "term_ar": "معايير اكاديمية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1047"
+  },
+  {
+    "term_en": "Academic teaching personnel",
+    "term_ar": "اعضاء هيئة التدريس الاكاديمي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1095"
+  },
+  {
+    "term_en": "Academic year",
+    "term_ar": "سنة اكاديمية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept27"
+  },
+  {
+    "term_en": "Academies of science",
+    "term_ar": "اكاديميات العلوم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1041"
+  },
+  {
+    "term_en": "Accelerated courses",
+    "term_ar": "مقررات متسارعة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1118"
+  },
+  {
+    "term_en": "Access to education",
+    "term_ar": "حصول على التعليم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1124"
+  },
+  {
+    "term_en": "Access to information",
+    "term_ar": "وصول إلى المعلومات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1129"
+  },
+  {
+    "term_en": "Accessibility",
+    "term_ar": "إمكانية الوصول",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17185"
+  },
+  {
+    "term_en": "Accessions lists",
+    "term_ar": "نشرات الاضافات الحديثة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1156"
+  },
+  {
+    "term_en": "Accident prevention",
+    "term_ar": "منع الحوادث",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1162"
+  },
+  {
+    "term_en": "Accidents",
+    "term_ar": "حوادث",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1161"
+  },
+  {
+    "term_en": "Accounting",
+    "term_ar": "محاسبة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1183"
+  },
+  {
+    "term_en": "Accreditation (education)",
+    "term_ar": "اعتماد (التعليم)",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1088"
+  },
+  {
+    "term_en": "Acculturation",
+    "term_ar": "تثاقف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1194"
+  },
+  {
+    "term_en": "Achievement motivation",
+    "term_ar": "دافع الانجاز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1209"
+  },
+  {
+    "term_en": "Achievement tests",
+    "term_ar": "اختبارات الانجاز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1048"
+  },
+  {
+    "term_en": "Acid rain",
+    "term_ar": "امطار حمضية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1215"
+  },
+  {
+    "term_en": "Acids",
+    "term_ar": "احماض",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1221"
+  },
+  {
+    "term_en": "Acoustic equipment",
+    "term_ar": "معدات صوتية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1226"
+  },
+  {
+    "term_en": "Acoustics",
+    "term_ar": "صوتيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept122"
+  },
+  {
+    "term_en": "Acquisitions",
+    "term_ar": "مقتنيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept511"
+  },
+  {
+    "term_en": "Acronyms",
+    "term_ar": "استهلاليات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept989"
+  },
+  {
+    "term_en": "Activity learning",
+    "term_ar": "تعلم بالنشاط",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1304"
+  },
+  {
+    "term_en": "Actors",
+    "term_ar": "ممثلون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1258"
+  },
+  {
+    "term_en": "Acupuncture",
+    "term_ar": "وخز بالابر",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1328"
+  },
+  {
+    "term_en": "Addiction",
+    "term_ar": "ادمان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1341"
+  },
+  {
+    "term_en": "Administration",
+    "term_ar": "ادارة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept668"
+  },
+  {
+    "term_en": "Administration of justice",
+    "term_ar": "اقامة العدل",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept542"
+  },
+  {
+    "term_en": "Administrative law",
+    "term_ar": "قانون اداري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1422"
+  },
+  {
+    "term_en": "Administrative reform",
+    "term_ar": "اصلاح اداري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1380"
+  },
+  {
+    "term_en": "Administrative sciences",
+    "term_ar": "علوم ادارية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1381"
+  },
+  {
+    "term_en": "Administrative structure",
+    "term_ar": "هيكل اداري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1382"
+  },
+  {
+    "term_en": "Administrative tribunals",
+    "term_ar": "محاكم ادارية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1412"
+  },
+  {
+    "term_en": "Admission requirements",
+    "term_ar": "شروط القبول",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1089"
+  },
+  {
+    "term_en": "Adobe bricks",
+    "term_ar": "طوب لبن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17023"
+  },
+  {
+    "term_en": "Adolescence",
+    "term_ar": "مراهقة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1456"
+  },
+  {
+    "term_en": "Adolescent psychology",
+    "term_ar": "علم نفس المراهقين",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1460"
+  },
+  {
+    "term_en": "Adoption",
+    "term_ar": "تبني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1466"
+  },
+  {
+    "term_en": "Adriatic Sea",
+    "term_ar": "بحر أدرياتيكي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1470"
+  },
+  {
+    "term_en": "Adult education",
+    "term_ar": "تعليم الكبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1473"
+  },
+  {
+    "term_en": "Adult education institutions",
+    "term_ar": "مؤسسات تعليم الكبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept43"
+  },
+  {
+    "term_en": "Adult education programmes",
+    "term_ar": "برامج تعليم الكبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1503"
+  },
+  {
+    "term_en": "Adult educators",
+    "term_ar": "معلمو الكبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1479"
+  },
+  {
+    "term_en": "Adult learning",
+    "term_ar": "تعلم الكبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1511"
+  },
+  {
+    "term_en": "Adult literacy",
+    "term_ar": "محو الامية للكبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1480"
+  },
+  {
+    "term_en": "Adult students",
+    "term_ar": "طلاب كبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1481"
+  },
+  {
+    "term_en": "Adults",
+    "term_ar": "كبار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1513"
+  },
+  {
+    "term_en": "Advertising",
+    "term_ar": "اعلان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1532"
+  },
+  {
+    "term_en": "Aegean Sea",
+    "term_ar": "بحر إيجه",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1552"
+  },
+  {
+    "term_en": "Aerial photography",
+    "term_ar": "تصوير جوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1555"
+  },
+  {
+    "term_en": "Aerodynamics",
+    "term_ar": "ديناميكا الهواء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1561"
+  },
+  {
+    "term_en": "Aerospace engineering",
+    "term_ar": "هندسة الفضاء الجوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1569"
+  },
+  {
+    "term_en": "Aerospace industry",
+    "term_ar": "صناعات الفضاء الجوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1572"
+  },
+  {
+    "term_en": "Aerospace medicine",
+    "term_ar": "طب الفضاء الجوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1573"
+  },
+  {
+    "term_en": "Aesthetic education",
+    "term_ar": "تربية جمالية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1584"
+  },
+  {
+    "term_en": "Aesthetics",
+    "term_ar": "علم الجمال",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1586"
+  },
+  {
+    "term_en": "Afghanistan",
+    "term_ar": "افغانستان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept810"
+  },
+  {
+    "term_en": "Africa",
+    "term_ar": "افريقيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept688"
+  },
+  {
+    "term_en": "Africa South of the Sahara",
+    "term_ar": "افريقيا جنوب الصحراء الكبرى",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1608"
+  },
+  {
+    "term_en": "African art",
+    "term_ar": "فن افريقي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1610"
+  },
+  {
+    "term_en": "African cultures",
+    "term_ar": "ثقافات افريقية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1611"
+  },
+  {
+    "term_en": "African history",
+    "term_ar": "تاريخ افريقي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1627"
+  },
+  {
+    "term_en": "African languages",
+    "term_ar": "لغات افريقية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept318"
+  },
+  {
+    "term_en": "African literature",
+    "term_ar": "ادب افريقي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1612"
+  },
+  {
+    "term_en": "Afrikaans",
+    "term_ar": "افريقانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1644"
+  },
+  {
+    "term_en": "Age discrimination",
+    "term_ar": "تمييز على اساس السن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1657"
+  },
+  {
+    "term_en": "Age distribution",
+    "term_ar": "توزيع عمري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept424"
+  },
+  {
+    "term_en": "Age groups",
+    "term_ar": "فئات عمرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1662"
+  },
+  {
+    "term_en": "Ageing",
+    "term_ar": "شيخوخة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1670"
+  },
+  {
+    "term_en": "Ageing population",
+    "term_ar": "سكان مسنون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1659"
+  },
+  {
+    "term_en": "Aggressiveness",
+    "term_ar": "عدوانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1693"
+  },
+  {
+    "term_en": "Agrarian structure",
+    "term_ar": "هيكل زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1699"
+  },
+  {
+    "term_en": "Agricultural biology",
+    "term_ar": "علم الأحياء الزراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1717"
+  },
+  {
+    "term_en": "Agricultural chemistry",
+    "term_ar": "كيمياء زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1721"
+  },
+  {
+    "term_en": "Agricultural cooperatives",
+    "term_ar": "تعاونيات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1730"
+  },
+  {
+    "term_en": "Agricultural credit",
+    "term_ar": "ائتمان زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1733"
+  },
+  {
+    "term_en": "Agricultural development",
+    "term_ar": "تنمية زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1737"
+  },
+  {
+    "term_en": "Agricultural economics",
+    "term_ar": "اقتصاد زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept596"
+  },
+  {
+    "term_en": "Agricultural education",
+    "term_ar": "تعليم زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1751"
+  },
+  {
+    "term_en": "Agricultural engineering",
+    "term_ar": "هندسة زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1753"
+  },
+  {
+    "term_en": "Agricultural enterprises",
+    "term_ar": "شركات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1748"
+  },
+  {
+    "term_en": "Agricultural genetics",
+    "term_ar": "علم الوراثة الزراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1718"
+  },
+  {
+    "term_en": "Agricultural information systems",
+    "term_ar": "نظم المعلومات الزراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1769"
+  },
+  {
+    "term_en": "Agricultural land",
+    "term_ar": "اراضي زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept597"
+  },
+  {
+    "term_en": "Agricultural libraries",
+    "term_ar": "مكتبات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1771"
+  },
+  {
+    "term_en": "Agricultural machinery",
+    "term_ar": "الات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1759"
+  },
+  {
+    "term_en": "Agricultural markets",
+    "term_ar": "اسواق زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1743"
+  },
+  {
+    "term_en": "Agricultural museums",
+    "term_ar": "متاحف زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1791"
+  },
+  {
+    "term_en": "Agricultural planning",
+    "term_ar": "تخطيط زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1739"
+  },
+  {
+    "term_en": "Agricultural policy",
+    "term_ar": "سياسة زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1740"
+  },
+  {
+    "term_en": "Agricultural prices",
+    "term_ar": "اسعار زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1789"
+  },
+  {
+    "term_en": "Agricultural production",
+    "term_ar": "انتاج زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1744"
+  },
+  {
+    "term_en": "Agricultural products",
+    "term_ar": "منتجات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept634"
+  },
+  {
+    "term_en": "Agricultural research",
+    "term_ar": "بحث زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1818"
+  },
+  {
+    "term_en": "Agricultural schools",
+    "term_ar": "مدارس زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1754"
+  },
+  {
+    "term_en": "Agricultural statistics",
+    "term_ar": "احصاءات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1745"
+  },
+  {
+    "term_en": "Agricultural training",
+    "term_ar": "تدريب زراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1755"
+  },
+  {
+    "term_en": "Agricultural wastes",
+    "term_ar": "مخلفات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1807"
+  },
+  {
+    "term_en": "Agricultural workers",
+    "term_ar": "عمال زراعيون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1835"
+  },
+  {
+    "term_en": "Agriculture",
+    "term_ar": "زراعة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept598"
+  },
+  {
+    "term_en": "Agroclimatology",
+    "term_ar": "علم المناخ الزراعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1843"
+  },
+  {
+    "term_en": "Agroforestry",
+    "term_ar": "زراعة حراجية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1850"
+  },
+  {
+    "term_en": "Agroindustry",
+    "term_ar": "صناعات زراعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1749"
+  },
+  {
+    "term_en": "Agronomy",
+    "term_ar": "علم الزراعة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept599"
+  },
+  {
+    "term_en": "Air conditioning",
+    "term_ar": "تكييف الهواء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1938"
+  },
+  {
+    "term_en": "Air pollution",
+    "term_ar": "تلوث الهواء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1946"
+  },
+  {
+    "term_en": "Air traffic",
+    "term_ar": "حركة جوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1956"
+  },
+  {
+    "term_en": "Air transport",
+    "term_ar": "نقل جوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1959"
+  },
+  {
+    "term_en": "Air warfare",
+    "term_ar": "حرب جوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1964"
+  },
+  {
+    "term_en": "Aircraft",
+    "term_ar": "طائرات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1577"
+  },
+  {
+    "term_en": "Airports",
+    "term_ar": "مطارات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1567"
+  },
+  {
+    "term_en": "Albania",
+    "term_ar": "البانيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept888"
+  },
+  {
+    "term_en": "Albanian",
+    "term_ar": "لغة البانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1979"
+  },
+  {
+    "term_en": "Albinism",
+    "term_ar": "المهق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17146"
+  },
+  {
+    "term_en": "Albums",
+    "term_ar": "البومات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1985"
+  },
+  {
+    "term_en": "Alcohol education",
+    "term_ar": "توعية بشأن الكحوليات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1990"
+  },
+  {
+    "term_en": "Alcoholic beverages",
+    "term_ar": "مشروبات كحولية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1993"
+  },
+  {
+    "term_en": "Alcoholism",
+    "term_ar": "ادمان الكحول",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1342"
+  },
+  {
+    "term_en": "Algae",
+    "term_ar": "طحالب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17175"
+  },
+  {
+    "term_en": "Algebra",
+    "term_ar": "جبر",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2018"
+  },
+  {
+    "term_en": "Algeria",
+    "term_ar": "الجزائر",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept689"
+  },
+  {
+    "term_en": "Algorithms",
+    "term_ar": "خوارزميات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2024"
+  },
+  {
+    "term_en": "Alliances",
+    "term_ar": "تحالفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2028"
+  },
+  {
+    "term_en": "Allocation of frequencies",
+    "term_ar": "تخصيص الترددات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2074"
+  },
+  {
+    "term_en": "Alphabets",
+    "term_ar": "ابجديات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2010"
+  },
+  {
+    "term_en": "Altaic languages",
+    "term_ar": "لغات الطية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2094"
+  },
+  {
+    "term_en": "Alternative education",
+    "term_ar": "تعليم بديل",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2107"
+  },
+  {
+    "term_en": "Amazonia",
+    "term_ar": "منطقة الامازون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept947"
+  },
+  {
+    "term_en": "American Samoa",
+    "term_ar": "ساموا الامريكية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept811"
+  },
+  {
+    "term_en": "American history",
+    "term_ar": "تاريخ امريكي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2153"
+  },
+  {
+    "term_en": "Americas",
+    "term_ar": "الامريكتان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept754"
+  },
+  {
+    "term_en": "Amerindian cultures",
+    "term_ar": "ثقافات الهنود الامريكيين",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2161"
+  },
+  {
+    "term_en": "Amerindian languages",
+    "term_ar": "لغات الهنود الحمر",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept319"
+  },
+  {
+    "term_en": "Amerindians",
+    "term_ar": "هنود امريكيون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2168"
+  },
+  {
+    "term_en": "Amharic",
+    "term_ar": "لغة امهرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2189"
+  },
+  {
+    "term_en": "Analogue computers",
+    "term_ar": "حواسب تناظرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2258"
+  },
+  {
+    "term_en": "Anarchism",
+    "term_ar": "فوضوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2311"
+  },
+  {
+    "term_en": "Anatomy",
+    "term_ar": "تشريح",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept217"
+  },
+  {
+    "term_en": "Ancient art",
+    "term_ar": "فن قديم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2324"
+  },
+  {
+    "term_en": "Ancient civilizations",
+    "term_ar": "حضارات قديمة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2326"
+  },
+  {
+    "term_en": "Ancient history",
+    "term_ar": "تاريخ قديم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2340"
+  },
+  {
+    "term_en": "Ancient religions",
+    "term_ar": "ديانات قديمة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2334"
+  },
+  {
+    "term_en": "Ancient scripts",
+    "term_ar": "كتابات قديمة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2335"
+  },
+  {
+    "term_en": "Ancient theatre",
+    "term_ar": "مسرح قديم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2327"
+  },
+  {
+    "term_en": "Andean countries",
+    "term_ar": "بلدان منطقة الانديز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept948"
+  },
+  {
+    "term_en": "Andorra",
+    "term_ar": "اندورا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2368"
+  },
+  {
+    "term_en": "Angola",
+    "term_ar": "انجولا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept690"
+  },
+  {
+    "term_en": "Anguilla",
+    "term_ar": "انجويلا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept755"
+  },
+  {
+    "term_en": "Animal behaviour",
+    "term_ar": "سلوك الحيوان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2385"
+  },
+  {
+    "term_en": "Animal diseases",
+    "term_ar": "امراض حيوانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2396"
+  },
+  {
+    "term_en": "Animal ecology",
+    "term_ar": "علم البيئة الحيوانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2407"
+  },
+  {
+    "term_en": "Animal genetics",
+    "term_ar": "جينات حيوانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1765"
+  },
+  {
+    "term_en": "Animal husbandry",
+    "term_ar": "تربية الحيوانات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept600"
+  },
+  {
+    "term_en": "Animal migration",
+    "term_ar": "هجرة الحيوانات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2389"
+  },
+  {
+    "term_en": "Animal nutrition",
+    "term_ar": "تغذية الحيوان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2432"
+  },
+  {
+    "term_en": "Animal products",
+    "term_ar": "منتجات حيوانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1810"
+  },
+  {
+    "term_en": "Animal resources",
+    "term_ar": "موارد حيوانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2410"
+  },
+  {
+    "term_en": "Animal rights",
+    "term_ar": "حقوق الحيوان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2449"
+  },
+  {
+    "term_en": "Animal taxonomy",
+    "term_ar": "علم تصنيف الحيوانات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2456"
+  },
+  {
+    "term_en": "Animals",
+    "term_ar": "حيوانات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2380"
+  },
+  {
+    "term_en": "Animism",
+    "term_ar": "ارواحية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2468"
+  },
+  {
+    "term_en": "Anniversary celebrations",
+    "term_ar": "احتفالات بالذكرى السنوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2474"
+  },
+  {
+    "term_en": "Antarctic Ocean",
+    "term_ar": "محيط متجمد جنوبي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2479"
+  },
+  {
+    "term_en": "Antarctic regions",
+    "term_ar": "مناطق قطبية جنوبية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2482"
+  },
+  {
+    "term_en": "Antennas",
+    "term_ar": "هوائيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2488"
+  },
+  {
+    "term_en": "Anthologies",
+    "term_ar": "مختارات ادبية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2491"
+  },
+  {
+    "term_en": "Anthropologists",
+    "term_ar": "انثروبولوجيون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2505"
+  },
+  {
+    "term_en": "Anthropology",
+    "term_ar": "انثروبولوجيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept229"
+  },
+  {
+    "term_en": "Antigua and Barbuda",
+    "term_ar": "انتيجوا وبربودا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept756"
+  },
+  {
+    "term_en": "Antiquities",
+    "term_ar": "اثار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2328"
+  },
+  {
+    "term_en": "Antiquity",
+    "term_ar": "اثار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2336"
+  },
+  {
+    "term_en": "Antisemitism",
+    "term_ar": "معاداة السامية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2530"
+  },
+  {
+    "term_en": "Apartheid",
+    "term_ar": "تفرقة عنصرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2546"
+  },
+  {
+    "term_en": "Applied research",
+    "term_ar": "بحث تطبيقي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2563"
+  },
+  {
+    "term_en": "Apprentices",
+    "term_ar": "متدربون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2576"
+  },
+  {
+    "term_en": "Apprenticeship",
+    "term_ar": "تدريب مهني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2577"
+  },
+  {
+    "term_en": "Appropriate technology",
+    "term_ar": "تكنولوجيا ملائمة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2596"
+  },
+  {
+    "term_en": "Aptitude",
+    "term_ar": "استعداد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept996"
+  },
+  {
+    "term_en": "Aptitude tests",
+    "term_ar": "اختبارات القدرات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2611"
+  },
+  {
+    "term_en": "Aquaculture",
+    "term_ar": "استزراع مائي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1323"
+  },
+  {
+    "term_en": "Aquatic animals",
+    "term_ar": "حيوانات مائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2382"
+  },
+  {
+    "term_en": "Aquatic ecosystems",
+    "term_ar": "نظم بيئية مائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2626"
+  },
+  {
+    "term_en": "Aquatic environment",
+    "term_ar": "بيئة مائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2627"
+  },
+  {
+    "term_en": "Aquatic plants",
+    "term_ar": "نباتات مائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2630"
+  },
+  {
+    "term_en": "Aquifers",
+    "term_ar": "طبقات المياه الجوفية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2640"
+  },
+  {
+    "term_en": "Arab States",
+    "term_ar": "الدول العربية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept960"
+  },
+  {
+    "term_en": "Arab art",
+    "term_ar": "فن عربي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2643"
+  },
+  {
+    "term_en": "Arab culture",
+    "term_ar": "ثقافة عربية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2645"
+  },
+  {
+    "term_en": "Arab history",
+    "term_ar": "تاريخ عربي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2650"
+  },
+  {
+    "term_en": "Arab literature",
+    "term_ar": "ادب عربي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2646"
+  },
+  {
+    "term_en": "Arabic",
+    "term_ar": "لغة عربية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2651"
+  },
+  {
+    "term_en": "Arabs",
+    "term_ar": "عرب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2660"
+  },
+  {
+    "term_en": "Aral Sea",
+    "term_ar": "بحر آرال",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17123"
+  },
+  {
+    "term_en": "Arbitration",
+    "term_ar": "تحكيم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2668"
+  },
+  {
+    "term_en": "Archaeological dating",
+    "term_ar": "تاريخ اثري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2674"
+  },
+  {
+    "term_en": "Archaeological excavations",
+    "term_ar": "حفائر اثرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2678"
+  },
+  {
+    "term_en": "Archaeological museums",
+    "term_ar": "متاحف اثرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2682"
+  },
+  {
+    "term_en": "Archaeological objects",
+    "term_ar": "قطع اثرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2527"
+  },
+  {
+    "term_en": "Archaeological sites",
+    "term_ar": "مواقع اثرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2680"
+  },
+  {
+    "term_en": "Archaeological sociology",
+    "term_ar": "علم الاجتماع الاثري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2689"
+  },
+  {
+    "term_en": "Archaeologists",
+    "term_ar": "علماء الاثار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17073"
+  },
+  {
+    "term_en": "Archaeology",
+    "term_ar": "علم الاثار",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept298"
+  },
+  {
+    "term_en": "Architect restorers",
+    "term_ar": "مرممون معماريون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2700"
+  },
+  {
+    "term_en": "Architects",
+    "term_ar": "مهندسون معماريون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2704"
+  },
+  {
+    "term_en": "Architecture",
+    "term_ar": "هندسة معمارية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept340"
+  },
+  {
+    "term_en": "Architecture education",
+    "term_ar": "تعليم العمارة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2705"
+  },
+  {
+    "term_en": "Archive automation",
+    "term_ar": "تشغيل آلي للارشيفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2727"
+  },
+  {
+    "term_en": "Archive development",
+    "term_ar": "تطوير الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2735"
+  },
+  {
+    "term_en": "Archive education",
+    "term_ar": "تعليم الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2740"
+  },
+  {
+    "term_en": "Archive equipment",
+    "term_ar": "معدات الارشيفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2748"
+  },
+  {
+    "term_en": "Archive facilities",
+    "term_ar": "مرافق الارشيفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2752"
+  },
+  {
+    "term_en": "Archive finding aids",
+    "term_ar": "ادوات الايجاد في الارشيفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2756"
+  },
+  {
+    "term_en": "Archive legislation",
+    "term_ar": "تشريعات الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2764"
+  },
+  {
+    "term_en": "Archive management",
+    "term_ar": "ادارة الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept468"
+  },
+  {
+    "term_en": "Archive personnel",
+    "term_ar": "موظفو الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2743"
+  },
+  {
+    "term_en": "Archive planning",
+    "term_ar": "تخطيط الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2737"
+  },
+  {
+    "term_en": "Archive records",
+    "term_ar": "سجلات الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2768"
+  },
+  {
+    "term_en": "Archive records preservation",
+    "term_ar": "حفظ سجلات الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2780"
+  },
+  {
+    "term_en": "Archive repositories",
+    "term_ar": "مستودعات الارشيفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2753"
+  },
+  {
+    "term_en": "Archive science",
+    "term_ar": "علم الارشيف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2744"
+  },
+  {
+    "term_en": "Archives",
+    "term_ar": "ارشيفات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept492"
+  },
+  {
+    "term_en": "Archivists",
+    "term_ar": "ارشيفيون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2745"
+  },
+  {
+    "term_en": "Arctic Ocean",
+    "term_ar": "محيط متجمد شمالي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2826"
+  },
+  {
+    "term_en": "Arctic cultures",
+    "term_ar": "ثقافات المنطقة القطبية الشمالية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2822"
+  },
+  {
+    "term_en": "Arctic regions",
+    "term_ar": "مناطق قطبية شمالية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2824"
+  },
+  {
+    "term_en": "Argentina",
+    "term_ar": "الارجنتين",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept757"
+  },
+  {
+    "term_en": "Arid zones",
+    "term_ar": "مناطق قاحلة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2842"
+  },
+  {
+    "term_en": "Aristocracy",
+    "term_ar": "ارستقراطية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2856"
+  },
+  {
+    "term_en": "Arithmetic",
+    "term_ar": "حساب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2860"
+  },
+  {
+    "term_en": "Armed forces",
+    "term_ar": "قوات مسلحة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2870"
+  },
+  {
+    "term_en": "Armenia",
+    "term_ar": "ارمينيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept889"
+  },
+  {
+    "term_en": "Armenian",
+    "term_ar": "لغة ارمينية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2883"
+  },
+  {
+    "term_en": "Armenian SSR",
+    "term_ar": "جمهورية ارمينيا الاشتراكية السوفيتية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2886"
+  },
+  {
+    "term_en": "Arms control",
+    "term_ar": "ضبط الاسلحة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2891"
+  },
+  {
+    "term_en": "Arms race",
+    "term_ar": "سباق التسلح",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2894"
+  },
+  {
+    "term_en": "Arms sales",
+    "term_ar": "مبيعات الاسلحة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2901"
+  },
+  {
+    "term_en": "Art books",
+    "term_ar": "كتب الفن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2916"
+  },
+  {
+    "term_en": "Art collections",
+    "term_ar": "مجموعات فنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2923"
+  },
+  {
+    "term_en": "Art criticism",
+    "term_ar": "نقد فني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1592"
+  },
+  {
+    "term_en": "Art education",
+    "term_ar": "تربية فنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1587"
+  },
+  {
+    "term_en": "Art galleries",
+    "term_ar": "معارض فنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2925"
+  },
+  {
+    "term_en": "Art glass",
+    "term_ar": "فن الزجاج",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2953"
+  },
+  {
+    "term_en": "Art history",
+    "term_ar": "تاريخ الفن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2958"
+  },
+  {
+    "term_en": "Art imitations",
+    "term_ar": "محاكاة الاعمال الفنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2963"
+  },
+  {
+    "term_en": "Art libraries",
+    "term_ar": "مكتبات الفنون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2969"
+  },
+  {
+    "term_en": "Art market",
+    "term_ar": "سوق الفن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17115"
+  },
+  {
+    "term_en": "Art metalwork",
+    "term_ar": "اشغال معدنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2975"
+  },
+  {
+    "term_en": "Art museums",
+    "term_ar": "متاحف الفنون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2951"
+  },
+  {
+    "term_en": "Art styles",
+    "term_ar": "اساليب فنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept333"
+  },
+  {
+    "term_en": "Art theory",
+    "term_ar": "نظرية الفن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept334"
+  },
+  {
+    "term_en": "Artificial intelligence",
+    "term_ar": "ذكاء صناعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3052"
+  },
+  {
+    "term_en": "Artificial procreation",
+    "term_ar": "انجاب صناعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2418"
+  },
+  {
+    "term_en": "Artificial satellites",
+    "term_ar": "اقمار صناعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3066"
+  },
+  {
+    "term_en": "Artistic creation",
+    "term_ar": "ابداع فني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1593"
+  },
+  {
+    "term_en": "Artistic property",
+    "term_ar": "ملكية فنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3088"
+  },
+  {
+    "term_en": "Artists",
+    "term_ar": "فنانون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept335"
+  },
+  {
+    "term_en": "Arts",
+    "term_ar": "فنون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept336"
+  },
+  {
+    "term_en": "Aruba",
+    "term_ar": "اروبا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept758"
+  },
+  {
+    "term_en": "Asia",
+    "term_ar": "اسيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept812"
+  },
+  {
+    "term_en": "Asia and the Pacific",
+    "term_ar": "اسيا والمحيط الهادئ",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept813"
+  },
+  {
+    "term_en": "Asian art",
+    "term_ar": "فن اسيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2915"
+  },
+  {
+    "term_en": "Asian cultures",
+    "term_ar": "ثقافات اسيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3121"
+  },
+  {
+    "term_en": "Asian history",
+    "term_ar": "تاريخ اسيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3134"
+  },
+  {
+    "term_en": "Asian languages",
+    "term_ar": "لغات اسيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept320"
+  },
+  {
+    "term_en": "Asian literature",
+    "term_ar": "ادب اسيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3122"
+  },
+  {
+    "term_en": "Asians",
+    "term_ar": "اسيويون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3147"
+  },
+  {
+    "term_en": "Associated schools",
+    "term_ar": "مدارس منتسبة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3192"
+  },
+  {
+    "term_en": "Associations",
+    "term_ar": "روابط",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3170"
+  },
+  {
+    "term_en": "Assyriology",
+    "term_ar": "علم الاشوريات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2331"
+  },
+  {
+    "term_en": "Astronomical observatories",
+    "term_ar": "مراصد فلكية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3221"
+  },
+  {
+    "term_en": "Astronomical systems",
+    "term_ar": "نظم فلكية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept151"
+  },
+  {
+    "term_en": "Astronomy",
+    "term_ar": "علم الفلك",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept152"
+  },
+  {
+    "term_en": "Astrophysics",
+    "term_ar": "فيزياء فلكية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3218"
+  },
+  {
+    "term_en": "Atheism",
+    "term_ar": "الحاد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3242"
+  },
+  {
+    "term_en": "Athletes",
+    "term_ar": "رياضيون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3259"
+  },
+  {
+    "term_en": "Atlantic Ocean",
+    "term_ar": "محيط أطلنطي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3264"
+  },
+  {
+    "term_en": "Atlases",
+    "term_ar": "اطالس",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3268"
+  },
+  {
+    "term_en": "Atmosphere",
+    "term_ar": "غلاف جوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept181"
+  },
+  {
+    "term_en": "Atmospheric circulation",
+    "term_ar": "دوران الغلاف الجوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3275"
+  },
+  {
+    "term_en": "Atmospheric pressure",
+    "term_ar": "ضغط جوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3276"
+  },
+  {
+    "term_en": "Atomic structure",
+    "term_ar": "تركيب ذري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3291"
+  },
+  {
+    "term_en": "Attention",
+    "term_ar": "انتباه",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3253"
+  },
+  {
+    "term_en": "Attitude change",
+    "term_ar": "تغيير المواقف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3299"
+  },
+  {
+    "term_en": "Attitudes",
+    "term_ar": "مواقف",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept385"
+  },
+  {
+    "term_en": "Audience participation",
+    "term_ar": "مشاركة الجمهور",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3312"
+  },
+  {
+    "term_en": "Audience rating",
+    "term_ar": "تقييم الجمهور",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3315"
+  },
+  {
+    "term_en": "Audience reaction",
+    "term_ar": "ردود فعل الجمهور",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3319"
+  },
+  {
+    "term_en": "Audience research",
+    "term_ar": "بحوث الجمهور",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1538"
+  },
+  {
+    "term_en": "Audiovisual aids",
+    "term_ar": "وسائل سمعية وبصرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3333"
+  },
+  {
+    "term_en": "Audiovisual archives",
+    "term_ar": "ارشيفات سمعية بصرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2795"
+  },
+  {
+    "term_en": "Audiovisual instruction",
+    "term_ar": "تعليم سمعي بصري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3339"
+  },
+  {
+    "term_en": "Audiovisual materials",
+    "term_ar": "مواد سمعية بصرية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3340"
+  },
+  {
+    "term_en": "Australia",
+    "term_ar": "استراليا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept814"
+  },
+  {
+    "term_en": "Austria",
+    "term_ar": "النمسا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept890"
+  },
+  {
+    "term_en": "Austronesian and Oceanic languages",
+    "term_ar": "لغات استرونيزية ولغات شعوب اوقيانوسيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept321"
+  },
+  {
+    "term_en": "Authority lists",
+    "term_ar": "قوائم استنادية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3379"
+  },
+  {
+    "term_en": "Authors",
+    "term_ar": "مؤلفون",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept326"
+  },
+  {
+    "term_en": "Automatic control",
+    "term_ar": "تحكم آلي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3399"
+  },
+  {
+    "term_en": "Automatic indexing",
+    "term_ar": "تكشيف آلي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3406"
+  },
+  {
+    "term_en": "Automatic text analysis",
+    "term_ar": "تحليل آلي للنص",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2196"
+  },
+  {
+    "term_en": "Automatic translation",
+    "term_ar": "ترجمة آلية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3410"
+  },
+  {
+    "term_en": "Automation",
+    "term_ar": "تشغيل آلي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3401"
+  },
+  {
+    "term_en": "Avalanches",
+    "term_ar": "تياهِر",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2118"
+  },
+  {
+    "term_en": "Avant-garde art",
+    "term_ar": "فن طليعى",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2936"
+  },
+  {
+    "term_en": "Awadhi",
+    "term_ar": "اوادي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17091"
+  },
+  {
+    "term_en": "Awards",
+    "term_ar": "جوائز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3466"
+  },
+  {
+    "term_en": "Aymara",
+    "term_ar": "لغة الايمارا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1936"
+  },
+  {
+    "term_en": "Azerbaijan",
+    "term_ar": "اذربيجان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept891"
+  },
+  {
+    "term_en": "Azerbaijan SSR",
+    "term_ar": "جمهورية اذربيجان الاشتراكية السوفيتية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3485"
+  },
+  {
+    "term_en": "Azerbaijani",
+    "term_ar": "لغة اذربيجانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2096"
+  },
+  {
+    "term_en": "Aztecs",
+    "term_ar": "ازتيك",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2164"
+  },
+  {
+    "term_en": "Bachelors degrees",
+    "term_ar": "درجات البكالوريوس",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3498"
+  },
+  {
+    "term_en": "Bacteria",
+    "term_ar": "بكتيريا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1950"
+  },
+  {
+    "term_en": "Bacteriology",
+    "term_ar": "علم الجراثيم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3510"
+  },
+  {
+    "term_en": "Bahamas",
+    "term_ar": "جزر البهاما",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept759"
+  },
+  {
+    "term_en": "Bahrain",
+    "term_ar": "البحرين",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept815"
+  },
+  {
+    "term_en": "Balance of payments",
+    "term_ar": "ميزان المدفوعات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3521"
+  },
+  {
+    "term_en": "Balance of power",
+    "term_ar": "توازن القوى",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2897"
+  },
+  {
+    "term_en": "Balance of trade",
+    "term_ar": "ميزان تجاري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3519"
+  },
+  {
+    "term_en": "Ballet",
+    "term_ar": "باليه",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3538"
+  },
+  {
+    "term_en": "Baltic Sea",
+    "term_ar": "بحر البلطيق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3553"
+  },
+  {
+    "term_en": "Baltic States",
+    "term_ar": "دول البلطيق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept949"
+  },
+  {
+    "term_en": "Baltic cultures",
+    "term_ar": "ثقافات بلدان البلطيق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3545"
+  },
+  {
+    "term_en": "Baltic languages",
+    "term_ar": "لغات بلطيقية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3547"
+  },
+  {
+    "term_en": "Bambara",
+    "term_ar": "لغة البامبارا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1633"
+  },
+  {
+    "term_en": "Bamboo",
+    "term_ar": "خيزران",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17024"
+  },
+  {
+    "term_en": "Bangladesh",
+    "term_ar": "بنجلاديش",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept816"
+  },
+  {
+    "term_en": "Banks",
+    "term_ar": "بنوك",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3560"
+  },
+  {
+    "term_en": "Bantu languages",
+    "term_ar": "لغات البانتو",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1634"
+  },
+  {
+    "term_en": "Barbados",
+    "term_ar": "بربادوس",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept760"
+  },
+  {
+    "term_en": "Barter",
+    "term_ar": "مقايضة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3590"
+  },
+  {
+    "term_en": "Basic education",
+    "term_ar": "تعليم اساسي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3602"
+  },
+  {
+    "term_en": "Basic needs",
+    "term_ar": "احتياجات اساسية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3614"
+  },
+  {
+    "term_en": "Basic science education",
+    "term_ar": "تعليم العلوم الاساسية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3626"
+  },
+  {
+    "term_en": "Basic sciences",
+    "term_ar": "علوم أساسية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17168"
+  },
+  {
+    "term_en": "Basic study subjects",
+    "term_ar": "مواد دراسية اساسية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept53"
+  },
+  {
+    "term_en": "Basic training",
+    "term_ar": "تدريب اساسي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3605"
+  },
+  {
+    "term_en": "Basins",
+    "term_ar": "احواض",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3639"
+  },
+  {
+    "term_en": "Basque",
+    "term_ar": "لغة باسكية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3644"
+  },
+  {
+    "term_en": "Bathymetric charts",
+    "term_ar": "خرائط الاعماق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3654"
+  },
+  {
+    "term_en": "Bathymetry",
+    "term_ar": "قياس الاعماق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3661"
+  },
+  {
+    "term_en": "Beaches",
+    "term_ar": "شواطئ",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3675"
+  },
+  {
+    "term_en": "Behaviour",
+    "term_ar": "سلوك",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept386"
+  },
+  {
+    "term_en": "Behavioural sciences",
+    "term_ar": "علوم سلوكية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept374"
+  },
+  {
+    "term_en": "Belarus",
+    "term_ar": "بيلاروس",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept892"
+  },
+  {
+    "term_en": "Belgium",
+    "term_ar": "بلجيكا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept893"
+  },
+  {
+    "term_en": "Belief",
+    "term_ar": "اعتقاد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3704"
+  },
+  {
+    "term_en": "Belize",
+    "term_ar": "بيليز",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept761"
+  },
+  {
+    "term_en": "Benchmarking",
+    "term_ar": "تقييم مقارن",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17012"
+  },
+  {
+    "term_en": "Bengali",
+    "term_ar": "لغة بنغالية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3716"
+  },
+  {
+    "term_en": "Benin",
+    "term_ar": "بنين",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept691"
+  },
+  {
+    "term_en": "Berber",
+    "term_ar": "لغة امازيغية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3718"
+  },
+  {
+    "term_en": "Bering Sea",
+    "term_ar": "بحر بيرنج",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3721"
+  },
+  {
+    "term_en": "Bermuda",
+    "term_ar": "برمودا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept762"
+  },
+  {
+    "term_en": "Beverages",
+    "term_ar": "مشروبات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3683"
+  },
+  {
+    "term_en": "Bhutan",
+    "term_ar": "بوتان",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3750"
+  },
+  {
+    "term_en": "Bibliographic control",
+    "term_ar": "ضبط ببليوجرافي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3759"
+  },
+  {
+    "term_en": "Bibliographic databases",
+    "term_ar": "قواعد البيانات الببليوجرافية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3599"
+  },
+  {
+    "term_en": "Bibliographic journals",
+    "term_ar": "مجلات ببليوجرافية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3766"
+  },
+  {
+    "term_en": "Bibliographic services",
+    "term_ar": "خدمات ببليوجرافية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1028"
+  },
+  {
+    "term_en": "Bibliographic standards",
+    "term_ar": "معايير ببليوجرافية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3761"
+  },
+  {
+    "term_en": "Bibliographies",
+    "term_ar": "ببليوجرافيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3753"
+  },
+  {
+    "term_en": "Bibliographies of bibliographies",
+    "term_ar": "ببليوجرافيات الببليوجرافيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3755"
+  },
+  {
+    "term_en": "Bibliography compilation",
+    "term_ar": "تجميع الببليوجرافيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3774"
+  },
+  {
+    "term_en": "Bibliology",
+    "term_ar": "ببليولوجيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3802"
+  },
+  {
+    "term_en": "Biculturalism",
+    "term_ar": "ثنائية ثقافية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3892"
+  },
+  {
+    "term_en": "Bicycles",
+    "term_ar": "دراجات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3890"
+  },
+  {
+    "term_en": "Bilateral agreements",
+    "term_ar": "اتفاقيات ثنائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1177"
+  },
+  {
+    "term_en": "Bilateral aid",
+    "term_ar": "معونة ثنائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1910"
+  },
+  {
+    "term_en": "Bilateral relations",
+    "term_ar": "علاقات ثنائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3927"
+  },
+  {
+    "term_en": "Bilingual education",
+    "term_ar": "تعليم ثنائي اللغة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3894"
+  },
+  {
+    "term_en": "Bilingualism",
+    "term_ar": "ثنائية لغوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3895"
+  },
+  {
+    "term_en": "Binding",
+    "term_ar": "تجليد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3939"
+  },
+  {
+    "term_en": "Biochemical analysis",
+    "term_ar": "تحليل كيميائي حيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2198"
+  },
+  {
+    "term_en": "Biochemicals",
+    "term_ar": "كيماويات حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3943"
+  },
+  {
+    "term_en": "Biochemistry",
+    "term_ar": "كيمياء حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept218"
+  },
+  {
+    "term_en": "Bioclimatology",
+    "term_ar": "علم المناخ الحيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3962"
+  },
+  {
+    "term_en": "Biodiversity",
+    "term_ar": "تنوع بيولوجي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4011"
+  },
+  {
+    "term_en": "Bioethics",
+    "term_ar": "اخلاقيات علم الاحياء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2451"
+  },
+  {
+    "term_en": "Biogas",
+    "term_ar": "غاز حيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1832"
+  },
+  {
+    "term_en": "Biogenesis",
+    "term_ar": "نُشوء حيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3982"
+  },
+  {
+    "term_en": "Biogeochemistry",
+    "term_ar": "كيمياء جيولوجية حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3983"
+  },
+  {
+    "term_en": "Biogeography",
+    "term_ar": "جغرافيا حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3988"
+  },
+  {
+    "term_en": "Biographies",
+    "term_ar": "سير ذاتية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3994"
+  },
+  {
+    "term_en": "Biological adaptation",
+    "term_ar": "تكيف بيولوجي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1331"
+  },
+  {
+    "term_en": "Biological control",
+    "term_ar": "مكافحة بيولوجية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4006"
+  },
+  {
+    "term_en": "Biological effects",
+    "term_ar": "اثار بيولوجية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4018"
+  },
+  {
+    "term_en": "Biological research",
+    "term_ar": "بحوث بيولوجية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4024"
+  },
+  {
+    "term_en": "Biology",
+    "term_ar": "علم الاحياء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept219"
+  },
+  {
+    "term_en": "Biology education",
+    "term_ar": "تعليم الاحياء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4046"
+  },
+  {
+    "term_en": "Biomass",
+    "term_ar": "كتلة حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4052"
+  },
+  {
+    "term_en": "Biomass energy",
+    "term_ar": "طاقة الكتلة الحيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3980"
+  },
+  {
+    "term_en": "Biomes",
+    "term_ar": "وحدات احيائية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4050"
+  },
+  {
+    "term_en": "Biometrics",
+    "term_ar": "مقاييس حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4040"
+  },
+  {
+    "term_en": "Biophysics",
+    "term_ar": "فيزياء حيوية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept220"
+  },
+  {
+    "term_en": "Biosphere",
+    "term_ar": "محيط حيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3277"
+  },
+  {
+    "term_en": "Biosphere reserves",
+    "term_ar": "محميات المحيط الحيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4014"
+  },
+  {
+    "term_en": "Biosynthesis",
+    "term_ar": "تخليق حيوي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3953"
+  },
+  {
+    "term_en": "Biotechnology",
+    "term_ar": "تكنولوجيا بيولوجية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept619"
+  },
+  {
+    "term_en": "Birds",
+    "term_ar": "طيور",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2430"
+  },
+  {
+    "term_en": "Birth",
+    "term_ar": "ميلاد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4108"
+  },
+  {
+    "term_en": "Birth control",
+    "term_ar": "تنظيم النسل",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4113"
+  },
+  {
+    "term_en": "Birth rate",
+    "term_ar": "معدل المواليد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4110"
+  },
+  {
+    "term_en": "Black Sea",
+    "term_ar": "بحر اسود",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4124"
+  },
+  {
+    "term_en": "Black holes",
+    "term_ar": "ثقوب سوداء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1894"
+  },
+  {
+    "term_en": "Blended learning",
+    "term_ar": "تعلم مدمج",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17113"
+  },
+  {
+    "term_en": "Blind",
+    "term_ar": "اعمى",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3461"
+  },
+  {
+    "term_en": "Blindness",
+    "term_ar": "عمى",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4135"
+  },
+  {
+    "term_en": "Blue economy",
+    "term_ar": "الاقتصاد الأزرق",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17125"
+  },
+  {
+    "term_en": "Boarding schools",
+    "term_ar": "مدارس داخلية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4147"
+  },
+  {
+    "term_en": "Body temperature",
+    "term_ar": "درجة حرارة الجسم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4152"
+  },
+  {
+    "term_en": "Bolivia",
+    "term_ar": "بوليفيا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept763"
+  },
+  {
+    "term_en": "Book costs",
+    "term_ar": "تكاليف الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3809"
+  },
+  {
+    "term_en": "Book development",
+    "term_ar": "تطوير الكتاب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4183"
+  },
+  {
+    "term_en": "Book distribution",
+    "term_ar": "توزيع الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4188"
+  },
+  {
+    "term_en": "Book industry",
+    "term_ar": "صناعة الكتاب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4179"
+  },
+  {
+    "term_en": "Book production training",
+    "term_ar": "تدريب على انتاج الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4205"
+  },
+  {
+    "term_en": "Book reviews",
+    "term_ar": "مراجعة الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4209"
+  },
+  {
+    "term_en": "Book selection",
+    "term_ar": "اختيار الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1247"
+  },
+  {
+    "term_en": "Bookform materials",
+    "term_ar": "مواد في شكل كتاب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4216"
+  },
+  {
+    "term_en": "Books",
+    "term_ar": "كتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept500"
+  },
+  {
+    "term_en": "Booksellers",
+    "term_ar": "بائعو الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4230"
+  },
+  {
+    "term_en": "Bookselling",
+    "term_ar": "بيع الكتب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4190"
+  },
+  {
+    "term_en": "Bosnia and Herzegovina",
+    "term_ar": "البوسنة والهرسك",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4239"
+  },
+  {
+    "term_en": "Bosnian",
+    "term_ar": "لغة بوسنية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4238"
+  },
+  {
+    "term_en": "Botanical gardens",
+    "term_ar": "حدائق النباتات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4249"
+  },
+  {
+    "term_en": "Botany",
+    "term_ar": "علم النبات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept230"
+  },
+  {
+    "term_en": "Botswana",
+    "term_ar": "بوتسوانا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept692"
+  },
+  {
+    "term_en": "Boundaries",
+    "term_ar": "حدود",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4271"
+  },
+  {
+    "term_en": "Boys",
+    "term_ar": "اولاد",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4283"
+  },
+  {
+    "term_en": "Brackish water",
+    "term_ar": "ماء أجاج",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1886"
+  },
+  {
+    "term_en": "Brahmanism",
+    "term_ar": "برهمية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2343"
+  },
+  {
+    "term_en": "Braille",
+    "term_ar": "برايل",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4136"
+  },
+  {
+    "term_en": "Brain",
+    "term_ar": "مخ",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4292"
+  },
+  {
+    "term_en": "Brain drain",
+    "term_ar": "هجرة العقول",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4297"
+  },
+  {
+    "term_en": "Brain research",
+    "term_ar": "بحوث المخ",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4294"
+  },
+  {
+    "term_en": "Branding",
+    "term_ar": "وسم المنتجات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17120"
+  },
+  {
+    "term_en": "Brazil",
+    "term_ar": "البرازيل",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept764"
+  },
+  {
+    "term_en": "Breast feeding",
+    "term_ar": "رضاعة طبيعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2043"
+  },
+  {
+    "term_en": "Breton",
+    "term_ar": "لغة بريتونية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4311"
+  },
+  {
+    "term_en": "Bricks",
+    "term_ar": "طوب",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4315"
+  },
+  {
+    "term_en": "Bridges",
+    "term_ar": "كباري",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4318"
+  },
+  {
+    "term_en": "British Virgin Islands",
+    "term_ar": "جزر فيرجن البريطانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept765"
+  },
+  {
+    "term_en": "Broadcasting",
+    "term_ar": "بث اذاعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept478"
+  },
+  {
+    "term_en": "Broadcasting equipment",
+    "term_ar": "معدات البث",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept531"
+  },
+  {
+    "term_en": "Broadcasting industry",
+    "term_ar": "صناعة البث الاذاعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept479"
+  },
+  {
+    "term_en": "Broadcasting legislation",
+    "term_ar": "تشريع البث الاذاعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4332"
+  },
+  {
+    "term_en": "Broadcasting production",
+    "term_ar": "انتاج اذاعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4325"
+  },
+  {
+    "term_en": "Broadcasting programmes",
+    "term_ar": "برامج اذاعية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4326"
+  },
+  {
+    "term_en": "Broadcasting technology",
+    "term_ar": "تكنولوجيا البث الاذاعي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept519"
+  },
+  {
+    "term_en": "Brunei Darussalam",
+    "term_ar": "بروناي دار السلام",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept817"
+  },
+  {
+    "term_en": "Buddhism",
+    "term_ar": "بوذية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2344"
+  },
+  {
+    "term_en": "Budget contributions",
+    "term_ar": "مساهمات الميزانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4374"
+  },
+  {
+    "term_en": "Budgetary control",
+    "term_ar": "مراقبة الميزانية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4391"
+  },
+  {
+    "term_en": "Budgets",
+    "term_ar": "ميزانيات",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1187"
+  },
+  {
+    "term_en": "Building costs",
+    "term_ar": "تكاليف البناء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4397"
+  },
+  {
+    "term_en": "Building design",
+    "term_ar": "تصميم المباني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1236"
+  },
+  {
+    "term_en": "Building maintenance",
+    "term_ar": "صيانة المباني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4407"
+  },
+  {
+    "term_en": "Building materials",
+    "term_ar": "مواد البناء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept635"
+  },
+  {
+    "term_en": "Building operations",
+    "term_ar": "عمليات البناء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4417"
+  },
+  {
+    "term_en": "Building services",
+    "term_ar": "خدمات المباني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1941"
+  },
+  {
+    "term_en": "Building standards",
+    "term_ar": "معايير البناء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4401"
+  },
+  {
+    "term_en": "Building stones",
+    "term_ar": "حجارة البناء",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4411"
+  },
+  {
+    "term_en": "Buildings",
+    "term_ar": "مباني",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2708"
+  },
+  {
+    "term_en": "Bulgaria",
+    "term_ar": "بلغاريا",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept894"
+  },
+  {
+    "term_en": "Bulgarian",
+    "term_ar": "لغة بلغارية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4436"
+  },
+  {
+    "term_en": "Bullying",
+    "term_ar": "تسلط",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept17088"
+  },
+  {
+    "term_en": "Bureaucracy",
+    "term_ar": "بيروقراطية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4448"
+  },
+  {
+    "term_en": "Burkina Faso",
+    "term_ar": "بوركينا فاسو",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept693"
+  },
+  {
+    "term_en": "Burmese",
+    "term_ar": "لغة بورمية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4106"
+  },
+  {
+    "term_en": "Burundi",
+    "term_ar": "بوروندي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept694"
+  },
+  {
+    "term_en": "Business cycles",
+    "term_ar": "دورات اقتصادية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept580"
+  },
+  {
+    "term_en": "Business economics",
+    "term_ar": "اقتصاديات الاعمال",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4470"
+  },
+  {
+    "term_en": "Business libraries",
+    "term_ar": "مكتبات العمل",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3818"
+  },
+  {
+    "term_en": "Business management",
+    "term_ar": "ادارة الاعمال",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept1351"
+  },
+  {
+    "term_en": "Byelorussian",
+    "term_ar": "لغة بيلاروسية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3904"
+  },
+  {
+    "term_en": "Byelorussian SSR",
+    "term_ar": "جمهورية بيلاروسيا الاشتراكية السوفيتية",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4483"
+  },
+  {
+    "term_en": "Byzantine art",
+    "term_ar": "فن بيزنطي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept2920"
+  },
+  {
+    "term_en": "Byzantine history",
+    "term_ar": "تاريخ بيزنطي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept3137"
+  },
+  {
+    "term_en": "CIS countries",
+    "term_ar": "بلدان رابطة الدول المستقلة",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept933"
+  },
+  {
+    "term_en": "CMEA countries",
+    "term_ar": "بلدان مجلس التعاضد الاقتصادي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept938"
+  },
+  {
+    "term_en": "Cable television",
+    "term_ar": "تلفزيون كابلي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4363"
+  },
+  {
+    "term_en": "Cabo Verde",
+    "term_ar": "كابو فيردي",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept696"
+  },
+  {
+    "term_en": "Calcium",
+    "term_ar": "كالسيوم",
+    "source_uri": "http://vocabularies.unesco.org/thesaurus/concept4508"
+  }
+]

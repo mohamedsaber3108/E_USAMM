@@ -45,6 +45,7 @@ class TranslationJobAdmin(ModelAdmin):
 
 @admin.register(TranslationGlossary)
 class TranslationGlossaryAdmin(ModelAdmin):
-    list_display = ["term_en", "term_ar", "context"]
-    search_fields = ["term_en", "term_ar"]
-    list_filter = ["context"]
+    list_display = ["term_en", "term_ar", "context", "domain", "render_mode", "authority_tier"]
+    search_fields = ["term_en", "term_ar", "abbreviation_en"]
+    list_filter = ["context", "render_mode", "authority_tier", "domain"]
+    readonly_fields = ["source_uri", "source_license"]

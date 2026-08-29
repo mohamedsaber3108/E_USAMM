@@ -236,6 +236,21 @@ Earlier reports characterized Arabic course-content quality using file-based/pre
 
 ---
 
+## 7e. Content/Knowledge Implementation Progress (per `docs/CONTENT_KNOWLEDGE_IMPLEMENTATION_PROMPT.md`)
+
+| Phase | Item | Status | Evidence |
+|---|---|---|---|
+| 0.1 | Card-count anti-pattern fix (REFACTOR) | ✅ DONE | `MINIMUM_CARDS=35` as floor-only, truncation removed, `_pad_cards` removed, shortfall flagged via `_needs_expansion`/`_card_shortfall` metadata. All 4 sources of truth reconciled (`enhanced_course_generator.py`, `admin_settings_service.py`, `knowledge/models.py`, `knowledge_service.py`). 4/4 blocking tests pass: 20-card course flagged not padded, 60-card course not truncated, exact-35 not flagged. |
+| 1.1 | Terminology Engine (EXTEND `TranslationGlossary`) | ✅ DONE | 12 fields added via additive migration `0002_terminology_engine_fields.py`. Render-mode resolver built (`terminology.py`): first-mention→bilingual_parenthetical, repeat→arabic_only, curated english_technical/transliteration respected. 500 real bilingual terms seeded from UNESCO Thesaurus (CC BY-SA 3.0 IGO attribution per entry). 6/6 blocking tests pass. |
+| 1.2 | Source Authority (REFACTOR) | Not started | |
+| 1.3 | Concept Graph (BUILD NEW) | Not started | |
+| 2.1–2.8 | Staged generation pipeline | Not started | |
+| 3 | Methodology rules | Not started | |
+| 4 | Model orchestration | Not started | |
+| 2.4/2.7 | **LEGAL GATE: CAMeL Tools GPL-2.0** | **BLOCKED** | CAMeL Tools MSA/Egyptian data packages are GPL-2.0. Must NOT import into Django codebase. Requires: (a) isolate behind service boundary, (b) legal sign-off. |
+
+---
+
 ## 8. Prioritized backlog — parallelizable workstreams
 
 ### Workstream A — Ship blockers (do first, small/independent fixes)

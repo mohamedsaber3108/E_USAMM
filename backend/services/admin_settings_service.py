@@ -26,7 +26,7 @@ class AdminSettingsService:
         "default_difficulty": "beginner",
         "auto_generate_roadmap_courses": False,
         "auto_sync_bundles": False,
-        "min_cards_per_course": 30,
+        "min_cards_per_course": 35,
         "default_card_count": 35,
     }
 
@@ -107,7 +107,7 @@ class AdminSettingsService:
                 "default_difficulty": "beginner",
                 "auto_generate_roadmap_courses": ps.course_generation_mode == "automatic",
                 "auto_sync_bundles": False,
-                "min_cards_per_course": 30,
+                "min_cards_per_course": 35,
                 "default_card_count": 35,
             }
         except Exception as e:

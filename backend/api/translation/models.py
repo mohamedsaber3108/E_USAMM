@@ -6,6 +6,22 @@ from django.db import models
 from api.core.models import TimeStampedModel
 
 
+AUTHORITY_TIER_CHOICES = [
+    ("official", "Official / Peer-Reviewed"),
+    ("professional", "Professional Organization"),
+    ("secondary", "Established Secondary"),
+    ("community", "Community / Unverified"),
+]
+
+
+RENDER_MODE_CHOICES = [
+    ("arabic_only", "Arabic Only"),
+    ("bilingual_parenthetical", "Bilingual Parenthetical"),
+    ("english_technical", "English Technical"),
+    ("transliteration", "Transliteration"),
+]
+
+
 class TranslationJob(TimeStampedModel):
     """Tracks translation requests and their status."""
 
@@ -64,6 +80,41 @@ class TranslationGlossary(models.Model):
     term_ar = models.CharField(max_length=200)
     context = models.CharField(max_length=100, blank=True, help_text="e.g., 'programming', 'business'")
     notes = models.TextField(blank=True)
+
+    # Phase 1.1 — Terminology Engine extensions (additive, all nullable/blank)
+    term_alternates_ar = models.JSONField(
+        default=list, blank=True,
+        help_text="Alternative Arabic forms, e.g. regional variants",
+    )
+    abbreviation_en = models.CharField(max_length=50, blank=True)
+    abbreviation_ar = models.CharField(max_length=50, blank=True)
+    definition = models.TextField(blank=True)
+    domain = models.ForeignKey(
+        "courses.Domain", on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="glossary_terms",
+    )
+    authority_tier = models.CharField(
+        max_length=20, choices=AUTHORITY_TIER_CHOICES,
+        blank=True, default="",
+    )
+    confidence = models.FloatField(
+        null=True, blank=True,
+        help_text="0.0–1.0 confidence in the term mapping",
+    )
+    version = models.PositiveIntegerField(default=1)
+    last_reviewed = models.DateField(null=True, blank=True)
+    render_mode = models.CharField(
+        max_length=30, choices=RENDER_MODE_CHOICES,
+        default="bilingual_parenthetical",
+    )
+    source_uri = models.URLField(
+        blank=True,
+        help_text="Source URI, e.g. UNESCO Thesaurus concept URL",
+    )
+    source_license = models.CharField(
+        max_length=100, blank=True,
+        help_text="License of the source, e.g. CC BY-SA 3.0 IGO",
+    )
 
     class Meta:
         verbose_name_plural = "Translation Glossary"

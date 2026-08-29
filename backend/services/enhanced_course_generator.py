@@ -7,7 +7,7 @@ CRITICAL REQUIREMENTS:
 3. Maintains EXACT design consistency with existing platform courses
 4. Includes charts, diagrams, tables in card details when appropriate
 5. Academic accuracy, comprehensive content, varied engaging wording
-6. Minimum 30 cards with intelligent distribution
+6. Minimum 35 cards (floor, not a padding target)
 
 Author: E-USAM Platform Team
 Version: 3.0 - Enhanced with Amazon Nova Lite
@@ -45,7 +45,7 @@ class EnhancedCourseGenerator:
         "power": 0.02,      # 2% - Game mechanics
     }
 
-    MINIMUM_CARDS = 30
+    MINIMUM_CARDS = 35
     MINIMUM_LEARNING_OUTCOMES = 5
 
     # Amazon Nova Lite configuration for course generation (AWS Bedrock)
@@ -68,7 +68,7 @@ class EnhancedCourseGenerator:
         instructor_email: str = "admin@usamif.com",
         difficulty: str = "beginner",
         language: str = "en",
-        target_card_count: int = 30,
+        target_card_count: int = 35,
         domain=None,
         source_ids: List[int] = None,
     ) -> Dict:
@@ -496,12 +496,14 @@ Generate the COMPLETE course now."""
                 metadata["learning_outcomes"].append(f"Master key concepts of {title}")
                 metadata.setdefault("learning_outcomes_ar", []).append(f"إتقان المفاهيم الأساسية لـ {title}")
 
-        # Validate card count
-        if len(cards) < target_card_count:
-            logger.warning(f"Only {len(cards)} cards generated, padding to {target_card_count}")
-            cards = self._pad_cards(cards, target_card_count, title)
-        elif len(cards) > target_card_count:
-            cards = cards[:target_card_count]
+        # Validate card count — flag shortfalls for review, never pad or truncate
+        if len(cards) < self.MINIMUM_CARDS:
+            logger.warning(
+                f"Only {len(cards)} cards generated (minimum {self.MINIMUM_CARDS}). "
+                f"Flagging for review/expansion — not padding with filler."
+            )
+            metadata["_needs_expansion"] = True
+            metadata["_card_shortfall"] = self.MINIMUM_CARDS - len(cards)
 
         # Add platform-specific fields to each card
         for idx, card in enumerate(cards):
@@ -549,24 +551,8 @@ Generate the COMPLETE course now."""
 
         return distribution
 
-    def _pad_cards(self, cards: List[Dict], target: int, title: str) -> List[Dict]:
-        """Pad card list to reach target count."""
-        current_count = len(cards)
-        needed = target - current_count
-
-        for i in range(needed):
-            cards.append({
-                "card_type": "knowledge",
-                "title_en": f"{title} - Additional Concept {current_count + i + 1}",
-                "title_ar": f"{title} - مفهوم إضافي {current_count + i + 1}",
-                "content_en": f"Additional educational content about {title}.",
-                "content_ar": f"محتوى تعليمي إضافي عن {title}.",
-                "details": {"explanation": "Core concept explanation"},
-                "details_ar": {"explanation": "شرح المفهوم الأساسي"},
-                "points": 15
-            })
-
-        return cards
+    # _pad_cards removed: template filler is an anti-pattern. Courses below
+    # MINIMUM_CARDS are flagged for regeneration/expansion instead.
 
     def _generate_fallback_content(
         self,

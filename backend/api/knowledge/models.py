@@ -209,7 +209,7 @@ class QualityStandard(TimeStampedModel):
     min_quality_score = models.PositiveSmallIntegerField(
         default=70, help_text="Minimum QA score for auto-publish"
     )
-    min_cards_per_course = models.PositiveSmallIntegerField(default=30)
+    min_cards_per_course = models.PositiveSmallIntegerField(default=35)
     min_learning_outcomes = models.PositiveSmallIntegerField(default=5)
 
     require_peer_review = models.BooleanField(

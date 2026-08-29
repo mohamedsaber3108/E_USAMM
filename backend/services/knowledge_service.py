@@ -106,7 +106,7 @@ class KnowledgeService:
             "min_sources_per_course": 3,
             "min_sources_per_card": 0,
             "min_quality_score": 70,
-            "min_cards_per_course": 30,
+            "min_cards_per_course": 35,
             "min_learning_outcomes": 5,
             "require_peer_review": False,
             "max_ai_temperature": 0.8,
