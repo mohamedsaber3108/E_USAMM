@@ -30,7 +30,7 @@
 
 **Seed:** populate from UNESCO Thesaurus (real SPARQL/REST access confirmed, CC BY-SA 3.0 IGO — record attribution per entry). Target: 200+ real bilingual terms before this phase is considered complete.
 
-### 1.2 Source Authority: REFACTOR from flat tier toward the 2-axis model
+### 1.2 Source Authority: REFACTOR from flat tier toward the 2-axis model ✅ COMPLETE (2026-08-29)
 **Classification: REFACTOR** (not BUILD NEW — `KnowledgeSource.credibility` and `QualityStandard` already exist and are real; this changes their internal model, not their existence).
 
 Per Round 2 research: reject a flat Tier 1-4 as the sole model. Implement instead:
@@ -54,10 +54,10 @@ New models: `Concept` (domain FK, name_en, name_ar, description, terminology FK 
 
 ## PHASE 2 — The staged generation pipeline (wraps the existing generator; does not rewrite it)
 
-### 2.1 Curriculum Planning stage: BUILD NEW
+### 2.1 Curriculum Planning stage: BUILD NEW ✅ COMPLETE (2026-08-29)
 Insert BEFORE content generation. Input: course topic, target audience, stated learning objectives. Output: a structured outline (modules → concepts → card-type distribution → **computed** card count, satisfying Phase 0's floor-not-target rule) — this becomes the actual mechanism that justifies going above 35 when scope demands it. This can be its own smaller/cheaper LLM call (a classification/structuring task, per Phase 4's model-routing tiering) feeding into the existing generator as a structured brief, rather than the generator inventing structure and content simultaneously in one call.
 
-### 2.2 Terminology Resolution stage: BUILD NEW
+### 2.2 Terminology Resolution stage: BUILD NEW ✅ COMPLETE (2026-08-29)
 Before generation: for every domain-relevant concept in the curriculum plan, query the Terminology Engine (1.1), resolve the correct bilingual rendering, and inject the resolved terms into the generation prompt as a controlled vocabulary the model must use — replacing the current approach where the model freely invents its own Arabic terminology per-call with no consistency check across courses.
 
 ### 2.3 Domain/Technical Validation stage: EXTEND `quality_assurance_service.py`
@@ -68,7 +68,7 @@ Add a check against the new Source Authority model (1.2): does this course's cit
 
 **⚠️ LEGAL GATE — do not skip:** if this stage (or Phase 2.7's dialect work) uses CAMeL Tools' MSA/Egyptian-Arabic morphology or disambiguation data packages for grammar/morphology checking, those specific packages are **GPL-2.0-licensed** (confirmed and itemized per-component in `docs/CONTENT_KNOWLEDGE_RESEARCH_ROUND2.md` §11b). Using them directly inside E-USAM's closed-source core product creates real copyleft exposure. **Required before implementation touches these components:** (a) isolate any GPL-2.0 CAMeL Tools data package behind a separate service boundary (a standalone Arabic-NLP microservice called via internal API, never imported directly into the main Django codebase), AND (b) get actual legal/counsel sign-off on that isolation pattern — a service boundary is the common industry mitigation but is explicitly NOT legal clearance on its own. Do not treat this document as that clearance. Prefer the CAMeL Tools components confirmed clean (MIT-licensed `dialectid-default`, or CAMeLBERT-family checkpoints sourced directly from Hugging Face under Apache-2.0/MIT) wherever they suffice, to avoid this gate entirely.
 
-### 2.5 Native Arabic Generation: REFACTOR the prompt template (the directive's core ask)
+### 2.5 Native Arabic Generation: REFACTOR the prompt template (the directive's core ask) ✅ COMPLETE (2026-08-29)
 **Classification: REFACTOR** — this is a prompt-engineering and pipeline-ordering change to `enhanced_course_generator.py`, not new infrastructure. Currently the JSON schema template literally instructs `title_ar: "عنوان الدورة بالعربية (accurate translation)"` — defining Arabic's job as translation. Change this to: provide the SAME source knowledge/evidence bundle (from Phase 2.1's curriculum plan and the retrieved sources) to both language-generation instructions, and instruct the model to **independently compose** the Arabic version for natural MSA educational writing — permitting restructured examples/sentence order — while requiring both versions to cover the same underlying learning objectives (checked by Phase 2.6, not by requiring identical structure).
 
 Same fix applies to `api/translation/engine.py`'s DB-level pipeline, which is currently unambiguous sequential translation (`if course.title and not course.title_ar`). **This is a genuine architecture question that needs a decision before implementation, not an assumption:** should courses always be generated bilingually in one pass (Phase 2.5's fix), making `translation/engine.py`'s post-hoc translator obsolete for NEW content — while KEEPING it (PRESERVE) as the mechanism for backfilling OLD content that only has English? Recommended answer: yes — `translation/engine.py` stays for backfill/legacy use, new generation goes through the native bilingual pipeline, and this should be stated explicitly in code comments so a future contributor doesn't "fix" the backfill tool into matching the new native-generation pattern and break its actual job.

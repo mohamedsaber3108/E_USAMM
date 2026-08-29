@@ -242,9 +242,12 @@ Earlier reports characterized Arabic course-content quality using file-based/pre
 |---|---|---|---|
 | 0.1 | Card-count anti-pattern fix (REFACTOR) | ✅ DONE | `MINIMUM_CARDS=35` as floor-only, truncation removed, `_pad_cards` removed, shortfall flagged via `_needs_expansion`/`_card_shortfall` metadata. All 4 sources of truth reconciled (`enhanced_course_generator.py`, `admin_settings_service.py`, `knowledge/models.py`, `knowledge_service.py`). 4/4 blocking tests pass: 20-card course flagged not padded, 60-card course not truncated, exact-35 not flagged. |
 | 1.1 | Terminology Engine (EXTEND `TranslationGlossary`) | ✅ DONE | 12 fields added via additive migration `0002_terminology_engine_fields.py`. Render-mode resolver built (`terminology.py`): first-mention→bilingual_parenthetical, repeat→arabic_only, curated english_technical/transliteration respected. 500 real bilingual terms seeded from UNESCO Thesaurus (CC BY-SA 3.0 IGO attribution per entry). 6/6 blocking tests pass. |
-| 1.2 | Source Authority (REFACTOR) | Not started | |
+| 1.2 | Source Authority (REFACTOR) | ✅ DONE | `authority_tier` + `recency_decay_domain` on KnowledgeSource. New `SourceScoreModifier` model (GRADE-style). QualityStandard extended with `required_minimum_tier`, `recency_penalty_rate`, CEBMa `domain_evidence_profile`. Existing `credibility` untouched. 13/13 blocking tests pass. |
 | 1.3 | Concept Graph (BUILD NEW) | Not started | |
-| 2.1–2.8 | Staged generation pipeline | Not started | |
+| 2.1 | Curriculum Planning (BUILD NEW) | ✅ DONE | `curriculum_planner.py`: LLM-driven scope analysis → computed card count > 35 when scope demands. Deterministic fallback. Floor enforcement via `_adjust_to_floor()`. 7/7 blocking tests pass (advanced=50, intermediate=42). |
+| 2.2 | Terminology Resolution (BUILD NEW) | ✅ DONE | `terminology_resolver.py`: queries TranslationGlossary per concept, builds controlled vocabulary prompt block. Mandatory renderings for glossary terms, flexible for unresolved. Integrated into generation pipeline. |
+| 2.5 | Native Arabic Generation (REFACTOR) | ✅ DONE | Prompt template rewritten: "accurate translation" → independent native MSA composition. ARABIC COMPOSITION RULES + BILINGUAL COMPOSITION RULE blocks added. `translation/engine.py` explicitly PRESERVED for legacy backfill with documented split. 11/11 blocking tests pass. |
+| 2.3–2.4, 2.6–2.8 | Remaining pipeline stages | Not started | |
 | 3 | Methodology rules | Not started | |
 | 4 | Model orchestration | Not started | |
 | 2.4/2.7 | **LEGAL GATE: CAMeL Tools GPL-2.0** | **BLOCKED** | CAMeL Tools MSA/Egyptian data packages are GPL-2.0. Must NOT import into Django codebase. Requires: (a) isolate behind service boundary, (b) legal sign-off. |
