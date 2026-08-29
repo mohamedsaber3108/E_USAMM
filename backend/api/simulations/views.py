@@ -719,12 +719,16 @@ class UserCareerJourneyViewSet(viewsets.ModelViewSet):
     def complete_simulation(self, request, journey_slug=None):
         """Mark a simulation as completed in the journey."""
         user_journey = self.get_object()
-        
-        serializer = serializers.Serializer(data=request.data)
+
+        class _CompleteSimSerializer(serializers.Serializer):
+            simulation_slug = serializers.CharField()
+            score = serializers.IntegerField(required=False, default=0)
+
+        serializer = _CompleteSimSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        
-        simulation_slug = serializer.validated_data.get('simulation_slug')
-        score = serializer.validated_data.get('score', 0)
+
+        simulation_slug = serializer.validated_data['simulation_slug']
+        score = serializer.validated_data['score']
         
         simulation = get_object_or_404(SimulationTemplate, slug=simulation_slug, is_active=True)
         
