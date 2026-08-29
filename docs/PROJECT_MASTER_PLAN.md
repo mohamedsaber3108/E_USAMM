@@ -247,7 +247,11 @@ Earlier reports characterized Arabic course-content quality using file-based/pre
 | 2.1 | Curriculum Planning (BUILD NEW) | ✅ DONE | `curriculum_planner.py`: LLM-driven scope analysis → computed card count > 35 when scope demands. Deterministic fallback. Floor enforcement via `_adjust_to_floor()`. 7/7 blocking tests pass (advanced=50, intermediate=42). |
 | 2.2 | Terminology Resolution (BUILD NEW) | ✅ DONE | `terminology_resolver.py`: queries TranslationGlossary per concept, builds controlled vocabulary prompt block. Mandatory renderings for glossary terms, flexible for unresolved. Integrated into generation pipeline. |
 | 2.5 | Native Arabic Generation (REFACTOR) | ✅ DONE | Prompt template rewritten: "accurate translation" → independent native MSA composition. ARABIC COMPOSITION RULES + BILINGUAL COMPOSITION RULE blocks added. `translation/engine.py` explicitly PRESERVED for legacy backfill with documented split. 11/11 blocking tests pass. |
-| 2.3–2.4, 2.6–2.8 | Remaining pipeline stages | Not started | |
+| 2.3 | Domain Validation (EXTEND) | ✅ DONE | `validate_source_authority()` in QualityAssuranceService. Checks cited sources against domain's `required_minimum_tier`. Integrated into `validate_for_publishing`. 4/4 blocking tests pass. |
+| 2.4 | Arabic Quality Gate (EXTEND) | ✅ DONE | `arabic_quality_gate.py`: scaffolding detection (block), MT-indicator (warn), length thresholds, terminology consistency vs glossary, G-Eval LLM fluency judge. No CAMeL Tools GPL components. 7/7 tests pass. |
+| 2.6 | EN↔AR Parity Checker (BUILD NEW) | ✅ DONE | `parity_checker.py`: compares outcomes count, card AR coverage, type distribution, terminology coverage. Flags for review, does NOT auto-block. 6/6 tests pass. |
+| 2.7 | MSA/Dialect Policy (BUILD NEW) | ✅ DONE | `dialect_policy.py`: MSA for courses/assessments, Egyptian colloquial for coach/tutor/nudges. Injected into `ai_service.py`. No CAMeL Tools. 11/11 tests pass. |
+| 2.8 | Quality Score dead-loop fix | Not started | |
 | 3 | Methodology rules | Not started | |
 | 4 | Model orchestration | Not started | |
 | 2.4/2.7 | **LEGAL GATE: CAMeL Tools GPL-2.0** | **BLOCKED** | CAMeL Tools MSA/Egyptian data packages are GPL-2.0. Must NOT import into Django codebase. Requires: (a) isolate behind service boundary, (b) legal sign-off. |
