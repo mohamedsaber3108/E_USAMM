@@ -24,6 +24,8 @@ export interface SimulationSession {
   id: number;
   template: number;
   template_title: string;
+  template_slug: string;
+  mode: 'guided' | 'dynamic';
   current_phase: number;
   current_phase_title: string;
   current_score: number;

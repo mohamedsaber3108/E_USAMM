@@ -237,7 +237,13 @@ export default function SimulationHistory() {
                     <div className="flex-shrink-0">
                       {session.status === 'in_progress' && (
                         <button
-                          onClick={() => navigate('/simulations')}
+                          onClick={() => {
+                            if (session.mode === 'dynamic') {
+                              navigate(`/simulations/dynamic/${session.id}`);
+                            } else {
+                              navigate(`/simulations/play/${session.template_slug}`);
+                            }
+                          }}
                           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg font-medium transition-colors"
                         >
                           <Play className="w-4 h-4" />

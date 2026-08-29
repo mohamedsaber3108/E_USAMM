@@ -63,6 +63,9 @@ class SimulationSessionSerializer(serializers.ModelSerializer):
     """Session state for active simulations."""
 
     template_title = serializers.CharField(source='template.title', read_only=True)
+    template_slug = serializers.SlugRelatedField(
+        source='template', slug_field='slug', read_only=True
+    )
     current_phase_title = serializers.CharField(
         source='current_phase.title',
         read_only=True,
