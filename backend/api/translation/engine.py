@@ -1,6 +1,21 @@
 """
 Translation Engine - AI-powered translation using Amazon Bedrock.
 Handles batch translation with context awareness and glossary support.
+
+PRESERVATION NOTE (Phase 2.5): This engine is INTENTIONALLY kept as a
+translation pipeline. It serves a DIFFERENT job from the new native-generation
+path in services/enhanced_course_generator.py:
+
+  - enhanced_course_generator.py: Composes Arabic NATIVELY alongside English
+    (independent MSA composition, NOT translation). Used for all new content.
+
+  - THIS file (translation/engine.py): Translates EXISTING English-only content
+    into Arabic as a backfill mechanism. Used for legacy courses that were
+    generated before native bilingual composition was introduced.
+
+Do NOT refactor this into a native-composition pattern — its job is accurate
+translation of pre-existing English text, which is fundamentally different from
+independent bilingual authoring.
 """
 
 import json

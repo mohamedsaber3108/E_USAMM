@@ -71,19 +71,23 @@ class EnhancedCourseGenerator:
         target_card_count: int = 35,
         domain=None,
         source_ids: List[int] = None,
+        learning_objectives: List[str] = None,
     ) -> Dict:
         """
-        Generate a complete platform-native course using Amazon Nova Pro.
+        Generate a complete platform-native course using AI.
 
-        This method creates courses that match the exact design and structure
-        of existing platform courses, ensuring perfect consistency.
+        Pipeline stages executed here:
+          2.1 Curriculum Planning — compute card count from scope
+          2.2 Terminology Resolution — resolve bilingual vocabulary
+          2.5 Native Arabic Generation — independent composition, not translation
 
         Optional knowledge-powered enhancements:
         - domain: Domain object for loading quality standards
         - source_ids: Specific KnowledgeSource IDs to cite in generation
+        - learning_objectives: Pre-defined learning objectives
         """
-        logger.info(f"🚀 Enhanced Generator (Nova Pro): {title}")
-        logger.info(f"📊 Target: {target_card_count} cards, {difficulty} level")
+        logger.info(f"Enhanced Generator: {title}")
+        logger.info(f"Target: {target_card_count} cards, {difficulty} level")
 
         # Validate and adjust parameters
         target_card_count = max(target_card_count, self.MINIMUM_CARDS)
@@ -110,18 +114,59 @@ class EnhancedCourseGenerator:
             if source_list:
                 self._source_context = ks.build_source_context(source_list)
                 self._source_ids_used = [s["id"] for s in source_list]
-                logger.info(f"📚 Knowledge context: {len(source_list)} sources loaded")
+                logger.info(f"Knowledge context: {len(source_list)} sources loaded")
         except Exception as e:
             logger.debug(f"Knowledge service not available: {e}")
+
+        # --- Phase 2.1: Curriculum Planning ---
+        curriculum_plan = None
+        terminology_block = ""
+        try:
+            from services.curriculum_planner import plan_curriculum, plan_to_dict
+            curriculum_plan = plan_curriculum(
+                topic=title,
+                description=description,
+                audience="professionals",
+                difficulty=difficulty,
+                learning_objectives=learning_objectives,
+                domain=domain,
+                source_context=self._source_context,
+            )
+            if curriculum_plan.computed_card_count > target_card_count:
+                target_card_count = curriculum_plan.computed_card_count
+                logger.info(
+                    f"Curriculum planner computed {target_card_count} cards "
+                    f"(rationale: {curriculum_plan.rationale[:120]})"
+                )
+
+            # --- Phase 2.2: Terminology Resolution ---
+            try:
+                from services.terminology_resolver import resolve_terms_for_plan
+                plan_dict = plan_to_dict(curriculum_plan)
+                term_result = resolve_terms_for_plan(plan_dict)
+                terminology_block = term_result["prompt_block"]
+                stats = term_result["stats"]
+                if stats["resolved"] > 0:
+                    logger.info(
+                        f"Terminology resolved: {stats['resolved']}/{stats['total']} terms from glossary"
+                    )
+            except Exception as e:
+                logger.debug(f"Terminology resolution skipped: {e}")
+
+        except Exception as e:
+            logger.debug(f"Curriculum planning skipped: {e}")
+
+        self._curriculum_plan = curriculum_plan
+        self._terminology_block = terminology_block
 
         # Determine category and duration
         category = self._determine_category(title, description)
         duration_hours = self._estimate_duration(target_card_count, difficulty)
 
-        logger.info(f"📁 Category: {category.name if category else 'General'}")
-        logger.info(f"⏱️  Duration: {duration_hours} hours")
+        logger.info(f"Category: {category.name if category else 'General'}")
+        logger.info(f"Duration: {duration_hours} hours")
 
-        # Generate complete bilingual course using Nova Pro
+        # Generate complete bilingual course (Phase 2.5: native composition)
         course_data = self._generate_complete_course_content(
             title=title,
             description=description,
@@ -162,14 +207,24 @@ class EnhancedCourseGenerator:
         distribution = self._calculate_distribution(target_card_count)
 
         system_prompt = """You are an elite educational content architect for E-USAM learning platform.
+You create BILINGUAL courses where English and Arabic are INDEPENDENTLY COMPOSED
+from the same source knowledge — Arabic is NOT a translation of English.
 
 CRITICAL REQUIREMENTS:
 1. **ACADEMIC ACCURACY** - All content must be scientifically accurate, comprehensive, and genuinely educational
-2. **COMPLETE BILINGUAL** - Every field must be in BOTH English AND Arabic (Modern Standard Arabic - فصحى)
+2. **NATIVE BILINGUAL COMPOSITION** - Both English AND Arabic (Modern Standard Arabic - فصحى) versions are independently written from the same underlying knowledge. Arabic may restructure examples, reorder explanations, or use culturally relevant analogies that differ from the English version — as long as both cover the same learning objectives.
 3. **DESIGN CONSISTENCY** - Match the exact structure and quality of existing platform courses
 4. **VARIED WORDING** - Use engaging, varied language throughout; avoid repetition
 5. **RICH VISUAL ELEMENTS** - Include structured visual data (charts, diagrams, tables, timelines, flowcharts, comparisons) whenever they enhance learning
 6. **COMPREHENSIVE** - Each card must be information-dense with real educational value
+
+ARABIC COMPOSITION RULES:
+- Write Arabic as a native MSA educational author would — natural sentence flow, not translated-from-English phrasing
+- Sentence order may differ from English when Arabic rhetoric or pedagogy benefits
+- Examples may be adapted for Arabic-speaking audiences (regional context, local industry references)
+- Technical terms that have no established Arabic equivalent should remain in English
+- Terms with established Arabic equivalents MUST use the Arabic form (with English in parentheses on first mention only)
+- Both versions must cover the SAME learning objectives — structural alignment is verified by a parity checker, but sentence-level mirroring is explicitly NOT required
 
 VISUAL ELEMENT TYPES & WHEN TO USE:
 - **Charts** (bar, line, pie): For data comparisons, trends, statistics, distributions
@@ -190,13 +245,13 @@ PLATFORM CARD TYPES:
 - **Power Cards**: Game mechanics that enhance learning
 
 CONTENT QUALITY STANDARDS:
-✅ Scientific accuracy and research-backed information
-✅ Progressive difficulty curve across cards
-✅ Real-world examples and practical applications
-✅ Varied sentence structures and engaging writing
-✅ Charts/diagrams described textually when beneficial
-✅ No filler content or generic statements
-✅ Technical terms in English even in Arabic text
+- Scientific accuracy and research-backed information
+- Progressive difficulty curve across cards
+- Real-world examples and practical applications
+- Varied sentence structures and engaging writing
+- Charts/diagrams described textually when beneficial
+- No filler content or generic statements
+- Technical terms kept in English even in Arabic text
 
 Return ONLY valid JSON (no markdown code blocks)."""
 
@@ -207,7 +262,30 @@ Return ONLY valid JSON (no markdown code blocks)."""
 
 **EVIDENCE-BASED CONTENT REQUIREMENT:**
 Ground your content in the following verified sources. Cite source numbers [1], [2], etc. in knowledge cards where applicable.
+Both English AND Arabic content should draw from these same sources independently.
 {self._source_context}
+"""
+
+        # Inject terminology vocabulary if available (Phase 2.2)
+        terminology_instruction = ""
+        if getattr(self, '_terminology_block', ''):
+            terminology_instruction = f"""
+
+**{self._terminology_block}**
+"""
+
+        # Inject curriculum plan context if available (Phase 2.1)
+        curriculum_instruction = ""
+        plan = getattr(self, '_curriculum_plan', None)
+        if plan and plan.modules:
+            module_lines = []
+            for m in plan.modules:
+                module_lines.append(f"  - {m.title_en} ({m.card_count} cards): {', '.join(m.concepts[:5])}")
+            curriculum_instruction = f"""
+
+**CURRICULUM PLAN (follow this structure):**
+{chr(10).join(module_lines)}
+Rationale: {plan.rationale}
 """
 
         prompt = f"""Create a complete, professional course for E-USAM platform:
@@ -219,7 +297,7 @@ Ground your content in the following verified sources. Cite source numbers [1], 
 - Difficulty: {difficulty}
 - Duration: {duration_hours} hours
 - Primary Language: {language}
-{source_instruction}
+{source_instruction}{terminology_instruction}{curriculum_instruction}
 
 **REQUIRED OUTPUT:**
 
@@ -230,24 +308,26 @@ Generate EXACTLY {target_card_count} cards with this distribution:
 - {distribution['discussion']} Discussion cards
 - {distribution['power']} Power cards
 
+**BILINGUAL COMPOSITION RULE:** English and Arabic are BOTH original compositions from the same knowledge base. Arabic is NOT a translation — write it as a native MSA educational author would, covering the same learning objectives but free to restructure for Arabic pedagogy. Both versions must cover the same concepts; they need not mirror sentence-by-sentence.
+
 **JSON STRUCTURE:**
 
 {{
   "metadata": {{
     "title": "{title}",
-    "title_ar": "عنوان الدورة بالعربية (accurate translation)",
+    "title_ar": "عنوان أصلي بالعربية يعبّر عن محتوى الدورة بشكل طبيعي",
     "description": "Comprehensive 200-300 word professional description in English...",
-    "description_ar": "وصف شامل 200-300 كلمة بالعربية...",
+    "description_ar": "وصف شامل 200-300 كلمة بالعربية الفصحى — مؤلَّف أصلياً وليس مترجماً...",
     "subtitle": "Engaging one-sentence summary (under 60 chars)",
-    "subtitle_ar": "ملخص جذاب في جملة واحدة",
+    "subtitle_ar": "ملخص جذاب بأسلوب عربي طبيعي",
     "learning_outcomes": [
       "Specific, measurable outcome 1",
       "Specific, measurable outcome 2",
       "... (5-8 outcomes total)"
     ],
     "learning_outcomes_ar": [
-      "نتيجة تعليمية محددة وقابلة للقياس 1",
-      "... (same count as English)"
+      "نتيجة تعليمية محددة وقابلة للقياس — مكتوبة بأسلوب عربي أصيل 1",
+      "... (same count, same concepts, but independently phrased in Arabic)"
     ],
     "prerequisites": "Clear 2-3 sentence prerequisite description",
     "prerequisites_ar": "وصف المتطلبات المسبقة بوضوح",
@@ -261,7 +341,7 @@ Generate EXACTLY {target_card_count} cards with this distribution:
       "title_en": "Clear, descriptive title",
       "title_ar": "عنوان واضح ووصفي",
       "content_en": "Comprehensive educational content (300-500 words). Include theory, real-world examples, and practical applications. Use varied language and engaging writing...",
-      "content_ar": "محتوى تعليمي شامل (300-500 كلمة). يتضمن النظرية والأمثلة الواقعية والتطبيقات العملية...",
+      "content_ar": "محتوى تعليمي أصلي بالعربية الفصحى (300-500 كلمة) — يغطي نفس المفاهيم ولكن بأسلوب تأليف عربي طبيعي وليس ترجمة...",
       "details": {{
         "explanation": "Deep dive into the concept",
         "example": "Practical real-world example",
@@ -281,15 +361,15 @@ Generate EXACTLY {target_card_count} cards with this distribution:
         }}
       }},
       "details_ar": {{
-        "explanation": "شرح معمق للمفهوم",
-        "example": "مثال عملي من الواقع",
-        "whyItMatters": "الأهمية والصلة بالواقع",
+        "explanation": "شرح أصلي بالعربية — قد يختلف ترتيب العرض عن الإنجليزية إذا كان ذلك أفضل للقارئ العربي",
+        "example": "مثال عملي — يمكن تكييفه لسياق القارئ العربي",
+        "whyItMatters": "الأهمية والصلة بالواقع المهني",
         "keyTakeaways": ["نقطة 1", "نقطة 2", "نقطة 3"],
         "visualElements": {{
-          "type": "نفس النوع",
+          "type": "same type",
           "title": "عنوان العنصر المرئي",
           "description": "ما يمثله هذا المرئي",
-          "data": "نفس البيانات بالعربية"
+          "data": "same data, Arabic labels"
         }}
       }},
       "points": 15
@@ -416,10 +496,11 @@ Generate EXACTLY {target_card_count} cards with this distribution:
 2. Use varied, engaging wording - avoid repetition
 3. Include visual aid descriptions (charts, diagrams, tables) where helpful
 4. Each card must provide genuine educational value
-5. Arabic must be Modern Standard Arabic (فصحى) with proper grammar
+5. Arabic MUST be originally composed Modern Standard Arabic (فصحى) — NOT translated from English
 6. Keep technical terms in English even in Arabic text
 7. Progressive difficulty across cards
 8. Real-world examples and practical applications
+9. Both language versions must cover the same learning objectives — verified by parity check
 
 Generate the COMPLETE course now."""
 

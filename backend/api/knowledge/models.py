@@ -18,6 +18,28 @@ from api.core.models import TimeStampedModel
 from api.users.models import User
 
 
+AUTHORITY_TIER_CHOICES = [
+    ("official", "Official / Peer-Reviewed"),
+    ("professional", "Professional Organization"),
+    ("secondary", "Established Secondary"),
+    ("community", "Community / Unverified"),
+]
+
+RECENCY_DECAY_CHOICES = [
+    ("slow", "Slow — CS fundamentals, mathematics, established theory"),
+    ("moderate", "Moderate — general industry practice, established frameworks"),
+    ("fast", "Fast — marketing tactics, specific tools/platforms, trending tech"),
+]
+
+MODIFIER_TYPE_CHOICES = [
+    ("corroboration_bonus", "Corroboration Bonus"),
+    ("conflict_of_interest_penalty", "Conflict-of-Interest Penalty"),
+    ("practitioner_validation_bonus", "Practitioner Validation Bonus"),
+    ("recency_penalty", "Recency Penalty"),
+    ("methodology_bonus", "Methodology Quality Bonus"),
+]
+
+
 class SourceTag(TimeStampedModel):
     """Flexible tags for organizing and discovering sources."""
 
@@ -138,6 +160,18 @@ class KnowledgeSource(TimeStampedModel):
         User, on_delete=models.SET_NULL, null=True, blank=True
     )
 
+    # Phase 1.2 — Source Authority (additive, all nullable/blank)
+    authority_tier = models.CharField(
+        max_length=20, choices=AUTHORITY_TIER_CHOICES,
+        blank=True, default="",
+        help_text="Categorical authority level — one input among several, not the whole score",
+    )
+    recency_decay_domain = models.CharField(
+        max_length=20, choices=RECENCY_DECAY_CHOICES,
+        blank=True, default="",
+        help_text="How fast this source's claims perish — domain-dependent",
+    )
+
     class Meta:
         ordering = ["-credibility", "title"]
         verbose_name = "Knowledge Source"
@@ -226,12 +260,68 @@ class QualityStandard(TimeStampedModel):
 
     notes = models.TextField(blank=True)
 
+    # Phase 1.2 — Source Authority extensions (additive, all nullable/blank)
+    required_minimum_tier = models.CharField(
+        max_length=20, choices=AUTHORITY_TIER_CHOICES,
+        blank=True, default="",
+        help_text="Minimum source authority tier for this domain (empty = no restriction)",
+    )
+    recency_penalty_rate = models.FloatField(
+        null=True, blank=True,
+        help_text="Domain-specific annual penalty multiplier (e.g. 0.1 = 10% per year for fast-decay domains)",
+    )
+    domain_evidence_profile = models.JSONField(
+        default=dict, blank=True,
+        help_text=(
+            "CEBMa four-evidence-sources weighting for this domain. "
+            "Keys: literature, organizational_data, practitioner_judgment, stakeholder_values. "
+            "Values: 0.0–1.0 weight. CS emphasizes literature; Business weights practitioner_judgment higher."
+        ),
+    )
+
     class Meta:
         verbose_name = "Quality Standard"
         verbose_name_plural = "Quality Standards"
 
     def __str__(self):
         return f"Standards: {self.domain.name}"
+
+
+class SourceScoreModifier(TimeStampedModel):
+    """
+    Explicit, auditable adjustment applied to a source's authority for a specific claim-use.
+
+    Modeled on GRADE (medicine): base score from source type + explicit modifiers,
+    each independently auditable. Never an opaque single number.
+    """
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.CASCADE, related_name="score_modifiers",
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    modifier_type = models.CharField(max_length=40, choices=MODIFIER_TYPE_CHOICES)
+    value = models.SmallIntegerField(
+        help_text="Signed adjustment: positive = bonus, negative = penalty",
+    )
+    rationale = models.TextField(
+        help_text="Why this modifier was applied — makes the score auditable",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Source Score Modifier"
+        verbose_name_plural = "Source Score Modifiers"
+        indexes = [
+            models.Index(fields=["content_type", "object_id"]),
+            models.Index(fields=["source", "modifier_type"]),
+        ]
+
+    def __str__(self):
+        sign = "+" if self.value >= 0 else ""
+        return f"{self.source.title} [{self.get_modifier_type_display()}] {sign}{self.value}"
 
 
 class PromptVersion(TimeStampedModel):

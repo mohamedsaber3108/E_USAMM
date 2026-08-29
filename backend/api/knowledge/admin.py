@@ -6,6 +6,7 @@ from .models import (
     KnowledgeSource,
     ContentCitation,
     QualityStandard,
+    SourceScoreModifier,
     PromptVersion,
     GenerationAudit,
 )
@@ -53,6 +54,9 @@ class KnowledgeSourceAdmin(ModelAdmin):
         (None, {
             "fields": ("title", "title_ar", "source_type", "credibility")
         }),
+        ("Source Authority", {
+            "fields": ("authority_tier", "recency_decay_domain"),
+        }),
         ("Publication Info", {
             "fields": ("authors", "publisher", "publication_date", "isbn_doi", "url")
         }),
@@ -81,9 +85,17 @@ class ContentCitationAdmin(ModelAdmin):
 class QualityStandardAdmin(ModelAdmin):
     list_display = [
         "domain", "min_sources_per_course", "min_quality_score",
-        "require_peer_review", "max_ai_temperature"
+        "required_minimum_tier", "require_peer_review", "max_ai_temperature"
     ]
-    list_filter = ["require_peer_review"]
+    list_filter = ["require_peer_review", "required_minimum_tier"]
+
+
+@admin.register(SourceScoreModifier)
+class SourceScoreModifierAdmin(ModelAdmin):
+    list_display = ["source", "modifier_type", "value", "created_at"]
+    list_filter = ["modifier_type"]
+    search_fields = ["source__title", "rationale"]
+    readonly_fields = ["created_at"]
 
 
 @admin.register(PromptVersion)
