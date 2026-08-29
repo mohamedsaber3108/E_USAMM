@@ -137,7 +137,9 @@
       "power": "Power",
       "code": "Code",
       "reflection": "Reflection"
-    }
+    },
+    "seoTitle": "AI-Powered Learning Platform",
+    "seoDescription": "Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English."
   },
   "courses": {
     "title": "Course Catalog",
@@ -300,7 +302,9 @@
       "weekly": "This Week",
       "monthly": "This Month",
       "all_time": "All Time"
-    }
+    },
+    "seoTitle": "Leaderboard",
+    "seoDescription": "See top learners and compete with the community. Track your ranking and climb the leaderboard."
   },
   "badges": {
     "title": "Badges",
@@ -324,7 +328,9 @@
       "streaks": "Streaks",
       "milestones": "Milestones",
       "special": "Special"
-    }
+    },
+    "seoTitle": "My Badges",
+    "seoDescription": "Track your achievements and unlock new badges as you progress through your learning journey."
   },
   "myLearning": {
     "title": "My Learning",
@@ -566,7 +572,8 @@
     "xpEarned": "XP Earned",
     "verifiedOn": "Verified on",
     "issuedTo": "Issued to",
-    "courseId": "Course ID"
+    "courseId": "Course ID",
+    "seoDescription": "View and download your earned certificates. Share your achievements with employers and on social media."
   },
   "smartAssistant": {
     "courseDetailHelp": "Need help choosing? I can recommend based on your goals.",
@@ -676,7 +683,8 @@
   "categories": {
     "browseByTopic": "BROWSE BY TOPIC",
     "findYourPath": "Find Your Path",
-    "subtitle": "{{count}} categories covering everything from code to leadership."
+    "subtitle": "{{count}} categories covering everything from code to leadership.",
+    "seoDescription": "Browse courses by category - Technology, Business, Design, and more"
   },
   "notFound": {
     "title": "Page Not Found",
@@ -869,7 +877,8 @@
     "readyAdvance": "Ready to advance to the next period",
     "askMentor": "Ask Mentor",
     "budgetAvailable": "Budget Available",
-    "totalAllocated": "Total Allocated"
+    "totalAllocated": "Total Allocated",
+    "viewCareerMap": "View Career Map"
   },
   "simFeedback": {
     "taskComplete": "Task Complete!",

@@ -228,8 +228,8 @@ export default function Badges() {
   return (
     <div className="container mx-auto px-4 py-8">
       <SEO
-        title="My Badges"
-        description="Track your achievements and unlock new badges as you progress through your learning journey."
+        title={t('badges.seoTitle', 'My Badges')}
+        description={t('badges.seoDescription', 'Track your achievements and unlock new badges as you progress through your learning journey.')}
         url="/badges"
       />
       {/* Header */}

@@ -342,8 +342,8 @@ export default function Landing() {
   return (
     <div className="overflow-x-hidden">
       <SEO
-        title="AI-Powered Learning Platform"
-        description="Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English."
+        title={t('landing.seoTitle', 'AI-Powered Learning Platform')}
+        description={t('landing.seoDescription', 'Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English.')}
         url="/"
         jsonLd={{ ...buildOrganizationJsonLd(), ...buildWebSiteJsonLd() }}
       />

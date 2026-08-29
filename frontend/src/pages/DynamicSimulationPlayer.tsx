@@ -482,7 +482,7 @@ export const DynamicSimulationPlayer = () => {
         <button
           onClick={() => setShowCareerMap(true)}
           className="fixed bottom-6 left-6 p-4 bg-purple-600 hover:bg-purple-700 rounded-full shadow-lg transition-all hover:scale-110 z-40"
-          title="View Career Map"
+          title={t('simPlayer.viewCareerMap', 'View Career Map')}
         >
           <Map className="w-6 h-6" />
         </button>

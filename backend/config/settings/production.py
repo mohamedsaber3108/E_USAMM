@@ -4,20 +4,15 @@ These settings override base.py for secure production deployment.
 """
 
 import os
-import secrets
 from .base import *
 
 # SECURITY SETTINGS
 # =================
 
 
-# Generate a strong SECRET_KEY if not provided
-def get_secret_key():
-    """Generate a secure secret key for production."""
-    return os.environ.get("SECRET_KEY") or secrets.token_urlsafe(50)
-
-
-SECRET_KEY = get_secret_key()
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is required in production")
 
 # DEBUG must be False in production
 DEBUG = False
@@ -175,7 +170,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("POSTGRES_DB", "eusam_db"),
         "USER": os.environ.get("POSTGRES_USER", "eusam_user"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "changeme123"),
+        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }

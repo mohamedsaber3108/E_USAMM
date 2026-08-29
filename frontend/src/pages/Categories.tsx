@@ -32,7 +32,7 @@ export default function Categories() {
     <div className="min-h-screen bg-gradient-to-b from-background via-muted/20 to-background">
       <SEO
         title={t('nav.categories')}
-        description="Browse courses by category - Technology, Business, Design, and more"
+        description={t('categories.seoDescription', 'Browse courses by category - Technology, Business, Design, and more')}
         url="/categories"
       />
 

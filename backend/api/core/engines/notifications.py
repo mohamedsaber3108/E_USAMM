@@ -126,9 +126,9 @@ class NotificationEngine(BaseEngine):
         try:
             from api.core.tasks import send_email_in_background
             send_email_in_background.delay(
-                to_email=user.email,
-                subject=subject,
-                body=message,
+                subject,
+                message,
+                [user.email],
             )
         except Exception as e:
             logger.error(f"Email queue failed: {e}")

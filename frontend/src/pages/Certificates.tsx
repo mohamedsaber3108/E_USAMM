@@ -105,7 +105,7 @@ export default function Certificates() {
     <>
       <SEO
         title={t('certificates.pageTitle')}
-        description="View and download your earned certificates. Share your achievements with employers and on social media."
+        description={t('certificates.seoDescription', 'View and download your earned certificates. Share your achievements with employers and on social media.')}
         url="/certificates"
       />
 

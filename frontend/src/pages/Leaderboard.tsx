@@ -491,8 +491,8 @@ export default function Leaderboard() {
   return (
     <div className="container mx-auto px-4 py-8">
       <SEO
-        title="Leaderboard"
-        description="See top learners and compete with the community. Track your ranking and climb the leaderboard."
+        title={t('leaderboard.seoTitle', 'Leaderboard')}
+        description={t('leaderboard.seoDescription', 'See top learners and compete with the community. Track your ranking and climb the leaderboard.')}
         url="/leaderboard"
       />
       {/* Header */}
