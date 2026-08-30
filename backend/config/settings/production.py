@@ -123,7 +123,7 @@ REST_FRAMEWORK.update(
         "DEFAULT_THROTTLE_RATES": {
             "anon": "100/day",
             "user": "1000/day",
-            "forget_password": "5/hour",
+            "forget_password": "20/hour",
         },
     }
 )
