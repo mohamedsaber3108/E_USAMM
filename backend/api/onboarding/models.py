@@ -174,6 +174,28 @@ class CourseRelationship(models.Model):
 
 
 # ============================================================================
+# ONBOARDING PROGRESS TRACKING
+# ============================================================================
+
+
+class OnboardingProgress(TimeStampedModel):
+    """Tracks a user's progress through the onboarding flow."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="onboarding_progress")
+    current_step = models.CharField(max_length=50, default="profile_setup")
+    completed_steps = models.JSONField(default=list, blank=True)
+    is_completed = models.BooleanField(default=False)
+    skipped = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Onboarding Progress"
+        verbose_name_plural = "Onboarding Progress"
+
+    def __str__(self):
+        return f"Onboarding: {self.user.email} ({'done' if self.is_completed else self.current_step})"
+
+
+# ============================================================================
 # TOUR CONFIGURATION MODELS (Phase 3)
 # ============================================================================
 
