@@ -5,7 +5,7 @@ Bundle Views - E-USAM Platform
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 
@@ -16,7 +16,8 @@ from .serializers import (
     BundleCreateSerializer,
     UserBundleSerializer,
     UserBundleCreateSerializer,
-    BundlePromotionSerializer
+    BundlePromotionSerializer,
+    BundlePromotionCreateSerializer,
 )
 
 
@@ -254,3 +255,44 @@ class BundlePromotionViewSet(viewsets.ReadOnlyModelViewSet):
             'promotion': BundlePromotionSerializer(promotion).data,
             'message': 'Promotion applied successfully'
         })
+
+
+class AdminBundleViewSet(viewsets.ModelViewSet):
+    """Full CRUD for bundles (admin only)."""
+
+    permission_classes = [IsAdminUser]
+    queryset = Bundle.objects.all()
+    lookup_field = 'slug'
+
+    def get_serializer_class(self):
+        if self.action in ('create', 'update', 'partial_update'):
+            return BundleCreateSerializer
+        if self.action == 'retrieve':
+            return BundleDetailSerializer
+        return BundleListSerializer
+
+    @action(detail=True, methods=['post'], url_path='toggle-active')
+    def toggle_active(self, request, slug=None):
+        bundle = self.get_object()
+        bundle.is_active = not bundle.is_active
+        bundle.save(update_fields=['is_active'])
+        return Response(BundleListSerializer(bundle).data)
+
+    @action(detail=True, methods=['post'], url_path='toggle-featured')
+    def toggle_featured(self, request, slug=None):
+        bundle = self.get_object()
+        bundle.is_featured = not bundle.is_featured
+        bundle.save(update_fields=['is_featured'])
+        return Response(BundleListSerializer(bundle).data)
+
+
+class AdminBundlePromotionViewSet(viewsets.ModelViewSet):
+    """Full CRUD for bundle promotions (admin only)."""
+
+    permission_classes = [IsAdminUser]
+    queryset = BundlePromotion.objects.all()
+
+    def get_serializer_class(self):
+        if self.action in ('create', 'update', 'partial_update'):
+            return BundlePromotionCreateSerializer
+        return BundlePromotionSerializer

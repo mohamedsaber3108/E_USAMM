@@ -134,9 +134,9 @@ class DashboardStatsView(APIView):
         # Get certificates
         certificates = Certificate.objects.filter(user=user, is_revoked=False)
         total_certificates = certificates.count()
-        recent_certificates = certificates.order_by('-issued_at')[:3].values(
+        recent_certificates = certificates.order_by('-issued_date')[:3].values(
             'id', 'certificate_id', 'course__title', 'course__title_ar',
-            'issued_at', 'pdf_file'
+            'issued_date', 'pdf_file'
         )
 
         # Get badges

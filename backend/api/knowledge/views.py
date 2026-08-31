@@ -12,6 +12,8 @@ from .models import (
     ContentCitation,
     QualityStandard,
     GenerationAudit,
+    Concept,
+    ConceptRelationship,
 )
 from .serializers import (
     SourceTagSerializer,
@@ -23,6 +25,8 @@ from .serializers import (
     ContentCitationSerializer,
     QualityStandardSerializer,
     GenerationAuditSerializer,
+    ConceptSerializer,
+    ConceptRelationshipSerializer,
 )
 
 
@@ -180,3 +184,39 @@ class GenerationAuditViewSet(viewsets.ReadOnlyModelViewSet):
         audit.review_notes = request.data.get("notes", "")
         audit.save()
         return Response(self.get_serializer(audit).data)
+
+
+# ============================================================================
+# CONCEPT GRAPH VIEWS
+# ============================================================================
+
+
+class ConceptViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for concept graph nodes."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = ConceptSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ["domain"]
+    search_fields = ["name_en", "name_ar"]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Concept.objects.none()
+        return Concept.objects.select_related('domain', 'terminology').order_by('name_en')
+
+
+class ConceptRelationshipViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for concept graph edges."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = ConceptRelationshipSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["relationship_type", "source_concept", "target_concept"]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return ConceptRelationship.objects.none()
+        return ConceptRelationship.objects.select_related(
+            'source_concept', 'target_concept'
+        ).order_by('-created_at')

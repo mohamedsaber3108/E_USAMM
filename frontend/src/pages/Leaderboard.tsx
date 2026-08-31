@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { gamificationApi, domainsApi, LeaderboardEntry, Domain } from '@/api';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
@@ -444,7 +445,17 @@ export default function Leaderboard() {
   const [selectedDomain, setSelectedDomain] = useState<number | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<Period>('all_time');
   const [displayCount, setDisplayCount] = useState(50);
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+
+  if (authLoading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+    </div>
+  );
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login?redirect=/leaderboard" replace />;
+  }
 
   // Fetch domains for filter tabs
   const { data: domainsData } = useQuery({

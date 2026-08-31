@@ -7,6 +7,8 @@ from .models import (
     QualityStandard,
     PromptVersion,
     GenerationAudit,
+    Concept,
+    ConceptRelationship,
 )
 
 
@@ -125,6 +127,8 @@ class QualityStandardSerializer(serializers.ModelSerializer):
             "min_sources_per_card", "min_quality_score", "min_cards_per_course",
             "min_learning_outcomes", "require_peer_review",
             "max_ai_temperature", "card_distribution", "notes",
+            "required_minimum_tier", "recency_penalty_rate",
+            "domain_evidence_profile",
         ]
 
 
@@ -144,3 +148,28 @@ class GenerationAuditSerializer(serializers.ModelSerializer):
             "input_tokens", "output_tokens", "generation_time_ms",
             "quality_score", "metadata", "created_at",
         ]
+
+
+class ConceptSerializer(serializers.ModelSerializer):
+    domain_name = serializers.CharField(source="domain.name", read_only=True, default=None)
+
+    class Meta:
+        model = Concept
+        fields = [
+            "id", "domain", "domain_name", "name_en", "name_ar",
+            "description", "terminology", "created_at", "updated_at",
+        ]
+        read_only_fields = ["created_at", "updated_at"]
+
+
+class ConceptRelationshipSerializer(serializers.ModelSerializer):
+    source_name = serializers.CharField(source="source_concept.name_en", read_only=True)
+    target_name = serializers.CharField(source="target_concept.name_en", read_only=True)
+
+    class Meta:
+        model = ConceptRelationship
+        fields = [
+            "id", "source_concept", "source_name", "target_concept", "target_name",
+            "relationship_type", "strength", "created_at",
+        ]
+        read_only_fields = ["created_at"]

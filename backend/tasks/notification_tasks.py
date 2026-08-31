@@ -252,7 +252,7 @@ def scheduled_weekly_digest():
 
     for user in active_users:
         prefs = NotificationPreference.objects.filter(user=user).first()
-        if prefs and not prefs.email_weekly_digest:
+        if prefs and not prefs.digest_enabled:
             continue
         import django_rq
         queue = django_rq.get_queue("default")

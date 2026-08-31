@@ -9,6 +9,8 @@ from .views import (
     ReviewCreateView,
     CertificateViewSet,
     CertificateVerificationView,
+    AdminCertificateViewSet,
+    AdminCertificateTemplateViewSet,
     DomainViewSet,
     DomainsWithCategoriesView,
     CourseRequestProgressView,
@@ -23,6 +25,7 @@ from .views_bundle import (
     MyBundlesView,
     CourseRequestCreateView,
     MyRequestsView,
+    AdminCourseBundleViewSet,
 )
 from .views_ai_generator import (
     AIGenerateCourseView,
@@ -42,6 +45,9 @@ router.register(r"courses", CourseViewSet, basename="course")
 router.register(r"categories", CourseCategoryViewSet, basename="category")
 router.register(r"certificates", CertificateViewSet, basename="certificate")
 router.register(r"domains", DomainViewSet, basename="domain")
+router.register(r"admin/course-bundles", AdminCourseBundleViewSet, basename="admin-course-bundle")
+router.register(r"admin/certificates", AdminCertificateViewSet, basename="admin-certificate")
+router.register(r"admin/certificate-templates", AdminCertificateTemplateViewSet, basename="admin-certificate-template")
 
 urlpatterns = [
     path("", include(router.urls)),
@@ -82,7 +88,9 @@ urlpatterns = [
 # Pricing endpoints
 urlpatterns += [
     path("pricing/courses/", CoursePricingViewSet.as_view({'get': 'list'}), name="course-pricing-list"),
+    path("pricing/courses/<int:pk>/update_pricing/", CoursePricingViewSet.as_view({'patch': 'update_pricing'}), name="course-pricing-update"),
     path("pricing/bundles/", BundlePricingViewSet.as_view({'get': 'list'}), name="bundle-pricing-list"),
+    path("pricing/bundles/<int:pk>/update_pricing/", BundlePricingViewSet.as_view({'patch': 'update_pricing'}), name="bundle-pricing-update"),
     path("pricing/bulk-update/", BulkPricingUpdateView.as_view(), name="bulk-pricing-update"),
 ]
 

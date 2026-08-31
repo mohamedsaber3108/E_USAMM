@@ -40,7 +40,7 @@ class AICoachEngine(BaseEngine):
             return
 
         try:
-            from api.ai_coach.models import CoachingSession
+            from api.ai_coach.models import CoachSession
             from services.ai_service import get_ai_service
 
             ai_service = get_ai_service()
@@ -56,12 +56,13 @@ Keep it under 100 words and actionable.
             )
 
             if response:
-                CoachingSession.objects.create(
+                CoachSession.objects.create(
                     user=user,
-                    session_type='remedial',
-                    trigger_event='assessment_failed',
-                    ai_response=response,
-                    context={'course_id': course.id, 'course_title': course.title}
+                    session_type='assessment',
+                    course=course,
+                    title=f"Assessment Review: {course.title}",
+                    messages=[{'role': 'assistant', 'content': response}],
+                    message_count=1,
                 )
                 EventBus.emit('ai_coach.guidance_offered', user=user, course=course, message=response)
 

@@ -92,35 +92,60 @@ def on_enrollment_change(sender, instance, created, **kwargs):
 
         # Certificate generation now handled by CertificateEngine (listens to course.completed event)
 
+        # Check if this completion finishes any CourseBundle for the user
+        _check_course_bundle_completion(instance.user, instance.course)
+
+
+def _check_course_bundle_completion(user, course):
+    """Check if completing this course finishes any active CourseBundle."""
+    try:
+        from .models import CourseBundle
+        bundles = CourseBundle.objects.filter(
+            user=user, is_active=True, courses=course,
+        )
+        for bundle in bundles:
+            bundle.check_completion()
+    except Exception as e:
+        logger.debug(f"CourseBundle completion check skipped: {e}")
+
 
 @receiver(post_save, sender=CourseRequest)
 def on_course_request_created(sender, instance, created, **kwargs):
     """
     Handle automatic course generation when a new CourseRequest is created.
-    
-    When PlatformSettings.course_generation_mode = 'automatic':
-    - Auto-approve requests with priority='critical' OR demand_count >= threshold
-    - Queue for generation immediately
+
+    Respects per-request generation_mode override:
+      - "manual"    → always skip auto-generation (admin must approve)
+      - "automatic" → always attempt auto-generation
+      - "inherit"   → defer to PlatformSettings.course_generation_mode
+
+    Auto-approve criteria: priority='critical' OR demand_count >= threshold.
     """
     if not created:
         return
-    
+
     from api.core.models import PlatformSettings
     from tasks.course_generation_tasks import generate_course_from_request
-    
+
     settings = PlatformSettings.load()
-    
-    # Only process in automatic mode
-    if settings.course_generation_mode != 'automatic':
-        logger.debug(f"Course generation mode is '{settings.course_generation_mode}', skipping auto-generation")
+
+    # Resolve effective mode: per-request override or platform-wide
+    effective_mode = instance.generation_mode
+    if effective_mode == 'inherit':
+        effective_mode = settings.course_generation_mode
+
+    if effective_mode != 'automatic':
+        logger.debug(
+            f"CourseRequest #{instance.id} effective mode is '{effective_mode}', "
+            f"skipping auto-generation"
+        )
         return
-    
-    # Check if request qualifies for auto-approval
+
     should_auto_approve = (
         instance.priority == 'critical' or
         instance.demand_count >= settings.auto_generate_threshold
     )
-    
+
     if not should_auto_approve:
         logger.debug(
             f"CourseRequest #{instance.id} does not meet auto-approval criteria "
@@ -128,23 +153,21 @@ def on_course_request_created(sender, instance, created, **kwargs):
             f"threshold={settings.auto_generate_threshold})"
         )
         return
-    
-    # Auto-approve the request
+
     logger.info(
         f"Auto-approving CourseRequest #{instance.id}: '{instance.title}' "
         f"(priority={instance.priority}, demand_count={instance.demand_count})"
     )
-    
+
     instance.approve(auto=True)
-    
-    # Queue for generation
+
     queue = django_rq.get_queue("default")
     queue.enqueue(
         generate_course_from_request,
         instance.id,
-        None,  # No admin user for auto-generated
+        None,
     )
-    
+
     logger.info(f"CourseRequest #{instance.id} queued for automatic generation")
 
 

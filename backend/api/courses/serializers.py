@@ -313,6 +313,13 @@ class CourseListSerializer(serializers.ModelSerializer):
                 }
         return None
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        if not request or not getattr(request.user, 'is_staff', False):
+            data.pop('enrollment_count', None)
+        return data
+
     def get_thumbnail_webp(self, obj):
         """Return WebP thumbnail URL (400px)"""
         return get_image_url(getattr(obj, 'thumbnail_webp', None))

@@ -21,7 +21,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'title_ar': 'تم التسجيل في الدورة',
         'template': 'You enrolled in {course_title}',
         'template_ar': 'لقد سجلت في {course_title}',
-        'type': 'enrollment',
+        'type': 'course',
         'send_email': False,
     },
     'course.completed': {
@@ -29,7 +29,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'title_ar': 'تم إكمال الدورة!',
         'template': 'Congratulations! You completed {course_title}',
         'template_ar': 'تهانينا! لقد أكملت {course_title}',
-        'type': 'completion',
+        'type': 'course',
         'send_email': True,
     },
     'assessment.passed': {
@@ -45,7 +45,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'title_ar': 'الشهادة جاهزة!',
         'template': 'Your certificate for {course_title} is ready to download',
         'template_ar': 'شهادتك لدورة {course_title} جاهزة للتحميل',
-        'type': 'certificate',
+        'type': 'achievement',
         'send_email': True,
     },
     'badge.earned': {
@@ -71,6 +71,14 @@ DEFAULT_NOTIFICATION_RULES = {
         'template_ar': 'سلسلة {streak_days} يوم! استمر!',
         'type': 'streak',
         'send_email': False,
+    },
+    'bundle.completed': {
+        'title': 'Bundle Completed!',
+        'title_ar': 'تم إكمال الحزمة!',
+        'template': 'Congratulations! You completed the {bundle_title} bundle',
+        'template_ar': 'تهانينا! لقد أكملت حزمة {bundle_title}',
+        'type': 'achievement',
+        'send_email': True,
     },
 }
 

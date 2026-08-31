@@ -1,0 +1,257 @@
+"""
+Admin Operations Views — Audit Log, System Health, Leaderboard Analytics.
+
+Lightweight endpoints for the React admin panel, reusing existing models
+and query patterns rather than building parallel infrastructure.
+"""
+
+import logging
+from datetime import timedelta
+
+from django.core.cache import cache
+from django.db import connection
+from django.db.models import Sum, Count, Q, F
+from django.utils import timezone
+from rest_framework import serializers, status
+from rest_framework.generics import ListAPIView
+from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from api.core.models import AdminAuditLog
+
+logger = logging.getLogger(__name__)
+
+
+# ============================================================================
+# 1. AUDIT LOG API
+# ============================================================================
+
+class AdminAuditLogSerializer(serializers.ModelSerializer):
+    user_email = serializers.EmailField(source='user.email', read_only=True, default='')
+    user_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AdminAuditLog
+        fields = [
+            'id', 'user', 'user_email', 'user_name',
+            'action', 'model_name', 'object_id', 'object_repr',
+            'changes', 'ip_address', 'created_at',
+        ]
+
+    def get_user_name(self, obj):
+        if obj.user:
+            return obj.user.get_full_name() or obj.user.username
+        return ''
+
+
+class AdminAuditLogListView(ListAPIView):
+    """
+    Paginated, filterable audit log list for the React admin.
+
+    Query params:
+        action: filter by action type (create, update, delete, bulk_action)
+        model: filter by model_name
+        user_id: filter by user
+        search: search object_repr
+        page: page number (default 1)
+    """
+    permission_classes = [IsAdminUser]
+    serializer_class = AdminAuditLogSerializer
+
+    def get_queryset(self):
+        qs = AdminAuditLog.objects.select_related('user').order_by('-created_at')
+
+        action = self.request.query_params.get('action')
+        if action:
+            qs = qs.filter(action=action)
+
+        model = self.request.query_params.get('model')
+        if model:
+            qs = qs.filter(model_name__icontains=model)
+
+        user_id = self.request.query_params.get('user_id')
+        if user_id:
+            qs = qs.filter(user_id=user_id)
+
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(object_repr__icontains=search)
+
+        return qs
+
+    def list(self, request, *args, **kwargs):
+        qs = self.get_queryset()
+        page_size = min(int(request.query_params.get('page_size', 25)), 100)
+        page = max(int(request.query_params.get('page', 1)), 1)
+        offset = (page - 1) * page_size
+        total = qs.count()
+
+        entries = qs[offset:offset + page_size]
+        serializer = self.get_serializer(entries, many=True)
+
+        return Response({
+            'results': serializer.data,
+            'total': total,
+            'page': page,
+            'page_size': page_size,
+            'total_pages': (total + page_size - 1) // page_size,
+        })
+
+
+# ============================================================================
+# 2. SYSTEM HEALTH
+# ============================================================================
+
+class AdminSystemHealthView(APIView):
+    """
+    Admin system health: DB, Redis, django_rq queue depth + failed jobs.
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        health = {
+            'timestamp': timezone.now().isoformat(),
+            'database': self._check_db(),
+            'cache': self._check_cache(),
+            'queue': self._check_rq(),
+        }
+        overall = 'healthy'
+        if health['database']['status'] != 'connected':
+            overall = 'unhealthy'
+        elif health['cache']['status'] != 'connected':
+            overall = 'degraded'
+        elif health['queue'].get('status') == 'error':
+            overall = 'degraded'
+
+        health['status'] = overall
+        return Response(health)
+
+    def _check_db(self):
+        try:
+            connection.ensure_connection()
+            return {'status': 'connected'}
+        except Exception as e:
+            return {'status': 'error', 'detail': str(e)}
+
+    def _check_cache(self):
+        try:
+            cache.set('admin_health_check', 'ok', 10)
+            if cache.get('admin_health_check') == 'ok':
+                return {'status': 'connected'}
+            return {'status': 'error', 'detail': 'read/write mismatch'}
+        except Exception as e:
+            return {'status': 'error', 'detail': str(e)}
+
+    def _check_rq(self):
+        try:
+            import django_rq
+            queue = django_rq.get_queue('default')
+            failed_registry = queue.failed_job_registry
+
+            return {
+                'status': 'ok',
+                'queued_jobs': len(queue),
+                'failed_jobs': len(failed_registry),
+                'workers': len(django_rq.get_workers(queue)),
+            }
+        except Exception as e:
+            return {'status': 'error', 'detail': str(e)}
+
+
+# ============================================================================
+# 3. LEADERBOARD ADMIN ANALYTICS
+# ============================================================================
+
+class AdminLeaderboardAnalyticsView(APIView):
+    """
+    Leaderboard-specific admin analytics: XP distribution, top movers,
+    engagement metrics.  Reuses the same XPTransaction model that powers
+    the public leaderboard.
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from api.gamification.models import XPTransaction, UserBadge
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+
+        period = request.query_params.get('period', 'monthly')
+        now = timezone.now()
+        if period == 'weekly':
+            since = now - timedelta(days=7)
+        elif period == 'daily':
+            since = now - timedelta(days=1)
+        else:
+            since = now - timedelta(days=30)
+
+        # XP distribution — bucket users by total XP
+        xp_by_user = (
+            XPTransaction.objects
+            .filter(created_at__gte=since)
+            .values('user')
+            .annotate(total_xp=Sum('amount'))
+            .order_by('-total_xp')
+        )
+
+        xp_values = [e['total_xp'] for e in xp_by_user if e['total_xp']]
+        total_active = len(xp_values)
+
+        distribution = {'0': 0, '1-100': 0, '101-500': 0, '501-1000': 0, '1001+': 0}
+        for xp in xp_values:
+            if xp == 0:
+                distribution['0'] += 1
+            elif xp <= 100:
+                distribution['1-100'] += 1
+            elif xp <= 500:
+                distribution['101-500'] += 1
+            elif xp <= 1000:
+                distribution['501-1000'] += 1
+            else:
+                distribution['1001+'] += 1
+
+        # Top movers — users with most XP gain in period
+        top_movers_qs = xp_by_user[:10]
+        user_ids = [e['user'] for e in top_movers_qs]
+        users_map = {u.id: u for u in User.objects.filter(id__in=user_ids)}
+
+        top_movers = []
+        for entry in top_movers_qs:
+            u = users_map.get(entry['user'])
+            if u:
+                top_movers.append({
+                    'user_id': u.id,
+                    'username': u.username,
+                    'name': u.get_full_name() or u.username,
+                    'xp_gained': entry['total_xp'],
+                    'level': max(1, entry['total_xp'] // 100),
+                })
+
+        # Engagement summary
+        total_xp_awarded = sum(xp_values) if xp_values else 0
+        total_transactions = XPTransaction.objects.filter(created_at__gte=since).count()
+        total_badges = UserBadge.objects.filter(earned_at__gte=since).count()
+
+        # XP source breakdown
+        source_breakdown = list(
+            XPTransaction.objects
+            .filter(created_at__gte=since)
+            .values('source')
+            .annotate(total=Sum('amount'), count=Count('id'))
+            .order_by('-total')[:10]
+        )
+
+        return Response({
+            'period': period,
+            'since': since.isoformat(),
+            'summary': {
+                'total_active_users': total_active,
+                'total_xp_awarded': total_xp_awarded,
+                'total_transactions': total_transactions,
+                'total_badges_earned': total_badges,
+                'avg_xp_per_user': round(total_xp_awarded / max(total_active, 1), 1),
+            },
+            'xp_distribution': distribution,
+            'top_movers': top_movers,
+            'xp_by_source': source_breakdown,
+        })

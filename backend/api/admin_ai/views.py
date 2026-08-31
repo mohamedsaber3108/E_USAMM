@@ -1,15 +1,11 @@
 """
 Admin AI Chat - Central Command Interface for Course & Bundle Generation
 
-This AI chat replaces all manual server commands and provides a natural language
-interface for administrators to generate and manage courses and bundles.
-
 Features:
-- Natural language course generation
-- Automatic bundle creation with courses
-- Course expansion (ensure 30+ cards)
-- Platform-aware AI responses
-- Real-time generation progress
+- Natural language course/bundle generation with confirmation step
+- Curriculum Planner preview before any DB write
+- Course quality analysis and weak-course detection
+- Audit logging of all AI-initiated admin actions
 """
 
 from rest_framework.views import APIView
@@ -24,152 +20,306 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.authentication import SessionAuthentication
 import logging
 import json
-import re
 
 logger = logging.getLogger(__name__)
+
+
+def _audit_log(user, action: str, model_name: str, object_id: str = "",
+               object_repr: str = "", changes: dict | None = None, request=None):
+    """Write a row to AdminAuditLog for AI-initiated actions."""
+    try:
+        from api.core.models import AdminAuditLog
+        ip = None
+        if request:
+            ip = request.META.get('HTTP_X_FORWARDED_FOR', request.META.get('REMOTE_ADDR'))
+            if ip and ',' in ip:
+                ip = ip.split(',')[0].strip()
+        AdminAuditLog.objects.create(
+            user=user,
+            action=action,
+            model_name=model_name,
+            object_id=str(object_id),
+            object_repr=object_repr[:200],
+            changes=changes or {},
+            ip_address=ip,
+        )
+    except Exception as e:
+        logger.error(f"Audit log write failed: {e}")
 
 
 class CsrfExemptSessionAuthentication(SessionAuthentication):
     """Session authentication without CSRF check for API."""
     def enforce_csrf(self, request):
-        return  # Skip CSRF check
+        return
 
 
 class AdminAIChatView(APIView):
     """
-    Admin AI Chat endpoint for natural language course/bundle management.
+    Admin AI Chat endpoint.
 
     POST /api/v1/admin/chat/
-    {
-        "message": "Create a course about React development",
-        "conversation_history": [...]  // Optional
-    }
+    {"message": "Create a course about React development"}
+
+    Destructive actions (create_course, create_bundle) go through a
+    two-step confirm flow: step 1 returns a plan preview; step 2 (the
+    admin replies "confirm") executes the plan and writes to the DB.
     """
     authentication_classes = [CsrfExemptSessionAuthentication]
-    permission_classes = []  # Handle auth manually
+    permission_classes = [IsAdminUser]
 
     def post(self, request):
-        """Process admin AI chat message."""
-        # Check Django session auth
-        if not request.user.is_authenticated or not request.user.is_staff:
-            return Response(
-                {"error": "Admin authentication required", "detail": "Please login to Django admin first"},
-                status=status.HTTP_403_FORBIDDEN
-            )
-
         user_message = request.data.get('message', '').strip()
         conversation_history = request.data.get('conversation_history', [])
 
         if not user_message:
-            return Response(
-                {"error": "Message is required"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"error": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        logger.info(f"Admin AI Chat request from {request.user.email}: {user_message}")
+        logger.info(f"Admin AI Chat from {request.user.email}: {user_message}")
 
         try:
-            # Analyze intent and execute action
-            result = self._process_admin_command(user_message, request.user, conversation_history)
-
+            result = self._process_admin_command(user_message, request.user, conversation_history, request)
             return Response(result, status=status.HTTP_200_OK)
-
         except Exception as e:
             logger.error(f"Admin AI Chat error: {e}", exc_info=True)
             return Response(
-                {
-                    "response": f"I encountered an error: {str(e)}",
-                    "success": False,
-                    "error": str(e)
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {"response": f"I encountered an error: {str(e)}", "success": False, "error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-    def _process_admin_command(self, message: str, user, conversation_history: list) -> dict:
-        """
-        Process admin command using AI to understand intent and execute actions.
-
-        Supports:
-        - "Create a course about X" → Generate single course
-        - "Create a bundle about X" → Generate bundle with courses
-        - "Expand course ID X" → Ensure course has 30+ cards
-        - "Generate X courses about Y" → Bulk generation
-        """
+    def _process_admin_command(self, message: str, user, conversation_history: list, request=None) -> dict:
         from services.admin_ai_service import get_admin_ai_service
 
         ai_service = get_admin_ai_service()
-
-        # Analyze intent
         intent_result = ai_service.analyze_admin_intent(message, conversation_history)
 
         action = intent_result.get('action')
         params = intent_result.get('parameters', {})
-
         logger.info(f"Detected intent: {action} with params: {params}")
 
-        # Execute action based on intent
-        if action == 'create_course':
-            return self._handle_create_course(params, user)
+        handlers = {
+            'create_course': self._handle_plan_course,
+            'create_bundle': self._handle_plan_bundle,
+            'confirm_plan': self._handle_confirm_plan,
+            'confirm_latest': self._handle_confirm_latest,
+            'expand_course': self._handle_expand_course,
+            'bulk_generate': self._handle_bulk_generate,
+            'list_courses': self._handle_list_courses,
+            'show_analytics': self._handle_show_analytics,
+            'analyze_weak_courses': self._handle_analyze_weak_courses,
+            'improve_course': self._handle_improve_course,
+            'edit_course': self._handle_edit_course,
+            'create_roadmap': self._handle_create_roadmap,
+            'switch_mode': self._handle_switch_mode,
+            'help': self._handle_help,
+        }
 
-        elif action == 'create_bundle':
-            return self._handle_create_bundle(params, user)
+        handler = handlers.get(action)
+        if handler:
+            if action in ('confirm_plan', 'confirm_latest'):
+                return handler(params, user, request)
+            elif action in ('analyze_weak_courses',):
+                return handler(params, request)
+            return handler(params, user, request)
 
-        elif action == 'expand_course':
-            return self._handle_expand_course(params, user)
+        return {
+            "response": intent_result.get('response', "I'm not sure how to help with that. Try 'help' for options."),
+            "success": False,
+            "action": "none",
+        }
 
-        elif action == 'bulk_generate':
-            return self._handle_bulk_generate(params, user)
+    # ------------------------------------------------------------------
+    # PLAN + CONFIRM flow for course creation
+    # ------------------------------------------------------------------
 
-        elif action == 'list_courses':
-            return self._handle_list_courses(params)
-
-        elif action == 'show_analytics':
-            return self._handle_show_analytics(params)
-
-        elif action == 'edit_course':
-            return self._handle_edit_course(params, user)
-
-        elif action == 'create_roadmap':
-            return self._handle_create_roadmap(params, user)
-
-        elif action == 'switch_mode':
-            return self._handle_switch_mode(params, user)
-
-        elif action == 'help':
-            return self._handle_help()
-
-        else:
-            # Conversational response
-            return {
-                "response": intent_result.get('response', "I'm not sure how to help with that. Try asking me to create a course or bundle!"),
-                "success": False,
-                "action": "none"
-            }
-
-    def _handle_create_course(self, params: dict, user) -> dict:
-        """Generate a single course."""
-        from services.enhanced_course_generator import get_enhanced_generator
-        from services.admin_settings_service import get_admin_settings_service
+    def _handle_plan_course(self, params: dict, user, request=None) -> dict:
+        from services.curriculum_planner import plan_curriculum, plan_to_dict
+        from services.admin_ai_service import get_admin_ai_service
 
         title = params.get('title')
-        description = params.get('description', '')
+        if not title:
+            return {"response": "I need a course title. What course should I create?", "success": False}
+
+        description = params.get('description', title)
         difficulty = params.get('difficulty', 'beginner')
         card_count = params.get('card_count', 30)
 
-        if not title:
+        try:
+            plan = plan_curriculum(
+                topic=title,
+                description=description,
+                audience="professionals",
+                difficulty=difficulty,
+            )
+            plan_dict = plan_to_dict(plan)
+
+            ai_service = get_admin_ai_service()
+            plan_id = ai_service.store_plan(
+                user_id=user.id,
+                action="create_course",
+                params=params,
+                plan_data=plan_dict,
+            )
+
+            modules_preview = ""
+            for i, m in enumerate(plan_dict['modules'], 1):
+                card_types = ', '.join(f"{k}: {v}" for k, v in m['card_types'].items() if v)
+                modules_preview += f"  {i}. **{m['title_en']}** ({m['card_count']} cards: {card_types})\n"
+
+            response = f"""📋 **Course Plan Preview**
+
+**Title:** {title}
+**Difficulty:** {difficulty}
+**Total Cards:** {plan_dict['computed_card_count']}
+**Rationale:** {plan_dict['rationale']}
+
+**Modules:**
+{modules_preview}
+**Learning Objectives:**
+{chr(10).join(f'- {obj}' for obj in plan_dict['learning_objectives'][:5])}
+
+⚠️ **Nothing has been saved yet.** Reply **"confirm"** to generate and save this course, or describe changes you'd like.
+
+`Plan ID: {plan_id}`"""
+
+            _audit_log(user, "ai_plan_course", "Course", changes={"title": title, "plan_id": plan_id}, request=request)
+
             return {
-                "response": "I need a course title. Please tell me what course to create!",
-                "success": False
+                "response": response,
+                "success": True,
+                "action": "plan_preview",
+                "plan_id": plan_id,
+                "plan": plan_dict,
             }
 
-        # Ensure minimum 30 cards
-        card_count = max(card_count, 30)
+        except Exception as e:
+            logger.error(f"Curriculum planning error: {e}", exc_info=True)
+            return {"response": f"Error planning course: {str(e)}", "success": False, "error": str(e)}
+
+    # ------------------------------------------------------------------
+    # PLAN + CONFIRM flow for bundle creation
+    # ------------------------------------------------------------------
+
+    def _handle_plan_bundle(self, params: dict, user, request=None) -> dict:
+        from services.admin_ai_service import get_admin_ai_service
+
+        title = params.get('title')
+        if not title:
+            return {"response": "I need a bundle title. What bundle should I create?", "success": False}
+
+        description = params.get('description', title)
+        course_count = params.get('course_count', 3)
+        difficulty = params.get('difficulty', 'intermediate')
+
+        try:
+            ai_service = get_admin_ai_service()
+            course_suggestions = ai_service.suggest_bundle_courses(
+                bundle_title=title,
+                bundle_description=description,
+                course_count=course_count,
+                difficulty=difficulty,
+            )
+
+            plan_data = {
+                "bundle_title": title,
+                "description": description,
+                "difficulty": difficulty,
+                "courses": course_suggestions,
+            }
+
+            plan_id = ai_service.store_plan(
+                user_id=user.id,
+                action="create_bundle",
+                params=params,
+                plan_data=plan_data,
+            )
+
+            courses_preview = ""
+            for i, c in enumerate(course_suggestions, 1):
+                courses_preview += f"  {i}. **{c['title']}** — {c.get('description', '')}\n"
+
+            response = f"""📋 **Bundle Plan Preview**
+
+**Bundle:** {title}
+**Difficulty:** {difficulty}
+**Courses ({len(course_suggestions)}):**
+{courses_preview}
+⚠️ **Nothing has been saved yet.** Reply **"confirm"** to generate all courses and the bundle, or describe changes.
+
+`Plan ID: {plan_id}`"""
+
+            _audit_log(user, "ai_plan_bundle", "CourseBundle", changes={"title": title, "plan_id": plan_id}, request=request)
+
+            return {
+                "response": response,
+                "success": True,
+                "action": "plan_preview",
+                "plan_id": plan_id,
+                "plan": plan_data,
+            }
+
+        except Exception as e:
+            logger.error(f"Bundle planning error: {e}", exc_info=True)
+            return {"response": f"Error planning bundle: {str(e)}", "success": False, "error": str(e)}
+
+    # ------------------------------------------------------------------
+    # Confirm & execute a stored plan
+    # ------------------------------------------------------------------
+
+    def _handle_confirm_plan(self, params: dict, user, request=None) -> dict:
+        from services.admin_ai_service import get_admin_ai_service
+
+        plan_id = params.get('plan_id')
+        ai_service = get_admin_ai_service()
+        plan = ai_service.get_plan(plan_id)
+
+        if not plan:
+            return {"response": f"Plan `{plan_id}` not found or expired. Please create a new plan.", "success": False}
+        if plan['user_id'] != user.id:
+            return {"response": "You can only confirm your own plans.", "success": False}
+
+        return self._execute_plan(plan, user, request)
+
+    def _handle_confirm_latest(self, params: dict, user, request=None) -> dict:
+        from services.admin_ai_service import get_admin_ai_service
+
+        ai_service = get_admin_ai_service()
+        plan = ai_service.get_latest_plan(user.id)
+
+        if not plan:
+            return {"response": "No pending plan to confirm. Please create a course or bundle first.", "success": False}
+
+        return self._execute_plan(plan, user, request)
+
+    def _execute_plan(self, plan: dict, user, request=None) -> dict:
+        from services.admin_ai_service import get_admin_ai_service
+
+        action = plan['action']
+        plan_id = plan['plan_id']
+
+        if action == 'create_course':
+            result = self._execute_course_plan(plan, user, request)
+        elif action == 'create_bundle':
+            result = self._execute_bundle_plan(plan, user, request)
+        else:
+            return {"response": f"Unknown plan action: {action}", "success": False}
+
+        get_admin_ai_service().clear_plan(plan_id)
+        return result
+
+    def _execute_course_plan(self, plan: dict, user, request=None) -> dict:
+        from services.enhanced_course_generator import get_enhanced_generator
+        from services.admin_settings_service import get_admin_settings_service
+
+        params = plan['params']
+        title = params.get('title', '')
+        description = params.get('description', title)
+        difficulty = params.get('difficulty', 'beginner')
+        card_count = max(params.get('card_count', 30), 30)
 
         try:
             generator = get_enhanced_generator()
             settings_service = get_admin_settings_service()
 
-            # Generate course
             generated_data = generator.generate_course(
                 title=title,
                 description=description,
@@ -178,198 +328,266 @@ class AdminAIChatView(APIView):
                 target_card_count=card_count,
             )
 
-            # Create in database
             course = generator.create_course_in_database(generated_data)
 
-            # Check publish mode
             publish_mode = settings_service.get_publish_mode()
             if publish_mode == "auto" and course.status == "draft":
                 course.status = "published"
                 course.save()
-                publish_note = "✅ **Auto-published** (Auto mode enabled)"
+                publish_note = "Auto-published (Auto mode)"
             else:
-                publish_note = "📝 **Draft mode** - Review before publishing"
+                publish_note = "Draft — review before publishing"
 
-            if course:
-                response = f"""✅ **Course Created Successfully!**
+            _audit_log(
+                user, "ai_create_course", "Course",
+                object_id=str(course.id),
+                object_repr=course.title,
+                changes={"plan_id": plan['plan_id'], "cards": course.total_cards, "status": course.status},
+                request=request,
+            )
+
+            response = f"""✅ **Course Created Successfully!**
 
 **Title:** {course.title}
 **Title (Arabic):** {course.title_ar}
-**Cards:** {course.total_cards} cards ({card_count}+ required ✅)
+**Cards:** {course.total_cards} cards
 **Points:** {course.total_points}
 **Category:** {course.category.name if course.category else 'N/A'}
 **Difficulty:** {course.difficulty}
-**Status:** {course.status}
-{publish_note}
+**Status:** {course.status} — {publish_note}
 
-**Admin URL:** https://edu.usamif.com/admin/courses/course/{course.id}/change/
-**Public URL:** https://edu.usamif.com/courses/{course.slug}/
+**Admin URL:** /admin/courses/course/{course.id}/change/
+**Public URL:** /courses/{course.slug}/"""
 
-The course has been generated with complete bilingual content (English + Arabic) following platform standards.
-
-Would you like me to:
-- {"Create more courses?" if publish_mode == "auto" else "Publish this course?"}
-- Create a bundle?
-- Switch to {"Manual" if publish_mode == "auto" else "Auto"} mode?"""
-
-                return {
-                    "response": response,
-                    "success": True,
-                    "action": "course_created",
-                    "course": {
-                        "id": course.id,
-                        "title": course.title,
-                        "title_ar": course.title_ar,
-                        "slug": course.slug,
-                        "total_cards": course.total_cards,
-                        "total_points": course.total_points,
-                        "difficulty": course.difficulty,
-                        "status": course.status,
-                        "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
-                        "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
-                    }
-                }
-            else:
-                return {
-                    "response": "❌ Failed to create course in database. Please try again.",
-                    "success": False
-                }
+            return {
+                "response": response,
+                "success": True,
+                "action": "course_created",
+                "course": {
+                    "id": course.id,
+                    "title": course.title,
+                    "title_ar": course.title_ar,
+                    "slug": course.slug,
+                    "total_cards": course.total_cards,
+                    "total_points": course.total_points,
+                    "difficulty": course.difficulty,
+                    "status": course.status,
+                },
+            }
 
         except Exception as e:
             logger.error(f"Course creation error: {e}", exc_info=True)
-            return {
-                "response": f"❌ Error creating course: {str(e)}",
-                "success": False,
-                "error": str(e)
-            }
+            return {"response": f"Error creating course: {str(e)}", "success": False, "error": str(e)}
 
-    def _handle_create_bundle(self, params: dict, user) -> dict:
-        """Generate a bundle with multiple courses."""
+    def _execute_bundle_plan(self, plan: dict, user, request=None) -> dict:
         from services.enhanced_course_generator import get_enhanced_generator
         from api.courses.models import CourseBundle
 
-        title = params.get('title')
-        description = params.get('description', '')
-        course_count = params.get('course_count', 3)
-        difficulty = params.get('difficulty', 'intermediate')
-
-        if not title:
-            return {
-                "response": "I need a bundle title. Please tell me what bundle to create!",
-                "success": False
-            }
+        params = plan['params']
+        plan_data = plan['plan_data']
+        title = plan_data.get('bundle_title', params.get('title', ''))
+        description = plan_data.get('description', '')
+        difficulty = plan_data.get('difficulty', 'intermediate')
+        course_suggestions = plan_data.get('courses', [])
 
         try:
-            # Determine courses for bundle using AI
-            from services.admin_ai_service import get_admin_ai_service
-            ai_service = get_admin_ai_service()
-
-            course_suggestions = ai_service.suggest_bundle_courses(
-                bundle_title=title,
-                bundle_description=description,
-                course_count=course_count,
-                difficulty=difficulty
-            )
-
-            # Generate each course
             generator = get_enhanced_generator()
             created_courses = []
-
-            response_text = f"🎯 **Creating Bundle: {title}**\n\nGenerating {len(course_suggestions)} courses...\n\n"
+            response_text = f"🎯 **Creating Bundle: {title}**\n\n"
 
             for idx, course_info in enumerate(course_suggestions, 1):
                 try:
-                    response_text += f"**{idx}. Generating: {course_info['title']}...**\n"
-
                     generated_data = generator.generate_course(
                         title=course_info['title'],
-                        description=course_info['description'],
+                        description=course_info.get('description', ''),
                         instructor_email=user.email,
                         difficulty=difficulty,
                         target_card_count=30,
                     )
-
                     course = generator.create_course_in_database(generated_data)
-
                     if course:
                         created_courses.append(course)
-                        response_text += f"   ✅ Created: {course.total_cards} cards, {course.total_points} points\n\n"
+                        response_text += f"  {idx}. ✅ {course.title} ({course.total_cards} cards)\n"
                     else:
-                        response_text += f"   ❌ Failed to create course\n\n"
-
+                        response_text += f"  {idx}. ❌ Failed: {course_info['title']}\n"
                 except Exception as e:
-                    logger.error(f"Error creating course {course_info['title']}: {e}")
-                    response_text += f"   ❌ Error: {str(e)}\n\n"
+                    logger.error(f"Error creating bundle course {course_info.get('title')}: {e}")
+                    response_text += f"  {idx}. ❌ Error: {str(e)}\n"
 
-            # Create bundle
-            if created_courses:
-                bundle = CourseBundle.objects.create(
-                    title=title,
-                    title_ar=params.get('title_ar', title),
-                    description=description,
-                    description_ar=params.get('description_ar', description),
-                    user=None,  # Official bundle
-                    is_official=True,
-                    domain=params.get('domain', ''),
-                    skill_level=difficulty,
-                    estimated_hours=sum(c.duration_hours for c in created_courses),
-                    is_active=True,
-                )
+            if not created_courses:
+                return {"response": "❌ No courses created. Bundle creation failed.", "success": False}
 
-                bundle.courses.set(created_courses)
+            bundle = CourseBundle.objects.create(
+                title=title,
+                title_ar=params.get('title_ar', title),
+                description=description,
+                description_ar=params.get('description_ar', description),
+                user=None,
+                is_official=True,
+                domain=params.get('domain', ''),
+                skill_level=difficulty,
+                estimated_hours=sum(c.duration_hours for c in created_courses),
+                is_active=True,
+            )
+            bundle.courses.set(created_courses)
 
-                response_text += f"""✅ **Bundle Created Successfully!**
+            _audit_log(
+                user, "ai_create_bundle", "CourseBundle",
+                object_id=str(bundle.id),
+                object_repr=bundle.title,
+                changes={"plan_id": plan['plan_id'], "courses": len(created_courses)},
+                request=request,
+            )
 
-**Bundle:** {bundle.title}
+            response_text += f"""
+✅ **Bundle Created!**
+**Title:** {bundle.title}
 **Courses:** {len(created_courses)}
-**Total Cards:** {sum(c.total_cards for c in created_courses)}
-**Total Points:** {sum(c.total_points for c in created_courses)}
-**Estimated Hours:** {bundle.estimated_hours}
+**Total Cards:** {sum(c.total_cards for c in created_courses)}"""
 
-**Courses in Bundle:**
-"""
-                for course in created_courses:
-                    response_text += f"- {course.title} ({course.total_cards} cards)\n"
-
-                response_text += f"\n**Admin URL:** https://edu.usamif.com/admin/courses/coursebundle/{bundle.id}/change/"
-
-                return {
-                    "response": response_text,
-                    "success": True,
-                    "action": "bundle_created",
-                    "bundle": {
-                        "id": bundle.id,
-                        "title": bundle.title,
-                        "courses": [{"id": c.id, "title": c.title, "cards": c.total_cards} for c in created_courses]
-                    }
-                }
-            else:
-                return {
-                    "response": "❌ No courses were created successfully. Bundle creation failed.",
-                    "success": False
-                }
+            return {
+                "response": response_text,
+                "success": True,
+                "action": "bundle_created",
+                "bundle": {
+                    "id": bundle.id,
+                    "title": bundle.title,
+                    "courses": [{"id": c.id, "title": c.title, "cards": c.total_cards} for c in created_courses],
+                },
+            }
 
         except Exception as e:
             logger.error(f"Bundle creation error: {e}", exc_info=True)
+            return {"response": f"Error creating bundle: {str(e)}", "success": False, "error": str(e)}
+
+    # ------------------------------------------------------------------
+    # Analyze weak courses (uses existing analytics_service)
+    # ------------------------------------------------------------------
+
+    def _handle_analyze_weak_courses(self, params: dict, request=None) -> dict:
+        from services.analytics_service import get_analytics_service
+        from api.courses.models import CourseEnrollment
+        from django.db.models import Count, Q
+
+        try:
+            analytics = get_analytics_service()
+            course_stats = analytics.get_course_statistics()
+            engagement = analytics.get_engagement_metrics()
+
+            enrollments = (
+                CourseEnrollment.objects
+                .values('course_id', 'course__title')
+                .annotate(
+                    total=Count('id'),
+                    completed=Count('id', filter=Q(status='completed')),
+                )
+                .filter(total__gte=3)
+                .order_by('total')
+            )
+
+            weak = []
+            for e in enrollments[:20]:
+                rate = (e['completed'] / e['total'] * 100) if e['total'] else 0
+                if rate < 40:
+                    weak.append({
+                        'id': e['course_id'],
+                        'title': e['course__title'],
+                        'enrolled': e['total'],
+                        'completed': e['completed'],
+                        'completion_rate': round(rate, 1),
+                    })
+
+            weak.sort(key=lambda x: x['completion_rate'])
+
+            if not weak:
+                response = "✅ **No critically weak courses found.** All courses with 3+ enrollments have >40% completion rate."
+            else:
+                response = f"📊 **Weak Courses Analysis** ({len(weak)} courses with <40% completion)\n\n"
+                for i, c in enumerate(weak[:10], 1):
+                    response += f"  {i}. **{c['title']}** (ID {c['id']}) — {c['completion_rate']}% completion ({c['completed']}/{c['enrolled']})\n"
+                response += f"\n**Platform Engagement Score:** {engagement.get('engagement_score', 'N/A')}/100"
+                response += "\n\nUse **\"improve course {ID}\"** to get actionable quality recommendations for a specific course."
+
+            return {"response": response, "success": True, "action": "analyze_weak_courses", "weak_courses": weak[:10]}
+
+        except Exception as e:
+            logger.error(f"Weak courses analysis error: {e}", exc_info=True)
+            return {"response": f"Error analyzing courses: {str(e)}", "success": False}
+
+    # ------------------------------------------------------------------
+    # Improve course (uses existing quality_assurance_service)
+    # ------------------------------------------------------------------
+
+    def _handle_improve_course(self, params: dict, user, request=None) -> dict:
+        from api.courses.models import Course
+        from services.quality_assurance_service import get_quality_assurance_service
+
+        course_id = params.get('course_id')
+        if not course_id:
+            return {"response": "I need a course ID. Example: 'improve course 73'", "success": False}
+
+        try:
+            course = Course.objects.get(id=course_id)
+        except Course.DoesNotExist:
+            return {"response": f"Course {course_id} not found.", "success": False}
+
+        try:
+            qa = get_quality_assurance_service()
+            score = qa.calculate_quality_score(course)
+
+            recommendations = score.recommendations if hasattr(score, 'recommendations') else []
+            details = score.details if hasattr(score, 'details') else {}
+
+            response = f"""🔍 **Quality Report: {course.title}** (ID {course.id})
+
+**Overall Score:** {score.total}/100 {"✅ PASSED" if score.passed else "❌ BELOW THRESHOLD"}
+
+**Breakdown:**
+- Completeness: {score.completeness}/40
+- Balance: {score.balance}/30
+- Translation: {score.translations}/30
+
+"""
+            if recommendations:
+                response += "**Recommendations:**\n"
+                for r in recommendations[:8]:
+                    response += f"- {r}\n"
+            else:
+                response += "No specific recommendations — course meets quality standards."
+
+            _audit_log(user, "ai_quality_check", "Course", object_id=str(course.id),
+                       object_repr=course.title, changes={"score": score.total}, request=request)
+
             return {
-                "response": f"❌ Error creating bundle: {str(e)}",
-                "success": False,
-                "error": str(e)
+                "response": response,
+                "success": True,
+                "action": "improve_course",
+                "quality_score": {
+                    "total": score.total,
+                    "completeness": score.completeness,
+                    "balance": score.balance,
+                    "translations": score.translations,
+                    "passed": score.passed,
+                    "recommendations": recommendations,
+                },
             }
 
-    def _handle_expand_course(self, params: dict, user) -> dict:
-        """Expand an existing course to ensure it has 30+ cards."""
+        except Exception as e:
+            logger.error(f"Quality analysis error: {e}", exc_info=True)
+            return {"response": f"Error analyzing course quality: {str(e)}", "success": False}
+
+    # ------------------------------------------------------------------
+    # Existing handlers (expand, list, analytics, edit, roadmap, mode, help)
+    # ------------------------------------------------------------------
+
+    def _handle_expand_course(self, params: dict, user, request=None) -> dict:
         from api.courses.models import Course, Card
         from django.db.models import Max
         from services.enhanced_course_generator import get_enhanced_generator
 
         course_id = params.get('course_id')
-
         if not course_id:
-            return {
-                "response": "I need a course ID. Which course should I expand?",
-                "success": False
-            }
+            return {"response": "I need a course ID. Which course should I expand?", "success": False}
 
         try:
             course = Course.objects.get(id=course_id)
@@ -377,23 +595,13 @@ Would you like me to:
 
             if current_cards >= 30:
                 return {
-                    "response": f"✅ Course **{course.title}** already has {current_cards} cards (30+ required). No expansion needed!",
-                    "success": True,
-                    "action": "no_action_needed"
+                    "response": f"✅ **{course.title}** already has {current_cards} cards (30+ required).",
+                    "success": True, "action": "no_action_needed",
                 }
 
-            # Calculate how many cards to add
             cards_needed = 30 - current_cards
-
-            # Generate additional cards
             generator = get_enhanced_generator()
 
-            response_text = f"🔧 **Expanding Course: {course.title}**\n\n"
-            response_text += f"Current cards: {current_cards}\n"
-            response_text += f"Cards needed: {cards_needed}\n"
-            response_text += f"Generating {cards_needed} additional cards...\n\n"
-
-            # Use fallback generation to create additional cards
             additional_cards = generator._generate_fallback_content(
                 title=course.title,
                 description=course.description,
@@ -403,17 +611,14 @@ Would you like me to:
                 category=course.category,
             )
 
-            # Add cards to database
             max_order = course.cards.aggregate(max_order=Max('order'))['max_order'] or 0
 
             for idx, card_data in enumerate(additional_cards['cards'], 1):
                 card_type_prefix = card_data["card_type"][0]
                 card_order = max_order + idx
-                card_id = f"{card_type_prefix}{card_order}"
-
                 Card.objects.create(
                     course=course,
-                    card_id=card_id,
+                    card_id=f"{card_type_prefix}{card_order}",
                     card_type=card_data["card_type"],
                     title=card_data["title"],
                     title_ar=card_data.get("title_ar", card_data["title"]),
@@ -427,362 +632,173 @@ Would you like me to:
                     is_active=True,
                 )
 
-            # Update course totals
             course.calculate_totals()
             course.refresh_from_db()
 
-            response_text += f"""✅ **Course Expanded Successfully!**
-
-**Course:** {course.title}
-**New Total Cards:** {course.total_cards} (was {current_cards})
-**New Total Points:** {course.total_points}
-**Cards Added:** {cards_needed}
-
-The course now meets the 30+ card requirement!
-
-**Admin URL:** https://edu.usamif.com/admin/courses/course/{course.id}/change/"""
+            _audit_log(user, "ai_expand_course", "Course", object_id=str(course.id),
+                       object_repr=course.title, changes={"cards_added": cards_needed}, request=request)
 
             return {
-                "response": response_text,
-                "success": True,
-                "action": "course_expanded",
-                "course": {
-                    "id": course.id,
-                    "title": course.title,
-                    "old_cards": current_cards,
-                    "new_cards": course.total_cards,
-                    "cards_added": cards_needed
-                }
+                "response": f"✅ **Expanded:** {course.title} now has {course.total_cards} cards (was {current_cards}).",
+                "success": True, "action": "course_expanded",
+                "course": {"id": course.id, "title": course.title, "old_cards": current_cards, "new_cards": course.total_cards},
             }
 
         except Course.DoesNotExist:
-            return {
-                "response": f"❌ Course with ID {course_id} not found.",
-                "success": False
-            }
+            return {"response": f"Course {course_id} not found.", "success": False}
         except Exception as e:
             logger.error(f"Course expansion error: {e}", exc_info=True)
-            return {
-                "response": f"❌ Error expanding course: {str(e)}",
-                "success": False,
-                "error": str(e)
-            }
+            return {"response": f"Error expanding course: {str(e)}", "success": False, "error": str(e)}
 
-    def _handle_bulk_generate(self, params: dict, user) -> dict:
-        """Generate multiple courses at once."""
-        count = params.get('count', 1)
-        topic = params.get('topic', '')
-        difficulty = params.get('difficulty', 'beginner')
-
-        if not topic:
-            return {
-                "response": "I need a topic for bulk generation. What should I generate courses about?",
-                "success": False
-            }
-
+    def _handle_bulk_generate(self, params: dict, user, request=None) -> dict:
         return {
-            "response": f"🚀 Bulk generation of {count} courses about '{topic}' will be implemented. For now, please create courses one at a time or use bundle creation!",
-            "success": False,
-            "action": "not_implemented"
+            "response": "Bulk generation is available via bundle creation. Try: 'create a bundle about {topic} with {N} courses'.",
+            "success": False, "action": "not_implemented",
         }
 
-    def _handle_list_courses(self, params: dict) -> dict:
-        """List recent courses."""
+    def _handle_list_courses(self, params: dict, user=None, request=None) -> dict:
         from api.courses.models import Course
 
-        limit = params.get('limit', 10)
-        courses = Course.objects.all().order_by('-created_at')[:limit]
-
+        courses = Course.objects.all().order_by('-created_at')[:10]
         response = f"📚 **Recent Courses ({courses.count()}):**\n\n"
-
         for course in courses:
             response += f"**{course.id}.** {course.title} ({course.total_cards} cards, {course.status})\n"
 
         return {
-            "response": response,
-            "success": True,
-            "action": "list_courses",
-            "courses": [
-                {
-                    "id": c.id,
-                    "title": c.title,
-                    "cards": c.total_cards,
-                    "status": c.status
-                } for c in courses
-            ]
+            "response": response, "success": True, "action": "list_courses",
+            "courses": [{"id": c.id, "title": c.title, "cards": c.total_cards, "status": c.status} for c in courses],
         }
 
-    def _handle_show_analytics(self, params: dict) -> dict:
-        """Show platform analytics."""
+    def _handle_show_analytics(self, params: dict, user=None, request=None) -> dict:
         from services.analytics_service import get_analytics_service
 
         try:
             analytics = get_analytics_service()
-            data = analytics.get_platform_overview()
+            overview = analytics.get_platform_overview()
+            course_stats = analytics.get_course_statistics()
+            engagement = analytics.get_engagement_metrics()
 
             response = f"""📊 **Platform Analytics**
 
-**Users:**
-- Total: {data['users']['total']:,}
-- Active (7 days): {data['users']['active_7_days']:,}
-- New this month: {data['users']['new_this_month']:,}
-- Growth rate: {data['users']['growth_rate']}%
+**Users:** {overview['users']['total']:,} total, {overview['users']['active_7_days']:,} active (7d)
+**Courses:** {overview['courses']['total']:,} total, {overview['courses']['published']:,} published
+**Enrollments:** {overview['enrollments']['total']:,} total, {overview['enrollments']['completion_rate']}% completion
+**Engagement Score:** {engagement.get('engagement_score', 'N/A')}/100
 
-**Courses:**
-- Total: {data['courses']['total']:,}
-- Published: {data['courses']['published']:,}
-- Draft: {data['courses']['draft']:,}
-- Total Cards: {data['courses']['total_cards']:,}
-- Avg Rating: {data['courses']['avg_rating']}/5.0
+**Top Courses by Enrollment:**"""
 
-**Enrollments:**
-- Total: {data['enrollments']['total']:,}
-- Active: {data['enrollments']['active']:,}
-- Completed: {data['enrollments']['completed']:,}
-- Completion Rate: {data['enrollments']['completion_rate']}%
+            for c in course_stats.get('top_by_enrollment', [])[:5]:
+                response += f"\n  - {c['title']} ({c['enrollments']} enrolled, {c['rating']}/5.0)"
 
-**Bundles:**
-- Total: {data['bundles']['total']}
-- Active: {data['bundles']['active']}
-
-For detailed analytics, access: /api/v1/admin/analytics/?type=all"""
-
-            return {
-                "response": response,
-                "success": True,
-                "action": "show_analytics",
-                "data": data
-            }
+            return {"response": response, "success": True, "action": "show_analytics", "data": overview}
 
         except Exception as e:
-            return {
-                "response": f"❌ Error retrieving analytics: {str(e)}",
-                "success": False
-            }
+            return {"response": f"Error retrieving analytics: {str(e)}", "success": False}
 
-    def _handle_edit_course(self, params: dict, user) -> dict:
-        """Handle course editing."""
+    def _handle_edit_course(self, params: dict, user, request=None) -> dict:
         course_id = params.get('course_id')
-        field = params.get('field')
-
         if not course_id:
-            return {
-                "response": "I need a course ID to edit. Example: 'Edit course 73'",
-                "success": False
-            }
-
+            return {"response": "I need a course ID. Example: 'edit course 73'", "success": False}
         return {
-            "response": f"🔧 **Course Editing Feature**\n\nCourse editing via AI is coming soon!\n\nFor now, please edit course {course_id} manually at:\nhttps://edu.usamif.com/admin/courses/course/{course_id}/change/",
-            "success": False,
-            "action": "not_implemented"
+            "response": f"Course editing via AI coming soon. Edit manually at: /admin/courses/course/{course_id}/change/",
+            "success": False, "action": "not_implemented",
         }
 
-    def _handle_switch_mode(self, params: dict, user) -> dict:
-        """Handle publish mode switching."""
+    def _handle_create_roadmap(self, params: dict, user, request=None) -> dict:
+        from services.roadmap_service import get_roadmap_service
+
+        topic = params.get('topic')
+        if not topic:
+            return {"response": "I need a topic. Example: 'create a roadmap for data science'", "success": False}
+
+        try:
+            roadmap_service = get_roadmap_service()
+            roadmap = roadmap_service.create_roadmap(topic=topic, difficulty="beginner", auto_generate=False)
+
+            response = f"🗺️ **Learning Roadmap: {topic}**\n\n"
+            response += f"**Existing Courses:** {len(roadmap['existing_courses'])}\n"
+            response += f"**Gaps Identified:** {len(roadmap['gaps'])}\n"
+
+            for idx, item in enumerate(roadmap['sequence'][:8], 1):
+                marker = "✅" if item['type'] == 'existing' else "📝"
+                response += f"{idx}. {marker} {item['title']}\n"
+
+            response += f"\n**Estimated Hours:** {roadmap['total_hours']}"
+
+            return {"response": response, "success": True, "action": "roadmap_created", "roadmap": roadmap}
+
+        except Exception as e:
+            logger.error(f"Roadmap creation error: {e}", exc_info=True)
+            return {"response": f"Error creating roadmap: {str(e)}", "success": False}
+
+    def _handle_switch_mode(self, params: dict, user, request=None) -> dict:
         from services.admin_settings_service import get_admin_settings_service
 
         mode = params.get('mode')
-
         if not mode:
-            return {
-                "response": "Which mode? Say 'switch to auto mode' or 'switch to manual mode'",
-                "success": False
-            }
+            return {"response": "Which mode? Say 'switch to auto mode' or 'switch to manual mode'", "success": False}
 
         try:
             settings_service = get_admin_settings_service()
             settings_service.set_publish_mode(mode)
 
+            _audit_log(user, "ai_switch_mode", "Settings", changes={"publish_mode": mode}, request=request)
+
             if mode == "auto":
-                response = """✅ **Switched to Auto Mode**
-
-All newly generated courses will be **automatically published** without review.
-
-**Benefits:**
-- Instant publication
-- Faster content deployment
-- Ideal for trusted content
-
-**Note:** You can still review courses in the admin panel after publication.
-
-To switch back: Say "switch to manual mode" """
-            else:
-                response = """✅ **Switched to Manual Mode**
-
-All newly generated courses will be saved as **draft** for your review before publishing.
-
-**Benefits:**
-- Quality control
-- Review before going live
-- Fine-tune content
-
-**Note:** Review and publish courses from the admin panel.
-
-To switch back: Say "switch to auto mode" """
-
-            return {
-                "response": response,
-                "success": True,
-                "action": "mode_switched",
-                "mode": mode
-            }
+                return {"response": "✅ Switched to **Auto** mode. New courses publish immediately.", "success": True, "action": "mode_switched", "mode": mode}
+            return {"response": "✅ Switched to **Manual** mode. New courses saved as draft.", "success": True, "action": "mode_switched", "mode": mode}
 
         except Exception as e:
-            return {
-                "response": f"❌ Error switching mode: {str(e)}",
-                "success": False
-            }
+            return {"response": f"Error switching mode: {str(e)}", "success": False}
 
-    def _handle_create_roadmap(self, params: dict, user) -> dict:
-        """Handle roadmap creation."""
-        from services.roadmap_service import get_roadmap_service
-
-        topic = params.get('topic')
-
-        if not topic:
-            return {
-                "response": "I need a topic for the roadmap. Example: 'Create a roadmap for data science'",
-                "success": False
-            }
-
-        try:
-            roadmap_service = get_roadmap_service()
-
-            # Create roadmap (without auto-generate by default)
-            roadmap = roadmap_service.create_roadmap(
-                topic=topic,
-                difficulty="beginner",
-                auto_generate=False  # Can be toggled to True for auto mode
-            )
-
-            response = f"""🗺️ **Learning Roadmap: {topic}**
-
-**Existing Courses Found:** {len(roadmap['existing_courses'])}
-"""
-
-            if roadmap['existing_courses']:
-                response += "\n**Your Current Courses:**\n"
-                for course in roadmap['existing_courses'][:5]:
-                    response += f"- {course['title']} ({course['cards']} cards, {course['relevance_score']:.0%} relevant)\n"
-
-            response += f"\n**Identified Gaps:**\n"
-            for gap in roadmap['gaps'][:5]:
-                response += f"- {gap}\n"
-
-            response += f"\n**Suggested New Courses:**\n"
-            for suggestion in roadmap['suggested_courses'][:5]:
-                response += f"- {suggestion['title']} ({suggestion['difficulty']}, {suggestion['priority']} priority)\n"
-                response += f"  Fills: {suggestion['fills_gap']}\n"
-
-            response += f"\n**Learning Sequence:**\n"
-            for idx, item in enumerate(roadmap['sequence'][:8], 1):
-                status = "✅ Existing" if item['type'] == 'existing' else "📝 Suggested"
-                response += f"{idx}. {item['title']} - {status}\n"
-
-            response += f"\n**Total Estimated Hours:** {roadmap['total_hours']}\n"
-            response += f"\n💡 Would you like me to auto-generate the suggested courses?"
-
-            return {
-                "response": response,
-                "success": True,
-                "action": "roadmap_created",
-                "roadmap": roadmap
-            }
-
-        except Exception as e:
-            logger.error(f"Roadmap creation error: {e}", exc_info=True)
-            return {
-                "response": f"❌ Error creating roadmap: {str(e)}",
-                "success": False,
-                "error": str(e)
-            }
-
-    def _handle_help(self) -> dict:
-        """Show help message."""
+    def _handle_help(self, params=None, user=None, request=None) -> dict:
         response = """🤖 **Admin AI Chat Help**
 
-I can help you with:
+**Course Generation (with confirmation):**
+- "Create a course about React development" → returns plan preview
+- "confirm" → executes the planned course
 
-**Course Generation:**
-- "Create a course about React development"
-- "Generate an advanced Python course with 40 cards"
-- "Make a beginner course on digital marketing"
+**Bundle Generation (with confirmation):**
+- "Create a web development bundle with 5 courses" → returns plan preview
+- "confirm" → executes
 
-**Bundle Generation:**
-- "Create a web development bundle"
-- "Generate a data science learning path"
-- "Make a bundle about AI/ML with 5 courses"
+**Course Quality:**
+- "Analyze weak courses" → find underperforming courses
+- "Improve course 73" → get actionable quality report
 
-**Course Management:**
-- "Expand course 73" (ensures 30+ cards)
+**Management:**
+- "Expand course 73" (ensure 30+ cards)
 - "List recent courses"
-- "Edit course 73" (coming soon)
+- "Show analytics" / "platform stats"
 
-**Analytics:**
-- "Show analytics"
-- "Platform statistics"
-- "Show me metrics"
-
-**Roadmaps (Coming Soon):**
+**Other:**
 - "Create roadmap for data science"
-- "Learning path for web development"
-
-**Platform Rules:**
-✅ Every course must have 30+ cards (minimum)
-✅ All content is bilingual (English + Arabic)
-✅ Platform-native design and structure
-✅ Academic accuracy and engagement
-✅ Rich visual elements (charts, diagrams, tables)
-
-Just ask me in natural language, and I'll handle it!"""
-
-        return {
-            "response": response,
-            "success": True,
-            "action": "help"
-        }
+- "Switch to auto/manual mode"
+"""
+        return {"response": response, "success": True, "action": "help"}
 
 
 @method_decorator(staff_member_required, name='dispatch')
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class AdminDashboardView(View):
-    """
-    Serve the Admin AI Chat dashboard page.
-    Uses Django session authentication (login required).
-    """
+    """Serve the Admin AI Chat dashboard page."""
 
     def get(self, request):
-        """Render admin AI chat interface."""
         from django.shortcuts import render
-        return render(request, 'admin_ai/chat.html', {
-            'user': request.user
-        })
+        return render(request, 'admin_ai/chat.html', {'user': request.user})
 
 
 class AdminAnalyticsView(APIView):
     """
-    Provide real-time analytics data for admin dashboard.
-
     GET /api/v1/admin/analytics/
     """
-    permission_classes = []
-    authentication_classes = []
+    permission_classes = [IsAdminUser]
 
     def get(self, request):
-        """Get platform analytics."""
-        # Check Django session auth
-        if not request.user.is_authenticated or not request.user.is_staff:
-            return Response(
-                {"error": "Admin authentication required"},
-                status=status.HTTP_403_FORBIDDEN
-            )
-
         from services.analytics_service import get_analytics_service
 
         try:
             analytics = get_analytics_service()
-
-            # Get requested analytics type
             analytics_type = request.query_params.get('type', 'overview')
 
             if analytics_type == 'overview':
@@ -798,50 +814,35 @@ class AdminAnalyticsView(APIView):
                     'overview': analytics.get_platform_overview(),
                     'courses': analytics.get_course_statistics(),
                     'ai': analytics.get_ai_generation_stats(),
-                    'engagement': analytics.get_engagement_metrics()
+                    'engagement': analytics.get_engagement_metrics(),
                 }
             else:
-                return Response(
-                    {"error": f"Unknown analytics type: {analytics_type}"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                return Response({"error": f"Unknown analytics type: {analytics_type}"}, status=status.HTTP_400_BAD_REQUEST)
 
             return Response(data, status=status.HTTP_200_OK)
 
         except Exception as e:
             logger.error(f"Analytics error: {e}", exc_info=True)
-            return Response(
-                {"error": str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class AdminUsersView(APIView):
-    """
-    Admin user management API.
-    GET  /api/v1/admin/users/?page=1&page_size=20&search=term
-    """
+    """GET /api/v1/admin/users/"""
     permission_classes = [IsAdminUser]
 
     def get(self, request):
         from django.contrib.auth import get_user_model
         from api.courses.models import CourseEnrollment
-        from django.db.models import Q, Count
+        from django.db.models import Q
 
         User = get_user_model()
-
         page = int(request.query_params.get('page', 1))
         page_size = min(int(request.query_params.get('page_size', 20)), 100)
         search = request.query_params.get('search', '').strip()
 
         qs = User.objects.select_related('profile').all().order_by('-date_joined')
-
         if search:
-            qs = qs.filter(
-                Q(email__icontains=search) |
-                Q(first_name__icontains=search) |
-                Q(last_name__icontains=search)
-            )
+            qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
 
         total = qs.count()
         start = (page - 1) * page_size
@@ -852,12 +853,8 @@ class AdminUsersView(APIView):
             profile = getattr(u, 'profile', None)
             completed = CourseEnrollment.objects.filter(user=u, status='completed').count()
             results.append({
-                'id': u.id,
-                'email': u.email,
-                'first_name': u.first_name,
-                'last_name': u.last_name,
-                'is_active': u.is_active,
-                'is_staff': u.is_staff,
+                'id': u.id, 'email': u.email, 'first_name': u.first_name, 'last_name': u.last_name,
+                'is_active': u.is_active, 'is_staff': u.is_staff,
                 'date_joined': u.date_joined.isoformat(),
                 'last_login': u.last_login.isoformat() if u.last_login else None,
                 'total_xp': profile.total_xp if profile else 0,
@@ -866,19 +863,13 @@ class AdminUsersView(APIView):
             })
 
         return Response({
-            'results': results,
-            'count': total,
-            'page': page,
-            'page_size': page_size,
-            'total_pages': (total + page_size - 1) // page_size,
+            'results': results, 'count': total, 'page': page,
+            'page_size': page_size, 'total_pages': (total + page_size - 1) // page_size,
         })
 
 
 class AdminUserDetailView(APIView):
-    """
-    Admin user detail/update API.
-    PATCH /api/v1/admin/users/<id>/  — toggle is_active, is_staff
-    """
+    """PATCH /api/v1/admin/users/<id>/"""
     permission_classes = [IsAdminUser]
 
     def patch(self, request, user_id):
@@ -900,18 +891,11 @@ class AdminUserDetailView(APIView):
 
         target.save(update_fields=[f for f in allowed_fields if f in request.data])
 
-        return Response({
-            'id': target.id,
-            'email': target.email,
-            'is_active': target.is_active,
-            'is_staff': target.is_staff,
-        })
+        return Response({'id': target.id, 'email': target.email, 'is_active': target.is_active, 'is_staff': target.is_staff})
 
 
 class AdminUserStatsView(APIView):
-    """
-    GET /api/v1/admin/users/stats/ — aggregate user stats
-    """
+    """GET /api/v1/admin/users/stats/"""
     permission_classes = [IsAdminUser]
 
     def get(self, request):
@@ -924,14 +908,9 @@ class AdminUserStatsView(APIView):
         today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         week_ago = now - timedelta(days=7)
 
-        total = User.objects.count()
-        active_today = User.objects.filter(last_login__gte=today_start).count()
-        new_this_week = User.objects.filter(date_joined__gte=week_ago).count()
-        staff_count = User.objects.filter(is_staff=True).count()
-
         return Response({
-            'total_users': total,
-            'active_today': active_today,
-            'new_this_week': new_this_week,
-            'staff_count': staff_count,
+            'total_users': User.objects.count(),
+            'active_today': User.objects.filter(last_login__gte=today_start).count(),
+            'new_this_week': User.objects.filter(date_joined__gte=week_ago).count(),
+            'staff_count': User.objects.filter(is_staff=True).count(),
         })

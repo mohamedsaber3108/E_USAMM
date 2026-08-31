@@ -139,11 +139,16 @@ Generate a personalized learning path. Output ONLY valid JSON:
 
 
 def _generate_fallback_path(quiz_data: dict) -> dict:
-    """Generate a simple fallback path without AI."""
+    """Generate a simple fallback path without AI.
+
+    When no domain-matched courses exist, creates a CourseRequest to
+    trigger the generation pipeline (manual or automatic per settings).
+    Still returns random courses as a stopgap so the learner gets
+    *something* while their request is fulfilled.
+    """
     domain = quiz_data.get("selected_domain", "")
     skill_level = quiz_data.get("skill_level", "beginner")
 
-    # Map domains to categories
     domain_categories = {
         "programming": ["web-development", "technology"],
         "data": ["data-science", "technology"],
@@ -160,6 +165,7 @@ def _generate_fallback_path(quiz_data: dict) -> dict:
     ).order_by("difficulty", "id")[:10]
 
     if not courses:
+        _create_course_request_for_gap(quiz_data, domain, skill_level)
         courses = Course.objects.filter(status="published").order_by("?")[:6]
 
     phases = [{
@@ -182,3 +188,59 @@ def _generate_fallback_path(quiz_data: dict) -> dict:
         "estimated_weeks": len(courses) * 2,
         "phases": phases,
     }
+
+
+def _create_course_request_for_gap(quiz_data: dict, domain: str, skill_level: str):
+    """Create a CourseRequest when the recommendation engine has no matching courses.
+
+    Deduplicates by checking for an existing open request in the same domain.
+    The signal handler in courses/signals.py will auto-approve and queue
+    generation if PlatformSettings.course_generation_mode == 'automatic'.
+    """
+    from api.courses.models import CourseRequest, CourseCategory
+
+    domain_label = domain.replace("_", " ").title() or "General"
+    title = f"{domain_label} — {skill_level.title()} Learning Path"
+
+    existing = CourseRequest.find_similar_request(title)
+    if existing:
+        existing.increment_demand()
+        logger.info(
+            f"Incremented demand on CourseRequest #{existing.id} "
+            f"(now {existing.demand_count})"
+        )
+        return
+
+    category = CourseCategory.objects.filter(
+        slug__in=(
+            {
+                "programming": ["web-development", "technology"],
+                "data": ["data-science", "technology"],
+                "design": ["design", "ui-ux-design"],
+                "marketing": ["digital-marketing"],
+                "business": ["business", "entrepreneurship"],
+            }.get(domain, [])
+        )
+    ).first()
+
+    interests = quiz_data.get("specific_interests", [])
+    objectives = quiz_data.get("domain_answers", {})
+
+    CourseRequest.objects.create(
+        title=title,
+        category=category,
+        difficulty=skill_level or "beginner",
+        learning_objectives=interests[:10] if interests else [f"Learn {domain_label} fundamentals"],
+        reason=f"No published courses matched domain '{domain}' during onboarding recommendation.",
+        conversation_context={
+            "source": "recommendation_fallback",
+            "quiz_data_summary": {
+                "domain": domain,
+                "skill_level": skill_level,
+                "goal": quiz_data.get("primary_goal", ""),
+                "interests": interests[:5],
+            },
+        },
+        priority="medium",
+    )
+    logger.info(f"Created CourseRequest for gap: '{title}'")

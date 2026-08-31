@@ -8,6 +8,7 @@ from .views import (
     OnboardingStepViewSet,
     TourAnalyticsViewSet,
     TourConfigViewSet,
+    AdminLearningPathViewSet,
 )
 from .quiz_views import (
     OnboardingQuestionsView,
@@ -21,6 +22,7 @@ router = DefaultRouter()
 router.register(r"steps", OnboardingStepViewSet, basename="onboarding-step")
 router.register(r"analytics", TourAnalyticsViewSet, basename="tour-analytics")
 router.register(r"config", TourConfigViewSet, basename="tour-config")
+router.register(r"admin/learning-paths", AdminLearningPathViewSet, basename="admin-learning-path")
 
 urlpatterns = [
     path("", include(router.urls)),

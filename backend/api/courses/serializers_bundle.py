@@ -3,6 +3,7 @@ Serializers for Course Bundle model
 """
 from rest_framework import serializers
 from .models import CourseBundle, Course, CourseEnrollment
+from django.contrib.auth import get_user_model
 
 
 class BundleCourseSerializer(serializers.ModelSerializer):
@@ -98,3 +99,25 @@ class CourseBundleSerializer(serializers.ModelSerializer):
             return 0
         total_progress = sum(e.progress_percentage for e in enrolled)
         return round(total_progress / course_count)
+
+
+class CourseBundleAdminSerializer(serializers.ModelSerializer):
+    """Admin serializer for Course Bundles with full CRUD fields."""
+
+    course_count = serializers.SerializerMethodField()
+    user_email = serializers.EmailField(source='user.email', read_only=True, default=None)
+
+    class Meta:
+        model = CourseBundle
+        fields = [
+            'id', 'title', 'title_ar', 'description', 'description_ar',
+            'user', 'user_email', 'courses', 'course_count',
+            'is_official', 'domain', 'domain_ar', 'skill_level',
+            'learning_goal', 'learning_outcomes', 'learning_outcomes_ar',
+            'estimated_hours', 'pricing_type', 'price', 'currency',
+            'is_active', 'show_on_landing', 'created_at',
+        ]
+        read_only_fields = ['created_at']
+
+    def get_course_count(self, obj):
+        return obj.courses.count()

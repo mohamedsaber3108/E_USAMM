@@ -62,15 +62,13 @@ class CareerEngine(BaseEngine):
         """Extract skills from course metadata."""
         skills = []
 
-        # From learning outcomes
         if hasattr(course, 'learning_outcomes') and course.learning_outcomes:
             skills.extend(course.learning_outcomes[:5])
 
-        # From category
-        if hasattr(course, 'category'):
+        if hasattr(course, 'category') and course.category:
             skills.append(course.category.name)
 
-        return skills[:10]  # Limit to top 10
+        return skills[:10]
 
     def _add_verified_skill(self, user=None, course=None, certificate=None, **kwargs):
         """Mark skill as verified when certificate is generated."""
@@ -86,7 +84,7 @@ class CareerEngine(BaseEngine):
                 verified_skill = {
                     'course': course.title,
                     'certificate_id': certificate.certificate_id if certificate else None,
-                    'verified_at': str(certificate.issued_at if certificate else None)
+                    'verified_at': str(certificate.issued_date if certificate else None)
                 }
 
                 if not hasattr(profile, 'verified_skills'):
@@ -121,8 +119,8 @@ class CareerEngine(BaseEngine):
                     EventBus.emit('career.milestone_reached', user=user, milestone=milestone_name, count=count)
                     break
 
-        except Exception:
-            pass
+        except Exception as e:
+            logger.error(f"Career milestone check failed: {e}")
 
     def get_recommendations(self, user, limit: int = 5) -> list:
         """

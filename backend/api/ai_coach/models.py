@@ -147,7 +147,7 @@ class AIInsight(models.Model):
 
     # Action suggested
     action_suggested = models.TextField(blank=True)
-    action_url = models.URLField(blank=True)
+    action_url = models.CharField(max_length=200, blank=True)
 
     # Status
     is_dismissed = models.BooleanField(default=False)

@@ -5,14 +5,19 @@ Career Views - ViewSets for career goals, roadmaps, and user progress
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from django.utils.translation import gettext_lazy as _
+from django.db.models import Q
 
 from .models import CareerGoal, Roadmap, RoadmapStage, RoadmapMilestone, UserCareerGoal
 from .serializers import (
     CareerGoalListSerializer,
     CareerGoalDetailSerializer,
+    CareerGoalAdminSerializer,
     RoadmapSerializer,
+    RoadmapAdminSerializer,
+    RoadmapStageAdminSerializer,
+    RoadmapMilestoneAdminSerializer,
     UserCareerGoalSerializer,
     UserCareerGoalCreateSerializer,
 )
@@ -198,3 +203,76 @@ class UserCareerGoalViewSet(viewsets.ModelViewSet):
             {"detail": _("No active career goal found.")},
             status=status.HTTP_404_NOT_FOUND,
         )
+
+
+# ============================================================================
+# ADMIN VIEWS
+# ============================================================================
+
+
+class AdminCareerGoalViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for career goals."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = CareerGoalAdminSerializer
+    lookup_field = 'slug'
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return CareerGoal.objects.none()
+        qs = CareerGoal.objects.all().order_by('-created_at')
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(Q(title__icontains=search) | Q(title_ar__icontains=search))
+        return qs
+
+    @action(detail=True, methods=['post'], url_path='toggle-active')
+    def toggle_active(self, request, slug=None):
+        goal = self.get_object()
+        goal.active = not goal.active
+        goal.save(update_fields=['active'])
+        return Response(CareerGoalAdminSerializer(goal).data)
+
+
+class AdminRoadmapViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for roadmaps."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = RoadmapAdminSerializer
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Roadmap.objects.none()
+        return Roadmap.objects.select_related('career_goal').order_by('-created_at')
+
+
+class AdminRoadmapStageViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for roadmap stages."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = RoadmapStageAdminSerializer
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return RoadmapStage.objects.none()
+        qs = RoadmapStage.objects.select_related('roadmap').order_by('roadmap', 'position')
+        roadmap_id = self.request.query_params.get('roadmap')
+        if roadmap_id:
+            qs = qs.filter(roadmap_id=roadmap_id)
+        return qs
+
+
+class AdminRoadmapMilestoneViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for roadmap milestones."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = RoadmapMilestoneAdminSerializer
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return RoadmapMilestone.objects.none()
+        qs = RoadmapMilestone.objects.select_related('stage', 'course', 'simulation').order_by('stage', 'position')
+        stage_id = self.request.query_params.get('stage')
+        if stage_id:
+            qs = qs.filter(stage_id=stage_id)
+        return qs

@@ -3,7 +3,7 @@ Onboarding & Tour Configuration Serializers
 """
 
 from rest_framework import serializers
-from .models import OnboardingStep, TourAnalytics, TourConfig
+from .models import OnboardingStep, TourAnalytics, TourConfig, LearningPath
 
 
 class OnboardingStepSerializer(serializers.ModelSerializer):
@@ -126,3 +126,20 @@ class TourAnalyticsSummarySerializer(serializers.Serializer):
     dropped_at_step = serializers.IntegerField()
     device_breakdown = serializers.DictField()
     language_breakdown = serializers.DictField()
+
+
+class LearningPathAdminSerializer(serializers.ModelSerializer):
+    """Admin serializer for LearningPath with full fields."""
+
+    user_email = serializers.EmailField(source='user.email', read_only=True)
+
+    class Meta:
+        model = LearningPath
+        fields = [
+            'id', 'user', 'user_email', 'title', 'title_ar',
+            'description', 'description_ar', 'goal_summary', 'goal_summary_ar',
+            'path_data', 'estimated_weeks', 'total_courses', 'total_hours',
+            'is_active', 'is_accepted', 'progress_percentage', 'path_type',
+            'created_at', 'updated_at',
+        ]
+        read_only_fields = ['created_at', 'updated_at', 'user_email']

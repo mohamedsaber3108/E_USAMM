@@ -107,7 +107,7 @@ class CertificateEngine(BaseEngine):
                 'valid': True,
                 'user': cert.user.get_full_name(),
                 'course': cert.course.title,
-                'issued_at': cert.issued_at.isoformat(),
+                'issued_at': cert.issued_date.isoformat(),
                 'certificate_id': cert.certificate_id,
             }
         except Exception as e:
@@ -126,8 +126,7 @@ class CertificateEngine(BaseEngine):
             if not cert:
                 return False
 
-            cert.is_revoked = True
-            cert.save(update_fields=['is_revoked'])
+            cert.revoke(reason=reason or '')
 
             EventBus.emit('certificate.revoked', certificate=cert, reason=reason)
             logger.info(f"Certificate revoked: {certificate_id} (reason: {reason})")

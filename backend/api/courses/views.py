@@ -3,8 +3,10 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import (
     IsAuthenticated,
+    IsAdminUser,
     AllowAny,
 )
+from api.core.permissions import IsInGroup
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db import models
@@ -20,6 +22,7 @@ from .models import (
     CourseEnrollment,
     CardProgress,
     Certificate,
+    CertificateTemplate,
     Domain,
     CourseRequest,
 )
@@ -34,6 +37,7 @@ from .serializers import (
     CertificateListSerializer,
     CertificateDetailSerializer,
     CertificateVerificationSerializer,
+    CertificateTemplateSerializer,
     DomainSerializer,
     DomainWithCategoriesSerializer,
 )
@@ -83,7 +87,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     ]
     filterset_class = CourseFilter
     search_fields = ["title", "description", "subtitle"]
-    ordering_fields = ["created_at", "enrollment_count", "average_rating", "price"]
+    ordering_fields = ["created_at", "average_rating", "price"]
     ordering = ["-is_featured", "-published_at"]
     lookup_field = "slug"
 
@@ -862,3 +866,74 @@ def course_json_ld(request, slug):
         json_ld["learningOutcomes"] = course.learning_outcomes
     
     return Response(json_ld)
+
+
+# ============================================================================
+# ADMIN CERTIFICATE VIEWS
+# ============================================================================
+
+
+class AdminCertificateViewSet(viewsets.ReadOnlyModelViewSet):
+    """Admin view of ALL certificates across all users."""
+
+    permission_classes = [IsInGroup('Reviewer')]
+
+    def get_serializer_class(self):
+        if self.action == 'retrieve':
+            return CertificateDetailSerializer
+        return CertificateListSerializer
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Certificate.objects.none()
+        qs = Certificate.objects.select_related('user', 'course', 'template').order_by('-issued_date')
+        status_filter = self.request.query_params.get('status')
+        if status_filter == 'revoked':
+            qs = qs.filter(is_revoked=True)
+        elif status_filter == 'valid':
+            qs = qs.filter(is_revoked=False)
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(
+                models.Q(user__email__icontains=search)
+                | models.Q(user__first_name__icontains=search)
+                | models.Q(user__last_name__icontains=search)
+                | models.Q(course__title__icontains=search)
+                | models.Q(certificate_id__icontains=search)
+            )
+        return qs
+
+    @action(detail=True, methods=['post'], url_path='revoke')
+    def revoke(self, request, pk=None):
+        cert = self.get_object()
+        if cert.is_revoked:
+            return Response({'error': 'Certificate is already revoked'}, status=status.HTTP_400_BAD_REQUEST)
+        reason = request.data.get('reason', '')
+        cert.revoke(reason=reason)
+        return Response(CertificateDetailSerializer(cert, context={'request': request}).data)
+
+    @action(detail=True, methods=['post'], url_path='unrevoke')
+    def unrevoke(self, request, pk=None):
+        cert = self.get_object()
+        if not cert.is_revoked:
+            return Response({'error': 'Certificate is not revoked'}, status=status.HTTP_400_BAD_REQUEST)
+        cert.is_revoked = False
+        cert.revoked_reason = ''
+        cert.revoked_date = None
+        cert.save(update_fields=['is_revoked', 'revoked_reason', 'revoked_date'])
+        return Response(CertificateDetailSerializer(cert, context={'request': request}).data)
+
+
+class AdminCertificateTemplateViewSet(viewsets.ModelViewSet):
+    """Full CRUD for certificate templates (admin only)."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = CertificateTemplateSerializer
+    queryset = CertificateTemplate.objects.all().order_by('-updated_at')
+
+    @action(detail=True, methods=['post'], url_path='set-default')
+    def set_default(self, request, pk=None):
+        template = self.get_object()
+        template.is_default = True
+        template.save()
+        return Response(CertificateTemplateSerializer(template).data)

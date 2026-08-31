@@ -296,7 +296,7 @@ class UserBundle(models.Model):
         if not was_completed and self.status == 'completed':
             try:
                 from api.core.engines.event_bus import EventBus
-                EventBus.emit('bundle.completed', event_type='bundle.completed', user=self.user, bundle=self.bundle, user_bundle=self)
+                EventBus.emit('bundle.completed', event_type='bundle.completed', user=self.user, bundle=self.bundle, user_bundle=self, bundle_title=self.bundle.title, bundle_type='curated')
             except Exception:
                 pass
     

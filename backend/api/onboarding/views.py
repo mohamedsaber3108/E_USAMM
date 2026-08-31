@@ -9,8 +9,10 @@ from django.db.models import Count, Avg, F, Q
 from django.utils import timezone
 from datetime import timedelta
 
-from .models import OnboardingStep, TourAnalytics, TourConfig
+from rest_framework.permissions import IsAdminUser
+from .models import OnboardingStep, TourAnalytics, TourConfig, LearningPath
 from .serializers import (
+    LearningPathAdminSerializer,
     OnboardingStepSerializer,
     TourAnalyticsSerializer,
     TourConfigSerializer,
@@ -238,3 +240,41 @@ class TourConfigViewSet(viewsets.ModelViewSet):
             {"error": "Cannot delete tour configuration"},
             status=status.HTTP_405_METHOD_NOT_ALLOWED,
         )
+
+
+# ============================================================================
+# ADMIN VIEWS
+# ============================================================================
+
+
+class AdminLearningPathViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for all learning paths across all users."""
+
+    permission_classes = [IsAdminUser]
+    serializer_class = LearningPathAdminSerializer
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return LearningPath.objects.none()
+        qs = LearningPath.objects.select_related('user').order_by('-created_at')
+        path_type = self.request.query_params.get('path_type')
+        if path_type:
+            qs = qs.filter(path_type=path_type)
+        is_active = self.request.query_params.get('is_active')
+        if is_active is not None:
+            qs = qs.filter(is_active=is_active.lower() == 'true')
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(
+                Q(user__email__icontains=search)
+                | Q(user__first_name__icontains=search)
+                | Q(title__icontains=search)
+            )
+        return qs
+
+    @action(detail=True, methods=['post'], url_path='toggle-active')
+    def toggle_active(self, request, pk=None):
+        path = self.get_object()
+        path.is_active = not path.is_active
+        path.save(update_fields=['is_active'])
+        return Response(LearningPathAdminSerializer(path).data)

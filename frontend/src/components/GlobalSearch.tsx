@@ -12,12 +12,23 @@ import {
 } from '@/components/ui/command';
 import { Badge } from '@/components/ui/badge';
 import client from '@/api/client';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   BookOpen,
   Play,
   Library,
   Briefcase,
   Search,
+  LayoutDashboard,
+  Users,
+  Package,
+  GraduationCap,
+  Activity,
+  FileText,
+  Trophy,
+  Sparkles,
+  BookOpenCheck,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface SearchResult {
@@ -42,7 +53,9 @@ export default function GlobalSearch() {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const { i18n } = useTranslation();
+  const { user } = useAuth();
   const isAr = i18n.language === 'ar';
+  const isAdmin = !!(user?.is_staff || user?.is_superuser);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -107,6 +120,33 @@ export default function GlobalSearch() {
               ? (isAr ? 'اكتب حرفين على الأقل للبحث' : 'Type at least 2 characters to search')
               : (isAr ? 'لا توجد نتائج' : 'No results found.')}
           </CommandEmpty>
+
+          {isAdmin && query.length < 2 && (
+            <CommandGroup heading={isAr ? 'لوحة التحكم' : 'Admin'}>
+              {[
+                { label: isAr ? 'لوحة التحكم' : 'Dashboard', url: '/admin', icon: LayoutDashboard },
+                { label: isAr ? 'إدارة المستخدمين' : 'Manage Users', url: '/admin/users', icon: Users },
+                { label: isAr ? 'إدارة الدورات' : 'Manage Courses', url: '/admin/courses', icon: GraduationCap },
+                { label: isAr ? 'إدارة الحزم' : 'Manage Bundles', url: '/admin/bundles', icon: Package },
+                { label: isAr ? 'مولد المحاكاة' : 'Simulation Generator', url: '/admin/simulations/generate', icon: Sparkles },
+                { label: isAr ? 'صحة النظام' : 'System Health', url: '/admin/system-health', icon: Activity },
+                { label: isAr ? 'سجل المراجعة' : 'Audit Log', url: '/admin/audit-log', icon: FileText },
+                { label: isAr ? 'تحليلات المتصدرين' : 'Leaderboard Analytics', url: '/admin/leaderboard-analytics', icon: Trophy },
+                { label: isAr ? 'مسارات التعلم' : 'Learning Paths', url: '/admin/learning-paths', icon: BookOpenCheck },
+                { label: isAr ? 'معايير المحتوى' : 'Content Standards', url: '/admin/content-standards', icon: ShieldCheck },
+              ].map((item) => (
+                <CommandItem
+                  key={item.url}
+                  value={item.label}
+                  onSelect={() => handleSelect(item.url)}
+                  className="flex items-center gap-3 cursor-pointer"
+                >
+                  <item.icon className="w-4 h-4 shrink-0 text-muted-foreground" />
+                  <span className="text-sm">{item.label}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
 
           {Object.entries(grouped).map(([type, items]) => {
             const config = typeConfig[type as keyof typeof typeConfig];

@@ -1082,6 +1082,12 @@ class CourseRequest(TimeStampedModel):
         ("advanced", _("Advanced")),
     ]
 
+    GENERATION_MODE_CHOICES = [
+        ("inherit", _("Use Platform Setting")),
+        ("manual", _("Manual — Admin Review Required")),
+        ("automatic", _("Automatic — Generate Immediately")),
+    ]
+
     # Basic Information
     title = models.CharField(
         _("Requested Course Title"), max_length=200,
@@ -1191,6 +1197,11 @@ class CourseRequest(TimeStampedModel):
         help_text="Current generation step description"
     )
     
+    generation_mode = models.CharField(
+        _("Generation Mode"), max_length=20,
+        choices=GENERATION_MODE_CHOICES, default="inherit",
+        help_text="Override platform-wide generation mode for this request",
+    )
     auto_approved = models.BooleanField(
         _("Auto Approved"), default=False,
         help_text="Was this automatically approved based on demand?"
@@ -1560,6 +1571,45 @@ class CourseBundle(TimeStampedModel):
                 enrollments_created.append(course.title)
 
         return enrollments_created
+
+    def check_completion(self):
+        """Check if the user has completed all courses in this bundle.
+
+        If all courses are completed and the bundle hasn't already been
+        marked done, emits bundle.completed with bundle_type='ai_personalized'.
+        """
+        if not self.user or not self.is_active:
+            return False
+
+        total = self.courses.count()
+        if total == 0:
+            return False
+
+        completed = CourseEnrollment.objects.filter(
+            user=self.user,
+            course__in=self.courses.all(),
+            status='completed',
+        ).count()
+
+        if completed >= total:
+            self.is_active = False
+            self.save(update_fields=['is_active'])
+
+            try:
+                from api.core.engines.event_bus import EventBus
+                EventBus.emit(
+                    'bundle.completed',
+                    event_type='bundle.completed',
+                    user=self.user,
+                    bundle_title=self.title,
+                    bundle_type='ai_personalized',
+                    course_bundle_id=self.id,
+                )
+            except Exception:
+                pass
+            return True
+
+        return False
 
 
 # ============================================================================

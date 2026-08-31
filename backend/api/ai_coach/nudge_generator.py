@@ -15,7 +15,7 @@ target tone examples this file's strings are written to match.
 
 from django.utils import timezone
 from datetime import timedelta
-from .models import SmartNudge, UserLearningPattern, StudySession
+from .models import SmartNudge, UserLearningPattern, StudySession, AIInsight
 from api.courses.models import CourseEnrollment, Course
 from api.users.models import UserProfile
 
@@ -161,6 +161,14 @@ class NudgeGenerator:
             expires_at=timezone.now() + timedelta(hours=4)
         )
 
+        self._create_insight(
+            insight_type='recommendation',
+            title='Burnout Risk Detected',
+            description='You have been studying for over 5 hours today. Taking regular breaks improves retention and prevents burnout.',
+            confidence=80,
+            action_suggested='Take a 20-minute break, hydrate, and stretch before continuing.',
+        )
+
         return [nudge]
 
     def _course_continuation_nudge(self):
@@ -208,6 +216,16 @@ class NudgeGenerator:
                 expires_at=timezone.now() + timedelta(days=2)
             )
 
+            self._create_insight(
+                insight_type='recommendation',
+                title=f'Continue {course.title}',
+                description=f"You are {enrollment.progress_percentage:.0f}% through '{course.title}'. Resuming soon will help retain what you have learned.",
+                related_course=course,
+                confidence=70,
+                action_suggested=f'Pick up where you left off in {course.title}.',
+                action_url=f'/player/{course.slug}',
+            )
+
             return [nudge]
 
         except (Course.DoesNotExist, CourseEnrollment.DoesNotExist):
@@ -246,6 +264,15 @@ class NudgeGenerator:
                     cta_url='/my-learning',
                     priority=80,
                     expires_at=timezone.now() + timedelta(hours=24)
+                )
+
+                self._create_insight(
+                    insight_type='milestone',
+                    title=f'Almost Level {profile.current_level + 1}',
+                    description=f'You are only {xp_needed} XP away from reaching Level {profile.current_level + 1}. One lesson could get you there.',
+                    confidence=90,
+                    action_suggested='Complete a lesson or quiz to earn the remaining XP.',
+                    action_url='/my-learning',
                 )
 
                 return [nudge]
@@ -293,3 +320,29 @@ class NudgeGenerator:
         )
 
         return [nudge]
+
+    def _create_insight(self, insight_type, title, description, confidence,
+                        action_suggested='', related_course=None,
+                        action_url='', related_skill=''):
+        """Persist an AIInsight row. Deduplicates within 24h and never breaks nudge generation."""
+        try:
+            recent = timezone.now() - timedelta(hours=24)
+            if AIInsight.objects.filter(
+                user=self.user, insight_type=insight_type, title=title,
+                created_at__gte=recent,
+            ).exists():
+                return
+
+            AIInsight.objects.create(
+                user=self.user,
+                insight_type=insight_type,
+                title=title,
+                description=description,
+                confidence=confidence,
+                action_suggested=action_suggested,
+                action_url=action_url,
+                related_course=related_course,
+                related_skill=related_skill,
+            )
+        except Exception:
+            pass

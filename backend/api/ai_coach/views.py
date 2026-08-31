@@ -320,31 +320,25 @@ class AIInsightViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        """Only return the current user's insights"""
         if getattr(self, "swagger_fake_view", False):
             return AIInsight.objects.none()
-        return AIInsight.objects.filter(user=self.request.user, is_dismissed=False)
 
-    def get_serializer_class(self):
-        if self.action == "list":
-            return AIInsightListSerializer
-        return AIInsightSerializer
-
-    def get_queryset(self):
-        """Filter insights"""
         queryset = AIInsight.objects.filter(user=self.request.user)
 
-        # Filter by type
         insight_type = self.request.query_params.get("insight_type")
         if insight_type:
             queryset = queryset.filter(insight_type=insight_type)
 
-        # Filter dismissed
         include_dismissed = self.request.query_params.get("include_dismissed", "false")
         if include_dismissed.lower() != "true":
             queryset = queryset.filter(is_dismissed=False)
 
         return queryset
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return AIInsightListSerializer
+        return AIInsightSerializer
 
     @action(detail=True, methods=["post"], url_path="dismiss")
     def dismiss(self, request, pk=None):

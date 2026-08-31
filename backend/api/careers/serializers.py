@@ -270,3 +270,59 @@ class UserCareerGoalCreateSerializer(serializers.ModelSerializer):
             pass
 
         return user_career_goal
+
+
+# ============================================================================
+# ADMIN SERIALIZERS
+# ============================================================================
+
+
+class RoadmapMilestoneAdminSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RoadmapMilestone
+        fields = [
+            'id', 'stage', 'title', 'title_ar', 'description', 'description_ar',
+            'position', 'course', 'simulation', 'milestone_type', 'xp_reward',
+        ]
+
+
+class RoadmapStageAdminSerializer(serializers.ModelSerializer):
+    milestone_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = RoadmapStage
+        fields = [
+            'id', 'roadmap', 'title', 'title_ar', 'description', 'description_ar',
+            'position', 'estimated_weeks', 'milestone_count',
+        ]
+
+    def get_milestone_count(self, obj):
+        return obj.milestones.count()
+
+
+class RoadmapAdminSerializer(serializers.ModelSerializer):
+    stage_count = serializers.SerializerMethodField()
+    career_goal_title = serializers.CharField(source='career_goal.title', read_only=True)
+
+    class Meta:
+        model = Roadmap
+        fields = [
+            'id', 'career_goal', 'career_goal_title', 'title', 'title_ar',
+            'description', 'description_ar', 'total_estimated_hours',
+            'stage_count', 'created_at', 'updated_at',
+        ]
+        read_only_fields = ['created_at', 'updated_at']
+
+    def get_stage_count(self, obj):
+        return obj.stages.count()
+
+
+class CareerGoalAdminSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CareerGoal
+        fields = [
+            'id', 'title', 'title_ar', 'slug', 'description', 'description_ar',
+            'icon', 'color_hex', 'avg_timeline_months', 'difficulty_level',
+            'user_count', 'active', 'created_at', 'updated_at',
+        ]
+        read_only_fields = ['created_at', 'updated_at']

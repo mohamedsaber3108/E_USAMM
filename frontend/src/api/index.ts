@@ -34,7 +34,7 @@ export interface CourseListItem {
   duration_hours: number;
   total_cards: number;
   total_points: number;
-  enrollment_count: number;
+  enrollment_count?: number;
   average_rating: string;
   is_featured: boolean;
   instructor_name: string;

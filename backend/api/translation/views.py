@@ -5,12 +5,43 @@ Translation Pipeline API Views.
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
-from rest_framework import status
+from rest_framework import viewsets, status, filters, serializers
+from django_filters.rest_framework import DjangoFilterBackend
+from api.core.permissions import IsInGroup
 from django.db import models
 
 from api.courses.models import Course
-from .models import TranslationJob
+from .models import TranslationJob, TranslationGlossary
 from .engine import translate_course_async, translate_course
+
+
+class TranslationGlossarySerializer(serializers.ModelSerializer):
+    domain_name = serializers.CharField(source="domain.name", read_only=True, default=None)
+
+    class Meta:
+        model = TranslationGlossary
+        fields = [
+            "id", "term_en", "term_ar", "context", "notes",
+            "term_alternates_ar", "abbreviation_en", "abbreviation_ar",
+            "definition", "domain", "domain_name", "authority_tier",
+            "confidence", "version", "last_reviewed", "render_mode",
+            "source_uri", "source_license",
+        ]
+
+
+class AdminTranslationGlossaryViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for translation glossary terms."""
+
+    permission_classes = [IsInGroup('Content Manager')]
+    serializer_class = TranslationGlossarySerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ["domain", "authority_tier", "context"]
+    search_fields = ["term_en", "term_ar"]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return TranslationGlossary.objects.none()
+        return TranslationGlossary.objects.select_related('domain').order_by('term_en')
 
 
 class TranslationStatusView(APIView):

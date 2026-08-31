@@ -10,6 +10,11 @@ from .views import (
     AdminUserDetailView,
     AdminUserStatsView,
 )
+from .views_ops import (
+    AdminAuditLogListView,
+    AdminSystemHealthView,
+    AdminLeaderboardAnalyticsView,
+)
 
 app_name = 'admin_ai'
 
@@ -20,4 +25,7 @@ urlpatterns = [
     path('users/', AdminUsersView.as_view(), name='admin-users-list'),
     path('users/stats/', AdminUserStatsView.as_view(), name='admin-users-stats'),
     path('users/<int:user_id>/', AdminUserDetailView.as_view(), name='admin-user-detail'),
+    path('audit-log/', AdminAuditLogListView.as_view(), name='admin-audit-log'),
+    path('health/', AdminSystemHealthView.as_view(), name='admin-health'),
+    path('leaderboard-analytics/', AdminLeaderboardAnalyticsView.as_view(), name='admin-leaderboard-analytics'),
 ]

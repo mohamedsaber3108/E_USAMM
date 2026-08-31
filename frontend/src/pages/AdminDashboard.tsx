@@ -348,6 +348,24 @@ export default function AdminDashboard() {
         <a href="/admin/knowledge" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
           <BookOpen className="w-4 h-4" /> Knowledge Library
         </a>
+        <a href="/admin/bundles" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <Activity className="w-4 h-4" /> Manage Bundles
+        </a>
+        <a href="/admin/certificates" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <Award className="w-4 h-4" /> Manage Certificates
+        </a>
+        <a href="/admin/notifications" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <Activity className="w-4 h-4" /> Manage Notifications
+        </a>
+        <a href="/admin/learning-paths" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <TrendingUp className="w-4 h-4" /> Learning Paths
+        </a>
+        <a href="/admin/roadmaps" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <TrendingUp className="w-4 h-4" /> Career Roadmaps
+        </a>
+        <a href="/admin/content-standards" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
+          <BookOpen className="w-4 h-4" /> Content Standards
+        </a>
       </div>
 
       {/* Stats Grid */}

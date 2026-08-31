@@ -7,6 +7,8 @@ from .views import (
     ContentCitationViewSet,
     QualityStandardViewSet,
     GenerationAuditViewSet,
+    ConceptViewSet,
+    ConceptRelationshipViewSet,
 )
 
 router = DefaultRouter()
@@ -16,6 +18,8 @@ router.register(r"sources", KnowledgeSourceViewSet, basename="knowledge-source")
 router.register(r"citations", ContentCitationViewSet, basename="content-citation")
 router.register(r"standards", QualityStandardViewSet, basename="quality-standard")
 router.register(r"audits", GenerationAuditViewSet, basename="generation-audit")
+router.register(r"concepts", ConceptViewSet, basename="concept")
+router.register(r"concept-relationships", ConceptRelationshipViewSet, basename="concept-relationship")
 
 urlpatterns = [
     path("", include(router.urls)),

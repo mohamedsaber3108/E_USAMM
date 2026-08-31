@@ -196,3 +196,52 @@ class UserCareerGoal(models.Model):
             return 0
         completed = self.completed_milestones.count()
         return int((completed / total_milestones) * 100)
+
+
+class UserSkillProfile(models.Model):
+    """Skills a user has acquired through completed courses, used for career matching."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="skill_profile",
+    )
+    skills = models.JSONField(
+        default=list, help_text="List of skill strings from completed courses"
+    )
+    verified_skills = models.JSONField(
+        default=list,
+        help_text="List of {course, certificate_id, verified_at} dicts",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "User Skill Profile"
+        verbose_name_plural = "User Skill Profiles"
+
+    def __str__(self):
+        return f"{self.user.email} — {len(self.skills)} skills"
+
+
+class JobPosting(models.Model):
+    """Job postings for career matching and skill gap analysis."""
+
+    title = models.CharField(max_length=200)
+    company = models.CharField(max_length=200)
+    required_skills = models.JSONField(
+        default=list, help_text="List of required skill strings"
+    )
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Job Posting"
+        verbose_name_plural = "Job Postings"
+
+    def __str__(self):
+        return f"{self.title} at {self.company}"

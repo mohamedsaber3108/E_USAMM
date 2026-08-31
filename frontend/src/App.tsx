@@ -68,6 +68,15 @@ const AdminChallenges = lazy(() => import("./pages/AdminChallenges"));
 const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 const AdminKnowledge = lazy(() => import("./pages/AdminKnowledge"));
 const AdminCourses = lazy(() => import("./pages/AdminCourses"));
+const AdminBundles = lazy(() => import("./pages/AdminBundles"));
+const AdminCertificates = lazy(() => import("./pages/AdminCertificates"));
+const AdminNotifications = lazy(() => import("./pages/AdminNotifications"));
+const AdminLearningPaths = lazy(() => import("./pages/AdminLearningPaths"));
+const AdminRoadmaps = lazy(() => import("./pages/AdminRoadmaps"));
+const AdminContentStandards = lazy(() => import("./pages/AdminContentStandards"));
+const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
+const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
+const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const MasarShowcase = lazy(() => import("./pages/MasarShowcase"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
@@ -172,6 +181,15 @@ function AnimatedRoutes() {
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/knowledge" element={<AdminKnowledge />} />
             <Route path="/admin/courses" element={<AdminCourses />} />
+            <Route path="/admin/bundles" element={<AdminBundles />} />
+            <Route path="/admin/certificates" element={<AdminCertificates />} />
+            <Route path="/admin/notifications" element={<AdminNotifications />} />
+            <Route path="/admin/learning-paths" element={<AdminLearningPaths />} />
+            <Route path="/admin/roadmaps" element={<AdminRoadmaps />} />
+            <Route path="/admin/content-standards" element={<AdminContentStandards />} />
+            <Route path="/admin/system-health" element={<AdminSystemHealth />} />
+            <Route path="/admin/audit-log" element={<AdminAuditLog />} />
+            <Route path="/admin/leaderboard-analytics" element={<AdminLeaderboardAnalytics />} />
             <Route path="/masar" element={<MasarShowcase />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

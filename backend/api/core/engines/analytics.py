@@ -19,6 +19,7 @@ TRACKABLE_EVENTS = [
     'assessment.passed',
     'assessment.failed',
     'simulation.completed',
+    'bundle.completed',
     'certificate.generated',
     'badge.earned',
     'level.up',

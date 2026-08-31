@@ -1,12 +1,12 @@
 """
 Views for Course Bundle endpoints
 """
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from .models import CourseBundle, CourseRequest
-from .serializers_bundle import CourseBundleSerializer
+from .serializers_bundle import CourseBundleSerializer, CourseBundleAdminSerializer
 
 
 class LandingBundlesView(generics.ListAPIView):
@@ -157,3 +157,11 @@ class MyRequestsView(generics.ListAPIView):
             'created_at': r.created_at.isoformat(),
         } for r in qs[:20]]
         return Response(data)
+
+
+class AdminCourseBundleViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for Masar AI / curated course bundles."""
+
+    permission_classes = [permissions.IsAdminUser]
+    queryset = CourseBundle.objects.all().prefetch_related('courses').order_by('-created_at')
+    serializer_class = CourseBundleAdminSerializer
