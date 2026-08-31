@@ -21,6 +21,7 @@ class Command(BaseCommand):
             slug='data',
             defaults={
                 'name': 'Data & Analytics',
+                'name_ar': 'البيانات والتحليلات',
                 'description': 'Data analysis, engineering, and analytics professions',
                 'icon': '📊',
                 'color_hex': '#F59E0B'

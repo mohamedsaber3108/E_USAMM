@@ -22,6 +22,7 @@ class Command(BaseCommand):
             slug='ai-ml',
             defaults={
                 'name': 'AI & Machine Learning',
+                'name_ar': 'الذكاء الاصطناعي وتعلم الآلة',
                 'description': 'Artificial intelligence and machine learning professions',
                 'icon': '🤖',
                 'color_hex': '#10B981'

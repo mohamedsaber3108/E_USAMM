@@ -236,7 +236,7 @@ class Command(BaseCommand):
                 'title': 'Mission: Product Launch',
                 'title_ar': 'مهمة: إطلاق المنتج',
                 'description': 'Coordinate the launch of a new product across all channels. Manage timeline, budget, and stakeholder expectations to ensure successful market entry.',
-                'description_ar': '协调 إطلاق منتج جديد عبر جميع القنوات. أدر الجدول الزمني والميزانية وتوقعات أصحاب المصلحة لضمان دخول ناجح للسوق.',
+                'description_ar': 'تنسيق إطلاق منتج جديد عبر جميع القنوات. أدر الجدول الزمني والميزانية وتوقعات أصحاب المصلحة لضمان دخول ناجح للسوق.',
                 'domain': domain,
                 'difficulty': 'advanced',
                 'experience_type': 'campaign',

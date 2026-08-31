@@ -21,6 +21,7 @@ class Command(BaseCommand):
             slug='business',
             defaults={
                 'name': 'Business',
+                'name_ar': 'الأعمال والاستراتيجية',
                 'description': 'Business management, strategy, and operations',
                 'icon': '💼',
                 'color_hex': '#6366F1'

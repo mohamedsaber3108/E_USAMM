@@ -21,6 +21,7 @@ class Command(BaseCommand):
             slug='product-management',
             defaults={
                 'name': 'Product Management',
+                'name_ar': 'إدارة المنتجات',
                 'description': 'Product strategy, roadmaps, and delivery',
                 'icon': '📦',
                 'color_hex': '#8B5CF6'

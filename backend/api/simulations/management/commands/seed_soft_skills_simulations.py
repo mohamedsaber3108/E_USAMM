@@ -22,6 +22,7 @@ class Command(BaseCommand):
             slug='soft-skills',
             defaults={
                 'name': 'Soft Skills',
+                'name_ar': 'المهارات الشخصية',
                 'description': 'Interpersonal and professional skills development',
                 'icon': '🤝',
                 'color_hex': '#EC4899'
