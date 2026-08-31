@@ -12,6 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db import IntegrityError, transaction
+from django.db.models import F
 
 logger = logging.getLogger(__name__)
 
@@ -418,7 +419,9 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
     def current_tasks(self, request, pk=None):
         """Get active tasks for the current simulation turn."""
         session = get_object_or_404(
-            SimulationSession,
+            SimulationSession.objects.select_related(
+                'template', 'template__profession_profile', 'world'
+            ),
             pk=pk,
             user=request.user,
             mode='dynamic'
@@ -463,7 +466,9 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         }
         """
         session = get_object_or_404(
-            SimulationSession,
+            SimulationSession.objects.select_related(
+                'template', 'template__profession_profile', 'world'
+            ),
             pk=pk,
             user=request.user,
             mode='dynamic'
@@ -562,7 +567,9 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         Can only be called when all active tasks are completed.
         """
         session = get_object_or_404(
-            SimulationSession,
+            SimulationSession.objects.select_related(
+                'template', 'template__profession_profile', 'world'
+            ),
             pk=pk,
             user=request.user,
             mode='dynamic'
@@ -705,7 +712,9 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
     def hint(self, request, pk=None):
         """Request a hint for the current task."""
         session = get_object_or_404(
-            SimulationSession,
+            SimulationSession.objects.select_related(
+                'template', 'template__profession_profile', 'world'
+            ),
             pk=pk,
             user=request.user,
             mode='dynamic'
@@ -762,7 +771,9 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
     def complete(self, request, pk=None):
         """End simulation and generate comprehensive debrief."""
         session = get_object_or_404(
-            SimulationSession,
+            SimulationSession.objects.select_related(
+                'template', 'template__profession_profile', 'world'
+            ),
             pk=pk,
             user=request.user,
             mode='dynamic'
@@ -859,9 +870,23 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             badges_earned=[]
         )
 
-        # Update template stats
-        session.template.completion_count += 1
-        session.template.save()
+        # Update template stats atomically
+        SimulationTemplate.objects.filter(pk=session.template_id).update(
+            completion_count=F('completion_count') + 1
+        )
+
+        # Emit event for analytics/gamification engines
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit(
+                'simulation.completed',
+                event_type='simulation.completed',
+                user=request.user,
+                simulation=session.template,
+                session=session
+            )
+        except Exception:
+            pass
 
         return Response({
             'result_id': result.id,

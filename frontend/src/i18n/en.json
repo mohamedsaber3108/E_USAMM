@@ -1024,7 +1024,29 @@
     "hint": "Hint",
     "quit": "Quit",
     "requestHint": "Request a hint",
-    "abandonSimulation": "Abandon simulation"
+    "abandonSimulation": "Abandon simulation",
+    "loading": "Initializing simulation...",
+    "loadingHint": "AI is generating your scenario...",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "backToList": "Back to List"
+  },
+  "consequence": {
+    "whatHappened": "What Happened",
+    "keyTakeaway": "Key Takeaway",
+    "resourceChanges": "Resource Changes",
+    "observations": "Observations",
+    "continue": "Continue to Next Phase"
+  },
+  "result": {
+    "generating": "Generating your debrief...",
+    "loadFailed": "Failed to load result",
+    "phases": "Phases",
+    "time": "Time",
+    "hints": "Hints",
+    "nextSteps": "Next Steps",
+    "browse": "Browse Simulations",
+    "leaderboard": "Leaderboard"
   },
   "simulations": {
     "loginRequired": "Please log in to start a simulation.",

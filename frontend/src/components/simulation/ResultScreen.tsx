@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { simulationService, SimulationResult } from '../../services/simulationService';
 import { Trophy, Target, Lightbulb, Clock, RotateCcw, Home, Medal } from 'lucide-react';
-import Confetti from 'react-confetti';
+
+const Confetti = lazy(() => import('react-confetti'));
 
 interface ResultScreenProps {
   sessionId: number;
@@ -18,6 +20,7 @@ const ResultScreen = ({
   onRetry,
   onBackToList,
 }: ResultScreenProps) => {
+  const { t } = useTranslation();
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [showConfetti, setShowConfetti] = useState(false);
@@ -48,7 +51,7 @@ const ResultScreen = ({
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-300">Generating your debrief...</p>
+          <p className="text-gray-300">{t('result.generating', 'Generating your debrief...')}</p>
         </div>
       </div>
     );
@@ -58,12 +61,12 @@ const ResultScreen = ({
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-400 mb-4">Failed to load result</p>
+          <p className="text-red-400 mb-4">{t('result.loadFailed', 'Failed to load result')}</p>
           <button
             onClick={onBackToList}
             className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600"
           >
-            Back to Simulations
+            {t('debrief.back', 'Back to Simulations')}
           </button>
         </div>
       </div>
@@ -82,7 +85,11 @@ const ResultScreen = ({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-12">
-      {showConfetti && <Confetti recycle={false} numberOfPieces={500} />}
+      {showConfetti && (
+        <Suspense fallback={null}>
+          <Confetti recycle={false} numberOfPieces={500} />
+        </Suspense>
+      )}
 
       <div className="container mx-auto px-4 max-w-4xl">
         <motion.div
@@ -91,7 +98,7 @@ const ResultScreen = ({
           className="text-center mb-8"
         >
           <h1 className="text-4xl font-bold text-white mb-2">
-            Simulation Complete!
+            {t('debrief.complete', 'Simulation Complete!')}
           </h1>
           <p className="text-gray-400">{result.template_title}</p>
         </motion.div>
@@ -129,7 +136,7 @@ const ResultScreen = ({
             <div className="text-2xl font-bold text-white mb-1">
               +{result.xp_awarded}
             </div>
-            <div className="text-xs text-gray-400 uppercase">XP Earned</div>
+            <div className="text-xs text-gray-400 uppercase">{t('debrief.xpEarned', 'XP Earned')}</div>
           </div>
 
           <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center border border-gray-700">
@@ -137,7 +144,7 @@ const ResultScreen = ({
             <div className="text-2xl font-bold text-white mb-1">
               {result.phases_completed}
             </div>
-            <div className="text-xs text-gray-400 uppercase">Phases</div>
+            <div className="text-xs text-gray-400 uppercase">{t('result.phases', 'Phases')}</div>
           </div>
 
           <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center border border-gray-700">
@@ -145,7 +152,7 @@ const ResultScreen = ({
             <div className="text-2xl font-bold text-white mb-1">
               {Math.floor(result.time_spent_seconds / 60)}m
             </div>
-            <div className="text-xs text-gray-400 uppercase">Time</div>
+            <div className="text-xs text-gray-400 uppercase">{t('result.time', 'Time')}</div>
           </div>
 
           <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center border border-gray-700">
@@ -153,7 +160,7 @@ const ResultScreen = ({
             <div className="text-2xl font-bold text-white mb-1">
               {result.hints_used}
             </div>
-            <div className="text-xs text-gray-400 uppercase">Hints</div>
+            <div className="text-xs text-gray-400 uppercase">{t('result.hints', 'Hints')}</div>
           </div>
         </motion.div>
 
@@ -168,7 +175,7 @@ const ResultScreen = ({
           {result.strengths.length > 0 && (
             <div className="mb-6">
               <h3 className="text-xl font-bold text-green-400 mb-3 flex items-center gap-2">
-                <span>✓</span> Strengths
+                <span>✓</span> {t('debrief.strengths', 'Strengths')}
               </h3>
               <ul className="space-y-2">
                 {result.strengths.map((strength, idx) => (
@@ -185,7 +192,7 @@ const ResultScreen = ({
           {result.weaknesses.length > 0 && (
             <div className="mb-6">
               <h3 className="text-xl font-bold text-yellow-400 mb-3 flex items-center gap-2">
-                <span>⚠</span> Areas for Improvement
+                <span>⚠</span> {t('debrief.improvements', 'Areas for Improvement')}
               </h3>
               <ul className="space-y-2">
                 {result.weaknesses.map((weakness, idx) => (
@@ -202,7 +209,7 @@ const ResultScreen = ({
           {result.recommendations.length > 0 && (
             <div>
               <h3 className="text-xl font-bold text-blue-400 mb-3 flex items-center gap-2">
-                <span>→</span> Next Steps
+                <span>→</span> {t('result.nextSteps', 'Next Steps')}
               </h3>
               <ul className="space-y-2">
                 {result.recommendations.map((rec, idx) => (
@@ -228,7 +235,7 @@ const ResultScreen = ({
             className="flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition shadow-lg"
           >
             <RotateCcw className="w-5 h-5" />
-            Try Again
+            {t('debrief.tryAgain', 'Try Again')}
           </button>
 
           <button
@@ -236,7 +243,7 @@ const ResultScreen = ({
             className="flex items-center gap-2 px-8 py-4 bg-gray-700 hover:bg-gray-600 text-white rounded-xl font-semibold transition"
           >
             <Home className="w-5 h-5" />
-            Browse Simulations
+            {t('result.browse', 'Browse Simulations')}
           </button>
 
           <Link
@@ -244,7 +251,7 @@ const ResultScreen = ({
             className="flex items-center gap-2 px-8 py-4 bg-yellow-600 hover:bg-yellow-700 text-white rounded-xl font-semibold transition"
           >
             <Medal className="w-5 h-5" />
-            Leaderboard
+            {t('result.leaderboard', 'Leaderboard')}
           </Link>
         </motion.div>
       </div>

@@ -214,7 +214,7 @@ function AppContent() {
   const location = useLocation();
   const [showWelcome, setShowWelcome] = useState(false);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
-  const hideFooter = FULL_SCREEN_ROUTES.includes(location.pathname) || location.pathname.startsWith('/player/');
+  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/');
 
 
   useEffect(() => {

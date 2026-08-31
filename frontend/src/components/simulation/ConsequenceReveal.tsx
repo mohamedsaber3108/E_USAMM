@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 
 interface ConsequenceRevealProps {
@@ -9,11 +10,13 @@ interface ConsequenceRevealProps {
     resource_changes?: Record<string, number>;
     feedback_points?: string[];
   };
+  maxPhaseScore?: number;
   onContinue: () => void;
 }
 
-const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) => {
-  const scorePercentage = (evaluation.score / 30) * 100; // Assuming max 30 per phase
+const ConsequenceReveal = ({ evaluation, maxPhaseScore = 30, onContinue }: ConsequenceRevealProps) => {
+  const { t } = useTranslation();
+  const scorePercentage = (evaluation.score / (maxPhaseScore || 30)) * 100;
 
   return (
     <motion.div
@@ -57,7 +60,7 @@ const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) =
           className="mb-6"
         >
           <h3 className="text-2xl font-bold text-white mb-3">
-            What Happened
+            {t('consequence.whatHappened', 'What Happened')}
           </h3>
           <p className="text-gray-300 leading-relaxed text-lg">
             {evaluation.consequence_narrative}
@@ -74,7 +77,7 @@ const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) =
           <div className="flex items-center gap-2 mb-2">
             <AlertCircle className="w-5 h-5 text-blue-400" />
             <span className="text-sm font-semibold text-gray-300 uppercase tracking-wide">
-              Key Takeaway
+              {t('consequence.keyTakeaway', 'Key Takeaway')}
             </span>
           </div>
           <p className="text-white font-medium">{evaluation.impact_summary}</p>
@@ -90,7 +93,7 @@ const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) =
               className="mb-6"
             >
               <h4 className="text-lg font-semibold text-gray-300 mb-3">
-                Resource Changes
+                {t('consequence.resourceChanges', 'Resource Changes')}
               </h4>
               <div className="grid grid-cols-2 gap-3">
                 {Object.entries(evaluation.resource_changes).map(
@@ -105,7 +108,7 @@ const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) =
                         <TrendingDown className="w-5 h-5 text-red-400" />
                       )}
                       <span className="text-gray-300 capitalize">
-                        {resource.replace('_', ' ')}
+                        {resource.replace(/_/g, ' ')}
                       </span>
                       <span
                         className={`ml-auto font-bold ${
@@ -130,7 +133,7 @@ const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) =
             transition={{ delay: 1 }}
           >
             <h4 className="text-lg font-semibold text-gray-300 mb-3">
-              Observations
+              {t('consequence.observations', 'Observations')}
             </h4>
             <ul className="space-y-2">
               {evaluation.feedback_points.map((point, idx) => (
@@ -157,7 +160,7 @@ const ConsequenceReveal = ({ evaluation, onContinue }: ConsequenceRevealProps) =
             onClick={onContinue}
             className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition"
           >
-            Continue to Next Phase
+            {t('consequence.continue', 'Continue to Next Phase')}
           </button>
         </motion.div>
       </div>

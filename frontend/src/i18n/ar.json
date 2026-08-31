@@ -1024,7 +1024,29 @@
     "hint": "تلميح",
     "quit": "خروج",
     "requestHint": "اطلب تلميحاً",
-    "abandonSimulation": "التخلي عن المحاكاة"
+    "abandonSimulation": "التخلي عن المحاكاة",
+    "loading": "جاري تهيئة المحاكاة...",
+    "loadingHint": "الذكاء الاصطناعي يُعد السيناريو الخاص بك...",
+    "error": "حدث خطأ ما",
+    "retry": "إعادة المحاولة",
+    "backToList": "العودة إلى القائمة"
+  },
+  "consequence": {
+    "whatHappened": "ماذا حدث",
+    "keyTakeaway": "الخلاصة الرئيسية",
+    "resourceChanges": "تغييرات الموارد",
+    "observations": "الملاحظات",
+    "continue": "الانتقال إلى المرحلة التالية"
+  },
+  "result": {
+    "generating": "جاري إعداد تقرير الأداء...",
+    "loadFailed": "تعذّر تحميل النتيجة",
+    "phases": "المراحل",
+    "time": "الوقت",
+    "hints": "التلميحات",
+    "nextSteps": "الخطوات التالية",
+    "browse": "تصفح المحاكاات",
+    "leaderboard": "لوحة المتصدرين"
   },
   "simulations": {
     "loginRequired": "يرجى تسجيل الدخول لبدء المحاكاة.",

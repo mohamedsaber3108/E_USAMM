@@ -669,9 +669,10 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             badges_earned=[]
         )
 
-        # Update template stats
-        session.template.completion_count += 1
-        session.template.save()
+        # Update template stats atomically
+        SimulationTemplate.objects.filter(pk=session.template_id).update(
+            completion_count=F('completion_count') + 1
+        )
 
         return result
 
