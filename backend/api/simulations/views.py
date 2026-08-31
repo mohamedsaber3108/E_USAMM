@@ -55,6 +55,7 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
     """Browse and discover simulations."""
 
     permission_classes = [AllowAny]
+    pagination_class = None
     queryset = SimulationTemplate.objects.filter(is_active=True)
     lookup_field = 'slug'
 
