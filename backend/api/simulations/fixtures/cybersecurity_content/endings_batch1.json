@@ -1,0 +1,207 @@
+{
+  "advanced-hunting": [
+    {
+      "id": "elite_threat_hunter",
+      "title": "Elite Threat Hunter",
+      "title_ar": "صائد تهديدات نخبوي",
+      "grade": "excellent",
+      "narrative": "You built a strong hypothesis from a vague advisory, correlated three weak signals others would have dismissed, and moved fast enough to protect the wire-transfer system before the 9 AM window. The intrusion was contained with clean forensic scoping and a credible attribution assessment, and leadership is using your hunt as the template for the program going forward.",
+      "narrative_ar": "بنيت فرضية قوية من إشعار غامض، وربطت بين ثلاثة مؤشرات ضعيفة كان يمكن لغيرك تجاهلها، وتحركت بالسرعة الكافية لحماية نظام الحوالات المصرفية قبل موعد التسعة صباحاً. تم احتواء الاختراق بتحديد نطاق جنائي دقيق وتقييم إسناد موثوق، وتستخدم القيادة عملية صيدك الآن كنموذج يُحتذى به لتطوير البرنامج مستقبلاً.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "contained_intrusion",
+      "title": "Intrusion Contained",
+      "title_ar": "تم احتواء الاختراق",
+      "grade": "pass",
+      "narrative": "Your hunting hypothesis and correlation work identified the compromise before the fraudulent wire transfer could go through. Some scoping gaps and a moderate-confidence attribution mean there is room to sharpen the process, but the crown-jewel asset was protected and the bank avoided material loss.",
+      "narrative_ar": "ساعدت فرضية الصيد وعملية الربط التي قمت بها على كشف الاختراق قبل تنفيذ الحوالة الاحتيالية. صحيح أن هناك بعض الثغرات في تحديد النطاق وأن الإسناد بقي عند مستوى ثقة متوسطة، إلا أن الأصل الحيوي للبنك تمت حمايته وتجنّب البنك خسارة مادية جوهرية.",
+      "conditions": {
+        "min_score": 80,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "signal_missed_or_late",
+      "title": "Signals Missed or Response Too Slow",
+      "title_ar": "مؤشرات فائتة أو استجابة متأخرة",
+      "grade": "needs_improvement",
+      "narrative": "Weak signals were dismissed too early, scoping decisions cost critical time, or the escalation to leadership came too late relative to the 9 AM transfer window. The dwell time before detection was longer than it should have been, and the hunt program needs a clearer escalation path for low-confidence findings.",
+      "narrative_ar": "تم تجاهل المؤشرات الضعيفة في وقت مبكر جداً، أو كلّفت قرارات تحديد النطاق وقتاً حرجاً، أو جاء التصعيد إلى القيادة متأخراً مقارنة بموعد التحويل في التاسعة صباحاً. كانت فترة بقاء المهاجم قبل الاكتشاف أطول من المطلوب، ويحتاج برنامج الصيد إلى مسار تصعيد أوضح للنتائج ذات الثقة المنخفضة.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "apt-response": [
+    {
+      "id": "supply_chain_averted",
+      "title": "Supply Chain Compromise Averted",
+      "title_ar": "تم تفادي اختراق سلسلة التوريد",
+      "grade": "excellent",
+      "narrative": "You escalated the auto-closed alerts fast, built an accurate forensic timeline, and caught the build-server backdoor before more tainted firmware shipped to NATO allies. Eradication and recovery were completed within the CEO's deadline with no additional customer impact, and the debrief gives leadership real attacker intelligence to act on.",
+      "narrative_ar": "قمت بتصعيد التنبيهات المُغلقة تلقائياً بسرعة، وبنيت خطاً زمنياً جنائياً دقيقاً، وضبطت الباب الخلفي في خادم البناء قبل شحن مزيد من البرمجيات الثابتة الملوّثة إلى الدول الحليفة في الناتو. تم إنجاز الاستئصال والاستعادة ضمن الموعد الذي حدده الرئيس التنفيذي دون أي أثر إضافي على العملاء، وتقدّم الإحاطة النهائية للقيادة معلومات استخباراتية حقيقية عن المهاجم يمكن البناء عليها.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "incident_contained",
+      "title": "Incident Contained, Firmware Recalled",
+      "title_ar": "تم احتواء الحادثة واستدعاء البرمجية الثابتة",
+      "grade": "pass",
+      "narrative": "The domain admin compromise and the build-server backdoor were both contained, and the tainted firmware shipment was identified and recalled before wider distribution. Dwell time and some recovery steps ran longer than ideal, but no customer data was exfiltrated and normal operations resumed close to the CEO's target date.",
+      "narrative_ar": "تم احتواء اختراق حساب مسؤول النطاق والباب الخلفي في خادم البناء على حد سواء، وتم تحديد شحنة البرمجية الثابتة الملوّثة واستدعاؤها قبل انتشارها على نطاق أوسع. استغرقت فترة بقاء المهاجم وبعض خطوات الاستعادة وقتاً أطول من المثالي، لكن لم تُسرّب أي بيانات عملاء، وعادت العمليات إلى طبيعتها قريباً من الموعد الذي حدده الرئيس التنفيذي.",
+      "conditions": {
+        "min_score": 80,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "delayed_response_supply_chain_risk",
+      "title": "Delayed Response, Supply Chain Risk Persisted",
+      "title_ar": "استجابة متأخرة واستمرار خطر سلسلة التوريد",
+      "grade": "needs_improvement",
+      "narrative": "Early alerts stayed auto-closed too long, the domain admin compromise spread further than necessary, and eradication left persistence mechanisms in place past the recovery deadline. The supply chain risk to NATO-ally customers was only partially addressed, leaving exposure that should have been closed in the first response cycle.",
+      "narrative_ar": "بقيت التنبيهات الأولى مُغلقة تلقائياً لفترة أطول من اللازم، وانتشر اختراق حساب مسؤول النطاق أكثر من الحد الضروري، وتَرك الاستئصال بعض آليات الثبات قائمة بعد الموعد النهائي للاستعادة. لم تُعالَج مخاطر سلسلة التوريد على عملاء الناتو الحلفاء إلا بشكل جزئي، مما ترك تعرضاً كان يجب إغلاقه من دورة الاستجابة الأولى.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "arch-review": [
+    {
+      "id": "security_baked_in",
+      "title": "Security Baked Into the Launch",
+      "title_ar": "الأمان مُدمج في الإطلاق",
+      "grade": "excellent",
+      "narrative": "Your prioritized findings on the shared database credential, the reporting-service injection risk, and the exposed admin dashboard were addressed convincingly before go-live, and the post-launch tracking closed out the remaining segmentation and per-service credential work on schedule. The platform launched with a defensible trust boundary instead of a promise to fix things later.",
+      "narrative_ar": "تمت معالجة ملاحظاتك المرتبة بالأولوية حول بيانات الاعتماد المشتركة لقاعدة البيانات، وخطر الحقن في خدمة التقارير، ولوحة التحكم الإدارية المكشوفة بشكل مقنع قبل الإطلاق، وأُنجز تتبع المعالجة بعد الإطلاق بإكمال أعمال تجزيء الشبكة وبيانات الاعتماد المستقلة لكل خدمة في موعدها. انطلقت المنصة بحدود ثقة قابلة للدفاع عنها، لا بوعد بإصلاحها لاحقاً.",
+      "conditions": {
+        "min_score": 85,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "critical_gaps_closed",
+      "title": "Critical Gaps Closed, Some Debt Remains",
+      "title_ar": "أُغلقت الثغرات الحرجة وبقي بعض الدين التقني",
+      "grade": "pass",
+      "narrative": "The highest-risk items — the SQL injection path into billing data and the unprotected admin dashboard — were fixed before or shortly after launch. Network segmentation and per-service credentials lagged behind schedule, leaving residual risk that the team needs to close out deliberately rather than let slip indefinitely.",
+      "narrative_ar": "تمت معالجة أخطر العناصر — مسار حقن SQL المؤدي إلى بيانات الفواتير، ولوحة التحكم الإدارية غير المحمية — قبل الإطلاق أو بعده بوقت قصير. تأخر تجزيء الشبكة وبيانات الاعتماد المستقلة لكل خدمة عن الجدول الزمني، مما ترك مخاطر متبقية يحتاج الفريق إلى إغلاقها بشكل متعمد لا أن تُترك تتأجل إلى ما لا نهاية.",
+      "conditions": {
+        "min_score": 70,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "risk_accepted_without_plan",
+      "title": "Risk Accepted Without a Real Plan",
+      "title_ar": "قبول المخاطر دون خطة حقيقية",
+      "grade": "needs_improvement",
+      "narrative": "The shared database credential, the reporting-service injection path, and the internet-facing admin dashboard shipped without adequate mitigation, and the 60-day remediation plan stalled without a clear owner or deadline. Billing data for every service's customers remains exposed to a single successful injection.",
+      "narrative_ar": "انطلقت المنصة ببيانات الاعتماد المشتركة للقاعدة، ومسار الحقن في خدمة التقارير، ولوحة التحكم الإدارية المكشوفة على الإنترنت دون معالجة كافية، وتوقفت خطة المعالجة الممتدة على 60 يوماً دون مسؤول واضح أو موعد محدد. تبقى بيانات فواتير عملاء جميع الخدمات معرضة لعملية حقن ناجحة واحدة فقط.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "behavioral-analysis": [
+    {
+      "id": "fraud_stopped_cold",
+      "title": "Fraud Stopped Cold",
+      "title_ar": "تم إيقاف الاحتيال تماماً",
+      "grade": "excellent",
+      "narrative": "You correlated the impossible-travel login, the MFA-fatigue pattern, and the privilege escalation into a single AiTM token-theft narrative fast enough to stop the $340,000 fraudulent bank-account change before the second approver ever saw it. The blast-radius scoping cleared the domain admin account cleanly and the debrief gives leadership a concrete plan to cut detection-to-response time further.",
+      "narrative_ar": "ربطت بين تسجيل الدخول بنمط الانتقال المستحيل، ونمط إرهاق المصادقة المتعددة العوامل، وتصعيد الصلاحيات، لتكوين رواية واحدة واضحة لسرقة رمز الجلسة عبر هجوم الخصم في الوسط (AiTM)، وبالسرعة الكافية لإيقاف تعديل الحساب البنكي الاحتيالي بقيمة 340,000 دولار قبل أن يصل إلى المُعتمِد الثاني. حسم تحديد نطاق التأثير حساب مسؤول النطاق بوضوح، وتقدّم الإحاطة النهائية للقيادة خطة عملية لتقليص الوقت بين الاكتشاف والاستجابة أكثر.",
+      "conditions": {
+        "min_score": 85,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "fraud_contained_late",
+      "title": "Fraud Contained, Some Ground Lost",
+      "title_ar": "تم احتواء الاحتيال مع تأخر جزئي",
+      "grade": "pass",
+      "narrative": "The fraudulent bank-account change was stopped before the funds moved, and the phishing-relay campaign was traced to the affected accounts. Some correlation steps took longer than they should have, and the blast-radius scoping around the domain admin account left lingering uncertainty that a tighter process would have resolved sooner.",
+      "narrative_ar": "تم إيقاف تعديل الحساب البنكي الاحتيالي قبل تحويل الأموال، وتم تتبّع حملة التصيد التمريري وصولاً إلى الحسابات المتأثرة. استغرقت بعض خطوات الربط وقتاً أطول من اللازم، وترك تحديد نطاق التأثير حول حساب مسؤول النطاق قدراً من عدم اليقين كان يمكن لعملية أكثر إحكاماً حسمه بشكل أسرع.",
+      "conditions": {
+        "min_score": 70,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "fraud_signal_missed",
+      "title": "Fraud Signal Missed or Escalated Too Slowly",
+      "title_ar": "مؤشر احتيال فائت أو تصعيد بطيء جداً",
+      "grade": "needs_improvement",
+      "narrative": "The impossible-travel and MFA-fatigue signals were treated as low priority for too long, or the privilege-escalation-for-fraud pattern was not connected to the earlier login anomaly in time. The exposure window stayed open longer than the actual 41-minute best case, and the fraudulent bank-account change came closer to approval than it should have.",
+      "narrative_ar": "عُوملت مؤشرات الانتقال المستحيل وإرهاق المصادقة المتعددة العوامل كأولوية منخفضة لفترة طويلة جداً، أو لم يُربط نمط تصعيد الصلاحيات بغرض الاحتيال بشذوذ تسجيل الدخول الأولي في الوقت المناسب. بقيت نافذة التعرض مفتوحة لفترة أطول من أفضل سيناريو فعلي بلغ 41 دقيقة، واقترب تعديل الحساب البنكي الاحتيالي من الاعتماد أكثر مما ينبغي.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "code-review-basics": [
+    {
+      "id": "review_mastery",
+      "title": "Security Review Mastery",
+      "title_ar": "إتقان مراجعة الأمان",
+      "grade": "excellent",
+      "narrative": "You correctly flagged the SQL injection in the login query and steered the fix toward parameterized queries rather than quote-stripping, called out the XSS in the comment renderer with the right generalizable output-encoding fix, and caught the insecure pickle deserialization in the import-settings feature before it shipped. Your review comments explain the root cause clearly enough that the team can apply the same reasoning to future PRs.",
+      "narrative_ar": "حددت بدقة ثغرة حقن SQL في استعلام تسجيل الدخول، ووجّهت الحل نحو الاستعلامات المُعامَلة (parameterized queries) بدلاً من حذف علامات الاقتباس، ورصدت ثغرة XSS في عرض التعليقات مع اقتراح حل تشفير المخرجات (output encoding) القابل للتعميم، واكتشفت مشكلة إلغاء التسلسل غير الآمن في pickle داخل ميزة استيراد الإعدادات قبل إطلاقها. تشرح تعليقات مراجعتك السبب الجذري بوضوح كافٍ يتيح للفريق تطبيق المنطق نفسه على طلبات الدمج المستقبلية.",
+      "conditions": {
+        "min_score": 80,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "vulnerabilities_flagged",
+      "title": "Vulnerabilities Flagged, Fixes Mostly Right",
+      "title_ar": "تم رصد الثغرات مع حلول صحيحة في معظمها",
+      "grade": "pass",
+      "narrative": "You caught the SQL injection and the XSS issue and pushed back on the fragile quote-stripping and word-blocking patches, though some of your recommendations needed a nudge toward the fully generalized fix. The insecure pickle deserialization was identified, giving the team the core issues they needed before shipping.",
+      "narrative_ar": "رصدت ثغرة حقن SQL وثغرة XSS، واعترضت على الإصلاحات الهشة مثل حذف علامات الاقتباس وحظر الكلمات، لكن بعض توصياتك احتاجت إلى دفعة إضافية للوصول إلى الحل الكامل القابل للتعميم. تم تحديد مشكلة إلغاء التسلسل غير الآمن في pickle، مما أعطى الفريق العناصر الجوهرية التي يحتاجها قبل الإطلاق.",
+      "conditions": {
+        "min_score": 60,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "surface_level_review",
+      "title": "Surface-Level Review, Root Causes Missed",
+      "title_ar": "مراجعة سطحية مع تفويت الأسباب الجذرية",
+      "grade": "needs_improvement",
+      "narrative": "The SQL injection or XSS issue was flagged but the recommended fix stayed close to a fragile patch — like stripping quotes or blocking specific words — instead of the durable, generalizable solution. The insecure pickle deserialization risk in the import-settings feature was underweighted or missed, leaving a real remote-code-execution path in the review queue.",
+      "narrative_ar": "تم رصد ثغرة حقن SQL أو XSS لكن الحل المقترح بقي قريباً من إصلاح هش — مثل حذف علامات الاقتباس أو حظر كلمات معينة — بدلاً من الحل الدائم القابل للتعميم. لم تُعطَ مشكلة إلغاء التسلسل غير الآمن في pickle ضمن ميزة استيراد الإعدادات الوزن الكافي أو فاتت تماماً، مما ترك مساراً حقيقياً لتنفيذ كود عن بُعد (RCE) في قائمة المراجعة.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ]
+}

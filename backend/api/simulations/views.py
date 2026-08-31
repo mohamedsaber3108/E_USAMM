@@ -38,6 +38,14 @@ from .serializers import (
     UserCareerJourneyCreateSerializer
 )
 from services.simulation_ai_service import get_simulation_ai_service
+from services.simulation_quality_service import (
+    calculate_quality_score_from_dict,
+    MIN_QUALITY_SCORE,
+)
+from services.arabic_quality_gate import (
+    validate_arabic_quality_simulation,
+    quality_result_to_dict,
+)
 from services.gamification_service import get_gamification_service
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
@@ -861,38 +869,46 @@ class UserCareerJourneyViewSet(viewsets.ModelViewSet):
 # ============================================================================
 
 class AdminSimulationGeneratorViewSet(viewsets.ViewSet):
-    """Admin endpoint for AI-assisted simulation generation."""
-    
+    """
+    Admin endpoint for AI-assisted simulation generation.
+
+    Two-step flow:
+      1. POST /generate/  → AI generates content, quality gate scores it,
+         returns a preview with scores (nothing saved to DB yet).
+      2. POST /generate/confirm/  → admin reviews preview, confirms,
+         and the template + phases are persisted.
+    """
+
     permission_classes = [IsAuthenticated]
-    
+
+    # ------------------------------------------------------------------
+    # Step 1 — Generate + score (preview only, no DB write)
+    # ------------------------------------------------------------------
+
     def create(self, request):
-        """Generate a new simulation using AI."""
-        # Check if user is admin
+        """Generate a simulation preview with quality scores."""
         if not request.user.is_staff:
             return Response(
                 {'error': 'Admin access required'},
-                status=status.HTTP_403_FORBIDDEN
+                status=status.HTTP_403_FORBIDDEN,
             )
-        
-        # Validate input
+
         domain = request.data.get('domain')
         specialization = request.data.get('specialization')
         difficulty = request.data.get('difficulty', 'intermediate')
         simulation_type = request.data.get('simulation_type', 'scenario')
         learning_objectives = request.data.get('learning_objectives', [])
         scenario_context = request.data.get('scenario_context', '')
-        
+
         if not domain or not specialization:
             return Response(
                 {'error': 'Domain and specialization are required'},
-                status=status.HTTP_400_BAD_REQUEST
+                status=status.HTTP_400_BAD_REQUEST,
             )
-        
-        # Get AI service
+
         ai_service = get_simulation_ai_service()
-        
+
         try:
-            # Generate simulation using AI
             simulation_data = ai_service.generate_simulation_template(
                 domain=domain,
                 specialization=specialization,
@@ -900,33 +916,144 @@ class AdminSimulationGeneratorViewSet(viewsets.ViewSet):
                 simulation_type=simulation_type,
                 learning_objectives=learning_objectives,
                 scenario_context=scenario_context,
-                language=request.user.preferred_language if hasattr(request.user, 'preferred_language') else 'en'
+                language=(
+                    request.user.preferred_language
+                    if hasattr(request.user, 'preferred_language')
+                    else 'en'
+                ),
             )
-            
-            # Create the simulation template
-            
-            # Get or create domain specialization
+
+            # --- Quality gate (before any DB write) ---
+            quality_score = calculate_quality_score_from_dict(simulation_data)
+            arabic_result = validate_arabic_quality_simulation(simulation_data)
+
+            quality_passed = quality_score.passed and arabic_result.passed
+
+            # Store preview in cache for confirmation step
+            import uuid
+            from django.core.cache import cache
+
+            preview_id = str(uuid.uuid4())
+            cache.set(
+                f"sim_preview:{preview_id}",
+                {
+                    "simulation_data": simulation_data,
+                    "user_id": request.user.id,
+                    "domain": domain,
+                    "specialization": specialization,
+                    "difficulty": difficulty,
+                    "simulation_type": simulation_type,
+                    "learning_objectives": learning_objectives,
+                    "scenario_context": scenario_context,
+                },
+                600,  # 10-minute TTL
+            )
+
+            phases_data = simulation_data.get('phases', [])
+
+            return Response({
+                'preview_id': preview_id,
+                'title': simulation_data.get('title', ''),
+                'title_ar': simulation_data.get('title_ar', ''),
+                'description': simulation_data.get('description', ''),
+                'slug': simulation_data.get('slug', ''),
+                'phases_count': len(phases_data),
+                'phases': [
+                    {
+                        'phase_id': p.get('phase_id'),
+                        'title': p.get('title', ''),
+                        'title_ar': p.get('title_ar', ''),
+                        'input_mode': p.get('input_mode', 'text'),
+                        'is_terminal': p.get('is_terminal', False),
+                    }
+                    for p in phases_data
+                ],
+                'endings_count': len(simulation_data.get('endings', [])),
+                'quality': {
+                    'passed': quality_passed,
+                    'total_score': quality_score.total,
+                    'min_score': MIN_QUALITY_SCORE,
+                    'breakdown': {
+                        'phase_variety': quality_score.phase_variety,
+                        'choice_diversity': quality_score.choice_diversity,
+                        'consequence_depth': quality_score.consequence_depth,
+                        'ai_prompt_quality': quality_score.ai_prompt_quality,
+                        'objective_alignment': quality_score.objective_alignment,
+                    },
+                    'recommendations': quality_score.recommendations,
+                },
+                'arabic_quality': quality_result_to_dict(arabic_result),
+            })
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    # ------------------------------------------------------------------
+    # Step 2 — Confirm preview → persist to DB
+    # ------------------------------------------------------------------
+
+    @action(detail=False, methods=['post'], url_path='confirm')
+    def confirm(self, request):
+        """Confirm a previewed simulation and save to database."""
+        if not request.user.is_staff:
+            return Response(
+                {'error': 'Admin access required'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        from django.core.cache import cache
+
+        preview_id = request.data.get('preview_id')
+        if not preview_id:
+            return Response(
+                {'error': 'preview_id is required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cached = cache.get(f"sim_preview:{preview_id}")
+        if not cached:
+            return Response(
+                {'error': 'Preview expired or not found. Please generate again.'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if cached['user_id'] != request.user.id:
+            return Response(
+                {'error': 'Preview belongs to another user'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        simulation_data = cached['simulation_data']
+        domain = cached['domain']
+        specialization = cached['specialization']
+        difficulty = cached['difficulty']
+        simulation_type = cached['simulation_type']
+        learning_objectives = cached['learning_objectives']
+        scenario_context = cached['scenario_context']
+
+        try:
             specialization_obj, _ = DomainSpecialization.objects.get_or_create(
                 slug=specialization.lower().replace(' ', '-'),
                 defaults={
                     'name': specialization,
                     'description': f'Specialization in {specialization}',
-                    'is_active': True
-                }
+                    'is_active': True,
+                },
             )
-            
-            # Get or create domain for the specialization
+
             domain_slug = domain.lower().replace(' ', '-')
             domain_obj, _ = Domain.objects.get_or_create(
                 slug=domain_slug,
                 defaults={
                     'name': domain.title(),
                     'description': f'Domain for {domain}',
-                    'active': True
-                }
+                    'active': True,
+                },
             )
-            
-            # Create simulation template
+
             template = SimulationTemplate.objects.create(
                 title=simulation_data.get('title', f'{specialization} Simulation'),
                 slug=simulation_data.get('slug', specialization.lower().replace(' ', '-')),
@@ -937,20 +1064,22 @@ class AdminSimulationGeneratorViewSet(viewsets.ViewSet):
                 description=simulation_data.get('description', ''),
                 scenario_context={
                     'en': scenario_context,
-                    'ar': f'سياق محاكاة: {scenario_context}' if scenario_context else ''
+                    'ar': (
+                        f'سياق محاكاة: {scenario_context}'
+                        if scenario_context
+                        else ''
+                    ),
                 },
                 is_active=True,
                 is_featured=False,
                 xp_reward=simulation_data.get('xp_reward', 100),
-                estimated_minutes=simulation_data.get('completion_time_minutes', 30)
+                estimated_minutes=simulation_data.get('completion_time_minutes', 30),
             )
-            
-            # Store learning objectives in scenario_context
+
             if learning_objectives:
                 template.scenario_context['learning_objectives'] = learning_objectives
                 template.save()
-            
-            # Create phases
+
             phases_data = simulation_data.get('phases', [])
             for phase_data in phases_data:
                 SimulationPhase.objects.create(
@@ -965,23 +1094,25 @@ class AdminSimulationGeneratorViewSet(viewsets.ViewSet):
                     transitions=phase_data.get('transitions', {}),
                     max_phase_score=phase_data.get('max_phase_score', 100),
                     time_limit_seconds=phase_data.get('time_limit_seconds', 300),
-                    is_terminal=phase_data.get('is_terminal', False)
+                    is_terminal=phase_data.get('is_terminal', False),
                 )
-            
-            # Create endings
+
             template.endings = simulation_data.get('endings', [])
             template.save()
-            
+
+            # Clear the preview from cache
+            cache.delete(f"sim_preview:{preview_id}")
+
             return Response({
                 'id': template.id,
                 'title': template.title,
                 'slug': template.slug,
                 'phases_count': len(phases_data),
-                'url': f'/admin/simulations/template/{template.id}/'
+                'url': f'/admin/simulations/template/{template.id}/',
             }, status=status.HTTP_201_CREATED)
-            
+
         except Exception as e:
             return Response(
                 {'error': str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

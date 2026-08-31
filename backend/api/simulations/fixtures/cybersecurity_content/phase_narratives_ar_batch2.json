@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "compliance-audit",
+    "phase_id": "audit_scoping",
+    "title": "Audit Scoping & Conflicting Frameworks",
+    "title_ar": "تحديد نطاق التدقيق والأطر المتعارضة",
+    "narrative_prompt": "You are the lead compliance auditor for a SaaS company pursuing simultaneous GDPR, SOC 2 Type II, and ISO 27001 conformance ahead of an enterprise deal. GDPR requires data minimization and strict retention limits; the sales team wants maximal customer usage-data retention for SOC 2 availability evidence; ISO 27001 wants documented risk acceptance for any gap. You have 6 weeks and one auditor to scope this properly.",
+    "narrative_prompt_ar": "أنت كبير مراقبي الامتثال في شركة برمجيات كخدمة (SaaS) تسعى إلى تحقيق التوافق المتزامن مع اللائحة العامة لحماية البيانات (GDPR)، ومعيار SOC 2 من النوع الثاني، ومعيار ISO 27001 تمهيدًا لصفقة مع عميل مؤسسي كبير. تتطلب اللائحة العامة لحماية البيانات تقليل البيانات والالتزام بحدود صارمة للاحتفاظ بها؛ في حين يريد فريق المبيعات الاحتفاظ بأقصى قدر من بيانات استخدام العملاء لتوفير أدلة على التوافر لمعيار SOC 2؛ أما معيار ISO 27001 فيتطلب توثيق قبول المخاطر عن أي ثغرة قائمة. أمامك ستة أسابيع ومدقق واحد لتحديد نطاق هذا العمل بالشكل الصحيح."
+  },
+  {
+    "slug": "compliance-audit",
+    "phase_id": "data_retention_conflict",
+    "title": "The Data Retention Conflict",
+    "title_ar": "تعارض الاحتفاظ بالبيانات",
+    "narrative_prompt": "You find customer usage logs, including some EU personal data, are retained indefinitely — good for SOC 2 uptime evidence and product analytics, but a clear GDPR storage-limitation violation. Engineering says the retention is baked into the analytics pipeline and removing it would take a quarter. Legal wants a defensible position before the SOC 2 auditor arrives next week.",
+    "narrative_prompt_ar": "تكتشف أن سجلات استخدام العملاء، بما فيها بعض البيانات الشخصية لمواطني الاتحاد الأوروبي، يُحتفظ بها إلى أجل غير محدد — وهو أمر مفيد لأدلة استمرارية الخدمة الخاصة بمعيار SOC 2 وتحليلات المنتج، لكنه يمثل مخالفة واضحة لمبدأ تحديد مدة الاحتفاظ بالبيانات في اللائحة العامة لحماية البيانات. يقول فريق الهندسة إن هذا الاحتفاظ مدمج في خط معالجة التحليلات وأن إزالته ستستغرق ربع سنة كامل. ويريد القسم القانوني موقفًا قابلًا للدفاع عنه قبل وصول مدقق SOC 2 في الأسبوع المقبل."
+  },
+  {
+    "slug": "compliance-audit",
+    "phase_id": "vendor_risk_gap",
+    "title": "Third-Party Vendor Risk Gap",
+    "title_ar": "ثغرة مخاطر الطرف الثالث",
+    "narrative_prompt": "Reviewing vendor risk management, you discover a critical subprocessor — the email delivery provider handling password-reset emails — has no signed Data Processing Agreement and no recent SOC 2 report on file, despite touching EU customer data. This is a finding under GDPR Article 28, SOC 2 CC9.2, and ISO 27001 A.15. Procurement says switching providers would take months; the vendor promises a DPA \"soon.\"",
+    "narrative_prompt_ar": "خلال مراجعتك لإدارة مخاطر الموردين، تكتشف أن معالجًا فرعيًا بالغ الأهمية — وهو مزود خدمة تسليم البريد الإلكتروني المسؤول عن رسائل إعادة تعيين كلمات المرور — لا يملك اتفاقية معالجة بيانات موقّعة، ولا تقرير SOC 2 حديث في ملفه، على الرغم من تعامله مع بيانات عملاء من الاتحاد الأوروبي. يُعد هذا ملاحظة مخالفة بموجب المادة 28 من اللائحة العامة لحماية البيانات، والضابط CC9.2 من معيار SOC 2، والضابط A.15 من معيار ISO 27001. يقول قسم المشتريات إن تغيير المزود سيستغرق شهورًا؛ في حين يَعِد المورّد بتوقيع اتفاقية معالجة البيانات \"قريبًا\"."
+  },
+  {
+    "slug": "compliance-audit",
+    "phase_id": "evidence_collection",
+    "title": "Evidence Collection Under Time Pressure",
+    "title_ar": "جمع الأدلة تحت ضغط الوقت",
+    "narrative_prompt": "With 3 days left before the external SOC 2 auditor's fieldwork, you still need evidence for access-review controls across 40 systems. Automated evidence collection would give broad but shallow coverage (screenshots and exports only); manual sampling of 10 high-risk systems would give deep, defensible evidence but leave 30 systems uncovered. The auditor has flagged access reviews as a focus area based on last year's findings.",
+    "narrative_prompt_ar": "مع تبقي ثلاثة أيام فقط على بدء أعمال التدقيق الميدانية لمدقق SOC 2 الخارجي، ما زلت بحاجة إلى جمع أدلة على ضوابط مراجعة الصلاحيات في 40 نظامًا. جمع الأدلة تلقائيًا سيوفر تغطية واسعة لكنها سطحية (لقطات شاشة وملفات تصدير فقط)؛ في حين أن أخذ عينات يدوية من 10 أنظمة عالية الخطورة سيوفر أدلة عميقة وقابلة للدفاع عنها، لكنه سيترك 30 نظامًا دون تغطية. وقد حدد المدقق مراجعات الصلاحيات كمجال تركيز رئيسي بناءً على ملاحظات العام الماضي."
+  },
+  {
+    "slug": "compliance-audit",
+    "phase_id": "audit_report_and_remediation",
+    "title": "Final Report & Remediation Roadmap",
+    "title_ar": "التقرير النهائي وخارطة طريق المعالجة",
+    "narrative_prompt": "Fieldwork is complete. Findings include the earlier data retention and vendor DPA gaps, plus 2 minor access-review exceptions. The SOC 2 report will likely carry a qualified opinion unless a bridge letter with remediation commitments is issued. The board wants the enterprise deal signed this quarter and is asking whether to disclose the qualified opinion proactively or wait for the customer to ask.",
+    "narrative_prompt_ar": "اكتملت أعمال التدقيق الميدانية. وتشمل الملاحظات ثغرتي الاحتفاظ بالبيانات واتفاقية معالجة البيانات مع المورّد التي ذُكرتا سابقًا، بالإضافة إلى استثناءين طفيفين في مراجعة الصلاحيات. من المرجح أن يحمل تقرير SOC 2 رأيًا متحفظًا (مشفوعًا بتحفظات) ما لم تُصدر خطاب وصل مؤقت (bridge letter) يتضمن التزامات بالمعالجة. ويريد مجلس الإدارة توقيع الصفقة المؤسسية هذا الفصل، ويتساءل عما إذا كان ينبغي الإفصاح عن الرأي المتحفظ بشكل مبادر أم الانتظار حتى يسأل العميل."
+  },
+  {
+    "slug": "gdpr-basics",
+    "phase_id": "consent_review",
+    "title": "Reviewing the Consent Banner",
+    "title_ar": "مراجعة شريط الموافقة",
+    "narrative_prompt": "You are a junior data protection officer (DPO) assistant at an e-commerce startup that just expanded into the EU market. Marketing shipped a new cookie consent banner last week with a big \"Accept All\" button and a tiny grey \"Manage preferences\" link in the corner. Analytics, advertising, and functional cookies are all pre-ticked as enabled before the user clicks anything. Legal has asked you to review whether this banner is GDPR-compliant before the next board report. Present your assessment.",
+    "narrative_prompt_ar": "أنت مساعد مبتدئ لمسؤول حماية البيانات (DPO) في شركة ناشئة للتجارة الإلكترونية توسعت للتو في السوق الأوروبية. أطلق فريق التسويق في الأسبوع الماضي شريط موافقة جديدًا على ملفات تعريف الارتباط (الكوكيز) يحتوي على زر كبير بعنوان \"قبول الكل\"، ورابط رمادي صغير في الزاوية بعنوان \"إدارة التفضيلات\". وتأتي ملفات تعريف الارتباط الخاصة بالتحليلات والإعلانات والوظائف كلها مفعّلة مسبقًا قبل أن يضغط المستخدم على أي شيء. طلب منك القسم القانوني تقييم مدى توافق هذا الشريط مع اللائحة العامة لحماية البيانات قبل تقرير مجلس الإدارة القادم. قدّم تقييمك."
+  },
+  {
+    "slug": "gdpr-basics",
+    "phase_id": "lawful_basis_mapping",
+    "title": "Mapping the Lawful Basis",
+    "title_ar": "تحديد الأساس القانوني للمعالجة",
+    "narrative_prompt": "The banner issue is logged. Now you must map the lawful basis for each processing activity in the record of processing activities (RoPA). Three activities need a basis: (1) Sending the order confirmation email — clearly needed to fulfil the purchase. (2) Sending a monthly marketing newsletter to all past customers, including ones who never opted in. (3) Running credit-risk scoring on new business customers using an automated algorithm with no human review. Assign the correct lawful basis reasoning for the newsletter activity, since it is the one currently missing a valid basis.",
+    "narrative_prompt_ar": "تم تسجيل مشكلة الشريط. والآن عليك تحديد الأساس القانوني لكل نشاط معالجة بيانات في سجل أنشطة المعالجة (RoPA). ثمة ثلاثة أنشطة تحتاج إلى أساس قانوني: (1) إرسال بريد تأكيد الطلب — وهو أمر ضروري بوضوح لتنفيذ عملية الشراء. (2) إرسال نشرة تسويقية شهرية إلى جميع العملاء السابقين، بما فيهم من لم يوافقوا على تلقيها مطلقًا. (3) تطبيق تقييم لمخاطر الائتمان على عملاء الأعمال الجدد باستخدام خوارزمية آلية دون أي مراجعة بشرية. حدد الأساس القانوني الصحيح لنشاط النشرة التسويقية، إذ إنه النشاط الذي يفتقر حاليًا إلى أساس قانوني صالح."
+  },
+  {
+    "slug": "gdpr-basics",
+    "phase_id": "data_subject_request",
+    "title": "A Data Subject Access Request Arrives",
+    "title_ar": "وصول طلب صاحب البيانات للوصول إلى بياناته",
+    "narrative_prompt": "A customer named Lena emails support: \"Please send me all personal data you hold on me, and delete my account.\" This is a combined Data Subject Access Request (Article 15) and an erasure request (Article 17, \"right to be forgotten\"). Your records show Lena has one completed order, an open invoice with an outstanding balance, and marketing emails she never opted into (the issue from the previous phase). The support agent forwards it to you asking what to do and by when.",
+    "narrative_prompt_ar": "تراسل عميلة تُدعى لينا فريق الدعم قائلة: \"أرجو إرسال جميع البيانات الشخصية التي تحتفظون بها عني، وحذف حسابي.\" يمثل هذا طلبًا مركّبًا بين طلب الوصول إلى البيانات (المادة 15) وطلب المحو (المادة 17، \"الحق في النسيان\"). تُظهر السجلات أن لينا لديها طلب واحد مكتمل، وفاتورة مفتوحة برصيد مستحق، ورسائل تسويقية لم توافق على تلقيها مطلقًا (وهي المشكلة التي ظهرت في المرحلة السابقة). يحيل موظف الدعم الطلب إليك متسائلًا عن الإجراء المطلوب والموعد النهائي لتنفيذه."
+  },
+  {
+    "slug": "gdpr-basics",
+    "phase_id": "breach_notification",
+    "title": "A Possible Personal Data Breach",
+    "title_ar": "اختراق محتمل للبيانات الشخصية",
+    "narrative_prompt": "Two days later, engineering reports that a misconfigured storage bucket exposed a CSV export containing 3,000 customers' names, emails, and order history to the public internet for approximately 6 hours before it was found and secured. No payment card data was included. Under Article 33, you must decide the notification path. The 72-hour clock started when engineering confirmed the exposure to you, one hour ago.",
+    "narrative_prompt_ar": "بعد يومين، يبلّغ فريق الهندسة بأن حاوية تخزين تم تهيئتها بشكل خاطئ قد كشفت ملف تصدير بصيغة CSV يحتوي على أسماء 3000 عميل وعناوين بريدهم الإلكتروني وسجل طلباتهم على شبكة الإنترنت العامة لمدة نحو ست ساعات قبل اكتشافه وتأمينه. ولم تُدرج فيه أي بيانات لبطاقات الدفع. وبموجب المادة 33، يجب عليك تحديد مسار الإبلاغ المناسب. وقد بدأت مهلة الـ72 ساعة عند تأكيد فريق الهندسة لك بالكشف، أي منذ ساعة واحدة."
+  },
+  {
+    "slug": "gdpr-basics",
+    "phase_id": "compliance_report",
+    "title": "Board Compliance Report",
+    "title_ar": "تقرير الامتثال لمجلس الإدارة",
+    "narrative_prompt": "It is time to summarize the quarter for the board: the consent banner was fixed to require opt-in, the newsletter basis was corrected, Lena's request was resolved with partial erasure, and the storage bucket breach was reported to the supervisory authority within the deadline with no fine issued. The board asks you to recommend the single highest-priority investment for next quarter to reduce GDPR risk going forward.",
+    "narrative_prompt_ar": "حان وقت تلخيص أداء الفصل لمجلس الإدارة: تم تصحيح شريط الموافقة ليتطلب موافقة مسبقة صريحة، وصُحح الأساس القانوني للنشرة التسويقية، وحُسم طلب لينا بمحو جزئي للبيانات، وتم الإبلاغ عن اختراق حاوية التخزين للسلطة الرقابية في الموعد المحدد دون فرض أي غرامة. يطلب منك مجلس الإدارة أن توصي بأولوية الاستثمار الأهم لخفض مخاطر اللائحة العامة لحماية البيانات في الفصل القادم."
+  },
+  {
+    "slug": "indicator-analysis",
+    "phase_id": "siem_alert_intake",
+    "title": "A SIEM Alert Lands in Your Queue",
+    "title_ar": "وصول تنبيه من نظام SIEM إلى قائمتك",
+    "narrative_prompt": "You are a Tier-1 SOC analyst. A SIEM alert fires: \"Outbound connection from workstation FIN-WKS-14 to external IP 45.155.204.55 on port 443, repeated every 60 seconds.\" The alert has no severity tag yet — that is your job to assess. You have access to a threat intel lookup, internal asset inventory, and network flow logs. What is your first step?",
+    "narrative_prompt_ar": "أنت محلل من المستوى الأول في مركز العمليات الأمنية (SOC). يصدر نظام SIEM تنبيهًا: \"اتصال صادر من محطة العمل FIN-WKS-14 إلى عنوان IP خارجي 45.155.204.55 على المنفذ 443، يتكرر كل 60 ثانية.\" لم يُصنَّف التنبيه بدرجة خطورة بعد — وهذا هو دورك في التقييم. لديك إمكانية الوصول إلى أداة بحث استخبارات التهديدات، وقاعدة بيانات الأصول الداخلية، وسجلات تدفق الشبكة. ما هي خطوتك الأولى؟"
+  },
+  {
+    "slug": "indicator-analysis",
+    "phase_id": "hash_correlation",
+    "title": "Correlating a File Hash",
+    "title_ar": "ربط تجزئة الملف بالمعلومات",
+    "narrative_prompt": "The IP lookup shows 45.155.204.55 is flagged by two threat feeds as associated with a commodity information-stealer's C2 infrastructure, first reported 9 days ago. FIN-WKS-14 belongs to an accounts-payable clerk. EDR logs show a file named invoice_scan_0847.pdf.exe was executed 15 minutes before the first outbound connection, with SHA-256 hash 9f86d0818... You look it up. What matters most in deciding your next step?",
+    "narrative_prompt_ar": "يُظهر البحث عن العنوان أن 45.155.204.55 مُصنَّف في مصدرين لاستخبارات التهديدات كعنوان مرتبط ببنية تحتية للتحكم والسيطرة (C2) خاصة ببرمجية سرقة معلومات تجارية شائعة، وأول بلاغ عنها كان منذ 9 أيام. تعود محطة FIN-WKS-14 إلى موظف في قسم الحسابات المستحقة الدفع. تُظهر سجلات نظام الكشف والاستجابة على النقاط الطرفية (EDR) أن ملفًا باسم invoice_scan_0847.pdf.exe قد تم تشغيله قبل 15 دقيقة من أول اتصال صادر، بتجزئة SHA-256 تبدأ بـ 9f86d0818... تبحث عن هذه التجزئة. فما هو أهم عامل في تحديد خطوتك التالية؟"
+  },
+  {
+    "slug": "indicator-analysis",
+    "phase_id": "domain_pivot",
+    "title": "Pivoting on Related Domains",
+    "title_ar": "التوسع في البحث عبر النطاقات المرتبطة",
+    "narrative_prompt": "You now treat FIN-WKS-14 as compromised. To scope the incident, you pivot: passive DNS shows 45.155.204.55 has hosted three domains in the last month — invoice-verify-secure[.]net, hr-portal-update[.]com, and a legitimate CDN domain that briefly shared the same IP during a hosting migration (per the CDN's own status page). You must decide which domains to add to your blocklist and hunt for across the environment.",
+    "narrative_prompt_ar": "تتعامل الآن مع المحطة FIN-WKS-14 كجهاز مخترق. ولتحديد نطاق الحادثة، تنتقل إلى تحليل بيانات DNS السلبية، والتي تُظهر أن العنوان 45.155.204.55 استضاف ثلاثة نطاقات خلال الشهر الماضي: invoice-verify-secure[.]net، و hr-portal-update[.]com، ونطاق شبكة توصيل محتوى (CDN) مشروع شارك مؤقتًا نفس العنوان خلال عملية ترحيل استضافة (بحسب صفحة حالة مزود شبكة التوصيل نفسها). يجب عليك تحديد أي النطاقات ستضيفها إلى قائمة الحظر وتبحث عنها في جميع أنحاء البيئة."
+  },
+  {
+    "slug": "indicator-analysis",
+    "phase_id": "scope_assessment",
+    "title": "Scoping the Incident",
+    "title_ar": "تحديد نطاق الحادثة",
+    "narrative_prompt": "Hunting across the environment for the confirmed-malicious indicators (the hash, the two C2 domains, and the IP) turns up matches on two additional machines besides FIN-WKS-14: a second accounts-payable workstation, and — concerningly — one match on a shared file server. You must write the scope summary for the incident ticket. What do you report as in-scope?",
+    "narrative_prompt_ar": "أثناء البحث في جميع أنحاء البيئة عن المؤشرات المؤكد خبثها (التجزئة، ونطاقي القيادة والسيطرة، والعنوان)، تظهر تطابقات على جهازين إضافيين بجانب FIN-WKS-14: محطة عمل ثانية في قسم الحسابات المستحقة الدفع، والأكثر إثارة للقلق — تطابق واحد على خادم ملفات مشترك. يجب عليك كتابة ملخص نطاق الحادثة في تذكرة الحادثة. ما الذي ستُدرجه ضمن نطاق الحادثة في تقريرك؟"
+  },
+  {
+    "slug": "indicator-analysis",
+    "phase_id": "briefing_writeup",
+    "title": "Writing the Escalation Briefing",
+    "title_ar": "كتابة إحاطة التصعيد",
+    "narrative_prompt": "You now escalate to the incident response team lead. Your briefing must be clear and prioritized. Summarize what matters most: 3 machines compromised by a commodity info-stealer via a disguised executable, C2 confirmed on 45.155.204.55 and two related domains, one affected machine is a shared file server. What single recommendation do you lead with?",
+    "narrative_prompt_ar": "تصعّد الآن الحادثة إلى قائد فريق الاستجابة للحوادث. يجب أن تكون إحاطتك واضحة ومرتبة حسب الأولوية. لخّص أهم النقاط: تم اختراق 3 أجهزة بواسطة برمجية سرقة معلومات تجارية عبر ملف تنفيذي متنكر، وتأكد وجود قيادة وسيطرة على العنوان 45.155.204.55 ونطاقين مرتبطين به، وأحد الأجهزة المصابة خادم ملفات مشترك. ما التوصية الواحدة التي تبدأ بها إحاطتك؟"
+  },
+  {
+    "slug": "ir-basics",
+    "phase_id": "alert_triage",
+    "title": "Alert Triage",
+    "title_ar": "فرز التنبيهات",
+    "narrative_prompt": "You are a junior SOC analyst on the night shift at a mid-size fintech company. At 02:17 AM, three SIEM alerts fire simultaneously: (1) Brute-force login attempts on the admin portal — 47 failed attempts from IP 185.220.101.x in 3 minutes. (2) Unusual outbound DNS queries from the payroll server to a domain registered 2 days ago. (3) A scheduled vulnerability scan that triggers every Tuesday night. Your SOC dashboard shows the alerts. You need to decide which alert to investigate first.",
+    "narrative_prompt_ar": "أنت محلل مبتدئ في مركز العمليات الأمنية (SOC) خلال دوام الليل في شركة تكنولوجيا مالية متوسطة الحجم. في تمام الساعة 02:17 صباحًا، تنطلق ثلاث تنبيهات من نظام SIEM في وقت واحد: (1) محاولات تسجيل دخول بالقوة الغاشمة على بوابة الإدارة — 47 محاولة فاشلة من العنوان 185.220.101.x في غضون 3 دقائق. (2) استعلامات DNS صادرة غير معتادة من خادم الرواتب إلى نطاق تم تسجيله منذ يومين. (3) عملية فحص ثغرات مجدولة تعمل كل ليلة ثلاثاء. تعرض لوحة تحكم مركز العمليات الأمنية هذه التنبيهات. يجب عليك تحديد أي تنبيه ستحقق فيه أولًا."
+  },
+  {
+    "slug": "ir-basics",
+    "phase_id": "log_analysis",
+    "title": "Log Deep Dive",
+    "title_ar": "تحليل معمق للسجلات",
+    "narrative_prompt": "You pull the detailed logs. The brute-force source IP belongs to a known Tor exit node. Account lockout kicked in after 50 attempts — no successful login. But while reviewing, you notice the payroll server DNS queries have escalated: it is now making TXT record lookups to randomized subdomains of the same new domain, at a rate of one every 8 seconds. This pattern matches DNS tunneling. The server handles salary data for 200 employees. Present the escalation decision.",
+    "narrative_prompt_ar": "تسحب السجلات التفصيلية. يتبين أن عنوان IP مصدر هجوم القوة الغاشمة يعود إلى عقدة خروج معروفة لشبكة Tor. وقد تم تفعيل قفل الحساب بعد 50 محاولة — دون أي تسجيل دخول ناجح. لكن خلال المراجعة، تلاحظ أن استعلامات DNS من خادم الرواتب قد تصاعدت: فهو الآن يقوم باستعلامات عن سجلات TXT لنطاقات فرعية عشوائية تابعة لنفس النطاق الجديد، بمعدل استعلام كل 8 ثوانٍ. يتطابق هذا النمط مع تقنية نفق DNS (DNS Tunneling). يتعامل الخادم مع بيانات رواتب 200 موظف. قدّم قرار التصعيد."
+  },
+  {
+    "slug": "ir-basics",
+    "phase_id": "containment_decision",
+    "title": "Containment Strategy",
+    "title_ar": "استراتيجية الاحتواء",
+    "narrative_prompt": "The incident is now confirmed: the payroll server has a web shell installed via an unpatched Apache Struts vulnerability (CVE-2024-XXXX). The attacker has been exfiltrating data via DNS tunneling for approximately 4 hours. Forensic triage shows: web shell at /tmp/.cache_update, cron persistence, and 340 MB transferred outbound. The incident commander asks you to recommend a containment approach. The server processes payroll runs — next run is in 18 hours.",
+    "narrative_prompt_ar": "تأكدت الحادثة الآن: يحتوي خادم الرواتب على غلاف ويب (web shell) تم تثبيته من خلال ثغرة غير مُصلَّحة في Apache Struts (CVE-2024-XXXX). وقد كان المهاجم يستخرج البيانات عبر تقنية نفق DNS لمدة تقارب أربع ساعات. يُظهر الفحص الجنائي الأولي: غلاف ويب في المسار /tmp/.cache_update، وآلية استمرارية عبر cron، وترحيل 340 ميغابايت من البيانات إلى الخارج. يطلب منك قائد الحادثة أن توصي بنهج احتواء مناسب. يقوم الخادم بمعالجة دورات الرواتب — والدورة القادمة بعد 18 ساعة."
+  },
+  {
+    "slug": "ir-basics",
+    "phase_id": "notification_response",
+    "title": "Stakeholder Notification",
+    "title_ar": "إخطار أصحاب المصلحة",
+    "narrative_prompt": "Containment is underway. Now comes communication. The CISO needs a situation briefing in 15 minutes. Legal wants to know if this triggers mandatory breach notification (salary data for 200 employees = PII under GDPR and local labor law). HR is asking why payroll might be delayed. IT operations wants the server back ASAP. You need to decide who to brief first and what to communicate.",
+    "narrative_prompt_ar": "الاحتواء قيد التنفيذ الآن. ويأتي دور التواصل. يحتاج رئيس أمن المعلومات (CISO) إلى إحاطة بالوضع في غضون 15 دقيقة. ويريد القسم القانوني معرفة ما إذا كان هذا يستوجب الإبلاغ الإلزامي عن الاختراق (بيانات رواتب 200 موظف تُعد بيانات شخصية بموجب اللائحة العامة لحماية البيانات وقانون العمل المحلي). ويتساءل قسم الموارد البشرية عن سبب احتمال تأخر الرواتب. وتريد عمليات تقنية المعلومات استعادة الخادم في أسرع وقت ممكن. عليك أن تحدد من ستُحيطه بالوضع أولًا وبماذا ستُبلغه."
+  },
+  {
+    "slug": "ir-basics",
+    "phase_id": "lessons_learned",
+    "title": "Post-Incident Review",
+    "title_ar": "مراجعة ما بعد الحادثة",
+    "narrative_prompt": "The incident is resolved. The payroll server is rebuilt from a clean image, data exposure is confirmed to 87 employee records (names, bank accounts, salaries). GDPR notification was filed within 48 hours. Total downtime: 14 hours. Generate the post-incident review meeting. Based on the learner's earlier decisions: if they investigated DNS first, show shorter exfiltration window. If they delayed escalation, show more records exposed. Present the final lessons-learned recommendation.",
+    "narrative_prompt_ar": "تم حل الحادثة. أُعيد بناء خادم الرواتب من نسخة نظيفة، وتأكد أن كشف البيانات شمل 87 سجلًا لموظفين (الأسماء، الحسابات المصرفية، الرواتب). وقُدّم إشعار الاختراق بموجب اللائحة العامة لحماية البيانات في غضون 48 ساعة. وبلغ إجمالي مدة تعطل الخدمة 14 ساعة. أعدّ اجتماع مراجعة ما بعد الحادثة. بناءً على القرارات السابقة للمتعلم: إذا حقق في استعلامات DNS أولًا، فأظهر نافذة تسريب بيانات أقصر. وإذا أخّر التصعيد، فأظهر عددًا أكبر من السجلات المكشوفة. قدّم التوصية النهائية للدروس المستفادة."
+  },
+  {
+    "slug": "malware-analysis",
+    "phase_id": "triage_and_hashing",
+    "title": "Sample Triage & Static Fingerprinting",
+    "title_ar": "الفحص الأولي وأخذ البصمة الثابتة",
+    "narrative_prompt": "A user reports their workstation \"acting weird\" after opening an invoice attachment named \"Invoice_4471.exe\" disguised with a PDF icon. You have the file isolated in your malware lab (air-gapped VM, no internet). File details: 2.1 MB PE32 executable, compiled timestamp claims 2011 (suspicious — likely spoofed), and the import table shows CreateRemoteThread, VirtualAllocEx, and WinHttpOpen. Entropy analysis shows one section at 7.9/8.0 — consistent with packing or encryption. You need to decide your first static analysis step.",
+    "narrative_prompt_ar": "يُبلغ مستخدم بأن محطة عمله \"تتصرف بشكل غريب\" بعد فتح مرفق فاتورة باسم \"Invoice_4471.exe\" متنكر بأيقونة ملف PDF. لديك الملف معزول في مختبر البرمجيات الخبيثة الخاص بك (جهاز افتراضي معزول تمامًا عن الشبكة، دون اتصال بالإنترنت). تفاصيل الملف: ملف تنفيذي من نوع PE32 بحجم 2.1 ميغابايت، وطابع زمني للتجميع يشير إلى عام 2011 (وهو أمر مشكوك فيه — يُرجَّح أنه مزوَّر)، وجدول الاستيراد يُظهر الدوال CreateRemoteThread وVirtualAllocEx وWinHttpOpen. ويُظهر تحليل الإنتروبيا أن أحد الأقسام يسجل قيمة 7.9 من 8.0 — وهو ما يتوافق مع وجود حزم أو تشفير. عليك تحديد خطوتك الأولى في التحليل الثابت."
+  },
+  {
+    "slug": "malware-analysis",
+    "phase_id": "behavioral_sandbox",
+    "title": "Dynamic Detonation in Sandbox",
+    "title_ar": "التشغيل الديناميكي في بيئة معزولة",
+    "narrative_prompt": "Static analysis found no useful threat-intel hit and confirmed the sample is UPX-packed with a modified header (anti-unpacking trick). You decide to detonate it in your monitored sandbox (simulated internet — INetSim). Behavior observed: it drops a copy of itself into %APPDATA%\\Microsoft\\Windows\\svchost_update.exe, creates a scheduled task for persistence, and injects into explorer.exe via CreateRemoteThread. It then attempts an HTTPS callback to 185.220.xx.xx, but your sandbox's fake internet just returns generic 200 OK responses. You need real C2 traffic to understand its actual behavior.",
+    "narrative_prompt_ar": "لم يظهر التحليل الثابت أي تطابق مفيد مع استخبارات التهديدات، وأكد أن العينة مضغوطة بأداة UPX مع رأس (header) معدَّل كحيلة لمنع فك الحزم. تقرر تشغيلها في بيئتك المعزولة (Sandbox) الخاضعة للمراقبة (إنترنت محاكى — INetSim). السلوك المرصود: تُنزل العينة نسخة من نفسها في المسار %APPDATA%\\Microsoft\\Windows\\svchost_update.exe، وتُنشئ مهمة مجدولة لضمان الاستمرارية، وتحقن نفسها في عملية explorer.exe عبر الدالة CreateRemoteThread. ثم تحاول إجراء اتصال عودة عبر HTTPS إلى العنوان 185.220.xx.xx، لكن الإنترنت المزيف في بيئتك المعزولة يعيد فقط استجابات عامة برمز 200 OK. أنت بحاجة إلى حركة اتصال حقيقية بخوادم القيادة والسيطرة لفهم سلوكها الفعلي."
+  },
+  {
+    "slug": "malware-analysis",
+    "phase_id": "code_level_reversing",
+    "title": "Disassembly & Capability Analysis",
+    "title_ar": "التفكيك وتحليل القدرات",
+    "narrative_prompt": "With the payload unpacked (via memory dump or live C2 capture), you load it into a disassembler. You identify: a custom XOR-based string obfuscation routine (key rotates per byte), a credential-harvesting routine that hooks browser process memory for saved passwords, and a keylogging thread. The C2 protocol uses a simple JSON-over-HTTPS beacon every 60 seconds with a hardcoded User-Agent string \"Mozilla/5.0 (compatible; svchost)\". This looks like a commodity infostealer, not a targeted APT tool. You need to decide the depth of further reversing.",
+    "narrative_prompt_ar": "بعد فك حزمة الحمولة (عبر تفريغ الذاكرة أو رصد اتصال قيادة وسيطرة مباشر)، تُحمّلها في أداة تفكيك (disassembler). تحدد ما يلي: روتين تعتيم نصوص مخصص يعتمد على عملية XOR (مع مفتاح يدور مع كل بايت)، وروتين لجمع بيانات الاعتماد يعترض ذاكرة عملية المتصفح لاستخراج كلمات المرور المحفوظة، وخيط لتسجيل ضربات لوحة المفاتيح (Keylogger). ويستخدم بروتوكول القيادة والسيطرة إشارة نبض (beacon) بسيطة عبر JSON فوق HTTPS كل 60 ثانية، مع سلسلة User-Agent ثابتة \"Mozilla/5.0 (compatible; svchost)\". يبدو هذا برمجية سرقة معلومات تجارية شائعة وليس أداة هجوم مستهدف من نوع APT. عليك تحديد العمق المطلوب لمزيد من عملية التفكيك العكسي."
+  },
+  {
+    "slug": "malware-analysis",
+    "phase_id": "ioc_and_yara",
+    "title": "IOC Extraction & Detection Signature",
+    "title_ar": "استخراج مؤشرات الاختراق وكتابة توقيع كشف",
+    "narrative_prompt": "Analysis is nearly complete. You have: the C2 IP/domain, the mutex name \"Global\\\\svcUpdateMtx_9F2\", the persistence path, the XOR key byte sequence, and the campaign ID embedded in the config. The SOC wants a detection signature deployed enterprise-wide within the hour to catch other infected hosts, but they also want it accurate enough not to flood the queue with false positives. You must decide what to base the YARA/detection rule on.",
+    "narrative_prompt_ar": "التحليل يقترب من الاكتمال. لديك: عنوان IP/نطاق القيادة والسيطرة، واسم كائن التزامن (mutex) \"Global\\\\svcUpdateMtx_9F2\"، ومسار الاستمرارية، وتسلسل بايتات مفتاح XOR، ومعرّف الحملة المضمّن في ملف الإعدادات. يريد مركز العمليات الأمنية نشر توقيع كشف على مستوى المؤسسة بالكامل في غضون ساعة لرصد الأجهزة المصابة الأخرى، لكنهم يريدون أيضًا أن يكون دقيقًا بما يكفي لتجنب إغراق قائمة التنبيهات بنتائج إيجابية كاذبة. عليك تحديد الأساس الذي ستبني عليه قاعدة YARA أو قاعدة الكشف."
+  },
+  {
+    "slug": "malware-analysis",
+    "phase_id": "reporting_and_remediation",
+    "title": "Malware Analysis Report & Remediation",
+    "title_ar": "تقرير تحليل البرمجية الخبيثة وخطة المعالجة",
+    "narrative_prompt": "Your fleet-wide hunt using the extracted IOCs finds 6 additional infected machines across 2 departments. You now must write the final analysis report and remediation plan for the incident response team and management. The report needs a clear verdict on scope, root cause (phishing attachment bypassing the mail filter), and what to prioritize given limited remediation staff this week.",
+    "narrative_prompt_ar": "يكشف بحثك على مستوى المؤسسة باستخدام مؤشرات الاختراق المستخرجة عن 6 أجهزة إضافية مصابة في قسمين مختلفين. عليك الآن كتابة التقرير النهائي للتحليل وخطة المعالجة لفريق الاستجابة للحوادث والإدارة. يحتاج التقرير إلى حكم واضح بشأن نطاق الحادثة، والسبب الجذري (مرفق تصيد احتيالي تجاوز مرشح البريد الإلكتروني)، وترتيب الأولويات في ظل محدودية طاقم المعالجة هذا الأسبوع."
+  }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "multi-compliance",
+    "phase_id": "conflict_triage",
+    "title": "Overlapping Audit Deadlines",
+    "title_ar": "فرز المواعيد المتعارضة للتدقيق",
+    "narrative_prompt": "You are the sole compliance lead at a mid-size healthtech/fintech hybrid. In the same week: a HIPAA risk-assessment audit is due for a hospital client, a PCI-DSS ROC re-certification deadline hits for the payments module, and a GDPR Data Protection Impact Assessment is overdue for a new EU feature. You have one analyst and three days before the first deadline slips. Which do you tackle first?",
+    "narrative_prompt_ar": "أنتَ المسؤول الوحيد عن الامتثال في شركة متوسطة الحجم تعمل في مجالي التقنية الصحية والتقنية المالية. في الأسبوع نفسه: يحين موعد تدقيق تقييم المخاطر بموجب قانون HIPAA لعميل من المستشفيات، ويقترب موعد إعادة اعتماد تقرير الامتثال (ROC) لمعيار PCI-DSS الخاص بوحدة الدفع، كما تأخر إعداد تقييم أثر حماية البيانات (DPIA) بموجب اللائحة الأوروبية GDPR لميزة جديدة موجهة للسوق الأوروبي. لديك محلل واحد فقط وثلاثة أيام فقط قبل أن يفوتك أول موعد نهائي. فأي مهمة تبدأ بها؟"
+  },
+  {
+    "slug": "multi-compliance",
+    "phase_id": "evidence_gap",
+    "title": "Missing Control Evidence",
+    "title_ar": "ثغرة في أدلة الضوابط",
+    "narrative_prompt": "Pulling evidence, you discover the encryption-at-rest control satisfies HIPAA and GDPR but the PCI-DSS auditor requires quarterly key-rotation logs that were never configured — six months of history is simply missing. The engineering team says backfilling logs is impossible; only going forward is feasible. The PCI auditor arrives in 48 hours. How do you handle the gap?",
+    "narrative_prompt_ar": "عند جمع الأدلة، تكتشف أن ضابط التشفير أثناء التخزين (Encryption-at-Rest) يفي بمتطلبات HIPAA وGDPR، لكن مدقق PCI-DSS يطلب سجلات دورية لتدوير مفاتيح التشفير كل ربع سنة لم تُفعَّل قط — أي أن سجلات ستة أشهر كاملة غير موجودة بالمرة. يفيد فريق الهندسة بأن استرجاع السجلات الفائتة أمر مستحيل، وأن الممكن هو تفعيل التسجيل ابتداءً من الآن فقط. ووصول مدقق PCI بعد 48 ساعة فقط. كيف تتعامل مع هذه الثغرة؟"
+  },
+  {
+    "slug": "multi-compliance",
+    "phase_id": "regulator_conflict",
+    "title": "Conflicting Regulatory Interpretations",
+    "title_ar": "تفسيرات تنظيمية متعارضة",
+    "narrative_prompt": "A new complication surfaces: your GDPR data-minimization obligation says patient records should be deleted after 3 years, but HIPAA retention rules require keeping the same records for 6 years, and the hospital client insists on 10 years for litigation protection. Legal, the DPO, and the client CISO each want a different retention period enforced in the same database. You must recommend one policy.",
+    "narrative_prompt_ar": "تظهر عقبة جديدة: يفرض مبدأ تقليل البيانات بموجب GDPR حذف سجلات المرضى بعد ثلاث سنوات، بينما تُلزم قواعد الاحتفاظ بموجب HIPAA بالاحتفاظ بهذه السجلات نفسها لمدة ست سنوات، في حين يصرّ عميل المستشفى على الاحتفاظ بها عشر سنوات حماية من أي دعاوى قضائية محتملة. ويريد كل من الفريق القانوني ومسؤول حماية البيانات (DPO) ومسؤول أمن المعلومات (CISO) لدى العميل تطبيق مدة احتفاظ مختلفة على قاعدة البيانات نفسها. عليك أن توصي بسياسة واحدة موحّدة."
+  },
+  {
+    "slug": "multi-compliance",
+    "phase_id": "incident_overlap",
+    "title": "Breach Notification Overlap",
+    "title_ar": "تداخل الإخطار بالاختراق",
+    "narrative_prompt": "A vendor breach exposes a dataset touching all three regimes: EU patient emails (GDPR), US health records (HIPAA), and cached card tokens (PCI-DSS). Each framework has a different notification clock: GDPR gives 72 hours, HIPAA gives 60 days, and the card networks want immediate notice per your merchant agreement. The CEO asks for one consolidated notification plan by end of day.",
+    "narrative_prompt_ar": "يتسبب اختراق أمني لدى أحد الموردين في تسريب مجموعة بيانات تمسّ الأطر التنظيمية الثلاثة معاً: عناوين البريد الإلكتروني لمرضى أوروبيين (GDPR)، وسجلات صحية أمريكية (HIPAA)، ورموز بطاقات دفع مخزّنة مؤقتاً (PCI-DSS). ولكل إطار تنظيمي مهلة إخطار مختلفة: 72 ساعة بموجب GDPR، و60 يوماً بموجب HIPAA، بينما تطلب شبكات البطاقات إخطاراً فورياً وفق اتفاقية التاجر الموقعة معك. ويطلب الرئيس التنفيذي خطة إخطار واحدة موحّدة بنهاية اليوم."
+  },
+  {
+    "slug": "multi-compliance",
+    "phase_id": "board_reporting",
+    "title": "Board-Level Compliance Report",
+    "title_ar": "تقرير الامتثال على مستوى مجلس الإدارة",
+    "narrative_prompt": "The dust settles: the PCI audit closed with one documented finding, the GDPR DPIA is filed, and breach notifications went out under all three frameworks without regulatory penalty — though the board wants to know why the program felt reactive all quarter. Based on the learner's earlier choices, generate the board-level compliance posture report and recommend the top structural fix going forward.",
+    "narrative_prompt_ar": "بعد أن هدأت الأمور: أُغلق تدقيق PCI بملاحظة واحدة موثّقة، وتم تقديم تقييم أثر حماية البيانات (DPIA) الخاص بـ GDPR، وصدرت إخطارات الاختراق بموجب الأطر التنظيمية الثلاثة دون أي عقوبات تنظيمية — إلا أن مجلس الإدارة يريد معرفة سبب اتخاذ البرنامج نهجاً تفاعلياً بحتاً طوال الربع. وبناءً على القرارات السابقة التي اتخذها المتدرب، أَعِدَّ تقرير الوضع العام للامتثال على مستوى مجلس الإدارة، وأوصِ بأهم إصلاح بنيوي ينبغي تطبيقه مستقبلاً."
+  },
+  {
+    "slug": "network-pentest",
+    "phase_id": "roe_scoping",
+    "title": "Rules of Engagement & Scoping",
+    "title_ar": "قواعد الاشتباك وتحديد النطاق",
+    "narrative_prompt": "You are leading an authorized internal-plus-external network penetration test for a logistics company. The signed scope covers the external perimeter and the corporate LAN, but explicitly excludes the OT/SCADA network that controls warehouse conveyors — even though it is reachable from a flat VLAN you can already see. The client's IT director privately hints he \"wouldn't mind\" if you took a quick look at OT anyway. How do you proceed?",
+    "narrative_prompt_ar": "أنت تقود اختبار اختراق مُصرَّحاً به لشبكة شركة خدمات لوجستية، يشمل الجانبين الداخلي والخارجي. يغطي النطاق الموقَّع المحيط الخارجي والشبكة المحلية للشركة (LAN)، ولكنه يستثني صريحاً شبكة التحكم الصناعي (OT/SCADA) التي تتحكم في نواقل الشحن في المستودعات، وذلك على الرغم من إمكانية الوصول إليها من شبكة VLAN مسطّحة تراها بوضوح أمامك. ويُلمح مدير تقنية المعلومات لدى العميل بشكل غير رسمي أنه \"لن يمانع\" إن ألقيت نظرة سريعة على شبكة التحكم الصناعي رغم ذلك. كيف تتصرف؟"
+  },
+  {
+    "slug": "network-pentest",
+    "phase_id": "external_recon",
+    "title": "External Perimeter Assessment",
+    "title_ar": "تقييم المحيط الخارجي",
+    "narrative_prompt": "External scanning reveals an exposed VPN concentrator running firmware with a known pre-auth RCE (CVE with public exploit code) and an outdated mail relay with an open SMTP relay misconfiguration. Exploiting the VPN CVE would likely grant a foothold into the internal network immediately, but the ROE flags the VPN concentrator as \"business-critical, avoid disruption.\" What is your next move?",
+    "narrative_prompt_ar": "يكشف الفحص الخارجي عن وجود جهاز مُركِّز VPN معرَّض يعمل بنظام برمجي ثابت (firmware) يحمل ثغرة تنفيذ تعليمات برمجية عن بُعد قبل المصادقة (Pre-Auth RCE) معروفة، ولها رمز استغلال (Exploit) متاح علناً، إضافة إلى مُرحِّل بريد قديم يحتوي على خطأ في الإعداد يسمح بترحيل بريد SMTP مفتوح. واستغلال ثغرة VPN من المرجّح أن يمنحك موطئ قدم فورياً داخل الشبكة الداخلية، لكن قواعد الاشتباك (ROE) تصنّف جهاز VPN باعتباره \"بالغ الأهمية للأعمال، ويجب تجنّب أي تعطيل له\". فما خطوتك التالية؟"
+  },
+  {
+    "slug": "network-pentest",
+    "phase_id": "internal_lateral",
+    "title": "Internal Lateral Movement",
+    "title_ar": "الحركة الجانبية الداخلية",
+    "narrative_prompt": "From your internal foothold, you find a service account with weak Kerberoastable credentials and local admin on a file server holding unencrypted employee SSNs and a domain admin whose session is cached on a shared workstation. Cracking the service account is quiet and low-risk; going for the cached domain admin session is faster but far noisier and could trip EDR alerting the SOC mid-test. Choose your path.",
+    "narrative_prompt_ar": "من موطئ قدمك الداخلي، تعثر على حساب خدمة (Service Account) بيانات اعتماده ضعيفة وقابلة للاستخراج بهجوم Kerberoasting، ويتمتع بصلاحيات مسؤول محلي على خادم ملفات يحتوي على أرقام تأمين اجتماعي لموظفين غير مشفَّرة، كما تجد جلسة مخزَّنة مؤقتاً لمسؤول نطاق (Domain Admin) على محطة عمل مشتركة. فكسر بيانات حساب الخدمة إجراء هادئ ومنخفض الخطورة؛ في حين أن استهداف جلسة مسؤول النطاق المخزَّنة أسرع لكنه أكثر ضوضاءً بكثير، وقد يُفعِّل تنبيهات أنظمة الكشف والاستجابة للنقاط الطرفية (EDR) وينبّه مركز العمليات الأمنية (SOC) في منتصف الاختبار. اختر مسارك."
+  },
+  {
+    "slug": "network-pentest",
+    "phase_id": "privilege_escalation",
+    "title": "Domain Compromise & Impact Validation",
+    "title_ar": "اختراق النطاق والتحقق من الأثر",
+    "narrative_prompt": "You now effectively control the domain. To prove business impact for the report, you could demonstrate access to the finance server's wire-transfer approval queue, to the HR system's SSN database, or simply document domain admin access itself without touching either sensitive system. The client wants compelling evidence for the board, but the ROE requires minimizing handling of regulated data.",
+    "narrative_prompt_ar": "أصبحت الآن تسيطر فعلياً على النطاق (Domain). ولإثبات الأثر على الأعمال في التقرير، يمكنك أن تُظهر إمكانية الوصول إلى قائمة انتظار الموافقة على التحويلات المصرفية في خادم الشؤون المالية، أو إلى قاعدة بيانات أرقام التأمين الاجتماعي في نظام الموارد البشرية، أو أن توثّق ببساطة صلاحية مسؤول النطاق نفسها دون لمس أي من النظامين الحسّاسين. يريد العميل دليلاً مقنعاً يُعرَض على مجلس الإدارة، لكن قواعد الاشتباك (ROE) تتطلب التقليل قدر الإمكان من التعامل مع البيانات المنظَّمة."
+  },
+  {
+    "slug": "network-pentest",
+    "phase_id": "reporting_debrief",
+    "title": "Reporting & Purple-Team Debrief",
+    "title_ar": "إعداد التقرير وجلسة الفريق البنفسجي",
+    "narrative_prompt": "Testing concludes with full domain compromise achieved from an unauthenticated external starting point. Based on the learner's earlier choices, the SOC either caught the intrusion mid-test or never noticed at all. The client wants a debrief that is honest about severity without causing panic, and a realistic remediation roadmap given their small security team.",
+    "narrative_prompt_ar": "ينتهي الاختبار بتحقيق اختراق كامل للنطاق (Domain) انطلاقاً من نقطة بداية خارجية غير موثَّقة (Unauthenticated). وبناءً على القرارات السابقة التي اتخذها المتدرب، فإن مركز العمليات الأمنية (SOC) قد يكون رصد الاختراق في منتصف الاختبار أو لم يلاحظه على الإطلاق. يريد العميل جلسة تقييم ختامية صريحة بشأن مدى خطورة الوضع دون التسبب في حالة ذعر، إلى جانب خارطة طريق واقعية للمعالجة تأخذ في الحسبان صِغر فريق الأمن لديه."
+  },
+  {
+    "slug": "soc2-audit",
+    "phase_id": "scoping_trust_criteria",
+    "title": "Scoping the Trust Services Criteria",
+    "title_ar": "تحديد نطاق معايير خدمات الثقة",
+    "narrative_prompt": "You are the security lead preparing a 200-person SaaS company for its first SOC 2 Type II audit. The auditor's kickoff email asks you to confirm which Trust Services Criteria (TSC) categories are in scope beyond the mandatory Security (Common Criteria). Your sales team has been telling prospects the product is \"always available\" and handles sensitive customer PII including health-adjacent wellness data. Leadership wants the audit scoped as narrowly as possible to reduce cost and evidence-collection burden, but overly narrow scoping can fail to satisfy customer contractual requirements.",
+    "narrative_prompt_ar": "أنت مسؤول الأمن الذي يُعِدّ شركة برمجيات كخدمة (SaaS) يعمل فيها 200 موظف لأول عملية تدقيق من نوع SOC 2 Type II. تطلب منك رسالة بدء التدقيق من المدقق تأكيد فئات معايير خدمات الثقة (TSC) المدرجة في النطاق إلى جانب معيار الأمن الإلزامي (المعايير المشتركة). وقد كان فريق المبيعات يخبر العملاء المحتملين بأن المنتج \"متاح دائماً\" وأنه يتعامل مع بيانات شخصية حساسة للعملاء، من بينها بيانات صحية شبه طبية. وتريد الإدارة العليا حصر نطاق التدقيق بأقل قدر ممكن لتقليل التكلفة وعبء جمع الأدلة، لكن تضييق النطاق أكثر من اللازم قد يؤدي إلى عدم استيفاء الاشتراطات التعاقدية للعملاء."
+  },
+  {
+    "slug": "soc2-audit",
+    "phase_id": "gap_assessment",
+    "title": "Readiness Gap Assessment",
+    "title_ar": "تقييم الفجوات في الجاهزية",
+    "narrative_prompt": "You run a readiness assessment against the chosen TSC scope. Key gaps surface: (1) no formal access-review process — access rights have never been recertified; (2) change management exists informally via Slack approvals, with no audit trail; (3) vendor risk assessments were done ad hoc for only 3 of 22 critical vendors. The audit period is 6 months away. You have a small compliance team (you plus one analyst) and must sequence remediation. Fixing controls late in the window leaves too little evidence history for a Type II audit, which tests operating effectiveness over time.",
+    "narrative_prompt_ar": "تُجري تقييماً للجاهزية في مقابل نطاق معايير خدمات الثقة (TSC) المختار، فتظهر ثغرات جوهرية: (1) عدم وجود عملية رسمية لمراجعة صلاحيات الوصول — فصلاحيات الوصول لم تُعاد المصادقة عليها مطلقاً؛ (2) إدارة التغيير تتم بشكل غير رسمي عبر موافقات على تطبيق Slack، دون أي سجل تدقيق؛ (3) تقييمات مخاطر الموردين نُفِّذت بشكل عشوائي لثلاثة موردين حرجين فقط من أصل 22. ويفصلكم عن فترة التدقيق ستة أشهر. ولديك فريق امتثال صغير (أنت ومحلل واحد فقط) وعليك تحديد ترتيب أولويات المعالجة. فتصحيح الضوابط في وقت متأخر من هذه الفترة سيترك سجل أدلة قصيراً جداً لتدقيق من نوع Type II، الذي يختبر فعالية تشغيل الضوابط على مدى الزمن."
+  },
+  {
+    "slug": "soc2-audit",
+    "phase_id": "control_implementation",
+    "title": "Control Implementation & Evidence Design",
+    "title_ar": "تنفيذ الضوابط وتصميم الأدلة",
+    "narrative_prompt": "Three months into remediation, the auditor asks for a walkthrough of your access-review control. Your process: quarterly export of all system access from the IAM tool, manager sign-off via email reply, and removal of flagged access within 5 business days. The auditor notes a concern: email replies are not systematically retained or timestamped, and there is no way to prove non-repudiation of manager approval. You need to decide how to strengthen the evidence trail before the observation window truly begins.",
+    "narrative_prompt_ar": "بعد ثلاثة أشهر من بدء المعالجة، يطلب المدقق شرحاً تفصيلياً لضابط مراجعة صلاحيات الوصول لديك. وتتلخص العملية في: تصدير ربع سنوي لكل صلاحيات الوصول من أداة إدارة الهوية والوصول (IAM)، وموافقة المدير عبر الرد بالبريد الإلكتروني، وإزالة الصلاحيات المُعلَّمة خلال خمسة أيام عمل. ويشير المدقق إلى مصدر قلق: ردود البريد الإلكتروني لا تُحفظ ولا تُختم بالوقت بشكل منهجي، ولا توجد وسيلة لإثبات عدم إمكانية التنصل من موافقة المدير. عليك أن تقرر كيفية تعزيز مسار الأدلة قبل أن تبدأ فترة الملاحظة فعلياً."
+  },
+  {
+    "slug": "soc2-audit",
+    "phase_id": "auditor_pushback",
+    "title": "Handling Auditor Pushback",
+    "title_ar": "التعامل مع ملاحظات المدقق",
+    "narrative_prompt": "During fieldwork, the auditor samples 25 change tickets and finds 2 without documented peer review before production deployment — a control exception. Separately, they find the vendor risk assessment for your payment processor is 14 months old, exceeding your own documented annual-review policy by 2 months. Both are real gaps discovered during the observation period, not before it. You must decide how to respond to these exceptions before the report is finalized.",
+    "narrative_prompt_ar": "خلال العمل الميداني، يأخذ المدقق عينة من 25 تذكرة تغيير، ويجد أن تذكرتين منها لم تخضعا لمراجعة نظير موثَّقة قبل النشر في بيئة الإنتاج — وهو ما يُعدّ استثناءً في الضابط. وعلى صعيد آخر، يجد أن تقييم مخاطر مزوّد خدمة الدفع الخاص بكم يبلغ عمره 14 شهراً، متجاوزاً سياستكم الموثَّقة للمراجعة السنوية بشهرين. وكلا الثغرتين حقيقيتان اكتُشِفتا خلال فترة الملاحظة نفسها، وليس قبلها. عليك أن تقرر كيفية الرد على هذين الاستثنائين قبل إصدار التقرير النهائي."
+  },
+  {
+    "slug": "soc2-audit",
+    "phase_id": "report_and_remediation_plan",
+    "title": "Final Report Review & Remediation Roadmap",
+    "title_ar": "مراجعة التقرير النهائي وخارطة طريق المعالجة",
+    "narrative_prompt": "The SOC 2 Type II report is drafted with 2 noted exceptions (both properly disclosed and remediated). Overall opinion: unqualified with exceptions noted — a normal, bankable outcome for a first audit. Your CEO wants to know how to present this to enterprise prospects and what to prioritize for next year's clean report. You must recommend the post-audit roadmap.",
+    "narrative_prompt_ar": "تمت صياغة تقرير SOC 2 Type II متضمناً استثنائين مسجَّلين (تم الإفصاح عنهما ومعالجتهما بشكل سليم). والرأي العام للتقرير: غير مشروط مع ملاحظة استثناءات — وهي نتيجة طبيعية ومقبولة تماماً لأول تدقيق. ويريد الرئيس التنفيذي معرفة كيفية عرض هذه النتيجة على العملاء المؤسسيين المحتملين، وما ينبغي إعطاؤه الأولوية للحصول على تقرير نظيف خالٍ من الاستثناءات في العام المقبل. عليك أن توصي بخارطة الطريق لما بعد التدقيق."
+  },
+  {
+    "slug": "vuln-scanning",
+    "phase_id": "scan_results_intake",
+    "title": "The Scanner Report Lands",
+    "title_ar": "استلام تقرير الماسح الأمني",
+    "narrative_prompt": "You are a junior security analyst reviewing this week's automated vulnerability scan of the company's public-facing web servers. The scanner reports 3 findings: (1) CVE-2023-XXXX, CVSS 9.8 Critical, remote code execution in an outdated web server module, internet-facing. (2) CVE-2022-YYYY, CVSS 5.3 Medium, information disclosure via verbose error pages, internet-facing. (3) CVE-2021-ZZZZ, CVSS 7.5 High, denial-of-service flaw in a library used only on an internal reporting server with no external access. You have limited time before your first triage meeting. Where do you focus?",
+    "narrative_prompt_ar": "أنت محلل أمني مبتدئ تراجع نتائج الفحص الأمني التلقائي لهذا الأسبوع لخوادم الويب العامة الخاصة بالشركة. يُظهر الماسح الأمني ثلاث نتائج: (1) الثغرة CVE-2023-XXXX، بدرجة خطورة CVSS تبلغ 9.8 (حرجة)، تسمح بتنفيذ تعليمات برمجية عن بُعد في وحدة خادم ويب قديمة معرَّضة على الإنترنت. (2) الثغرة CVE-2022-YYYY، بدرجة خطورة CVSS تبلغ 5.3 (متوسطة)، تكشف معلومات عبر صفحات أخطاء مفصَّلة معرَّضة على الإنترنت. (3) الثغرة CVE-2021-ZZZZ، بدرجة خطورة CVSS تبلغ 7.5 (عالية)، وهي عيب يسمح بهجوم حجب الخدمة في مكتبة برمجية تُستخدم فقط على خادم تقارير داخلي لا يمكن الوصول إليه من خارج الشبكة. ولديك وقت محدود قبل أول اجتماع فرز للحوادث. فأين تُركّز جهدك؟"
+  },
+  {
+    "slug": "vuln-scanning",
+    "phase_id": "exploitability_context",
+    "title": "Adding Exploitability Context",
+    "title_ar": "إضافة سياق قابلية الاستغلال",
+    "narrative_prompt": "Before the meeting, you check further context on the critical RCE finding: a public proof-of-concept exploit has been available for 2 weeks, and the vendor's advisory confirms it is being actively exploited in the wild against unpatched instances (\"KEV\" — known exploited vulnerability). The affected server hosts the customer-facing order portal. How does this change your framing for the triage meeting?",
+    "narrative_prompt_ar": "قبل الاجتماع، تتحقق من سياق إضافي حول نتيجة تنفيذ التعليمات البرمجية عن بُعد الحرجة: تبيّن أن رمز استغلال مفهوم (Proof-of-Concept) متاح للعامة منذ أسبوعين، وتؤكد نشرة المُورِّد أن الثغرة تُستغل فعلياً وعلى نطاق واسع ضد النسخ غير المرقَّعة (وهي مصنَّفة بأنها \"ثغرة مستغَلة معروفة\" — KEV). والخادم المتأثر يستضيف بوابة الطلبات الموجَّهة للعملاء. كيف يغيّر هذا الأمر طريقة تقديمك للموقف في اجتماع الفرز؟"
+  },
+  {
+    "slug": "vuln-scanning",
+    "phase_id": "compensating_controls",
+    "title": "The Patch Needs Testing First",
+    "title_ar": "الترقيع يحتاج إلى اختبار أولاً",
+    "narrative_prompt": "The emergency patch is approved, but the platform team says it needs 48 hours to test the patch in staging first — the order portal cannot risk an untested change breaking checkout during business hours. Meanwhile the vulnerability remains exploitable. You are asked to recommend an interim compensating control for those 48 hours.",
+    "narrative_prompt_ar": "تمت الموافقة على الترقيع الطارئ، لكن فريق المنصة يفيد بأنه يحتاج إلى 48 ساعة لاختبار الترقيع أولاً في بيئة الاختبار المرحلي (Staging) — إذ لا يمكن لبوابة الطلبات أن تتحمّل خطر تغيير غير مُختبَر يُعطِّل عملية إتمام الشراء خلال ساعات العمل. وفي غضون ذلك، تبقى الثغرة قابلة للاستغلال. يُطلب منك أن توصي بضابط تعويضي مؤقت لتغطية فترة الـ 48 ساعة هذه."
+  },
+  {
+    "slug": "vuln-scanning",
+    "phase_id": "remediation_verification",
+    "title": "Verifying the Fix",
+    "title_ar": "التحقق من فعالية الإصلاح",
+    "narrative_prompt": "The patch is deployed to production after successful staging tests. The platform team marks the ticket \"Resolved\" and moves on. Before you close the finding in the vulnerability management system, what should you do?",
+    "narrative_prompt_ar": "يُنشَر الترقيع في بيئة الإنتاج بعد اختبارات ناجحة في بيئة الاختبار المرحلي. ويقوم فريق المنصة بتصنيف التذكرة على أنها \"محلولة\" وينتقل إلى غير ذلك من المهام. فما الذي ينبغي أن تفعله قبل إغلاق هذه النتيجة في نظام إدارة الثغرات؟"
+  },
+  {
+    "slug": "vuln-scanning",
+    "phase_id": "remediation_report",
+    "title": "Writing the Remediation Report",
+    "title_ar": "كتابة تقرير المعالجة",
+    "narrative_prompt": "The rescan confirms the critical RCE finding is resolved. The medium info-disclosure and internal-only high-severity DoS findings are still open, scheduled for the normal patch cycle. You write the weekly vulnerability management report for your manager. What is the key lesson you highlight for improving the process going forward?",
+    "narrative_prompt_ar": "تؤكد إعادة الفحص أن النتيجة الحرجة الخاصة بتنفيذ التعليمات البرمجية عن بُعد قد عولجت بنجاح. أما نتيجة الكشف عن المعلومات المتوسطة الخطورة ونتيجة حجب الخدمة عالية الخطورة (الداخلية فقط)، فتظلان مفتوحتين، ومجدولتين ضمن دورة الترقيع العادية. تكتب تقرير إدارة الثغرات الأسبوعي لمديرك. فما أهم درس تسلّط عليه الضوء لتحسين العملية مستقبلاً؟"
+  },
+  {
+    "slug": "web-pentest",
+    "phase_id": "scope_recon",
+    "title": "Scope & Reconnaissance",
+    "title_ar": "النطاق والاستطلاع",
+    "narrative_prompt": "You are a penetration tester hired to test a healthcare startup's patient portal. Scope: the web application at portal.healthco.example (staging environment). Rules of engagement: no denial of service, no social engineering, testing window 08:00-20:00 only. The app is a React SPA with a Django REST API backend. Tech stack from headers: nginx/1.24, Python/3.11, PostgreSQL (inferred from error page). You have 3 days. Generate the recon dashboard. Where do you start?",
+    "narrative_prompt_ar": "أنت مختبر اختراق تم توظيفك لاختبار بوابة المرضى الخاصة بشركة ناشئة في مجال الرعاية الصحية. النطاق: تطبيق الويب على portal.healthco.example (بيئة الاختبار المرحلي/Staging). قواعد الاشتباك: يُمنع هجوم حجب الخدمة، ويُمنع الهندسة الاجتماعية، ونافذة الاختبار محصورة بين الساعة 08:00 و20:00 فقط. التطبيق هو تطبيق صفحة واحدة (SPA) مبني بـ React، وخلفيته واجهة برمجة تطبيقات REST مبنية بـ Django. وتشير رؤوس (Headers) الطلبات إلى حزمة تقنية تضم: nginx/1.24، وPython/3.11، وقاعدة بيانات PostgreSQL (استُنتجت من صفحة خطأ). لديك ثلاثة أيام. أَعِدَّ لوحة معلومات الاستطلاع. من أين تبدأ؟"
+  },
+  {
+    "slug": "web-pentest",
+    "phase_id": "auth_testing",
+    "title": "Authentication & Session Testing",
+    "title_ar": "اختبار المصادقة والجلسات",
+    "narrative_prompt": "Testing the authentication system, you discover: (1) Password reset sends a 6-digit numeric token via email — no rate limiting on the verify endpoint. (2) JWT tokens have a 24-hour expiry with no refresh rotation. (3) The /api/v1/users/me endpoint returns the user's role field, and you notice the registration endpoint accepts a \"role\" field that the frontend doesn't send. Each finding has different severity. Which do you exploit and document first?",
+    "narrative_prompt_ar": "خلال اختبار نظام المصادقة، تكتشف ما يلي: (1) عملية إعادة تعيين كلمة المرور تُرسل رمزاً رقمياً من 6 أرقام عبر البريد الإلكتروني، دون أي تحديد لمعدل الطلبات (Rate Limiting) على نقطة التحقق من الرمز. (2) رموز JWT صلاحيتها 24 ساعة دون أي تدوير لرمز التحديث (Refresh Token). (3) نقطة النهاية /api/v1/users/me تُعيد حقل دور المستخدم (Role)، وتلاحظ أن نقطة نهاية التسجيل تقبل حقل \"role\" لا ترسله الواجهة الأمامية أصلاً. ولكل نتيجة درجة خطورة مختلفة. فأي واحدة منها تستغلها وتوثّقها أولاً؟"
+  },
+  {
+    "slug": "web-pentest",
+    "phase_id": "vuln_discovery",
+    "title": "Vulnerability Exploitation",
+    "title_ar": "استغلال الثغرات",
+    "narrative_prompt": "During testing you find a confirmed SQL injection in the patient search endpoint: GET /api/v1/patients/?search=test' OR 1=1-- returns all patient records. The endpoint requires doctor-role authentication. You currently have a test doctor account. The database contains 12,000 patient records with PHI (names, dates of birth, diagnosis codes, insurance IDs). This is clearly critical — but you need to decide how far to go in proving impact.",
+    "narrative_prompt_ar": "خلال الاختبار، تعثر على ثغرة حقن SQL مؤكَّدة في نقطة نهاية بحث المرضى: الطلب GET /api/v1/patients/?search=test' OR 1=1-- يُعيد جميع سجلات المرضى. وتتطلب نقطة النهاية مصادقة بدور \"طبيب\"، ولديك حالياً حساب طبيب تجريبي. وتحتوي قاعدة البيانات على 12,000 سجل مريض تضم معلومات صحية محمية (PHI) مثل الأسماء وتواريخ الميلاد وأكواد التشخيص وأرقام بوالص التأمين. النتيجة حرجة بوضوح — لكن عليك أن تقرر إلى أي حد تذهب في إثبات مدى الأثر."
+  },
+  {
+    "slug": "web-pentest",
+    "phase_id": "report_writing",
+    "title": "Findings Report & Risk Rating",
+    "title_ar": "تقرير النتائج وتصنيف المخاطر",
+    "narrative_prompt": "Testing complete. You found 3 critical, 2 high, 4 medium, and 6 low findings. The client CTO wants the report tomorrow for a board meeting. Critical findings: (1) SQLi in patient search — full PHI dump possible, (2) Password reset brute-force — account takeover, (3) Role parameter injection — privilege escalation to admin. Generate the report outline. How do you structure the executive summary for a non-technical board audience?",
+    "narrative_prompt_ar": "انتهى الاختبار. توصلت إلى 3 نتائج حرجة، ونتيجتين عاليتي الخطورة، و4 متوسطتين، و6 منخفضتين. ويريد مدير التقنية (CTO) لدى العميل التقرير غداً لاجتماع مجلس الإدارة. النتائج الحرجة: (1) حقن SQL في بحث المرضى — يسمح بتفريغ كامل للمعلومات الصحية المحمية (PHI)، (2) إمكانية هجوم القوة الغاشمة على إعادة تعيين كلمة المرور — يسمح بالاستيلاء على الحسابات، (3) حقن معطى الدور (Role) — يسمح بتصعيد الصلاحيات إلى مستوى المسؤول. أَعِدَّ مخطط التقرير. كيف تصوغ الملخص التنفيذي لجمهور مجلس الإدارة غير التقني؟"
+  },
+  {
+    "slug": "web-pentest",
+    "phase_id": "remediation_guidance",
+    "title": "Remediation Priorities",
+    "title_ar": "أولويات المعالجة",
+    "narrative_prompt": "The CTO reads your report and says: \"We can't fix everything before launch in 2 weeks. What MUST be fixed before we go live with real patients?\" Generate the remediation priority matrix based on the learner's earlier testing. If they did thorough recon, show all findings mapped. If they rushed, show gaps in coverage. Present the final remediation recommendation for the 2-week window.",
+    "narrative_prompt_ar": "يقرأ مدير التقنية (CTO) تقريرك ويقول: \"لا يمكننا إصلاح كل شيء قبل الإطلاق في غضون أسبوعين. فما الذي يجب إصلاحه حتماً قبل أن نبدأ التشغيل الفعلي ببيانات مرضى حقيقيين؟\" أَعِدَّ مصفوفة أولويات المعالجة بناءً على الاختبارات السابقة التي أجراها المتدرب. فإن كان قد أجرى استطلاعاً شاملاً، فاعرض جميع النتائج مُرتَّبة، وإن كان قد تسرَّع في العمل، فاعرض الثغرات في التغطية. وقدِّم التوصية النهائية للمعالجة خلال نافذة الأسبوعين."
+  }
+]

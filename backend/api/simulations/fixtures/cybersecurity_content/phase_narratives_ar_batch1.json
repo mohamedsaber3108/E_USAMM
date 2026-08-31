@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "advanced-hunting",
+    "phase_id": "hypothesis_formation",
+    "title": "Hypothesis Formation",
+    "title_ar": "صياغة الفرضية",
+    "narrative_prompt": "You are a senior threat hunter at a large bank. Threat intel reports a financially motivated group known for \"living off the land\" — no malware, just abused admin tools — targeting banks in your region. There is no active alert, only a vague MITRE ATT&CK advisory (T1059, T1218, T1078). Your manager wants a hunting hypothesis by end of day. You must pick where to focus limited hunting hours.",
+    "narrative_prompt_ar": "أنت صائد تهديدات كبير في بنك كبير. تفيد تقارير الاستخبارات السيبرانية بأن مجموعة ذات دوافع مالية تُعرف بأسلوب \"العيش على أدوات النظام\" (Living off the Land) — دون استخدام برمجيات خبيثة، بل باستغلال أدوات الإدارة الشرعية — تستهدف البنوك في منطقتك. لا توجد أي تنبيهات نشطة، بل فقط استشارة غامضة من إطار MITRE ATT&CK (T1059، T1218، T1078). يطلب منك مديرك صياغة فرضية صيد بحلول نهاية اليوم. يجب عليك تحديد أين توجّه ساعات الصيد المحدودة."
+  },
+  {
+    "slug": "advanced-hunting",
+    "phase_id": "data_source_selection",
+    "title": "Data Source Triage",
+    "title_ar": "فرز مصادر البيانات",
+    "narrative_prompt": "You have 3 candidate data sources with different tradeoffs: EDR process telemetry (rich but only 30 days retained), authentication logs from the IdP (90 days, but no process context), and network flow data (1 year retained, but high volume and no host attribution without extra correlation work). The suspected activity may have started weeks ago. Decide where to query first.",
+    "narrative_prompt_ar": "لديك ثلاثة مصادر بيانات محتملة، لكل منها مفاضلاته الخاصة: بيانات تتبع العمليات من نظام EDR (غنية بالتفاصيل لكنها محفوظة لمدة 30 يومًا فقط)، وسجلات المصادقة من مزوّد الهوية IdP (محفوظة لمدة 90 يومًا لكنها تفتقر إلى سياق العمليات)، وبيانات تدفق الشبكة (محفوظة لمدة عام كامل، لكنها ضخمة الحجم ولا تتيح تحديد المضيف المصدر دون عمل ربط إضافي). من المحتمل أن يكون النشاط المشتبه به قد بدأ منذ أسابيع. قرّر أي مصدر تستعلم منه أولًا."
+  },
+  {
+    "slug": "advanced-hunting",
+    "phase_id": "weak_signal_correlation",
+    "title": "Correlating Weak Signals",
+    "title_ar": "ربط المؤشرات الضعيفة",
+    "narrative_prompt": "Your query surfaces three weak, individually-inconclusive signals across a 3-week span: a service account authenticating from a jump host at 3 AM local time twice, a rare use of \"rundll32\" with an unusual export function on one server, and a single DNS query to a domain registered 40 days ago that resolved once then went dormant. None alone would trigger an alert. The SOC lead is skeptical this is worth escalating on weak evidence alone.",
+    "narrative_prompt_ar": "يكشف استعلامك عن ثلاثة مؤشرات ضعيفة، غير قاطعة كل منها بمفردها، على مدى ثلاثة أسابيع: مصادقة حساب خدمة من محطة انتقالية (jump host) في الساعة 3 صباحًا بالتوقيت المحلي مرتين، واستخدام نادر لأداة \"rundll32\" مع دالة تصدير غير معتادة على أحد الخوادم، واستعلام DNS واحد لنطاق تم تسجيله قبل 40 يومًا وتمت الاستجابة له مرة واحدة ثم أصبح خاملًا. لا يكفي أي من هذه المؤشرات بمفرده لإطلاق تنبيه. قائد مركز العمليات الأمنية (SOC) متشكك في جدوى التصعيد بناءً على أدلة ضعيفة فقط."
+  },
+  {
+    "slug": "advanced-hunting",
+    "phase_id": "scope_expansion",
+    "title": "Scope Expansion Under Pressure",
+    "title_ar": "توسيع النطاق تحت الضغط",
+    "narrative_prompt": "The timeline confirms compromise of the jump host and lateral movement toward the wire-transfer approval system — a crown-jewel asset. Full forensic scoping of every touched host would take 2 more days, but the wire-transfer system processes same-day transfers each morning at 9 AM, six hours from now. The CISO wants a decision: act now on partial evidence, or wait for complete scoping.",
+    "narrative_prompt_ar": "يؤكد الخط الزمني اختراق المحطة الانتقالية والتحرك الجانبي نحو نظام الموافقة على التحويلات المصرفية — وهو من أهم الأصول لدى الشركة. سيتطلب التحديد الجنائي الكامل لجميع المضيفين المتأثرين يومين إضافيين، لكن نظام التحويلات المصرفية يعالج تحويلات اليوم نفسه كل صباح في الساعة 9، أي بعد ست ساعات من الآن. يريد رئيس أمن المعلومات (CISO) اتخاذ قرار: التصرف الآن بناءً على أدلة جزئية، أو الانتظار حتى اكتمال تحديد النطاق."
+  },
+  {
+    "slug": "advanced-hunting",
+    "phase_id": "threat_actor_attribution",
+    "title": "Attribution & Hunt Program Maturity",
+    "title_ar": "تحديد الجهة الفاعلة وتطوير برنامج الصيد",
+    "narrative_prompt": "The intrusion is contained; no fraudulent transfer occurred. Tooling and infrastructure overlap with a known financially motivated group, but not a perfect match — attribution remains \"moderate confidence.\" Based on the learner's earlier choices, the dwell time before detection was either short (fast pivoting) or long (cautious scoping). Leadership asks how to mature the hunting program going forward.",
+    "narrative_prompt_ar": "تم احتواء الاختراق، ولم يحدث أي تحويل احتيالي. تتشابه الأدوات والبنية التحتية المستخدمة مع مجموعة معروفة ذات دوافع مالية، لكنها لا تتطابق تمامًا معها — لذا تبقى نسبة الجهة الفاعلة عند مستوى \"ثقة متوسطة\". وبناءً على القرارات السابقة التي اتخذها المتدرب، كان زمن بقاء المهاجم قبل الكشف عنه إما قصيرًا (بسبب التحرك السريع) أو طويلًا (بسبب تحديد النطاق بحذر). تسأل الإدارة العليا عن كيفية تطوير برنامج الصيد مستقبلًا."
+  },
+  {
+    "slug": "apt-response",
+    "phase_id": "initial_detection",
+    "title": "Initial Detection",
+    "title_ar": "الكشف الأولي",
+    "narrative_prompt": "You are the lead incident responder at a defense contractor. The threat intel team just received an FBI flash alert: a nation-state group (APT-41 equivalent) is targeting companies in your sector using spear-phishing with weaponized PDF attachments exploiting a zero-day in Adobe Reader. You immediately check your email gateway logs and find: 14 employees received matching PDFs in the last 72 hours. 6 opened the attachment. Endpoint detection flagged anomalous PowerShell on 2 of those machines — but the alerts were auto-closed as \"low confidence\" 48 hours ago. Present the initial response decision.",
+    "narrative_prompt_ar": "أنت رئيس فريق الاستجابة للحوادث في شركة متعاقدة مع قطاع الدفاع. تلقّى فريق الاستخبارات السيبرانية للتو تنبيهًا عاجلًا من مكتب التحقيقات الفدرالي (FBI): مجموعة تدعمها دولة (تعادل APT-41) تستهدف شركات في قطاعكم باستخدام رسائل تصيّد موجّه تحتوي مرفقات PDF مسلّحة تستغل ثغرة يوم صفر في برنامج Adobe Reader. تفحص فورًا سجلات بوابة البريد الإلكتروني وتجد أن 14 موظفًا استلموا ملفات PDF مطابقة خلال آخر 72 ساعة، وأن 6 منهم فتحوا المرفق. رصد نظام كشف نقاط النهاية (EDR) نشاط PowerShell غير طبيعي على جهازين من هذه الأجهزة — لكن التنبيهات أُغلقت تلقائيًا باعتبارها \"منخفضة الثقة\" منذ 48 ساعة. اعرض قرار الاستجابة الأولي."
+  },
+  {
+    "slug": "apt-response",
+    "phase_id": "forensic_analysis",
+    "title": "Forensic Analysis",
+    "title_ar": "التحليل الجنائي",
+    "narrative_prompt": "Memory forensics on the 2 confirmed-compromised machines reveals: (1) Cobalt Strike beacon running as a service — C2 over HTTPS to a CDN domain. (2) Mimikatz was executed — NTLM hashes harvested for 3 domain admin accounts. (3) WMI lateral movement to 4 additional servers including the domain controller. (4) A scheduled task persisting as \"Windows Telemetry Update\" running every 6 hours. The attacker has been inside for at minimum 48 hours and holds domain admin credentials. Generate the forensic timeline. What is your next move?",
+    "narrative_prompt_ar": "يكشف التحليل الجنائي للذاكرة على الجهازين المؤكد اختراقهما ما يلي: (1) عملية استجابة (beacon) لأداة Cobalt Strike تعمل كخدمة، مع اتصال قيادة وتحكم (C2) عبر HTTPS إلى نطاق شبكة توصيل محتوى (CDN). (2) تنفيذ أداة Mimikatz، حيث تم استخراج تجزيئات NTLM لثلاثة حسابات مسؤولي نطاق. (3) تحرك جانبي عبر WMI إلى أربعة خوادم إضافية من ضمنها متحكم النطاق (Domain Controller). (4) مهمة مجدولة تعمل تحت اسم \"Windows Telemetry Update\" كل 6 ساعات لضمان الاستمرارية. المهاجم موجود داخل الشبكة منذ 48 ساعة على الأقل ويملك بيانات اعتماد مسؤول نطاق. أنشئ الخط الزمني الجنائي. ما هي خطوتك التالية؟"
+  },
+  {
+    "slug": "apt-response",
+    "phase_id": "lateral_movement",
+    "title": "Tracking Lateral Movement",
+    "title_ar": "تتبع الحركة الجانبية",
+    "narrative_prompt": "The threat hunt reveals the attacker's full footprint: 8 compromised endpoints, 2 servers, the domain controller, and — critically — the build server that compiles firmware for military-grade communications equipment. The build server shows signs of source code access and a modified build script that injects a backdoor into the compiled firmware. This is a supply chain attack. Your company ships firmware to 3 NATO allies. The CISO and legal counsel are in the war room. What do you recommend?",
+    "narrative_prompt_ar": "يكشف صيد التهديدات عن الأثر الكامل للمهاجم: 8 نقاط نهاية مخترقة، وخادمان، ومتحكم النطاق، والأهم من ذلك، خادم البناء (build server) المسؤول عن تجميع البرامج الثابتة (firmware) لمعدات اتصالات ذات مستوى عسكري. تُظهر الأدلة على خادم البناء علامات وصول إلى الشيفرة المصدرية، وسكريبت بناء معدَّل يقوم بحقن باب خلفي (backdoor) في البرنامج الثابت المُجمَّع. هذا هجوم على سلسلة التوريد. تُصدّر شركتك البرامج الثابتة إلى 3 من حلفاء الناتو. رئيس أمن المعلومات والمستشار القانوني موجودان في غرفة الأزمات. بماذا توصي؟"
+  },
+  {
+    "slug": "apt-response",
+    "phase_id": "eradication_recovery",
+    "title": "Eradication & Recovery",
+    "title_ar": "الاستئصال والتعافي",
+    "narrative_prompt": "Day 3 of the incident. You have contained the attacker. Now you must eradicate all persistence and recover. The attacker used: Cobalt Strike (4 beacons), Mimikatz, WMI persistence, scheduled tasks, a modified build script, and planted SSH keys on 3 Linux servers. Your team has 12 people. The CEO wants \"normal operations\" by Monday (4 days). Generate the eradication checklist and recovery plan. What is your prioritized recovery sequence?",
+    "narrative_prompt_ar": "اليوم الثالث من الحادثة. لقد نجحت في احتواء المهاجم، وحان الآن وقت استئصال جميع آليات الاستمرارية والتعافي. استخدم المهاجم: أداة Cobalt Strike (4 نقاط اتصال beacons)، وMimikatz، وآليات استمرارية عبر WMI، ومهامًا مجدولة، وسكريبت بناء معدَّل، ومفاتيح SSH مزروعة على 3 خوادم لينكس. يتألف فريقك من 12 شخصًا. يريد الرئيس التنفيذي عودة \"العمليات الطبيعية\" بحلول يوم الاثنين (خلال 4 أيام). أعدّ قائمة تحقق للاستئصال وخطة للتعافي. ما هو تسلسل التعافي الذي توصي به مرتبًا بحسب الأولوية؟"
+  },
+  {
+    "slug": "apt-response",
+    "phase_id": "strategic_debrief",
+    "title": "Strategic Debrief & Improvements",
+    "title_ar": "الإحاطة الاستراتيجية والتحسينات",
+    "narrative_prompt": "The incident is contained and recovery is underway. Total impact: 14 systems compromised, 48 hours of attacker dwell time before detection, potential supply chain compromise of firmware shipped to 2 customers (verified tainted build detected and recalled). No customer data exfiltrated — the attacker was after IP and supply chain access, not PII. Generate the strategic debrief based on all earlier decisions. If they monitored C2 first, show better attacker intelligence. If they acted fast, show shorter dwell time. Present the final recommendation.",
+    "narrative_prompt_ar": "تم احتواء الحادثة، والتعافي جارٍ حاليًا. إجمالي التأثير: اختراق 14 نظامًا، وزمن بقاء للمهاجم قبل الكشف بلغ 48 ساعة، واحتمال تلوث سلسلة التوريد للبرامج الثابتة المُرسَلة إلى عميلين (تم رصد نسخة بناء ملوَّثة مؤكدة وسحبها). لم تُسرّب أي بيانات عملاء — فقد كان هدف المهاجم الملكية الفكرية والوصول إلى سلسلة التوريد، لا البيانات الشخصية. أعدّ الإحاطة الاستراتيجية بناءً على جميع القرارات السابقة. إذا كان الفريق قد راقب قناة القيادة والتحكم (C2) أولًا، أظهِر جمعًا أفضل لمعلومات المهاجم. وإذا تحرّك الفريق بسرعة، أظهِر زمن بقاء أقصر للمهاجم. اعرض التوصية النهائية."
+  },
+  {
+    "slug": "arch-review",
+    "phase_id": "diagram_walkthrough",
+    "title": "Architecture Diagram Walkthrough",
+    "title_ar": "استعراض مخطط البنية المعمارية",
+    "narrative_prompt": "You are reviewing the architecture of a new internal analytics platform before its go-live. The diagram shows: a public-facing API gateway, an application tier of 6 microservices all sitting on one flat VPC subnet, a shared PostgreSQL database used by all 6 services with a single shared database credential, and an admin dashboard reachable directly from the public internet protected only by a username/password login. The dev team says this ships in 2 weeks and wants your prioritized findings, not a rewrite of the architecture.",
+    "narrative_prompt_ar": "تراجع بنية منصة تحليلات داخلية جديدة قبل إطلاقها الفعلي. يُظهر المخطط: بوابة API عامة مواجهة للإنترنت، وطبقة تطبيقات مكوّنة من 6 خدمات صغيرة (microservices) تعمل جميعها على شبكة فرعية واحدة مسطّحة (VPC subnet)، وقاعدة بيانات PostgreSQL مشتركة تستخدمها الخدمات الست جميعًا ببيانات اعتماد واحدة مشتركة، ولوحة تحكم إدارية يمكن الوصول إليها مباشرة من الإنترنت العام ومحمية فقط باسم مستخدم وكلمة مرور. يقول فريق التطوير إن الإطلاق سيتم خلال أسبوعين، ويريد منك نتائج مرتبة حسب الأولوية، لا إعادة تصميم كاملة للبنية."
+  },
+  {
+    "slug": "arch-review",
+    "phase_id": "threat_modeling",
+    "title": "Threat Modeling the Data Flow",
+    "title_ar": "وضع نموذج التهديدات لتدفق البيانات",
+    "narrative_prompt": "You run a lightweight STRIDE pass on the data flow. The most dangerous finding: the \"reporting\" microservice accepts user-supplied filter parameters and passes them into a raw SQL query builder before hitting the shared database — with the same credential every other service uses, which has full read/write on all tables including a \"billing_accounts\" table it has no legitimate reason to touch. A successful injection in reporting could read or modify billing data for every other service's customers. The team asks which mitigation to design first.",
+    "narrative_prompt_ar": "تنفّذ تحليلًا مبسّطًا وفق منهجية STRIDE على تدفق البيانات. أخطر ما تكتشفه: أن خدمة \"reporting\" الصغيرة تقبل معايير تصفية يدخلها المستخدم وتمررها مباشرة إلى بانٍ استعلامات SQL خام قبل الوصول إلى قاعدة البيانات المشتركة — باستخدام نفس بيانات الاعتماد التي تستعملها كل الخدمات الأخرى، والتي تملك صلاحية قراءة وكتابة كاملة على جميع الجداول، بما فيها جدول \"billing_accounts\" الذي لا يوجد أي سبب مشروع لتلامس هذه الخدمة معه. أي عملية حقن SQL ناجحة في خدمة التقارير قد تتيح قراءة أو تعديل بيانات الفوترة لعملاء جميع الخدمات الأخرى. يسأل الفريق عن التخفيف الذي يجب تصميمه أولًا."
+  },
+  {
+    "slug": "arch-review",
+    "phase_id": "auth_boundary_review",
+    "title": "Authentication & Trust Boundary Review",
+    "title_ar": "مراجعة المصادقة وحدود الثقة",
+    "narrative_prompt": "Turning to the admin dashboard: it is reachable directly from the public internet with only username/password login, no MFA, and no IP allowlisting. Session tokens do not expire for 30 days. The dashboard can trigger bulk data exports and modify user permissions across the whole platform. The dev lead argues that adding a VPN requirement will slow down the on-call team during incidents. You need to recommend a trust-boundary design that balances security and operational access.",
+    "narrative_prompt_ar": "بالانتقال إلى لوحة التحكم الإدارية: يمكن الوصول إليها مباشرة من الإنترنت العام بتسجيل دخول باسم مستخدم وكلمة مرور فقط، دون مصادقة متعددة العوامل (MFA) ودون قائمة عناوين IP مسموح بها. لا تنتهي صلاحية رموز الجلسة إلا بعد 30 يومًا. تستطيع اللوحة تفعيل تصدير مجمّع للبيانات وتعديل صلاحيات المستخدمين في المنصة بالكامل. يجادل قائد فريق التطوير بأن فرض استخدام VPN سيبطّئ فريق الاستجابة الطارئة أثناء الحوادث. عليك أن توصي بتصميم لحدود الثقة يوازن بين الأمان وسهولة الوصول التشغيلي."
+  },
+  {
+    "slug": "arch-review",
+    "phase_id": "tradeoff_briefing",
+    "title": "Briefing Engineering on Tradeoffs",
+    "title_ar": "إحاطة فريق التطوير بالمقايضات",
+    "narrative_prompt": "You present your findings and recommendations to the engineering team. The engineering manager pushes back: implementing all your recommendations (network segmentation, per-service credentials, admin trust boundary changes) would slip the launch by 3 weeks. She asks you to propose a \"must-fix before launch\" versus \"fix within 60 days post-launch\" split, since some risk is acceptable for a business it says is an internal-only analytics tool (though the admin dashboard and API gateway are, in fact, internet-reachable today).",
+    "narrative_prompt_ar": "تعرض نتائجك وتوصياتك على فريق التطوير. تعترض مديرة الهندسة قائلة إن تنفيذ جميع توصياتك (تجزيء الشبكة، وبيانات اعتماد مستقلة لكل خدمة، وتغييرات حدود الثقة الإدارية) سيؤخر الإطلاق ثلاثة أسابيع. تطلب منك أن تقترح تصنيفًا بين ما \"يجب إصلاحه قبل الإطلاق\" وما \"يمكن إصلاحه خلال 60 يومًا بعد الإطلاق\"، لأن بعض المخاطر مقبولة بالنسبة لمنتج تقول الشركة إنه أداة تحليلات داخلية فقط (مع أن لوحة التحكم الإدارية وبوابة API متاحتان فعليًا من الإنترنت حاليًا)."
+  },
+  {
+    "slug": "arch-review",
+    "phase_id": "remediation_tracking",
+    "title": "Post-Launch Remediation Tracking",
+    "title_ar": "تتبع المعالجة بعد الإطلاق",
+    "narrative_prompt": "The platform launches on schedule with the agreed must-fix items completed and a signed-off 60-day remediation plan for the rest. Six weeks in, you check progress: the SQL injection fix and admin MFA are confirmed live. Network segmentation work has stalled because the team was pulled onto an unrelated feature deadline, and per-service database credentials are only 40% complete. The 60-day deadline is 2 weeks away. You need to recommend how to close this out.",
+    "narrative_prompt_ar": "تُطلق المنصة في الوقت المحدد بعد إتمام البنود الواجب إصلاحها والموافقة على خطة معالجة مدتها 60 يومًا لما تبقى. بعد ستة أسابيع، تراجع التقدم: تأكد تطبيق إصلاح حقن SQL والمصادقة المتعددة العوامل للوحة الإدارية فعليًا. تعطّل العمل على تجزيء الشبكة لأن الفريق كُلّف بموعد نهائي لميزة غير متعلقة، ولم يُنجَز من بيانات الاعتماد المستقلة لكل خدمة سوى 40%. الموعد النهائي للـ60 يومًا يقترب بعد أسبوعين. عليك أن توصي بكيفية إغلاق هذا الملف."
+  },
+  {
+    "slug": "behavioral-analysis",
+    "phase_id": "baseline_review",
+    "title": "UEBA Baseline Review",
+    "title_ar": "مراجعة خط الأساس السلوكي",
+    "narrative_prompt": "You are a threat hunter reviewing your UEBA (User and Entity Behavior Analytics) dashboard for a logistics company with 3,000 employees. The system flags an anomaly score of 92/100 for the account \"m.hassan\" (senior finance controller): a login from Cairo at 09:14, followed by a login from Warsaw at 09:41 — physically impossible travel time. The Warsaw session immediately queried the vendor-payments database, which this account has not touched in 6 months. MFA was satisfied on both logins (push approval). The dashboard offers several ways to start the hunt.",
+    "narrative_prompt_ar": "أنت صائد تهديدات تراجع لوحة تحكم UEBA (تحليلات سلوك المستخدمين والكيانات) في شركة لوجستية تضم 3000 موظف. يرصد النظام درجة شذوذ 92 من 100 لحساب \"m.hassan\" (كبير مراقبي الحسابات المالية): تسجيل دخول من القاهرة في الساعة 09:14، تلاه تسجيل دخول من وارسو في الساعة 09:41 — وهو زمن سفر مستحيل فعليًا. استعلمت جلسة وارسو فورًا عن قاعدة بيانات مدفوعات الموردين، التي لم يتفاعل معها هذا الحساب منذ 6 أشهر. تمت المصادقة المتعددة العوامل بنجاح في كلا تسجيلي الدخول (موافقة عبر إشعار push). تتيح لك لوحة التحكم عدة طرق للبدء في عملية الصيد."
+  },
+  {
+    "slug": "behavioral-analysis",
+    "phase_id": "session_correlation",
+    "title": "Session & Device Correlation",
+    "title_ar": "ربط الجلسات والأجهزة",
+    "narrative_prompt": "Findings so far: the account has never logged in from outside Egypt in 90 days. The Warsaw login used a new, never-seen device fingerprint and a residential VPN exit node. You also find three MFA push notifications were sent and denied by the real user at 09:38, followed by one approved at 09:41 — classic MFA fatigue. The Cairo session from 09:14 is still active in parallel with the Warsaw session (concurrent sessions from two countries). You must decide the next correlation step before recommending containment.",
+    "narrative_prompt_ar": "النتائج حتى الآن: لم يسجّل هذا الحساب الدخول من خارج مصر خلال آخر 90 يومًا. استخدم تسجيل الدخول من وارسو بصمة جهاز جديدة لم تُرصد من قبل، ونقطة خروج VPN منزلية. كما تجد أنه تم إرسال ثلاثة إشعارات دفع للمصادقة المتعددة العوامل ورفضها المستخدم الحقيقي في الساعة 09:38، تلاها إشعار وافق عليه في الساعة 09:41 — وهو نموذج كلاسيكي لـ\"إجهاد المصادقة المتعددة العوامل\" (MFA fatigue). لا تزال جلسة القاهرة من الساعة 09:14 نشطة بالتوازي مع جلسة وارسو (جلسات متزامنة من بلدين). يجب عليك تحديد خطوة الربط التالية قبل التوصية بالاحتواء."
+  },
+  {
+    "slug": "behavioral-analysis",
+    "phase_id": "privilege_check",
+    "title": "Privilege Escalation Signal",
+    "title_ar": "مؤشر تصعيد الصلاحيات",
+    "narrative_prompt": "Correlation confirms adversary-in-the-middle token theft via a phishing page that relayed the real MFA session cookie. Thirty minutes after the Warsaw login, the UEBA engine flags a second anomaly: \"m.hassan\" — a finance controller with no prior admin activity — was added to the \"Payments-Approvers\" security group, then attempted to add a new external bank account to a supplier record worth $340,000. This is a strong privilege-escalation-for-fraud signal. The approval workflow for the new bank account is still pending a second approver.",
+    "narrative_prompt_ar": "يؤكد الربط سرقة رمز الجلسة عبر هجوم \"الخصم في الوسط\" (Adversary-in-the-Middle)، من خلال صفحة تصيّد قامت بترحيل ملف تعريف جلسة المصادقة المتعددة العوامل الحقيقي. بعد ثلاثين دقيقة من تسجيل الدخول من وارسو، يرصد محرك UEBA شذوذًا ثانيًا: تمت إضافة حساب \"m.hassan\" — وهو مراقب مالي لا يملك سجل نشاط إداري سابق — إلى مجموعة الأمان \"Payments-Approvers\"، ثم حاول إضافة حساب مصرفي خارجي جديد لسجل مورّد بقيمة 340,000 دولار. هذا مؤشر قوي على تصعيد الصلاحيات بهدف الاحتيال. ولا يزال سير عمل الموافقة على الحساب المصرفي الجديد معلّقًا في انتظار موافقة معتمِد ثانٍ."
+  },
+  {
+    "slug": "behavioral-analysis",
+    "phase_id": "scope_the_blast_radius",
+    "title": "Scoping the Blast Radius",
+    "title_ar": "تحديد نطاق التأثير",
+    "narrative_prompt": "The immediate fraud attempt is neutralized. Now you must scope how far this goes. UEBA shows the same phishing-relay infrastructure touched 4 other employee accounts in the past week, though only \"m.hassan\" shows the impossible-travel + privilege-escalation pattern. One of the other 4 is a domain admin account that logged in from an unfamiliar ASN two days ago but with no follow-on anomalous behavior yet — it may be dormant, compromised-and-waiting, or a false positive from a legitimate remote-work trip. Decide how to scope the hunt.",
+    "narrative_prompt_ar": "تم إحباط محاولة الاحتيال الفورية. والآن يجب عليك تحديد مدى امتداد هذا الحادث. تُظهر بيانات UEBA أن نفس بنية ترحيل التصيّد تفاعلت مع 4 حسابات موظفين أخرى خلال الأسبوع الماضي، لكن حساب \"m.hassan\" وحده يُظهر نمط السفر المستحيل مع تصعيد الصلاحيات. أحد الحسابات الأربعة الأخرى هو حساب مسؤول نطاق سجّل الدخول من نظام تعريف مستقل (ASN) غير معتاد قبل يومين، دون أي سلوك شاذ لاحق حتى الآن — قد يكون خاملًا، أو مخترقًا وفي حالة انتظار، أو مجرد نتيجة إيجابية كاذبة ناتجة عن رحلة عمل عن بُعد مشروعة. قرّر كيف تحدد نطاق عملية الصيد."
+  },
+  {
+    "slug": "behavioral-analysis",
+    "phase_id": "hunt_debrief",
+    "title": "Hunt Debrief & Detection Tuning",
+    "title_ar": "إحاطة ما بعد الصيد وضبط الكشف",
+    "narrative_prompt": "The hunt concludes: the fraud was stopped before funds moved, the domain admin account is confirmed clean (legitimate travel), and the phishing-relay campaign is contained to 2 of the 5 flagged accounts. Total dwell time from initial phish to detection: 41 minutes — caught because UEBA flagged impossible travel, not because a human noticed. Leadership asks for your top recommendation to prevent recurrence and speed up detection-to-response time further.",
+    "narrative_prompt_ar": "تنتهي عملية الصيد إلى ما يلي: تم إيقاف الاحتيال قبل تحويل الأموال، وتأكد أن حساب مسؤول النطاق سليم (سفر مشروع)، وتم احتواء حملة ترحيل التصيّد في حسابين فقط من الحسابات الخمسة التي رُصدت. بلغ إجمالي زمن بقاء المهاجم من التصيّد الأولي حتى الكشف 41 دقيقة — وتم رصده لأن نظام UEBA أشار إلى السفر المستحيل، وليس لأن شخصًا لاحظه. تطلب الإدارة العليا توصيتك الأهم لمنع تكرار الحادث وتسريع زمن الاستجابة بعد الكشف."
+  },
+  {
+    "slug": "code-review-basics",
+    "phase_id": "sqli_review",
+    "title": "Reviewing the Login Query",
+    "title_ar": "مراجعة استعلام تسجيل الدخول",
+    "narrative_prompt": "You are a junior developer doing your first security-focused code review. A teammate submitted this Python snippet for the login endpoint:\n\nquery = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\ncursor.execute(query)\n\nThe pull request description says \"Works great, tested locally with my own account.\" What do you flag in your review comment?",
+    "narrative_prompt_ar": "أنت مطوّر مبتدئ تقوم بأول مراجعة شيفرة تركّز على الأمان. قدّم أحد زملائك مقتطف Python التالي لنقطة تسجيل الدخول:\n\nquery = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\ncursor.execute(query)\n\nيقول وصف طلب الدمج (pull request): \"يعمل بشكل رائع، تم اختباره محليًا بحسابي الخاص.\" ما الذي تشير إليه في تعليق مراجعتك؟"
+  },
+  {
+    "slug": "code-review-basics",
+    "phase_id": "fix_parameterization",
+    "title": "Proposing the Fix",
+    "title_ar": "اقتراح الحل",
+    "narrative_prompt": "The developer replies: \"Okay, so how do I fix it? I could just strip out any quote characters from the input before building the query string.\" You need to steer them toward the correct, durable fix rather than a fragile patch. What do you recommend?",
+    "narrative_prompt_ar": "يرد المطوّر: \"حسنًا، كيف أصلح هذا؟ يمكنني فقط إزالة أي علامات اقتباس من المدخلات قبل بناء نص الاستعلام.\" عليك أن توجّهه نحو الحل الصحيح والدائم بدلًا من ترقيع هش. بماذا توصي؟"
+  },
+  {
+    "slug": "code-review-basics",
+    "phase_id": "xss_review",
+    "title": "Reviewing the Comment Display",
+    "title_ar": "مراجعة عرض التعليقات",
+    "narrative_prompt": "Next in the review queue: a comment-display feature. The frontend code renders user-submitted comments like this:\n\nelement.innerHTML = \"<div class='comment'>\" + userComment + \"</div>\";\n\nThe comment text comes straight from a form field with no processing. A tester in the PR thread already tried typing a comment containing <script>alert(1)</script> and it executed. What is your review verdict?",
+    "narrative_prompt_ar": "التالي في قائمة المراجعة: ميزة عرض التعليقات. تعرض شيفرة الواجهة الأمامية تعليقات المستخدمين كما يلي:\n\nelement.innerHTML = \"<div class='comment'>\" + userComment + \"</div>\";\n\nيأتي نص التعليق مباشرة من حقل نموذج دون أي معالجة. وقد جرّب أحد المختبِرين في نقاش طلب الدمج كتابة تعليق يحتوي على <script>alert(1)</script> وتم تنفيذه فعليًا. ما هو حكمك في المراجعة؟"
+  },
+  {
+    "slug": "code-review-basics",
+    "phase_id": "fix_output_encoding",
+    "title": "Recommending the XSS Fix",
+    "title_ar": "التوصية بحل ثغرة XSS",
+    "narrative_prompt": "The frontend developer asks what the right fix looks like, since \"blocking bad words\" clearly did not work well in similar past cases. You need to give a recommendation that generalizes, not one specific to this one attack string.",
+    "narrative_prompt_ar": "يسأل مطوّر الواجهة الأمامية عن شكل الحل الصحيح، لأن أسلوب \"حظر الكلمات السيئة\" لم ينجح بوضوح في حالات مشابهة سابقة. عليك تقديم توصية قابلة للتعميم، لا توصية خاصة بسلسلة هجوم واحدة فقط."
+  },
+  {
+    "slug": "code-review-basics",
+    "phase_id": "deserialization_review",
+    "title": "The File Upload Feature",
+    "title_ar": "ميزة رفع الملفات",
+    "narrative_prompt": "Final item in today's queue: a new \"import settings\" feature that lets users upload a file, then does:\n\nsettings = pickle.loads(uploaded_file_bytes)\n\nto restore their preferences object. You recall that Python's pickle format can execute arbitrary code during deserialization if the data is crafted by an attacker. Summarize your final recommendation for today's review session, covering this insecure-deserialization issue.",
+    "narrative_prompt_ar": "البند الأخير في قائمة اليوم: ميزة جديدة لـ\"استيراد الإعدادات\" تتيح للمستخدمين رفع ملف، ثم تنفّذ:\n\nsettings = pickle.loads(uploaded_file_bytes)\n\nلاستعادة كائن تفضيلاتهم. تتذكّر أن تنسيق pickle في Python قد ينفّذ شيفرة تعسفية أثناء إلغاء التسلسل (deserialization) إذا كانت البيانات مصمَّمة عمدًا من قِبل مهاجم. لخّص توصيتك النهائية لجلسة المراجعة اليوم، متناولًا مشكلة إلغاء التسلسل غير الآمن هذه."
+  }
+]

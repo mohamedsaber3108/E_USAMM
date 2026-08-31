@@ -1,0 +1,207 @@
+{
+  "compliance-audit": [
+    {
+      "id": "compliance_audit_clean_pass",
+      "title": "Clean Audit Outcome",
+      "title_ar": "نتيجة تدقيق نظيفة",
+      "grade": "excellent",
+      "narrative": "You scoped the audit precisely, resolved the GDPR retention conflict without sacrificing SOC 2 evidence, secured a signed DPA from the email vendor in time, and used defensible sampling to cover the highest-risk systems. The SOC 2 report carries a clean opinion and the enterprise deal closes without any compliance caveat.",
+      "narrative_ar": "حدّدت نطاق التدقيق بدقة، وحللت تعارض الاحتفاظ ببيانات GDPR دون التضحية بأدلة SOC 2، وحصلت على اتفاقية DPA موقّعة من مزود البريد الإلكتروني في الوقت المناسب، واستخدمت أسلوب معاينة قابل للدفاع لتغطية الأنظمة الأعلى خطورة. يحمل تقرير SOC 2 رأياً نظيفاً بلا تحفظات، وتُغلق الصفقة المؤسسية دون أي تحفظ متعلق بالامتثال.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "compliance_audit_qualified_pass",
+      "title": "Pass With Qualified Opinion",
+      "title_ar": "نجاح برأي متحفظ",
+      "grade": "pass",
+      "narrative": "Your audit surfaced the real gaps — the data retention conflict and the vendor DPA gap — and you negotiated a bridge letter with credible remediation commitments. The SOC 2 report carries a qualified opinion, but the disclosure was proactive and the enterprise deal still closes on schedule.",
+      "narrative_ar": "كشف تدقيقك عن الثغرات الحقيقية — تعارض الاحتفاظ بالبيانات وثغرة اتفاقية DPA مع المورد — وتفاوضت على خطاب انتقالي (bridge letter) يتضمن تعهدات معالجة موثوقة. يحمل تقرير SOC 2 رأياً متحفظاً، لكن الإفصاح كان استباقياً وأُغلقت الصفقة المؤسسية في موعدها.",
+      "conditions": {
+        "min_score": 80,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "compliance_audit_unresolved_gaps",
+      "title": "Unresolved Gaps Threaten the Deal",
+      "title_ar": "ثغرات لم تُحل تهدد الصفقة",
+      "grade": "needs_improvement",
+      "narrative": "Key findings — the indefinite data retention, the missing vendor DPA, and the access-review coverage gaps — were left unresolved or poorly evidenced going into fieldwork. The SOC 2 report is likely to carry an adverse or heavily qualified opinion, putting the enterprise deal and the company's compliance credibility at risk.",
+      "narrative_ar": "ظلت النتائج الأساسية — الاحتفاظ غير المحدود بالبيانات، وغياب اتفاقية DPA مع المورد، وثغرات تغطية مراجعة الصلاحيات — دون حل أو دون أدلة كافية عند بدء أعمال التدقيق. من المرجح أن يحمل تقرير SOC 2 رأياً سلبياً أو متحفظاً بشدة، مما يعرّض الصفقة المؤسسية ومصداقية الشركة في الامتثال للخطر.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "gdpr-basics": [
+    {
+      "id": "gdpr_basics_strong_compliance",
+      "title": "Model GDPR Response",
+      "title_ar": "استجابة نموذجية لـGDPR",
+      "grade": "excellent",
+      "narrative": "You fixed the consent banner to require genuine opt-in, assigned the correct lawful basis to the newsletter, handled Lena's access and erasure request within the legal deadlines, and reported the storage bucket breach to the supervisory authority well within the 72-hour window. The board report shows a mature, proactive privacy program.",
+      "narrative_ar": "أصلحت شريط الموافقة ليتطلب موافقة صريحة حقيقية (opt-in)، وحددت الأساس القانوني الصحيح للنشرة التسويقية، وتعاملت مع طلب لينا للوصول والمحو ضمن المواعيد القانونية، وأخطرت الجهة الرقابية بحادثة تسريب دلو التخزين بوقت كافٍ قبل انتهاء نافذة 72 ساعة. يعكس تقرير المجلس برنامج خصوصية ناضجاً واستباقياً.",
+      "conditions": {
+        "min_score": 85,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "gdpr_basics_adequate_compliance",
+      "title": "Compliant but Reactive",
+      "title_ar": "ممتثل لكن بأسلوب رد الفعل",
+      "grade": "pass",
+      "narrative": "You corrected each issue as it surfaced — the banner, the newsletter's lawful basis, Lena's request, and the breach notification — and stayed within GDPR's legal deadlines throughout. The program is compliant, though several fixes happened only after being flagged rather than being caught proactively.",
+      "narrative_ar": "صححت كل مشكلة عند ظهورها — الشريط، والأساس القانوني للنشرة، وطلب لينا، وإخطار الاختراق — وبقيت ضمن المواعيد القانونية المحددة في GDPR طوال الوقت. البرنامج ممتثل، لكن عدداً من الإصلاحات جاء فقط بعد الإشارة إليها لا عبر اكتشافها استباقياً.",
+      "conditions": {
+        "min_score": 60,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "gdpr_basics_compliance_failures",
+      "title": "Missed Deadlines and Exposure",
+      "title_ar": "مواعيد فائتة وتعرض للمخاطر",
+      "grade": "needs_improvement",
+      "narrative": "The consent banner kept defaulting cookies to on, the newsletter continued without a valid lawful basis, Lena's request risked missing its statutory deadline, and the breach notification was at risk of exceeding the 72-hour window. This pattern of reactive, late compliance exposes the company to regulatory fines and reputational damage.",
+      "narrative_ar": "استمر شريط الموافقة في تفعيل ملفات تعريف الارتباط افتراضياً، وواصلت النشرة التسويقية عملها دون أساس قانوني صالح، وكان طلب لينا معرضاً لتجاوز الموعد القانوني، وكان إخطار الاختراق عرضة لتجاوز نافذة 72 ساعة. يعرّض هذا النمط من الامتثال المتأخر ورد الفعل الشركة لغرامات تنظيمية وأضرار بالسمعة.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "indicator-analysis": [
+    {
+      "id": "indicator_analysis_full_scope",
+      "title": "Complete and Precise Threat Scoping",
+      "title_ar": "تحديد نطاق التهديد بدقة كاملة",
+      "grade": "excellent",
+      "narrative": "You correctly triaged the SIEM alert, correlated the malicious hash and C2 domains through proper pivoting, distinguished the legitimate CDN overlap from real threat infrastructure, and identified all three compromised machines including the shared file server. Your escalation briefing gave the IR lead a precise, actionable scope.",
+      "narrative_ar": "أجريت فرزاً صحيحاً لتنبيه SIEM، وربطت التجزئة الخبيثة ونطاقات القيادة والتحكم عبر توسّع بحث سليم، وميّزت بين تداخل CDN الشرعي والبنية التحتية الخبيثة الحقيقية، وحددت جميع الأجهزة الثلاثة المخترقة بما فيها خادم الملفات المشترك. أعطت إحاطة التصعيد التي كتبتها لقائد فريق الاستجابة نطاقاً دقيقاً وقابلاً للتنفيذ.",
+      "conditions": {
+        "min_score": 85,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "indicator_analysis_adequate_scope",
+      "title": "Threat Identified, Scope Mostly Right",
+      "title_ar": "تحديد التهديد مع نطاق شبه دقيق",
+      "grade": "pass",
+      "narrative": "You correctly identified the C2 infrastructure and the info-stealer behind the alert, and flagged the compromised machines including the file server, though some domain-pivoting or scoping steps were less rigorous than ideal. The escalation still reached the IR lead with the essential facts.",
+      "narrative_ar": "حددت بشكل صحيح بنية القيادة والتحكم وبرمجية سرقة المعلومات الكامنة خلف التنبيه، وأشرت إلى الأجهزة المخترقة بما فيها خادم الملفات، وإن كانت بعض خطوات التوسع في النطاقات أو تحديد النطاق أقل دقة من المثالي. مع ذلك وصلت إحاطة التصعيد إلى قائد فريق الاستجابة بالحقائق الأساسية.",
+      "conditions": {
+        "min_score": 60,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "indicator_analysis_missed_scope",
+      "title": "Incomplete Threat Picture",
+      "title_ar": "صورة تهديد غير مكتملة",
+      "grade": "needs_improvement",
+      "narrative": "Key correlation steps were missed — the C2 relationship, the compromised secondary workstation, or the exposure on the shared file server — leaving the incident under-scoped. An incomplete briefing risks the IR team missing infected hosts and letting the info-stealer campaign continue undetected.",
+      "narrative_ar": "فاتتك خطوات ربط أساسية — علاقة القيادة والتحكم، أو المحطة الثانية المخترقة، أو التعرض على خادم الملفات المشترك — مما ترك الحادثة بنطاق غير مكتمل التحديد. تعرّض الإحاطة غير المكتملة فريق الاستجابة لخطر تفويت أجهزة مصابة واستمرار حملة سرقة المعلومات دون اكتشاف.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "ir-basics": [
+    {
+      "id": "ir_basics_fast_effective_response",
+      "title": "Fast, Well-Prioritized Incident Response",
+      "title_ar": "استجابة سريعة وحسنة الأولويات للحادثة",
+      "grade": "excellent",
+      "narrative": "You prioritized the DNS tunneling alert on the payroll server over the noisy brute-force and routine scan alerts, escalated promptly once tunneling was confirmed, and chose a containment approach that balanced forensic preservation with business continuity. Notification reached legal and the CISO in time, and the post-incident review shows a short exfiltration window with minimal data exposure.",
+      "narrative_ar": "أعطيت الأولوية لتنبيه نفق DNS على خادم الرواتب بدلاً من تنبيهي القوة الغاشمة الصاخب والمسح الروتيني، وصعّدت الحادثة فوراً بعد تأكيد النفق، واخترت نهج احتواء يوازن بين الحفاظ على الأدلة الجنائية واستمرارية الأعمال. وصل الإخطار إلى القانونية ومدير أمن المعلومات في الوقت المناسب، وتُظهر مراجعة ما بعد الحادثة نافذة تسريب قصيرة وتعرضاً محدوداً للبيانات.",
+      "conditions": {
+        "min_score": 85,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "ir_basics_adequate_response",
+      "title": "Incident Contained Within Acceptable Time",
+      "title_ar": "احتواء الحادثة في وقت مقبول",
+      "grade": "pass",
+      "narrative": "You eventually identified and escalated the DNS tunneling threat, contained the payroll server, and notified the required stakeholders, though some delays in triage or escalation meant a somewhat longer exfiltration window. GDPR notification still landed within the deadline.",
+      "narrative_ar": "حددت في النهاية تهديد نفق DNS وصعّدته، واحتويت خادم الرواتب، وأخطرت أصحاب المصلحة المطلوبين، وإن كان بعض التأخير في الفرز أو التصعيد قد أدى إلى نافذة تسريب أطول نسبياً. ومع ذلك، وصل إخطار GDPR ضمن الموعد المحدد.",
+      "conditions": {
+        "min_score": 60,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "ir_basics_delayed_response",
+      "title": "Delayed Detection Widened the Breach",
+      "title_ar": "تأخر الكشف وسّع نطاق الاختراق",
+      "grade": "needs_improvement",
+      "narrative": "The DNS tunneling on the payroll server was not prioritized or escalated quickly enough, allowing exfiltration to continue longer and exposing more employee salary records than necessary. Late or incomplete stakeholder notification adds legal and reputational risk on top of the extended downtime.",
+      "narrative_ar": "لم يُعطَ نفق DNS على خادم الرواتب الأولوية أو يُصعَّد بالسرعة الكافية، مما سمح باستمرار التسريب لفترة أطول وكشف عدداً أكبر من سجلات رواتب الموظفين مما كان ضرورياً. يضيف الإخطار المتأخر أو غير المكتمل لأصحاب المصلحة مخاطر قانونية وسمعية إضافية فوق مدة التعطل الممتدة.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "malware-analysis": [
+    {
+      "id": "malware_analysis_full_capability_report",
+      "title": "Complete Capability Analysis and Containment",
+      "title_ar": "تحليل قدرات كامل واحتواء فعّال",
+      "grade": "excellent",
+      "narrative": "You correctly triaged the packed sample, obtained real C2 behavior instead of relying on simulated sandbox traffic, fully reverse-engineered the credential-harvesting and keylogging capabilities, and shipped a YARA rule specific enough to catch the campaign without flooding the SOC with false positives. Your fleet-wide hunt and remediation plan closed out all infected hosts.",
+      "narrative_ar": "أجريت فرزاً صحيحاً للعينة المعبأة، وحصلت على سلوك C2 حقيقي بدلاً من الاعتماد على حركة بيئة معزولة محاكاة، وفككت بالكامل قدرات سرقة بيانات الاعتماد وتسجيل ضربات لوحة المفاتيح، وأصدرت قاعدة YARA دقيقة بما يكفي لرصد الحملة دون إغراق مركز العمليات الأمنية بنتائج إيجابية كاذبة. أغلقت خطة البحث والمعالجة على مستوى المؤسسة جميع الأجهزة المصابة.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "malware_analysis_adequate_report",
+      "title": "Threat Identified and Contained",
+      "title_ar": "تحديد التهديد واحتواؤه",
+      "grade": "pass",
+      "narrative": "You identified the sample as a commodity info-stealer, extracted usable IOCs including the C2 indicators and mutex name, and deployed a detection rule that caught most of the additional infected machines. Some analysis depth or IOC precision was left short of ideal, but the incident was contained.",
+      "narrative_ar": "حددت العينة كبرمجية سرقة معلومات تجارية، واستخرجت مؤشرات اختراق قابلة للاستخدام تشمل مؤشرات C2 واسم mutex، ونشرت قاعدة كشف رصدت معظم الأجهزة الإضافية المصابة. كان عمق التحليل أو دقة المؤشرات أقل من المثالي في بعض الجوانب، لكن الحادثة احتُويت.",
+      "conditions": {
+        "min_score": 70,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "malware_analysis_incomplete_analysis",
+      "title": "Incomplete Analysis Left Hosts Undetected",
+      "title_ar": "تحليل غير مكتمل ترك أجهزة دون رصد",
+      "grade": "needs_improvement",
+      "narrative": "Static or dynamic analysis steps were rushed or skipped, key capabilities such as the credential-harvesting or keylogging routines went unidentified, and the resulting detection rule was too broad or too narrow to reliably catch the campaign. This left additional infected machines in the fleet undetected for longer than necessary.",
+      "narrative_ar": "تم تسريع أو تجاوز خطوات التحليل الثابت أو الديناميكي، ولم يتم تحديد قدرات أساسية مثل روتينات سرقة بيانات الاعتماد أو تسجيل ضربات لوحة المفاتيح، وجاءت قاعدة الكشف الناتجة واسعة أو ضيقة أكثر مما ينبغي لرصد الحملة بموثوقية. ترك ذلك أجهزة إضافية مصابة في المؤسسة دون رصد لفترة أطول من اللازم.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ]
+}

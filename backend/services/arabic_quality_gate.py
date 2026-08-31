@@ -362,6 +362,124 @@ Analyze each rubric dimension with specific evidence, then provide scores."""
         return None
 
 
+# ---------------------------------------------------------------------------
+# Simulation adapter — checks SimulationTemplate-shaped dicts
+# (phases instead of cards, different field structure)
+# ---------------------------------------------------------------------------
+
+MIN_ARABIC_PHASE_TITLE_LENGTH = 6
+
+
+def validate_arabic_quality_simulation(
+    simulation_data: dict, *, run_llm_judge: bool = False
+) -> ArabicQualityResult:
+    """
+    Arabic quality gate for simulation template dicts (pre-DB).
+
+    Checks title_ar, description_ar, and phase-level Arabic content
+    using the same scaffolding/MT/length heuristics as the course gate.
+    """
+    issues: list[ArabicQualityIssue] = []
+
+    # Template-level fields
+    title_ar = simulation_data.get("title_ar", "") or ""
+    desc_ar = simulation_data.get("description_ar", "") or ""
+
+    if title_ar:
+        if len(title_ar) < MIN_ARABIC_TITLE_LENGTH:
+            issues.append(ArabicQualityIssue(
+                category="length", severity="block", location="title_ar",
+                detail=f"Arabic title too short ({len(title_ar)} chars, min {MIN_ARABIC_TITLE_LENGTH})",
+            ))
+        for pattern in SCAFFOLDING_PATTERNS:
+            if pattern in title_ar:
+                issues.append(ArabicQualityIssue(
+                    category="scaffolding", severity="block", location="title_ar",
+                    detail=f"Scaffolding pattern detected: '{pattern}'",
+                ))
+                break
+
+    if desc_ar:
+        if len(desc_ar) < MIN_ARABIC_DESCRIPTION_LENGTH:
+            issues.append(ArabicQualityIssue(
+                category="length", severity="warning", location="description_ar",
+                detail=f"Arabic description short ({len(desc_ar)} chars, min {MIN_ARABIC_DESCRIPTION_LENGTH})",
+            ))
+        for pattern in SCAFFOLDING_PATTERNS:
+            if pattern in desc_ar:
+                issues.append(ArabicQualityIssue(
+                    category="scaffolding", severity="block", location="description_ar",
+                    detail=f"Scaffolding pattern detected: '{pattern}'",
+                ))
+                break
+        for indicator in MT_INDICATORS:
+            if indicator in desc_ar:
+                issues.append(ArabicQualityIssue(
+                    category="mt_indicator", severity="warning", location="description_ar",
+                    detail=f"Machine-translation indicator detected: '{indicator}'",
+                ))
+
+    # Phase-level Arabic content (analogous to card checks)
+    for i, phase in enumerate(simulation_data.get("phases", [])[:20]):
+        phase_title_ar = phase.get("title_ar", "") or ""
+        narrative_ar = phase.get("static_narrative_ar", "") or ""
+
+        if phase_title_ar:
+            if len(phase_title_ar) < MIN_ARABIC_PHASE_TITLE_LENGTH:
+                issues.append(ArabicQualityIssue(
+                    category="length", severity="warning",
+                    location=f"phase_{i}.title_ar",
+                    detail=f"Phase title too short ({len(phase_title_ar)} chars)",
+                ))
+            for pattern in SCAFFOLDING_PATTERNS:
+                if pattern in phase_title_ar:
+                    issues.append(ArabicQualityIssue(
+                        category="scaffolding", severity="block",
+                        location=f"phase_{i}.title_ar",
+                        detail=f"Scaffolding pattern: '{pattern}'",
+                    ))
+                    break
+
+        if narrative_ar:
+            for pattern in SCAFFOLDING_PATTERNS:
+                if pattern in narrative_ar:
+                    issues.append(ArabicQualityIssue(
+                        category="scaffolding", severity="block",
+                        location=f"phase_{i}.static_narrative_ar",
+                        detail=f"Scaffolding pattern: '{pattern}'",
+                    ))
+                    break
+            for indicator in MT_INDICATORS:
+                if indicator in narrative_ar:
+                    issues.append(ArabicQualityIssue(
+                        category="mt_indicator", severity="warning",
+                        location=f"phase_{i}.static_narrative_ar",
+                        detail=f"MT indicator: '{indicator}'",
+                    ))
+
+    # Score calculation (same formula as course gate)
+    blocking = [i for i in issues if i.severity == "block"]
+    warnings = [i for i in issues if i.severity == "warning"]
+
+    base_score = 100.0
+    base_score -= len(blocking) * 25
+    base_score -= len(warnings) * 5
+    base_score = max(0, base_score)
+
+    result = ArabicQualityResult(
+        issues=issues,
+        score=round(base_score, 1),
+        terminology_consistency=0.0,
+        fluency_score=None,
+    )
+    result.passed = len(blocking) == 0
+    result.summary = (
+        f"Score: {result.score}/100 | "
+        f"{len(blocking)} blockers, {len(warnings)} warnings"
+    )
+    return result
+
+
 def quality_result_to_dict(result: ArabicQualityResult) -> dict:
     """Serialize for JSON storage."""
     return {

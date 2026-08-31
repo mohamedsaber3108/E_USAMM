@@ -689,6 +689,69 @@ class SimulationQualityAssuranceService:
         return min(10, total_complexity)
 
 
+# ---------------------------------------------------------------------------
+# Dict wrappers — let the scoring logic run on raw AI-generated dicts
+# before any DB rows exist.
+# ---------------------------------------------------------------------------
+
+class _ListAsQueryset:
+    """Minimal list wrapper that exposes .all(), .count(), iteration."""
+
+    def __init__(self, items):
+        self._items = items
+
+    def all(self):
+        return self
+
+    def count(self):
+        return len(self._items)
+
+    def __iter__(self):
+        return iter(self._items)
+
+    def __len__(self):
+        return len(self._items)
+
+
+class _PhaseDictWrapper:
+    """Makes a phase dict look like a SimulationPhase model instance."""
+
+    def __init__(self, d: dict):
+        self.pk = d.get('phase_id', 0)
+        self.input_mode = d.get('input_mode', 'text')
+        self.max_phase_score = d.get('max_phase_score', 100)
+        self.available_actions = d.get('available_actions', [])
+        self.transitions = d.get('transitions', {})
+        self.narrative_prompt = d.get('narrative_prompt', '')
+        self.static_narrative = d.get('static_narrative', '')
+        self.static_narrative_ar = d.get('static_narrative_ar', '')
+        self.evaluation_criteria = d.get('evaluation_criteria', [])
+
+
+class _TemplateDictWrapper:
+    """Makes a simulation data dict look like a SimulationTemplate model."""
+
+    def __init__(self, data: dict):
+        self.title = data.get('title', '')
+        self.title_ar = data.get('title_ar', '')
+        self.description = data.get('description', '')
+        self.description_ar = data.get('description_ar', '')
+        self.difficulty = data.get('difficulty', 'intermediate')
+        self.endings = data.get('endings', [])
+        self.learning_objectives = data.get('learning_objectives', [])
+        self.target_skills = data.get('target_skills', [])
+        self.ai_config = None
+        self.domain = None
+        phase_wrappers = [_PhaseDictWrapper(p) for p in data.get('phases', [])]
+        self.phases = _ListAsQueryset(phase_wrappers)
+
+
+def calculate_quality_score_from_dict(simulation_data: dict) -> SimulationQualityScore:
+    """Score a simulation from raw AI-generated dict, before any DB write."""
+    wrapper = _TemplateDictWrapper(simulation_data)
+    return get_simulation_quality_assurance_service().calculate_quality_score(wrapper)
+
+
 # Singleton instance
 _simulation_qa_service = None
 

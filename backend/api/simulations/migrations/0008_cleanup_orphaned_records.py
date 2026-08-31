@@ -40,7 +40,7 @@ def cleanup_orphaned_records(apps, schema_editor):
         print(f"  Deleting {result_count} orphaned SimulationResult records...")
         orphaned_results.delete()
 
-    print(f"  ✓ Cleanup complete: {world_count} worlds, {task_count} tasks, {result_count} results removed")
+    print(f"  Cleanup complete: {world_count} worlds, {task_count} tasks, {result_count} results removed")
 
 
 def reverse_cleanup(apps, schema_editor):

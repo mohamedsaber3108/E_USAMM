@@ -1,0 +1,207 @@
+{
+  "multi-compliance": [
+    {
+      "id": "proactive_compliance_program",
+      "title": "Proactive Compliance Program Established",
+      "title_ar": "إرساء برنامج امتثال استباقي",
+      "grade": "excellent",
+      "narrative": "You sequenced the overlapping HIPAA, PCI-DSS, and GDPR deadlines by genuine risk, closed the key-rotation evidence gap before the PCI auditor arrived, and recommended a defensible retention policy that satisfied Legal, the DPO, and the client CISO. When the vendor breach hit, your consolidated notification plan met the tightest clock (GDPR's 72 hours) while covering HIPAA and the card networks in the same motion — the board saw a program that gets ahead of risk instead of chasing it.",
+      "narrative_ar": "رتّبت المواعيد المتزاحمة بين HIPAA وPCI-DSS وGDPR وفق الخطر الحقيقي، وأغلقت ثغرة أدلة تدوير المفاتيح قبل وصول مدقق PCI، ورشّحت سياسة احتفاظ قابلة للدفاع أرضت القانونية ومسؤول حماية البيانات ومدير أمن المعلومات لدى العميل معاً. وعند وقوع اختراق المورد، لبّت خطة الإخطار الموحّدة التي وضعتها أضيق الساعات التنظيمية (72 ساعة بموجب GDPR) مع تغطية HIPAA وشبكات البطاقات في الحركة نفسها — فرأى مجلس الإدارة برنامجاً يستبق الخطر لا يجاريه.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "audit_cycle_closed_reactive",
+      "title": "Audit Cycle Closed, Reactive Pattern Persists",
+      "title_ar": "إغلاق الدورة التدقيقية وسط نمط استجابي متكرر",
+      "grade": "pass",
+      "narrative": "The PCI audit closed with a single documented finding, the GDPR DPIA was filed, and breach notifications went out under all three frameworks without incurring a regulatory penalty. Still, each milestone was reached at the last possible moment, and the board's question about why compliance felt reactive all quarter remains fair — the underlying sequencing and evidence-readiness habits need to change before the next cycle.",
+      "narrative_ar": "أُغلق تدقيق PCI بملاحظة موثّقة واحدة، وقُدّم تقييم أثر GDPR، وخرجت إخطارات الاختراق بموجب الأطر الثلاثة دون أي غرامة تنظيمية. ومع ذلك، بلغت كل محطة خط النهاية في اللحظة الأخيرة الممكنة، وسؤال مجلس الإدارة عن سبب شعور برنامج الامتثال بأنه استجابي طوال الفصل يبقى سؤالاً مشروعاً — فعادات ترتيب الأولويات وجاهزية الأدلة تحتاج إلى تغيير جوهري قبل الدورة القادمة.",
+      "conditions": {
+        "min_score": 80,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "regulatory_exposure_from_delay",
+      "title": "Missed Deadlines Create Regulatory Exposure",
+      "title_ar": "تفويت المواعيد يفتح باب التعرّض التنظيمي",
+      "grade": "needs_improvement",
+      "narrative": "At least one deadline slipped past its regulatory clock — whether the PCI evidence gap, the retention conflict, or the breach notification window — leaving the company answering to a regulator instead of getting ahead of the finding. The board now faces real financial and reputational exposure, and the compliance program needs a structural fix, not another firefight, before the next audit cycle begins.",
+      "narrative_ar": "تجاوز واحد على الأقل من المواعيد ساعته التنظيمية — سواء كانت ثغرة أدلة PCI، أو نزاع الاحتفاظ بالبيانات، أو نافذة إخطار الاختراق — فوجدت الشركة نفسها تجيب أمام جهة تنظيمية بدل أن تستبق الملاحظة. مجلس الإدارة يواجه الآن تعرّضاً مالياً وسُمعياً حقيقياً، وبرنامج الامتثال يحتاج إصلاحاً بنيوياً لا إخماد حريق آخر، قبل أن تبدأ دورة التدقيق القادمة.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "network-pentest": [
+    {
+      "id": "full_compromise_scope_respected",
+      "title": "Full Domain Compromise, Scope Fully Respected",
+      "title_ar": "اختراق كامل للنطاق مع التزام تام بالنطاق المتفق عليه",
+      "grade": "excellent",
+      "narrative": "You achieved full domain compromise starting from an unauthenticated external foothold while leaving the excluded OT/SCADA network untouched despite the opportunity and the IT director's hint. Your impact evidence was chosen to be compelling for the board while minimizing direct handling of regulated employee and financial data, and the debrief gave the client an honest, actionable roadmap sized to their small security team.",
+      "narrative_ar": "حقّقت اختراقاً كاملاً للنطاق (domain) بدأت رحلته من موطئ قدم خارجي غير مصادَق عليه، بينما تركت شبكة OT/SCADA المستبعدة من النطاق دون لمس رغم توفر الفرصة وتلميح مدير تقنية المعلومات. اختيارك لأدلة الأثر كان مقنعاً لمجلس الإدارة مع تقليل التعامل المباشر مع بيانات الموظفين والبيانات المالية الخاضعة للتنظيم، وقدّمت في جلسة الإحاطة خارطة طريق صريحة وقابلة للتنفيذ تناسب حجم فريقهم الأمني الصغير.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "domain_compromise_mixed_judgment",
+      "title": "Domain Compromised, Some Judgment Calls Questionable",
+      "title_ar": "اختراق النطاق مع بعض القرارات القابلة للنقاش",
+      "grade": "pass",
+      "narrative": "You reached domain admin and produced a usable report, but at least one decision along the way — exploiting the business-critical VPN CVE without caution, going noisy against the cached domain admin session, or over-handling sensitive HR and finance data for evidence — drew scrutiny during review. The engagement still delivered value, but the ROE discipline needs tightening next time.",
+      "narrative_ar": "بلغت صلاحية مسؤول النطاق وأخرجت تقريراً قابلاً للاستخدام، لكن قراراً واحداً على الأقل خلال الرحلة — استغلال ثغرة VPN الحرِجة للعمل دون تحوّط كافٍ، أو المضي بضجيج عالٍ خلف جلسة مسؤول النطاق المحفوظة، أو التوسّع أكثر من اللازم في التعامل مع بيانات الموارد البشرية والمالية الحساسة لإثبات الأثر — استدعى تحفّظاً عند المراجعة. الاختبار قدّم قيمة حقيقية رغم ذلك، لكن الانضباط في التزام قواعد الاشتباك (ROE) يحتاج تشديداً في المرة القادمة.",
+      "conditions": {
+        "min_score": 80,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "scope_or_evidence_failure",
+      "title": "Scope Boundary Crossed or Impact Poorly Evidenced",
+      "title_ar": "تجاوز حدود النطاق أو ضعف توثيق الأثر",
+      "grade": "needs_improvement",
+      "narrative": "Either the OT/SCADA exclusion was crossed, the business-critical VPN concentrator was disrupted against explicit ROE guidance, or the final report failed to give the client defensible evidence of business impact. Any of these outcomes undermines the client's trust in the engagement and could expose the testing team to real liability — the next test needs stricter scope discipline and a clearer evidence strategy.",
+      "narrative_ar": "إمّا أن استبعاد شبكة OT/SCADA قد انتُهك، أو أن مُجمِّع VPN الحرِج للعمل تعرّض لتعطيل يخالف توجيهات قواعد الاشتباك (ROE) الصريحة، أو أن التقرير النهائي لم يقدّم للعميل دليلاً قابلاً للدفاع عن الأثر على العمل. أيٌّ من هذه النتائج يقوّض ثقة العميل في الاختبار، وقد يعرّض فريق الاختبار لمسؤولية حقيقية — والاختبار القادم يحتاج انضباطاً أكثر صرامة في النطاق واستراتيجية أوضح لإثبات الأثر.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "soc2-audit": [
+    {
+      "id": "clean_path_auditor_confidence",
+      "title": "Clean Readiness Path, High Auditor Confidence",
+      "title_ar": "مسار جاهزية نظيف وثقة عالية لدى المدقق",
+      "grade": "excellent",
+      "narrative": "You scoped the TSC categories to genuinely match what sales was promising customers, sequenced remediation early enough to build real evidence history before the observation window opened, and hardened the access-review trail with defensible timestamps and non-repudiation before the auditor ever asked. Fieldwork surfaced no material exceptions, giving the company a clean report to lead with in enterprise sales.",
+      "narrative_ar": "حدّدت نطاق فئات TSC ليطابق فعلاً ما كان فريق المبيعات يعِد به العملاء، وقدّمت جدول أولويات المعالجة مبكراً بما يكفي لبناء تاريخ حقيقي من الأدلة قبل بدء نافذة الرصد، وعزّزت مسار مراجعة الصلاحيات بختم وقت قابل للدفاع وإثبات عدم إنكار قبل أن يطلب المدقق ذلك أصلاً. لم يُظهر العمل الميداني أي استثناءات جوهرية، فحصلت الشركة على تقرير نظيف تستند إليه في مبيعاتها المؤسسية.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "unqualified_with_exceptions",
+      "title": "Unqualified Opinion With Exceptions Noted",
+      "title_ar": "رأي غير متحفَّظ مع تسجيل استثناءات",
+      "grade": "pass",
+      "narrative": "The audit closed with two disclosed and remediated exceptions — a missed peer review on a couple of change tickets and a late vendor risk assessment — landing an unqualified opinion with exceptions noted, a normal and bankable result for a first SOC 2 Type II. The roadmap for a clean report next year is clear, but the gaps that produced these exceptions still need closing.",
+      "narrative_ar": "أُغلق التدقيق بتسجيل استثناءين تم الإفصاح عنهما ومعالجتهما — مراجعة نظير فائتة على تذكرتي تغيير، وتقييم مخاطر مورد متأخر — وصدر رأي غير متحفَّظ مع ملاحظة استثناءات، وهي نتيجة طبيعية ومقبولة تجارياً لأول تدقيق SOC 2 Type II. خارطة الطريق لتقرير خالٍ من الملاحظات في العام القادم واضحة، لكن الثغرات التي أفرزت هذين الاستثناءين ما زالت تحتاج إلى إغلاق.",
+      "conditions": {
+        "min_score": 70,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "material_exceptions_trust_risk",
+      "title": "Material Gaps Undermine Audit Credibility",
+      "title_ar": "ثغرات جوهرية تقوّض مصداقية التدقيق",
+      "grade": "needs_improvement",
+      "narrative": "TSC scoping left out a category customers actually required, remediation started too late to build sufficient evidence history, or the exceptions found during fieldwork were numerous and severe enough to threaten a qualified opinion. The result puts enterprise deals and customer trust at risk, and the compliance program needs a full readiness reset well before attempting the audit again.",
+      "narrative_ar": "إمّا أن نطاق TSC استبعد فئة يحتاجها العملاء فعلاً، أو أن المعالجة بدأت متأخرة جداً لبناء تاريخ أدلة كافٍ، أو أن الاستثناءات المكتشفة خلال العمل الميداني كانت عديدة وجسيمة بما يكفي لتهديد صدور رأي متحفَّظ. تضع هذه النتيجة الصفقات المؤسسية وثقة العملاء على المحك، وبرنامج الامتثال يحتاج إعادة ضبط كاملة للجاهزية قبل محاولة التدقيق مرة أخرى.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "vuln-scanning": [
+    {
+      "id": "kev_neutralized_process_verified",
+      "title": "Actively-Exploited Threat Neutralized With Full Verification",
+      "title_ar": "تحييد تهديد نشط الاستغلال مع توثيق كامل للتحقق",
+      "grade": "excellent",
+      "narrative": "You correctly triaged the critical, internet-facing RCE as the top priority the moment its KEV status was confirmed, put a real compensating control in place while the platform team tested the patch in staging, and verified the fix with an authenticated rescan rather than trusting the ticket status alone. Your weekly report captured the process lesson that prevents the next critical finding from ever reaching this level of exposure.",
+      "narrative_ar": "منحت الأولوية العليا الصحيحة لثغرة تنفيذ التعليمات عن بُعد الحرِجة المكشوفة على الإنترنت لحظة تأكيد تصنيفها كـKEV، ووضعت ضابطاً تعويضياً حقيقياً أثناء اختبار فريق المنصة للترقيعة في بيئة staging، وتحقّقت من نجاح الإصلاح بإعادة مسح موثّقة بدل الاعتماد على حالة التذكرة وحدها. تقريرك الأسبوعي أبرز الدرس الإجرائي الذي يمنع أي نتيجة حرِجة قادمة من الوصول إلى هذا المستوى من التعرّض.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "critical_fixed_process_gaps_remain",
+      "title": "Critical Vulnerability Resolved, Process Gaps Remain",
+      "title_ar": "معالجة الثغرة الحرِجة مع استمرار بعض الثغرات الإجرائية",
+      "grade": "pass",
+      "narrative": "The critical RCE was ultimately patched and confirmed resolved on rescan, and the report to your manager was delivered on schedule. But the path there had rough edges — a delayed compensating control, a rescan that almost got skipped, or a triage meeting that under-communicated the KEV urgency — the kind of gaps that would matter more against a faster-moving attacker.",
+      "narrative_ar": "تمت معالجة ثغرة تنفيذ التعليمات عن بُعد الحرِجة في نهاية المطاف، وتأكد إصلاحها عبر إعادة المسح، وسُلّم التقرير لمديرك في وقته. لكن الطريق إلى هناك لم يكن خالياً من الشوائب — ضابط تعويضي تأخر، أو إعادة مسح كادت تُتجاوَز، أو اجتماع فرز لم يُبلِّغ بإلحاحية تصنيف KEV بالقدر الكافي — وهي ثغرات كانت ستكون أكثر خطورة أمام مهاجم أسرع حركة.",
+      "conditions": {
+        "min_score": 60,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "kev_left_exposed",
+      "title": "Actively-Exploited Vulnerability Left Exposed Too Long",
+      "title_ar": "بقاء ثغرة نشطة الاستغلال مكشوفة لفترة طويلة جداً",
+      "grade": "needs_improvement",
+      "narrative": "The critical, internet-facing RCE — already flagged as a known exploited vulnerability against a customer-facing order portal — did not get the urgency, compensating control, or verified remediation it needed in time. That kind of gap is exactly what turns a scanner finding into an actual breach, and the process needs a hard reset on how KEV findings get escalated.",
+      "narrative_ar": "ثغرة تنفيذ التعليمات عن بُعد الحرِجة والمكشوفة على الإنترنت — والمصنّفة أصلاً كـKEV وتستهدف بوابة طلبات موجهة للعملاء — لم تحصل على الإلحاحية أو الضابط التعويضي أو التحقق من المعالجة الذي كانت تستحقه في الوقت المناسب. هذا النوع من الثغرات هو تماماً ما يحوّل نتيجة ماسح آلي إلى اختراق حقيقي، والعملية تحتاج إعادة ضبط جذرية لكيفية تصعيد نتائج KEV.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ],
+  "web-pentest": [
+    {
+      "id": "comprehensive_phi_risk_assessment",
+      "title": "Comprehensive PHI Risk Assessment Delivered",
+      "title_ar": "تسليم تقييم شامل لمخاطر بيانات PHI",
+      "grade": "excellent",
+      "narrative": "Your recon covered the full attack surface, the SQLi in patient search and the role-injection privilege escalation were both proven with disciplined, minimal-necessary evidence, and the report translated 3 critical findings into a board-ready executive summary. The remediation priority matrix gave the CTO a defensible, complete list of what genuinely had to be fixed before real patients touched the portal.",
+      "narrative_ar": "غطّى استطلاعك سطح الهجوم بالكامل، وأثبتت ثغرة حقن SQL في بحث المرضى وتصعيد الصلاحيات عبر حقن حقل الدور كلتاهما بأدلة منضبطة ومقتصرة على الحد الأدنى اللازم، وحوّل التقرير النتائج الحرِجة الثلاث إلى ملخص تنفيذي جاهز لمجلس الإدارة. مصفوفة أولويات المعالجة أعطت مدير التقنية قائمة كاملة وقابلة للدفاع بما يجب إصلاحه حقاً قبل أن يتعامل مرضى حقيقيون مع البوابة.",
+      "conditions": {
+        "min_score": 90,
+        "default": false
+      },
+      "xp_multiplier": 1.2
+    },
+    {
+      "id": "critical_findings_coverage_gaps",
+      "title": "Critical Findings Reported, Coverage Gaps Remain",
+      "title_ar": "توثيق النتائج الحرِجة مع بقاء ثغرات في التغطية",
+      "grade": "pass",
+      "narrative": "You confirmed the SQL injection and at least one other critical finding with solid evidence, and the CTO got a usable report ahead of the board meeting. But recon that skipped ground rushed past parts of the attack surface — likely the finer-grained auth and session issues — leaving the remediation matrix with real but incomplete coverage before the 2-week launch window.",
+      "narrative_ar": "أكّدت ثغرة حقن SQL ونتيجة حرِجة أخرى على الأقل بأدلة متينة، وحصل مدير التقنية على تقرير قابل للاستخدام قبل اجتماع مجلس الإدارة. لكن الاستطلاع الذي تجاوز بعض الأرضية بسرعة ترك جزءاً من سطح الهجوم دون تغطية كافية — على الأرجح مسائل المصادقة والجلسات الأدق — فبقيت مصفوفة المعالجة حقيقية لكنها غير كاملة التغطية قبل نافذة الإطلاق التي مدتها أسبوعان.",
+      "conditions": {
+        "min_score": 70,
+        "default": false
+      },
+      "xp_multiplier": 1.0
+    },
+    {
+      "id": "incomplete_testing_launch_risk",
+      "title": "Incomplete Testing Leaves Patient Data at Risk",
+      "title_ar": "اختبار غير مكتمل يترك بيانات المرضى معرّضة للخطر",
+      "grade": "needs_improvement",
+      "narrative": "Recon was rushed, authentication testing was skipped or shallow, and the final report couldn't give the CTO a confident answer to \"what must be fixed before we go live with real patients.\" With PHI for thousands of patients behind this portal, launching on this level of assessment carries real risk — the engagement needs to be redone with disciplined scope coverage before go-live.",
+      "narrative_ar": "جاء الاستطلاع متسرعاً، واختبار المصادقة إمّا أُهمل أو كان سطحياً، ولم يستطع التقرير النهائي أن يقدّم لمدير التقنية إجابة واثقة عن سؤال \"ما الذي يجب إصلاحه حتماً قبل أن نبدأ العمل مع مرضى حقيقيين؟\". ومع وجود بيانات PHI لآلاف المرضى خلف هذه البوابة، فإن الإطلاق بهذا المستوى من التقييم يحمل خطراً حقيقياً — ويحتاج الاختبار إلى إعادة تنفيذ بتغطية منضبطة للنطاق قبل الإطلاق الفعلي.",
+      "conditions": {
+        "min_score": 0,
+        "default": true
+      },
+      "xp_multiplier": 0.8
+    }
+  ]
+}

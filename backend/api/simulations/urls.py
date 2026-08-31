@@ -19,7 +19,7 @@ from .views_risk_mitigation import (
     get_recommendation_reasons,
     create_recommendation,
 )
-from .views_admin import generate_simulation
+from .views_admin import generate_simulation, confirm_simulation
 
 router = DefaultRouter()
 router.register(r'templates', SimulationTemplateViewSet, basename='simulation-templates')
@@ -38,6 +38,7 @@ router.register(r'feedback', SimulationFeedbackViewSet, basename='feedback')
 urlpatterns = [
     # Admin simulation generation endpoint
     path('admin/generate/', generate_simulation, name='admin-simulation-generate'),
+    path('admin/generate/confirm/', confirm_simulation, name='admin-simulation-confirm'),
 
     # Risk mitigation endpoints
     path('', include(router.urls)),
