@@ -1,0 +1,31 @@
+# Python bytecode — stale .pyc files break Django migrations
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Test database
+db.sqlite3
+db.sqlite3.*
+
+# Environment files (secrets!)
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Migration backups (recovery artifacts, not needed in image)
+**/migration_backups/
+
+# Docs and dev files
+*.md
+LICENSE
