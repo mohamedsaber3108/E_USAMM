@@ -36,7 +36,11 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/eusam_test
+      POSTGRES_DB: eusam_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
       DJANGO_SETTINGS_MODULE: config.settings
       SECRET_KEY: ci-test-secret-key-not-for-production
       REDIS_URL: redis://localhost:6379/0
@@ -67,6 +71,11 @@ jobs:
         run: |
           python manage.py test --verbosity=2
 
+      - name: Verify no migration drift
+        working-directory: backend
+        run: |
+          python manage.py makemigrations --check
+
   migration-check:
     runs-on: ubuntu-latest
 
@@ -86,7 +95,11 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/eusam_migrate
+      POSTGRES_DB: eusam_migrate
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
       DJANGO_SETTINGS_MODULE: config.settings
       SECRET_KEY: ci-test-secret-key-not-for-production
       REDIS_URL: redis://localhost:6379/0

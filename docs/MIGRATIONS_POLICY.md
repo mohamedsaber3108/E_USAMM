@@ -56,6 +56,29 @@ If migrations break again:
 4. Use `--fake` for migrations whose effects already exist in the DB
 5. NEVER use `--fake-initial` or delete the django_migrations table
 
+## SQLite Test Compatibility (August 2026)
+
+The test suite runs on **SQLite** by default (`manage.py test` without `POSTGRES_DB` set).
+Several migrations contain Postgres-only syntax but are guarded so they don't break SQLite:
+
+| Migration | Issue | Guard |
+|-----------|-------|-------|
+| `onboarding/0003` | Raw SQL (`DROP COLUMN IF EXISTS`, `ArrayField` syntax) | `if connection.vendor == 'postgresql'` — skipped on SQLite |
+| `onboarding/0004` | State-only fix for `tags` ArrayField | `SeparateDatabaseAndState` with `database_operations=[]` |
+| `users/0003` | Duplicate `UserAddress` CreateModel | `operations = []` (no-op) |
+| `users/0004` | Duplicate personalization fields | `operations = []` (no-op) |
+| `gamification/0005` | Duplicate `rarity` AddField | `operations = []` (no-op) |
+
+**Known latent risk:** `OnboardingStep.tags` is declared as `ArrayField` (Postgres-only).
+No tests currently write to that field on SQLite, but adding onboarding tests that
+set `tags` to a list will fail on SQLite. If you need to test onboarding models, set
+`POSTGRES_DB=eusam_test` to use a real Postgres instance.
+
+**CI note:** The GitHub Actions CI config defines a Postgres 15 service container but
+only sets `DATABASE_URL` (unused by settings) — not `POSTGRES_DB`. CI tests actually
+run on SQLite. To switch CI to Postgres, add `POSTGRES_DB: eusam_test` to the
+**job-level** `env:` block (not the service container's env).
+
 ## Pre-Deploy Checklist
 
 ```bash
