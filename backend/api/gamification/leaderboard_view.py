@@ -4,7 +4,7 @@ Leaderboard View - Separate file for leaderboard functionality
 
 from rest_framework import generics
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated
 from django.db.models import Sum
 from django.utils import timezone
 from django.core.cache import cache
@@ -20,7 +20,7 @@ LEADERBOARD_CACHE_TTL = 120  # 2 minutes
 class LeaderboardView(generics.ListAPIView):
     """View for global leaderboard with time period support"""
 
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def list(self, request, *args, **kwargs):
         """

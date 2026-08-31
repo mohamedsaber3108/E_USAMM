@@ -9,20 +9,5 @@ class Migration(migrations.Migration):
         ('gamification', '0001_initial'),
     ]
 
-    operations = [
-        migrations.AddField(
-            model_name='badge',
-            name='rarity',
-            field=models.CharField(
-                choices=[
-                    ('common', 'Common'),
-                    ('rare', 'Rare'),
-                    ('epic', 'Epic'),
-                    ('legendary', 'Legendary')
-                ],
-                default='common',
-                help_text='Badge rarity affects visual style and prestige',
-                max_length=20
-            ),
-        ),
-    ]
+    # rarity field already present in 0001_initial — this migration is now a no-op.
+    operations = []

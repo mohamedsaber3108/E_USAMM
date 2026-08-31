@@ -6,8 +6,9 @@ from django.db import migrations, models
 
 def convert_tags_jsonb_to_array(apps, schema_editor):
     """Drop and recreate tags column as varchar[] since jsonb can't be cast directly."""
-    schema_editor.execute('ALTER TABLE onboarding_onboardingstep DROP COLUMN IF EXISTS "tags";')
-    schema_editor.execute("ALTER TABLE onboarding_onboardingstep ADD COLUMN \"tags\" varchar(50)[] NOT NULL DEFAULT '{}';")
+    if schema_editor.connection.vendor == 'postgresql':
+        schema_editor.execute('ALTER TABLE onboarding_onboardingstep DROP COLUMN IF EXISTS "tags";')
+        schema_editor.execute("ALTER TABLE onboarding_onboardingstep ADD COLUMN \"tags\" varchar(50)[] NOT NULL DEFAULT '{}';")
 
 
 

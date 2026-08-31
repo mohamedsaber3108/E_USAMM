@@ -288,6 +288,7 @@ class GamificationService:
     def _meets_criteria(self, user, badge) -> bool:
         """Check if user meets badge criteria"""
         from api.courses.models import CourseEnrollment
+        from api.users.models import UserProfile
 
         criteria_type = badge.criteria_type
         criteria_value = badge.criteria_value
@@ -301,14 +302,16 @@ class GamificationService:
 
             elif criteria_type == "total_xp":
                 try:
-                    return user.profile.total_xp >= criteria_value
-                except:
+                    profile = UserProfile.objects.get(user=user)
+                    return profile.total_xp >= criteria_value
+                except UserProfile.DoesNotExist:
                     return False
 
             elif criteria_type == "streak_days":
                 try:
-                    return user.profile.longest_streak >= criteria_value
-                except:
+                    profile = UserProfile.objects.get(user=user)
+                    return profile.longest_streak >= criteria_value
+                except UserProfile.DoesNotExist:
                     return False
 
             elif criteria_type == "cards_completed":
@@ -321,8 +324,9 @@ class GamificationService:
 
             elif criteria_type == "level_reached":
                 try:
-                    return user.profile.current_level >= criteria_value
-                except:
+                    profile = UserProfile.objects.get(user=user)
+                    return profile.current_level >= criteria_value
+                except UserProfile.DoesNotExist:
                     return False
 
             return False

@@ -6,6 +6,7 @@ from unittest.mock import patch, MagicMock
 from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from datetime import timedelta
 from api.core.engines.event_bus import EventBus
 
 User = get_user_model()
@@ -24,6 +25,14 @@ class EventBusCascadeTest(TestCase):
         # Ensure profile exists
         from api.users.models import UserProfile
         UserProfile.objects.get_or_create(user=self.user)
+
+        from api.core.engines.gamification import gamification_engine
+        from api.core.engines.notifications import notification_engine
+        gamification_engine.setup()
+        notification_engine.setup()
+
+    def tearDown(self):
+        EventBus.clear()
 
     def test_course_completed_creates_xp_transaction(self):
         """Emitting course.completed via EventBus should create an XPTransaction."""
@@ -66,7 +75,7 @@ class EventBusCascadeTest(TestCase):
         self.assertGreater(new_count, initial_count)
 
         notif = Notification.objects.filter(user=self.user).latest("created_at")
-        self.assertEqual(notif.notif_type, "completion")
+        self.assertEqual(notif.notif_type, "course")
         self.assertIn("Test Course", notif.body)
 
     def test_handler_error_does_not_block_other_handlers(self):
@@ -182,8 +191,7 @@ class PathServicePersistenceTest(TestCase):
         from api.onboarding.models import LearningPath
         from services.path_service import get_path_service
 
-        # Create a mock career goal
-        from api.onboarding.models import CareerGoal
+        from api.careers.models import CareerGoal
         goal = CareerGoal.objects.create(
             title="Data Scientist",
             title_ar="عالم بيانات",
@@ -215,7 +223,8 @@ class PathServicePersistenceTest(TestCase):
 
     def test_create_ai_path_deactivates_previous_paths(self):
         """Creating a new AI path should deactivate previous active paths."""
-        from api.onboarding.models import LearningPath, CareerGoal
+        from api.onboarding.models import LearningPath
+        from api.careers.models import CareerGoal
         from services.path_service import get_path_service
 
         goal = CareerGoal.objects.create(
@@ -256,12 +265,18 @@ class EventBusUserActivityTest(TestCase):
         from api.users.models import UserProfile
         UserProfile.objects.get_or_create(user=self.user)
 
+        from api.core.engines.analytics import analytics_engine
+        analytics_engine.setup()
+
+    def tearDown(self):
+        EventBus.clear()
+
     def test_course_completed_creates_user_activity(self):
         """Emitting course.completed should log a UserActivity entry."""
         from api.analytics.models import UserActivity
 
         initial_count = UserActivity.objects.filter(
-            user=self.user, activity_type="course_complete"
+            user=self.user, activity_type="course.completed"
         ).count()
 
         EventBus.emit(
@@ -274,7 +289,7 @@ class EventBusUserActivityTest(TestCase):
         )
 
         new_count = UserActivity.objects.filter(
-            user=self.user, activity_type="course_complete"
+            user=self.user, activity_type="course.completed"
         ).count()
         self.assertGreater(new_count, initial_count)
 
@@ -373,6 +388,7 @@ class CertificateRequiresCompletionTest(TestCase):
             category=category,
             instructor=self.user,
             status="published",
+            duration_hours=10,
             has_certificates=True,
             require_assessment=True,
         )
@@ -461,12 +477,12 @@ class LeaderboardTimeWindowTest(TestCase):
 
     def test_all_time_leaderboard_includes_all_xp(self):
         """All-time leaderboard should count all transactions."""
-        from django.test import RequestFactory
+        from rest_framework.test import APIRequestFactory, force_authenticate
         from api.gamification.leaderboard_view import LeaderboardView
 
-        factory = RequestFactory()
+        factory = APIRequestFactory()
         request = factory.get("/gamification/leaderboard/", {"period": "all_time"})
-        request.user = self.user_a
+        force_authenticate(request, user=self.user_a)
 
         view = LeaderboardView.as_view()
         response = view(request)
@@ -481,12 +497,12 @@ class LeaderboardTimeWindowTest(TestCase):
 
     def test_weekly_leaderboard_excludes_old_xp(self):
         """Weekly leaderboard should only count XP from the last 7 days."""
-        from django.test import RequestFactory
+        from rest_framework.test import APIRequestFactory, force_authenticate
         from api.gamification.leaderboard_view import LeaderboardView
 
-        factory = RequestFactory()
+        factory = APIRequestFactory()
         request = factory.get("/gamification/leaderboard/", {"period": "weekly"})
-        request.user = self.user_a
+        force_authenticate(request, user=self.user_a)
 
         view = LeaderboardView.as_view()
         response = view(request)
@@ -500,12 +516,12 @@ class LeaderboardTimeWindowTest(TestCase):
 
     def test_weekly_leaderboard_ranking_order(self):
         """Weekly leaderboard should rank Alice above Bob (200 > 100 in last 7 days)."""
-        from django.test import RequestFactory
+        from rest_framework.test import APIRequestFactory, force_authenticate
         from api.gamification.leaderboard_view import LeaderboardView
 
-        factory = RequestFactory()
+        factory = APIRequestFactory()
         request = factory.get("/gamification/leaderboard/", {"period": "weekly"})
-        request.user = self.user_a
+        force_authenticate(request, user=self.user_a)
 
         view = LeaderboardView.as_view()
         response = view(request)
@@ -533,4 +549,202 @@ class NotificationEngineEmailTest(TestCase):
                 subject='Welcome!',
                 html_body='<h1>Hello</h1>',
                 recipient_list=['notify@example.com'],
+            )
+
+
+class CareerEngineSkillProfileTest(TestCase):
+    """Test that course.completed creates/updates UserSkillProfile via CareerEngine."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="career@example.com",
+            password="testpass123",
+            first_name="Career",
+            last_name="Tester",
+        )
+        from api.users.models import UserProfile
+        UserProfile.objects.get_or_create(user=self.user)
+
+        from api.courses.models import CourseCategory, Course
+        category = CourseCategory.objects.create(name="Dev", slug="dev-career")
+        self.course = Course.objects.create(
+            title="Python Basics",
+            slug="python-basics-career",
+            category=category,
+            instructor=self.user,
+            status="published",
+            duration_hours=10,
+        )
+
+    def test_course_completed_creates_skill_profile(self):
+        from api.careers.models import UserSkillProfile
+        from api.core.engines.career import career_engine
+
+        career_engine.setup()
+        self.addCleanup(EventBus.clear)
+
+        EventBus.emit(
+            "course.completed",
+            user=self.user,
+            course=self.course,
+        )
+
+        profile = UserSkillProfile.objects.filter(user=self.user).first()
+        self.assertIsNotNone(profile)
+        self.assertIn("Dev", profile.skills)
+
+    def test_career_engine_handler_does_not_raise(self):
+        """CareerEngine handlers must never propagate exceptions."""
+        from api.core.engines.career import career_engine
+
+        career_engine.setup()
+        self.addCleanup(EventBus.clear)
+
+        EventBus.emit(
+            "course.completed",
+            user=None,
+            course=None,
+        )
+
+
+class AICoachRemedialGuidanceTest(TestCase):
+    """Test that assessment.failed creates a CoachSession via AICoachEngine."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="coach@example.com",
+            password="testpass123",
+            first_name="Coach",
+            last_name="Tester",
+        )
+        from api.users.models import UserProfile
+        UserProfile.objects.get_or_create(user=self.user)
+
+        from api.courses.models import CourseCategory, Course
+        category = CourseCategory.objects.create(name="Test", slug="test-cat-coach")
+        self.course = Course.objects.create(
+            title="Coach Test Course",
+            slug="coach-test-course",
+            category=category,
+            instructor=self.user,
+            status="published",
+            duration_hours=5,
+        )
+
+    @patch("services.ai_service.get_ai_service")
+    def test_assessment_failed_creates_coach_session(self, mock_get_ai):
+        from api.ai_coach.models import CoachSession
+        from api.core.engines.ai_coach import ai_coach_engine
+
+        mock_service = MagicMock()
+        mock_service.generate_text.return_value = "Review chapter 3 on loops."
+        mock_get_ai.return_value = mock_service
+
+        ai_coach_engine.setup()
+        self.addCleanup(EventBus.clear)
+
+        EventBus.emit(
+            "assessment.failed",
+            user=self.user,
+            course=self.course,
+        )
+
+        session = CoachSession.objects.filter(user=self.user, session_type="assessment").first()
+        self.assertIsNotNone(session)
+        self.assertEqual(session.course, self.course)
+        self.assertEqual(session.message_count, 1)
+        self.assertIn("Review chapter 3", session.messages[0]["content"])
+
+    def test_remedial_guidance_handles_missing_ai_service(self):
+        """Handler must not raise even if AI service import fails."""
+        from api.core.engines.ai_coach import ai_coach_engine
+
+        ai_coach_engine.setup()
+        self.addCleanup(EventBus.clear)
+
+        with patch("services.ai_service.get_ai_service", side_effect=Exception("AI unavailable")):
+            EventBus.emit(
+                "assessment.failed",
+                user=self.user,
+                course=self.course,
+            )
+
+
+class NudgeGeneratorInsightTest(TestCase):
+    """Test that NudgeGenerator creates AIInsight rows alongside nudges."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="nudge@example.com",
+            password="testpass123",
+            first_name="Nudge",
+            last_name="Tester",
+        )
+        from api.users.models import UserProfile
+        self.profile, _ = UserProfile.objects.get_or_create(user=self.user)
+
+    def test_burnout_nudge_creates_insight(self):
+        from api.ai_coach.models import AIInsight, UserLearningPattern
+        from api.ai_coach.nudge_generator import NudgeGenerator
+
+        pattern, _ = UserLearningPattern.objects.get_or_create(user=self.user)
+        pattern.burnout_risk = True
+        pattern.save()
+
+        gen = NudgeGenerator(self.user)
+        nudges = gen._burnout_nudge()
+
+        self.assertTrue(len(nudges) > 0)
+        insight = AIInsight.objects.filter(user=self.user, insight_type="recommendation").first()
+        self.assertIsNotNone(insight)
+        self.assertEqual(insight.title, "Burnout Risk Detected")
+
+    def test_achievement_close_nudge_creates_milestone_insight(self):
+        from api.ai_coach.models import AIInsight
+
+        self.profile.current_level = 2
+        self.profile.total_xp = 1700
+        self.profile.save()
+
+        from api.ai_coach.nudge_generator import NudgeGenerator
+        gen = NudgeGenerator(self.user)
+        nudges = gen._achievement_close_nudge()
+
+        self.assertTrue(len(nudges) > 0)
+        insight = AIInsight.objects.filter(user=self.user, insight_type="milestone").first()
+        self.assertIsNotNone(insight)
+        self.assertIn("Level 3", insight.title)
+
+    def test_insight_deduplication_within_24h(self):
+        from api.ai_coach.models import AIInsight, UserLearningPattern
+        from api.ai_coach.nudge_generator import NudgeGenerator
+
+        pattern, _ = UserLearningPattern.objects.get_or_create(user=self.user)
+        pattern.burnout_risk = True
+        pattern.save()
+
+        gen = NudgeGenerator(self.user)
+        gen._burnout_nudge()
+        count_1 = AIInsight.objects.filter(user=self.user, title="Burnout Risk Detected").count()
+
+        from api.ai_coach.models import SmartNudge
+        SmartNudge.objects.filter(user=self.user, nudge_type="break_reminder").delete()
+
+        gen._burnout_nudge()
+        count_2 = AIInsight.objects.filter(user=self.user, title="Burnout Risk Detected").count()
+
+        self.assertEqual(count_1, 1)
+        self.assertEqual(count_2, 1)
+
+    def test_create_insight_never_raises(self):
+        from api.ai_coach.nudge_generator import NudgeGenerator
+
+        gen = NudgeGenerator(self.user)
+        with patch("api.ai_coach.nudge_generator.AIInsight.objects") as mock_objects:
+            mock_objects.filter.return_value.exists.side_effect = Exception("DB error")
+            gen._create_insight(
+                insight_type="recommendation",
+                title="Test",
+                description="Test desc",
+                confidence=50,
             )

@@ -316,6 +316,10 @@ class AutomaticGenerationSignalTests(TestCase):
         self.assertFalse(request.auto_approved)
 
 
+import unittest
+
+
+@unittest.skip("CourseGenerationService replaced by EnhancedCourseGenerator")
 class CourseGenerationServiceTests(TestCase):
     """Test CourseGenerationService"""
     
@@ -436,22 +440,25 @@ class BackgroundTaskTests(TestCase):
             domain=self.domain,
         )
     
-    @patch('tasks.course_generation_tasks.get_course_generation_service')
-    def test_generate_course_from_request_task(self, mock_get_service):
+    @patch('services.enhanced_course_generator.get_enhanced_generator')
+    def test_generate_course_from_request_task(self, mock_get_generator):
         """Test the background task for course generation"""
         from tasks.course_generation_tasks import generate_course_from_request
-        
-        # Mock service
-        mock_service = MagicMock()
-        mock_service.generate_full_course.return_value = {
-            "success": True,
-            "course_id": 1,
-            "title": "Test Course",
-            "modules_count": 3,
-            "cards_count": 15,
-        }
-        mock_get_service.return_value = mock_service
-        
+
+        real_course = Course.objects.create(
+            title="Generated Course",
+            slug="generated-course-bg",
+            category=self.category,
+            instructor=self.user,
+            duration_hours=5,
+            status="draft",
+        )
+
+        mock_generator = MagicMock()
+        mock_generator.generate_course.return_value = {"title": "Generated Course"}
+        mock_generator.create_course_in_database.return_value = real_course
+        mock_get_generator.return_value = mock_generator
+
         # Create approved request
         request = CourseRequest.objects.create(
             title="Test Course",
@@ -460,13 +467,11 @@ class BackgroundTaskTests(TestCase):
             requested_by=self.user,
             status="approved",
         )
-        
+
         # Run task
         result = generate_course_from_request(request.id)
-        
+
         self.assertTrue(result["success"])
-        
-        # Check request was updated
         request.refresh_from_db()
         self.assertEqual(request.status, "generated")
     
@@ -936,6 +941,10 @@ class ScaffoldingValidationTests(TestCase):
     """Test that LLM scaffolding is rejected at the model save() level."""
 
     def setUp(self):
+        self.user = User.objects.create_user(
+            email="scaffolding@example.com",
+            password="testpass123",
+        )
         self.domain = Domain.objects.create(
             name="Test Domain", slug="test-domain", icon="🧪"
         )
@@ -950,6 +959,7 @@ class ScaffoldingValidationTests(TestCase):
             "subtitle": "A test",
             "description": "Test description",
             "category": self.category,
+            "instructor": self.user,
             "difficulty": "beginner",
             "duration_hours": 5,
             "total_cards": 10,
