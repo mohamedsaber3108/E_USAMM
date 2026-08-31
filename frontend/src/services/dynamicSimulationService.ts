@@ -63,16 +63,22 @@ export interface SubmitTaskRequest {
 }
 
 export interface SubmitTaskResponse {
-  feedback: {
-    score: number;
-    positive_points: string[];
-    improvement_areas: string[];
-    consequences: string[];
-  };
+  task_id: number;
+  score: number;
+  max_score: number;
+  feedback: string;
+  consequence: string;
+  kpi_changes: Record<string, number>;
+  stakeholder_reactions: Record<string, any>;
+  world_changes: Record<string, any>;
   remaining_tasks: number;
+  total_score: number;
+  can_advance: boolean;
 }
 
 export interface AdvanceTimeResponse {
+  simulation_complete?: boolean;
+  message: string;
   triggered_events: Array<{
     title: string;
     description: string;
@@ -83,28 +89,25 @@ export interface AdvanceTimeResponse {
     title: string;
     input_type: string;
   }>;
-  world_state: any;
+  world_state?: any;
 }
 
 export interface CompleteSimulationResponse {
+  result_id: number;
+  final_score: number;
+  max_possible: number;
+  percentage: number;
+  grade: 'A' | 'B' | 'C' | 'D' | 'F';
+  xp_awarded: number;
   debrief: {
-    final_score: number;
-    grade: 'A' | 'B' | 'C' | 'D' | 'F';
-    xp_earned: number;
     strengths: string[];
     weaknesses: string[];
     recommendations: string[];
-    decision_patterns: {
-      strongest_area: string;
-      weakest_area: string;
-      risk_profile: string;
-      stakeholder_management: string;
-      strategic_thinking: string;
-    };
-    what_senior_would_do: string;
+    decision_patterns: Record<string, any>;
+    what_senior_would_do: string[];
     alternative_strategies: string[];
   };
-  world_state: any;
+  final_world_state: any;
 }
 
 function normalizeSession(data: any): DynamicSimulationSession {

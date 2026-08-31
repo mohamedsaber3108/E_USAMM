@@ -38,14 +38,12 @@ client.interceptors.response.use(
         await axios.post(
           `${client.defaults.baseURL}/auth/token/refresh/`,
           {},
-          { withCredentials: true }
+          { withCredentials: true, timeout: 10000 }
         );
         isRefreshing = false;
-        // Retry original request
         return client(originalRequest);
       } catch {
         isRefreshing = false;
-        // Don't redirect — let the calling code handle it
       }
     }
     return Promise.reject(error);

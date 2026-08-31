@@ -62,12 +62,12 @@ export const DynamicSimulationPlayer = () => {
         response
       });
 
-      const fb = result.feedback || {};
       setFeedback({
-        score: fb.score || 0,
-        positive_points: fb.positive_points || fb.strengths || [],
-        improvement_areas: fb.improvement_areas || fb.weaknesses || [],
-        consequences: fb.consequences || []
+        score: result.score || 0,
+        feedback: result.feedback || '',
+        consequence: result.consequence || '',
+        remaining_tasks: result.remaining_tasks ?? 0,
+        can_advance: result.can_advance || false
       });
 
       // Reload session to get updated state
@@ -112,15 +112,16 @@ export const DynamicSimulationPlayer = () => {
     try {
       setLoading(true);
       const result = await dynamicSimulationService.completeSimulation(session.id);
-      const d = result.debrief || result;
       setDebrief({
-        final_score: d.final_score || result.final_score || session.score,
-        grade: d.grade || result.grade || 'C',
-        xp_earned: d.xp_earned || result.xp_awarded || 0,
-        strengths: d.strengths || [],
-        weaknesses: d.weaknesses || [],
-        recommendations: d.recommendations || [],
-        decision_patterns: d.decision_patterns || { strongest_area: 'N/A', risk_profile: 'balanced' },
+        final_score: result.final_score,
+        grade: result.grade,
+        xp_awarded: result.xp_awarded,
+        strengths: result.debrief.strengths || [],
+        weaknesses: result.debrief.weaknesses || [],
+        recommendations: result.debrief.recommendations || [],
+        decision_patterns: result.debrief.decision_patterns || {},
+        what_senior_would_do: result.debrief.what_senior_would_do || [],
+        alternative_strategies: result.debrief.alternative_strategies || []
       });
       setShowDebrief(true);
     } catch (error: any) {
@@ -179,7 +180,7 @@ export const DynamicSimulationPlayer = () => {
               <div className="text-xl text-gray-400 mt-2">{t('debrief.finalScore')}: {debrief.final_score}</div>
               <div className="flex items-center justify-center gap-2 mt-4">
                 <Award className="w-5 h-5 text-yellow-400" />
-                <span className="text-lg">+{debrief.xp_earned} {t('debrief.xpEarned')}</span>
+                <span className="text-lg">+{debrief.xp_awarded} {t('debrief.xpEarned')}</span>
               </div>
             </div>
 
@@ -271,38 +272,19 @@ export const DynamicSimulationPlayer = () => {
           className="bg-gray-800 rounded-xl p-8 max-w-2xl w-full border border-gray-700"
         >
           <h2 className="text-3xl font-bold mb-4">{t('simFeedback.taskComplete')}</h2>
-          <div className="text-2xl text-blue-400 mb-6">{t('simPlayer.score')}: {feedback.score}/100</div>
+          <div className="text-2xl text-blue-400 mb-6">{t('simPlayer.score')}: {feedback.score}/20</div>
 
-          {feedback.positive_points.length > 0 && (
+          {feedback.feedback && (
             <div className="mb-4">
               <h3 className="text-lg font-semibold text-green-400 mb-2">✓ {t('simFeedback.wellDone')}</h3>
-              <ul className="list-disc list-inside space-y-1">
-                {feedback.positive_points.map((point: string, idx: number) => (
-                  <li key={idx} className="text-gray-300">{point}</li>
-                ))}
-              </ul>
+              <p className="text-gray-300">{feedback.feedback}</p>
             </div>
           )}
 
-          {feedback.improvement_areas.length > 0 && (
-            <div className="mb-4">
-              <h3 className="text-lg font-semibold text-yellow-400 mb-2">! {t('simFeedback.consider')}</h3>
-              <ul className="list-disc list-inside space-y-1">
-                {feedback.improvement_areas.map((area: string, idx: number) => (
-                  <li key={idx} className="text-gray-300">{area}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {feedback.consequences.length > 0 && (
+          {feedback.consequence && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold text-blue-400 mb-2">→ {t('simFeedback.consequences')}</h3>
-              <ul className="list-disc list-inside space-y-1">
-                {feedback.consequences.map((cons: string, idx: number) => (
-                  <li key={idx} className="text-gray-300">{cons}</li>
-                ))}
-              </ul>
+              <p className="text-gray-300">{feedback.consequence}</p>
             </div>
           )}
 
