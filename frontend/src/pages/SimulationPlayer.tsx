@@ -41,9 +41,10 @@ const SimulationPlayer = () => {
           }
           send({ type: 'LOADED', data });
         })
-        .catch((err) =>
-          send({ type: 'LOAD_ERROR', error: err.message || 'Failed to start' })
-        );
+        .catch((err) => {
+          const errorMsg = err?.response?.data?.error || err.message || 'Failed to start';
+          send({ type: 'LOAD_ERROR', error: errorMsg });
+        });
     }
   }, [state.value, state.context.templateSlug]);
 

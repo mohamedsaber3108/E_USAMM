@@ -64,7 +64,8 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
         return SimulationTemplateListSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        from django.db.models import Count
+        queryset = super().get_queryset().annotate(phase_count=Count('phases'))
 
         # Filters
         domain = self.request.query_params.get('domain')
@@ -72,6 +73,7 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
         difficulty = self.request.query_params.get('difficulty')
         experience_type = self.request.query_params.get('type')
         featured = self.request.query_params.get('featured')
+        mode = self.request.query_params.get('mode')
 
         if domain:
             queryset = queryset.filter(domain__slug=domain)
@@ -83,6 +85,8 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(experience_type=experience_type)
         if featured == 'true':
             queryset = queryset.filter(is_featured=True)
+        if mode:
+            queryset = queryset.filter(simulation_mode=mode)
 
         return queryset
 
@@ -222,7 +226,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
         template_slug = serializer.validated_data['template_slug']
         template = get_object_or_404(SimulationTemplate, slug=template_slug, is_active=True)
 
-        # If template has no phases, redirect to dynamic mode
+        # If template has no phases, redirect to dynamic mode or return error
         first_phase = template.phases.first()
         if not first_phase and template.simulation_mode == 'dynamic':
             return Response(
@@ -233,12 +237,11 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
         if not first_phase:
             return Response(
                 {
-                    'error': 'This simulation is not yet configured for guided play. Please try again later.',
-                    'simulation_mode': 'dynamic',
-                    'redirect': 'dynamic',
+                    'error': 'This simulation is not yet configured for play. Content is coming soon.',
+                    'code': 'no_phases',
                     'template_slug': template_slug
                 },
-                status=status.HTTP_200_OK
+                status=status.HTTP_400_BAD_REQUEST
             )
 
         # Check for existing in-progress session
@@ -624,8 +627,9 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             }
 
         # Calculate XP with multiplier
-        ending = next((e for e in session.template.endings if e['id'] == session.ending_achieved), None)
-        xp_multiplier = ending['xp_multiplier'] if ending else 1.0
+        endings = session.template.endings or []
+        ending = next((e for e in endings if e.get('id') == session.ending_achieved), None)
+        xp_multiplier = ending.get('xp_multiplier', 1.0) if ending else 1.0
         xp_awarded = int(session.template.xp_reward * xp_multiplier)
 
         # Award XP

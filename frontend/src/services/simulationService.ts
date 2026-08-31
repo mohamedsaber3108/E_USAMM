@@ -18,6 +18,7 @@ export interface SimulationTemplate {
   completion_count: number;
   average_score: number;
   simulation_mode?: 'guided' | 'dynamic';
+  phase_count?: number;
 }
 
 export interface SimulationSession {
@@ -63,6 +64,7 @@ class SimulationService {
     specialization?: string;
     difficulty?: string;
     type?: string;
+    mode?: string;
     featured?: boolean;
   }): Promise<SimulationTemplate[]> {
     const params = new URLSearchParams();
@@ -70,6 +72,7 @@ class SimulationService {
     if (filters?.specialization) params.append('specialization', filters.specialization);
     if (filters?.difficulty) params.append('difficulty', filters.difficulty);
     if (filters?.type) params.append('type', filters.type);
+    if (filters?.mode) params.append('mode', filters.mode);
     if (filters?.featured) params.append('featured', 'true');
 
     const response = await api.get(`${this.baseUrl}/templates/?${params}`);

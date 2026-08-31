@@ -35,6 +35,7 @@ class SimulationTemplateListSerializer(serializers.ModelSerializer):
 
     domain_name = serializers.CharField(source='domain.name', read_only=True, default=None)
     category_name = serializers.CharField(source='category.name', read_only=True, default=None)
+    phase_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = SimulationTemplate
@@ -43,7 +44,7 @@ class SimulationTemplateListSerializer(serializers.ModelSerializer):
             'thumbnail', 'domain_name', 'category_name', 'difficulty',
             'experience_type', 'interface_type', 'estimated_minutes',
             'xp_reward', 'is_featured', 'completion_count', 'average_score',
-            'simulation_mode'
+            'simulation_mode', 'phase_count'
         ]
 
 
