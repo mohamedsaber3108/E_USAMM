@@ -6,6 +6,8 @@
 # 4. User Feedback (SimulationFeedback model)
 # 5. Domain Update Cycles (DomainUpdateCycle model)
 
+import django.core.validators
+from django.conf import settings
 from django.db import migrations, models
 import django.db.models.deletion
 
@@ -15,6 +17,7 @@ class Migration(migrations.Migration):
     dependencies = [
         ('simulations', '0005_add_simulation_sequence'),
         ('courses', '0001_initial'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
@@ -99,7 +102,7 @@ class Migration(migrations.Migration):
                 ('user', models.ForeignKey(
                     on_delete=django.db.models.deletion.CASCADE,
                     related_name='recommendations',
-                    to='auth.user'
+                    to=settings.AUTH_USER_MODEL
                 )),
             ],
             options={
@@ -147,7 +150,7 @@ class Migration(migrations.Migration):
                     blank=True,
                     on_delete=django.db.models.deletion.SET_NULL,
                     related_name='simulation_versions_reviewed',
-                    to='auth.user'
+                    to=settings.AUTH_USER_MODEL
                 )),
                 ('simulation', models.ForeignKey(
                     on_delete=django.db.models.deletion.CASCADE,
@@ -197,7 +200,7 @@ class Migration(migrations.Migration):
                     blank=True,
                     on_delete=django.db.models.deletion.SET_NULL,
                     related_name='domains_reviewed',
-                    to='auth.user'
+                    to=settings.AUTH_USER_MODEL
                 )),
             ],
             options={
@@ -239,7 +242,7 @@ class Migration(migrations.Migration):
                     blank=True,
                     on_delete=django.db.models.deletion.SET_NULL,
                     related_name='feedback_resolved',
-                    to='auth.user'
+                    to=settings.AUTH_USER_MODEL
                 )),
                 ('simulation', models.ForeignKey(
                     on_delete=django.db.models.deletion.CASCADE,
@@ -249,7 +252,7 @@ class Migration(migrations.Migration):
                 ('user', models.ForeignKey(
                     on_delete=django.db.models.deletion.CASCADE,
                     related_name='simulation_feedback',
-                    to='auth.user'
+                    to=settings.AUTH_USER_MODEL
                 )),
             ],
             options={
