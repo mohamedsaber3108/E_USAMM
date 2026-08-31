@@ -29,7 +29,7 @@
         "details_ar": {
           "explanation": "أنواع بدائية:\n```typescript\nlet name: string = 'محمود'\nlet age: number = 25\nlet isActive: boolean = true\n```\n\nمصفوفات:\n```typescript\nlet scores: number[] = [88, 92, 71]\nlet tags: string[] = ['react', 'typescript']\n```\n\nالدوال:\n```typescript\nfunction greet(name: string): string {\n  return `Hello, ${name}!`\n}\n```\n\nمعلمات اختيارية:\n```typescript\nfunction log(message: string, level?: string): void {\n  console.log(`[${level?? 'INFO'}] ${message}`)\n}\n```\n\nأنواع خاصة:\n• any — يعطل التحقق من النوع (تجنب)\n• unknown — مثل any ولكن آمن\n• void — الدالة لا تعيد أي شيء\n• never — الدالة لا تعيد أي شيء أبدًا (ترمي استثناء أو حلقة لا نهائية)",
           "example": "// JavaScript (بدون أمان)\nfunction add(a, b) { return a + b }\nadd(5, '10')  // يعيد '510' — خطأ صامت\n\n// TypeScript (أمان وقت التجميع)\nfunction add(a: number, b: number): number { return a + b }\nadd(5, '10')  // ❌ خطأ: نوع الحجة 'string' غير قابل للتعيين إلى 'number'",
-          "whyItMatters": "الترجمة: تُعد التعليقات التوضيحية للنوع من الوثائق التي يفرضها المترجم. توقيع الدالة مثل `calculateTax(price: number, rate: number): number` يخبرك بالضبط بما يتوقعه وما يعيد قيمته — دون الحاجة إلى قراءة التنفيذ.\n\nالمصطلحات التقنية محفوظة كما هي: API، REST، Python، وغيرها."
+          "whyItMatters": "الترجمة: تُعد التعليقات التوضيحية للنوع من الوثائق التي يفرضها المترجم. توقيع الدالة مثل `calculateTax(price: number, rate: number): number` يخبرك بالضبط بما يتوقعه وما يعيد قيمته — دون الحاجة إلى قراءة التنفيذ."
         }
       },
       "k3": {
@@ -64,7 +64,7 @@
         }
       },
       "k4": {
-        "title_ar": "الأنواع العامة — اكتب مرة واحدة، واستخدم في أي مكان\n\nالأنواع العامة — اكتب مرة واحدة، واستخدم في أي مكان\n\nالأنواع العامة (Generics) — هي مفهوم في تطوير البرمجيات يسمح لك بكتابة كود يمكن إعادة استخدامه في سياقات مختلفة دون الحاجة إلى إعادة كتابته. باستخدام الأنواع العامة، يمكنك كتابة كود Python واحد يمكن استخدامه مع أنواع مختلفة من البيانات دون الحاجة إلى تعديل الكود الأساسي.\n\nAPI — واجهة برمجة التطبيقات (Application Programming Interface) هي مجموعة من التعريفات والبروتوكولات التي تسمح لتطبيقات البرامج بالتفاعل مع بعضها البعض. باستخدام API، يمكن لتطبيقات مختلفة أن تتواصل وتتبادل البيانات بسهولة.\n\nREST — نموذج REST (Representational State Transfer) هو معمارية لتصميم خدمات الويب التي تستخدم بروتوكول HTTP لنقل البيانات. تعتمد خدمات REST على الموارد التي يتم تحديدها بواسطة URIs (Uniform Resource Identifiers) وتستخدم أساليب HTTP القياسية مثل GET وPOST وPUT وDELETE لإجراء العمليات.\n\nPython — Python هي لغة برمجة عالية المستوى معروفة ببساطتها وسهولة تعلمها. تُستخدم Python على نطاق واسع في العديد من المجالات، بما في ذلك تطوير الويب، والذكاء الاصطناعي، وتحليل البيانات، وأكثر من ذلك.",
+        "title_ar": "الأنواع العامة — اكتب مرة واحدة، واستخدم في أي مكان",
         "content_ar": "تتيح لك الأنواع العامة (Generics) كتابة دوال وواجهات تعمل مع أي نوع - بينما تظل آمنة تمامًا من حيث النوع. إنها المفتاح لكتابة كود TypeScript قابل لإعادة الاستخدام ومرن.",
         "details_ar": {
           "explanation": "بدون الأنواع العامة — تفقد سلامة النوع:\n```typescript\nfunction first(arr: any[]): any { return arr[0] }\nconst x = first([1, 2, 3])  // x هو 'any' — لا معلومات عن النوع\n\nمع الأنواع العامة — آمنة من حيث النوع ومرنة:\n```typescript\nfunction first<T>(arr: T[]): T { return arr[0] }\nconst x = first([1, 2, 3])  // x هو 'number' ✅\nconst y = first(['a', 'b'])  // y هو'string' ✅\n```\n\nالواجهات العامة:\n```typescript\ninterface ApiResponse<T> {\n  data: T\n  error: string | null\n  loading: boolean\n}\n\nconst userResponse: ApiResponse<User> =...\nconst courseResponse: ApiResponse<Course[]> =...\n```",
@@ -89,7 +89,7 @@
         "title_ar": "أسوأ خطأ تنفيذي واجهته (Runtime Bug)",
         "content_ar": "صف خطأ في جافا سكريبت استغرق منك وقتًا طويلاً للعثور عليه — خطأ من نوع TypeError، أو خطأ \"غير معرف ليس دالة\"، أو مشكلة صامتة من نوع خاطئ. كم من الوقت استغرقت في عملية التصحيح؟ هل كان من الممكن أن يكتشف TypeScript ذلك فورًا؟",
         "details_ar": {
-          "discussionGoal": "API وREST وPython وغيرها من المصطلحات التقنية تظل كما هي في الترجمة.",
+          "discussionGoal": "",
           "followUp": "إذا لم تكن قد استخدمت TypeScript بعد: ما هو أول مشروع ستحوّله إلى TypeScript؟ ما الذي يعيقك؟ ما هي أول التعليقات التوضيحية للنوع التي ستضيفها؟"
         }
       },

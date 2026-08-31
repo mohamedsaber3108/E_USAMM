@@ -36,14 +36,14 @@
         "title_ar": "استخدام GROUP BY والوظائف التجميعية — تلخيص البيانات الخاصة بك",
         "content_ar": "تتيح لك الدوال الاقترانيّة (COUNT، SUM، AVG، MAX، MIN) بالإضافة إلى GROUP BY تحويل آلاف الصفوف إلى ملخصات ذات مغزى في استعلام واحد.",
         "details_ar": {
-          "explanation": "الوظائف التجميعية:\n• COUNT(*) — عدد الصفوف\n• SUM(العمود) — المجموع\n• AVG(العمود) — المتوسط\n• MAX(العمود) — أعلى قيمة\n• MIN(العمود) — أقل قيمة\n\nGROUP BY يجمع الصفوف حسب عمود قبل التجميع:\n\n```sql\nSELECT المدينة, COUNT(*) AS إجمالي_العملاء\nFROM العملاء\nGROUP BY المدينة\nORDER BY إجمالي_العملاء DESC;\n```\n\nHAVING يقوم بتصفية النتائج بعد التجميع (WHERE يقوم بتصفية النتائج قبل التجميع):\nHAVING COUNT(*) > 100  -- فقط المدن التي لديها 100+ عميل",
+          "explanation": "الوظائف التجميعية:\n• COUNT(*) — عدد الصفوف\n• SUM(العمود) — المجموع\n• AVG(العمود) — المتوسط\n• MAX(العمود) — أعلى قيمة\n• MIN(العمود) — أقل قيمة\n\nGROUP BY يجمع الصفوف حسب عمود قبل التجميع:\n\n```sql\nSELECT city, COUNT(*) AS total_customers\nFROM customers\nGROUP BY city\nORDER BY total_customers DESC;\n```\n\nHAVING يقوم بتصفية النتائج بعد التجميع (WHERE يقوم بتصفية النتائج قبل التجميع):\nHAVING COUNT(*) > 100  -- فقط المدن التي لديها 100+ عميل",
           "example": "السؤال التجاري: 'ما هو إجمالي إيراداتنا بحسب فئة المنتج هذا الشهر؟'\n\n```sql\nSELECT category, SUM(total_price) as revenue\nFROM orders\nWHERE order_date >= '2026-02-01'\nGROUP BY category\nORDER BY revenue DESC;\n```\n\nهذه الاستعلام يدعم كل لوحة تحكم المبيعات في العالم.",
           "whyItMatters": "البيانات الأولية لا تجيب على شيء. البيانات المجمعة تجيب على كل شيء. GROUP BY هي الطريقة التي تتحول بها من \"مليون سجل طلب\" إلى \"أعلى 3 فئات للإيرادات هذا الربع.\""
         }
       },
       "a1": {
-        "title_ar": "اكتب 3 استعلامات تجارية\n\nالمصطلحات التقنية: API، REST، Python، إلخ.\n\nالتنسيق: محفوظ",
-        "content_ar": "بالإنجليزية: Given this table: orders(id, customer_id, product, category, total_price, city, order_date)\n\nاكتب استعلامات SQL للإجابة على:\n1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\n2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\n3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\n\n```sql\n-- 1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\nSELECT city, COUNT(*) AS number_of_orders\nFROM orders\nGROUP BY city;\n\n-- 2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\nSELECT category, AVG(total_price) AS average_order_value\nFROM orders\nGROUP BY category;\n\n-- 3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\nSELECT city, SUM(total_price) AS total_revenue\nFROM orders\nGROUP BY city\nORDER BY total_revenue DESC\nLIMIT 5;\n```",
+        "title_ar": "اكتب 3 استعلامات تجارية",
+        "content_ar": "بالنظر إلى هذا الجدول: orders(id, customer_id, product, category, total_price, city, order_date)\n\nاكتب استعلامات SQL للإجابة على:\n1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\n2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\n3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\n\n```sql\n-- 1. كم عدد الطلبات التي تم تقديمها في كل مدينة؟\nSELECT city, COUNT(*) AS number_of_orders\nFROM orders\nGROUP BY city;\n\n-- 2. ما هو متوسط قيمة الطلب لكل فئة منتج؟\nSELECT category, AVG(total_price) AS average_order_value\nFROM orders\nGROUP BY category;\n\n-- 3. ما هي أعلى 5 مدن من حيث إجمالي الإيرادات؟\nSELECT city, SUM(total_price) AS total_revenue\nFROM orders\nGROUP BY city\nORDER BY total_revenue DESC\nLIMIT 5;\n```",
         "details_ar": {
           "timeLimit": "20 دقيقة",
           "expectedOutput": "3 استعلامات SQL كاملة — واحد لكل سؤال. يجب أن يكون كل استعلام صحيحًا، سهل القراءة، ويستخدم التنسيق المناسب (كلمات رئيسية بخط كبير، أسماء الجداول/ الأعمدة بخط صغير، المسافة البادئة).",
@@ -55,7 +55,7 @@
         "content_ar": "تريد أن تجد فئات المنتجات التي تتجاوز فيها المبيعات الإجمالية 10,000 دولار. أي شرط يقوم بتصفية النتيجة المجمعة؟",
         "details_ar": {
           "options": [
-            "WHERE total_sales > 10000\n\nIn this case, the technical terms and the SQL query itself remain unchanged as they are universally recognized and do not require translation.",
+            "WHERE total_sales > 10000",
             "وجود مجموع (السعر_الإجمالي) > 10000",
             "التصفية: مجموع (السعر_الإجمالي) > 10000",
             "و إجمالي_المبيعات > 10000"
@@ -64,7 +64,7 @@
         }
       },
       "k4": {
-        "title_ar": "الـ JOINs — دمج الجداول\n\nيُستخدم الـ JOINs في قواعد البيانات لجمع بيانات من جداول متعددة في قاعدة البيانات. يمكن استخدام أساليب مثل JOIN الداخلي، والـ JOIN الخارجي، والـ JOIN الكامل لتحديد الطريقة التي يتم بها دمج البيانات. \n\nفي سياق تطوير التطبيقات، يمكن استخدام لغة برمجة مثل Python مع واجهات برمجة التطبيقات (API) وتقنيات REST لتنفيذ عمليات الـ JOIN ومعالجة البيانات المسترجعة. \n\nعلى سبيل المثال، يمكن استخدام مكتبات مثل pandas في Python لتنفيذ عمليات الـ JOIN على مجموعات البيانات وتحليلها. \n\nيمكن أن تكون معرفة كيفية استخدام الـ JOINs بشكل فعال مفيدة جدًا في إدارة قواعد البيانات وتحليل البيانات.",
+        "title_ar": "الـ JOINs — دمج الجداول",
         "content_ar": "تحتوي قواعد البيانات الحقيقية على العديد من الجداول. تتيح لك عمليات الـ JOIN دمجها للإجابة على الأسئلة التي تمتد عبر جداول متعددة — وهي معظم الأسئلة في العالم الحقيقي.",
         "details_ar": {
           "explanation": "```sql\nINNER JOIN — فقط الصفوف التي تتطابق في كلا الجدولين:\nSELECT customers.name, orders.total_price\nFROM customers\nINNER JOIN orders ON customers.id = orders.customer_id;\n\nLEFT JOIN — جميع الصفوف من الجدول الأيسر، الصفوف المتطابقة من اليمين:\n-- يشمل العملاء الذين ليس لديهم طلبات (سيكون total_price بلا قيمة)\nSELECT customers.name, orders.total_price\nFROM customers\nLEFT JOIN orders ON customers.id = orders.customer_id;\n\nفكر في الأمر كالتالي: INNER = التقاطع، LEFT = احتفظ بكل شيء من اليسار\n```",
@@ -90,11 +90,11 @@
         "content_ar": "فكر في عمل تجاري، أو مشروع، أو موقف في حياتك حيث لديك بيانات (أو تتمنى لو كان لديك). ما هو سؤال واحد ستجيب عليه باستخدام SQL إذا كان لديك قاعدة البيانات؟",
         "details_ar": {
           "discussionGoal": "يعتبر SQL قويًا فقط عندما يكون متصلاً بمشاكل حقيقية. إن وصف سؤال حقيقي ترغب في الإجابة عليه يفرض عليك التفكير في الجداول والاستعلامات — وهذا بالضبط هو كيف يفكر محترفو SQL.",
-          "followUp": "حاول أن ترسم هيكل الجدول الذي تحتاجه: ما هي أسماء الجداول، وما هي الأعمدة؟ ليس عليك أن تكون دقيقًا — فقط فكر في البيانات التي ستخزن وكيف ستقوم بهيكلتها.\n\nالبيانات التي ستخزن قد تشمل معلومات حول API وREST وPython وغيرها من المصطلحات التقنية. فكر في كيفية تنظيم هذه البيانات في جداول مختلفة وكيفية ربطها مع بعضها البعض."
+          "followUp": "حاول أن ترسم هيكل الجدول الذي تحتاجه: ما هي أسماء الجداول، وما هي الأعمدة؟ ليس عليك أن تكون دقيقًا — فقط فكر في البيانات التي ستخزن وكيف ستقوم بهيكلتها."
         }
       },
       "a2": {
-        "title_ar": "API، REST، Python، إلخ.",
+        "title_ar": "تحدي استعلامات JOIN المتقدمة",
         "content_ar": "```plaintext\nلديك 3 جداول: customers(id, name, city)، orders(id, customer_id, total_price, order_date)، products(id, order_id, name, category).\n\nاكتب الاستعلامات للإجابة على:\n1. أفضل 3 عملاء من حيث إجمالي الإنفاق\n2. إجمالي الإيرادات لكل فئة هذا العام\n3. العملاء الذين وضعوا أكثر من 3 طلبات\n4. أي مدينة لديها أعلى متوسط قيمة طلب؟\n```",
         "details_ar": {
           "timeLimit": "30 دقيقة",
@@ -106,7 +106,7 @@
         "title_ar": "تحدي الاستعلام — حير المجموعة",
         "content_ar": "استخدم هذه البطاقة لنشر لغز SQL: وصف سؤال تجاري باللغة الإنجليزية العادية وتحدي الآخرين لكتابة الاستعلام. أول إجابة صحيحة تفوز بنقاط إضافية.",
         "details_ar": {
-          "usageRule": "اكتب سؤالًا تجاريًا بلغة إنجليزية بسيطة (بدون SQL). حدد هيكل الجدول (جدولين أو ثلاثة كحد أقصى). أول متعلم ينشر الاستعلام الصحيح يفوز بـ 15 نقطة إضافية. أنت من يحكم على صحة الاستعلام.\n\nالصيغة التقنية:\n- السؤال التجاري: السؤال التجاري\n- SQL: SQL\n- الجدول: الجدول\n- API: API\n- REST: REST\n- Python: Python\n- النقاط الإضافية: النقاط الإضافية",
+          "usageRule": "اكتب سؤالًا تجاريًا بلغة إنجليزية بسيطة (بدون SQL). حدد هيكل الجدول (جدولين أو ثلاثة كحد أقصى). أول متعلم ينشر الاستعلام الصحيح يفوز بـ 15 نقطة إضافية. أنت من يحكم على صحة الاستعلام.",
           "learningEffect": "تحويل أسئلة العمل إلى SQL هي المهارة الحقيقية — وليس حفظ النحو. هذه البطاقة تدرب بالضبط على ذلك: الانتقال من \"أحتاج إلى معرفة X\" إلى \"SELECT... FROM... WHERE...\""
         }
       }
