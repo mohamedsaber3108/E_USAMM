@@ -3,7 +3,6 @@ Onboarding & AI Course Recommendation Models
 """
 
 from django.db import models
-from django.contrib.postgres.fields import ArrayField
 from api.core.models import TimeStampedModel
 from api.users.models import User
 from api.courses.models import Course
@@ -345,8 +344,7 @@ class OnboardingStep(TimeStampedModel):
 
     # Metadata
     notes = models.TextField(blank=True, help_text="Admin notes for this step")
-    tags = ArrayField(
-        models.CharField(max_length=50),
+    tags = models.JSONField(
         default=list,
         blank=True,
         help_text="Tags for filtering steps"

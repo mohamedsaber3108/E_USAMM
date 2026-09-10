@@ -1,3 +1,5 @@
+import logging
+
 from rest_framework import viewsets, status, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -49,6 +51,8 @@ from services.arabic_quality_gate import (
 from services.gamification_service import get_gamification_service
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
+
+logger = logging.getLogger(__name__)
 
 
 class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
@@ -643,8 +647,12 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                 source_type='simulation',
                 description=f'Completed: {session.template.title}'
             )
-        except:
-            pass
+        except Exception:
+            logger.warning(
+                "XP award failed for simulation session %s (user %s)",
+                session.id, session.user_id,
+                exc_info=True,
+            )
 
         # Create result
         result = SimulationResult.objects.create(

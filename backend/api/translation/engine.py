@@ -232,7 +232,7 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
         course = Course.objects.get(id=course_id)
         context = f"Course: {course.title}, Category: {course.category.name if course.category else ''}, Difficulty: {course.difficulty}"
 
-        # Translate course fields
+        # ── Course-level text fields ─────────────────────────────────────
         fields_to_translate = {}
         if course.title and not course.title_ar:
             fields_to_translate["title"] = course.title
@@ -240,27 +240,41 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
             fields_to_translate["subtitle"] = course.subtitle
         if course.description and not course.description_ar:
             fields_to_translate["description"] = course.description
+        if course.meta_description and not course.meta_description_ar:
+            fields_to_translate["meta_description"] = course.meta_description
+        if course.prerequisites and not getattr(course, 'prerequisites_ar', None):
+            fields_to_translate["prerequisites"] = course.prerequisites
+        if course.instructor_bio and not getattr(course, 'instructor_bio_ar', None):
+            fields_to_translate["instructor_bio"] = course.instructor_bio
 
         translated_fields = []
 
         if fields_to_translate:
             result = translate_fields(fields_to_translate, context=context)
             if result:
-                if "title" in result and result["title"]:
-                    if not contains_scaffolding(result["title"]):
-                        course.title_ar = result["title"][:200]
-                        translated_fields.append("title_ar")
-                if "subtitle" in result and result["subtitle"]:
-                    if not contains_scaffolding(result["subtitle"]):
-                        course.subtitle_ar = result["subtitle"][:300]
-                        translated_fields.append("subtitle_ar")
-                if "description" in result and result["description"]:
-                    if not contains_scaffolding(result["description"]):
-                        course.description_ar = result["description"]
-                        translated_fields.append("description_ar")
-                course.save(update_fields=[f for f in translated_fields if hasattr(course, f)])
+                field_map = [
+                    ("title",           "title_ar",          200),
+                    ("subtitle",        "subtitle_ar",        300),
+                    ("description",     "description_ar",     None),
+                    ("meta_description","meta_description_ar",160),
+                    ("prerequisites",   "prerequisites_ar",   None),
+                    ("instructor_bio",  "instructor_bio_ar",  None),
+                ]
+                save_fields = []
+                for src, dst, max_len in field_map:
+                    val = result.get(src)
+                    if val and isinstance(val, str) and not contains_scaffolding(val):
+                        if max_len:
+                            val = val[:max_len]
+                        if hasattr(course, dst):
+                            setattr(course, dst, val)
+                            translated_fields.append(dst)
+                            save_fields.append(dst)
+                if save_fields:
+                    course._skip_translation_signal = True
+                    course.save(update_fields=save_fields)
 
-        # Translate learning_outcomes → what_you_learn_ar
+        # ── Learning outcomes → what_you_learn_ar ────────────────────────
         if course.learning_outcomes and not course.what_you_learn_ar:
             outcomes = course.learning_outcomes
             if isinstance(outcomes, list) and outcomes:
@@ -282,10 +296,11 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
                         ]
                         if translated_outcomes:
                             course.what_you_learn_ar = translated_outcomes
+                            course._skip_translation_signal = True
                             course.save(update_fields=["what_you_learn_ar"])
                             translated_fields.append("what_you_learn_ar")
 
-        # Translate cards
+        # ── Cards ────────────────────────────────────────────────────────
         cards = Card.objects.filter(course=course, is_active=True)
         for card in cards:
             card_fields = {}
@@ -306,7 +321,6 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
                             card.content_ar = card_result["content"]
                             translated_fields.append("card_content_ar")
 
-            # Translate details
             if card.details and not card.details_ar:
                 details_ar = translate_json_details(card.details, context=context)
                 if details_ar:
@@ -329,6 +343,24 @@ def translate_course(course_id: int, triggered_by: str = "auto") -> TranslationJ
         logger.error(f"Translation failed for course {course_id}: {e}")
 
     return job
+
+
+def translate_all_content(obj, triggered_by: str = "engine") -> Optional[TranslationJob]:
+    """
+    Universal dispatch: translate any supported content object to Arabic.
+
+    Supported types:
+        Course, Badge, Challenge, GlobalChallenge,
+        CareerGoal, Roadmap, RoadmapStage,
+        CourseBundle, Bundle, SimulationTemplate, CareerJourney
+
+    For Course objects the full pipeline (cards, modules, lessons) runs.
+    All other types use a single batched AI call for their text fields.
+
+    Returns a TranslationJob or None if the type is unsupported / already translated.
+    """
+    from api.core.engines.arabic_engine import arabic_engine
+    return arabic_engine.translate(obj, triggered_by=triggered_by)
 
 
 def translate_course_async(course_id: int, triggered_by: str = "auto"):

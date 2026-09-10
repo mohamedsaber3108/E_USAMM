@@ -242,8 +242,8 @@ def get_image_variants(image_field, sizes=None):
                 # For now, just return the original URL
                 # In production, you'd check if the variant exists
                 variants[size_name] = base_url
-    except:
-        pass
+    except Exception:
+        pass  # URL construction is non-critical; return whatever variants were built
 
     return variants
 

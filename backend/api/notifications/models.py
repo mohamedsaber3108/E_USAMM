@@ -25,11 +25,14 @@ class Notification(models.Model):
 
     notif_type = models.CharField(max_length=20, choices=NOTIF_TYPES)
     title = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True, verbose_name="Title (Arabic)")
     body = models.TextField()
+    body_ar = models.TextField(blank=True, verbose_name="Body (Arabic)")
 
     # Action
     action_url = models.CharField(max_length=500, blank=True)
     action_text = models.CharField(max_length=50, blank=True)
+    action_text_ar = models.CharField(max_length=50, blank=True, verbose_name="Action Text (Arabic)")
 
     # Related object
     related_type = models.CharField(max_length=50, blank=True)

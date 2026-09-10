@@ -4,7 +4,7 @@ Usage: python manage.py generate_bundle "Full Stack Developer Path"
        python manage.py generate_bundle "AI & Machine Learning Career Track" --courses "Machine Learning,Deep Learning,Python"
 """
 from django.core.management.base import BaseCommand
-from api.ai.course_generator import create_bundle_from_topic
+from services.course_generator import create_bundle_from_topic
 
 
 class Command(BaseCommand):

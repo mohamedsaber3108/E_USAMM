@@ -21,11 +21,15 @@ class AIGenerateCourseView(APIView):
         "description": "Learn Python programming fundamentals",
         "difficulty": "beginner",  // optional
         "language": "en",  // optional
-        "cards": 30,  // optional, minimum 30
-        "publish": false  // optional
+        "cards": 35,  // optional, minimum 35 (platform floor)
+        "publish": false,  // optional
+        "force": false  // optional — publish even if the quality gate fails (admin override)
     }
     """
     permission_classes = [IsAdminUser]
+
+    # Platform-wide minimum card floor (matches EnhancedCourseGenerator.MINIMUM_CARDS)
+    MINIMUM_CARDS = 35
 
     def post(self, request):
         """Generate a complete course using Enhanced AI."""
@@ -43,8 +47,9 @@ class AIGenerateCourseView(APIView):
         # Get optional parameters
         difficulty = request.data.get('difficulty', 'beginner')
         language = request.data.get('language', 'en')
-        target_cards = request.data.get('cards', 30)
+        target_cards = request.data.get('cards', self.MINIMUM_CARDS)
         publish = request.data.get('publish', False)
+        force = request.data.get('force', False)
         instructor_email = request.user.email
 
         # Validate difficulty
@@ -54,10 +59,10 @@ class AIGenerateCourseView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Validate card count
-        if target_cards < 30:
+        # Validate card count against the platform floor
+        if target_cards < self.MINIMUM_CARDS:
             return Response(
-                {"error": "Card count must be at least 30"},
+                {"error": f"Card count must be at least {self.MINIMUM_CARDS}"},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -88,65 +93,64 @@ class AIGenerateCourseView(APIView):
             # Publish if requested
             if publish:
                 # Run the full publish-quality gate (Phase 2.3/2.4/2.6) before
-                # flipping status live. Surface blocking issues in the response
-                # rather than silently publishing regardless of gate result.
+                # flipping status live. The gate is ENFORCING: blocking issues
+                # keep the course in draft and return 422, unless the admin
+                # explicitly passes force=true to override.
                 from services.quality_assurance_service import get_quality_assurance_service
                 qa = get_quality_assurance_service()
                 qa_result = qa.validate_for_publishing(course)
 
+                quality_gate = {
+                    "valid": qa_result["valid"],
+                    "blocking_issues": qa_result["blocking_issues"],
+                    "warnings": qa_result["warnings"],
+                }
+
+                if not qa_result["valid"] and not force:
+                    # Do NOT publish — leave as draft and report why.
+                    logger.warning(
+                        "Course id=%s blocked from publish by quality gate: %s",
+                        course.id, qa_result["blocking_issues"],
+                    )
+                    return Response(
+                        {
+                            "success": False,
+                            "message": "Course created as draft — quality gate blocked publishing.",
+                            "course": self._course_payload(course),
+                            "quality_gate": quality_gate,
+                            "hint": "Fix the blocking issues and re-publish, or resend with force=true to override.",
+                        },
+                        status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    )
+
+                # Gate passed (or force override) — publish.
                 course.status = 'published'
                 course.published_at = course.updated_at
                 course.save()
 
-                response_payload = {
-                    "success": True,
-                    "message": "Course generated successfully",
-                    "course": {
-                        "id": course.id,
-                        "title": course.title,
-                        "title_ar": course.title_ar,
-                        "slug": course.slug,
-                        "total_cards": course.total_cards,
-                        "total_points": course.total_points,
-                        "status": course.status,
-                        "difficulty": course.difficulty,
-                        "duration_hours": course.duration_hours,
-                        "category": course.category.name if course.category else None,
-                        "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
-                        "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
-                    },
-                    "quality_gate": {
-                        "valid": qa_result["valid"],
-                        "blocking_issues": qa_result["blocking_issues"],
-                        "warnings": qa_result["warnings"],
-                    },
-                }
                 if not qa_result["valid"]:
                     logger.warning(
-                        "Course id=%s published despite %d quality-gate blocking issue(s): %s",
+                        "Course id=%s FORCE-published despite %d blocking issue(s): %s",
                         course.id, len(qa_result["blocking_issues"]), qa_result["blocking_issues"],
                     )
-                return Response(response_payload, status=status.HTTP_201_CREATED)
 
-            # Draft (not published): return the same course payload shape,
+                return Response(
+                    {
+                        "success": True,
+                        "message": "Course generated and published successfully",
+                        "course": self._course_payload(course),
+                        "quality_gate": quality_gate,
+                        "forced": bool(force and not qa_result["valid"]),
+                    },
+                    status=status.HTTP_201_CREATED,
+                )
+
+            # Draft (not published): return the course payload,
             # without running the publish-only quality gate.
             return Response({
                 "success": True,
                 "message": "Course generated successfully",
-                "course": {
-                    "id": course.id,
-                    "title": course.title,
-                    "title_ar": course.title_ar,
-                    "slug": course.slug,
-                    "total_cards": course.total_cards,
-                    "total_points": course.total_points,
-                    "status": course.status,
-                    "difficulty": course.difficulty,
-                    "duration_hours": course.duration_hours,
-                    "category": course.category.name if course.category else None,
-                    "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
-                    "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
-                },
+                "course": self._course_payload(course),
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
@@ -155,6 +159,24 @@ class AIGenerateCourseView(APIView):
                 {"error": f"Failed to generate course: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+    @staticmethod
+    def _course_payload(course):
+        """Shared course response shape for draft/publish/blocked responses."""
+        return {
+            "id": course.id,
+            "title": course.title,
+            "title_ar": course.title_ar,
+            "slug": course.slug,
+            "total_cards": course.total_cards,
+            "total_points": course.total_points,
+            "status": course.status,
+            "difficulty": course.difficulty,
+            "duration_hours": course.duration_hours,
+            "category": course.category.name if course.category else None,
+            "admin_url": f"https://edu.usamif.com/admin/courses/course/{course.id}/change/",
+            "public_url": f"https://edu.usamif.com/courses/{course.slug}/",
+        }
 
 
 class AIBulkGenerateCoursesView(APIView):
@@ -211,7 +233,7 @@ class AIBulkGenerateCoursesView(APIView):
                     instructor_email=request.user.email,
                     difficulty=course_data.get('difficulty', 'beginner'),
                     language=course_data.get('language', 'en'),
-                    target_card_count=course_data.get('cards', 30),
+                    target_card_count=course_data.get('cards', 35),
                 )
 
                 # Create in database
