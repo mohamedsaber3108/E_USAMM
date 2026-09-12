@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { DollarSign, Sparkles, Check, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 interface PricingItem {
   id: number;
@@ -21,6 +26,7 @@ interface PricingItem {
 
 export default function PricingPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [courses, setCourses] = useState<PricingItem[]>([]);
   const [bundles, setBundles] = useState<PricingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,7 +46,7 @@ export default function PricingPage() {
       setCourses(coursesRes.data.map((item: any) => ({ ...item, type: 'course' })));
       setBundles(bundlesRes.data.map((item: any) => ({ ...item, type: 'bundle' })));
     } catch (error) {
-      console.error('Failed to fetch pricing:', error);
+      // Non-fatal: empty state renders below.
     } finally {
       setLoading(false);
     }
@@ -56,18 +62,13 @@ export default function PricingPage() {
   const paidCourses = courses.filter(c => c.pricing_type === 'paid').length;
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary-50/20 dark:to-primary-950/20">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-primary-600 to-secondary-600 dark:from-primary-900 dark:to-secondary-900">
-        <div className="absolute inset-0 bg-grid-white/10"></div>
+      <div className="relative overflow-hidden bg-gradient-to-r from-primary to-teal-700 dark:from-primary/80 dark:to-teal-900">
         <div className="container mx-auto px-4 py-16 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -78,10 +79,10 @@ export default function PricingPage() {
               <DollarSign className="w-5 h-5" />
               <span className="font-medium">{t('pricing.header')}</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h1 className="heading-xl text-white mb-4">
               {t('pricing.title')}
             </h1>
-            <p className="text-xl text-white/90 max-w-2xl mx-auto">
+            <p className="body-lg text-white/90 max-w-2xl mx-auto">
               {t('pricing.subtitle')}
             </p>
 
@@ -108,17 +109,14 @@ export default function PricingPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-center gap-3">
           {(['all', 'free', 'paid'] as const).map((filterType) => (
-            <button
+            <Button
               key={filterType}
               onClick={() => setFilter(filterType)}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
-                filter === filterType
-                  ? 'bg-primary-600 text-white shadow-lg scale-105'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
-              }`}
+              variant={filter === filterType ? 'default' : 'outline'}
+              className="rounded-full"
             >
               {t(`pricing.filter.${filterType}`)}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -127,7 +125,7 @@ export default function PricingPage() {
       <div className="container mx-auto px-4 pb-16">
         {filteredItems.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-500 dark:text-gray-400">
+            <p className="text-muted-foreground">
               {t('pricing.noItems')}
             </p>
           </div>
@@ -139,74 +137,75 @@ export default function PricingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all overflow-hidden group"
               >
-                {/* Badge */}
-                <div className="relative p-6 pb-0">
-                  {item.type === 'bundle' ? (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-medium">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Bundle
-                    </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-medium">
-                      <Tag className="w-3.5 h-3.5" />
-                      Course
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-6">
-                  {/* Title */}
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 line-clamp-2">
-                    {item.title}
-                  </h3>
-
-                  {/* Bundle Info */}
-                  {item.type === 'bundle' && item.course_count && (
-                    <div className="flex items-center gap-2 mb-3 text-sm text-gray-600 dark:text-gray-400">
-                      <Check className="w-4 h-4 text-green-500" />
-                      <span>{item.course_count} {t('pricing.coursesIncluded')}</span>
-                    </div>
-                  )}
-
-                  {/* Savings Badge */}
-                  {item.savings && (
-                    <div className="mb-3 inline-block">
-                      <div className="px-3 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-sm font-medium">
-                        🎉 Save {item.savings.percentage}%
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Price */}
-                  <div className="mt-4 mb-6">
-                    {item.pricing_type === 'free' ? (
-                      <div className="text-4xl font-bold text-green-600 dark:text-green-400">
-                        {t('pricing.free')}
-                      </div>
+                <Card className="overflow-hidden group h-full hover:shadow-xl hover:shadow-primary/5 transition-all">
+                  {/* Badge */}
+                  <div className="relative p-6 pb-0">
+                    {item.type === 'bundle' ? (
+                      <Badge className="gap-1.5 bg-gradient-to-r from-accent-purple to-destructive text-white border-transparent">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Bundle
+                      </Badge>
                     ) : (
-                      <div>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
-                          {item.formatted_price}
-                        </div>
-                        {item.savings && (
-                          <div className="text-sm text-gray-500 line-through mt-1">
-                            {item.currency} {(item.price + item.savings.amount).toFixed(2)}
-                          </div>
-                        )}
-                      </div>
+                      <Badge variant="secondary" className="gap-1.5">
+                        <Tag className="w-3.5 h-3.5" />
+                        Course
+                      </Badge>
                     )}
                   </div>
 
-                  {/* CTA Button */}
-                  <button
-                    onClick={() => window.location.href = item.type === 'bundle' ? `/bundles/${item.id}` : `/courses/${item.id}`}
-                    className="w-full py-3 px-4 rounded-lg font-medium transition-all bg-primary-600 hover:bg-primary-700 text-white shadow-lg hover:shadow-xl hover:scale-105"
-                  >
-                    {item.pricing_type === 'free' ? t('pricing.startLearning') : t('pricing.viewDetails')}
-                  </button>
-                </div>
+                  <CardContent className="p-6">
+                    {/* Title */}
+                    <h3 className="text-xl font-bold text-foreground mb-3 text-truncate-2">
+                      {item.title}
+                    </h3>
+
+                    {/* Bundle Info */}
+                    {item.type === 'bundle' && item.course_count && (
+                      <div className="flex items-center gap-2 mb-3 text-sm text-muted-foreground">
+                        <Check className="w-4 h-4 text-success" />
+                        <span>{item.course_count} {t('pricing.coursesIncluded')}</span>
+                      </div>
+                    )}
+
+                    {/* Savings Badge */}
+                    {item.savings && (
+                      <div className="mb-3">
+                        <Badge className="bg-success/15 text-success border-success/30">
+                          🎉 Save {item.savings.percentage}%
+                        </Badge>
+                      </div>
+                    )}
+
+                    {/* Price */}
+                    <div className="mt-4 mb-6">
+                      {item.pricing_type === 'free' ? (
+                        <div className="text-4xl font-bold text-success">
+                          {t('pricing.free')}
+                        </div>
+                      ) : (
+                        <div>
+                          <div className="text-4xl font-bold text-foreground">
+                            {item.formatted_price}
+                          </div>
+                          {item.savings && (
+                            <div className="text-sm text-muted-foreground line-through mt-1">
+                              {item.currency} {(item.price + item.savings.amount).toFixed(2)}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* CTA Button */}
+                    <Button
+                      onClick={() => navigate(item.type === 'bundle' ? `/bundles/${item.id}` : `/courses/${item.id}`)}
+                      className="w-full"
+                    >
+                      {item.pricing_type === 'free' ? t('pricing.startLearning') : t('pricing.viewDetails')}
+                    </Button>
+                  </CardContent>
+                </Card>
               </motion.div>
             ))}
           </div>
