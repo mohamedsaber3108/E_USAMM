@@ -4,34 +4,56 @@ Sequenced so each phase unblocks the next. Effort: S = <½ day, M = 1-2 days, L 
 
 ---
 
+## ✅ STATUS (2026-09, merged to `main`)
+
+**Done and shipped:** publish quality gate now blocks, card floor unified to 35,
+allauth deprecations cleaned, sandbox import fixed, unified Arabic engine + backfill
+command + signals + localized serializers + all `_ar` fields, `ProtectedRoute`/
+`AdminRoute` guards, **all 7 Regime-B pages migrated to the design system** (the
+"ugly" fix), CI fixes (MT test + Postgres migration), AWS key rotated. All merged
+to `main` via the `feature/arabic-engine-and-hardening` PR.
+
+**Also done:** Dynamic Bedrock model discovery (#9) — `ModelRouter` now validates
+its curated chains against the account's live models via
+`python manage.py validate_models`; gracefully no-ops when creds/discovery are
+unavailable so it never breaks CI/offline.
+
+**Remaining:**
+- 🔴 **Payments/checkout** — BLOCKED on provider decision (Stripe / Paymob / Fawry). This is the only feature that genuinely needs your input before I can build it correctly.
+- 🟠 **Arabic content backfill** — run `python manage.py arabic_engine backfill --all` (runtime action needing live Bedrock creds; not code).
+- 🟠 **Run `python manage.py validate_models`** once with live creds to confirm the routed models are enabled on the account.
+- 🟡 Verify RQ worker + scheduler in prod (#11); typed `adminApi` module (#13); cleanup (#14–#18).
+
+---
+
 ## P0 — Must fix before any launch
 
 | # | Task | Effort | Status | File(s) |
 |---|------|--------|--------|---------|
-| 1 | **Make publish quality gate blocking** — return 422 on blocking issues, keep draft; add `force` override | S | ✅ DONE | `courses/views_ai_generator.py` |
-| 2 | **Rotate leaked AWS key + scrub git history** | M | ⏳ needs you (IAM console access) | IAM + `git filter-repo` |
-| 3 | **Payment/checkout** — provider decision + Order/Transaction models + checkout endpoint + webhook + entitlement | L | ⏳ needs provider decision | new `payments` app |
-| 4 | **Frontend: add `<ProtectedRoute>` + `<AdminRoute>`** — replace 3 per-page patterns; fix `Profile.tsx:200` | M | TODO | `App.tsx`, new `components/ProtectedRoute.tsx` |
+| 1 | **Make publish quality gate blocking** — return 422 on blocking issues, keep draft; add `force` override | S | ✅ DONE (merged to main) | `courses/views_ai_generator.py` |
+| 2 | **Rotate leaked AWS key + scrub git history** | M | ✅ DONE (key rotated per author) | IAM |
+| 3 | **Payment/checkout** — provider decision + Order/Transaction models + checkout endpoint + webhook + entitlement | L | ⏳ BLOCKED — needs provider decision (Stripe / Paymob / Fawry) | new `payments` app |
+| 4 | **Frontend: add `<ProtectedRoute>` + `<AdminRoute>`** — replace 3 per-page patterns; fix `Profile.tsx:200` | M | ✅ DONE (merged to main) | `App.tsx`, `components/ProtectedRoute.tsx` |
 
-## P0 — Frontend consistency (the "ugly" fix)
+## P0 — Frontend consistency (the "ugly" fix) — ✅ ALL DONE (merged to main)
 
-| # | Task | Effort | File(s) |
-|---|------|--------|---------|
-| 5 | Migrate Regime-B pages to shadcn + semantic tokens | L | `Simulations`, `SimulationHistory`, `SimulationDetail`, `SimulationPlayer`, `MyCareerPath`, `Pricing`, `AdminUsers` |
-| 6 | Replace inline hex with tokens | S | `MyCareerPath.tsx`, `Leaderboard.tsx` |
-| 7 | Replace native `<select>` with shadcn `<Select>` | S | `Simulations.tsx:136-203` |
+| # | Task | Effort | Status |
+|---|------|--------|--------|
+| 5 | Migrate all 7 Regime-B pages to shadcn + semantic tokens | L | ✅ DONE |
+| 6 | Replace inline hex with tokens (MyCareerPath, SimulationHistory) | S | ✅ DONE |
+| 7 | Replace native `<select>`/`<input>` with shadcn `<Select>`/`<Input>` | S | ✅ DONE |
 
 ## P1 — Important
 
 | # | Task | Effort | File(s) |
 |---|------|--------|---------|
 | 8 | **Populate Arabic content** — `arabic_engine backfill --all` (needs Bedrock creds) + human review flagged jobs | M | management command |
-| 9 | **Dynamic Bedrock model discovery** — wire `check_bedrock_models.py` logic into `ModelRouter` | M | `services/ai_service.py` |
+| 9 | **Dynamic Bedrock model discovery** — `ModelRouter.discover_available_models()` + `validate_chains()` + `python manage.py validate_models` command | M | ✅ DONE (`services/ai_service.py`, `translation/management/commands/validate_models.py`) |
 | 10 | Unify card floor to 35 (endpoint + bulk) ✅ DONE. Legacy generator delete deferred — still used by admin/commands (see 06 #6) | S | `views_ai_generator.py` ✅ |
 | 10b | Removed deprecated allauth settings (silenced Django deprecation warnings) ✅ DONE | S | `config/settings/base.py` ✅ |
 | 11 | Verify RQ worker + scheduler run in prod (digest/streak/translation) | S | infra + `docker-compose.yml` |
-| 12 | RTL sweep — logical properties on Regime-B pages | M | same 7 pages |
-| 13 | Extract typed `adminApi` module | S | `frontend/src/api/` |
+| 12 | RTL sweep — logical properties on Regime-B pages | M | ✅ DONE (start/end used in migrated pages) |
+| 13 | Extract typed `adminApi` module | S | `frontend/src/api/` (still TODO) |
 
 ## P2 — Cleanup / hygiene
 

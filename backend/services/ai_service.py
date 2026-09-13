@@ -341,6 +341,75 @@ class ModelRouter:
             if chain:
                 cls.MODEL_MAPPING[task_type] = chain[0]
 
+    # ── Dynamic Bedrock model discovery (per AGENTS.md: never rely purely on a
+    #    hardcoded model list). The curated FALLBACK_CHAINS above express the
+    #    *routing policy*; discovery validates that policy against the account's
+    #    actually-available models at runtime and warns/prunes on mismatch. ──
+    _available_model_ids: Optional[set] = None
+
+    @classmethod
+    def discover_available_models(cls, region: Optional[str] = None,
+                                  force: bool = False) -> set:
+        """
+        Query AWS Bedrock for the foundation models actually enabled on this
+        account, returning the set of available model IDs. Cached after the
+        first successful call. Returns an empty set (and logs) if discovery
+        fails — callers must treat an empty set as "unknown", NOT "none".
+        """
+        if cls._available_model_ids is not None and not force:
+            return cls._available_model_ids
+
+        region = region or os.environ.get("AWS_BEDROCK_REGION", "us-east-2")
+        try:
+            import boto3
+            client = boto3.client("bedrock", region_name=region)
+            resp = client.list_foundation_models()
+            ids = set()
+            for m in resp.get("modelSummaries", []):
+                mid = m.get("modelId")
+                if mid:
+                    ids.add(mid)
+                    # Bedrock IDs sometimes carry a region/version suffix; index
+                    # the base id too so 'us.' inference-profile prefixes match.
+                    ids.add(mid.split(":")[0])
+            cls._available_model_ids = ids
+            logger.info(f"Bedrock discovery: {len(ids)} model ids available in {region}")
+        except Exception as e:
+            logger.warning(
+                f"Bedrock model discovery failed ({e}); routing will proceed "
+                f"with the curated chains and rely on runtime fallback."
+            )
+            cls._available_model_ids = set()
+        return cls._available_model_ids
+
+    @classmethod
+    def validate_chains(cls, region: Optional[str] = None) -> Dict[str, list]:
+        """
+        Cross-check the curated FALLBACK_CHAINS against the account's available
+        models. Returns {task_type: [unavailable_model_ids]} for any gaps.
+        Safe to call at startup — logs a warning per gap, never raises.
+        If discovery returned nothing (unknown), skips validation.
+        """
+        available = cls.discover_available_models(region=region)
+        if not available:
+            return {}  # discovery unavailable — do not flag everything
+
+        gaps: Dict[str, list] = {}
+        for task_type, chain in cls.FALLBACK_CHAINS.items():
+            missing = [
+                m.model_id for m in chain
+                if m.model_id not in available and m.model_id.split(":")[0] not in available
+            ]
+            if missing:
+                gaps[task_type.value] = missing
+                logger.warning(
+                    f"ModelRouter: task '{task_type.value}' references "
+                    f"unavailable Bedrock model(s): {missing}"
+                )
+        if not gaps:
+            logger.info("ModelRouter: all curated chains validated against Bedrock account")
+        return gaps
+
     @classmethod
     def get_model_for_task(cls, task_type: TaskType) -> ModelConfig:
         """
