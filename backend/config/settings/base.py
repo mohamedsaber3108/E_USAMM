@@ -87,7 +87,24 @@ INSTALLED_APPS = [
      "api.bundles",
      "api.knowledge",
      "api.sandbox",
+     "api.payments",
  ]
+
+# ── Payments ────────────────────────────────────────────────────────────────
+# Provider-agnostic. 'manual' works out of the box (admin/offline settlement).
+# Set a real provider's keys below to activate its adapter (see
+# api/payments/gateways.py). PAYMENTS_DEFAULT_PROVIDER selects the default.
+PAYMENTS_DEFAULT_PROVIDER = os.getenv("PAYMENTS_DEFAULT_PROVIDER", "manual")
+# Stripe (global)
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+# Paymob (Egypt/MENA)
+PAYMOB_API_KEY = os.getenv("PAYMOB_API_KEY", "")
+PAYMOB_INTEGRATION_ID = os.getenv("PAYMOB_INTEGRATION_ID", "")
+PAYMOB_HMAC_SECRET = os.getenv("PAYMOB_HMAC_SECRET", "")
+# Fawry (Egypt)
+FAWRY_MERCHANT_CODE = os.getenv("FAWRY_MERCHANT_CODE", "")
+FAWRY_SECURITY_KEY = os.getenv("FAWRY_SECURITY_KEY", "")
 
 # Auth
 REST_FRAMEWORK = {

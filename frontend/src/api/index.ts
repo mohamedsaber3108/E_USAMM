@@ -935,3 +935,51 @@ export const marketingApi = {
   fetchWelcomeMessage: () =>
     client.get<WelcomeMessage>('/marketing/welcome-message/'),
 };
+
+
+// ─── Payments ────────────────────────────────────────────────────────────────
+
+export interface PaymentOrder {
+  id: number;
+  item_type: 'course' | 'bundle';
+  course: number | null;
+  bundle: number | null;
+  item_label: string;
+  amount: string;
+  currency: string;
+  provider: string;
+  status: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
+  provider_reference: string;
+  paid_at: string | null;
+  entitlement_granted: boolean;
+  created_at: string;
+}
+
+export interface CheckoutResponse {
+  order: PaymentOrder;
+  checkout: {
+    free?: boolean;
+    provider?: string;
+    redirect_url?: string | null;
+    client_secret?: string | null;
+    provider_reference?: string;
+    extra?: Record<string, unknown>;
+  };
+  detail?: string;
+  available_providers?: string[];
+}
+
+export const paymentsApi = {
+  /** List payment providers usable right now (manual + any configured). */
+  getProviders: () => client.get<{ providers: string[] }>('/payments/providers/'),
+
+  /** Create an order + start checkout for a course or bundle. */
+  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string }) =>
+    client.post<CheckoutResponse>('/payments/checkout/', params),
+
+  /** The current user's order history. */
+  getOrders: () => client.get<PaginatedResponse<PaymentOrder>>('/payments/orders/'),
+
+  /** A single order (for polling status after redirect). */
+  getOrder: (id: number) => client.get<PaymentOrder>(`/payments/orders/${id}/`),
+};

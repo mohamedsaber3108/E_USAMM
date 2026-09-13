@@ -18,8 +18,18 @@ its curated chains against the account's live models via
 `python manage.py validate_models`; gracefully no-ops when creds/discovery are
 unavailable so it never breaks CI/offline.
 
+**Payments foundation done:** a provider-agnostic `api/payments` app now handles
+the full order lifecycle (Order + Transaction models, checkout/webhook/orders
+endpoints, admin manual-confirm action, idempotent entitlement granting via
+CourseEnrollment). The **manual/offline gateway works today** (admin confirms
+payment → access granted). Stripe/Paymob/Fawry are clean adapter stubs in
+`gateways.py` — activating one is ~1 method-pair + its API keys. Frontend
+`paymentsApi` client added.
+
 **Remaining:**
-- 🔴 **Payments/checkout** — BLOCKED on provider decision (Stripe / Paymob / Fawry). This is the only feature that genuinely needs your input before I can build it correctly.
+- 🔵 **Payments provider adapter** — pick Stripe / Paymob / Fawry, implement its
+  `create_checkout` + `handle_webhook` in `gateways.py`, set its keys. Everything
+  else (orders, entitlement, UI client) is already built and provider-agnostic.
 - 🟠 **Arabic content backfill** — run `python manage.py arabic_engine backfill --all` (runtime action needing live Bedrock creds; not code).
 - 🟠 **Run `python manage.py validate_models`** once with live creds to confirm the routed models are enabled on the account.
 - 🟡 Verify RQ worker + scheduler in prod (#11); typed `adminApi` module (#13); cleanup (#14–#18).
@@ -32,7 +42,7 @@ unavailable so it never breaks CI/offline.
 |---|------|--------|--------|---------|
 | 1 | **Make publish quality gate blocking** — return 422 on blocking issues, keep draft; add `force` override | S | ✅ DONE (merged to main) | `courses/views_ai_generator.py` |
 | 2 | **Rotate leaked AWS key + scrub git history** | M | ✅ DONE (key rotated per author) | IAM |
-| 3 | **Payment/checkout** — provider decision + Order/Transaction models + checkout endpoint + webhook + entitlement | L | ⏳ BLOCKED — needs provider decision (Stripe / Paymob / Fawry) | new `payments` app |
+| 3 | **Payment/checkout** — Order/Transaction models + checkout/webhook/orders endpoints + entitlement granting + pluggable gateway (manual works today; Stripe/Paymob/Fawry are adapter stubs) | L | ✅ FOUNDATION DONE (`api/payments`). Provider adapter is the only remaining work — fill in `gateways.py` for your chosen provider + set its keys. | `api/payments/` |
 | 4 | **Frontend: add `<ProtectedRoute>` + `<AdminRoute>`** — replace 3 per-page patterns; fix `Profile.tsx:200` | M | ✅ DONE (merged to main) | `App.tsx`, `components/ProtectedRoute.tsx` |
 
 ## P0 — Frontend consistency (the "ugly" fix) — ✅ ALL DONE (merged to main)
