@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from api.core.engines.localization import LocalizedSerializerMixin, get_request_language
 from .models import (
     SimulationAIConfig,
     SimulationTemplate,
@@ -30,22 +31,33 @@ class SimulationPhaseSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class SimulationTemplateListSerializer(serializers.ModelSerializer):
-    """Lightweight serializer for list views."""
+class SimulationTemplateListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Lightweight serializer for list views — title/description in request language."""
 
-    domain_name = serializers.CharField(source='domain.name', read_only=True, default=None)
+    localized_fields = ['title', 'description']
+    domain_name = serializers.SerializerMethodField()
     category_name = serializers.CharField(source='category.name', read_only=True, default=None)
     phase_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = SimulationTemplate
         fields = [
-            'id', 'slug', 'title', 'title_ar', 'description',
+            'id', 'slug', 'title', 'description',
             'thumbnail', 'domain_name', 'category_name', 'difficulty',
             'experience_type', 'interface_type', 'estimated_minutes',
             'xp_reward', 'is_featured', 'completion_count', 'average_score',
             'simulation_mode', 'phase_count'
         ]
+
+    def get_domain_name(self, obj):
+        if not obj.domain:
+            return None
+        lang = get_request_language(self.context)
+        if lang == 'ar':
+            name_ar = getattr(obj.domain, 'name_ar', None)
+            if name_ar:
+                return name_ar
+        return obj.domain.name
 
 
 class SimulationTemplateDetailSerializer(serializers.ModelSerializer):
@@ -136,38 +148,40 @@ class LeaderboardEntrySerializer(serializers.Serializer):
 # DOMAIN SPECIALIZATION SERIALIZERS
 # ============================================================================
 
-class DomainSpecializationSerializer(serializers.ModelSerializer):
-    """Serializer for domain specializations."""
-    
+class DomainSpecializationSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for domain specializations — name/description in request language."""
+
+    localized_fields = ['name', 'description']
     domain_name = serializers.CharField(source='domain.name', read_only=True)
     simulation_count = serializers.SerializerMethodField()
-    
+
     class Meta:
         model = DomainSpecialization
         fields = [
-            'id', 'domain', 'domain_name', 'name', 'name_ar', 'slug',
-            'description', 'description_ar', 'icon', 'color_hex',
+            'id', 'domain', 'domain_name', 'name', 'slug',
+            'description', 'icon', 'color_hex',
             'display_order', 'is_active', 'simulation_count', 'created_at'
         ]
         read_only_fields = ['created_at']
-    
+
     def get_simulation_count(self, obj):
         return obj.simulations.filter(is_active=True).count()
 
 
-class DomainSpecializationListSerializer(serializers.ModelSerializer):
-    """Lightweight serializer for specialization lists."""
-    
+class DomainSpecializationListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Lightweight serializer for specialization lists — name in request language."""
+
+    localized_fields = ['name']
     domain_name = serializers.CharField(source='domain.name', read_only=True)
     simulation_count = serializers.SerializerMethodField()
-    
+
     class Meta:
         model = DomainSpecialization
         fields = [
             'id', 'domain', 'domain_name', 'name', 'slug',
             'icon', 'color_hex', 'simulation_count'
         ]
-    
+
     def get_simulation_count(self, obj):
         return obj.simulations.filter(is_active=True).count()
 
@@ -176,23 +190,24 @@ class DomainSpecializationListSerializer(serializers.ModelSerializer):
 # CAREER JOURNEY SERIALIZERS
 # ============================================================================
 
-class CareerJourneyListSerializer(serializers.ModelSerializer):
-    """Lightweight serializer for career journey lists."""
-    
+class CareerJourneyListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Lightweight serializer for career journey lists — title/description in request language."""
+
+    localized_fields = ['title', 'description']
     domain_name = serializers.CharField(source='domain.name', read_only=True)
     specialization_name = serializers.CharField(source='specialization.name', read_only=True, allow_null=True)
     simulation_count = serializers.SerializerMethodField()
-    
+
     class Meta:
         model = CareerJourney
         fields = [
             'id', 'domain', 'domain_name', 'specialization', 'specialization_name',
-            'title', 'title_ar', 'slug', 'description', 'thumbnail',
+            'title', 'slug', 'description', 'thumbnail',
             'journey_type', 'duration_weeks', 'estimated_hours',
             'is_active', 'is_featured', 'simulation_count', 'created_at'
         ]
         read_only_fields = ['created_at']
-    
+
     def get_simulation_count(self, obj):
         return obj.journey_simulations.count()
 

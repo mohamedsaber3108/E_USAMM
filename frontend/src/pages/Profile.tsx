@@ -196,9 +196,10 @@ export default function Profile() {
   if (authLoading) {
     return <LoadingSpinner />;
   }
-  
+
+  // Auth is enforced by <ProtectedRoute> in App.tsx; this is a defensive
+  // fallback that renders nothing rather than navigating during render.
   if (!isAuthenticated) {
-    navigate('/login');
     return null;
   }
   

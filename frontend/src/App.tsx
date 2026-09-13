@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { TourProvider } from "@/contexts/TourContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ProtectedRoute, AdminRoute } from "@/components/ProtectedRoute";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
@@ -139,20 +140,20 @@ function AnimatedRoutes() {
         <Suspense fallback={<LoadingSpinner />}>
           <Routes location={location}>
             <Route path="/" element={<Landing />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/categories" element={<Categories />} />
             <Route path="/courses" element={<CourseCatalog />} />
             <Route path="/courses/:slug" element={<CourseDetail />} />
             <Route path="/player/:slug" element={<CoursePlayer />} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
-            <Route path="/my-learning" element={<MyLearning />} />
+            <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/careers" element={<CareerPaths />} />
             <Route path="/careers/:slug" element={<RoadmapDetail />} />
-            <Route path="/my-path" element={<MyCareerPath />} />
+            <Route path="/my-path" element={<ProtectedRoute><MyCareerPath /></ProtectedRoute>} />
             <Route path="/learning-paths" element={<LearningPaths />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
             <Route path="/challenges" element={<Challenges />} />
@@ -171,25 +172,25 @@ function AnimatedRoutes() {
             <Route path="/simulations/dynamic/:sessionId" element={<DynamicSimulationPlayer />} />
             <Route path="/career-journey/:sequenceId" element={<CareerJourney />} />
             <Route path="/ai-coach" element={<AICoach />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/profile/edit" element={<Profile />} />
-            <Route path="/analytics" element={<LearningAnalytics />} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/profile/edit" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/analytics" element={<ProtectedRoute><LearningAnalytics /></ProtectedRoute>} />
             <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/simulations/generate" element={<AdminSimulationGenerator />} />
-            <Route path="/admin/challenges" element={<AdminChallenges />} />
-            <Route path="/admin/users" element={<AdminUsers />} />
-            <Route path="/admin/knowledge" element={<AdminKnowledge />} />
-            <Route path="/admin/courses" element={<AdminCourses />} />
-            <Route path="/admin/bundles" element={<AdminBundles />} />
-            <Route path="/admin/certificates" element={<AdminCertificates />} />
-            <Route path="/admin/notifications" element={<AdminNotifications />} />
-            <Route path="/admin/learning-paths" element={<AdminLearningPaths />} />
-            <Route path="/admin/roadmaps" element={<AdminRoadmaps />} />
-            <Route path="/admin/content-standards" element={<AdminContentStandards />} />
-            <Route path="/admin/system-health" element={<AdminSystemHealth />} />
-            <Route path="/admin/audit-log" element={<AdminAuditLog />} />
-            <Route path="/admin/leaderboard-analytics" element={<AdminLeaderboardAnalytics />} />
+            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+            <Route path="/admin/simulations/generate" element={<AdminRoute><AdminSimulationGenerator /></AdminRoute>} />
+            <Route path="/admin/challenges" element={<AdminRoute><AdminChallenges /></AdminRoute>} />
+            <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
+            <Route path="/admin/knowledge" element={<AdminRoute><AdminKnowledge /></AdminRoute>} />
+            <Route path="/admin/courses" element={<AdminRoute><AdminCourses /></AdminRoute>} />
+            <Route path="/admin/bundles" element={<AdminRoute><AdminBundles /></AdminRoute>} />
+            <Route path="/admin/certificates" element={<AdminRoute><AdminCertificates /></AdminRoute>} />
+            <Route path="/admin/notifications" element={<AdminRoute><AdminNotifications /></AdminRoute>} />
+            <Route path="/admin/learning-paths" element={<AdminRoute><AdminLearningPaths /></AdminRoute>} />
+            <Route path="/admin/roadmaps" element={<AdminRoute><AdminRoadmaps /></AdminRoute>} />
+            <Route path="/admin/content-standards" element={<AdminRoute><AdminContentStandards /></AdminRoute>} />
+            <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
+            <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />
+            <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/masar" element={<MasarShowcase />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -217,10 +218,8 @@ function AppContent() {
   const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/');
 
 
-  useEffect(() => {
-    document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = i18n.language;
-  }, [i18n.language]);
+  // RTL/LTR direction is handled by i18n/index.ts (applyDirection on languageChanged)
+  // No duplicate useEffect needed here.
 
   // Check if this is first login
   useEffect(() => {
@@ -237,7 +236,7 @@ function AppContent() {
             setIsFirstLogin(false);
           }
         } catch (error) {
-          console.error('Failed to check first login status:', error);
+          // Silently default to false — non-critical, don't expose error details
           setIsFirstLogin(false);
         }
       }

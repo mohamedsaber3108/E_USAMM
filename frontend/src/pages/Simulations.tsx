@@ -8,6 +8,15 @@ import api from '../api/client';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/ui/use-toast';
 import { SkeletonGrid, SimulationCardSkeleton } from '../components/LoadingSkeletons';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface Domain {
   id: number;
@@ -21,6 +30,9 @@ interface Specialization {
   slug: string;
   domain: number;
 }
+
+// Radix Select cannot use empty-string values, so we map "all" -> undefined.
+const ALL = 'all';
 
 const Simulations = () => {
   const navigate = useNavigate();
@@ -67,7 +79,7 @@ const Simulations = () => {
         const data = await simulationService.getTemplates(filter);
         setTemplates(data);
       } catch (error) {
-        console.error('Failed to fetch simulations:', error);
+        // Non-fatal: show empty state below.
       } finally {
         setLoading(false);
       }
@@ -86,7 +98,6 @@ const Simulations = () => {
         });
         navigate(`/simulations/dynamic/${session.id}`);
       } catch (error: any) {
-        console.error('Failed to start dynamic simulation:', error);
         const status = error?.response?.status;
         if (status === 401 || status === 403) {
           toast({ title: t('simulations.loginRequired', 'Please log in to start a simulation.'), variant: 'destructive' });
@@ -101,14 +112,19 @@ const Simulations = () => {
     }
   };
 
-  const difficultyColors: Record<string, string> = {
-    beginner: 'bg-green-500/20 text-green-400 border-green-500/30',
-    intermediate: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-    advanced: 'bg-red-500/20 text-red-400 border-red-500/30',
+  // Difficulty badge styles, aligned with the platform design tokens.
+  const difficultyBadgeClass: Record<string, string> = {
+    beginner: 'badge-beginner',
+    intermediate: 'badge-intermediate',
+    advanced: 'badge-advanced',
+  };
+
+  const setFilterValue = (key: keyof typeof filter, value: string) => {
+    setFilter({ ...filter, [key]: value === ALL ? undefined : value });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900" data-tour="simulations">
+    <div className="min-h-screen bg-background" data-tour="simulations">
       <div className="container mx-auto px-4 py-12">
         {/* Header */}
         <motion.div
@@ -116,15 +132,15 @@ const Simulations = () => {
           animate={{ opacity: 1, y: 0 }}
           className="simulations-intro text-center mb-12"
         >
-          <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="heading-xl text-foreground mb-4">
             {t('sim.title')}
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-4">
+          <p className="body-lg text-muted-foreground max-w-3xl mx-auto mb-4">
             {t('sim.subtitle')}
           </p>
           <Link
             to="/simulations/history"
-            className="inline-flex items-center gap-2 text-sm text-blue-500 hover:text-blue-400 transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors focus-ring rounded"
           >
             <History className="w-4 h-4" />
             {t('sim.viewHistory', 'View My History')}
@@ -132,77 +148,68 @@ const Simulations = () => {
         </motion.div>
 
         {/* Filters */}
-        <div className="flex gap-4 mb-8 flex-wrap justify-center">
-          <select
-            value={filter.domain || ''}
-            onChange={(e) =>
-              setFilter({ ...filter, domain: e.target.value || undefined })
-            }
-            className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
-          >
-            <option value="">{t('sim.filter.domains')}</option>
-            {domains.map((d) => (
-              <option key={d.slug} value={d.slug}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex gap-3 mb-8 flex-wrap justify-center">
+          <Select value={filter.domain || ALL} onValueChange={(v) => setFilterValue('domain', v)}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder={t('sim.filter.domains')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('sim.filter.domains')}</SelectItem>
+              {domains.map((d) => (
+                <SelectItem key={d.slug} value={d.slug}>{d.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {specializations.length > 0 && (
-            <select
-              value={filter.specialization || ''}
-              onChange={(e) =>
-                setFilter({ ...filter, specialization: e.target.value || undefined })
-              }
-              className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
-            >
-              <option value="">{t('sim.filter.specializations')}</option>
-              {specializations.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+            <Select value={filter.specialization || ALL} onValueChange={(v) => setFilterValue('specialization', v)}>
+              <SelectTrigger className="w-[200px]">
+                <SelectValue placeholder={t('sim.filter.specializations')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{t('sim.filter.specializations')}</SelectItem>
+                {specializations.map((s) => (
+                  <SelectItem key={s.slug} value={s.slug}>{s.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
 
-          <select
-            value={filter.difficulty || ''}
-            onChange={(e) =>
-              setFilter({ ...filter, difficulty: e.target.value || undefined })
-            }
-            className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
-          >
-            <option value="">{t('sim.filter.difficulties')}</option>
-            <option value="beginner">{t('sim.filter.beginner')}</option>
-            <option value="intermediate">{t('sim.filter.intermediate')}</option>
-            <option value="advanced">{t('sim.filter.advanced')}</option>
-          </select>
+          <Select value={filter.difficulty || ALL} onValueChange={(v) => setFilterValue('difficulty', v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder={t('sim.filter.difficulties')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('sim.filter.difficulties')}</SelectItem>
+              <SelectItem value="beginner">{t('sim.filter.beginner')}</SelectItem>
+              <SelectItem value="intermediate">{t('sim.filter.intermediate')}</SelectItem>
+              <SelectItem value="advanced">{t('sim.filter.advanced')}</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <select
-            value={filter.type || ''}
-            onChange={(e) =>
-              setFilter({ ...filter, type: e.target.value || undefined })
-            }
-            className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
-          >
-            <option value="">{t('sim.filter.types')}</option>
-            <option value="scenario">{t('sim.filter.scenario')}</option>
-            <option value="debug">{t('sim.filter.debug')}</option>
-            <option value="incident">{t('sim.filter.incident')}</option>
-            <option value="conversation">{t('sim.filter.negotiation')}</option>
-          </select>
+          <Select value={filter.type || ALL} onValueChange={(v) => setFilterValue('type', v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder={t('sim.filter.types')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('sim.filter.types')}</SelectItem>
+              <SelectItem value="scenario">{t('sim.filter.scenario')}</SelectItem>
+              <SelectItem value="debug">{t('sim.filter.debug')}</SelectItem>
+              <SelectItem value="incident">{t('sim.filter.incident')}</SelectItem>
+              <SelectItem value="conversation">{t('sim.filter.negotiation')}</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <select
-            value={filter.mode || ''}
-            onChange={(e) =>
-              setFilter({ ...filter, mode: e.target.value as 'guided' | 'dynamic' | undefined })
-            }
-            className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white"
-          >
-            <option value="">{t('sim.filter.modes')}</option>
-            <option value="guided">{t('sim.filter.guided')}</option>
-            <option value="dynamic">{t('sim.filter.dynamic')}</option>
-          </select>
+          <Select value={filter.mode || ALL} onValueChange={(v) => setFilterValue('mode', v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder={t('sim.filter.modes')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('sim.filter.modes')}</SelectItem>
+              <SelectItem value="guided">{t('sim.filter.guided')}</SelectItem>
+              <SelectItem value="dynamic">{t('sim.filter.dynamic')}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Loading State */}
@@ -232,13 +239,13 @@ const Simulations = () => {
                   show: { opacity: 1, y: 0 }
                 }}
                 whileHover={{ y: -8, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
-                className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-md hover:shadow-2xl transition-shadow duration-300 group"
+                className="bg-card rounded-2xl overflow-hidden border border-border/60 shadow-md hover:shadow-xl hover:shadow-primary/5 transition-shadow duration-300 group"
               >
                 {/* Thumbnail */}
                 <div className={`relative h-48 flex items-center justify-center ${
                   template.simulation_mode === 'dynamic'
-                    ? 'bg-gradient-to-br from-purple-600 to-pink-600'
-                    : 'bg-gradient-to-br from-blue-600 to-purple-600'
+                    ? 'bg-gradient-to-br from-accent-purple to-primary'
+                    : 'bg-gradient-to-br from-primary to-teal-700'
                 }`}>
                   {template.thumbnail ? (
                     <img
@@ -258,44 +265,45 @@ const Simulations = () => {
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: idx * 0.1 + 0.2 }}
-                      className="absolute top-3 left-3 px-3 py-1 rounded-full bg-purple-500/90 text-white border border-purple-300/50 text-xs font-semibold uppercase flex items-center gap-1 group-hover:scale-110 transition-transform"
+                      className="absolute top-3 start-3"
                     >
-                      <Zap className="w-3 h-3 group-hover:animate-pulse" />
-                      AI-Powered
+                      <Badge className="bg-accent-purple/90 text-white border-transparent uppercase flex items-center gap-1">
+                        <Zap className="w-3 h-3 group-hover:animate-pulse" />
+                        AI-Powered
+                      </Badge>
                     </motion.div>
                   )}
 
                   {/* Difficulty Badge */}
-                  <div
-                    className={`absolute top-3 right-3 px-3 py-1 rounded-full border text-xs font-semibold uppercase ${
-                      difficultyColors[template.difficulty] ||
-                      difficultyColors.intermediate
-                    }`}
-                  >
-                    {template.difficulty}
+                  <div className="absolute top-3 end-3">
+                    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase ${
+                      difficultyBadgeClass[template.difficulty] || difficultyBadgeClass.intermediate
+                    }`}>
+                      {template.difficulty}
+                    </span>
                   </div>
                 </div>
 
                 {/* Content */}
                 <div className="p-6">
                   {template.domain_name && (
-                    <span className="inline-block px-2 py-0.5 mb-2 text-xs font-medium rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                    <Badge variant="secondary" className="mb-2">
                       {template.domain_name}
-                    </span>
+                    </Badge>
                   )}
                   <Link
                     to={`/simulations/${template.slug}`}
-                    className="text-xl font-bold text-gray-900 dark:text-white mb-2 block hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
+                    className="text-xl font-bold text-foreground mb-2 block hover:text-primary transition-colors focus-ring rounded"
                   >
                     {template.title}
                   </Link>
 
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                  <p className="text-muted-foreground text-sm mb-4 text-truncate-2">
                     {template.description}
                   </p>
 
                   {/* Meta Info */}
-                  <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       <span>{template.estimated_minutes}min</span>
@@ -316,7 +324,7 @@ const Simulations = () => {
 
                   {/* Resume or Start Button */}
                   {inProgressSessions.find((s) => s.template === template.id) ? (
-                    <motion.button
+                    <Button
                       onClick={() => {
                         const session = inProgressSessions.find((s) => s.template === template.id)!;
                         navigate(template.simulation_mode === 'dynamic'
@@ -324,32 +332,28 @@ const Simulations = () => {
                           : `/simulations/play/${template.slug}`
                         );
                       }}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold bg-green-600 hover:bg-green-700 hover:shadow-lg hover:shadow-green-500/50 transition-all duration-200"
+                      className="w-full gap-2 bg-success text-success-foreground hover:bg-success/90"
                     >
                       <RotateCcw className="w-5 h-5" />
                       {t('sim.continue', 'Continue')}
-                    </motion.button>
+                    </Button>
                   ) : template.simulation_mode !== 'dynamic' && template.phase_count === 0 ? (
-                    <div className="w-full flex items-center justify-center gap-2 px-6 py-3 text-gray-400 rounded-lg font-semibold bg-gray-700/50 cursor-not-allowed">
+                    <Button disabled variant="secondary" className="w-full gap-2 cursor-not-allowed">
                       <Clock className="w-5 h-5" />
                       {t('sim.comingSoon', 'Coming Soon')}
-                    </div>
+                    </Button>
                   ) : (
-                    <motion.button
+                    <Button
                       onClick={() => handleStartSimulation(template)}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className={`w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all duration-200 group/btn ${
+                      className={`w-full gap-2 group/btn ${
                         template.simulation_mode === 'dynamic'
-                          ? 'bg-purple-600 hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-500/50'
-                          : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/50'
+                          ? 'bg-accent-purple text-white hover:bg-accent-purple/90'
+                          : ''
                       }`}
                     >
                       <Play className="w-5 h-5 group-hover/btn:translate-x-0.5 transition-transform" />
                       {template.simulation_mode === 'dynamic' ? t('sim.start') : t('sim.startSim')}
-                    </motion.button>
+                    </Button>
                   )}
                 </div>
               </motion.div>
@@ -361,10 +365,10 @@ const Simulations = () => {
         {!loading && templates.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🎮</div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h3 className="heading-sm text-foreground mb-2">
               {t('sim.empty')}
             </h3>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-muted-foreground">
               {t('sim.emptyHint')}
             </p>
           </div>

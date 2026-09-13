@@ -97,8 +97,8 @@ def update_user_learning_stats(user_id: int):
             stats.longest_streak = profile.longest_streak
             stats.total_xp = profile.total_xp
             stats.current_level = profile.current_level
-        except:
-            pass
+        except Exception:
+            logger.debug("No profile found for user %s, skipping streak/XP stats", user_id)
 
         stats.save()
 

@@ -8,6 +8,7 @@ import client from '@/api/client';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -160,17 +161,17 @@ function LoadingSkeleton() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-2" />
-        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-64 mb-8" />
+        <div className="h-8 bg-muted rounded w-48 mb-2" />
+        <div className="h-4 bg-muted rounded w-64 mb-8" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="h-24 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+            <div key={i} className="h-24 bg-muted rounded-lg" />
           ))}
         </div>
-        <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded-lg mb-4" />
+        <div className="h-12 bg-muted rounded-lg mb-4" />
         <div className="space-y-3">
           {[1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="h-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+            <div key={i} className="h-16 bg-muted rounded-lg" />
           ))}
         </div>
       </div>
@@ -489,13 +490,13 @@ export default function AdminUsers() {
         className="mb-6"
       >
         <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+          <Input
             type="text"
             placeholder={t('admin.users.searchPlaceholder', 'Search by email or name...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full ps-10 pe-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors"
+            className="ps-10 pe-4 py-3 h-auto"
           />
         </div>
       </motion.div>

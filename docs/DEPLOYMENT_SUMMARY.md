@@ -158,8 +158,8 @@ POSTGRES_USER=eusam_user
 POSTGRES_PASSWORD=E-USAM_Prod_2024_Str0ng!Pass#DB
 
 # AWS Bedrock (DeepSeek v3)
-AWS_ACCESS_KEY_ID=AKIAYKFQRAGEN2ZKTGPY
-AWS_SECRET_ACCESS_KEY=[REDACTED]
+AWS_ACCESS_KEY_ID=your-aws-access-key-id
+AWS_SECRET_ACCESS_KEY=your-aws-secret-access-key
 AWS_REGION=us-east-2
 AI_PROVIDER=bedrock
 AI_MODEL=us.deepseek.v3-2

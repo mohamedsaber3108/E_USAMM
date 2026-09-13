@@ -37,14 +37,14 @@ class ContentPipeline:
         return data
 
     def validate(self, content) -> tuple[bool, list[str]]:
-        """Stage 2: Validate content against quality standards."""
+        """Stage 2: Validate content against quality standards (English + Arabic)."""
         errors = []
         if hasattr(content, 'title') and not content.title:
             errors.append('Title is required')
         if hasattr(content, 'description') and not content.description:
             errors.append('Description is required')
 
-        # Run full QA + evidence scoring for courses
+        # English QA + evidence scoring for courses
         if self.content_type == 'course' and hasattr(content, 'cards'):
             try:
                 from services.quality_assurance_service import QualityAssuranceService
@@ -55,16 +55,32 @@ class ContentPipeline:
             except Exception:
                 pass
 
+            # Arabic quality gate — only runs if Arabic content is present
+            try:
+                ar_title = getattr(content, 'title_ar', None)
+                ar_desc = getattr(content, 'description_ar', None)
+                if ar_title or ar_desc:
+                    from services.arabic_quality_gate import validate_arabic_quality
+                    ar_result = validate_arabic_quality(content)
+                    if not ar_result.passed:
+                        blocking = [i.detail for i in ar_result.issues if i.severity == 'block']
+                        errors.extend([f"[Arabic] {b}" for b in blocking])
+                        logger.warning(
+                            f"Arabic quality gate blocked {content}: {ar_result.summary}"
+                        )
+            except Exception as e:
+                logger.debug(f"Arabic quality gate skipped during validation: {e}")
+
         return len(errors) == 0, errors
 
     def translate(self, content, target_lang='ar'):
-        """Stage 3: Auto-translate to target language."""
+        """Stage 3: Auto-translate to target language via the unified ArabicEngine."""
         try:
-            from api.translation.engine import translate_content
-            translate_content(content, target_lang)
+            from api.core.engines.arabic_engine import arabic_engine
+            arabic_engine.translate_async(content, triggered_by='content_pipeline')
             EventBus.emit('content.translated', content=content, lang=target_lang)
-        except ImportError:
-            logger.info("Translation engine not available, skipping")
+        except Exception as e:
+            logger.warning(f"Translation dispatch failed for {content.__class__.__name__}: {e}")
 
     def publish(self, content):
         """Stage 5: Publish content."""

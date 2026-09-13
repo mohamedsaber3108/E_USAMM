@@ -12,19 +12,67 @@ User = get_user_model()
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
-    """Serializer for UserProfile nested in UserSerializer"""
+    """Serializer for UserProfile — full field set with proper read_only_fields."""
+
+    level_name = serializers.ReadOnlyField()
 
     class Meta:
         model = UserProfile
         fields = (
+            # Onboarding / state
             "is_first_login",
             "onboarding_completed",
             "onboarding_path_choice",
+            # Gamification (read-only — awarded by the engine)
             "total_xp",
             "current_level",
+            "level_name",
             "current_streak",
+            "longest_streak",
+            "last_activity_date",
+            # Preferences (writable)
             "language",
             "learning_pace",
+            "timezone",
+            "learning_style",
+            "motivation_type",
+            "preferred_difficulty",
+            # Notifications (writable)
+            "email_notifications",
+            "push_notifications",
+            "weekly_digest",
+            # Bio / social (writable)
+            "bio",
+            "bio_ar",
+            "avatar_url",
+            "linkedin_url",
+            "github_url",
+            "portfolio_url",
+            # Assessment (read-only — set by onboarding engine)
+            "assessment_completed",
+            "assessment_date",
+            "skill_level",
+            # Masar AI state (read-only)
+            "current_emotion",
+            "struggle_topics",
+            # Timestamps
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = (
+            "total_xp",
+            "current_level",
+            "level_name",
+            "current_streak",
+            "longest_streak",
+            "last_activity_date",
+            "assessment_completed",
+            "assessment_date",
+            "skill_level",
+            "current_emotion",
+            "struggle_topics",
+            "created_at",
+            "updated_at",
         )
 
 

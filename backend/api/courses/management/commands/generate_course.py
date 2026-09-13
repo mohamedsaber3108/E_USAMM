@@ -5,7 +5,7 @@ Usage: python manage.py generate_course "Cybersecurity Fundamentals"
        python manage.py generate_course "Digital Marketing" --category digital-marketing
 """
 from django.core.management.base import BaseCommand
-from api.ai.course_generator import create_course_from_topic
+from services.course_generator import create_course_from_topic
 
 
 class Command(BaseCommand):

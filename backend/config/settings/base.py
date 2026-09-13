@@ -86,6 +86,7 @@ INSTALLED_APPS = [
      "api.simulations",
      "api.bundles",
      "api.knowledge",
+     "api.sandbox",
  ]
 
 # Auth
@@ -152,6 +153,15 @@ ACCOUNT_SIGNUP_FIELDS = [
 
 SILENCED_SYSTEM_CHECKS = [
     "account.W001",
+]
+
+# allauth authentication backend config.
+# NOTE: the email-login / email-required / no-username behaviour is expressed
+# via the modern ACCOUNT_LOGIN_METHODS + ACCOUNT_SIGNUP_FIELDS settings above.
+# The deprecated ACCOUNT_AUTHENTICATION_METHOD / ACCOUNT_EMAIL_REQUIRED /
+# ACCOUNT_USERNAME_REQUIRED were removed to silence allauth deprecation warnings.
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 

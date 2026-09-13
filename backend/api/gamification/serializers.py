@@ -3,20 +3,21 @@ Gamification Serializers - XP, Badges, Levels, Streaks, Challenges
 """
 
 from rest_framework import serializers
+from api.core.engines.localization import LocalizedSerializerMixin, get_request_language
 from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, WeeklyGoal, GlobalChallenge, ChallengeParticipant
 
 
-class BadgeSerializer(serializers.ModelSerializer):
-    """Serializer for Badge model"""
+class BadgeSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for Badge model — returns title/description in request language."""
+
+    localized_fields = ['title', 'description']
 
     class Meta:
         model = Badge
         fields = [
             "id",
             "title",
-            "title_ar",
             "description",
-            "description_ar",
             "icon",
             "color_hex",
             "rarity",
@@ -29,17 +30,17 @@ class BadgeSerializer(serializers.ModelSerializer):
         ]
 
 
-class BadgeListSerializer(serializers.ModelSerializer):
-    """Serializer for badge listing (now includes description and rarity for UI)"""
+class BadgeListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for badge listing — returns title/description in request language."""
+
+    localized_fields = ['title', 'description']
 
     class Meta:
         model = Badge
         fields = [
             "id",
             "title",
-            "title_ar",
             "description",
-            "description_ar",
             "icon",
             "color_hex",
             "rarity",
@@ -75,17 +76,17 @@ class XPTransactionSerializer(serializers.ModelSerializer):
         read_only_fields = ["user"]
 
 
-class ChallengeSerializer(serializers.ModelSerializer):
-    """Serializer for Challenge model"""
+class ChallengeSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for Challenge model — title/description in request language."""
+
+    localized_fields = ['title', 'description']
 
     class Meta:
         model = Challenge
         fields = [
             "id",
             "title",
-            "title_ar",
             "description",
-            "description_ar",
             "challenge_type",
             "target_count",
             "action_type",
@@ -97,15 +98,16 @@ class ChallengeSerializer(serializers.ModelSerializer):
         ]
 
 
-class ChallengeListSerializer(serializers.ModelSerializer):
-    """Serializer for challenge listing"""
+class ChallengeListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for challenge listing — title in request language."""
+
+    localized_fields = ['title']
 
     class Meta:
         model = Challenge
         fields = [
             "id",
             "title",
-            "title_ar",
             "challenge_type",
             "xp_reward",
             "starts_at",
@@ -199,7 +201,8 @@ class WeeklyGoalSetSerializer(serializers.Serializer):
 
 # ─── Global Challenges ───────────────────────────────────────────────────────
 
-class GlobalChallengeListSerializer(serializers.ModelSerializer):
+class GlobalChallengeListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    localized_fields = ['title', 'description']
     participants_count = serializers.ReadOnlyField()
     time_remaining = serializers.ReadOnlyField()
     is_active = serializers.ReadOnlyField()
@@ -209,7 +212,7 @@ class GlobalChallengeListSerializer(serializers.ModelSerializer):
     class Meta:
         model = GlobalChallenge
         fields = [
-            "id", "title", "title_ar", "description", "description_ar",
+            "id", "title", "description",
             "icon", "cover_color", "action_type", "target_count",
             "starts_at", "ends_at", "status", "visibility",
             "xp_reward", "reward_title", "featured",

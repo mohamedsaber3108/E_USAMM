@@ -36,11 +36,11 @@ function getMilestoneStatus(
 function StatusIcon({ status }: { status: MilestoneStatus }) {
   switch (status) {
     case 'completed':
-      return <span className="text-green-500 text-lg">✅</span>;
+      return <span className="text-success text-lg">✅</span>;
     case 'current':
-      return <span className="text-blue-500 text-lg">🔄</span>;
+      return <span className="text-info text-lg">🔄</span>;
     case 'locked':
-      return <span className="text-gray-400 text-lg">⚪</span>;
+      return <span className="text-muted-foreground text-lg">⚪</span>;
   }
 }
 
@@ -57,9 +57,9 @@ function MilestoneCard({
   completedAt?: string;
 }) {
   const statusStyles = {
-    completed: 'bg-green-50 border-green-200',
-    current: 'bg-blue-50 border-blue-200 ring-2 ring-blue-300',
-    locked: 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 opacity-60',
+    completed: 'bg-success/10 border-success/30',
+    current: 'bg-info/10 border-info/30 ring-2 ring-info/40',
+    locked: 'bg-muted/50 border-border opacity-60',
   };
 
   return (
@@ -68,28 +68,28 @@ function MilestoneCard({
         <StatusIcon status={status} />
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className={`font-medium text-sm ${status === 'locked' ? 'text-gray-500' : 'text-gray-900'}`}>
+        <h4 className={`font-medium text-sm ${status === 'locked' ? 'text-muted-foreground' : 'text-foreground'}`}>
           {milestone.title}
         </h4>
         {milestone.course && status !== 'locked' && (
           <Link 
             to={`/courses/${milestone.course.slug}`}
-            className="text-xs text-teal-600 hover:underline mt-1 block"
+            className="text-xs text-primary hover:underline mt-1 block focus-ring rounded"
           >
             📚 {milestone.course.title}
           </Link>
         )}
         {milestone.description && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{milestone.description}</p>
+          <p className="text-xs text-muted-foreground mt-1">{milestone.description}</p>
         )}
         {completedAt && (
-          <p className="text-xs text-green-600 mt-1">
+          <p className="text-xs text-success mt-1">
             Completed: {new Date(completedAt).toLocaleDateString()}
           </p>
         )}
       </div>
       <div className="text-end shrink-0">
-        <span className={`text-xs font-medium ${status === 'locked' ? 'text-gray-400' : 'text-amber-600'}`}>
+        <span className={`text-xs font-medium ${status === 'locked' ? 'text-muted-foreground' : 'text-warning'}`}>
           +{milestone.xp_reward} XP
         </span>
       </div>
@@ -121,57 +121,51 @@ function StageCard({
     <div className="relative">
       {/* Connecting line */}
       {!isLast && (
-        <div 
-          className="absolute start-6 top-16 bottom-0 w-0.5"
-          style={{ 
-            height: 'calc(100% - 2rem)',
-            backgroundColor: isStageComplete ? '#22c55e' : '#e5e7eb'
-          }}
+        <div
+          className={`absolute start-6 top-16 bottom-0 w-0.5 ${isStageComplete ? 'bg-success' : 'bg-border'}`}
+          style={{ height: 'calc(100% - 2rem)' }}
         />
       )}
       
       <div className="flex items-start gap-4">
-        {/* Stage number circle */}
+        {/* Stage number circle (uses the career's brand color for the in-progress state) */}
         <div 
-          className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0 relative z-10 ${isStageComplete ? 'ring-4 ring-green-200' : ''}`}
-          style={{ 
-            backgroundColor: isStageComplete ? '#22c55e' : colorHex 
-          }}
+          className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0 relative z-10 ${isStageComplete ? 'bg-success ring-4 ring-success/20' : ''}`}
+          style={isStageComplete ? undefined : { backgroundColor: colorHex }}
         >
           {isStageComplete ? '✓' : stage.position}
         </div>
         
         {/* Stage content */}
-        <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div className="flex-1 bg-card rounded-xl border border-border shadow-sm overflow-hidden">
           {/* Stage header */}
-          <div 
-            className="px-4 py-3 border-b"
-            style={{ backgroundColor: isStageComplete ? '#f0fdf4' : `${colorHex}10` }}
+          <div
+            className={`px-4 py-3 border-b border-border ${isStageComplete ? 'bg-success/10' : 'bg-muted/40'}`}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 dark:text-white dark:text-white">{stage.title}</h3>
+              <h3 className="font-semibold text-foreground">{stage.title}</h3>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 px-2 py-1 rounded">
+                <span className="text-xs text-muted-foreground bg-card px-2 py-1 rounded border border-border">
                   {stage.estimated_weeks} weeks
                 </span>
                 {isStageComplete && (
-                  <Badge className="bg-green-100 text-green-800 border-green-200">
+                  <Badge className="bg-success/15 text-success border-success/30">
                     Complete
                   </Badge>
                 )}
               </div>
             </div>
-            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{stage.description}</p>
+            <p className="text-sm text-muted-foreground mt-1">{stage.description}</p>
             
             {/* Stage progress bar */}
             <div className="mt-2">
-              <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+              <div className="flex justify-between text-xs text-muted-foreground mb-1">
                 <span>{completedInStage}/{totalInStage} milestones</span>
                 <span>{Math.round(stageProgress)}%</span>
               </div>
-              <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-green-500 rounded-full transition-all duration-300"
+                  className="h-full bg-success rounded-full transition-all duration-300"
                   style={{ width: `${stageProgress}%` }}
                 />
               </div>
@@ -203,11 +197,11 @@ function EmptyState() {
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-md mx-auto text-center">
-        <div className="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
+        <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center mx-auto mb-6">
           <span className="text-4xl">🗺️</span>
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">No Career Path Selected</h2>
-        <p className="text-gray-600 dark:text-gray-300 mb-6">
+        <h2 className="heading-sm text-foreground mb-2">No Career Path Selected</h2>
+        <p className="text-muted-foreground mb-6">
           You haven't selected a career path yet. Explore our career paths to find the perfect learning journey for you.
         </p>
         <Link to="/careers">
@@ -225,16 +219,16 @@ function LoadingSkeleton() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-1/3 mb-4" />
-        <div className="h-4 bg-gray-200 rounded w-1/2 mb-8" />
+        <div className="h-8 bg-muted rounded w-1/3 mb-4" />
+        <div className="h-4 bg-muted rounded w-1/2 mb-8" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="h-24 bg-gray-200 rounded-xl" />
+            <div key={i} className="h-24 bg-muted rounded-xl" />
           ))}
         </div>
         <div className="space-y-6">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-48 bg-gray-200 rounded-xl" />
+            <div key={i} className="h-48 bg-muted rounded-xl" />
           ))}
         </div>
       </div>
@@ -274,11 +268,11 @@ export default function MyCareerPath() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white">My Career Path</h1>
+        <h1 className="heading-md text-foreground">My Career Path</h1>
         
-        {/* Career Goal Header Card */}
+        {/* Career Goal Header Card — brand-colored tint from the career's own color */}
         <div 
-          className="mt-4 rounded-xl p-6 border"
+          className="mt-4 rounded-xl p-6 border border-border bg-card"
           style={{ backgroundColor: `${career_goal.color_hex}10`, borderColor: `${career_goal.color_hex}30` }}
         >
           <div className="flex flex-col md:flex-row md:items-center gap-4">
@@ -294,7 +288,7 @@ export default function MyCareerPath() {
                 <h2 className="text-2xl font-bold" style={{ color: career_goal.color_hex }}>
                   {career_goal.title}
                 </h2>
-                <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
+                <p className="text-muted-foreground text-sm mt-1">
                   Started {daysSinceStart} day{daysSinceStart !== 1 ? 's' : ''} ago
                 </p>
               </div>
@@ -303,12 +297,12 @@ export default function MyCareerPath() {
             {/* Progress Bar */}
             <div className="flex-1 md:ms-8">
               <div className="flex justify-between text-sm mb-2">
-                <span className="font-medium text-gray-700 dark:text-gray-200 dark:text-gray-200">Overall Progress</span>
+                <span className="font-medium text-foreground">Overall Progress</span>
                 <span className="font-bold" style={{ color: career_goal.color_hex }}>
                   {progress_percentage.toFixed(1)}%
                 </span>
               </div>
-              <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-3 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full rounded-full transition-all duration-500"
                   style={{ 
@@ -326,13 +320,13 @@ export default function MyCareerPath() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="text-3xl font-bold text-green-600">
+            <div className="text-3xl font-bold text-success">
               {completed_milestones.length}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               of {totalMilestones} Milestones
             </div>
-            <div className="text-xs text-gray-400 mt-1">Completed</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">Completed</div>
           </CardContent>
         </Card>
         
@@ -341,39 +335,39 @@ export default function MyCareerPath() {
             <div className="text-3xl font-bold" style={{ color: career_goal.color_hex }}>
               {current_stage ? `Stage ${current_stage.position}` : '—'}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               {current_stage?.title || 'Not Started'}
             </div>
-            <div className="text-xs text-gray-400 mt-1">Current Stage</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">Current Stage</div>
           </CardContent>
         </Card>
         
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="text-3xl font-bold text-amber-600">
+            <div className="text-3xl font-bold text-warning">
               {xp_earned.toLocaleString()}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">XP Earned</div>
-            <div className="text-xs text-gray-400 mt-1">From This Path</div>
+            <div className="text-sm text-muted-foreground mt-1">XP Earned</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">From This Path</div>
           </CardContent>
         </Card>
         
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="text-3xl font-bold text-blue-600">
+            <div className="text-3xl font-bold text-info">
               {estimated_days_remaining > 0 ? estimated_days_remaining : '—'}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               {estimated_days_remaining > 0 ? 'Days Remaining' : 'Complete!'}
             </div>
-            <div className="text-xs text-gray-400 mt-1">Estimated</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">Estimated</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Next Steps Section */}
       {next_milestone && (
-        <Card className="mb-8 border-blue-200 bg-blue-50">
+        <Card className="mb-8 border-info/30 bg-info/10">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <span>🎯</span> Next Step
@@ -382,9 +376,9 @@ export default function MyCareerPath() {
           <CardContent>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white dark:text-white">{next_milestone.title}</h3>
+                <h3 className="font-semibold text-foreground">{next_milestone.title}</h3>
                 {next_milestone.course && (
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     Course: {next_milestone.course.title}
                   </p>
                 )}
@@ -410,7 +404,7 @@ export default function MyCareerPath() {
 
       {/* Roadmap Progress Timeline */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Learning Roadmap</h2>
+        <h2 className="text-xl font-semibold text-foreground mb-6">Learning Roadmap</h2>
         <div className="space-y-6">
           {roadmap.stages.map((stage, index) => (
             <StageCard 
@@ -427,13 +421,13 @@ export default function MyCareerPath() {
 
       {/* Completion Message */}
       {progress_percentage >= 100 && (
-        <Card className="border-green-200 bg-green-50">
+        <Card className="border-success/30 bg-success/10">
           <CardContent className="pt-6 text-center">
             <div className="text-5xl mb-4">🎉</div>
-            <h3 className="text-xl font-bold text-green-800 mb-2">
+            <h3 className="text-xl font-bold text-success mb-2">
               Congratulations! Career Path Complete!
             </h3>
-            <p className="text-green-700 mb-4">
+            <p className="text-success/90 mb-4">
               You've successfully completed all milestones in your {career_goal.title} career path!
             </p>
             <Link to="/careers">

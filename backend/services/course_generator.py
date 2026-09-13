@@ -1,6 +1,8 @@
 """
 AI-Powered Course & Bundle Generator
-Integrates with Masar AI to automatically create comprehensive courses and bundles
+Integrates with Masar AI to automatically create comprehensive courses and bundles.
+
+Moved from api/ai/course_generator.py — this is a service, not a Django app.
 """
 import anthropic
 from django.conf import settings
@@ -70,8 +72,8 @@ TOPIC PROGRESSION:
 - End with integration/capstone concepts
 
 Return ONLY valid JSON (no markdown, no explanation) in this exact structure:
-{
-  "course": {
+{{
+  "course": {{
     "title": "...",
     "slug": "...",
     "subtitle": "...",
@@ -80,31 +82,30 @@ Return ONLY valid JSON (no markdown, no explanation) in this exact structure:
     "difficulty": "beginner | intermediate | advanced",
     "pricing_type": "one_time",
     "price": "49.00-99.00 based on complexity",
-    "duration_hours": 8-20,
+    "duration_hours": "8-20",
     "age_group": "18+",
     "language": "en",
     "learning_outcomes": ["outcome 1", "outcome 2", "outcome 3", "outcome 4", "outcome 5", "outcome 6"],
     "status": "published",
-    "is_featured": true | false
-  },
+    "is_featured": true
+  }},
   "cards": [
-    {
+    {{
       "card_id": "k1",
       "card_type": "knowledge",
       "title": "...",
       "content": "...",
-      "details": {
+      "details": {{
         "explanation": "...",
         "example": "...",
         "whyItMatters": "..."
-      },
+      }},
       "points": 10,
       "order": 1,
       "is_preview": true
-    },
-    // ... minimum 30 cards
+    }}
   ]
-}
+}}
 
 TOPIC TO GENERATE: {topic}
 
@@ -114,8 +115,8 @@ ADDITIONAL REQUIREMENTS: {requirements}"""
 BUNDLE_GENERATION_PROMPT = """You are an expert curriculum designer. Generate a comprehensive learning bundle.
 
 Create a JSON response with this structure:
-{
-  "bundle": {
+{{
+  "bundle": {{
     "title": "Bundle title",
     "title_ar": "Arabic translation",
     "description": "2-3 sentences about what this bundle achieves",
@@ -127,8 +128,8 @@ Create a JSON response with this structure:
     "estimated_hours": "total hours for all courses",
     "is_official": true,
     "course_titles": ["Exact title of course 1", "Exact title of course 2", "Exact title of course 3"]
-  }
-}
+  }}
+}}
 
 REQUIREMENTS:
 - Include 3-6 courses that form a coherent learning path
@@ -149,7 +150,7 @@ class CourseGenerator:
 
     def generate_course(self, topic: str, requirements: str = "", category_slug: str = None):
         """
-        Generate a complete course with 30+ cards using Claude AI
+        Generate a complete course with 30+ cards using Claude AI.
 
         Args:
             topic: Course topic (e.g., "Cybersecurity Fundamentals")
@@ -232,7 +233,7 @@ class CourseGenerator:
 
     def generate_bundle(self, topic: str, course_titles: list = None):
         """
-        Generate a course bundle with 3-6 courses
+        Generate a course bundle with 3-6 courses.
 
         Args:
             topic: Bundle topic (e.g., "Full Stack Web Development")
@@ -292,7 +293,7 @@ class CourseGenerator:
 # Convenience functions for views/management commands
 def create_course_from_topic(topic: str, requirements: str = "", category_slug: str = None):
     """
-    Create a complete course from a topic description
+    Create a complete course from a topic description.
     Usage: create_course_from_topic("Advanced React Patterns", "Focus on hooks and performance")
     """
     generator = CourseGenerator()
@@ -301,7 +302,7 @@ def create_course_from_topic(topic: str, requirements: str = "", category_slug: 
 
 def create_bundle_from_topic(topic: str, course_titles: list = None):
     """
-    Create a bundle from a topic description
+    Create a bundle from a topic description.
     Usage: create_bundle_from_topic("Data Science Career Path")
     """
     generator = CourseGenerator()

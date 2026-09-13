@@ -10,6 +10,7 @@ import SimulationHUD from '../components/simulation/SimulationHUD';
 import ConsequenceReveal from '../components/simulation/ConsequenceReveal';
 import ResultScreen from '../components/simulation/ResultScreen';
 import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const SimulationPlayer = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -127,11 +128,11 @@ const SimulationPlayer = () => {
   // Loading state
   if (state.matches('loading')) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-gray-300 text-lg">{t('simulation.loading', 'Initializing simulation...')}</p>
-          <p className="text-gray-500 text-sm mt-2">
+          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-foreground text-lg">{t('simulation.loading', 'Initializing simulation...')}</p>
+          <p className="text-muted-foreground text-sm mt-2">
             {t('simulation.loadingHint', 'AI is generating your scenario...')}
           </p>
         </div>
@@ -142,26 +143,20 @@ const SimulationPlayer = () => {
   // Error state
   if (state.matches('error')) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center max-w-md">
-          <div className="text-red-500 text-6xl mb-4">!</div>
-          <h2 className="text-2xl font-bold text-white mb-2">
+          <div className="text-destructive text-6xl mb-4">!</div>
+          <h2 className="text-2xl font-bold text-foreground mb-2">
             {t('simulation.error', 'Something went wrong')}
           </h2>
-          <p className="text-gray-400 mb-6">{state.context.error}</p>
+          <p className="text-muted-foreground mb-6">{state.context.error}</p>
           <div className="flex gap-4 justify-center">
-            <button
-              onClick={handleRetry}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-            >
+            <Button onClick={handleRetry}>
               {t('simulation.retry', 'Retry')}
-            </button>
-            <button
-              onClick={handleBackToList}
-              className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-            >
+            </Button>
+            <Button variant="secondary" onClick={handleBackToList}>
               {t('simulation.backToList', 'Back to List')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -25,6 +25,7 @@ def initialize_engines():
     logger.info("Initializing E-USAM Engine Architecture...")
 
     from .localization import localization_engine
+    from .arabic_engine import arabic_engine
     from .gamification import gamification_engine
     from .notifications import notification_engine
     from .content import content_engine
@@ -37,6 +38,7 @@ def initialize_engines():
 
     # Setup each engine (registers handlers)
     localization_engine.setup()
+    arabic_engine.setup()
     gamification_engine.setup()
     notification_engine.setup()
     content_engine.setup()

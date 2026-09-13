@@ -247,6 +247,9 @@ class Course(TimeStampedModel):
         blank=True,
         help_text="Required knowledge/skills before taking this course",
     )
+    prerequisites_ar = models.TextField(
+        blank=True, verbose_name="Prerequisites (Arabic)",
+    )
 
     # Instructor Information
     instructor = models.ForeignKey(
@@ -256,6 +259,9 @@ class Course(TimeStampedModel):
         verbose_name=_("Instructor"),
     )
     instructor_bio = models.TextField(_("Instructor Bio"), blank=True)
+    instructor_bio_ar = models.TextField(
+        blank=True, verbose_name="Instructor Bio (Arabic)",
+    )
 
     # Pricing
     pricing_type = models.CharField(

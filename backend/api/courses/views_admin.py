@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser
-from api.ai.course_generator import create_course_from_topic, create_bundle_from_topic
+from services.course_generator import create_course_from_topic, create_bundle_from_topic
 from .serializers import CourseSerializer
 from .serializers_bundle import CourseBundleSerializer
 

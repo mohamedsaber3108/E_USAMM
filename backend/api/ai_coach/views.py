@@ -164,7 +164,17 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
             merged_context = context or {}
         
         session_history = session.messages[-10:] if session.messages else []
-        
+
+        # Inject Arabic dialect policy for Arabic-language users
+        user_lang = getattr(getattr(session.user, 'profile', None), 'language', 'en')
+        if user_lang == 'ar':
+            try:
+                from services.dialect_policy import get_register_instruction
+                dialect_instruction = get_register_instruction('coach_respond')
+                merged_context['dialect_instruction'] = dialect_instruction
+            except Exception:
+                pass
+
         # Use enhanced method with course request detection
         result = ai_service.coach_respond_with_course_detection(
             session_history=session_history,

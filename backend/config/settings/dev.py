@@ -86,7 +86,15 @@ REST_FRAMEWORK.update(
 # EMAIL_PORT = 1025
 
 BREVO_API_KEY = os.getenv("BREVO_API_KEY")
-EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+
+# In dev, fall back to console backend when no Brevo key is configured so
+# password-reset and verification emails are visible in the terminal instead
+# of silently failing.
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", f"no-reply@{ALLOWED_HOSTS[0]}")
 
 

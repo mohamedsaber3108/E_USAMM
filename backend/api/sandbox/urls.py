@@ -1,5 +1,5 @@
 from django.urls import path
-from . import ExecuteCodeView, SupportedLanguagesView
+from .views import ExecuteCodeView, SupportedLanguagesView
 
 urlpatterns = [
     path("execute/", ExecuteCodeView.as_view(), name="sandbox-execute"),

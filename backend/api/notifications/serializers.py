@@ -3,11 +3,14 @@ Notification Serializers - User notifications and preferences
 """
 
 from rest_framework import serializers
+from api.core.engines.localization import LocalizedSerializerMixin
 from .models import Notification, NotificationPreference, EmailLog
 
 
-class NotificationSerializer(serializers.ModelSerializer):
-    """Serializer for Notification"""
+class NotificationSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for Notification — title/body served in request language."""
+
+    localized_fields = ['title', 'body', 'action_text']
 
     class Meta:
         model = Notification
@@ -27,8 +30,10 @@ class NotificationSerializer(serializers.ModelSerializer):
         read_only_fields = ["user", "read_at"]
 
 
-class NotificationListSerializer(serializers.ModelSerializer):
-    """Serializer for listing notifications"""
+class NotificationListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
+    """Serializer for listing notifications — title in request language."""
+
+    localized_fields = ['title']
 
     class Meta:
         model = Notification

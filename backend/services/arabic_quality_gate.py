@@ -21,11 +21,12 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-# Machine-translation indicator patterns (from audit_arabic_quality.py)
+# Machine-translation indicator patterns
+# NOTE: these must be clearly anomalous patterns, not legitimate Arabic phrases.
+# "يمكنك أن" ("you can") was removed — it is standard MSA and causes false positives.
 MT_INDICATORS = [
-    "تيم",
-    "تيمز",
-    "يمكنك أن",
+    "تيم",    # English "team" transliterated — strong MT signal
+    "تيمز",   # "teams" transliterated
 ]
 
 # Scaffolding/placeholder patterns that indicate unfinished content

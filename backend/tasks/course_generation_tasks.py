@@ -159,8 +159,12 @@ def generate_course_from_request(course_request_id: int, admin_user_id: int = No
             request.status = "approved"
             request.admin_notes = f"{request.admin_notes}\nGeneration error: {str(e)}"
             request.save(update_fields=["status", "admin_notes"])
-        except:
-            pass
+        except Exception:
+            logger.warning(
+                "Could not reset CourseRequest #%s status after generation failure",
+                course_request_id,
+                exc_info=True,
+            )
         
         return {"success": False, "error": str(e)}
     

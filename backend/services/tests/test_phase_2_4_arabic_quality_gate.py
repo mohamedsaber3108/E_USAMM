@@ -133,9 +133,11 @@ class MTIndicatorWarningTest(TestCase):
     """Machine-translation indicators produce warnings (not blocks)."""
 
     def test_mt_indicator_is_warning(self):
+        # 'تيمز' (transliterated English "teams") is a machine-translation
+        # indicator; it must be flagged as a WARNING (not a block).
         course = _mock_course(
-            title_ar="دورة إدارة تيمز الفرق البرمجية",
-            desc_ar="في هذه الدورة سنتعلم كيف يمكنك أن تدير فريقك البرمجي بكفاءة عالية وتحقق النتائج المرجوة",
+            title_ar="دورة إدارة الفرق البرمجية",
+            desc_ar="في هذه الدورة سنتعلم كيف تدير تيمز البرمجة بكفاءة عالية وتحقق النتائج المرجوة",
         )
         issues = _check_course_fields(course)
         warnings = [i for i in issues if i.severity == "warning" and i.category == "mt_indicator"]
@@ -143,8 +145,8 @@ class MTIndicatorWarningTest(TestCase):
 
     def test_mt_indicator_does_not_block(self):
         course = _mock_course(
-            title_ar="دورة إدارة تيمز الفرق",
-            desc_ar="في هذه الدورة يمكنك أن تتعلم إدارة الفرق بشكل متقدم ومهني عالي المستوى",
+            title_ar="دورة إدارة الفرق",
+            desc_ar="في هذه الدورة نتعلم إدارة تيمز البرمجة بشكل متقدم ومهني عالي المستوى",
         )
         result = validate_arabic_quality(course)
         self.assertTrue(result.passed)
