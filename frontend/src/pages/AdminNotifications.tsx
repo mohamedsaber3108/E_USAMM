@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
-import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -165,7 +165,7 @@ export default function AdminNotifications() {
   const { data: stats } = useQuery<NotificationStats>({
     queryKey: ['admin-notification-stats'],
     queryFn: async () => {
-      const res = await client.get('/notifications/admin/notifications/stats/');
+      const res = await adminApi.notifications.stats();
       return res.data;
     },
     enabled: !!isAdmin,
@@ -175,10 +175,10 @@ export default function AdminNotifications() {
   const { data: notifications = [], isLoading: notifsLoading } = useQuery<NotificationItem[]>({
     queryKey: ['admin-notifications', typeFilter, searchQuery],
     queryFn: async () => {
-      const params: Record<string, string> = {};
-      if (typeFilter !== 'all') params.notif_type = typeFilter;
-      if (searchQuery) params.search = searchQuery;
-      const res = await client.get('/notifications/admin/notifications/', { params });
+      const res = await adminApi.notifications.list<NotificationItem[]>({
+        notif_type: typeFilter !== 'all' ? typeFilter : undefined,
+        search: searchQuery || undefined,
+      });
       return res.data;
     },
     enabled: !!isAdmin,
@@ -188,10 +188,10 @@ export default function AdminNotifications() {
   const { data: emailLogs = [], isLoading: logsLoading } = useQuery<EmailLogItem[]>({
     queryKey: ['admin-email-logs', emailStatusFilter, emailSearch],
     queryFn: async () => {
-      const params: Record<string, string> = {};
-      if (emailStatusFilter !== 'all') params.status = emailStatusFilter;
-      if (emailSearch) params.search = emailSearch;
-      const res = await client.get('/notifications/admin/email-logs/', { params });
+      const res = await adminApi.notifications.emailLogs<EmailLogItem[]>({
+        status: emailStatusFilter !== 'all' ? emailStatusFilter : undefined,
+        search: emailSearch || undefined,
+      });
       return res.data;
     },
     enabled: !!isAdmin,
@@ -200,7 +200,7 @@ export default function AdminNotifications() {
   // Broadcast mutation
   const broadcastMutation = useMutation({
     mutationFn: async (data: { title: string; body: string; action_url: string }) => {
-      const res = await client.post('/notifications/admin/notifications/broadcast/', data);
+      const res = await adminApi.notifications.broadcast(data);
       return res.data;
     },
     onSuccess: (data) => {
@@ -224,7 +224,7 @@ export default function AdminNotifications() {
   // Delete notification mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await client.delete(`/notifications/admin/notifications/${id}/`);
+      await adminApi.notifications.delete(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });

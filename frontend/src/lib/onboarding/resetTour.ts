@@ -1,18 +1,22 @@
 /**
  * Tour Reset Utility
  *
- * Allows users to restart the onboarding tour
+ * Allows users to restart the onboarding tour. The window.* helpers below are
+ * developer console tools; their diagnostic output is gated to dev builds via
+ * the shared logger (silent in production).
  */
+
+import { logger } from '@/lib/logger';
 
 const STORAGE_KEY = 'eusam_onboarding';
 
 export function resetOnboardingTour() {
   try {
     localStorage.removeItem(STORAGE_KEY);
-    console.log('✅ Onboarding tour reset! Refresh the page to see it again.');
+    logger.log('✅ Onboarding tour reset! Refresh the page to see it again.');
     return true;
   } catch (error) {
-    console.error('Failed to reset tour:', error);
+    logger.error('Failed to reset tour:', error);
     return false;
   }
 }
@@ -36,7 +40,7 @@ if (typeof window !== 'undefined') {
   // Reset and reload
   (window as any).resetTour = () => {
     resetOnboardingTour();
-    console.log('✅ Tour reset! Reloading page...');
+    logger.log('✅ Tour reset! Reloading page...');
     window.location.reload();
   };
 
@@ -47,10 +51,10 @@ if (typeof window !== 'undefined') {
     };
     const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
 
-    console.log('🚀 Force starting onboarding tour...');
-    console.log('Language:', lang);
-    console.log('Current path:', window.location.pathname);
-    console.log('localStorage before:', localStorage.getItem('eusam_onboarding'));
+    logger.log('🚀 Force starting onboarding tour...');
+    logger.log('Language:', lang);
+    logger.log('Current path:', window.location.pathname);
+    logger.log('localStorage before:', localStorage.getItem('eusam_onboarding'));
 
     // Clear any existing state first
     localStorage.removeItem('eusam_onboarding');
@@ -63,21 +67,21 @@ if (typeof window !== 'undefined') {
     const storage = localStorage.getItem('eusam_onboarding');
     const completed = isOnboardingComplete();
 
-    console.log('════════════════════════════════════════');
-    console.log('📊 TOUR STATUS:');
-    console.log('════════════════════════════════════════');
-    console.log('Completed:', completed);
-    console.log('localStorage key:', 'eusam_onboarding');
-    console.log('localStorage value:', storage);
+    logger.log('════════════════════════════════════════');
+    logger.log('📊 TOUR STATUS:');
+    logger.log('════════════════════════════════════════');
+    logger.log('Completed:', completed);
+    logger.log('localStorage key:', 'eusam_onboarding');
+    logger.log('localStorage value:', storage);
     if (storage) {
       try {
         const parsed = JSON.parse(storage);
-        console.log('Parsed state:', parsed);
+        logger.log('Parsed state:', parsed);
       } catch (e) {
-        console.log('Failed to parse:', e);
+        logger.log('Failed to parse:', e);
       }
     }
-    console.log('════════════════════════════════════════');
+    logger.log('════════════════════════════════════════');
 
     return { completed, storage };
   };

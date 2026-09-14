@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -214,7 +215,7 @@ export default function AdminBundles() {
 
   const toggleCourseBundleActiveMutation = useMutation({
     mutationFn: ({ id, is_active }: { id: number; is_active: boolean }) =>
-      client.patch(`/admin/course-bundles/${id}/`, { is_active }),
+      adminApi.courseBundles.setActive(id, is_active),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-course-bundles'] });
       toast.success(isAr ? 'تم تحديث حالة المجموعة' : 'Course bundle status updated');

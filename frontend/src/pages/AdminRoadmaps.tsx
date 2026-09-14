@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
-import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -143,9 +143,7 @@ export default function AdminRoadmaps() {
   const { data: goals = [], isLoading: goalsLoading } = useQuery<CareerGoal[]>({
     queryKey: ['admin-career-goals', goalSearch],
     queryFn: async () => {
-      const params: Record<string, string> = {};
-      if (goalSearch) params.search = goalSearch;
-      const res = await client.get('/careers/admin/goals/', { params });
+      const res = await adminApi.careers.goals({ search: goalSearch || undefined });
       return res.data;
     },
     enabled: !!isAdmin,
@@ -155,7 +153,7 @@ export default function AdminRoadmaps() {
   const { data: roadmaps = [], isLoading: roadmapsLoading } = useQuery<RoadmapItem[]>({
     queryKey: ['admin-roadmaps'],
     queryFn: async () => {
-      const res = await client.get('/careers/admin/roadmaps/');
+      const res = await adminApi.careers.roadmaps<RoadmapItem[]>();
       return res.data;
     },
     enabled: !!isAdmin,
@@ -165,7 +163,7 @@ export default function AdminRoadmaps() {
   const { data: stages = [] } = useQuery<RoadmapStage[]>({
     queryKey: ['admin-roadmap-stages', selectedRoadmap],
     queryFn: async () => {
-      const res = await client.get('/careers/admin/stages/', { params: { roadmap: selectedRoadmap } });
+      const res = await adminApi.careers.stages<RoadmapStage[]>(selectedRoadmap!);
       return res.data;
     },
     enabled: !!isAdmin && selectedRoadmap !== null,
@@ -174,7 +172,7 @@ export default function AdminRoadmaps() {
   // Toggle goal active
   const toggleGoalMutation = useMutation({
     mutationFn: async (slug: string) => {
-      const res = await client.post(`/careers/admin/goals/${slug}/toggle-active/`);
+      const res = await adminApi.careers.toggleGoalActive(slug);
       return res.data;
     },
     onSuccess: () => {

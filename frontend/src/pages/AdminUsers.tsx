@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
-import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -347,7 +347,7 @@ export default function AdminUsers() {
   const { data: stats } = useQuery({
     queryKey: ['admin-users-stats'],
     queryFn: async () => {
-      const response = await client.get<UsersStats>('/admin/users/stats/');
+      const response = await adminApi.users.stats<UsersStats>();
       return response.data;
     },
     enabled: !!isAdmin,
@@ -357,12 +357,10 @@ export default function AdminUsers() {
   const { data: usersData, isLoading: usersLoading } = useQuery({
     queryKey: ['admin-users', page, debouncedSearch],
     queryFn: async () => {
-      const response = await client.get<UsersResponse>('/admin/users/', {
-        params: {
-          page,
-          page_size: PAGE_SIZE,
-          search: debouncedSearch || undefined,
-        },
+      const response = await adminApi.users.list<UsersResponse>({
+        page,
+        page_size: PAGE_SIZE,
+        search: debouncedSearch || undefined,
       });
       return response.data;
     },
@@ -372,7 +370,7 @@ export default function AdminUsers() {
   // Toggle active mutation
   const toggleActiveMutation = useMutation({
     mutationFn: async ({ userId, isActive }: { userId: number; isActive: boolean }) => {
-      const response = await client.patch(`/admin/users/${userId}/`, { is_active: isActive });
+      const response = await adminApi.users.setActive(userId, isActive);
       return response.data;
     },
     onSuccess: () => {
@@ -385,7 +383,7 @@ export default function AdminUsers() {
   // Toggle staff mutation
   const toggleStaffMutation = useMutation({
     mutationFn: async ({ userId, isStaff }: { userId: number; isStaff: boolean }) => {
-      const response = await client.patch(`/admin/users/${userId}/`, { is_staff: isStaff });
+      const response = await adminApi.users.setStaff(userId, isStaff);
       return response.data;
     },
     onSuccess: () => {

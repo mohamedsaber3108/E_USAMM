@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton, AdminStatCard } from '@/components/admin/AdminShared';
 import SEO from '@/components/SEO';
-import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -71,7 +71,7 @@ export default function AdminLeaderboardAnalytics() {
   const { data, isLoading } = useQuery<LeaderboardAnalytics>({
     queryKey: ['admin-leaderboard-analytics', period],
     queryFn: async () => {
-      const res = await client.get<LeaderboardAnalytics>(`/admin/leaderboard-analytics/?period=${period}`);
+      const res = await adminApi.leaderboardAnalytics<LeaderboardAnalytics>(period);
       return res.data;
     },
     enabled: !!isAdmin,

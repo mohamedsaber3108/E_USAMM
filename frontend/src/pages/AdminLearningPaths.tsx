@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
-import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -120,10 +120,10 @@ export default function AdminLearningPaths() {
   const { data: paths = [], isLoading } = useQuery<LearningPath[]>({
     queryKey: ['admin-learning-paths', searchQuery, activeFilter],
     queryFn: async () => {
-      const params: Record<string, string> = {};
-      if (searchQuery) params.search = searchQuery;
-      if (activeFilter !== 'all') params.is_active = activeFilter;
-      const res = await client.get('/onboarding/admin/learning-paths/', { params });
+      const res = await adminApi.learningPaths.list({
+        search: searchQuery || undefined,
+        is_active: activeFilter !== 'all' ? activeFilter : undefined,
+      });
       return res.data;
     },
     enabled: !!isAdmin,
@@ -131,7 +131,7 @@ export default function AdminLearningPaths() {
 
   const toggleActiveMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await client.post(`/onboarding/admin/learning-paths/${id}/toggle-active/`);
+      const res = await adminApi.learningPaths.toggleActive(id);
       return res.data;
     },
     onSuccess: () => {
@@ -145,7 +145,7 @@ export default function AdminLearningPaths() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await client.delete(`/onboarding/admin/learning-paths/${id}/`);
+      await adminApi.learningPaths.delete(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-learning-paths'] });

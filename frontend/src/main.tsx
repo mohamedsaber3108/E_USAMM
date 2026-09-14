@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { logger } from "./lib/logger";
 import "./i18n";
 import "./index.css";
 import "./styles/mobile.css";
@@ -9,7 +10,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
       .then((registration) => {
-        console.log('SW registered:', registration.scope);
+        logger.log('SW registered:', registration.scope);
         
         // Check for updates
         registration.addEventListener('updatefound', () => {
@@ -18,14 +19,14 @@ if ('serviceWorker' in navigator) {
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                 // New content available, notify user
-                console.log('New content available, please refresh.');
+                logger.log('New content available, please refresh.');
               }
             });
           }
         });
       })
       .catch((error) => {
-        console.log('SW registration failed:', error);
+        logger.log('SW registration failed:', error);
       });
   });
 }

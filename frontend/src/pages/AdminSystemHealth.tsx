@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
-import client from '@/api/client';
+import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -61,7 +61,7 @@ export default function AdminSystemHealth() {
   const { data: health, isLoading, refetch, isFetching } = useQuery<HealthData>({
     queryKey: ['admin-system-health'],
     queryFn: async () => {
-      const res = await client.get<HealthData>('/admin/health/');
+      const res = await adminApi.systemHealth<HealthData>();
       return res.data;
     },
     enabled: !!isAdmin,
