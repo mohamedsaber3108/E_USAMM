@@ -114,7 +114,7 @@ export function SolutionsMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute start-0 top-full z-50 mt-2 w-[min(92vw,540px)] rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl shadow-black/[0.06]"
+            className="absolute start-0 top-full z-[60] mt-2 w-[min(92vw,540px)] rounded-2xl border border-border bg-white text-foreground dark:bg-gray-900 p-4 shadow-2xl shadow-black/20 ring-1 ring-black/5 backdrop-blur-none"
             role="menu"
           >
             <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
