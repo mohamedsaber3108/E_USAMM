@@ -15,7 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { MasarIconLarge, MasarIconCompact, MasarIcon } from '@/components/MasarIcon';
+import { MasarIconCompact, MasarIcon } from '@/components/MasarIcon';
+import { MasarCharacterFull, type MasarExpression } from '@/components/MasarCharacterFull';
 
 function formatTime(timestamp: string): string {
   const date = new Date(timestamp);
@@ -25,14 +26,14 @@ function formatTime(timestamp: string): string {
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2 mb-4">
-      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shrink-0">
+      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shrink-0">
         <MasarIcon size={16} className="text-white" />
       </div>
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
+      <div className="bg-card border border-border rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
         <div className="flex gap-1.5">
-          <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     </div>
@@ -46,8 +47,8 @@ function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; o
     <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
       <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
         isUser
-          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-bold'
-          : 'bg-gradient-to-br from-teal-500 to-cyan-600'
+          ? 'bg-gradient-to-br from-info to-primary text-white text-xs font-bold'
+          : 'bg-gradient-to-br from-primary to-teal-600'
       }`}>
         {isUser ? 'U' : <MasarIcon size={16} className="text-white" />}
       </div>
@@ -55,8 +56,8 @@ function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; o
         <div
           className={`rounded-2xl px-4 py-3 shadow-sm ${
             isUser
-              ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-br-sm'
-              : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 rounded-bl-sm'
+              ? 'bg-gradient-to-br from-info to-primary text-white rounded-br-sm'
+              : 'bg-card border border-border text-foreground rounded-bl-sm'
           }`}
         >
           {isUser ? (
@@ -70,12 +71,12 @@ function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; o
           )}
         </div>
         <div className={`flex items-center gap-2 mt-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-          <span className="text-[11px] text-gray-400">
+          <span className="text-[11px] text-muted-foreground">
             {formatTime(message.timestamp)}
           </span>
           {!isUser && (
             <button
-              className="text-[11px] text-gray-400 hover:text-teal-600 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="text-[11px] text-muted-foreground hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity focus-ring rounded"
               onClick={() => onCopy(message.content)}
             >
               {copyLabel}
@@ -97,37 +98,18 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
 
   return (
     <div className="flex flex-col items-center justify-center h-full text-center px-4 py-12 relative">
-      {/* Animated Masar Icon */}
+      {/* Masar — the educational guide, greeting the learner */}
       <motion.div
-        initial={{ scale: 0, rotate: -180 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+        initial={{ scale: 0.6, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+        className="mb-6"
       >
         <motion.div
-          className="w-20 h-20 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-6 shadow-2xl shadow-teal-300/40 dark:shadow-teal-900/40 relative"
-          animate={{
-            y: [0, -8, 0],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
         >
-          {/* Pulsing glow */}
-          <motion.div
-            className="absolute inset-0 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 opacity-50"
-            animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.5, 0.2, 0.5],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-          <MasarIconLarge size={48} className="text-white relative z-10" />
+          <MasarCharacterFull size={150} expression="teaching" pose="presenting" animated />
         </motion.div>
       </motion.div>
 
@@ -135,7 +117,7 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="text-2xl font-bold text-gray-900 dark:text-white mb-2"
+        className="text-2xl font-bold text-foreground mb-2"
       >
         {t('aiCoach.emptyTitle')}
       </motion.h3>
@@ -143,7 +125,7 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm text-sm leading-relaxed"
+        className="text-muted-foreground mb-8 max-w-sm text-sm leading-relaxed"
       >
         {t('aiCoach.emptyDesc')}
       </motion.p>
@@ -162,7 +144,7 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
             transition={{ delay: 0.5 + index * 0.1 }}
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="text-start px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all text-sm text-gray-700 dark:text-gray-300 hover:text-teal-700 shadow-sm hover:shadow-md"
+            className="text-start px-4 py-3 rounded-xl border border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-sm text-foreground/80 hover:text-primary shadow-sm hover:shadow-md focus-ring"
             onClick={() => onSelectQuestion(question)}
           >
             {question}
@@ -282,7 +264,7 @@ export default function AICoach() {
   const handleNewChat = () => { setMessages([]); localStorage.removeItem('ai-coach-messages'); };
 
   return (
-    <div className="fixed inset-0 top-[64px] flex flex-col bg-gray-50 dark:bg-gray-900 z-10 overflow-hidden">
+    <div className="fixed inset-0 top-[64px] flex flex-col bg-background z-10 overflow-hidden">
       {/* Animated background elements */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
@@ -355,19 +337,19 @@ export default function AICoach() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-b dark:border-gray-700 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 relative z-10"
+        className="bg-card/80 backdrop-blur-xl border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 relative z-10"
       >
         <div className="flex items-center gap-3">
           <motion.div
-            className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-md shadow-teal-100"
+            className="w-10 h-10 bg-gradient-to-br from-primary to-teal-600 rounded-xl flex items-center justify-center shadow-md shadow-primary/10"
             whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
             transition={{ duration: 0.5 }}
           >
             <MasarIconCompact size={22} className="text-white" />
           </motion.div>
           <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">{t('aiCoach.title')}</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t('aiCoach.poweredBy')} • {t('aiCoach.emptyDesc').split('.')[0]}</p>
+            <h1 className="text-lg font-bold text-foreground">{t('aiCoach.title')}</h1>
+            <p className="text-xs text-muted-foreground">{t('aiCoach.poweredBy')} • {t('aiCoach.emptyDesc').split('.')[0]}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -401,6 +383,24 @@ export default function AICoach() {
             {isLoading && <TypingIndicator />}
           </div>
         )}
+
+        {/* Ambient Masar presence — a quiet guide watching from the corner.
+            Non-intrusive: pointer-events-none, low opacity, hidden on small
+            screens so it never competes with the conversation. Reflects the
+            chat state (thinking while the AI responds, idle otherwise). */}
+        {messages.length > 0 && (
+          <div
+            aria-hidden="true"
+            className="hidden lg:block fixed bottom-24 end-6 pointer-events-none select-none z-0 opacity-[0.35] dark:opacity-25"
+          >
+            <MasarCharacterFull
+              size={130}
+              expression={isLoading ? 'thinking' : 'encouraging'}
+              pose={isLoading ? 'thinking' : 'standing'}
+              animated
+            />
+          </div>
+        )}
       </div>
 
       {/* Input */}
@@ -408,7 +408,7 @@ export default function AICoach() {
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.1 }}
-        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-t dark:border-gray-700 px-4 sm:px-6 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shrink-0 relative z-10"
+        className="bg-card/80 backdrop-blur-xl border-t border-border px-4 sm:px-6 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shrink-0 relative z-10"
       >
         <div className="max-w-3xl mx-auto flex gap-2 items-end">
           <div className="flex-1 relative">
@@ -418,12 +418,12 @@ export default function AICoach() {
               onChange={(e) => setInput(e.target.value.slice(0, 500))}
               onKeyDown={handleKeyDown}
               placeholder={t('aiCoach.placeholder')}
-              className="aicoach-chat-input min-h-[44px] max-h-[120px] resize-none pe-14 rounded-xl border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-teal-400 focus:ring-teal-400"
+              className="aicoach-chat-input min-h-[44px] max-h-[120px] resize-none pe-14 rounded-xl focus:border-primary focus:ring-primary"
               disabled={isLoading}
               rows={1}
               data-tour="ai-coach-input"
             />
-            <span className="absolute bottom-2.5 end-3 text-[11px] text-gray-300">
+            <span className="absolute bottom-2.5 end-3 text-[11px] text-muted-foreground/60">
               {input.length}/500
             </span>
           </div>
@@ -431,7 +431,7 @@ export default function AICoach() {
             onClick={() => sendMessage()}
             disabled={!input.trim() || isLoading}
             size="icon"
-            className="h-11 w-11 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 shadow-md shadow-teal-100 shrink-0"
+            className="h-11 w-11 rounded-xl bg-gradient-to-r from-primary to-teal-600 hover:from-primary/90 hover:to-teal-700 shadow-md shadow-primary/10 shrink-0"
           >
             {isLoading ? (
               <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
