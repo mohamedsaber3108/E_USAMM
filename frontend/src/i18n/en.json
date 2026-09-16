@@ -222,6 +222,10 @@
   "auth": {
     "welcomeBack": "Welcome back",
     "signInSubtitle": "Sign in to continue learning",
+    "brandTagline": "Learn by doing, one card at a time.",
+    "brandPoint1": "Hands-on, card-based lessons",
+    "brandPoint2": "Guidance from Masar, your AI companion",
+    "brandPoint3": "Bilingual — full Arabic and English",
     "login": "Login",
     "register": "Sign Up",
     "email": "Email",

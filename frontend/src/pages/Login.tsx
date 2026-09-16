@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { InlineSpinner } from '@/components/LoadingSpinner';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
+import { MasarCharacterFull } from '@/components/MasarCharacterFull';
 
 // Animation variants
 const containerVariants = {
@@ -44,7 +47,8 @@ const errorVariants = {
 };
 
 export default function Login() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -54,6 +58,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const redirect = searchParams.get('redirect') || '/';
+
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,18 +77,62 @@ export default function Login() {
     }
   };
 
+  const brandPoints = [t('auth.brandPoint1'), t('auth.brandPoint2'), t('auth.brandPoint3')];
+
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <motion.div
-        className="w-full max-w-md"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <motion.div
-          className="bg-card rounded-2xl shadow-lg border border-border p-8"
-          variants={itemVariants}
+    <div className="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
+      {/* Branded panel — hidden on small screens */}
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-primary/90 to-teal-700 text-white p-12">
+        <div className="pointer-events-none absolute inset-0 opacity-20">
+          <div className="absolute -top-20 -end-20 h-80 w-80 rounded-full bg-white/20 blur-3xl" />
+          <div className="absolute bottom-0 start-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+        </div>
+        <Link to="/" className="relative z-10 inline-flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <img src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'} alt="USAM" className="h-9 w-auto brightness-0 invert" />
+        </Link>
+        <div className="relative z-10">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mb-6"
+          >
+            <MasarCharacterFull size={140} expression="waving" pose="waving" animated />
+          </motion.div>
+          <h2 className="text-3xl font-bold leading-tight max-w-sm">{t('auth.brandTagline')}</h2>
+          <ul className="mt-6 space-y-3">
+            {brandPoints.map((point) => (
+              <li key={point} className="flex items-center gap-3 text-white/90">
+                <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative z-10 text-sm text-white/70">© {new Date().getFullYear()} USAM</div>
+      </div>
+
+      {/* Form panel */}
+      <div className="flex items-center justify-center px-4 py-10 relative">
+        {/* On-page language toggle */}
+        <button
+          onClick={toggleLanguage}
+          className="absolute top-4 end-4 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors focus-ring"
+          aria-label={i18n.language === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
         >
+          {i18n.language === 'ar' ? 'EN' : 'ع'}
+        </button>
+
+        <motion.div
+          className="w-full max-w-md"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div
+            className="bg-card rounded-2xl shadow-lg border border-border p-8"
+            variants={itemVariants}
+          >
           <motion.h1
             className="text-2xl font-bold text-foreground mb-1"
             variants={itemVariants}
@@ -210,8 +262,9 @@ export default function Login() {
               {t('auth.signUp')}
             </Link>
           </motion.p>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 }
