@@ -524,18 +524,18 @@ export default function MasarCompanion() {
               transition={{ duration: 2, repeat: Infinity }}
             />
 
-            {/* Tooltip on hover */}
+            {/* Tooltip on hover — width-capped so it never clips off-screen */}
             <motion.div
-              className="absolute bottom-full mb-3 end-0 px-3 py-2 bg-gray-900 dark:bg-gray-800 text-white text-sm font-medium rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
+              className="absolute bottom-full mb-3 end-0 w-max max-w-[min(16rem,calc(100vw-2rem))] px-3 py-2 bg-gray-900 dark:bg-gray-800 text-white text-sm font-medium rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
               initial={{ y: 10 }}
               whileHover={{ y: 0 }}
             >
               <div className="flex items-center gap-2">
-                <span className="text-lg">👋</span>
-                <span>
+                <span className="text-lg shrink-0">👋</span>
+                <span className="leading-snug">
                   {isAuthenticated
                     ? (isAr ? 'تحدث مع مسار' : 'Talk to Masar')
-                    : (isAr ? 'مرحباً! اسألني' : 'Hi! Ask me anything')}
+                    : (isAr ? 'مرحباً! اسألني أي شيء' : 'Hi! Ask me anything')}
                 </span>
               </div>
               {/* Tooltip arrow */}
