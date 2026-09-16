@@ -28,7 +28,7 @@ class KnowledgeSourceListSerializer(serializers.ModelSerializer):
         model = KnowledgeSource
         fields = [
             "id", "title", "title_ar", "source_type", "source_type_display",
-            "credibility", "authors", "url", "collection", "tags",
+            "credibility", "authors", "url", "license", "collection", "tags",
             "is_active", "created_at",
         ]
 
@@ -45,7 +45,7 @@ class KnowledgeSourceDetailSerializer(serializers.ModelSerializer):
         fields = [
             "id", "title", "title_ar", "source_type", "source_type_display",
             "credibility", "authors", "publisher", "publication_date",
-            "isbn_doi", "url", "description", "description_ar",
+            "isbn_doi", "url", "license", "description", "description_ar",
             "key_topics", "language", "collection", "tags",
             "is_active", "citation_count", "created_at", "updated_at",
         ]
@@ -65,7 +65,7 @@ class KnowledgeSourceCreateSerializer(serializers.ModelSerializer):
         fields = [
             "title", "title_ar", "source_type", "credibility",
             "authors", "publisher", "publication_date", "isbn_doi",
-            "url", "description", "description_ar", "key_topics",
+            "url", "license", "description", "description_ar", "key_topics",
             "language", "collection", "tag_ids", "is_active",
         ]
 

@@ -48,8 +48,8 @@ class KnowledgeSourceAdmin(ModelAdmin):
         "title", "source_type", "credibility", "authors",
         "collection", "is_active", "created_at"
     ]
-    list_filter = ["source_type", "credibility", "is_active", "collection"]
-    search_fields = ["title", "title_ar", "authors", "description", "isbn_doi"]
+    list_filter = ["source_type", "credibility", "is_active", "collection", "license"]
+    search_fields = ["title", "title_ar", "authors", "description", "isbn_doi", "license"]
     filter_horizontal = ["tags"]
     readonly_fields = ["created_at", "updated_at"]
 
@@ -61,7 +61,7 @@ class KnowledgeSourceAdmin(ModelAdmin):
             "fields": ("authority_tier", "recency_decay_domain"),
         }),
         ("Publication Info", {
-            "fields": ("authors", "publisher", "publication_date", "isbn_doi", "url")
+            "fields": ("authors", "publisher", "publication_date", "isbn_doi", "url", "license")
         }),
         ("Content", {
             "fields": ("description", "description_ar", "key_topics", "language")

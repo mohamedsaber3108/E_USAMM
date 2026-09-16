@@ -31,6 +31,7 @@ interface KnowledgeSource {
   credibility: number;
   authors: string;
   url: string;
+  license?: string;
   collection: number | null;
   tags: { id: number; name: string; slug: string }[];
   is_active: boolean;
@@ -293,6 +294,11 @@ export default function AdminKnowledge() {
                               <Badge variant="outline" className="text-xs">
                                 {source.source_type_display}
                               </Badge>
+                              {source.license && (
+                                <Badge variant="secondary" className="text-xs">
+                                  {source.license}
+                                </Badge>
+                              )}
                             </div>
                             <div className="flex items-center gap-3 mt-1">
                               {source.authors && (

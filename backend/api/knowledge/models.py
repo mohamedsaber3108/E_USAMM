@@ -137,6 +137,19 @@ class KnowledgeSource(TimeStampedModel):
     )
 
     url = models.URLField(max_length=500, blank=True)
+
+    # Content licensing (additive, blank by default). Tracks the terms under
+    # which this source's material may be reused/cited so downstream
+    # generation and attribution can respect licensing compliance.
+    license = models.CharField(
+        max_length=100, blank=True, default="",
+        help_text=(
+            "License / reuse terms of the source, e.g. 'CC-BY-4.0', "
+            "'CC-BY-SA-4.0', 'Public Domain', 'All Rights Reserved', "
+            "'Fair Use', or a custom term. Empty = unspecified."
+        ),
+    )
+
     description = models.TextField(blank=True)
     description_ar = models.TextField(blank=True)
 
