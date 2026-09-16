@@ -81,6 +81,7 @@ const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAna
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const MasarShowcase = lazy(() => import("./pages/MasarShowcase"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
+const Solutions = lazy(() => import("./pages/Solutions"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -192,6 +193,10 @@ function AnimatedRoutes() {
             <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/masar" element={<MasarShowcase />} />
+            <Route path="/solutions" element={<Solutions />} />
+            <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
+            <Route path="/solutions/business" element={<Solutions audience="business" />} />
+            <Route path="/solutions/government" element={<Solutions audience="government" />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/verify-email" element={<VerifyEmail />} />

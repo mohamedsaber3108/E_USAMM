@@ -9,6 +9,7 @@ import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookO
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
+import { SolutionsMenu } from '@/components/SolutionsMenu';
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -115,6 +116,7 @@ export function Navbar() {
 
         {/* Desktop nav - Enhanced Animations */}
         <div className="hidden md:flex items-center gap-0.5" role="menubar">
+          {!isAuthenticated && <SolutionsMenu />}
           {navLinks.map(link => (
             <motion.div
               key={link.to}
@@ -270,6 +272,28 @@ export function Navbar() {
             className="md:hidden overflow-hidden bg-background/95 backdrop-blur-xl border-t border-border/60"
           >
             <div className="px-6 py-5 space-y-1">
+              {!isAuthenticated && (
+                <div className="pb-3 mb-3 border-b border-border/60">
+                  <p className="px-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t('nav.solutions')}
+                  </p>
+                  {[
+                    { to: '/solutions/individuals', label: t('nav.forIndividuals') },
+                    { to: '/solutions/business', label: t('nav.forBusiness') },
+                    { to: '/solutions/government', label: t('nav.forGovernment') },
+                  ].map((s) => (
+                    <Link
+                      key={s.to}
+                      to={s.to}
+                      role="menuitem"
+                      className="block py-2.5 px-4 rounded-xl text-sm font-medium text-foreground hover:text-primary hover:bg-accent/40 transition-colors"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {s.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
               {navLinks.map((link, index) => (
                 <motion.div
                   key={link.to}

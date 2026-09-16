@@ -22,7 +22,16 @@
     "getStarted": "Get Started",
     "faq": "FAQ",
     "bundles": "Bundles",
-    "logout": "Logout"
+    "logout": "Logout",
+    "solutions": "Solutions",
+    "solutionsFor": "Solutions for every learner",
+    "forIndividuals": "For Individuals",
+    "forIndividualsDesc": "Learn practical, job-ready skills at your own pace with AI guidance.",
+    "forBusiness": "For Businesses",
+    "forBusinessDesc": "Upskill your teams with tailored learning paths and progress insights.",
+    "forGovernment": "For Government",
+    "forGovernmentDesc": "Nationwide capacity building with Arabic-first content and reporting.",
+    "exploreSolutions": "Explore all solutions"
   },
   "landing": {
     "hero": {
@@ -233,6 +242,66 @@
     "loginFailed": "Login failed. Check your credentials.",
     "registrationFailed": "Registration failed.",
     "passwordsMismatch": "Passwords do not match."
+  },
+  "solutions": {
+    "hub": {
+      "seoTitle": "Solutions | E-USAM",
+      "seoDesc": "Learning solutions for individuals, businesses, and government — Arabic-first, AI-guided, and built on real practice.",
+      "badge": "Solutions",
+      "title": "One platform, tailored to every learner",
+      "subtitle": "Whether you're growing your own skills, developing a team, or building national capacity, E-USAM adapts to your goals — in Arabic and English.",
+      "chooseAudience": "Choose your path"
+    },
+    "cta": {
+      "primary": "Get started",
+      "secondary": "Talk to Masar",
+      "contact": "Contact our team",
+      "browse": "Browse courses"
+    },
+    "common": {
+      "whyTitle": "Why E-USAM",
+      "featuresTitle": "What you get",
+      "howTitle": "How it works"
+    },
+    "individuals": {
+      "seoTitle": "For Individuals | E-USAM",
+      "seoDesc": "Learn practical, job-ready skills at your own pace with AI guidance and hands-on practice — in Arabic and English.",
+      "badge": "For Individuals",
+      "title": "Learn skills that move your career forward",
+      "subtitle": "Study at your own pace with bite-sized cards, real practice, and Masar — your AI guide — beside you the whole way.",
+      "features": [
+        { "title": "Learn by doing", "desc": "Card-based lessons with hands-on practice, not passive video." },
+        { "title": "AI guidance", "desc": "Masar answers questions and suggests what to learn next." },
+        { "title": "Track your growth", "desc": "Streaks, achievements, and certificates that reflect real progress." },
+        { "title": "Arabic-first", "desc": "Full learning experience in Arabic or English, your choice." }
+      ]
+    },
+    "business": {
+      "seoTitle": "For Businesses | E-USAM",
+      "seoDesc": "Upskill your teams with tailored learning paths, hands-on practice, and clear progress insights — bilingual and scalable.",
+      "badge": "For Businesses",
+      "title": "Build the skills your teams need",
+      "subtitle": "Give your people focused, practical learning paths and see progress clearly — all in Arabic and English.",
+      "features": [
+        { "title": "Tailored paths", "desc": "Curated learning aligned to the roles and skills your business needs." },
+        { "title": "Team progress", "desc": "Clear insights into how your teams are advancing." },
+        { "title": "Practical outcomes", "desc": "Hands-on practice and simulations that transfer to real work." },
+        { "title": "Bilingual delivery", "desc": "Serve Arabic- and English-speaking teams on one platform." }
+      ]
+    },
+    "government": {
+      "seoTitle": "For Government | E-USAM",
+      "seoDesc": "Nationwide capacity building with Arabic-first content, standards alignment, and reporting at scale.",
+      "badge": "For Government",
+      "title": "Build national capacity at scale",
+      "subtitle": "Deliver consistent, high-quality learning across programs — Arabic-first, standards-aligned, and measurable.",
+      "features": [
+        { "title": "Scale with confidence", "desc": "Consistent learning quality across large populations." },
+        { "title": "Arabic-first content", "desc": "Professional Arabic learning experience, not machine translation." },
+        { "title": "Standards alignment", "desc": "Content mapped to recognized learning standards." },
+        { "title": "Reporting", "desc": "Aggregate insights to measure program impact." }
+      ]
+    }
   },
   "masar": {
     "tagline": "Your AI Learning Companion",
