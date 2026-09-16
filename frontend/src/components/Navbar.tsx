@@ -165,8 +165,9 @@ export function Navbar() {
                 )}
               </Link>
             </motion.div>
-            {/* Solutions dropdown sits right after Home (public only) */}
-            {!isAuthenticated && link.to === '/' && <SolutionsMenu />}
+            {/* Solutions dropdown sits right after the first nav item, for
+                both logged-out and logged-in users. */}
+            {link.to === navLinks[0].to && <SolutionsMenu />}
             </Fragment>
           ))}
         </div>
