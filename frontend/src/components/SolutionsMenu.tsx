@@ -52,7 +52,7 @@ export function SolutionsMenu() {
   ];
 
   return (
-    <NavigationMenu>
+    <NavigationMenu className="relative">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger className="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=open]:text-foreground bg-transparent hover:bg-transparent data-[state=open]:bg-transparent">

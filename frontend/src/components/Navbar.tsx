@@ -2,7 +2,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell } from 'lucide-react';
@@ -117,10 +117,9 @@ export function Navbar() {
 
         {/* Desktop nav - Enhanced Animations */}
         <div className="hidden md:flex items-center gap-0.5" role="menubar">
-          {!isAuthenticated && <SolutionsMenu />}
           {navLinks.map(link => (
+            <Fragment key={link.to}>
             <motion.div
-              key={link.to}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
@@ -166,6 +165,9 @@ export function Navbar() {
                 )}
               </Link>
             </motion.div>
+            {/* Solutions dropdown sits right after Home (public only) */}
+            {!isAuthenticated && link.to === '/' && <SolutionsMenu />}
+            </Fragment>
           ))}
         </div>
 
