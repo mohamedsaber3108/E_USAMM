@@ -28,6 +28,7 @@ LEVEL_SYSTEM = [
 XP_REWARDS = {
     "knowledge_card": 10,
     "practice_card": 12,
+    "practice_problem": 15,
     "quiz_first_try": 20,
     "quiz_retry": 10,
     "challenge_card_90": 30,

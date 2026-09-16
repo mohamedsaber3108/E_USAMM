@@ -88,6 +88,7 @@ INSTALLED_APPS = [
      "api.knowledge",
      "api.sandbox",
      "api.payments",
+     "api.practice",
  ]
 
 # ── Payments ────────────────────────────────────────────────────────────────

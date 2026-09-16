@@ -1,0 +1,133 @@
+"""
+Practice models — a standalone problem bank for deliberate, low-stakes
+practice, distinct from graded course Cards and from Simulations.
+
+Design (reuse, don't duplicate):
+  PracticeProblem   one self-contained exercise. Bilingual first-class.
+                    Optionally linked to a Domain / Course / Card so existing
+                    content can seed the bank without copying.
+  PracticeAttempt   one user submission + the AI evaluation result. The AI
+                    evaluation reuses the same services.ai_service used by the
+                    AI Workspace; XP is awarded through the existing
+                    gamification service (never a parallel XP system).
+
+Nothing here replaces course Cards, the AI Workspace, the code Sandbox, or
+Simulations — it composes them for free-form practice.
+"""
+
+from django.db import models
+from django.conf import settings
+from api.core.models import TimeStampedModel
+
+
+DIFFICULTY_CHOICES = [
+    ("beginner", "Beginner"),
+    ("intermediate", "Intermediate"),
+    ("advanced", "Advanced"),
+]
+
+PROBLEM_TYPE_CHOICES = [
+    ("coding", "Coding"),          # solved in the code Sandbox
+    ("written", "Written"),        # free-form written answer, AI-evaluated
+    ("conceptual", "Conceptual"),  # short-answer / explanation
+]
+
+
+class PracticeProblem(TimeStampedModel):
+    """A single practice exercise. Self-contained and reusable."""
+
+    title = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True, verbose_name="Title (Arabic)")
+
+    prompt = models.TextField(help_text="The problem statement / instructions")
+    prompt_ar = models.TextField(blank=True, verbose_name="Prompt (Arabic)")
+
+    problem_type = models.CharField(max_length=20, choices=PROBLEM_TYPE_CHOICES, default="written")
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default="beginner")
+
+    # Coding-problem support (mirrors the Card action-card sandbox contract).
+    language = models.CharField(
+        max_length=30, blank=True,
+        help_text="Programming language for coding problems (e.g. 'python'). Blank for non-coding.",
+    )
+    starter_code = models.TextField(blank=True)
+    expected_output = models.TextField(blank=True)
+
+    # Guidance the AI evaluator should use, and an optional model solution.
+    evaluation_guidance = models.TextField(
+        blank=True,
+        help_text="What a strong answer demonstrates — steers the AI evaluation.",
+    )
+    solution = models.TextField(blank=True, help_text="Reference solution (not shown to learners).")
+
+    tags = models.JSONField(default=list, blank=True, help_text="Freeform topic tags")
+
+    # Optional links so existing content can seed practice without duplication.
+    domain = models.ForeignKey(
+        "courses.Domain", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="practice_problems",
+    )
+    course = models.ForeignKey(
+        "courses.Course", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="practice_problems",
+    )
+    source_card = models.ForeignKey(
+        "courses.Card", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="practice_problems",
+        help_text="Card this problem was derived from, if any.",
+    )
+
+    xp_reward = models.PositiveIntegerField(default=15, help_text="Max XP for a strong solution.")
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="authored_practice_problems",
+    )
+
+    class Meta:
+        ordering = ["difficulty", "-created_at"]
+        verbose_name = "Practice Problem"
+        verbose_name_plural = "Practice Problems"
+        indexes = [
+            models.Index(fields=["is_active", "difficulty"]),
+            models.Index(fields=["problem_type", "is_active"]),
+            models.Index(fields=["domain", "is_active"]),
+        ]
+
+    def __str__(self):
+        return f"[{self.get_difficulty_display()}] {self.title}"
+
+
+class PracticeAttempt(TimeStampedModel):
+    """One user submission against a PracticeProblem, with AI evaluation."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="practice_attempts",
+    )
+    problem = models.ForeignKey(
+        PracticeProblem, on_delete=models.CASCADE, related_name="attempts",
+    )
+
+    submission = models.TextField(help_text="The learner's answer or code.")
+    output = models.TextField(blank=True, help_text="Program output for coding problems.")
+
+    score = models.PositiveSmallIntegerField(default=0, help_text="0-100")
+    passed = models.BooleanField(default=False)
+    feedback = models.TextField(blank=True)
+    evaluation = models.JSONField(
+        default=dict, blank=True,
+        help_text="Full AI evaluation payload (strengths, improvements, next_steps).",
+    )
+    xp_awarded = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Practice Attempt"
+        verbose_name_plural = "Practice Attempts"
+        indexes = [
+            models.Index(fields=["user", "problem"]),
+            models.Index(fields=["user", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user} → {self.problem_id} ({self.score}/100)"

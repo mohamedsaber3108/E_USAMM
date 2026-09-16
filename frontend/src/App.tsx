@@ -82,6 +82,7 @@ const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const MasarShowcase = lazy(() => import("./pages/MasarShowcase"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
+const Practice = lazy(() => import("./pages/Practice"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -197,6 +198,7 @@ function AnimatedRoutes() {
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
             <Route path="/solutions/business" element={<Solutions audience="business" />} />
             <Route path="/solutions/government" element={<Solutions audience="government" />} />
+            <Route path="/practice" element={<Practice />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/verify-email" element={<VerifyEmail />} />

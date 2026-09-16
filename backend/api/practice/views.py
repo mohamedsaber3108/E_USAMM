@@ -1,0 +1,232 @@
+"""
+Practice API — browse the problem bank, fetch a problem to solve, and submit
+an attempt that is evaluated by the shared AI service and rewarded through the
+shared gamification service.
+"""
+
+import json
+import logging
+
+from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import status
+
+from api.courses.serializers import get_lang
+from services.ai_service import get_ai_service, TaskType
+from services.gamification_service import get_gamification_service
+
+from .models import PracticeProblem, PracticeAttempt
+from .serializers import (
+    PracticeProblemListSerializer,
+    PracticeProblemDetailSerializer,
+    PracticeAttemptSerializer,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class PracticeProblemListView(ListAPIView):
+    """GET /api/v1/practice/problems/ — browse active problems, filterable."""
+
+    serializer_class = PracticeProblemListSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        qs = PracticeProblem.objects.filter(is_active=True)
+        params = self.request.query_params
+        if params.get("difficulty"):
+            qs = qs.filter(difficulty=params["difficulty"])
+        if params.get("problem_type"):
+            qs = qs.filter(problem_type=params["problem_type"])
+        if params.get("domain"):
+            qs = qs.filter(domain_id=params["domain"])
+        if params.get("language"):
+            qs = qs.filter(language=params["language"])
+        search = params.get("search")
+        if search:
+            from django.db.models import Q
+            qs = qs.filter(
+                Q(title__icontains=search)
+                | Q(title_ar__icontains=search)
+                | Q(prompt__icontains=search)
+            )
+        return qs.select_related("domain", "course")
+
+
+class PracticeProblemDetailView(RetrieveAPIView):
+    """GET /api/v1/practice/problems/<id>/ — fetch a single problem to solve."""
+
+    serializer_class = PracticeProblemDetailSerializer
+    permission_classes = [AllowAny]
+    queryset = PracticeProblem.objects.filter(is_active=True).select_related("domain", "course")
+
+
+class PracticeSubmitView(APIView):
+    """
+    POST /api/v1/practice/problems/<id>/submit/
+    Body: { submission: str, output?: str }
+    Evaluates the submission with the shared AI service, records a
+    PracticeAttempt, and awards XP via the shared gamification service.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, problem_id):
+        user = request.user
+        submission = (request.data.get("submission") or "").strip()
+        output = (request.data.get("output") or "").strip()
+
+        if not submission:
+            return Response(
+                {"error": "submission is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            problem = PracticeProblem.objects.get(id=problem_id, is_active=True)
+        except PracticeProblem.DoesNotExist:
+            return Response({"error": "Problem not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        is_ar = get_lang(self.context()) == "ar"
+        evaluation = self._evaluate(problem, submission, output, is_ar)
+
+        attempt = PracticeAttempt.objects.create(
+            user=user,
+            problem=problem,
+            submission=submission,
+            output=output,
+            score=evaluation["score"],
+            passed=evaluation["passed"],
+            feedback=evaluation["feedback"],
+            evaluation=evaluation,
+            xp_awarded=0,
+        )
+
+        # Award XP only on a passing attempt, scaled to score, capped at the
+        # problem's reward. Idempotent per attempt via source_id.
+        xp_awarded = 0
+        if evaluation["passed"]:
+            amount = max(1, round(problem.xp_reward * evaluation["score"] / 100))
+            try:
+                result = get_gamification_service().award_xp(
+                    user=user,
+                    source="practice_problem",
+                    amount=amount,
+                    source_id=attempt.id,
+                    source_type="practice_attempt",
+                    description=f"Practice: {problem.title}",
+                )
+                xp_awarded = result.get("xp_awarded", 0)
+            except Exception as e:  # never let gamification break the response
+                logger.error(f"Practice XP award failed: {e}")
+
+        if xp_awarded:
+            attempt.xp_awarded = xp_awarded
+            attempt.save(update_fields=["xp_awarded", "updated_at"])
+
+        data = PracticeAttemptSerializer(attempt).data
+        return Response(data, status=status.HTTP_201_CREATED)
+
+    # DRF APIView exposes request; wrap for get_lang(context) signature.
+    def context(self):
+        return {"request": self.request}
+
+    def _evaluate(self, problem, submission, output, is_ar):
+        lang_line = (
+            "Respond in Arabic." if is_ar else "Respond in English."
+        )
+        full_submission = submission
+        if output:
+            full_submission += f"\n\n--- Output ---\n{output}"
+
+        prompt = f"""Evaluate this learner's practice submission.
+
+Problem: {problem.title}
+Type: {problem.problem_type}
+Difficulty: {problem.difficulty}
+Instructions: {problem.prompt}
+Evaluation guidance: {problem.evaluation_guidance or 'Assess correctness, clarity, and understanding.'}
+
+Learner submission:
+{full_submission}
+
+{lang_line}
+Return ONLY JSON:
+{{
+  "score": <0-100>,
+  "passed": <true if score >= 60>,
+  "strengths": ["..."],
+  "improvements": ["..."],
+  "feedback": "constructive paragraph",
+  "next_steps": ["..."]
+}}
+Be fair and encouraging. Judge understanding, not perfection."""
+
+        try:
+            ai = get_ai_service()
+            response = ai._call_api(
+                prompt=prompt,
+                task_type=TaskType.EVALUATION,
+                max_tokens=1200,
+                temperature=0.3,
+            )
+            return self._parse(response)
+        except Exception as e:
+            logger.error(f"Practice evaluation failed: {e}")
+            return {
+                "score": 50,
+                "passed": False,
+                "strengths": [],
+                "improvements": [],
+                "feedback": (
+                    "تعذّر تقييم إجابتك بالكامل الآن. حاول مرة أخرى."
+                    if is_ar
+                    else "Your submission could not be fully evaluated right now. Please try again."
+                ),
+                "next_steps": [],
+            }
+
+    @staticmethod
+    def _parse(response):
+        try:
+            if "```json" in response:
+                response = response.split("```json")[1].split("```")[0]
+            elif "```" in response:
+                response = response.split("```")[1].split("```")[0]
+            start = response.find("{")
+            end = response.rfind("}") + 1
+            if start >= 0 and end > start:
+                data = json.loads(response[start:end])
+                data["score"] = max(0, min(100, int(data.get("score", 50))))
+                data.setdefault("passed", data["score"] >= 60)
+                data["passed"] = bool(data["passed"])
+                data.setdefault("strengths", [])
+                data.setdefault("improvements", [])
+                data.setdefault("feedback", "")
+                data.setdefault("next_steps", [])
+                return data
+        except (json.JSONDecodeError, ValueError, TypeError):
+            pass
+        return {
+            "score": 50,
+            "passed": False,
+            "strengths": [],
+            "improvements": [],
+            "feedback": (response or "")[:500],
+            "next_steps": [],
+        }
+
+
+class PracticeHistoryView(ListAPIView):
+    """GET /api/v1/practice/history/ — the current user's recent attempts."""
+
+    serializer_class = PracticeAttemptSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            PracticeAttempt.objects.filter(user=self.request.user)
+            .select_related("problem")[:50]
+        )

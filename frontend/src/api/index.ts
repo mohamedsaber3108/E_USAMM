@@ -983,3 +983,79 @@ export const paymentsApi = {
   /** A single order (for polling status after redirect). */
   getOrder: (id: number) => client.get<PaymentOrder>(`/payments/orders/${id}/`),
 };
+
+// ── Practice ────────────────────────────────────────────────────────────
+
+export type PracticeDifficulty = 'beginner' | 'intermediate' | 'advanced';
+export type PracticeProblemType = 'coding' | 'written' | 'conceptual';
+
+export interface PracticeProblemListItem {
+  id: number;
+  title: string;
+  problem_type: PracticeProblemType;
+  problem_type_display: string;
+  difficulty: PracticeDifficulty;
+  difficulty_display: string;
+  language: string;
+  tags: string[];
+  domain: number | null;
+  course: number | null;
+  xp_reward: number;
+}
+
+export interface PracticeProblemDetail extends PracticeProblemListItem {
+  prompt: string;
+  starter_code: string;
+  expected_output: string;
+}
+
+export interface PracticeEvaluation {
+  score: number;
+  passed: boolean;
+  strengths: string[];
+  improvements: string[];
+  feedback: string;
+  next_steps: string[];
+}
+
+export interface PracticeAttempt {
+  id: number;
+  problem: number;
+  submission: string;
+  output: string;
+  score: number;
+  passed: boolean;
+  feedback: string;
+  evaluation: PracticeEvaluation;
+  xp_awarded: number;
+  created_at: string;
+}
+
+export interface PracticeListParams {
+  difficulty?: PracticeDifficulty;
+  problem_type?: PracticeProblemType;
+  domain?: number;
+  language?: string;
+  search?: string;
+}
+
+export const practiceApi = {
+  /** Browse the active practice problem bank. */
+  fetchProblems: (params?: PracticeListParams) =>
+    client.get<PaginatedResponse<PracticeProblemListItem> | PracticeProblemListItem[]>(
+      '/practice/problems/',
+      { params },
+    ),
+
+  /** Fetch a single problem to solve. */
+  fetchProblem: (id: number) =>
+    client.get<PracticeProblemDetail>(`/practice/problems/${id}/`),
+
+  /** Submit an attempt for AI evaluation + XP. */
+  submit: (id: number, data: { submission: string; output?: string }) =>
+    client.post<PracticeAttempt>(`/practice/problems/${id}/submit/`, data),
+
+  /** The current user's recent attempts. */
+  history: () =>
+    client.get<PaginatedResponse<PracticeAttempt> | PracticeAttempt[]>('/practice/history/'),
+};

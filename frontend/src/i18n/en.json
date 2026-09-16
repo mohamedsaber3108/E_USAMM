@@ -23,6 +23,7 @@
     "faq": "FAQ",
     "bundles": "Bundles",
     "logout": "Logout",
+    "practice": "Practice",
     "solutions": "Solutions",
     "solutionsFor": "Solutions for every learner",
     "forIndividuals": "For Individuals",
@@ -302,6 +303,43 @@
         { "title": "Reporting", "desc": "Aggregate insights to measure program impact." }
       ]
     }
+  },
+  "practice": {
+    "seoTitle": "Practice | E-USAM",
+    "seoDesc": "Sharpen your skills with hands-on practice problems, evaluated by AI with instant, constructive feedback.",
+    "title": "Practice",
+    "subtitle": "Deliberate practice with instant AI feedback. Pick a problem, solve it, and learn from every attempt.",
+    "filters": {
+      "all": "All",
+      "difficulty": "Difficulty",
+      "type": "Type",
+      "search": "Search problems...",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "coding": "Coding",
+      "written": "Written",
+      "conceptual": "Conceptual"
+    },
+    "empty": "No practice problems match your filters yet.",
+    "xp": "XP",
+    "solve": "Solve",
+    "yourAnswer": "Your answer",
+    "answerPlaceholder": "Write your answer here...",
+    "submit": "Submit for evaluation",
+    "submitting": "Evaluating...",
+    "close": "Close",
+    "tryAgain": "Try again",
+    "result": {
+      "score": "Score",
+      "passed": "Great work!",
+      "notPassed": "Keep going",
+      "strengths": "Strengths",
+      "improvements": "To improve",
+      "nextSteps": "Next steps",
+      "xpEarned": "XP earned"
+    },
+    "loginToSubmit": "Please sign in to submit and earn XP."
   },
   "masar": {
     "tagline": "Your AI Learning Companion",
