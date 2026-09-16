@@ -60,3 +60,17 @@ prod = [
     "gunicorn==23.0.0",
 ]
 
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Explicit package discovery. Without this, setuptools' flat-layout
+# auto-discovery finds the runtime/asset dirs (logs, media, static,
+# staticfiles, fixtures, templates) alongside the real Python packages and
+# refuses to build ("Multiple top-level packages discovered"). Listing the
+# actual packages fixes editable installs (pip install -e) on deploy.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["api*", "config*", "services*", "tasks*", "middleware*"]
+exclude = ["logs*", "media*", "static*", "staticfiles*", "fixtures*", "templates*"]
+
