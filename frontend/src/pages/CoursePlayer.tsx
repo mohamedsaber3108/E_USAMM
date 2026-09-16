@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
 const AIWorkspace = lazy(() => import('@/components/AIWorkspace'));
+const CardVisualElement = lazy(() => import('@/components/CardVisualElement'));
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
@@ -504,9 +505,23 @@ function CardModal({
   isCompleting: boolean;
   completionResult?: any;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const colors = cardTypeColors[card.card_type];
   const isCompleted = card.is_completed || !!completionResult;
+
+  // Optional visual elements attached to a card's details by the generation
+  // engine. Prefer Arabic details when viewing in Arabic; fall back to base.
+  const detailsAr = (card as { details_ar?: Record<string, unknown> }).details_ar;
+  const rawVisuals =
+    (isAr && detailsAr && detailsAr.visualElements) ||
+    (card.details && (card.details as Record<string, unknown>).visualElements) ||
+    null;
+  const visualElements = Array.isArray(rawVisuals)
+    ? rawVisuals
+    : rawVisuals
+      ? [rawVisuals]
+      : [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
@@ -663,6 +678,18 @@ function CardModal({
                   <p className="text-sm text-purple-800">{t('player.modal.learningEffect')} {String(card.details.learningEffect)}</p>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Optional visual elements (chart / table / diagram) — engine-decided,
+              renders for any card type, degrades gracefully if malformed */}
+          {visualElements.length > 0 && (
+            <div className="space-y-3">
+              {visualElements.map((el, i) => (
+                <Suspense key={i} fallback={<div className="h-48 bg-muted rounded-lg animate-pulse" />}>
+                  <CardVisualElement element={el} />
+                </Suspense>
+              ))}
             </div>
           )}
 

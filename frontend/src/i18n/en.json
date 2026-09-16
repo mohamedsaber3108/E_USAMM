@@ -500,7 +500,8 @@
       "completing": "Completing...",
       "gotIt": "Got it!",
       "markComplete": "Mark Complete",
-      "close": "Close"
+      "close": "Close",
+      "visual": "Visual"
     },
     "completion": {
       "title": "Course Completed!",

@@ -436,7 +436,8 @@
       "completing": "جاري الإكمال...",
       "gotIt": "فهمت!",
       "markComplete": "تحديد كمكتمل",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "visual": "عنصر مرئي"
     },
     "completion": {
       "title": "اكتملت الدورة!",

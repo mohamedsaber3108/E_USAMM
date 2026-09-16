@@ -549,6 +549,13 @@ class Card(TimeStampedModel):
         Action: {timeLimit, expectedOutput, instructorTip}
         Discussion: {discussionGoal, followUp}
         Power: {usageRule, learningEffect}
+
+        Optional (any card type) — the generation engine decides per card:
+        visualElements: single object or list of:
+          Chart:   {type: 'chart', chartType: 'bar'|'line'|'pie', title?,
+                    data: [{name, value, ...}], series?: [{key, label?, color?}], xKey?}
+          Table:   {type: 'table', title?, headers: [str], rows: [[str]]}
+          Diagram: {type: 'diagram', title?, steps: [{label, desc?}]}
         """,
     )
 
