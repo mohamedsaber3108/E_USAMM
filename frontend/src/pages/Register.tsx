@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
+import { safeRedirect } from '@/lib/safeRedirect';
 
 export default function Register() {
   const { t } = useTranslation();
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = safeRedirect(searchParams.get('redirect'), '/');
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', password1: '', password2: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,7 +28,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/');
+      navigate(redirect);
     } catch (err: any) {
       const data = err.response?.data;
       const msg = data?.email?.[0] || data?.password1?.[0] || data?.non_field_errors?.[0] || t('auth.registrationFailed');

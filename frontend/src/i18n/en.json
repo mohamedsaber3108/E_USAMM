@@ -24,6 +24,7 @@
     "bundles": "Bundles",
     "logout": "Logout",
     "practice": "Practice",
+    "features": "Explore",
     "solutions": "Solutions",
     "solutionsFor": "Solutions for every learner",
     "forIndividuals": "For Individuals",
@@ -344,6 +345,82 @@
       "xpEarned": "XP earned"
     },
     "loginToSubmit": "Please sign in to submit and earn XP."
+  },
+  "features": {
+    "seoTitle": "Explore Features | E-USAM",
+    "seoDesc": "Discover everything E-USAM offers — courses, hands-on practice, simulations, AI coaching, roadmaps, bundles, gamification, and verifiable certificates.",
+    "badge": "Explore",
+    "title": "Everything you can do on E-USAM",
+    "subtitle": "Explore the platform's capabilities grouped by what you want to achieve. Each one links straight to where you use it.",
+    "useFeature": "Open",
+    "categories": {
+      "learn": "Learn",
+      "practice": "Practice",
+      "guidance": "Guidance",
+      "progress": "Track progress",
+      "discover": "Discover"
+    },
+    "status": {
+      "beta": "Beta",
+      "partial": "Limited"
+    },
+    "access": {
+      "auth": "Sign in",
+      "authTitle": "Requires signing in. You'll return here after login."
+    },
+    "items": {
+      "courses": {
+        "name": "Courses",
+        "desc": "Learn by doing with interactive, card-based lessons across many domains — knowledge, quizzes, and hands-on action cards."
+      },
+      "practice": {
+        "name": "Practice",
+        "desc": "Sharpen skills with practice problems evaluated instantly by AI, with constructive feedback and XP.",
+        "limitation": "Browsing problems is public; submitting an answer for AI evaluation requires sign-in."
+      },
+      "simulations": {
+        "name": "Simulations",
+        "desc": "Step into guided and AI-driven scenario simulations that turn knowledge into real decision-making.",
+        "limitation": "The simulation catalog is public; starting a session requires sign-in."
+      },
+      "aiCoach": {
+        "name": "Masar — AI Coach",
+        "desc": "Your AI learning companion. Ask questions, get recommendations, and find your next step — in Arabic or English."
+      },
+      "roadmaps": {
+        "name": "Career Roadmaps",
+        "desc": "Follow structured learning roadmaps that guide you step by step toward the skills a career needs."
+      },
+      "learningPaths": {
+        "name": "Learning Paths",
+        "desc": "Curated multi-course paths that sequence your learning from fundamentals to mastery."
+      },
+      "bundles": {
+        "name": "Course Bundles",
+        "desc": "Grouped courses that cover a topic end to end, at a bundle price.",
+        "limitation": "Browsing works today; online card payment is not yet live — settlement is manual/offline for now."
+      },
+      "gamification": {
+        "name": "XP, Badges & Leaderboard",
+        "desc": "Earn XP, unlock badges, keep streaks, and climb the leaderboard as you learn."
+      },
+      "certificates": {
+        "name": "Certificates",
+        "desc": "Earn certificates for completed courses — publicly verifiable so employers can trust them."
+      },
+      "knowledge": {
+        "name": "Knowledge Library",
+        "desc": "Browse the evidence sources and citations behind the content, with authority and licensing details."
+      },
+      "analytics": {
+        "name": "Learning Analytics",
+        "desc": "See how your learning is progressing with personal activity and performance insights."
+      },
+      "myLearning": {
+        "name": "My Learning",
+        "desc": "Pick up where you left off — your enrolled courses and progress in one place."
+      }
+    }
   },
   "masar": {
     "tagline": "Your AI Learning Companion",

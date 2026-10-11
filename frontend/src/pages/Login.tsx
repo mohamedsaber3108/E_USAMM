@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { InlineSpinner } from '@/components/LoadingSpinner';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { MasarCharacterFull } from '@/components/MasarCharacterFull';
+import { safeRedirect } from '@/lib/safeRedirect';
 
 // Animation variants
 const containerVariants = {
@@ -57,7 +58,10 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const redirect = searchParams.get('redirect') || '/';
+  // Validate the return destination so a crafted ?redirect= can never bounce
+  // the user to an external origin (open-redirect protection). Deep links from
+  // the USAM Master site (e.g. /practice, /ai-coach) pass through unchanged.
+  const redirect = safeRedirect(searchParams.get('redirect'), '/');
 
   const toggleLanguage = () => {
     i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar');

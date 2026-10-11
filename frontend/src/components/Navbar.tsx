@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect, Fragment } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
@@ -63,10 +63,11 @@ export function Navbar() {
   // Navigation links based on authentication state
   const publicLinks = [
     { to: '/', label: t('nav.home'), show: true, icon: Home },
-    { to: '/about', label: t('nav.about'), show: true, icon: Info },
+    { to: '/features', label: t('nav.features'), show: true, icon: Sparkles },
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
     { to: '/simulations', label: t('nav.simulations'), show: true, icon: Gamepad2, requiresAuth: true },
+    { to: '/about', label: t('nav.about'), show: true, icon: Info },
     { to: '/faq', label: t('nav.faq'), show: true, icon: HelpCircle },
     { to: '/contact', label: t('nav.contact'), show: true, icon: Mail },
   ];
