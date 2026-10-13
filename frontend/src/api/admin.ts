@@ -68,6 +68,21 @@ export const adminApi = {
       client.post(`/onboarding/admin/learning-paths/${id}/toggle-active/`),
     delete: (id: number) => client.delete(`/onboarding/admin/learning-paths/${id}/`),
   },
+
+  // ── Finance Control Center (api/payments admin; finance permissions) ──
+  finance: {
+    overview: <T = unknown>() => client.get<T>('/payments/admin/finance/overview/'),
+    transactions: <T = unknown>(params?: Params) =>
+      client.get<T>('/payments/admin/finance/transactions/', { params }),
+    refunds: <T = unknown>(params?: Params) =>
+      client.get<T>('/payments/admin/finance/refunds/', { params }),
+    reconciliation: <T = unknown>(params?: Params) =>
+      client.get<T>('/payments/admin/finance/reconciliation/', { params }),
+    approveRefund: (id: number, notes?: string) =>
+      client.post(`/payments/refunds/${id}/approve/`, { notes }),
+    rejectRefund: (id: number, notes?: string) =>
+      client.post(`/payments/refunds/${id}/reject/`, { notes }),
+  },
 };
 
 export default adminApi;

@@ -613,3 +613,32 @@ class Subscription(TimeStampedModel):
         if self.current_period_end and self.current_period_end < timezone.now():
             return self.status == "grace"
         return self.status in ("active", "trialing", "grace")
+
+
+# ── Financial RBAC permission anchor ──────────────────────────────────────────
+
+class FinancePermission(models.Model):
+    """
+    A permission-only anchor (no rows ever created). Its Meta.permissions
+    declares the granular finance capabilities so they appear in the Django
+    admin permission picker and can be granted per-admin or per-group.
+    """
+
+    class Meta:
+        managed = False  # no DB table — permissions only
+        default_permissions = ()
+        permissions = [
+            ("payment_view", "Can view payments & financial data"),
+            ("payment_refund", "Can request refunds"),
+            ("refund_approve", "Can approve/reject refunds"),
+            ("pricing_edit", "Can edit pricing"),
+            ("currency_manage", "Can manage currencies"),
+            ("subscription_manage", "Can manage subscriptions"),
+            ("financial_export", "Can export financial data"),
+            ("reconciliation_manage", "Can manage reconciliation"),
+            ("legal_publish", "Can publish legal policies"),
+            ("privacy_handle", "Can handle privacy requests"),
+        ]
+
+    def __str__(self):
+        return "Finance permissions"

@@ -493,6 +493,32 @@
       "complaint": "Raise a complaint"
     }
   },
+  "adminFinance": {
+    "title": "Finance Control Center",
+    "subtitle": "Real revenue, transactions, refunds, ledger, and reconciliation.",
+    "forbidden": "You do not have permission to view the Finance Control Center.",
+    "actionDone": "Done.",
+    "actionFailed": "Action failed.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "active": "Active",
+    "gross": "Gross revenue",
+    "refunded": "Refunded",
+    "net": "Net revenue",
+    "ordersPaid": "Orders paid",
+    "ledger": "Ledger",
+    "cash": "Cash",
+    "revenue": "Revenue",
+    "refunds": "Refunds",
+    "health": "Health",
+    "refundsPending": "Refunds pending",
+    "reconOpen": "Reconciliation open",
+    "webhooksUnprocessed": "Webhooks unprocessed",
+    "providers": "Providers",
+    "empty": "Nothing to show.",
+    "tabs": { "overview": "Overview", "transactions": "Transactions", "refunds": "Refunds" },
+    "col": { "ref": "Reference", "item": "Item", "amount": "Amount", "provider": "Provider", "status": "Status", "order": "Order", "actions": "Actions" }
+  },
   "masar": {
     "tagline": "Your AI Learning Companion",
     "name": "Masar"

@@ -26,6 +26,7 @@ from .serializers import (
     RefundSerializer, RefundRequestSerializer,
 )
 from .gateways import get_gateway, available_providers
+from .permissions import CanApproveRefund
 
 logger = logging.getLogger(__name__)
 
@@ -334,12 +335,11 @@ class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         refund.save()
         return Response(RefundSerializer(refund).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["post"], permission_classes=[IsAdminUser])
+    @action(detail=True, methods=["post"], permission_classes=[CanApproveRefund])
     def approve(self, request, pk=None):
         """
-        Staff approves + executes a refund via the provider gateway (RBAC).
-        REQUIRES financial permission `payment.refund` / `refund.approve` in a
-        later phase; today gated by IsAdminUser.
+        Staff with the `refund.approve` permission executes a refund via the
+        provider gateway. Enforced server-side (the real boundary).
         """
         refund = self.get_object()
         if refund.status not in ("requested",):
@@ -392,7 +392,7 @@ class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
 
         return Response(RefundSerializer(refund).data)
 
-    @action(detail=True, methods=["post"], permission_classes=[IsAdminUser])
+    @action(detail=True, methods=["post"], permission_classes=[CanApproveRefund])
     def reject(self, request, pk=None):
         refund = self.get_object()
         if refund.status not in ("requested", "approved"):
