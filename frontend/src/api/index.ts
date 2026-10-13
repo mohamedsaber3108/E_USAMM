@@ -1059,3 +1059,90 @@ export const practiceApi = {
   history: () =>
     client.get<PaginatedResponse<PracticeAttempt> | PracticeAttempt[]>('/practice/history/'),
 };
+
+// ── Legal / Privacy / Consent ─────────────────────────────────────────────
+
+export interface PolicyVersionDTO {
+  id: number;
+  policy_type: string;
+  requires_acceptance: boolean;
+  language: string;
+  jurisdiction: string;
+  audience: string;
+  version: string;
+  title: string;
+  body: string;
+  summary: string;
+  status: string;
+  effective_date: string | null;
+  material_change: boolean;
+  requires_reacceptance: boolean;
+  requires_legal_review: boolean;
+}
+
+export interface ConsentState {
+  code: string;
+  name: string;
+  name_ar: string;
+  optional: boolean;
+  granted: boolean;
+}
+
+export interface CookieCategoryDTO {
+  code: 'necessary' | 'preferences' | 'analytics' | 'marketing';
+  name: string;
+  name_ar: string;
+  description: string;
+  description_ar: string;
+  always_on: boolean;
+  cookies: { name: string; provider: string; purpose: string; first_party: boolean; duration: string }[];
+}
+
+export interface CookiePrefsDTO {
+  consent_id?: string;
+  preferences: boolean;
+  analytics: boolean;
+  marketing: boolean;
+  policy_version?: string;
+  set?: boolean;
+}
+
+export interface PrivacyRequestDTO {
+  id: number;
+  request_type: 'access' | 'correction' | 'deletion' | 'export' | 'withdrawal' | 'complaint';
+  status: string;
+  details: string;
+  jurisdiction: string;
+  due_date: string | null;
+  created_at: string;
+  events: { event: string; note: string; created_at: string }[];
+}
+
+export const legalApi = {
+  getCurrentPolicies: (params?: { lang?: string; jurisdiction?: string; audience?: string }) =>
+    client.get<{ policies: PolicyVersionDTO[]; language: string; jurisdiction: string; audience: string }>(
+      '/legal/policies/current/', { params },
+    ),
+  getPolicy: (slug: string, params?: { lang?: string; jurisdiction?: string; audience?: string }) =>
+    client.get<PolicyVersionDTO>(`/legal/policies/${slug}/`, { params }),
+  acceptPolicy: (policy_version_id: number, method = 'signup') =>
+    client.post('/legal/policies/accept/', { policy_version_id, method }),
+  myAcceptances: () => client.get('/legal/me/acceptances/'),
+
+  getConsent: () => client.get<ConsentState[]>('/legal/consent/'),
+  updateConsent: (purpose: string, granted: boolean) =>
+    client.put('/legal/consent/', { purpose, granted }),
+
+  getCookieCategories: () => client.get<CookieCategoryDTO[]>('/legal/cookie-categories/'),
+  getCookiePreferences: (consent_id?: string) =>
+    client.get<CookiePrefsDTO>('/legal/cookie-preferences/', { params: consent_id ? { consent_id } : {} }),
+  saveCookiePreferences: (data: CookiePrefsDTO) =>
+    client.post<CookiePrefsDTO>('/legal/cookie-preferences/', data),
+
+  listPrivacyRequests: () => client.get<PrivacyRequestDTO[]>('/legal/privacy-requests/'),
+  createPrivacyRequest: (data: { request_type: string; details?: string }) =>
+    client.post<PrivacyRequestDTO>('/legal/privacy-requests/', data),
+  getPrivacyRequest: (id: number) => client.get<PrivacyRequestDTO>(`/legal/privacy-requests/${id}/`),
+
+  getProcessors: () => client.get('/legal/processors/'),
+};

@@ -422,6 +422,77 @@
       }
     }
   },
+  "legal": {
+    "seoTitle": "Legal & Privacy Center | E-USAM",
+    "seoDesc": "Terms of Service, Privacy Policy, Cookie Policy, Refund Policy, Payment Terms, and more — the USAM legal and privacy center.",
+    "title": "Legal & Privacy Center",
+    "subtitle": "The policies that govern your use of E-USAM. Working drafts are clearly marked and pending legal review.",
+    "read": "Read",
+    "version": "Version",
+    "effective": "Effective",
+    "draftNotice": "This is a working draft and not final legal text. Specific terms, entity details, and jurisdiction require configuration and professional legal review before use.",
+    "notFound": "This policy could not be found.",
+    "backToCenter": "Back to Legal Center"
+  },
+  "legalConsent": {
+    "termsPrefix": "I agree to the",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "and": "and acknowledge the",
+    "marketing": "I would like to receive educational offers, news, and updates (optional).",
+    "mustAgree": "Please agree to the Terms of Service to create an account."
+  },
+  "cookies": {
+    "bannerTitle": "Your privacy choices",
+    "bannerBody": "We use necessary cookies to run the platform and optional cookies to improve it. You choose what to allow.",
+    "cookiePolicy": "Cookie Policy",
+    "acceptAll": "Accept all",
+    "rejectOptional": "Reject optional",
+    "customize": "Customize",
+    "cookieSettings": "Cookie Settings",
+    "preferencesTitle": "Cookie preferences",
+    "preferencesBody": "Manage how we use cookies. Strictly necessary cookies are always on.",
+    "savePreferences": "Save preferences",
+    "cat": {
+      "necessary": "Strictly necessary",
+      "necessaryDesc": "Required for sign-in, security, and core functionality. Always on.",
+      "preferences": "Preferences",
+      "preferencesDesc": "Remember your choices such as language and theme.",
+      "analytics": "Analytics",
+      "analyticsDesc": "Help us understand usage so we can improve the platform.",
+      "marketing": "Marketing",
+      "marketingDesc": "Used to show relevant educational offers. Off unless you allow it."
+    }
+  },
+  "privacyCenter": {
+    "seoTitle": "Privacy Center | E-USAM",
+    "seoDesc": "Manage your consent, cookie preferences, and privacy requests.",
+    "title": "Privacy Center",
+    "subtitle": "Manage your consent, cookies, and data requests.",
+    "consentTitle": "Consent preferences",
+    "required": "Required for the service",
+    "noConsent": "No consent options available.",
+    "cookiesTitle": "Cookies",
+    "cookiesBody": "Review and change which cookies you allow.",
+    "manageCookies": "Manage cookies",
+    "requestsTitle": "Your privacy requests",
+    "requestsBody": "Request a copy of your data, correct it, or ask us to delete it.",
+    "requestsNote": "Requests are handled by our team and may require identity verification. Some records (e.g. financial) may be retained where legally required.",
+    "yourRequests": "Submitted requests",
+    "viewPolicies": "View all policies",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Please try again.",
+    "requestSubmitted": "Request submitted.",
+    "requestFailed": "Could not submit request.",
+    "req": {
+      "access": "Request my data",
+      "export": "Export my data",
+      "deletion": "Delete my account",
+      "correction": "Correct my data",
+      "withdrawal": "Withdraw consent",
+      "complaint": "Raise a complaint"
+    }
+  },
   "masar": {
     "tagline": "Your AI Learning Companion",
     "name": "Masar"
@@ -655,6 +726,8 @@
     "learn": "Learn",
     "account": "Account",
     "company": "Company",
+    "legal": "Legal",
+    "refunds": "Refund Policy",
     "rights": "All rights reserved.",
     "tagline": "Built for learners who do, not just watch."
   },

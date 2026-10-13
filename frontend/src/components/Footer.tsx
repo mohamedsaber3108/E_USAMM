@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useCookieConsent } from '@/contexts/CookieConsentContext';
 
 export function Footer() {
   const { t } = useTranslation();
   const { theme } = useTheme();
+  const { openPreferences } = useCookieConsent();
 
   return (
     <footer className="bg-card/50 border-t border-border/60">
@@ -60,6 +62,7 @@ export function Footer() {
               <li><Link to="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.signIn')}</Link></li>
               <li><Link to="/register" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.getStarted')}</Link></li>
               <li><Link to="/my-learning" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.myLearning')}</Link></li>
+              <li><Link to="/privacy-center" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('privacyCenter.title', 'Privacy Center')}</Link></li>
             </ul>
           </div>
 
@@ -69,6 +72,26 @@ export function Footer() {
             <ul className="space-y-3">
               <li><Link to="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.about')}</Link></li>
               <li><Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('nav.contact')}</Link></li>
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div className="md:col-span-2">
+            <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider mb-4">{t('footer.legal', 'Legal')}</h4>
+            <ul className="space-y-3">
+              <li><Link to="/legal" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('legal.title', 'Legal Center')}</Link></li>
+              <li><Link to="/legal/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('legalConsent.privacy', 'Privacy Policy')}</Link></li>
+              <li><Link to="/legal/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('legalConsent.terms', 'Terms of Service')}</Link></li>
+              <li><Link to="/legal/refund" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('footer.refunds', 'Refund Policy')}</Link></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openPreferences}
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {t('cookies.cookieSettings', 'Cookie Settings')}
+                </button>
+              </li>
             </ul>
           </div>
         </div>

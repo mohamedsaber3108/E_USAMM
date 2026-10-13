@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { safeRedirect } from '@/lib/safeRedirect';
+import { legalApi } from '@/api';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -14,6 +15,10 @@ export default function Register() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = safeRedirect(searchParams.get('redirect'), '/');
+  // Separated legal consent — Terms is mandatory (blocks submit); marketing is
+  // optional and unchecked by default (no "agree to everything" checkbox).
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', password1: '', password2: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,9 +30,17 @@ export default function Register() {
     e.preventDefault();
     setError('');
     if (form.password1 !== form.password2) { setError(t('auth.passwordsMismatch')); return; }
+    if (!agreeTerms) { setError(t('legalConsent.mustAgree')); return; }
     setLoading(true);
     try {
       await register(form);
+      // Record legal acceptance + marketing consent (best-effort; never blocks signup).
+      try {
+        const res = await legalApi.getCurrentPolicies();
+        const terms = res.data.policies.find((p) => p.policy_type === 'terms');
+        if (terms) await legalApi.acceptPolicy(terms.id, 'signup');
+        await legalApi.updateConsent('marketing_email', marketingOptIn);
+      } catch { /* non-blocking */ }
       navigate(redirect);
     } catch (err: any) {
       const data = err.response?.data;
@@ -70,7 +83,36 @@ export default function Register() {
               <Label htmlFor="password2">{t('auth.confirmPassword')}</Label>
               <Input id="password2" type="password" value={form.password2} onChange={update('password2')} required />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            {/* Separated legal consent — no single "agree to everything" box */}
+            <div className="space-y-3 pt-1">
+              <label className="flex items-start gap-2.5 text-sm text-muted-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={agreeTerms}
+                  onChange={(e) => setAgreeTerms(e.target.checked)}
+                  required
+                  className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/40"
+                />
+                <span>
+                  {t('legalConsent.termsPrefix')}{' '}
+                  <Link to="/legal/terms" target="_blank" className="text-primary hover:underline">{t('legalConsent.terms')}</Link>
+                  {' '}{t('legalConsent.and')}{' '}
+                  <Link to="/legal/privacy" target="_blank" className="text-primary hover:underline">{t('legalConsent.privacy')}</Link>.
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2.5 text-sm text-muted-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={marketingOptIn}
+                  onChange={(e) => setMarketingOptIn(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/40"
+                />
+                <span>{t('legalConsent.marketing')}</span>
+              </label>
+            </div>
+
+            <Button type="submit" className="w-full" disabled={loading || !agreeTerms}>
               {loading ? t('auth.creating') : t('auth.registerBtn')}
             </Button>
           </form>

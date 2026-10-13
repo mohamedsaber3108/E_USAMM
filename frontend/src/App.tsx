@@ -17,6 +17,8 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
+import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
+import CookieConsentBanner from "@/components/CookieConsentBanner";
 import client from "@/api/client";
 import "@/lib/onboarding/resetTour"; // Makes window.resetTour() available
 
@@ -84,6 +86,8 @@ const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
 const Practice = lazy(() => import("./pages/Practice"));
 const Features = lazy(() => import("./pages/Features"));
+const LegalCenter = lazy(() => import("./pages/LegalCenter"));
+const PrivacyCenter = lazy(() => import("./pages/PrivacyCenter"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -201,6 +205,9 @@ function AnimatedRoutes() {
             <Route path="/solutions/government" element={<Solutions audience="government" />} />
             <Route path="/practice" element={<Practice />} />
             <Route path="/features" element={<Features />} />
+            <Route path="/legal" element={<LegalCenter />} />
+            <Route path="/legal/:slug" element={<LegalCenter />} />
+            <Route path="/privacy-center" element={<ProtectedRoute><PrivacyCenter /></ProtectedRoute>} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
@@ -286,6 +293,9 @@ function AppContent() {
       {/* PWA Install Prompt */}
       <PWAPrompt />
 
+      {/* Cookie consent banner + reopenable preferences (gates optional trackers) */}
+      <CookieConsentBanner />
+
     </>
   );
 }
@@ -301,7 +311,9 @@ const App = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter>
-                <AppContent />
+                <CookieConsentProvider>
+                  <AppContent />
+                </CookieConsentProvider>
               </BrowserRouter>
             </TooltipProvider>
           </TourProvider>
