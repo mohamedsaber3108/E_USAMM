@@ -89,6 +89,7 @@ INSTALLED_APPS = [
      "api.sandbox",
      "api.payments",
      "api.practice",
+     "api.legal",
  ]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
