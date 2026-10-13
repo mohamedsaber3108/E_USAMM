@@ -193,11 +193,54 @@ class FawryGateway(PaymentGateway):
         )
 
 
+class BankOfAlexandriaGateway(PaymentGateway):
+    """
+    Bank of Alexandria adapter (Egypt).
+
+    Config-driven and NON-SPECULATIVE: the exact endpoints, request shape,
+    signing scheme, 3-D Secure flow, webhook format, and refund/settlement APIs
+    are AWAITING PROVIDER DOCUMENTATION. This adapter is the single integration
+    point — when the bank supplies credentials + docs, implement the three
+    methods below and set the BANK_OF_ALEXANDRIA_* settings. No other code in
+    the platform changes (Order/mark_paid/ledger/refund already handle the rest).
+
+    Required settings (env), all empty until provisioned:
+      BANK_OF_ALEXANDRIA_MERCHANT_ID       — merchant/account identifier
+      BANK_OF_ALEXANDRIA_API_KEY           — API credential (secret; AWS Secrets Manager in prod)
+      BANK_OF_ALEXANDRIA_WEBHOOK_SECRET    — signature/HMAC secret for webhook verification
+      BANK_OF_ALEXANDRIA_BASE_URL          — environment endpoint (test/prod)
+    """
+
+    provider_id = "bank_of_alexandria"
+
+    def create_checkout(self, order) -> CheckoutSession:
+        raise NotImplementedError(
+            "Bank of Alexandria not configured. AWAITING PROVIDER DOCUMENTATION + credentials: "
+            "implement create_checkout (create payment / return hosted-checkout URL with order.id "
+            "in the merchant reference) and set BANK_OF_ALEXANDRIA_MERCHANT_ID / BANK_OF_ALEXANDRIA_BASE_URL."
+        )
+
+    def handle_webhook(self, request):
+        raise NotImplementedError(
+            "Bank of Alexandria not configured. AWAITING PROVIDER DOCUMENTATION: implement "
+            "handle_webhook (verify signature with BANK_OF_ALEXANDRIA_WEBHOOK_SECRET, resolve the "
+            "order from the merchant reference, return its id on a successful transaction)."
+        )
+
+    def refund(self, order, amount_minor, reason=""):
+        raise NotImplementedError(
+            "Bank of Alexandria not configured. AWAITING PROVIDER DOCUMENTATION: implement refund "
+            "(call the provider refund API; return a RefundResult). Confirm the bank supports "
+            "partial refunds before enabling them."
+        )
+
+
 _GATEWAYS = {
     "manual": ManualGateway,
     "stripe": StripeGateway,
     "paymob": PaymobGateway,
     "fawry": FawryGateway,
+    "bank_of_alexandria": BankOfAlexandriaGateway,
 }
 
 
@@ -223,4 +266,6 @@ def available_providers() -> list:
         usable.append("paymob")
     if getattr(settings, "FAWRY_MERCHANT_CODE", ""):
         usable.append("fawry")
+    if getattr(settings, "BANK_OF_ALEXANDRIA_MERCHANT_ID", ""):
+        usable.append("bank_of_alexandria")
     return usable
