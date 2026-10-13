@@ -38,12 +38,18 @@ PROVIDER_CHOICES = [
 ]
 
 ORDER_STATUS_CHOICES = [
-    ("pending", "Pending"),        # created, awaiting payment
-    ("processing", "Processing"),  # provider checkout initiated
-    ("paid", "Paid"),              # payment confirmed, entitlement granted
-    ("failed", "Failed"),          # payment failed/declined
-    ("cancelled", "Cancelled"),    # abandoned by user or admin
-    ("refunded", "Refunded"),      # money returned
+    ("created", "Created"),              # order row created, no checkout yet
+    ("pending", "Pending"),              # created, awaiting payment
+    ("authorized", "Authorized"),        # funds authorized, not yet captured
+    ("requires_action", "Requires Action"),  # 3-D Secure / extra verification
+    ("processing", "Processing"),        # provider checkout initiated
+    ("paid", "Paid"),                    # payment confirmed, entitlement granted
+    ("failed", "Failed"),                # payment failed/declined
+    ("cancelled", "Cancelled"),          # abandoned by user or admin
+    ("expired", "Expired"),              # checkout window elapsed
+    ("partially_refunded", "Partially Refunded"),
+    ("refunded", "Refunded"),            # money returned (full)
+    ("disputed", "Disputed"),            # chargeback/dispute opened
 ]
 
 TRANSACTION_STATUS_CHOICES = [
@@ -85,11 +91,28 @@ class Order(TimeStampedModel):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="EGP")
 
+    # Decimal-safe integer minor units (piastres/cents) — the authoritative
+    # amount for financial math (see api/payments/money.py). Backfilled from
+    # `amount` for existing rows; `amount` is kept for display/compat.
+    amount_minor = models.BigIntegerField(default=0)
+    # Base-currency snapshot for cross-currency reporting (EGP by default).
+    base_amount_minor = models.BigIntegerField(default=0)
+    base_currency = models.CharField(max_length=3, default="EGP")
+
     provider = models.CharField(max_length=20, choices=PROVIDER_CHOICES, default="manual")
     status = models.CharField(max_length=20, choices=ORDER_STATUS_CHOICES, default="pending", db_index=True)
 
     # Provider's own reference for this order/checkout session (idempotency).
     provider_reference = models.CharField(max_length=255, blank=True, db_index=True)
+
+    # Platform-namespaced, human-readable reference (e.g. 'E-PAY-01HXYZ...').
+    # The DB primary key stays the real id; this is for humans/support/receipts.
+    platform_code = models.CharField(max_length=4, default="E", db_index=True)
+    reference = models.CharField(max_length=40, blank=True, db_index=True)
+
+    # Idempotency: a client-supplied key that makes a repeated checkout POST
+    # (e.g. page refresh) return the same order instead of creating a duplicate.
+    idempotency_key = models.CharField(max_length=80, blank=True, db_index=True)
 
     paid_at = models.DateTimeField(null=True, blank=True)
     entitlement_granted = models.BooleanField(default=False)
@@ -107,6 +130,34 @@ class Order(TimeStampedModel):
 
     def __str__(self):
         return f"Order #{self.pk} — {self.user} — {self.item_label} ({self.status})"
+
+    def save(self, *args, **kwargs):
+        # Populate decimal-safe minor units + platform reference on first save.
+        from django.conf import settings as dj_settings
+        from .money import to_minor
+
+        if not self.platform_code:
+            self.platform_code = getattr(dj_settings, "PLATFORM_CODE", "E")
+        # Keep amount_minor in sync with the snapshotted decimal amount.
+        try:
+            self.amount_minor = to_minor(self.amount or 0, self.currency)
+        except Exception:
+            self.amount_minor = int((self.amount or 0) * 100)
+        if not self.base_currency:
+            self.base_currency = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+        # No FX conversion here (never silent): if the order currency IS the base
+        # currency, the base amount equals the amount; otherwise leave 0 until an
+        # explicit FX service sets it.
+        if self.currency == self.base_currency:
+            self.base_amount_minor = self.amount_minor
+
+        super().save(*args, **kwargs)
+
+        # Human-readable reference depends on the PK, so set it just after the
+        # first save (one extra lightweight UPDATE, only when missing).
+        if not self.reference and self.pk:
+            self.reference = f"{self.platform_code}-PAY-{self.pk:08d}"
+            super().save(update_fields=["reference"])
 
     # ── helpers ──────────────────────────────────────────────────────────
 
@@ -134,6 +185,13 @@ class Order(TimeStampedModel):
         if provider_reference:
             self.provider_reference = provider_reference
         self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
+
+        # Post the double-entry ledger lines (idempotent by order reference).
+        try:
+            from .ledger import LedgerService
+            LedgerService.record_payment(self)
+        except Exception:
+            pass  # ledger must never block settlement
 
         self.grant_entitlement()
 
@@ -204,3 +262,85 @@ class Transaction(TimeStampedModel):
 
     def __str__(self):
         return f"Txn {self.provider_txn_id or self.pk} — order #{self.order_id} ({self.status})"
+
+
+# ── Webhook replay protection + idempotency ───────────────────────────────────
+
+class WebhookEvent(TimeStampedModel):
+    """
+    A received provider webhook, deduplicated by (provider, event_id).
+
+    Replay protection: a provider may deliver the same event more than once;
+    we record each unique event_id and refuse to process a duplicate. The
+    gateway is responsible for signature verification BEFORE a row is marked
+    processed — `signature_valid` records that outcome for audit.
+    """
+
+    provider = models.CharField(max_length=20)
+    event_id = models.CharField(max_length=255)
+    signature_valid = models.BooleanField(default=False)
+    processed = models.BooleanField(default=False)
+    payload_hash = models.CharField(max_length=64, blank=True, help_text="SHA-256 of the raw body")
+    order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True, related_name="webhook_events",
+    )
+
+    class Meta:
+        verbose_name = "Webhook Event"
+        verbose_name_plural = "Webhook Events"
+        ordering = ["-created_at"]
+        unique_together = [["provider", "event_id"]]
+        indexes = [models.Index(fields=["provider", "processed"])]
+
+    def __str__(self):
+        return f"{self.provider}:{self.event_id} ({'ok' if self.processed else 'pending'})"
+
+
+# ── Internal double-entry ledger (financial source of truth) ──────────────────
+
+LEDGER_ACCOUNTS = [
+    ("cash", "Cash / Provider Settlement"),
+    ("revenue", "Revenue"),
+    ("refunds", "Refunds"),
+    ("liability_unsettled", "Unsettled Liability"),
+    ("adjustments", "Adjustments"),
+]
+
+
+class LedgerEntry(TimeStampedModel):
+    """
+    An immutable double-entry posting line. For every financial transaction the
+    sum of debit lines equals the sum of credit lines (enforced by LedgerService,
+    not by a single row). Corrections are made with NEW reversing entries —
+    rows are never edited or deleted. Balances are DERIVED by summing entries,
+    never stored as an editable column.
+    """
+
+    # Groups the lines of one logical transaction (e.g. one payment).
+    transaction_ref = models.CharField(max_length=64, db_index=True)
+    account = models.CharField(max_length=40, choices=LEDGER_ACCOUNTS)
+    debit_minor = models.BigIntegerField(default=0)
+    credit_minor = models.BigIntegerField(default=0)
+    currency = models.CharField(max_length=3, default="EGP")
+    platform_code = models.CharField(max_length=4, default="E", db_index=True)
+
+    order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True, related_name="ledger_entries",
+    )
+    # Free-form, non-sensitive context (never secrets/PAN).
+    memo = models.CharField(max_length=255, blank=True)
+    # Links a reversing entry back to the entry it compensates.
+    reverses_ref = models.CharField(max_length=64, blank=True, db_index=True)
+
+    class Meta:
+        verbose_name = "Ledger Entry"
+        verbose_name_plural = "Ledger Entries"
+        ordering = ["-created_at", "id"]
+        indexes = [
+            models.Index(fields=["transaction_ref"]),
+            models.Index(fields=["account", "platform_code"]),
+        ]
+
+    def __str__(self):
+        side = f"DR {self.debit_minor}" if self.debit_minor else f"CR {self.credit_minor}"
+        return f"[{self.transaction_ref}] {self.account} {side} {self.currency}"

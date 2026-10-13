@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Order, Transaction
+from .models import Order, Transaction, WebhookEvent, LedgerEntry
 
 
 class TransactionInline(admin.TabularInline):
@@ -12,11 +12,11 @@ class TransactionInline(admin.TabularInline):
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = [
-        "id", "user", "item_type", "item_label", "amount", "currency",
+        "reference", "user", "item_type", "item_label", "amount", "currency",
         "provider", "status", "entitlement_granted", "created_at",
     ]
-    list_filter = ["status", "provider", "item_type", "currency"]
-    search_fields = ["user__email", "provider_reference", "id"]
+    list_filter = ["status", "provider", "item_type", "currency", "platform_code"]
+    search_fields = ["user__email", "provider_reference", "reference", "id"]
     readonly_fields = ["entitlement_granted", "paid_at", "created_at", "updated_at"]
     inlines = [TransactionInline]
     actions = ["confirm_payment"]
@@ -36,3 +36,26 @@ class TransactionAdmin(admin.ModelAdmin):
     list_display = ["id", "order", "provider", "provider_txn_id", "status", "amount", "currency", "created_at"]
     list_filter = ["status", "provider"]
     search_fields = ["provider_txn_id", "order__id", "order__user__email"]
+
+
+@admin.register(WebhookEvent)
+class WebhookEventAdmin(admin.ModelAdmin):
+    list_display = ["provider", "event_id", "signature_valid", "processed", "order", "created_at"]
+    list_filter = ["provider", "processed", "signature_valid"]
+    search_fields = ["event_id", "order__id"]
+    readonly_fields = ["created_at", "updated_at"]
+
+
+@admin.register(LedgerEntry)
+class LedgerEntryAdmin(admin.ModelAdmin):
+    list_display = ["transaction_ref", "account", "debit_minor", "credit_minor", "currency", "platform_code", "order", "created_at"]
+    list_filter = ["account", "currency", "platform_code"]
+    search_fields = ["transaction_ref", "reverses_ref", "order__id"]
+    readonly_fields = ["created_at", "updated_at"]
+
+    def has_change_permission(self, request, obj=None):
+        # Ledger entries are immutable — view only, never editable in admin.
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
