@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import { legalApi, type CookiePrefsDTO } from '@/api';
+import { setAnalyticsConsent } from '@/lib/analytics';
 
 /**
  * Real cookie consent management (not just a banner).
@@ -129,6 +130,12 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
     (category: CookieCategory) => (category === 'necessary' ? true : !!prefs[category]),
     [prefs],
   );
+
+  // Keep the framework-agnostic analytics module in sync with the live
+  // analytics-consent decision. Analytics stays OFF until explicitly granted.
+  useEffect(() => {
+    setAnalyticsConsent(!!prefs.analytics);
+  }, [prefs.analytics]);
 
   const value: CookieConsentValue = {
     decided,
