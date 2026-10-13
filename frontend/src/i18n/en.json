@@ -432,6 +432,7 @@
     "effective": "Effective",
     "draftNotice": "This is a working draft and not final legal text. Specific terms, entity details, and jurisdiction require configuration and professional legal review before use.",
     "notFound": "This policy could not be found.",
+    "notPublished": "Our policies are being finalized and will be published here shortly.",
     "backToCenter": "Back to Legal Center"
   },
   "legalConsent": {

@@ -67,6 +67,10 @@ function LegalIndex() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => <div key={i} className="h-28 rounded-2xl bg-muted animate-pulse" />)}
           </div>
+        ) : policies.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card p-10 text-center">
+            <p className="text-muted-foreground">{t('legal.notPublished')}</p>
+          </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {policies.map((p, i) => {

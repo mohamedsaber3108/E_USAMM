@@ -52,9 +52,17 @@ LANGUAGE_CHOICES = [("en", "English"), ("ar", "Arabic")]
 
 VERSION_STATUS = [
     ("draft", "Draft"),
-    ("current", "Current / Published"),
+    ("under_review", "Under Review"),
+    ("approved", "Approved (not yet public)"),
+    ("published", "Published (public canonical)"),
     ("retired", "Retired"),
+    # 'current' retained for backward-compat with any pre-existing rows; treated
+    # as published by resolution. New flow uses 'published'.
+    ("current", "Current (legacy = published)"),
 ]
+
+# Statuses that are safe to serve to the public as the canonical policy.
+PUBLIC_STATUSES = ("published", "current")
 
 
 class Policy(TimeStampedModel):
@@ -75,9 +83,20 @@ class Policy(TimeStampedModel):
     def __str__(self):
         return self.get_policy_type_display()
 
-    def current_version(self, language="en", jurisdiction=JURISDICTION_DEFAULT, audience="all"):
-        """Resolve the best current version for a context, with graceful fallback."""
-        qs = self.versions.filter(status="current", language=language)
+    def current_version(self, language="en", jurisdiction=JURISDICTION_DEFAULT,
+                        audience="all", include_drafts=False):
+        """
+        Resolve the best policy version for a context, with graceful fallback.
+
+        Public callers get ONLY published/current versions — draft / under_review
+        / approved versions are never served as the public canonical (so
+        [REQUIRES LEGAL REVIEW] placeholders can't leak to real users).
+        Admin preview passes include_drafts=True to see unpublished drafts.
+        """
+        if include_drafts:
+            qs = self.versions.filter(language=language).exclude(status="retired")
+        else:
+            qs = self.versions.filter(status__in=PUBLIC_STATUSES, language=language)
         # Prefer exact jurisdiction+audience, then jurisdiction, then default.
         for juris, aud in [
             (jurisdiction, audience),
@@ -108,7 +127,7 @@ class PolicyVersion(TimeStampedModel):
     body = models.TextField(help_text="Full policy text (Markdown).")
     summary = models.TextField(blank=True, help_text="Plain-language summary of changes.")
 
-    status = models.CharField(max_length=10, choices=VERSION_STATUS, default="draft")
+    status = models.CharField(max_length=15, choices=VERSION_STATUS, default="draft")
     effective_date = models.DateField(null=True, blank=True)
     material_change = models.BooleanField(
         default=False, help_text="A material change may require users to re-accept."

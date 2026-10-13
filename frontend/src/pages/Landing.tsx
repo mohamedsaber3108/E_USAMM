@@ -10,6 +10,7 @@ import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/S
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
 import { ExploreCoursesModal } from '@/components/ExploreCoursesModal';
 import BundlesSection from '@/components/BundlesSection';
+import { formatPriceDecimal } from '@/lib/money';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -224,7 +225,7 @@ function HeroVisual() {
 
 /* ─── Course Card ─────────────────────────────────────────── */
 function CourseCard({ course, index }: { course: CourseListItem; index: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const thumbnailGradients = ['from-teal-600 to-teal-800','from-indigo-600 to-indigo-800','from-emerald-600 to-emerald-800','from-violet-600 to-violet-800','from-amber-500 to-orange-600'];
   const patternList = ['thumbnail-pattern-dots','thumbnail-pattern-waves','thumbnail-pattern-geo'];
   const hash = course.title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -271,7 +272,7 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
                 {course.duration_hours}h · {course.total_cards} cards
               </span>
               <span className={`font-bold text-base ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
-                {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
+                {course.pricing_type === 'free' ? t('courses.free') : formatPriceDecimal(course.price, (course as { currency?: string }).currency, i18n.language)}
               </span>
             </div>
           </div>

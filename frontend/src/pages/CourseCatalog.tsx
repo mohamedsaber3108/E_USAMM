@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons';
+import { formatPriceDecimal } from '@/lib/money';
 
 const thumbnailGradients = [
   'from-teal-600 to-teal-800',
@@ -121,7 +122,7 @@ function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: st
   );
 }
 
-function CourseCard({ course, index, t }: { course: CourseListItem; index: number; t: (key: string) => string }) {
+function CourseCard({ course, index, t, lang }: { course: CourseListItem; index: number; t: (key: string) => string; lang: string }) {
   // Get the best image source with WebP fallback
   const getImageProps = () => {
     // Prefer WebP with srcset for responsive images
@@ -214,7 +215,7 @@ function CourseCard({ course, index, t }: { course: CourseListItem; index: numbe
             {/* Pricing */}
             <div className="pt-3 border-t border-border/50 mt-3">
               <span className={`text-lg font-bold ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
-                {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
+                {course.pricing_type === 'free' ? t('courses.free') : formatPriceDecimal(course.price, (course as { currency?: string }).currency, lang)}
               </span>
             </div>
 
@@ -452,7 +453,7 @@ export default function CourseCatalog() {
               animate="show"
               className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8"
             >
-              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} t={t} />)}
+              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} t={t} lang={i18n.language} />)}
             </motion.div>
           )}
         </main>

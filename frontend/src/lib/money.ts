@@ -57,6 +57,18 @@ export function formatMoneyValue(money: MoneyValue, lang = 'en'): string {
   return formatMoney(money.amount_minor, money.currency, lang);
 }
 
+/**
+ * Format a human DECIMAL amount (e.g. a course `price` string from the API,
+ * which is NOT in minor units) in the given currency + language. Use this for
+ * catalog/price surfaces where the backend sends a decimal price. Defaults to
+ * the platform base currency (EGP) — never a hardcoded '$'.
+ */
+export function formatPriceDecimal(amount: number | string, currency = BASE_CURRENCY, lang = 'en'): string {
+  const n = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (Number.isNaN(n)) return '';
+  return formatMoney(toMinor(n, currency), currency, lang);
+}
+
 /** Convert a human decimal amount (e.g. from an admin input) to minor units. */
 export function toMinor(amount: number | string, currency = BASE_CURRENCY): number {
   const cur = (currency || BASE_CURRENCY).toUpperCase();

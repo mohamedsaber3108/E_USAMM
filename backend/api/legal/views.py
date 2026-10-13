@@ -59,13 +59,25 @@ class CurrentPoliciesView(APIView):
         lang = _lang(request)
         jurisdiction = request.query_params.get("jurisdiction") or JURISDICTION_DEFAULT
         audience = request.query_params.get("audience") or "all"
+        # Admin preview of unpublished drafts: staff + ?preview=1 only.
+        include_drafts = bool(
+            request.query_params.get("preview")
+            and request.user.is_authenticated
+            and request.user.is_staff
+        )
 
         out = []
         for policy in Policy.objects.filter(is_active=True):
-            version = policy.current_version(language=lang, jurisdiction=jurisdiction, audience=audience)
+            version = policy.current_version(
+                language=lang, jurisdiction=jurisdiction, audience=audience,
+                include_drafts=include_drafts,
+            )
             if version:
                 out.append(PolicyVersionSerializer(version).data)
-        return Response({"policies": out, "language": lang, "jurisdiction": jurisdiction, "audience": audience})
+        return Response({
+            "policies": out, "language": lang, "jurisdiction": jurisdiction,
+            "audience": audience, "preview": include_drafts,
+        })
 
 
 class PolicyDetailView(APIView):
@@ -75,11 +87,19 @@ class PolicyDetailView(APIView):
         lang = _lang(request)
         jurisdiction = request.query_params.get("jurisdiction") or JURISDICTION_DEFAULT
         audience = request.query_params.get("audience") or "all"
+        include_drafts = bool(
+            request.query_params.get("preview")
+            and request.user.is_authenticated
+            and request.user.is_staff
+        )
         try:
             policy = Policy.objects.get(slug=slug, is_active=True)
         except Policy.DoesNotExist:
             return Response({"detail": "Policy not found."}, status=status.HTTP_404_NOT_FOUND)
-        version = policy.current_version(language=lang, jurisdiction=jurisdiction, audience=audience)
+        version = policy.current_version(
+            language=lang, jurisdiction=jurisdiction, audience=audience,
+            include_drafts=include_drafts,
+        )
         if not version:
             return Response({"detail": "No published version."}, status=status.HTTP_404_NOT_FOUND)
         return Response(PolicyVersionSerializer(version).data)

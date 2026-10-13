@@ -10,6 +10,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
 import client from '@/api/client';
+import { formatPriceDecimal } from '@/lib/money';
 
 const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
   knowledge: { color: 'bg-teal-500', key: 'knowledge', icon: '📖' },
@@ -101,7 +102,7 @@ function CourseCitations({ courseId }: { courseId: number }) {
 }
 
 export default function CourseDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -257,7 +258,7 @@ export default function CourseDetail() {
                 transition={{ duration: 0.2 }}
               >
                 <div className="text-3xl font-bold text-primary mb-4">
-                  {course.pricing_type === 'free' ? t('courses.free') : `$${course.price}`}
+                  {course.pricing_type === 'free' ? t('courses.free') : formatPriceDecimal(course.price, (course as { currency?: string }).currency, i18n.language)}
                 </div>
                 {enrollError && <p className="text-destructive text-sm mb-3">{enrollError}</p>}
                 {isEnrolled ? (
