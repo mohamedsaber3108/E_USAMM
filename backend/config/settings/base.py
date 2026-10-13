@@ -91,6 +91,21 @@ INSTALLED_APPS = [
      "api.practice",
  ]
 
+# ── Commerce / Money foundation ───────────────────────────────────────────────
+# Platform code namespaces financial references across the owner's ecosystem
+# (spec example: 'C' = Career). Default 'E' for E-USAM until the owner confirms.
+# REQUIRES CONFIGURATION: confirm the final platform letter.
+PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
+# EGP is the platform BASE currency. Additional display/transaction currencies
+# can be enabled later without rebuilding commerce (see api/payments/money.py).
+PLATFORM_BASE_CURRENCY = os.getenv("PLATFORM_BASE_CURRENCY", "EGP")
+# Currencies the platform is allowed to transact in (base must be included).
+PLATFORM_ENABLED_CURRENCIES = [
+    c.strip().upper()
+    for c in os.getenv("PLATFORM_ENABLED_CURRENCIES", "EGP").split(",")
+    if c.strip()
+]
+
 # ── Payments ────────────────────────────────────────────────────────────────
 # Provider-agnostic. 'manual' works out of the box (admin/offline settlement).
 # Set a real provider's keys below to activate its adapter (see
