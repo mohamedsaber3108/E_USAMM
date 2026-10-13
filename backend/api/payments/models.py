@@ -481,3 +481,135 @@ class Refund(TimeStampedModel):
             )
         except Exception:
             pass
+
+
+# ── Reconciliation ────────────────────────────────────────────────────────────
+
+class ReconciliationRecord(TimeStampedModel):
+    """
+    One imported provider/bank line matched (or not) against internal records.
+    Discrepancies are surfaced to admins; resolution is done via compensating
+    ledger entries, never by silently mutating existing ledger rows.
+    """
+
+    STATUS = [
+        ("matched", "Matched"),
+        ("unmatched", "Unmatched"),
+        ("discrepancy", "Discrepancy"),
+        ("resolved", "Resolved"),
+    ]
+    DISCREPANCY_KINDS = [
+        ("", "—"),
+        ("missing_internal", "Missing internal transaction"),
+        ("missing_provider", "Missing provider transaction"),
+        ("amount_mismatch", "Amount mismatch"),
+        ("currency_mismatch", "Currency mismatch"),
+        ("duplicate", "Duplicate"),
+        ("refund_mismatch", "Refund mismatch"),
+        ("settlement_mismatch", "Settlement mismatch"),
+        ("unknown", "Unknown transaction"),
+    ]
+
+    provider = models.CharField(max_length=20)
+    provider_reference = models.CharField(max_length=255, blank=True, db_index=True)
+    provider_amount_minor = models.BigIntegerField(default=0)
+    currency = models.CharField(max_length=3, default="EGP")
+
+    order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True, related_name="reconciliations",
+    )
+    status = models.CharField(max_length=20, choices=STATUS, default="unmatched", db_index=True)
+    discrepancy_kind = models.CharField(max_length=30, choices=DISCREPANCY_KINDS, blank=True, default="")
+    notes = models.TextField(blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="resolved_reconciliations",
+    )
+    # The raw imported row, for audit.
+    raw = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = "Reconciliation Record"
+        verbose_name_plural = "Reconciliation Records"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["provider", "status"])]
+
+    def __str__(self):
+        return f"Recon {self.provider}:{self.provider_reference} ({self.status})"
+
+
+# ── Billing / Subscriptions (minimal; NOT Kill Bill) ──────────────────────────
+
+class Plan(TimeStampedModel):
+    """A subscription plan. Prices are in integer minor units (EGP base)."""
+
+    INTERVALS = [("monthly", "Monthly"), ("annual", "Annual")]
+
+    code = models.SlugField(unique=True)
+    name = models.CharField(max_length=120)
+    name_ar = models.CharField(max_length=120, blank=True)
+    description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True)
+
+    price_minor = models.BigIntegerField(default=0)
+    currency = models.CharField(max_length=3, default="EGP")
+    interval = models.CharField(max_length=10, choices=INTERVALS, default="monthly")
+    trial_days = models.PositiveSmallIntegerField(default=0)
+    grace_days = models.PositiveSmallIntegerField(default=3)
+
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Plan"
+        verbose_name_plural = "Plans"
+        ordering = ["price_minor"]
+
+    def __str__(self):
+        return f"{self.name} ({self.interval})"
+
+
+class Subscription(TimeStampedModel):
+    """A user's subscription to a Plan. Minimal lifecycle: no proration yet."""
+
+    STATUS = [
+        ("trialing", "Trialing"),
+        ("active", "Active"),
+        ("past_due", "Past Due"),
+        ("grace", "Grace Period"),
+        ("cancelled", "Cancelled"),
+        ("expired", "Expired"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subscriptions",
+    )
+    plan = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name="subscriptions")
+    status = models.CharField(max_length=12, choices=STATUS, default="active", db_index=True)
+
+    current_period_start = models.DateTimeField(null=True, blank=True)
+    current_period_end = models.DateTimeField(null=True, blank=True)
+    cancel_at_period_end = models.BooleanField(default=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    # Latest order that paid for the current period (audit link).
+    last_order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True, related_name="subscriptions",
+    )
+
+    class Meta:
+        verbose_name = "Subscription"
+        verbose_name_plural = "Subscriptions"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "status"])]
+
+    def __str__(self):
+        return f"{self.user} → {self.plan.code} ({self.status})"
+
+    @property
+    def is_current(self) -> bool:
+        from django.utils import timezone
+        if self.status in ("cancelled", "expired"):
+            return False
+        if self.current_period_end and self.current_period_end < timezone.now():
+            return self.status == "grace"
+        return self.status in ("active", "trialing", "grace")

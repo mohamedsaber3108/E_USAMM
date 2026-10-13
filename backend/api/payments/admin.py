@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Order, Transaction, WebhookEvent, LedgerEntry, Refund
+from .models import (
+    Order, Transaction, WebhookEvent, LedgerEntry, Refund,
+    ReconciliationRecord, Plan, Subscription,
+)
 
 
 class TransactionInline(admin.TabularInline):
@@ -68,3 +71,28 @@ class RefundAdmin(admin.ModelAdmin):
     search_fields = ["reference", "order__reference", "order__user__email", "provider_refund_id"]
     readonly_fields = ["reference", "status_history", "created_at", "updated_at"]
     raw_id_fields = ["order", "requested_by", "approved_by"]
+
+
+@admin.register(ReconciliationRecord)
+class ReconciliationRecordAdmin(admin.ModelAdmin):
+    list_display = ["provider", "provider_reference", "provider_amount_minor", "currency", "status", "discrepancy_kind", "order", "created_at"]
+    list_filter = ["provider", "status", "discrepancy_kind"]
+    search_fields = ["provider_reference", "order__reference"]
+    raw_id_fields = ["order", "resolved_by"]
+    readonly_fields = ["raw", "created_at", "updated_at"]
+
+
+@admin.register(Plan)
+class PlanAdmin(admin.ModelAdmin):
+    list_display = ["code", "name", "price_minor", "currency", "interval", "trial_days", "grace_days", "is_active"]
+    list_filter = ["interval", "is_active", "currency"]
+    search_fields = ["code", "name"]
+
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = ["user", "plan", "status", "current_period_end", "cancel_at_period_end", "created_at"]
+    list_filter = ["status", "plan"]
+    search_fields = ["user__email", "plan__code"]
+    raw_id_fields = ["user", "last_order"]
+    readonly_fields = ["created_at", "updated_at"]
