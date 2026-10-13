@@ -344,3 +344,140 @@ class LedgerEntry(TimeStampedModel):
     def __str__(self):
         side = f"DR {self.debit_minor}" if self.debit_minor else f"CR {self.credit_minor}"
         return f"[{self.transaction_ref}] {self.account} {side} {self.currency}"
+
+
+# ── Refunds ───────────────────────────────────────────────────────────────────
+
+REFUND_STATUS_CHOICES = [
+    ("requested", "Requested"),      # user/admin asked for a refund
+    ("approved", "Approved"),        # eligibility + authorization passed
+    ("rejected", "Rejected"),        # declined
+    ("processing", "Processing"),    # sent to provider
+    ("completed", "Completed"),      # provider confirmed money returned
+    ("failed", "Failed"),            # provider refund failed
+]
+
+
+class Refund(TimeStampedModel):
+    """
+    A refund against a paid Order. Supports full + partial + multiple attempts.
+    Status is a state machine (not a boolean). Money movement is recorded in the
+    ledger (reversing entries) only when the refund reaches `completed`.
+    """
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="refunds")
+
+    amount_minor = models.BigIntegerField(help_text="Refund amount in minor units.")
+    currency = models.CharField(max_length=3, default="EGP")
+
+    status = models.CharField(max_length=20, choices=REFUND_STATUS_CHOICES, default="requested", db_index=True)
+    reason = models.CharField(max_length=255, blank=True)
+    admin_notes = models.TextField(blank=True)
+
+    # Platform-namespaced human reference, e.g. 'E-REF-00000001'.
+    reference = models.CharField(max_length=40, blank=True, db_index=True)
+    provider_refund_id = models.CharField(max_length=255, blank=True)
+
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="requested_refunds",
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="approved_refunds",
+    )
+
+    # Append-only status history: [{status, at, by, note}]
+    status_history = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        verbose_name = "Refund"
+        verbose_name_plural = "Refunds"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["order", "status"])]
+
+    def __str__(self):
+        return f"Refund {self.reference or self.pk} — order #{self.order_id} ({self.status})"
+
+    def save(self, *args, **kwargs):
+        from django.conf import settings as dj_settings
+        if not self.currency:
+            self.currency = self.order.currency if self.order_id else "EGP"
+        super().save(*args, **kwargs)
+        if not self.reference and self.pk:
+            code = getattr(dj_settings, "PLATFORM_CODE", "E")
+            self.reference = f"{code}-REF-{self.pk:08d}"
+            super().save(update_fields=["reference"])
+
+    # ── state transitions ─────────────────────────────────────────────────
+    def _log(self, status, by=None, note=""):
+        from django.utils import timezone
+        self.status_history.append({
+            "status": status,
+            "at": timezone.now().isoformat(),
+            "by": getattr(by, "email", None),
+            "note": note,
+        })
+
+    @property
+    def already_refunded_minor(self):
+        """Sum of completed refunds on this order (for partial-refund guards)."""
+        return (
+            Refund.objects.filter(order=self.order, status="completed")
+            .exclude(pk=self.pk)
+            .aggregate(models.Sum("amount_minor"))["amount_minor__sum"] or 0
+        )
+
+    def is_eligible(self):
+        """
+        Eligibility check. Business windows/rules are REQUIRES BUSINESS/LEGAL
+        CONFIGURATION; here we enforce only the hard technical invariants:
+          - order must be paid
+          - amount must be positive and not exceed the remaining refundable amount
+        """
+        if self.order.status not in ("paid", "partially_refunded"):
+            return False, "Order is not in a refundable state."
+        if self.amount_minor <= 0:
+            return False, "Refund amount must be positive."
+        remaining = self.order.amount_minor - self.already_refunded_minor
+        if self.amount_minor > remaining:
+            return False, "Refund exceeds the remaining refundable amount."
+        return True, ""
+
+    def mark_completed(self, provider_refund_id="", by=None):
+        """Finalize a refund: post reversing ledger entries + update order status."""
+        from django.utils import timezone
+        if self.status == "completed":
+            return
+        self.status = "completed"
+        if provider_refund_id:
+            self.provider_refund_id = provider_refund_id
+        self._log("completed", by)
+        self.save(update_fields=["status", "provider_refund_id", "status_history", "updated_at"])
+
+        # Reversing ledger entries (idempotent by refund reference).
+        try:
+            from .ledger import LedgerService
+            LedgerService.record_refund(self.order, self.amount_minor, self.reference)
+        except Exception:
+            pass
+
+        # Update the order's status (full vs partial).
+        total_refunded = self.already_refunded_minor + self.amount_minor
+        self.order.status = "refunded" if total_refunded >= self.order.amount_minor else "partially_refunded"
+        self.order.save(update_fields=["status", "updated_at"])
+
+        # Announce for notifications/analytics (best-effort).
+        try:
+            from api.core.engines.event_bus import EventBus
+            EventBus.emit(
+                "payment.refunded",
+                event_type="payment.refunded",
+                user=self.order.user,
+                order=self.order,
+                refund=self,
+                amount_minor=self.amount_minor,
+                currency=self.currency,
+            )
+        except Exception:
+            pass

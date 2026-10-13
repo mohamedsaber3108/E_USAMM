@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Order, Transaction, WebhookEvent, LedgerEntry
+from .models import Order, Transaction, WebhookEvent, LedgerEntry, Refund
 
 
 class TransactionInline(admin.TabularInline):
@@ -59,3 +59,12 @@ class LedgerEntryAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Refund)
+class RefundAdmin(admin.ModelAdmin):
+    list_display = ["reference", "order", "amount_minor", "currency", "status", "requested_by", "approved_by", "created_at"]
+    list_filter = ["status", "currency"]
+    search_fields = ["reference", "order__reference", "order__user__email", "provider_refund_id"]
+    readonly_fields = ["reference", "status_history", "created_at", "updated_at"]
+    raw_id_fields = ["order", "requested_by", "approved_by"]

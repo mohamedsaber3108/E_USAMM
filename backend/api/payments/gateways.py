@@ -40,6 +40,17 @@ class CheckoutSession:
     extra: Optional[dict] = None
 
 
+@dataclass
+class RefundResult:
+    """Outcome of a provider refund request."""
+    success: bool
+    provider_refund_id: str = ""
+    # True when the provider confirms the money is returned synchronously
+    # (e.g. manual/offline). False means it will confirm later via webhook.
+    completed: bool = False
+    message: str = ""
+
+
 class PaymentGateway:
     """Interface all providers implement."""
 
@@ -54,6 +65,14 @@ class PaymentGateway:
         Verify + interpret a provider webhook. Return the Order id that was
         settled (paid/failed/refunded), or None if the event is irrelevant.
         Must be idempotent and must verify the provider signature.
+        """
+        raise NotImplementedError
+
+    def refund(self, order, amount_minor: int, reason: str = "") -> "RefundResult":
+        """
+        Request a refund (full or partial) from the provider.
+        Return a RefundResult; raise NotImplementedError if the provider is a stub.
+        Must not store or log raw card data.
         """
         raise NotImplementedError
 
@@ -80,6 +99,16 @@ class ManualGateway(PaymentGateway):
     def handle_webhook(self, request):
         # Manual gateway has no webhook; settlement happens via the confirm action.
         return None
+
+    def refund(self, order, amount_minor, reason=""):
+        # Offline/manual refund — the money is returned out of band (bank
+        # transfer/cash); the admin records it, so we confirm synchronously.
+        return RefundResult(
+            success=True,
+            provider_refund_id=f"manual-refund-{order.id}",
+            completed=True,
+            message="Manual/offline refund recorded.",
+        )
 
 
 class StripeGateway(PaymentGateway):

@@ -20,8 +20,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.courses.models import Course, CourseBundle, CourseEnrollment
-from .models import Order, Transaction
-from .serializers import OrderSerializer, CheckoutRequestSerializer
+from .models import Order, Transaction, Refund
+from .serializers import (
+    OrderSerializer, CheckoutRequestSerializer,
+    RefundSerializer, RefundRequestSerializer,
+)
 from .gateways import get_gateway, available_providers
 
 logger = logging.getLogger(__name__)
@@ -280,3 +283,131 @@ def payment_webhook(request, provider):
 def payment_providers(request):
     """List providers usable right now (for the checkout UI)."""
     return Response({"providers": available_providers()})
+
+
+class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    """
+    Refunds. Users can request a refund on their own paid order and view their
+    refunds. Approval/rejection + provider execution are staff-only (RBAC).
+    """
+
+    serializer_class = RefundSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Refund.objects.none()
+        user = self.request.user
+        qs = Refund.objects.select_related("order").all()
+        if user.is_staff or user.is_superuser:
+            return qs
+        return qs.filter(order__user=user)
+
+    def create(self, request):
+        """User (or admin) requests a refund on an order they own."""
+        serializer = RefundRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        try:
+            order = Order.objects.get(pk=data["order_id"])
+        except Order.DoesNotExist:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Ownership: a non-staff user may only refund their own order.
+        if not (request.user.is_staff or request.user.is_superuser) and order.user_id != request.user.id:
+            return Response({"detail": "Not permitted."}, status=status.HTTP_403_FORBIDDEN)
+
+        amount_minor = data.get("amount_minor") or (order.amount_minor - _refunded_minor(order))
+        refund = Refund(
+            order=order,
+            amount_minor=amount_minor,
+            currency=order.currency,
+            reason=data.get("reason", ""),
+            requested_by=request.user,
+            status="requested",
+        )
+        eligible, msg = refund.is_eligible()
+        if not eligible:
+            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+        refund._log("requested", request.user, refund.reason)
+        refund.save()
+        return Response(RefundSerializer(refund).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], permission_classes=[IsAdminUser])
+    def approve(self, request, pk=None):
+        """
+        Staff approves + executes a refund via the provider gateway (RBAC).
+        REQUIRES financial permission `payment.refund` / `refund.approve` in a
+        later phase; today gated by IsAdminUser.
+        """
+        refund = self.get_object()
+        if refund.status not in ("requested",):
+            return Response({"detail": f"Cannot approve a refund in status '{refund.status}'."}, status=400)
+
+        eligible, msg = refund.is_eligible()
+        if not eligible:
+            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+
+        refund.status = "approved"
+        refund.approved_by = request.user
+        refund.admin_notes = request.data.get("notes", "")
+        refund._log("approved", request.user, refund.admin_notes)
+        refund.save(update_fields=["status", "approved_by", "admin_notes", "status_history", "updated_at"])
+
+        # Execute via the order's provider gateway.
+        gateway = get_gateway(refund.order.provider)
+        refund.status = "processing"
+        refund._log("processing", request.user)
+        refund.save(update_fields=["status", "status_history", "updated_at"])
+        try:
+            result = gateway.refund(refund.order, refund.amount_minor, refund.reason)
+        except NotImplementedError as e:
+            refund.status = "approved"  # provider can't execute yet
+            refund._log("provider_unavailable", request.user, str(e))
+            refund.save(update_fields=["status", "status_history", "updated_at"])
+            return Response(
+                {"detail": "Refund approved but the provider adapter is not configured yet.",
+                 "refund": RefundSerializer(refund).data},
+                status=status.HTTP_501_NOT_IMPLEMENTED,
+            )
+        except Exception as e:
+            logger.error("Refund execution failed for %s: %s", refund.reference, e, exc_info=True)
+            refund.status = "failed"
+            refund._log("failed", request.user, str(e))
+            refund.save(update_fields=["status", "status_history", "updated_at"])
+            return Response({"detail": "Refund failed at the provider."}, status=status.HTTP_502_BAD_GATEWAY)
+
+        if result.success and result.completed:
+            refund.mark_completed(provider_refund_id=result.provider_refund_id, by=request.user)
+        elif result.success:
+            # Provider will confirm asynchronously via webhook.
+            refund.provider_refund_id = result.provider_refund_id
+            refund.save(update_fields=["provider_refund_id", "updated_at"])
+        else:
+            refund.status = "failed"
+            refund._log("failed", request.user, result.message)
+            refund.save(update_fields=["status", "status_history", "updated_at"])
+            return Response({"detail": result.message or "Refund failed."}, status=status.HTTP_502_BAD_GATEWAY)
+
+        return Response(RefundSerializer(refund).data)
+
+    @action(detail=True, methods=["post"], permission_classes=[IsAdminUser])
+    def reject(self, request, pk=None):
+        refund = self.get_object()
+        if refund.status not in ("requested", "approved"):
+            return Response({"detail": f"Cannot reject a refund in status '{refund.status}'."}, status=400)
+        refund.status = "rejected"
+        refund.approved_by = request.user
+        refund.admin_notes = request.data.get("notes", "")
+        refund._log("rejected", request.user, refund.admin_notes)
+        refund.save(update_fields=["status", "approved_by", "admin_notes", "status_history", "updated_at"])
+        return Response(RefundSerializer(refund).data)
+
+
+def _refunded_minor(order) -> int:
+    from django.db.models import Sum
+    return (
+        Refund.objects.filter(order=order, status="completed")
+        .aggregate(s=Sum("amount_minor"))["s"] or 0
+    )
