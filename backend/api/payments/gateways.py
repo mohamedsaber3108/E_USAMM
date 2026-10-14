@@ -244,15 +244,43 @@ _GATEWAYS = {
 }
 
 
+class UnknownProviderError(ValueError):
+    """Raised when an explicitly requested payment provider is not registered.
+
+    This guarantees the service NEVER silently falls back to a different
+    provider (e.g. 'manual') when a caller explicitly asks for a provider that
+    doesn't exist. Silent fallback could route money through the wrong rails,
+    so an explicit bad request fails loudly instead.
+    """
+
+
 def get_gateway(provider: Optional[str] = None) -> PaymentGateway:
     """
-    Return the gateway for `provider`, or the platform default
-    (settings.PAYMENTS_DEFAULT_PROVIDER, falling back to 'manual').
+    Return the gateway for `provider`.
+
+    Resolution rules (no silent cross-provider fallback):
+      * provider is None/empty  -> use settings.PAYMENTS_DEFAULT_PROVIDER; if
+                                   that default is itself unset/unknown, use
+                                   'manual' (the always-available, out-of-the-box
+                                   settlement path).
+      * provider explicitly set but NOT registered -> raise UnknownProviderError.
+        We do NOT quietly substitute 'manual' for an explicit unknown provider,
+        because that would settle a payment through the wrong rails silently.
     """
-    provider = provider or getattr(settings, "PAYMENTS_DEFAULT_PROVIDER", "manual")
+    explicit = bool(provider)
+    provider = provider or getattr(settings, "PAYMENTS_DEFAULT_PROVIDER", "") or "manual"
+
     gateway_cls = _GATEWAYS.get(provider)
     if gateway_cls is None:
-        logger.warning("Unknown payment provider '%s'; falling back to manual.", provider)
+        if explicit:
+            raise UnknownProviderError(
+                f"Unknown payment provider '{provider}'. "
+                f"Available providers: {', '.join(available_providers())}."
+            )
+        # Only an unset/misconfigured DEFAULT lands here — use manual and warn.
+        logger.warning(
+            "Configured default provider '%s' is unknown; using 'manual'.", provider
+        )
         gateway_cls = ManualGateway
     return gateway_cls()
 

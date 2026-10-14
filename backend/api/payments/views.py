@@ -25,7 +25,7 @@ from .serializers import (
     OrderSerializer, CheckoutRequestSerializer,
     RefundSerializer, RefundRequestSerializer,
 )
-from .gateways import get_gateway, available_providers
+from .gateways import get_gateway, available_providers, UnknownProviderError
 from .permissions import CanApproveRefund
 
 logger = logging.getLogger(__name__)
@@ -120,8 +120,20 @@ class CheckoutView(APIView):
                 status=status.HTTP_201_CREATED,
             )
 
-        # Paid item: create the order and a provider checkout.
-        gateway = get_gateway(provider)
+        # Paid item: resolve the gateway FIRST. An explicitly requested but
+        # unknown provider must fail safely and explicitly (HTTP 400) — never a
+        # silent fallback to another provider and never an uncontrolled 500.
+        # Resolving before creating the Order means a bad request leaves no
+        # dangling order row.
+        try:
+            gateway = get_gateway(provider)
+        except UnknownProviderError as e:
+            return Response(
+                {"detail": str(e), "available_providers": available_providers()},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Create the order and a provider checkout.
         order = Order.objects.create(
             user=request.user,
             item_type=item_type,
@@ -220,7 +232,15 @@ def payment_webhook(request, provider):
     import hashlib
     from .models import WebhookEvent
 
-    gateway = get_gateway(provider)
+    # Unknown provider in the URL -> explicit 404, never a 500 and never a
+    # silent fallback to a different provider's webhook handler.
+    try:
+        gateway = get_gateway(provider)
+    except UnknownProviderError:
+        return Response(
+            {"detail": f"Unknown payment provider '{provider}'."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
 
     # Replay protection + idempotency. Providers may redeliver the same event;
     # we dedup on (provider, event_id). event_id comes from a provider header or
