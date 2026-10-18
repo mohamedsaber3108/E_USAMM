@@ -36,6 +36,27 @@ class PolicyVersionAdmin(ModelAdmin):
     search_fields = ["title", "body", "version", "release_group"]
     readonly_fields = ["created_at", "updated_at"]
 
+    def save_model(self, request, obj, form, change):
+        """Record a legal audit entry when a policy version is created or its
+        status changes (e.g. published / retired). Non-sensitive snapshot only."""
+        old_status = None
+        if change and obj.pk:
+            old_status = (
+                PolicyVersion.objects.filter(pk=obj.pk).values_list("status", flat=True).first()
+            )
+        super().save_model(request, obj, form, change)
+        if (not change) or (old_status != obj.status):
+            action = "policy_version_created" if not change else f"policy_status_{obj.status}"
+            LegalAuditLog.objects.create(
+                actor=request.user if request.user.is_authenticated else None,
+                action=action,
+                target=str(obj),
+                reason=form.cleaned_data.get("summary", "") if hasattr(form, "cleaned_data") else "",
+                metadata={"from_status": old_status, "to_status": obj.status,
+                          "policy": obj.policy.policy_type, "version": obj.version,
+                          "language": obj.language},
+            )
+
 
 @admin.register(UserPolicyAcceptance)
 class UserPolicyAcceptanceAdmin(ModelAdmin):

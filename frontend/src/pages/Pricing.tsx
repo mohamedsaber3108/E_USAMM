@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { DollarSign, Sparkles, Check, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -210,6 +210,18 @@ export default function PricingPage() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Payment / refund legal disclosure at the point of pricing (spec §24). */}
+      <div className="container mx-auto px-6 pb-16 max-w-3xl">
+        <p className="text-center text-xs text-muted-foreground leading-relaxed">
+          {t('pricing.legalNotice', 'Prices are shown in your account currency. Payments are processed securely by our payment provider; we do not store your full card details.')}{' '}
+          <Link to="/legal/payment-terms" className="text-primary hover:underline">{t('pricing.paymentTerms', 'Payment Terms')}</Link>
+          {' · '}
+          <Link to="/legal/refund" className="text-primary hover:underline">{t('pricing.refundPolicy', 'Refund & Cancellation Policy')}</Link>
+          {' · '}
+          <Link to="/legal/terms" className="text-primary hover:underline">{t('pricing.termsOfService', 'Terms of Service')}</Link>
+        </p>
       </div>
     </div>
   );

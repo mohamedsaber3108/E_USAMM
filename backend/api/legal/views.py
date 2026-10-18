@@ -195,6 +195,13 @@ class ConsentView(APIView):
             status="granted" if granted else "withdrawn",
             source="privacy_center",
         )
+        # Audit the consent change (spec §34). No sensitive data recorded.
+        LegalAuditLog.objects.create(
+            actor=request.user,
+            action="consent_granted" if granted else "consent_withdrawn",
+            target=f"purpose:{code} user:{request.user.id}",
+            metadata={"purpose": code, "granted": granted, "source": "privacy_center"},
+        )
         return Response({"purpose": code, "granted": granted})
 
 
@@ -253,6 +260,25 @@ class PrivacyRequestListCreateView(generics.ListCreateAPIView):
         PrivacyRequestEvent.objects.create(
             request=req, actor=self.request.user, event="submitted",
             note="Request submitted by user.",
+        )
+        # Identity-verification gate for high-impact requests (spec §10/§17):
+        # deletion/export do NOT auto-execute — they enter an identity-verifying
+        # state and require staff action. Access/correction/withdrawal/complaint
+        # stay 'submitted'. We never action deletion/export on an email alone.
+        if req.request_type in ("deletion", "export"):
+            req.status = "verifying"
+            req.save(update_fields=["status", "updated_at"])
+            PrivacyRequestEvent.objects.create(
+                request=req, actor=self.request.user, event="identity_verification_required",
+                note="High-impact request (deletion/export) requires identity "
+                     "verification before processing.",
+            )
+        # Audit the DSAR submission (spec §34).
+        LegalAuditLog.objects.create(
+            actor=self.request.user,
+            action=f"privacy_request_{req.request_type}",
+            target=f"request:{req.id} user:{self.request.user.id}",
+            metadata={"request_type": req.request_type, "status": req.status},
         )
 
 
