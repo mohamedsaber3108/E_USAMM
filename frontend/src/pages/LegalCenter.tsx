@@ -117,14 +117,25 @@ function PolicyView({ slug }: { slug: string }) {
   const { t, i18n } = useTranslation();
   const [policy, setPolicy] = useState<PolicyVersionDTO | null>(null);
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  // 'none'  -> resolved OK
+  // 'unpublished' -> the policy exists but has no published version yet
+  // 'missing'      -> no such policy slug
+  const [missState, setMissState] = useState<'none' | 'unpublished' | 'missing'>('none');
 
   useEffect(() => {
     setLoading(true);
+    setMissState('none');
     legalApi
       .getPolicy(slug, { lang: i18n.language })
       .then((res) => setPolicy(res.data))
-      .catch(() => setNotFound(true))
+      .catch((err) => {
+        // A known policy with no published version returns 404 "No published version."
+        // A genuinely unknown slug returns 404 "Policy not found." Distinguish the two
+        // so a valid-but-draft policy shows the honest "being finalized" message rather
+        // than a misleading "not found". Never exposes any draft content.
+        const detail = String(err?.response?.data?.detail ?? '').toLowerCase();
+        setMissState(detail.includes('no published') ? 'unpublished' : 'missing');
+      })
       .finally(() => setLoading(false));
   }, [slug, i18n.language]);
 
@@ -137,10 +148,11 @@ function PolicyView({ slug }: { slug: string }) {
     );
   }
 
-  if (notFound || !policy) {
+  if (missState !== 'none' || !policy) {
+    const message = missState === 'unpublished' ? t('legal.notPublished') : t('legal.notFound');
     return (
       <div className="container mx-auto px-6 md:px-8 py-20 text-center">
-        <p className="text-muted-foreground">{t('legal.notFound')}</p>
+        <p className="text-muted-foreground">{message}</p>
         <Link to="/legal" className="mt-4 inline-flex items-center gap-1 text-primary hover:underline">
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t('legal.backToCenter')}
         </Link>
