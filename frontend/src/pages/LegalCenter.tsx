@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import {
   FileText, Shield, Cookie, RefreshCcw, CreditCard, Sparkles,
   ScrollText, ChevronRight, AlertTriangle, ArrowLeft,
+  Database, Lock, Share2, Globe, Building2, Landmark,
 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { legalApi, type PolicyVersionDTO } from '@/api';
@@ -26,6 +27,12 @@ const POLICY_META: Record<string, { icon: typeof FileText; slug: string }> = {
   payment_terms: { icon: CreditCard, slug: 'payment-terms' },
   ai_data: { icon: Sparkles, slug: 'ai-data-use' },
   acceptable_use: { icon: ScrollText, slug: 'acceptable-use' },
+  data_retention: { icon: Database, slug: 'data-retention' },
+  security: { icon: Lock, slug: 'security' },
+  third_party: { icon: Share2, slug: 'third-party' },
+  intl_transfers: { icon: Globe, slug: 'international-transfers' },
+  business_terms: { icon: Building2, slug: 'business-terms' },
+  government_terms: { icon: Landmark, slug: 'government-terms' },
 };
 
 export default function LegalCenter() {

@@ -1108,7 +1108,11 @@
     "coursesIncluded": "courses included",
     "startLearning": "Start Learning",
     "viewDetails": "View Details",
-    "noItems": "No courses found matching your filter."
+    "noItems": "No courses found matching your filter.",
+    "legalNotice": "Prices are shown in your account currency. Payments are processed securely by our payment provider; we do not store your full card details.",
+    "paymentTerms": "Payment Terms",
+    "refundPolicy": "Refund & Cancellation Policy",
+    "termsOfService": "Terms of Service"
   },
   "tour": {
     "title": "Welcome to E-USAM!",
