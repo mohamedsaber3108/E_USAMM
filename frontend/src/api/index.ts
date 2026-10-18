@@ -984,6 +984,51 @@ export const paymentsApi = {
   getOrder: (id: number) => client.get<PaymentOrder>(`/payments/orders/${id}/`),
 };
 
+// ─── FX / display currency (display-only; EGP always settles) ─────────────────
+
+export interface FxRate {
+  currency: string;
+  rate: string | null;      // "1 base = rate * currency"; null when unavailable
+  source: string;           // 'base' | 'manual' | 'external' | 'fallback'
+  timestamp: string | null;
+  available: boolean;
+}
+
+export interface FxRatesResponse {
+  base_currency: string;
+  rates: FxRate[];
+}
+
+export interface FxCurrenciesResponse {
+  base_currency: string;
+  display_currencies: string[];
+  note: string;
+}
+
+export interface FxConversion {
+  base_amount_minor: number;
+  base_currency: string;
+  display_amount_minor: number;
+  display_currency: string;
+  exchange_rate: string | null;
+  exchange_rate_source: string;
+  exchange_rate_timestamp: string | null;
+  converted: boolean;        // false => fell back to base (display == base)
+  is_display_only: boolean;  // never the settlement amount
+}
+
+export const fxApi = {
+  /** Supported display currencies (base first); base is the only settlement currency. */
+  getCurrencies: () => client.get<FxCurrenciesResponse>('/payments/fx/currencies/'),
+  /** Current display rates (1 base = rate * currency), or unavailable. */
+  getRates: () => client.get<FxRatesResponse>('/payments/fx/rates/'),
+  /** Display-only convert a base (EGP) minor amount into a display currency. */
+  convert: (baseAmountMinor: number, displayCurrency: string) =>
+    client.get<FxConversion>('/payments/fx/convert/', {
+      params: { base_amount_minor: baseAmountMinor, display_currency: displayCurrency },
+    }),
+};
+
 // ── Practice ────────────────────────────────────────────────────────────
 
 export type PracticeDifficulty = 'beginner' | 'intermediate' | 'advanced';

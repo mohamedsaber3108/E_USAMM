@@ -178,7 +178,9 @@ class CourseAdmin(ModelAdmin):
     def price_display(self, obj):
         if obj.pricing_type == "free":
             return format_html('<span style="color: green;">FREE</span>')
-        return format_html("<strong>${}</strong>", obj.price)
+        # Show the row's own currency (EGP base by default) — never a hardcoded '$'.
+        currency = getattr(obj, "currency", None) or "EGP"
+        return format_html("<strong>{} {}</strong>", currency, obj.price)
     price_display.short_description = _("Price")
 
     @action(description="Publish selected courses")

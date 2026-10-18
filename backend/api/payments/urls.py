@@ -7,6 +7,9 @@ from .views import (
     RefundViewSet,
     payment_webhook,
     payment_providers,
+    fx_currencies,
+    fx_rates,
+    fx_convert,
 )
 from .admin_views import (
     FinanceOverviewView,
@@ -23,6 +26,10 @@ urlpatterns = [
     path("checkout/", CheckoutView.as_view(), name="payments-checkout"),
     path("providers/", payment_providers, name="payments-providers"),
     path("webhook/<str:provider>/", payment_webhook, name="payments-webhook"),
+    # FX / display currency (display-only; EGP always settles)
+    path("fx/currencies/", fx_currencies, name="fx-currencies"),
+    path("fx/rates/", fx_rates, name="fx-rates"),
+    path("fx/convert/", fx_convert, name="fx-convert"),
     # Admin Finance Control Center (staff + finance permissions)
     path("admin/finance/overview/", FinanceOverviewView.as_view(), name="finance-overview"),
     path("admin/finance/transactions/", FinanceTransactionsView.as_view(), name="finance-transactions"),

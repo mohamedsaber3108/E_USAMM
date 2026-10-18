@@ -306,6 +306,70 @@ def payment_providers(request):
     return Response({"providers": available_providers()})
 
 
+# ── FX / display currency (display-only; EGP is always the settled base) ──────
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def fx_currencies(request):
+    """
+    Display currencies the user may choose. EGP (base) is always first and is
+    the only settlement currency; the rest are display-only conversions.
+    """
+    from .fx import CurrencyConversionService
+    from django.conf import settings as dj_settings
+    base = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+    return Response({
+        "base_currency": base,
+        "display_currencies": CurrencyConversionService.display_currencies(),
+        "note": "Non-base currencies are display-only estimates, not the "
+                "settlement amount. All payments settle in the base currency.",
+    })
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def fx_rates(request):
+    """Current resolved display rates (1 base = rate * currency), or null if
+    unavailable (then the UI must fall back to the base currency)."""
+    from .fx import CurrencyConversionService
+    from django.conf import settings as dj_settings
+    base = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+    out = []
+    for cur in CurrencyConversionService.display_currencies():
+        if cur == base:
+            out.append({"currency": cur, "rate": "1", "source": "base",
+                        "timestamp": None, "available": True})
+            continue
+        resolved = CurrencyConversionService.get_rate(cur)
+        if resolved:
+            rate, source, ts = resolved
+            out.append({"currency": cur, "rate": str(rate), "source": source,
+                        "timestamp": ts, "available": True})
+        else:
+            out.append({"currency": cur, "rate": None, "source": "fallback",
+                        "timestamp": None, "available": False})
+    return Response({"base_currency": base, "rates": out})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def fx_convert(request):
+    """
+    Display-only conversion of a base (EGP) minor-unit amount into a display
+    currency. Falls back to the base amount if no rate is available.
+    Query: ?base_amount_minor=<int>&display_currency=<CODE>
+    """
+    from .fx import CurrencyConversionService
+    try:
+        base_amount_minor = int(request.query_params.get("base_amount_minor", "0"))
+    except (TypeError, ValueError):
+        return Response({"detail": "base_amount_minor must be an integer (minor units)."},
+                        status=status.HTTP_400_BAD_REQUEST)
+    display_currency = request.query_params.get("display_currency", "")
+    result = CurrencyConversionService.convert(base_amount_minor, display_currency)
+    return Response(result.to_dict())
+
+
 class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """
     Refunds. Users can request a refund on their own paid order and view their

@@ -18,6 +18,7 @@ through its lifecycle; `Order.grant_entitlement()` does the rest.
 from decimal import Decimal
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 from api.core.models import TimeStampedModel
 
 
@@ -642,3 +643,55 @@ class FinancePermission(models.Model):
 
     def __str__(self):
         return "Finance permissions"
+
+
+# ── FX / exchange rates (DISPLAY-ONLY; never changes stored/settled money) ─────
+
+FX_RATE_SOURCES = [
+    ("manual", "Manual / Admin-entered"),
+    ("external", "External provider"),
+    ("fallback", "Fallback (base)"),
+]
+
+
+class ExchangeRate(models.Model):
+    """
+    A display-only exchange rate FROM the canonical base currency (EGP) TO a
+    quote currency. `rate` means: 1 unit of base (EGP) = `rate` units of
+    quote_currency.
+
+    This NEVER changes how money is stored or settled — orders, ledger, refunds
+    all stay in EGP (base). This table only powers the display-currency layer
+    (see api/payments/fx.py). Admin-managed rows (source='manual') work today
+    with no external credentials.
+    """
+
+    # The quote currency this rate converts the EGP base INTO (e.g. 'USD').
+    quote_currency = models.CharField(max_length=3, db_index=True)
+    # 1 EGP = `rate` quote_currency. High precision; never a float.
+    rate = models.DecimalField(max_digits=20, decimal_places=8)
+    source = models.CharField(max_length=12, choices=FX_RATE_SOURCES, default="manual")
+    # When this rate was fetched/entered (drives staleness).
+    fetched_at = models.DateTimeField(default=timezone.now)
+    is_active = models.BooleanField(default=True, db_index=True)
+    note = models.CharField(max_length=255, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Exchange Rate"
+        verbose_name_plural = "Exchange Rates"
+        ordering = ["quote_currency", "-fetched_at"]
+        indexes = [models.Index(fields=["quote_currency", "is_active", "-fetched_at"])]
+
+    def __str__(self):
+        return f"1 EGP = {self.rate} {self.quote_currency} ({self.source})"
+
+    def is_stale(self, stale_hours: int | None = None) -> bool:
+        """True if this rate is older than the configured staleness window."""
+        from django.conf import settings as dj_settings
+        from datetime import timedelta
+        if stale_hours is None:
+            stale_hours = getattr(dj_settings, "FX_RATE_STALE_HOURS", 48)
+        return (timezone.now() - self.fetched_at) > timedelta(hours=stale_hours)

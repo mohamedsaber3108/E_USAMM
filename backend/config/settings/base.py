@@ -107,6 +107,25 @@ PLATFORM_ENABLED_CURRENCIES = [
     if c.strip()
 ]
 
+# ── FX / currency display (see api/payments/fx.py) ────────────────────────────
+# EGP is ALWAYS the canonical base. These control the DISPLAY-ONLY conversion
+# layer; they never change how money is stored or settled.
+#   FX_PROVIDER: which rate source to use. 'manual' = admin-managed ExchangeRate
+#     rows (works today, no external credentials). 'external' = a live FX API
+#     adapter that is NOT configured yet (REQUIRES FX PROVIDER CONFIGURATION).
+FX_PROVIDER = os.getenv("FX_PROVIDER", "manual")
+# Display currencies offered to users (base EGP is always allowed + first).
+FX_DISPLAY_CURRENCIES = [
+    c.strip().upper()
+    for c in os.getenv("FX_DISPLAY_CURRENCIES", "EGP,USD,SAR,AED").split(",")
+    if c.strip()
+]
+# A rate older than this many hours is considered stale; conversion then falls
+# back to EGP rather than using a stale rate.
+FX_RATE_STALE_HOURS = int(os.getenv("FX_RATE_STALE_HOURS", "48"))
+# Short cache TTL (seconds) for resolved rates.
+FX_RATE_CACHE_TTL = int(os.getenv("FX_RATE_CACHE_TTL", "300"))
+
 # ── Payments ────────────────────────────────────────────────────────────────
 # Provider-agnostic. 'manual' works out of the box (admin/offline settlement).
 # Set a real provider's keys below to activate its adapter (see
