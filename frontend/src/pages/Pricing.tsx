@@ -4,6 +4,9 @@ import { motion } from 'framer-motion';
 import { DollarSign, Sparkles, Check, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
+import { formatPriceDecimal, toMinor } from '@/lib/money';
+import CurrencySelector from '@/components/CurrencySelector';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -25,8 +28,9 @@ interface PricingItem {
 }
 
 export default function PricingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { formatFromBase, isDisplayOnly, displayCurrency } = useCurrency();
   const [courses, setCourses] = useState<PricingItem[]>([]);
   const [bundles, setBundles] = useState<PricingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,9 +109,9 @@ export default function PricingPage() {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Filters + display-currency selector */}
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {(['all', 'free', 'paid'] as const).map((filterType) => (
             <Button
               key={filterType}
@@ -118,7 +122,13 @@ export default function PricingPage() {
               {t(`pricing.filter.${filterType}`)}
             </Button>
           ))}
+          <CurrencySelector className="ms-2" />
         </div>
+        {isDisplayOnly && (
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            {t('currency.displayEstimateNote', 'Amounts shown in {{currency}} are display estimates only. Payment is charged in EGP.', { currency: displayCurrency })}
+          </p>
+        )}
       </div>
 
       {/* Pricing Cards */}
@@ -190,7 +200,13 @@ export default function PricingPage() {
                           </div>
                           {item.savings && (
                             <div className="text-sm text-muted-foreground line-through mt-1">
-                              {item.currency} {(item.price + item.savings.amount).toFixed(2)}
+                              {formatPriceDecimal(item.price + item.savings.amount, item.currency, i18n.language)}
+                            </div>
+                          )}
+                          {/* Display-only estimate in the selected currency (base EGP stays authoritative above). */}
+                          {isDisplayOnly && (
+                            <div className="text-xs text-muted-foreground mt-1">
+                              ≈ {formatFromBase(toMinor(item.price, item.currency || 'EGP'), i18n.language)} <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
                             </div>
                           )}
                         </div>

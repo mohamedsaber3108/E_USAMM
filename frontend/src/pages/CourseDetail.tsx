@@ -274,12 +274,20 @@ export default function CourseDetail() {
                     className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                     size="lg"
                     onClick={() => {
-                      if (!isAuthenticated) navigate(`/login?redirect=/courses/${slug}`);
+                      if (!isAuthenticated) { navigate(`/login?redirect=/courses/${slug}`); return; }
+                      // Free courses enroll directly; paid courses go through checkout
+                      // (honest payment flow — never a silent paid enrollment).
+                      const isPaid = course.pricing_type !== 'free' && Number(course.price) > 0;
+                      if (isPaid) navigate(`/checkout/${slug}`);
                       else enrollMutation.mutate();
                     }}
                     disabled={enrollMutation.isPending}
                   >
-                    {enrollMutation.isPending ? t('courseDetail.enrolling') : t('courseDetail.enrollNow')}
+                    {enrollMutation.isPending
+                      ? t('courseDetail.enrolling')
+                      : (course.pricing_type !== 'free' && Number(course.price) > 0)
+                        ? t('courseDetail.buyNow', 'Buy now')
+                        : t('courseDetail.enrollNow')}
                   </Button>
                 )}
                 {course.user_progress && (

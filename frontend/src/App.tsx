@@ -18,6 +18,7 @@ import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
 import PWAPrompt from "@/components/PWAPrompt";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
+import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import client from "@/api/client";
 import "@/lib/onboarding/resetTour"; // Makes window.resetTour() available
@@ -33,6 +34,7 @@ const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
+const Checkout = lazy(() => import("./pages/Checkout"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -156,6 +158,7 @@ function AnimatedRoutes() {
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/checkout/:slug" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
@@ -314,7 +317,9 @@ const App = () => {
               <Sonner />
               <BrowserRouter>
                 <CookieConsentProvider>
-                  <AppContent />
+                  <CurrencyProvider>
+                    <AppContent />
+                  </CurrencyProvider>
                 </CookieConsentProvider>
               </BrowserRouter>
             </TooltipProvider>

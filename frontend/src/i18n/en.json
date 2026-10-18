@@ -198,6 +198,7 @@
     "continueLearning": "Continue Learning",
     "enrolling": "Enrolling...",
     "enrollNow": "Enroll Now",
+    "buyNow": "Buy now",
     "progressLabel": "Progress",
     "cardsRevealed": "cards revealed",
     "ptsEarned": "pts earned",
@@ -1113,6 +1114,32 @@
     "paymentTerms": "Payment Terms",
     "refundPolicy": "Refund & Cancellation Policy",
     "termsOfService": "Terms of Service"
+  },
+  "currency": {
+    "selectLabel": "Display currency",
+    "base": "base",
+    "estimate": "est.",
+    "displayEstimateNote": "Amounts shown in {{currency}} are display estimates only. Payment is charged in EGP."
+  },
+  "checkout": {
+    "title": "Checkout",
+    "item": "Item",
+    "oneTime": "One-time purchase",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "settlementNote": "Payment is charged in EGP (the base currency).",
+    "providerUnavailable": "Online card payment is not yet available. You can place the order and our team will arrange payment, or check back soon.",
+    "pendingProvider": "Your order was recorded, but online payment is not yet available. Our team will contact you to complete payment.",
+    "freeGranted": "Access granted. Enjoy your course!",
+    "startLearning": "Start learning",
+    "acceptPrefix": "I agree to the",
+    "proceed": "Proceed to payment",
+    "placeOrder": "Place order",
+    "enrollFree": "Get free access",
+    "processing": "Processing…",
+    "securityNote": "We never store your full card details.",
+    "loadError": "Could not load this item.",
+    "checkoutError": "Checkout could not be completed."
   },
   "tour": {
     "title": "Welcome to E-USAM!",

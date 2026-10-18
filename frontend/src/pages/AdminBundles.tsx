@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { adminApi } from '@/api/admin';
+import { formatPriceDecimal } from '@/lib/money';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -448,7 +449,7 @@ export default function AdminBundles() {
                             </td>
                             <td className="py-3 px-2">
                               <span className="font-medium">
-                                {bundle.price} {bundle.currency}
+                                {formatPriceDecimal(bundle.price, bundle.currency, i18n.language)}
                               </span>
                               {bundle.discount_percentage > 0 && (
                                 <Badge className="ml-1 bg-red-100 text-red-700 text-xs">

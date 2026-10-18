@@ -199,7 +199,7 @@ export function buildCourseJsonLd(course: {
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'USD',
+      priceCurrency: 'EGP',
       availability: 'https://schema.org/InStock',
     },
     inLanguage: ['ar', 'en'],

@@ -20,12 +20,17 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = [
             "id", "reference", "item_type", "course", "bundle", "item_label",
-            "amount", "amount_minor", "currency", "provider", "status",
+            "amount", "amount_minor", "currency",
+            # Explicit canonical base (EGP). Additive: makes the money contract
+            # unambiguous without breaking existing consumers.
+            "base_amount_minor", "base_currency",
+            "provider", "status",
             "provider_reference", "paid_at", "entitlement_granted",
             "transactions", "created_at",
         ]
         read_only_fields = [
-            "id", "reference", "item_label", "amount", "amount_minor", "currency", "status",
+            "id", "reference", "item_label", "amount", "amount_minor", "currency",
+            "base_amount_minor", "base_currency", "status",
             "provider_reference", "paid_at", "entitlement_granted",
             "transactions", "created_at",
         ]

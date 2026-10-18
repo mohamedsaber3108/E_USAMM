@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
 import { SolutionsMenu } from '@/components/SolutionsMenu';
+import CurrencySelector from '@/components/CurrencySelector';
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -176,6 +177,7 @@ export function Navbar() {
         {/* Desktop right section */}
         <div className="hidden md:flex items-center gap-1.5">
           <GlobalSearch />
+          <CurrencySelector />
           <Button
             variant="ghost"
             size="icon"

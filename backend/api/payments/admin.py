@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     Order, Transaction, WebhookEvent, LedgerEntry, Refund,
-    ReconciliationRecord, Plan, Subscription,
+    ReconciliationRecord, Plan, Subscription, ExchangeRate,
 )
 
 
@@ -96,3 +96,20 @@ class SubscriptionAdmin(admin.ModelAdmin):
     search_fields = ["user__email", "plan__code"]
     raw_id_fields = ["user", "last_order"]
     readonly_fields = ["created_at", "updated_at"]
+
+
+@admin.register(ExchangeRate)
+class ExchangeRateAdmin(admin.ModelAdmin):
+    """Admin-managed display FX rates (1 EGP = rate <quote_currency>).
+
+    Display-only: editing these never changes stored/settled money. Admins can
+    maintain manual rates here with no external provider configured.
+    """
+    list_display = ["quote_currency", "rate", "source", "is_active", "fetched_at", "stale"]
+    list_filter = ["quote_currency", "source", "is_active"]
+    search_fields = ["quote_currency", "note"]
+    readonly_fields = ["created_at", "updated_at"]
+
+    @admin.display(boolean=True, description="Stale")
+    def stale(self, obj):
+        return obj.is_stale()
