@@ -340,7 +340,7 @@ const Simulations = () => {
                   ) : template.simulation_mode !== 'dynamic' && template.phase_count === 0 ? (
                     <Button disabled variant="secondary" className="w-full gap-2 cursor-not-allowed">
                       <Clock className="w-5 h-5" />
-                      {t('sim.comingSoon', 'Coming Soon')}
+                      {t('sim.unavailable', 'Not available')}
                     </Button>
                   ) : (
                     <Button

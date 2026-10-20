@@ -272,11 +272,14 @@ class UserLearningStatsViewSet(viewsets.ReadOnlyModelViewSet):
             learning_activities.count() * 2
         )  # 2 minutes per activity on average
 
+        # Per-course progress breakdown is served by the dedicated course-progress
+        # endpoints; this summary returns aggregate totals only (empty list rather
+        # than a synthetic placeholder row).
         progress = {
             "period": period,
             "total_minutes": total_minutes,
             "cards_completed": cards_completed,
-            "courses_progress": [{"course_id": None, "progress": 0}],  # Placeholder
+            "courses_progress": [],
         }
 
         serializer = LearningProgressSerializer(progress)

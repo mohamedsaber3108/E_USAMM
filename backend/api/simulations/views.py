@@ -242,7 +242,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
         if not first_phase:
             return Response(
                 {
-                    'error': 'This simulation is not yet configured for play. Content is coming soon.',
+                    'error': 'This simulation is not available.',
                     'code': 'no_phases',
                     'template_slug': template_slug
                 },

@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm';
 import { motion } from 'framer-motion';
 import {
   FileText, Shield, Cookie, RefreshCcw, CreditCard, Sparkles,
-  ScrollText, ChevronRight, AlertTriangle, ArrowLeft,
+  ScrollText, ChevronRight, ArrowLeft,
   Database, Lock, Share2, Globe, Building2, Landmark,
 } from 'lucide-react';
 import SEO from '@/components/SEO';
@@ -14,9 +14,12 @@ import { legalApi, type PolicyVersionDTO } from '@/api';
 
 /**
  * Legal Center.
- *  - /legal          index of all policies
+ *  - /legal          index of all available policies
  *  - /legal/:slug    a single policy, rendered from the versioned backend text
- * Bilingual (resolves lang from i18n), honest about draft/review status.
+ * Bilingual (resolves lang from i18n). Only published policies are ever shown;
+ * a known policy with no published version renders a neutral "currently
+ * unavailable" state and an unknown slug renders a normal not-found state.
+ * Internal draft/review status is never surfaced to the public.
  */
 
 const POLICY_META: Record<string, { icon: typeof FileText; slug: string }> = {
@@ -76,7 +79,7 @@ function LegalIndex() {
           </div>
         ) : policies.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-10 text-center">
-            <p className="text-muted-foreground">{t('legal.notPublished')}</p>
+            <p className="text-muted-foreground">{t('legal.unavailable')}</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -131,8 +134,9 @@ function PolicyView({ slug }: { slug: string }) {
       .catch((err) => {
         // A known policy with no published version returns 404 "No published version."
         // A genuinely unknown slug returns 404 "Policy not found." Distinguish the two
-        // so a valid-but-draft policy shows the honest "being finalized" message rather
-        // than a misleading "not found". Never exposes any draft content.
+        // so a valid policy with nothing published shows a neutral "currently
+        // unavailable" state, while an unknown slug shows a normal not-found state.
+        // Never exposes any draft content and never mentions internal review state.
         const detail = String(err?.response?.data?.detail ?? '').toLowerCase();
         setMissState(detail.includes('no published') ? 'unpublished' : 'missing');
       })
@@ -149,7 +153,7 @@ function PolicyView({ slug }: { slug: string }) {
   }
 
   if (missState !== 'none' || !policy) {
-    const message = missState === 'unpublished' ? t('legal.notPublished') : t('legal.notFound');
+    const message = missState === 'unpublished' ? t('legal.unavailable') : t('legal.notFound');
     return (
       <div className="container mx-auto px-6 md:px-8 py-20 text-center">
         <p className="text-muted-foreground">{message}</p>
@@ -179,13 +183,6 @@ function PolicyView({ slug }: { slug: string }) {
           <span>{t('legal.version')}: {policy.version}</span>
           {policy.effective_date && <span>· {t('legal.effective')}: {policy.effective_date}</span>}
         </div>
-
-        {policy.requires_legal_review && (
-          <div className="mt-5 flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
-            <p className="text-sm leading-relaxed text-foreground/90">{t('legal.draftNotice')}</p>
-          </div>
-        )}
 
         <div className="prose prose-sm dark:prose-invert mt-6 max-w-none">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{policy.body}</ReactMarkdown>
