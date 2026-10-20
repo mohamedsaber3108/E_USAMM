@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Lock, Sparkles, ChevronRight } from 'lucide-react';
 import SEO from '@/components/SEO';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   FEATURE_CATALOG,
@@ -104,13 +103,6 @@ function FeatureCard({ feature, index, reduced }: { feature: CatalogFeature; ind
   const name = t(`features.items.${feature.i18nKey}.name`);
   const desc = t(`features.items.${feature.i18nKey}.desc`);
 
-  const statusLabel =
-    feature.status === 'live'
-      ? null
-      : feature.status === 'beta'
-        ? t('features.status.beta')
-        : t('features.status.partial');
-
   return (
     <motion.article
       id={feature.id}
@@ -125,9 +117,6 @@ function FeatureCard({ feature, index, reduced }: { feature: CatalogFeature; ind
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="flex items-center gap-1.5">
-          {statusLabel && (
-            <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">{statusLabel}</Badge>
-          )}
           {feature.access === 'auth' && (
             <span
               className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
@@ -142,12 +131,6 @@ function FeatureCard({ feature, index, reduced }: { feature: CatalogFeature; ind
 
       <h3 className="mt-4 text-base font-semibold text-foreground">{name}</h3>
       <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">{desc}</p>
-
-      {feature.limitation && (
-        <p className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning-foreground/90 dark:text-warning">
-          {t(`features.items.${feature.i18nKey}.limitation`, feature.limitation)}
-        </p>
-      )}
 
       <div className="mt-5 flex items-center gap-3">
         <Button asChild size="sm" className="gap-1.5">

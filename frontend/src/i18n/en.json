@@ -427,14 +427,13 @@
     "seoTitle": "Legal & Privacy Center | E-USAM",
     "seoDesc": "Terms of Service, Privacy Policy, Cookie Policy, Refund Policy, Payment Terms, and more — the USAM legal and privacy center.",
     "title": "Legal & Privacy Center",
-    "subtitle": "The policies that govern your use of E-USAM. Working drafts are clearly marked and pending legal review.",
+    "subtitle": "The policies and terms that govern your use of E-USAM.",
     "read": "Read",
     "version": "Version",
     "effective": "Effective",
-    "draftNotice": "This is a working draft and not final legal text. Specific terms, entity details, and jurisdiction require configuration and professional legal review before use.",
-    "notFound": "This policy could not be found.",
-    "notPublished": "Our policies are being finalized and will be published here shortly.",
-    "backToCenter": "Back to Legal Center"
+    "notFound": "This document could not be found.",
+    "unavailable": "This document is currently unavailable.",
+    "backToCenter": "Back to Legal & Privacy Center"
   },
   "legalConsent": {
     "termsPrefix": "I agree to the",
@@ -1177,6 +1176,7 @@
     "start": "Start Dynamic Sim",
     "play": "Play Simulation",
     "startSim": "Start Simulation",
+    "unavailable": "Not available",
     "loading": "Loading simulations...",
     "empty": "No simulations found",
     "emptyHint": "Try adjusting your filters or check back later.",

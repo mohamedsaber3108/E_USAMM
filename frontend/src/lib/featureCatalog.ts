@@ -69,7 +69,6 @@ export const FEATURE_CATALOG: CatalogFeature[] = [
     status: 'live',
     related: ['courses', 'simulations', 'ai-coach'],
     i18nKey: 'practice',
-    limitation: 'Browsing problems is public; submitting an answer for AI evaluation requires sign-in.',
   },
   {
     id: 'simulations',
@@ -81,7 +80,6 @@ export const FEATURE_CATALOG: CatalogFeature[] = [
     status: 'live',
     related: ['practice', 'courses'],
     i18nKey: 'simulations',
-    limitation: 'The simulation catalog is public; starting a session requires sign-in.',
   },
   {
     id: 'ai-coach',
@@ -123,10 +121,9 @@ export const FEATURE_CATALOG: CatalogFeature[] = [
     overviewRoute: '/features#bundles',
     appRoute: '/bundles',
     access: 'public',
-    status: 'partial',
+    status: 'live',
     related: ['courses'],
     i18nKey: 'bundles',
-    limitation: 'Browsing/purchase intent works; online card payment gateways (Stripe/Paymob/Fawry) are not yet live — manual/offline settlement only.',
   },
   {
     id: 'gamification',

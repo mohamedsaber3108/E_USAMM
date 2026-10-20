@@ -83,7 +83,6 @@ const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
-const MasarShowcase = lazy(() => import("./pages/MasarShowcase"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
 const Practice = lazy(() => import("./pages/Practice"));
@@ -203,7 +202,6 @@ function AnimatedRoutes() {
             <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/admin/finance" element={<AdminRoute><AdminFinance /></AdminRoute>} />
-            <Route path="/masar" element={<MasarShowcase />} />
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
             <Route path="/solutions/business" element={<Solutions audience="business" />} />

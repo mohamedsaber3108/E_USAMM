@@ -113,7 +113,7 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         }
         session.messages.append(user_msg)
 
-        # Get AI response (placeholder - integrate with actual AI service)
+        # Generate the AI response via the real AIService (see _get_ai_response).
         ai_response = self._get_ai_response(session, user_message, context)
 
         # Add AI response to session
@@ -280,7 +280,7 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
         }
         session.messages.append(user_msg)
 
-        # Get AI response (placeholder - integrate with actual AI service)
+        # Generate the AI response via the real AIService (see _get_ai_response).
         ai_response = self._get_ai_response(session, user_message)
 
         # Add AI response to session
