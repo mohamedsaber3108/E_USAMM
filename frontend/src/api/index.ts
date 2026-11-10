@@ -1,4 +1,5 @@
 import client from './client';
+import type { PriceQuotes } from '@/lib/pricing';
 
 export interface CourseCategory {
   id: number;
@@ -30,7 +31,15 @@ export interface CourseListItem {
   category_name: string;
   difficulty: string;
   pricing_type: string;
+  /** EGP base price (decimal string from the API, always a whole number for paid courses). */
   price: string;
+  /** Always the canonical base currency (EGP). */
+  currency: string;
+  is_free: boolean;
+  /** Whole-number EGP price; null for free courses. */
+  base_price_egp: number | null;
+  /** Server-derived equivalents per display currency ({} for free courses). */
+  price_quotes: PriceQuotes;
   duration_hours: number;
   total_cards: number;
   total_points: number;

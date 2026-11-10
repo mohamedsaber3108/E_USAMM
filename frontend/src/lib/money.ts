@@ -36,15 +36,26 @@ function toArabicDigits(s: string): string {
     .replace(/[0-9]/g, (d) => map[d] ?? d);
 }
 
-/** Format integer minor units as a localized money string. */
-export function formatMoney(amountMinor: number, currency = BASE_CURRENCY, lang = 'en'): string {
+/**
+ * Format integer minor units as a localized money string.
+ * `wholeIfInteger` drops the ".00" for whole amounts (course base prices are
+ * whole EGP: "EGP 250" rather than "EGP 250.00"). Off by default so existing
+ * callers (orders, finance) keep exact 2-decimal output.
+ */
+export function formatMoney(
+  amountMinor: number,
+  currency = BASE_CURRENCY,
+  lang = 'en',
+  opts: { wholeIfInteger?: boolean } = {},
+): string {
   const cur = (currency || BASE_CURRENCY).toUpperCase();
   const exp = MINOR_UNITS[cur] ?? 2;
   const value = amountMinor / 10 ** exp;
   const display = DISPLAY[cur]?.[lang === 'ar' ? 'ar' : 'en'] ?? cur;
+  const digits = opts.wholeIfInteger && Number.isInteger(value) ? 0 : exp;
   const formatted = value.toLocaleString('en-US', {
-    minimumFractionDigits: exp,
-    maximumFractionDigits: exp,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   });
   if (lang === 'ar') {
     return `${toArabicDigits(formatted)} ${display}`;

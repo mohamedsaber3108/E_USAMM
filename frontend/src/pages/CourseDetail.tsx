@@ -10,7 +10,8 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
 import client from '@/api/client';
-import { formatPriceDecimal } from '@/lib/money';
+import { CoursePrice } from '@/components/CoursePrice';
+import { isFreeCourse } from '@/lib/pricing';
 
 const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
   knowledge: { color: 'bg-teal-500', key: 'knowledge', icon: '📖' },
@@ -177,6 +178,7 @@ export default function CourseDetail() {
         url={`/courses/${course.slug}`}
         jsonLd={buildCourseJsonLd({
           title: course.title,
+          base_price_egp: course.base_price_egp,
           description: course.description,
           slug: course.slug,
           difficulty: course.difficulty,
@@ -257,8 +259,8 @@ export default function CourseDetail() {
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
               >
-                <div className="text-3xl font-bold text-primary mb-4">
-                  {course.pricing_type === 'free' ? t('courses.free') : formatPriceDecimal(course.price, (course as { currency?: string }).currency, i18n.language)}
+                <div className="mb-4">
+                  <CoursePrice course={course} className="text-3xl font-bold text-primary" estimateClassName="text-sm font-normal text-muted-foreground mt-1" />
                 </div>
                 {enrollError && <p className="text-destructive text-sm mb-3">{enrollError}</p>}
                 {isEnrolled ? (
@@ -277,7 +279,7 @@ export default function CourseDetail() {
                       if (!isAuthenticated) { navigate(`/login?redirect=/courses/${slug}`); return; }
                       // Free courses enroll directly; paid courses go through checkout
                       // (honest payment flow — never a silent paid enrollment).
-                      const isPaid = course.pricing_type !== 'free' && Number(course.price) > 0;
+                      const isPaid = !isFreeCourse(course);
                       if (isPaid) navigate(`/checkout/${slug}`);
                       else enrollMutation.mutate();
                     }}
@@ -285,7 +287,7 @@ export default function CourseDetail() {
                   >
                     {enrollMutation.isPending
                       ? t('courseDetail.enrolling')
-                      : (course.pricing_type !== 'free' && Number(course.price) > 0)
+                      : !isFreeCourse(course)
                         ? t('courseDetail.buyNow', 'Buy now')
                         : t('courseDetail.enrollNow')}
                   </Button>

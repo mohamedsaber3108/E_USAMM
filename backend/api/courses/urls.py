@@ -32,6 +32,14 @@ from .views_ai_generator import (
     AIBulkGenerateCoursesView,
 )
 from .views_pricing import CoursePricingViewSet, BundlePricingViewSet, BulkPricingUpdateView
+from .views_pricing_admin import (
+    AdminPricingCourseListView,
+    AdminPricingCourseDetailView,
+    AdminPricingBulkView,
+    AdminPricingSummaryView,
+    AdminPricingRatesView,
+    AdminPricingRateUpdateView,
+)
 from .views_assessment import (
     AssessmentDetailView,
     AssessmentStartView,
@@ -92,6 +100,13 @@ urlpatterns += [
     path("pricing/bundles/", BundlePricingViewSet.as_view({'get': 'list'}), name="bundle-pricing-list"),
     path("pricing/bundles/<int:pk>/update_pricing/", BundlePricingViewSet.as_view({'patch': 'update_pricing'}), name="bundle-pricing-update"),
     path("pricing/bulk-update/", BulkPricingUpdateView.as_view(), name="bulk-pricing-update"),
+    # Admin pricing dashboard (validated, RBAC-gated, audited)
+    path("pricing/admin/courses/", AdminPricingCourseListView.as_view(), name="admin-pricing-courses"),
+    path("pricing/admin/courses/<int:pk>/", AdminPricingCourseDetailView.as_view(), name="admin-pricing-course"),
+    path("pricing/admin/bulk/", AdminPricingBulkView.as_view(), name="admin-pricing-bulk"),
+    path("pricing/admin/summary/", AdminPricingSummaryView.as_view(), name="admin-pricing-summary"),
+    path("pricing/admin/rates/", AdminPricingRatesView.as_view(), name="admin-pricing-rates"),
+    path("pricing/admin/rates/<str:code>/", AdminPricingRateUpdateView.as_view(), name="admin-pricing-rate"),
 ]
 
 # Assessment endpoints

@@ -42,6 +42,7 @@ from .serializers import (
     DomainWithCategoriesSerializer,
 )
 from .filters import CourseFilter
+from api.payments.pricing import get_catalog_cache_version
 
 from services.gamification_service import GamificationService
 from services.notification_service import NotificationService
@@ -119,7 +120,13 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
             'lang': request.query_params.get('lang', ''),
             'user': request.user.id if request.user.is_authenticated else 'anon',
         }
-        cache_key = f"course_catalog:{hash(frozenset(cache_key_params.items()))}"
+        # The version token is bumped by api.payments.pricing.invalidate_price_caches()
+        # on every price/exchange-rate change (incl. bulk updates that bypass
+        # model signals), so a stale price can never be served from this cache.
+        cache_key = (
+            f"course_catalog:v{get_catalog_cache_version()}:"
+            f"{hash(frozenset(cache_key_params.items()))}"
+        )
 
         cached_response = cache.get(cache_key)
         if cached_response is not None:

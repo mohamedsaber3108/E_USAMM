@@ -1083,7 +1083,7 @@ class CourseBundleAdmin(ModelAdmin):
         """Display bundle price"""
         if obj.pricing_type == "free":
             return format_html('<span style="color: green;">FREE</span>')
-        symbol = "EGP" if obj.currency == "EGP" else "$"
+        symbol = obj.currency or "EGP"  # currency code, never a hardcoded '$'
         return format_html("<strong>{} {}</strong>", symbol, obj.price)
     price_display.short_description = _("Price")
 

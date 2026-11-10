@@ -10,7 +10,7 @@ import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/S
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
 import { ExploreCoursesModal } from '@/components/ExploreCoursesModal';
 import BundlesSection from '@/components/BundlesSection';
-import { formatPriceDecimal } from '@/lib/money';
+import { CoursePrice } from '@/components/CoursePrice';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -271,9 +271,8 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 {course.duration_hours}h · {course.total_cards} cards
               </span>
-              <span className={`font-bold text-base ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
-                {course.pricing_type === 'free' ? t('courses.free') : formatPriceDecimal(course.price, (course as { currency?: string }).currency, i18n.language)}
-              </span>
+              <CoursePrice course={course} className="font-bold text-base text-primary" freeClassName="font-bold text-base text-success" />
+
             </div>
           </div>
         </div>

@@ -23,6 +23,17 @@ from .image_specs import (
     CoverImageMobile,
 )
 
+def validate_whole_egp_amount(value):
+    """Field validator: prices are whole numbers (no decimals, never negative)."""
+    from django.core.exceptions import ValidationError
+    from api.payments.pricing import PricingError, normalize_whole_price
+
+    try:
+        normalize_whole_price(value)
+    except PricingError as exc:
+        raise ValidationError(exc.message, code=exc.code)
+
+
 # ============================================================================
 # COURSE STRUCTURE MODELS
 # ============================================================================
@@ -268,18 +279,23 @@ class Course(TimeStampedModel):
         _("Pricing Type"), max_length=20, choices=PRICING_TYPE_CHOICES, default="free"
     )
     price = models.DecimalField(
-        _("Price"),
+        _("Base price (EGP)"),
         max_digits=10,
         decimal_places=2,
         default=0.00,
-        validators=[MinValueValidator(0)],
-        help_text="One-time purchase price (0 for free courses)",
+        validators=[MinValueValidator(0), validate_whole_egp_amount],
+        help_text=(
+            "Canonical base price in whole EGP (0 for free courses). Paid courses "
+            "must use an approved price point (200/250/300/350/400/450). Prices in "
+            "other currencies are derived automatically — never stored."
+        ),
     )
     currency = models.CharField(
         _("Currency"),
         max_length=3,
-        choices=[('EGP', 'Egyptian Pound'), ('USD', 'US Dollar')],
-        default='EGP'
+        choices=[('EGP', 'Egyptian Pound (base)')],
+        default='EGP',
+        help_text="Base prices are always stored in EGP.",
     )
 
     # Status & Publishing
@@ -386,6 +402,22 @@ class Course(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title} ({self.get_difficulty_display()})"
+
+    def clean(self):
+        """
+        Enforce the course pricing rules wherever full_clean() runs (Django
+        admin forms, serializers calling it, tests). Delegates to the central
+        pricing service so the rules are defined exactly once.
+        """
+        from django.core.exceptions import ValidationError
+        from api.payments.pricing import evaluate_course_pricing
+
+        super().clean()
+        issues = evaluate_course_pricing(self.pricing_type, self.price, self.currency)
+        # 'legacy_pricing_type' is informational (the value is still a real choice here).
+        blocking = [i for i in issues if i["code"] != "legacy_pricing_type"]
+        if blocking:
+            raise ValidationError({"price": [i["message"] for i in blocking]})
 
     def save(self, *args, **kwargs):
         from api.translation.validators import contains_scaffolding

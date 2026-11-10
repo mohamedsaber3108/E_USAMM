@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons';
-import { formatPriceDecimal } from '@/lib/money';
+import { CoursePrice } from '@/components/CoursePrice';
 
 const thumbnailGradients = [
   'from-teal-600 to-teal-800',
@@ -214,9 +214,7 @@ function CourseCard({ course, index, t, lang }: { course: CourseListItem; index:
             </div>
             {/* Pricing */}
             <div className="pt-3 border-t border-border/50 mt-3">
-              <span className={`text-lg font-bold ${course.pricing_type === 'free' ? 'text-success' : 'text-primary'}`}>
-                {course.pricing_type === 'free' ? t('courses.free') : formatPriceDecimal(course.price, (course as { currency?: string }).currency, lang)}
-              </span>
+              <CoursePrice course={course} className="text-lg font-bold text-primary" freeClassName="text-lg font-bold text-success" />
             </div>
 
             {/* Progress bar */}

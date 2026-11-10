@@ -12,6 +12,7 @@ from .models import (
     CertificateTemplate,
     Domain,
 )
+from api.payments.pricing import course_price_payload
 
 logger = logging.getLogger(__name__)
 
@@ -228,6 +229,12 @@ class CourseListSerializer(serializers.ModelSerializer):
     title = serializers.SerializerMethodField()
     subtitle = serializers.SerializerMethodField()
     learning_outcomes = serializers.SerializerMethodField()
+    # Pricing: EGP base is canonical; quotes in other currencies are derived
+    # on the fly by the central pricing service (never stored per currency).
+    currency = serializers.SerializerMethodField()
+    is_free = serializers.SerializerMethodField()
+    base_price_egp = serializers.SerializerMethodField()
+    price_quotes = serializers.SerializerMethodField()
     # WebP responsive image fields
     thumbnail_webp = serializers.SerializerMethodField()
     thumbnail_webp_retina = serializers.SerializerMethodField()
@@ -256,6 +263,10 @@ class CourseListSerializer(serializers.ModelSerializer):
             "difficulty",
             "pricing_type",
             "price",
+            "currency",
+            "is_free",
+            "base_price_egp",
+            "price_quotes",
             "duration_hours",
             "total_cards",
             "total_points",
@@ -267,6 +278,18 @@ class CourseListSerializer(serializers.ModelSerializer):
             "user_progress",
             "learning_outcomes",
         ]
+
+    def get_currency(self, obj):
+        return course_price_payload(obj)["currency"]
+
+    def get_is_free(self, obj):
+        return course_price_payload(obj)["is_free"]
+
+    def get_base_price_egp(self, obj):
+        return course_price_payload(obj)["base_price_egp"]
+
+    def get_price_quotes(self, obj):
+        return course_price_payload(obj)["price_quotes"]
 
     def get_title(self, obj):
         return localized(obj, "title", self.context)

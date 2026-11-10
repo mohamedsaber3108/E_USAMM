@@ -126,6 +126,19 @@ FX_RATE_STALE_HOURS = int(os.getenv("FX_RATE_STALE_HOURS", "48"))
 # Short cache TTL (seconds) for resolved rates.
 FX_RATE_CACHE_TTL = int(os.getenv("FX_RATE_CACHE_TTL", "300"))
 
+# ── Course pricing (see api/payments/pricing.py — the single pricing service) ──
+# The ONLY base prices (whole EGP) a paid course may have. Configurable so the
+# price ladder can change without a code change, but every consumer (admin API,
+# Django admin, management commands, model validation) reads it from here.
+COURSE_PRICE_POINTS = [
+    int(p.strip())
+    for p in os.getenv("COURSE_PRICE_POINTS", "200,250,300,350,400,450").split(",")
+    if p.strip()
+]
+# Decimal places used when DISPLAYING converted (non-EGP) prices. EGP base
+# prices are always whole numbers. Rounding is always ROUND_HALF_UP.
+PRICE_DISPLAY_DECIMALS = int(os.getenv("PRICE_DISPLAY_DECIMALS", "2"))
+
 # ── Payments ────────────────────────────────────────────────────────────────
 # Provider-agnostic. 'manual' works out of the box (admin/offline settlement).
 # Set a real provider's keys below to activate its adapter (see

@@ -11,9 +11,82 @@
  * behind one typed surface.
  */
 import client from './client';
+import type { PriceIssue, PriceQuotes } from '@/lib/pricing';
 
 // ── Params / generic response helpers ──────────────────────────────────────
 type Params = Record<string, string | number | boolean | undefined>;
+
+// ── Pricing dashboard types ─────────────────────────────────────────────────
+export interface AdminPricingCourse {
+  id: number;
+  slug: string;
+  title: string;
+  category_id: number;
+  category_name: string;
+  status: string;
+  pricing_type: string;
+  price: string;
+  base_price_egp: number | null;
+  currency: string;
+  is_free: boolean;
+  is_valid: boolean;
+  issues: PriceIssue[];
+  price_quotes: PriceQuotes;
+  enrollment_count: number;
+  updated_at: string;
+}
+
+export interface AdminPricingCourseList {
+  count: number;
+  page: number;
+  page_size: number;
+  approved_price_points: number[];
+  results: AdminPricingCourse[];
+}
+
+export interface AdminPricingRate {
+  currency: string;
+  rate: string | null;
+  source: string | null;
+  fetched_at: string | null;
+  note: string;
+  is_stale: boolean | null;
+  available: boolean;
+}
+
+export interface AdminPricingRates {
+  base_currency: string;
+  provider: string;
+  stale_after_hours: number;
+  rates: AdminPricingRate[];
+  ladder_preview: { price: number; quotes: PriceQuotes }[];
+}
+
+export interface AdminPricingSummary {
+  total: number;
+  free: number;
+  paid_valid: number;
+  invalid_count: number;
+  invalid: { id: number; slug: string; title: string; pricing_type: string; price: string; currency: string; issues: PriceIssue[] }[];
+  invalid_by_issue: Record<string, number>;
+  approved_price_points: number[];
+  distribution: { price: number; count: number; percent: number }[];
+  average_price: number | null;
+  min_price: number | null;
+  max_price: number | null;
+  by_category: {
+    category_id: number; category_name: string; courses: number; paid: number; free: number;
+    invalid: number; min_price: number | null; max_price: number | null; avg_price: number | null;
+  }[];
+  rates: AdminPricingRate[];
+}
+
+export interface AdminPricingBulkResult {
+  success: boolean;
+  requested: number;
+  updated_count: number;
+  results: { id: number; slug: string; title: string; changed: boolean }[];
+}
 
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
@@ -67,6 +140,22 @@ export const adminApi = {
     toggleActive: (id: number) =>
       client.post(`/onboarding/admin/learning-paths/${id}/toggle-active/`),
     delete: (id: number) => client.delete(`/onboarding/admin/learning-paths/${id}/`),
+  },
+
+  // ── Course pricing dashboard (api/courses; pricing_edit / currency_manage) ──
+  // Reads need a staff account; price writes need `payments.pricing_edit`; rate
+  // writes need `payments.currency_manage`. ALL rules are enforced server-side.
+  pricing: {
+    courses: (params?: Params) =>
+      client.get<AdminPricingCourseList>('/pricing/admin/courses/', { params }),
+    summary: () => client.get<AdminPricingSummary>('/pricing/admin/summary/'),
+    updateCourse: (id: number, data: { price?: number; pricing_type?: string }) =>
+      client.patch<AdminPricingCourse>(`/pricing/admin/courses/${id}/`, data),
+    bulkUpdate: (data: { course_ids: number[]; price?: number; pricing_type?: string }) =>
+      client.post<AdminPricingBulkResult>('/pricing/admin/bulk/', data),
+    rates: () => client.get<AdminPricingRates>('/pricing/admin/rates/'),
+    setRate: (currency: string, rate: string, note?: string) =>
+      client.put<AdminPricingRates>(`/pricing/admin/rates/${currency}/`, { rate, note }),
   },
 
   // ── Finance Control Center (api/payments admin; finance permissions) ──

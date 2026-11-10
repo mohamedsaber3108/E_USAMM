@@ -158,6 +158,8 @@ export default function SEO({
 
 export function buildCourseJsonLd(course: {
   title: string
+  /** Whole-number EGP base price; null/undefined for free courses. */
+  base_price_egp?: number | null
   description?: string
   slug: string
   difficulty?: string
@@ -198,7 +200,8 @@ export function buildCourseJsonLd(course: {
     }),
     offers: {
       '@type': 'Offer',
-      price: '0',
+      // The canonical EGP base price (whole number); '0' only for free courses.
+      price: String(course.base_price_egp ?? 0),
       priceCurrency: 'EGP',
       availability: 'https://schema.org/InStock',
     },

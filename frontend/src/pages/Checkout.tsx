@@ -7,7 +7,13 @@ import { Button } from '@/components/ui/button';
 import { coursesApi, paymentsApi } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
-import { formatPriceDecimal, toMinor, BASE_CURRENCY } from '@/lib/money';
+import { formatMoney, toMinor, BASE_CURRENCY } from '@/lib/money';
+import { isFreeCourse, usableQuote, type PriceQuotes } from '@/lib/pricing';
+
+type CheckoutItem = {
+  id: number; title: string; price: string; currency?: string; pricing_type: string;
+  slug?: string; is_free?: boolean; price_quotes?: PriceQuotes;
+};
 
 /**
  * Honest checkout / payment-preparation.
@@ -24,9 +30,9 @@ export default function Checkout() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { formatFromBase, isDisplayOnly } = useCurrency();
+  const { isDisplayOnly, displayCurrency } = useCurrency();
 
-  const [item, setItem] = useState<{ id: number; title: string; price: string; currency?: string; pricing_type: string; slug?: string } | null>(null);
+  const [item, setItem] = useState<CheckoutItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -47,8 +53,7 @@ export default function Checkout() {
         ]);
         if (cancelled) return;
         if (courseRes?.data) {
-          const c = courseRes.data as unknown as { id: number; title: string; price: string; currency?: string; pricing_type: string; slug?: string };
-          setItem(c);
+          setItem(courseRes.data as unknown as CheckoutItem);
         }
         setProviders(providersRes?.data?.providers || []);
       } catch {
@@ -102,8 +107,11 @@ export default function Checkout() {
   }
 
   const price = item?.price ?? '0';
-  const currency = item?.currency || BASE_CURRENCY;
-  const isFree = (item?.pricing_type === 'free') || Number(price) <= 0;
+  const isFree = item ? isFreeCourse(item) : true;
+  // Course prices are canonical EGP (whole numbers). What the visitor is charged is
+  // always this EGP amount; the estimate below is display-only and server-derived.
+  const baseText = formatMoney(toMinor(Number(price), BASE_CURRENCY), BASE_CURRENCY, i18n.language, { wholeIfInteger: true });
+  const quote = isDisplayOnly ? usableQuote(item?.price_quotes, displayCurrency) : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -120,11 +128,11 @@ export default function Checkout() {
             </div>
             <div className="text-right">
               <div className="text-xl font-bold text-foreground">
-                {isFree ? t('courses.free', 'Free') : formatPriceDecimal(price, currency, i18n.language)}
+                {isFree ? t('courses.free', 'Free') : baseText}
               </div>
-              {!isFree && isDisplayOnly && (
+              {!isFree && quote && (
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  ≈ {formatFromBase(toMinor(Number(price), currency), i18n.language)} <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
+                  ≈ {formatMoney(quote.amount_minor as number, displayCurrency, i18n.language)} <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
                 </div>
               )}
             </div>
@@ -134,11 +142,11 @@ export default function Checkout() {
           <div className="py-4 space-y-2 text-sm border-b border-border">
             <div className="flex justify-between text-muted-foreground">
               <span>{t('checkout.subtotal', 'Subtotal')}</span>
-              <span>{isFree ? t('courses.free', 'Free') : formatPriceDecimal(price, currency, i18n.language)}</span>
+              <span>{isFree ? t('courses.free', 'Free') : baseText}</span>
             </div>
             <div className="flex justify-between font-semibold text-foreground">
               <span>{t('checkout.total', 'Total')}</span>
-              <span>{isFree ? t('courses.free', 'Free') : formatPriceDecimal(price, currency, i18n.language)}</span>
+              <span>{isFree ? t('courses.free', 'Free') : baseText}</span>
             </div>
             <p className="text-[11px] text-muted-foreground pt-1">
               {t('checkout.settlementNote', 'Payment is charged in EGP (the base currency).')}

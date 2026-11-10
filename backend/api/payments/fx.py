@@ -161,6 +161,14 @@ class CurrencyConversionService:
         return f"fx_rate:{getattr(settings,'FX_PROVIDER','manual')}:{quote_currency.upper()}"
 
     @classmethod
+    def invalidate_cache(cls) -> None:
+        """Drop cached resolved rates (call after an exchange rate changes)."""
+        base = getattr(settings, "PLATFORM_BASE_CURRENCY", BASE_CURRENCY)
+        for cur in getattr(settings, "FX_DISPLAY_CURRENCIES", []):
+            if cur.upper() != base:
+                cache.delete(cls._rate_cache_key(cur))
+
+    @classmethod
     def get_rate(cls, quote_currency: str):
         """Return (rate, source, fetched_at_iso) or None. Cached briefly."""
         quote_currency = quote_currency.upper()

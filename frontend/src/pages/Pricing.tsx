@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
 import { formatPriceDecimal, toMinor } from '@/lib/money';
 import CurrencySelector from '@/components/CurrencySelector';
+import { CoursePrice } from '@/components/CoursePrice';
+import type { PriceQuotes } from '@/lib/pricing';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,11 +16,15 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 
 interface PricingItem {
   id: number;
+  slug?: string;            // courses are routed by slug
   title: string;
-  pricing_type: 'free' | 'paid';
-  price: number;
+  /** Real course values are free | one_time | both | subscription; bundles use free | paid. */
+  pricing_type: string;
+  is_free: boolean;
+  price: number | string;
   currency: string;
   formatted_price: string;
+  price_quotes?: PriceQuotes;
   type: 'course' | 'bundle';
   course_count?: number;
   savings?: {
@@ -57,13 +63,16 @@ export default function PricingPage() {
   };
 
   const allItems = [...courses, ...bundles];
+  // Free/paid is decided by `is_free` (same rule as checkout). The old code compared
+  // pricing_type to 'paid', which no real course has (they are 'one_time'), so paid
+  // courses were silently dropped from the "paid" filter and the stats.
   const filteredItems = allItems.filter(item => {
     if (filter === 'all') return true;
-    return item.pricing_type === filter;
+    return filter === 'free' ? item.is_free : !item.is_free;
   });
 
-  const freeCourses = courses.filter(c => c.pricing_type === 'free').length;
-  const paidCourses = courses.filter(c => c.pricing_type === 'paid').length;
+  const freeCourses = courses.filter(c => c.is_free).length;
+  const paidCourses = courses.filter(c => !c.is_free).length;
 
   if (loading) {
     return <LoadingSpinner />;
@@ -189,10 +198,17 @@ export default function PricingPage() {
 
                     {/* Price */}
                     <div className="mt-4 mb-6">
-                      {item.pricing_type === 'free' ? (
+                      {item.is_free ? (
                         <div className="text-4xl font-bold text-success">
                           {t('pricing.free')}
                         </div>
+                      ) : item.type === 'course' ? (
+                        // Courses: EGP base + server-derived estimate in the chosen currency.
+                        <CoursePrice
+                          course={item}
+                          className="text-4xl font-bold text-foreground"
+                          estimateClassName="text-sm font-normal text-muted-foreground mt-1"
+                        />
                       ) : (
                         <div>
                           <div className="text-4xl font-bold text-foreground">
@@ -200,7 +216,7 @@ export default function PricingPage() {
                           </div>
                           {item.savings && (
                             <div className="text-sm text-muted-foreground line-through mt-1">
-                              {formatPriceDecimal(item.price + item.savings.amount, item.currency, i18n.language)}
+                              {formatPriceDecimal(Number(item.price) + item.savings.amount, item.currency, i18n.language)}
                             </div>
                           )}
                           {/* Display-only estimate in the selected currency (base EGP stays authoritative above). */}
@@ -215,10 +231,10 @@ export default function PricingPage() {
 
                     {/* CTA Button */}
                     <Button
-                      onClick={() => navigate(item.type === 'bundle' ? `/bundles/${item.id}` : `/courses/${item.id}`)}
+                      onClick={() => navigate(item.type === 'bundle' ? `/bundles/${item.id}` : `/courses/${item.slug ?? item.id}`)}
                       className="w-full"
                     >
-                      {item.pricing_type === 'free' ? t('pricing.startLearning') : t('pricing.viewDetails')}
+                      {item.is_free ? t('pricing.startLearning') : t('pricing.viewDetails')}
                     </Button>
                   </CardContent>
                 </Card>

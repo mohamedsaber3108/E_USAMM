@@ -97,6 +97,18 @@ class CheckoutView(APIView):
         item_currency = (getattr(item, "currency", None) or dj_settings.PLATFORM_BASE_CURRENCY).upper()
         if item_currency not in dj_settings.PLATFORM_ENABLED_CURRENCIES:
             item_currency = dj_settings.PLATFORM_BASE_CURRENCY
+        if item_type == "course":
+            # A course price is canonical EGP by rule (see api/payments/pricing.py).
+            # Never reinterpret that number in another currency — charge the
+            # stored EGP amount, in EGP.
+            item_currency = dj_settings.PLATFORM_BASE_CURRENCY
+            if not is_free:
+                from .pricing import is_approved_course_price
+                if not is_approved_course_price(price):
+                    logger.warning(
+                        "Checkout for course %s at %s EGP, which is not an approved price point",
+                        item.pk, price,
+                    )
 
         # Free items: grant immediately, no payment.
         if is_free:
