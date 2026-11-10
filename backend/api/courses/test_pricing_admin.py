@@ -292,12 +292,12 @@ class AdminPricingApiTest(PricingFixtureMixin, TestCase):
 
         rc.put(f"{BASE}/rates/USD/", {"rate": "0.02"}, format="json")
         d1 = public.get(url).json()
-        self.assertEqual(d1["price_quotes"]["USD"]["amount"], "5.00")
+        self.assertEqual(d1["price_quotes"]["USD"]["amount"], "5")
         self.assertTrue(d1["price_quotes"]["USD"]["is_display_only"])
 
         rc.put(f"{BASE}/rates/USD/", {"rate": "0.03"}, format="json")
         d2 = public.get(url).json()
-        self.assertEqual(d2["price_quotes"]["USD"]["amount"], "7.50")       # automatic recalculation
+        self.assertEqual(d2["price_quotes"]["USD"]["amount"], "8")          # 7.50 -> rounded UP, recalculated
         self.assertEqual(d2["price"], "250.00")                              # base untouched
         self.assertEqual(d2["base_price_egp"], 250)
         self.assertEqual(d2["currency"], "EGP")

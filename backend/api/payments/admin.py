@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     Order, Transaction, WebhookEvent, LedgerEntry, Refund,
-    ReconciliationRecord, Plan, Subscription, ExchangeRate,
+    ReconciliationRecord, Plan, Subscription, ExchangeRate, PricingSettings,
 )
 
 
@@ -113,3 +113,20 @@ class ExchangeRateAdmin(admin.ModelAdmin):
     @admin.display(boolean=True, description="Stale")
     def stale(self, obj):
         return obj.is_stale()
+
+
+@admin.register(PricingSettings)
+class PricingSettingsAdmin(admin.ModelAdmin):
+    """Single row: the fixed USD surcharge added to every converted course price."""
+    list_display = ["usd_surcharge", "updated_at", "updated_by"]
+    readonly_fields = ["updated_at", "updated_by"]
+
+    def has_add_permission(self, request):
+        return not PricingSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)

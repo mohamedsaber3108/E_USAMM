@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { surchargeError } from '@/components/admin-pricing/RatesTab';
 import {
+  formatQuote,
   explainPriceError,
   isApprovedPrice,
   isFreeCourse,
@@ -43,5 +45,23 @@ describe('pricing helpers', () => {
     expect(usableQuote({ USD: q, SAR: bad }, 'USD')).toBe(q);
     expect(usableQuote({ USD: q, SAR: bad }, 'SAR')).toBeNull();
     expect(usableQuote(undefined, 'USD')).toBeNull();
+  });
+
+  it('formats server quotes as whole amounts without recalculating', () => {
+    const usd = { currency: 'USD', amount: '7', amount_minor: 700, available: true } as PriceQuote;
+    const sar = { currency: 'SAR', amount: '25', amount_minor: 2500, available: true } as PriceQuote;
+    const sar2 = { currency: 'SAR', amount: '3.08', amount_minor: 308, available: true } as PriceQuote;
+    expect(formatQuote(usd)).toBe('USD 7');
+    expect(formatQuote(sar)).toBe('SAR 25');
+    expect(formatQuote(sar2)).toBe('SAR 3.08');
+    expect(formatQuote(usd, 'ar')).toBe('٧ دولار');
+  });
+});
+
+describe('surcharge input validation', () => {
+  it('mirrors the server rule (0..1000, max 2 decimals)', () => {
+    for (const ok of ['0', '2', '2.5', '2.50', '1000']) expect(surchargeError(ok)).toBeNull();
+    for (const bad of ['', '-1', 'abc', '1.234', '1,5']) expect(surchargeError(bad)).toBe('format');
+    expect(surchargeError('1000.01')).toBe('max');
   });
 });

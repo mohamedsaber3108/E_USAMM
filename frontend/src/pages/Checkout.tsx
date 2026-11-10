@@ -8,7 +8,7 @@ import { coursesApi, paymentsApi } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { formatMoney, toMinor, BASE_CURRENCY } from '@/lib/money';
-import { isFreeCourse, usableQuote, type PriceQuotes } from '@/lib/pricing';
+import { formatQuote, isFreeCourse, usableQuote, type PriceQuotes } from '@/lib/pricing';
 
 type CheckoutItem = {
   id: number; title: string; price: string; currency?: string; pricing_type: string;
@@ -132,7 +132,7 @@ export default function Checkout() {
               </div>
               {!isFree && quote && (
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  ≈ {formatMoney(quote.amount_minor as number, displayCurrency, i18n.language)} <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
+                  ≈ {formatQuote(quote, i18n.language)} <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
                 </div>
               )}
             </div>

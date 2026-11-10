@@ -169,6 +169,35 @@ export default function AdminPricing() {
     }
   };
 
+  // ── fixed USD surcharge + live rate sync ──────────────────────────────────
+  const saveSurcharge = async (value: string) => {
+    if (!window.confirm(t('adminPricing.confirmSurcharge', 'Set the USD surcharge to {{value}} for every course and currency?', { value }))) return;
+    setBusy('surcharge');
+    try {
+      await adminApi.pricing.setSurcharge(value);
+      toast.success(t('adminPricing.surchargeSaved', 'Surcharge saved. All converted prices were recalculated.'));
+      await refreshAll();
+    } catch (err) {
+      toast.error(errorMessage(err, t('adminPricing.surchargeFailed', 'Could not save the surcharge.')));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const syncRates = async () => {
+    setBusy('sync');
+    try {
+      const res = await adminApi.pricing.syncRates();
+      const n = Object.keys(res.data.sync?.updated ?? {}).length;
+      toast.success(t('adminPricing.syncDone', 'Rates updated ({{count}} changed).', { count: n }));
+      await refreshAll();
+    } catch (err) {
+      toast.error(errorMessage(err, t('adminPricing.syncFailed', 'Could not update the rates.')));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const quoteCurrencies = useMemo(() => (rates?.rates ?? []).map((r) => r.currency), [rates]);
   const categories = summary?.by_category ?? [];
 
@@ -246,7 +275,10 @@ export default function AdminPricing() {
           />
         )}
         {tab === 'rates' && (
-          <RatesTab rates={rates} draft={rateDraft} setDraft={setRateDraft} onSave={saveRate} busy={busy} lang={lang} />
+          <RatesTab
+            rates={rates} draft={rateDraft} setDraft={setRateDraft} onSave={saveRate}
+            onSaveSurcharge={saveSurcharge} onSync={syncRates} busy={busy} lang={lang}
+          />
         )}
       </div>
     </div>

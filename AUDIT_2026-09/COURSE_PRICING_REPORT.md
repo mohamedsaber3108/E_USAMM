@@ -52,3 +52,44 @@ Data writes happen only via the command / admin API (audited in AdminAuditLog, J
 - AI course generator prompt mentions "49-99"; AI-created courses can be off-ladder until
   `apply_course_price_tiers --only-invalid` is run (audit flags them).
 - Run the dry-run on prod and review before `--apply`.
+
+
+---
+
+## Update 2026-11-10: currency conversion, round-up, fixed USD surcharge
+
+Branch `feat/pricing-usd-surcharge-ceiling` (off `main` c6dadc7).
+
+### Formula (single function `api/payments/pricing.py::convert_course_price`)
+    converted = EGP_base × rate(EGP→X) + surcharge_USD × rate(USD→X)     # rate(USD→X) = rate(EGP→X) / rate(EGP→USD)
+    final     = round_up_price(converted, X)                               # ceiling, never down
+- EGP: never converted, never surcharged; it is what checkout charges (verified by test).
+- USD: always whole dollars (`PRICE_WHOLE_UNIT_CURRENCIES`, default `USD`).
+- Other currencies: `PRICE_DISPLAY_DECIMALS` (default 0 = whole units), clamped to minor units, ceiling.
+- Exact arithmetic (`fractions.Fraction`), so an exact 30.00 stays 30 and 30.0000001 becomes 31.
+- If a needed rate is missing/stale (target, or USD when surcharge > 0) the quote is unavailable and the UI shows EGP only.
+
+### Surcharge setting
+- `PricingSettings.usd_surcharge` (payments, singleton row, migration `payments.0008`), default **0.00 USD**
+  (initial value can be set with env `PRICING_USD_SURCHARGE_DEFAULT`).
+- Edit: `/admin/pricing` → Exchange rates → "Fixed USD surcharge" (needs `payments.pricing_edit`), or Django admin.
+- API: `GET/PUT /api/v1/pricing/admin/settings/` (0–1000, max 2 decimals; audited; caches cleared).
+
+### Live exchange rates
+- `manage.py sync_exchange_rates [--dry-run]` and `POST /api/v1/pricing/admin/rates/sync/` (needs `currency_manage`).
+- Source `FX_RATES_SYNC_URL` (default `https://open.er-api.com/v6/latest/EGP`, free, no key, updated daily).
+  Its terms require attribution ("Rates By Exchange Rate API") where rates are shown: owner decision, not added.
+- A sync replaces manual rates for the synced currencies (manual rates remain possible if sync is not scheduled).
+
+### Verified (local, live rates of 2026-11-10: 1 EGP = 0.018527 USD / 0.069353 SAR / 0.067919 AED)
+| EGP | USD (+0) | SAR (+0) | AED (+0) | USD (+2) | SAR (+2) | AED (+2) |
+|---|---|---|---|---|---|---|
+| 200 | 4 | 14 | 14 | 6 | 22 | 21 |
+| 250 | 5 | 18 | 17 | 7 | 25 | 25 |
+| 300 | 6 | 21 | 21 | 8 | 29 | 28 |
+| 350 | 7 | 25 | 24 | 9 | 32 | 32 |
+| 400 | 8 | 28 | 28 | 10 | 36 | 35 |
+| 450 | 9 | 32 | 31 | 11 | 39 | 38 |
+
+Tests: `api.courses.test_currency_conversion` (26 new) + pricing/payments suites: 151 pass. Frontend vitest 22 pass, tsc clean, build ok.
+Bundles (`CourseBundle`) still use their own display estimate (`CurrencyContext.formatFromBase`) without surcharge: out of scope (course prices only).

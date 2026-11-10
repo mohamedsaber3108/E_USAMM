@@ -135,9 +135,26 @@ COURSE_PRICE_POINTS = [
     for p in os.getenv("COURSE_PRICE_POINTS", "200,250,300,350,400,450").split(",")
     if p.strip()
 ]
-# Decimal places used when DISPLAYING converted (non-EGP) prices. EGP base
-# prices are always whole numbers. Rounding is always ROUND_HALF_UP.
-PRICE_DISPLAY_DECIMALS = int(os.getenv("PRICE_DISPLAY_DECIMALS", "2"))
+# Decimal places kept on converted (non-EGP) course prices. Converted prices are
+# always rounded UP (ceiling), never down. 0 = whole units (3.10 -> 4). Clamped
+# to each currency's minor units. USD is ALWAYS whole dollars regardless.
+PRICE_DISPLAY_DECIMALS = int(os.getenv("PRICE_DISPLAY_DECIMALS", "0"))
+# Currencies always shown as whole units (ceiling), whatever PRICE_DISPLAY_DECIMALS says.
+PRICE_WHOLE_UNIT_CURRENCIES = [
+    c.strip().upper()
+    for c in os.getenv("PRICE_WHOLE_UNIT_CURRENCIES", "USD").split(",")
+    if c.strip()
+]
+# Initial value of the fixed USD surcharge added to every converted course price.
+# The live value is PricingSettings.usd_surcharge (editable in /admin/pricing);
+# this env value is only used to create that row the first time.
+PRICING_USD_SURCHARGE_DEFAULT = os.getenv("PRICING_USD_SURCHARGE_DEFAULT", "0")
+# Live exchange-rate source for `manage.py sync_exchange_rates` (EGP-based JSON:
+# {"result":"success","rates":{"USD":0.0185,...},"time_last_update_unix":...}).
+# Default: ExchangeRate-API open access endpoint (free, no key, daily updates;
+# attribution required by its terms). Set FX_RATES_SYNC_URL="" to disable.
+FX_RATES_SYNC_URL = os.getenv("FX_RATES_SYNC_URL", "https://open.er-api.com/v6/latest/EGP")
+FX_RATES_SYNC_TIMEOUT = int(os.getenv("FX_RATES_SYNC_TIMEOUT", "15"))
 
 # ── Payments ────────────────────────────────────────────────────────────────
 # Provider-agnostic. 'manual' works out of the box (admin/offline settlement).

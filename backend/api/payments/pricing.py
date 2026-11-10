@@ -12,6 +12,10 @@ CANONICAL RULES
     (`api.payments.fx.CurrencyConversionService`: admin-managed `ExchangeRate`
     rows today, a live provider later). If a rate is missing/stale the quote for
     that currency is marked unavailable and callers fall back to EGP.
+  * Converted prices = EGP base × rate + fixed USD surcharge (converted to the
+    target currency), then ROUNDED UP (ceiling) — see `convert_course_price`
+    and `round_up_price`. USD is always whole dollars. The surcharge lives in
+    one place (`PricingSettings.usd_surcharge`) and is never added to EGP.
   * Nothing in this module ever writes a price. Converting can never change the
     EGP base price.
 
@@ -23,7 +27,9 @@ the logic (admin API, Django admin, serializers, management commands, tests).
 from __future__ import annotations
 
 import logging
+import math
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from fractions import Fraction
 from typing import Iterable, Optional
 
 from django.conf import settings
@@ -239,9 +245,123 @@ def apply_discount(
 
 # ── multi-currency quotes (derived, display-only) ────────────────────────────
 
-def _display_decimals(currency: str) -> int:
-    configured = int(getattr(settings, "PRICE_DISPLAY_DECIMALS", 2))
-    return max(0, min(configured, minor_units(currency)))
+USD = "USD"
+SURCHARGE_CACHE_KEY = "pricing_usd_surcharge"
+
+
+def price_decimals(currency: str) -> int:
+    """
+    Decimal places kept on a converted price in `currency`.
+    USD (and any PRICE_WHOLE_UNIT_CURRENCIES) -> 0 (whole units, always).
+    Others -> PRICE_DISPLAY_DECIMALS (default 0), clamped to the currency's minor units.
+    """
+    cur = currency.upper()
+    whole = {c.upper() for c in getattr(settings, "PRICE_WHOLE_UNIT_CURRENCIES", [USD])}
+    if cur in whole:
+        return 0
+    configured = int(getattr(settings, "PRICE_DISPLAY_DECIMALS", 0))
+    return max(0, min(configured, minor_units(cur)))
+
+
+# Backwards-compatible alias (older callers).
+_display_decimals = price_decimals
+
+
+def round_up_price(amount, currency: str) -> Decimal:
+    """
+    THE rounding rule for converted prices: always round UP (ceiling) at the
+    currency's price precision, never down. Exact (uses Fraction, so a value
+    that is mathematically 4.00 stays 4, and 4.0000001 becomes 5).
+
+        round_up_price("3.10", "USD") -> 4      round_up_price("4.00", "USD") -> 4
+        round_up_price("3.50", "USD") -> 4      round_up_price("3.99", "USD") -> 4
+    """
+    frac = amount if isinstance(amount, Fraction) else Fraction(Decimal(str(amount)))
+    if frac < 0:
+        raise PricingError("A converted price cannot be negative.", "negative_price")
+    decimals = price_decimals(currency)
+    scale = 10 ** decimals
+    units = math.ceil(frac * scale)
+    return (Decimal(units) / Decimal(scale)).quantize(Decimal(1).scaleb(-decimals))
+
+
+def get_usd_surcharge() -> Decimal:
+    """
+    The fixed USD surcharge (PricingSettings.usd_surcharge), cached. Falls back to
+    settings.PRICING_USD_SURCHARGE_DEFAULT if the settings table is unavailable.
+    """
+    cached = cache.get(SURCHARGE_CACHE_KEY)
+    if cached is not None:
+        return Decimal(str(cached))
+    try:
+        from .models import PricingSettings
+        value = PricingSettings.load().usd_surcharge
+    except Exception as exc:  # e.g. migration not applied yet
+        logger.warning("PricingSettings unavailable (%s); using default surcharge.", exc)
+        return Decimal(str(getattr(settings, "PRICING_USD_SURCHARGE_DEFAULT", "0") or "0"))
+    value = Decimal(str(value))
+    cache.set(SURCHARGE_CACHE_KEY, str(value), getattr(settings, "FX_RATE_CACHE_TTL", 300))
+    return value
+
+
+def convert_course_price(base_price_egp, currency: str, *, surcharge_usd=None) -> Optional[dict]:
+    """
+    THE course-price conversion formula (single source of truth):
+
+        converted = EGP_base × rate(EGP→target) + surcharge_USD × rate(USD→target)
+        final     = round_up_price(converted, target)
+
+    where rate(USD→target) = rate(EGP→target) / rate(EGP→USD), so for USD itself
+    the surcharge is added as-is. The surcharge is added exactly once, only to
+    converted (non-EGP) prices; the EGP base price is returned unchanged and is
+    what checkout charges.
+
+    Returns None when a required rate (target, or USD when a surcharge is set)
+    is missing/stale: callers must then show EGP only, never an invented number.
+    """
+    base = normalize_whole_price(base_price_egp)
+    cur = currency.upper()
+    if cur == BASE_CURRENCY:
+        return {
+            "currency": cur, "amount": Decimal(base), "unrounded": Decimal(base),
+            "rate": None, "usd_rate": None, "surcharge_usd": Decimal(0),
+            "surcharge_amount": Decimal(0), "rate_source": "base", "rate_timestamp": None,
+        }
+
+    surcharge = Decimal(str(get_usd_surcharge() if surcharge_usd is None else surcharge_usd))
+    if surcharge < 0:
+        raise PricingError("The USD surcharge cannot be negative.", "invalid_surcharge")
+
+    resolved = CurrencyConversionService.get_rate(cur)
+    if not resolved or resolved[0] is None or resolved[0] <= 0:
+        return None
+    rate = Decimal(str(resolved[0]))
+
+    usd_rate = None
+    surcharge_frac = Fraction(0)
+    if surcharge > 0:
+        if cur == USD:
+            usd_rate = rate
+            surcharge_frac = Fraction(surcharge)
+        else:
+            usd_resolved = CurrencyConversionService.get_rate(USD)
+            if not usd_resolved or usd_resolved[0] is None or usd_resolved[0] <= 0:
+                return None  # cannot convert the surcharge -> no honest quote
+            usd_rate = Decimal(str(usd_resolved[0]))
+            surcharge_frac = Fraction(surcharge) * Fraction(rate) / Fraction(usd_rate)
+
+    converted = Fraction(base) * Fraction(rate) + surcharge_frac
+    return {
+        "currency": cur,
+        "amount": round_up_price(converted, cur),
+        "unrounded": Decimal(converted.numerator) / Decimal(converted.denominator),
+        "rate": rate,
+        "usd_rate": usd_rate,
+        "surcharge_usd": surcharge,
+        "surcharge_amount": Decimal(surcharge_frac.numerator) / Decimal(surcharge_frac.denominator),
+        "rate_source": resolved[1],
+        "rate_timestamp": resolved[2],
+    }
 
 
 def _supported_display_currencies(currencies: Optional[Iterable[str]]) -> list[str]:
@@ -264,15 +384,16 @@ def quote(base_price, currencies: Optional[Iterable[str]] = None) -> dict:
     Build the equivalent price of `base_price` (whole EGP) in every supported
     display currency, keyed by currency code.
 
-    EGP is always present and exact. Each other currency is derived from the
-    EGP integer with the current rate and ROUND_HALF_UP at the configured
-    display precision. If no usable rate exists the entry has
+    EGP is always present and exact (no surcharge: it is the charged amount).
+    Every other currency comes from `convert_course_price` (rate + fixed USD
+    surcharge, then rounded UP). If a needed rate is missing the entry has
     `available=False, amount=None` and the caller must show EGP instead.
 
     Read-only: never mutates the base price.
     """
     base = normalize_whole_price(base_price)
     base_minor = to_minor(Decimal(base), BASE_CURRENCY)
+    surcharge = get_usd_surcharge()
     quotes: dict[str, dict] = {}
     for cur in _supported_display_currencies(currencies):
         if cur == BASE_CURRENCY:
@@ -287,23 +408,26 @@ def quote(base_price, currencies: Optional[Iterable[str]] = None) -> dict:
                 "rate": None,
                 "rate_source": "base",
                 "rate_timestamp": None,
+                "surcharge_usd": "0",
+                "surcharge_amount": "0",
+                "unrounded_amount": str(base),
             }
             continue
 
-        resolved = CurrencyConversionService.get_rate(cur)
-        rate = resolved[0] if resolved else None
-        if not resolved or rate is None or rate <= 0:
+        result = convert_course_price(base, cur, surcharge_usd=surcharge)
+        if result is None:
             quotes[cur] = {
                 "currency": cur, "amount": None, "amount_minor": None,
                 "available": False, "converted": False, "is_base": False,
                 "is_display_only": True, "rate": None,
                 "rate_source": "fallback", "rate_timestamp": None,
+                "surcharge_usd": str(surcharge), "surcharge_amount": None,
+                "unrounded_amount": None,
             }
             continue
 
-        decimals = _display_decimals(cur)
-        exp = Decimal(1).scaleb(-decimals)
-        amount = (Decimal(base) * rate).quantize(exp, rounding=ROUND_HALF_UP)
+        decimals = price_decimals(cur)
+        amount = result["amount"]
         quotes[cur] = {
             "currency": cur,
             "amount": f"{amount:.{decimals}f}",
@@ -312,9 +436,12 @@ def quote(base_price, currencies: Optional[Iterable[str]] = None) -> dict:
             "converted": True,
             "is_base": False,
             "is_display_only": True,
-            "rate": str(rate),
-            "rate_source": resolved[1],
-            "rate_timestamp": resolved[2],
+            "rate": str(result["rate"]),
+            "rate_source": result["rate_source"],
+            "rate_timestamp": result["rate_timestamp"],
+            "surcharge_usd": str(surcharge),
+            "surcharge_amount": f"{result['surcharge_amount']:.6f}",
+            "unrounded_amount": f"{result['unrounded']:.6f}",
         }
     return quotes
 
@@ -374,6 +501,9 @@ def invalidate_price_caches() -> None:
     try:
         cache.set(CATALOG_VERSION_KEY, get_catalog_cache_version() + 1, None)
         cache.delete(FEATURED_CACHE_KEY)
+        cache.delete(SURCHARGE_CACHE_KEY)
         CurrencyConversionService.invalidate_cache()
+        # USD rate is needed for the surcharge even if USD is not displayed.
+        cache.delete(CurrencyConversionService._rate_cache_key(USD))
     except Exception as exc:  # cache outage must never block a price change
         logger.warning("Price cache invalidation failed: %s", exc)

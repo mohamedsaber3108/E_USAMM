@@ -695,3 +695,52 @@ class ExchangeRate(models.Model):
         if stale_hours is None:
             stale_hours = getattr(dj_settings, "FX_RATE_STALE_HOURS", 48)
         return (timezone.now() - self.fetched_at) > timedelta(hours=stale_hours)
+
+
+# ── Pricing settings (single row) ─────────────────────────────────────────────
+
+class PricingSettings(models.Model):
+    """
+    The ONE place platform-wide pricing knobs live (singleton, pk=1).
+
+    usd_surcharge
+        A fixed amount in USD added to EVERY converted (non-EGP) course price:
+        it is converted into the target currency with the current rates and
+        added once, before rounding up (see api/payments/pricing.py
+        `convert_course_price`). It never touches the stored EGP base price and
+        is not added to the EGP price, which stays the charged amount.
+
+    Read through `PricingSettings.load()`; edit in the admin pricing dashboard
+    (/admin/pricing -> Exchange rates) or Django admin. Every change clears the
+    price caches so all courses and currencies pick it up immediately.
+    """
+
+    usd_surcharge = models.DecimalField(
+        max_digits=8, decimal_places=2, default=Decimal("0"),
+        help_text="Fixed USD amount added to every converted (non-EGP) course price.",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+
+    class Meta:
+        verbose_name = "Pricing settings"
+        verbose_name_plural = "Pricing settings"
+
+    def __str__(self):
+        return f"Pricing settings (USD surcharge {self.usd_surcharge})"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # singleton
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):  # the settings row is never deleted
+        return None
+
+    @classmethod
+    def load(cls) -> "PricingSettings":
+        default = Decimal(str(getattr(settings, "PRICING_USD_SURCHARGE_DEFAULT", "0") or "0"))
+        obj, _ = cls.objects.get_or_create(pk=1, defaults={"usd_surcharge": default})
+        return obj

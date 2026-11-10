@@ -6,9 +6,13 @@
  * price ladder so the admin UI can guide the user and fail fast. Never rely on
  * it for enforcement.
  *
+ * Converted prices (EGP × rate + fixed USD surcharge, rounded UP) are computed
+ * ONLY on the server (`convert_course_price`); the UI just formats them.
+ *
  * EGP is the canonical base. Non-EGP amounts shown to users come from the
  * server-provided `price_quotes`, never from client-side math on the base price.
  */
+import { formatMoney } from './money';
 
 /** Default approved ladder (the API returns the live one as `approved_price_points`). */
 export const DEFAULT_PRICE_POINTS: readonly number[] = [200, 250, 300, 350, 400, 450];
@@ -26,6 +30,12 @@ export interface PriceQuote {
   rate: string | null;
   rate_source: string;
   rate_timestamp: string | null;
+  /** Fixed USD surcharge applied to this quote (0 for EGP). */
+  surcharge_usd?: string;
+  /** Surcharge converted into this currency, before rounding. */
+  surcharge_amount?: string | null;
+  /** Exact converted amount before the round-up. */
+  unrounded_amount?: string | null;
 }
 
 export type PriceQuotes = Record<string, PriceQuote>;
@@ -84,6 +94,15 @@ export function explainPriceError(
   if (n > max) return `Price cannot be above ${max} EGP.`;
   if (!points.includes(n)) return `Choose one of the approved prices: ${points.join(', ')}.`;
   return null;
+}
+
+/**
+ * Format a server quote. The server already applied the conversion, the fixed
+ * USD surcharge and the round-UP rule, so whole amounts render without
+ * decimals ("USD 7", never "USD 7.00"). Never recalculates anything.
+ */
+export function formatQuote(q: PriceQuote, lang = 'en'): string {
+  return formatMoney(q.amount_minor as number, q.currency, lang, { wholeIfInteger: true });
 }
 
 /** The server quote for `currency`, only when it is usable (rate available). */

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { BASE_CURRENCY, formatMoney, formatPriceDecimal, toMinor } from '@/lib/money';
-import { isFreeCourse, usableQuote, type CoursePriceSource } from '@/lib/pricing';
+import { formatQuote, isFreeCourse, usableQuote, type CoursePriceSource } from '@/lib/pricing';
 
 interface CoursePriceProps {
   course: CoursePriceSource;
@@ -45,7 +45,7 @@ export function CoursePrice({
       <span className={className}>{baseText}</span>
       {quote && !hideEstimate && (
         <span className={estimateClassName} title={t('currency.estimateTitle', 'Display-only estimate. You are charged in EGP.')}>
-          ≈ {formatMoney(quote.amount_minor as number, displayCurrency, lang)}{' '}
+          ≈ {formatQuote(quote, lang)}{' '}
           <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
         </span>
       )}

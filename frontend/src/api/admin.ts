@@ -60,6 +60,15 @@ export interface AdminPricingRates {
   stale_after_hours: number;
   rates: AdminPricingRate[];
   ladder_preview: { price: number; quotes: PriceQuotes }[];
+  /** The ONE fixed USD surcharge added to every converted course price ("2.00"). */
+  usd_surcharge: string;
+  usd_surcharge_updated_at: string | null;
+  rounding: 'ceiling';
+  /** Decimal places kept per currency after rounding up (USD is always 0). */
+  price_decimals: Record<string, number>;
+  rate_sync_enabled: boolean;
+  rate_sync_source: string;
+  sync?: { updated: Record<string, { before: string | null; after: string }>; missing: string[]; unchanged: string[]; invalid: string[] };
 }
 
 export interface AdminPricingSummary {
@@ -156,6 +165,11 @@ export const adminApi = {
     rates: () => client.get<AdminPricingRates>('/pricing/admin/rates/'),
     setRate: (currency: string, rate: string, note?: string) =>
       client.put<AdminPricingRates>(`/pricing/admin/rates/${currency}/`, { rate, note }),
+    /** Pull current rates from the live source now (needs `currency_manage`). */
+    syncRates: () => client.post<AdminPricingRates>('/pricing/admin/rates/sync/'),
+    /** Set the fixed USD surcharge (needs `pricing_edit`). */
+    setSurcharge: (usdSurcharge: string) =>
+      client.put<AdminPricingRates>('/pricing/admin/settings/', { usd_surcharge: usdSurcharge }),
   },
 
   // ── Finance Control Center (api/payments admin; finance permissions) ──

@@ -246,3 +246,100 @@ class CurrencyConversionService:
             rate=None, rate_source="fallback", rate_fetched_at=None,
             converted=False, reason=reason,
         )
+
+
+# ── live rate sync (writes ExchangeRate rows; display-only) ────────────────────
+
+class FxSyncError(RuntimeError):
+    """The live rate source could not be read or returned unusable data."""
+
+
+def _fetch_json(url: str, timeout: int) -> dict:
+    import json
+    from urllib.request import Request, urlopen
+
+    req = Request(url, headers={"Accept": "application/json", "User-Agent": "E-USAM-fx-sync/1.0"})
+    with urlopen(req, timeout=timeout) as resp:  # nosec: fixed, admin-configured URL
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def sync_rates_from_provider(*, url: Optional[str] = None, currencies=None,
+                             dry_run: bool = False, fetch=None) -> dict:
+    """
+    Pull current EGP-based rates from settings.FX_RATES_SYNC_URL and store them
+    as active `ExchangeRate` rows (source='external') for every display currency
+    (+ USD, needed for the USD surcharge). The existing provider then serves them.
+
+    Expected payload: {"result":"success","base_code":"EGP",
+                       "rates":{"USD":0.0185,...},"time_last_update_unix":...}
+    Never invents a rate: a currency missing from the payload is reported and
+    left as it was. Returns a summary dict.
+    """
+    from datetime import datetime, timezone as dt_tz
+    from django.db import transaction
+    from .models import ExchangeRate
+
+    url = url if url is not None else getattr(settings, "FX_RATES_SYNC_URL", "")
+    if not url:
+        raise FxSyncError("FX_RATES_SYNC_URL is empty; live rate sync is disabled.")
+    base = getattr(settings, "PLATFORM_BASE_CURRENCY", BASE_CURRENCY)
+    wanted = [c.upper() for c in (currencies or CurrencyConversionService.display_currencies())]
+    if "USD" not in wanted:
+        wanted.append("USD")
+    wanted = [c for c in wanted if c != base]
+
+    try:
+        payload = (fetch or _fetch_json)(url, getattr(settings, "FX_RATES_SYNC_TIMEOUT", 15))
+    except Exception as exc:
+        raise FxSyncError(f"Could not read rates from {url}: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("result", "success") != "success":
+        raise FxSyncError(f"Rate source returned an error: {str(payload)[:200]}")
+    if (payload.get("base_code") or base).upper() != base:
+        raise FxSyncError(f"Rate source base is {payload.get('base_code')}, expected {base}.")
+    raw_rates = payload.get("rates") or {}
+
+    ts = payload.get("time_last_update_unix")
+    fetched_at = (datetime.fromtimestamp(int(ts), tz=dt_tz.utc) if ts else None)
+    from django.utils import timezone as dj_tz
+    fetched_at = fetched_at or dj_tz.now()
+
+    summary = {"source": url, "fetched_at": fetched_at.isoformat(), "updated": {},
+               "unchanged": [], "missing": [], "invalid": [], "dry_run": dry_run}
+    with transaction.atomic():
+        for cur in wanted:
+            value = raw_rates.get(cur)
+            if value is None:
+                summary["missing"].append(cur)
+                continue
+            try:
+                rate = Decimal(str(value)).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
+            except Exception:
+                summary["invalid"].append(cur)
+                continue
+            if not rate.is_finite() or rate <= 0 or rate >= Decimal("1000000"):
+                summary["invalid"].append(cur)
+                continue
+            current = (ExchangeRate.objects.filter(quote_currency=cur, is_active=True)
+                       .order_by("-fetched_at").first())
+            if current and current.source == "external" and current.rate == rate:
+                summary["unchanged"].append(cur)
+                if not dry_run and current.fetched_at < fetched_at:
+                    current.fetched_at = fetched_at
+                    current.save(update_fields=["fetched_at", "updated_at"])
+                continue
+            summary["updated"][cur] = {"before": str(current.rate) if current else None, "after": str(rate)}
+            if dry_run:
+                continue
+            ExchangeRate.objects.filter(quote_currency=cur, is_active=True).update(is_active=False)
+            ExchangeRate.objects.create(
+                quote_currency=cur, rate=rate, source="external", fetched_at=fetched_at,
+                is_active=True, note="auto-sync: " + url[:200],
+            )
+    if not dry_run:
+        CurrencyConversionService.invalidate_cache()
+        try:
+            from .pricing import invalidate_price_caches
+            invalidate_price_caches()
+        except Exception as exc:  # pragma: no cover
+            logger.warning("Price cache invalidation after sync failed: %s", exc)
+    return summary

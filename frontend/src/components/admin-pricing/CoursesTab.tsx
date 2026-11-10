@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { AdminPricingCourse, AdminPricingCourseList } from '@/api/admin';
 import { formatMoney, toMinor } from '@/lib/money';
-import { usableQuote } from '@/lib/pricing';
+import { formatQuote, usableQuote } from '@/lib/pricing';
 import { controlClass, type Filters } from './shared';
 
 interface Props {
@@ -142,7 +142,7 @@ export function CoursesTab(p: Props) {
                     const q = usableQuote(r.price_quotes, c);
                     return (
                       <td key={c} className="p-3 text-muted-foreground">
-                        {q ? formatMoney(q.amount_minor as number, c, p.lang) : '—'}
+                        {q ? formatQuote(q, p.lang) : '—'}
                       </td>
                     );
                   })}

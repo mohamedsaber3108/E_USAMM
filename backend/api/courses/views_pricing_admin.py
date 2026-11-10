@@ -31,7 +31,8 @@ from rest_framework.views import APIView
 
 from api.core.models import AdminAuditLog
 from api.payments.fx import CurrencyConversionService
-from api.payments.models import ExchangeRate
+from api.payments.fx import FxSyncError, sync_rates_from_provider
+from api.payments.models import ExchangeRate, PricingSettings
 from api.payments.money import BASE_CURRENCY
 from api.payments.permissions import CanEditPricing, CanManageCurrency
 from api.payments.pricing import (
@@ -40,6 +41,7 @@ from api.payments.pricing import (
     course_price_payload,
     evaluate_course_pricing,
     invalidate_price_caches,
+    price_decimals,
     quote,
 )
 from .models import Course
@@ -300,12 +302,20 @@ def _rates_payload() -> dict:
             "available": bool(resolved),
         })
     ladder = [{"price": p, "quotes": quote(p)} for p in approved_price_points()]
+    ps = PricingSettings.load()
     return {
         "base_currency": BASE_CURRENCY,
         "provider": getattr(dj_settings, "FX_PROVIDER", "manual"),
         "stale_after_hours": getattr(dj_settings, "FX_RATE_STALE_HOURS", 48),
         "rates": rates,
         "ladder_preview": ladder,
+        "usd_surcharge": f"{Decimal(str(ps.usd_surcharge)):.2f}",
+        "usd_surcharge_updated_at": ps.updated_at,
+        "rounding": "ceiling",
+        "price_decimals": {c: price_decimals(c) for c in CurrencyConversionService.display_currencies()
+                           if c != BASE_CURRENCY},
+        "rate_sync_enabled": bool(getattr(dj_settings, "FX_RATES_SYNC_URL", "")),
+        "rate_sync_source": getattr(dj_settings, "FX_RATES_SYNC_URL", ""),
     }
 
 
@@ -352,3 +362,60 @@ class AdminPricingRateUpdateView(APIView):
                    request)
         invalidate_price_caches()  # (the post_save signal also does this; explicit for clarity)
         return Response(_rates_payload())
+
+
+# ── fixed USD surcharge (single setting) ─────────────────────────────────────
+
+MAX_USD_SURCHARGE = Decimal("1000")
+
+
+class AdminPricingSettingsView(APIView):
+    """GET/PUT the fixed USD surcharge added to every converted course price."""
+
+    def get_permissions(self):
+        return [IsAdminUser()] if self.request.method == "GET" else [CanEditPricing()]
+
+    def get(self, request):
+        return Response(_rates_payload())
+
+    def put(self, request):
+        raw = request.data.get("usd_surcharge")
+        try:
+            value = Decimal(str(raw).strip())
+        except (InvalidOperation, ValueError, TypeError):
+            return Response({"detail": "usd_surcharge must be a number."}, status=400)
+        if not value.is_finite() or value < 0:
+            return Response({"detail": "usd_surcharge cannot be negative."}, status=400)
+        if value > MAX_USD_SURCHARGE:
+            return Response({"detail": f"usd_surcharge cannot exceed {MAX_USD_SURCHARGE} USD."}, status=400)
+        if value.as_tuple().exponent < -2:
+            return Response({"detail": "usd_surcharge supports at most 2 decimal places."}, status=400)
+
+        with transaction.atomic():
+            ps = PricingSettings.load()
+            before = ps.usd_surcharge
+            ps.usd_surcharge = value
+            ps.updated_by = request.user
+            ps.save()  # post_save signal clears every price cache
+            _audit(request.user, "update", "PricingSettings", ps.pk, f"USD surcharge {value:.2f}",
+                   {"field": "usd_surcharge", "before": f"{Decimal(before):.2f}", "after": f"{value:.2f}"},
+                   request)
+        invalidate_price_caches()
+        return Response(_rates_payload())
+
+
+class AdminPricingRateSyncView(APIView):
+    """POST: pull current rates from the live source now (same as the cron command)."""
+
+    permission_classes = [CanManageCurrency]
+
+    def post(self, request):
+        try:
+            summary = sync_rates_from_provider()
+        except FxSyncError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+        _audit(request.user, "update", "ExchangeRate", "sync", "Live rate sync",
+               {"updated": summary["updated"], "missing": summary["missing"]}, request)
+        payload = _rates_payload()
+        payload["sync"] = summary
+        return Response(payload)

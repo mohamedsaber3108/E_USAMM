@@ -8,7 +8,7 @@ Guarantees under test:
   * changing an exchange rate changes the derived price automatically
     (cache invalidated), repeated conversion never compounds;
   * missing / stale rate => that currency is "unavailable" (UI falls back to EGP);
-  * rounding is consistent (HALF_UP, configurable decimals);
+  * converted prices are rounded UP (ceiling); USD is whole dollars;
   * a discount can never take a paid course below the minimum.
 """
 from datetime import timedelta
@@ -165,24 +165,24 @@ class QuoteTest(TestCase):
         self.rate("SAR", "0.07500000")
         self.rate("AED", "0.07300000")
         q = pricing.quote(250)
-        self.assertEqual(q["USD"]["amount"], "5.00")
-        self.assertEqual(q["SAR"]["amount"], "18.75")
-        self.assertEqual(q["AED"]["amount"], "18.25")
+        self.assertEqual(q["USD"]["amount"], "5")    # 5.00 stays 5
+        self.assertEqual(q["SAR"]["amount"], "19")   # 18.75 rounds UP
+        self.assertEqual(q["AED"]["amount"], "19")   # 18.25 rounds UP
         self.assertTrue(all(q[c]["converted"] and q[c]["is_display_only"] for c in ("USD", "SAR", "AED")))
 
     def test_each_price_point_scales_linearly_from_egp(self):
         self.rate("USD", "0.02000000")
         got = {p: pricing.quote(p)["USD"]["amount"] for p in pricing.approved_price_points()}
-        self.assertEqual(got, {200: "4.00", 250: "5.00", 300: "6.00", 350: "7.00", 400: "8.00", 450: "9.00"})
+        self.assertEqual(got, {200: "4", 250: "5", 300: "6", 350: "7", 400: "8", 450: "9"})
 
     def test_changing_the_rate_changes_the_derived_price_and_never_the_egp(self):
         self.rate("USD", "0.02000000")
-        self.assertEqual(pricing.quote(300)["USD"]["amount"], "6.00")
+        self.assertEqual(pricing.quote(300)["USD"]["amount"], "6")
         # admin updates the rate: old row deactivated, new row created
         ExchangeRate.objects.filter(quote_currency="USD").update(is_active=False)
         self.rate("USD", "0.03000000")   # post_save signal invalidates cached rates
         q = pricing.quote(300)
-        self.assertEqual(q["USD"]["amount"], "9.00")
+        self.assertEqual(q["USD"]["amount"], "9")
         self.assertEqual(q["EGP"]["amount"], "300")          # base untouched
 
     def test_repeated_quotes_never_compound(self):
@@ -196,14 +196,17 @@ class QuoteTest(TestCase):
         self.rate("SAR", "0.07500000")
         # EGP -> SAR directly, not EGP -> USD -> SAR
         direct = pricing.quote(400)["SAR"]["amount"]
-        self.assertEqual(direct, "30.00")
+        self.assertEqual(direct, "30")
 
-    def test_half_up_rounding_and_configurable_decimals(self):
+    def test_ceiling_rounding_and_configurable_decimals(self):
         self.rate("USD", "0.01230000")       # 250 * 0.0123 = 3.075
-        self.assertEqual(pricing.quote(250)["USD"]["amount"], "3.08")   # HALF_UP, not banker's
-        with override_settings(PRICE_DISPLAY_DECIMALS=0):
-            self.assertEqual(pricing.quote(250)["USD"]["amount"], "3")
-            self.assertEqual(pricing.quote(250)["USD"]["amount_minor"], 300)
+        self.rate("SAR", "0.01230000")
+        self.assertEqual(pricing.quote(250)["USD"]["amount"], "4")      # always UP, whole USD
+        self.assertEqual(pricing.quote(250)["USD"]["amount_minor"], 400)
+        self.assertEqual(pricing.quote(250)["SAR"]["amount"], "4")
+        with override_settings(PRICE_DISPLAY_DECIMALS=2):
+            self.assertEqual(pricing.quote(250)["SAR"]["amount"], "3.08")   # ceiling at 2 dp
+            self.assertEqual(pricing.quote(250)["USD"]["amount"], "4")      # USD stays whole
 
     def test_stale_rate_is_unavailable(self):
         self.rate("USD", "0.02000000", fetched_at=timezone.now() - timedelta(hours=500))

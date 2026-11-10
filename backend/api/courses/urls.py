@@ -39,6 +39,8 @@ from .views_pricing_admin import (
     AdminPricingSummaryView,
     AdminPricingRatesView,
     AdminPricingRateUpdateView,
+    AdminPricingRateSyncView,
+    AdminPricingSettingsView,
 )
 from .views_assessment import (
     AssessmentDetailView,
@@ -106,7 +108,9 @@ urlpatterns += [
     path("pricing/admin/bulk/", AdminPricingBulkView.as_view(), name="admin-pricing-bulk"),
     path("pricing/admin/summary/", AdminPricingSummaryView.as_view(), name="admin-pricing-summary"),
     path("pricing/admin/rates/", AdminPricingRatesView.as_view(), name="admin-pricing-rates"),
+    path("pricing/admin/rates/sync/", AdminPricingRateSyncView.as_view(), name="admin-pricing-rate-sync"),
     path("pricing/admin/rates/<str:code>/", AdminPricingRateUpdateView.as_view(), name="admin-pricing-rate"),
+    path("pricing/admin/settings/", AdminPricingSettingsView.as_view(), name="admin-pricing-settings"),
 ]
 
 # Assessment endpoints
