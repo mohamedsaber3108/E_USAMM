@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 from dotenv import load_dotenv
 import os
+import sys
 from datetime import timedelta
 from django.utils.translation import gettext_lazy as _
 
@@ -154,7 +155,14 @@ PRICING_USD_SURCHARGE_DEFAULT = os.getenv("PRICING_USD_SURCHARGE_DEFAULT", "0")
 # Default: ExchangeRate-API open access endpoint (free, no key, daily updates;
 # attribution required by its terms). Set FX_RATES_SYNC_URL="" to disable.
 FX_RATES_SYNC_URL = os.getenv("FX_RATES_SYNC_URL", "https://open.er-api.com/v6/latest/EGP")
-FX_RATES_SYNC_TIMEOUT = int(os.getenv("FX_RATES_SYNC_TIMEOUT", "15"))
+FX_RATES_SYNC_TIMEOUT = int(os.getenv("FX_RATES_SYNC_TIMEOUT", "8"))
+# When a display rate is missing/stale, fetch live rates automatically (at most
+# once per FX_AUTO_SYNC_INTERVAL seconds). Keeps conversions working without cron.
+FX_AUTO_SYNC = (
+    os.getenv("FX_AUTO_SYNC", "true").lower() in ("1", "true", "yes")
+    and "test" not in sys.argv[1:2]  # never touch the network from the test suite
+)
+FX_AUTO_SYNC_INTERVAL = int(os.getenv("FX_AUTO_SYNC_INTERVAL", "3600"))
 
 # ── Payments ────────────────────────────────────────────────────────────────
 # Provider-agnostic. 'manual' works out of the box (admin/offline settlement).

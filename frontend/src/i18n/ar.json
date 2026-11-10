@@ -1208,6 +1208,7 @@
     "termsOfService": "شروط الخدمة"
   },
   "currency": {
+    "chargedAs": "يُدفع بقيمة {{amount}}",
     "estimateTitle": "تقدير للعرض فقط. يتم الخصم بالجنيه المصري.",
     "selectLabel": "عملة العرض",
     "base": "أساسية",

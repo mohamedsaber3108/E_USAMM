@@ -184,6 +184,8 @@ class CurrencyConversionService:
         provider = get_provider()
         try:
             result = provider.get_rate(quote_currency)
+            if not result and cls._auto_sync_once():
+                result = provider.get_rate(quote_currency)
         except FxProviderNotConfigured as e:
             logger.info("FX provider not configured: %s", e)
             result = None
@@ -197,6 +199,29 @@ class CurrencyConversionService:
         resolved = (Decimal(str(rate)), provider.source_name, fetched_at)
         cache.set(key, resolved, getattr(settings, "FX_RATE_CACHE_TTL", 300))
         return resolved
+
+    AUTO_SYNC_LOCK_KEY = "fx_auto_sync_attempt"
+
+    @classmethod
+    def _auto_sync_once(cls) -> bool:
+        """
+        Self-healing: when a rate is missing/stale and FX_AUTO_SYNC is on, pull
+        live rates at most once per FX_AUTO_SYNC_INTERVAL seconds (cache lock, so
+        concurrent requests don't all hit the network). Returns True if new rates
+        were stored. Any failure is logged and the caller falls back to EGP.
+        """
+        if not getattr(settings, "FX_AUTO_SYNC", False) or not getattr(settings, "FX_RATES_SYNC_URL", ""):
+            return False
+        interval = getattr(settings, "FX_AUTO_SYNC_INTERVAL", 3600)
+        if not cache.add(cls.AUTO_SYNC_LOCK_KEY, 1, interval):
+            return False  # attempted recently (by this or another worker)
+        try:
+            summary = sync_rates_from_provider()
+            logger.info("FX auto-sync stored rates: %s", list(summary["updated"]) + summary["unchanged"])
+            return bool(summary["updated"] or summary["unchanged"])
+        except Exception as exc:
+            logger.warning("FX auto-sync failed: %s", exc)
+            return False
 
     @classmethod
     def convert(cls, base_amount_minor: int, display_currency: str) -> ConversionResult:

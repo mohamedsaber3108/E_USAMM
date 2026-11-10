@@ -1208,6 +1208,7 @@
     "termsOfService": "Terms of Service"
   },
   "currency": {
+    "chargedAs": "Charged as {{amount}}",
     "estimateTitle": "Display-only estimate. You are charged in EGP.",
     "selectLabel": "Display currency",
     "base": "base",

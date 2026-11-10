@@ -18,11 +18,11 @@ interface CoursePriceProps {
 /**
  * The ONE place a course price is rendered.
  *
- *  - Primary line: the authoritative EGP base price (whole number) — or "Free".
- *  - If the visitor chose another display currency AND the server supplied a
- *    usable quote for it, a secondary "≈ …  (est.)" line shows the derived
- *    amount. Quotes come from the backend pricing service (`price_quotes`),
- *    never from client-side math on the base price.
+ *  - EGP selected: the EGP base price (whole number) — or "Free".
+ *  - Another currency selected AND the server supplied a usable quote: the
+ *    converted price (rate + USD surcharge, rounded up) is the main price and a
+ *    second line says the EGP amount that is actually charged. Quotes come from
+ *    the backend pricing service (`price_quotes`), never from client-side math.
  *  - If no rate is available the estimate is simply omitted: EGP is shown
  *    (safe fallback), never an invented number.
  */
@@ -40,17 +40,24 @@ export function CoursePrice({
   const baseText = formatMoney(toMinor(Number(course.price), BASE_CURRENCY), BASE_CURRENCY, lang, { wholeIfInteger: true });
   const quote = displayCurrency !== BASE_CURRENCY ? usableQuote(course.price_quotes, displayCurrency) : null;
 
-  return (
-    <span className="inline-flex flex-col items-start leading-tight">
-      <span className={className}>{baseText}</span>
-      {quote && !hideEstimate && (
-        <span className={estimateClassName} title={t('currency.estimateTitle', 'Display-only estimate. You are charged in EGP.')}>
-          ≈ {formatQuote(quote, lang)}{' '}
-          <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
+  // Visitor chose another currency and the server has a converted price:
+  // show it as THE price, with the EGP amount actually charged underneath.
+  if (quote) {
+    return (
+      <span className="inline-flex flex-col items-start leading-tight">
+        <span className={className} title={t('currency.estimateTitle', 'Display-only estimate. You are charged in EGP.')}>
+          {formatQuote(quote, lang)}
         </span>
-      )}
-    </span>
-  );
+        {!hideEstimate && (
+          <span className={estimateClassName}>
+            {t('currency.chargedAs', 'Charged as {{amount}}', { amount: baseText })}
+          </span>
+        )}
+      </span>
+    );
+  }
+
+  return <span className={className}>{baseText}</span>;
 }
 
 /** Plain-text variant for places that cannot render JSX (aria-labels, titles). */

@@ -296,3 +296,34 @@ class SurchargeAdminAndConsistencyTest(PricingFixtureMixin, TestCase):
 def rows_of(resp):
     data = resp.json()
     return data["results"] if isinstance(data, dict) and "results" in data else data
+
+
+@override_settings(**FX, FX_AUTO_SYNC=True, FX_RATES_SYNC_URL="https://rates.example/latest/EGP")
+class AutoSyncTest(TestCase):
+    """A fresh install with no rates converts as soon as a price is requested."""
+
+    def setUp(self):
+        cache.clear()
+
+    def test_missing_rates_are_fetched_once_and_used(self):
+        calls = []
+        def fake(url, timeout):
+            calls.append(url)
+            return payload(USD=0.018527, SAR=0.069353, AED=0.067919)
+        with patch("api.payments.fx._fetch_json", side_effect=fake):
+            q = quote(250)
+            quote(400)
+        self.assertEqual((q["USD"]["amount"], q["SAR"]["amount"], q["AED"]["amount"]), ("5", "18", "17"))
+        self.assertEqual(len(calls), 1)                      # one fetch, not one per currency/request
+
+    def test_source_down_falls_back_to_egp_and_does_not_retry_every_request(self):
+        with patch("api.payments.fx._fetch_json", side_effect=OSError("down")) as m:
+            self.assertFalse(quote(250)["USD"]["available"])
+            self.assertFalse(quote(300)["SAR"]["available"])
+        self.assertEqual(m.call_count, 1)
+
+    @override_settings(FX_AUTO_SYNC=False)
+    def test_disabled(self):
+        with patch("api.payments.fx._fetch_json") as m:
+            self.assertFalse(quote(250)["USD"]["available"])
+        m.assert_not_called()

@@ -128,11 +128,11 @@ export default function Checkout() {
             </div>
             <div className="text-right">
               <div className="text-xl font-bold text-foreground">
-                {isFree ? t('courses.free', 'Free') : baseText}
+                {isFree ? t('courses.free', 'Free') : quote ? formatQuote(quote, i18n.language) : baseText}
               </div>
               {!isFree && quote && (
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  ≈ {formatQuote(quote, i18n.language)} <span className="opacity-70">({t('currency.estimate', 'est.')})</span>
+                  {t('currency.chargedAs', 'Charged as {{amount}}', { amount: baseText })}
                 </div>
               )}
             </div>
