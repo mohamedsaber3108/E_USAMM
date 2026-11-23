@@ -217,21 +217,17 @@ export default function AICoach() {
       });
 
       let content = response.data.response;
-      const autoEnrolled = response.data.auto_enrolled;
-      const bundleCreated = response.data.bundle_created;
+      // Masar suggests; the learner decides. Nothing is enrolled automatically (EDU-002).
+      const suggested = response.data.suggested_courses ?? [];
       const isAr = i18n.language === 'ar';
 
-      if (bundleCreated && autoEnrolled?.length > 0) {
-        const bundleNote = i18n.language === 'ar'
-          ? `\n\n🎯 **تم إنشاء مسار تعليمي مخصص لك!**\n\nالدورات التالية تم إضافتها تلقائياً إلى قسم "تعلّمي":\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ يمكنك البدء بأي دورة الآن من لوحة التحكم!`
-          : `\n\n🎯 **A personalized learning path was created for you!**\n\nThe following courses were automatically added to your learning:\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ You can start any course now from your dashboard!`;
-        content += bundleNote;
-      } else if (autoEnrolled?.length > 0) {
-        const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(', ');
-        const enrollNote = i18n.language === 'ar'
-          ? `\n\n✅ تم إضافة الدورة التالية تلقائياً إلى قسم "تعلّمي": ${courseNames}`
-          : `\n\n✅ The following course was automatically added to your learning: ${courseNames}`;
-        content += enrollNote;
+      if (suggested.length > 0) {
+        const list = suggested
+          .map((c: { title: string; slug: string }) => `• [${c.title}](/courses/${c.slug})`)
+          .join('\n');
+        content += isAr
+          ? `\n\n📚 **دورات مقترحة** — افتح الدورة واضغط «التحاق» إذا أردت البدء:\n${list}`
+          : `\n\n📚 **Suggested courses** — open a course and press Enrol if you want to start:\n${list}`;
       }
 
       if (response.data.course_request_created) {
