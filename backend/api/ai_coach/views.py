@@ -466,79 +466,25 @@ class CoachChatView(APIView):
             user=request.user,
         )
 
-        # Create bundle if multiple courses are recommended
         bundle_created = False
         auto_enrolled = []
         bundle_id = None
 
+        suggested_courses = []
         try:
-            from api.courses.models import CourseBundle
-
+            # Masar only SUGGESTS courses. It must never enrol the learner or create a bundle
+            # as a side effect of chatting: that bypassed checkout/consent for paid courses
+            # (audit EDU-002). Enrolment happens only when the learner clicks Enrol.
             response_text = result.get("response", "")
-            published_courses = Course.objects.filter(status="published").select_related()
-
-            # Find all courses mentioned in the response
-            mentioned_courses = []
+            lowered = response_text.lower()
+            published_courses = Course.objects.filter(status="published")
             for course in published_courses:
-                if course.title.lower() in response_text.lower():
-                    mentioned_courses.append(course)
-
-            # If 2+ courses are recommended, create a bundle
-            if len(mentioned_courses) >= 2:
-                # Extract learning goal from context or message
-                learning_goal = context.get("career_goal", message[:200])
-                skill_level = context.get("skill_level", "")
-
-                # Create bundle title
-                lang = request.META.get("HTTP_ACCEPT_LANGUAGE", "en")
-                is_arabic = lang.startswith("ar")
-
-                if is_arabic:
-                    bundle_title = f"مسار تعليمي مخصص - {mentioned_courses[0].category.name_ar if mentioned_courses[0].category else 'متنوع'}"
-                    bundle_desc = f"دورات موصى بها بواسطة مسار لتحقيق هدفك التعليمي"
-                else:
-                    bundle_title = f"Personalized Learning Path - {mentioned_courses[0].category.name if mentioned_courses[0].category else 'Mixed'}"
-                    bundle_desc = f"Courses recommended by Masar to achieve your learning goal"
-
-                # Create the bundle
-                bundle = CourseBundle.objects.create(
-                    user=request.user,
-                    title=bundle_title if not is_arabic else "",
-                    title_ar=bundle_title if is_arabic else "",
-                    description=bundle_desc if not is_arabic else "",
-                    description_ar=bundle_desc if is_arabic else "",
-                    skill_level=skill_level,
-                    learning_goal=learning_goal,
-                    ai_conversation_context={
-                        "history": session_history[-3:],  # Last 3 messages
-                        "final_message": message,
-                        "response": response_text[:500],  # Truncate for storage
-                    }
-                )
-
-                # Add courses to bundle
-                bundle.courses.set(mentioned_courses)
-
-                # Enroll user in all courses
-                enrolled_titles = bundle.enroll_user_in_courses()
-                auto_enrolled = [{"title": title, "slug": c.slug} for c, title in zip(mentioned_courses, enrolled_titles) if title in enrolled_titles]
-
-                bundle_created = True
-                bundle_id = bundle.id
-
-            elif len(mentioned_courses) == 1:
-                # Single course - just enroll normally
-                course = mentioned_courses[0]
-                _, created = CourseEnrollment.objects.get_or_create(
-                    user=request.user,
-                    course=course,
-                    defaults={"status": "active"},
-                )
-                if created:
-                    auto_enrolled.append({"title": course.title, "slug": course.slug})
-
+                if course.title and course.title.lower() in lowered:
+                    suggested_courses.append({"title": course.title, "slug": course.slug})
+                if len(suggested_courses) >= 5:
+                    break
         except Exception as e:
-            logger.warning(f"Bundle creation/enrollment failed: {e}")
+            logger.warning(f"Masar course suggestion lookup failed: {e}")
 
         return Response({
             "response": result.get("response", ""),
@@ -546,6 +492,8 @@ class CoachChatView(APIView):
             "course_request_message": result.get("course_request_message", ""),
             "course_request_message_ar": result.get("course_request_message_ar", ""),
             "closest_matches": result.get("closest_matches", []),
+            "suggested_courses": suggested_courses,
+            # Kept for API compatibility; always empty since EDU-002.
             "auto_enrolled": auto_enrolled,
             "bundle_created": bundle_created,
             "bundle_id": bundle_id,

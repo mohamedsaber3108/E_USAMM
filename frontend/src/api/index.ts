@@ -622,6 +622,9 @@ export interface ChatRequest {
 
 export interface ChatResponse {
   response: string;
+  /** Courses Masar mentions; shown as links. The learner enrols explicitly. */
+  suggested_courses?: Array<{ title: string; slug: string }>;
+  /** Deprecated: always empty since Masar no longer auto-enrols (EDU-002). */
   auto_enrolled?: Array<{ title: string; slug: string }>;
   bundle_created?: boolean;
   bundle_id?: number;
