@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d333d"/>
-  <!-- Graduation cap -->
-  <path d="M32 14 L44 9 L56 14 L44 19 Z" fill="#2dd4bf"/>
-  <path d="M44 19 L44 24 M38 16.5 L38 22 C38 24 41 26 44 26 C47 26 50 24 50 22 L50 16.5" stroke="#2dd4bf" stroke-width="1.5" fill="none"/>
-  <!-- U -->
-  <path d="M14 22 L14 40 C14 48 20 54 32 54 C44 54 50 48 50 40 L50 22" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
-</svg>
