@@ -480,7 +480,13 @@ class CoachChatView(APIView):
             published_courses = Course.objects.filter(status="published")
             for course in published_courses:
                 if course.title and course.title.lower() in lowered:
-                    suggested_courses.append({"title": course.title, "slug": course.slug})
+                    # reason = the part of Masar's reply that names the course (shown on the card).
+                    pos = lowered.find(course.title.lower())
+                    start = max(response_text.rfind(".", 0, pos), response_text.rfind("\n", 0, pos)) + 1
+                    ends = [i for i in (response_text.find(".", pos), response_text.find("\n", pos)) if i != -1]
+                    end = min(ends) + 1 if ends else len(response_text)
+                    reason = response_text[start:end].strip()[:200]
+                    suggested_courses.append({"title": course.title, "slug": course.slug, "reason": reason})
                 if len(suggested_courses) >= 5:
                     break
         except Exception as e:

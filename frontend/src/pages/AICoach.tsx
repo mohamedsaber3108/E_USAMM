@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { aiCoachApi, ChatMessage } from '@/api';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
@@ -40,7 +41,7 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string }) {
+function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enrolLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string; suggestedLabel: string; enrolLabel: string }) {
   const isUser = message.role === 'user';
 
   return (
@@ -67,6 +68,25 @@ function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; o
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {message.content}
               </ReactMarkdown>
+            </div>
+          )}
+          {!isUser && message.suggested_courses && message.suggested_courses.length > 0 && (
+            <div className="mt-3" aria-label={suggestedLabel}>
+              <p className="text-xs font-semibold text-muted-foreground mb-2">{suggestedLabel}</p>
+              <ul className="space-y-2">
+                {message.suggested_courses.map((c) => (
+                  <li key={c.slug} className="flex items-center justify-between gap-3 rounded-lg border border-border p-2">
+                    <div className="min-w-0">
+                      <p dir="auto" className="text-sm font-medium truncate">{c.title || c.slug}</p>
+                      {c.reason && <p dir="auto" className="text-xs text-muted-foreground">{c.reason}</p>}
+                    </div>
+                    {/* Navigates to the normal course page; enrolment happens there, never from chat. */}
+                    <Button asChild size="sm">
+                      <Link to={`/courses/${c.slug}`}>{enrolLabel}</Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -221,15 +241,6 @@ export default function AICoach() {
       const suggested = response.data.suggested_courses ?? [];
       const isAr = i18n.language === 'ar';
 
-      if (suggested.length > 0) {
-        const list = suggested
-          .map((c: { title: string; slug: string }) => `• [${c.title}](/courses/${c.slug})`)
-          .join('\n');
-        content += isAr
-          ? `\n\n📚 **دورات مقترحة** — افتح الدورة واضغط «التحاق» إذا أردت البدء:\n${list}`
-          : `\n\n📚 **Suggested courses** — open a course and press Enrol if you want to start:\n${list}`;
-      }
-
       if (response.data.course_request_created) {
         const requestNote = isAr
           ? `\n\n📋 **تم إرسال طلب دورة جديدة!**\n${response.data.course_request_message_ar || 'سيتم مراجعة طلبك وإضافة الدورة عند الموافقة.'}`
@@ -237,7 +248,7 @@ export default function AICoach() {
         content += requestNote;
       }
 
-      const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString() };
+      const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString(), suggested_courses: suggested };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err: any) {
       const aiMsg: ChatMessage = {
@@ -374,7 +385,7 @@ export default function AICoach() {
         ) : (
           <div className="max-w-3xl mx-auto">
             {messages.map((message, index) => (
-              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} />
+              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} suggestedLabel={t('aiCoach.suggestedCourses')} enrolLabel={t('aiCoach.enrol')} />
             ))}
             {isLoading && <TypingIndicator />}
           </div>
