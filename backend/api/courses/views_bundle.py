@@ -70,8 +70,18 @@ class BundleEnrollView(APIView):
     def post(self, request, pk):
         from .models import CourseEnrollment
         bundle = get_object_or_404(CourseBundle, pk=pk, is_active=True)
+        courses = list(bundle.courses.all())
+        # Same rule as single-course enrol (views.py), plus the bundle's own price.
+        bundle_paid = bundle.price is not None and bundle.price > 0
+        if bundle_paid or any(
+            c.pricing_type != "free" and c.price > 0 for c in courses
+        ):
+            return Response(
+                {"detail": "This bundle requires purchase."},
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
         enrolled = []
-        for course in bundle.courses.all():
+        for course in courses:
             _, created = CourseEnrollment.objects.get_or_create(
                 user=request.user,
                 course=course,

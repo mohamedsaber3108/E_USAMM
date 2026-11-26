@@ -1127,6 +1127,8 @@
     "enrollSuccessDesc": "You're now enrolled in this bundle.",
     "enrollFailed": "Enrollment Failed",
     "enrollFailedDesc": "Something went wrong. Please try again.",
+    "purchaseRequired": "Purchase required",
+    "purchaseRequiredDesc": "This bundle is not free. Open the Pricing page to buy it.",
     "enrolledBadge": "Enrolled",
     "notFound": "Bundle not found",
     "browseBundles": "Browse Bundles",

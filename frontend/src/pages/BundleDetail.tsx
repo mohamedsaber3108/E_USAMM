@@ -59,6 +59,14 @@ export default function BundleDetail() {
       });
     },
     onError: (err: any) => {
+      if (err.response?.status === 402) {
+        toast({
+          title: t('bundles.purchaseRequired'),
+          description: t('bundles.purchaseRequiredDesc'),
+          variant: 'destructive',
+        });
+        return;
+      }
       toast({
         title: t('bundles.enrollFailed'),
         description: err.response?.data?.detail || t('bundles.enrollFailedDesc'),

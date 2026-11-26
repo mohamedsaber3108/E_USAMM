@@ -1127,6 +1127,8 @@
     "enrollSuccessDesc": "أنت الآن مسجل في هذه الحزمة.",
     "enrollFailed": "فشل التسجيل",
     "enrollFailedDesc": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "purchaseRequired": "الشراء مطلوب",
+    "purchaseRequiredDesc": "هذه الحزمة غير مجانية. افتح صفحة الأسعار لشرائها.",
     "enrolledBadge": "مسجل",
     "notFound": "الحزمة غير موجودة",
     "browseBundles": "تصفح الحزم",
