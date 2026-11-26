@@ -71,12 +71,9 @@ interface UsersStats {
 // A 403 means the signed-in staff member is not a superuser: say so in plain words.
 function userChangeError(err: any, t: (k: string, d: string) => string): string {
   if (err?.response?.status === 403) {
-    return t(
-      'admin.users.superuserOnly',
-      'Only a superuser can change this. / فقط المشرف الأعلى يمكنه تغيير هذا.',
-    );
+    return t('admin.users.superuserOnly', 'Only a super admin can change this.');
   }
-  return t('admin.users.changeFailed', 'Could not update the user. / تعذر تحديث المستخدم.');
+  return t('admin.users.changeFailed', 'Could not update the user.');
 }
 
 function StatCard({
