@@ -186,6 +186,9 @@ BANK_OF_ALEXANDRIA_API_KEY = os.getenv("BANK_OF_ALEXANDRIA_API_KEY", "")
 BANK_OF_ALEXANDRIA_WEBHOOK_SECRET = os.getenv("BANK_OF_ALEXANDRIA_WEBHOOK_SECRET", "")
 BANK_OF_ALEXANDRIA_BASE_URL = os.getenv("BANK_OF_ALEXANDRIA_BASE_URL", "")
 
+# Code sandbox: staff/superuser only unless set to false (OD-02).
+SANDBOX_STAFF_ONLY = os.getenv("SANDBOX_STAFF_ONLY", "true").lower() in ("1", "true", "yes")
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (

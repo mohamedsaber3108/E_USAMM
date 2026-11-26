@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import Editor from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
 import client from '@/api/client';
@@ -47,6 +48,7 @@ export default function CodeSandbox({
   onSubmit,
   readOnly = false,
 }: CodeSandboxProps) {
+  const { t } = useTranslation();
   const [code, setCode] = useState(initialCode || DEFAULT_CODE[language] || '// Write your code here\n');
   const [output, setOutput] = useState('');
   const [isRunning, setIsRunning] = useState(false);
@@ -81,12 +83,16 @@ export default function CodeSandbox({
       setOutput(stdout);
       setExitCode(data.exit_code);
     } catch (err: any) {
-      const msg = err.response?.data?.error || 'Execution failed';
-      setError(msg);
+      if (err.response?.status === 403) {
+        setError(t('common.sandboxOff'));
+      } else {
+        const msg = err.response?.data?.error || 'Execution failed';
+        setError(msg);
+      }
     } finally {
       setIsRunning(false);
     }
-  }, [code, language]);
+  }, [code, language, t]);
 
   const handleSubmit = () => {
     if (onSubmit) {
