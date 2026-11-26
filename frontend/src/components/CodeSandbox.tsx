@@ -54,6 +54,7 @@ export default function CodeSandbox({
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState('');
   const [exitCode, setExitCode] = useState<number | null>(null);
+  const [sandboxOff, setSandboxOff] = useState(false);
 
   const monacoLang = LANGUAGE_MAP[language] || 'plaintext';
 
@@ -84,6 +85,7 @@ export default function CodeSandbox({
       setExitCode(data.exit_code);
     } catch (err: any) {
       if (err.response?.status === 403) {
+        setSandboxOff(true);
         setError(t('common.sandboxOff'));
       } else {
         const msg = err.response?.data?.error || 'Execution failed';
@@ -112,8 +114,9 @@ export default function CodeSandbox({
           <Button
             size="sm"
             onClick={runCode}
-            disabled={isRunning || readOnly}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-3"
+            disabled={isRunning || readOnly || sandboxOff}
+            aria-disabled={isRunning || readOnly || sandboxOff}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-3 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isRunning ? '⏳ Running...' : '▶ Run'}
           </Button>
@@ -163,7 +166,7 @@ export default function CodeSandbox({
             )}
           </div>
           <pre className="px-3 py-2 text-sm font-mono max-h-[150px] overflow-auto">
-            {error && <span className="text-red-400">{error}</span>}
+            {error && <span role="alert" dir="auto" className="text-red-400">{error}</span>}
             {output && <span className="text-green-300">{output}</span>}
           </pre>
           {expectedOutput && output.trim() === expectedOutput.trim() && (
