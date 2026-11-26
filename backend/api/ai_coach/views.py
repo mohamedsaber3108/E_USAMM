@@ -479,16 +479,31 @@ class CoachChatView(APIView):
             lowered = response_text.lower()
             published_courses = Course.objects.filter(status="published")
             for course in published_courses:
-                if course.title and course.title.lower() in lowered:
+                # Match the English or the Arabic title. Empty and very short titles
+                # (under 4 characters) are skipped: they match inside unrelated words.
+                matched = None
+                for candidate in (course.title, course.title_ar):
+                    candidate = (candidate or "").strip()
+                    if len(candidate) >= 4 and candidate.lower() in lowered:
+                        matched = candidate
+                        break
+                if matched:
                     # reason = the part of Masar's reply that names the course (shown on the card).
-                    pos = lowered.find(course.title.lower())
+                    pos = lowered.find(matched.lower())
                     start = max(response_text.rfind(".", 0, pos), response_text.rfind("\n", 0, pos)) + 1
                     ends = [i for i in (response_text.find(".", pos), response_text.find("\n", pos)) if i != -1]
                     end = min(ends) + 1 if ends else len(response_text)
                     reason = response_text[start:end].strip()[:200]
-                    suggested_courses.append({"title": course.title, "slug": course.slug, "reason": reason})
+                    suggested_courses.append({"title": matched, "slug": course.slug, "reason": reason})
                 if len(suggested_courses) >= 5:
                     break
+            if suggested_courses:
+                # Count only: slugs and number, no message text, no user data.
+                logger.info(
+                    "masar_suggestions_shown slugs=%s count=%d",
+                    ",".join(c["slug"] for c in suggested_courses),
+                    len(suggested_courses),
+                )
         except Exception as e:
             logger.warning(f"Masar course suggestion lookup failed: {e}")
 
@@ -504,6 +519,19 @@ class CoachChatView(APIView):
             "bundle_created": bundle_created,
             "bundle_id": bundle_id,
         })
+
+
+class MasarSuggestionClickView(APIView):
+    """POST {slug}: log that a learner clicked a Masar course card. Logs slug and user id only."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        slug = str(request.data.get("slug", ""))[:200]
+        if not slug or not Course.objects.filter(slug=slug, status="published").exists():
+            return Response({"detail": "Unknown course."}, status=status.HTTP_400_BAD_REQUEST)
+        logger.info("masar_suggestion_clicked slug=%s user_id=%s", slug, request.user.id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class TutorHelpView(APIView):

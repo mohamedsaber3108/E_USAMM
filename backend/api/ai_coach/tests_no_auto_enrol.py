@@ -9,7 +9,7 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from rest_framework.test import APIRequestFactory, force_authenticate
+from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 
 from api.ai_coach.views import CoachChatView
 from api.courses.models import Course, CourseBundle, CourseCategory, CourseEnrollment
@@ -73,6 +73,42 @@ class MasarDoesNotAutoEnrolTests(TestCase):
         self.assertFalse(response.data["bundle_created"])
         for c in response.data["suggested_courses"]:
             self.assertEqual(set(c), {"title", "slug", "reason"})
+
+    def test_arabic_only_title_returns_card_with_arabic_title(self):
+        cat = CourseCategory.objects.get(slug="tech")
+        ar = self._course("Data Basics", "data-basics", cat, "one_time", "49.00")
+        ar.title_ar = "أساسيات البيانات"
+        ar.save()
+        with self.assertLogs("api.ai_coach.views", level="INFO") as logs:
+            response = self._chat("أنصحك بدورة أساسيات البيانات للبداية.")
+        cards = response.data["suggested_courses"]
+        self.assertEqual([c["slug"] for c in cards], ["data-basics"])
+        self.assertEqual(cards[0]["title"], "أساسيات البيانات")
+        joined = "\n".join(logs.output)
+        self.assertIn("masar_suggestions_shown slugs=data-basics count=1", joined)
+        self.assertNotIn("أنصحك", joined)
+
+    def test_short_title_is_not_matched(self):
+        cat = CourseCategory.objects.get(slug="tech")
+        self._course("C", "c-lang", cat, "one_time", "10.00")
+        self._course("Go", "go-lang", cat, "one_time", "10.00")
+        response = self._chat("Practise a lot, then go and code in C.")
+        self.assertEqual(response.data["suggested_courses"], [])
+
+    def test_click_needs_login_and_logs_no_message_text(self):
+        url = "/api/v1/ai-coach/suggestion-click/"
+        client = APIClient()
+        anon = client.post(url, {"slug": "sql-for-beginners"}, format="json")
+        self.assertIn(anon.status_code, (401, 403))
+        client.force_authenticate(user=self.learner)
+        with self.assertLogs("api.ai_coach.views", level="INFO") as logs:
+            ok = client.post(url, {"slug": "sql-for-beginners", "message": "secret words"}, format="json")
+        self.assertEqual(ok.status_code, 204)
+        joined = "\n".join(logs.output)
+        self.assertIn("masar_suggestion_clicked slug=sql-for-beginners user_id=%s" % self.learner.id, joined)
+        self.assertNotIn("secret words", joined)
+        bad = client.post(url, {"slug": "nope"}, format="json")
+        self.assertEqual(bad.status_code, 400)
 
     def test_no_mention_no_suggestion(self):
         response = self._chat("Keep practising every day.")

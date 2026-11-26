@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MessageBubble } from './AICoach';
 
 const enroll = vi.fn();
+const click = vi.fn(() => Promise.resolve());
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -17,7 +18,7 @@ vi.mock('@/components/SEO', () => ({
 }));
 
 vi.mock('@/api', () => ({
-  aiCoachApi: { chat: vi.fn() },
+  aiCoachApi: { chat: vi.fn(), suggestionClick: (...a: unknown[]) => click(...a) },
   coursesApi: { enroll: (...a: unknown[]) => enroll(...a) },
   bundlesApi: { enroll: (...a: unknown[]) => enroll(...a) },
 }));
@@ -44,6 +45,8 @@ describe('AICoach suggestion card', () => {
     expect(link.getAttribute('href')).toBe('/courses/python-basics');
     expect(link.getAttribute('aria-label')).toBe('View course: Python Basics');
     expect(screen.getByRole('region', { name: 'Suggested courses' })).toBeDefined();
+    fireEvent.click(link);
+    expect(click).toHaveBeenCalledWith('python-basics');
     expect(enroll).not.toHaveBeenCalled();
   });
 });

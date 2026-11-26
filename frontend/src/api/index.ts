@@ -639,6 +639,9 @@ export const aiCoachApi = {
   sendMessage: (request: ChatRequest) =>
     client.post<ChatResponse>('/ai-coach/chat/', request),
 
+  suggestionClick: (slug: string) =>
+    client.post('/ai-coach/suggestion-click/', { slug }),
+
   analyzeAssessment: (answers: Array<{ question_id: number; answer: string; correct: boolean; difficulty: string }>) =>
     client.post<AssessmentAnalysisResponse>('/ai-coach/analyze/', { answers }),
 

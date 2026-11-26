@@ -83,7 +83,7 @@ export function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enro
                       {c.reason && <p dir="auto" className="text-xs text-muted-foreground">{c.reason}</p>}
                     </div>
                     {/* Navigates to the normal course page; enrolment happens there, never from chat. */}
-                    <Link to={`/courses/${c.slug}`} aria-label={`${enrolLabel}: ${c.title || c.slug}`} className={buttonVariants({ size: 'sm' })}>{enrolLabel}</Link>
+                    <Link to={`/courses/${c.slug}`} aria-label={`${enrolLabel}: ${c.title || c.slug}`} className={buttonVariants({ size: 'sm' })} onClick={() => { void Promise.resolve(aiCoachApi.suggestionClick(c.slug)).catch(() => {}); }}>{enrolLabel}</Link>
                   </li>
                 ))}
               </ul>
