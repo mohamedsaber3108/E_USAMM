@@ -254,7 +254,11 @@ export default function AdminBundles() {
       setEditingBundle(null);
       toast.success(isAr ? 'تم تحديث التسعير بنجاح' : 'Pricing updated successfully');
     },
-    onError: () => {
+    onError: (err: any) => {
+      if (err?.response?.status === 403) {
+        toast.error(isAr ? 'ليس لديك صلاحية تعديل الأسعار' : 'You do not have permission to edit prices');
+        return;
+      }
       toast.error(isAr ? 'فشل تحديث التسعير' : 'Failed to update pricing');
     },
   });

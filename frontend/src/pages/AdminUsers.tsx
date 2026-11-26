@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminApi } from '@/api/admin';
 import SEO from '@/components/SEO';
@@ -67,6 +68,17 @@ interface UsersStats {
 }
 
 // Stat Card Component
+// A 403 means the signed-in staff member is not a superuser: say so in plain words.
+function userChangeError(err: any, t: (k: string, d: string) => string): string {
+  if (err?.response?.status === 403) {
+    return t(
+      'admin.users.superuserOnly',
+      'Only a superuser can change this. / فقط المشرف الأعلى يمكنه تغيير هذا.',
+    );
+  }
+  return t('admin.users.changeFailed', 'Could not update the user. / تعذر تحديث المستخدم.');
+}
+
 function StatCard({
   title,
   value,
@@ -378,6 +390,10 @@ export default function AdminUsers() {
       queryClient.invalidateQueries({ queryKey: ['admin-users-stats'] });
       setConfirmAction(null);
     },
+    onError: (err: any) => {
+      setConfirmAction(null);
+      toast.error(userChangeError(err, t));
+    },
   });
 
   // Toggle staff mutation
@@ -390,6 +406,10 @@ export default function AdminUsers() {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       queryClient.invalidateQueries({ queryKey: ['admin-users-stats'] });
       setConfirmAction(null);
+    },
+    onError: (err: any) => {
+      setConfirmAction(null);
+      toast.error(userChangeError(err, t));
     },
   });
 
