@@ -2,7 +2,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
-from .models import Course, CourseBundle, CourseCategory, Domain
+from .models import Course, CourseBundle, CourseEnrollment, CourseCategory, Domain
 
 User = get_user_model()
 
@@ -49,6 +49,16 @@ class BundlePrivacyTests(APITestCase):
         self.client.force_authenticate(self.other)
         self.assertEqual(self.detail(self.official).status_code, 200)
         self.assertEqual(self.enroll(self.official).status_code, 200)
+
+    def test_checkout_of_another_users_personal_bundle_is_404(self):
+        from api.payments.models import Order
+        self.client.force_authenticate(self.other)
+        resp = self.client.post(
+            "/api/v1/payments/checkout/",
+            {"item_type": "bundle", "item_id": self.personal.pk}, format="json")
+        self.assertEqual(resp.status_code, 404)
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertFalse(CourseEnrollment.objects.filter(user=self.other).exists())
 
     def test_list_views_never_return_another_users_personal_bundle(self):
         self.client.force_authenticate(self.other)
