@@ -4,6 +4,8 @@ from django.contrib.auth import get_user_model
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
+from api.sandbox.flags import staff_only_enabled
+
 EXECUTE = "/api/v1/sandbox/execute/"
 LANGUAGES = "/api/v1/sandbox/languages/"
 RUN = "api.sandbox.views.subprocess.run"
@@ -54,3 +56,24 @@ class SandboxStaffOnlyTests(APITestCase):
         with mock.patch(RUN, return_value=_fake_result()):
             resp = self.client.post(EXECUTE, self.payload, format="json")
         self.assertEqual(resp.status_code, 200)
+
+    def test_superuser_without_staff_flag_gets_200(self):
+        User = get_user_model()
+        su = User.objects.create_user(
+            email="su@example.com", password="x-test-pass-1",
+            is_staff=False, is_superuser=True,
+        )
+        self.client.force_authenticate(su)
+        with mock.patch(RUN, return_value=_fake_result()):
+            resp = self.client.post(EXECUTE, self.payload, format="json")
+        self.assertEqual(resp.status_code, 200)
+
+
+class StaffOnlyParseTests(APITestCase):
+    def test_on_values(self):
+        for raw in (None, "", "ture", "True ", "on", "TRUE;", "true", "1"):
+            self.assertTrue(staff_only_enabled(raw), repr(raw))
+
+    def test_off_values(self):
+        for raw in ("false", "0", "no", "off", " OFF "):
+            self.assertFalse(staff_only_enabled(raw), repr(raw))
