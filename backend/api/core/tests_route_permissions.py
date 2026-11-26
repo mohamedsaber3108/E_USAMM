@@ -31,21 +31,38 @@ ROLES = ("anon", "learner", "staff", "superuser")
 # Tiers: who must be denied (401/403).
 #   ADMIN   : anon, learner         (staff-only area)
 #   FINANCE : anon, learner, staff without finance perms (money or pricing change)
+#   SUPERUSER: anon, learner, staff (e.g. granting is_staff or locking accounts)
 #   AUTH    : anon                  (needs sign-in)
 #   PUBLIC  : nobody (open by design)
 DENIED_FOR = {
     "ADMIN": ("anon", "learner"),
     "FINANCE": ("anon", "learner", "staff"),
     "AUTH": ("anon",),
+    "SUPERUSER": ("anon", "learner", "staff"),
     "PUBLIC": (),
+    "NOT TESTED": (),  # webhook: the provider signature check is not tested here
 }
 
-# GAP: <route> ... filled from the first real run (see docs/PERMISSION_TEST.md).
+# GAPS: (route, method) -> (tier, roles that are wrongly allowed, reason).
+# A gap test is an expected failure ONLY for exactly this message:
+# "<METHOD> /api/v1/<route> (<tier>) allowed for <roles>". Any other failure
+# or crash is recorded and fails test_zzz_gaps_fail_for_the_named_reason.
 GAPS = {
-    # GAP: /api/v1/pricing/bundles/<id>/update_pricing/ PATCH: IsAdminUser only, any staff can change bundle prices.
-    ("pricing/bundles/1/update_pricing/", "patch"): "no finance permission check",
-    # GAP: /api/v1/pricing/bulk-update/ POST: IsAdminUser only, any staff can bulk-change prices.
-    ("pricing/bulk-update/", "post"): "no finance permission check",
+    # GAP: /api/v1/pricing/bundles/<id>/update_pricing/ PATCH: backend/api/courses/views_pricing.py:81 IsAdminUser only.
+    ("pricing/bundles/1/update_pricing/", "patch"): ("FINANCE", ["staff"], "no finance permission check"),
+    # GAP: /api/v1/pricing/bulk-update/ POST: backend/api/courses/views_pricing.py:98 IsAdminUser only.
+    ("pricing/bulk-update/", "post"): ("FINANCE", ["staff"], "no finance permission check"),
+    # GAP: bundles/admin/* writes: backend/api/bundles/views.py:263,292 IsAdminUser only (no finance check).
+    ("bundles/admin/promotions/", "post"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    ("bundles/admin/promotions/1/", "put"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    ("bundles/admin/promotions/1/", "patch"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    ("bundles/admin/promotions/1/", "delete"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    ("bundles/admin/bundles/", "post"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    ("bundles/admin/bundles/1/", "put"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    ("bundles/admin/bundles/1/", "patch"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
+    # GAP: /api/v1/admin/users/<id>/ PATCH: backend/api/admin_ai/views.py:871-894 IsAdminUser only;
+    # any staff can set is_staff (make staff) or is_active=False (lock any user). No audit write.
+    ("admin/users/1/", "patch"): ("SUPERUSER", ["staff"], "staff can grant is_staff and deactivate users"),
 }
 
 
@@ -53,7 +70,7 @@ def _tier(path, method):
     """path is relative to api/v1/."""
     write = method != "get"
     if path.startswith("payments/webhook/"):
-        return "PUBLIC"
+        return "NOT TESTED"
     if path.startswith("payments/admin/finance/"):
         return "FINANCE"
     if re.match(r"^payments/orders/[^/]+/[^/]+/$", path):
@@ -64,7 +81,18 @@ def _tier(path, method):
         return "AUTH"
     if path.startswith("payments/"):
         return "PUBLIC"
+    if path == "admin/users/1/" and method == "patch":
+        return "SUPERUSER"  # changes is_staff / is_active
     if path.startswith("admin/"):
+        return "ADMIN"
+    if path.startswith("bundles/admin/"):
+        # promotion writes and bundle create/update (they carry price fields) are FINANCE
+        if path.startswith("bundles/admin/promotions") and write:
+            return "FINANCE"
+        if path.startswith("bundles/admin/bundles") and method in ("post", "put", "patch") and "toggle" not in path:
+            return "FINANCE"
+        return "ADMIN"
+    if re.match(r"^(notifications|careers|gamification|onboarding|simulations)/admin/", path):
         return "ADMIN"
     if path.startswith("pricing/admin/"):
         return "FINANCE" if write else "ADMIN"
@@ -110,6 +138,13 @@ def _methods(callback):
     return [m for m in ("get", "post", "put", "patch", "delete") if hasattr(cls, m)]
 
 
+PREFIXES = (
+    "admin/", "payments/", "legal/", "pricing/", "bundles/admin/",
+    "notifications/admin/", "careers/admin/", "gamification/admin/",
+    "onboarding/admin/", "simulations/admin/",
+)
+
+
 def discover():
     """Return sorted [(path_after_api_v1, method)]."""
     found = set()
@@ -117,7 +152,8 @@ def discover():
         if not raw.startswith("api/v1/"):
             continue
         rel = _fill(raw[len("api/v1/"):])
-        if not (rel.startswith(("admin/", "payments/", "legal/")) or rel.startswith("pricing/")):
+        rel = rel.replace("payments/webhook/x/", "payments/webhook/manual/")  # real provider id (gateways.py)
+        if not rel.startswith(PREFIXES):
             continue
         for m in _methods(cb):
             found.add((rel, m))
@@ -126,6 +162,10 @@ def discover():
 
 class RoutePermissionMatrix(TestCase):
     results = {}
+    unexpected = []  # gap tests that failed for another reason than the named one
+
+    def test_zzz_gaps_fail_for_the_named_reason(self):
+        self.assertEqual(self.unexpected, [])
 
     @classmethod
     def setUpTestData(cls):
@@ -173,7 +213,20 @@ def _make(rel, method):
         self.check(rel, method)
     name = "test_" + re.sub(r"\W+", "_", f"{method}_{rel}").strip("_")
     if (rel, method) in GAPS:
-        # GAP: <rel> (see GAPS comment for the reason)
+        tier, roles, _reason = GAPS[(rel, method)]
+        expected = f"{method.upper()} /api/v1/{rel} ({tier}) allowed for {roles}"
+        plain = test
+
+        def test(self):
+            try:
+                plain(self)
+            except AssertionError as exc:
+                if expected not in str(exc):
+                    RoutePermissionMatrix.unexpected.append((rel, method, str(exc)))
+                raise
+            except Exception as exc:  # a crash is not the GAP
+                RoutePermissionMatrix.unexpected.append((rel, method, repr(exc)))
+                raise
         test = unittest.expectedFailure(test)
     return name, test
 
@@ -183,6 +236,18 @@ for _rel, _method in discover():
     setattr(RoutePermissionMatrix, _name, _fn)
 
 
+NOTES = [
+    "## Notes",
+    "",
+    "- GAP `PATCH /api/v1/admin/users/<id>/` (`backend/api/admin_ai/views.py:871-894`, IsAdminUser only): any staff can grant `is_staff` to any user and set `is_active=False` on any other user, including a superuser. It cannot set `is_superuser` and cannot edit itself. No audit-log write. Tier SUPERUSER. The test sends an empty body: it proves the route is open to staff, not which field changes.",
+    "- GAP `bundles/admin/promotions/*` writes and `bundles/admin/bundles/` create/update (`backend/api/bundles/views.py:263,292`, IsAdminUser only): any staff can create or change promotions and bundle prices. Tier FINANCE. Bundle create/update as FINANCE is an assumption (they carry price fields); toggle-active and toggle-featured are ADMIN.",
+    "- Covered as ADMIN (anon and learner denied, no gap): `notifications/admin/*`, `careers/admin/*`, `gamification/admin/*`, `onboarding/admin/*`, `simulations/admin/*`.",
+    "- `payments/webhook/manual/` is NOT TESTED: the row only shows the route answers 200 to an empty body for every role. The provider signature check is not tested. Other providers (stripe, paymob, fawry, bank_of_alexandria) are not called.",
+    "- Each GAP test is an expected failure only when it fails with the exact message for its route, tier and roles. Any other failure or crash is recorded and fails `test_zzz_gaps_fail_for_the_named_reason`.",
+    "- Not covered: other routes outside the listed prefixes. A staff user WITH finance permission is not tested as allowed.",
+]
+
+
 def _write_doc(path, results):
     lines = [
         "# Permission test: admin, payments, legal routes (T-09 step 0)",
@@ -190,7 +255,8 @@ def _write_doc(path, results):
         "Generated by `backend/api/core/tests_route_permissions.py` (set `PERMISSION_TEST_DOC`).",
         "Codes are HTTP status for an empty request body. Test fixtures only, no network.",
         "Roles: anon = not signed in, learner = signed in, not staff, staff = staff without finance perms, superuser.",
-        "Expected: ADMIN = anon and learner denied; FINANCE = anon, learner and staff denied; AUTH = anon denied; PUBLIC = open by design.",
+        "Expected: ADMIN = anon and learner denied; FINANCE = anon, learner and staff denied; SUPERUSER = anon, learner and staff denied; AUTH = anon denied; PUBLIC = open by design.",
+        "Denied is 401 or 403. `admin/dashboard/` answers anon and learner with a 302 redirect to the login page (counted as denied, shown as 302).",
         "Denied means 401 or 403. OK = rule holds. GAP = a role that must be denied was not.",
         "",
         "| route | method | anon | learner | staff | superuser | expected | result |",
@@ -201,8 +267,8 @@ def _write_doc(path, results):
         gaps += 0 if ok else 1
         lines.append(
             f"| /api/v1/{rel} | {method.upper()} | {codes['anon']} | {codes['learner']} | "
-            f"{codes['staff']} | {codes['superuser']} | {tier} | {'OK' if ok else 'GAP'} |"
+            f"{codes['staff']} | {codes['superuser']} | {tier} | {'NOT TESTED' if tier == 'NOT TESTED' else 'OK' if ok else 'GAP'} |"
         )
-    lines += ["", f"Rows: {len(results)}. GAPs: {gaps}.", ""]
+    lines += ["", f"Rows: {len(results)}. GAPs: {gaps}.", "", *NOTES, ""]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
