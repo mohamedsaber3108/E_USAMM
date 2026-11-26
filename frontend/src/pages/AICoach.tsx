@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useId } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { aiCoachApi, ChatMessage } from '@/api';
 import SEO from '@/components/SEO';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -41,8 +42,9 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enrolLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string; suggestedLabel: string; enrolLabel: string }) {
+export function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enrolLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string; suggestedLabel: string; enrolLabel: string }) {
   const isUser = message.role === 'user';
+  const headingId = useId();
 
   return (
     <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
@@ -71,23 +73,21 @@ function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enrolLabel 
             </div>
           )}
           {!isUser && message.suggested_courses && message.suggested_courses.length > 0 && (
-            <div className="mt-3" aria-label={suggestedLabel}>
-              <p className="text-xs font-semibold text-muted-foreground mb-2">{suggestedLabel}</p>
+            <section className="mt-3" aria-labelledby={headingId}>
+              <p id={headingId} className="text-xs font-semibold text-muted-foreground mb-2">{suggestedLabel}</p>
               <ul className="space-y-2">
                 {message.suggested_courses.map((c) => (
                   <li key={c.slug} className="flex items-center justify-between gap-3 rounded-lg border border-border p-2">
                     <div className="min-w-0">
-                      <p dir="auto" className="text-sm font-medium truncate">{c.title || c.slug}</p>
+                      <p dir="auto" className="text-sm font-medium">{c.title || c.slug}</p>
                       {c.reason && <p dir="auto" className="text-xs text-muted-foreground">{c.reason}</p>}
                     </div>
                     {/* Navigates to the normal course page; enrolment happens there, never from chat. */}
-                    <Button asChild size="sm">
-                      <Link to={`/courses/${c.slug}`}>{enrolLabel}</Link>
-                    </Button>
+                    <Link to={`/courses/${c.slug}`} aria-label={`${enrolLabel}: ${c.title || c.slug}`} className={buttonVariants({ size: 'sm' })}>{enrolLabel}</Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
         </div>
         <div className={`flex items-center gap-2 mt-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
@@ -385,7 +385,7 @@ export default function AICoach() {
         ) : (
           <div className="max-w-3xl mx-auto">
             {messages.map((message, index) => (
-              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} suggestedLabel={t('aiCoach.suggestedCourses')} enrolLabel={t('aiCoach.enrol')} />
+              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} suggestedLabel={t('aiCoach.suggestedCourses')} enrolLabel={t('aiCoach.viewCourse')} />
             ))}
             {isLoading && <TypingIndicator />}
           </div>
