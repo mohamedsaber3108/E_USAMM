@@ -17,13 +17,13 @@ Status: **done** = changed in this PR. **fix later** = not changed here (other a
 | P public by design | 59 uses |
 | L needs login | 1 use (payments providers, done) |
 | R needs role | 0 |
-| Routes inside a P use that need login | 2 (promotion `apply`, simulation `leaderboard`, both fix later) |
+| Routes inside a P use that need a fix | 3 (promotion `apply`, simulation `leaderboard`, bundle detail, all fix later) |
 
 ## Payments and legal (changed in this PR)
 
 | # | File:line | View | Route | Method | What it does | Decision | Reason | Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | payments/views.py:236 | payment_webhook | `payments/webhook/<provider>/` | POST | Provider callback, settles an order | P | Providers call it with no login. Safety comes from the gateway signature check. Every real gateway is a stub today and answers 501, so no signature code exists yet to review (note only, no provider built). Change: the `manual` provider has no webhook, so it now answers 404 before any database write (before, any anonymous POST wrote a `WebhookEvent` row). | done |
+| 1 | payments/views.py:236 | payment_webhook | `payments/webhook/<provider>/` | POST | Provider callback, settles an order | P | Providers call it with no login. Safety comes from the gateway signature check. Every real gateway is a stub today and answers 501, so no signature code exists yet to review (note only, no provider built). Change: the anonymous `WebhookEvent` write is closed for `manual` only. That provider has no webhook, so it now answers 404 before any database write. The providers `stripe`, `paymob`, `fawry` and `bank_of_alexandria` still write a row before the 501, so an anonymous caller can still add rows (fix later, T-30: write the event only after the signature check, or throttle). | done (manual only) |
 | 2 | payments/views.py:315 | payment_providers | `payments/providers/` | GET | Lists providers that are switched on | L | Only the checkout page calls it, and checkout needs login. Before, anyone could see which gateways are on. Now 401 for anonymous. | done |
 | 3 | payments/views.py:324 | fx_currencies | `payments/fx/currencies/` | GET | Display currency list | P | Display only, no user data. Used on public pricing. | ok |
 | 4 | payments/views.py:342 | fx_rates | `payments/fx/rates/` | GET | Display exchange rates | P | Same as above. | ok |
@@ -32,7 +32,7 @@ Status: **done** = changed in this PR. **fix later** = not changed here (other a
 | 7 | legal/views.py:84 | PolicyDetailView | `legal/policies/<slug>/` | GET | One published policy | P | Same. Drafts only for staff. | ok |
 | 8 | legal/views.py:144 | ConsentPurposesView | `legal/consent-purposes/` | GET | List of consent purposes | P | Public wording shown at sign-up. | ok |
 | 9 | legal/views.py:210 | CookieCategoriesView | `legal/cookie-categories/` | GET | Cookie categories | P | Needed by the cookie banner for visitors. | ok |
-| 10 | legal/views.py:220 | CookiePreferencesView | `legal/cookie-preferences/` | GET, POST | Read or save cookie choices | P | Anonymous visitors must be able to save a choice. Change: GET by `consent_id` now reads only anonymous records. A record that belongs to a signed-in user is read through that user's login. POST has no rate limit yet (fix later, public-write throttle). | done |
+| 10 | legal/views.py:220 | CookiePreferencesView | `legal/cookie-preferences/` | GET, POST | Read or save cookie choices | P | Anonymous visitors must be able to save a choice. Change: GET by `consent_id` now reads only anonymous records. A record that belongs to a signed-in user is read through that user's login. Side effect: a user who saves a choice while signed in creates a user-owned record, so after logout GET by `consent_id` returns `set: false` and the banner shows again (small, safe). POST has no rate limit yet (fix later, public-write throttle). | done |
 | 11 | legal/views.py:296 | ProcessorsView | `legal/processors/` | GET | Sub-processor list | P | Transparency list. | ok |
 
 The other legal routes (accept, my acceptances, consent, privacy requests) already use `IsAuthenticated`. Privacy requests are filtered to the caller's own user. They are covered in the new test.
@@ -43,7 +43,7 @@ The other legal routes (accept, my acceptances, consent, privacy requests) alrea
 |---|---|---|---|---|---|---|---|---|
 | 12 | bundles/views.py:27 | BundleViewSet | `bundles/bundles/`, `.../<id>/`, `featured`, etc. | GET | Browse bundles | P | Shop window. | ok |
 | 13 | bundles/views.py:207 | BundlePromotionViewSet | `bundles/promotions/`, `valid` | GET | Browse valid promotions | P (reads) | Public reads. | ok |
-| 13b | bundles/views.py:239 | same, action `apply` | `bundles/promotions/<id>/apply/` | POST | Counts one use of a promotion | L | Anonymous callers can use up a promotion's use count. Needs login (and a check that it is used at checkout, not alone). | fix later |
+| 13b | bundles/views.py:239 | same, action `apply` | `bundles/promotions/<id>/apply/` | POST | Counts one use of a promotion | L | Anonymous callers can use up a promotion's use count. Needs login (and a check that it is used at checkout, not alone) (T-31). | fix later |
 | 14 | careers/views.py:42 | CareerGoalViewSet | `careers/goals/`, `.../roadmap/` | GET | Career goals | P | Public catalogue. | ok |
 | 15 | careers/views.py:66 | RoadmapViewSet | `careers/roadmaps/` | GET | Roadmaps | P | Public catalogue. | ok |
 | 16 | core/views.py:22 | health_check | `health/` | GET | Health status | P | Load balancer check. Check later that it shows no internal detail. | fix later |
@@ -61,7 +61,7 @@ The other legal routes (accept, my acceptances, consent, privacy requests) alrea
 | 28 | courses/views_pricing.py:72 | BundlePricingViewSet | `pricing/bundles/` | GET | Bundle prices | P | Public prices. The PATCH route uses `IsAdminUser`. | ok |
 | 29 | courses/views_bundle.py:18 | LandingBundlesView | `bundles/landing/` | GET | Landing bundles | P | Shop window. | ok |
 | 30 | courses/views_bundle.py:34 | BundleListView | `bundles/` | GET | Bundles | P | Shop window. | ok |
-| 31 | courses/views_bundle.py:59 | BundleDetailView | `bundles/<id>/` | GET | One bundle | P | Shop window. | ok |
+| 31 | courses/views_bundle.py:59 | BundleDetailView | `bundles/<id>/` | GET | One bundle | P (list only); detail leaks personal bundles; fix later (T-29) | The queryset has no `is_official` or `user=None` filter, so an anonymous caller can read a personal Masar AI bundle by id. The list view does filter. | fix later |
 | 32 | gamification/views.py:43 | BadgeViewSet | `gamification/badges/` | GET | Badge catalogue | P | Public catalogue. | ok |
 | 33 | gamification/views.py:157 | ChallengeViewSet | `gamification/challenges/` | GET | Active challenges | P | Public catalogue. | ok |
 | 34 | knowledge/views.py:42 | SourceTagViewSet | `knowledge/tags/` | GET (list, retrieve) | Source tags | P | Writes are `IsAdminUser`. | ok |
