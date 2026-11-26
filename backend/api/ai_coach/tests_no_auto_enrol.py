@@ -110,6 +110,16 @@ class MasarDoesNotAutoEnrolTests(TestCase):
         bad = client.post(url, {"slug": "nope"}, format="json")
         self.assertEqual(bad.status_code, 400)
 
+    def test_click_unpublished_slug_is_400_and_not_logged(self):
+        cat = CourseCategory.objects.get(slug="tech")
+        draft = self._course("Draft Course", "draft-course", cat, "one_time", "10.00")
+        Course.objects.filter(pk=draft.pk).update(status="draft")
+        client = APIClient()
+        client.force_authenticate(user=self.learner)
+        with self.assertNoLogs("api.ai_coach.views", level="INFO"):
+            resp = client.post("/api/v1/ai-coach/suggestion-click/", {"slug": "draft-course"}, format="json")
+        self.assertEqual(resp.status_code, 400)
+
     def test_no_mention_no_suggestion(self):
         response = self._chat("Keep practising every day.")
         self.assertEqual(response.data["suggested_courses"], [])
