@@ -40,9 +40,11 @@ class BundleEnrolPaymentTest(TestCase):
     def test_paid_course_in_bundle_returns_402_and_enrols_nothing(self):
         b = self.bundle([self.course("f1", "free", "0"), self.course("p1", "one_time", "250")])
         self.client.force_authenticate(self.student)
-        r = self.client.post(self.url(b))
+        with self.assertLogs("api.courses.views_bundle", level="INFO") as logs:
+            r = self.client.post(self.url(b))
         self.assertEqual(r.status_code, 402)
         self.assertEqual(r.data["detail"], "This bundle requires purchase.")
+        self.assertIn(f"event=bundle_enrol_payment_required bundle_id={b.pk}", logs.output[0])
         self.assertEqual(CourseEnrollment.objects.count(), 0)
 
     def test_paid_bundle_price_returns_402(self):
@@ -51,6 +53,14 @@ class BundleEnrolPaymentTest(TestCase):
         r = self.client.post(self.url(b))
         self.assertEqual(r.status_code, 402)
         self.assertEqual(CourseEnrollment.objects.count(), 0)
+
+    def test_detail_reports_paid_flags(self):
+        b = self.bundle([self.course("f1", "free", "0"), self.course("p1", "one_time", "250")])
+        self.client.force_authenticate(self.student)
+        r = self.client.get(f"/api/v1/bundles/{b.pk}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.data["is_paid"])
+        self.assertEqual({c["slug"]: c["is_paid"] for c in r.data["courses"]}, {"f1": False, "p1": True})
 
     def test_free_bundle_enrols(self):
         b = self.bundle([self.course("f1", "free", "0"), self.course("f2", "free", "0")])

@@ -2,7 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { bundlesApi, CourseBundle } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { ToastAction } from '@/components/ui/toast';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { BookOpen, Clock, TrendingUp, CheckCircle, ArrowLeft, Play, Package, Gamepad2 } from 'lucide-react';
@@ -63,7 +64,11 @@ export default function BundleDetail() {
         toast({
           title: t('bundles.purchaseRequired'),
           description: t('bundles.purchaseRequiredDesc'),
-          variant: 'destructive',
+          action: (
+            <ToastAction altText={t('bundles.viewPricing')} asChild>
+              <Link to="/pricing">{t('bundles.viewPricing')}</Link>
+            </ToastAction>
+          ),
         });
         return;
       }
@@ -124,6 +129,8 @@ export default function BundleDetail() {
     : bundle.learning_outcomes;
   const isEnrolled = bundle.is_enrolled;
   const progress = bundle.user_progress || 0;
+  const paidCourses = bundle.courses.filter((c) => c.is_paid);
+  const isPaid = !!bundle.is_paid || paidCourses.length > 0;
 
   return (
     <motion.div
@@ -216,7 +223,30 @@ export default function BundleDetail() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3">
-                {!isEnrolled ? (
+                {!isEnrolled && isPaid ? (
+                  <div className="w-full">
+                    <p className="text-teal-100 font-semibold mb-3">{t('bundles.paidBundle')}</p>
+                    <ul className="space-y-2">
+                      {paidCourses.map((course) => (
+                        <li key={course.id} className="flex items-center gap-3 text-sm text-teal-100">
+                          <span>{course.title}</span>
+                          <Link
+                            to={`/courses/${course.slug}`}
+                            aria-label={`${t('bundles.buyCourse')}: ${course.title}`}
+                            className={buttonVariants({ size: 'sm' })}
+                          >
+                            {t('bundles.buyCourse')}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {paidCourses.length === 0 && (
+                      <Link to="/pricing" className={buttonVariants({ size: 'sm' })}>
+                        {t('bundles.viewPricing')}
+                      </Link>
+                    )}
+                  </div>
+                ) : !isEnrolled ? (
                   <Button
                     size="lg"
                     onClick={() => enrollMutation.mutate()}
