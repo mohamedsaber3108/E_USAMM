@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { useScroll, useTransform, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import { motion, LoopPauseContext } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
 import { Button } from '@/components/ui/button';
@@ -312,6 +313,8 @@ export default function Landing() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [showExploreModal, setShowExploreModal] = useState(false);
+  const [loopsPaused, setLoopsPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
   
   // Smart navigation: logged-in users go to My Learning, others go to register
   const handleStartLearning = () => {
@@ -340,7 +343,18 @@ export default function Landing() {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
+    <LoopPauseContext.Provider value={loopsPaused}>
     <div className="overflow-x-hidden">
+      {/* Decorative loops (orbs 15-25 s, scroll cue): pause control for WCAG 2.2.2. Not shown when the OS already asks for reduced motion (loops are static then). */}
+      {!reduceMotion && (
+        <button
+          type="button"
+          onClick={() => setLoopsPaused((p) => !p)}
+          className="fixed bottom-4 start-4 z-40 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow backdrop-blur hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {loopsPaused ? t('landing.howItWorks.playMotion') : t('landing.howItWorks.pauseMotion')}
+        </button>
+      )}
       <SEO
         title={t('landing.seoTitle', 'AI-Powered Learning Platform')}
         description={t('landing.seoDescription', 'Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English.')}
@@ -909,5 +923,6 @@ export default function Landing() {
  />
 
     </div>
+    </LoopPauseContext.Provider>
   );
 }

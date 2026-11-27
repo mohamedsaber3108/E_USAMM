@@ -26,10 +26,19 @@ class OrderAdmin(admin.ModelAdmin):
 
     @admin.action(description="Confirm payment (manual settlement) + grant access")
     def confirm_payment(self, request, queryset):
+        from django.contrib import messages
+        from api.bundles.redemption import PromotionRefused
         settled = 0
         for order in queryset:
             if order.status != "paid":
-                order.mark_paid(provider_reference=order.provider_reference or f"manual-{order.id}")
+                try:
+                    order.mark_paid(provider_reference=order.provider_reference or f"manual-{order.id}")
+                except PromotionRefused as e:
+                    self.message_user(
+                        request, f"Order {order.pk} refused: {e} A pending refund was created.",
+                        level=messages.ERROR,
+                    )
+                    continue
                 settled += 1
         self.message_user(request, f"Settled {settled} order(s) and granted access.")
 

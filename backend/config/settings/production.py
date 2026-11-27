@@ -124,6 +124,7 @@ REST_FRAMEWORK.update(
             "anon": "100/day",
             "user": "1000/day",
             "forget_password": "20/hour",
+            "promo_apply": "20/hour",
         },
     }
 )

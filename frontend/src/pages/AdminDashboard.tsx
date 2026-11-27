@@ -532,11 +532,11 @@ export default function AdminDashboard() {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Course</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Enrollments</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Active</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Completion</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Rating</th>
+                      <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Course</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Enrollments</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Active</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Completion</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Rating</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -556,13 +556,13 @@ export default function AdminDashboard() {
                             </a>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-semibold text-gray-900 dark:text-white">
+                        <td className="py-3 px-4 text-end font-semibold text-gray-900 dark:text-white">
                           {course.total_enrollments.toLocaleString()}
                         </td>
-                        <td className="py-3 px-4 text-right text-gray-600 dark:text-gray-400">
+                        <td className="py-3 px-4 text-end text-gray-600 dark:text-gray-400">
                           {course.active_enrollments.toLocaleString()}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-end">
                           <Badge
                             variant="outline"
                             className={
@@ -576,7 +576,7 @@ export default function AdminDashboard() {
                             {course.completion_rate.toFixed(1)}%
                           </Badge>
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-end">
                           <div className="flex items-center justify-end gap-1">
                             <span className="text-amber-500">★</span>
                             <span className="text-gray-700 dark:text-gray-300">

@@ -360,12 +360,12 @@ export default function AdminBundles() {
           <TabsTrigger value="marketplace" className="flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" />
             {isAr ? 'حزم السوق' : 'Marketplace Bundles'}
-            <Badge variant="secondary" className="ml-1">{marketplaceBundles.length}</Badge>
+            <Badge variant="secondary" className="ms-1">{marketplaceBundles.length}</Badge>
           </TabsTrigger>
           <TabsTrigger value="course-bundles" className="flex items-center gap-2">
             <GraduationCap className="w-4 h-4" />
             {isAr ? 'مجموعات الدورات' : 'Course Bundles'}
-            <Badge variant="secondary" className="ml-1">{courseBundles.length}</Badge>
+            <Badge variant="secondary" className="ms-1">{courseBundles.length}</Badge>
           </TabsTrigger>
         </TabsList>
 
@@ -462,7 +462,7 @@ export default function AdminBundles() {
                                 {formatPriceDecimal(bundle.price, bundle.currency, i18n.language)}
                               </span>
                               {bundle.discount_percentage > 0 && (
-                                <Badge className="ml-1 bg-red-100 text-red-700 text-xs">
+                                <Badge className="ms-1 bg-red-100 text-red-700 text-xs">
                                   -{bundle.discount_percentage}%
                                 </Badge>
                               )}
@@ -616,7 +616,7 @@ export default function AdminBundles() {
                                 {bundle.is_active ? (isAr ? 'نشط' : 'Active') : (isAr ? 'معطل' : 'Inactive')}
                               </Badge>
                               {bundle.show_on_landing && (
-                                <Badge className="text-xs ml-1 bg-blue-50 text-blue-700 border-blue-200">
+                                <Badge className="text-xs ms-1 bg-blue-50 text-blue-700 border-blue-200">
                                   {isAr ? 'صفحة هبوط' : 'Landing'}
                                 </Badge>
                               )}
