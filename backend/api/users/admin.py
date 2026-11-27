@@ -4,6 +4,8 @@ Comprehensive User Admin - Full user management with roles, profiles, enrollment
 
 from django.contrib import admin
 from django.contrib.auth.models import Group
+from django.contrib.admin.sites import NotRegistered
+from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.utils import timezone
 from django.utils.html import format_html
@@ -33,7 +35,8 @@ admin.site.unregister(OutstandingToken)
 class UserProfileInline(TabularInline):
     model = UserProfile
     extra = 0
-    fields = ["bio", "avatar", "skill_level", "phone_number"]
+    # avatar and phone_number are not UserProfile fields; they crashed the page.
+    fields = ["bio", "avatar_url", "skill_level"]
     can_delete = False
 
 
@@ -48,14 +51,16 @@ class UserAdmin(ModelAdmin):
         "date_joined",
     ]
     list_filter = ["is_active", "is_staff", "is_superuser", "groups", "date_joined"]
-    search_fields = ["email", "first_name", "last_name", "username"]
+    search_fields = ["email", "first_name", "last_name"]
     ordering = ["-date_joined"]
     readonly_fields = ["date_joined", "last_login"]
     filter_horizontal = ["groups", "user_permissions"]
     inlines = [UserProfileInline]
 
     fieldsets = [
-        (_("Account"), {"fields": ["email", "username", "password"]}),
+        # User has no username field (username = None); listing it made the
+        # change page raise FieldError for everyone.
+        (_("Account"), {"fields": ["email", "password"]}),
         (_("Personal Info"), {"fields": ["first_name", "last_name"]}),
         (
             _("Permissions & Roles"),
@@ -85,6 +90,40 @@ class UserAdmin(ModelAdmin):
         export_as_csv,
     ]
 
+    # T-32: only a superuser may change rights. Django's LogEntry is the record
+    # of admin edits (written by the admin in the same transaction); do not add
+    # a second writer.
+    PROTECTED_FIELDS = (
+        "password", "is_active", "is_staff", "is_superuser", "groups", "user_permissions",
+        # email stays read-only too: a changed email plus a password reset would
+        # take over a higher-rights account.
+        "email",
+    )
+    SUPERUSER_ONLY_ACTIONS = ("activate_users", "make_instructor", "make_content_manager")
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            fields += [f for f in self.PROTECTED_FIELDS if f not in fields]
+        return fields
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if not request.user.is_superuser:
+            for name in self.SUPERUSER_ONLY_ACTIONS:
+                actions.pop(name, None)
+        return actions
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj)
+
     def full_name(self, obj):
         return obj.get_full_name() or obj.email
     full_name.short_description = _("Name")
@@ -108,6 +147,8 @@ class UserAdmin(ModelAdmin):
 
     @action(description="Activate selected users")
     def activate_users(self, request, queryset):
+        if not request.user.is_superuser:
+            raise PermissionDenied
         count = queryset.update(is_active=True)
         self.message_user(request, f"{count} users activated.")
 
@@ -118,6 +159,8 @@ class UserAdmin(ModelAdmin):
 
     @action(description="Promote to Instructor role")
     def make_instructor(self, request, queryset):
+        if not request.user.is_superuser:
+            raise PermissionDenied
         group, _ = Group.objects.get_or_create(name="Instructor")
         for user in queryset:
             user.groups.add(group)
@@ -127,6 +170,8 @@ class UserAdmin(ModelAdmin):
 
     @action(description="Promote to Content Manager role")
     def make_content_manager(self, request, queryset):
+        if not request.user.is_superuser:
+            raise PermissionDenied
         group, _ = Group.objects.get_or_create(name="Content Manager")
         for user in queryset:
             user.groups.add(group)
@@ -169,3 +214,38 @@ class UserAdmin(ModelAdmin):
 
         msg = " | ".join(summaries) if summaries else "No users selected."
         self.message_user(request, msg)
+
+
+class SuperuserOnlyModelAdmin(ModelAdmin):
+    """Group edits grant rights, so only a superuser may see or change them (T-32)."""
+
+    def _only_superuser(self, request):
+        return bool(request.user.is_active and request.user.is_superuser)
+
+    def has_module_permission(self, request):
+        return self._only_superuser(request)
+
+    def has_view_permission(self, request, obj=None):
+        return self._only_superuser(request)
+
+    def has_add_permission(self, request):
+        return self._only_superuser(request)
+
+    def has_change_permission(self, request, obj=None):
+        return self._only_superuser(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return self._only_superuser(request)
+
+
+# Permission has no admin page in this project, so nothing to restrict there.
+try:
+    admin.site.unregister(Group)
+except NotRegistered:
+    pass
+
+
+@admin.register(Group)
+class GroupAdmin(SuperuserOnlyModelAdmin):
+    search_fields = ["name"]
+    filter_horizontal = ["permissions"]
