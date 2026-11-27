@@ -2,7 +2,7 @@
 Admin AI Chat - Central Command Interface for Course & Bundle Generation
 
 Features:
-- Natural language course/bundle generation with confirmation step
+- Natural language course/bundle plan previews (cache only; confirm is blocked by operator_policy)
 - Curriculum Planner preview before any DB write
 - Course quality analysis and weak-course detection
 - Audit logging of all AI-initiated admin actions
@@ -83,9 +83,9 @@ class AdminAIChatView(APIView):
     POST /api/v1/admin/chat/
     {"message": "Create a course about React development"}
 
-    Destructive actions (create_course, create_bundle) go through a
-    two-step confirm flow: step 1 returns a plan preview; step 2 (the
-    admin replies "confirm") executes the plan and writes to the DB.
+    Read-only (T-12a): only actions in operator_policy.READ_ONLY_ACTIONS run.
+    create_course and create_bundle return a plan preview stored in the cache;
+    confirm_plan / confirm_latest are refused, so no plan is written to the DB.
     """
     authentication_classes = [CsrfExemptSessionAuthentication]
     permission_classes = [IsAdminUser]
@@ -168,7 +168,7 @@ class AdminAIChatView(APIView):
         }
 
     # ------------------------------------------------------------------
-    # PLAN + CONFIRM flow for course creation
+    # PLAN preview for course creation (confirm is blocked in this version)
     # ------------------------------------------------------------------
 
     def _handle_plan_course(self, params: dict, user, request=None) -> dict:
@@ -234,7 +234,7 @@ class AdminAIChatView(APIView):
             return {"response": f"Error planning course: {str(e)}", "success": False, "error": str(e)}
 
     # ------------------------------------------------------------------
-    # PLAN + CONFIRM flow for bundle creation
+    # PLAN preview for bundle creation (confirm is blocked in this version)
     # ------------------------------------------------------------------
 
     def _handle_plan_bundle(self, params: dict, user, request=None) -> dict:
