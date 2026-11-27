@@ -42,6 +42,7 @@ from .views_pricing_admin import (
     AdminPricingRateSyncView,
     AdminPricingSettingsView,
 )
+from .views_career_api import CareerCourseListView, CareerEnrollmentLookupView
 from .views_assessment import (
     AssessmentDetailView,
     AssessmentStartView,
@@ -111,6 +112,12 @@ urlpatterns += [
     path("pricing/admin/rates/sync/", AdminPricingRateSyncView.as_view(), name="admin-pricing-rate-sync"),
     path("pricing/admin/rates/<str:code>/", AdminPricingRateUpdateView.as_view(), name="admin-pricing-rate"),
     path("pricing/admin/settings/", AdminPricingSettingsView.as_view(), name="admin-pricing-settings"),
+]
+
+# Career service API (T-15): read-only, service key, rate limited
+urlpatterns += [
+    path("career-api/courses/", CareerCourseListView.as_view(), name="career-api-courses"),
+    path("career-api/enrollments/", CareerEnrollmentLookupView.as_view(), name="career-api-enrollments"),
 ]
 
 # Assessment endpoints
