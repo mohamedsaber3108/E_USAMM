@@ -248,13 +248,13 @@ export default function AdminKnowledge() {
                   </div>
                   <div className="flex gap-2 mt-3">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+                      <Search className="w-4 h-4 absolute start-3 top-2.5 text-gray-400" />
                       <input
                         type="text"
                         placeholder="Search sources..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 border rounded-lg text-sm dark:bg-gray-800 dark:border-gray-700"
+                        className="w-full ps-9 pe-4 py-2 border rounded-lg text-sm dark:bg-gray-800 dark:border-gray-700"
                       />
                     </div>
                     <select
@@ -471,12 +471,12 @@ export default function AdminKnowledge() {
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b dark:border-gray-700">
-                            <th className="text-left py-2 px-2">#</th>
-                            <th className="text-left py-2 px-2">Model</th>
-                            <th className="text-left py-2 px-2">Status</th>
-                            <th className="text-left py-2 px-2">Score</th>
-                            <th className="text-left py-2 px-2">Time</th>
-                            <th className="text-left py-2 px-2">Date</th>
+                            <th className="text-start py-2 px-2">#</th>
+                            <th className="text-start py-2 px-2">Model</th>
+                            <th className="text-start py-2 px-2">Status</th>
+                            <th className="text-start py-2 px-2">Score</th>
+                            <th className="text-start py-2 px-2">Time</th>
+                            <th className="text-start py-2 px-2">Date</th>
                           </tr>
                         </thead>
                         <tbody>
