@@ -12,10 +12,10 @@ from api.admin_ai.views_ops import AdminSystemHealthView
 from services import ai_probe
 
 User = get_user_model()
-KEY_ENV = {"AWS_ACCESS_KEY_ID": "test-not-a-real-id"}
+KEY_ENV = {"AWS_ACCESS_KEY_ID": "test-not-a-real-id", "AWS_SECRET_ACCESS_KEY": "test-not-a-secret"}
 
 
-class ProbeTests(SimpleTestCase):
+class ProbeTests(TestCase):
     def setUp(self):
         cache.clear()
         self.addCleanup(cache.clear)
@@ -43,7 +43,8 @@ class ProbeTests(SimpleTestCase):
     @override_settings(AI_PROBE_DAILY_MAX=5)
     def test_no_key_is_a_dry_run(self):
         ai = self._ai()
-        env = {k: v for k, v in __import__("os").environ.items() if k != "AWS_ACCESS_KEY_ID"}
+        env = {k: v for k, v in __import__("os").environ.items()
+               if k not in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")}
         with mock.patch.dict("os.environ", env, clear=True), mock.patch(
             "services.ai_service.get_ai_service", return_value=ai
         ):
@@ -61,6 +62,52 @@ class ProbeTests(SimpleTestCase):
                 result = ai_probe.run_probe()
         self.assertEqual(result["status"], "fail")
         self.assertEqual(result["detail"], "RuntimeError")
+
+    @override_settings(AI_PROBE_DAILY_MAX=5)
+    def test_skipped_and_capped_runs_keep_last_real_result(self):
+        with mock.patch.dict("os.environ", KEY_ENV), mock.patch(
+            "services.ai_service.get_ai_service", return_value=self._ai()
+        ):
+            ai_probe.run_probe()
+        real = ai_probe.get_last_probe()
+        self.assertEqual(real["status"], "pass")
+        with override_settings(AI_PROBE_DAILY_MAX=0), mock.patch.dict("os.environ", KEY_ENV):
+            self.assertEqual(ai_probe.run_probe()["status"], "capped")
+        env = {k: v for k, v in __import__("os").environ.items()
+               if k not in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")}
+        with mock.patch.dict("os.environ", env, clear=True):
+            self.assertEqual(ai_probe.run_probe()["status"], "skipped")
+        self.assertEqual(ai_probe.get_last_probe(), real)
+        self.assertEqual(ai_probe.get_last_skip()["status"], "skipped")
+
+    @override_settings(AI_PROBE_DAILY_MAX=2)
+    def test_cap_survives_cache_flush(self):
+        ai = self._ai()
+        with mock.patch.dict("os.environ", KEY_ENV), mock.patch("services.ai_service.get_ai_service", return_value=ai):
+            ai_probe.run_probe()
+            ai_probe.run_probe()
+            cache.clear()
+            self.assertEqual(ai_probe.run_probe()["status"], "capped")
+        self.assertEqual(ai.generate_text.call_count, 2)
+
+    @override_settings(AI_PROBE_DAILY_MAX=5)
+    def test_unknown_count_fails_closed(self):
+        ai = self._ai()
+        with mock.patch.dict("os.environ", KEY_ENV), mock.patch(
+            "services.ai_service.get_ai_service", return_value=ai
+        ), mock.patch("api.admin_ai.models.AIProbeDay.objects.get_or_create", side_effect=RuntimeError("db down")):
+            self.assertEqual(ai_probe.run_probe()["status"], "capped")
+        ai.generate_text.assert_not_called()
+
+    @override_settings(AI_PROBE_DAILY_MAX=5)
+    def test_call_matches_real_generate_text_signature(self):
+        from services.ai_service import AIService
+
+        with mock.patch.dict("os.environ", KEY_ENV), mock.patch.object(
+            AIService, "generate_text", autospec=True, return_value="ok"
+        ) as gen, mock.patch("services.ai_service.get_ai_service", return_value=AIService()):
+            self.assertEqual(ai_probe.run_probe()["status"], "pass")
+        gen.assert_called_once()
 
     @override_settings(AI_PROBE_DAILY_MAX=5)
     def test_management_command_records_result(self):

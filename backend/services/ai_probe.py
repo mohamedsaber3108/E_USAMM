@@ -1,12 +1,13 @@
 """
 AI health probe: one cheap real AI call, recorded as pass/fail with latency.
 
-Runs from the `ai_probe` management command (cron) or the rq task `run_ai_probe`.
-Cost is bounded by settings.AI_PROBE_DAILY_MAX real calls per UTC day. The prompt is
-fixed and has no user data. The result is kept in the cache, read by the admin health view.
+Runs from the `ai_probe` management command (cron, see CRONJOBS) or the rq task `run_ai_probe`.
+Cost is bounded by settings.AI_PROBE_DAILY_MAX real calls per UTC day. The count is kept in the
+database (AIProbeDay), so a cache flush cannot reset it. When the count cannot be read or
+updated, no call is made (fail closed). The prompt is fixed and has no user data.
 
-shortcut: the daily counter and the last result live in the cache, so a cache flush
-resets the day's count (it can then exceed the cap once). Move to a model if that matters.
+The last REAL result (pass or fail) is kept in the cache. A run that made no call (capped or
+skipped) is stored apart, and never overwrites the last real result.
 """
 
 import logging
@@ -15,67 +16,93 @@ import time
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
 LAST_KEY = "ai_probe:last"
-COUNT_KEY_PREFIX = "ai_probe:count:"
+LAST_SKIP_KEY = "ai_probe:last_skip"
 PROBE_PROMPT = "Reply with the single word: ok"
-_DAY_SECONDS = 26 * 3600
 _LAST_SECONDS = 7 * 24 * 3600
 
 
-def _count_key():
-    return COUNT_KEY_PREFIX + timezone.now().strftime("%Y%m%d")
+def ai_configured():
+    """True when the AI service can really call a model.
+
+    services.ai_service.BedrockClient builds its client only from AWS_ACCESS_KEY_ID and
+    AWS_SECRET_ACCESS_KEY (no instance role, no Anthropic path), so both are required.
+    """
+    return bool(os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY"))
 
 
 def _reserve_call():
-    """Count one call against today's cap. False when the cap is reached."""
+    """Count one call against today's cap in the database.
+
+    Returns True (reserved), False (cap reached) or None (count unknown: do not call).
+    """
     cap = getattr(settings, "AI_PROBE_DAILY_MAX", 288)
     if cap <= 0:
         return False
-    key = _count_key()
-    cache.add(key, 0, _DAY_SECONDS)
+    from api.admin_ai.models import AIProbeDay
+
     try:
-        used = cache.incr(key)
-    except ValueError:  # key expired between add and incr
-        cache.set(key, 1, _DAY_SECONDS)
-        used = 1
-    return used <= cap
+        with transaction.atomic():
+            day = timezone.now().date()
+            AIProbeDay.objects.get_or_create(day=day)
+            updated = AIProbeDay.objects.filter(day=day, calls__lt=cap).update(calls=F("calls") + 1)
+        return updated == 1
+    except Exception:
+        logger.exception("ai_probe: cannot read the daily count, no call made")
+        return None
 
 
 def get_last_probe():
-    """Last recorded result, or None when the probe has never run."""
+    """Last real result (pass or fail), or None when the probe never made a call."""
     return cache.get(LAST_KEY)
 
 
-def run_probe():
-    """Run one probe. Returns the recorded result dict.
+def get_last_skip():
+    """Last run that made no call (capped or skipped), or None."""
+    return cache.get(LAST_SKIP_KEY)
 
-    status: "pass" | "fail" | "capped" (daily cap reached, no call made)
+
+def _skip(status, detail, now):
+    result = {"status": status, "ok": None, "latency_ms": None, "at": now, "detail": detail}
+    cache.set(LAST_SKIP_KEY, result, _LAST_SECONDS)
+    return result
+
+
+def run_probe():
+    """Run one probe. Returns the result dict of this run.
+
+    status: "pass" | "fail" (a real call was made; stored as the last result)
+            | "capped" (daily cap reached or count unknown, no call made)
             | "skipped" (no AI key configured, dry run, no call made)
     """
     now = timezone.now().isoformat()
-    if not os.environ.get("AWS_ACCESS_KEY_ID"):
-        result = {"status": "skipped", "ok": None, "latency_ms": None, "at": now,
-                  "detail": "no AI key configured (dry run)"}
-    elif not _reserve_call():
-        result = {"status": "capped", "ok": None, "latency_ms": None, "at": now,
-                  "detail": "daily probe cap reached"}
+    if not ai_configured():
+        result = _skip("skipped", "no AI key configured (dry run)", now)
     else:
-        from services.ai_service import get_ai_service
+        reserved = _reserve_call()
+        if reserved is None:
+            result = _skip("capped", "daily count unavailable, no call made", now)
+        elif not reserved:
+            result = _skip("capped", "daily probe cap reached", now)
+        else:
+            from services.ai_service import get_ai_service
 
-        start = time.monotonic()
-        try:
-            reply = get_ai_service().generate_text(PROBE_PROMPT, max_tokens=5, temperature=0.0)
-            ok = bool(reply and reply.strip())
-            detail = "" if ok else "empty reply"
-        except Exception as exc:  # never raise out of a cron job
-            ok, detail = False, type(exc).__name__
-        result = {"status": "pass" if ok else "fail", "ok": ok,
-                  "latency_ms": int((time.monotonic() - start) * 1000), "at": now, "detail": detail}
-    cache.set(LAST_KEY, result, _LAST_SECONDS)
+            start = time.monotonic()
+            try:
+                reply = get_ai_service().generate_text(PROBE_PROMPT, max_tokens=5, temperature=0.0)
+                ok = bool(reply and reply.strip())
+                detail = "" if ok else "empty reply"
+            except Exception as exc:  # never raise out of a cron job
+                ok, detail = False, type(exc).__name__
+            result = {"status": "pass" if ok else "fail", "ok": ok,
+                      "latency_ms": int((time.monotonic() - start) * 1000), "at": now, "detail": detail}
+            cache.set(LAST_KEY, result, _LAST_SECONDS)
     logger.info("ai_probe status=%s latency_ms=%s", result["status"], result["latency_ms"])
     return result
 

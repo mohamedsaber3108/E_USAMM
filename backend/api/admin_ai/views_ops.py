@@ -147,17 +147,22 @@ class AdminSystemHealthView(APIView):
     def _check_ai_probe(self):
         """Last AI probe result. Informational: it does not change the overall status."""
         try:
-            from services.ai_probe import get_last_probe
+            from services.ai_probe import get_last_probe, get_last_skip
             last = get_last_probe()
+            skip = get_last_skip()
             if not last:
-                return {'status': 'never_run'}
-            return {
-                'status': last['status'],
-                'ok': last['ok'],
-                'latency_ms': last['latency_ms'],
-                'last_run_at': last['at'],
-                'detail': last['detail'],
-            }
+                out = {'status': 'never_run'}
+            else:
+                out = {
+                    'status': last['status'],
+                    'ok': last['ok'],
+                    'latency_ms': last['latency_ms'],
+                    'last_run_at': last['at'],
+                    'detail': last['detail'],
+                }
+            if skip:
+                out['last_skip'] = {'status': skip['status'], 'at': skip['at'], 'detail': skip['detail']}
+            return out
         except Exception as e:
             return {'status': 'error', 'detail': str(e)}
 

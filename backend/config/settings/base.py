@@ -412,6 +412,8 @@ CRONJOBS = [
     ("0 10 * * 0", "tasks.notification_tasks.scheduled_weekly_digest"),
     # Email automation: re-engagement scan (daily at 9 AM)
     ("0 9 * * *", "tasks.notification_tasks.scheduled_reengagement_scan"),
+    # AI health probe: one cheap real call, capped per day by AI_PROBE_DAILY_MAX (every 5 minutes)
+    ("*/5 * * * *", "services.ai_probe.run_ai_probe"),
 ]
 
 UNFOLD = {
