@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
+import { useId } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { aiCoachApi, ChatMessage } from '@/api';
 import SEO from '@/components/SEO';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -40,8 +42,9 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string }) {
+export function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enrolLabel }: { message: ChatMessage; onCopy: (text: string) => void; copyLabel: string; suggestedLabel: string; enrolLabel: string }) {
   const isUser = message.role === 'user';
+  const headingId = useId();
 
   return (
     <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
@@ -68,6 +71,23 @@ function MessageBubble({ message, onCopy, copyLabel }: { message: ChatMessage; o
                 {message.content}
               </ReactMarkdown>
             </div>
+          )}
+          {!isUser && message.suggested_courses && message.suggested_courses.length > 0 && (
+            <section className="mt-3" aria-labelledby={headingId}>
+              <p id={headingId} className="text-xs font-semibold text-muted-foreground mb-2">{suggestedLabel}</p>
+              <ul className="space-y-2">
+                {message.suggested_courses.map((c) => (
+                  <li key={c.slug} className="flex items-center justify-between gap-3 rounded-lg border border-border p-2">
+                    <div className="min-w-0">
+                      <p dir="auto" className="text-sm font-medium">{c.title || c.slug}</p>
+                      {c.reason && <p dir="auto" className="text-xs text-muted-foreground">{c.reason}</p>}
+                    </div>
+                    {/* Navigates to the normal course page; enrolment happens there, never from chat. */}
+                    <Link to={`/courses/${c.slug}`} aria-label={`${enrolLabel}: ${c.title || c.slug}`} className={buttonVariants({ size: 'sm' })} onClick={() => { void Promise.resolve(aiCoachApi.suggestionClick(c.slug)).catch(() => {}); }}>{enrolLabel}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
         <div className={`flex items-center gap-2 mt-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
@@ -217,22 +237,9 @@ export default function AICoach() {
       });
 
       let content = response.data.response;
-      const autoEnrolled = response.data.auto_enrolled;
-      const bundleCreated = response.data.bundle_created;
+      // Masar suggests; the learner decides. Nothing is enrolled automatically (EDU-002).
+      const suggested = response.data.suggested_courses ?? [];
       const isAr = i18n.language === 'ar';
-
-      if (bundleCreated && autoEnrolled?.length > 0) {
-        const bundleNote = i18n.language === 'ar'
-          ? `\n\n🎯 **تم إنشاء مسار تعليمي مخصص لك!**\n\nالدورات التالية تم إضافتها تلقائياً إلى قسم "تعلّمي":\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ يمكنك البدء بأي دورة الآن من لوحة التحكم!`
-          : `\n\n🎯 **A personalized learning path was created for you!**\n\nThe following courses were automatically added to your learning:\n${autoEnrolled.map((c: { title: string }) => `• ${c.title}`).join('\n')}\n\n✨ You can start any course now from your dashboard!`;
-        content += bundleNote;
-      } else if (autoEnrolled?.length > 0) {
-        const courseNames = autoEnrolled.map((c: { title: string }) => c.title).join(', ');
-        const enrollNote = i18n.language === 'ar'
-          ? `\n\n✅ تم إضافة الدورة التالية تلقائياً إلى قسم "تعلّمي": ${courseNames}`
-          : `\n\n✅ The following course was automatically added to your learning: ${courseNames}`;
-        content += enrollNote;
-      }
 
       if (response.data.course_request_created) {
         const requestNote = isAr
@@ -241,7 +248,7 @@ export default function AICoach() {
         content += requestNote;
       }
 
-      const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString() };
+      const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString(), suggested_courses: suggested };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err: any) {
       const aiMsg: ChatMessage = {
@@ -378,7 +385,7 @@ export default function AICoach() {
         ) : (
           <div className="max-w-3xl mx-auto">
             {messages.map((message, index) => (
-              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} />
+              <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} suggestedLabel={t('aiCoach.suggestedCourses')} enrolLabel={t('aiCoach.viewCourse')} />
             ))}
             {isLoading && <TypingIndicator />}
           </div>

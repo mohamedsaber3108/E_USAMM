@@ -226,7 +226,9 @@ class CookiePreferencesView(APIView):
         if request.user.is_authenticated:
             record = qs.filter(user=request.user).order_by("-created_at").first()
         if not record and consent_id:
-            record = qs.filter(consent_id=consent_id).order_by("-created_at").first()
+            # Only anonymous records can be read by consent_id. A record that
+            # belongs to a signed-in user is read through that user's login.
+            record = qs.filter(consent_id=consent_id, user__isnull=True).order_by("-created_at").first()
         if not record:
             return Response({"preferences": False, "analytics": False, "marketing": False, "set": False})
         data = CookieConsentSerializer(record).data

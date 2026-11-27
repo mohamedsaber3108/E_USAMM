@@ -271,6 +271,8 @@
     "currentCourse": "الدورة الحالية",
     "careerGoal": "الهدف المهني",
     "enterToSend": "Enter للإرسال • Shift+Enter لسطر جديد",
+    "suggestedCourses": "دورات مقترحة",
+    "viewCourse": "عرض الدورة",
     "errorMessage": "عذراً، حدث خطأ ما. يرجى المحاولة مرة أخرى."
   },
   "leaderboard": {
@@ -474,6 +476,7 @@
     "generationFailed": "فشل إنشاء المسار"
   },
   "common": {
+    "sandboxOff": "تشغيل الكود متوقف حالياً.",
     "loading": "جاري التحميل...",
     "error": "حدث خطأ ما",
     "retry": "حاول مرة أخرى",
@@ -1128,6 +1131,11 @@
     "enrollSuccessDesc": "أنت الآن مسجل في هذه الحزمة.",
     "enrollFailed": "فشل التسجيل",
     "enrollFailedDesc": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "purchaseRequired": "الشراء مطلوب",
+    "purchaseRequiredDesc": "هذه الحزمة غير مجانية. افتح صفحة الأسعار لشرائها.",
+    "viewPricing": "عرض الأسعار",
+    "paidBundle": "هذه الحزمة مدفوعة.",
+    "buyCourse": "شراء",
     "enrolledBadge": "مسجل",
     "notFound": "الحزمة غير موجودة",
     "browseBundles": "تصفح الحزم",

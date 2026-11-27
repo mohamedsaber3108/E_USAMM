@@ -638,6 +638,8 @@
     "currentCourse": "Current Course",
     "careerGoal": "Career Goal",
     "enterToSend": "Enter to send • Shift+Enter for new line",
+    "suggestedCourses": "Suggested courses",
+    "viewCourse": "View course",
     "errorMessage": "Sorry, something went wrong. Please try again."
   },
   "leaderboard": {
@@ -978,6 +980,7 @@
     "dismiss": "Not now"
   },
   "common": {
+    "sandboxOff": "Code running is turned off for now.",
     "loading": "Loading...",
     "error": "Something went wrong",
     "retry": "Try Again",
@@ -1128,6 +1131,11 @@
     "enrollSuccessDesc": "You're now enrolled in this bundle.",
     "enrollFailed": "Enrollment Failed",
     "enrollFailedDesc": "Something went wrong. Please try again.",
+    "purchaseRequired": "Purchase required",
+    "purchaseRequiredDesc": "This bundle is not free. Open the Pricing page to buy it.",
+    "viewPricing": "View pricing",
+    "paidBundle": "This bundle is paid.",
+    "buyCourse": "Buy",
     "enrolledBadge": "Enrolled",
     "notFound": "Bundle not found",
     "browseBundles": "Browse Bundles",
