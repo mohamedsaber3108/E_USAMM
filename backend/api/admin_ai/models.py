@@ -55,3 +55,22 @@ class BackupRecord(models.Model):
 
     def __str__(self):
         return f"{self.kind} {self.happened_at:%Y-%m-%d} ok={self.ok}"
+
+
+class FeatureFlag(models.Model):
+    """T-11c: on or off for one module, set by a superuser with a reason. Missing row = default."""
+
+    key = models.CharField(max_length=50, unique=True)
+    enabled = models.BooleanField(default=True)
+    reason = models.CharField(max_length=200, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["key"]
+
+    def __str__(self):
+        return f"{self.key} enabled={self.enabled}"
