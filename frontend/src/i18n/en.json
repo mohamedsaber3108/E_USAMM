@@ -1613,13 +1613,15 @@
       "practice": "Practice",
       "guidance": "Guidance",
       "progress": "Progress",
-      "discover": "Discover"
+      "discover": "Discover",
+      "other": "Other"
     },
     "on": "On",
     "off": "Off",
     "default": "Default",
     "lastChange": "Last change",
-    "toggleLabel": "Switch {{key}}",
+    "turnOffKey": "Turn off {{key}}",
+    "turnOnKey": "Turn on {{key}}",
     "turnOn": "Turn on",
     "turnOff": "Turn off",
     "reasonLabel": "Reason (required, up to 200 characters)",

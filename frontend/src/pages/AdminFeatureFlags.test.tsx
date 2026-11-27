@@ -15,7 +15,8 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    // Echo the key, plus the count when one is passed, so plural use is visible.
+    t: (key: string, o?: { count?: number }) => (o && typeof o.count === 'number' ? `${key}:${o.count}` : key),
     i18n: { language: 'en' },
   }),
 }));
@@ -76,6 +77,59 @@ describe('AdminFeatureFlags', () => {
     expect(a).toEqual(e);
   });
 
+  it('has every plural form of offCount (ar: six, en: one and other)', () => {
+    const forms = (o: Record<string, unknown>) =>
+      Object.keys(o).filter((k) => k.startsWith('offCount_')).sort();
+    const enFF = (en as Record<string, Record<string, unknown>>).adminFeatureFlags;
+    const arFF = (ar as Record<string, Record<string, unknown>>).adminFeatureFlags;
+    expect(forms(enFF)).toEqual(['offCount_one', 'offCount_other']);
+    expect(forms(arFF)).toEqual(
+      ['offCount_few', 'offCount_many', 'offCount_one', 'offCount_other', 'offCount_two', 'offCount_zero'],
+    );
+  });
+
+  it('shows an unknown group under other and counts only what it shows', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue({
+      data: { ...payload.data, modules: [...payload.data.modules, mod('labs', 'beta', false)] },
+    } as never);
+    renderPage();
+    expect(await screen.findByTestId('flag-labs')).toBeDefined();
+    expect(screen.getByText('adminFeatureFlags.groups.other')).toBeDefined();
+    expect(screen.getByTestId('off-count').textContent).toBe('adminFeatureFlags.offCount:2');
+  });
+
+  it('refuses a whitespace-only reason and caps the reason at 200', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
+    renderPage();
+    await screen.findByTestId('flag-courses');
+    fireEvent.click(screen.getByTestId('toggle-courses'));
+    const input = screen.getByLabelText('adminFeatureFlags.reasonLabel') as HTMLInputElement;
+    expect(input.maxLength).toBe(200);
+    fireEvent.change(input, { target: { value: '    ' } });
+    fireEvent.click(screen.getByText('adminFeatureFlags.confirmOff'));
+    expect(screen.getByText('adminFeatureFlags.reasonRequired')).toBeDefined();
+    expect(adminApi.featureFlags.set).not.toHaveBeenCalled();
+  });
+
+  it('locks other toggles while a form is open and returns focus on cancel', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
+    renderPage();
+    await screen.findByTestId('flag-courses');
+    fireEvent.click(screen.getByTestId('toggle-courses'));
+    expect((screen.getByTestId('toggle-practice') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText('adminFeatureFlags.cancel'));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('toggle-courses')));
+  });
+
+  it('names each toggle with its visible action', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
+    renderPage();
+    await screen.findByTestId('flag-courses');
+    expect(screen.getByTestId('toggle-courses').getAttribute('aria-label')).toBe('adminFeatureFlags.turnOffKey');
+    expect(screen.getByTestId('toggle-practice').getAttribute('aria-label')).toBe('adminFeatureFlags.turnOnKey');
+    expect(screen.queryAllByRole('switch')).toHaveLength(0);
+  });
+
   it('shows modules by group with state and the not-enforced note', async () => {
     vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
     renderPage();
@@ -85,13 +139,14 @@ describe('AdminFeatureFlags', () => {
     expect(screen.getByText('adminFeatureFlags.groups.guidance')).toBeDefined();
     expect(screen.getByRole('note').textContent).toContain('recorded only, not enforced yet');
     expect(screen.getByRole('note').textContent).toContain('adminFeatureFlags.notEnforced');
+    expect(screen.getByTestId('off-count').textContent).toBe('adminFeatureFlags.offCount:1');
   });
 
   it('requires a reason before it calls the api', async () => {
     vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
     renderPage();
     await screen.findByTestId('flag-courses');
-    fireEvent.click(screen.getAllByRole('switch')[0]);
+    fireEvent.click(screen.getByTestId('toggle-courses'));
     fireEvent.click(screen.getByText('adminFeatureFlags.confirmOff'));
     expect(screen.getByText('adminFeatureFlags.reasonRequired')).toBeDefined();
     expect(adminApi.featureFlags.set).not.toHaveBeenCalled();
@@ -105,13 +160,14 @@ describe('AdminFeatureFlags', () => {
     vi.mocked(adminApi.featureFlags.set).mockResolvedValue(after as never);
     renderPage();
     await screen.findByTestId('flag-courses');
-    fireEvent.click(screen.getAllByRole('switch')[0]);
+    fireEvent.click(screen.getByTestId('toggle-courses'));
     fireEvent.change(screen.getByLabelText('adminFeatureFlags.reasonLabel'), { target: { value: '  maintenance  ' } });
     fireEvent.click(screen.getByText('adminFeatureFlags.confirmOff'));
     await waitFor(() =>
       expect(adminApi.featureFlags.set).toHaveBeenCalledWith({ key: 'courses', enabled: false, reason: 'maintenance' }),
     );
     expect(await screen.findByText('adminFeatureFlags.saved')).toBeDefined();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('toggle-courses')));
   });
 
   it('shows the detail on a 400 error', async () => {
@@ -121,10 +177,13 @@ describe('AdminFeatureFlags', () => {
     });
     renderPage();
     await screen.findByTestId('flag-courses');
-    fireEvent.click(screen.getAllByRole('switch')[0]);
+    fireEvent.click(screen.getByTestId('toggle-courses'));
     fireEvent.change(screen.getByLabelText('adminFeatureFlags.reasonLabel'), { target: { value: 'x' } });
     fireEvent.click(screen.getByText('adminFeatureFlags.confirmOff'));
-    expect((await screen.findByRole('alert')).textContent).toContain('Unknown module.');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Unknown module.');
+    // the error sits inside the open form, next to the input
+    expect(alert.closest('form')).not.toBeNull();
   });
 
   it('disables all toggles after a 403', async () => {
@@ -132,13 +191,16 @@ describe('AdminFeatureFlags', () => {
     vi.mocked(adminApi.featureFlags.set).mockRejectedValue({ response: { status: 403, data: {} } });
     renderPage();
     await screen.findByTestId('flag-courses');
-    fireEvent.click(screen.getAllByRole('switch')[0]);
+    fireEvent.click(screen.getByTestId('toggle-courses'));
     fireEvent.change(screen.getByLabelText('adminFeatureFlags.reasonLabel'), { target: { value: 'x' } });
     fireEvent.click(screen.getByText('adminFeatureFlags.confirmOff'));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('adminFeatureFlags.forbidden'));
-    // the open form closes on error? No: the form stays, but other toggles are disabled.
-    const switches = screen.queryAllByRole('switch') as HTMLButtonElement[];
-    expect(switches.every((s) => s.disabled)).toBe(true);
+    await waitFor(() => expect(screen.getByText('adminFeatureFlags.forbidden')).toBeDefined());
+    // the form closes, the message shows once, and every toggle is disabled
+    expect(screen.queryByLabelText('adminFeatureFlags.reasonLabel')).toBeNull();
+    expect(screen.getAllByText('adminFeatureFlags.forbidden')).toHaveLength(1);
+    const toggles = screen.getAllByTestId(/^toggle-/) as HTMLButtonElement[];
+    expect(toggles).toHaveLength(3);
+    expect(toggles.every((b) => b.disabled)).toBe(true);
   });
 
   it('disables toggles for staff who are not superusers', async () => {
@@ -147,7 +209,7 @@ describe('AdminFeatureFlags', () => {
     renderPage();
     await screen.findByTestId('flag-courses');
     expect(screen.getByText('adminFeatureFlags.superuserOnly')).toBeDefined();
-    (screen.getAllByRole('switch') as HTMLButtonElement[]).forEach((s) => expect(s.disabled).toBe(true));
+    (screen.getAllByTestId(/^toggle-/) as HTMLButtonElement[]).forEach((s) => expect(s.disabled).toBe(true));
   });
 
   it('shows an error message when the list call fails', async () => {

@@ -1625,13 +1625,15 @@
       "practice": "التدريب",
       "guidance": "الإرشاد",
       "progress": "التقدّم",
-      "discover": "الاستكشاف"
+      "discover": "الاستكشاف",
+      "other": "أخرى"
     },
     "on": "يعمل",
     "off": "موقوف",
     "default": "الافتراضي",
     "lastChange": "آخر تغيير",
-    "toggleLabel": "مفتاح {{key}}",
+    "turnOffKey": "إيقاف {{key}}",
+    "turnOnKey": "تشغيل {{key}}",
     "turnOn": "تشغيل",
     "turnOff": "إيقاف",
     "reasonLabel": "السبب (مطلوب، حتى 200 حرف)",

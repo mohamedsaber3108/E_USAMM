@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, ToggleRight, AlertTriangle, TriangleAlert } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
-// A group the page does not list is not shown; add it here when the API adds one.
+// Known groups, in page order. A module in any other group is shown under "other".
 const GROUPS = ['learn', 'practice', 'guidance', 'progress', 'discover'] as const;
+const SHOWN_GROUPS = [...GROUPS, 'other'] as const;
+const groupOf = (g: string): string => ((GROUPS as readonly string[]).includes(g) ? g : 'other');
 const REASON_MAX = 200;
 
 function errorInfo(err: unknown): { status?: number; detail?: string } {
@@ -30,6 +32,13 @@ export default function AdminFeatureFlags() {
   const [reasonMissing, setReasonMissing] = useState(false);
   const [errorText, setErrorText] = useState('');
   const [savedKey, setSavedKey] = useState<string | null>(null);
+  // Row whose toggle gets focus back once its form closes.
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+
+  const closeForm = (key: string) => {
+    setFocusKey(key);
+    setEditing(null);
+  };
 
   const { data, isLoading, isError, refetch, isFetching } = useQuery<FeatureFlagsResponse>({
     queryKey: ['admin-feature-flags'],
@@ -46,15 +55,30 @@ export default function AdminFeatureFlags() {
     onSuccess: (res, v) => {
       queryClient.setQueryData(['admin-feature-flags'], res.data);
       setSavedKey(v.key);
-      setEditing(null);
       setReason('');
+      closeForm(v.key);
     },
-    onError: (err) => {
+    onError: (err, v) => {
       const { status, detail } = errorInfo(err);
-      if (status === 403) setForbidden(true);
-      setErrorText(detail || t(status === 403 ? 'adminFeatureFlags.forbidden' : 'adminFeatureFlags.saveError'));
+      if (status === 403) {
+        // The status line above the list says it once; close the form.
+        setForbidden(true);
+        closeForm(v.key);
+        return;
+      }
+      // A 400 detail is the server's English text; it is shown as is (default taken).
+      setErrorText(detail || t('adminFeatureFlags.saveError'));
     },
   });
+
+  useEffect(() => {
+    // Wait until the save settles, so the toggle is enabled again.
+    if (editing || !focusKey || save.isPending) return;
+    const btn = document.getElementById(`ff-toggle-${focusKey}`) as HTMLButtonElement | null;
+    if (btn && !btn.disabled) btn.focus();
+    else document.getElementById('ff-edit-status')?.focus();
+    setFocusKey(null);
+  }, [editing, focusKey, save.isPending]);
 
   if (authLoading) return <AdminLoadingSkeleton statCards={3} />;
   if (!isAdmin) return <Navigate to="/" replace />;
@@ -112,12 +136,12 @@ export default function AdminFeatureFlags() {
         <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-bold">{t('adminFeatureFlags.notEnforced')}</p>
-          {data?.note && <p className="mt-1 font-normal">{data.note}</p>}
+          {data?.note && i18n.language?.startsWith('en') && <p className="mt-1 font-normal">{data.note}</p>}
         </div>
       </div>
 
       {!canEdit && !isLoading && (
-        <p role="status" className="mb-4 text-sm text-gray-600 dark:text-gray-300 text-start">
+        <p id="ff-edit-status" tabIndex={-1} role="status" className="mb-4 text-sm text-gray-600 dark:text-gray-300 text-start">
           {forbidden ? t('adminFeatureFlags.forbidden') : t('adminFeatureFlags.superuserOnly')}
         </p>
       )}
@@ -127,7 +151,7 @@ export default function AdminFeatureFlags() {
         {savedKey ? t('adminFeatureFlags.saved', { key: savedKey }) : ''}
       </p>
 
-      {errorText && (
+      {errorText && !editing && (
         <p role="alert" className="mb-4 text-sm text-red-600 text-start">
           {errorText}
         </p>
@@ -153,8 +177,8 @@ export default function AdminFeatureFlags() {
               {t('adminFeatureFlags.offCount', { count: offCount })}
             </p>
           )}
-          {GROUPS.map((group) => {
-            const items = rows.filter((r) => r.group === group);
+          {SHOWN_GROUPS.map((group) => {
+            const items = rows.filter((r) => groupOf(r.group) === group);
             if (items.length === 0) return null;
             return (
               <section key={group} aria-labelledby={`ff-group-${group}`}>
@@ -199,10 +223,10 @@ export default function AdminFeatureFlags() {
                           {!isEditing ? (
                             <button
                               type="button"
-                              role="switch"
-                              aria-checked={row.enabled}
-                              aria-label={t('adminFeatureFlags.toggleLabel', { key: row.key })}
-                              disabled={!canEdit || save.isPending}
+                              id={`ff-toggle-${row.key}`}
+                              data-testid={`toggle-${row.key}`}
+                              aria-label={t(row.enabled ? 'adminFeatureFlags.turnOffKey' : 'adminFeatureFlags.turnOnKey', { key: row.key })}
+                              disabled={!canEdit || save.isPending || editing !== null}
                               onClick={() => startEdit(row.key)}
                               className="px-3 py-1.5 text-sm rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
                             >
@@ -232,6 +256,11 @@ export default function AdminFeatureFlags() {
                                 aria-invalid={reasonMissing}
                                 aria-describedby={reasonMissing ? `ff-reason-err-${row.key}` : undefined}
                               />
+                              {errorText && (
+                                <p role="alert" className="text-xs text-red-600">
+                                  {errorText}
+                                </p>
+                              )}
                               {reasonMissing && (
                                 <p id={`ff-reason-err-${row.key}`} role="alert" className="text-xs text-red-600">
                                   {t('adminFeatureFlags.reasonRequired')}
@@ -249,7 +278,7 @@ export default function AdminFeatureFlags() {
                                 <button
                                   type="button"
                                   disabled={save.isPending}
-                                  onClick={() => setEditing(null)}
+                                  onClick={() => closeForm(row.key)}
                                   className="px-3 py-1.5 text-sm rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
                                 >
                                   {t('adminFeatureFlags.cancel')}
