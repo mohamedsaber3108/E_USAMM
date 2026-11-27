@@ -29,7 +29,7 @@ class MaskPiiTests(SimpleTestCase):
             self.assertEqual(mask_pii("a@b.com"), "a@b.com")
 
     def test_spaced_local_and_20_prefix_masked(self):
-        for number in ("010 0123 4567", "010-0123-4567", "201001234567", "(+20) 100-123-4567"):
+        for number in ("010 0123 4567", "010-0123-4567", "010-1234-5678", "201001234567", "(+20) 100-123-4567"):
             self.assertIn("[phone]", mask_pii(f"call {number} please"), number)
 
     def test_short_international_like_numbers_kept(self):
@@ -55,7 +55,14 @@ class InvokeModelMaskingTests(SimpleTestCase):
         self.assertEqual(out, "ok")
         sent = bc._bedrock_runtime.converse.call_args.kwargs
         self.assertEqual(sent["messages"][0]["content"][0]["text"], "I am [email], [phone]")
-        self.assertEqual(sent["system"][0]["text"], "admin [email]")
+        system = sent["system"][0]["text"]
+        self.assertTrue(system.startswith("admin [email]"))
+        self.assertIn("hidden for privacy", system)
+
+    def test_no_note_when_nothing_masked(self):
+        bc = self._client(return_value={"output": {"message": {"content": [{"text": "ok"}]}}})
+        bc.invoke_model("m", "hello", system_prompt="be kind")
+        self.assertEqual(bc._bedrock_runtime.converse.call_args.kwargs["system"][0]["text"], "be kind")
 
     def test_error_log_has_no_email(self):
         bc = self._client(side_effect=RuntimeError("rejected input from a@b.com"))

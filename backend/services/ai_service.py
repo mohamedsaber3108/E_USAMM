@@ -537,7 +537,16 @@ class BedrockClient:
             return ""
 
         # T-05b: no e-mail or phone leaves the site in a prompt.
-        prompt = mask_pii(prompt)
+        masked_prompt = mask_pii(prompt)
+        if masked_prompt != prompt:
+            # Keep tags out of answers, in the learner's language (UX judge b31).
+            note = (
+                "Some contact details in the user text were hidden as [email] or [phone]. "
+                "Never write these tags in your answer; if you must mention one, say in the "
+                "user's language that it was hidden for privacy."
+            )
+            system_prompt = f"{system_prompt}\n\n{note}" if system_prompt else note
+        prompt = masked_prompt
         system_prompt = mask_pii(system_prompt)
 
         try:
