@@ -118,6 +118,14 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
             ai_response = self._get_ai_response(session, user_message, context)
 
+        # No real answer (cap reached, count unknown, or AI down): same typed 503 as the chat view.
+        if not (ai_response or "").strip() or ai_response.startswith(COACH_FALLBACK_TEXT):
+            logger.warning("coach session: AI returned no answer (user_id=%s)", request.user.id)
+            return Response(
+                {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         # Add AI response to session
         ai_msg = {
             "role": "assistant",
@@ -469,12 +477,13 @@ class CoachChatView(APIView):
         
         # Use enhanced method with course request detection
         try:
-            result = ai_service.coach_respond_with_course_detection(
-                session_history=session_history,
-                user_message=message,
-                context=merged_context,
-                user=request.user,
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                result = ai_service.coach_respond_with_course_detection(
+                    session_history=session_history,
+                    user_message=message,
+                    context=merged_context,
+                    user=request.user,
+                )
         except Exception:
             # Log the type only: no stack trace to the client, no message text in the log.
             logger.warning("coach chat: AI call raised (user_id=%s)", request.user.id, exc_info=False)
