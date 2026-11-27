@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 
 from api.courses.serializers import get_lang
 from services.ai_service import get_ai_service, TaskType
@@ -41,7 +42,11 @@ class PracticeProblemListView(ListAPIView):
         if params.get("problem_type"):
             qs = qs.filter(problem_type=params["problem_type"])
         if params.get("domain"):
-            qs = qs.filter(domain_id=params["domain"])
+            try:
+                domain_id = int(params["domain"])
+            except ValueError:
+                raise ValidationError({"domain": "domain must be a whole number"})
+            qs = qs.filter(domain_id=domain_id)
         if params.get("language"):
             qs = qs.filter(language=params["language"])
         search = params.get("search")

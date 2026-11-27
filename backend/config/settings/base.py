@@ -737,8 +737,11 @@ RQ_QUEUES = {
 RQ_SHOW_ADMIN_LINK = True
 
 # Rate Limiting Configuration
-RATELIMIT_ENABLE = True
+# RATELIMIT_ENABLE=0 turns every django-ratelimit limit off (fast rollback).
+RATELIMIT_ENABLE = os.getenv("RATELIMIT_ENABLE", "1").strip().lower() not in ("0", "false", "no", "off")
 RATELIMIT_USE_CACHE = "default"
+# Real client address: X-Real-IP, which nginx overwrites (see api.core.decorators.client_ip).
+RATELIMIT_IP_META_KEY = "api.core.decorators.client_ip"
 RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 
 # Email Configuration - AWS SES

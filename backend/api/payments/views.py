@@ -14,12 +14,13 @@ import logging
 from decimal import Decimal
 
 from rest_framework import status, viewsets, mixins
-from rest_framework.decorators import api_view, permission_classes, action
+from rest_framework.decorators import api_view, permission_classes, action, throttle_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.courses.models import Course, CourseBundle, CourseEnrollment
+from api.courses.views_bundle import visible_bundles
 from .models import Order, Transaction, Refund
 from .serializers import (
     OrderSerializer, CheckoutRequestSerializer,
@@ -27,6 +28,7 @@ from .serializers import (
 )
 from .gateways import get_gateway, available_providers, UnknownProviderError
 from .permissions import CanApproveRefund
+from .throttles import PaymentWebhookIPThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +73,7 @@ class CheckoutView(APIView):
             already = CourseEnrollment.objects.filter(user=request.user, course=item).exists()
         else:
             try:
-                item = CourseBundle.objects.get(pk=item_id, is_active=True)
+                item = visible_bundles(request.user).get(pk=item_id)
             except CourseBundle.DoesNotExist:
                 return Response({"detail": "Bundle not found."}, status=status.HTTP_404_NOT_FOUND)
             # A bundle is "owned" only if enrolled in every course it contains.
@@ -232,17 +234,30 @@ class OrderViewSet(mixins.RetrieveModelMixin, mixins.ListModelMixin, viewsets.Ge
         return Response(OrderSerializer(order).data)
 
 
+WEBHOOK_MAX_BODY_BYTES = 64 * 1024
+WEBHOOK_MAX_EVENT_ID_LEN = 128
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([PaymentWebhookIPThrottle])
 def payment_webhook(request, provider):
     """
     Provider webhook endpoint: POST /api/v1/payments/webhook/<provider>/.
-    The gateway verifies the signature and returns the settled order id.
-    Open (AllowAny) because providers call it server-to-server — security comes
-    from the gateway's signature verification, NOT from auth.
+    Open (AllowAny) because providers call it server-to-server. Security comes
+    from the gateway's signature check, NOT from auth, so the order of steps is:
+
+      1. unknown / manual provider -> 404, no write
+      2. body too large            -> 413, no write
+      3. verify signature on the raw body
+           provider not configured -> 501, no write
+           signature invalid       -> 400, no write
+      4. dedupe id comes from the SIGNED payload (never from a header)
+      5. only now write the WebhookEvent row (signature_valid=True)
+      6. settle; mark `processed` after the gateway handled the event
     """
-    import hashlib
     from .models import WebhookEvent
+    import hashlib
 
     # Unknown provider in the URL -> explicit 404, never a 500 and never a
     # silent fallback to a different provider's webhook handler.
@@ -254,29 +269,55 @@ def payment_webhook(request, provider):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    # The manual gateway has no webhook. Refuse before any database write so an
-    # anonymous caller cannot fill the WebhookEvent table.
+    # The manual gateway has no webhook.
     if gateway.provider_id == "manual":
         return Response(
             {"detail": "This provider does not use webhooks."},
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    # Replay protection + idempotency. Providers may redeliver the same event;
-    # we dedup on (provider, event_id). event_id comes from a provider header or
-    # a hash of the raw body as a fallback.
+    # Cap the body before reading it.
+    try:
+        declared = int(request.META.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        declared = 0
+    too_big = Response({"detail": "Payload too large."}, status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+    if declared > WEBHOOK_MAX_BODY_BYTES:
+        return too_big
     raw_body = request.body or b""
-    payload_hash = hashlib.sha256(raw_body).hexdigest()
-    event_id = (
-        request.headers.get("X-Event-Id")
-        or request.headers.get("Idempotency-Key")
-        or payload_hash
-    )[:255]
+    if len(raw_body) > WEBHOOK_MAX_BODY_BYTES:
+        return too_big
 
+    # Signature first. NotImplementedError = provider not configured.
+    try:
+        signature_ok = gateway.verify_signature(raw_body, request.headers)
+    except NotImplementedError:
+        return Response(
+            {"detail": f"Provider '{provider}' webhook not configured."},
+            status=status.HTTP_501_NOT_IMPLEMENTED,
+        )
+    except Exception:
+        logger.error("Webhook signature check crashed for provider %s", provider, exc_info=True)
+        signature_ok = False
+    if signature_ok is not True:
+        return Response({"detail": "Invalid signature."}, status=status.HTTP_400_BAD_REQUEST)
+
+    # Dedupe id from the signed payload only.
+    try:
+        event_id = (gateway.event_id_from_signed_payload(raw_body) or "").strip()
+    except Exception:
+        event_id = ""
+    if not event_id or len(event_id) > WEBHOOK_MAX_EVENT_ID_LEN:
+        return Response({"detail": "Invalid event id."}, status=status.HTTP_400_BAD_REQUEST)
+
+    # The signature is valid: this is the first point a row may be written.
     event, created = WebhookEvent.objects.get_or_create(
         provider=provider,
         event_id=event_id,
-        defaults={"payload_hash": payload_hash},
+        defaults={
+            "payload_hash": hashlib.sha256(raw_body).hexdigest(),
+            "signature_valid": True,
+        },
     )
     if not created and event.processed:
         # Already handled — acknowledge without reprocessing (prevents replay).
@@ -291,22 +332,19 @@ def payment_webhook(request, provider):
         )
     except Exception as e:
         logger.error("Webhook error for provider %s: %s", provider, e, exc_info=True)
-        # Return 400 so the provider retries.
+        # Return 400 so the provider retries (the row stays unprocessed).
         return Response({"detail": "Webhook processing failed."}, status=status.HTTP_400_BAD_REQUEST)
-
-    # The gateway verified the signature if it returned an order id.
-    event.signature_valid = True
 
     if not order_id:
         event.processed = True
-        event.save(update_fields=["signature_valid", "processed", "updated_at"])
+        event.save(update_fields=["processed", "updated_at"])
         return Response({"detail": "Ignored."}, status=status.HTTP_200_OK)
 
     try:
         order = Order.objects.get(pk=order_id)
     except Order.DoesNotExist:
         event.processed = True
-        event.save(update_fields=["signature_valid", "processed", "updated_at"])
+        event.save(update_fields=["processed", "updated_at"])
         return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
     # The gateway is expected to have already recorded a succeeded Transaction;
@@ -315,7 +353,7 @@ def payment_webhook(request, provider):
 
     event.order = order
     event.processed = True
-    event.save(update_fields=["signature_valid", "processed", "order", "updated_at"])
+    event.save(update_fields=["order", "processed", "updated_at"])
     return Response({"detail": "ok", "order_id": order.id}, status=status.HTTP_200_OK)
 
 
