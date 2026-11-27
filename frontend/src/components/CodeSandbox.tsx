@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import Editor from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
 import client from '@/api/client';
@@ -47,11 +48,13 @@ export default function CodeSandbox({
   onSubmit,
   readOnly = false,
 }: CodeSandboxProps) {
+  const { t } = useTranslation();
   const [code, setCode] = useState(initialCode || DEFAULT_CODE[language] || '// Write your code here\n');
   const [output, setOutput] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState('');
   const [exitCode, setExitCode] = useState<number | null>(null);
+  const [sandboxOff, setSandboxOff] = useState(false);
 
   const monacoLang = LANGUAGE_MAP[language] || 'plaintext';
 
@@ -81,12 +84,17 @@ export default function CodeSandbox({
       setOutput(stdout);
       setExitCode(data.exit_code);
     } catch (err: any) {
-      const msg = err.response?.data?.error || 'Execution failed';
-      setError(msg);
+      if (err.response?.status === 403) {
+        setSandboxOff(true);
+        setError(t('common.sandboxOff'));
+      } else {
+        const msg = err.response?.data?.error || 'Execution failed';
+        setError(msg);
+      }
     } finally {
       setIsRunning(false);
     }
-  }, [code, language]);
+  }, [code, language, t]);
 
   const handleSubmit = () => {
     if (onSubmit) {
@@ -106,8 +114,9 @@ export default function CodeSandbox({
           <Button
             size="sm"
             onClick={runCode}
-            disabled={isRunning || readOnly}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-3"
+            disabled={isRunning || readOnly || sandboxOff}
+            aria-disabled={isRunning || readOnly || sandboxOff}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-3 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isRunning ? '⏳ Running...' : '▶ Run'}
           </Button>
@@ -157,7 +166,7 @@ export default function CodeSandbox({
             )}
           </div>
           <pre className="px-3 py-2 text-sm font-mono max-h-[150px] overflow-auto">
-            {error && <span className="text-red-400">{error}</span>}
+            {error && <span role="alert" dir="auto" className="text-red-400">{error}</span>}
             {output && <span className="text-green-300">{output}</span>}
           </pre>
           {expectedOutput && output.trim() === expectedOutput.trim() && (
