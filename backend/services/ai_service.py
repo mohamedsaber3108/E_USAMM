@@ -534,6 +534,12 @@ class BedrockClient:
             logger.warning("Bedrock client not available")
             return ""
 
+        from services.ai_budget import reserve_call
+
+        if reserve_call() is not True:  # T-05c: daily cap reached, or count unknown
+            logger.warning("AI daily cap reached or count unknown; no model call made")
+            return ""
+
         try:
             # Use the Converse API for all supported models (Nova, Llama, Meta,
             # DeepSeek, Mistral, etc.) — it's the unified Bedrock interface.

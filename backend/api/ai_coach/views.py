@@ -24,6 +24,7 @@ from .serializers import (
     AIInsightSerializer,
     AIInsightListSerializer,
 )
+from services import ai_budget
 from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
@@ -114,7 +115,8 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         session.messages.append(user_msg)
 
         # Generate the AI response via the real AIService (see _get_ai_response).
-        ai_response = self._get_ai_response(session, user_message, context)
+        with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+            ai_response = self._get_ai_response(session, user_message, context)
 
         # Add AI response to session
         ai_msg = {
