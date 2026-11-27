@@ -191,6 +191,18 @@ from api.sandbox.flags import staff_only_enabled  # noqa: E402
 
 SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
 
+# Origin check for cookie-authenticated writes (T-33): log | enforce | off.
+# Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.
+ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
+if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
+    ORIGIN_CHECK_MODE = "log"
+
+# AI health probe: hard cap on real AI calls per UTC day (288 = one every 5 minutes).
+try:
+    AI_PROBE_DAILY_MAX = max(0, int(os.getenv("AI_PROBE_DAILY_MAX", "288")))
+except ValueError:
+    AI_PROBE_DAILY_MAX = 288
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -274,6 +286,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "middleware.origin_check.OriginCheckMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -406,6 +419,8 @@ CRONJOBS = [
     ("0 10 * * 0", "tasks.notification_tasks.scheduled_weekly_digest"),
     # Email automation: re-engagement scan (daily at 9 AM)
     ("0 9 * * *", "tasks.notification_tasks.scheduled_reengagement_scan"),
+    # AI health probe: one cheap real call, capped per day by AI_PROBE_DAILY_MAX (every 5 minutes)
+    ("*/5 * * * *", "services.ai_probe.run_ai_probe"),
 ]
 
 UNFOLD = {

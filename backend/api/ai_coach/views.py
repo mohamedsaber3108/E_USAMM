@@ -24,7 +24,7 @@ from .serializers import (
     AIInsightSerializer,
     AIInsightListSerializer,
 )
-from services.ai_service import get_ai_service
+from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
 
@@ -434,6 +434,13 @@ class CoachChatView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @staticmethod
+    def _unavailable():
+        return Response(
+            {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
     def post(self, request):
         """Chat with AI coach"""
         message = request.data.get("message", "")
@@ -459,12 +466,22 @@ class CoachChatView(APIView):
             merged_context = context or {}
         
         # Use enhanced method with course request detection
-        result = ai_service.coach_respond_with_course_detection(
-            session_history=session_history,
-            user_message=message,
-            context=merged_context,
-            user=request.user,
-        )
+        try:
+            result = ai_service.coach_respond_with_course_detection(
+                session_history=session_history,
+                user_message=message,
+                context=merged_context,
+                user=request.user,
+            )
+        except Exception:
+            # Log the type only: no stack trace to the client, no message text in the log.
+            logger.warning("coach chat: AI call raised (user_id=%s)", request.user.id, exc_info=False)
+            return self._unavailable()
+
+        reply = (result.get("response") or "").strip()
+        if not reply or reply.startswith(COACH_FALLBACK_TEXT):
+            logger.warning("coach chat: AI returned no answer (user_id=%s)", request.user.id)
+            return self._unavailable()
 
         bundle_created = False
         auto_enrolled = []

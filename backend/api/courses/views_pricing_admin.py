@@ -29,6 +29,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.core.audit import audit_client_ip
 from api.core.models import AdminAuditLog
 from api.payments.fx import CurrencyConversionService
 from api.payments.fx import FxSyncError, sync_rates_from_provider
@@ -87,9 +88,7 @@ def course_row(course: Course) -> dict:
 
 def _audit(user, action, model_name, obj_id, repr_, changes, request):
     try:
-        ip = request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR")) if request else None
-        if ip and "," in ip:
-            ip = ip.split(",")[0].strip()
+        ip = audit_client_ip(request)
         AdminAuditLog.objects.create(
             user=user, action=action, model_name=model_name, object_id=str(obj_id),
             object_repr=str(repr_)[:200], changes=changes, ip_address=ip or None,
