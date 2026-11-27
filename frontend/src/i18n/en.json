@@ -1592,5 +1592,40 @@
     "score": "Score",
     "continue": "Continue",
     "viewResult": "View Result"
+  },
+  "adminFeatureFlags": {
+    "title": "Feature switches",
+    "subtitle": "Turn product modules on or off and record why.",
+    "refresh": "Refresh",
+    "loading": "Loading feature switches",
+    "loadFailed": "Could not load the feature switches.",
+    "empty": "No modules are listed.",
+    "notEnforced": "Recorded only, not enforced yet. Changing a switch does not turn the feature off for users.",
+    "rowNotEnforced": "Not enforced yet",
+    "superuserOnly": "Only a superuser can change switches. You can view them.",
+    "forbidden": "You are not allowed to change switches.",
+    "saveError": "Could not save the change. Try again.",
+    "saved": "Saved: {{key}}",
+    "offCount_one": "{{count}} module is off.",
+    "offCount_other": "{{count}} modules are off.",
+    "groups": {
+      "learn": "Learn",
+      "practice": "Practice",
+      "guidance": "Guidance",
+      "progress": "Progress",
+      "discover": "Discover"
+    },
+    "on": "On",
+    "off": "Off",
+    "default": "Default",
+    "lastChange": "Last change",
+    "toggleLabel": "Switch {{key}}",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "reasonLabel": "Reason (required, up to 200 characters)",
+    "reasonRequired": "Write a reason first.",
+    "confirmOn": "Confirm: turn on",
+    "confirmOff": "Confirm: turn off",
+    "cancel": "Cancel"
   }
 }

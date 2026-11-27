@@ -122,6 +122,21 @@ export interface AdminIntegration {
   vars: { name: string; set: boolean }[];
 }
 
+export interface FeatureFlagModule {
+  key: string;
+  group: string;
+  enabled: boolean;
+  default: boolean;
+  reason: string;
+  updated_at: string | null;
+  enforced: boolean;
+}
+
+export interface FeatureFlagsResponse {
+  modules: FeatureFlagModule[];
+  note: string;
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -146,6 +161,11 @@ export const adminApi = {
   },
 
   integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
+  featureFlags: {
+    list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
+    set: (data: { key: string; enabled: boolean; reason: string }) =>
+      client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
+  },
 
   // ── Course bundles (api/courses admin) ────────────────────────────────
   courseBundles: {
