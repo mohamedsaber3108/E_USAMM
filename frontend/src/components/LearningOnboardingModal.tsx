@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
+import { motion } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
 import { X, BookOpen, Sparkles, Target, Compass, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
