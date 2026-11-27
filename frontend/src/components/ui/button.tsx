@@ -54,14 +54,21 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           disabled={disabled || loading}
           {...props}
         >
-          {loading && (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-              className="w-4 h-4 border-2 border-current border-t-transparent rounded-full"
-            />
+          {asChild ? (
+            // Slot needs exactly one child element: no spinner sibling here.
+            children
+          ) : (
+            <>
+              {loading && (
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  className="w-4 h-4 border-2 border-current border-t-transparent rounded-full"
+                />
+              )}
+              {children}
+            </>
           )}
-          {children}
         </Comp>
       </motion.div>
     );
