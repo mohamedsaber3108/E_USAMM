@@ -16,7 +16,8 @@ def course_seo_page(request, slug):
         course = Course.objects.get(slug=slug, status="published")
     except Course.DoesNotExist:
         raise Http404
-    ar = course.language == "ar"
+    # Arabic page (lang=ar, RTL) only when there is an Arabic title to show (UX judge b31).
+    ar = course.language == "ar" and bool(course.title_ar)
     title = (ar and course.title_ar) or course.title
     raw = (ar and course.description_ar) or course.description
     desc = " ".join(raw.split())[:300]
@@ -54,4 +55,5 @@ def course_seo_page(request, slug):
 </html>"""
     response = HttpResponse(html, content_type="text/html; charset=utf-8")
     response["Cache-Control"] = "public, max-age=3600"
+    response["Vary"] = "User-Agent"  # people get the SPA at the same URL
     return response

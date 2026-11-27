@@ -52,3 +52,15 @@ class CourseSeoPageTests(TestCase):
 
     def test_post_is_refused(self):
         self.assertEqual(self.client.post("/seo/courses/py/").status_code, 405)
+
+    def test_arabic_course_without_arabic_title_is_ltr(self):
+        self.ar.title_ar = ""
+        self.ar.save()
+        html = self.client.get("/seo/courses/ar/").content.decode()
+        self.assertIn('lang="en" dir="ltr"', html)
+        self.assertIn("<h1>Arabic</h1>", html)
+
+    def test_cache_headers_vary_by_user_agent(self):
+        r = self.client.get("/seo/courses/py/")
+        self.assertEqual(r["Cache-Control"], "public, max-age=3600")
+        self.assertIn("User-Agent", r["Vary"])
