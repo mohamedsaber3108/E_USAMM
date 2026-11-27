@@ -90,3 +90,46 @@ class MonthlyReportTests(TestCase):
         data = json.loads(out.getvalue())
         self.assertEqual(data["learning"]["new_enrolments"], 1)
         self.assertEqual(mail.outbox, [])
+
+    def test_december_range_ends_at_next_january_in_site_time(self):
+        from api.admin_ai.monthly_report import month_range
+
+        start, end = month_range(2026, 12)
+        self.assertEqual((start.year, start.month, start.day), (2026, 12, 1))
+        self.assertEqual((end.year, end.month, end.day), (2027, 1, 1))
+        self.assertEqual(str(start.tzinfo), "Africa/Cairo")
+
+    def test_month_edges_follow_cairo_time(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        cairo = ZoneInfo("Africa/Cairo")
+        last_minute = datetime(2026, 10, 31, 23, 59, tzinfo=cairo)  # still October in Cairo
+        first_minute = datetime(2026, 11, 1, 0, 1, tzinfo=cairo)  # already November in Cairo
+        a = self._enrol(status="completed", completed_at=last_minute)
+        CourseEnrollment.objects.filter(pk=a.pk).update(enrolled_at=last_minute)
+        Order.objects.create(user=self.learner, item_type="course", course=self.course,
+                             amount=Decimal("250"), currency="EGP", status="paid", paid_at=last_minute)
+        Order.objects.create(user=self.learner, item_type="course", course=self.course,
+                             amount=Decimal("250"), currency="EGP", status="refunded", paid_at=first_minute)
+        self.client.force_authenticate(self.staff)
+        october = self.client.get(URL, {"year": 2026, "month": 10}).data
+        november = self.client.get(URL, {"year": 2026, "month": 11}).data
+        self.assertEqual(october["learning"]["new_enrolments"], 1)
+        self.assertEqual(october["learning"]["completions"], 1)
+        self.assertEqual(october["sales"]["paid_orders"], 1)
+        self.assertEqual(november["learning"]["completions"], 0)
+        self.assertEqual(november["sales"]["paid_orders"], 1)  # refunded later, still paid in November
+
+    def test_completed_refunds_are_reported(self):
+        from api.payments.models import Refund
+
+        order = Order.objects.create(user=self.learner, item_type="course", course=self.course,
+                                     amount=Decimal("250"), currency="EGP", status="partially_refunded",
+                                     paid_at=self.now)
+        Refund.objects.create(order=order, amount_minor=5000, currency="EGP", status="completed")
+        Refund.objects.create(order=order, amount_minor=999, currency="EGP", status="requested")
+        self.client.force_authenticate(self.staff)
+        sales = self.client.get(URL).data["sales"]
+        self.assertEqual(sales["refunds_minor_by_currency"], {"EGP": 5000})
+        self.assertEqual(sales["paid_orders"], 1)

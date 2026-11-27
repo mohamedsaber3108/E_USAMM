@@ -16,7 +16,7 @@ class Command(BaseCommand):
         parser.add_argument("--month", type=int)
 
     def handle(self, *args, **opts):
-        now = timezone.now()
+        now = timezone.localtime()  # site time zone, same as the report months
         year = opts["year"] or now.year
         month = opts["month"] or now.month
         if not 1 <= month <= 12 or not 2000 <= year <= 2100:

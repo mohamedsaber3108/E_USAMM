@@ -193,7 +193,7 @@ class AdminMonthlyReportView(APIView):
     def get(self, request):
         from .monthly_report import build_report
 
-        now = timezone.now()
+        now = timezone.localtime()  # site time zone, same as the report months
         try:
             year = int(request.query_params.get('year', now.year))
             month = int(request.query_params.get('month', now.month))
