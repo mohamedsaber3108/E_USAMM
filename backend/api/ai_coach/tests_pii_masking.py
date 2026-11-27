@@ -28,6 +28,19 @@ class MaskPiiTests(SimpleTestCase):
         with mock.patch.dict(os.environ, {"AI_MASK_PII": "0"}):
             self.assertEqual(mask_pii("a@b.com"), "a@b.com")
 
+    def test_spaced_local_and_20_prefix_masked(self):
+        for number in ("010 0123 4567", "010-0123-4567", "201001234567", "(+20) 100-123-4567"):
+            self.assertIn("[phone]", mask_pii(f"call {number} please"), number)
+
+    def test_short_international_like_numbers_kept(self):
+        for text in ("score +5 10 20 30 40", "price 1500 EGP", "course 101"):
+            self.assertEqual(mask_pii(text), text)
+
+    def test_masking_is_on_by_default(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("AI_MASK_PII", None)
+            self.assertEqual(mask_pii("a@b.com"), "[email]")
+
 
 class InvokeModelMaskingTests(SimpleTestCase):
     def _client(self, **converse_kwargs):

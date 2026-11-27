@@ -8,10 +8,15 @@ import os
 import re
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-# International (+ or 00 prefix), or a local number starting 0 with 10-11 digits.
-# \d also matches Arabic-Indic digits. Dates such as 2026-11-27 are not matched.
+# Phones, in three shapes (\d also matches Arabic-Indic digits):
+#   international: + or 00, then 10-15 digits with single spaces, dashes or brackets between;
+#   Egypt without +: 20 then 10 digits;
+#   local: 0 then 9-10 more digits, with single spaces or dashes between groups.
+# Dates such as 2026-11-27 and short numbers are not matched.
 _PHONE = re.compile(
-    r"(?<!\d)(?:\+|00)\d[\d ()-]{7,}\d|(?<!\d)[0\u0660]\d{9,10}(?!\d)"
+    r"(?<!\d)(?:\+|00)\d(?:[ ()-]{0,2}\d){9,14}(?!\d)"
+    r"|(?<!\d)20\d{10}(?!\d)"
+    r"|(?<!\d)[0\u0660]\d{2}(?:[ -]?\d){7,8}(?!\d)"
 )
 
 
