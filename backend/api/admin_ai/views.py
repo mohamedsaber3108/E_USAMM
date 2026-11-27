@@ -10,7 +10,7 @@ Features:
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework import status
 from django.utils import timezone
 from django.contrib.admin.views.decorators import staff_member_required
@@ -22,6 +22,14 @@ import logging
 import json
 
 logger = logging.getLogger(__name__)
+
+
+class IsSuperuser(BasePermission):
+    message = "Only a superuser can do this."
+
+    def has_permission(self, request, view):
+        u = request.user
+        return bool(u and u.is_authenticated and u.is_active and u.is_superuser)
 
 
 def _audit_log(user, action: str, model_name: str, object_id: str = "",
@@ -872,6 +880,12 @@ class AdminUserDetailView(APIView):
     """PATCH /api/v1/admin/users/<id>/"""
     permission_classes = [IsAdminUser]
 
+    def get_permissions(self):
+        # Changing is_staff / is_active is superuser-only.
+        if self.request.method == 'PATCH':
+            return [IsSuperuser()]
+        return super().get_permissions()
+
     def patch(self, request, user_id):
         from django.contrib.auth import get_user_model
         User = get_user_model()
@@ -885,11 +899,17 @@ class AdminUserDetailView(APIView):
             return Response({'error': 'Cannot modify your own account'}, status=status.HTTP_400_BAD_REQUEST)
 
         allowed_fields = ('is_active', 'is_staff')
+        changes = {}
         for field in allowed_fields:
             if field in request.data:
-                setattr(target, field, bool(request.data[field]))
+                new = bool(request.data[field])
+                changes[field] = {'from': getattr(target, field), 'to': new}
+                setattr(target, field, new)
 
         target.save(update_fields=[f for f in allowed_fields if f in request.data])
+        if changes:
+            _audit_log(request.user, 'update', 'User', target.id,
+                       target.email or '', changes, request)
 
         return Response({'id': target.id, 'email': target.email, 'is_active': target.is_active, 'is_staff': target.is_staff})
 

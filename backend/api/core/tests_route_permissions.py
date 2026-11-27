@@ -47,23 +47,7 @@ DENIED_FOR = {
 # A gap test is an expected failure ONLY for exactly this message:
 # "<METHOD> /api/v1/<route> (<tier>) allowed for <roles>". Any other failure
 # or crash is recorded and fails test_zzz_gaps_fail_for_the_named_reason.
-GAPS = {
-    # GAP: /api/v1/pricing/bundles/<id>/update_pricing/ PATCH: backend/api/courses/views_pricing.py:81 IsAdminUser only.
-    ("pricing/bundles/1/update_pricing/", "patch"): ("FINANCE", ["staff"], "no finance permission check"),
-    # GAP: /api/v1/pricing/bulk-update/ POST: backend/api/courses/views_pricing.py:98 IsAdminUser only.
-    ("pricing/bulk-update/", "post"): ("FINANCE", ["staff"], "no finance permission check"),
-    # GAP: bundles/admin/* writes: backend/api/bundles/views.py:263,292 IsAdminUser only (no finance check).
-    ("bundles/admin/promotions/", "post"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    ("bundles/admin/promotions/1/", "put"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    ("bundles/admin/promotions/1/", "patch"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    ("bundles/admin/promotions/1/", "delete"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    ("bundles/admin/bundles/", "post"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    ("bundles/admin/bundles/1/", "put"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    ("bundles/admin/bundles/1/", "patch"): ("FINANCE", ["staff"], "IsAdminUser only, any staff can change promotions or bundle prices"),
-    # GAP: /api/v1/admin/users/<id>/ PATCH: backend/api/admin_ai/views.py:871-894 IsAdminUser only;
-    # any staff can set is_staff (make staff) or is_active=False (lock any user). No audit write.
-    ("admin/users/1/", "patch"): ("SUPERUSER", ["staff"], "staff can grant is_staff and deactivate users"),
-}
+GAPS = {}  # all 10 gaps closed by T-09a
 
 
 def _tier(path, method):
@@ -236,15 +220,70 @@ for _rel, _method in discover():
     setattr(RoutePermissionMatrix, _name, _fn)
 
 
+class FinanceAndSuperuserAllowed(TestCase):
+    """T-09a: the people who SHOULD get through, do (and the change is audited)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth.models import Permission
+        cls.finance = User.objects.create_user(email="fin@test.local", password="pw12345!", is_staff=True)
+        cls.finance.user_permissions.add(
+            Permission.objects.get(content_type__app_label="payments", codename="pricing_edit"))
+        cls.staff = User.objects.create_user(email="plain@test.local", password="pw12345!", is_staff=True)
+        cls.superuser = User.objects.create_superuser(email="root2@test.local", password="pw12345!")
+        cls.target = User.objects.create_user(email="target@test.local", password="pw12345!")
+
+    def _call(self, user, method, rel, body=None):
+        client = APIClient(raise_request_exception=False)
+        client.force_authenticate(user=User.objects.get(pk=user.pk))
+        return getattr(client, method)("/api/v1/" + rel, body or {}, format="json")
+
+    def test_finance_staff_passes_permission_on_pricing_and_promotion_writes(self):
+        for method, rel in [
+            ("patch", "pricing/bundles/1/update_pricing/"),
+            ("post", "pricing/bulk-update/"),
+            ("post", "bundles/admin/promotions/"),
+            ("put", "bundles/admin/promotions/1/"),
+            ("patch", "bundles/admin/promotions/1/"),
+            ("delete", "bundles/admin/promotions/1/"),
+            ("post", "bundles/admin/bundles/"),
+            ("put", "bundles/admin/bundles/1/"),
+            ("patch", "bundles/admin/bundles/1/"),
+        ]:
+            code = self._call(self.finance, method, rel).status_code
+            # Not denied: the request reaches validation (400) or lookup (404).
+            self.assertIn(code, (200, 201, 204, 400, 404), f"{method} {rel} -> {code}")
+
+    def test_plain_staff_can_still_read_bundle_admin(self):
+        self.assertEqual(self._call(self.staff, "get", "bundles/admin/promotions/").status_code, 200)
+
+    def test_superuser_can_change_is_staff_and_it_is_audited(self):
+        from api.core.models import AdminAuditLog
+        resp = self._call(self.superuser, "patch", f"admin/users/{self.target.id}/", {"is_staff": True})
+        self.assertEqual(resp.status_code, 200)
+        self.target.refresh_from_db()
+        self.assertTrue(self.target.is_staff)
+        log = AdminAuditLog.objects.get(model_name="User", object_id=str(self.target.id))
+        self.assertEqual(log.user_id, self.superuser.id)
+        self.assertEqual(log.changes["is_staff"], {"from": False, "to": True})
+
+    def test_staff_cannot_change_is_staff(self):
+        resp = self._call(self.staff, "patch", f"admin/users/{self.target.id}/", {"is_staff": True})
+        self.assertEqual(resp.status_code, 403)
+        self.target.refresh_from_db()
+        self.assertFalse(self.target.is_staff)
+
+    def test_superuser_cannot_change_itself(self):
+        resp = self._call(self.superuser, "patch", f"admin/users/{self.superuser.id}/", {"is_active": False})
+        self.assertEqual(resp.status_code, 400)
+
+
 NOTES = [
     "## Notes",
     "",
-    "- GAP `PATCH /api/v1/admin/users/<id>/` (`backend/api/admin_ai/views.py:871-894`, IsAdminUser only): any staff can grant `is_staff` to any user and set `is_active=False` on any other user, including a superuser. It cannot set `is_superuser` and cannot edit itself. No audit-log write. Tier SUPERUSER. The test sends an empty body: it proves the route is open to staff, not which field changes.",
-    "- GAP `bundles/admin/promotions/*` writes and `bundles/admin/bundles/` create/update (`backend/api/bundles/views.py:263,292`, IsAdminUser only): any staff can create or change promotions and bundle prices. Tier FINANCE. Bundle create/update as FINANCE is an assumption (they carry price fields); toggle-active and toggle-featured are ADMIN.",
     "- Covered as ADMIN (anon and learner denied, no gap): `notifications/admin/*`, `careers/admin/*`, `gamification/admin/*`, `onboarding/admin/*`, `simulations/admin/*`.",
     "- `payments/webhook/manual/` is NOT TESTED: the row only shows the route answers 200 to an empty body for every role. The provider signature check is not tested. Other providers (stripe, paymob, fawry, bank_of_alexandria) are not called.",
-    "- Each GAP test is an expected failure only when it fails with the exact message for its route, tier and roles. Any other failure or crash is recorded and fails `test_zzz_gaps_fail_for_the_named_reason`.",
-    "- Not covered: other routes outside the listed prefixes. A staff user WITH finance permission is not tested as allowed.",
+    "- Not covered: other routes outside the listed prefixes.",
 ]
 
 

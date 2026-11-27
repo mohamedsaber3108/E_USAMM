@@ -75,12 +75,12 @@ class BundlePricingViewSet(viewsets.ReadOnlyModelViewSet):
         # SECURITY: see CoursePricingViewSet.get_permissions — the @action's
         # permission_classes is ignored when the action is mounted via as_view().
         if getattr(self, 'action', None) == 'update_pricing':
-            return [IsAdminUser()]
+            return [CanEditPricing()]
         return super().get_permissions()
 
-    @action(detail=True, methods=['patch'], permission_classes=[IsAdminUser])
+    @action(detail=True, methods=['patch'], permission_classes=[CanEditPricing])
     def update_pricing(self, request, pk=None):
-        """Update bundle pricing (admin only)"""
+        """Update bundle pricing (requires the pricing_edit permission)"""
         bundle = self.get_object()
         serializer = PricingUpdateSerializer(data=request.data)
 
@@ -94,8 +94,8 @@ class BundlePricingViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class BulkPricingUpdateView(APIView):
-    """Bulk pricing updates (admin only)"""
-    permission_classes = [IsAdminUser]
+    """Bulk pricing updates (requires the pricing_edit permission)"""
+    permission_classes = [CanEditPricing]
 
     def post(self, request):
         """Bulk update pricing for multiple items"""

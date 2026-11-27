@@ -494,6 +494,15 @@
       "complaint": "Raise a complaint"
     }
   },
+  "admin": {
+    "users": {
+      "superuserOnly": "Only a super admin can change this.",
+      "changeFailed": "Could not update the user."
+    },
+    "bundles": {
+      "pricingPermissionNeeded": "You need the pricing permission to change prices."
+    }
+  },
   "adminPricing": {
     "surchargeTitle": "Fixed USD surcharge",
     "surchargeHelp": "Added once to every converted price (all courses, all non-EGP currencies), converted with the current rates, then rounded up. EGP prices and the amount charged at checkout are not affected.",
