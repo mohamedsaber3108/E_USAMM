@@ -1,5 +1,6 @@
 """Tests for middleware.origin_check (T-33)."""
 
+from django.conf import settings
 from django.test import Client, TestCase, override_settings
 
 from middleware.origin_check import parse_mode
@@ -96,6 +97,54 @@ class LogModeTests(TestCase):
     def test_good_origin_logs_nothing(self):
         with self.assertNoLogs(LOGGER, level="WARNING"):
             client_with_cookie().post(WRITE, data={}, HTTP_ORIGIN=GOOD)
+
+    def test_webhook_logs_nothing_in_log_mode(self):
+        with self.assertNoLogs(LOGGER, level="WARNING"):
+            client_with_cookie().post(WEBHOOK, data={}, HTTP_ORIGIN=EVIL)
+
+    def test_missing_trusted_origins_setting_does_not_500(self):
+        del settings.CSRF_TRUSTED_ORIGINS
+        self.assertFalse(hasattr(settings, "CSRF_TRUSTED_ORIGINS"))
+        r = client_with_cookie().post(WRITE, data={}, HTTP_ORIGIN=GOOD)
+        self.assertNotIn(r.status_code, (403, 500))
+
+    def test_missing_rest_auth_setting_does_not_500(self):
+        del settings.REST_AUTH
+        r = client_with_cookie("sessionid").post(WRITE, data={}, HTTP_ORIGIN=GOOD)
+        self.assertNotIn(r.status_code, (403, 500))
+
+    def test_logged_path_has_no_query_or_control_characters(self):
+        with self.assertLogs(LOGGER, level="WARNING") as cm:
+            client_with_cookie().post(WRITE + "%0Afake-line?secret=1", data={}, HTTP_ORIGIN=EVIL)
+        line = cm.output[0]
+        self.assertNotIn("\n", line)
+        self.assertNotIn("secret", line)
+
+    def test_logged_path_is_capped(self):
+        with self.assertLogs(LOGGER, level="WARNING") as cm:
+            client_with_cookie().post("/" + "a" * 1000, data={}, HTTP_ORIGIN=EVIL)
+        self.assertLess(len(cm.output[0]), 400)
+
+
+@override_settings(ORIGIN_CHECK_MODE="enforce", CSRF_TRUSTED_ORIGINS=TRUSTED)
+class OriginShapeTests(TestCase):
+    def post(self, origin):
+        return client_with_cookie().post(WRITE, data={}, HTTP_ORIGIN=origin)
+
+    def test_http_scheme_is_refused(self):
+        self.assertEqual(self.post("http://edu.usamif.com").status_code, 403)
+
+    def test_other_port_is_refused(self):
+        self.assertEqual(self.post("https://edu.usamif.com:8443").status_code, 403)
+
+    def test_upper_case_host_passes(self):
+        self.assertNotEqual(self.post("https://EDU.usamif.com").status_code, 403)
+
+    def test_unknown_mode_acts_as_log(self):
+        with override_settings(ORIGIN_CHECK_MODE="enforced"):
+            with self.assertLogs(LOGGER, level="WARNING"):
+                r = self.post(EVIL)
+        self.assertNotEqual(r.status_code, 403)
 
 
 @override_settings(ORIGIN_CHECK_MODE="off", CSRF_TRUSTED_ORIGINS=TRUSTED)

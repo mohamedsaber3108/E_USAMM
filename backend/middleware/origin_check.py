@@ -38,7 +38,15 @@ def _origin_of(url):
 
 
 def _trusted_origins():
-    return {o.strip().rstrip("/").lower() for o in settings.CSRF_TRUSTED_ORIGINS if o.strip()}
+    origins = getattr(settings, "CSRF_TRUSTED_ORIGINS", None) or []
+    return {o.strip().rstrip("/").lower() for o in origins if o.strip()}
+
+
+def _safe_path(path, limit=200):
+    """Path for a log line: no query string, no control characters, capped."""
+    path = (path or "").split("?", 1)[0]
+    path = "".join(ch if ch.isprintable() else "?" for ch in path)
+    return path[:limit]
 
 
 class OriginCheckMiddleware:
@@ -46,9 +54,10 @@ class OriginCheckMiddleware:
         self.get_response = get_response
 
     def _has_auth_cookie(self, request):
+        rest_auth = getattr(settings, "REST_AUTH", None) or {}
         names = (
-            settings.REST_AUTH.get("JWT_AUTH_COOKIE"),
-            settings.SESSION_COOKIE_NAME,
+            rest_auth.get("JWT_AUTH_COOKIE"),
+            getattr(settings, "SESSION_COOKIE_NAME", "sessionid"),
         )
         return any(n and n in request.COOKIES for n in names)
 
@@ -78,8 +87,8 @@ class OriginCheckMiddleware:
                 logger.warning(
                     "cross-site write %s %s origin_host=%s mode=%s",
                     request.method,
-                    request.path,
-                    host,
+                    _safe_path(request.path),
+                    _safe_path(host, 100),
                     mode,
                 )
                 if mode == "enforce":
