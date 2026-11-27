@@ -2,9 +2,14 @@
 Rate limiting decorators for API views
 """
 
+import hashlib
+import ipaddress
+import logging
 from functools import wraps
 from rest_framework.response import Response
 from rest_framework import status
+
+logger = logging.getLogger(__name__)
 
 
 def ratelimit(key="user", rate="10/h", method="POST"):
@@ -57,13 +62,51 @@ def ratelimit(key="user", rate="10/h", method="POST"):
     return decorator
 
 
-def ratelimit_view(key="user", rate="10/h", method="POST"):
+def client_ip(request):
+    """
+    Real client address for rate limits (settings.RATELIMIT_IP_META_KEY).
+
+    nginx (deploy/nginx-eusam.conf) overwrites X-Real-IP with $remote_addr, so
+    that header cannot be set by the client. We never read X-Forwarded-For:
+    its first part is client-supplied. Falls back to REMOTE_ADDR when the
+    header is missing or not an IP (direct call, tests). The app server must
+    only be reachable through nginx, or X-Real-IP can be forged.
+    """
+    real = request.META.get("HTTP_X_REAL_IP", "").strip()
+    if real:
+        try:
+            ipaddress.ip_address(real)
+            return real
+        except ValueError:
+            pass
+    return request.META.get("REMOTE_ADDR") or "0.0.0.0"
+
+
+def account_key(group, request):
+    """
+    Rate limit key from the submitted email: a hash, so the email is never
+    stored in the cache key or logs. It does not look the account up, so an
+    unknown and a known email behave the same.
+    """
+    try:
+        email = str(request.data.get("email", "")).strip().lower()
+    except Exception:
+        email = ""
+    return hashlib.sha256(email.encode("utf-8")).hexdigest()[:32]
+
+
+def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
     """
     Rate limiting decorator for class-based views.
 
+    Each decorated view gets its own counter group (class and method name).
+    Every call counts. With account_rate, a second counter keyed on the hashed
+    submitted email also counts, so many IPs guessing one account are slowed.
+    Turn all limits off with settings.RATELIMIT_ENABLE = False.
+
     Usage:
         class LoginView(APIView):
-            @ratelimit_view(key='ip', rate='5/m', method='POST')
+            @ratelimit_view(key='ip', rate='5/m', method='POST', account_rate='10/15m')
             def post(self, request):
                 ...
     """
@@ -79,8 +122,20 @@ def ratelimit_view(key="user", rate="10/h", method="POST"):
             try:
                 from django_ratelimit.core import is_ratelimited
 
-                # Check if rate limited
-                if is_ratelimited(request, group='login', key=key, rate=rate, method=method):
+                group = f"{type(self).__name__}.{view_func.__name__}"
+                # Count both; do not short-circuit, so each counter stays true.
+                by_key = is_ratelimited(
+                    request, group=group, key=key, rate=rate, method=method, increment=True
+                )
+                by_account = bool(account_rate) and is_ratelimited(
+                    request, group=group + ":account", key=account_key,
+                    rate=account_rate, method=method, increment=True,
+                )
+                if by_key or by_account:
+                    logger.warning(
+                        "rate limit 429 route=%s group=%s by=%s",
+                        request.path, group, "ip" if by_key else "account",
+                    )
                     return Response(
                         {"detail": "Rate limit exceeded. Please try again later."},
                         status=status.HTTP_429_TOO_MANY_REQUESTS,

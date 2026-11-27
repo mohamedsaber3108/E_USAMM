@@ -161,16 +161,11 @@ def get_client_identifier(request) -> str:
     if hasattr(request, "user") and request.user.is_authenticated:
         return f"user:{request.user.id}"
 
-    # Get IP address from various headers
-    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if x_forwarded_for:
-        ip = x_forwarded_for.split(",")[0].strip()
-    else:
-        ip = request.META.get(
-            "HTTP_X_REAL_IP", request.META.get("REMOTE_ADDR", "0.0.0.0")
-        )
+    # Same real-client rule as the view limits. The first part of
+    # X-Forwarded-For is client-supplied, so it is not used here.
+    from api.core.decorators import client_ip
 
-    return f"ip:{ip}"
+    return f"ip:{client_ip(request)}"
 
 
 def rate_limit(limiter_name: str, key_func: Optional[Callable] = None) -> Callable:
@@ -310,6 +305,10 @@ class RateLimitMiddleware:
 
     def _should_skip(self, request) -> bool:
         """Check if rate limiting should be skipped for this request"""
+        # Same rollback flag as the view limits.
+        if not getattr(settings, "RATELIMIT_ENABLE", True):
+            return True
+
         # Skip for static files
         if request.path.startswith("/static/") or request.path.startswith("/media/"):
             return True
