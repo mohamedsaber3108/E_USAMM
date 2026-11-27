@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { tooManyAttemptsMessage } from '@/lib/rateLimit';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ export default function ForgotPassword() {
       await forgotPassword(email);
       setSent(true);
     } catch (err: any) {
-      setError(err.response?.data?.email?.[0] || err.response?.data?.detail || t('auth.forgotPasswordFailed', 'Failed to send reset link.'));
+      setError(tooManyAttemptsMessage(err, t) || err.response?.data?.email?.[0] || err.response?.data?.detail || t('auth.forgotPasswordFailed', 'Failed to send reset link.'));
     } finally {
       setLoading(false);
     }
@@ -69,7 +70,7 @@ export default function ForgotPassword() {
           </p>
 
           {error && (
-            <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">
+            <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">
               {error}
             </div>
           )}

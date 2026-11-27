@@ -6,17 +6,34 @@ from .models import CourseBundle, Course, CourseEnrollment
 from django.contrib.auth import get_user_model
 
 
+def course_is_paid(course):
+    """Same rule as single-course enrol (views.py)."""
+    return course.pricing_type != "free" and course.price > 0
+
+
+def bundle_is_paid(bundle, courses=None):
+    """A bundle is paid if its own price is above 0 or any course in it is paid."""
+    if bundle.price is not None and bundle.price > 0:
+        return True
+    return any(course_is_paid(c) for c in (courses if courses is not None else bundle.courses.all()))
+
+
 class BundleCourseSerializer(serializers.ModelSerializer):
     """Minimal course info for bundle display"""
     is_enrolled = serializers.SerializerMethodField()
     user_progress = serializers.SerializerMethodField()
+    is_paid = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
         fields = [
             'id', 'title', 'slug', 'thumbnail', 'difficulty',
-            'duration_hours', 'total_cards', 'is_enrolled', 'user_progress'
+            'duration_hours', 'total_cards', 'is_enrolled', 'user_progress',
+            'is_paid'
         ]
+
+    def get_is_paid(self, obj):
+        return course_is_paid(obj)
 
     def get_is_enrolled(self, obj):
         user = self.context.get('request')
@@ -45,6 +62,7 @@ class CourseBundleSerializer(serializers.ModelSerializer):
     enrolled_count = serializers.SerializerMethodField()
     is_enrolled = serializers.SerializerMethodField()
     user_progress = serializers.SerializerMethodField()
+    is_paid = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseBundle
@@ -53,8 +71,11 @@ class CourseBundleSerializer(serializers.ModelSerializer):
             'domain', 'domain_ar', 'courses', 'course_count', 'skill_level',
             'learning_goal', 'learning_outcomes', 'learning_outcomes_ar',
             'estimated_hours', 'is_active', 'created_at', 'enrolled_count',
-            'is_enrolled', 'user_progress', 'is_official'
+            'is_enrolled', 'user_progress', 'is_official', 'is_paid'
         ]
+
+    def get_is_paid(self, obj):
+        return bundle_is_paid(obj)
 
     def get_course_count(self, obj):
         return obj.courses.count()

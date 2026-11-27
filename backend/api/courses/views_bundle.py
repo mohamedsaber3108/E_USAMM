@@ -1,12 +1,25 @@
 """
 Views for Course Bundle endpoints
 """
+import logging
+
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from .models import CourseBundle, CourseRequest
-from .serializers_bundle import CourseBundleSerializer, CourseBundleAdminSerializer
+from .serializers_bundle import CourseBundleSerializer, CourseBundleAdminSerializer, bundle_is_paid
+
+logger = logging.getLogger(__name__)
+
+
+def visible_bundles(user):
+    """Active bundles the user may see: shared ones (user IS NULL) and their own."""
+    qs = CourseBundle.objects.filter(is_active=True)
+    if user is not None and user.is_authenticated:
+        return qs.filter(Q(user__isnull=True) | Q(user=user))
+    return qs.filter(user__isnull=True)
 
 
 class LandingBundlesView(generics.ListAPIView):
@@ -57,7 +70,9 @@ class BundleDetailView(generics.RetrieveAPIView):
     """
     serializer_class = CourseBundleSerializer
     permission_classes = [permissions.AllowAny]
-    queryset = CourseBundle.objects.filter(is_active=True).prefetch_related('courses')
+
+    def get_queryset(self):
+        return visible_bundles(self.request.user).prefetch_related('courses')
 
 
 class BundleEnrollView(APIView):
@@ -69,9 +84,17 @@ class BundleEnrollView(APIView):
 
     def post(self, request, pk):
         from .models import CourseEnrollment
-        bundle = get_object_or_404(CourseBundle, pk=pk, is_active=True)
+        bundle = get_object_or_404(visible_bundles(request.user), pk=pk)
+        courses = list(bundle.courses.all())
+        # Same rule as single-course enrol (views.py), plus the bundle's own price.
+        if bundle_is_paid(bundle, courses):
+            logger.info("event=bundle_enrol_payment_required bundle_id=%s", bundle.pk)
+            return Response(
+                {"detail": "This bundle requires purchase."},
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
         enrolled = []
-        for course in bundle.courses.all():
+        for course in courses:
             _, created = CourseEnrollment.objects.get_or_create(
                 user=request.user,
                 course=course,

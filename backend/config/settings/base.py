@@ -186,6 +186,11 @@ BANK_OF_ALEXANDRIA_API_KEY = os.getenv("BANK_OF_ALEXANDRIA_API_KEY", "")
 BANK_OF_ALEXANDRIA_WEBHOOK_SECRET = os.getenv("BANK_OF_ALEXANDRIA_WEBHOOK_SECRET", "")
 BANK_OF_ALEXANDRIA_BASE_URL = os.getenv("BANK_OF_ALEXANDRIA_BASE_URL", "")
 
+# Code sandbox: staff/superuser only unless set to false (OD-02).
+from api.sandbox.flags import staff_only_enabled  # noqa: E402
+
+SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -732,8 +737,11 @@ RQ_QUEUES = {
 RQ_SHOW_ADMIN_LINK = True
 
 # Rate Limiting Configuration
-RATELIMIT_ENABLE = True
+# RATELIMIT_ENABLE=0 turns every django-ratelimit limit off (fast rollback).
+RATELIMIT_ENABLE = os.getenv("RATELIMIT_ENABLE", "1").strip().lower() not in ("0", "false", "no", "off")
 RATELIMIT_USE_CACHE = "default"
+# Real client address: X-Real-IP, which nginx overwrites (see api.core.decorators.client_ip).
+RATELIMIT_IP_META_KEY = "api.core.decorators.client_ip"
 RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 
 # Email Configuration - AWS SES
