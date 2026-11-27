@@ -41,7 +41,7 @@ class RateLimitedLoginView(APIView):
 
     permission_classes = [AllowAny]
 
-    @ratelimit_view(key="ip", rate="5/m", method="POST")
+    @ratelimit_view(key="ip", rate="5/m", method="POST", account_rate="10/15m")
     def post(self, request):
         from dj_rest_auth.views import LoginView
 
