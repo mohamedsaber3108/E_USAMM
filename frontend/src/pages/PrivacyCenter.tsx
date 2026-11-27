@@ -154,6 +154,7 @@ export default function PrivacyCenter() {
             </div>
           )}
           <p className="mt-3 text-xs text-muted-foreground">{t('privacyCenter.requestsNote')}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{t('privacyCenter.coachChatsNote')}</p>
         </section>
 
         <div className="mt-8 border-t border-border pt-5">

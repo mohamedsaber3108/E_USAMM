@@ -7,6 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
+from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 import logging
@@ -561,24 +562,27 @@ class CoachChatView(APIView):
             logger.warning(f"Masar course suggestion lookup failed: {e}")
 
         # T-05d: save only after a real answer (the 503 paths above return before this point).
+        # The row is locked and read again, so two messages sent at once both get saved.
         now = timezone.now().isoformat()
-        chat.messages = (
-            chat.messages
-            + [
-                {"role": "user", "content": message, "timestamp": now},
-                {
-                    "role": "assistant",
-                    "content": reply,
-                    "timestamp": now,
-                    "suggested_courses": suggested_courses,
-                },
-            ]
-        )[-MASAR_CHAT_MAX_MESSAGES:]
-        chat.message_count = len(chat.messages)
-        chat.save(update_fields=["messages", "message_count", "updated_at"])
+        with transaction.atomic():
+            locked = CoachSession.objects.select_for_update().get(pk=chat.pk)
+            locked.messages = (
+                list(locked.messages)
+                + [
+                    {"role": "user", "content": message, "timestamp": now},
+                    {
+                        "role": "assistant",
+                        "content": reply,
+                        "timestamp": now,
+                        "suggested_courses": suggested_courses,
+                    },
+                ]
+            )[-MASAR_CHAT_MAX_MESSAGES:]
+            locked.message_count = len(locked.messages)
+            locked.save(update_fields=["messages", "message_count", "updated_at"])
 
         return Response({
-            "response": result.get("response", ""),
+            "response": reply,  # the same text that is stored
             "course_request_created": result.get("course_request_created", False),
             "course_request_message": result.get("course_request_message", ""),
             "course_request_message_ar": result.get("course_request_message_ar", ""),

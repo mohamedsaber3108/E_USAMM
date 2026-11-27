@@ -74,3 +74,22 @@ class CoachChatServerHistoryTests(TestCase):
 
     def test_requires_login(self):
         self.assertIn(APIClient().get(self.url).status_code, (401, 403))
+
+    def test_stored_reply_equals_returned_reply(self):
+        self.ai.coach_respond_with_course_detection.return_value = {"response": "  Hello  "}
+        body = self.ca.post(self.url, {"message": "hi"}, format="json").json()
+        stored = self.ca.get(self.url).json()["messages"]
+        self.assertEqual(body["response"], stored[-1]["content"])
+
+    def test_long_message_is_cut_to_2000(self):
+        self.ca.post(self.url, {"message": "x" * 5000}, format="json")
+        self.assertEqual(len(self.ca.get(self.url).json()["messages"][0]["content"]), 2000)
+
+    def test_deleting_the_account_deletes_the_chats(self):
+        from api.ai_coach.models import CoachSession
+
+        self.ca.post(self.url, {"message": "hi"}, format="json")
+        self.assertEqual(CoachSession.objects.filter(user=self.a).count(), 1)
+        user_id = self.a.id
+        self.a.delete()
+        self.assertFalse(CoachSession.objects.filter(user_id=user_id).exists())
