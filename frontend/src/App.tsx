@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState, Component, type ReactNode, type ErrorInfo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { MotionRoot } from "@/components/MotionRoot";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -307,6 +308,7 @@ function AppContent() {
 
 const App = () => {
   return (
+  <MotionRoot>
   <HelmetProvider>
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -328,6 +330,7 @@ const App = () => {
     </ThemeProvider>
   </QueryClientProvider>
   </HelmetProvider>
+  </MotionRoot>
   );
 };
 
