@@ -9,7 +9,7 @@ import logging
 from datetime import timedelta
 
 from django.core.cache import cache
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import Sum, Count, Q, F
 from django.utils import timezone
 from rest_framework import serializers, status
@@ -313,6 +313,89 @@ class AdminBackupStatusView(APIView):
             ip_address=client_ip(request) or None,
         )
         return Response(self._summary_all(), status=status.HTTP_201_CREATED)
+
+
+# ============================================================================
+# 2d. INTEGRATIONS (T-11b): which outside services have settings, names only
+# ============================================================================
+
+class AdminIntegrationsView(APIView):
+    """GET /api/v1/admin/integrations/ (staff). States and setting names only, never values."""
+    permission_classes = [IsAdminUser]
+    http_method_names = ['get', 'head', 'options']
+
+    def get(self, request):
+        from .integrations import build_status
+
+        return Response({'integrations': build_status()})
+
+
+# ============================================================================
+# 2e. FEATURE FLAGS AND MODULE REGISTRY (T-11c)
+# ============================================================================
+
+FLAGS_NOTE = 'Switches are recorded only. They do not change the site yet.'
+
+
+class AdminFeatureFlagsView(APIView):
+    """
+    GET  /api/v1/admin/feature-flags/  staff: every module with its state.
+    POST /api/v1/admin/feature-flags/  superuser: set one (key, enabled, reason). Audited.
+    Switches are recorded only; no feature reads them yet (see flags.py).
+    """
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser(), _IsSuperuser()]
+        return [IsAdminUser()]
+
+    def get(self, request):
+        from .flags import build_status
+
+        return Response({'modules': build_status(), 'note': FLAGS_NOTE})
+
+    def post(self, request):
+        from .flags import DEFAULTS, build_status
+        from .models import FeatureFlag
+
+        data = request.data
+        if not hasattr(data, 'get'):
+            return Response({'detail': 'Send a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
+        key = data.get('key')
+        if not isinstance(key, str) or key not in DEFAULTS:
+            return Response({'detail': 'key is not a known module.'}, status=status.HTTP_400_BAD_REQUEST)
+        enabled = data.get('enabled')
+        if not isinstance(enabled, bool):
+            return Response({'detail': 'enabled must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+        reason = data.get('reason')
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 200:
+            return Response({'detail': 'reason is required, 200 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Lock, save and audit in one transaction: if the audit write fails, the
+        # switch does not change, and two admins cannot log the same `before`.
+        with transaction.atomic():
+            row = FeatureFlag.objects.select_for_update().filter(key=key).first()
+            before = row.enabled if row else DEFAULTS[key]
+            before_reason = row.reason if row else ''
+            if row is None:
+                row = FeatureFlag(key=key)
+            row.enabled = enabled
+            row.reason = reason.strip()
+            row.updated_by = request.user
+            row.save()
+            AdminAuditLog.objects.create(
+                user=request.user,
+                action='update',
+                model_name='FeatureFlag',
+                object_id=str(row.pk),
+                object_repr=str(row)[:200],
+                changes={
+                    'key': key, 'before': before, 'after': enabled,
+                    'before_reason': before_reason, 'reason': row.reason,
+                },
+                ip_address=client_ip(request) or None,
+            )
+        return Response({'modules': build_status(), 'note': FLAGS_NOTE})
 
 
 # ============================================================================
