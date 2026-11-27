@@ -16,6 +16,11 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 
+# Returned by coach_respond when every model call came back empty. CoachChatView turns it
+# into the typed 503 ai_unavailable error instead of showing it as a normal answer.
+COACH_FALLBACK_TEXT = "I'm having trouble right now. Please try again in a moment."
+
+
 class TaskType(Enum):
     """Task types for model routing"""
 
@@ -929,7 +934,7 @@ Return ONLY valid JSON:
             system_prompt=system_prompt,
         )
 
-        return response or "I'm having trouble right now. Please try again in a moment."
+        return response or COACH_FALLBACK_TEXT
     
     def _build_coach_system_prompt(self, context: dict = None) -> str:
         """

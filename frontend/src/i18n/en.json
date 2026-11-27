@@ -649,7 +649,11 @@
     "enterToSend": "Enter to send • Shift+Enter for new line",
     "suggestedCourses": "Suggested courses",
     "viewCourse": "View course",
-    "errorMessage": "Sorry, something went wrong. Please try again."
+    "errorMessage": "Sorry, something went wrong. Please try again.",
+    "unavailable": "Masar is not available right now. You can try again, or browse the courses yourself.",
+    "retry": "Try again",
+    "courseFinder": "Browse the course catalogue",
+    "chatLog": "Chat messages"
   },
   "leaderboard": {
     "title": "Leaderboard",
