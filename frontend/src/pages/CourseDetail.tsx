@@ -92,7 +92,7 @@ function CourseCitations({ courseId }: { courseId: number }) {
           >
             <span className="text-muted-foreground">📚</span>
             <span className="font-medium">{c.source_title}</span>
-            <Badge variant="outline" className="text-xs ml-auto">
+            <Badge variant="outline" className="text-xs ms-auto">
               {c.source_type}
             </Badge>
           </div>

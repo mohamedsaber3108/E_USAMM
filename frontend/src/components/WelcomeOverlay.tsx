@@ -139,7 +139,7 @@ export default function WelcomeOverlay({ userName, onClose }: WelcomeOverlayProp
                   >
                     <button
                       onClick={() => handlePathChoice('self_directed')}
-                      className="w-full text-left p-6 rounded-2xl border-2 border-border/60 dark:border-white/10 hover:border-primary hover:bg-primary/5 transition-all duration-300 group"
+                      className="w-full text-start p-6 rounded-2xl border-2 border-border/60 dark:border-white/10 hover:border-primary hover:bg-primary/5 transition-all duration-300 group"
                     >
                       <div className="flex items-start gap-4" dir={isAr ? 'rtl' : 'ltr'}>
                         <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 flex-shrink-0 group-hover:scale-110 transition-transform">
@@ -174,7 +174,7 @@ export default function WelcomeOverlay({ userName, onClose }: WelcomeOverlayProp
                   >
                     <button
                       onClick={() => handlePathChoice('masar_guided')}
-                      className="w-full text-left p-6 rounded-2xl border-2 border-primary/50 bg-gradient-to-br from-primary/5 to-cyan-500/5 hover:border-primary hover:from-primary/10 hover:to-cyan-500/10 transition-all duration-300 group relative overflow-hidden"
+                      className="w-full text-start p-6 rounded-2xl border-2 border-primary/50 bg-gradient-to-br from-primary/5 to-cyan-500/5 hover:border-primary hover:from-primary/10 hover:to-cyan-500/10 transition-all duration-300 group relative overflow-hidden"
                     >
                       {/* Recommended badge */}
                       <span className="absolute top-3 end-3 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full">

@@ -184,7 +184,7 @@ export default function Onboarding() {
                   <button
                     key={opt.value}
                     onClick={() => handleAnswer(q.id, opt.value)}
-                    className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                    className={`w-full text-start p-4 rounded-xl border-2 transition-all ${
                       responses[q.id] === opt.value
                         ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30'
                         : 'border-gray-200 dark:border-gray-600 hover:border-indigo-300'
@@ -207,7 +207,7 @@ export default function Onboarding() {
                     <button
                       key={opt.value}
                       onClick={() => handleMultiAnswer(q.id, opt.value)}
-                      className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                      className={`w-full text-start p-4 rounded-xl border-2 transition-all ${
                         selected
                           ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30'
                           : 'border-gray-200 dark:border-gray-600 hover:border-indigo-300'

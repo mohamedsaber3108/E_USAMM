@@ -111,8 +111,8 @@ export default function Bundles() {
       >
         {/* Decorative background elements */}
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-cyan-300 rounded-full blur-3xl" />
+          <div className="absolute top-10 start-10 w-72 h-72 bg-white rounded-full blur-3xl" />
+          <div className="absolute bottom-10 end-10 w-96 h-96 bg-cyan-300 rounded-full blur-3xl" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">

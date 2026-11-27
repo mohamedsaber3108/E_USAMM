@@ -463,7 +463,7 @@ export const DynamicSimulationPlayer = () => {
       {session && !showDebrief && !feedback && (
         <button
           onClick={() => setShowCareerMap(true)}
-          className="fixed bottom-6 left-6 p-4 bg-purple-600 hover:bg-purple-700 rounded-full shadow-lg transition-all hover:scale-110 z-40"
+          className="fixed bottom-6 start-6 p-4 bg-purple-600 hover:bg-purple-700 rounded-full shadow-lg transition-all hover:scale-110 z-40"
           title={t('simPlayer.viewCareerMap', 'View Career Map')}
         >
           <Map className="w-6 h-6" />
@@ -493,12 +493,12 @@ const AdvanceButton = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <div className="fixed bottom-6 right-6 flex gap-4">
+    <div className="fixed bottom-6 end-6 flex gap-4">
       <button
         onClick={onAdvance}
         className="px-6 py-4 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold text-lg shadow-lg transition flex items-center gap-2"
       >
-        <ArrowRight className="w-5 h-5" />
+        <ArrowRight className="w-5 h-5 rtl:rotate-180" />
         {t('simPlayer.advance', 'Advance Time')}
       </button>
       <button
