@@ -101,7 +101,6 @@ class ProblemListTests(PracticeBase):
         titles = {row["id"]: row["title"] for row in r.json()["results"]}
         self.assertEqual(titles[self.p_easy.id], "سهل")
 
-    @unittest.expectedFailure
     def test_bug_domain_filter_non_numeric(self):
         # BUG: ?domain=abc raises ValueError in get_queryset (domain_id=params["domain"]) -> HTTP 500, not 400/empty list.
         c = APIClient(raise_request_exception=False)

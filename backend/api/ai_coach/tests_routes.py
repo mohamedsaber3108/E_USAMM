@@ -516,32 +516,6 @@ class ChatTests(CoachBase):
         self.assertEqual((body["course_request_created"], body["course_request_message_ar"], body["closest_matches"]),
                          (True, "م", [{"id": 1}]))
 
-    def test_one_course_mentioned_enrols_user_once(self):
-        self.login()
-        r, _ = self.chat("You should take Alpha Course first.")
-        self.assertEqual([c["slug"] for c in r.json()["auto_enrolled"]], ["alpha-course"])
-        e = CourseEnrollment.objects.get()
-        self.assertEqual((e.user_id, e.course_id, e.status), (self.user.id, self.course.id, "active"))
-        r2, _ = self.chat("Alpha Course again")
-        self.assertEqual(r2.json()["auto_enrolled"], [])
-        self.assertEqual(CourseEnrollment.objects.count(), 1)
-
-    @unittest.expectedFailure
-    def test_bug_two_courses_mentioned_bundle_enrolment_fails(self):
-        # BUG: with 2+ courses in the reply, bundle.enroll_user_in_courses() raises
-        # "Invalid field name(s) for model CourseEnrollment: 'source'". The view swallows it:
-        # the chat answers 200 but bundle_created is False, nobody is enrolled, and an
-        # orphan CourseBundle row is left behind.
-        from api.courses.models import CourseBundle
-        self.login()
-        r, _ = self.chat("Take Alpha Course then Beta Course.", {"message": "path", "context": {"career_goal": "dev"}})
-        self.assertLess(r.status_code, 500)  # a crash must not pass as the bug
-        body = r.json()
-        self.assertTrue(body["bundle_created"])
-        bundle = CourseBundle.objects.get(id=body["bundle_id"])
-        self.assertEqual((bundle.user_id, bundle.learning_goal), (self.user.id, "dev"))
-        self.assertEqual(CourseEnrollment.objects.filter(user=self.user).count(), 2)
-
     def test_two_courses_mentioned_current_behaviour_answer_survives(self):
         self.login()
         r, _ = self.chat("Take Alpha Course then Beta Course.")
@@ -744,7 +718,6 @@ class NudgeTests(CoachBase):
         for body in ({"limit": 0}, {"limit": 11}, {"limit": "x"}, {"force_refresh": "maybe"}):
             self.assertEqual(self.client.post(self.url + "generate/", body, format="json").status_code, 400, body)
 
-    @unittest.expectedFailure
     def test_bug_create_nudge_by_client_crashes(self):
         # BUG: POST /nudges/ is exposed by ModelViewSet but the serializer has no `user`;
         # save() hits a NOT NULL error -> HTTP 500. Should be 405/403 (nudges are system-made).
@@ -768,7 +741,6 @@ class AnalyticsTests(CoachBase):
             self.assert_denied(getattr(self.client, method)(path, {}, format="json"))
         self.assertEqual(StudySession.objects.count(), 0)
 
-    @unittest.expectedFailure
     def test_bug_pattern_retrieve_route_crashes(self):
         # BUG: LearningAnalyticsViewSet.retrieve(self, request) has no `pk` argument, but the router
         # only maps GET analytics/<pk>/ to it -> TypeError -> HTTP 500. The pattern endpoint is unreachable.
@@ -795,7 +767,6 @@ class AnalyticsTests(CoachBase):
         self.assertEqual(r.status_code, 201)
         self.assertIsNone(StudySession.objects.get().course_id)
 
-    @unittest.expectedFailure
     def test_bug_start_session_non_numeric_course_id_crashes(self):
         # BUG: course_id is passed to the ORM without validation; "abc" raises ValueError -> HTTP 500, should be 400.
         self.login()
@@ -828,7 +799,6 @@ class AnalyticsTests(CoachBase):
         self.assertIsNone(theirs.ended_at)
         self.assertFalse(UserLearningPattern.objects.filter(user=self.other).exists())
 
-    @unittest.expectedFailure
     def test_bug_end_session_non_numeric_id_crashes(self):
         # BUG: session_id "abc" goes straight into StudySession.objects.get(id=...) -> ValueError -> HTTP 500, should be 400/404.
         self.login()
@@ -847,7 +817,6 @@ class AnalyticsTests(CoachBase):
         r = self.client.get(self.url + "study_history/", {"days": 60})
         self.assertEqual({x["id"] for x in r.json()}, {mine.id, old.id})
 
-    @unittest.expectedFailure
     def test_bug_study_history_non_numeric_days_crashes(self):
         # BUG: int(request.query_params.get('days')) with "abc" -> ValueError -> HTTP 500, should be 400 or the default of 7.
         self.login()

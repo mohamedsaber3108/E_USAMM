@@ -3,6 +3,7 @@ API Views for Smart Nudges and Learning Analytics
 """
 
 from rest_framework import status, viewsets
+from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -25,8 +26,8 @@ class LearningAnalyticsViewSet(viewsets.ViewSet):
     """
     permission_classes = [IsAuthenticated]
 
-    def retrieve(self, request):
-        """Get user's learning pattern"""
+    def retrieve(self, request, pk=None):
+        """Get user's learning pattern (always the caller's own; pk is ignored)"""
         pattern, created = UserLearningPattern.objects.get_or_create(user=request.user)
         serializer = UserLearningPatternSerializer(pattern, context={'request': request})
         return Response(serializer.data)
@@ -34,7 +35,12 @@ class LearningAnalyticsViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def study_history(self, request):
         """Get recent study sessions"""
-        days = int(request.query_params.get('days', 7))
+        try:
+            days = int(request.query_params.get('days', 7))
+        except (TypeError, ValueError):
+            return Response({'error': 'days must be a whole number'}, status=status.HTTP_400_BAD_REQUEST)
+        if not 1 <= days <= 365:
+            return Response({'error': 'days must be between 1 and 365'}, status=status.HTTP_400_BAD_REQUEST)
         since = timezone.now() - timedelta(days=days)
 
         sessions = StudySession.objects.filter(
@@ -49,6 +55,11 @@ class LearningAnalyticsViewSet(viewsets.ViewSet):
     def start_session(self, request):
         """Start a new study session"""
         course_id = request.data.get('course_id')
+        if course_id:
+            try:
+                course_id = int(course_id)
+            except (TypeError, ValueError):
+                return Response({'error': 'course_id must be a whole number'}, status=status.HTTP_400_BAD_REQUEST)
 
         session = StudySession.objects.create(
             user=request.user,
@@ -62,6 +73,11 @@ class LearningAnalyticsViewSet(viewsets.ViewSet):
     def end_session(self, request):
         """End current study session"""
         session_id = request.data.get('session_id')
+        if session_id is not None:
+            try:
+                session_id = int(session_id)
+            except (TypeError, ValueError):
+                return Response({'error': 'session_id must be a whole number'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             session = StudySession.objects.get(
@@ -89,8 +105,12 @@ class LearningAnalyticsViewSet(viewsets.ViewSet):
 
 class SmartNudgeViewSet(viewsets.ModelViewSet):
     """
-    API for Smart Nudges - Personalized learning reminders
+    API for Smart Nudges - Personalized learning reminders.
+    Nudges are made by the system (generate), so a client POST to the list route is 405.
     """
+    def create(self, request, *args, **kwargs):
+        raise MethodNotAllowed('POST')
+
     permission_classes = [IsAuthenticated]
     serializer_class = SmartNudgeSerializer
 
