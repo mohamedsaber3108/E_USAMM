@@ -14,11 +14,17 @@ from django.db.models import Sum, Count, Q, F
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.generics import ListAPIView
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from django.conf import settings
+from django.utils.dateparse import parse_datetime
+
+from api.core.decorators import client_ip
 from api.core.models import AdminAuditLog
+
+from .models import BackupRecord
 
 logger = logging.getLogger(__name__)
 
@@ -211,6 +217,97 @@ class AdminMonthlyReportView(APIView):
         if not (1 <= month <= 12 and 2000 <= year <= 2100):
             return Response({'detail': 'month must be 1-12 and year 2000-2100.'}, status=status.HTTP_400_BAD_REQUEST)
         return Response(build_report(year, month))
+
+
+# ============================================================================
+# 2c. BACKUP STATUS (T-11a): last backup and restore-test date
+# ============================================================================
+
+class _IsSuperuser(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_superuser)
+
+
+class AdminBackupStatusView(APIView):
+    """
+    GET  /api/v1/admin/backup-status/  staff: last backup and last restore test.
+    POST /api/v1/admin/backup-status/  superuser: record one (kind, happened_at, ok, note).
+    The page shows dates the owner entered. It does not run or check any backup tool.
+    """
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser(), _IsSuperuser()]
+        return [IsAdminUser()]
+
+    @staticmethod
+    def _summary(kind, max_age_days):
+        last = BackupRecord.objects.filter(kind=kind).order_by('-happened_at').first()
+        last_ok = BackupRecord.objects.filter(kind=kind, ok=True).order_by('-happened_at').first()
+        if not last:
+            return {'state': 'never', 'last': None, 'last_ok': None, 'days_since_ok': None, 'max_age_days': max_age_days}
+        days = (timezone.now() - last_ok.happened_at).days if last_ok else None
+        if last_ok is None or days > max_age_days:
+            state = 'stale'
+        elif not last.ok:
+            state = 'last_failed'
+        else:
+            state = 'ok'
+        return {
+            'state': state,
+            'last': {'at': last.happened_at.isoformat(), 'ok': last.ok, 'note': last.note},
+            'last_ok': {'at': last_ok.happened_at.isoformat()} if last_ok else None,
+            'days_since_ok': days,
+            'max_age_days': max_age_days,
+        }
+
+    def _summary_all(self):
+        return {
+            'backup': self._summary(BackupRecord.KIND_BACKUP, getattr(settings, 'BACKUP_MAX_AGE_DAYS', 2)),
+            'restore_test': self._summary(
+                BackupRecord.KIND_RESTORE_TEST, getattr(settings, 'RESTORE_TEST_MAX_AGE_DAYS', 90)
+            ),
+        }
+
+    def get(self, request):
+        return Response(self._summary_all())
+
+    def post(self, request):
+        data = request.data
+        kind = data.get('kind')
+        if kind not in (BackupRecord.KIND_BACKUP, BackupRecord.KIND_RESTORE_TEST):
+            return Response({'detail': 'kind must be backup or restore_test.'}, status=status.HTTP_400_BAD_REQUEST)
+        raw_at = data.get('happened_at')
+        if raw_at in (None, ''):
+            happened_at = timezone.now()
+        else:
+            happened_at = parse_datetime(raw_at) if isinstance(raw_at, str) else None
+            if happened_at is None:
+                return Response({'detail': 'happened_at must be an ISO date and time.'}, status=status.HTTP_400_BAD_REQUEST)
+            if timezone.is_naive(happened_at):
+                happened_at = timezone.make_aware(happened_at)
+            if happened_at > timezone.now():
+                return Response({'detail': 'happened_at cannot be in the future.'}, status=status.HTTP_400_BAD_REQUEST)
+        ok = data.get('ok', True)
+        if not isinstance(ok, bool):
+            return Response({'detail': 'ok must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+        note = data.get('note', '')
+        if not isinstance(note, str) or len(note) > 200:
+            return Response({'detail': 'note must be text of 200 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        rec = BackupRecord.objects.create(
+            kind=kind, happened_at=happened_at, ok=ok, note=note.strip(), recorded_by=request.user
+        )
+        AdminAuditLog.objects.create(
+            user=request.user,
+            action='create',
+            model_name='BackupRecord',
+            object_id=str(rec.pk),
+            object_repr=str(rec)[:200],
+            changes={'kind': kind, 'ok': ok, 'happened_at': happened_at.isoformat()},
+            ip_address=client_ip(request) or None,
+        )
+        return Response(self._summary_all(), status=status.HTTP_201_CREATED)
 
 
 # ============================================================================

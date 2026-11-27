@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -27,3 +28,28 @@ class AIUsageDay(models.Model):
 
     def __str__(self):
         return f"{self.day} user {self.user_id}: {self.calls}"
+
+
+class BackupRecord(models.Model):
+    """T-11a: one backup or one restore test, entered by a superuser. Holds no secrets."""
+
+    KIND_BACKUP = "backup"
+    KIND_RESTORE_TEST = "restore_test"
+    KIND_CHOICES = [(KIND_BACKUP, "Backup"), (KIND_RESTORE_TEST, "Restore test")]
+
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES)
+    happened_at = models.DateTimeField()
+    ok = models.BooleanField(default=True)
+    note = models.CharField(max_length=200, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-happened_at"]
+        indexes = [models.Index(fields=["kind", "-happened_at"], name="admin_ai_backup_kind_at")]
+
+    def __str__(self):
+        return f"{self.kind} {self.happened_at:%Y-%m-%d} ok={self.ok}"
