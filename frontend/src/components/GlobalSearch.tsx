@@ -130,6 +130,7 @@ export default function GlobalSearch() {
                 { label: isAr ? 'إدارة الحزم' : 'Manage Bundles', url: '/admin/bundles', icon: Package },
                 { label: isAr ? 'مولد المحاكاة' : 'Simulation Generator', url: '/admin/simulations/generate', icon: Sparkles },
                 { label: isAr ? 'صحة النظام' : 'System Health', url: '/admin/system-health', icon: Activity },
+                { label: isAr ? 'النسخ الاحتياطي' : 'Backups', url: '/admin/backup', icon: Activity },
                 { label: isAr ? 'سجل المراجعة' : 'Audit Log', url: '/admin/audit-log', icon: FileText },
                 { label: isAr ? 'تحليلات المتصدرين' : 'Leaderboard Analytics', url: '/admin/leaderboard-analytics', icon: Trophy },
                 { label: isAr ? 'مسارات التعلم' : 'Learning Paths', url: '/admin/learning-paths', icon: BookOpenCheck },
