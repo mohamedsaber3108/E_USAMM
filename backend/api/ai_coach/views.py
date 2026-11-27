@@ -24,6 +24,7 @@ from .serializers import (
     AIInsightSerializer,
     AIInsightListSerializer,
 )
+from services import ai_budget
 from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
@@ -114,7 +115,16 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         session.messages.append(user_msg)
 
         # Generate the AI response via the real AIService (see _get_ai_response).
-        ai_response = self._get_ai_response(session, user_message, context)
+        with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+            ai_response = self._get_ai_response(session, user_message, context)
+
+        # No real answer (cap reached, count unknown, or AI down): same typed 503 as the chat view.
+        if not (ai_response or "").strip() or ai_response.startswith(COACH_FALLBACK_TEXT):
+            logger.warning("coach session: AI returned no answer (user_id=%s)", request.user.id)
+            return Response(
+                {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         # Add AI response to session
         ai_msg = {
@@ -467,12 +477,13 @@ class CoachChatView(APIView):
         
         # Use enhanced method with course request detection
         try:
-            result = ai_service.coach_respond_with_course_detection(
-                session_history=session_history,
-                user_message=message,
-                context=merged_context,
-                user=request.user,
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                result = ai_service.coach_respond_with_course_detection(
+                    session_history=session_history,
+                    user_message=message,
+                    context=merged_context,
+                    user=request.user,
+                )
         except Exception:
             # Log the type only: no stack trace to the client, no message text in the log.
             logger.warning("coach chat: AI call raised (user_id=%s)", request.user.id, exc_info=False)

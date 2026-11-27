@@ -43,6 +43,12 @@ class MaskPiiTests(SimpleTestCase):
 
 
 class InvokeModelMaskingTests(SimpleTestCase):
+    def setUp(self):
+        # The daily cap (T-05c) is tested in admin_ai.tests_ai_budget; here it always allows.
+        patcher = mock.patch("services.ai_budget.reserve_call", return_value=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _client(self, **converse_kwargs):
         bc = BedrockClient()
         bc._bedrock_runtime = mock.Mock()
