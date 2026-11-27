@@ -116,6 +116,7 @@ class AdminSystemHealthView(APIView):
             'cache': self._check_cache(),
             'queue': self._check_rq(),
             'ai_probe': self._check_ai_probe(),
+            'ai_usage': self._check_ai_usage(),
         }
         overall = 'healthy'
         if health['database']['status'] != 'connected':
@@ -165,6 +166,14 @@ class AdminSystemHealthView(APIView):
             return out
         except Exception as e:
             return {'status': 'error', 'detail': str(e)}
+
+    def _check_ai_usage(self):
+        """Today's real AI call count and caps (T-05c). Informational."""
+        try:
+            from services.ai_budget import usage_today
+            return usage_today()
+        except Exception:
+            return {'status': 'error', 'detail': 'usage unavailable'}
 
     def _check_rq(self):
         try:

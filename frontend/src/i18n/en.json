@@ -54,6 +54,8 @@
       "free": "Free Courses"
     },
     "howItWorks": {
+      "pauseMotion": "Pause background motion",
+      "playMotion": "Play background motion",
       "label": "How it works",
       "title": "Three Steps to Mastery",
       "subtitle": "From curiosity to capability in minutes, not months.",
@@ -480,6 +482,7 @@
     "requestsTitle": "Your privacy requests",
     "requestsBody": "Request a copy of your data, correct it, or ask us to delete it.",
     "requestsNote": "Requests are handled by our team and may require identity verification. Some records (e.g. financial) may be retained where legally required.",
+    "coachChatsNote": "Your chats with Masar (the AI coach) are saved to your account. \"New chat\" on the Masar page deletes them, and deleting your account deletes them too.",
     "yourRequests": "Submitted requests",
     "viewPolicies": "View all policies",
     "saved": "Saved",
@@ -651,6 +654,8 @@
     "viewCourse": "View course",
     "errorMessage": "Sorry, something went wrong. Please try again.",
     "unavailable": "Masar is not available right now. You can try again, or browse the courses yourself.",
+    "savedNotice": "Your chats with Masar are saved to your account. \"New chat\" deletes them.",
+    "deleteFailed": "Could not delete your chat. Please try again.",
     "retry": "Try again",
     "courseFinder": "Browse the course catalogue",
     "chatLog": "Chat messages"
