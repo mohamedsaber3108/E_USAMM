@@ -163,10 +163,16 @@ function EmptyState({ message, icon: Icon }: { message: string; icon: React.Elem
 // ── Main Component ─────────────────────────────────────────────
 export default function AdminBundles() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const isAr = i18n.language === 'ar';
+  // A 403 means the staff member lacks the pricing permission: say who can act.
+  const refused = (err: any) => {
+    if (err?.response?.status !== 403) return false;
+    toast.error(t('admin.bundles.pricingPermissionNeeded', 'You need the pricing permission to change prices.'));
+    return true;
+  };
 
   const isAdmin = user?.is_staff || user?.is_superuser;
 
@@ -197,7 +203,8 @@ export default function AdminBundles() {
       queryClient.invalidateQueries({ queryKey: ['admin-marketplace-bundles'] });
       toast.success(isAr ? 'تم تحديث حالة الحزمة' : 'Bundle status updated');
     },
-    onError: () => {
+    onError: (err: any) => {
+      if (refused(err)) return;
       toast.error(isAr ? 'فشل تحديث الحالة' : 'Failed to update status');
     },
   });
@@ -209,7 +216,8 @@ export default function AdminBundles() {
       queryClient.invalidateQueries({ queryKey: ['admin-marketplace-bundles'] });
       toast.success(isAr ? 'تم تحديث التمييز' : 'Featured status updated');
     },
-    onError: () => {
+    onError: (err: any) => {
+      if (refused(err)) return;
       toast.error(isAr ? 'فشل التحديث' : 'Failed to update');
     },
   });
@@ -221,7 +229,8 @@ export default function AdminBundles() {
       queryClient.invalidateQueries({ queryKey: ['admin-course-bundles'] });
       toast.success(isAr ? 'تم تحديث حالة المجموعة' : 'Course bundle status updated');
     },
-    onError: () => {
+    onError: (err: any) => {
+      if (refused(err)) return;
       toast.error(isAr ? 'فشل التحديث' : 'Failed to update');
     },
   });
@@ -254,7 +263,8 @@ export default function AdminBundles() {
       setEditingBundle(null);
       toast.success(isAr ? 'تم تحديث التسعير بنجاح' : 'Pricing updated successfully');
     },
-    onError: () => {
+    onError: (err: any) => {
+      if (refused(err)) return;
       toast.error(isAr ? 'فشل تحديث التسعير' : 'Failed to update pricing');
     },
   });

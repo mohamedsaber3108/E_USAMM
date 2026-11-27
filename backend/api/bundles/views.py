@@ -6,6 +6,8 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
+from rest_framework.permissions import SAFE_METHODS
+from api.payments.permissions import CanEditPricing
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 
@@ -257,7 +259,16 @@ class BundlePromotionViewSet(viewsets.ReadOnlyModelViewSet):
         })
 
 
-class AdminBundleViewSet(viewsets.ModelViewSet):
+class FinanceWriteMixin:
+    """Admin reads stay IsAdminUser; writes need the pricing_edit permission."""
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS or self.action in ('toggle_active', 'toggle_featured'):
+            return [IsAdminUser()]
+        return [CanEditPricing()]
+
+
+class AdminBundleViewSet(FinanceWriteMixin, viewsets.ModelViewSet):
     """Full CRUD for bundles (admin only)."""
 
     permission_classes = [IsAdminUser]
@@ -286,7 +297,7 @@ class AdminBundleViewSet(viewsets.ModelViewSet):
         return Response(BundleListSerializer(bundle).data)
 
 
-class AdminBundlePromotionViewSet(viewsets.ModelViewSet):
+class AdminBundlePromotionViewSet(FinanceWriteMixin, viewsets.ModelViewSet):
     """Full CRUD for bundle promotions (admin only)."""
 
     permission_classes = [IsAdminUser]
