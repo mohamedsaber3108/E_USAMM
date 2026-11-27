@@ -907,16 +907,25 @@ class AdminUserDetailView(APIView):
 
         allowed_fields = ('is_active', 'is_staff')
         changes = {}
+        parsed = {}
         for field in allowed_fields:
             if field in request.data:
-                new = bool(request.data[field])
-                changes[field] = {'from': getattr(target, field), 'to': new}
-                setattr(target, field, new)
+                raw = request.data[field]
+                if isinstance(raw, bool):
+                    parsed[field] = raw
+                elif isinstance(raw, str) and raw.lower() in ('true', 'false'):
+                    parsed[field] = raw.lower() == 'true'
+                else:
+                    return Response({'error': f'{field} must be true or false'},
+                                    status=status.HTTP_400_BAD_REQUEST)
+        for field, new in parsed.items():
+            changes[field] = {'from': getattr(target, field), 'to': new}
+            setattr(target, field, new)
 
         # Fail closed: the change and its audit row commit together. If the audit
         # write fails, the exception rolls the change back and the client gets 500.
         with transaction.atomic():
-            target.save(update_fields=[f for f in allowed_fields if f in request.data])
+            target.save(update_fields=list(parsed))
             if changes:
                 _audit_log_strict(request.user, 'update', 'User', target.id,
                                   target.email or '', changes, request)

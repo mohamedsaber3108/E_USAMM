@@ -68,6 +68,19 @@ class ApiAuditFailClosed(AdminEscalationBase):
         self.assertFalse(self.learner.is_staff)
         self.assertTrue(self.learner.is_active)
 
+    def test_string_false_does_not_set_the_flag(self):
+        resp = self._patch({"is_staff": "false"})
+        self.assertEqual(resp.status_code, 200)
+        self.learner.refresh_from_db()
+        self.assertFalse(self.learner.is_staff)
+
+    def test_non_boolean_value_is_rejected(self):
+        for bad in ("yes", 1, None, [], "0"):
+            resp = self._patch({"is_staff": bad})
+            self.assertEqual(resp.status_code, 400, bad)
+        self.learner.refresh_from_db()
+        self.assertFalse(self.learner.is_staff)
+
     def test_ai_audit_stays_best_effort(self):
         with mock.patch.object(AdminAuditLog.objects, "create", side_effect=RuntimeError("audit down")):
             _audit_log(self.superuser, "ai_plan_course", "Course", changes={"a": 1})  # must not raise
@@ -105,6 +118,22 @@ class DjangoAdminUserLimits(AdminEscalationBase):
         fields = self._form_fields(self.staff, self.learner)
         for name in ("is_active", "is_staff", "is_superuser", "groups", "user_permissions", "password"):
             self.assertNotIn(name, fields)
+
+    def test_staff_cannot_change_email_of_staff_or_normal_user(self):
+        self.login(self.staff)
+        for target in (self.group_staff, self.learner):
+            old = target.email
+            self.assertNotIn("email", self._form_fields(self.staff, target))
+            self.client.post(f"/admin/users/user/{target.pk}/change/",
+                             {"email": "evil@test.local", "first_name": "x", "last_name": "y"})
+            target.refresh_from_db()
+            self.assertEqual(target.email, old)
+
+    def test_superuser_can_edit_email(self):
+        self.assertIn("email", self._form_fields(self.superuser, self.learner))
+
+    def test_permission_is_not_registered_in_admin(self):
+        self.assertNotIn(Permission, admin.site._registry)
 
     def test_superuser_can_edit_the_rights_fields(self):
         fields = self._form_fields(self.superuser, self.learner)

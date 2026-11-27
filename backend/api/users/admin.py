@@ -95,6 +95,9 @@ class UserAdmin(ModelAdmin):
     # a second writer.
     PROTECTED_FIELDS = (
         "password", "is_active", "is_staff", "is_superuser", "groups", "user_permissions",
+        # email stays read-only too: a changed email plus a password reset would
+        # take over a higher-rights account.
+        "email",
     )
     SUPERUSER_ONLY_ACTIONS = ("activate_users", "make_instructor", "make_content_manager")
 
