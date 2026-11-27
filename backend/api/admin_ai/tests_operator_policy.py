@@ -105,3 +105,30 @@ class OperatorPolicyTests(TestCase):
         client = APIClient()
         client.force_authenticate(User.objects.create_user(email="l@t.com", password=PASSWORD))
         self.assertEqual(client.post(URL, {"message": "x"}, format="json").status_code, 403)
+
+    def test_non_string_action_refused_with_audit(self):
+        res, _ = self._chat({"action": ["confirm_plan"], "parameters": {}})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["action"], "refused")
+        self.assertTrue(AdminAuditLog.objects.filter(action="ai_tool_refused").exists())
+
+    def test_plain_yes_through_real_matcher_is_refused(self):
+        with mock.patch(f"{VIEW}._execute_plan") as execute:
+            res = self.client.post(URL, {"message": "yes"}, format="json")
+        self.assertEqual(res.json()["action"], "refused")
+        self.assertIn("confirm_latest", res.json()["response"])
+        execute.assert_not_called()
+
+    def test_roadmap_runs_without_auto_generate_and_writes_no_course(self):
+        from api.courses.models import Course
+
+        fake_roadmap = mock.Mock()
+        fake_roadmap.create_roadmap.return_value = {
+            "existing_courses": [], "gaps": [], "sequence": [], "total_hours": 0,
+        }
+        before = Course.objects.count()
+        with mock.patch("services.roadmap_service.get_roadmap_service", return_value=fake_roadmap):
+            res, _ = self._chat({"action": "create_roadmap", "parameters": {"topic": "data"}})
+        self.assertTrue(res.json()["success"])
+        fake_roadmap.create_roadmap.assert_called_once_with(topic="data", difficulty="beginner", auto_generate=False)
+        self.assertEqual(Course.objects.count(), before)

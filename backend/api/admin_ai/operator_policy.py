@@ -28,7 +28,7 @@ _OFF = {"0", "false", "no", "off"}
 
 DISABLED_MESSAGE = (
     "The admin AI assistant is switched off right now. "
-    "Ask a superuser to turn it back on."
+    "Ask the server owner to turn it back on."
 )
 REFUSED_MESSAGE = (
     "I can only read data in this version, so I cannot run '{action}'. "
@@ -43,9 +43,14 @@ def operator_enabled():
     return raw == "" or raw in _ON
 
 
+def _valid(action):
+    # The model may return a list or dict; anything but a string or None is refused.
+    return action is None or isinstance(action, str)
+
+
 def is_allowed(action):
-    return action in READ_ONLY_ACTIONS
+    return _valid(action) and action in READ_ONLY_ACTIONS
 
 
 def is_no_tool(action):
-    return action in NO_TOOL_ACTIONS
+    return _valid(action) and action in NO_TOOL_ACTIONS

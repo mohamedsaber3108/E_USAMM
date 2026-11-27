@@ -348,6 +348,14 @@
 
                 if (!response.ok) {
                     const errorText = await response.text();
+                    // A JSON body with a plain message (e.g. 503 when the assistant is switched off) is shown as is.
+                    let errorData = null;
+                    try { errorData = JSON.parse(errorText); } catch (e) { errorData = null; }
+                    if (errorData && errorData.response) {
+                        hideTypingIndicator();
+                        addMessage('ai', errorData.response);
+                        return;
+                    }
                     console.error('Response error:', errorText);
                     throw new Error(`HTTP ${response.status}: ${errorText}`);
                 }

@@ -91,7 +91,7 @@ class AdminAIChatView(APIView):
 
     def post(self, request):
         if not operator_enabled():
-            logger.warning("Admin AI Chat blocked: ADMIN_AI_OPERATOR_ENABLED is off")
+            logger.warning("Admin AI Chat blocked for user %s: ADMIN_AI_OPERATOR_ENABLED is off", request.user.id)
             return Response(
                 {"response": DISABLED_MESSAGE, "success": False, "error": "operator_disabled"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
