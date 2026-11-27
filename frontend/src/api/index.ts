@@ -690,6 +690,7 @@ export interface CourseBundle {
     total_cards: number;
     is_enrolled?: boolean;
     user_progress?: number;
+    is_paid?: boolean;
   }>;
   simulations?: SimulationInBundle[];
   course_count: number;
@@ -701,6 +702,7 @@ export interface CourseBundle {
   learning_outcomes_ar?: string[];
   estimated_hours?: number;
   is_active: boolean;
+  is_paid?: boolean;
   is_enrolled?: boolean;
   user_progress?: number;
   created_at: string;
