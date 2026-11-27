@@ -192,6 +192,28 @@ class AdminSystemHealthView(APIView):
 
 
 # ============================================================================
+# 2b. MONTHLY REPORT (T-21b): staff only, numbers only
+# ============================================================================
+
+class AdminMonthlyReportView(APIView):
+    """GET /api/v1/admin/monthly-report/?year=2026&month=11 (defaults: this month)."""
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from .monthly_report import build_report
+
+        now = timezone.localtime()  # site time zone, same as the report months
+        try:
+            year = int(request.query_params.get('year', now.year))
+            month = int(request.query_params.get('month', now.month))
+        except (TypeError, ValueError):
+            return Response({'detail': 'year and month must be numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not (1 <= month <= 12 and 2000 <= year <= 2100):
+            return Response({'detail': 'month must be 1-12 and year 2000-2100.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(build_report(year, month))
+
+
+# ============================================================================
 # 3. LEADERBOARD ADMIN ANALYTICS
 # ============================================================================
 
