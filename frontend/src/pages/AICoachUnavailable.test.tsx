@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import AICoach from './AICoach';
 
 const sendMessage = vi.fn();
+const getHistory = vi.fn(() => Promise.resolve({ data: { messages: [] } }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -20,6 +21,8 @@ vi.mock('@/api', () => ({
   aiCoachApi: {
     sendMessage: (...a: unknown[]) => sendMessage(...a),
     suggestionClick: vi.fn(() => Promise.resolve()),
+    getHistory: () => getHistory(),
+    clearHistory: vi.fn(() => Promise.resolve({})),
   },
 }));
 

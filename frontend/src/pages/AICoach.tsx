@@ -183,6 +183,7 @@ export default function AICoach() {
   const [, setError] = useState<string | null>(null);
   const [context, setContext] = useState('general');
   const [failedText, setFailedText] = useState<string | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const unavailableRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -193,20 +194,22 @@ export default function AICoach() {
     { value: 'career', label: `🎯 ${t('aiCoach.careerGoal')}` },
   ];
 
+  // T-05d: history lives on the server. The old browser copy is removed only after
+  // the server answers, and messages the user already sent are never overwritten.
   useEffect(() => {
-    const saved = localStorage.getItem('ai-coach-messages');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
-      } catch {}
-    }
+    let alive = true;
+    Promise.resolve(aiCoachApi.getHistory())
+      .then((res) => {
+        if (!alive) return;
+        localStorage.removeItem('ai-coach-messages');
+        const saved = res?.data?.messages;
+        if (Array.isArray(saved) && saved.length > 0) {
+          setMessages((current) => (current.length > 0 ? current : saved));
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
   }, []);
-
-  useEffect(() => {
-    if (messages.length > 0) localStorage.setItem('ai-coach-messages', JSON.stringify(messages));
-  }, [messages]);
-
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, isLoading]);
@@ -239,7 +242,6 @@ export default function AICoach() {
 
       const response = await aiCoachApi.sendMessage({
         message: text,
-        history: messages.slice(-5),
         context: contextData,
       });
 
@@ -281,7 +283,19 @@ export default function AICoach() {
 
   const handleCopy = (text: string) => { navigator.clipboard.writeText(text); };
 
-  const handleNewChat = () => { setMessages([]); localStorage.removeItem('ai-coach-messages'); };
+  // "New chat" deletes the stored history on the server first. The screen is cleared
+  // only when that worked; otherwise the chat stays and an error is shown.
+  const handleNewChat = async () => {
+    setDeleteFailed(false);
+    try {
+      await aiCoachApi.clearHistory();
+    } catch {
+      setDeleteFailed(true);
+      return;
+    }
+    setMessages([]);
+    localStorage.removeItem('ai-coach-messages');
+  };
 
   return (
     <div className="fixed inset-0 top-[64px] flex flex-col bg-background z-10 overflow-hidden">
@@ -418,6 +432,14 @@ export default function AICoach() {
             </div>
           </div>
         )}
+
+        {deleteFailed && (
+          <p role="alert" className="max-w-3xl mx-auto mt-4 rounded-xl border border-border bg-card p-3 text-sm">
+            {t('aiCoach.deleteFailed')}
+          </p>
+        )}
+
+        <p className="max-w-3xl mx-auto mt-4 text-center text-xs text-muted-foreground">{t('aiCoach.savedNotice')}</p>
 
         {/* Ambient Masar presence — a quiet guide watching from the corner.
             Non-intrusive: pointer-events-none, low opacity, hidden on small

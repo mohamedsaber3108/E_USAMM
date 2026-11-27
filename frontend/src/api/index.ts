@@ -614,7 +614,7 @@ export interface ChatMessage {
 
 export interface ChatRequest {
   message: string;
-  history: ChatMessage[];
+  history?: ChatMessage[]; // ignored by the server since T-05d
   context?: {
     course_id?: number;
     career_goal_id?: number;
@@ -638,6 +638,10 @@ export interface ChatResponse {
 export const aiCoachApi = {
   sendMessage: (request: ChatRequest) =>
     client.post<ChatResponse>('/ai-coach/chat/', request),
+
+  // T-05d: the stored Masar chat of the current user.
+  getHistory: () => client.get<{ messages: ChatMessage[] }>('/ai-coach/chat/'),
+  clearHistory: () => client.delete('/ai-coach/chat/'),
 
   suggestionClick: (slug: string) =>
     client.post('/ai-coach/suggestion-click/', { slug }),
