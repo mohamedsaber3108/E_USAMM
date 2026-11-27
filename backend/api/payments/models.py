@@ -176,16 +176,31 @@ class Order(TimeStampedModel):
         Transition the order to `paid` and grant entitlement exactly once.
         Idempotent: safe to call from a webhook that may fire more than once.
         """
+        from django.db import transaction
         from django.utils import timezone
+        from api.bundles.redemption import PromotionRefused, redeem_for_order
 
         if self.status == "paid" and self.entitlement_granted:
             return  # already settled — no double grant
 
-        self.status = "paid"
-        self.paid_at = when or timezone.now()
-        if provider_reference:
-            self.provider_reference = provider_reference
-        self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
+        # The paid state and the promotion count change in ONE transaction. The
+        # order row is locked first so two deliveries of the same event cannot
+        # both count. If the promo code is used up, nothing is saved as paid.
+        try:
+            with transaction.atomic():
+                Order.objects.select_for_update().get(pk=self.pk)
+                self.status = "paid"
+                self.paid_at = when or timezone.now()
+                if provider_reference:
+                    self.provider_reference = provider_reference
+                self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
+                redeem_for_order(self)
+        except PromotionRefused as exc:
+            self.status = "failed"
+            self.paid_at = None
+            self.metadata = {**(self.metadata or {}), "refused_reason": str(exc)}
+            self.save(update_fields=["status", "paid_at", "metadata", "updated_at"])
+            raise
 
         # Post the double-entry ledger lines (idempotent by order reference).
         try:
@@ -467,6 +482,11 @@ class Refund(TimeStampedModel):
         total_refunded = self.already_refunded_minor + self.amount_minor
         self.order.status = "refunded" if total_refunded >= self.order.amount_minor else "partially_refunded"
         self.order.save(update_fields=["status", "updated_at"])
+
+        # A fully refunded order gives its promotion use back (partial refunds keep it).
+        if self.order.status == "refunded":
+            from api.bundles.redemption import reverse_for_order
+            reverse_for_order(self.order)
 
         # Announce for notifications/analytics (best-effort).
         try:
