@@ -16,6 +16,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from api.core.decorators import client_ip
+
 from .models import Course, CourseEnrollment
 
 User = get_user_model()
@@ -27,8 +29,11 @@ class CareerApiOff(APIException):
     default_code = "career_api_off"
 
 
+MIN_KEY_LENGTH = 32
+
+
 class CareerApiThrottle(SimpleRateThrottle):
-    """One shared bucket for the whole API (a service call, not a per-user call)."""
+    """Shared bucket for calls with the right key (one service, not per user)."""
 
     scope = "career_api"
 
@@ -39,18 +44,36 @@ class CareerApiThrottle(SimpleRateThrottle):
         return "throttle_career_api"
 
 
+class CareerBadKeyThrottle(SimpleRateThrottle):
+    """Per-IP bucket for wrong keys, so guessing cannot lock Career out."""
+
+    scope = "career_api_bad_key"
+
+    def get_rate(self):
+        return getattr(settings, "CAREER_API_BAD_KEY_RATE", "10/min")
+
+    def get_cache_key(self, request, view):
+        return "throttle_career_api_bad_%s" % client_ip(request)
+
+
 class CareerKeyPermission(BasePermission):
     message = "Invalid service key."
 
     def has_permission(self, request, view):
         expected = getattr(settings, "CAREER_API_KEY", "")
-        if not expected:
+        if len(expected) < MIN_KEY_LENGTH:  # empty or too short: treat as off
             raise CareerApiOff()
-        throttle = CareerApiThrottle()
-        if not throttle.allow_request(request, view):  # before the key check: blocks guessing
-            raise Throttled(wait=throttle.wait())
         given = request.headers.get("X-Career-Key", "")
-        return hmac.compare_digest(given.encode(), expected.encode())
+        if hmac.compare_digest(given.encode(), expected.encode()):
+            throttle = CareerApiThrottle()
+        else:
+            throttle = CareerBadKeyThrottle()
+            if throttle.allow_request(request, view):
+                return False
+            raise Throttled(wait=throttle.wait())
+        if not throttle.allow_request(request, view):
+            raise Throttled(wait=throttle.wait())
+        return True
 
 
 def _int(value, default, low, high):
@@ -68,7 +91,7 @@ class _CareerBase(APIView):
 
 class CareerCourseListView(_CareerBase):
     def get(self, request):
-        qs = Course.objects.filter(status="published").select_related("category")
+        qs = Course.objects.filter(status="published").select_related("category").order_by("title", "id")
         q = request.query_params.get("q", "").strip()[:100]
         if q:
             qs = qs.filter(

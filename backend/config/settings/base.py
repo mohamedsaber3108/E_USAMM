@@ -200,6 +200,7 @@ if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
 # Course API for Career (T-15). Empty key = API off (answers 503). Env names only.
 CAREER_API_KEY = os.getenv("CAREER_API_KEY", "")
 CAREER_API_RATE = os.getenv("CAREER_API_RATE", "120/min")
+CAREER_API_BAD_KEY_RATE = os.getenv("CAREER_API_BAD_KEY_RATE", "10/min")  # per IP, wrong keys
 
 # AI health probe: hard cap on real AI calls per UTC day (288 = one every 5 minutes).
 try:

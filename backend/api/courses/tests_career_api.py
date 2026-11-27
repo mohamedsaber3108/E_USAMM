@@ -8,7 +8,7 @@ from rest_framework.test import APITestCase
 from .models import Course, CourseCategory, CourseEnrollment, Domain
 
 User = get_user_model()
-KEY = "test-key-not-a-secret"
+KEY = "test-key-not-a-secret-0123456789abcdef"
 PASSWORD = "Str0ng-Test-Pass!42"
 COURSES = "/api/v1/career-api/courses/"
 ENROLS = "/api/v1/career-api/enrollments/"
@@ -87,9 +87,30 @@ class CareerApiTests(APITestCase):
         self.assertEqual(CourseEnrollment.objects.count(), before)
 
     @override_settings(CAREER_API_RATE="2/min")
-    def test_rate_limit_returns_429_even_for_a_wrong_key(self):
+    def test_valid_calls_are_rate_limited(self):
         cache.clear()
         self.assertEqual(self.get().status_code, 200)
         self.assertEqual(self.get().status_code, 200)
         self.assertEqual(self.get().status_code, 429)
+
+    @override_settings(CAREER_API_BAD_KEY_RATE="2/min")
+    def test_wrong_keys_cannot_lock_out_the_real_key(self):
+        cache.clear()
+        self.assertEqual(self.get(key="wrong").status_code, 403)
+        self.assertEqual(self.get(key="wrong").status_code, 403)
         self.assertEqual(self.get(key="wrong").status_code, 429)
+        self.assertEqual(self.get().status_code, 200)
+
+    @override_settings(CAREER_API_KEY="short-key")
+    def test_short_key_means_off(self):
+        self.assertEqual(self.get(key="short-key").status_code, 503)
+
+    def test_limit_is_capped_at_50(self):
+        cat = self.pub.category
+        for i in range(55):
+            Course.objects.create(
+                title="C%02d" % i, slug="c%02d" % i, description="d", category=cat,
+                difficulty="beginner", duration_hours=1, instructor=self.learner, status="published")
+        data = self.get("?limit=9999").json()
+        self.assertEqual(len(data["results"]), 50)
+        self.assertEqual(data["count"], 56)
