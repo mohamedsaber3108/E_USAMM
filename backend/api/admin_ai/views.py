@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework import status
+from django.db import transaction
 from django.utils import timezone
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.decorators import method_decorator
@@ -34,25 +35,31 @@ class IsSuperuser(BasePermission):
 
 def _audit_log(user, action: str, model_name: str, object_id: str = "",
                object_repr: str = "", changes: dict | None = None, request=None):
-    """Write a row to AdminAuditLog for AI-initiated actions."""
+    """Write a row to AdminAuditLog for AI-initiated actions (best effort)."""
     try:
-        from api.core.models import AdminAuditLog
-        ip = None
-        if request:
-            ip = request.META.get('HTTP_X_FORWARDED_FOR', request.META.get('REMOTE_ADDR'))
-            if ip and ',' in ip:
-                ip = ip.split(',')[0].strip()
-        AdminAuditLog.objects.create(
-            user=user,
-            action=action,
-            model_name=model_name,
-            object_id=str(object_id),
-            object_repr=object_repr[:200],
-            changes=changes or {},
-            ip_address=ip,
-        )
+        _audit_log_strict(user, action, model_name, object_id, object_repr, changes, request)
     except Exception as e:
         logger.error(f"Audit log write failed: {e}")
+
+
+def _audit_log_strict(user, action: str, model_name: str, object_id="",
+                      object_repr: str = "", changes: dict | None = None, request=None):
+    """Write an AdminAuditLog row and let any error propagate (fail closed).
+
+    Call it inside the same transaction.atomic() block as the change it records.
+    """
+    from api.core.audit import audit_client_ip
+    from api.core.models import AdminAuditLog
+
+    return AdminAuditLog.objects.create(
+        user=user,
+        action=action,
+        model_name=model_name,
+        object_id=str(object_id),
+        object_repr=object_repr[:200],
+        changes=changes or {},
+        ip_address=audit_client_ip(request),
+    )
 
 
 class CsrfExemptSessionAuthentication(SessionAuthentication):
@@ -906,10 +913,13 @@ class AdminUserDetailView(APIView):
                 changes[field] = {'from': getattr(target, field), 'to': new}
                 setattr(target, field, new)
 
-        target.save(update_fields=[f for f in allowed_fields if f in request.data])
-        if changes:
-            _audit_log(request.user, 'update', 'User', target.id,
-                       target.email or '', changes, request)
+        # Fail closed: the change and its audit row commit together. If the audit
+        # write fails, the exception rolls the change back and the client gets 500.
+        with transaction.atomic():
+            target.save(update_fields=[f for f in allowed_fields if f in request.data])
+            if changes:
+                _audit_log_strict(request.user, 'update', 'User', target.id,
+                                  target.email or '', changes, request)
 
         return Response({'id': target.id, 'email': target.email, 'is_active': target.is_active, 'is_staff': target.is_staff})
 
