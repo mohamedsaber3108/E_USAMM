@@ -316,6 +316,21 @@ class AdminBackupStatusView(APIView):
 
 
 # ============================================================================
+# 2d. INTEGRATIONS (T-11b): which outside services have settings, names only
+# ============================================================================
+
+class AdminIntegrationsView(APIView):
+    """GET /api/v1/admin/integrations/ (staff). States and setting names only, never values."""
+    permission_classes = [IsAdminUser]
+    http_method_names = ['get', 'head', 'options']
+
+    def get(self, request):
+        from .integrations import build_status
+
+        return Response({'integrations': build_status()})
+
+
+# ============================================================================
 # 3. LEADERBOARD ADMIN ANALYTICS
 # ============================================================================
 
