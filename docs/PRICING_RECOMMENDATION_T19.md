@@ -62,7 +62,7 @@ Recommendation [A]: run both as test arms, plus a "courses only" arm. Do not pub
 - Promo codes with redemption counting, one use per order: `api/bundles/redemption.py`, `bundles 0002_promotionredemption` (PR 17).
 - `apply_discount()` in `pricing.py` floors any discount at the lowest approved price (EGP 200). Its docstring says no discount is wired into checkout except through this function.
 
-Proposed rules [A]: percent or fixed amount, start and end date, max uses, one use per user, stackable yes/no. Total stacked discount capped at 40% (owner decision #14). The cap and the cost-floor check must run on the server, with a test that tries to break them (PRC-9). A coupon must never push the price below gateway fee plus AI cost.
+Proposed rules [A]: percent or fixed amount, start and end date, max uses, one use per user, stackable yes/no. Proposed cap on total stacked discount: 40% (open decision #14). The cap and the cost-floor check must run on the server, with a test that tries to break them (PRC-9). A coupon must never push the price below gateway fee plus AI cost.
 
 **Scholarships.** Nothing exists in the repo [REPO, checked by file listing of `payments` and `bundles` only]. Proposal [A]: 100% or 50% grant by application, yearly budget set by the owner, expiry date, every grant in the audit log. Cheapest start: a one-use 100% promo code per approved person, until a real scholarship model is needed.
 
@@ -71,7 +71,7 @@ Proposed rules [A]: percent or fixed amount, start and end date, max uses, one u
 - Saudi Arabia gets **its own SAR price rows, set by hand.** `ExchangeRate` only suggests a starting number. It must not compute a checkout price (PM P6).
 - VAT is 15% [V-2nd]. Local methods: mada, Apple Pay, STC Pay, Tabby, Tamara [V-2nd].
 - The pack has no SAR file. It has one Gulf USD list [IN]: single course USD 19-29 (test A) or 49-79 (test B), monthly USD 29. Do not launch that list unchanged. Test 2-3 SAR points [A].
-- **Do not use Twal as a premium Saudi anchor.** Twal sells 25-hour certificate courses (SAR 249 single, SAR 399 for 3 [V]). USAM courses are 6-8 hours. A like-for-like Saudi anchor is **not found** (gap G5).
+- **Do not use Twal as a premium Saudi anchor.** Twal sells 25-hour certificate courses (SAR 249 single [IN], SAR 399 for 3 [V]). USAM courses are 6-8 hours. A like-for-like Saudi anchor is **not found** (gap G5).
 - Gateway fees for Saudi Arabia (Moyasar, Tap, HyperPay) are **unverified.** Get two written quotes. Use only verified fees: today only Kashier's published Egypt rate is [V].
 - Stripe availability for Egypt and Saudi entities is not confirmed on Stripe's own page (gap G7). Decide the selling entity first (decision #1).
 
@@ -164,7 +164,7 @@ Method: file reads only. I did **not** run the admin or any test. The PLAN test 
 | `Plan` | **Yes.** Make a separate plan row per currency. `code` is unique, so use codes like `edu-monthly-sar`. Currency has no `choices`. | **Yes** for monthly and annual. Quarterly **no** (needs `choices` edit, a state-only migration, plus a code change in `_period_delta`). | Yes for SAR monthly or annual. |
 | `Subscription` | Inherits the plan's currency. Yes. | Yes as a record. No way to pay for it (no plan order type). | Record: yes. Paying: no. |
 | `ExchangeRate` | **Yes.** `quote_currency` is free text, so a SAR row can be added in admin. It only suggests. | Not applicable. | Yes. |
-| `PricingSettings` | No SAR field. It holds only `usd_surcharge` (line 761 area), added to converted prices. | Not applicable. | Nothing to do. Fine as is. A surcharge on a hand-set SAR price would be wrong. |
+| `PricingSettings` | No SAR field. It holds only `usd_surcharge` (`backend/api/payments/models.py:777`), added to converted prices. | Not applicable. | Nothing to do. Fine as is. A surcharge on a hand-set SAR price would be wrong. |
 | `Order` and `Transaction` | **No.** `CURRENCY_CHOICES` is EGP and USD only (line 25). | No plan item type. | State-only migration for SAR choices. Real change for plans. |
 | `Course` (for the hand-set SAR course price) | **No.** EGP only. SAR is derived. | Not applicable. | Needs a migration. |
 
