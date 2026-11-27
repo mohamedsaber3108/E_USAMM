@@ -60,11 +60,27 @@ class PaymentGateway:
         """Create a provider checkout for the given Order. Raise on failure."""
         raise NotImplementedError
 
+    def verify_signature(self, raw_body: bytes, headers) -> bool:
+        """
+        Check the provider signature over the RAW request body. Return True only
+        when the signature is valid. Raise NotImplementedError when the provider
+        is not configured (the webhook then answers 501 and writes nothing).
+        """
+        raise NotImplementedError
+
+    def event_id_from_signed_payload(self, raw_body: bytes) -> str:
+        """
+        Return the provider's unique event id read from the body that
+        verify_signature() just accepted. Never read it from a request header.
+        Return "" if the payload has none.
+        """
+        raise NotImplementedError
+
     def handle_webhook(self, request) -> Optional[int]:
         """
-        Verify + interpret a provider webhook. Return the Order id that was
-        settled (paid/failed/refunded), or None if the event is irrelevant.
-        Must be idempotent and must verify the provider signature.
+        Interpret a provider webhook whose signature was already verified. Return
+        the Order id that was settled (paid/failed/refunded), or None if the
+        event is irrelevant. Must be idempotent.
         """
         raise NotImplementedError
 
