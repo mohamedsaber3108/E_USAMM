@@ -10,6 +10,7 @@ from .views import (
     TutorHelpView,
     SubmissionEvaluationView,
     MasarSuggestionsView,
+    MasarSuggestionClickView,
 )
 from .nudge_views import (
     LearningAnalyticsViewSet,
@@ -34,4 +35,9 @@ urlpatterns = [
         "evaluate/", SubmissionEvaluationView.as_view(), name="ai-evaluate-submission"
     ),
     path("suggestions/", MasarSuggestionsView.as_view(), name="ai-suggestions"),
+    path(
+        "suggestion-click/",
+        MasarSuggestionClickView.as_view(),
+        name="ai-suggestion-click",
+    ),
 ]
