@@ -18,7 +18,9 @@ const mocks = vi.hoisted(() => ({
 // Real en.json text, with {{vars}} filled in like i18next does.
 const fakeT = (key: string, opts?: Record<string, unknown>) => {
   let text: Any = en;
-  for (const part of key.split('.')) text = text?.[part];
+  const parts = key.split('.');
+  if (opts && typeof opts.count === 'number') parts[parts.length - 1] += opts.count === 1 ? '_one' : '_other';
+  for (const part of parts) text = text?.[part];
   if (typeof text !== 'string') return key;
   return Object.entries(opts ?? {}).reduce((s, [k, v]) => s.replace(`{{${k}}}`, String(v)), text);
 };
@@ -73,7 +75,11 @@ describe('AdminBackup', () => {
   it('has the same keys in en and ar, and ar has no English letters', () => {
     const en_ = (en as Any).adminBackup;
     const ar_ = (ar as Any).adminBackup;
-    expect(Object.keys(ar_).sort()).toEqual(Object.keys(en_).sort());
+    const base = (o: object) => [...new Set(Object.keys(o).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, '')))].sort();
+    expect(base(ar_)).toEqual(base(en_));
+    for (const k of ['daysSince', 'maxAge']) {
+      for (const form of ['zero', 'one', 'two', 'few', 'many', 'other']) expect(ar_[`${k}_${form}`]).toBeTruthy();
+    }
     expect(Object.keys(ar_.state).sort()).toEqual(Object.keys(en_.state).sort());
     const flat = [...Object.values(ar_).filter((v) => typeof v === 'string'), ...Object.values(ar_.state)] as string[];
     for (const text of flat) expect(text.replace(/\{\{\w+\}\}/g, '')).not.toMatch(/[A-Za-z]/);
@@ -99,7 +105,8 @@ describe('AdminBackup', () => {
     await waitFor(() =>
       expect(mocks.record).toHaveBeenCalledWith({ kind: 'restore_test', ok: true, note: 'scratch DB ok' }),
     );
-    expect(await screen.findByRole('status')).toBeTruthy();
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Saved.');
   });
 
   it('shows an error when saving fails', async () => {
@@ -109,5 +116,18 @@ describe('AdminBackup', () => {
     await screen.findByText('Looks fine.');
     fireEvent.click(screen.getByRole('button', { name: 'Save entry' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Could not save');
+  });
+
+  it('shows nothing to a learner who is not staff', () => {
+    mocks.user = { is_staff: false, is_superuser: false };
+    const { container } = renderPage();
+    expect(container.textContent).toBe('');
+    expect(mocks.get).not.toHaveBeenCalled();
+  });
+
+  it('shows the plural day texts', async () => {
+    renderPage();
+    expect(await screen.findByText('Should be done at least every 2 days.')).toBeTruthy();
+    expect(screen.getByText('(1 day ago)')).toBeTruthy();
   });
 });

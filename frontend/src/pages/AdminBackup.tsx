@@ -17,7 +17,7 @@ const STATE_BADGE: Record<string, string> = {
 
 function SummaryCard({ title, data, lang }: { title: string; data: BackupSummary; lang: string }) {
   const { t } = useTranslation();
-  const fmt = (iso: string) => new Date(iso).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US');
+  const fmt = (iso: string) => new Date(iso).toLocaleString(lang.startsWith('ar') ? 'ar-EG' : 'en-US');
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -30,11 +30,11 @@ function SummaryCard({ title, data, lang }: { title: string; data: BackupSummary
       </CardHeader>
       <CardContent className="space-y-2 text-sm text-start">
         <p className="text-gray-500 dark:text-gray-400">
-          {t('adminBackup.maxAge', { days: data.max_age_days })}
+          {t('adminBackup.maxAge', { count: data.max_age_days })}
         </p>
         <p>
           <span className="font-semibold">{t('adminBackup.lastEntry')}: </span>
-          {data.last ? fmt(data.last.at) : t('adminBackup.noEntry')}
+          {data.last ? <bdi>{fmt(data.last.at)}</bdi> : t('adminBackup.noEntry')}
         </p>
         {data.last && (
           <>
@@ -47,10 +47,10 @@ function SummaryCard({ title, data, lang }: { title: string; data: BackupSummary
         )}
         <p>
           <span className="font-semibold">{t('adminBackup.lastGood')}: </span>
-          {data.last_ok ? fmt(data.last_ok.at) : t('adminBackup.noEntry')}
+          {data.last_ok ? <bdi>{fmt(data.last_ok.at)}</bdi> : t('adminBackup.noEntry')}
           {data.days_since_ok !== null && (
             <span className="ms-2 text-gray-500 dark:text-gray-400">
-              ({t('adminBackup.daysSince', { days: data.days_since_ok })})
+              ({t('adminBackup.daysSince', { count: data.days_since_ok })})
             </span>
           )}
         </p>
@@ -229,11 +229,10 @@ export default function AdminBackup() {
                   {t('adminBackup.saveError')}
                 </p>
               )}
-              {saved && !save.isError && (
-                <p role="status" className="text-sm text-green-700">
-                  {t('adminBackup.saved')}
-                </p>
-              )}
+              {/* Always in the page, so screen readers announce the text when it appears. */}
+              <p role="status" className="text-sm text-green-700 min-h-[1.25rem]">
+                {saved && !save.isError ? t('adminBackup.saved') : ''}
+              </p>
             </form>
           )}
         </CardContent>
