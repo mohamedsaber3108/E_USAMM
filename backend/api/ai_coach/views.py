@@ -30,6 +30,11 @@ from api.courses.models import Course, CourseEnrollment
 
 logger = logging.getLogger(__name__)
 
+# T-05d: the Masar chat page keeps its history on the server in one CoachSession per user.
+MASAR_CHAT_TITLE = "masar-chat"
+MASAR_CHAT_MAX_MESSAGES = 50  # stored cap
+MASAR_CHAT_PROMPT_MESSAGES = 10  # sent to the AI
+
 
 class CoachSessionViewSet(viewsets.ModelViewSet):
     """
@@ -441,16 +446,47 @@ class CoachChatView(APIView):
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
+    @staticmethod
+    def _chat_session(user):
+        """The user's own stored Masar chat (one per user)."""
+        session = (
+            CoachSession.objects.filter(user=user, title=MASAR_CHAT_TITLE)
+            .order_by("-id")
+            .first()
+        )
+        return session or CoachSession.objects.create(
+            user=user, session_type="general", title=MASAR_CHAT_TITLE
+        )
+
+    def get(self, request):
+        """Return the stored chat of the current user."""
+        session = CoachSession.objects.filter(
+            user=request.user, title=MASAR_CHAT_TITLE
+        ).order_by("-id").first()
+        return Response({"messages": session.messages if session else []})
+
+    def delete(self, request):
+        """New chat / delete my history: remove the stored chat of the current user."""
+        CoachSession.objects.filter(user=request.user, title=MASAR_CHAT_TITLE).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     def post(self, request):
         """Chat with AI coach"""
         message = request.data.get("message", "")
-        session_history = request.data.get("history", [])
         context = request.data.get("context", {})
 
-        if not message:
+        if not isinstance(message, str) or not message.strip():
             return Response(
                 {"error": "message required"}, status=status.HTTP_400_BAD_REQUEST
             )
+        message = message.strip()[:2000]
+
+        # History comes from the server only. A "history" sent by the client is ignored.
+        chat = self._chat_session(request.user)
+        session_history = [
+            {"role": m.get("role"), "content": m.get("content", "")}
+            for m in chat.messages[-MASAR_CHAT_PROMPT_MESSAGES:]
+        ]
 
         ai_service = get_ai_service()
         ai_context = get_ai_context_service()
@@ -523,6 +559,23 @@ class CoachChatView(APIView):
                 )
         except Exception as e:
             logger.warning(f"Masar course suggestion lookup failed: {e}")
+
+        # T-05d: save only after a real answer (the 503 paths above return before this point).
+        now = timezone.now().isoformat()
+        chat.messages = (
+            chat.messages
+            + [
+                {"role": "user", "content": message, "timestamp": now},
+                {
+                    "role": "assistant",
+                    "content": reply,
+                    "timestamp": now,
+                    "suggested_courses": suggested_courses,
+                },
+            ]
+        )[-MASAR_CHAT_MAX_MESSAGES:]
+        chat.message_count = len(chat.messages)
+        chat.save(update_fields=["messages", "message_count", "updated_at"])
 
         return Response({
             "response": result.get("response", ""),

@@ -193,19 +193,18 @@ export default function AICoach() {
     { value: 'career', label: `🎯 ${t('aiCoach.careerGoal')}` },
   ];
 
+  // T-05d: history lives on the server; the old browser copy is dropped.
   useEffect(() => {
-    const saved = localStorage.getItem('ai-coach-messages');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
-      } catch {}
-    }
+    localStorage.removeItem('ai-coach-messages');
+    let alive = true;
+    Promise.resolve(aiCoachApi.getHistory())
+      .then((res) => {
+        const saved = res?.data?.messages;
+        if (alive && Array.isArray(saved) && saved.length > 0) setMessages(saved);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
   }, []);
-
-  useEffect(() => {
-    if (messages.length > 0) localStorage.setItem('ai-coach-messages', JSON.stringify(messages));
-  }, [messages]);
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -239,7 +238,6 @@ export default function AICoach() {
 
       const response = await aiCoachApi.sendMessage({
         message: text,
-        history: messages.slice(-5),
         context: contextData,
       });
 
@@ -281,7 +279,12 @@ export default function AICoach() {
 
   const handleCopy = (text: string) => { navigator.clipboard.writeText(text); };
 
-  const handleNewChat = () => { setMessages([]); localStorage.removeItem('ai-coach-messages'); };
+  // "New chat" also deletes the stored history on the server.
+  const handleNewChat = () => {
+    setMessages([]);
+    localStorage.removeItem('ai-coach-messages');
+    void Promise.resolve(aiCoachApi.clearHistory()).catch(() => {});
+  };
 
   return (
     <div className="fixed inset-0 top-[64px] flex flex-col bg-background z-10 overflow-hidden">
