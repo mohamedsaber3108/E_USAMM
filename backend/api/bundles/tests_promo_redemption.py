@@ -252,6 +252,25 @@ class PromoRedemptionTests(TestCase):
         self.assertEqual(refunds[0].amount_minor, 90000)
         self.assertFalse(second.transactions.filter(status="succeeded").exists())
 
+    def test_refund_create_failure_rolls_back_refusal_state(self):
+        from api.payments.models import Transaction
+        first = self._order(self._user(1), self.promo)
+        second = self._order(self._user(2), self.promo)
+        first.mark_paid()
+        Transaction.objects.create(
+            order=second, provider="stripe", provider_txn_id="t2", status="succeeded",
+            amount=second.amount, currency="EGP",
+        )
+        with mock.patch.object(Refund.objects, "get_or_create", side_effect=RuntimeError("db down")):
+            with self.assertRaises(RuntimeError):
+                second.mark_paid()
+        # Neither half was saved: order and transaction are unchanged, no Refund.
+        second.refresh_from_db()
+        self.assertEqual(second.status, "pending")
+        self.assertNotIn("refused_reason", second.metadata)
+        self.assertTrue(second.transactions.filter(status="succeeded").exists())
+        self.assertFalse(Refund.objects.filter(order=second).exists())
+
     def test_admin_confirm_action_shows_error_and_does_not_crash(self):
         from django.contrib.admin.sites import site
         from django.contrib.messages.storage.fallback import FallbackStorage

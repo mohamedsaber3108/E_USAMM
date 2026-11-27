@@ -196,11 +196,13 @@ class Order(TimeStampedModel):
                 self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
                 redeem_for_order(self)
         except PromotionRefused as exc:
-            self.status = "failed"
-            self.paid_at = None
-            self.metadata = {**(self.metadata or {}), "refused_reason": str(exc)}
-            self.save(update_fields=["status", "paid_at", "metadata", "updated_at"])
-            self._queue_refund_for_refused_order(str(exc))
+            # Refusal state and the pending Refund are saved together or not at all.
+            with transaction.atomic():
+                self.status = "failed"
+                self.paid_at = None
+                self.metadata = {**(self.metadata or {}), "refused_reason": str(exc)}
+                self.save(update_fields=["status", "paid_at", "metadata", "updated_at"])
+                self._queue_refund_for_refused_order(str(exc))
             raise
 
         # Post the double-entry ledger lines (idempotent by order reference).
