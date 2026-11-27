@@ -31,10 +31,24 @@ class ClientError(Exception):
         self.response = {"Error": {"Code": code}}
 
 
+# Rate limits need a cache that exists in CI (no Redis there) and a clock that
+# cannot cross a django-ratelimit window edge in the middle of a test.
+LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "auth-tests"}}
+FROZEN_NOW = 1_700_000_000.0
+
+
+@override_settings(CACHES=LOCMEM)
 class AuthBase(APITestCase):
     def setUp(self):
         cache.clear()  # rate limits live in the cache
-        self.client = APIClient()
+        frozen = mock.Mock()
+        frozen.time.return_value = FROZEN_NOW
+        patcher = mock.patch("django_ratelimit.core.time", frozen)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        # Unique client address per test, so counters never meet.
+        octet = sum(self.id().encode()) % 250 + 1
+        self.client = APIClient(REMOTE_ADDR=f"198.51.100.{octet}")
         self.user = User.objects.create_user(
             email="learner@example.com",
             password=PASSWORD,
