@@ -95,6 +95,17 @@ def account_key(group, request):
     return hashlib.sha256(email.encode("utf-8")).hexdigest()[:32]
 
 
+def _window_seconds(rate):
+    """
+    Length of the rate window in seconds, used as Retry-After.
+    shortcut: the counter's exact time left is not read from the cache, so this
+    is the full window (an upper bound); upgrade if exact waits are needed.
+    """
+    from django_ratelimit.core import _split_rate
+
+    return int(_split_rate(rate)[1])
+
+
 def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
     """
     Rate limiting decorator for class-based views.
@@ -136,9 +147,15 @@ def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
                         "rate limit 429 route=%s group=%s by=%s",
                         request.path, group, "ip" if by_key else "account",
                     )
+                    wait = _window_seconds(rate if by_key else account_rate)
                     return Response(
-                        {"detail": "Rate limit exceeded. Please try again later."},
+                        {
+                            "detail": "Rate limit exceeded. Please try again later.",
+                            "code": "rate_limited",
+                            "retry_after": wait,
+                        },
                         status=status.HTTP_429_TOO_MANY_REQUESTS,
+                        headers={"Retry-After": str(wait)},
                     )
 
                 return view_func(self, request, *args, **kwargs)

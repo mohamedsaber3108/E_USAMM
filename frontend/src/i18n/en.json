@@ -247,6 +247,7 @@
     "signUp": "Sign up",
     "signIn": "Sign in",
     "loginFailed": "Login failed. Check your credentials.",
+    "tooManyAttempts": "Too many attempts. Please try again in {{minutes}} minutes.",
     "registrationFailed": "Registration failed.",
     "passwordsMismatch": "Passwords do not match."
   },

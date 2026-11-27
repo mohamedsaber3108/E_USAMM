@@ -743,6 +743,18 @@ class RateLimitDesignTests(AuthBase):
         self.assertEqual(set(codes), {401})
 
     @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_429_has_integer_retry_after_and_code(self, _m):
+        body = {"email": "u1@b.com", "password": "x"}
+        r = None
+        for _ in range(7):
+            r = self.client.post(self.login, body, format="json", HTTP_X_REAL_IP="203.0.113.1")
+        self.assertEqual(r.status_code, 429)
+        self.assertTrue(r["Retry-After"].isdigit())
+        self.assertEqual(int(r["Retry-After"]), 60)  # 5/m window
+        self.assertEqual(r.json()["code"], "rate_limited")
+        self.assertEqual(r.json()["retry_after"], 60)
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
     def test_429_log_line_has_no_email(self, _m):
         with self.assertLogs("api.core.decorators", level="WARNING") as cm:
             self.post_login(email="secret.person@b.com", ip="203.0.113.1", n=7)
