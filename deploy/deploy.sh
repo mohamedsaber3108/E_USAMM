@@ -10,13 +10,17 @@
 #   BACKUP_MAX_AGE_DAYS   default 2. Newest ok backup record must be this young.
 #   DEPLOY_REPO_DIR       default: parent of this script's folder.
 #   DEPLOY_VENV_DIR       default: <repo>/backend/.venv
-#   DEPLOY_ENV_FILE       optional file with the production env (sourced, apply only).
 #   DEPLOY_BACKEND_UNIT   default eusam-backend. Only this unit is restarted.
-#   DEPLOY_LOG            default $HOME/eusam-deploy.log
+#   DEPLOY_LOG            default $HOME/eusam-deploy.log (the lock file is DEPLOY_LOG + .lock)
 #   HEALTH_URL            default http://127.0.0.1:8002/api/v1/health/
 #   SMOKE_URL             optional. Arabic page URL for the RTL check. Skipped if empty.
-#   FRONTEND_PUBLISH_DIR  optional. If set, frontend/dist is copied there after the build.
+#   FRONTEND_PUBLISH_DIR  optional. Absolute path of an existing directory (not /).
+#                         If set, frontend/dist is copied there after the build (no delete).
 #
+# The backend reads its own .env. This script does not load any env file.
+# Apply mode needs: branch main checked out, passwordless sudo for the restart (or root),
+# a writable log file. Only one --apply run at a time (flock).
+# Exit codes: 0 ok, 1 refused or failed, 2 bad arguments, 3 dry-run says it WOULD refuse.
 # Never auto-rolls back. Migrations are never reversed by this script.
 set -Eeuo pipefail
 
@@ -26,7 +30,7 @@ FORCE_DRY=0
 TARGET_SHA=""
 
 usage() {
-  sed -n '2,22p' "$0"
+  awk 'NR>1 && /^#/ {print; next} NR>1 {exit}' "$0"
 }
 
 for arg in "$@"; do
@@ -50,6 +54,7 @@ VENV_DIR="${DEPLOY_VENV_DIR:-$BACKEND_DIR/.venv}"
 PY="$VENV_DIR/bin/python"
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
+LOCK_FILE="${LOG_FILE}.lock"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8002/api/v1/health/}"
 BACKUP_MAX_AGE_DAYS="${BACKUP_MAX_AGE_DAYS:-2}"
 SUDO=""
@@ -57,6 +62,27 @@ if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
 
 ROLLBACK_ARMED=0
 PREV_SHA=""
+
+# Apply mode, before anything else: the log must be writable, and only one run at a time.
+if [ "$DRY" = 0 ]; then
+  if ! ( : >>"$LOG_FILE" ) 2>/dev/null; then
+    echo "REFUSE: log file is not writable: $LOG_FILE (set DEPLOY_LOG). Nothing was changed." >&2
+    exit 1
+  fi
+  if ! command -v flock >/dev/null 2>&1; then
+    echo "REFUSE: flock is not installed. Nothing was changed." >&2
+    exit 1
+  fi
+  if ! ( : >>"$LOCK_FILE" ) 2>/dev/null; then
+    echo "REFUSE: lock file is not writable: $LOCK_FILE. Nothing was changed." >&2
+    exit 1
+  fi
+  exec 9>>"$LOCK_FILE"
+  if ! flock -n 9; then
+    echo "REFUSE: another deploy or rollback is running (lock $LOCK_FILE). Nothing was changed." >&2
+    exit 1
+  fi
+fi
 
 log() {
   local line
@@ -73,9 +99,22 @@ die() {
   exit 1
 }
 
+# refuse "msg": apply mode stops with exit 1. Dry-run prints WOULD REFUSE and exits 3.
+refuse() {
+  if [ "$DRY" = 1 ]; then
+    log "WOULD REFUSE: $*"
+    exit 3
+  fi
+  die "$*"
+}
+
 print_rollback() {
   log "FAILED after the code changed. Code is NOT rolled back automatically."
   log "Migrations are NOT reversed. Check: ($BACKEND_DIR) $PY manage.py showmigrations"
+  if [ -z "$PREV_SHA" ]; then
+    log "No rollback SHA was recorded. Find the old commit with: git -C $REPO_DIR reflog"
+    return 0
+  fi
   log "To put the old code back, run exactly:"
   log "  DEPLOY_EXPECTED_HOST=${DEPLOY_EXPECTED_HOST:-<host>} $REPO_DIR/deploy/rollback.sh $PREV_SHA --apply"
 }
@@ -102,6 +141,19 @@ step() {
   (cd "$dir" && "$@")
 }
 
+# Prints a reason and returns 1 when FRONTEND_PUBLISH_DIR is set but unsafe.
+check_publish_dir() {
+  local d="${FRONTEND_PUBLISH_DIR:-}"
+  if [ -z "$d" ]; then return 0; fi
+  case "$d" in
+    /*) ;;
+    *) echo "FRONTEND_PUBLISH_DIR must be an absolute path"; return 1 ;;
+  esac
+  if [ ! -d "$d" ]; then echo "FRONTEND_PUBLISH_DIR is not an existing directory"; return 1; fi
+  if [ "$(cd "$d" && pwd -P)" = "/" ]; then echo "FRONTEND_PUBLISH_DIR must not be /"; return 1; fi
+  return 0
+}
+
 BACKUP_CHECK_PY=$(cat <<'PY'
 import os, sys
 from django.utils import timezone
@@ -120,7 +172,8 @@ PY
 check_health() {
   # TODO(T-22): /api/v1/health/ does not report the deployed git SHA (it returns only
   # status, database, cache). Add a SHA to that response, then compare it with TARGET_SHA here.
-  local i
+  # The regex allows zero or more spaces: DRF output is compact, like {"status":"healthy",...}.
+  local i body
   for i in 1 2 3 4 5 6 7 8 9 10; do
     if body="$(curl -fsS --max-time 10 "$HEALTH_URL" 2>/dev/null)" && printf '%s' "$body" | grep -Eq '"status": *"healthy"'; then
       log "HEALTH ok at $HEALTH_URL (attempt $i). Note: this does not prove the SHA the process runs."
@@ -160,24 +213,26 @@ fi
 [ -n "${DEPLOY_EXPECTED_HOST:-}" ] || die "DEPLOY_EXPECTED_HOST is not set"
 CURRENT_HOST="$(hostname)"
 if [ "$CURRENT_HOST" != "$DEPLOY_EXPECTED_HOST" ]; then
-  if [ "$DRY" = 1 ]; then
-    log "WOULD REFUSE: host is '$CURRENT_HOST', expected '$DEPLOY_EXPECTED_HOST'"
-  else
-    die "host is '$CURRENT_HOST', expected '$DEPLOY_EXPECTED_HOST'"
-  fi
-else
-  log "STEP a: host name ok ($CURRENT_HOST)"
+  refuse "host is '$CURRENT_HOST', expected '$DEPLOY_EXPECTED_HOST'"
+fi
+log "STEP a: host name ok ($CURRENT_HOST)"
+
+# Publish dir check (read-only, runs in dry-run too).
+if ! PUBLISH_MSG="$(check_publish_dir)"; then
+  refuse "$PUBLISH_MSG"
 fi
 
+# Apply-only preflight. Nothing has changed yet if any of these refuse.
 if [ "$DRY" = 0 ]; then
-  if [ -n "${DEPLOY_ENV_FILE:-}" ]; then
-    [ -r "$DEPLOY_ENV_FILE" ] || die "DEPLOY_ENV_FILE is not readable"
-    set -a
-    # shellcheck disable=SC1090
-    . "$DEPLOY_ENV_FILE"
-    set +a
-  fi
   [ -x "$PY" ] || die "python not found at $PY (set DEPLOY_VENV_DIR)"
+  if [ -n "$SUDO" ]; then
+    $SUDO -n -l systemctl restart "$UNIT" >/dev/null 2>&1 \
+      || die "passwordless sudo for 'systemctl restart $UNIT' is not available. Fix sudoers or run as root. Nothing was changed."
+  fi
+  if [ "$(git -C "$REPO_DIR" symbolic-ref -q HEAD || true)" != "refs/heads/main" ]; then
+    die "the checkout is not on branch main (detached HEAD after a rollback?). Run: git -C $REPO_DIR checkout main  and try again. Nothing was changed."
+  fi
+  log "STEP a2: preflight ok (log writable, lock held, sudo, branch main, python)"
 fi
 export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.production}"
 export BACKUP_MAX_AGE_DAYS
@@ -229,7 +284,8 @@ step "e3: collectstatic --noinput" "$BACKEND_DIR" "$PY" manage.py collectstatic 
 step "f1: npm ci" "$FRONTEND_DIR" npm ci
 step "f2: npm run build" "$FRONTEND_DIR" npm run build
 if [ -n "${FRONTEND_PUBLISH_DIR:-}" ]; then
-  step "f3: copy frontend/dist to FRONTEND_PUBLISH_DIR" "$FRONTEND_DIR" rsync -a --delete dist/ "$FRONTEND_PUBLISH_DIR"/
+  # No --delete: files already in the target are never removed by this script.
+  step "f3: copy frontend/dist to FRONTEND_PUBLISH_DIR (no delete)" "$FRONTEND_DIR" rsync -a dist/ "$FRONTEND_PUBLISH_DIR"/
 else
   log "STEP f3: skipped, FRONTEND_PUBLISH_DIR not set (build output stays in frontend/dist)"
 fi

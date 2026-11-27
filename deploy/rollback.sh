@@ -6,8 +6,14 @@
 #   DEPLOY_EXPECTED_HOST=<name> deploy/rollback.sh <40-char SHA> --apply
 #
 # Env names: DEPLOY_EXPECTED_HOST (required), DEPLOY_REPO_DIR, DEPLOY_VENV_DIR,
-# DEPLOY_ENV_FILE, DEPLOY_BACKEND_UNIT, DEPLOY_LOG, HEALTH_URL, FRONTEND_PUBLISH_DIR.
+# DEPLOY_BACKEND_UNIT, DEPLOY_LOG (lock file is DEPLOY_LOG + .lock, shared with deploy.sh),
+# HEALTH_URL, FRONTEND_PUBLISH_DIR (absolute existing directory, not /; copied without delete).
+# The backend reads its own .env. This script does not load any env file.
+# Apply mode needs: passwordless sudo for the restart (or root), a writable log file.
+# Exit codes: 0 ok, 1 refused or failed, 2 bad arguments, 3 dry-run says it WOULD refuse.
 #
+# After a rollback the checkout is a detached HEAD. deploy.sh refuses until you run:
+#   git -C <repo> checkout main
 # WARNING: migrations are NOT reversed. Old code may fail on new columns or tables.
 # Check with: backend/.venv/bin/python manage.py showmigrations
 # Reverse a migration by hand only after reading the plan and having a fresh dump.
@@ -16,11 +22,16 @@ set -Eeuo pipefail
 APPLY=0
 FORCE_DRY=0
 TARGET_SHA=""
+
+usage() {
+  awk 'NR>1 && /^#/ {print; next} NR>1 {exit}' "$0"
+}
+
 for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=1 ;;
     --dry-run) FORCE_DRY=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
     -*) echo "unknown flag: $arg" >&2; exit 2 ;;
     *)
       if [ -n "$TARGET_SHA" ]; then echo "only one SHA allowed" >&2; exit 2; fi
@@ -38,9 +49,31 @@ VENV_DIR="${DEPLOY_VENV_DIR:-$BACKEND_DIR/.venv}"
 PY="$VENV_DIR/bin/python"
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
+LOCK_FILE="${LOG_FILE}.lock"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8002/api/v1/health/}"
 SUDO=""
 if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
+
+# Apply mode, before anything else: the log must be writable, and only one run at a time.
+if [ "$DRY" = 0 ]; then
+  if ! ( : >>"$LOG_FILE" ) 2>/dev/null; then
+    echo "REFUSE: log file is not writable: $LOG_FILE (set DEPLOY_LOG). Nothing was changed." >&2
+    exit 1
+  fi
+  if ! command -v flock >/dev/null 2>&1; then
+    echo "REFUSE: flock is not installed. Nothing was changed." >&2
+    exit 1
+  fi
+  if ! ( : >>"$LOCK_FILE" ) 2>/dev/null; then
+    echo "REFUSE: lock file is not writable: $LOCK_FILE. Nothing was changed." >&2
+    exit 1
+  fi
+  exec 9>>"$LOCK_FILE"
+  if ! flock -n 9; then
+    echo "REFUSE: another deploy or rollback is running (lock $LOCK_FILE). Nothing was changed." >&2
+    exit 1
+  fi
+fi
 
 log() {
   local line
@@ -48,6 +81,15 @@ log() {
   if [ "$DRY" = 1 ]; then printf '%s\n' "$line"; else printf '%s\n' "$line" | tee -a "$LOG_FILE"; fi
 }
 die() { log "REFUSE/ERROR: $*"; exit 1; }
+
+# refuse "msg": apply mode stops with exit 1. Dry-run prints WOULD REFUSE and exits 3.
+refuse() {
+  if [ "$DRY" = 1 ]; then
+    log "WOULD REFUSE: $*"
+    exit 3
+  fi
+  die "$*"
+}
 
 step() {
   local label="$1" dir="$2"
@@ -61,6 +103,33 @@ step() {
   (cd "$dir" && "$@")
 }
 
+# Prints a reason and returns 1 when FRONTEND_PUBLISH_DIR is set but unsafe.
+check_publish_dir() {
+  local d="${FRONTEND_PUBLISH_DIR:-}"
+  if [ -z "$d" ]; then return 0; fi
+  case "$d" in
+    /*) ;;
+    *) echo "FRONTEND_PUBLISH_DIR must be an absolute path"; return 1 ;;
+  esac
+  if [ ! -d "$d" ]; then echo "FRONTEND_PUBLISH_DIR is not an existing directory"; return 1; fi
+  if [ "$(cd "$d" && pwd -P)" = "/" ]; then echo "FRONTEND_PUBLISH_DIR must not be /"; return 1; fi
+  return 0
+}
+
+check_health() {
+  # The regex allows zero or more spaces: DRF output is compact, like {"status":"healthy",...}.
+  local i body
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    if body="$(curl -fsS --max-time 10 "$HEALTH_URL" 2>/dev/null)" && printf '%s' "$body" | grep -Eq '"status": *"healthy"'; then
+      log "HEALTH ok (attempt $i)"
+      return 0
+    fi
+    log "HEALTH not ready (attempt $i of 10)"
+    sleep 3
+  done
+  return 1
+}
+
 log "=== start. mode=$([ "$DRY" = 1 ] && echo dry-run || echo APPLY) target=${TARGET_SHA:-none} ==="
 log "WARNING: code only. Migrations are NOT reversed. Run showmigrations and read the result."
 
@@ -68,22 +137,21 @@ log "WARNING: code only. Migrations are NOT reversed. Run showmigrations and rea
 [ -n "${DEPLOY_EXPECTED_HOST:-}" ] || die "DEPLOY_EXPECTED_HOST is not set"
 CURRENT_HOST="$(hostname)"
 if [ "$CURRENT_HOST" != "$DEPLOY_EXPECTED_HOST" ]; then
-  if [ "$DRY" = 1 ]; then
-    log "WOULD REFUSE: host is '$CURRENT_HOST', expected '$DEPLOY_EXPECTED_HOST'"
-  else
-    die "host is '$CURRENT_HOST', expected '$DEPLOY_EXPECTED_HOST'"
-  fi
+  refuse "host is '$CURRENT_HOST', expected '$DEPLOY_EXPECTED_HOST'"
+fi
+log "host name ok ($CURRENT_HOST)"
+
+if ! PUBLISH_MSG="$(check_publish_dir)"; then
+  refuse "$PUBLISH_MSG"
 fi
 
+# Apply-only preflight. Nothing has changed yet if any of these refuse.
 if [ "$DRY" = 0 ]; then
-  if [ -n "${DEPLOY_ENV_FILE:-}" ]; then
-    [ -r "$DEPLOY_ENV_FILE" ] || die "DEPLOY_ENV_FILE is not readable"
-    set -a
-    # shellcheck disable=SC1090
-    . "$DEPLOY_ENV_FILE"
-    set +a
-  fi
   [ -x "$PY" ] || die "python not found at $PY (set DEPLOY_VENV_DIR)"
+  if [ -n "$SUDO" ]; then
+    $SUDO -n -l systemctl restart "$UNIT" >/dev/null 2>&1 \
+      || die "passwordless sudo for 'systemctl restart $UNIT' is not available. Fix sudoers or run as root. Nothing was changed."
+  fi
   log "current HEAD: $(git -C "$REPO_DIR" rev-parse HEAD)"
   git -C "$REPO_DIR" cat-file -e "${TARGET_SHA}^{commit}" || die "commit $TARGET_SHA is not in this checkout"
   if [ -n "$(git -C "$REPO_DIR" status --porcelain --untracked-files=no)" ]; then
@@ -99,7 +167,8 @@ step "3: collectstatic --noinput" "$BACKEND_DIR" "$PY" manage.py collectstatic -
 step "4: npm ci" "$FRONTEND_DIR" npm ci
 step "5: npm run build" "$FRONTEND_DIR" npm run build
 if [ -n "${FRONTEND_PUBLISH_DIR:-}" ]; then
-  step "6: copy frontend/dist to FRONTEND_PUBLISH_DIR" "$FRONTEND_DIR" rsync -a --delete dist/ "$FRONTEND_PUBLISH_DIR"/
+  # No --delete: files already in the target are never removed by this script.
+  step "6: copy frontend/dist to FRONTEND_PUBLISH_DIR (no delete)" "$FRONTEND_DIR" rsync -a dist/ "$FRONTEND_PUBLISH_DIR"/
 else
   log "STEP 6: skipped, FRONTEND_PUBLISH_DIR not set"
 fi
@@ -109,15 +178,9 @@ log "STEP 8: health check"
 if [ "$DRY" = 1 ]; then
   log "  dry-run, would poll $HEALTH_URL up to 10 times for status healthy"
 else
-  ok=0
-  for i in 1 2 3 4 5 6 7 8 9 10; do
-    if body="$(curl -fsS --max-time 10 "$HEALTH_URL" 2>/dev/null)" && printf '%s' "$body" | grep -Eq '"status": *"healthy"'; then
-      log "HEALTH ok (attempt $i)"; ok=1; break
-    fi
-    log "HEALTH not ready (attempt $i of 10)"; sleep 3
-  done
-  [ "$ok" = 1 ] || die "health check failed after rollback. Look at: journalctl -u $UNIT, and showmigrations."
+  check_health || die "health check failed after rollback. Look at: journalctl -u $UNIT, and showmigrations."
 fi
 
 step "9: showmigrations (read-only, read it now)" "$BACKEND_DIR" "$PY" manage.py showmigrations
 log "=== done. code is at $TARGET_SHA (detached HEAD). Migrations were NOT reversed. ==="
+log "NEXT: before the next deploy run: git -C $REPO_DIR checkout main  (deploy.sh refuses on a detached HEAD)."
