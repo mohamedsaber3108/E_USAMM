@@ -977,6 +977,7 @@
     "dismiss": "Not now"
   },
   "common": {
+    "sandboxOff": "Code running is turned off for now.",
     "loading": "Loading...",
     "error": "Something went wrong",
     "retry": "Try Again",
