@@ -18,8 +18,23 @@ import tempfile
 import os
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from django.conf import settings
+from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework import status
+
+
+class SandboxAccess(BasePermission):
+    """Signed-in users; staff or superusers only while SANDBOX_STAFF_ONLY is on."""
+
+    message = {"error": "Code running is turned off for now.", "code": "sandbox_staff_only"}
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not (user and user.is_authenticated):
+            return False
+        if getattr(settings, "SANDBOX_STAFF_ONLY", True):
+            return bool(user.is_staff or user.is_superuser)
+        return True
 
 # Language configs: command template + file extension
 # NOTE: bash is deliberately excluded — shell execution is unsafe without
@@ -44,7 +59,7 @@ MAX_OUTPUT = 10000  # chars
 class ExecuteCodeView(APIView):
     """Execute code in a sandboxed subprocess."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [SandboxAccess]
 
     def post(self, request):
         code = request.data.get("code", "")
@@ -136,7 +151,7 @@ class ExecuteCodeView(APIView):
 class SupportedLanguagesView(APIView):
     """List supported languages for the code sandbox."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [SandboxAccess]
 
     def get(self, request):
         languages = [

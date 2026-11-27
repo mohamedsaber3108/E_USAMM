@@ -1,12 +1,16 @@
 """
 Views for Course Bundle endpoints
 """
+import logging
+
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from .models import CourseBundle, CourseRequest
-from .serializers_bundle import CourseBundleSerializer, CourseBundleAdminSerializer
+from .serializers_bundle import CourseBundleSerializer, CourseBundleAdminSerializer, bundle_is_paid
+
+logger = logging.getLogger(__name__)
 
 
 class LandingBundlesView(generics.ListAPIView):
@@ -70,8 +74,16 @@ class BundleEnrollView(APIView):
     def post(self, request, pk):
         from .models import CourseEnrollment
         bundle = get_object_or_404(CourseBundle, pk=pk, is_active=True)
+        courses = list(bundle.courses.all())
+        # Same rule as single-course enrol (views.py), plus the bundle's own price.
+        if bundle_is_paid(bundle, courses):
+            logger.info("event=bundle_enrol_payment_required bundle_id=%s", bundle.pk)
+            return Response(
+                {"detail": "This bundle requires purchase."},
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
         enrolled = []
-        for course in bundle.courses.all():
+        for course in courses:
             _, created = CourseEnrollment.objects.get_or_create(
                 user=request.user,
                 course=course,
