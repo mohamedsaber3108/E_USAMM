@@ -1,0 +1,79 @@
+"""T-11c feature flags: staff read, superuser write with reason, audit entry, fail closed."""
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from rest_framework.test import APIClient
+
+from api.admin_ai.flags import is_enabled
+from api.admin_ai.models import FeatureFlag
+from api.core.models import AdminAuditLog
+
+User = get_user_model()
+URL = "/api/v1/admin/feature-flags/"
+PASSWORD = "Str0ng-Test-Pass!42"
+
+
+class FeatureFlagTests(TestCase):
+    def setUp(self):
+        self.staff = User.objects.create_user(email="staff@t.com", password=PASSWORD, is_staff=True)
+        self.root = User.objects.create_user(
+            email="root@t.com", password=PASSWORD, is_staff=True, is_superuser=True
+        )
+        self.learner = User.objects.create_user(email="l@t.com", password=PASSWORD)
+        self.client = APIClient()
+
+    def _set(self, **body):
+        return self.client.post(URL, body, format="json")
+
+    def test_anonymous_and_learner_refused(self):
+        self.assertIn(self.client.get(URL).status_code, (401, 403))
+        self.client.force_authenticate(self.learner)
+        self.assertEqual(self.client.get(URL).status_code, 403)
+        self.assertEqual(self._set(key="courses", enabled=False, reason="x").status_code, 403)
+
+    def test_staff_reads_defaults_but_cannot_write(self):
+        self.client.force_authenticate(self.staff)
+        mods = self.client.get(URL).json()["modules"]
+        self.assertTrue(all(m["enabled"] for m in mods))
+        self.assertTrue(all(m["enforced"] is False for m in mods))
+        self.assertIn("courses", [m["key"] for m in mods])
+        self.assertEqual(self._set(key="courses", enabled=False, reason="x").status_code, 403)
+        self.assertFalse(FeatureFlag.objects.exists())
+
+    def test_superuser_turns_module_off_and_audit_entry_exists(self):
+        self.client.force_authenticate(self.root)
+        res = self._set(key="bundles", enabled=False, reason="Prices not ready")
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(is_enabled("bundles"))
+        self.assertTrue(is_enabled("courses"))
+        entry = AdminAuditLog.objects.get(model_name="FeatureFlag")
+        self.assertEqual(entry.user, self.root)
+        self.assertEqual(entry.changes["before"], True)
+        self.assertEqual(entry.changes["after"], False)
+        self.assertEqual(entry.changes["reason"], "Prices not ready")
+
+    def test_turn_back_on_keeps_one_row(self):
+        self.client.force_authenticate(self.root)
+        self._set(key="bundles", enabled=False, reason="off")
+        self._set(key="bundles", enabled=True, reason="on again")
+        self.assertTrue(is_enabled("bundles"))
+        self.assertEqual(FeatureFlag.objects.filter(key="bundles").count(), 1)
+        self.assertEqual(AdminAuditLog.objects.filter(model_name="FeatureFlag").count(), 2)
+
+    def test_bad_input_refused_and_nothing_saved(self):
+        self.client.force_authenticate(self.root)
+        bad = [
+            dict(key="nope", enabled=False, reason="x"),
+            dict(key="courses", enabled="no", reason="x"),
+            dict(key="courses", enabled=False),
+            dict(key="courses", enabled=False, reason="   "),
+            dict(key="courses", enabled=False, reason="x" * 201),
+        ]
+        for body in bad:
+            self.assertEqual(self._set(**body).status_code, 400, body)
+        self.assertEqual(self.client.post(URL, [1], format="json").status_code, 400)
+        self.assertFalse(FeatureFlag.objects.exists())
+        self.assertFalse(AdminAuditLog.objects.filter(model_name="FeatureFlag").exists())
+
+    def test_unknown_key_is_off(self):
+        self.assertFalse(is_enabled("not_a_module"))

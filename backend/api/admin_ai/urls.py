@@ -17,6 +17,7 @@ from .views_ops import (
     AdminMonthlyReportView,
     AdminBackupStatusView,
     AdminIntegrationsView,
+    AdminFeatureFlagsView,
 )
 
 app_name = 'admin_ai'
@@ -34,4 +35,5 @@ urlpatterns = [
     path('monthly-report/', AdminMonthlyReportView.as_view(), name='admin-monthly-report'),
     path('backup-status/', AdminBackupStatusView.as_view(), name='admin-backup-status'),
     path('integrations/', AdminIntegrationsView.as_view(), name='admin-integrations'),
+    path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
 ]

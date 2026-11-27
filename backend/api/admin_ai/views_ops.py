@@ -331,6 +331,60 @@ class AdminIntegrationsView(APIView):
 
 
 # ============================================================================
+# 2e. FEATURE FLAGS AND MODULE REGISTRY (T-11c)
+# ============================================================================
+
+class AdminFeatureFlagsView(APIView):
+    """
+    GET  /api/v1/admin/feature-flags/  staff: every module with its state.
+    POST /api/v1/admin/feature-flags/  superuser: set one (key, enabled, reason). Audited.
+    Switches are recorded only; no feature reads them yet (see flags.py).
+    """
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser(), _IsSuperuser()]
+        return [IsAdminUser()]
+
+    def get(self, request):
+        from .flags import build_status
+
+        return Response({'modules': build_status()})
+
+    def post(self, request):
+        from .flags import DEFAULTS, build_status, is_enabled
+        from .models import FeatureFlag
+
+        data = request.data
+        if not hasattr(data, 'get'):
+            return Response({'detail': 'Send a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
+        key = data.get('key')
+        if not isinstance(key, str) or key not in DEFAULTS:
+            return Response({'detail': 'key is not a known module.'}, status=status.HTTP_400_BAD_REQUEST)
+        enabled = data.get('enabled')
+        if not isinstance(enabled, bool):
+            return Response({'detail': 'enabled must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+        reason = data.get('reason')
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 200:
+            return Response({'detail': 'reason is required, 200 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        before = is_enabled(key)
+        row, _ = FeatureFlag.objects.update_or_create(
+            key=key, defaults={'enabled': enabled, 'reason': reason.strip(), 'updated_by': request.user}
+        )
+        AdminAuditLog.objects.create(
+            user=request.user,
+            action='update',
+            model_name='FeatureFlag',
+            object_id=str(row.pk),
+            object_repr=str(row)[:200],
+            changes={'key': key, 'before': before, 'after': enabled, 'reason': row.reason},
+            ip_address=client_ip(request) or None,
+        )
+        return Response({'modules': build_status()})
+
+
+# ============================================================================
 # 3. LEADERBOARD ADMIN ANALYTICS
 # ============================================================================
 
