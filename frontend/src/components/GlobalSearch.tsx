@@ -132,6 +132,7 @@ export default function GlobalSearch() {
                 { label: isAr ? 'صحة النظام' : 'System Health', url: '/admin/system-health', icon: Activity },
                 { label: isAr ? 'النسخ الاحتياطي' : 'Backups', url: '/admin/backup', icon: Activity },
                 { label: isAr ? 'الخدمات المتصلة' : 'Integrations', url: '/admin/integrations', icon: Activity },
+                { label: isAr ? 'مفاتيح الميزات' : 'Feature switches', url: '/admin/feature-flags', icon: Activity },
                 { label: isAr ? 'سجل المراجعة' : 'Audit Log', url: '/admin/audit-log', icon: FileText },
                 { label: isAr ? 'تحليلات المتصدرين' : 'Leaderboard Analytics', url: '/admin/leaderboard-analytics', icon: Trophy },
                 { label: isAr ? 'مسارات التعلم' : 'Learning Paths', url: '/admin/learning-paths', icon: BookOpenCheck },
