@@ -20,4 +20,4 @@ Disallow: /api/
 Disallow: /admin/
 
 # Sitemap
-Sitemap: https://edu.usamif.com/api/sitemap.xml
+Sitemap: https://edu.usamif.com/sitemap.xml

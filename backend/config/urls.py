@@ -11,6 +11,7 @@ from api.core.views import health_check, contact_form, global_search
 
 # Import sitemaps
 from sitemaps import sitemaps
+from api.courses.views_seo import course_seo_page
 
 
 urlpatterns = [
@@ -18,6 +19,7 @@ urlpatterns = [
     path("api/v1/contact/", contact_form, name="contact-form"),
     path("api/v1/search/", global_search, name="global-search"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+    path("seo/courses/<slug:slug>/", course_seo_page, name="seo-course"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
     # auth and user endpoints

@@ -471,7 +471,34 @@ class BundlePromotion(models.Model):
         
         return True
     
-    def increment_uses(self):
-        """Increment the uses count"""
-        self.uses_count += 1
-        self.save(update_fields=['uses_count'])
+    # Counting is done only by api.bundles.redemption (one atomic UPDATE when
+    # the order is paid). There is deliberately no read-then-save counter here.
+
+
+class PromotionRedemption(models.Model):
+    """
+    One counted use of a promotion by one user, tied to the paid order.
+    Unique (user, promotion): a user can use a code once. `reversed` is set when
+    the order is refunded; the row stays as the audit trail and still blocks reuse.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='promotion_redemptions')
+    promotion = models.ForeignKey(BundlePromotion, on_delete=models.CASCADE, related_name='redemptions')
+    order = models.OneToOneField(
+        'payments.Order',
+        on_delete=models.CASCADE,
+        related_name='promotion_redemption',
+    )
+    reversed = models.BooleanField(default=False)
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Promotion Redemption'
+        verbose_name_plural = 'Promotion Redemptions'
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'promotion'], name='uniq_promotion_redemption_user_promo'),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} used promotion {self.promotion_id} (order {self.order_id})"

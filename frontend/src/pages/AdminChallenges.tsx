@@ -342,11 +342,11 @@ export default function AdminChallenges() {
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b dark:border-gray-700">
-                <th className="text-left py-3 px-4 font-semibold">#</th>
-                <th className="text-left py-3 px-4 font-semibold">User</th>
-                <th className="text-right py-3 px-4 font-semibold">Progress</th>
-                <th className="text-right py-3 px-4 font-semibold">Status</th>
-                <th className="text-right py-3 px-4 font-semibold">Joined</th>
+                <th className="text-start py-3 px-4 font-semibold">#</th>
+                <th className="text-start py-3 px-4 font-semibold">User</th>
+                <th className="text-end py-3 px-4 font-semibold">Progress</th>
+                <th className="text-end py-3 px-4 font-semibold">Status</th>
+                <th className="text-end py-3 px-4 font-semibold">Joined</th>
               </tr>
             </thead>
             <tbody>
@@ -354,7 +354,7 @@ export default function AdminChallenges() {
                 <tr key={p.id} className="border-b dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
                   <td className="py-3 px-4 text-gray-500">{i + 1}</td>
                   <td className="py-3 px-4 font-medium">{p.username}</td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-end">
                     <div className="flex items-center justify-end gap-2">
                       <div className="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                         <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${Math.min(100, p.progress_percentage)}%` }} />
@@ -362,10 +362,10 @@ export default function AdminChallenges() {
                       <span className="text-sm">{p.progress_percentage}%</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-end">
                     <Badge variant="outline" className={STATUS_COLORS[p.status] || ''}>{p.status}</Badge>
                   </td>
-                  <td className="py-3 px-4 text-right text-sm text-gray-500">
+                  <td className="py-3 px-4 text-end text-sm text-gray-500">
                     {new Date(p.joined_at).toLocaleDateString()}
                   </td>
                 </tr>
