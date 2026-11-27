@@ -15,7 +15,6 @@ Both scripts do nothing unless `--apply` is given. Without it they only print th
 | `DEPLOY_EXPECTED_HOST` | yes | Must equal `hostname` |
 | `BACKUP_MAX_AGE_DAYS` | no, default 2 | Newest ok backup record must be younger |
 | `DEPLOY_REPO_DIR` | no | Repo path. Default: parent of `deploy/` |
-| `DEPLOY_VENV_DIR` | no | Default `backend/.venv` |
 | `DEPLOY_BACKEND_UNIT` | no, default `eusam-backend` | The only unit restarted |
 | `DEPLOY_LOG` | no, default `$HOME/eusam-deploy.log` | Deploy log (UTC time per line). The lock file is the same path plus `.lock` |
 | `HEALTH_URL` | no | Default `http://127.0.0.1:8002/api/v1/health/` |
@@ -38,7 +37,7 @@ There is no env file option. The backend reads its own `.env`. The scripts do no
 4. b. backup check (newest ok `BackupRecord` of kind backup)
 5. c. record the current SHA (rollback target)
 6. d. fetch, then fast-forward only to the exact SHA
-7. e. `pip install -r requirements.txt`, `migrate --noinput`, `collectstatic --noinput`
+7. e. `uv sync --no-dev`, `uv run python manage.py migrate --noinput`, `uv run python manage.py collectstatic --noinput`
 8. f. `npm ci`, `npm run build`, optional copy to `FRONTEND_PUBLISH_DIR` (no delete)
 9. g. restart the backend unit only
 10. h. health check (10 tries, 3 s apart), then the Arabic smoke check if `SMOKE_URL` is set
@@ -132,3 +131,18 @@ The frontend is built (f1, f2) before the backend install and migrate (e1-e3), s
 - Check that pip, npm, the HTTP client and rsync exist before any change.
 - Check the publish folder is writable.
 - Host check before the log and lock files are created.
+
+## manage.py runs through uv (live deploy 2026-11-27)
+
+In the backend image, plain `python manage.py` fails because the packages live in uv's environment. Every command in these scripts and in this runbook uses `uv run python manage.py ...` (for example `uv run python manage.py showmigrations`). In Docker, run it inside the backend container.
+
+## Disk cleanup (server disk was 89% used on 2026-11-27)
+
+Safe step, before or after a deploy. Removes only dangling images (untagged layers left by rebuilds):
+
+1. `docker images --filter dangling=true` (read it first).
+2. `docker image ls eusam-backend` and check that the tag `eusam-backend:rollback-2026-11-27` is listed. A tagged image is never dangling, so the next step keeps it.
+3. `docker image prune -f` (no `-a`, no `--filter until=`). This deletes dangling images only.
+4. `df -h /` to see the space freed.
+
+Do not run `docker image prune -a`, `docker system prune` or volume prunes: they can delete the rollback image or the database volume.
