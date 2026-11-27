@@ -1,11 +1,10 @@
 """
 T-07 slice 1: tests for users / auth routes (mounted at /api/v1/auth/).
 
-Tests only. No network: every Cognito call is patched, email uses the Django
-test (locmem) backend. Real bugs are marked expectedFailure with "BUG:".
+No network: every Cognito call is patched, email uses the Django
+test (locmem) backend. The rate-limit tests were expectedFailure until T-34.
 """
 
-import unittest
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -43,6 +42,11 @@ class AuthBase(APITestCase):
             last_name="Ner",
         )
 
+    def assert_limited(self, codes):
+        """No server error on any call, and at least one 429."""
+        self.assertFalse([c for c in codes if c >= 500], codes)
+        self.assertIn(429, codes)
+
     def login_client(self, user=None):
         c = APIClient()
         c.force_authenticate(user or self.user)
@@ -73,14 +77,13 @@ class LegacyLoginTests(AuthBase):
     def test_login_get_not_allowed(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
 
-    @unittest.expectedFailure
     def test_login_rate_limited_after_five(self):
-        # BUG: ratelimit_view (api/core/decorators.py) calls is_ratelimited()
+        # T-34 (was BUG): ratelimit_view (api/core/decorators.py) calls is_ratelimited()
         # with the default increment=False, so the counter never grows and no
         # rate limit in the app ever returns 429.
         body = {"email": self.user.email, "password": "nope"}
         codes = [self.client.post(self.url, body, format="json").status_code for _ in range(7)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
 
 class LogoutTests(AuthBase):
@@ -386,13 +389,12 @@ class CognitoRegisterTests(AuthBase):
     def test_invalid_parameter(self, _m):
         self.assertEqual(self.client.post(self.url, self.body, format="json").status_code, 400)
 
-    @unittest.expectedFailure
     @mock.patch(CV + "cognito_sign_up")
     def test_rate_limited(self, m):
-        # BUG: ratelimit_view never increments (increment=False), so 10/h is not enforced.
+        # T-34 (was BUG): ratelimit_view never increments (increment=False), so 10/h is not enforced.
         m.return_value = {}
         codes = [self.client.post(self.url, self.body, format="json").status_code for _ in range(12)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
 
 class CognitoVerifyAndResendTests(AuthBase):
@@ -433,13 +435,12 @@ class CognitoVerifyAndResendTests(AuthBase):
     def test_resend_cognito_error(self, _m):
         self.assertEqual(self.client.post(self.resend, {"email": "a@b.com"}, format="json").status_code, 400)
 
-    @unittest.expectedFailure
     @mock.patch(CV + "cognito_resend_confirmation_code")
     def test_resend_rate_limited(self, m):
-        # BUG: ratelimit_view never increments (increment=False), so 3/h is not enforced.
+        # T-34 (was BUG): ratelimit_view never increments (increment=False), so 3/h is not enforced.
         m.return_value = {}
         codes = [self.client.post(self.resend, {"email": "a@b.com"}, format="json").status_code for _ in range(5)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
 
 class CognitoLoginTests(AuthBase):
@@ -515,12 +516,11 @@ class CognitoLoginTests(AuthBase):
         self.assertEqual(r.status_code, 401)
         self.assertNotIn("ecomm-auth", r.cookies)
 
-    @unittest.expectedFailure
     @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
     def test_rate_limited(self, _m):
-        # BUG: ratelimit_view never increments (increment=False), so 5/m is not enforced.
+        # T-34 (was BUG): ratelimit_view never increments (increment=False), so 5/m is not enforced.
         codes = [self.client.post(self.url, self.body, format="json").status_code for _ in range(8)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
 
 class CognitoMFATests(AuthBase):
@@ -581,13 +581,12 @@ class CognitoMFATests(AuthBase):
         m.return_value = {"AuthenticationResult": {"IdToken": "x"}}
         self.assertEqual(self.client.post(self.url, self.body, format="json").status_code, 401)
 
-    @unittest.expectedFailure
     @mock.patch(CV + "cognito_respond_to_mfa_challenge", side_effect=ClientError("CodeMismatchException"))
     def test_mfa_verify_is_rate_limited(self, _m):
-        # BUG: /cognito/mfa/verify/ has no ratelimit_view, so a 6-digit MFA code
+        # T-34 (was BUG): /cognito/mfa/verify/ has no ratelimit_view, so a 6-digit MFA code
         # can be guessed without a 429 (login has 5/m, this route has none).
         codes = [self.client.post(self.url, self.body, format="json").status_code for _ in range(20)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
 
 class CognitoPasswordTests(AuthBase):
@@ -614,13 +613,12 @@ class CognitoPasswordTests(AuthBase):
     def test_forgot_other_error(self, _m):
         self.assertEqual(self.client.post(self.forgot, {"email": "a@b.com"}, format="json").status_code, 400)
 
-    @unittest.expectedFailure
     @mock.patch(CV + "cognito_forgot_password")
     def test_forgot_rate_limited(self, m):
-        # BUG: ratelimit_view never increments (increment=False), so 5/h is not enforced.
+        # T-34 (was BUG): ratelimit_view never increments (increment=False), so 5/h is not enforced.
         m.return_value = {}
         codes = [self.client.post(self.forgot, {"email": "a@b.com"}, format="json").status_code for _ in range(8)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
     @mock.patch(CV + "cognito_confirm_forgot_password")
     def test_reset_success_updates_local_password(self, m):
@@ -660,14 +658,13 @@ class CognitoPasswordTests(AuthBase):
         self.assertEqual(r.status_code, 400)
         self.assertIn("requirements", r.json()["detail"])
 
-    @unittest.expectedFailure
     @mock.patch(CV + "cognito_confirm_forgot_password")
     def test_reset_is_rate_limited(self, _m):
-        # BUG: /cognito/reset-password/ has no ratelimit_view, so reset codes
+        # T-34 (was BUG): /cognito/reset-password/ has no ratelimit_view, so reset codes
         # can be guessed without a 429 (forgot-password is limited to 5/h).
         body = {"email": self.user.email, "code": "000000", "new_password": "N3w-Passw0rd!x"}
         codes = [self.client.post(self.reset, body, format="json").status_code for _ in range(20)]
-        self.assertIn(429, codes)
+        self.assert_limited(codes)
 
 
 class RouteResolveTests(AuthBase):
@@ -681,3 +678,88 @@ class RouteResolveTests(AuthBase):
             "social-google", "social-github",
         ):
             reverse(name)
+
+
+class RateLimitDesignTests(AuthBase):
+    """T-34: counters are per view, per real client (X-Real-IP) and per account."""
+
+    login = "/api/v1/auth/cognito/login/"
+    forgot = "/api/v1/auth/cognito/forgot-password/"
+
+    def post_login(self, email="a@b.com", ip=None, n=1):
+        extra = {"HTTP_X_REAL_IP": ip} if ip else {}
+        body = {"email": email, "password": "x"}
+        return [self.client.post(self.login, body, format="json", **extra).status_code for _ in range(n)]
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_two_real_ips_have_separate_counters(self, _m):
+        codes_a = self.post_login(email="u1@b.com", ip="203.0.113.1", n=7)
+        self.assert_limited(codes_a)
+        # A different client address (and a different account) is not blocked.
+        self.assertEqual(self.post_login(email="u2@b.com", ip="203.0.113.2"), [401])
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_forged_forwarded_for_does_not_reset_counter(self, _m):
+        body = {"email": "u1@b.com", "password": "x"}
+        codes = [
+            self.client.post(
+                self.login, body, format="json",
+                HTTP_X_REAL_IP="203.0.113.1", HTTP_X_FORWARDED_FOR="198.51.100.%d" % i,
+            ).status_code
+            for i in range(7)
+        ]
+        self.assert_limited(codes)
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_account_key_slows_one_email_from_many_ips(self, _m):
+        codes = []
+        for i in range(12):  # 12 different IPs, 1 try each, same email: IP limit never hit
+            codes += self.post_login(email="victim@b.com", ip="203.0.113.%d" % (10 + i))
+        self.assert_limited(codes)
+        self.assertEqual(codes[:10], [401] * 10)
+        # Another email from a new IP still works.
+        self.assertEqual(self.post_login(email="other@b.com", ip="203.0.113.99"), [401])
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_unknown_and_known_email_get_same_answer(self, _m):
+        known = []
+        unknown = []
+        for i in range(12):
+            known += self.post_login(email=self.user.email, ip="203.0.113.%d" % (10 + i))
+            unknown += self.post_login(email="ghost@nowhere.test", ip="203.0.113.%d" % (100 + i))
+        self.assertEqual(known, unknown)
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_views_do_not_share_a_counter(self, _m):
+        self.assert_limited(self.post_login(email="u1@b.com", ip="203.0.113.1", n=7))
+        with mock.patch(CV + "cognito_forgot_password", return_value={}):
+            r = self.client.post(self.forgot, {"email": "u1x@b.com"}, format="json", HTTP_X_REAL_IP="203.0.113.1")
+        self.assertEqual(r.status_code, 200)
+
+    @override_settings(RATELIMIT_ENABLE=False)
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_flag_off_disables_limits(self, _m):
+        codes = self.post_login(email="u1@b.com", ip="203.0.113.1", n=15)
+        self.assertEqual(set(codes), {401})
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_429_has_integer_retry_after_and_code(self, _m):
+        body = {"email": "u1@b.com", "password": "x"}
+        r = None
+        for _ in range(7):
+            r = self.client.post(self.login, body, format="json", HTTP_X_REAL_IP="203.0.113.1")
+        self.assertEqual(r.status_code, 429)
+        self.assertTrue(r["Retry-After"].isdigit())
+        self.assertEqual(int(r["Retry-After"]), 60)  # 5/m window
+        self.assertEqual(r.json()["code"], "rate_limited")
+        self.assertEqual(r.json()["retry_after"], 60)
+
+    @mock.patch(CV + "cognito_initiate_auth", side_effect=ClientError("NotAuthorizedException"))
+    def test_429_log_line_has_no_email(self, _m):
+        with self.assertLogs("api.core.decorators", level="WARNING") as cm:
+            self.post_login(email="secret.person@b.com", ip="203.0.113.1", n=7)
+        text = "\n".join(cm.output)
+        self.assertIn("rate limit 429", text)
+        self.assertIn("CognitoLoginView.post", text)
+        self.assertNotIn("secret.person", text)
+        self.assertNotIn("@", text)

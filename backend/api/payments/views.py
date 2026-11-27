@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.courses.models import Course, CourseBundle, CourseEnrollment
+from api.courses.views_bundle import visible_bundles
 from .models import Order, Transaction, Refund
 from .serializers import (
     OrderSerializer, CheckoutRequestSerializer,
@@ -72,7 +73,7 @@ class CheckoutView(APIView):
             already = CourseEnrollment.objects.filter(user=request.user, course=item).exists()
         else:
             try:
-                item = CourseBundle.objects.get(pk=item_id, is_active=True)
+                item = visible_bundles(request.user).get(pk=item_id)
             except CourseBundle.DoesNotExist:
                 return Response({"detail": "Bundle not found."}, status=status.HTTP_404_NOT_FOUND)
             # A bundle is "owned" only if enrolled in every course it contains.

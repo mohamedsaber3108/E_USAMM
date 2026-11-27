@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { tooManyAttemptsMessage } from '@/lib/rateLimit';
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -59,7 +60,7 @@ export default function ResetPassword() {
       setTimeout(() => navigate('/login'), 3000);
     } catch (err: any) {
       const data = err.response?.data;
-      const msg = data?.new_password1?.[0] || data?.non_field_errors?.[0] || data?.detail || t('auth.resetFailed', 'Password reset failed. The link may have expired.');
+      const msg = tooManyAttemptsMessage(err, t) || data?.new_password1?.[0] || data?.non_field_errors?.[0] || data?.detail || t('auth.resetFailed', 'Password reset failed. The link may have expired.');
       setError(msg);
     } finally {
       setLoading(false);
@@ -99,7 +100,7 @@ export default function ResetPassword() {
           </p>
 
           {error && (
-            <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">
+            <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">
               {error}
             </div>
           )}

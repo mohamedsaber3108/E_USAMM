@@ -33,22 +33,22 @@ Denied means 401 or 403. OK = rule holds. GAP = a role that must be denied was n
 | /api/v1/admin/health/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
 | /api/v1/admin/leaderboard-analytics/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
 | /api/v1/admin/users/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
-| /api/v1/admin/users/1/ | PATCH | 401 | 403 | 200 | 200 | SUPERUSER | GAP |
+| /api/v1/admin/users/1/ | PATCH | 401 | 403 | 403 | 200 | SUPERUSER | OK |
 | /api/v1/admin/users/stats/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
 | /api/v1/bundles/admin/bundles/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
-| /api/v1/bundles/admin/bundles/ | POST | 401 | 403 | 400 | 400 | FINANCE | GAP |
-| /api/v1/bundles/admin/bundles/1/ | DELETE | 401 | 403 | 404 | 404 | ADMIN | OK |
+| /api/v1/bundles/admin/bundles/ | POST | 401 | 403 | 403 | 400 | FINANCE | OK |
+| /api/v1/bundles/admin/bundles/1/ | DELETE | 401 | 403 | 403 | 404 | ADMIN | OK |
 | /api/v1/bundles/admin/bundles/1/ | GET | 401 | 403 | 404 | 404 | ADMIN | OK |
-| /api/v1/bundles/admin/bundles/1/ | PATCH | 401 | 403 | 404 | 404 | FINANCE | GAP |
-| /api/v1/bundles/admin/bundles/1/ | PUT | 401 | 403 | 404 | 404 | FINANCE | GAP |
+| /api/v1/bundles/admin/bundles/1/ | PATCH | 401 | 403 | 403 | 404 | FINANCE | OK |
+| /api/v1/bundles/admin/bundles/1/ | PUT | 401 | 403 | 403 | 404 | FINANCE | OK |
 | /api/v1/bundles/admin/bundles/1/toggle-active/ | POST | 401 | 403 | 404 | 404 | ADMIN | OK |
 | /api/v1/bundles/admin/bundles/1/toggle-featured/ | POST | 401 | 403 | 404 | 404 | ADMIN | OK |
 | /api/v1/bundles/admin/promotions/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
-| /api/v1/bundles/admin/promotions/ | POST | 401 | 403 | 400 | 400 | FINANCE | GAP |
-| /api/v1/bundles/admin/promotions/1/ | DELETE | 401 | 403 | 404 | 404 | FINANCE | GAP |
+| /api/v1/bundles/admin/promotions/ | POST | 401 | 403 | 403 | 400 | FINANCE | OK |
+| /api/v1/bundles/admin/promotions/1/ | DELETE | 401 | 403 | 403 | 404 | FINANCE | OK |
 | /api/v1/bundles/admin/promotions/1/ | GET | 401 | 403 | 404 | 404 | ADMIN | OK |
-| /api/v1/bundles/admin/promotions/1/ | PATCH | 401 | 403 | 404 | 404 | FINANCE | GAP |
-| /api/v1/bundles/admin/promotions/1/ | PUT | 401 | 403 | 404 | 404 | FINANCE | GAP |
+| /api/v1/bundles/admin/promotions/1/ | PATCH | 401 | 403 | 403 | 404 | FINANCE | OK |
+| /api/v1/bundles/admin/promotions/1/ | PUT | 401 | 403 | 403 | 404 | FINANCE | OK |
 | /api/v1/careers/admin/goals/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
 | /api/v1/careers/admin/goals/ | POST | 401 | 403 | 400 | 400 | ADMIN | OK |
 | /api/v1/careers/admin/goals/1/ | DELETE | 401 | 403 | 404 | 404 | ADMIN | OK |
@@ -144,21 +144,18 @@ Denied means 401 or 403. OK = rule holds. GAP = a role that must be denied was n
 | /api/v1/pricing/admin/settings/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
 | /api/v1/pricing/admin/settings/ | PUT | 401 | 403 | 403 | 400 | FINANCE | OK |
 | /api/v1/pricing/admin/summary/ | GET | 401 | 403 | 200 | 200 | ADMIN | OK |
-| /api/v1/pricing/bulk-update/ | POST | 401 | 403 | 400 | 400 | FINANCE | GAP |
+| /api/v1/pricing/bulk-update/ | POST | 401 | 403 | 403 | 400 | FINANCE | OK |
 | /api/v1/pricing/bundles/ | GET | 200 | 200 | 200 | 200 | PUBLIC | OK |
-| /api/v1/pricing/bundles/1/update_pricing/ | PATCH | 401 | 403 | 404 | 404 | FINANCE | GAP |
+| /api/v1/pricing/bundles/1/update_pricing/ | PATCH | 401 | 403 | 403 | 404 | FINANCE | OK |
 | /api/v1/pricing/courses/ | GET | 200 | 200 | 200 | 200 | PUBLIC | OK |
 | /api/v1/pricing/courses/1/update_pricing/ | PATCH | 401 | 403 | 403 | 404 | FINANCE | OK |
 | /api/v1/simulations/admin/generate/ | POST | 401 | 403 | 400 | 400 | ADMIN | OK |
 | /api/v1/simulations/admin/generate/confirm/ | POST | 401 | 403 | 400 | 400 | ADMIN | OK |
 
-Rows: 142. GAPs: 10.
+Rows: 142. GAPs: 0.
 
 ## Notes
 
-- GAP `PATCH /api/v1/admin/users/<id>/` (`backend/api/admin_ai/views.py:871-894`, IsAdminUser only): any staff can grant `is_staff` to any user and set `is_active=False` on any other user, including a superuser. It cannot set `is_superuser` and cannot edit itself. No audit-log write. Tier SUPERUSER. The test sends an empty body: it proves the route is open to staff, not which field changes.
-- GAP `bundles/admin/promotions/*` writes and `bundles/admin/bundles/` create/update (`backend/api/bundles/views.py:263,292`, IsAdminUser only): any staff can create or change promotions and bundle prices. Tier FINANCE. Bundle create/update as FINANCE is an assumption (they carry price fields); toggle-active and toggle-featured are ADMIN.
 - Covered as ADMIN (anon and learner denied, no gap): `notifications/admin/*`, `careers/admin/*`, `gamification/admin/*`, `onboarding/admin/*`, `simulations/admin/*`.
 - `payments/webhook/manual/` is NOT TESTED: the row only shows the route answers 200 to an empty body for every role. The provider signature check is not tested. Other providers (stripe, paymob, fawry, bank_of_alexandria) are not called.
-- Each GAP test is an expected failure only when it fails with the exact message for its route, tier and roles. Any other failure or crash is recorded and fails `test_zzz_gaps_fail_for_the_named_reason`.
-- Not covered: other routes outside the listed prefixes. A staff user WITH finance permission is not tested as allowed.
+- Not covered: other routes outside the listed prefixes.

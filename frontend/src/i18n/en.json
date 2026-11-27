@@ -247,6 +247,7 @@
     "signUp": "Sign up",
     "signIn": "Sign in",
     "loginFailed": "Login failed. Check your credentials.",
+    "tooManyAttempts": "Too many attempts. Please try again in {{minutes}} minutes.",
     "registrationFailed": "Registration failed.",
     "passwordsMismatch": "Passwords do not match."
   },
@@ -492,6 +493,15 @@
       "correction": "Correct my data",
       "withdrawal": "Withdraw consent",
       "complaint": "Raise a complaint"
+    }
+  },
+  "admin": {
+    "users": {
+      "superuserOnly": "Only a super admin can change this.",
+      "changeFailed": "Could not update the user."
+    },
+    "bundles": {
+      "pricingPermissionNeeded": "You need the pricing permission to change prices."
     }
   },
   "adminPricing": {
