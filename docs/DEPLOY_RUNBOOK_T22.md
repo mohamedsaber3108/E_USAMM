@@ -32,7 +32,7 @@ There is no env file option. The backend reads its own `.env`. The scripts do no
 
 ## Order
 1. Dry-run first. Read every line.
-2. Apply preflight (nothing is changed before it passes): log writable, lock, host name, publish dir, python, sudo, branch `main`.
+2. Apply preflight (nothing is changed before it passes): log writable, lock, host name, publish dir, uv on PATH, sudo, branch `main`.
 3. a. host name check
 4. b. backup check (newest ok `BackupRecord` of kind backup)
 5. c. record the current SHA (rollback target)
@@ -61,7 +61,7 @@ Dry-run prints the steps. It does not run these checks, so a clean dry-run does 
 - `origin/main` equals the SHA (it does not even fetch)
 - clean working tree
 - fast-forward (ancestor) check
-- python / venv exists
+- uv on PATH
 - sudo for the restart
 - branch is `main`
 - log file writable and lock
@@ -128,7 +128,7 @@ The frontend is built (f1, f2) before the backend install and migrate (e1-e3), s
 ## Follow-ups from review 2 (not blocking)
 
 - One shared lock path for deploy and rollback run as different users (for example under the repo `.git` folder).
-- Check that pip, npm, the HTTP client and rsync exist before any change.
+- Check that uv, npm, the HTTP client and rsync exist before any change.
 - Check the publish folder is writable.
 - Host check before the log and lock files are created.
 
@@ -141,7 +141,7 @@ In the backend image, plain `python manage.py` fails because the packages live i
 Safe step, before or after a deploy. Removes only dangling images (untagged layers left by rebuilds):
 
 1. `docker images --filter dangling=true` (read it first).
-2. `docker image ls eusam-backend` and check that the tag `eusam-backend:rollback-2026-11-27` is listed. A tagged image is never dangling, so the next step keeps it.
+2. `docker image ls eusam-backend` and check that the tag `eusam-backend:rollback-2026-11-27` is listed. **Stop if it is not listed.** A tagged image is never dangling, so the next step keeps it.
 3. `docker image prune -f` (no `-a`, no `--filter until=`). This deletes dangling images only.
 4. `df -h /` to see the space freed.
 

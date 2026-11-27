@@ -232,7 +232,7 @@ if [ "$DRY" = 0 ]; then
   if [ "$(git -C "$REPO_DIR" symbolic-ref -q HEAD || true)" != "refs/heads/main" ]; then
     die "the checkout is not on branch main (detached HEAD after a rollback?). Run: git -C $REPO_DIR checkout main  and try again. Nothing was changed."
   fi
-  log "STEP a2: preflight ok (log writable, lock held, sudo, branch main, python)"
+  log "STEP a2: preflight ok (log writable, lock held, sudo, branch main, uv)"
 fi
 export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.production}"
 export BACKUP_MAX_AGE_DAYS
