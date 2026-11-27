@@ -480,7 +480,7 @@ class Refund(TimeStampedModel):
         """
         Eligibility check. Business windows/rules are REQUIRES BUSINESS/LEGAL
         CONFIGURATION; here we enforce only the hard technical invariants:
-          - order must be paid
+          - order must be paid (or failed because its promotion code ran out)
           - amount must be positive and not exceed the remaining refundable amount
         """
         # An order refused because its promotion code ran out is `failed`, but the

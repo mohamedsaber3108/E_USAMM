@@ -301,6 +301,8 @@ class PromoRedemptionTests(TestCase):
         refund.mark_completed()
         # Payment posted then refunded: cash for this order nets to zero.
         self.assertEqual(LedgerService.balance("cash"), cash_before)
+        refund.mark_completed()  # second call changes nothing
+        self.assertEqual(LedgerService.balance("cash"), cash_before)
         second.refresh_from_db()
         self.assertEqual(second.status, "refunded")
 

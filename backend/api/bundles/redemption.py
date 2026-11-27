@@ -25,7 +25,7 @@ GENERIC_MESSAGE = "This promotion code cannot be used."
 ALREADY_USED_MESSAGE = "You have already used this promotion code."
 USED_UP_AT_PAYMENT_MESSAGE = (
     "This promotion code was used up before your payment finished. "
-    "No payment was taken and the order was not completed. Please start a new order."
+    "The order was not completed. If you were charged, the money will be returned to you. Please start a new order."
 )
 
 
