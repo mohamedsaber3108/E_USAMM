@@ -176,16 +176,35 @@ class Order(TimeStampedModel):
         Transition the order to `paid` and grant entitlement exactly once.
         Idempotent: safe to call from a webhook that may fire more than once.
         """
+        from django.db import transaction
         from django.utils import timezone
+        from api.bundles.redemption import PromotionRefused, redeem_for_order
 
         if self.status == "paid" and self.entitlement_granted:
             return  # already settled — no double grant
 
-        self.status = "paid"
-        self.paid_at = when or timezone.now()
-        if provider_reference:
-            self.provider_reference = provider_reference
-        self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
+        # The paid state and the promotion count change in ONE transaction. The
+        # order row is locked first so two deliveries of the same event cannot
+        # both count. If the promo code is used up, nothing is saved as paid.
+        try:
+            with transaction.atomic():
+                Order.objects.select_for_update().get(pk=self.pk)
+                self.status = "paid"
+                self.paid_at = when or timezone.now()
+                if provider_reference:
+                    self.provider_reference = provider_reference
+                self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
+                redeem_for_order(self)
+        except PromotionRefused as exc:
+            # Refusal state and the pending Refund are saved together or not at all.
+            with transaction.atomic():
+                Order.objects.select_for_update().get(pk=self.pk)
+                self.status = "failed"
+                self.paid_at = None
+                self.metadata = {**(self.metadata or {}), "refused_reason": str(exc)}
+                self.save(update_fields=["status", "paid_at", "metadata", "updated_at"])
+                self._queue_refund_for_refused_order(str(exc))
+            raise
 
         # Post the double-entry ledger lines (idempotent by order reference).
         try:
@@ -195,6 +214,34 @@ class Order(TimeStampedModel):
             pass  # ledger must never block settlement
 
         self.grant_entitlement()
+
+    def _queue_refund_for_refused_order(self, reason: str):
+        """
+        A payment arrived for an order the promotion rules refuse (code used up).
+        Succeeded transactions are marked failed (no money-in without a paid order)
+        and one pending Refund for the full amount is queued for finance. No call
+        is made to any provider here. Idempotent for repeated deliveries.
+        """
+        import logging
+        self.transactions.filter(status="succeeded").update(status="failed")
+        # Caller holds the order row lock, so this look-up-or-create cannot race:
+        # a Refund for this order and reason that already exists is reused.
+        refund, created = Refund.objects.get_or_create(
+            order=self,
+            reason="promotion_refused",
+            defaults={
+                "amount_minor": self.amount_minor,
+                "currency": self.currency,
+                "status": "requested",
+                "admin_notes": reason[:500],
+            },
+        )
+        if created:
+            logging.getLogger(__name__).error(
+                "Paid order refused (promotion): order_id=%s refund_id=%s amount_minor=%s "
+                "currency=%s. Pending refund created; finance must return the money.",
+                self.pk, refund.pk, self.amount_minor, self.currency,
+            )
 
     def grant_entitlement(self):
         """
@@ -433,10 +480,13 @@ class Refund(TimeStampedModel):
         """
         Eligibility check. Business windows/rules are REQUIRES BUSINESS/LEGAL
         CONFIGURATION; here we enforce only the hard technical invariants:
-          - order must be paid
+          - order must be paid (or failed because its promotion code ran out)
           - amount must be positive and not exceed the remaining refundable amount
         """
-        if self.order.status not in ("paid", "partially_refunded"):
+        # An order refused because its promotion code ran out is `failed`, but the
+        # customer was charged, so finance must be able to return the money.
+        refused_charge = self.order.status == "failed" and self.reason == "promotion_refused"
+        if self.order.status not in ("paid", "partially_refunded") and not refused_charge:
             return False, "Order is not in a refundable state."
         if self.amount_minor <= 0:
             return False, "Refund amount must be positive."
@@ -459,6 +509,10 @@ class Refund(TimeStampedModel):
         # Reversing ledger entries (idempotent by refund reference).
         try:
             from .ledger import LedgerService
+            if self.reason == "promotion_refused":
+                # The refused order never posted its payment; post it first so the
+                # refund reverses a real entry (idempotent by order reference).
+                LedgerService.record_payment(self.order)
             LedgerService.record_refund(self.order, self.amount_minor, self.reference)
         except Exception:
             pass
@@ -467,6 +521,11 @@ class Refund(TimeStampedModel):
         total_refunded = self.already_refunded_minor + self.amount_minor
         self.order.status = "refunded" if total_refunded >= self.order.amount_minor else "partially_refunded"
         self.order.save(update_fields=["status", "updated_at"])
+
+        # A fully refunded order gives its promotion use back (partial refunds keep it).
+        if self.order.status == "refunded":
+            from api.bundles.redemption import reverse_for_order
+            reverse_for_order(self.order)
 
         # Announce for notifications/analytics (best-effort).
         try:
