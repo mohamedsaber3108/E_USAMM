@@ -2,7 +2,8 @@
  * Reusable animation components using Framer Motion
  */
 
-import { motion, AnimatePresence, HTMLMotionProps } from 'framer-motion';
+import { motion as rawMotion, AnimatePresence, HTMLMotionProps } from 'framer-motion';
+import { motion } from '@/lib/motion';
 import { ReactNode, forwardRef } from 'react';
 import {
   pageTransition,
@@ -168,7 +169,8 @@ export function AnimatedCard({
 
 export function AnimatedSpinner({ size = 40, className = '' }: { size?: number; className?: string }) {
   return (
-    <motion.div
+    // Spinner signals work, so it keeps turning under reduced motion (raw framer motion).
+    <rawMotion.div
       variants={loadingSpinner}
       animate="animate"
       className={`inline-block ${className}`}
@@ -196,7 +198,7 @@ export function AnimatedSpinner({ size = 40, className = '' }: { size?: number; 
           strokeLinecap="round"
         />
       </svg>
-    </motion.div>
+    </rawMotion.div>
   );
 }
 
