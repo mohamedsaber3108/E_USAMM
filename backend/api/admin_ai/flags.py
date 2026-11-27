@@ -29,7 +29,13 @@ DEFAULTS = {key: default for key, _group, default in MODULES}
 
 
 def is_enabled(key):
-    """True if the module is on. Unknown key: False (fail closed)."""
+    """True if the module is on.
+
+    Unknown key: False (fail closed). Known key with no row: its default.
+    A database error is raised, not swallowed. Callers that wire a feature to
+    this switch must decide what to do then; the follow-up PR that enforces
+    switches settles it (default proposal: treat the module as on, log it).
+    """
     if key not in DEFAULTS:
         return False
     row = FeatureFlag.objects.filter(key=key).first()

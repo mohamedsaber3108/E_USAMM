@@ -1,5 +1,7 @@
 """T-11c feature flags: staff read, superuser write with reason, audit entry, fail closed."""
 
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -77,3 +79,23 @@ class FeatureFlagTests(TestCase):
 
     def test_unknown_key_is_off(self):
         self.assertFalse(is_enabled("not_a_module"))
+
+    def test_audit_failure_leaves_switch_unchanged(self):
+        self.client.force_authenticate(self.root)
+        with mock.patch.object(AdminAuditLog.objects, "create", side_effect=RuntimeError("audit down")):
+            with self.assertRaises(RuntimeError):
+                self._set(key="courses", enabled=False, reason="test")
+        self.assertFalse(FeatureFlag.objects.filter(key="courses").exists())
+        self.assertTrue(is_enabled("courses"))
+
+    def test_audit_keeps_old_reason_and_response_has_note(self):
+        self.client.force_authenticate(self.root)
+        self._set(key="practice", enabled=False, reason="first")
+        res = self._set(key="practice", enabled=True, reason="second")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("recorded only", res.json()["note"])
+        last = AdminAuditLog.objects.filter(model_name="FeatureFlag").order_by("-id").first()
+        self.assertEqual(last.changes["before_reason"], "first")
+        self.assertEqual(last.changes["reason"], "second")
+        self.assertFalse(last.changes["before"])
+        self.assertIn("recorded only", self.client.get(URL).json()["note"])
