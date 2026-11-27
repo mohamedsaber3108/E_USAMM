@@ -21,6 +21,13 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.authentication import SessionAuthentication
 import logging
 import json
+from .operator_policy import (
+    DISABLED_MESSAGE,
+    REFUSED_MESSAGE,
+    is_allowed,
+    is_no_tool,
+    operator_enabled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +90,13 @@ class AdminAIChatView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request):
+        if not operator_enabled():
+            logger.warning("Admin AI Chat blocked: ADMIN_AI_OPERATOR_ENABLED is off")
+            return Response(
+                {"response": DISABLED_MESSAGE, "success": False, "error": "operator_disabled"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         user_message = request.data.get('message', '').strip()
         conversation_history = request.data.get('conversation_history', [])
 
@@ -110,6 +124,15 @@ class AdminAIChatView(APIView):
         action = intent_result.get('action')
         params = intent_result.get('parameters', {})
         logger.info(f"Detected intent: {action} with params: {params}")
+
+        if not is_allowed(action) and not is_no_tool(action):
+            logger.warning(f"Admin AI refused tool {action!r} (not on read-only allow-list)")
+            _audit_log(user, "ai_tool_refused", "AdminAI", changes={"tool": str(action)[:100]}, request=request)
+            return {
+                "response": REFUSED_MESSAGE.format(action=str(action)[:100]),
+                "success": False,
+                "action": "refused",
+            }
 
         handlers = {
             'create_course': self._handle_plan_course,
