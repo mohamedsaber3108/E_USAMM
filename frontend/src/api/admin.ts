@@ -97,6 +97,22 @@ export interface AdminPricingBulkResult {
   results: { id: number; slug: string; title: string; changed: boolean }[];
 }
 
+export type BackupKind = 'backup' | 'restore_test';
+export type BackupState = 'never' | 'ok' | 'stale' | 'last_failed';
+
+export interface BackupSummary {
+  state: BackupState;
+  last: { at: string; ok: boolean; note: string } | null;
+  last_ok: { at: string } | null;
+  days_since_ok: number | null;
+  max_age_days: number;
+}
+
+export interface BackupStatus {
+  backup: BackupSummary;
+  restore_test: BackupSummary;
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -113,6 +129,12 @@ export const adminApi = {
   auditLog: <T = unknown>(params?: Params) => client.get<T>('/admin/audit-log/', { params }),
   leaderboardAnalytics: <T = unknown>(period: string) =>
     client.get<T>(`/admin/leaderboard-analytics/`, { params: { period } }),
+
+  backupStatus: {
+    get: () => client.get<BackupStatus>('/admin/backup-status/'),
+    record: (data: { kind: BackupKind; happened_at?: string; ok: boolean; note?: string }) =>
+      client.post<BackupStatus>('/admin/backup-status/', data),
+  },
 
   // ── Course bundles (api/courses admin) ────────────────────────────────
   courseBundles: {
