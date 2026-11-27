@@ -49,12 +49,9 @@ MAX_BATCH = 500
 
 
 def _client_ip(request) -> Optional[str]:
-    if request is None:
-        return None
-    ip = request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR"))
-    if ip and "," in ip:
-        ip = ip.split(",")[0].strip()
-    return ip or None
+    from api.core.audit import audit_client_ip
+
+    return audit_client_ip(request)
 
 
 def write_pricing_audit(user, action: str, course: Course, changes: dict, request=None) -> None:
