@@ -17,7 +17,7 @@
  * preserved and mapped to tasteful face/posture states.
  */
 
-import { motion } from 'framer-motion';
+import { motion } from '@/lib/motion';
 
 export type MasarExpression =
   | 'idle'

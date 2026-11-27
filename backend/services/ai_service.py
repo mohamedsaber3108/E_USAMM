@@ -13,6 +13,8 @@ from typing import Optional, Dict, Any, List
 from dataclasses import dataclass
 from django.conf import settings
 
+from services.pii_masking import mask_pii
+
 logger = logging.getLogger(__name__)
 
 
@@ -534,6 +536,19 @@ class BedrockClient:
             logger.warning("Bedrock client not available")
             return ""
 
+        # T-05b: no e-mail or phone leaves the site in a prompt.
+        masked_prompt = mask_pii(prompt)
+        if masked_prompt != prompt:
+            # Keep tags out of answers, in the learner's language (UX judge b31).
+            note = (
+                "Some contact details in the user text were hidden as [email] or [phone]. "
+                "Never write these tags in your answer; if you must mention one, say in the "
+                "user's language that it was hidden for privacy."
+            )
+            system_prompt = f"{system_prompt}\n\n{note}" if system_prompt else note
+        prompt = masked_prompt
+        system_prompt = mask_pii(system_prompt)
+
         from services.ai_budget import reserve_call
 
         if reserve_call() is not True:  # T-05c: daily cap reached, or count unknown
@@ -562,7 +577,7 @@ class BedrockClient:
             return response["output"]["message"]["content"][0]["text"]
 
         except Exception as e:
-            logger.error(f"Bedrock API call failed for {model_id}: {e}")
+            logger.error(f"Bedrock API call failed for {model_id}: {mask_pii(str(e))}")
             return ""
 
 

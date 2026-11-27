@@ -12,6 +12,8 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Q
 
 from .models import Bundle, UserBundle, BundlePromotion
+from .redemption import GENERIC_MESSAGE
+from .throttles import PromotionApplyThrottle
 from .serializers import (
     BundleListSerializer,
     BundleDetailSerializer,
@@ -238,24 +240,30 @@ class BundlePromotionViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = self.get_serializer(promotions, many=True)
         return Response(serializer.data)
     
-    @action(detail=True, methods=['post'])
+    @action(detail=True, methods=['post'], throttle_classes=[PromotionApplyThrottle])
     def apply(self, request, pk=None):
-        """Apply a promotion code."""
-        promotion = self.get_object()
-        
-        if not promotion.is_valid():
+        """
+        Check a promotion and show the discount. This NEVER counts a use: the
+        use is counted when a paid order is created (api.bundles.redemption).
+        Unknown, expired, inactive and used-up codes get the same answer.
+        """
+        promotion = BundlePromotion.objects.filter(pk=pk).first() if str(pk).isdigit() else None
+        if promotion is None or not promotion.is_valid():
             return Response(
-                {'error': 'Promotion is not valid'},
+                {'error': GENERIC_MESSAGE},
                 status=status.HTTP_400_BAD_REQUEST
             )
-        
-        # Increment uses
-        promotion.increment_uses()
-        
+
         return Response({
             'success': True,
-            'promotion': BundlePromotionSerializer(promotion).data,
-            'message': 'Promotion applied successfully'
+            'promotion': {
+                'id': promotion.id,
+                'name': promotion.name,
+                'name_ar': promotion.name_ar,
+                'promotion_type': promotion.promotion_type,
+                'discount_value': promotion.discount_value,
+            },
+            'message': 'Promotion is valid. It is counted when your order is paid.'
         })
 
 
