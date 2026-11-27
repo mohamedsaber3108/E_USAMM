@@ -113,6 +113,15 @@ export interface BackupStatus {
   restore_test: BackupSummary;
 }
 
+export type IntegrationState = 'set' | 'partial' | 'not_set';
+
+export interface AdminIntegration {
+  key: string;
+  group: string;
+  state: IntegrationState;
+  vars: { name: string; set: boolean }[];
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -135,6 +144,8 @@ export const adminApi = {
     record: (data: { kind: BackupKind; happened_at?: string; ok: boolean; note?: string }) =>
       client.post<BackupStatus>('/admin/backup-status/', data),
   },
+
+  integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
 
   // ── Course bundles (api/courses admin) ────────────────────────────────
   courseBundles: {
