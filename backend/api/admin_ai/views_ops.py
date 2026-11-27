@@ -242,8 +242,8 @@ class AdminBackupStatusView(APIView):
 
     @staticmethod
     def _summary(kind, max_age_days):
-        last = BackupRecord.objects.filter(kind=kind).order_by('-happened_at').first()
-        last_ok = BackupRecord.objects.filter(kind=kind, ok=True).order_by('-happened_at').first()
+        last = BackupRecord.objects.filter(kind=kind).order_by('-happened_at', '-id').first()
+        last_ok = BackupRecord.objects.filter(kind=kind, ok=True).order_by('-happened_at', '-id').first()
         if not last:
             return {'state': 'never', 'last': None, 'last_ok': None, 'days_since_ok': None, 'max_age_days': max_age_days}
         days = (timezone.now() - last_ok.happened_at).days if last_ok else None
@@ -274,6 +274,8 @@ class AdminBackupStatusView(APIView):
 
     def post(self, request):
         data = request.data
+        if not hasattr(data, 'get'):
+            return Response({'detail': 'Send a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
         kind = data.get('kind')
         if kind not in (BackupRecord.KIND_BACKUP, BackupRecord.KIND_RESTORE_TEST):
             return Response({'detail': 'kind must be backup or restore_test.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -281,7 +283,10 @@ class AdminBackupStatusView(APIView):
         if raw_at in (None, ''):
             happened_at = timezone.now()
         else:
-            happened_at = parse_datetime(raw_at) if isinstance(raw_at, str) else None
+            try:
+                happened_at = parse_datetime(raw_at) if isinstance(raw_at, str) else None
+            except ValueError:  # well-formed but impossible, e.g. 2026-02-30
+                happened_at = None
             if happened_at is None:
                 return Response({'detail': 'happened_at must be an ISO date and time.'}, status=status.HTTP_400_BAD_REQUEST)
             if timezone.is_naive(happened_at):

@@ -90,3 +90,32 @@ class BackupStatusTests(TestCase):
         for body in bad:
             self.assertEqual(self.client.post(URL, body, format="json").status_code, 400, body)
         self.assertEqual(BackupRecord.objects.count(), 0)
+
+    def test_non_object_body_and_impossible_date_are_400(self):
+        self.client.force_authenticate(self.root)
+        self.assertEqual(self.client.post(URL, [1, 2], format="json").status_code, 400)
+        r = self.client.post(URL, {"kind": "backup", "happened_at": "2026-02-30T10:00:00"}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_audit_ip_comes_from_x_real_ip(self):
+        self.client.force_authenticate(self.root)
+        self.client.post(URL, {"kind": "backup"}, format="json", HTTP_X_REAL_IP="203.0.113.7")
+        self.assertEqual(AdminAuditLog.objects.get(model_name="BackupRecord").ip_address, "203.0.113.7")
+
+    def test_old_ok_and_new_failure_is_stale(self):
+        self._add("backup", 10)
+        self._add("backup", 0, ok=False)
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(URL).json()["backup"]["state"], "stale")
+
+    def test_same_time_tie_uses_the_newest_entry(self):
+        at = timezone.now() - timedelta(hours=1)
+        BackupRecord.objects.create(kind="backup", happened_at=at, ok=True)
+        BackupRecord.objects.create(kind="backup", happened_at=at, ok=False)
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(URL).json()["backup"]["state"], "last_failed")
+
+    def test_exactly_max_age_is_still_ok(self):
+        self._add("backup", 2)
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(URL).json()["backup"]["state"], "ok")

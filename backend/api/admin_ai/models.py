@@ -40,7 +40,9 @@ class BackupRecord(models.Model):
     kind = models.CharField(max_length=20, choices=KIND_CHOICES)
     happened_at = models.DateTimeField()
     ok = models.BooleanField(default=True)
-    note = models.CharField(max_length=200, blank=True)
+    note = models.CharField(
+        max_length=200, blank=True, help_text="Short plain note. Never put passwords, keys or paths to secrets here."
+    )
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
