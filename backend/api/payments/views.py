@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.courses.models import Course, CourseBundle, CourseEnrollment
+from api.courses.views_bundle import visible_bundles
 from .models import Order, Transaction, Refund
 from .serializers import (
     OrderSerializer, CheckoutRequestSerializer,
@@ -71,7 +72,7 @@ class CheckoutView(APIView):
             already = CourseEnrollment.objects.filter(user=request.user, course=item).exists()
         else:
             try:
-                item = CourseBundle.objects.get(pk=item_id, is_active=True)
+                item = visible_bundles(request.user).get(pk=item_id)
             except CourseBundle.DoesNotExist:
                 return Response({"detail": "Bundle not found."}, status=status.HTTP_404_NOT_FOUND)
             # A bundle is "owned" only if enrolled in every course it contains.
@@ -254,6 +255,14 @@ def payment_webhook(request, provider):
             status=status.HTTP_404_NOT_FOUND,
         )
 
+    # The manual gateway has no webhook. Refuse before any database write so an
+    # anonymous caller cannot fill the WebhookEvent table.
+    if gateway.provider_id == "manual":
+        return Response(
+            {"detail": "This provider does not use webhooks."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
     # Replay protection + idempotency. Providers may redeliver the same event;
     # we dedup on (provider, event_id). event_id comes from a provider header or
     # a hash of the raw body as a fallback.
@@ -312,9 +321,9 @@ def payment_webhook(request, provider):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def payment_providers(request):
-    """List providers usable right now (for the checkout UI)."""
+    """List providers usable right now (for the checkout UI, which needs login)."""
     return Response({"providers": available_providers()})
 
 
