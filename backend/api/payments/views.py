@@ -376,8 +376,10 @@ def payment_webhook(request, provider):
     try:
         order.mark_paid(provider_reference=order.provider_reference)
     except PromotionRefused as e:
-        # Promo code used up: the order is refused (status failed). Acknowledge the
-        # event so the provider does not retry; a real gateway must refund the charge.
+        # Promo code used up: the order is refused (status failed) and mark_paid has
+        # already queued one pending Refund (reason promotion_refused) for finance.
+        # Acknowledge the event so the provider does not retry. No money is returned
+        # here: finance approves that Refund and sends the money back.
         event.order = order
         event.processed = True
         event.save(update_fields=["signature_valid", "processed", "order", "updated_at"])

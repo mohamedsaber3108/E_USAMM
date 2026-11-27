@@ -198,6 +198,7 @@ class Order(TimeStampedModel):
         except PromotionRefused as exc:
             # Refusal state and the pending Refund are saved together or not at all.
             with transaction.atomic():
+                Order.objects.select_for_update().get(pk=self.pk)
                 self.status = "failed"
                 self.paid_at = None
                 self.metadata = {**(self.metadata or {}), "refused_reason": str(exc)}
@@ -223,6 +224,8 @@ class Order(TimeStampedModel):
         """
         import logging
         self.transactions.filter(status="succeeded").update(status="failed")
+        # Caller holds the order row lock, so this look-up-or-create cannot race:
+        # a Refund for this order and reason that already exists is reused.
         refund, created = Refund.objects.get_or_create(
             order=self,
             reason="promotion_refused",
@@ -480,7 +483,10 @@ class Refund(TimeStampedModel):
           - order must be paid
           - amount must be positive and not exceed the remaining refundable amount
         """
-        if self.order.status not in ("paid", "partially_refunded"):
+        # An order refused because its promotion code ran out is `failed`, but the
+        # customer was charged, so finance must be able to return the money.
+        refused_charge = self.order.status == "failed" and self.reason == "promotion_refused"
+        if self.order.status not in ("paid", "partially_refunded") and not refused_charge:
             return False, "Order is not in a refundable state."
         if self.amount_minor <= 0:
             return False, "Refund amount must be positive."
@@ -503,6 +509,10 @@ class Refund(TimeStampedModel):
         # Reversing ledger entries (idempotent by refund reference).
         try:
             from .ledger import LedgerService
+            if self.reason == "promotion_refused":
+                # The refused order never posted its payment; post it first so the
+                # refund reverses a real entry (idempotent by order reference).
+                LedgerService.record_payment(self.order)
             LedgerService.record_refund(self.order, self.amount_minor, self.reference)
         except Exception:
             pass

@@ -271,6 +271,39 @@ class PromoRedemptionTests(TestCase):
         self.assertTrue(second.transactions.filter(status="succeeded").exists())
         self.assertFalse(Refund.objects.filter(order=second).exists())
 
+    def test_existing_refund_is_reused_no_second_refund(self):
+        first = self._order(self._user(1), self.promo)
+        second = self._order(self._user(2), self.promo)
+        first.mark_paid()
+        existing = Refund.objects.create(
+            order=second, reason="promotion_refused", amount_minor=90000, status="approved",
+        )
+        with self.assertRaises(PromotionRefused):
+            second.mark_paid()
+        refunds = Refund.objects.filter(order=second, reason="promotion_refused")
+        self.assertEqual(refunds.count(), 1)
+        self.assertEqual(refunds[0].pk, existing.pk)
+        self.assertEqual(refunds[0].status, "approved")  # not reset to requested
+
+    def test_refused_order_refund_is_eligible_and_balances_ledger(self):
+        from api.payments.ledger import LedgerService
+        first = self._order(self._user(1), self.promo)
+        second = self._order(self._user(2), self.promo)
+        first.mark_paid()
+        with self.assertRaises(PromotionRefused):
+            second.mark_paid()
+        refund = Refund.objects.get(order=second)
+        self.assertEqual(refund.is_eligible(), (True, ""))
+        # Same order, any other reason: still not refundable while failed.
+        other = Refund(order=second, reason="other", amount_minor=100)
+        self.assertFalse(other.is_eligible()[0])
+        cash_before = LedgerService.balance("cash")
+        refund.mark_completed()
+        # Payment posted then refunded: cash for this order nets to zero.
+        self.assertEqual(LedgerService.balance("cash"), cash_before)
+        second.refresh_from_db()
+        self.assertEqual(second.status, "refunded")
+
     def test_admin_confirm_action_shows_error_and_does_not_crash(self):
         from django.contrib.admin.sites import site
         from django.contrib.messages.storage.fallback import FallbackStorage
