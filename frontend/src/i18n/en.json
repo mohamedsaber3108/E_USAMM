@@ -1,4 +1,34 @@
 {
+  "adminIntegrations": {
+    "title": "Integrations",
+    "subtitle": "Which outside services have their settings filled in",
+    "refresh": "Refresh",
+    "notice": "Only setting names are shown, never their values. The owner sets the values on the server.",
+    "loadFailed": "Could not load the integrations.",
+    "settings": "Settings",
+    "set": "Set",
+    "missing": "Missing",
+    "groups": {
+      "payments": "Payments",
+      "sign_in": "Sign-in",
+      "api": "Partner API"
+    },
+    "state": {
+      "set": "Ready",
+      "partial": "Partly set",
+      "not_set": "Not set"
+    },
+    "services": {
+      "stripe": "Stripe",
+      "paymob": "Paymob",
+      "fawry": "Fawry",
+      "bank_of_alexandria": "Bank of Alexandria",
+      "cognito": "AWS Cognito",
+      "google_oauth": "Google sign-in",
+      "github_oauth": "GitHub sign-in",
+      "career_api": "Career course API"
+    }
+  },
   "adminBackup": {
     "title": "Backups",
     "subtitle": "Last backup and last restore test",
