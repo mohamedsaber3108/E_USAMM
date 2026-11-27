@@ -361,8 +361,10 @@ class AdminPricingApiTest(PricingFixtureMixin, TestCase):
         self.assertEqual(self.reload(self.c250).price, Decimal("250.00"))
         bundle.refresh_from_db()
         self.assertEqual(bundle.price, Decimal("500.00"))
-        # a real staff admin can still manage bundle prices (unchanged behaviour)
-        ok = self.client_for(self.staff_plain).patch(bundle_url, {"pricing_type": "paid", "price": "450.00"}, format="json")
+        # T-09a: plain staff no longer edits bundle prices; pricing_edit staff does.
+        no = self.client_for(self.staff_plain).patch(bundle_url, {"pricing_type": "paid", "price": "450.00"}, format="json")
+        self.assertEqual(no.status_code, 403)
+        ok = self.client_for(self.staff_pricing).patch(bundle_url, {"pricing_type": "paid", "price": "450.00"}, format="json")
         self.assertEqual(ok.status_code, 200, ok.content)
 
     def test_legacy_bulk_update_enforces_ladder(self):

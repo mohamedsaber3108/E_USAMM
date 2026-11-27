@@ -247,6 +247,7 @@
     "signUp": "إنشاء حساب",
     "signIn": "تسجيل الدخول",
     "loginFailed": "فشل تسجيل الدخول. تحقق من بياناتك.",
+    "tooManyAttempts": "محاولات كثيرة جدًا. حاول مرة أخرى بعد {{minutes}} دقيقة.",
     "registrationFailed": "فشل إنشاء الحساب.",
     "passwordsMismatch": "كلمات المرور غير متطابقة."
   },
@@ -729,6 +730,15 @@
       "correction": "تصحيح بياناتي",
       "withdrawal": "سحب الموافقة",
       "complaint": "تقديم شكوى"
+    }
+  },
+  "admin": {
+    "users": {
+      "superuserOnly": "يمكن للمشرف العام فقط تغيير هذا.",
+      "changeFailed": "تعذر تحديث المستخدم."
+    },
+    "bundles": {
+      "pricingPermissionNeeded": "تحتاج صلاحية الأسعار لتغيير الأسعار."
     }
   },
   "adminPricing": {
