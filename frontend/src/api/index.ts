@@ -609,6 +609,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
+  suggested_courses?: Array<{ title?: string; slug: string; reason?: string }>;
 }
 
 export interface ChatRequest {
@@ -622,6 +623,9 @@ export interface ChatRequest {
 
 export interface ChatResponse {
   response: string;
+  /** Courses Masar mentions; shown as links. The learner enrols explicitly. */
+  suggested_courses?: Array<{ title: string; slug: string; reason: string }>;
+  /** Deprecated: always empty since Masar no longer auto-enrols (EDU-002). */
   auto_enrolled?: Array<{ title: string; slug: string }>;
   bundle_created?: boolean;
   bundle_id?: number;
@@ -634,6 +638,9 @@ export interface ChatResponse {
 export const aiCoachApi = {
   sendMessage: (request: ChatRequest) =>
     client.post<ChatResponse>('/ai-coach/chat/', request),
+
+  suggestionClick: (slug: string) =>
+    client.post('/ai-coach/suggestion-click/', { slug }),
 
   analyzeAssessment: (answers: Array<{ question_id: number; answer: string; correct: boolean; difficulty: string }>) =>
     client.post<AssessmentAnalysisResponse>('/ai-coach/analyze/', { answers }),

@@ -270,6 +270,8 @@
     "currentCourse": "الدورة الحالية",
     "careerGoal": "الهدف المهني",
     "enterToSend": "Enter للإرسال • Shift+Enter لسطر جديد",
+    "suggestedCourses": "دورات مقترحة",
+    "viewCourse": "عرض الدورة",
     "errorMessage": "عذراً، حدث خطأ ما. يرجى المحاولة مرة أخرى."
   },
   "leaderboard": {
