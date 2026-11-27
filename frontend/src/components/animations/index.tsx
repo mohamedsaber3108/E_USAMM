@@ -5,6 +5,7 @@
 import { AnimatePresence, HTMLMotionProps } from 'framer-motion';
 import { motion } from '@/lib/motion';
 import { ReactNode, forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   pageTransition,
   fadeTransition,
@@ -168,11 +169,12 @@ export function AnimatedCard({
 // ═══════════════════════════════════════════════════════════
 
 export function AnimatedSpinner({ size = 40, className = '' }: { size?: number; className?: string }) {
+  const { t } = useTranslation();
   return (
     // Under reduced motion the rotation stops; the static ring and arc remain as the loading cue.
     <motion.div
       role="status"
-      aria-label="Loading"
+      aria-label={t('common.loading')}
       variants={loadingSpinner}
       animate="animate"
       className={`inline-block ${className}`}
