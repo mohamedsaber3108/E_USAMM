@@ -13,6 +13,8 @@ from typing import Optional, Dict, Any, List
 from dataclasses import dataclass
 from django.conf import settings
 
+from services.pii_masking import mask_pii
+
 logger = logging.getLogger(__name__)
 
 
@@ -534,6 +536,10 @@ class BedrockClient:
             logger.warning("Bedrock client not available")
             return ""
 
+        # T-05b: no e-mail or phone leaves the site in a prompt.
+        prompt = mask_pii(prompt)
+        system_prompt = mask_pii(system_prompt)
+
         try:
             # Use the Converse API for all supported models (Nova, Llama, Meta,
             # DeepSeek, Mistral, etc.) — it's the unified Bedrock interface.
@@ -556,7 +562,7 @@ class BedrockClient:
             return response["output"]["message"]["content"][0]["text"]
 
         except Exception as e:
-            logger.error(f"Bedrock API call failed for {model_id}: {e}")
+            logger.error(f"Bedrock API call failed for {model_id}: {mask_pii(str(e))}")
             return ""
 
 
