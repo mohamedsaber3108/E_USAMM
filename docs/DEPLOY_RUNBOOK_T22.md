@@ -121,3 +121,14 @@ After a rollback the checkout is a detached HEAD at the old SHA, and the local `
 7. Docker Compose path.
 8. nginx config change and reload when `deploy/nginx-eusam.conf` changes.
 9. Reading the deployed SHA from the API.
+
+## Step order note
+
+The frontend is built (f1, f2) before the backend install and migrate (e1-e3), so a frontend build failure stops the run before the database changes. A backup record dated in the future is refused.
+
+## Follow-ups from review 2 (not blocking)
+
+- One shared lock path for deploy and rollback run as different users (for example under the repo `.git` folder).
+- Check that pip, npm, the HTTP client and rsync exist before any change.
+- Check the publish folder is writable.
+- Host check before the log and lock files are created.

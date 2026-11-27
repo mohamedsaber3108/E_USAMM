@@ -165,7 +165,7 @@ if r is None:
     sys.exit(1)
 age = (timezone.now() - r.happened_at).total_seconds() / 86400.0
 print("newest ok backup record: %.1f days old (max %s)" % (age, mx))
-sys.exit(0 if age <= mx else 1)
+sys.exit(0 if 0 <= age <= mx else 1)  # a future date is refused
 PY
 )
 
@@ -275,14 +275,16 @@ else
   log "STEP d2: dry-run, would check origin/main == target, clean tree, ancestor, then git merge --ff-only"
 fi
 
+# (f, then e) Frontend build first, so a build failure stops the run before the database migrates.
+step "f1: npm ci" "$FRONTEND_DIR" npm ci
+step "f2: npm run build" "$FRONTEND_DIR" npm run build
+
 # (e) backend dependencies, migrate, static files
 step "e1: pip install -r requirements.txt" "$BACKEND_DIR" "$VENV_DIR/bin/pip" install -r requirements.txt
 step "e2: migrate --noinput (forward only)" "$BACKEND_DIR" "$PY" manage.py migrate --noinput
 step "e3: collectstatic --noinput" "$BACKEND_DIR" "$PY" manage.py collectstatic --noinput
 
-# (f) frontend
-step "f1: npm ci" "$FRONTEND_DIR" npm ci
-step "f2: npm run build" "$FRONTEND_DIR" npm run build
+# (f3) publish the frontend build
 if [ -n "${FRONTEND_PUBLISH_DIR:-}" ]; then
   # No --delete: files already in the target are never removed by this script.
   step "f3: copy frontend/dist to FRONTEND_PUBLISH_DIR (no delete)" "$FRONTEND_DIR" rsync -a dist/ "$FRONTEND_PUBLISH_DIR"/
