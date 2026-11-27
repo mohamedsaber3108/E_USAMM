@@ -200,6 +200,7 @@ class Order(TimeStampedModel):
             self.paid_at = None
             self.metadata = {**(self.metadata or {}), "refused_reason": str(exc)}
             self.save(update_fields=["status", "paid_at", "metadata", "updated_at"])
+            self._queue_refund_for_refused_order(str(exc))
             raise
 
         # Post the double-entry ledger lines (idempotent by order reference).
@@ -210,6 +211,32 @@ class Order(TimeStampedModel):
             pass  # ledger must never block settlement
 
         self.grant_entitlement()
+
+    def _queue_refund_for_refused_order(self, reason: str):
+        """
+        A payment arrived for an order the promotion rules refuse (code used up).
+        Succeeded transactions are marked failed (no money-in without a paid order)
+        and one pending Refund for the full amount is queued for finance. No call
+        is made to any provider here. Idempotent for repeated deliveries.
+        """
+        import logging
+        self.transactions.filter(status="succeeded").update(status="failed")
+        refund, created = Refund.objects.get_or_create(
+            order=self,
+            reason="promotion_refused",
+            defaults={
+                "amount_minor": self.amount_minor,
+                "currency": self.currency,
+                "status": "requested",
+                "admin_notes": reason[:500],
+            },
+        )
+        if created:
+            logging.getLogger(__name__).error(
+                "Paid order refused (promotion): order_id=%s refund_id=%s amount_minor=%s "
+                "currency=%s. Pending refund created; finance must return the money.",
+                self.pk, refund.pk, self.amount_minor, self.currency,
+            )
 
     def grant_entitlement(self):
         """

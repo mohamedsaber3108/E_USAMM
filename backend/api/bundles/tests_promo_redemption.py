@@ -223,3 +223,48 @@ class PromoRedemptionTests(TestCase):
         self.assertEqual(r.status_code, 409)
         second.refresh_from_db()
         self.assertEqual(second.status, "failed")
+        # F3: no succeeded Transaction is left for the refused order.
+        self.assertFalse(second.transactions.filter(status="succeeded").exists())
+        self.assertEqual(second.transactions.filter(status="failed").count(), 1)
+        # F1: one pending Refund for the full amount.
+        refunds = Refund.objects.filter(order=second)
+        self.assertEqual(refunds.count(), 1)
+        self.assertEqual(refunds[0].status, "requested")
+        self.assertEqual(refunds[0].amount_minor, second.amount_minor)
+
+    def test_webhook_refused_order_gets_one_pending_full_refund(self):
+        from api.payments.models import Transaction
+        first = self._order(self._user(1), self.promo)
+        second = self._order(self._user(2), self.promo)
+        first.mark_paid()
+        Transaction.objects.create(
+            order=second, provider="stripe", provider_txn_id="t1", status="succeeded",
+            amount=second.amount, currency="EGP",
+        )
+        with self.assertLogs("api.payments.models", level="ERROR"):
+            with self.assertRaises(PromotionRefused):
+                second.mark_paid()
+        with self.assertRaises(PromotionRefused):  # repeated delivery
+            second.mark_paid()
+        refunds = Refund.objects.filter(order=second)
+        self.assertEqual(refunds.count(), 1)
+        self.assertEqual(refunds[0].status, "requested")
+        self.assertEqual(refunds[0].amount_minor, 90000)
+        self.assertFalse(second.transactions.filter(status="succeeded").exists())
+
+    def test_admin_confirm_action_shows_error_and_does_not_crash(self):
+        from django.contrib.admin.sites import site
+        from django.contrib.messages.storage.fallback import FallbackStorage
+        from django.test import RequestFactory
+        first = self._order(self._user(1), self.promo)
+        second = self._order(self._user(2), self.promo)
+        first.mark_paid()
+        request = RequestFactory().post("/admin/")
+        request.session = {}
+        request._messages = FallbackStorage(request)
+        model_admin = site._registry[Order]
+        model_admin.confirm_payment(request, Order.objects.filter(pk=second.pk))
+        msgs = [(m.level_tag, str(m)) for m in request._messages]
+        self.assertTrue(any(tag == "error" for tag, _ in msgs), msgs)
+        second.refresh_from_db()
+        self.assertEqual(second.status, "failed")
