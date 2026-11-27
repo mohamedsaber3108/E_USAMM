@@ -54,6 +54,8 @@
       "free": "Free Courses"
     },
     "howItWorks": {
+      "pauseMotion": "Pause background motion",
+      "playMotion": "Play background motion",
       "label": "How it works",
       "title": "Three Steps to Mastery",
       "subtitle": "From curiosity to capability in minutes, not months.",

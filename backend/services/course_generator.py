@@ -12,6 +12,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 import json
 
+from services.pii_masking import mask_pii
+
 User = get_user_model()
 
 COURSE_GENERATION_PROMPT = """You are an expert educational content creator. Generate a comprehensive professional course with 30+ cards.
@@ -170,7 +172,7 @@ class CourseGenerator:
                 model="claude-opus-4",
                 max_tokens=16000,
                 temperature=0.7,
-                messages=[{"role": "user", "content": prompt}]
+                messages=[{"role": "user", "content": mask_pii(prompt)}]  # T-05b
             )
 
             response_text = message.content[0].text.strip()
@@ -258,7 +260,7 @@ class CourseGenerator:
                 model="claude-opus-4",
                 max_tokens=4000,
                 temperature=0.7,
-                messages=[{"role": "user", "content": prompt}]
+                messages=[{"role": "user", "content": mask_pii(prompt)}]  # T-05b
             )
 
             response_text = message.content[0].text.strip()

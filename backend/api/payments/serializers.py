@@ -41,6 +41,7 @@ class CheckoutRequestSerializer(serializers.Serializer):
     item_type = serializers.ChoiceField(choices=["course", "bundle"])
     item_id = serializers.IntegerField(min_value=1)
     provider = serializers.CharField(required=False, allow_blank=True)
+    promo_code = serializers.CharField(required=False, allow_blank=True, max_length=50)
 
 
 class RefundSerializer(serializers.ModelSerializer):
