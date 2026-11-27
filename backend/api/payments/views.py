@@ -134,6 +134,24 @@ class CheckoutView(APIView):
                 status=status.HTTP_201_CREATED,
             )
 
+        # Optional promo code: validate and price it now (this does NOT count a
+        # use; the use is counted when the order is paid, in Order.mark_paid).
+        order_metadata = {}
+        promo_code = (data.get("promo_code") or "").strip()
+        if promo_code:
+            from api.bundles.redemption import PromotionRefused, quote
+            try:
+                promotion, price = quote(request.user, promo_code, price, item_currency)
+            except PromotionRefused as e:
+                return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            order_metadata = {
+                "promotion_id": promotion.pk,
+                "promotion_code": promotion.code,
+            }
+            if price <= 0:
+                return Response({"detail": "This promotion code cannot be used."},
+                                status=status.HTTP_400_BAD_REQUEST)
+
         # Paid item: resolve the gateway FIRST. An explicitly requested but
         # unknown provider must fail safely and explicitly (HTTP 400) — never a
         # silent fallback to another provider and never an uncontrolled 500.
@@ -158,6 +176,7 @@ class CheckoutView(APIView):
             provider=gateway.provider_id,
             status="pending",
             idempotency_key=idempotency_key,
+            metadata=order_metadata,
         )
 
         try:
@@ -230,7 +249,11 @@ class OrderViewSet(mixins.RetrieveModelMixin, mixins.ListModelMixin, viewsets.Ge
             currency=order.currency,
             raw_response={"confirmed_by": request.user.email},
         )
-        order.mark_paid(provider_reference=reference)
+        from api.bundles.redemption import PromotionRefused
+        try:
+            order.mark_paid(provider_reference=reference)
+        except PromotionRefused as e:
+            return Response({"detail": str(e)}, status=status.HTTP_409_CONFLICT)
         return Response(OrderSerializer(order).data)
 
 
@@ -349,7 +372,18 @@ def payment_webhook(request, provider):
 
     # The gateway is expected to have already recorded a succeeded Transaction;
     # settle the order (idempotent).
-    order.mark_paid(provider_reference=order.provider_reference)
+    from api.bundles.redemption import PromotionRefused
+    try:
+        order.mark_paid(provider_reference=order.provider_reference)
+    except PromotionRefused as e:
+        # Promo code used up: the order is refused (status failed) and mark_paid has
+        # already queued one pending Refund (reason promotion_refused) for finance.
+        # Acknowledge the event so the provider does not retry. No money is returned
+        # here: finance approves that Refund and sends the money back.
+        event.order = order
+        event.processed = True
+        event.save(update_fields=["signature_valid", "processed", "order", "updated_at"])
+        return Response({"detail": str(e), "order_id": order.id}, status=status.HTTP_409_CONFLICT)
 
     event.order = order
     event.processed = True
