@@ -69,7 +69,7 @@ export default function AdminIntegrations() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-20">
+        <div className="flex justify-center py-20" role="status" aria-label={t('adminIntegrations.loading')}>
           <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
         </div>
       ) : isError ? (
@@ -81,6 +81,9 @@ export default function AdminIntegrations() {
         </Card>
       ) : (
         <div className="space-y-8">
+          {rows.length === 0 && (
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-start">{t('adminIntegrations.empty')}</p>
+          )}
           {GROUPS.map((group) => {
             const items = rows.filter((r) => r.group === group);
             if (items.length === 0) return null;

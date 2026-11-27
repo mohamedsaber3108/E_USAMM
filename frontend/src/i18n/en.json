@@ -5,6 +5,8 @@
     "refresh": "Refresh",
     "notice": "Only setting names are shown, never their values. The owner sets the values on the server.",
     "loadFailed": "Could not load the integrations.",
+    "loading": "Loading the integrations",
+    "empty": "No integrations to show.",
     "settings": "Settings",
     "set": "Set",
     "missing": "Missing",
