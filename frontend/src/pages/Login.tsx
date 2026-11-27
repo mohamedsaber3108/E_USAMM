@@ -12,6 +12,7 @@ import { InlineSpinner } from '@/components/LoadingSpinner';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { MasarCharacterFull } from '@/components/MasarCharacterFull';
 import { safeRedirect } from '@/lib/safeRedirect';
+import { tooManyAttemptsMessage } from '@/lib/rateLimit';
 
 // Animation variants
 const containerVariants = {
@@ -75,7 +76,7 @@ export default function Login() {
       await login(email, password);
       navigate(redirect);
     } catch (err: any) {
-      setError(err.response?.data?.detail || err.response?.data?.non_field_errors?.[0] || t('auth.loginFailed'));
+      setError(tooManyAttemptsMessage(err, t) || err.response?.data?.detail || err.response?.data?.non_field_errors?.[0] || t('auth.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -160,7 +161,7 @@ export default function Login() {
                 exit="exit"
                 className="overflow-hidden"
               >
-                <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4 flex items-center gap-2">
+                <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4 flex items-center gap-2">
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
