@@ -191,6 +191,12 @@ from api.sandbox.flags import staff_only_enabled  # noqa: E402
 
 SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
 
+# AI health probe: hard cap on real AI calls per UTC day (288 = one every 5 minutes).
+try:
+    AI_PROBE_DAILY_MAX = max(0, int(os.getenv("AI_PROBE_DAILY_MAX", "288")))
+except ValueError:
+    AI_PROBE_DAILY_MAX = 288
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (

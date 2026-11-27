@@ -182,6 +182,8 @@ export default function AICoach() {
   const [isLoading, setIsLoading] = useState(false);
   const [, setError] = useState<string | null>(null);
   const [context, setContext] = useState('general');
+  const [failedText, setFailedText] = useState<string | null>(null);
+  const unavailableRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -210,6 +212,10 @@ export default function AICoach() {
   }, [messages, isLoading]);
 
   useEffect(() => {
+    if (failedText !== null) unavailableRef.current?.focus();
+  }, [failedText]);
+
+  useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
@@ -221,6 +227,7 @@ export default function AICoach() {
     if (!text || isLoading) return;
 
     setError(null);
+    setFailedText(null);
     setInput('');
 
     const userMsg: ChatMessage = { role: 'user', content: text, timestamp: new Date().toISOString() };
@@ -251,6 +258,12 @@ export default function AICoach() {
       const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString(), suggested_courses: suggested };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err: any) {
+      if (err?.response?.status === 503 && err?.response?.data?.code === 'ai_unavailable') {
+        // Typed AI outage: drop the unanswered question (Retry sends it again) and show the fallback.
+        setMessages((prev) => prev.slice(0, -1));
+        setFailedText(text);
+        return;
+      }
       const aiMsg: ChatMessage = {
         role: 'assistant',
         content: t('aiCoach.errorMessage'),
@@ -383,11 +396,26 @@ export default function AICoach() {
         {messages.length === 0 ? (
           <EmptyState onSelectQuestion={(q) => sendMessage(q)} t={t} />
         ) : (
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-3xl mx-auto" role="log" aria-live="polite" aria-label={t('aiCoach.chatLog')}>
             {messages.map((message, index) => (
               <MessageBubble key={index} message={message} onCopy={handleCopy} copyLabel={t('aiCoach.copy')} suggestedLabel={t('aiCoach.suggestedCourses')} enrolLabel={t('aiCoach.viewCourse')} />
             ))}
             {isLoading && <TypingIndicator />}
+          </div>
+        )}
+
+        {failedText !== null && (
+          <div
+            ref={unavailableRef}
+            tabIndex={-1}
+            role="alert"
+            className="max-w-3xl mx-auto mt-4 rounded-xl border border-border bg-card p-4 text-sm focus-ring"
+          >
+            <p>{t('aiCoach.unavailable')}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => sendMessage(failedText)}>{t('aiCoach.retry')}</Button>
+              <Link to="/courses" className={buttonVariants({ size: 'sm', variant: 'outline' })}>{t('aiCoach.courseFinder')}</Link>
+            </div>
           </div>
         )}
 
