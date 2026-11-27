@@ -16,6 +16,8 @@ READ_ONLY_ACTIONS = frozenset({
     "show_analytics",
     "analyze_weak_courses",
     "improve_course",
+    "create_course",  # preview only: plan stored in cache, confirm stays blocked
+    "create_bundle",  # preview only
     "create_roadmap",
     "help",
 })
@@ -33,7 +35,7 @@ DISABLED_MESSAGE = (
 REFUSED_MESSAGE = (
     "I can only read data in this version, so I cannot run '{action}'. "
     "Allowed: list courses, show analytics, analyze weak courses, "
-    "improve course (quality report), create roadmap, help."
+    "improve course (quality report), create roadmap, preview a course plan, preview a bundle plan, help."
 )
 
 

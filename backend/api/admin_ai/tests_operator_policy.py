@@ -9,6 +9,8 @@ from rest_framework.test import APIClient
 
 from api.admin_ai.operator_policy import operator_enabled
 from api.core.models import AdminAuditLog
+from api.courses.models import Course, CourseBundle
+from services import ai_budget
 
 User = get_user_model()
 URL = "/api/v1/admin/chat/"
@@ -32,8 +34,7 @@ class OperatorPolicyTests(TestCase):
         return res, fake
 
     def test_write_tool_refused_and_not_run(self):
-        for action in ("confirm_latest", "confirm_plan", "expand_course", "switch_mode",
-                       "create_course", "create_bundle"):
+        for action in ("confirm_latest", "confirm_plan", "expand_course", "switch_mode"):
             with self.subTest(action=action):
                 with mock.patch(f"{VIEW}._handle_expand_course") as expand, \
                      mock.patch(f"{VIEW}._handle_switch_mode") as switch, \
@@ -48,7 +49,7 @@ class OperatorPolicyTests(TestCase):
                 self.assertIn(action, body["response"])
                 for m in (expand, switch, execute, plan_course, plan_bundle):
                     m.assert_not_called()
-        self.assertEqual(AdminAuditLog.objects.filter(action="ai_tool_refused").count(), 6)
+        self.assertEqual(AdminAuditLog.objects.filter(action="ai_tool_refused").count(), 4)
 
     def test_unknown_tool_refused(self):
         res, _ = self._chat({"action": "delete_everything", "parameters": {}})
@@ -132,3 +133,73 @@ class OperatorPolicyTests(TestCase):
         self.assertTrue(res.json()["success"])
         fake_roadmap.create_roadmap.assert_called_once_with(topic="data", difficulty="beginner", auto_generate=False)
         self.assertEqual(Course.objects.count(), before)
+
+    def _preview(self, action, params):
+        from services.admin_ai_service import AdminAIService
+        from services.curriculum_planner import CurriculumPlan, ModulePlan
+
+        plan = CurriculumPlan(
+            topic="React", audience="professionals", difficulty="beginner",
+            modules=[ModulePlan("M1", "و1", ["a"], {"knowledge": 20, "quiz": 15})],
+            learning_objectives=["o1"], rationale="why",
+        )
+        fake = mock.Mock()
+        fake.analyze_admin_intent.return_value = {"action": action, "parameters": params}
+        fake.store_plan.side_effect = lambda **kw: AdminAIService.store_plan(fake, **kw)
+        fake.suggest_bundle_courses.return_value = [{"title": "A", "description": "d"}]
+        seen = {}
+
+        def planner(**kw):
+            seen["uid"] = ai_budget._user_id.get()
+            return plan
+
+        with mock.patch(SERVICE, return_value=fake), \
+             mock.patch("services.curriculum_planner.plan_curriculum", side_effect=planner):
+            res = self.client.post(URL, {"message": "x"}, format="json")
+        return res, fake, seen
+
+    def _assert_preview_text(self, text):
+        self.assertIn("preview only", text.lower())
+        self.assertIn("cannot be confirmed in this version", text)
+        self.assertNotIn('"confirm"', text)
+        self.assertNotIn("Reply", text)
+        self.assertNotIn("Plan ID", text)
+
+    def test_course_preview_allowed_stores_plan_writes_no_rows(self):
+        before = (Course.objects.count(), CourseBundle.objects.count())
+        res, fake, _seen = self._preview("create_course", {"title": "React", "difficulty": "beginner"})
+        body = res.json()
+        self.assertTrue(body["success"])
+        self.assertEqual(body["action"], "plan_preview")
+        fake.store_plan.assert_called_once()
+        self.assertEqual(fake.store_plan.call_args.kwargs["action"], "create_course")
+        self._assert_preview_text(body["response"])
+        self.assertEqual((Course.objects.count(), CourseBundle.objects.count()), before)
+        self.assertTrue(AdminAuditLog.objects.filter(action="ai_plan_course").exists())
+        self.assertFalse(AdminAuditLog.objects.filter(action="ai_tool_refused").exists())
+
+    def test_bundle_preview_allowed_stores_plan_writes_no_rows(self):
+        before = (Course.objects.count(), CourseBundle.objects.count())
+        res, fake, _ = self._preview("create_bundle", {"title": "Web", "course_count": 1})
+        body = res.json()
+        self.assertTrue(body["success"])
+        self.assertEqual(body["action"], "plan_preview")
+        self.assertEqual(fake.store_plan.call_args.kwargs["action"], "create_bundle")
+        self._assert_preview_text(body["response"])
+        self.assertEqual((Course.objects.count(), CourseBundle.objects.count()), before)
+        self.assertTrue(AdminAuditLog.objects.filter(action="ai_plan_bundle").exists())
+
+    def test_preview_model_calls_count_against_the_user_cap(self):
+        _, _, seen = self._preview("create_course", {"title": "React"})
+        self.assertEqual(seen["uid"], self.staff.id)
+
+    def test_confirm_after_preview_is_still_refused(self):
+        self._preview("create_course", {"title": "React"})
+        for action in ("confirm_latest", "confirm_plan"):
+            with self.subTest(action=action):
+                with mock.patch(f"{VIEW}._execute_plan") as execute:
+                    res, _ = self._chat({"action": action, "parameters": {"plan_id": "x"}})
+                self.assertEqual(res.json()["action"], "refused")
+                execute.assert_not_called()
+        self.assertEqual(Course.objects.count(), 0)
+        self.assertEqual(CourseBundle.objects.count(), 0)
