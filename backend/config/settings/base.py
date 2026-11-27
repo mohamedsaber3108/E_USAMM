@@ -191,6 +191,12 @@ from api.sandbox.flags import staff_only_enabled  # noqa: E402
 
 SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
 
+# Origin check for cookie-authenticated writes (T-33): log | enforce | off.
+# Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.
+ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
+if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
+    ORIGIN_CHECK_MODE = "log"
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -274,6 +280,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "middleware.origin_check.OriginCheckMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
