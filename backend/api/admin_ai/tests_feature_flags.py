@@ -102,6 +102,8 @@ class FeatureFlagTests(TestCase):
         self.assertIn("recorded only", self.client.get(URL).json()["note"])
 
     def test_first_save_race_second_writer_gets_200(self):
+        # Simulates the race in one thread: it drives get_or_create's IntegrityError
+        # re-read path. It does not run two real writers (SQLite has no row locks).
         # Another admin already inserted the row (enabled=False), but our first
         # lookup does not see it. The insert hits the unique key.
         FeatureFlag.objects.create(key="bundles", enabled=False, reason="other admin")
