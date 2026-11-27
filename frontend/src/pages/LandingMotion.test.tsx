@@ -55,16 +55,14 @@ describe('Landing loops, normal motion (T-26)', () => {
       </QueryClientProvider>,
     );
     const btn = screen.getByRole('button', { name: 'landing.howItWorks.pauseMotion' });
-    expect(btn).toHaveAttribute('aria-pressed', 'false');
     await waitFor(() => expect(isStill(orb())).toBe(false), { timeout: 3000 });
 
     fireEvent.click(btn);
-    expect(btn).toHaveAttribute('aria-pressed', 'true');
     expect(btn).toHaveTextContent('landing.howItWorks.playMotion');
     await waitFor(() => expect(isStill(orb())).toBe(true), { timeout: 3000 });
 
     fireEvent.click(btn);
-    expect(btn).toHaveAttribute('aria-pressed', 'false');
+    expect(btn).toHaveTextContent("landing.howItWorks.pauseMotion");
     await waitFor(() => expect(isStill(orb())).toBe(false), { timeout: 3000 });
   });
 });

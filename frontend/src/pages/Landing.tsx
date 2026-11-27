@@ -350,7 +350,6 @@ export default function Landing() {
         <button
           type="button"
           onClick={() => setLoopsPaused((p) => !p)}
-          aria-pressed={loopsPaused}
           className="fixed bottom-4 start-4 z-40 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow backdrop-blur hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           {loopsPaused ? t('landing.howItWorks.playMotion') : t('landing.howItWorks.pauseMotion')}

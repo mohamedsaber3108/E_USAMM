@@ -2,7 +2,7 @@
  * Reusable animation components using Framer Motion
  */
 
-import { motion as rawMotion, AnimatePresence, HTMLMotionProps } from 'framer-motion';
+import { AnimatePresence, HTMLMotionProps } from 'framer-motion';
 import { motion } from '@/lib/motion';
 import { ReactNode, forwardRef } from 'react';
 import {
@@ -169,8 +169,10 @@ export function AnimatedCard({
 
 export function AnimatedSpinner({ size = 40, className = '' }: { size?: number; className?: string }) {
   return (
-    // Spinner signals work, so it keeps turning under reduced motion (raw framer motion).
-    <rawMotion.div
+    // Under reduced motion the rotation stops; the static ring and arc remain as the loading cue.
+    <motion.div
+      role="status"
+      aria-label="Loading"
       variants={loadingSpinner}
       animate="animate"
       className={`inline-block ${className}`}
@@ -198,7 +200,7 @@ export function AnimatedSpinner({ size = 40, className = '' }: { size?: number; 
           strokeLinecap="round"
         />
       </svg>
-    </rawMotion.div>
+    </motion.div>
   );
 }
 
