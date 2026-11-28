@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { coursesApi, categoriesApi, CourseListItem } from '@/api';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { coursesApi, categoriesApi } from '@/api';
 import { Input } from '@/components/ui/input';
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,50 +8,22 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons';
-import { CoursePrice } from '@/components/CoursePrice';
+import CourseCard from '@/components/CourseCard';
+import SortSelect from '@/components/SortSelect';
+import { useSortMode } from '@/hooks/useSortMode';
+import { sortItems } from '@/lib/listOrder';
 
-const thumbnailGradients = [
-  'from-teal-600 to-teal-800',
-  'from-indigo-600 to-indigo-800',
-  'from-emerald-600 to-emerald-800',
-  'from-violet-600 to-violet-800',
-  'from-amber-500 to-orange-600',
-  'from-blue-600 to-blue-800',
-  'from-rose-500 to-rose-700',
-  'from-cyan-600 to-teal-700',
-];
+/* Masar Guide Banner - Entry point for new users */
+const MASAR_BANNER_DISMISSED_KEY = 'masar-guide-banner-dismissed';
 
-const patterns = ['thumbnail-pattern-dots', 'thumbnail-pattern-waves', 'thumbnail-pattern-geo'];
-
-// Stagger animation variants for course grid
 const container = {
   hidden: {},
   show: { transition: { staggerChildren: 0.06 } }
 };
-
 const item = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } }
 };
-
-function getGradient(title: string) {
-  const hash = title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return thumbnailGradients[hash % thumbnailGradients.length];
-}
-
-function getPattern(title: string) {
-  const hash = title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return patterns[Math.floor(hash / 3) % patterns.length];
-}
-
-const difficultyClasses: Record<string, string> = {
-  beginner: 'badge-beginner',
-  intermediate: 'badge-intermediate',
-  advanced: 'badge-advanced',
-};
-
-/* Masar Guide Banner - Entry point for new users */
-const MASAR_BANNER_DISMISSED_KEY = 'masar-guide-banner-dismissed';
 
 function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: string) => string }) {
   const navigate = useNavigate();
@@ -122,127 +94,6 @@ function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: st
   );
 }
 
-function CourseCard({ course, index, t, lang }: { course: CourseListItem; index: number; t: (key: string) => string; lang: string }) {
-  // Get the best image source with WebP fallback
-  const getImageProps = () => {
-    // Prefer WebP with srcset for responsive images
-    if (course.thumbnail_srcset?.srcset) {
-      return {
-        srcSet: course.thumbnail_srcset.srcset,
-        sizes: course.thumbnail_srcset.sizes,
-        src: course.thumbnail_webp || course.thumbnail || '',
-      };
-    }
-    // Fallback to WebP version
-    if (course.thumbnail_webp) {
-      return { src: course.thumbnail_webp };
-    }
-    // Fallback to original thumbnail
-    if (course.thumbnail) {
-      return { src: course.thumbnail };
-    }
-    return null;
-  };
-
-  const imageProps = getImageProps();
-
-  return (
-    <motion.div
-      variants={item}
-      whileHover={{ y: -8 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <Link to={`/courses/${course.slug}`} className="group block focus-ring rounded-xl">
-        <motion.div
-          whileTap={{ scale: 0.98 }}
-          className="bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 ease-out"
-        >
-          {/* Thumbnail */}
-          <div className="relative aspect-[16/10] overflow-hidden">
-            {imageProps ? (
-              <img
-                {...imageProps}
-                alt={course.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div className={`w-full h-full bg-gradient-to-br ${getGradient(course.title)} ${getPattern(course.title)} flex items-center justify-center transition-transform duration-500 group-hover:scale-105`}>
-                <span className="text-white/20 text-7xl font-bold select-none">
-                  {course.title.charAt(0)}
-                </span>
-              </div>
-            )}
-            {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            {/* Difficulty badge - bottom start, glass */}
-            <motion.span
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md group-hover:scale-110 transition-transform ${difficultyClasses[course.difficulty] || 'badge-beginner'}`}
-            >
-              {course.difficulty}
-            </motion.span>
-          </div>
-
-          {/* Content */}
-          <div className="p-5">
-            {/* Category */}
-            <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-2">
-              {course.category_name}
-            </p>
-            {/* Title */}
-            <h3 className="text-base font-semibold leading-tight text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors duration-200">
-              {course.title}
-            </h3>
-            {/* Instructor */}
-            <p className="text-sm font-medium text-muted-foreground mb-3">
-              {course.instructor_name}
-            </p>
-            {/* Metadata row 1 */}
-            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground mb-1">
-              <span className="flex items-center gap-1">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                {course.duration_hours}h
-              </span>
-              <span className="flex items-center gap-1">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                {course.total_cards} {t('courses.cards')}
-              </span>
-            </div>
-            {/* Pricing */}
-            <div className="pt-3 border-t border-border/50 mt-3">
-              <CoursePrice course={course} className="text-lg font-bold text-primary" freeClassName="text-lg font-bold text-success" />
-            </div>
-
-            {/* Progress bar */}
-            {course.user_progress && (
-              <div className="mt-3">
-                <div className="flex justify-between text-[10px] font-medium text-muted-foreground mb-1">
-                  <span>{t('courses.progress')}</span>
-                  <span>{Math.round(course.user_progress.progress_percentage)}%</span>
-                </div>
-                <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${course.user_progress.progress_percentage}%` }}
-                    transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
-                    className="h-full rounded-full progress-gradient relative overflow-hidden"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
-                  </motion.div>
-                </div>
-              </div>
-            )}
-          </div>
-        </motion.div>
-      </Link>
-    </motion.div>
-  );
-}
-
 /* Skeleton card */
 
 export default function CourseCatalog() {
@@ -255,6 +106,7 @@ export default function CourseCatalog() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const difficulty = searchParams.get('difficulty') || '';
   const categoryId = searchParams.get('category') || '';
+  const { mode: sortMode } = useSortMode();
 
   // Redirect to categories if no category is selected - courses must be accessed through categories
   useEffect(() => {
@@ -291,15 +143,28 @@ export default function CourseCatalog() {
     if (search) p.search = search;
     if (difficulty) p.difficulty = difficulty;
     if (categoryId) p.category = categoryId;
+    // The API orders featured first, then newest. "newest" asks it for pure newest.
+    if (sortMode === 'newest') p.ordering = '-created_at';
     return p;
-  }, [search, difficulty, categoryId]);
+  }, [search, difficulty, categoryId, sortMode]);
 
   const { data, isLoading } = useQuery({
     queryKey: ['courses', params],
     queryFn: () => coursesApi.fetchAll(params),
   });
 
-  const courses = data?.data?.results || [];
+  const apiCourses = useMemo(() => data?.data?.results || [], [data]);
+  // Sorted in the browser (the API has no enrollment or progress ordering).
+  // "newest" is done by the API (no date in the list payload); ties keep API order.
+  const courses = useMemo(
+    () =>
+      sortItems(apiCourses, sortMode, {
+        featured: (c) => !!c.is_featured,
+        inProgress: (c) => !!c.user_progress && c.user_progress.progress_percentage < 100,
+        popularity: (c) => c.enrollment_count ?? 0,
+      }),
+    [apiCourses, sortMode],
+  );
   const categories = categoriesData?.data || [];
 
   const updateFilter = (key: string, value: string) => {
@@ -429,6 +294,9 @@ export default function CourseCatalog() {
 
         {/* Course grid */}
         <main className="flex-1">
+          <div className="flex justify-end mb-6">
+            <SortSelect />
+          </div>
           {isLoading ? (
             <SkeletonGrid count={6} CardComponent={CourseCardSkeleton} />
           ) : courses.length === 0 ? (
@@ -451,7 +319,11 @@ export default function CourseCatalog() {
               animate="show"
               className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8"
             >
-              {courses.map((c, i) => <CourseCard key={c.id} course={c} index={i} t={t} lang={i18n.language} />)}
+              {courses.map((c) => (
+                <motion.div key={c.id} variants={item} whileHover={{ y: -8 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+                  <CourseCard course={c} />
+                </motion.div>
+              ))}
             </motion.div>
           )}
         </main>

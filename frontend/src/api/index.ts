@@ -44,6 +44,7 @@ export interface CourseListItem {
   total_cards: number;
   total_points: number;
   enrollment_count?: number;
+  /** Decimal string; "0.00" or empty means no rating yet. */
   average_rating: string;
   is_featured: boolean;
   instructor_name: string;
@@ -706,6 +707,7 @@ export interface CourseBundle {
   learning_outcomes_ar?: string[];
   estimated_hours?: number;
   is_active: boolean;
+  is_featured?: boolean;
   is_paid?: boolean;
   is_enrolled?: boolean;
   user_progress?: number;

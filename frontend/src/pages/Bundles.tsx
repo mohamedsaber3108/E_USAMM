@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { BookOpen, Clock, TrendingUp, Search, Layers, Package, Gamepad2 } from 'lucide-react';
 import SEO from '@/components/SEO';
+import SortSelect from '@/components/SortSelect';
+import { useSortMode } from '@/hooks/useSortMode';
+import { sortItems } from '@/lib/listOrder';
 import { useState, useMemo } from 'react';
 
 // Domain filter options
@@ -70,6 +73,7 @@ export default function Bundles() {
 
   const [activeDomain, setActiveDomain] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const { mode: sortMode } = useSortMode();
 
   // Fetch bundles
   const { data: response, isLoading, isError } = useQuery({
@@ -84,16 +88,22 @@ export default function Bundles() {
 
   // Filter bundles client-side for instant search feedback
   const filteredBundles = useMemo(() => {
-    if (!searchQuery.trim()) return bundles;
-    const q = searchQuery.toLowerCase();
-    return bundles.filter(
+    const q = searchQuery.trim().toLowerCase();
+    const list = !q ? bundles : bundles.filter(
       (b: CourseBundle) =>
         b.title.toLowerCase().includes(q) ||
         b.title_ar.includes(q) ||
         b.description.toLowerCase().includes(q) ||
         b.description_ar.includes(q)
     );
-  }, [bundles, searchQuery]);
+    // Sorted in the browser: the bundles API has no ordering parameter for these keys.
+    return sortItems(list, sortMode, {
+      featured: (b: CourseBundle) => !!b.is_featured,
+      inProgress: (b: CourseBundle) => !!b.is_enrolled && (b.user_progress ?? 0) < 100,
+      popularity: (b: CourseBundle) => b.enrolled_count ?? 0,
+      created: (b: CourseBundle) => Date.parse(b.created_at) || 0,
+    });
+  }, [bundles, searchQuery, sortMode]);
 
   return (
     <div className={`min-h-screen bg-gray-50 dark:bg-gray-950 ${isRTL ? 'rtl' : 'ltr'}`}>
@@ -159,6 +169,8 @@ export default function Bundles() {
               className={`w-full ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all shadow-sm`}
             />
           </div>
+
+          <SortSelect />
 
           {/* Domain Filter Chips */}
           <div className="flex flex-wrap gap-2">
