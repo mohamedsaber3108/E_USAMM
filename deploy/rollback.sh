@@ -15,7 +15,7 @@
 # After a rollback the checkout is a detached HEAD. deploy.sh refuses until you run:
 #   git -C <repo> checkout main
 # WARNING: migrations are NOT reversed. Old code may fail on new columns or tables.
-# Check with: uv run python manage.py showmigrations
+# Check with: uv run --no-sync python manage.py showmigrations
 # Reverse a migration by hand only after reading the plan and having a fresh dump.
 set -Eeuo pipefail
 
@@ -46,7 +46,7 @@ REPO_DIR="${DEPLOY_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BACKEND_DIR="$REPO_DIR/backend"
 FRONTEND_DIR="$REPO_DIR/frontend"
 # manage.py runs through uv, as in the image (plain python lacks the deps there).
-MANAGE=(uv run python manage.py)
+MANAGE=(uv run --no-sync python manage.py)
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
 LOCK_FILE="${LOG_FILE}.lock"

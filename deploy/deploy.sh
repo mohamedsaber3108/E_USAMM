@@ -9,7 +9,7 @@
 #   DEPLOY_EXPECTED_HOST  required. Must equal `hostname`, else refuse.
 #   BACKUP_MAX_AGE_DAYS   default 2. Newest ok backup record must be this young.
 #   DEPLOY_REPO_DIR       default: parent of this script's folder.
-#   (manage.py runs as `uv run python manage.py`; uv must be on PATH)
+#   (manage.py runs as `uv run --no-sync python manage.py`; uv must be on PATH)
 #   DEPLOY_BACKEND_UNIT   default eusam-backend. Only this unit is restarted.
 #   DEPLOY_LOG            default $HOME/eusam-deploy.log (the lock file is DEPLOY_LOG + .lock)
 #   HEALTH_URL            default http://127.0.0.1:8002/api/v1/health/
@@ -51,7 +51,7 @@ REPO_DIR="${DEPLOY_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BACKEND_DIR="$REPO_DIR/backend"
 FRONTEND_DIR="$REPO_DIR/frontend"
 # manage.py runs through uv, as in the image (plain python lacks the deps there).
-MANAGE=(uv run python manage.py)
+MANAGE=(uv run --no-sync python manage.py)
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
 LOCK_FILE="${LOG_FILE}.lock"
@@ -110,7 +110,7 @@ refuse() {
 
 print_rollback() {
   log "FAILED after the code changed. Code is NOT rolled back automatically."
-  log "Migrations are NOT reversed. Check: ($BACKEND_DIR) uv run python manage.py showmigrations"
+  log "Migrations are NOT reversed. Check: ($BACKEND_DIR) uv run --no-sync python manage.py showmigrations"
   if [ -z "$PREV_SHA" ]; then
     log "No rollback SHA was recorded. Find the old commit with: git -C $REPO_DIR reflog"
     return 0

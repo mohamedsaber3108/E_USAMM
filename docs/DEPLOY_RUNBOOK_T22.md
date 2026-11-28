@@ -37,7 +37,7 @@ There is no env file option. The backend reads its own `.env`. The scripts do no
 4. b. backup check (newest ok `BackupRecord` of kind backup)
 5. c. record the current SHA (rollback target)
 6. d. fetch, then fast-forward only to the exact SHA
-7. e. `uv sync --no-dev`, `uv run python manage.py migrate --noinput`, `uv run python manage.py collectstatic --noinput`
+7. e. `uv sync --no-dev`, `uv run --no-sync python manage.py migrate --noinput`, `uv run --no-sync python manage.py collectstatic --noinput`
 8. f. `npm ci`, `npm run build`, optional copy to `FRONTEND_PUBLISH_DIR` (no delete)
 9. g. restart the backend unit only
 10. h. health check (10 tries, 3 s apart), then the Arabic smoke check if `SMOKE_URL` is set
@@ -134,7 +134,7 @@ The frontend is built (f1, f2) before the backend install and migrate (e1-e3), s
 
 ## manage.py runs through uv (live deploy 2026-11-27)
 
-In the backend image, plain `python manage.py` fails because the packages live in uv's environment. Every command in these scripts and in this runbook uses `uv run python manage.py ...` (for example `uv run python manage.py showmigrations`). In Docker, run it inside the backend container.
+In the backend image, plain `python manage.py` fails because the packages live in uv's environment. Every command in these scripts and in this runbook uses `uv run --no-sync python manage.py ...` (for example `uv run --no-sync python manage.py showmigrations`). In Docker, run it inside the backend container. `--no-sync` stops `uv run` from re-syncing the environment (a plain `uv run` would pull dev packages back in); step e1 `uv sync --no-dev` is the only sync.
 
 ## Disk cleanup (server disk was 89% used on 2026-11-27)
 
