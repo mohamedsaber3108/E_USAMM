@@ -14,12 +14,12 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ['Poppins', 'sans-serif'],
-        body: ['Poppins', 'sans-serif'],
+        heading: ['"IBM Plex Sans"', 'sans-serif'],
+        body: ['"IBM Plex Sans"', 'sans-serif'],
         // Arabic fonts — activated via CSS [dir="rtl"] rule in index.css
         // and available as Tailwind utilities (e.g. className="font-arabic")
-        arabic: ['"IBM Plex Sans Arabic"', '"Cairo"', '"Noto Sans Arabic"', 'sans-serif'],
-        'arabic-heading': ['"Cairo"', '"IBM Plex Sans Arabic"', 'sans-serif'],
+        arabic: ['"IBM Plex Sans Arabic"', '"Noto Sans Arabic"', 'sans-serif'],
+        'arabic-heading': ['"IBM Plex Sans Arabic"', 'sans-serif'],
       },
       fontSize: {
         'xs': ['11px', { lineHeight: '16px' }],

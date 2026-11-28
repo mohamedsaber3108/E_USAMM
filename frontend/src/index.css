@@ -1,5 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+/* Fonts are self-hosted (@fontsource, OFL-1.1): no request to Google Fonts. */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
 
 @tailwind base;
 @tailwind components;
@@ -339,7 +346,7 @@ body {
 
 /* RTL Support - Arabic Typography */
 [dir="rtl"] {
-  font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Cairo', sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
   letter-spacing: 0 !important; /* Arabic doesn't use letter-spacing */
 }
 
@@ -383,7 +390,7 @@ body {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(20, 184, 166, 0.1);
   padding: 0;
   max-width: 360px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
 }
 
 .dark .driver-popover.eusam-onboarding-popover {
@@ -485,9 +492,15 @@ body {
 }
 
 [dir="rtl"] .driver-popover.eusam-onboarding-popover {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
 }
 
 [dir="rtl"] .driver-popover.eusam-onboarding-popover .driver-popover-footer {
   direction: rtl;
+}
+
+/* Arabic body text needs more line height (FE-07). */
+[dir="rtl"] :where(p, li, dd, blockquote, label),
+:lang(ar) :where(p, li, dd, blockquote, label) {
+  line-height: 1.7;
 }
