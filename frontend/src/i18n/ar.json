@@ -1,4 +1,50 @@
 {
+  "adminNav": {
+    "label": "قائمة الإدارة",
+    "menu": "القائمة",
+    "product": "E-USAM",
+    "environment": "البيئة",
+    "loading": "جارٍ تحميل الصفحة",
+    "error": "تعذّر عرض هذه الصفحة.",
+    "retry": "حاول مرة أخرى",
+    "env": {
+      "production": "الإنتاج",
+      "staging": "التجريب",
+      "development": "التطوير"
+    },
+    "groups": {
+      "overview": "نظرة عامة",
+      "content": "المحتوى",
+      "users": "المستخدمون",
+      "finance": "المالية",
+      "ai": "الذكاء الاصطناعي",
+      "quality": "الجودة",
+      "security": "الأمان",
+      "settings": "الإعدادات"
+    },
+    "items": {
+      "dashboard": "لوحة التحكم",
+      "courses": "الدورات",
+      "bundles": "الباقات",
+      "learningPaths": "مسارات التعلم",
+      "roadmaps": "خرائط الطريق",
+      "knowledge": "المعرفة",
+      "challenges": "التحديات",
+      "certificates": "الشهادات",
+      "users": "المستخدمون",
+      "notifications": "الإشعارات",
+      "finance": "المالية",
+      "pricing": "الأسعار",
+      "simulationGenerator": "مولّد المحاكاة",
+      "contentStandards": "معايير المحتوى",
+      "leaderboardAnalytics": "تحليلات لوحة الصدارة",
+      "systemHealth": "صحة النظام",
+      "auditLog": "سجل التدقيق",
+      "integrations": "الخدمات المتصلة",
+      "featureFlags": "مفاتيح الميزات",
+      "backup": "النسخ الاحتياطي"
+    }
+  },
   "adminIntegrations": {
     "title": "الخدمات المتصلة",
     "subtitle": "أي الخدمات الخارجية اكتملت إعداداتها",
