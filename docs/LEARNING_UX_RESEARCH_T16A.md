@@ -66,7 +66,7 @@ Rule used: adopt only if I saw it today and it is cheap. Adapt if the idea is so
 | AI explanation and rubric feedback | AI tutor and graded feedback | Only the "AI Series" and Google exam prep names were seen. A tutor was not seen on the pages fetched [V] | **Adapt** | The pricing file section 4.1 reads USAM as needing to compete on Arabic AI tutoring [A]. That is a reading, not a plan. Feedback must cite the rubric. Use the T-05c cost cap before launch. |
 | Project and challenge mode | Projects, challenges | Not seen at any product | **No evidence, hold** | No competitor evidence. Build from USAM course action cards, human approval before publish (PLAN T-16 Part B). Needs a text-only way to do each challenge. |
 | Any | Offline download (almentor) | almentor plans page [V] | **Adapt** | Useful for weak connections [A]. Not tied to a Part B candidate. Note for later. |
-| Any | Pages that show nothing on older browsers (Edraak) | Edraak notice [V]. The cause is not known. | **Reject** | USAM must show content on any browser, with a plain fallback. |
+| Any | Pages that show nothing on older browsers (Edraak) | Edraak notice [V]. The cause is not known. | **Hold, no evidence** | USAM must show content on any browser, with a plain fallback. |
 
 ## 6. Part B rules (carried from PLAN T-16)
 
