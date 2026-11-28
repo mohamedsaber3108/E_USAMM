@@ -97,6 +97,46 @@ export interface AdminPricingBulkResult {
   results: { id: number; slug: string; title: string; changed: boolean }[];
 }
 
+export type BackupKind = 'backup' | 'restore_test';
+export type BackupState = 'never' | 'ok' | 'stale' | 'last_failed';
+
+export interface BackupSummary {
+  state: BackupState;
+  last: { at: string; ok: boolean; note: string } | null;
+  last_ok: { at: string } | null;
+  days_since_ok: number | null;
+  max_age_days: number;
+}
+
+export interface BackupStatus {
+  backup: BackupSummary;
+  restore_test: BackupSummary;
+}
+
+export type IntegrationState = 'set' | 'partial' | 'not_set';
+
+export interface AdminIntegration {
+  key: string;
+  group: string;
+  state: IntegrationState;
+  vars: { name: string; set: boolean }[];
+}
+
+export interface FeatureFlagModule {
+  key: string;
+  group: string;
+  enabled: boolean;
+  default: boolean;
+  reason: string;
+  updated_at: string | null;
+  enforced: boolean;
+}
+
+export interface FeatureFlagsResponse {
+  modules: FeatureFlagModule[];
+  note: string;
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -113,6 +153,19 @@ export const adminApi = {
   auditLog: <T = unknown>(params?: Params) => client.get<T>('/admin/audit-log/', { params }),
   leaderboardAnalytics: <T = unknown>(period: string) =>
     client.get<T>(`/admin/leaderboard-analytics/`, { params: { period } }),
+
+  backupStatus: {
+    get: () => client.get<BackupStatus>('/admin/backup-status/'),
+    record: (data: { kind: BackupKind; happened_at?: string; ok: boolean; note?: string }) =>
+      client.post<BackupStatus>('/admin/backup-status/', data),
+  },
+
+  integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
+  featureFlags: {
+    list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
+    set: (data: { key: string; enabled: boolean; reason: string }) =>
+      client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
+  },
 
   // ── Course bundles (api/courses admin) ────────────────────────────────
   courseBundles: {
