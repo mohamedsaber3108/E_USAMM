@@ -139,3 +139,40 @@ describe('SortSelect', () => {
     expect(screen.getByTestId('probe').textContent).toBe('?x=1|REPLACE');
   });
 });
+
+describe('CourseCard review fixes', () => {
+  it('the link description covers level, meta, price and progress', () => {
+    renderCard(makeCourse({ user_progress: { progress_percentage: 40, cards_revealed: 4, points_earned: 0, status: 'in_progress' } }));
+    const link = screen.getByRole('link');
+    const ids = (link.getAttribute('aria-describedby') || '').split(' ');
+    expect(ids).toHaveLength(4);
+    const text = ids.map((id) => document.getElementById(id)?.textContent || '').join(' ');
+    expect(text).toContain('courses.intermediate');
+    expect(text).toContain('price');
+    expect(text).toContain('courseCard.progress|40');
+  });
+
+  it('without progress the description has no progress part', () => {
+    renderCard(makeCourse());
+    const ids = (screen.getByRole('link').getAttribute('aria-describedby') || '').split(' ');
+    expect(ids).toHaveLength(3);
+  });
+
+  it('badges and category drop letter-spacing in RTL so Arabic letters stay joined', () => {
+    renderCard(makeCourse({ is_featured: true }));
+    expect(screen.getByTestId('course-level').className).toContain('rtl:tracking-normal');
+    expect(screen.getByText('courses.featured').className).toContain('rtl:tracking-normal');
+    expect(screen.getByText('Data').className).toContain('rtl:tracking-normal');
+  });
+
+  it('SortSelect hides modes the page cannot honour', () => {
+    render(
+      <MemoryRouter initialEntries={['/courses?sort=popular']}>
+        <SortSelect hide={['popular']} />
+      </MemoryRouter>,
+    );
+    const select = screen.getByRole('combobox') as HTMLSelectElement;
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(['recommended', 'newest']);
+    expect(select.value).toBe('recommended');
+  });
+});

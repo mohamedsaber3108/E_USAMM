@@ -9,7 +9,7 @@ import { BookOpen, Clock, TrendingUp, Search, Layers, Package, Gamepad2 } from '
 import SEO from '@/components/SEO';
 import SortSelect from '@/components/SortSelect';
 import { useSortMode } from '@/hooks/useSortMode';
-import { sortItems } from '@/lib/listOrder';
+import { sortItems, type SortMode } from '@/lib/listOrder';
 import { useState, useMemo } from 'react';
 
 // Domain filter options
@@ -73,7 +73,9 @@ export default function Bundles() {
 
   const [activeDomain, setActiveDomain] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const { mode: sortMode } = useSortMode();
+  // The bundles API sends no enrollment count, so "Most popular" is not offered here.
+  const hideSort: SortMode[] = ['popular'];
+  const { mode: sortMode } = useSortMode(hideSort);
 
   // Fetch bundles
   const { data: response, isLoading, isError } = useQuery({
@@ -170,7 +172,7 @@ export default function Bundles() {
             />
           </div>
 
-          <SortSelect />
+          <SortSelect hide={hideSort} />
 
           {/* Domain Filter Chips */}
           <div className="flex flex-wrap gap-2">

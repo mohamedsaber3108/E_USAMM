@@ -49,6 +49,9 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
   const uid = useId();
   const titleId = `${uid}-title`;
   const metaId = `${uid}-meta`;
+  const levelId = `${uid}-level`;
+  const priceId = `${uid}-price`;
+  const progressId = `${uid}-progress`;
   const nf = new Intl.NumberFormat(i18n.language === 'ar' ? 'ar-EG' : 'en-US', { maximumFractionDigits: 1 });
 
   const img = imageProps(course);
@@ -66,7 +69,7 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
     <Link
       to={`/courses/${course.slug}`}
       aria-labelledby={titleId}
-      aria-describedby={metaId}
+      aria-describedby={[levelId, metaId, priceId, progress !== null ? progressId : null].filter(Boolean).join(' ')}
       className={`group block h-full focus-ring rounded-xl ${className}`}
     >
       <div className="h-full bg-card rounded-xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 ease-out">
@@ -89,20 +92,21 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           {course.is_featured && (
-            <span className="absolute top-3 start-3 bg-amber-400/90 text-amber-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
+            <span className="absolute top-3 start-3 bg-amber-400/90 text-amber-900 text-[10px] rtl:text-xs font-bold uppercase tracking-wider rtl:tracking-normal px-2.5 py-1 rounded-md">
               {t('courses.featured')}
             </span>
           )}
           <span
+            id={levelId}
             data-testid="course-level"
-            className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${levelClass[course.difficulty] || 'badge-beginner'}`}
+            className={`absolute bottom-3 start-3 text-[10px] rtl:text-xs font-bold uppercase tracking-wider rtl:tracking-normal px-2.5 py-1 rounded-md ${levelClass[course.difficulty] || 'badge-beginner'}`}
           >
             {t(`courses.${course.difficulty}`)}
           </span>
         </div>
 
         <div className="p-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-2">{course.category_name}</p>
+          <p className="text-[10px] rtl:text-xs font-bold uppercase tracking-widest rtl:tracking-normal text-primary mb-2">{course.category_name}</p>
           <h3
             id={titleId}
             className="text-base font-semibold leading-tight text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors duration-200"
@@ -144,7 +148,7 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
             )}
           </div>
 
-          <div className="pt-3 border-t border-border/50 mt-3">
+          <div id={priceId} className="pt-3 border-t border-border/50 mt-3">
             <CoursePrice
               course={course}
               className="text-lg font-bold text-primary"
@@ -153,8 +157,8 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
           </div>
 
           {progress !== null && (
-            <div className="mt-3">
-              <div className="flex justify-between text-[10px] font-medium text-muted-foreground mb-1">
+            <div id={progressId} className="mt-3">
+              <div className="flex justify-between text-[10px] rtl:text-xs font-medium text-muted-foreground mb-1">
                 <span>{t('courseCard.progressLabel')}</span>
                 <span>{t('courseCard.progress', { percent: nf.format(progress) })}</span>
               </div>

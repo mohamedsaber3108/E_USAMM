@@ -11,7 +11,7 @@ import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons'
 import CourseCard from '@/components/CourseCard';
 import SortSelect from '@/components/SortSelect';
 import { useSortMode } from '@/hooks/useSortMode';
-import { sortItems } from '@/lib/listOrder';
+import { sortItems, type SortMode } from '@/lib/listOrder';
 
 /* Masar Guide Banner - Entry point for new users */
 const MASAR_BANNER_DISMISSED_KEY = 'masar-guide-banner-dismissed';
@@ -99,7 +99,7 @@ function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: st
 export default function CourseCatalog() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   // The URL is the one source of truth, so Back restores the search box too.
@@ -107,7 +107,9 @@ export default function CourseCatalog() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const difficulty = searchParams.get('difficulty') || '';
   const categoryId = searchParams.get('category') || '';
-  const { mode: sortMode } = useSortMode();
+  // The courses API sends enrollment_count to staff only, so "Most popular" is offered to staff only.
+  const hideSort: SortMode[] = user?.is_staff ? [] : ['popular'];
+  const { mode: sortMode } = useSortMode(hideSort);
 
   // Redirect to categories if no category is selected - courses must be accessed through categories
   useEffect(() => {
@@ -293,7 +295,7 @@ export default function CourseCatalog() {
         {/* Course grid */}
         <main className="flex-1">
           <div className="flex justify-end mb-6">
-            <SortSelect />
+            <SortSelect hide={hideSort} />
           </div>
           {isLoading ? (
             <SkeletonGrid count={6} CardComponent={CourseCardSkeleton} />

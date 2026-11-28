@@ -2,9 +2,11 @@ import { useSearchParams } from 'react-router-dom';
 import { parseSort, type SortMode } from '@/lib/listOrder';
 
 /** Sort value lives in ?sort=. Changing it replaces the history entry so Back is not filled. */
-export function useSortMode() {
+/** `hide`: modes the page cannot honour (e.g. no popularity data from the API); they fall back to recommended. */
+export function useSortMode(hide: SortMode[] = []) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const mode = parseSort(searchParams.get('sort'));
+  const parsed = parseSort(searchParams.get('sort'));
+  const mode: SortMode = hide.includes(parsed) ? 'recommended' : parsed;
   const setMode = (next: SortMode) => {
     const p = new URLSearchParams(searchParams);
     if (next === 'recommended') p.delete('sort');
