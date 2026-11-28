@@ -5,11 +5,11 @@
     "product": "E-USAM",
     "environment": "البيئة",
     "loading": "جارٍ تحميل الصفحة",
-    "error": "تعذّر عرض هذه الصفحة.",
+    "error": "تعذّر عرض هذه الصفحة",
     "retry": "حاول مرة أخرى",
     "env": {
       "production": "الإنتاج",
-      "staging": "التجريب",
+      "staging": "بيئة الاختبار",
       "development": "التطوير"
     },
     "groups": {
@@ -28,7 +28,7 @@
       "bundles": "الباقات",
       "learningPaths": "مسارات التعلم",
       "roadmaps": "خرائط الطريق",
-      "knowledge": "المعرفة",
+      "knowledge": "مكتبة المعرفة",
       "challenges": "التحديات",
       "certificates": "الشهادات",
       "users": "المستخدمون",

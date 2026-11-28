@@ -22,10 +22,13 @@ export default function AdminNav() {
         if (items.length === 0) return null;
         return (
           <div key={group.key} className="mb-4">
-            <h2 className="px-3 mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 text-start">
+            <p
+              id={`admin-nav-group-${group.key}`}
+              className="px-3 mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 text-start"
+            >
               {t(`adminNav.groups.${group.key}`)}
-            </h2>
-            <ul className="space-y-0.5">
+            </p>
+            <ul className="space-y-0.5" aria-labelledby={`admin-nav-group-${group.key}`}>
               {items.map((item) => {
                 const current = isCurrent(pathname, item.path);
                 return (

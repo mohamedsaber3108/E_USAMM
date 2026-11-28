@@ -68,5 +68,7 @@ export function resolveAdminEnv(appEnv?: string, mode?: string): Env {
   const v = (appEnv || mode || '').toLowerCase();
   if (v === 'production' || v === 'prod') return 'production';
   if (v === 'staging' || v === 'stage') return 'staging';
-  return 'development';
+  if (v === 'development' || v === 'dev' || v === 'test') return 'development';
+  // Unknown (e.g. a "preview" build on a real host): show the production bar, never a safe-looking one.
+  return 'production';
 }

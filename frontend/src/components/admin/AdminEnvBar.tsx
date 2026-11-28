@@ -14,7 +14,8 @@ export default function AdminEnvBar() {
 
   return (
     <div
-      role="status"
+      role="region"
+      aria-label={t('adminNav.environment')}
       data-env={env}
       className={`flex items-center justify-between gap-3 px-4 py-1.5 text-sm ${ENV_STYLE[env]}`}
     >

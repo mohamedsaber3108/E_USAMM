@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu, X } from 'lucide-react';
@@ -36,12 +36,37 @@ class PageErrorBoundary extends Component<
   }
 }
 
+let adminFramePainted = false;
+
 function Frame() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
+  // After a menu click the page changes: move focus to the page frame, not <body>.
+  // App.tsx remounts the layout on each route change, so the "first admin page"
+  // flag lives at module level; the first admin page load keeps the browser's focus.
+  useEffect(() => {
+    if (!adminFramePainted) {
+      adminFramePainted = true;
+      return;
+    }
+    mainRef.current?.focus();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <div>
@@ -49,6 +74,7 @@ function Frame() {
       <div className="lg:flex">
         <aside className="border-b lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-e">
           <button
+            ref={buttonRef}
             type="button"
             className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium lg:hidden"
             aria-expanded={open}
@@ -63,7 +89,7 @@ function Frame() {
           </div>
         </aside>
         {/* App.tsx already has the page <main>; a second one would nest landmarks. */}
-        <div id="admin-main" className="min-w-0 flex-1">
+        <div id="admin-main" ref={mainRef} tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
           <PageErrorBoundary key={pathname} message={t('adminNav.error')} retryLabel={t('adminNav.retry')}>
             <Suspense fallback={<div role="status" aria-label={t('adminNav.loading')}><AdminLoadingSkeleton /></div>}>
               <Outlet />

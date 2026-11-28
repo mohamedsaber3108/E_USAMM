@@ -5,6 +5,7 @@ import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import AdminNav from './AdminNav';
 import { ADMIN_NAV_GROUPS, resolveAdminEnv } from './adminConfig';
+import appSource from '@/App.tsx?raw';
 
 let mockUser: { is_staff: boolean; is_superuser: boolean } | null = null;
 
@@ -16,29 +17,8 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
-// Copied from the /admin routes in App.tsx. Update both together.
-const APP_ADMIN_ROUTES = [
-  '/admin',
-  '/admin/simulations/generate',
-  '/admin/challenges',
-  '/admin/users',
-  '/admin/knowledge',
-  '/admin/courses',
-  '/admin/bundles',
-  '/admin/certificates',
-  '/admin/notifications',
-  '/admin/learning-paths',
-  '/admin/roadmaps',
-  '/admin/content-standards',
-  '/admin/system-health',
-  '/admin/backup',
-  '/admin/integrations',
-  '/admin/feature-flags',
-  '/admin/audit-log',
-  '/admin/leaderboard-analytics',
-  '/admin/finance',
-  '/admin/pricing',
-];
+// Read the /admin routes straight from App.tsx, so a new route without a menu entry fails here.
+const APP_ADMIN_ROUTES = [...appSource.matchAll(/path="(\/admin[^"]*)"/g)].map((m) => m[1]);
 
 const allItems = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
 const superItems = allItems.filter((i) => i.superuserOnly);
@@ -79,6 +59,7 @@ describe('AdminNav', () => {
   });
 
   it('lists only real routes, with no duplicates', () => {
+    expect(APP_ADMIN_ROUTES.length).toBeGreaterThanOrEqual(20);
     const paths = allItems.map((i) => i.path);
     expect(new Set(paths).size).toBe(paths.length);
     for (const p of paths) expect(APP_ADMIN_ROUTES).toContain(p);
@@ -105,5 +86,6 @@ describe('resolveAdminEnv', () => {
     expect(resolveAdminEnv('staging', 'production')).toBe('staging');
     expect(resolveAdminEnv(undefined, 'production')).toBe('production');
     expect(resolveAdminEnv(undefined, 'test')).toBe('development');
+    expect(resolveAdminEnv(undefined, 'preview')).toBe('production');
   });
 });
