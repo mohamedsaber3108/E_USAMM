@@ -24,6 +24,7 @@ const renderNav = () =>
   );
 
 describe('Navbar', () => {
+  // Checks the active state and links. The old pill jump is visual and needs a browser check.
   it('after clicking Simulations only that link is current and neighbours keep their href', async () => {
     authed = true;
     renderNav();
@@ -36,7 +37,8 @@ describe('Navbar', () => {
     expect(within(bar).getByText('nav.myLearning').closest('a')).toHaveAttribute('href', '/my-learning');
   });
 
-  it('keeps the dropdown above page content (nav z-60, panel z-100)', async () => {
+  // jsdom has no layout, so this guards the stacking classes only; it cannot show a real overlap.
+  it('guard: nav uses z-[60] and the Solutions panel z-[100]', async () => {
     authed = false;
     renderNav();
     expect(screen.getByRole('navigation', { name: 'Main navigation' }).className).toContain('z-[60]');
