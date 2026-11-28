@@ -265,7 +265,7 @@ export const DynamicSimulationPlayer = () => {
   // Show feedback overlay
   if (feedback) {
     return (
-      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-6">
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[70] p-6">
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -447,7 +447,7 @@ export const DynamicSimulationPlayer = () => {
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
-            className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 max-w-md ${
+            className={`fixed top-6 left-1/2 -translate-x-1/2 z-[70] px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 max-w-md ${
               notification.type === 'error' ? 'bg-red-600' :
               notification.type === 'success' ? 'bg-green-600' :
               'bg-blue-600'
