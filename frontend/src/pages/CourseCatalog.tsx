@@ -102,7 +102,8 @@ export default function CourseCatalog() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  // The URL is the one source of truth, so Back restores the search box too.
+  const search = searchParams.get('search') || '';
   const [filtersOpen, setFiltersOpen] = useState(false);
   const difficulty = searchParams.get('difficulty') || '';
   const categoryId = searchParams.get('category') || '';
@@ -167,11 +168,11 @@ export default function CourseCatalog() {
   );
   const categories = categoriesData?.data || [];
 
-  const updateFilter = (key: string, value: string) => {
+  const updateFilter = (key: string, value: string, replace = false) => {
     const p = new URLSearchParams(searchParams);
     if (value) p.set(key, value);
     else p.delete(key);
-    setSearchParams(p);
+    setSearchParams(p, { replace });
   };
 
   return (
@@ -224,10 +225,7 @@ export default function CourseCatalog() {
               <Input
                 placeholder={t('courses.search')}
                 value={search}
-                onChange={e => {
-                  setSearch(e.target.value);
-                  updateFilter('search', e.target.value);
-                }}
+                onChange={e => updateFilter('search', e.target.value, true)}
                 className="bg-background/50 focus-ring"
               />
             </div>

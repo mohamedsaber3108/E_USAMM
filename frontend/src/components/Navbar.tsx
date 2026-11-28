@@ -92,7 +92,7 @@ export function Navbar() {
     <nav
       role="navigation"
       aria-label="Main navigation"
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-[60] transition-all duration-300 ${
         scrolled
           ? 'bg-background/85 backdrop-blur-xl border-b border-border/80 shadow-sm shadow-black/[0.03]'
           : 'bg-transparent backdrop-blur-sm border-b border-transparent'
@@ -121,17 +121,15 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-0.5" role="menubar">
           {navLinks.map(link => (
             <Fragment key={link.to}>
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
+            <div>
               <Link
                 to={link.to}
                 role="menuitem"
+                aria-current={isActive(link.to) ? 'page' : undefined}
                 onClick={(e) => handleNavClick(e, link)}
                 className={`relative text-sm font-medium px-3.5 py-2 rounded-lg transition-all duration-200 flex items-center gap-1.5 ${
                   isActive(link.to)
-                    ? 'text-primary'
+                    ? 'text-primary bg-primary/[0.08]'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -158,15 +156,8 @@ export function Navbar() {
                     />
                   )}
                 </span>
-                {isActive(link.to) && (
-                  <motion.span
-                    layoutId="nav-indicator"
-                    className="absolute inset-0 bg-primary/[0.08] rounded-lg -z-10"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
               </Link>
-            </motion.div>
+            </div>
             {/* Solutions dropdown sits right after the first nav item, for
                 both logged-out and logged-in users. */}
             {link.to === navLinks[0].to && <SolutionsMenu />}
