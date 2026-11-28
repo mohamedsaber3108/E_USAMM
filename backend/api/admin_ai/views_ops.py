@@ -374,11 +374,16 @@ class AdminFeatureFlagsView(APIView):
         # Lock, save and audit in one transaction: if the audit write fails, the
         # switch does not change, and two admins cannot log the same `before`.
         with transaction.atomic():
-            row = FeatureFlag.objects.select_for_update().filter(key=key).first()
-            before = row.enabled if row else DEFAULTS[key]
-            before_reason = row.reason if row else ''
-            if row is None:
-                row = FeatureFlag(key=key)
+            # get_or_create runs the insert in its own savepoint. If another
+            # writer inserted the key first, it catches IntegrityError and
+            # re-reads that row, so the second writer never gets a 500.
+            # A new row starts at the default, so `before` is the default.
+            row, _created = FeatureFlag.objects.get_or_create(
+                key=key, defaults={'enabled': DEFAULTS[key], 'reason': ''},
+            )
+            row = FeatureFlag.objects.select_for_update().get(pk=row.pk)
+            before = row.enabled
+            before_reason = row.reason
             row.enabled = enabled
             row.reason = reason.strip()
             row.updated_by = request.user
