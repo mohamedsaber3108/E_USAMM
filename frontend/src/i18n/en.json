@@ -307,6 +307,20 @@
       "alreadyKnow": "Already know what you're looking for? Browse our full catalog below."
     }
   },
+  "courseCard": {
+    "hours": "{{hours}} h",
+    "rating": "{{value}} out of 5",
+    "progress": "{{percent}}% complete",
+    "progressLabel": "Course progress",
+    "instructor": "Instructor: {{name}}",
+    "outcomes": "You will learn"
+  },
+  "sort": {
+    "label": "Sort by",
+    "recommended": "Recommended",
+    "popular": "Most popular",
+    "newest": "Newest"
+  },
   "courseDetail": {
     "notFound": "Course not found",
     "browseCourses": "Browse Courses",

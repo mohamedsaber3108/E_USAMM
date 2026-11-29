@@ -315,6 +315,20 @@
       "alreadyKnow": "تعرف ما تبحث عنه؟ تصفح كتالوجنا الكامل أدناه."
     }
   },
+  "courseCard": {
+    "hours": "{{hours}} ساعة",
+    "rating": "{{value}} من 5",
+    "progress": "اكتمل {{percent}}٪",
+    "progressLabel": "التقدم في الدورة",
+    "instructor": "المحاضر: {{name}}",
+    "outcomes": "ستتعلم"
+  },
+  "sort": {
+    "label": "ترتيب حسب",
+    "recommended": "موصى به",
+    "popular": "الأكثر شعبية",
+    "newest": "الأحدث"
+  },
   "courseDetail": {
     "notFound": "الدورة غير موجودة",
     "browseCourses": "تصفح الدورات",
