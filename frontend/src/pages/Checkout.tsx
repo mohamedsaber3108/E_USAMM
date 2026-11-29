@@ -126,7 +126,7 @@ export default function Checkout() {
               <p className="font-medium text-foreground">{item?.title || t('checkout.item', 'Item')}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t('checkout.oneTime', 'One-time purchase')}</p>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <div className="text-xl font-bold text-foreground">
                 {isFree ? t('courses.free', 'Free') : quote ? formatQuote(quote, i18n.language) : baseText}
               </div>

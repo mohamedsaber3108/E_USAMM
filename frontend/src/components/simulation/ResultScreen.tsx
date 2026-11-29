@@ -117,7 +117,7 @@ const ResultScreen = ({
               {result.final_grade}
             </span>
             <div
-              className={`absolute -bottom-3 -right-3 w-16 h-16 rounded-full bg-gray-900 flex items-center justify-center border-4 ${gradeStyle.border}`}
+              className={`absolute -bottom-3 -end-3 w-16 h-16 rounded-full bg-gray-900 flex items-center justify-center border-4 ${gradeStyle.border}`}
             >
               <span className="text-2xl font-bold text-white">{result.final_score}</span>
             </div>

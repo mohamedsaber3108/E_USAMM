@@ -14,6 +14,7 @@ import { TourProvider } from "@/contexts/TourContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProtectedRoute, AdminRoute } from "@/components/ProtectedRoute";
+import AdminLayout from "@/components/admin/AdminLayout";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import MasarCompanion from "@/components/MasarCompanion";
@@ -191,6 +192,7 @@ function AnimatedRoutes() {
             <Route path="/profile/edit" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><LearningAnalytics /></ProtectedRoute>} />
             <Route path="/onboarding" element={<Onboarding />} />
+            <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="/admin/simulations/generate" element={<AdminRoute><AdminSimulationGenerator /></AdminRoute>} />
             <Route path="/admin/challenges" element={<AdminRoute><AdminChallenges /></AdminRoute>} />
@@ -211,6 +213,7 @@ function AnimatedRoutes() {
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/admin/finance" element={<AdminRoute><AdminFinance /></AdminRoute>} />
             <Route path="/admin/pricing" element={<AdminRoute><AdminPricing /></AdminRoute>} />
+            </Route>
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
             <Route path="/solutions/business" element={<Solutions audience="business" />} />

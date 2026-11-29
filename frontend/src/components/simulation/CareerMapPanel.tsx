@@ -63,7 +63,7 @@ export const CareerMapPanel: React.FC<CareerMapPanelProps> = ({
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 25 }}
-      className="fixed right-0 top-0 h-full w-full sm:w-96 bg-gray-900 border-l border-gray-700 shadow-2xl z-50 overflow-y-auto"
+      className="fixed right-0 top-0 h-full w-full sm:w-96 bg-gray-900 border-l border-gray-700 shadow-2xl z-[70] overflow-y-auto"
     >
       {/* Header */}
       <div className="sticky top-0 bg-gray-900 border-b border-gray-700 p-4 flex items-center justify-between z-10">
