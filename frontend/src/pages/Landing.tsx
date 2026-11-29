@@ -11,7 +11,7 @@ import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/S
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
 import { ExploreCoursesModal } from '@/components/ExploreCoursesModal';
 import BundlesSection from '@/components/BundlesSection';
-import { CoursePrice } from '@/components/CoursePrice';
+import CourseCard from '@/components/CourseCard';
 
 /* ─── Reveal Variants ───────────────────────────────────── */
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -224,15 +224,7 @@ function HeroVisual() {
   );
 }
 
-/* ─── Course Card ─────────────────────────────────────────── */
-function CourseCard({ course, index }: { course: CourseListItem; index: number }) {
-  const { t, i18n } = useTranslation();
-  const thumbnailGradients = ['from-teal-600 to-teal-800','from-indigo-600 to-indigo-800','from-emerald-600 to-emerald-800','from-violet-600 to-violet-800','from-amber-500 to-orange-600'];
-  const patternList = ['thumbnail-pattern-dots','thumbnail-pattern-waves','thumbnail-pattern-geo'];
-  const hash = course.title.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  const gradient = thumbnailGradients[hash % thumbnailGradients.length];
-  const pattern = patternList[Math.floor(hash / 3) % patternList.length];
-
+function LandingCourseCard({ course, index }: { course: CourseListItem; index: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -240,44 +232,7 @@ function CourseCard({ course, index }: { course: CourseListItem; index: number }
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link to={`/courses/${course.slug}`} className="group block flex-shrink-0 w-[300px] md:w-auto snap-start">
-        <div className="bg-card rounded-2xl border border-border/60 dark:border-white/8 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 hover:-translate-y-2 h-full">
-          <div className="aspect-[16/10] relative overflow-hidden">
-            {course.thumbnail ? (
-              <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
-            ) : (
-              <div className={`w-full h-full bg-gradient-to-br ${gradient} ${pattern} flex items-center justify-center transition-transform duration-700 group-hover:scale-110`}>
-                <span className="text-white/15 text-8xl font-bold select-none">{course.title.charAt(0)}</span>
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-            {course.is_featured && (
-              <span className="absolute top-3 start-3 bg-amber-400/90 text-amber-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
-                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                {t('courses.featured')}
-              </span>
-            )}
-            <span className={`absolute bottom-3 start-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${course.difficulty === 'beginner' ? 'badge-beginner' : course.difficulty === 'intermediate' ? 'badge-intermediate' : 'badge-advanced'}`}>
-              {t(`courses.${course.difficulty}`)}
-            </span>
-          </div>
-          <div className="p-5">
-            <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-2">{course.category_name}</p>
-            <h3 className="text-base font-semibold text-card-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors duration-300 leading-tight">
-              {course.title}
-            </h3>
-            <p className="text-sm text-muted-foreground mb-3">{course.instructor_name}</p>
-            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground pt-3 border-t border-border/50">
-              <span className="flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                {course.duration_hours}h · {course.total_cards} cards
-              </span>
-              <CoursePrice course={course} className="font-bold text-base text-primary" freeClassName="font-bold text-base text-success" />
-
-            </div>
-          </div>
-        </div>
-      </Link>
+      <CourseCard course={course} className="flex-shrink-0 w-[300px] md:w-auto snap-start" />
     </motion.div>
   );
 }
@@ -750,7 +705,7 @@ export default function Landing() {
               </Link>
             </div>
             <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-x-auto md:overflow-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-hide">
-              {courses.slice(0, 6).map((c, i) => <CourseCard key={c.id} course={c} index={i} />)}
+              {courses.slice(0, 6).map((c, i) => <LandingCourseCard key={c.id} course={c} index={i} />)}
             </div>
             <div className="text-center mt-10 md:hidden">
               <Link to="/courses">
