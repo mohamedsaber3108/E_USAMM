@@ -2,7 +2,7 @@
 Admin AI Chat - Central Command Interface for Course & Bundle Generation
 
 Features:
-- Natural language course/bundle generation with confirmation step
+- Natural language course/bundle plan previews (cache only; confirm is blocked by operator_policy)
 - Curriculum Planner preview before any DB write
 - Course quality analysis and weak-course detection
 - Audit logging of all AI-initiated admin actions
@@ -21,6 +21,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.authentication import SessionAuthentication
 import logging
 import json
+from services import ai_budget
 from .operator_policy import (
     DISABLED_MESSAGE,
     REFUSED_MESSAGE,
@@ -82,9 +83,9 @@ class AdminAIChatView(APIView):
     POST /api/v1/admin/chat/
     {"message": "Create a course about React development"}
 
-    Destructive actions (create_course, create_bundle) go through a
-    two-step confirm flow: step 1 returns a plan preview; step 2 (the
-    admin replies "confirm") executes the plan and writes to the DB.
+    Read-only (T-12a): only actions in operator_policy.READ_ONLY_ACTIONS run.
+    create_course and create_bundle return a plan preview stored in the cache;
+    confirm_plan / confirm_latest are refused, so no plan is written to the DB.
     """
     authentication_classes = [CsrfExemptSessionAuthentication]
     permission_classes = [IsAdminUser]
@@ -106,7 +107,8 @@ class AdminAIChatView(APIView):
         logger.info(f"Admin AI Chat from {request.user.email}: {user_message}")
 
         try:
-            result = self._process_admin_command(user_message, request.user, conversation_history, request)
+            with ai_budget.for_user(request.user.id):
+                result = self._process_admin_command(user_message, request.user, conversation_history, request)
             return Response(result, status=status.HTTP_200_OK)
         except Exception as e:
             logger.error(f"Admin AI Chat error: {e}", exc_info=True)
@@ -166,7 +168,7 @@ class AdminAIChatView(APIView):
         }
 
     # ------------------------------------------------------------------
-    # PLAN + CONFIRM flow for course creation
+    # PLAN preview for course creation (confirm is blocked in this version)
     # ------------------------------------------------------------------
 
     def _handle_plan_course(self, params: dict, user, request=None) -> dict:
@@ -215,9 +217,7 @@ class AdminAIChatView(APIView):
 **Learning Objectives:**
 {chr(10).join(f'- {obj}' for obj in plan_dict['learning_objectives'][:5])}
 
-⚠️ **Nothing has been saved yet.** Reply **"confirm"** to generate and save this course, or describe changes you'd like.
-
-`Plan ID: {plan_id}`"""
+⚠️ **Preview only. Nothing has been saved.** This plan cannot be confirmed in this version, so no course will be made from it."""
 
             _audit_log(user, "ai_plan_course", "Course", changes={"title": title, "plan_id": plan_id}, request=request)
 
@@ -234,7 +234,7 @@ class AdminAIChatView(APIView):
             return {"response": f"Error planning course: {str(e)}", "success": False, "error": str(e)}
 
     # ------------------------------------------------------------------
-    # PLAN + CONFIRM flow for bundle creation
+    # PLAN preview for bundle creation (confirm is blocked in this version)
     # ------------------------------------------------------------------
 
     def _handle_plan_bundle(self, params: dict, user, request=None) -> dict:
@@ -281,9 +281,7 @@ class AdminAIChatView(APIView):
 **Difficulty:** {difficulty}
 **Courses ({len(course_suggestions)}):**
 {courses_preview}
-⚠️ **Nothing has been saved yet.** Reply **"confirm"** to generate all courses and the bundle, or describe changes.
-
-`Plan ID: {plan_id}`"""
+⚠️ **Preview only. Nothing has been saved.** This plan cannot be confirmed in this version, so no courses or bundle will be made from it."""
 
             _audit_log(user, "ai_plan_bundle", "CourseBundle", changes={"title": title, "plan_id": plan_id}, request=request)
 
@@ -792,13 +790,11 @@ class AdminAIChatView(APIView):
     def _handle_help(self, params=None, user=None, request=None) -> dict:
         response = """🤖 **Admin AI Chat Help**
 
-**Course Generation (with confirmation):**
-- "Create a course about React development" → returns plan preview
-- "confirm" → executes the planned course
+**Course plan preview (preview only, cannot be confirmed in this version):**
+- "Create a course about React development" → shows a plan, saves nothing
 
-**Bundle Generation (with confirmation):**
-- "Create a web development bundle with 5 courses" → returns plan preview
-- "confirm" → executes
+**Bundle plan preview (preview only):**
+- "Create a web development bundle with 5 courses" → shows a plan, saves nothing
 
 **Course Quality:**
 - "Analyze weak courses" → find underperforming courses

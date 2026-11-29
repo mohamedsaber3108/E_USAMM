@@ -59,7 +59,7 @@ export default function WelcomeOverlay({ userName, onClose }: WelcomeOverlayProp
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 backdrop-blur-md"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               // Allow closing by clicking backdrop
