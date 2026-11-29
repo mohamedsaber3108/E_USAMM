@@ -3,6 +3,7 @@
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.db.models.query import QuerySet
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -99,3 +100,39 @@ class FeatureFlagTests(TestCase):
         self.assertEqual(last.changes["reason"], "second")
         self.assertFalse(last.changes["before"])
         self.assertIn("recorded only", self.client.get(URL).json()["note"])
+
+    def test_first_save_race_second_writer_gets_200(self):
+        # Simulates the race in one thread: it drives get_or_create's IntegrityError
+        # re-read path. It does not run two real writers (SQLite has no row locks).
+        # Another admin already inserted the row (enabled=False), but our first
+        # lookup does not see it. The insert hits the unique key.
+        FeatureFlag.objects.create(key="bundles", enabled=False, reason="other admin")
+        real_get = QuerySet.get
+        calls = {"n": 0}
+
+        def blind_first_get(qs, *args, **kwargs):
+            if qs.model is FeatureFlag and calls["n"] == 0:
+                calls["n"] += 1
+                raise FeatureFlag.DoesNotExist()
+            return real_get(qs, *args, **kwargs)
+
+        self.client.force_authenticate(self.root)
+        with mock.patch.object(QuerySet, "get", blind_first_get):
+            res = self._set(key="bundles", enabled=True, reason="mine")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(calls["n"], 1)
+        self.assertEqual(FeatureFlag.objects.filter(key="bundles").count(), 1)
+        row = FeatureFlag.objects.get(key="bundles")
+        self.assertTrue(row.enabled)
+        self.assertEqual(row.reason, "mine")
+        entries = AdminAuditLog.objects.filter(model_name="FeatureFlag")
+        self.assertEqual(entries.count(), 1)
+        self.assertFalse(entries.get().changes["before"])
+        self.assertEqual(entries.get().changes["before_reason"], "other admin")
+
+    def test_first_save_uses_default_as_before(self):
+        self.client.force_authenticate(self.root)
+        self.assertEqual(self._set(key="courses", enabled=False, reason="r").status_code, 200)
+        entry = AdminAuditLog.objects.get(model_name="FeatureFlag")
+        self.assertTrue(entry.changes["before"])
+        self.assertEqual(entry.changes["before_reason"], "")
