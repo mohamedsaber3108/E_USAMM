@@ -44,7 +44,7 @@ const ConsequenceReveal = ({ evaluation, maxPhaseScore = 30, onContinue }: Conse
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ delay: 0.5 }}
-                className="absolute -top-2 -right-2 text-4xl"
+                className="absolute -top-2 -end-2 text-4xl"
               >
                 ⭐
               </motion.div>
@@ -111,7 +111,7 @@ const ConsequenceReveal = ({ evaluation, maxPhaseScore = 30, onContinue }: Conse
                         {resource.replace(/_/g, ' ')}
                       </span>
                       <span
-                        className={`ml-auto font-bold ${
+                        className={`ms-auto font-bold ${
                           change > 0 ? 'text-green-400' : 'text-red-400'
                         }`}
                       >

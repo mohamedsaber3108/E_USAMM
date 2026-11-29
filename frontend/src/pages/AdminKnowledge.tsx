@@ -224,7 +224,7 @@ export default function AdminKnowledge() {
               <TabsTrigger value="review">
                 Review Queue
                 {(pendingAudits as GenerationAudit[]).length > 0 && (
-                  <span className="ml-2 bg-amber-500 text-white text-xs rounded-full px-2 py-0.5">
+                  <span className="ms-2 bg-amber-500 text-white text-xs rounded-full px-2 py-0.5">
                     {(pendingAudits as GenerationAudit[]).length}
                   </span>
                 )}

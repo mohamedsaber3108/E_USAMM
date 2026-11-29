@@ -260,7 +260,7 @@ function UserDetailDialog({
           <div className="flex gap-2 flex-wrap">
             {user.is_staff && (
               <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400">
-                <ShieldCheck className="w-3 h-3 mr-1" />
+                <ShieldCheck className="w-3 h-3 me-1" />
                 {t('admin.users.staff', 'Staff')}
               </Badge>
             )}

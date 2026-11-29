@@ -132,7 +132,7 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
                 </div>
                 <div className="space-y-2">
                   {activeTask.constraints.examples.map((example, idx) => (
-                    <div key={idx} className="text-sm text-blue-100 pl-4 border-l-2 border-blue-500/50">
+                    <div key={idx} className="text-sm text-blue-100 ps-4 border-s-2 border-blue-500/50">
                       {example}
                     </div>
                   ))}

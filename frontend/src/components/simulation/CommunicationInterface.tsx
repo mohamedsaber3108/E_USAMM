@@ -173,8 +173,8 @@ export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
                           key={idx}
                           className={`p-3 rounded-lg ${
                             msg.from === 'You'
-                              ? 'bg-blue-900/30 ml-8'
-                              : 'bg-gray-700/30 mr-8'
+                              ? 'bg-blue-900/30 ms-8'
+                              : 'bg-gray-700/30 me-8'
                           }`}
                         >
                           <div className="flex items-center gap-2 mb-1">
