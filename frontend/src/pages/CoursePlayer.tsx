@@ -460,7 +460,7 @@ export function GuidedNextBar({ cards, nextCardId, onOpen }: { cards: CardType[]
           <button
             type="button"
             onClick={() => onOpen(next)}
-            className="ms-1 rounded-md border border-border px-2 py-0.5 text-xs hover:bg-muted transition-colors duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="ms-1 inline-flex items-center min-h-11 sm:min-h-0 rounded-md border border-border px-3 sm:px-2 py-1 sm:py-0.5 text-sm sm:text-xs hover:bg-muted transition-colors duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t('player.guided.open')}
           </button>

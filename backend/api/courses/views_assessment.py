@@ -134,6 +134,15 @@ class AssessmentStartView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        # O19-3.2b: in guided mode every card must be COMPLETED (progress_percentage counts a
+        # revealed knowledge card as done, so it is not enough). Submit needs an attempt from here.
+        from .guided import GUIDED, all_cards_done
+        if course.learning_mode == GUIDED and not request.user.is_staff and not all_cards_done(course, enrollment):
+            return Response(
+                {"error": "Finish every card first.", "code": "cards_first"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         # Check card completion requirement
         if getattr(course, 'require_card_completion', True):
             progress = enrollment.progress_percentage or 0

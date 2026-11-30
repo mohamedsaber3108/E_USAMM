@@ -50,6 +50,11 @@ describe('guided mode parts (O19-3.2b)', () => {
     expect(onOpen).toHaveBeenCalledWith(cards[1]);
   });
 
+  it('the Open next card button is at least 44px high on small screens', () => {
+    render(<GuidedNextBar cards={[card(1, 'Intro'), card(2, 'Loops')]} nextCardId={2} onOpen={() => {}} />);
+    expect(screen.getByRole('button', { name: en.player.guided.open }).className).toContain('min-h-11');
+  });
+
   it('says all done when there is no next card', () => {
     render(<GuidedNextBar cards={[card(1, 'Intro', { is_completed: true })]} nextCardId={null} onOpen={() => {}} />);
     expect(screen.getByText(en.player.guided.allDone)).toBeTruthy();
