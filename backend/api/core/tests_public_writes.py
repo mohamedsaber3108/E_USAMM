@@ -163,17 +163,18 @@ class ReviewFindings(TestCase):
 
     def test_every_per_ip_throttle_ignores_x_forwarded_for(self):
         from django.test import RequestFactory
+
         from api.bundles.throttles import PromotionApplyThrottle
+        from api.core.throttles import ClientIPAnonRateThrottle, ContactFormThrottle
         from api.payments.throttles import PaymentWebhookIPThrottle
         from api.users.throttles import CustomForgetPasswordSustained
-        from api.core.throttles import ClientIPAnonRateThrottle, ContactFormThrottle
         req = RequestFactory().post("/", HTTP_X_FORWARDED_FOR="6.6.6.6", REMOTE_ADDR="1.2.3.4")
         for cls in (PromotionApplyThrottle, PaymentWebhookIPThrottle, CustomForgetPasswordSustained,
                     ClientIPAnonRateThrottle, ContactFormThrottle):
             self.assertEqual(cls().get_ident(req), "1.2.3.4", cls.__name__)
 
     def test_global_throttles_in_production_use_the_client_ip_classes(self):
-        import importlib, pathlib
+        import pathlib
         text = (pathlib.Path(__file__).resolve().parents[2] / "config/settings/production.py").read_text()
         self.assertIn("api.core.throttles.ClientIPAnonRateThrottle", text)
         self.assertNotIn("rest_framework.throttling.AnonRateThrottle", text)
@@ -188,7 +189,9 @@ class ReviewFindings(TestCase):
 
     def test_health_check_shows_no_database_error_text(self):
         from unittest import mock
+
         from django.test import RequestFactory
+
         from api.core import views
         fake = mock.Mock()
         fake.ensure_connection.side_effect = Exception("host db-1 user admin")
@@ -210,12 +213,14 @@ class ReviewFindings(TestCase):
 class PromotionCodesAreStaffOnly(TestCase):
     def setUp(self):
         from datetime import timedelta
+
         from django.utils import timezone
+
         from api.bundles.models import BundlePromotion
         fields = {f.name for f in BundlePromotion._meta.get_fields()}
-        kwargs = dict(name="Secret", promotion_type="percentage", discount_value=10, code="SECRET50",
-                      start_date=timezone.now() - timedelta(days=1), end_date=timezone.now() + timedelta(days=1),
-                      is_active=True, max_uses=5)
+        kwargs = {"name": "Secret", "promotion_type": "percentage", "discount_value": 10, "code": "SECRET50",
+                  "start_date": timezone.now() - timedelta(days=1), "end_date": timezone.now() + timedelta(days=1),
+                  "is_active": True, "max_uses": 5}
         self.promo = BundlePromotion.objects.create(**{k: v for k, v in kwargs.items() if k in fields})
 
     def _list(self, client, **params):

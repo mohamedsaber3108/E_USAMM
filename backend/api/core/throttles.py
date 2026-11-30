@@ -6,7 +6,11 @@ counter. These classes use api.core.decorators.client_ip instead (nginx overwrit
 X-Real-IP with $remote_addr; X-Forwarded-For is never read).
 """
 
-from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
+from rest_framework.throttling import (
+    AnonRateThrottle,
+    SimpleRateThrottle,
+    UserRateThrottle,
+)
 
 from .decorators import client_ip
 
