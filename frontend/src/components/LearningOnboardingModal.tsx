@@ -58,7 +58,7 @@ export default function LearningOnboardingModal({ isOpen, onClose }: LearningOnb
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -79,7 +79,7 @@ export default function LearningOnboardingModal({ isOpen, onClose }: LearningOnb
           {/* Close button */}
           <button
             onClick={handleDismiss}
-            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/80 dark:bg-gray-800/80 hover:bg-white dark:hover:bg-gray-800 transition-colors"
+            className="absolute top-4 end-4 z-10 p-2 rounded-full bg-white/80 dark:bg-gray-800/80 hover:bg-white dark:hover:bg-gray-800 transition-colors"
           >
             <X className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
@@ -180,7 +180,7 @@ export default function LearningOnboardingModal({ isOpen, onClose }: LearningOnb
                 }`}
               >
                 {/* Recommended Badge */}
-                <div className="absolute top-4 right-4">
+                <div className="absolute top-4 end-4">
                   <span className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full">
                     {isAr ? 'موصى به' : 'Recommended'}
                   </span>

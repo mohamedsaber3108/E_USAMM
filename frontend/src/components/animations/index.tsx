@@ -82,7 +82,7 @@ export function Modal({ isOpen, onClose, children }: ModalProps) {
           initial="initial"
           animate="animate"
           exit="exit"
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70] flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
@@ -351,7 +351,7 @@ export function SlideUp({ show, children, className = '', onClose }: SlideUpProp
             initial="initial"
             animate="animate"
             exit="exit"
-            className={`fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl ${className}`}
+            className={`fixed bottom-0 left-0 right-0 z-[70] bg-background rounded-t-2xl ${className}`}
           >
             {children}
           </motion.div>
