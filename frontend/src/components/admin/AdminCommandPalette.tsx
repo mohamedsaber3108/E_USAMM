@@ -40,8 +40,9 @@ export default function AdminCommandPalette() {
     const onKey = (e: KeyboardEvent) => {
       // e.key first, so Latin layouts (incl. Dvorak, where KeyK is V) keep Ctrl+V paste.
       // e.code only when the layout gives a non-Latin letter (Arabic), so Ctrl+K still works there.
-      const key = (e.key ?? "").toLowerCase();
-      const isK = /^[a-z]$/.test(key) ? key === "k" : e.code === "KeyK";
+      const key = (e.key ?? '').toLowerCase();
+      // Dead, Process (IME) and Unidentified keys are not letters, so they never fall back.
+      const isK = /^[a-z]$/.test(key) ? key === 'k' : /^\p{L}$/u.test(key) && e.code === 'KeyK';
       if (isK && (e.metaKey || e.ctrlKey) && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
