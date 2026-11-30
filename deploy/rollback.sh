@@ -5,7 +5,7 @@
 #   DEPLOY_EXPECTED_HOST=<name> deploy/rollback.sh <40-char SHA>            # dry-run (default)
 #   DEPLOY_EXPECTED_HOST=<name> deploy/rollback.sh <40-char SHA> --apply
 #
-# Env names: DEPLOY_EXPECTED_HOST (required), DEPLOY_REPO_DIR, DEPLOY_VENV_DIR,
+# Env names: DEPLOY_EXPECTED_HOST (required), DEPLOY_REPO_DIR,
 # DEPLOY_BACKEND_UNIT, DEPLOY_LOG (lock file is DEPLOY_LOG + .lock, shared with deploy.sh),
 # HEALTH_URL, FRONTEND_PUBLISH_DIR (absolute existing directory, not /; copied without delete).
 # The backend reads its own .env. This script does not load any env file.
@@ -15,7 +15,7 @@
 # After a rollback the checkout is a detached HEAD. deploy.sh refuses until you run:
 #   git -C <repo> checkout main
 # WARNING: migrations are NOT reversed. Old code may fail on new columns or tables.
-# Check with: backend/.venv/bin/python manage.py showmigrations
+# Check with: uv run --no-sync python manage.py showmigrations
 # Reverse a migration by hand only after reading the plan and having a fresh dump.
 set -Eeuo pipefail
 
@@ -45,8 +45,8 @@ if [ "$APPLY" = 1 ] && [ "$FORCE_DRY" = 0 ]; then DRY=0; fi
 REPO_DIR="${DEPLOY_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BACKEND_DIR="$REPO_DIR/backend"
 FRONTEND_DIR="$REPO_DIR/frontend"
-VENV_DIR="${DEPLOY_VENV_DIR:-$BACKEND_DIR/.venv}"
-PY="$VENV_DIR/bin/python"
+# manage.py runs through uv, as in the image (plain python lacks the deps there).
+MANAGE=(uv run --no-sync python manage.py)
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
 LOCK_FILE="${LOG_FILE}.lock"
@@ -147,7 +147,7 @@ fi
 
 # Apply-only preflight. Nothing has changed yet if any of these refuse.
 if [ "$DRY" = 0 ]; then
-  [ -x "$PY" ] || die "python not found at $PY (set DEPLOY_VENV_DIR)"
+  command -v uv >/dev/null 2>&1 || die "uv not found on PATH. Nothing was changed."
   if [ -n "$SUDO" ]; then
     $SUDO -n -l systemctl restart "$UNIT" >/dev/null 2>&1 \
       || die "passwordless sudo for 'systemctl restart $UNIT' is not available. Fix sudoers or run as root. Nothing was changed."
@@ -162,8 +162,8 @@ export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.product
 
 # Detached checkout of the old commit. No reset, no clean, no deletes.
 step "1: git checkout --detach $TARGET_SHA" "$REPO_DIR" git checkout --detach "$TARGET_SHA"
-step "2: pip install -r requirements.txt" "$BACKEND_DIR" "$VENV_DIR/bin/pip" install -r requirements.txt
-step "3: collectstatic --noinput" "$BACKEND_DIR" "$PY" manage.py collectstatic --noinput
+step "2: uv sync --no-dev (as in the Dockerfile)" "$BACKEND_DIR" uv sync --no-dev
+step "3: collectstatic --noinput" "$BACKEND_DIR" "${MANAGE[@]}" collectstatic --noinput
 step "4: npm ci" "$FRONTEND_DIR" npm ci
 step "5: npm run build" "$FRONTEND_DIR" npm run build
 if [ -n "${FRONTEND_PUBLISH_DIR:-}" ]; then
@@ -181,6 +181,6 @@ else
   check_health || die "health check failed after rollback. Look at: journalctl -u $UNIT, and showmigrations."
 fi
 
-step "9: showmigrations (read-only, read it now)" "$BACKEND_DIR" "$PY" manage.py showmigrations
+step "9: showmigrations (read-only, read it now)" "$BACKEND_DIR" "${MANAGE[@]}" showmigrations
 log "=== done. code is at $TARGET_SHA (detached HEAD). Migrations were NOT reversed. ==="
 log "NEXT: before the next deploy run: git -C $REPO_DIR checkout main  (deploy.sh refuses on a detached HEAD)."

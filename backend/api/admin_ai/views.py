@@ -56,18 +56,9 @@ def _audit_log_strict(user, action: str, model_name: str, object_id="",
 
     Call it inside the same transaction.atomic() block as the change it records.
     """
-    from api.core.audit import audit_client_ip
-    from api.core.models import AdminAuditLog
+    from api.core.audit import record
 
-    return AdminAuditLog.objects.create(
-        user=user,
-        action=action,
-        model_name=model_name,
-        object_id=str(object_id),
-        object_repr=object_repr[:200],
-        changes=changes or {},
-        ip_address=audit_client_ip(request),
-    )
+    return record(user, action, model_name, object_id, object_repr, changes, request, strict=True)
 
 
 class CsrfExemptSessionAuthentication(SessionAuthentication):
