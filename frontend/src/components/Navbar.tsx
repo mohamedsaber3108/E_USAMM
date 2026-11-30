@@ -11,6 +11,7 @@ import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
 import { SolutionsMenu } from '@/components/SolutionsMenu';
 import CurrencySelector from '@/components/CurrencySelector';
+import UsamLogo from "@/components/brand/UsamLogo";
 
 export function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -105,16 +106,7 @@ export function Navbar() {
           className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground hover:text-primary transition-colors duration-200"
           aria-label={t('nav.home')}
         >
-          <motion.img
-            key={theme}
-            src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'}
-            alt="USAM"
-            className="h-8 w-auto"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.2 }}
-          />
-          <span className="sr-only">USAM</span>
+          <UsamLogo height={32} />
         </Link>
 
         {/* Desktop nav - Enhanced Animations */}
