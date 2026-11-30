@@ -15,6 +15,7 @@ This keeps payments decoupled: the provider adapter only has to move an Order
 through its lifecycle; `Order.grant_entitlement()` does the rest.
 """
 
+import logging
 from decimal import Decimal
 from django.db import models
 from django.conf import settings
@@ -288,7 +289,7 @@ class Order(TimeStampedModel):
                 currency=self.currency,
             )
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
 
 class Transaction(TimeStampedModel):
@@ -515,7 +516,7 @@ class Refund(TimeStampedModel):
                 LedgerService.record_payment(self.order)
             LedgerService.record_refund(self.order, self.amount_minor, self.reference)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         # Update the order's status (full vs partial).
         total_refunded = self.already_refunded_minor + self.amount_minor
@@ -540,7 +541,7 @@ class Refund(TimeStampedModel):
                 currency=self.currency,
             )
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
 
 # ── Reconciliation ────────────────────────────────────────────────────────────

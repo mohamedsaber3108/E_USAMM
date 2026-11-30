@@ -16,7 +16,7 @@ def _emit_event(event_type, **kwargs):
         from api.core.engines.event_bus import EventBus
         EventBus.emit(event_type, event_type=event_type, **kwargs)
     except Exception:
-        pass
+        logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
 # ============================================================================
 # SIGNALS (for auto-updating calculated fields)

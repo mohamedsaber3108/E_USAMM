@@ -417,7 +417,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                 from api.core.engines.event_bus import EventBus
                 EventBus.emit('simulation.completed', event_type='simulation.completed', user=request.user, simulation=session.template, session=session)
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
             result = self._generate_result(session, language)
             response_data = SimulationResultSerializer(result).data
         else:
