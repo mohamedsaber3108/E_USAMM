@@ -51,7 +51,7 @@ def guided_state(course, enrollment, user=None):
 
 def all_cards_done(course, enrollment):
     state = guided_state(course, enrollment)
-    return state.total > 0 and state.completed >= state.total
+    return state.completed >= state.total  # an empty course has nothing to wait for
 
 
 def tutor_card(user, course, card_id):

@@ -33,7 +33,7 @@ describe('guided mode parts (O19-3.2b)', () => {
     expect(onClick).toHaveBeenCalledTimes(1); // the page shows the "finish earlier cards" toast
   });
 
-  it('the next bar works from the full card list, so a filter that hides the next tile does not hide the next card', () => {
+  it('the next bar is given the full card list (the grid filter does not reach it) and opens the next card', () => {
     const onOpen = vi.fn();
     const all = [card(1, 'Intro', { is_completed: true }), card(2, 'Quiz one', { card_type: 'quiz' })];
     render(<GuidedNextBar cards={all} nextCardId={2} onOpen={onOpen} />);
