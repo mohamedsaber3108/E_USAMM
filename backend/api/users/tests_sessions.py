@@ -178,9 +178,13 @@ class ReviewFindings(TestCase):
         from django.contrib.sessions.models import Session
         self.assertEqual(settings.SESSION_COOKIE_AGE, 12 * 3600)
         c = self.client
+        other = APIClient()
+        other.force_login(self.user)
         c.force_login(self.staff)
         self.assertTrue(Session.objects.exists())
         from api.users.views import revoke_sessions
         revoke_sessions(self.staff)
         self.assertFalse(any(str(s.get_decoded().get("_auth_user_id")) == str(self.staff.pk)
                              for s in Session.objects.all()))
+        self.assertTrue(any(str(s.get_decoded().get("_auth_user_id")) == str(self.user.pk)
+                            for s in Session.objects.all()), "another user's session must survive")

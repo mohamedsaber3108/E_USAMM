@@ -250,5 +250,5 @@ class AdminRevokeUserSessionsView(APIView):
         with transaction.atomic():
             revoked = revoke_sessions(target)
             record(request.user, "update", "User", object_id=target.pk, object_repr=target.email,
-                   changes={"sessions_revoked": True, "refresh_tokens_blacklisted": revoked}, request=request)
+                   changes={"sessions_revoked": True, "sessions_ended": revoked}, request=request)
         return Response({"detail": "Sessions ended.", "revoked": revoked})
