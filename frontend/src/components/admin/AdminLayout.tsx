@@ -6,6 +6,7 @@ import { AdminRoute } from '@/components/ProtectedRoute';
 import { AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import AdminEnvBar from '@/components/admin/AdminEnvBar';
 import AdminNav from '@/components/admin/AdminNav';
+import AdminCommandPalette from '@/components/admin/AdminCommandPalette';
 
 // Error state: a page that throws shows this inside the frame; the menu keeps working.
 class PageErrorBoundary extends Component<
@@ -73,6 +74,7 @@ function Frame() {
       <AdminEnvBar />
       <div className="lg:flex">
         <aside className="border-b lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-e">
+          <AdminCommandPalette />
           <button
             ref={buttonRef}
             type="button"
