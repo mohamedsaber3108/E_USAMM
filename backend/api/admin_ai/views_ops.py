@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from django.conf import settings
-from django.utils.dateparse import parse_datetime
+from django.utils.dateparse import parse_date, parse_datetime
 
 from api.core.decorators import client_ip
 from api.core.models import AdminAuditLog
@@ -51,6 +51,36 @@ class AdminAuditLogSerializer(serializers.ModelSerializer):
         return ''
 
 
+DB_INT_MAX = 2**31 - 1  # largest value a DB integer column accepts
+
+
+def _int_param(params, name, default, minimum, maximum=None):
+    raw = params.get(name)
+    if raw in (None, ''):
+        return default
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise serializers.ValidationError({name: 'Must be a whole number.'})
+    if value > DB_INT_MAX:
+        raise serializers.ValidationError({name: 'Number is too large.'})
+    value = max(value, minimum)
+    return min(value, maximum) if maximum is not None else value
+
+
+def _date_param(params, name):
+    raw = params.get(name)
+    if not raw:
+        return None
+    try:
+        value = parse_date(raw)
+    except ValueError:
+        value = None
+    if value is None:
+        raise serializers.ValidationError({name: 'Use a date like 2026-11-30.'})
+    return value
+
+
 class AdminAuditLogListView(ListAPIView):
     """
     Paginated, filterable audit log list for the React admin.
@@ -58,7 +88,10 @@ class AdminAuditLogListView(ListAPIView):
     Query params:
         action: filter by action type (create, update, delete, bulk_action)
         model: filter by model_name
-        user_id: filter by user
+        user_id: filter by user id
+        actor: user id (digits) or part of the email
+        date_from, date_to: ISO dates (YYYY-MM-DD), both ends included
+        A bad number or date returns 400.
         search: search object_repr
         page: page number (default 1)
     """
@@ -66,7 +99,7 @@ class AdminAuditLogListView(ListAPIView):
     serializer_class = AdminAuditLogSerializer
 
     def get_queryset(self):
-        qs = AdminAuditLog.objects.select_related('user').order_by('-created_at')
+        qs = AdminAuditLog.objects.select_related('user').order_by('-created_at', '-id')
 
         action = self.request.query_params.get('action')
         if action:
@@ -78,9 +111,27 @@ class AdminAuditLogListView(ListAPIView):
 
         user_id = self.request.query_params.get('user_id')
         if user_id:
-            qs = qs.filter(user_id=user_id)
+            qs = qs.filter(user_id=_int_param(self.request.query_params, 'user_id', 0, 0))
 
-        search = self.request.query_params.get('search')
+        params = self.request.query_params
+
+        actor = (params.get('actor') or '').strip()
+        if actor:
+            if actor.isdigit():
+                qs = qs.filter(user_id=_int_param(params, 'actor', 0, 0))
+            else:
+                qs = qs.filter(user__email__icontains=actor)
+
+        date_from = _date_param(params, 'date_from')
+        date_to = _date_param(params, 'date_to')
+        if date_from and date_to and date_from > date_to:
+            raise serializers.ValidationError({'date_to': 'Must not be before date_from.'})
+        if date_from:
+            qs = qs.filter(created_at__date__gte=date_from)
+        if date_to:
+            qs = qs.filter(created_at__date__lte=date_to)
+
+        search = params.get('search')
         if search:
             qs = qs.filter(object_repr__icontains=search)
 
@@ -88,8 +139,8 @@ class AdminAuditLogListView(ListAPIView):
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
-        page_size = min(int(request.query_params.get('page_size', 25)), 100)
-        page = max(int(request.query_params.get('page', 1)), 1)
+        page_size = _int_param(request.query_params, 'page_size', 25, 1, 100)
+        page = _int_param(request.query_params, 'page', 1, 1)
         offset = (page - 1) * page_size
         total = qs.count()
 

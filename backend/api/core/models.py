@@ -332,8 +332,25 @@ class AIUsageLog(TimeStampedModel):
         return f"{self.feature} | {self.total_tokens} tokens | {self.created_at:%Y-%m-%d %H:%M}"
 
 
+class AuditLogImmutableError(Exception):
+    """Raised when code tries to change or remove an audit row."""
+
+
+class InsertOnlyQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise AuditLogImmutableError("Audit rows cannot be updated.")
+
+    def bulk_update(self, objs, fields, batch_size=None):
+        raise AuditLogImmutableError("Audit rows cannot be updated.")
+
+    def delete(self):
+        raise AuditLogImmutableError("Audit rows cannot be deleted.")
+
+
 class AdminAuditLog(TimeStampedModel):
-    """Track all admin actions for accountability."""
+    """Track all admin actions for accountability. Insert-only."""
+
+    objects = InsertOnlyQuerySet.as_manager()
 
     class Meta:
         verbose_name = "Admin Audit Log"
@@ -353,3 +370,11 @@ class AdminAuditLog(TimeStampedModel):
 
     def __str__(self):
         return f"{self.user} | {self.action} {self.model_name} | {self.created_at:%H:%M}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise AuditLogImmutableError("Audit rows cannot be updated.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise AuditLogImmutableError("Audit rows cannot be deleted.")
