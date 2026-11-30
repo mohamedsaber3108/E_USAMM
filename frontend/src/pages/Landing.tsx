@@ -357,7 +357,7 @@ export default function Landing() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="text-[2.75rem] md:text-[3.5rem] lg:text-[4rem] font-bold leading-[1.08] mb-7 tracking-tight"
+                className="text-[2.75rem] md:text-[3.5rem] lg:text-[4rem] font-bold leading-[1.08] mb-7 tracking-tight focus:outline-none"
               >
                 {t('landing.hero.title')}{' '}
                 <br className="hidden sm:block" />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import tokens from '@/styles/motion-tokens.json';
 export const INTRO_SEEN_KEY = 'usam-landing-intro-seen';
 export const INTRO_MS = parseFloat(tokens.duration.hero); // 5000 ms from the kit
 export const RETURN_FOCUS_ID = 'landing-hero-title';
+export const CTA_MS = 3500; // third beat starts
 const ease = [0.22, 1, 0.36, 1] as const;
 
 function alreadySeen(): boolean {
@@ -41,6 +42,11 @@ export default function LandingIntro({ onStart }: LandingIntroProps) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(() => !reduced && !alreadySeen());
+  // The CTA is not focusable until its beat shows it (3.5 s), so Tab never lands on an invisible button.
+  const [ctaReady, setCtaReady] = useState(false);
+  const ctaRef = useRef<HTMLButtonElement>(null);
+  // Focus goes to the page heading only when the visitor was not using the CTA.
+  const returnFocus = useRef(true);
 
   const close = useCallback(() => {
     markSeen();
@@ -49,8 +55,13 @@ export default function LandingIntro({ onStart }: LandingIntroProps) {
 
   useEffect(() => {
     if (!open) return;
-    const timer = window.setTimeout(close, INTRO_MS);
+    const ready = window.setTimeout(() => setCtaReady(true), CTA_MS);
+    // The 5 s close never pulls focus away from the CTA: if the visitor is on it, the intro waits for them.
+    const timer = window.setTimeout(() => {
+      if (document.activeElement !== ctaRef.current || !ctaRef.current) close();
+    }, INTRO_MS);
     return () => {
+      window.clearTimeout(ready);
       window.clearTimeout(timer);
     };
   }, [open, close]);
@@ -70,7 +81,7 @@ export default function LandingIntro({ onStart }: LandingIntroProps) {
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
-            document.getElementById(RETURN_FOCUS_ID)?.focus();
+            if (returnFocus.current) document.getElementById(RETURN_FOCUS_ID)?.focus();
           }}
           onClick={close}
           className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 bg-background text-foreground px-6 focus:outline-none"
@@ -104,9 +115,13 @@ export default function LandingIntro({ onStart }: LandingIntroProps) {
             <p className="text-muted-foreground text-center">{t('landing.intro.line')}</p>
             {onStart && (
               <button
+                ref={ctaRef}
                 type="button"
+                tabIndex={ctaReady ? 0 : -1}
+                aria-hidden={ctaReady ? undefined : true}
                 onClick={(e) => {
                   e.stopPropagation();
+                  returnFocus.current = false;
                   close();
                   onStart();
                 }}

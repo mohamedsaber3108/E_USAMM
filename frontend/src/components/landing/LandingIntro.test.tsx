@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
-import LandingIntro, { INTRO_SEEN_KEY, INTRO_MS, RETURN_FOCUS_ID } from './LandingIntro';
+import LandingIntro, { INTRO_SEEN_KEY, INTRO_MS, RETURN_FOCUS_ID, CTA_MS } from './LandingIntro';
 
 const mocks = vi.hoisted(() => ({ reduced: false, lang: 'en' as 'en' | 'ar' }));
 
@@ -88,9 +88,41 @@ describe('LandingIntro (EDU-FE-04)', () => {
   it('the last beat offers the main CTA, which closes the intro and starts', () => {
     const onStart = vi.fn();
     render(<Page onStart={onStart} />);
+    act(() => { vi.advanceTimersByTime(CTA_MS); });
     fireEvent.click(screen.getByRole('button', { name: en.landing.hero.cta }));
+    act(() => { vi.runOnlyPendingTimers(); });
     expect(onStart).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('landing-intro')).toBeNull();
+    expect(document.activeElement?.id).not.toBe(RETURN_FOCUS_ID); // the CTA takes the visitor on; focus is not pulled back
+  });
+
+  it('the CTA cannot be reached by Tab or a screen reader before its beat shows it', () => {
+    render(<Page onStart={() => {}} />);
+    const cta = screen.getByText(en.landing.hero.cta);
+    expect(cta.getAttribute('tabindex')).toBe('-1');
+    expect(cta.getAttribute('aria-hidden')).toBe('true');
+    act(() => { vi.advanceTimersByTime(CTA_MS); });
+    expect(cta.getAttribute('tabindex')).toBe('0');
+    expect(cta.getAttribute('aria-hidden')).toBeNull();
+  });
+
+  it('the 5 s close waits while the visitor is on the CTA', () => {
+    render(<Page onStart={() => {}} />);
+    act(() => { vi.advanceTimersByTime(CTA_MS); });
+    const cta = screen.getByRole('button', { name: en.landing.hero.cta });
+    cta.focus();
+    act(() => { vi.advanceTimersByTime(INTRO_MS); });
+    expect(screen.getByTestId('landing-intro')).toBeTruthy();
+    expect(document.activeElement).toBe(cta);
+  });
+
+  it('the 5 s close with focus on Skip moves focus to the page heading', () => {
+    render(<Page onStart={() => {}} />);
+    expect(document.activeElement).toBe(skip());
+    act(() => { vi.advanceTimersByTime(INTRO_MS); });
+    act(() => { vi.runOnlyPendingTimers(); });
+    expect(screen.queryByTestId('landing-intro')).toBeNull();
+    expect(document.activeElement?.id).toBe(RETURN_FOCUS_ID);
   });
 
   it('does not open again in the same session', () => {
