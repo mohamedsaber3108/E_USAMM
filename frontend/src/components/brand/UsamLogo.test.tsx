@@ -21,9 +21,14 @@ describe("UsamLogo", () => {
     expect(img.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("uses white-on-dark classes for tone onDark", () => {
+  it("tone onDark applies the white SVG alpha filter, not a blend mode", () => {
     render(<UsamLogo tone="onDark" />);
-    expect(screen.getByAltText("USAM").className).toContain("invert");
+    const img = screen.getByAltText("USAM");
+    expect(img.className).toContain("var(--usam-f-white)");
+    expect(img.className).not.toContain("blend");
+    const id = img.style.getPropertyValue("--usam-f-white").slice(5, -1);
+    const m = document.getElementById(id)?.querySelector("feColorMatrix");
+    expect(m?.getAttribute("values")).toBe("0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -0.2126 -0.7152 -0.0722 1 0");
   });
 
   it("ships the PNG in public/brand", () => {
