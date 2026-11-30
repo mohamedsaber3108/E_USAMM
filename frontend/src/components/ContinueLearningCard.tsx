@@ -9,7 +9,8 @@ export default function ContinueLearningCard() {
   const { t } = useTranslation();
   const { data } = useQuery({
     queryKey: ['my-enrollments', 'continue'],
-    queryFn: () => enrollmentsApi.fetchMyCourses().then((r) => r.data),
+    // order=recent: the server sorts by last opened, so the right course is on page 1 even with many enrollments.
+    queryFn: () => enrollmentsApi.fetchMyCourses({ order: 'recent' }).then((r) => r.data),
   });
   const list = Array.isArray(data) ? (data as Enrollment[]) : data?.results ?? [];
   const next = pickContinue(list);

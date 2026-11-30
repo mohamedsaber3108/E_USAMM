@@ -207,8 +207,8 @@ export const cardsApi = {
 };
 
 export const enrollmentsApi = {
-  fetchMyCourses: () =>
-    client.get<PaginatedResponse<Enrollment>>('/enrollments/my-courses/'),
+  fetchMyCourses: (params?: { order?: 'recent' }) =>
+    client.get<PaginatedResponse<Enrollment>>('/enrollments/my-courses/', { params }),
 
   fetchMyProgress: () =>
     client.get<DashboardStats>('/my-progress/'),

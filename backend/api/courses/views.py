@@ -497,9 +497,14 @@ class MyEnrollmentsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return CourseEnrollment.objects.filter(user=self.request.user).select_related(
+        qs = CourseEnrollment.objects.filter(user=self.request.user).select_related(
             "course", "course__category"
         )
+        # FE-23: ?order=recent puts the course opened last first (learner home "continue").
+        if self.request.query_params.get("order") == "recent":
+            from django.db.models import F
+            qs = qs.order_by(F("last_accessed_at").desc(nulls_last=True), "-enrolled_at")
+        return qs
 
 
 class MyProgressView(generics.GenericAPIView):

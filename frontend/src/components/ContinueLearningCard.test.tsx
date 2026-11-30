@@ -48,6 +48,19 @@ describe('pickContinue (FE-23)', () => {
     expect(pickContinue(list)?.id).toBe(1);
   });
 
+  it('skips dropped courses', () => {
+    const list = [enr(1, {}), enr(2, { status: 'dropped', last_accessed_at: '2026-11-30T00:00:00Z' })];
+    expect(pickContinue(list)?.id).toBe(1);
+  });
+
+  it('accepts progress sent as a string and a missing last-opened date', () => {
+    const list = [
+      enr(1, { progress_percentage: '45.00' as unknown as number, last_accessed_at: '' as unknown as string }),
+      enr(2, { progress_percentage: '100.00' as unknown as number }),
+    ];
+    expect(pickContinue(list)?.id).toBe(1);
+  });
+
   it('returns null when nothing is open', () => {
     expect(pickContinue([enr(1, { status: 'completed', progress_percentage: 100 })])).toBeNull();
     expect(pickContinue([])).toBeNull();
@@ -61,6 +74,7 @@ describe('ContinueLearningCard', () => {
     expect(await screen.findByText('Course 7')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('42');
     expect(screen.getByRole('link', { name: en.dashboard.continue.button }).getAttribute('href')).toBe('/player/course-7');
+    expect(mocks.fetch).toHaveBeenCalledWith({ order: 'recent' });
   });
 
   it('renders nothing for a learner with no open course (no made-up content)', async () => {
