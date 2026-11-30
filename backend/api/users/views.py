@@ -189,3 +189,66 @@ class DashboardStatsView(APIView):
         cache.set(cache_key, data, 30)
 
         return Response(data)
+
+
+
+def revoke_sessions(user):
+    """End every session of `user` now: refuse older tokens and blacklist refresh tokens."""
+    from django.utils import timezone
+    from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+    from django.contrib.sessions.models import Session
+    from django.db import transaction
+
+    with transaction.atomic():
+        user.sessions_valid_after = timezone.now()
+        user.save(update_fields=["sessions_valid_after"])
+        count = 0
+        for token in OutstandingToken.objects.filter(user=user):
+            _, created = BlacklistedToken.objects.get_or_create(token=token)
+            count += int(created)
+        # Django /admin/ sessions: drop every live session that belongs to this user.
+        for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
+            if str(session.get_decoded().get("_auth_user_id")) == str(user.pk):
+                session.delete()
+                count += 1
+    return count
+
+
+class RevokeMySessionsView(APIView):
+    """POST /api/v1/auth/sessions/revoke/ : sign out everywhere (EDU-SEC-10)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from django.conf import settings
+
+        revoked = revoke_sessions(request.user)
+        response = Response({"detail": "Signed out on every device.", "revoked": revoked})
+        for name in (settings.REST_AUTH.get("JWT_AUTH_COOKIE", "ecomm-auth"),
+                     settings.REST_AUTH.get("JWT_AUTH_REFRESH_COOKIE", "ecomm-refresh")):
+            response.delete_cookie(name, path="/")
+        return response
+
+
+class AdminRevokeUserSessionsView(APIView):
+    """POST /api/v1/auth/admin/users/<id>/revoke-sessions/ : superuser ends a user's sessions; audited."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, user_id):
+        from django.contrib.auth import get_user_model
+        from django.db import transaction
+
+        from api.core.audit import record
+
+        if not request.user.is_superuser:
+            return Response({"detail": "Only a superuser can end another person's sessions."}, status=status.HTTP_403_FORBIDDEN)
+        target = get_user_model().objects.filter(pk=user_id).first()
+        if target is None:
+            return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+        with transaction.atomic():
+            revoked = revoke_sessions(target)
+            record(request.user, "update", "User", object_id=target.pk, object_repr=target.email,
+                   changes={"sessions_revoked": True, "sessions_ended": revoked}, request=request)
+        return Response({"detail": "Sessions ended.", "revoked": revoked})
