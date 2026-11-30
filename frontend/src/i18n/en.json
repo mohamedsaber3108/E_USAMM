@@ -156,6 +156,7 @@
     "exploreSolutions": "Explore all solutions"
   },
   "landing": {
+    "intro": { "label": "USAM intro", "headline": "Learn by doing, one card at a time", "line": "Courses, simulations and a coach, in English and Arabic.", "skip": "Skip intro" },
     "hero": {
       "badge": "Card-Based Learning Platform",
       "title": "Learn by Doing,",
