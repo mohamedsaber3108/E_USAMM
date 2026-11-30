@@ -59,6 +59,14 @@ describe('AdminCommandPalette', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('leaves Ctrl+V alone on Dvorak (key v sits on the KeyK position)', () => {
+    setup();
+    const ev = new KeyboardEvent('keydown', { key: 'v', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ev);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(ev.defaultPrevented).toBe(false);
+  });
+
   it('opens from the visible button', () => {
     const button = setup();
     fireEvent.click(button);
