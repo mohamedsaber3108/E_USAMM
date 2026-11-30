@@ -3,7 +3,7 @@ import { useId } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { aiCoachApi, ChatMessage } from '@/api';
 import SEO from '@/components/SEO';
@@ -33,9 +33,9 @@ function TypingIndicator() {
       </div>
       <div className="bg-card border border-border rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
         <div className="flex gap-1.5">
-          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0ms' }} />
+          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce motion-reduce:animate-none" style={{ animationDelay: '150ms' }} />
+          <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce motion-reduce:animate-none" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     </div>
@@ -491,7 +491,7 @@ export default function AICoach() {
             className="h-11 w-11 rounded-xl bg-gradient-to-r from-primary to-teal-600 hover:from-primary/90 hover:to-teal-700 shadow-md shadow-primary/10 shrink-0"
           >
             {isLoading ? (
-              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
             ) : (
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 rtl:rotate-180">
                 <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
