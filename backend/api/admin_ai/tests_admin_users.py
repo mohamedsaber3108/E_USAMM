@@ -17,7 +17,7 @@ User = get_user_model()
 BASE = "/api/v1/admin/users/%d/"
 
 
-class AdminUsersPart1(TestCase):
+class _Fixture(TestCase):
     def setUp(self):
         cache.clear()
         self.root = User.objects.create_user(email="root@t.com", password="pw12345!", is_staff=True, is_superuser=True)
@@ -37,6 +37,8 @@ class AdminUsersPart1(TestCase):
         body.update(data)
         return (client or self.client_for(self.root)).post(self.url("grants/"), body, format="json")
 
+
+class AdminUsersPart1(_Fixture):
     # -- access rules
     def test_a_learner_reaches_none_of_it(self):
         c = self.client_for(self.learner)
@@ -153,3 +155,63 @@ class AdminUsersPart1(TestCase):
         self.assertIn("admin_grant_added", kinds)
         self.assertEqual([e["at"] for e in events], sorted((e["at"] for e in events), reverse=True))
         self.assertEqual(next(e for e in events if e["kind"] == "admin_grant_added")["by"], "root@t.com")
+
+
+class AdminUsersPart1ReviewFindings(_Fixture):
+    """Security review of #72: timeline detail allowlist, rollback, anonymous, cap, inactive superuser."""
+
+    def test_timeline_drops_audit_detail_keys_not_on_the_allowlist(self):
+        AdminAuditLog.objects.create(user=self.root, action="update", model_name="User", object_id=str(self.learner.pk),
+                                     changes={"is_active": {"from": True, "to": False}, "token": "secret-value",
+                                              "ip": "203.0.113.9", "email": "x@y.z"})
+        events = self.client_for(self.staff).get(self.url("timeline/")).data["events"]
+        row = next(e for e in events if e["kind"] == "admin_update")
+        self.assertEqual(row["changes"], {"is_active": {"from": True, "to": False}})
+        self.assertNotIn("secret-value", str(events))
+        self.assertNotIn("amount", str(events))
+
+    def test_django_admin_rows_named_user_in_lower_case_are_on_the_timeline(self):
+        AdminAuditLog.objects.create(user=self.root, action="update", model_name="user", object_id=str(self.learner.pk),
+                                     changes={"message": "Changed first name."})
+        events = self.client_for(self.staff).get(self.url("timeline/")).data["events"]
+        self.assertIn({"message": "Changed first name."}, [e.get("changes") for e in events])
+
+    def test_timeline_is_capped_at_100(self):
+        AdminAuditLog.objects.bulk_create([
+            AdminAuditLog(user=self.root, action="update", model_name="User", object_id=str(self.learner.pk))
+            for _ in range(130)
+        ])
+        data = self.client_for(self.staff).get(self.url("timeline/")).data
+        self.assertEqual((len(data["events"]), data["limit"]), (100, 100))
+
+    def test_anonymous_is_401(self):
+        c = APIClient()
+        for tail in ("timeline/", "notes/", "grants/", "access/"):
+            self.assertEqual(c.get(self.url(tail)).status_code, 401, tail)
+        self.assertEqual(c.post(self.url("grants/"), {}, format="json").status_code, 401)
+
+    def test_an_inactive_superuser_cannot_grant(self):
+        self.root.is_active = False
+        self.root.save()
+        self.assertEqual(self.grant().status_code, 403)
+
+    def test_a_failed_audit_write_rolls_back_the_note_and_the_grant(self):
+        from unittest import mock
+
+        with mock.patch("api.admin_ai.views_users.record", side_effect=RuntimeError("audit down")):
+            c = self.client_for(self.root)
+            c.raise_request_exception = False
+            self.assertEqual(c.post(self.url("notes/"), {"text": "hi"}, format="json").status_code, 500)
+            self.assertEqual(self.grant(c).status_code, 500)
+        self.assertFalse(UserNote.objects.exists())
+        self.assertFalse(FeatureGrant.objects.exists())
+
+    def test_a_failed_audit_write_rolls_back_a_revoke(self):
+        from unittest import mock
+
+        gid = self.grant().data["id"]
+        with mock.patch("api.admin_ai.views_users.record", side_effect=RuntimeError("audit down")):
+            c = self.client_for(self.root)
+            c.raise_request_exception = False
+            self.assertEqual(c.post(self.url(f"grants/{gid}/revoke/")).status_code, 500)
+        self.assertIsNone(FeatureGrant.objects.get().revoked_at)

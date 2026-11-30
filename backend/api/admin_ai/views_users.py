@@ -21,11 +21,17 @@ from .flags import DEFAULTS
 from .models import FeatureGrant, UserNote
 
 TIMELINE_LIMIT = 100
+# Audit detail keys staff may see on the timeline; any other key a writer stores is dropped.
+TIMELINE_CHANGE_KEYS = frozenset({
+    "is_active", "is_staff", "sessions_revoked", "sessions_ended",
+    "note_id", "grant_id", "key", "days", "reason", "message",
+})
 
 
 class _IsSuperuser(BasePermission):
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
+        u = request.user
+        return bool(u and u.is_authenticated and u.is_active and u.is_superuser)
 
 
 def _target(user_id):
@@ -60,22 +66,26 @@ class AdminUserTimelineView(APIView):
         from api.payments.models import Order
 
         target = _target(user_id)
-        events = [{"at": target.date_joined.isoformat(), "kind": "joined"}]
+        events = [(target.date_joined, {"kind": "joined"})]
         if target.last_login:
-            events.append({"at": target.last_login.isoformat(), "kind": "last_login"})
-        audit = AdminAuditLog.objects.filter(model_name="User", object_id=str(target.pk)).select_related("user")
+            events.append((target.last_login, {"kind": "last_login"}))
+        # "User" from our own writers, "user" from the Django admin LogEntry mirror (core/signals.py).
+        audit = AdminAuditLog.objects.filter(model_name__iexact="user", object_id=str(target.pk)).select_related("user")
         for row in audit.order_by("-created_at")[:TIMELINE_LIMIT]:
-            events.append({"at": row.created_at.isoformat(), "kind": "admin_" + row.action,
-                           "by": getattr(row.user, "email", None), "changes": row.changes})
+            changes = row.changes if isinstance(row.changes, dict) else {}
+            events.append((row.created_at, {"kind": "admin_" + row.action, "by": getattr(row.user, "email", None),
+                                            "changes": {k: v for k, v in changes.items() if k in TIMELINE_CHANGE_KEYS}}))
         enrols = CourseEnrollment.objects.filter(user=target).select_related("course").order_by("-enrolled_at")
         for e in enrols[:TIMELINE_LIMIT]:
-            events.append({"at": e.enrolled_at.isoformat(), "kind": "enrolled", "course": e.course.title})
+            events.append((e.enrolled_at, {"kind": "enrolled", "course": e.course.title}))
             if e.completed_at:
-                events.append({"at": e.completed_at.isoformat(), "kind": "completed", "course": e.course.title})
+                events.append((e.completed_at, {"kind": "completed", "course": e.course.title}))
         for o in Order.objects.filter(user=target).order_by("-created_at")[:TIMELINE_LIMIT]:
-            events.append({"at": o.created_at.isoformat(), "kind": "order", "status": o.status, "item_type": o.item_type})
-        events.sort(key=lambda ev: ev["at"], reverse=True)
-        return Response({"user_id": target.pk, "events": events[:TIMELINE_LIMIT], "limit": TIMELINE_LIMIT})
+            events.append((o.created_at, {"kind": "order", "status": o.status, "item_type": o.item_type}))
+        # Sort on the datetimes themselves (ISO text without microseconds sorts wrong).
+        events.sort(key=lambda ev: ev[0], reverse=True)
+        out = [dict(body, at=at.isoformat()) for at, body in events[:TIMELINE_LIMIT]]
+        return Response({"user_id": target.pk, "events": out, "limit": TIMELINE_LIMIT})
 
 
 class AdminUserNotesView(APIView):
@@ -139,10 +149,11 @@ class AdminUserGrantRevokeView(APIView):
 
     def post(self, request, user_id, grant_id):
         target = _target(user_id)
-        grant = get_object_or_404(FeatureGrant, pk=grant_id, user=target)
         now = timezone.now()
-        if grant.revoked_at is None:
-            with transaction.atomic():
+        with transaction.atomic():
+            # Row lock: two revokes at once write one end time and one audit row.
+            grant = get_object_or_404(FeatureGrant.objects.select_for_update(), pk=grant_id, user=target)
+            if grant.revoked_at is None:
                 grant.revoked_at, grant.revoked_by = now, request.user
                 grant.save(update_fields=["revoked_at", "revoked_by"])
                 record(request.user, "grant_revoked", "User", object_id=target.pk, object_repr=target.email or "",
