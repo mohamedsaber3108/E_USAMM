@@ -167,7 +167,6 @@ export default function Profile() {
     queryFn: () => client.get('/auth/user/'),
   });
   
-  // Update profile mutation
   // EDU-SEC-10: sign out on every device, then go to sign-in.
   const [confirmSignOutAll, setConfirmSignOutAll] = useState(false);
   const signOutAllMutation = useMutation({
@@ -176,9 +175,18 @@ export default function Profile() {
       queryClient.clear();
       window.location.assign('/login');
     },
-    onError: () => toast.error(t('profile.signOutEverywhere.failed')),
+    onError: (err: unknown) => {
+      // An already-ended session answers 401: the visitor is signed out anyway, so go to sign-in.
+      if ((err as { response?: { status?: number } })?.response?.status === 401) {
+        queryClient.clear();
+        window.location.assign('/login');
+        return;
+      }
+      toast.error(t('profile.signOutEverywhere.failed'));
+    },
   });
 
+  // Update profile mutation
   const updateProfileMutation = useMutation({
     mutationFn: (data: { profile?: { language?: string; email_notifications?: boolean } }) =>
       client.patch('/auth/user/', data),

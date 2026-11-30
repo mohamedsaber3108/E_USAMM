@@ -8,6 +8,7 @@ import ar from '@/i18n/ar.json';
 const mocks = vi.hoisted(() => ({
   revoke: vi.fn(),
   assign: vi.fn(),
+  toastError: vi.fn(),
   stubApi: () => new Proxy({}, { get: () => () => Promise.resolve({ data: [] }) }),
 }));
 
@@ -23,6 +24,7 @@ vi.mock('@/api', () => ({
 }));
 vi.mock('@/api/client', () => ({ default: { get: () => Promise.resolve({ data: {} }), post: () => Promise.resolve({ data: {} }), patch: () => Promise.resolve({ data: {} }) } }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: mocks.toastError, success: vi.fn(), info: vi.fn() }) }));
 vi.mock('@/contexts/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', setTheme: () => {}, toggleTheme: () => {} }) }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
@@ -46,6 +48,7 @@ import Profile from './Profile';
 beforeEach(() => {
   mocks.revoke.mockReset().mockResolvedValue({ data: { detail: 'ok', revoked: 2 } });
   mocks.assign.mockReset();
+  mocks.toastError.mockReset();
   Object.defineProperty(window, 'location', { value: { ...window.location, assign: mocks.assign }, writable: true });
 });
 
@@ -66,6 +69,24 @@ describe('Profile: sign out on every device (EDU-SEC-10)', () => {
     fireEvent.click(screen.getByRole('button', { name: en.profile.signOutEverywhere.confirm }));
     await waitFor(() => expect(mocks.revoke).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(mocks.assign).toHaveBeenCalledWith('/login'));
+  });
+
+  it('a server error shows a toast and stays on the page', async () => {
+    mocks.revoke.mockRejectedValue({ response: { status: 500 } });
+    renderProfile();
+    fireEvent.click(await screen.findByRole('button', { name: en.profile.signOutEverywhere.button }));
+    fireEvent.click(await screen.findByRole('button', { name: en.profile.signOutEverywhere.confirm }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(en.profile.signOutEverywhere.failed));
+    expect(mocks.assign).not.toHaveBeenCalled();
+  });
+
+  it('an already-ended session (401) goes to sign-in instead of an error', async () => {
+    mocks.revoke.mockRejectedValue({ response: { status: 401 } });
+    renderProfile();
+    fireEvent.click(await screen.findByRole('button', { name: en.profile.signOutEverywhere.button }));
+    fireEvent.click(await screen.findByRole('button', { name: en.profile.signOutEverywhere.confirm }));
+    await waitFor(() => expect(mocks.assign).toHaveBeenCalledWith('/login'));
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
   it('cancel does nothing', async () => {
