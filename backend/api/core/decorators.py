@@ -92,6 +92,13 @@ def client_ip(request):
     X-Forwarded-For is never read: its first part is client-supplied.
     """
     remote = request.META.get("REMOTE_ADDR") or "0.0.0.0"
+    # ::ffff:198.51.100.20 and 198.51.100.20 are one peer: key rate limits by the plain IPv4 form.
+    try:
+        mapped = ipaddress.ip_address(remote).ipv4_mapped if ":" in remote else None
+    except ValueError:
+        mapped = None
+    if mapped is not None:
+        remote = str(mapped)
     # EDU-SEC-11: X-Real-IP counts only when the peer is our own proxy (TRUSTED_PROXY_IPS).
     # From any other peer the header is client-written and is ignored.
     from django.conf import settings

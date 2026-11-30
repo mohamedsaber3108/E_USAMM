@@ -1,121 +1,247 @@
-"""EDU-SEC-11 part 2: send an anonymous write to every API route.
+"""EDU-SEC-11 part 2: send an anonymous write to every route.
 
-Any route that does not answer 401/403 (or 404/405 for a route or method that is not there)
-must be on the reviewed public-write list in tests_public_writes.py. This catches open
-routes the static check misses (get_permissions overrides, plain Django views, composites).
+Every URL pattern is accounted for: probed with POST, PUT, PATCH and DELETE (API routes,
+Django admin, page views), a format-suffix twin of a probed route, or a DEBUG-only mount.
+A probed route must answer 401/403/405, a 404 from the resolver, or a redirect to sign-in,
+unless that exact view and method are on a reviewed public-write list. This catches open
+routes the static check in tests_public_writes.py misses (get_permissions overrides, plain
+Django views, composites).
 """
 
+import itertools
 import re
+from urllib.parse import urlparse
 
 from django.core.cache import cache
 from django.test import TestCase, override_settings
-from django.urls import URLPattern, URLResolver, get_resolver
+from django.urls import Resolver404, URLPattern, URLResolver, get_resolver, resolve
 from rest_framework.test import APIClient
 
-from api.core.tests_public_writes import PUBLIC_WRITES
+from api.core.tests_public_writes import PUBLIC_WRITE_METHODS, PUBLIC_WRITES
 
-ALLOWED_CLOSED = {401, 403, 404, 405}
-# 302: a Django page view that sends a stranger to the sign-in page (staff_member_required, schema behind login).
-REDIRECT_TO_LOGIN = 302
-# Service routes behind a shared key: closed to strangers; 503 when the key is not configured, 403 without the key.
+WRITE_METHODS = ("post", "put", "patch", "delete")
+ALLOWED_CLOSED = {401, 403, 405}
+# Service routes behind a shared key: 403 without the right key, 503 when the key is not configured.
 KEY_GATED = {
     "api.courses.views_career_api.CareerCourseListView": "X-Career-Key (CAREER_API_KEY)",
     "api.courses.views_career_api.CareerEnrollmentLookupView": "X-Career-Key (CAREER_API_KEY)",
 }
-LOGIN_PATHS = ("/admin/login/", "/accounts/login/", "/login")
+KEY_GATED_CLOSED = {403, 405, 503}
+# Reviewed public writes outside api/ (PUBLIC_WRITES covers the API views by class name).
+ALL_WRITES = {"POST", "PUT", "PATCH", "DELETE"}
+PAGE_PUBLIC_WRITES = {
+    "django.views.i18n.set_language": (ALL_WRITES, "POST sets the language cookie (CSRF applies); other methods only redirect"),
+    "django.contrib.sitemaps.views.sitemap": (ALL_WRITES, "read only: renders the same public XML for any method"),
+    "django.contrib.admin.sites.login": (ALL_WRITES, "the admin sign-in form itself"),
+    "django.contrib.admin.sites.logout": (ALL_WRITES, "signing out; a stranger has no session to end"),
+}
+# Routes no request can reach: an earlier pattern matches their URL first, so the winning view
+# is what answers (and is probed). Listed so a newly shadowed route fails the test and is looked at.
+KNOWN_SHADOWED = {
+    "admin/django_rq/dashboard/",
+    "api/v1/domains/with-categories/",
+    "api/v1/courses/feed/",
+    "api/v1/courses/generate-ai/",
+    "api/v1/simulations/recommendation-reasons/",
+    "api/v1/bundles/",
+}
+# Mounted by config/urls.py only when DEBUG is on and silk is installed; never in production.
+DEBUG_ONLY_NAMESPACES = {"silk"}
+# A redirect counts as closed only when it goes to one of these sign-in pages (exact path).
+LOGIN_PATHS = {"/admin/login/", "/accounts/login/"}
 CONVERTERS = {"int": "1", "slug": "x", "str": "x", "uuid": "00000000-0000-0000-0000-000000000000", "path": "x"}
-
+GROUP = re.compile(r"\(\?P<\w+>((?:[^()]|\([^()]*\))*)\)\??")
 
 FORMAT_SUFFIX = object()  # marker: a format-suffix twin of another route
 
 
-def sample_path(pattern):
-    p = pattern
-    if "(?P<format>" in p:
+def _group_samples(body):
+    """Values to try for one regex group: the first literal alternative, else "1" then "x"."""
+    first = body.split("|")[0]
+    if first and re.fullmatch(r"[\w-]+", first):
+        return [first]
+    return ["1", "x"]
+
+
+def sample_paths(pattern):
+    """Candidate sample URLs for a pattern, FORMAT_SUFFIX, or [] when none can be built."""
+    if "(?P<format>" in pattern or "<drf_format_suffix:" in pattern:
         return FORMAT_SUFFIX
-    # Regex groups first: "(?P<pk>[^/.]+)" also contains "<pk>", which the converter rule would eat.
-    p = re.sub(r"\(\?P<\w+>[^)]*\)", "1", p)
-    p = re.sub(r"<(?:(\w+):)?(\w+)>", lambda m: CONVERTERS.get(m.group(1) or "str", "x"), p)
-    p = p.replace("^", "").replace("$", "").replace("\\", "").replace("/?", "/")
-    if any(ch in p for ch in "()[]*+?|"):
-        return None  # cannot build a sample; the test fails on these
-    return "/" + p.lstrip("/")
+    groups = [m for m in GROUP.finditer(pattern)]
+    choices = [_group_samples(m.group(1)) for m in groups] or [[]]
+    out = []
+    for combo in itertools.product(*choices) if groups else [()]:
+        p, last = "", 0
+        for m, val in zip(groups, combo):
+            p += pattern[last:m.start()] + val
+            last = m.end()
+        p += pattern[last:]
+        # Converters after regex groups: "(?P<pk>[^/.]+)" also contains "<pk>".
+        p = re.sub(r"<(?:(\w+):)?(\w+)>", lambda m: CONVERTERS.get(m.group(1) or "str", "x"), p)
+        p = p.replace("^", "").replace("$", "").replace("\\", "").replace("/?", "/")
+        if any(ch in p for ch in "()[]*+?|"):
+            continue
+        out.append("/" + p.lstrip("/"))
+    return out
 
 
-def api_routes():
+def sample_path(pattern):
+    paths = sample_paths(pattern)
+    if paths is FORMAT_SUFFIX:
+        return FORMAT_SUFFIX
+    return paths[0] if paths else None
+
+
+def _qualname(cb):
+    cls = getattr(cb, "cls", None) or getattr(cb, "view_class", None)
+    name = cls.__name__ if cls is not None else cb.__name__
+    if name == "WrappedAPIView":
+        name = cb.__name__
+    module = cls.__module__ if cls is not None else cb.__module__
+    return f"{module}.{name}"
+
+
+def all_routes():
+    """Every URLPattern as dict(full, callback, qualname, namespace)."""
     out = []
 
-    def walk(patterns, prefix=""):
+    def walk(patterns, prefix="", ns=None):
         for pat in patterns:
             if isinstance(pat, URLResolver):
-                walk(pat.url_patterns, prefix + str(pat.pattern))
+                walk(pat.url_patterns, prefix + str(pat.pattern), pat.namespace or ns)
             elif isinstance(pat, URLPattern):
-                full = prefix + str(pat.pattern)
-                if not full.lstrip("^").startswith("api/"):
-                    continue
-                path = sample_path(full)
-                if path is FORMAT_SUFFIX:
-                    continue
-                if path is None:
-                    out.append((None, full))
-                    continue
-                if path:
-                    cb = pat.callback
-                    cls = getattr(cb, "cls", None) or getattr(cb, "view_class", None)
-                    name = cls.__name__ if cls is not None else cb.__name__
-                    if name == "WrappedAPIView":
-                        name = cb.__name__
-                    module = (cls.__module__ if cls is not None else cb.__module__)
-                    out.append((path, f"{module}.{name}"))
+                out.append({"full": prefix + str(pat.pattern), "callback": pat.callback,
+                            "qualname": _qualname(pat.callback), "namespace": ns})
 
     walk(get_resolver().url_patterns)
-    return sorted(set(out), key=lambda r: (r[0] is None, r[0] or "", r[1]))
+    return out
+
+
+def plan_probe():
+    """Split every route into probed / suffix twins / debug-only / shadowed / unbuilt / unrouted."""
+    probed, suffix, debug_only, shadowed, unbuilt, unrouted = [], [], [], [], [], []
+    for r in all_routes():
+        if r["namespace"] in DEBUG_ONLY_NAMESPACES:
+            debug_only.append(r)
+            continue
+        paths = sample_paths(r["full"])
+        if paths is FORMAT_SUFFIX:
+            suffix.append(r)
+            continue
+        if not paths:
+            unbuilt.append(r["full"])
+            continue
+        hit, winner = None, None
+        for path in paths:
+            try:
+                match = resolve(path)
+            except Resolver404:
+                continue
+            if match.func is r["callback"]:
+                hit = path
+                break
+            winner = winner or (path, match.func)
+        if hit is not None:
+            probed.append(dict(r, path=hit))
+        elif winner is not None:
+            shadowed.append(dict(r, path=winner[0], winner=winner[1]))
+        else:
+            unrouted.append(f'{r["full"]} (tried {paths})')
+    return probed, suffix, debug_only, shadowed, unbuilt, unrouted
+
+
+def reviewed_methods(qualname):
+    """Write methods a reviewed public view may accept from a stranger; empty when not reviewed."""
+    if qualname in PAGE_PUBLIC_WRITES:
+        return PAGE_PUBLIC_WRITES[qualname][0]
+    name = qualname.rsplit(".", 1)[1]
+    if name in PUBLIC_WRITES:
+        return PUBLIC_WRITE_METHODS.get(name, {"POST"})
+    return set()
 
 
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}, RATELIMIT_ENABLE=False)
 class AnonymousWriteProbe(TestCase):
-    def test_every_api_route_refuses_anonymous_writes_unless_reviewed(self):
+    def test_every_route_is_accounted_for(self):
+        routes = all_routes()
+        probed, suffix, debug_only, shadowed, unbuilt, unrouted = plan_probe()
+        self.assertEqual(unbuilt, [], "routes the probe could not build a sample path for")
+        self.assertEqual(unrouted, [], "sample paths that do not route at all (never really probed)")
+        self.assertEqual(sorted(r["full"] for r in shadowed), sorted(KNOWN_SHADOWED), "shadowed routes changed")
+        self.assertEqual(len(probed) + len(suffix) + len(debug_only) + len(shadowed), len(routes))
+        probed_callbacks = {id(r["callback"]) for r in probed}
+        unprobed_winners = [r["full"] for r in shadowed if id(r["winner"]) not in probed_callbacks]
+        self.assertEqual(unprobed_winners, [], "the view that answers a shadowed URL is not probed")
+        # A twin counts when its plain route is probed, or shadowed by a view that is probed.
+        covered = probed_callbacks | {id(r["callback"]) for r in shadowed}
+        orphans = [r["full"] for r in suffix if id(r["callback"]) not in covered]
+        self.assertEqual(orphans, [], "format-suffix routes whose plain twin is not probed")
+
+    def test_reviewed_names_match_one_view_each(self):
+        # PUBLIC_WRITES is keyed by class name; a second view with the same name must not ride on it.
+        modules = {}
+        for r in all_routes():
+            name = r["qualname"].rsplit(".", 1)[1]
+            if name in PUBLIC_WRITES:
+                modules.setdefault(name, set()).add(r["qualname"])
+        shared = {k: sorted(v) for k, v in modules.items() if len(v) > 1}
+        self.assertEqual(shared, {}, "a reviewed public-write name is used by more than one view")
+
+    def test_every_route_refuses_anonymous_writes_unless_reviewed(self):
         cache.clear()
         client = APIClient(raise_request_exception=False)
-        from urllib.parse import urlparse
-
-        from django.urls import Resolver404, resolve
-
+        probed, *_ = plan_probe()
         open_routes = []
-        routes = api_routes()
-        unbuilt = [name for path, name in routes if path is None]
-        self.assertEqual(unbuilt, [], "routes the probe could not build a sample path for")
-        self.assertGreater(len(routes), 100)
-        for path, qualname in routes:
-            name = qualname.rsplit(".", 1)[1]
-            if name in PUBLIC_WRITES or qualname in KEY_GATED:
-                continue
-            try:
-                resolve(path)
-                routed = True
-            except Resolver404:
-                routed = False
-            for method in ("post", "put", "patch", "delete"):
+        for r in probed:
+            path, qualname = r["path"], r["qualname"]
+            allowed_public = reviewed_methods(qualname)
+            closed = KEY_GATED_CLOSED if qualname in KEY_GATED else ALLOWED_CLOSED
+            for method in WRITE_METHODS:
+                if method.upper() in allowed_public:
+                    continue
                 resp = getattr(client, method)(path, {}, format="json")
                 code = resp.status_code
-                if code == REDIRECT_TO_LOGIN and urlparse(resp.get("Location", "")).path.startswith(LOGIN_PATHS):
+                if code == 302 and urlparse(resp.get("Location", "")).path in LOGIN_PATHS:
                     continue
-                # 404 is "closed" only when the URL itself does not route; a routed 404 means the view ran.
-                if code == 404 and routed:
-                    open_routes.append(f"{method.upper()} {path} ({qualname}) -> 404 from the view")
-                    continue
-                if code not in ALLOWED_CLOSED:
+                if code not in closed:
+                    # A 404 here came from the view: the sample path reaches it (plan_probe checked).
                     open_routes.append(f"{method.upper()} {path} ({qualname}) -> {code}")
         self.assertEqual(open_routes, [], "anonymous writes reached these routes:\n" + "\n".join(open_routes))
 
 
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}, RATELIMIT_ENABLE=False)
 class KeyGatedServiceRoutes(TestCase):
-    @override_settings(CAREER_API_KEY="local-test-key-not-a-secret-0123456789abcdef", CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
-    def test_career_api_refuses_a_caller_without_the_key(self):
-        client = APIClient()
-        self.assertEqual(client.post("/api/v1/career-api/courses/", {}, format="json").status_code, 403)
-        self.assertEqual(client.get("/api/v1/career-api/courses/").status_code, 403)
-        self.assertEqual(client.get("/api/v1/career-api/enrollments/", {"email": "a@b.c"}).status_code, 403)
+    ROUTES = (("/api/v1/career-api/courses/", {}), ("/api/v1/career-api/enrollments/", {"email": "a@b.c"}))
+    KEY = "local-test-key-not-a-secret-0123456789abcdef"
+
+    def setUp(self):
+        cache.clear()
+
+    def _codes(self, client):
+        out = []
+        for path, query in self.ROUTES:
+            out.append(client.get(path, query).status_code)
+            for method in WRITE_METHODS:
+                out.append(getattr(client, method)(path, {}, format="json").status_code)
+        return out
+
+    @override_settings(CAREER_API_KEY=KEY)
+    def test_no_key_is_refused_on_every_method(self):
+        self.assertEqual(APIClient().get(*self.ROUTES[0]).status_code, 403)
+        # 429: the bad-key throttle (CAREER_API_BAD_KEY_RATE) closes the door after a few tries.
+        self.assertTrue(all(c in (403, 405, 429) for c in self._codes(APIClient())))
+
+    @override_settings(CAREER_API_KEY=KEY)
+    def test_wrong_key_is_403(self):
+        client = APIClient(HTTP_X_CAREER_KEY="wrong-key-0123456789abcdef0123456789abcdef")
+        self.assertEqual(client.get(*self.ROUTES[1]).status_code, 403)
+        self.assertTrue(all(c in (403, 405, 429) for c in self._codes(client)))
+
+    @override_settings(CAREER_API_KEY="")
+    def test_unset_key_is_503_even_with_a_key_header(self):
+        client = APIClient(HTTP_X_CAREER_KEY="")
+        self.assertEqual(client.get(*self.ROUTES[0]).status_code, 503)
+        self.assertEqual(APIClient(HTTP_X_CAREER_KEY="anything").get(*self.ROUTES[1]).status_code, 503)
 
 
 class MappedLoopback(TestCase):
@@ -125,18 +251,43 @@ class MappedLoopback(TestCase):
         from api.core.decorators import client_ip
         req = RequestFactory().get("/", REMOTE_ADDR="::ffff:127.0.0.1", HTTP_X_REAL_IP="203.0.113.7")
         self.assertEqual(client_ip(req), "203.0.113.7")
+
+    def test_a_mapped_untrusted_peer_is_keyed_as_plain_ipv4(self):
+        from django.test import RequestFactory
+
+        from api.core.decorators import client_ip
         other = RequestFactory().get("/", REMOTE_ADDR="::ffff:198.51.100.20", HTTP_X_REAL_IP="203.0.113.7")
-        self.assertEqual(client_ip(other), "::ffff:198.51.100.20")
+        self.assertEqual(client_ip(other), "198.51.100.20")
+        plain = RequestFactory().get("/", REMOTE_ADDR="198.51.100.20")
+        self.assertEqual(client_ip(plain), "198.51.100.20")
 
 
 class SamplePathBuilder(TestCase):
     def test_router_regex_detail_routes_are_built_not_skipped(self):
-        from api.core.tests_anonymous_probe import FORMAT_SUFFIX, sample_path
         self.assertEqual(sample_path("api/v1/^admin/courses/(?P<pk>[^/.]+)/$"), "/api/v1/admin/courses/1/")
         self.assertEqual(sample_path("api/v1/cards/<int:card_id>/<str:action_type>/"), "/api/v1/cards/1/x/")
         self.assertIs(sample_path("api/v1/^x/(?P<pk>[^/.]+)\\\\.(?P<format>[a-z0-9]+)/?$"), FORMAT_SUFFIX)
 
+    def test_an_alternation_group_takes_its_first_word(self):
+        self.assertEqual(sample_path("admin/^(?P<app_label>auth|users)/$"), "/admin/auth/")
+
+    def test_a_route_its_sample_cannot_reach_is_reported(self):
+        from unittest import mock
+
+        fake = {"full": "api/v1/^nowhere/(?P<code>[A-Z]{3})/$", "callback": object(), "qualname": "x.Y", "namespace": None}
+        with mock.patch(f"{__name__}.all_routes", return_value=[fake]):
+            *_, unrouted = plan_probe()
+        self.assertEqual(len(unrouted), 1)
+
+    def test_a_route_another_pattern_catches_is_reported_as_shadowed(self):
+        from unittest import mock
+
+        fake = {"full": "sitemap.xml", "callback": object(), "qualname": "x.Y", "namespace": None}
+        with mock.patch(f"{__name__}.all_routes", return_value=[fake]):
+            _, _, _, shadowed, _, unrouted = plan_probe()
+        self.assertEqual((len(shadowed), unrouted), (1, []))
+
     def test_the_probe_covers_detail_routes(self):
-        from api.core.tests_anonymous_probe import api_routes
-        detail = [p for p, _ in api_routes() if p and "/1/" in p]
-        self.assertGreater(len(detail), 50)
+        probed = plan_probe()[0]
+        self.assertTrue(any(r["path"].startswith("/api/v1/") and "/1/" in r["path"] for r in probed))
+        self.assertTrue(any(r["path"].startswith("/admin/") for r in probed))
