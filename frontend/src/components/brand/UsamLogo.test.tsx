@@ -14,6 +14,12 @@ describe("UsamLogo", () => {
     expect(img.getAttribute("width")).toBe(String(Math.round(40 * 900 / 491)));
   });
 
+  it("gives each instance its own filter ids", () => {
+    render(<><UsamLogo /><UsamLogo /></>);
+    const ids = screen.getAllByAltText("USAM").map((el) => el.style.getPropertyValue("--usam-f-black"));
+    expect(new Set(ids).size).toBe(2);
+  });
+
   it("is hidden from screen readers when decorative", () => {
     render(<UsamLogo decorative />);
     const img = screen.getByTestId("usam-logo");
