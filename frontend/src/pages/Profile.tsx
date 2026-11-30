@@ -33,6 +33,7 @@ import {
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 // Level names mapping
 const levelNames: Record<number, string> = {
@@ -167,6 +168,17 @@ export default function Profile() {
   });
   
   // Update profile mutation
+  // EDU-SEC-10: sign out on every device, then go to sign-in.
+  const [confirmSignOutAll, setConfirmSignOutAll] = useState(false);
+  const signOutAllMutation = useMutation({
+    mutationFn: () => authApi.revokeAllSessions(),
+    onSuccess: () => {
+      queryClient.clear();
+      window.location.assign('/login');
+    },
+    onError: () => toast.error(t('profile.signOutEverywhere.failed')),
+  });
+
   const updateProfileMutation = useMutation({
     mutationFn: (data: { profile?: { language?: string; email_notifications?: boolean } }) =>
       client.patch('/auth/user/', data),
@@ -394,6 +406,27 @@ export default function Profile() {
                   {t('profile.changePassword') || 'Change Password'}
                 </Button>
               </div>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">{t('profile.signOutEverywhere.title')}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('profile.signOutEverywhere.hint')}</p>
+                </div>
+                <Button variant="outline" size="sm" className="shrink-0" onClick={() => setConfirmSignOutAll(true)} disabled={signOutAllMutation.isPending}>
+                  {t('profile.signOutEverywhere.button')}
+                </Button>
+              </div>
+              <AlertDialog open={confirmSignOutAll} onOpenChange={setConfirmSignOutAll}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('profile.signOutEverywhere.confirmTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('profile.signOutEverywhere.confirmBody')}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t('profile.signOutEverywhere.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => signOutAllMutation.mutate()}>{t('profile.signOutEverywhere.confirm')}</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </ProfileSection>
           
