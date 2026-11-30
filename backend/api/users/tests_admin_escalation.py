@@ -10,7 +10,7 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
-from django.test import RequestFactory, TestCase
+from django.test import override_settings, RequestFactory, TestCase
 from rest_framework.test import APIClient
 
 from api.admin_ai.views import _audit_log
@@ -90,6 +90,7 @@ class AuditClientIp(TestCase):
     def _req(self, **meta):
         return RequestFactory().get("/", **meta)
 
+    @override_settings(TRUSTED_PROXY_IPS=["10.0.0.1"])  # X-Real-IP counts only from the proxy
     def test_uses_x_real_ip_not_forwarded_for(self):
         req = self._req(HTTP_X_REAL_IP="198.51.100.9", HTTP_X_FORWARDED_FOR="6.6.6.6, 198.51.100.9",
                         REMOTE_ADDR="10.0.0.1")

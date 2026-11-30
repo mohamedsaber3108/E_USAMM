@@ -694,6 +694,7 @@ class RouteResolveTests(AuthBase):
             reverse(name)
 
 
+@override_settings(TRUSTED_PROXY_IPS=["198.51.100.0/24"])  # these tests act as nginx: X-Real-IP from the proxy
 class RateLimitDesignTests(AuthBase):
     """T-34: counters are per view, per real client (X-Real-IP) and per account."""
 

@@ -246,3 +246,37 @@ class PromotionCodesAreStaffOnly(TestCase):
         c = APIClient()
         c.force_authenticate(staff)
         self.assertEqual(self._list(c, code="SECRET50")[0]["code"], "SECRET50")
+
+
+class TrustedProxyOnly(TestCase):
+    """Security judge on #60: X-Real-IP counts only when the peer is our nginx (TRUSTED_PROXY_IPS)."""
+
+    def _req(self, remote, real):
+        from django.test import RequestFactory
+        return RequestFactory().get("/", REMOTE_ADDR=remote, HTTP_X_REAL_IP=real)
+
+    def test_x_real_ip_from_the_trusted_proxy_is_used(self):
+        from api.core.decorators import client_ip
+        self.assertEqual(client_ip(self._req("127.0.0.1", "203.0.113.7")), "203.0.113.7")
+
+    def test_x_real_ip_from_any_other_peer_is_ignored(self):
+        from api.core.decorators import client_ip
+        self.assertEqual(client_ip(self._req("198.51.100.20", "203.0.113.7")), "198.51.100.20")
+
+    @override_settings(TRUSTED_PROXY_IPS=["172.17.0.0/16"])  # a Docker bridge range
+    def test_trusted_list_is_a_setting(self):
+        from api.core.decorators import client_ip
+        self.assertEqual(client_ip(self._req("172.17.0.1", "203.0.113.7")), "203.0.113.7")
+        self.assertEqual(client_ip(self._req("127.0.0.1", "203.0.113.7")), "127.0.0.1")
+
+    def test_audit_rows_use_the_same_rule(self):
+        from api.core.audit import audit_client_ip
+        self.assertEqual(audit_client_ip(self._req("198.51.100.20", "203.0.113.7")), "198.51.100.20")
+        self.assertEqual(audit_client_ip(self._req("127.0.0.1", "203.0.113.7")), "203.0.113.7")
+
+    @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+    def test_a_direct_caller_cannot_reset_the_contact_limit_with_x_real_ip(self):
+        cache.clear()
+        client = APIClient(REMOTE_ADDR="198.51.100.20")
+        codes = [client.post(URL, GOOD, format="json", HTTP_X_REAL_IP=f"10.0.0.{i}").status_code for i in range(6)]
+        self.assertEqual(codes[5], 429)
