@@ -28,7 +28,7 @@ describe("pageTransition (EDU-FE-03, kit motion tokens)", () => {
     expect(p.transition.duration).toBeLessThan(0.001);
   });
 
-  it("the copied kit files are unchanged and keep the reduced-motion block", () => {
+  it("the copied kit files (CSS and JSON) match the kit and keep the reduced-motion block", () => {
     const kit = "/home/ec2-user/projects/usam-ops-status/outputs/_shared/kit/";
     const css = readFileSync(resolve(__dirname, "../styles/motion-tokens.css"), "utf8");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
@@ -36,6 +36,11 @@ describe("pageTransition (EDU-FE-03, kit motion tokens)", () => {
     let kitCss: string | null = null;
     try { kitCss = readFileSync(kit + "motion-tokens.css", "utf8"); } catch { /* kit not on this machine */ }
     if (kitCss !== null) expect(css).toBe(kitCss);
+    const json = readFileSync(resolve(__dirname, "../styles/motion-tokens.json"), "utf8");
+    expect(JSON.parse(json).duration["page-fade"]).toBe("250ms");
+    let kitJson: string | null = null;
+    try { kitJson = readFileSync(kit + "motion-tokens.json", "utf8"); } catch { /* kit not on this machine */ }
+    if (kitJson !== null) expect(json).toBe(kitJson);
   });
 
   it("index.css imports the tokens", () => {
