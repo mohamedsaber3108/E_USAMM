@@ -10,6 +10,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useAdminGuard } from '@/components/admin/AdminShared';
 import { ADMIN_NAV_GROUPS } from './adminConfig';
 
@@ -25,15 +26,25 @@ export default function AdminCommandPalette() {
   const { user } = useAdminGuard();
   const isSuper = Boolean(user?.is_superuser);
   const [open, setOpen] = useState(false);
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const picked = useRef(false);
+  // The element that had focus when the palette opened (a form field, or the button).
+  const opener = useRef<HTMLElement | null>(null);
+  const openFrom = useCallback((el: Element | null) => {
+    opener.current = el instanceof HTMLElement ? el : null;
+    setOpen(true);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
-        setOpen((v) => !v);
+        setOpen((v) => {
+          if (!v) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          return !v;
+        });
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -43,8 +54,11 @@ export default function AdminCommandPalette() {
   const onOpenChange = useCallback((next: boolean) => {
     setOpen(next);
     if (!next) {
-      // After a pick the page moves focus to the new page; otherwise return it to the button.
-      if (!picked.current) setTimeout(() => buttonRef.current?.focus(), 0);
+      // After a pick the page moves focus to the new page; otherwise return it to where the user was.
+      if (!picked.current) {
+        const back = opener.current && document.contains(opener.current) ? opener.current : buttonRef.current;
+        setTimeout(() => back?.focus(), 0);
+      }
       picked.current = false;
     }
   }, []);
@@ -63,13 +77,17 @@ export default function AdminCommandPalette() {
         className="flex w-full items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        onClick={() => setOpen(true)}
+        onClick={(e) => openFrom(e.currentTarget)}
       >
         <Search className="h-4 w-4" aria-hidden="true" />
         <span className="flex-1 text-start">{t('adminPalette.button')}</span>
-        <kbd className="hidden rounded border px-1.5 py-0.5 font-mono text-xs lg:inline">Ctrl K</kbd>
+        <kbd dir="ltr" aria-hidden="true" className="hidden rounded border px-1.5 py-0.5 font-mono text-xs lg:inline">
+          {isMac ? '⌘ K' : 'Ctrl K'}
+        </kbd>
       </button>
       <CommandDialog open={open} onOpenChange={onOpenChange}>
+        <DialogTitle className="sr-only">{t('adminPalette.label')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('adminPalette.placeholder')}</DialogDescription>
         <CommandInput placeholder={t('adminPalette.placeholder')} aria-label={t('adminPalette.label')} />
         <CommandList>
           <CommandEmpty>{t('adminPalette.empty')}</CommandEmpty>
@@ -83,7 +101,8 @@ export default function AdminCommandPalette() {
                   return (
                     <CommandItem
                       key={item.path}
-                      value={`${label} ${item.path}`}
+                      value={label}
+                      keywords={[item.labelKey]}
                       onSelect={() => go(item.path)}
                       className="cursor-pointer"
                     >

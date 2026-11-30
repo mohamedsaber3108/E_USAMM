@@ -88,3 +88,33 @@ describe('AdminCommandPalette', () => {
     await waitFor(() => expect(document.activeElement).toBe(button));
   });
 });
+
+describe('AdminCommandPalette review fixes', () => {
+  it('the dialog has an accessible name', async () => {
+    setup();
+    pressCtrlK();
+    expect(await screen.findByRole('dialog', { name: 'adminPalette.label' })).toBeTruthy();
+  });
+
+  it('opened with Ctrl+K from a form field, Escape puts focus back in that field', async () => {
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <input aria-label="name field" />
+        <AdminCommandPalette />
+      </MemoryRouter>,
+    );
+    const field = screen.getByLabelText('name field');
+    field.focus();
+    pressCtrlK();
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+  });
+
+  it('the shortcut hint is hidden from screen readers and stays left-to-right', () => {
+    const button = setup();
+    const kbd = button.querySelector('kbd')!;
+    expect(kbd.getAttribute('aria-hidden')).toBe('true');
+    expect(kbd.getAttribute('dir')).toBe('ltr');
+  });
+});
