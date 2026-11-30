@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useScroll, useTransform, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import LandingIntro from "@/components/landing/LandingIntro";
 import { motion, LoopPauseContext } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
 import { coursesApi, categoriesApi, CourseListItem } from '@/api';
@@ -300,6 +301,7 @@ export default function Landing() {
   return (
     <LoopPauseContext.Provider value={loopsPaused}>
     <div className="overflow-x-hidden">
+      <LandingIntro />
       {/* Decorative loops (orbs 15-25 s, scroll cue): pause control for WCAG 2.2.2. Not shown when the OS already asks for reduced motion (loops are static then). */}
       {!reduceMotion && (
         <button
