@@ -80,7 +80,7 @@ class OnboardingEngine(BaseEngine):
                 self.complete_step(user, 'first_course_enrolled')
 
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
     def _check_first_card(self, user=None, **kwargs):
         """Mark first card reveal step as completed."""
@@ -95,7 +95,7 @@ class OnboardingEngine(BaseEngine):
                 self.complete_step(user, 'first_card_revealed')
 
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
     def get_progress(self, user) -> dict:
         """

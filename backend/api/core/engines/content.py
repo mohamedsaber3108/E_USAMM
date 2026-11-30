@@ -53,7 +53,7 @@ class ContentPipeline:
                 if not result['valid']:
                     errors.extend(result['blocking_issues'])
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             # Arabic quality gate — only runs if Arabic content is present
             try:
