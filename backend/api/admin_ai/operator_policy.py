@@ -72,7 +72,11 @@ PARAM_RULES = {
         "difficulty": ("choice", "beginner", "intermediate", "advanced"),
         "card_count": ("int", 5, 100), "domain": _TEXT,
     },
-    "create_bundle": {"title": _TEXT, "description": (str, 2000), "course_count": ("int", 1, 20), "topic": _TEXT},
+    "create_bundle": {
+        "title": _TEXT, "title_ar": _TEXT, "description": (str, 2000), "description_ar": (str, 2000),
+        "difficulty": ("choice", "beginner", "intermediate", "advanced"),
+        "course_count": ("int", 1, 20), "topic": _TEXT, "domain": _TEXT,
+    },
     "create_roadmap": {"topic": _TEXT, "title": _TEXT},
     "help": {},
 }

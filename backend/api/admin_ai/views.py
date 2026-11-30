@@ -64,11 +64,6 @@ def _audit_log_strict(user, action: str, model_name: str, object_id="",
     return record(user, action, model_name, object_id, object_repr, changes, request, strict=True)
 
 
-class CsrfExemptSessionAuthentication(SessionAuthentication):
-    """Kept for import compatibility only. EDU-SEC-15: no view uses it any more;
-    the admin chat now checks CSRF (the chat page already sends X-CSRFToken)."""
-
-
 class AdminAIChatView(APIView):
     """
     Admin AI Chat endpoint.
@@ -233,7 +228,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Curriculum planning error: {e}", exc_info=True)
-            return {"response": f"Error planning course: {str(e)}", "success": False, "error": str(e)}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error planning course. The error was logged.", "success": False, "error": "internal_error"}
 
     # ------------------------------------------------------------------
     # PLAN preview for bundle creation (confirm is blocked in this version)
@@ -297,7 +293,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Bundle planning error: {e}", exc_info=True)
-            return {"response": f"Error planning bundle: {str(e)}", "success": False, "error": str(e)}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error planning bundle. The error was logged.", "success": False, "error": "internal_error"}
 
     # ------------------------------------------------------------------
     # Confirm & execute a stored plan
@@ -415,7 +412,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Course creation error: {e}", exc_info=True)
-            return {"response": f"Error creating course: {str(e)}", "success": False, "error": str(e)}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error creating course. The error was logged.", "success": False, "error": "internal_error"}
 
     def _execute_bundle_plan(self, plan: dict, user, request=None) -> dict:
         from services.enhanced_course_generator import get_enhanced_generator
@@ -450,7 +448,8 @@ class AdminAIChatView(APIView):
                         response_text += f"  {idx}. ❌ Failed: {course_info['title']}\n"
                 except Exception as e:
                     logger.error(f"Error creating bundle course {course_info.get('title')}: {e}")
-                    response_text += f"  {idx}. ❌ Error: {str(e)}\n"
+                    logger.exception("Admin AI bulk item failed")
+                    response_text += f"  {idx}. ❌ Error (logged)\n"
 
             if not created_courses:
                 return {"response": "❌ No courses created. Bundle creation failed.", "success": False}
@@ -496,7 +495,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Bundle creation error: {e}", exc_info=True)
-            return {"response": f"Error creating bundle: {str(e)}", "success": False, "error": str(e)}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error creating bundle. The error was logged.", "success": False, "error": "internal_error"}
 
     # ------------------------------------------------------------------
     # Analyze weak courses (uses existing analytics_service)
@@ -550,7 +550,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Weak courses analysis error: {e}", exc_info=True)
-            return {"response": f"Error analyzing courses: {str(e)}", "success": False}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error analyzing courses. The error was logged.", "success": False, "error": "internal_error"}
 
     # ------------------------------------------------------------------
     # Improve course (uses existing quality_assurance_service)
@@ -612,7 +613,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Quality analysis error: {e}", exc_info=True)
-            return {"response": f"Error analyzing course quality: {str(e)}", "success": False}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error analyzing course quality. The error was logged.", "success": False, "error": "internal_error"}
 
     # ------------------------------------------------------------------
     # Existing handlers (expand, list, analytics, edit, roadmap, mode, help)
@@ -686,7 +688,8 @@ class AdminAIChatView(APIView):
             return {"response": f"Course {course_id} not found.", "success": False}
         except Exception as e:
             logger.error(f"Course expansion error: {e}", exc_info=True)
-            return {"response": f"Error expanding course: {str(e)}", "success": False, "error": str(e)}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error expanding course. The error was logged.", "success": False, "error": "internal_error"}
 
     def _handle_bulk_generate(self, params: dict, user, request=None) -> dict:
         return {
@@ -730,8 +733,9 @@ class AdminAIChatView(APIView):
 
             return {"response": response, "success": True, "action": "show_analytics", "data": overview}
 
-        except Exception as e:
-            return {"response": f"Error retrieving analytics: {str(e)}", "success": False}
+        except Exception:
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error retrieving analytics. The error was logged.", "success": False, "error": "internal_error"}
 
     def _handle_edit_course(self, params: dict, user, request=None) -> dict:
         course_id = params.get('course_id')
@@ -767,7 +771,8 @@ class AdminAIChatView(APIView):
 
         except Exception as e:
             logger.error(f"Roadmap creation error: {e}", exc_info=True)
-            return {"response": f"Error creating roadmap: {str(e)}", "success": False}
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error creating roadmap. The error was logged.", "success": False, "error": "internal_error"}
 
     def _handle_switch_mode(self, params: dict, user, request=None) -> dict:
         from services.admin_settings_service import get_admin_settings_service
@@ -786,8 +791,9 @@ class AdminAIChatView(APIView):
                 return {"response": "✅ Switched to **Auto** mode. New courses publish immediately.", "success": True, "action": "mode_switched", "mode": mode}
             return {"response": "✅ Switched to **Manual** mode. New courses saved as draft.", "success": True, "action": "mode_switched", "mode": mode}
 
-        except Exception as e:
-            return {"response": f"Error switching mode: {str(e)}", "success": False}
+        except Exception:
+            logger.exception("Admin AI handler failed")
+            return {"response": "Error switching mode. The error was logged.", "success": False, "error": "internal_error"}
 
     def _handle_help(self, params=None, user=None, request=None) -> dict:
         response = """🤖 **Admin AI Chat Help**
@@ -859,7 +865,8 @@ class AdminAnalyticsView(APIView):
 
         except Exception as e:
             logger.error(f"Analytics error: {e}", exc_info=True)
-            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logger.exception("Admin analytics failed")
+            return Response({"error": "internal_error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class AdminUsersView(APIView):
