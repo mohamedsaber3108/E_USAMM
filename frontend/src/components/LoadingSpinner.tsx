@@ -1,5 +1,5 @@
 import { motion } from '@/lib/motion';
-import { useTheme } from '@/contexts/ThemeContext';
+import UsamLogo from "@/components/brand/UsamLogo";
 
 interface LoadingSpinnerProps {
   size?: number;
@@ -7,7 +7,6 @@ interface LoadingSpinnerProps {
 }
 
 export default function LoadingSpinner({ className = '' }: LoadingSpinnerProps) {
-  const { theme } = useTheme();
 
   return (
     <div className={`flex items-center justify-center min-h-screen ${className}`}>
@@ -15,11 +14,7 @@ export default function LoadingSpinner({ className = '' }: LoadingSpinnerProps) 
         animate={{ opacity: [0.4, 1, 0.4], scale: [0.95, 1, 0.95] }}
         transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <img
-          src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'}
-          alt=""
-          className="h-10 w-auto"
-        />
+        <UsamLogo height={40} decorative />
       </motion.div>
     </div>
   );
