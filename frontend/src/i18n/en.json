@@ -1,4 +1,5 @@
 {
+  "adminPalette": { "button": "Search admin", "label": "Search admin pages", "placeholder": "Go to an admin page...", "empty": "No admin page found." },
   "adminNav": {
     "label": "Admin menu",
     "menu": "Menu",
