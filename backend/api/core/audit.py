@@ -1,6 +1,9 @@
 """Shared helpers for AdminAuditLog rows."""
 
 import ipaddress
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def audit_client_ip(request):
@@ -21,3 +24,30 @@ def audit_client_ip(request):
             except ValueError:
                 continue
     return None
+
+
+def record(user, action, model_name, object_id="", object_repr="",
+           changes=None, request=None, strict=True):
+    """The one place that writes an AdminAuditLog row.
+
+    strict=True: any error propagates (fail closed). Call it inside the same
+    transaction.atomic() block as the change it records.
+    strict=False: the error is logged and None is returned (best effort).
+    """
+    from api.core.models import AdminAuditLog
+
+    try:
+        return AdminAuditLog.objects.create(
+            user=user,
+            action=action,
+            model_name=model_name,
+            object_id=str(object_id),
+            object_repr=(object_repr or "")[:200],
+            changes=changes or {},
+            ip_address=audit_client_ip(request),
+        )
+    except Exception:
+        if strict:
+            raise
+        logger.error("Audit log write failed", exc_info=True)
+        return None
