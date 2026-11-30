@@ -252,3 +252,39 @@ class AdminRevokeUserSessionsView(APIView):
             record(request.user, "update", "User", object_id=target.pk, object_repr=target.email,
                    changes={"sessions_revoked": True, "sessions_ended": revoked}, request=request)
         return Response({"detail": "Sessions ended.", "revoked": revoked})
+
+
+
+def _session_refresh_view():
+    """Cookie-aware refresh (dj-rest-auth) that also applies the EDU-SEC-10 session rules.
+
+    The frontend posts {} with cookies; plain simplejwt TokenRefreshView reads only the
+    body, so every refresh failed (400) and learners had to sign in again each hour.
+    """
+    from dj_rest_auth.jwt_auth import CookieTokenRefreshSerializer, get_refresh_view
+    from django.contrib.auth import get_user_model
+    from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+    from rest_framework_simplejwt.settings import api_settings as jwt_settings
+    from rest_framework_simplejwt.tokens import RefreshToken
+
+    from api.core.authentication import session_is_allowed
+
+    class SessionRefreshSerializer(CookieTokenRefreshSerializer):
+        def validate(self, attrs):
+            raw = self.extract_refresh_token()
+            try:
+                token = RefreshToken(raw)
+            except TokenError as exc:
+                raise InvalidToken(str(exc)) from exc
+            user = get_user_model().objects.filter(pk=token.get(jwt_settings.USER_ID_CLAIM)).first()
+            if user is None or not user.is_active or not session_is_allowed(user, token):
+                raise InvalidToken("Session ended. Please sign in again.")
+            return super().validate(attrs)
+
+    class SessionCookieTokenRefreshView(get_refresh_view()):
+        serializer_class = SessionRefreshSerializer
+
+    return SessionCookieTokenRefreshView
+
+
+SessionCookieTokenRefreshView = _session_refresh_view()
