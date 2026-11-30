@@ -43,7 +43,8 @@ export default function AdminCommandPalette() {
       const key = (e.key ?? '').toLowerCase();
       // Dead, Process (IME) and Unidentified keys are not letters, so they never fall back.
       const isK = /^[a-z]$/.test(key) ? key === 'k' : /^\p{L}$/u.test(key) && e.code === 'KeyK';
-      if (isK && (e.metaKey || e.ctrlKey) && !e.altKey) {
+      // Ctrl+Shift+K is left to the browser and editors; nothing fires while an IME is composing.
+      if (isK && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         e.stopPropagation();
         setOpen((v) => {
