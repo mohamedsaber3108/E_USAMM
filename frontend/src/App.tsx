@@ -4,7 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState, Component, type ReactNode, type ErrorInfo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { pageTransition } from "@/lib/pageTransition";
 import { useTranslation } from "react-i18next";
 import { MotionRoot } from "@/components/MotionRoot";
 import { HelmetProvider } from "react-helmet-async";
@@ -106,7 +107,7 @@ const queryClient = new QueryClient({
   },
 });
 
-// Animated Routes component with page transitions
+// Error boundary for routed pages
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
   constructor(props: { children: ReactNode }) {
     super(props);
@@ -141,15 +142,16 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const page = pageTransition(location.pathname, useReducedMotion() ?? false);
 
   return (
     <AnimatePresence mode="wait">
       <motion.div
         key={location.pathname}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        initial={page.initial}
+        animate={page.animate}
+        exit={page.exit}
+        transition={page.transition}
       >
         <ErrorBoundary>
         <Suspense fallback={<LoadingSpinner />}>
