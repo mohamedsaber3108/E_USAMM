@@ -51,6 +51,9 @@ class AdminAuditLogSerializer(serializers.ModelSerializer):
         return ''
 
 
+DB_INT_MAX = 2**31 - 1  # largest value a DB integer column accepts
+
+
 def _int_param(params, name, default, minimum, maximum=None):
     raw = params.get(name)
     if raw in (None, ''):
@@ -59,6 +62,8 @@ def _int_param(params, name, default, minimum, maximum=None):
         value = int(raw)
     except (TypeError, ValueError):
         raise serializers.ValidationError({name: 'Must be a whole number.'})
+    if value > DB_INT_MAX:
+        raise serializers.ValidationError({name: 'Number is too large.'})
     value = max(value, minimum)
     return min(value, maximum) if maximum is not None else value
 
@@ -113,7 +118,7 @@ class AdminAuditLogListView(ListAPIView):
         actor = (params.get('actor') or '').strip()
         if actor:
             if actor.isdigit():
-                qs = qs.filter(user_id=int(actor))
+                qs = qs.filter(user_id=_int_param(params, 'actor', 0, 0))
             else:
                 qs = qs.filter(user__email__icontains=actor)
 

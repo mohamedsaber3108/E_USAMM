@@ -76,3 +76,28 @@ class AuditViewerTests(TestCase):
         self.assertEqual(data["total"], 3)
         self.assertEqual(data["total_pages"], 2)
         self.assertEqual([e["id"] for e in data["results"]], [self.old.id])
+
+
+class AuditViewerHugeNumberTests(TestCase):
+    """A digit string past the DB integer range is a 400, not a 500."""
+
+    def test_huge_numbers_are_400(self):
+        client = APIClient()
+        client.force_authenticate(User.objects.create_user(email="s2@t.com", password=PASSWORD, is_staff=True))
+        huge = str(10**30)
+        for param in ("actor", "user_id", "page"):
+            self.assertEqual(client.get(URL, {param: huge}).status_code, 400, param)
+
+
+class AuditViewerCairoMidnightTests(TestCase):
+    """date_to covers the whole Cairo day: 22:30 UTC on the 20th is 00:30 on the 21st in Cairo."""
+
+    def test_date_filters_use_cairo_day(self):
+        client = APIClient()
+        staff = User.objects.create_user(email="s3@t.com", password=PASSWORD, is_staff=True)
+        client.force_authenticate(staff)
+        row = AdminAuditLog.objects.create(user=staff, action="create", model_name="Course", object_repr="late")
+        AdminAuditLog._base_manager.filter(pk=row.pk).update(created_at=datetime(2026, 11, 20, 22, 30, tzinfo=dt_tz.utc))
+        ids = lambda **p: [e["id"] for e in client.get(URL, p).json()["results"]]
+        self.assertNotIn(row.id, ids(date_to="2026-11-20"))
+        self.assertIn(row.id, ids(date_from="2026-11-21", date_to="2026-11-21"))

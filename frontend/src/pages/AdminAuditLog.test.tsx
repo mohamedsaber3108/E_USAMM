@@ -57,6 +57,14 @@ describe('AdminAuditLog', () => {
     expect(keys((ar as Any).adminAudit).sort()).toEqual(keys((en as Any).adminAudit).sort());
   });
 
+  it('shows the action as a translated label, with Arabic for every action', async () => {
+    renderAt('/admin/audit');
+    expect(await screen.findByText('Update')).toBeTruthy();
+    for (const a of ['create', 'update', 'delete', 'bulk_action']) {
+      expect(typeof (ar as Any).adminAudit.actions[a]).toBe('string');
+    }
+  });
+
   it('sends filters from the URL to the API', async () => {
     renderAt('/admin/audit-log?actor=ann&action=delete&from=2026-11-01&to=2026-11-30&q=sql&model=Course');
     await screen.findByText('Intro to SQL');

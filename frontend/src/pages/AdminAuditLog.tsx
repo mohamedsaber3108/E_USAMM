@@ -40,6 +40,7 @@ const ACTION_COLORS: Record<string, string> = {
   create: 'bg-green-100 text-green-700 border-green-200',
   update: 'bg-blue-100 text-blue-700 border-blue-200',
   delete: 'bg-red-100 text-red-700 border-red-200',
+  bulk_action: 'bg-amber-100 text-amber-800 border-amber-200',
 };
 
 export default function AdminAuditLog() {
@@ -176,7 +177,7 @@ export default function AdminAuditLog() {
                           <p className="font-medium text-gray-900 dark:text-white"><bdi>{e.user_name || e.user_email || '—'}</bdi></p>
                           {e.user_name && <p className="text-gray-400"><bdi>{e.user_email}</bdi></p>}
                         </td>
-                        <td className="px-2 py-3"><Badge className={`text-xs ${ACTION_COLORS[e.action] || 'bg-gray-100 text-gray-700'}`}>{e.action}</Badge></td>
+                        <td className="px-2 py-3"><Badge className={`text-xs ${ACTION_COLORS[e.action] || 'bg-gray-100 text-gray-700'}`}>{t(`adminAudit.actions.${e.action}`, { defaultValue: e.action })}</Badge></td>
                         <td className="px-2 py-3 text-xs text-gray-600 dark:text-gray-300"><bdi>{e.model_name}</bdi></td>
                         <td className="px-2 py-3 text-xs text-gray-700 dark:text-gray-300"><p className="max-w-48 truncate" title={e.object_repr}><bdi>{e.object_repr}</bdi></p></td>
                         <td className="px-2 py-3 font-mono text-xs text-gray-400" dir="ltr">{e.ip_address || '—'}</td>
