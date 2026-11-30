@@ -47,6 +47,7 @@ const isStill = (el: HTMLElement) => ['', 'none'].includes(el.style.transform);
 describe('Landing loops, normal motion (T-26)', () => {
   it('pause button stops the orbs, play restarts them', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    sessionStorage.setItem('usam-landing-intro-seen', '1'); // the FE-04 intro is tested on its own
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
