@@ -94,6 +94,14 @@ describe('AdminCommandPalette', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('ignores Ctrl+Shift+K and keys sent while an IME is composing', () => {
+    setup();
+    fireEvent.keyDown(document.body, { key: 'K', code: 'KeyK', ctrlKey: true, shiftKey: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(document.body, { key: 'k', code: 'KeyK', ctrlKey: true, isComposing: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('opens from the visible button', () => {
     const button = setup();
     fireEvent.click(button);
