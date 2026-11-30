@@ -236,7 +236,14 @@ REST_AUTH = {
     "JWT_AUTH_COOKIE_USE_CSRF": False,
     "USER_DETAILS_SERIALIZER": "api.users.serializers.UserSerializer",
     "REGISTER_SERIALIZER": "api.users.serializers.CustomRegisterSerializer",
+    # EDU-SEC-10: records the sign-in time (auth_time) in every token.
+    "JWT_TOKEN_CLAIMS_SERIALIZER": "api.core.tokens.SessionTokenObtainPairSerializer",
 }
+
+# EDU-SEC-10: a staff or superuser session ends this long after sign-in, however often it refreshes.
+STAFF_SESSION_MAX_AGE = timedelta(hours=12)
+# Django sessions (the /admin/ site) also end 12 h after sign-in, not after the 2-week default.
+SESSION_COOKIE_AGE = int(STAFF_SESSION_MAX_AGE.total_seconds())
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
@@ -762,6 +769,12 @@ RATELIMIT_ENABLE = os.getenv("RATELIMIT_ENABLE", "1").strip().lower() not in ("0
 RATELIMIT_USE_CACHE = "default"
 # Real client address: X-Real-IP, which nginx overwrites (see api.core.decorators.client_ip).
 RATELIMIT_IP_META_KEY = "api.core.decorators.client_ip"
+# X-Real-IP is trusted only from these peers (the nginx in front of gunicorn).
+# Comma-separated IPs. Default: loopback, for gunicorn bound to 127.0.0.1:8002.
+# If the app runs in Docker behind host nginx, set this to the address nginx connects from.
+TRUSTED_PROXY_IPS = [
+    ip.strip() for ip in os.getenv("TRUSTED_PROXY_IPS", "127.0.0.1,::1").split(",") if ip.strip()
+]
 RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 
 # Email Configuration - AWS SES

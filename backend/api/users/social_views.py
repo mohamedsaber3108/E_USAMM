@@ -7,13 +7,13 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
+from api.core.tokens import issue_refresh_token
 
 User = get_user_model()
 
 
 def _set_jwt_cookies(response, user):
-    refresh = RefreshToken.for_user(user)
+    refresh = issue_refresh_token(user)
     access = str(refresh.access_token)
     refresh_str = str(refresh)
 

@@ -50,7 +50,6 @@ from services.arabic_quality_gate import (
 )
 from services.gamification_service import get_gamification_service
 from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_exempt
 
 logger = logging.getLogger(__name__)
 

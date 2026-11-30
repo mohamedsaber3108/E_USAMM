@@ -1,6 +1,8 @@
 from django.urls import path
 
 from .views import (
+    AdminRevokeUserSessionsView,
+    RevokeMySessionsView,
     UserView,
     ResetPasswordView,
     RateLimitedLoginView,
@@ -27,6 +29,8 @@ urlpatterns = [
     # Legacy auth (preserved)
     path("login/", RateLimitedLoginView.as_view(), name="login"),
     path("logout/", RateLimitedLogoutView.as_view(), name="logout"),
+    path("sessions/revoke/", RevokeMySessionsView.as_view(), name="sessions-revoke"),
+    path("admin/users/<int:user_id>/revoke-sessions/", AdminRevokeUserSessionsView.as_view(), name="admin-user-sessions-revoke"),
     path("user/", UserDetailsView.as_view(), name="user-details"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Cognito auth

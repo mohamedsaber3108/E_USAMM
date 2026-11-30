@@ -20,6 +20,11 @@ class User(AbstractUser, UserOperationsMixin):
     )
     first_name = models.CharField(_("First Name"), max_length=30)
     last_name = models.CharField(_("Last Name"), max_length=30)
+    # EDU-SEC-10: tokens from a sign-in before this time are refused ("sign out everywhere").
+    sessions_valid_after = models.DateTimeField(
+        _("Sessions valid after"), null=True, blank=True,
+        help_text=_("Set by 'sign out everywhere' or an admin session revoke."),
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

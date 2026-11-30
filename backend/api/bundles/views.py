@@ -228,9 +228,10 @@ class BundlePromotionViewSet(viewsets.ReadOnlyModelViewSet):
         
         if bundle_type:
             queryset = queryset.filter(bundle_type=bundle_type)
-        if code:
+        # Looking up by code is staff-only, so the list cannot be used to test codes.
+        if code and self.request.user.is_staff:
             queryset = queryset.filter(code=code)
-        
+
         return queryset
     
     @action(detail=False, methods=['get'])

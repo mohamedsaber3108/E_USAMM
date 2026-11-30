@@ -6,8 +6,9 @@ import hashlib
 import ipaddress
 import logging
 from functools import wraps
-from rest_framework.response import Response
+
 from rest_framework import status
+from rest_framework.response import Response
 
 logger = logging.getLogger(__name__)
 
@@ -36,8 +37,8 @@ def ratelimit(key="user", rate="10/h", method="POST"):
 
             # Try to use django-ratelimit if available
             try:
-                from django_ratelimit.decorators import ratelimit as django_ratelimit
                 from django_ratelimit.core import is_ratelimited
+                from django_ratelimit.decorators import ratelimit as django_ratelimit
 
                 # Apply the rate limit
                 @django_ratelimit(key=key, rate=rate, method=method)
@@ -62,6 +63,21 @@ def ratelimit(key="user", rate="10/h", method="POST"):
     return decorator
 
 
+def _is_trusted_proxy(remote, trusted):
+    """remote is one of the trusted entries (single IPs or CIDR ranges such as 172.17.0.0/16)."""
+    try:
+        addr = ipaddress.ip_address(remote)
+    except ValueError:
+        return False
+    for entry in trusted:
+        try:
+            if addr in ipaddress.ip_network(entry, strict=False):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def client_ip(request):
     """
     Real client address for rate limits (settings.RATELIMIT_IP_META_KEY).
@@ -72,6 +88,13 @@ def client_ip(request):
     header is missing or not an IP (direct call, tests). The app server must
     only be reachable through nginx, or X-Real-IP can be forged.
     """
+    remote = request.META.get("REMOTE_ADDR") or "0.0.0.0"
+    # EDU-SEC-11: X-Real-IP counts only when the peer is our own proxy (TRUSTED_PROXY_IPS).
+    # From any other peer the header is client-written and is ignored.
+    from django.conf import settings
+
+    if not _is_trusted_proxy(remote, getattr(settings, "TRUSTED_PROXY_IPS", ["127.0.0.1", "::1"])):
+        return remote
     real = request.META.get("HTTP_X_REAL_IP", "").strip()
     if real:
         try:
@@ -79,7 +102,7 @@ def client_ip(request):
             return real
         except ValueError:
             pass
-    return request.META.get("REMOTE_ADDR") or "0.0.0.0"
+    return remote
 
 
 def account_key(group, request):
