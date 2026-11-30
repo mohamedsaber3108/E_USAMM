@@ -274,8 +274,8 @@ def _session_refresh_view():
             raw = self.extract_refresh_token()
             try:
                 token = RefreshToken(raw)
-            except TokenError as exc:
-                raise InvalidToken(str(exc)) from exc
+            except (TokenError, TypeError, ValueError) as exc:
+                raise InvalidToken("Token is invalid or expired.") from exc
             user = get_user_model().objects.filter(pk=token.get(jwt_settings.USER_ID_CLAIM)).first()
             if user is None or not user.is_active or not session_is_allowed(user, token):
                 raise InvalidToken("Session ended. Please sign in again.")
@@ -283,6 +283,10 @@ def _session_refresh_view():
 
     class SessionCookieTokenRefreshView(get_refresh_view()):
         serializer_class = SessionRefreshSerializer
+
+        @ratelimit_view(key="ip", rate="30/m", method="POST")
+        def post(self, request, *args, **kwargs):
+            return super().post(request, *args, **kwargs)
 
     return SessionCookieTokenRefreshView
 

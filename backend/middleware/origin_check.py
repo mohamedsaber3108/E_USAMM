@@ -57,6 +57,7 @@ class OriginCheckMiddleware:
         rest_auth = getattr(settings, "REST_AUTH", None) or {}
         names = (
             rest_auth.get("JWT_AUTH_COOKIE"),
+            rest_auth.get("JWT_AUTH_REFRESH_COOKIE"),  # refresh runs after the access cookie expired
             getattr(settings, "SESSION_COOKIE_NAME", "sessionid"),
         )
         return any(n and n in request.COOKIES for n in names)
