@@ -16,14 +16,14 @@ def audit_client_ip(request):
     """
     if request is None:
         return None
-    for key in ("HTTP_X_REAL_IP", "REMOTE_ADDR"):
-        value = (request.META.get(key) or "").strip()
-        if value:
-            try:
-                return str(ipaddress.ip_address(value))
-            except ValueError:
-                continue
-    return None
+    from api.core.decorators import client_ip  # same trusted-proxy rule as rate limits
+
+    value = (client_ip(request) or "").strip()
+    try:
+        ip = str(ipaddress.ip_address(value))
+    except ValueError:
+        return None
+    return None if ip == "0.0.0.0" else ip
 
 
 def record(user, action, model_name, object_id="", object_repr="",

@@ -236,7 +236,14 @@ class CookiePreferencesView(APIView):
         return Response(data)
 
     def post(self, request):
+        if not hasattr(request.data, "get"):
+            return Response({"detail": "Send the choice as an object."}, status=400)
         consent_id = request.data.get("consent_id", "")
+        policy_version = request.data.get("policy_version", "")
+        if not isinstance(consent_id, str) or len(consent_id) > 64:
+            return Response({"detail": "consent_id must be text of at most 64 characters."}, status=400)
+        if not isinstance(policy_version, (str, int)) or len(str(policy_version)) > 20:
+            return Response({"detail": "policy_version must be at most 20 characters."}, status=400)
         if not consent_id and not request.user.is_authenticated:
             return Response({"detail": "consent_id required for anonymous visitors."}, status=400)
         record = CookieConsent.objects.create(
@@ -245,7 +252,7 @@ class CookiePreferencesView(APIView):
             preferences=bool(request.data.get("preferences", False)),
             analytics=bool(request.data.get("analytics", False)),
             marketing=bool(request.data.get("marketing", False)),
-            policy_version=str(request.data.get("policy_version", "")),
+            policy_version=str(policy_version),
         )
         return Response(CookieConsentSerializer(record).data, status=status.HTTP_201_CREATED)
 
