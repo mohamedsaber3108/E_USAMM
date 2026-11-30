@@ -19,6 +19,7 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.authentication import SessionAuthentication
+from api.core.authentication import SafeJWTCookieAuthentication
 import logging
 import json
 from services import ai_budget
@@ -28,6 +29,8 @@ from .operator_policy import (
     is_allowed,
     is_no_tool,
     operator_enabled,
+    ToolArgumentError,
+    validate_params,
 )
 
 logger = logging.getLogger(__name__)
@@ -62,9 +65,8 @@ def _audit_log_strict(user, action: str, model_name: str, object_id="",
 
 
 class CsrfExemptSessionAuthentication(SessionAuthentication):
-    """Session authentication without CSRF check for API."""
-    def enforce_csrf(self, request):
-        return
+    """Kept for import compatibility only. EDU-SEC-15: no view uses it any more;
+    the admin chat now checks CSRF (the chat page already sends X-CSRFToken)."""
 
 
 class AdminAIChatView(APIView):
@@ -78,7 +80,8 @@ class AdminAIChatView(APIView):
     create_course and create_bundle return a plan preview stored in the cache;
     confirm_plan / confirm_latest are refused, so no plan is written to the DB.
     """
-    authentication_classes = [CsrfExemptSessionAuthentication]
+    # EDU-SEC-15: CSRF is enforced for the session cookie (was exempt); JWT cookie as on every API.
+    authentication_classes = [SafeJWTCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAdminUser]
 
     def post(self, request):
@@ -101,10 +104,11 @@ class AdminAIChatView(APIView):
             with ai_budget.for_user(request.user.id):
                 result = self._process_admin_command(user_message, request.user, conversation_history, request)
             return Response(result, status=status.HTTP_200_OK)
-        except Exception as e:
-            logger.error(f"Admin AI Chat error: {e}", exc_info=True)
+        except Exception:
+            # EDU-SEC-15: the detail goes to the log only; the page gets a fixed message.
+            logger.exception("Admin AI Chat error")
             return Response(
-                {"response": f"I encountered an error: {str(e)}", "success": False, "error": str(e)},
+                {"response": "Something went wrong. The error was logged.", "success": False, "error": "internal_error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -126,6 +130,13 @@ class AdminAIChatView(APIView):
                 "success": False,
                 "action": "refused",
             }
+
+        # EDU-SEC-15: tool arguments from the model are untrusted; keep only known keys within bounds.
+        try:
+            params = validate_params(action, params)
+        except ToolArgumentError as exc:
+            _audit_log(user, "ai_tool_bad_args", "AdminAI", changes={"tool": str(action)[:100], "error": str(exc)[:200]}, request=request)
+            return {"response": f"I could not run '{action}': {exc}.", "success": False, "action": "refused"}
 
         handlers = {
             'create_course': self._handle_plan_course,
