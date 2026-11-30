@@ -3,8 +3,10 @@
 from django.conf import settings
 from rest_framework.throttling import SimpleRateThrottle
 
+from api.core.throttles import ClientIPMixin
 
-class PaymentWebhookIPThrottle(SimpleRateThrottle):
+
+class PaymentWebhookIPThrottle(ClientIPMixin, SimpleRateThrottle):
     """
     Per-IP cap on the provider webhook route, with its own cache scope so it
     never shares a counter with other endpoints. The rate is read from

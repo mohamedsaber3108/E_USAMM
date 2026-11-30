@@ -41,7 +41,8 @@ def health_check(request):
         connection.ensure_connection()
         status["database"] = "connected"
     except Exception as e:
-        status["database"] = f"error: {str(e)}"
+        logger.warning("Health check: database error: %s", e)
+        status["database"] = "error"
         status["status"] = "unhealthy"
 
     # Check Redis cache
@@ -77,6 +78,9 @@ def _one_line(value):
 @throttle_classes([ContactFormThrottle])
 def contact_form(request):
     """Handle contact form submissions (public; per-IP throttle, EDU-SEC-11)."""
+    if not hasattr(request.data, "get"):
+        return Response({'error': 'Send the form as an object.'}, status=http_status.HTTP_400_BAD_REQUEST)
+
     def field(key):
         value = request.data.get(key, '')
         return value.strip() if isinstance(value, str) else ''
@@ -108,10 +112,14 @@ def contact_form(request):
             message=f"From: {name} <{email}>\n\n{message}",
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[settings.DEFAULT_FROM_EMAIL],
-            fail_silently=True,
+            fail_silently=False,
         )
-    except Exception as e:
-        logger.warning(f"Contact form email failed: {e}")
+    except Exception:
+        logger.exception("Contact form email failed")
+        return Response(
+            {'error': 'We could not send your message. Please try again later.'},
+            status=http_status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
     return Response({'status': 'Message received successfully.'})
 

@@ -197,6 +197,16 @@ class BundlePromotionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['uses_count', 'is_valid']
     
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if not (request and request.user and request.user.is_staff):
+            # EDU-SEC-11: codes and use counts are staff-only; a stranger could
+            # otherwise list every private or limited code.
+            for key in ("code", "max_uses", "uses_count"):
+                data.pop(key, None)
+        return data
+
     def get_is_valid(self, obj):
         return obj.is_valid()
 

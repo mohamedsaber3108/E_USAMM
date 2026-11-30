@@ -30,9 +30,28 @@ PUBLIC_WRITES = {
     "BundlePricingViewSet": "class is AllowAny for reads; get_permissions makes update_pricing CanEditPricing",
     "BundlePromotionViewSet": "apply only checks a code, never counts a use; PromotionApplyThrottle",
     "payment_webhook": "provider webhook; signature checked; PaymentWebhookIPThrottle",
-    "CookiePreferencesView": "cookie choice before sign in",
+    "CookiePreferencesView": "cookie choice before sign in; consent_id and policy_version length checks",
+    "TokenRefreshView": "simplejwt refresh (permission_classes is empty); needs a valid refresh token",
 }
 WRITE = {"POST", "PUT", "PATCH", "DELETE"}
+# The write methods each listed view may take without sign-in.
+PUBLIC_WRITE_METHODS = {
+    "CoursePricingViewSet": {"PATCH"},
+    "BundlePricingViewSet": {"PATCH"},
+    "CookiePreferencesView": {"POST"},
+}
+
+
+def _is_open(perms):
+    """True for [] (nobody checked), AllowAny, or a composite that contains AllowAny."""
+    if not perms:
+        return True
+    for x in perms:
+        if isinstance(x, type) and issubclass(x, AllowAny):
+            return True
+        if not isinstance(x, type) and "AllowAny" in repr(getattr(x, "__dict__", x)):
+            return True  # OperandHolder such as AllowAny | IsAdminUser
+    return False
 
 
 def public_write_views():
@@ -49,8 +68,9 @@ def public_write_views():
             cls = getattr(cb, "cls", None)
             if cls is None:
                 continue
-            perms = (getattr(cb, "initkwargs", {}) or {}).get("permission_classes") or getattr(cls, "permission_classes", [])
-            if not any(isinstance(x, type) and issubclass(x, AllowAny) for x in perms):
+            initkw = getattr(cb, "initkwargs", {}) or {}
+            perms = initkw["permission_classes"] if "permission_classes" in initkw else getattr(cls, "permission_classes", [])
+            if not _is_open(perms):
                 continue
             actions = getattr(cb, "actions", None)
             methods = {m.upper() for m in actions} if actions else {
@@ -58,9 +78,9 @@ def public_write_views():
             }
             if methods & WRITE:
                 name = cls.__name__
-                if name == "WrappedAPIView":
+                if name == "WrappedAPIView":  # older DRF names the wrapper; newer uses the function name
                     name = cb.__name__
-                found.setdefault(name, set()).add(prefix + str(p.pattern))
+                found.setdefault(name, set()).update(methods & WRITE)
 
     walk(get_resolver().url_patterns)
     return found
@@ -71,14 +91,17 @@ class PublicWriteEndpointsAreReviewed(TestCase):
         found = public_write_views()
         unknown = sorted(set(found) - set(PUBLIC_WRITES))
         self.assertEqual(unknown, [], f"public write views not reviewed: { {k: sorted(found[k]) for k in unknown} }")
+        extra = {k: sorted(v - PUBLIC_WRITE_METHODS.get(k, {"POST"})) for k, v in found.items() if v - PUBLIC_WRITE_METHODS.get(k, {"POST"})}
+        self.assertEqual(extra, {}, "a listed public view gained a write method that was not reviewed")
 
     def test_the_list_has_no_stale_entries(self):
         self.assertEqual(sorted(set(PUBLIC_WRITES) - set(public_write_views())), [])
 
     def test_no_view_imports_csrf_exempt(self):
         import pathlib
-        root = pathlib.Path(__file__).resolve().parents[1]
-        hits = [str(f) for f in root.rglob("*.py") if "tests" not in f.name and "csrf_exempt" in f.read_text()]
+        root = pathlib.Path(__file__).resolve().parents[2]  # backend/ (api, config, services, middleware)
+        hits = [str(f) for f in root.rglob("*.py")
+                if "tests" not in f.name and "/.venv" not in str(f) and "site-packages" not in str(f) and "csrf_exempt" in f.read_text()]
         self.assertEqual(hits, [])
 
 
@@ -121,3 +144,100 @@ class ContactFormHardening(TestCase):
 class SearchLimitValidation(TestCase):
     def test_bad_limit_is_400_not_500(self):
         self.assertEqual(APIClient().get("/api/v1/search/", {"q": "python", "limit": "abc"}).status_code, 400)
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class ReviewFindings(TestCase):
+    """Security review of #60."""
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def test_a_fake_x_forwarded_for_does_not_reset_the_contact_limit(self):
+        codes = [
+            self.client.post(URL, GOOD, format="json", HTTP_X_FORWARDED_FOR=f"10.0.0.{i}").status_code
+            for i in range(6)
+        ]
+        self.assertEqual(codes[5], 429)
+
+    def test_every_per_ip_throttle_ignores_x_forwarded_for(self):
+        from django.test import RequestFactory
+        from api.bundles.throttles import PromotionApplyThrottle
+        from api.payments.throttles import PaymentWebhookIPThrottle
+        from api.users.throttles import CustomForgetPasswordSustained
+        from api.core.throttles import ClientIPAnonRateThrottle, ContactFormThrottle
+        req = RequestFactory().post("/", HTTP_X_FORWARDED_FOR="6.6.6.6", REMOTE_ADDR="1.2.3.4")
+        for cls in (PromotionApplyThrottle, PaymentWebhookIPThrottle, CustomForgetPasswordSustained,
+                    ClientIPAnonRateThrottle, ContactFormThrottle):
+            self.assertEqual(cls().get_ident(req), "1.2.3.4", cls.__name__)
+
+    def test_global_throttles_in_production_use_the_client_ip_classes(self):
+        import importlib, pathlib
+        text = (pathlib.Path(__file__).resolve().parents[2] / "config/settings/production.py").read_text()
+        self.assertIn("api.core.throttles.ClientIPAnonRateThrottle", text)
+        self.assertNotIn("rest_framework.throttling.AnonRateThrottle", text)
+
+    def test_a_json_array_body_is_400_not_500(self):
+        self.assertEqual(self.client.post(URL, [1], format="json").status_code, 400)
+
+    def test_mail_failure_is_503_not_a_false_success(self):
+        from unittest import mock
+        with mock.patch("api.core.views.send_mail", side_effect=OSError("smtp down")):
+            self.assertEqual(self.client.post(URL, GOOD, format="json").status_code, 503)
+
+    def test_health_check_shows_no_database_error_text(self):
+        from unittest import mock
+        from django.test import RequestFactory
+        from api.core import views
+        fake = mock.Mock()
+        fake.ensure_connection.side_effect = Exception("host db-1 user admin")
+        with mock.patch.object(views, "connection", fake):
+            resp = views.health_check(RequestFactory().get("/api/v1/health/"))
+            resp.render()
+            body = resp.content.decode()
+        self.assertIn('"database":"error"', body.replace(" ", ""))
+        self.assertNotIn("db-1", body)
+        self.assertNotIn("admin", body)
+
+    def test_cookie_choice_rejects_long_values(self):
+        url = "/api/v1/legal/cookie-preferences/"
+        self.assertEqual(self.client.post(url, {"consent_id": "x" * 65}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {"consent_id": "abc", "policy_version": "v" * 21}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {"consent_id": "abc", "policy_version": "1"}, format="json").status_code, 201)
+
+
+class PromotionCodesAreStaffOnly(TestCase):
+    def setUp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from api.bundles.models import BundlePromotion
+        fields = {f.name for f in BundlePromotion._meta.get_fields()}
+        kwargs = dict(name="Secret", promotion_type="percentage", discount_value=10, code="SECRET50",
+                      start_date=timezone.now() - timedelta(days=1), end_date=timezone.now() + timedelta(days=1),
+                      is_active=True, max_uses=5)
+        self.promo = BundlePromotion.objects.create(**{k: v for k, v in kwargs.items() if k in fields})
+
+    def _list(self, client, **params):
+        r = client.get("/api/v1/bundles/promotions/", params)
+        self.assertEqual(r.status_code, 200, r.content)
+        data = r.json()
+        return data["results"] if isinstance(data, dict) and "results" in data else data
+
+    def test_strangers_do_not_see_codes_or_use_counts(self):
+        rows = self._list(APIClient())
+        self.assertTrue(rows)
+        for key in ("code", "max_uses", "uses_count"):
+            self.assertNotIn(key, rows[0])
+
+    def test_strangers_cannot_look_up_by_code(self):
+        rows_with = self._list(APIClient(), code="SECRET50")
+        rows_wrong = self._list(APIClient(), code="WRONG")
+        self.assertEqual(len(rows_with), len(rows_wrong))  # the filter is ignored, so it tells nothing
+
+    def test_staff_still_see_codes(self):
+        from django.contrib.auth import get_user_model
+        staff = get_user_model().objects.create_user(email="s9@t.com", password="Str0ng-Test-Pass!42", is_staff=True)
+        c = APIClient()
+        c.force_authenticate(staff)
+        self.assertEqual(self._list(c, code="SECRET50")[0]["code"], "SECRET50")

@@ -117,8 +117,8 @@ AWS_SES_REGION = os.environ.get("AWS_SES_REGION", os.environ.get("AWS_REGION", "
 REST_FRAMEWORK.update(
     {
         "DEFAULT_THROTTLE_CLASSES": [
-            "rest_framework.throttling.AnonRateThrottle",
-            "rest_framework.throttling.UserRateThrottle",
+            "api.core.throttles.ClientIPAnonRateThrottle",
+            "api.core.throttles.ClientIPUserRateThrottle",
         ],
         "DEFAULT_THROTTLE_RATES": {
             "anon": "100/day",

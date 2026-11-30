@@ -1,7 +1,9 @@
 from rest_framework.throttling import SimpleRateThrottle
 
+from api.core.throttles import ClientIPMixin
 
-class PromotionApplyThrottle(SimpleRateThrottle):
+
+class PromotionApplyThrottle(ClientIPMixin, SimpleRateThrottle):
     """Per-client-IP limit for the public promotion `apply` check (own scope)."""
 
     scope = "promo_apply"

@@ -1,17 +1,44 @@
-from rest_framework.throttling import SimpleRateThrottle
+"""Throttles keyed on the real client address (EDU-SEC-11).
+
+DRF's default get_ident() trusts the whole X-Forwarded-For header when NUM_PROXIES
+is unset, so a client could send a new value on every request and get a fresh
+counter. These classes use api.core.decorators.client_ip instead (nginx overwrites
+X-Real-IP with $remote_addr; X-Forwarded-For is never read).
+"""
+
+from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
+
+from .decorators import client_ip
 
 
-class ContactFormThrottle(SimpleRateThrottle):
-    """Per-client-IP limit for the public contact form (own scope, EDU-SEC-11)."""
+class ClientIPMixin:
+    def get_ident(self, request):
+        return client_ip(request)
 
-    scope = "contact_form"
+
+class ClientIPAnonRateThrottle(ClientIPMixin, AnonRateThrottle):
+    """Global anonymous limit, per real client IP."""
+
+
+class ClientIPUserRateThrottle(ClientIPMixin, UserRateThrottle):
+    """Global user limit: per user when signed in, per real client IP otherwise."""
+
+
+class ClientIPScopedThrottle(ClientIPMixin, SimpleRateThrottle):
+    """Per-IP limit with its own scope and a built-in fallback rate."""
+
+    fallback_rate = None
 
     def get_rate(self):
         # Fallback keeps the throttle on if a settings file has no entry.
-        return self.THROTTLE_RATES.get(self.scope) or "5/hour"
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
 
     def get_cache_key(self, request, view):
-        return self.cache_format % {
-            "scope": self.scope,
-            "ident": self.get_ident(request),
-        }
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+
+class ContactFormThrottle(ClientIPScopedThrottle):
+    """Per-client-IP limit for the public contact form."""
+
+    scope = "contact_form"
+    fallback_rate = "5/hour"
