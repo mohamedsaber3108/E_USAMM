@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/contexts/ThemeContext';
 import { useCookieConsent } from '@/contexts/CookieConsentContext';
+import UsamLogo from "@/components/brand/UsamLogo";
 
 export function Footer() {
   const { t } = useTranslation();
-  const { theme } = useTheme();
   const { openPreferences } = useCookieConsent();
 
   return (
@@ -15,11 +14,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-4">
             <Link to="/" className="inline-block">
-              <img
-                src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'}
-                alt="USAM"
-                className="h-8 w-auto"
-              />
+              <UsamLogo height={32} />
             </Link>
             <p className="text-sm text-muted-foreground mt-4 leading-relaxed max-w-[280px]">
               {t('footer.description')}
