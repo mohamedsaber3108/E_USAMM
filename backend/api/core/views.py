@@ -1,4 +1,4 @@
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status as http_status
@@ -9,9 +9,13 @@ from django.db import models
 from django.db.models import Sum, Count
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 from django.conf import settings
 from datetime import timedelta
 import logging
+
+from .throttles import ContactFormThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -60,20 +64,43 @@ def health_check(request):
     return Response(status, status=http_status)
 
 
+CONTACT_LIMITS = {"name": 100, "email": 254, "subject": 150, "message": 5000}
+
+
+def _one_line(value):
+    """Mail headers must be one line: drop CR/LF so a subject cannot add headers."""
+    return " ".join(value.split())
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([ContactFormThrottle])
 def contact_form(request):
-    """Handle contact form submissions."""
-    name = request.data.get('name', '').strip()
-    email = request.data.get('email', '').strip()
-    subject = request.data.get('subject', '').strip()
-    message = request.data.get('message', '').strip()
+    """Handle contact form submissions (public; per-IP throttle, EDU-SEC-11)."""
+    def field(key):
+        value = request.data.get(key, '')
+        return value.strip() if isinstance(value, str) else ''
+
+    name = _one_line(field('name'))
+    email = field('email')
+    subject = _one_line(field('subject'))
+    message = field('message')
 
     if not all([name, email, message]):
         return Response(
             {'error': 'Name, email, and message are required.'},
             status=http_status.HTTP_400_BAD_REQUEST
         )
+    too_long = [k for k, v in (("name", name), ("email", email), ("subject", subject), ("message", message)) if len(v) > CONTACT_LIMITS[k]]
+    if too_long:
+        return Response(
+            {'error': 'Too long: ' + ', '.join(too_long) + '.'},
+            status=http_status.HTTP_400_BAD_REQUEST
+        )
+    try:
+        validate_email(email)
+    except ValidationError:
+        return Response({'error': 'Enter a valid email address.'}, status=http_status.HTTP_400_BAD_REQUEST)
 
     try:
         send_mail(
@@ -98,7 +125,10 @@ def global_search(request):
     """
     query = request.query_params.get("q", "").strip()
     search_type = request.query_params.get("type", "all")
-    limit = min(int(request.query_params.get("limit", 10)), 25)
+    try:
+        limit = max(1, min(int(request.query_params.get("limit", 10)), 25))
+    except (TypeError, ValueError):
+        return Response({"error": "limit must be a whole number."}, status=http_status.HTTP_400_BAD_REQUEST)
 
     if not query or len(query) < 2:
         return Response({"results": [], "query": query, "total": 0})
