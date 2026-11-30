@@ -280,6 +280,9 @@ export const authApi = {
 
   logout: () => client.post('/auth/logout/'),
 
+  /** EDU-SEC-10: end every session of this account (all devices). */
+  revokeAllSessions: () => client.post<{ detail: string; revoked: number }>('/auth/sessions/revoke/'),
+
   getUser: () => client.get('/auth/user/'),
 
   refreshToken: () => client.post('/auth/token/refresh/'),

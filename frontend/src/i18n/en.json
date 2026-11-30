@@ -1009,6 +1009,7 @@
     "tagline": "Built for learners who do, not just watch."
   },
   "profile": {
+    "signOutEverywhere": { "title": "Sign out on every device", "hint": "Ends every session of this account, here and on other phones or computers. You will need to sign in again.", "button": "Sign out everywhere", "confirmTitle": "Sign out on every device?", "confirmBody": "Every device signed in to this account will be signed out now, this one too.", "confirm": "Sign out everywhere", "cancel": "Cancel", "failed": "Could not sign out everywhere. Try again." },
     "subtitle": "Manage your account and preferences",
     "editProfile": "Edit Profile",
     "progressToNext": "Progress to next level",
