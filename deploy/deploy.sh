@@ -9,7 +9,7 @@
 #   DEPLOY_EXPECTED_HOST  required. Must equal `hostname`, else refuse.
 #   BACKUP_MAX_AGE_DAYS   default 2. Newest ok backup record must be this young.
 #   DEPLOY_REPO_DIR       default: parent of this script's folder.
-#   DEPLOY_VENV_DIR       default: <repo>/backend/.venv
+#   (manage.py runs as `uv run --no-sync python manage.py`; uv must be on PATH)
 #   DEPLOY_BACKEND_UNIT   default eusam-backend. Only this unit is restarted.
 #   DEPLOY_LOG            default $HOME/eusam-deploy.log (the lock file is DEPLOY_LOG + .lock)
 #   HEALTH_URL            default http://127.0.0.1:8002/api/v1/health/
@@ -50,8 +50,8 @@ if [ "$APPLY" = 1 ] && [ "$FORCE_DRY" = 0 ]; then DRY=0; fi
 REPO_DIR="${DEPLOY_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BACKEND_DIR="$REPO_DIR/backend"
 FRONTEND_DIR="$REPO_DIR/frontend"
-VENV_DIR="${DEPLOY_VENV_DIR:-$BACKEND_DIR/.venv}"
-PY="$VENV_DIR/bin/python"
+# manage.py runs through uv, as in the image (plain python lacks the deps there).
+MANAGE=(uv run --no-sync python manage.py)
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
 LOCK_FILE="${LOG_FILE}.lock"
@@ -110,7 +110,7 @@ refuse() {
 
 print_rollback() {
   log "FAILED after the code changed. Code is NOT rolled back automatically."
-  log "Migrations are NOT reversed. Check: ($BACKEND_DIR) $PY manage.py showmigrations"
+  log "Migrations are NOT reversed. Check: ($BACKEND_DIR) uv run --no-sync python manage.py showmigrations"
   if [ -z "$PREV_SHA" ]; then
     log "No rollback SHA was recorded. Find the old commit with: git -C $REPO_DIR reflog"
     return 0
@@ -224,7 +224,7 @@ fi
 
 # Apply-only preflight. Nothing has changed yet if any of these refuse.
 if [ "$DRY" = 0 ]; then
-  [ -x "$PY" ] || die "python not found at $PY (set DEPLOY_VENV_DIR)"
+  command -v uv >/dev/null 2>&1 || die "uv not found on PATH. Nothing was changed."
   if [ -n "$SUDO" ]; then
     $SUDO -n -l systemctl restart "$UNIT" >/dev/null 2>&1 \
       || die "passwordless sudo for 'systemctl restart $UNIT' is not available. Fix sudoers or run as root. Nothing was changed."
@@ -232,7 +232,7 @@ if [ "$DRY" = 0 ]; then
   if [ "$(git -C "$REPO_DIR" symbolic-ref -q HEAD || true)" != "refs/heads/main" ]; then
     die "the checkout is not on branch main (detached HEAD after a rollback?). Run: git -C $REPO_DIR checkout main  and try again. Nothing was changed."
   fi
-  log "STEP a2: preflight ok (log writable, lock held, sudo, branch main, python)"
+  log "STEP a2: preflight ok (log writable, lock held, sudo, branch main, uv)"
 fi
 export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.production}"
 export BACKUP_MAX_AGE_DAYS
@@ -243,7 +243,7 @@ log "STEP b: backup check (max age ${BACKUP_MAX_AGE_DAYS} days)"
 if [ "$DRY" = 1 ]; then
   log "  dry-run, would run manage.py shell and read the newest ok BackupRecord of kind backup"
 else
-  if ! (cd "$BACKEND_DIR" && "$PY" manage.py shell -c "$BACKUP_CHECK_PY"); then
+  if ! (cd "$BACKEND_DIR" && "${MANAGE[@]}" shell -c "$BACKUP_CHECK_PY"); then
     die "backup record missing or older than ${BACKUP_MAX_AGE_DAYS} days. Take a backup and record it first."
   fi
 fi
@@ -280,9 +280,9 @@ step "f1: npm ci" "$FRONTEND_DIR" npm ci
 step "f2: npm run build" "$FRONTEND_DIR" npm run build
 
 # (e) backend dependencies, migrate, static files
-step "e1: pip install -r requirements.txt" "$BACKEND_DIR" "$VENV_DIR/bin/pip" install -r requirements.txt
-step "e2: migrate --noinput (forward only)" "$BACKEND_DIR" "$PY" manage.py migrate --noinput
-step "e3: collectstatic --noinput" "$BACKEND_DIR" "$PY" manage.py collectstatic --noinput
+step "e1: uv sync --no-dev (as in the Dockerfile)" "$BACKEND_DIR" uv sync --no-dev
+step "e2: migrate --noinput (forward only)" "$BACKEND_DIR" "${MANAGE[@]}" migrate --noinput
+step "e3: collectstatic --noinput" "$BACKEND_DIR" "${MANAGE[@]}" collectstatic --noinput
 
 # (f3) publish the frontend build
 if [ -n "${FRONTEND_PUBLISH_DIR:-}" ]; then
