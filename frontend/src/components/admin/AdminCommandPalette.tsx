@@ -38,7 +38,8 @@ export default function AdminCommandPalette() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey) {
+      // e.code is the physical key, so Ctrl+K also works on an Arabic layout (e.key is then an Arabic letter).
+      if ((e.code === 'KeyK' || e.key?.toLowerCase() === 'k') && (e.metaKey || e.ctrlKey) && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
         setOpen((v) => {

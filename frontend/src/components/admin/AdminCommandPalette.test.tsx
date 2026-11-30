@@ -53,6 +53,12 @@ describe('AdminCommandPalette', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('opens with Ctrl+K on an Arabic keyboard layout (key is an Arabic letter, code is KeyK)', () => {
+    setup();
+    fireEvent.keyDown(document.body, { key: 'ن', code: 'KeyK', ctrlKey: true });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
   it('opens from the visible button', () => {
     const button = setup();
     fireEvent.click(button);
