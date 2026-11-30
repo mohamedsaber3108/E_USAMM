@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useCallback, useEffect, useState } from 'react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import UsamLogo from '@/components/brand/UsamLogo';
 import tokens from '@/styles/motion-tokens.json';
 
 export const INTRO_SEEN_KEY = 'usam-landing-intro-seen';
 export const INTRO_MS = parseFloat(tokens.duration.hero); // 5000 ms from the kit
+export const RETURN_FOCUS_ID = 'landing-hero-title';
 const ease = [0.22, 1, 0.36, 1] as const;
 
 function alreadySeen(): boolean {
@@ -26,14 +28,19 @@ function markSeen() {
 
 /**
  * EDU-FE-04: a 5 s brand intro over the landing page, once per browser session.
- * Beats: 0-1.5 s the USAM mark appears, 1.5-3.5 s the headline words rise, 3.5-5 s the line and Skip settle.
- * Skip button, Escape or a click ends it. Under reduced motion it never plays (the page is the final frame).
+ * Beats: 0-1.5 s the USAM mark appears, 1.5-3.5 s the headline words rise, 3.5-5 s the line and the main CTA settle.
+ * Radix Dialog: portal, focus trapped inside, page behind hidden from screen readers, Escape closes.
+ * Skip, Escape or a click ends it; focus then moves to the page heading. Under reduced motion it never opens.
  */
-export default function LandingIntro() {
+interface LandingIntroProps {
+  /** The landing page main call to action, offered in the last beat. */
+  onStart?: () => void;
+}
+
+export default function LandingIntro({ onStart }: LandingIntroProps) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(() => !reduced && !alreadySeen());
-  const skipRef = useRef<HTMLButtonElement>(null);
 
   const close = useCallback(() => {
     markSeen();
@@ -42,38 +49,33 @@ export default function LandingIntro() {
 
   useEffect(() => {
     if (!open) return;
-    if (reduced) {
-      close();
-      return;
-    }
-    skipRef.current?.focus();
     const timer = window.setTimeout(close, INTRO_MS);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKey);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('keydown', onKey);
     };
-  }, [open, reduced, close]);
+  }, [open, close]);
 
+  if (!open) return null;
   const words = t('landing.intro.headline').split(' ');
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="landing-intro"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('landing.intro.label')}
+    <DialogPrimitive.Root open onOpenChange={(next) => { if (!next) close(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content
           data-testid="landing-intro"
-          className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 bg-background text-foreground px-6"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.25, ease } }}
+          aria-describedby={undefined}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            document.querySelector<HTMLElement>('[data-intro-skip]')?.focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            document.getElementById(RETURN_FOCUS_ID)?.focus();
+          }}
           onClick={close}
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 bg-background text-foreground px-6 focus:outline-none"
         >
+          <DialogPrimitive.Title className="sr-only">{t('landing.intro.label')}</DialogPrimitive.Title>
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -93,27 +95,36 @@ export default function LandingIntro() {
               </motion.span>
             ))}
           </p>
-          <motion.p
-            className="text-muted-foreground text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+          <motion.div
+            className="flex flex-col items-center gap-4"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 3.5, duration: 0.6, ease }}
           >
-            {t('landing.intro.line')}
-          </motion.p>
-          <button
-            ref={skipRef}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              close();
-            }}
+            <p className="text-muted-foreground text-center">{t('landing.intro.line')}</p>
+            {onStart && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  close();
+                  onStart();
+                }}
+                className="rounded-xl bg-primary text-primary-foreground px-6 py-3 font-semibold transition-colors duration-hover hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t('landing.hero.cta')}
+              </button>
+            )}
+          </motion.div>
+          <DialogPrimitive.Close
+            data-intro-skip
+            onClick={(e) => e.stopPropagation()}
             className="absolute top-6 end-6 rounded-full border border-border px-4 py-2 text-sm hover:bg-muted transition-colors duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t('landing.intro.skip')}
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </DialogPrimitive.Close>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
