@@ -22,11 +22,23 @@ const card = (id: number, title: string, extra: Partial<CardType> = {}): CardTyp
 });
 
 describe('guided mode parts (O19-3.2b)', () => {
-  it('a locked card names itself for screen readers and is not a button', () => {
-    render(<LockedCard card={card(2, 'Loops')} />);
-    const el = screen.getByRole('img', { name: 'Locked card: Loops. Finish the earlier cards first.' });
-    expect(el.tagName).toBe('DIV');
-    expect(screen.queryByRole('button')).toBeNull();
+  it('a locked card is a disabled button that keyboard users can reach and that explains itself', () => {
+    const onClick = vi.fn();
+    render(<LockedCard card={card(2, 'Loops')} onClick={onClick} />);
+    const el = screen.getByRole('button', { name: 'Locked card: Loops. Finish the earlier cards first.' });
+    expect(el.getAttribute('aria-disabled')).toBe('true');
+    el.focus();
+    expect(document.activeElement).toBe(el);
+    fireEvent.click(el);
+    expect(onClick).toHaveBeenCalledTimes(1); // the page shows the "finish earlier cards" toast
+  });
+
+  it('the next bar works from the full card list, so a filter that hides the next tile does not hide the next card', () => {
+    const onOpen = vi.fn();
+    const all = [card(1, 'Intro', { is_completed: true }), card(2, 'Quiz one', { card_type: 'quiz' })];
+    render(<GuidedNextBar cards={all} nextCardId={2} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole('button', { name: en.player.guided.open }));
+    expect(onOpen).toHaveBeenCalledWith(all[1]);
   });
 
   it('the next bar names the next card and opens it', () => {

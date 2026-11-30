@@ -40,11 +40,37 @@ def guided_state(course, enrollment, user=None):
         return state
     blocked = False
     for cid in card_ids:
+        if cid in done:
+            continue  # a card already done stays open (e.g. the course switched to guided later)
         if blocked:
             state.locked.add(cid)
-        elif cid not in done:
-            blocked = True  # this one is open (the next card); everything after it waits
+        else:
+            blocked = True  # this one is open (the next card); later cards not done wait
     return state
+
+
+def all_cards_done(course, enrollment):
+    state = guided_state(course, enrollment)
+    return state.total > 0 and state.completed >= state.total
+
+
+def tutor_card(user, course, card_id):
+    """The card an AI tutor session may use as context, or None.
+
+    The card must belong to the course, and in guided mode it must not be locked
+    for this learner, so the tutor cannot be used to read a locked card.
+    """
+    from .models import Card, CourseEnrollment
+
+    if not card_id:
+        return None
+    card = Card.objects.filter(id=card_id, course=course, is_active=True).first()
+    if card is None:
+        return None
+    enrollment = CourseEnrollment.objects.filter(user=user, course=course).first()
+    if card.id in guided_state(course, enrollment, user).locked:
+        return None
+    return card
 
 
 def is_locked(card, enrollment, user):

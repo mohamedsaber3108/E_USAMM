@@ -245,7 +245,7 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
         course_id = serializer.validated_data["course_id"]
         card_id = serializer.validated_data.get("card_id")
 
-        from api.courses.models import Course, Card
+        from api.courses.models import Course
 
         try:
             course = Course.objects.get(id=course_id)
@@ -256,11 +256,8 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
 
         session = TutorSession.objects.create(user=request.user, course=course)
 
-        if card_id:
-            try:
-                session.card = Card.objects.get(id=card_id)
-            except Card.DoesNotExist:
-                pass
+        from api.courses.guided import tutor_card
+        session.card = tutor_card(request.user, course, card_id)
 
         session.save()
 
@@ -280,13 +277,12 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
 
         # Update card if provided
         if card_id:
-            from api.courses.models import Card
+            from api.courses.guided import tutor_card
 
-            try:
-                session.card = Card.objects.get(id=card_id)
+            card = tutor_card(request.user, session.course, card_id)
+            if card is not None:
+                session.card = card
                 session.save()
-            except Card.DoesNotExist:
-                pass
 
         # Add user message to session
         user_msg = {

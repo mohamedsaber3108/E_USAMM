@@ -285,7 +285,7 @@ export default function CoursePlayer() {
       <div className="container mx-auto px-4 py-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
           {filteredCards.map(card => (
-            card.locked ? <LockedCard key={card.id} card={card} /> : <GameCard
+            card.locked ? <LockedCard key={card.id} card={card} onClick={() => handleCardClick(card)} /> : <GameCard
               key={card.id}
               card={card}
               onClick={() => handleCardClick(card)}
@@ -473,19 +473,21 @@ export function GuidedNextBar({ cards, nextCardId, onOpen }: { cards: CardType[]
 }
 
 /** O19-3.2b: a card that opens once the earlier cards are done. Shows title only, never content. */
-export function LockedCard({ card }: { card: CardType }) {
+export function LockedCard({ card, onClick }: { card: CardType; onClick?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div
-      role="img"
+    <button
+      type="button"
+      aria-disabled="true"
+      onClick={onClick}
       aria-label={t('player.guided.lockedLabel', { title: card.title })}
       data-testid="locked-card"
-      className="aspect-[2.5/3.5] rounded-xl border-2 border-dashed border-border bg-muted/60 text-muted-foreground p-3 flex flex-col items-center justify-center gap-2 text-center select-none"
+      className="w-full aspect-[2.5/3.5] rounded-xl cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border-2 border-dashed border-border bg-muted/60 text-muted-foreground p-3 flex flex-col items-center justify-center gap-2 text-center select-none"
     >
       <Lock className="w-6 h-6" aria-hidden="true" />
       <span className="text-xs font-semibold line-clamp-2">{card.title}</span>
       <span className="text-[11px]">{t('player.guided.locked')}</span>
-    </div>
+    </button>
   );
 }
 
