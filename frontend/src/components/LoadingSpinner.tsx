@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from '@/lib/motion';
 import UsamLogo from "@/components/brand/UsamLogo";
 
 interface LoadingSpinnerProps {

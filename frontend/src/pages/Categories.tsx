@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
 import { categoriesApi } from '@/api';
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
