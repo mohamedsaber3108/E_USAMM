@@ -242,6 +242,8 @@ REST_AUTH = {
 
 # EDU-SEC-10: a staff or superuser session ends this long after sign-in, however often it refreshes.
 STAFF_SESSION_MAX_AGE = timedelta(hours=12)
+# Django sessions (the /admin/ site) also end 12 h after sign-in, not after the 2-week default.
+SESSION_COOKIE_AGE = int(STAFF_SESSION_MAX_AGE.total_seconds())
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),

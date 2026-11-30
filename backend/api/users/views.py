@@ -197,12 +197,21 @@ def revoke_sessions(user):
     from django.utils import timezone
     from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
-    user.sessions_valid_after = timezone.now()
-    user.save(update_fields=["sessions_valid_after"])
-    count = 0
-    for token in OutstandingToken.objects.filter(user=user):
-        _, created = BlacklistedToken.objects.get_or_create(token=token)
-        count += int(created)
+    from django.contrib.sessions.models import Session
+    from django.db import transaction
+
+    with transaction.atomic():
+        user.sessions_valid_after = timezone.now()
+        user.save(update_fields=["sessions_valid_after"])
+        count = 0
+        for token in OutstandingToken.objects.filter(user=user):
+            _, created = BlacklistedToken.objects.get_or_create(token=token)
+            count += int(created)
+        # Django /admin/ sessions: drop every live session that belongs to this user.
+        for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
+            if str(session.get_decoded().get("_auth_user_id")) == str(user.pk):
+                session.delete()
+                count += 1
     return count
 
 

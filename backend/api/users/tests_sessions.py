@@ -120,3 +120,67 @@ class AdminRevoke(TestCase):
         c = APIClient()
         c.force_authenticate(self.su)
         self.assertEqual(c.post(self.url(999999)).status_code, 404)
+
+
+class ReviewFindings(TestCase):
+    """Security review of #61: claims that had no test."""
+
+    def setUp(self):
+        self.staff = User.objects.create_user(email="st2@t.com", password=PASSWORD, is_staff=True)
+        self.su = User.objects.create_superuser(email="su2@t.com", password=PASSWORD)
+        self.user = User.objects.create_user(email="u2@t.com", password=PASSWORD)
+
+    def _old(self, user, hours=12, minutes=1):
+        token = issue_refresh_token(user)
+        token[AUTH_TIME_CLAIM] = int((timezone.now() - timedelta(hours=hours, minutes=minutes)).timestamp())
+        return token
+
+    def test_a_refreshed_staff_token_still_ends_12_hours_after_sign_in(self):
+        from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+        s = TokenRefreshSerializer(data={"refresh": str(self._old(self.staff))})
+        s.is_valid(raise_exception=True)
+        c = APIClient()
+        c.credentials(HTTP_AUTHORIZATION=f"Bearer {s.validated_data['access']}")
+        self.assertIn(c.get(ME).status_code, (401, 403))
+
+    def test_superuser_is_refused_after_12_hours(self):
+        self.assertIn(bearer(APIClient(), self._old(self.su)).get(ME).status_code, (401, 403))
+
+    def test_staff_inside_12_hours_is_allowed(self):
+        self.assertEqual(bearer(APIClient(), self._old(self.staff, hours=11, minutes=59)).get(ME).status_code, 200)
+
+    def test_a_token_from_the_same_second_as_the_revoke_is_refused(self):
+        now = timezone.now().replace(microsecond=0)
+        with mock.patch("api.core.tokens.timezone.now", return_value=now):
+            token = issue_refresh_token(self.user)
+        User.objects.filter(pk=self.user.pk).update(sessions_valid_after=now)
+        self.assertIn(bearer(APIClient(), token).get(ME).status_code, (401, 403))
+
+    def test_revoke_clears_both_cookies(self):
+        from django.conf import settings
+        r = bearer(APIClient(), issue_refresh_token(self.user)).post("/api/v1/auth/sessions/revoke/")
+        for name in (settings.REST_AUTH["JWT_AUTH_COOKIE"], settings.REST_AUTH["JWT_AUTH_REFRESH_COOKIE"]):
+            self.assertIn(name, r.cookies)
+            self.assertEqual(r.cookies[name].value, "")
+
+    def test_if_the_audit_write_fails_nothing_is_revoked(self):
+        token = issue_refresh_token(self.user)
+        c = APIClient(raise_request_exception=False)
+        c.force_authenticate(self.su)
+        with mock.patch("api.core.audit.record", side_effect=RuntimeError("audit down")):
+            r = c.post(f"/api/v1/auth/admin/users/{self.user.pk}/revoke-sessions/")
+        self.assertEqual(r.status_code, 500)
+        self.assertIsNone(User.objects.get(pk=self.user.pk).sessions_valid_after)
+        self.assertEqual(bearer(APIClient(), token).get(ME).status_code, 200)
+
+    def test_django_admin_sessions_end_after_12_hours_and_on_revoke(self):
+        from django.conf import settings
+        from django.contrib.sessions.models import Session
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 12 * 3600)
+        c = self.client
+        c.force_login(self.staff)
+        self.assertTrue(Session.objects.exists())
+        from api.users.views import revoke_sessions
+        revoke_sessions(self.staff)
+        self.assertFalse(any(str(s.get_decoded().get("_auth_user_id")) == str(self.staff.pk)
+                             for s in Session.objects.all()))
