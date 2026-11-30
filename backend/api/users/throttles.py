@@ -1,5 +1,5 @@
-from rest_framework.throttling import AnonRateThrottle
+from api.core.throttles import ClientIPAnonRateThrottle
 
 
-class CustomForgetPasswordSustained(AnonRateThrottle):
+class CustomForgetPasswordSustained(ClientIPAnonRateThrottle):
     scope = "forget_password"
