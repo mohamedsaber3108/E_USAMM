@@ -59,6 +59,41 @@ describe('AdminCommandPalette', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('leaves Ctrl+V alone on Dvorak (key v sits on the KeyK position)', () => {
+    const pasteHandler = vi.fn();
+    document.addEventListener('keydown', pasteHandler);
+    setup();
+    const ev = new KeyboardEvent('keydown', { key: 'v', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ev);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(ev.defaultPrevented).toBe(false);
+    expect(pasteHandler).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', pasteHandler);
+  });
+
+  it('opens with Ctrl+K on Dvorak (key k sits on the KeyV position)', () => {
+    setup();
+    fireEvent.keyDown(document.body, { key: 'k', code: 'KeyV', ctrlKey: true });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('leaves Cmd+V alone on Dvorak and opens with Cmd+K on Arabic', () => {
+    setup();
+    const ev = new KeyboardEvent('keydown', { key: 'v', code: 'KeyK', metaKey: true, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ev);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(ev.defaultPrevented).toBe(false);
+    fireEvent.keyDown(document.body, { key: 'ن', code: 'KeyK', metaKey: true });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('ignores Dead and IME Process keys on the KeyK position', () => {
+    setup();
+    fireEvent.keyDown(document.body, { key: 'Dead', code: 'KeyK', ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: 'Process', code: 'KeyK', ctrlKey: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('opens from the visible button', () => {
     const button = setup();
     fireEvent.click(button);
