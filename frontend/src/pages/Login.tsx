@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +12,7 @@ import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { MasarCharacterFull } from '@/components/MasarCharacterFull';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
+import UsamLogo from "@/components/brand/UsamLogo";
 
 // Animation variants
 const containerVariants = {
@@ -50,7 +50,6 @@ const errorVariants = {
 
 export default function Login() {
   const { t, i18n } = useTranslation();
-  const { theme } = useTheme();
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -93,7 +92,7 @@ export default function Login() {
           <div className="absolute bottom-0 start-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
         </div>
         <Link to="/" className="relative z-10 inline-flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <img src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'} alt="USAM" className="h-9 w-auto brightness-0 invert" />
+          <UsamLogo height={36} tone="onDark" />
         </Link>
         <div className="relative z-10">
           <motion.div
