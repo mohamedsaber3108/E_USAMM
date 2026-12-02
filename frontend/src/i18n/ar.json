@@ -1784,6 +1784,24 @@
       "certificates": "الشهادات",
       "analytics": "تحليلات التقدّم",
       "knowledge_library": "مكتبة المعرفة"
-    }
+    },
+    "orderStatus": {
+      "created": "أُنشئ",
+      "pending": "بانتظار الدفع",
+      "authorized": "مُصرّح به",
+      "requires_action": "يحتاج تحققًا إضافيًا",
+      "processing": "قيد المعالجة",
+      "paid": "مدفوع",
+      "failed": "فشل",
+      "cancelled": "أُلغي",
+      "expired": "انتهت مهلته",
+      "partially_refunded": "استُرد جزئيًا",
+      "refunded": "مُسترد",
+      "disputed": "متنازع عليه"
+    },
+    "revokeLabel": "إنهاء منحة {{module}}",
+    "revokeConfirm": "هل تريد إنهاء هذه المنحة الآن؟ لا يمكن التراجع عن ذلك.",
+    "timelineLabel": "السجل الزمني للحساب",
+    "notesLabel": "ملاحظات فريق العمل"
   }
 }

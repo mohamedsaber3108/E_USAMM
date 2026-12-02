@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import AdminUserInsights from './AdminUserInsights';
-import { eventLabel, insightError } from './adminUserInsightsText';
+import { eventLabel, insightError, iso } from './adminUserInsightsText';
 import { adminApi } from '@/api/admin';
 
 vi.mock('react-i18next', () => ({
@@ -116,7 +116,44 @@ describe('AdminUserInsights (EDU-ADM-22 part 2)', () => {
     fireEvent.change(inputs[1], { target: { value: ' pilot class ' } });
     fireEvent.click(screen.getByRole('button', { name: 'adminUserInsights.grantAdd' }));
     await waitFor(() => expect(api.addGrant).toHaveBeenCalledWith(7, { key: 'ai_coach', days: 14, reason: 'pilot class' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'adminUserInsights.grantRevoke' }));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const end = await screen.findByRole('button', { name: /adminUserInsights\.revokeLabel/ });
+    fireEvent.click(end);
+    expect(api.revokeGrant).not.toHaveBeenCalled();
+    fireEvent.click(end);
     await waitFor(() => expect(api.revokeGrant).toHaveBeenCalledWith(7, 3));
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('isolates data values so English inside Arabic keeps its order, and maps order status', () => {
+    const t = ((k: string, o?: Record<string, unknown>) => (o ? `${k}|${JSON.stringify(o)}` : k)) as never;
+    expect(iso('a@b.c')).toBe('\u2068a@b.c\u2069');
+    expect(iso('')).toBe('');
+    const label = eventLabel({ at: '', kind: 'order', status: 'paid' }, t);
+    expect(label).toContain('adminUserInsights.orderStatus.paid');
+    expect(label).not.toContain('"status":"paid"');
+    expect(eventLabel({ at: '', kind: 'enrolled', course: 'Python' }, t)).toContain('\u2068Python\u2069');
+  });
+
+  it('renders note text as text, never as HTML', async () => {
+    api.notes.mockResolvedValue({ data: { results: [
+      { id: 1, text: '<img src=x onerror="alert(1)">', author: 's@t.com', created_at: '2026-12-02T00:00:00Z' },
+    ] } });
+    renderIt();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'adminUserInsights.tabs.notes' }));
+    const list = await screen.findByTestId('notes');
+    await waitFor(() => expect(list.textContent).toContain('<img src=x onerror="alert(1)">'));
+    expect(list.querySelector('img')).toBeNull();
+    expect(list.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('the grant button waits for a module, and an access error shows in the form', async () => {
+    api.access.mockRejectedValue({ response: { status: 500 } });
+    renderIt(true);
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'adminUserInsights.tabs.grants' }));
+    const button = await screen.findByRole('button', { name: 'adminUserInsights.grantAdd' });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    const form = screen.getByTestId('grant-form');
+    await waitFor(() => expect(form.textContent).toContain('adminUserInsights.loadFailed'));
   });
 });

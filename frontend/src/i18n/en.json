@@ -1772,6 +1772,24 @@
       "certificates": "Certificates",
       "analytics": "Progress analytics",
       "knowledge_library": "Knowledge library"
-    }
+    },
+    "orderStatus": {
+      "created": "created",
+      "pending": "waiting for payment",
+      "authorized": "authorized",
+      "requires_action": "needs extra check",
+      "processing": "processing",
+      "paid": "paid",
+      "failed": "failed",
+      "cancelled": "cancelled",
+      "expired": "expired",
+      "partially_refunded": "partly refunded",
+      "refunded": "refunded",
+      "disputed": "disputed"
+    },
+    "revokeLabel": "End the {{module}} grant",
+    "revokeConfirm": "End this grant now? This cannot be undone.",
+    "timelineLabel": "Account timeline",
+    "notesLabel": "Staff notes"
   }
 }

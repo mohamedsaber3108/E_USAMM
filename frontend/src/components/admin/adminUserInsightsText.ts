@@ -19,8 +19,18 @@ export function insightError(err: unknown, t: T): string {
   return t(`${NS}.error.generic`);
 }
 
+/**
+ * Wrap a value that comes from data (email, name, title) in Unicode isolate marks
+ * (FIRST STRONG ISOLATE ... POP DIRECTIONAL ISOLATE), so English text inside an
+ * Arabic sentence keeps its own direction and does not scramble the word order.
+ */
+export function iso(value: string | null | undefined): string {
+  return value ? `\u2068${value}\u2069` : '';
+}
+
 export function eventLabel(ev: UserTimelineEvent, t: T): string {
   const kind = KNOWN_EVENTS.has(ev.kind) ? ev.kind : ev.kind.startsWith('admin_') ? 'admin_other' : ev.kind;
-  return t(`${NS}.event.${kind}`, { course: ev.course ?? '', status: ev.status ?? '' });
+  const status = ev.status ? t(`${NS}.orderStatus.${ev.status}`, { defaultValue: ev.status }) : '';
+  return t(`${NS}.event.${kind}`, { course: iso(ev.course), status });
 }
 

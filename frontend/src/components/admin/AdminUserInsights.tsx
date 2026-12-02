@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { NS, eventLabel, insightError } from './adminUserInsightsText';
+import { NS, eventLabel, insightError, iso } from './adminUserInsightsText';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -64,14 +64,14 @@ export default function AdminUserInsights({ userId, canGrant }: { userId: number
   });
 
   const reasonText = (r: UserAccess['reasons'][number]) => {
-    if (r.code === 'group') return t(`${NS}.reason.group`, { name: r.name ?? '' });
+    if (r.code === 'group') return t(`${NS}.reason.group`, { name: iso(r.name) });
     if (r.code === 'grant') return t(`${NS}.reason.grant`, { module: moduleName(r.key ?? ''), until: when(r.until, lang) });
     return t(`${NS}.reason.${r.code}`);
   };
 
   return (
-    <Tabs defaultValue="access" className="w-full">
-      <TabsList className="grid w-full grid-cols-4">
+    <Tabs defaultValue="access" className="w-full" dir={typeof i18n.dir === 'function' ? i18n.dir() : undefined}>
+      <TabsList className="flex h-auto w-full flex-wrap">
         <TabsTrigger value="access">{t(`${NS}.tabs.access`)}</TabsTrigger>
         <TabsTrigger value="timeline">{t(`${NS}.tabs.timeline`)}</TabsTrigger>
         <TabsTrigger value="notes">{t(`${NS}.tabs.notes`)}</TabsTrigger>
@@ -109,13 +109,13 @@ export default function AdminUserInsights({ userId, canGrant }: { userId: number
         {timeline.data && (
           <>
             {timeline.data.events.length === 0 && <p className="text-sm">{t(`${NS}.empty`)}</p>}
-            <ol className="max-h-72 space-y-2 overflow-y-auto text-sm" data-testid="timeline">
+            <ol className="max-h-72 space-y-2 overflow-y-auto text-sm" data-testid="timeline" tabIndex={0} aria-label={t(`${NS}.timelineLabel`)}>
               {timeline.data.events.map((ev, i) => (
                 <li key={i} className="border-s-2 border-border ps-3">
                   <div>{eventLabel(ev, t)}</div>
                   <div className="text-xs text-muted-foreground">
                     <time dateTime={ev.at}>{when(ev.at, lang)}</time>
-                    {ev.by ? <span> · {t(`${NS}.by`, { email: ev.by })}</span> : null}
+                    {ev.by ? <span> · {t(`${NS}.by`, { email: iso(ev.by) })}</span> : null}
                   </div>
                 </li>
               ))}
@@ -145,13 +145,13 @@ export default function AdminUserInsights({ userId, canGrant }: { userId: number
         </form>
         <Loading state={notes} t={t} />
         {notes.data && (
-          <ul className="max-h-60 space-y-2 overflow-y-auto text-sm" data-testid="notes">
+          <ul className="max-h-60 space-y-2 overflow-y-auto text-sm" data-testid="notes" tabIndex={0} aria-label={t(`${NS}.notesLabel`)}>
             {notes.data.results.length === 0 && <li>{t(`${NS}.empty`)}</li>}
             {notes.data.results.map((n) => (
               <li key={n.id} className="rounded-md border border-border p-2">
                 <p className="whitespace-pre-wrap break-words">{n.text}</p>
                 <p className="text-xs text-muted-foreground">
-                  {when(n.created_at, lang)}{n.author ? ` · ${t(`${NS}.by`, { email: n.author })}` : ''}
+                  {when(n.created_at, lang)}{n.author ? ` · ${t(`${NS}.by`, { email: iso(n.author) })}` : ''}
                 </p>
               </li>
             ))}
@@ -169,6 +169,7 @@ export default function AdminUserInsights({ userId, canGrant }: { userId: number
             <label className="text-sm">
               {t(`${NS}.grantModule`)}
               <select
+                required
                 className="mt-1 w-full rounded-md border border-input bg-background p-2 text-sm"
                 value={grantKey}
                 onChange={(e) => setGrantKey(e.target.value)}
@@ -186,7 +187,8 @@ export default function AdminUserInsights({ userId, canGrant }: { userId: number
               <Input value={grantReason} maxLength={300} onChange={(e) => setGrantReason(e.target.value)} />
             </label>
             <div className="sm:col-span-3">
-              <Button type="submit" size="sm" disabled={addGrant.isPending}>{t(`${NS}.grantAdd`)}</Button>
+              {access.isError && <p role="alert" className="mb-2 text-sm text-destructive">{t(`${NS}.loadFailed`)}</p>}
+              <Button type="submit" size="sm" disabled={!grantKey || addGrant.isPending}>{t(`${NS}.grantAdd`)}</Button>
             </div>
           </form>
         ) : (
@@ -203,7 +205,13 @@ export default function AdminUserInsights({ userId, canGrant }: { userId: number
                 <span className="text-xs text-muted-foreground">{t(`${NS}.grantUntil`, { until: when(g.expires_at, lang) })}</span>
                 <span className="w-full text-xs">{g.reason}</span>
                 {canGrant && g.active && (
-                  <Button size="sm" variant="outline" onClick={() => revoke.mutate(g)} disabled={revoke.isPending}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={t(`${NS}.revokeLabel`, { module: moduleName(g.key) })}
+                    onClick={() => { if (window.confirm(t(`${NS}.revokeConfirm`))) revoke.mutate(g); }}
+                    disabled={revoke.isPending}
+                  >
                     {t(`${NS}.grantRevoke`)}
                   </Button>
                 )}
