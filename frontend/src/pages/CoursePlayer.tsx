@@ -10,6 +10,7 @@ import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/Mas
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Lock } from 'lucide-react';
+import { modeChangeNotice, readAndRememberMode } from '@/lib/modeChange';
 
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -66,6 +67,14 @@ export default function CoursePlayer() {
 
   const content: CourseContent | undefined = data?.data;
   const enrollment = content?.enrollment;
+  // O19-3.2b: a short notice when the course switched mode since the learner's last visit.
+  const [modeNotice, setModeNotice] = useState<'nowGuided' | 'nowBrowse' | null>(null);
+  const modeNow = content?.learning_mode === 'guided' ? 'guided' : 'browse';
+  const courseKey = content?.id;
+  useEffect(() => {
+    if (courseKey == null) return;
+    setModeNotice(modeChangeNotice(readAndRememberMode(courseKey, modeNow), modeNow));
+  }, [courseKey, modeNow]);
 
   // Fetch certificate when course is already completed (e.g. returning to a completed course)
   useEffect(() => {
@@ -237,6 +246,12 @@ export default function CoursePlayer() {
               <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
                 {progress.revealed}/{progress.total} {t('player.cards')} · {progress.points}/{progress.totalPoints} {t('player.pts')}
               </p>
+              {modeNotice && (
+                <p role="status" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-foreground" data-testid="mode-change-notice">
+                  <span>{t(`player.guided.${modeNotice}`)}</span>
+                  <button type="button" className="text-xs underline" onClick={() => setModeNotice(null)}>{t('player.guided.dismiss')}</button>
+                </p>
+              )}
               {content.learning_mode === 'guided' && (
                 <GuidedNextBar cards={content.cards} nextCardId={content.next_card_id} onOpen={handleCardClick} />
               )}
