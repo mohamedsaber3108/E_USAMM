@@ -1136,6 +1136,7 @@
     "dismiss": "Not now"
   },
   "common": {
+    "skipToContent": "Skip to main content",
     "sandboxOff": "Code running is turned off for now.",
     "loading": "Loading...",
     "error": "Something went wrong",
