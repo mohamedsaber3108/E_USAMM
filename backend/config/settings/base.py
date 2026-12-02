@@ -232,7 +232,7 @@ REST_AUTH = {
     "JWT_AUTH_REFRESH_COOKIE": "ecomm-refresh",
     "JWT_AUTH_SECURE": True,
     "JWT_AUTH_SAMESITE": "Lax",
-    "JWT_AUTH_HTTP_ONLY": True,
+    "JWT_AUTH_HTTPONLY": True,  # dj-rest-auth key name (was JWT_AUTH_HTTP_ONLY, ignored)
     "JWT_AUTH_COOKIE_USE_CSRF": False,
     "USER_DETAILS_SERIALIZER": "api.users.serializers.UserSerializer",
     "REGISTER_SERIALIZER": "api.users.serializers.CustomRegisterSerializer",
