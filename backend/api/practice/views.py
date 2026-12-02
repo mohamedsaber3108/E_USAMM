@@ -210,7 +210,9 @@ Be fair and encouraging. Judge understanding, not perfection."""
             end = response.rfind("}") + 1
             if start >= 0 and end > start:
                 data = json.loads(response[start:end])
-                data["score"] = max(0, min(100, int(data.get("score", 50))))
+                if data.get("score") is None:
+                    raise ValueError("no score")  # EDU-O19-PRACTICE-STD: no score is not an evaluation
+                data["score"] = max(0, min(100, int(data["score"])))
                 data.setdefault("passed", data["score"] >= 60)
                 data["passed"] = bool(data["passed"])
                 data.setdefault("strengths", [])

@@ -74,3 +74,39 @@ class PracticeStandard(TestCase):
         self.basics.pass_score = 101
         with self.assertRaises(ValidationError):
             self.basics.full_clean()
+
+
+class PracticeStandardReviewFindings(PracticeStandard):
+    """Review of #73: no score is unevaluated; no XP on a refused pass; AI error path; inactive prerequisite."""
+
+    def test_a_reply_without_a_score_is_unevaluated_and_never_passes(self):
+        self.problem.pass_score = 10
+        self.problem.save()
+        r = self.submit('{"feedback": "looks fine", "passed": true}')
+        self.assertEqual(r.status_code, 201)
+        self.assertFalse(PracticeAttempt.objects.get().passed)
+
+    def test_no_xp_when_the_ai_says_passed_but_the_score_is_low(self):
+        from api.gamification.models import XPTransaction
+
+        self.submit(ai_json(20, passed=True))
+        a = PracticeAttempt.objects.get()
+        self.assertEqual((a.passed, a.xp_awarded), (False, 0))
+        self.assertFalse(XPTransaction.objects.filter(user=self.user).exists())
+
+    def test_an_ai_error_never_passes(self):
+        from unittest import mock as m
+
+        svc = m.Mock()
+        svc._call_api.side_effect = RuntimeError("provider down")
+        self.problem.pass_score = 10
+        self.problem.save()
+        with m.patch(AI_CALL, m.Mock(return_value=svc)):
+            r = self.client.post(f"/api/v1/practice/problems/{self.problem.id}/submit/", {"submission": "x"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertFalse(PracticeAttempt.objects.get().passed)
+
+    def test_an_inactive_prerequisite_is_hidden(self):
+        self.basics.is_active = False
+        self.basics.save()
+        self.assertEqual(self.detail()["prerequisites"], [])
