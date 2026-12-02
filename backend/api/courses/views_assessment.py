@@ -39,7 +39,7 @@ class AssessmentDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, slug):
-        course = get_object_or_404(Course, slug=slug, is_published=True)
+        course = get_object_or_404(Course, slug=slug, status="published")  # was is_published=True: not a field, so every call was a 500
         enrollment = CourseEnrollment.objects.filter(
             user=request.user, course=course
         ).first()
@@ -55,6 +55,14 @@ class AssessmentDetailView(APIView):
             return Response(
                 {"error": "No assessment available for this course."},
                 status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # O19-3.2b: in guided mode the final assessment opens after every card is done.
+        from .guided import GUIDED, all_cards_done
+        if course.learning_mode == GUIDED and not request.user.is_staff and not all_cards_done(course, enrollment):
+            return Response(
+                {"error": "Finish every card first.", "code": "cards_first"},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         lang = request.query_params.get("lang", "en")
@@ -115,7 +123,7 @@ class AssessmentStartView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, slug):
-        course = get_object_or_404(Course, slug=slug, is_published=True)
+        course = get_object_or_404(Course, slug=slug, status="published")  # was is_published=True: not a field, so every call was a 500
         enrollment = CourseEnrollment.objects.filter(
             user=request.user, course=course
         ).first()
@@ -123,6 +131,15 @@ class AssessmentStartView(APIView):
         if not enrollment:
             return Response(
                 {"error": "You must be enrolled."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        # O19-3.2b: in guided mode every card must be COMPLETED (progress_percentage counts a
+        # revealed knowledge card as done, so it is not enough). Submit needs an attempt from here.
+        from .guided import GUIDED, all_cards_done
+        if course.learning_mode == GUIDED and not request.user.is_staff and not all_cards_done(course, enrollment):
+            return Response(
+                {"error": "Finish every card first.", "code": "cards_first"},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -234,7 +251,7 @@ class AssessmentSubmitView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, slug):
-        course = get_object_or_404(Course, slug=slug, is_published=True)
+        course = get_object_or_404(Course, slug=slug, status="published")  # was is_published=True: not a field, so every call was a 500
         attempt_id = request.data.get("attempt_id")
         answers = request.data.get("answers", {})
 
@@ -406,7 +423,7 @@ class AssessmentResultsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, slug):
-        course = get_object_or_404(Course, slug=slug, is_published=True)
+        course = get_object_or_404(Course, slug=slug, status="published")  # was is_published=True: not a field, so every call was a 500
         assessment = getattr(course, 'assessment', None)
 
         if not assessment:

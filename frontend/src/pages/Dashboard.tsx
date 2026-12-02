@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
+import ContinueLearningCard from '@/components/ContinueLearningCard';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -164,6 +165,9 @@ export default function Dashboard() {
               )}
             </div>
           </motion.div>
+
+          {/* FE-23: continue where you stopped (real enrollments only) */}
+          <ContinueLearningCard />
 
           {/* Stats Grid */}
           <motion.div
