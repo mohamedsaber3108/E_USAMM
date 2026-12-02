@@ -21,16 +21,29 @@ class HealthCheckIsNotThrottled(TestCase):
         view = resolve("/api/v1/health/").func
         self.assertEqual(list(view.cls.throttle_classes), [])
 
+    def test_a_cache_error_shows_no_error_text(self):
+        from unittest import mock
+
+        with mock.patch("api.core.views.cache.set", side_effect=Exception("redis://:pw-not-real@cache-host:6379/0")), \
+                self.assertLogs("api.core.views", level="WARNING"):
+            r = APIClient().get("/api/v1/health/")
+        self.assertEqual((r.status_code, r.data["cache"], r.data["status"]), (503, "error", "degraded"))
+        self.assertNotIn("pw-not-real", str(r.data))
+
     def test_health_answers_200_many_times_from_one_address(self):
         client = APIClient(REMOTE_ADDR="127.0.0.1")
         self.assertEqual({client.get("/api/v1/health/").status_code for _ in range(120)}, {200})
 
 
-@unittest.skipUnless(COMPOSE.exists(), "docker-compose.yml is outside the backend image")
+try:
+    import yaml
+except ImportError:  # not a runtime dependency
+    yaml = None
+
+
+@unittest.skipUnless(COMPOSE.exists() and yaml, "needs docker-compose.yml (outside the image) and PyYAML")
 class ComposeCommands(unittest.TestCase):
     def setUp(self):
-        import yaml
-
         self.services = yaml.safe_load(COMPOSE.read_text())["services"]
 
     def test_the_worker_runs_inside_the_uv_venv(self):
