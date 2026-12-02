@@ -35,6 +35,8 @@ describe('mode change notice (O19-3.2b)', () => {
     const broken = { ...memoryStore(), getItem: () => { throw new Error('blocked'); } } as Storage;
     expect(readAndRememberMode(1, 'guided', broken)).toBeNull();
     expect(readAndRememberMode(1, 'guided', null)).toBeNull();
+    const noWrite = { ...memoryStore(), setItem: () => { throw new Error('full'); } } as Storage;
+    expect(readAndRememberMode(1, 'guided', noWrite)).toBeNull();
   });
 
   it('a bad stored value counts as a first visit', () => {

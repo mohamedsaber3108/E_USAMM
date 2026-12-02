@@ -246,12 +246,7 @@ export default function CoursePlayer() {
               <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
                 {progress.revealed}/{progress.total} {t('player.cards')} · {progress.points}/{progress.totalPoints} {t('player.pts')}
               </p>
-              {modeNotice && (
-                <p role="status" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-foreground" data-testid="mode-change-notice">
-                  <span>{t(`player.guided.${modeNotice}`)}</span>
-                  <button type="button" className="text-xs underline" onClick={() => setModeNotice(null)}>{t('player.guided.dismiss')}</button>
-                </p>
-              )}
+              <ModeChangeNotice notice={modeNotice} onDismiss={() => setModeNotice(null)} />
               {content.learning_mode === 'guided' && (
                 <GuidedNextBar cards={content.cards} nextCardId={content.next_card_id} onOpen={handleCardClick} />
               )}
@@ -456,6 +451,26 @@ export default function CoursePlayer() {
             </div>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** O19-3.2b: one-time line when the course switched mode. The live region always exists,
+ * so screen readers announce the text when it appears; the button sits outside it. */
+export function ModeChangeNotice({ notice, onDismiss }: { notice: 'nowGuided' | 'nowBrowse' | null; onDismiss: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className={notice ? 'mt-2 flex flex-wrap items-center gap-2 text-sm text-foreground' : 'sr-only'}>
+      <p role="status" data-testid="mode-change-notice">{notice ? t(`player.guided.${notice}`) : ''}</p>
+      {notice && (
+        <button
+          type="button"
+          className="min-h-[32px] rounded px-2 text-xs underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={onDismiss}
+        >
+          {t('player.guided.dismiss')}
+        </button>
       )}
     </div>
   );
