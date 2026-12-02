@@ -90,6 +90,8 @@ export interface CardType {
   is_completed?: boolean;
   user_answer?: unknown;
   is_correct?: boolean | null;
+  /** Guided mode (O19-3.2b): true while earlier cards are not completed. */
+  locked?: boolean;
 }
 
 export interface CourseContent {
@@ -100,6 +102,8 @@ export interface CourseContent {
   total_points: number;
   cards: CardType[];
   enrollment: Enrollment | null;
+  learning_mode?: 'browse' | 'guided';
+  next_card_id?: number | null;
 }
 
 export interface Enrollment {
@@ -279,6 +283,9 @@ export const authApi = {
     client.post('/auth/register/', data),
 
   logout: () => client.post('/auth/logout/'),
+
+  /** EDU-SEC-10: end every session of this account (all devices). */
+  revokeAllSessions: () => client.post<{ detail: string; revoked: number }>('/auth/sessions/revoke/'),
 
   getUser: () => client.get('/auth/user/'),
 

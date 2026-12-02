@@ -847,7 +847,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 description=f'Completed: {session.template.title}'
             )
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         # Create result
         result = SimulationResult.objects.create(
@@ -886,7 +886,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 session=session
             )
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         return Response({
             'result_id': result.id,
