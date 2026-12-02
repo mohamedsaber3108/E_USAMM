@@ -17,8 +17,26 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-// Track if we're already refreshing to avoid infinite loops
-let isRefreshing = false;
+// One refresh at a time. Inside a tab, every 401 waits for the same refresh. Across tabs, a
+// Web Lock makes the second tab wait; its request then carries the rotated cookie the first tab
+// received. Refresh tokens work once (BLACKLIST_AFTER_ROTATION), so two tabs must never send the
+// same old token at the same time.
+let refreshInFlight: Promise<void> | null = null;
+
+export function refreshSession(): Promise<void> {
+  if (!refreshInFlight) {
+    const run = () =>
+      axios
+        .post(`${client.defaults.baseURL}/auth/token/refresh/`, {}, { withCredentials: true, timeout: 10000 })
+        .then(() => undefined);
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    const job = locks?.request ? locks.request('usam-token-refresh', run) : run();
+    refreshInFlight = Promise.resolve(job).finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
 
 // Response interceptor for 401 handling
 client.interceptors.response.use(
@@ -30,20 +48,13 @@ client.interceptors.response.use(
     const isAuthCheck = originalRequest?.url?.includes('/auth/user') ||
                         originalRequest?.url?.includes('/auth/token/refresh');
 
-    if (error.response?.status === 401 && !isAuthCheck && !originalRequest._retry && !isRefreshing) {
+    if (error.response?.status === 401 && !isAuthCheck && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
-      isRefreshing = true;
-
       try {
-        await axios.post(
-          `${client.defaults.baseURL}/auth/token/refresh/`,
-          {},
-          { withCredentials: true, timeout: 10000 }
-        );
-        isRefreshing = false;
+        await refreshSession();
         return client(originalRequest);
       } catch {
-        isRefreshing = false;
+        // refresh failed: fall through with the original 401
       }
     }
     return Promise.reject(error);

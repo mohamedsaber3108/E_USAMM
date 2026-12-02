@@ -83,3 +83,44 @@ class ReviewFindings(TestCase):
             cache.clear()
             codes = [APIClient().post(URL, {}, format="json").status_code for _ in range(31)]
         self.assertEqual(codes[-1], 429)
+
+
+class RefreshTokenWorksOnce(TestCase):
+    """SEC-10 follow-up: BLACKLIST_AFTER_ROTATION. A rotated refresh token is refused afterwards."""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.user = User.objects.create_user(email="once@t.com", password=PASSWORD)
+
+    def refresh(self, token):
+        c = APIClient()
+        c.cookies[REFRESH_COOKIE] = str(token)
+        return c.post(URL, {}, format="json")
+
+    def test_the_setting_is_on(self):
+        self.assertTrue(settings.SIMPLE_JWT.get("BLACKLIST_AFTER_ROTATION"))
+
+    def test_an_old_refresh_token_is_refused_after_rotation(self):
+        old = issue_refresh_token(self.user)
+        first = self.refresh(old)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(self.refresh(old).status_code, 401)
+
+    def test_the_rotated_token_keeps_working_like_a_second_tab_after_the_first(self):
+        old = issue_refresh_token(self.user)
+        new = self.refresh(old).cookies[REFRESH_COOKIE].value
+        self.assertNotEqual(new, str(old))
+        third = self.refresh(new)
+        self.assertEqual(third.status_code, 200)
+        self.assertNotEqual(third.cookies[REFRESH_COOKIE].value, new)
+
+    def test_the_old_token_is_on_the_blacklist(self):
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        old = issue_refresh_token(self.user)
+        jti = RefreshToken(str(old))["jti"]
+        self.refresh(old)
+        self.assertTrue(BlacklistedToken.objects.filter(token__jti=jti).exists())

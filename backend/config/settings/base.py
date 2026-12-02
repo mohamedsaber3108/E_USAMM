@@ -249,6 +249,10 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": True,
+    # SEC-10 follow-up: a refresh token works once. The old one is blacklisted when it is rotated,
+    # so a stolen copy stops working after the next refresh. The frontend serialises refreshes
+    # across tabs (Web Locks) so two tabs never send the same old token.
+    "BLACKLIST_AFTER_ROTATION": True,
     "ALGORITHM": "HS256",
     "AUTH_COOKIE": "ecomm-auth",
     "AUTH_COOKIE_SECURE": True,
