@@ -45,4 +45,23 @@ describe('PracticeStandardPanel (O19-4a part 2)', () => {
     expect(a).toEqual(e);
     expect(e).toEqual(['advisory', 'before', 'done', 'notYet', 'objective', 'passScore', 'passed', 'skill']);
   });
+
+  it('shows only the pass score when that is the only field, including 0', () => {
+    render(<PracticeStandardPanel pass_score={0} />);
+    const panel = screen.getByTestId('practice-standard');
+    expect(panel.textContent).toBe('practice.standard.passScore|{"score":0}');
+  });
+
+  it('a signed-out visitor sees prerequisites without a passed state, in a named list', () => {
+    render(<PracticeStandardPanel prerequisites={[{ id: 1, title: 'Basics', passed: false }]} signedIn={false} />);
+    const list = screen.getByRole('list', { name: 'practice.standard.before' });
+    expect(list.textContent).toContain('Basics');
+    expect(list.textContent).not.toContain('practice.standard.notYet');
+  });
+
+  it('the Arabic pass score text keeps the number', () => {
+    const tmpl = (ar as { practice: { standard: { passScore: string } } }).practice.standard.passScore;
+    expect(tmpl).toContain('{{score}}');
+    expect(tmpl.replace('{{score}}', '75')).toBe('درجة النجاح: 75 من 100');
+  });
 });

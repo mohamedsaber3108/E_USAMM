@@ -239,6 +239,7 @@ function SolveModal({
               completion_criteria={problem.completion_criteria}
               pass_score={problem.pass_score}
               prerequisites={problem.prerequisites}
+              signedIn={isAuthenticated}
             />
           )}
 
