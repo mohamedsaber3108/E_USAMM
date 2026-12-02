@@ -170,11 +170,13 @@ class AdminUsersPart1ReviewFindings(_Fixture):
         self.assertNotIn("secret-value", str(events))
         self.assertNotIn("amount", str(events))
 
-    def test_django_admin_rows_named_user_in_lower_case_are_on_the_timeline(self):
+    def test_django_admin_rows_named_user_in_lower_case_are_on_the_timeline_without_free_text(self):
         AdminAuditLog.objects.create(user=self.root, action="update", model_name="user", object_id=str(self.learner.pk),
-                                     changes={"message": "Changed first name."})
+                                     changes={"message": "Changed phone to 0100 000 0000."})
         events = self.client_for(self.staff).get(self.url("timeline/")).data["events"]
-        self.assertIn({"message": "Changed first name."}, [e.get("changes") for e in events])
+        row = next(e for e in events if e["kind"] == "admin_update")
+        self.assertEqual((row["by"], row["changes"]), ("root@t.com", {}))
+        self.assertNotIn("0100", str(events))
 
     def test_timeline_is_capped_at_100(self):
         AdminAuditLog.objects.bulk_create([
@@ -215,3 +217,41 @@ class AdminUsersPart1ReviewFindings(_Fixture):
             c.raise_request_exception = False
             self.assertEqual(c.post(self.url(f"grants/{gid}/revoke/")).status_code, 500)
         self.assertIsNone(FeatureGrant.objects.get().revoked_at)
+
+
+class AdminUsersLowsFollowUp(_Fixture):
+    """Judges' lows on #72: one active grant per module, expiry re-checked at call time."""
+
+    def test_a_second_active_grant_of_the_same_module_is_409(self):
+        self.assertEqual(self.grant().status_code, 201)
+        r = self.grant(days=30)
+        self.assertEqual((r.status_code, r.data["code"]), (409, "grant_exists"))
+        self.assertEqual(FeatureGrant.objects.count(), 1)
+        self.assertEqual(AdminAuditLog.objects.filter(action="grant_added").count(), 1)
+        self.assertEqual(self.grant(key="practice").status_code, 201)
+
+    def test_after_revoke_or_expiry_a_new_grant_is_allowed(self):
+        gid = self.grant().data["id"]
+        self.client_for(self.root).post(self.url(f"grants/{gid}/revoke/"))
+        self.assertEqual(self.grant().status_code, 201)
+        FeatureGrant.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
+        self.assertEqual(self.grant().status_code, 201)
+
+    def test_user_has_grant_rechecks_expiry_and_revoke_on_every_call(self):
+        from api.admin_ai.models import user_has_grant
+
+        self.assertFalse(user_has_grant(self.learner, "ai_coach"))
+        gid = self.grant().data["id"]
+        self.assertTrue(user_has_grant(self.learner, "ai_coach"))
+        self.assertFalse(user_has_grant(self.learner, "practice"))
+        later = timezone.now() + timedelta(days=8)
+        self.assertFalse(user_has_grant(self.learner, "ai_coach", now=later))
+        self.client_for(self.root).post(self.url(f"grants/{gid}/revoke/"))
+        self.assertFalse(user_has_grant(self.learner, "ai_coach"))
+
+    def test_anonymous_never_has_a_grant(self):
+        from django.contrib.auth.models import AnonymousUser
+
+        from api.admin_ai.models import user_has_grant
+
+        self.assertFalse(user_has_grant(AnonymousUser(), "ai_coach"))

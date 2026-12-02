@@ -94,6 +94,25 @@ class UserNote(models.Model):
         return f"note {self.pk} on user {self.user_id}"
 
 
+class FeatureGrantQuerySet(models.QuerySet):
+    def active(self, now=None):
+        """Not revoked and not expired at `now` (checked at call time, never cached)."""
+        from django.utils import timezone
+
+        return self.filter(revoked_at__isnull=True, expires_at__gt=now or timezone.now())
+
+
+def user_has_grant(user, key, now=None):
+    """The one check a feature must call when grants are enforced (EDU-ADM-22 part 2).
+
+    It re-reads the database and re-checks expiry on every call, so an expired or revoked
+    grant stops working at once.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    return FeatureGrant.objects.filter(user=user, key=key).active(now).exists()
+
+
 class FeatureGrant(models.Model):
     """EDU-ADM-22: a time-limited grant of one module (flags.MODULES key) to one user, with a reason.
 
@@ -102,6 +121,10 @@ class FeatureGrant(models.Model):
     """
 
     MAX_DAYS = 90
+    # Rule: at most one active grant per user and module. A second one is refused (409);
+    # to change the end date, revoke the active grant and grant again.
+
+    objects = FeatureGrantQuerySet.as_manager()
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="feature_grants")
     key = models.CharField(max_length=50)
