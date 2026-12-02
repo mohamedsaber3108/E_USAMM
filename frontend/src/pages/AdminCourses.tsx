@@ -75,6 +75,7 @@ const LANGUAGE_OPTIONS = [
 const STATUS_COLORS: Record<string, string> = {
   published: 'bg-green-100 text-green-700 border-green-200',
   draft: 'bg-gray-100 text-gray-700 border-gray-200',
+  archived: 'bg-slate-200 text-slate-700 border-slate-300',
   pending: 'bg-amber-100 text-amber-700 border-amber-200',
   approved: 'bg-blue-100 text-blue-700 border-blue-200',
   rejected: 'bg-red-100 text-red-700 border-red-200',
@@ -461,11 +462,13 @@ export default function AdminCourses() {
                             <td className="py-3 px-4">
                               <Badge
                                 variant="outline"
-                                className={STATUS_COLORS[course.is_published ? 'published' : 'draft']}
+                                className={STATUS_COLORS[course.status === 'archived' ? 'archived' : course.is_published ? 'published' : 'draft']}
                               >
-                                {course.is_published
-                                  ? (isAr ? 'منشور' : 'Published')
-                                  : (isAr ? 'مسودة' : 'Draft')}
+                                {course.status === 'archived'
+                                  ? (isAr ? 'مؤرشفة' : 'Archived')
+                                  : course.is_published
+                                    ? (isAr ? 'منشور' : 'Published')
+                                    : (isAr ? 'مسودة' : 'Draft')}
                               </Badge>
                             </td>
                             <td className="py-3 px-4">
@@ -506,6 +509,7 @@ export default function AdminCourses() {
                             </td>
                             <td className="py-3 px-4">
                               <div className="flex items-center justify-center gap-1">
+                                {course.status !== 'archived' && (
                                 <button
                                   onClick={() =>
                                     togglePublishMutation.mutate({
@@ -532,6 +536,7 @@ export default function AdminCourses() {
                                     <Eye className="w-4 h-4" />
                                   )}
                                 </button>
+                                )}
                                 <a
                                   href={`/admin/courses/course/${course.id}/change/`}
                                   target="_blank"
