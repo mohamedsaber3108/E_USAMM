@@ -56,3 +56,68 @@ class AdminCourseLearningModeView(APIView):
                 record(request.user, "update", "Course", object_id=course.pk, object_repr=course.title or "",
                        changes={"learning_mode": {"from": old, "to": mode}}, request=request)
         return Response(_body(course))
+
+
+STATUSES = ("draft", "published")
+LIST_LIMIT = 500
+
+
+class AdminCourseListView(APIView):
+    """GET /api/v1/admin/courses/?search=&status=  every course (drafts too), newest first, at most 500."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from django.db.models import Q
+
+        qs = Course.objects.select_related("category").order_by("-created_at", "-id")
+        status_q = request.query_params.get("status")
+        if status_q:
+            if status_q not in [v for v, _l in Course._meta.get_field("status").choices]:
+                return Response({"error": "unknown status", "code": "invalid_status"}, status=400)
+            qs = qs.filter(status=status_q)
+        search = (request.query_params.get("search") or "").strip()[:100]
+        if search:
+            qs = qs.filter(Q(title__icontains=search) | Q(slug__icontains=search))
+        total = qs.count()
+        rows = [{
+            "id": c.pk, "title": c.title, "slug": c.slug, "status": c.status,
+            "is_published": c.status == "published", "difficulty": c.difficulty,
+            "category": c.category.name if c.category_id else "", "total_cards": c.total_cards,
+            "total_points": c.total_points, "created_at": c.created_at.isoformat(),
+            "learning_mode": c.learning_mode,
+        } for c in qs[:LIST_LIMIT]]
+        return Response({"count": total, "limit": LIST_LIMIT, "results": rows})
+
+
+class AdminCourseStatusView(APIView):
+    """POST /api/v1/admin/courses/<id>/status/ {"status": "draft" | "published"}  (same write right as the mode)."""
+
+    permission_classes = [CanChangeCourse]
+
+    def post(self, request, pk):
+        from django.utils import timezone
+
+        data = request.data if hasattr(request.data, "get") else {}
+        new = data.get("status")
+        if new not in STATUSES:
+            get_object_or_404(Course, pk=pk)
+            return Response({"error": "status must be draft or published", "code": "invalid_status"}, status=400)
+        with transaction.atomic():
+            course = get_object_or_404(Course.objects.select_for_update(), pk=pk)
+            if course.status == "archived":
+                # Archived courses are restored in the Django admin on purpose, not with one click here.
+                return Response({"error": "archived course: restore it in the Django admin",
+                                 "code": "archived"}, status=409)
+            if new != course.status:
+                old = course.status
+                course.status = new
+                fields = ["status"]
+                if new == "published" and course.published_at is None:
+                    course.published_at = timezone.now()
+                    fields.append("published_at")
+                course.save(update_fields=fields)
+                record(request.user, "update", "Course", object_id=course.pk, object_repr=course.title or "",
+                       changes={"status": {"from": old, "to": new}}, request=request)
+        return Response({"id": course.pk, "slug": course.slug, "status": course.status,
+                         "is_published": course.status == "published"})
