@@ -61,7 +61,8 @@ services:
     build:
       context: ./backend
     container_name: eusam-worker
-    command: python manage.py rqworker default
+    # The image installs packages into /app/.venv with uv; plain python has no Django.
+    command: uv run --no-sync python manage.py rqworker default
     env_file: .env.production
     environment:
       - POSTGRES_HOST=db
