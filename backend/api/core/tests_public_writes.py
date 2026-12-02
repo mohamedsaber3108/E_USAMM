@@ -31,7 +31,7 @@ PUBLIC_WRITES = {
     "BundlePromotionViewSet": "apply only checks a code, never counts a use; PromotionApplyThrottle",
     "payment_webhook": "provider webhook; signature checked; PaymentWebhookIPThrottle",
     "CookiePreferencesView": "cookie choice before sign in; consent_id and policy_version length checks",
-    "TokenRefreshView": "simplejwt refresh (permission_classes is empty); needs a valid refresh token",
+    "SessionCookieTokenRefreshView": "refresh from the cookie (permission_classes is empty); needs a valid refresh token, passes the SEC-10 session rules; ratelimit 30/min per IP",
 }
 WRITE = {"POST", "PUT", "PATCH", "DELETE"}
 # The write methods each listed view may take without sign-in.

@@ -1,3 +1,4 @@
+import logging
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import User, UserProfile
@@ -9,7 +10,7 @@ def _emit_event(event_type, **kwargs):
         from api.core.engines.event_bus import EventBus
         EventBus.emit(event_type, event_type=event_type, **kwargs)
     except Exception:
-        pass
+        logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
 
 @receiver(post_save, sender=User)
