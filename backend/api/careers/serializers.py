@@ -2,6 +2,7 @@
 Career Serializers - Career goals, roadmaps, and user progress
 """
 
+import logging
 from django.db.models import Sum
 from rest_framework import serializers
 from .models import CareerGoal, Roadmap, RoadmapStage, RoadmapMilestone, UserCareerGoal
@@ -267,7 +268,7 @@ class UserCareerGoalCreateSerializer(serializers.ModelSerializer):
             from api.core.engines.event_bus import EventBus
             EventBus.emit('career.goal_selected', event_type='career.goal_selected', user=user, career_goal=user_career_goal.career_goal, user_career_goal=user_career_goal)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         return user_career_goal
 
