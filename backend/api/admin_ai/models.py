@@ -108,8 +108,8 @@ def user_has_grant(user, key, now=None):
     It re-reads the database and re-checks expiry on every call, so an expired or revoked
     grant stops working at once.
     """
-    if not getattr(user, "is_authenticated", False):
-        return False
+    if not getattr(user, "is_authenticated", False) or not getattr(user, "is_active", False):
+        return False  # anonymous or suspended: no grant counts
     return FeatureGrant.objects.filter(user=user, key=key).active(now).exists()
 
 

@@ -255,3 +255,11 @@ class AdminUsersLowsFollowUp(_Fixture):
         from api.admin_ai.models import user_has_grant
 
         self.assertFalse(user_has_grant(AnonymousUser(), "ai_coach"))
+
+    def test_a_suspended_user_has_no_grant(self):
+        from api.admin_ai.models import user_has_grant
+
+        self.grant()
+        self.learner.is_active = False
+        self.learner.save()
+        self.assertFalse(user_has_grant(self.learner, "ai_coach"))
