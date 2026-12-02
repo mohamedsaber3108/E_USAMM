@@ -295,7 +295,7 @@ function AppContent() {
         {i18n.t('common.skipToContent')}
       </a>
       <Navbar />
-      <main id="main-content" ref={mainRef} tabIndex={-1} className="min-h-screen focus:outline-none">
+      <main id="main-content" ref={mainRef} tabIndex={-1} aria-label={i18n.t('common.mainContent')} className="min-h-screen focus:outline-none">
         <AnimatedRoutes />
       </main>
       {!hideFooter && <Footer />}

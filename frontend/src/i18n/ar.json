@@ -629,7 +629,8 @@
     "generationFailed": "فشل إنشاء المسار"
   },
   "common": {
-    "skipToContent": "تخطَّ إلى المحتوى الرئيسي",
+    "skipToContent": "انتقل إلى المحتوى الرئيسي",
+    "mainContent": "المحتوى الرئيسي",
     "sandboxOff": "تشغيل الكود متوقف حالياً.",
     "loading": "جاري التحميل...",
     "error": "حدث خطأ ما",

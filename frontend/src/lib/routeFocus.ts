@@ -10,6 +10,9 @@ export function useRouteFocus(pathname: string, target: RefObject<HTMLElement | 
       first.current = false;
       return;
     }
+    // An open dialog keeps its focus (it traps focus itself).
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (active instanceof Element && active.closest('[role="dialog"], [role="alertdialog"]')) return;
     target.current?.focus({ preventScroll: true });
   }, [pathname, target]);
 }
