@@ -302,6 +302,11 @@ class Course(TimeStampedModel):
     status = models.CharField(
         _("Status"), max_length=20, choices=STATUS_CHOICES, default="draft"
     )
+    # O19-3.2b: browse = all cards open; guided = cards open in order as earlier ones are completed.
+    learning_mode = models.CharField(
+        _("Learning mode"), max_length=10, default="browse",
+        choices=[("browse", _("Browse")), ("guided", _("Guided"))],
+    )
     published_at = models.DateTimeField(_("Published Date"), null=True, blank=True)
     is_featured = models.BooleanField(_("Featured on Homepage"), default=False)
 
