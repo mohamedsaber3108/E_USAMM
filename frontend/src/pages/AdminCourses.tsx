@@ -57,6 +57,7 @@ interface CourseRequest {
 interface CoursesResponse {
   results: Course[];
   count: number;
+  limit?: number;
 }
 
 // Constants
@@ -199,8 +200,12 @@ export default function AdminCourses() {
       toast.success(isAr ? 'تم تحديث حالة الدورة' : 'Course status updated');
     },
     onError: (err: unknown) => {
-      const forbidden = (err as { response?: { status?: number } })?.response?.status === 403;
-      toast.error(forbidden
+      const r = (err as { response?: { status?: number; data?: { code?: string } } })?.response;
+      if (r?.data?.code === 'archived') {
+        toast.error(isAr ? 'الدورة مؤرشفة. أعدها من لوحة إدارة Django.' : 'This course is archived. Restore it in the Django admin.');
+        return;
+      }
+      toast.error(r?.status === 403
         ? (isAr ? 'تحتاج صلاحية تعديل الدورات.' : 'You need the course edit permission.')
         : (isAr ? 'فشل تحديث الحالة' : 'Failed to update status'));
     },
@@ -402,6 +407,13 @@ export default function AdminCourses() {
                   />
                 ) : (
                   <div className="overflow-x-auto">
+                    {coursesData && coursesData.count > courses.length && (
+                      <p role="status" className="px-4 pb-2 text-sm text-muted-foreground" data-testid="courses-cap">
+                        {isAr
+                          ? `تظهر أحدث ${courses.length} دورة من ${coursesData.count}. استخدم لوحة إدارة Django للبقية.`
+                          : `Showing the newest ${courses.length} of ${coursesData.count} courses. Use the Django admin for the rest.`}
+                      </p>
+                    )}
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-gray-200 dark:border-gray-700">

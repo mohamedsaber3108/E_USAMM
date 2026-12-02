@@ -13,6 +13,7 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+import { toast } from 'sonner';
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }));
 
 const api = client as unknown as { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn>; patch: ReturnType<typeof vi.fn> };
@@ -67,5 +68,20 @@ describe('AdminCourses repair', () => {
     await screen.findByText('Draft course');
     const link = document.querySelector('a[href*="/courses/course/5/change/"]');
     expect(link?.getAttribute('href')).toBe('/admin/courses/course/5/change/');
+  });
+
+  it('says when the list is capped', async () => {
+    api.get.mockImplementation((url: string) =>
+      Promise.resolve({ data: url === '/admin/courses/' ? { count: 812, limit: 500, results: [draft] } : [] }));
+    renderPage();
+    const note = await screen.findByTestId('courses-cap');
+    expect(note.textContent).toContain('812');
+  });
+
+  it('a 403 on publish shows the permission message', async () => {
+    api.post.mockRejectedValue({ response: { status: 403, data: {} } });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Publish: Draft course' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('You need the course edit permission.'));
   });
 });

@@ -105,6 +105,10 @@ class AdminCourseStatusView(APIView):
             return Response({"error": "status must be draft or published", "code": "invalid_status"}, status=400)
         with transaction.atomic():
             course = get_object_or_404(Course.objects.select_for_update(), pk=pk)
+            if course.status == "archived":
+                # Archived courses are restored in the Django admin on purpose, not with one click here.
+                return Response({"error": "archived course: restore it in the Django admin",
+                                 "code": "archived"}, status=409)
             if new != course.status:
                 old = course.status
                 course.status = new
