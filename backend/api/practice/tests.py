@@ -276,13 +276,13 @@ class SubmitTests(PracticeBase):
             self.client.post(self.url(self.p_easy.id), {"submission": "x"}, format="json")
         self.assertEqual(PracticeAttempt.objects.get().score, 75)
 
-    def test_ai_says_passed_true_with_low_score_is_stored_as_is(self):
-        # Records current behaviour: the model's "passed" flag wins over score >= 60.
+    def test_ai_says_passed_true_with_low_score_does_not_pass(self):
+        # EDU-O19-PRACTICE-STD: the server decides from pass_score (default 60); the AI flag is ignored.
         self.login()
         with mock.patch(AI_CALL, ai_returning(ai_json(10, passed=True))):
             self.client.post(self.url(self.p_easy.id), {"submission": "x"}, format="json")
         a = PracticeAttempt.objects.get()
-        self.assertEqual((a.score, a.passed), (10, True))
+        self.assertEqual((a.score, a.passed), (10, False))
 
     def test_non_numeric_ai_score_falls_back_to_50(self):
         self.login()

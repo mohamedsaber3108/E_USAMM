@@ -96,6 +96,9 @@ class PracticeSubmitView(APIView):
 
         is_ar = get_lang(self.context()) == "ar"
         evaluation = self._evaluate(problem, submission, output, is_ar)
+        # EDU-O19-PRACTICE-STD: the server decides "passed" from the problem's pass_score; the AI's
+        # own flag is ignored. An answer that could not be evaluated never passes.
+        evaluation["passed"] = (not evaluation.get("unevaluated")) and evaluation["score"] >= problem.pass_score
 
         attempt = PracticeAttempt.objects.create(
             user=user,
@@ -152,6 +155,8 @@ Problem: {problem.title}
 Type: {problem.problem_type}
 Difficulty: {problem.difficulty}
 Instructions: {problem.prompt}
+Objective: {problem.objective or 'Not stated.'}
+Completion criteria: {problem.completion_criteria or 'Not stated.'}
 Evaluation guidance: {problem.evaluation_guidance or 'Assess correctness, clarity, and understanding.'}
 
 Learner submission:
@@ -161,7 +166,7 @@ Learner submission:
 Return ONLY JSON:
 {{
   "score": <0-100>,
-  "passed": <true if score >= 60>,
+  "passed": <true if score >= {problem.pass_score}>,
   "strengths": ["..."],
   "improvements": ["..."],
   "feedback": "constructive paragraph",
@@ -183,6 +188,7 @@ Be fair and encouraging. Judge understanding, not perfection."""
             return {
                 "score": 50,
                 "passed": False,
+                "unevaluated": True,
                 "strengths": [],
                 "improvements": [],
                 "feedback": (
@@ -217,6 +223,7 @@ Be fair and encouraging. Judge understanding, not perfection."""
         return {
             "score": 50,
             "passed": False,
+            "unevaluated": True,
             "strengths": [],
             "improvements": [],
             "feedback": (response or "")[:500],

@@ -15,6 +15,7 @@ Nothing here replaces course Cards, the AI Workspace, the code Sandbox, or
 Simulations — it composes them for free-form practice.
 """
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.conf import settings
 from api.core.models import TimeStampedModel
@@ -75,6 +76,21 @@ class PracticeProblem(TimeStampedModel):
         "courses.Card", on_delete=models.SET_NULL, null=True, blank=True,
         related_name="practice_problems",
         help_text="Card this problem was derived from, if any.",
+    )
+
+    # EDU-O19-PRACTICE-STD: Objective -> Action -> Result -> Evaluation -> Feedback -> Completion.
+    objective = models.TextField(blank=True, help_text="What the learner can do after solving this.")
+    objective_ar = models.TextField(blank=True, verbose_name="Objective (Arabic)")
+    skill = models.CharField(max_length=120, blank=True, help_text="The one skill this problem practises.")
+    prerequisites = models.ManyToManyField(
+        "self", symmetrical=False, blank=True, related_name="unlocks",
+        help_text="Problems to pass first. Shown to the learner; not enforced.",
+    )
+    completion_criteria = models.TextField(blank=True, help_text="What counts as done, in plain words.")
+    completion_criteria_ar = models.TextField(blank=True, verbose_name="Completion criteria (Arabic)")
+    pass_score = models.PositiveSmallIntegerField(
+        default=60, validators=[MinValueValidator(1), MaxValueValidator(100)],
+        help_text="Score (0-100) at or above which an attempt counts as passed. The server decides, not the AI.",
     )
 
     xp_reward = models.PositiveIntegerField(default=15, help_text="Max XP for a strong solution.")
