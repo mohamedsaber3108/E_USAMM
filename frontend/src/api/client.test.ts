@@ -1,11 +1,16 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import axios from 'axios';
 import client, { refreshSession } from './client';
 
 vi.mock('../i18n', () => ({ default: { language: 'en' } }));
 
 describe('one refresh at a time (SEC-10 follow-up)', () => {
+  const defaultAdapter = client.defaults.adapter;
   beforeEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    client.defaults.adapter = defaultAdapter;
+    vi.unstubAllGlobals();
+  });
 
   it('three calls while a refresh runs share one request', async () => {
     let resolve!: () => void;
@@ -54,5 +59,19 @@ describe('one refresh at a time (SEC-10 follow-up)', () => {
       throw Object.assign(new Error('401'), { config, response: { status: 401, data: {}, headers: {}, config } });
     };
     await expect(client.get('/me/')).rejects.toMatchObject({ response: { status: 401 } });
+  });
+
+  it('a lock API that throws falls back to a plain refresh', async () => {
+    vi.stubGlobal('navigator', { locks: { request: () => { throw new DOMException('blocked', 'SecurityError'); } } });
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} });
+    await refreshSession();
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('a lock API that rejects with a DOMException falls back too', async () => {
+    vi.stubGlobal('navigator', { locks: { request: () => Promise.reject(new DOMException('no', 'SecurityError')) } });
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} });
+    await refreshSession();
+    expect(post).toHaveBeenCalledTimes(1);
   });
 });

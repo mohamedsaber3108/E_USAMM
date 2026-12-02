@@ -30,8 +30,20 @@ export function refreshSession(): Promise<void> {
         .post(`${client.defaults.baseURL}/auth/token/refresh/`, {}, { withCredentials: true, timeout: 10000 })
         .then(() => undefined);
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
-    const job = locks?.request ? locks.request('usam-token-refresh', run) : run();
-    refreshInFlight = Promise.resolve(job).finally(() => {
+    let job: Promise<void>;
+    if (locks?.request) {
+      // A lock API that throws or rejects (for example in a sandboxed frame) falls back to a plain refresh.
+      try {
+        job = Promise.resolve(locks.request('usam-token-refresh', run)).catch((err: unknown) =>
+          err instanceof DOMException ? run() : Promise.reject(err),
+        );
+      } catch {
+        job = run();
+      }
+    } else {
+      job = run();
+    }
+    refreshInFlight = job.finally(() => {
       refreshInFlight = null;
     });
   }

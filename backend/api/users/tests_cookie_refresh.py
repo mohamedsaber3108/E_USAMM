@@ -124,3 +124,18 @@ class RefreshTokenWorksOnce(TestCase):
         jti = RefreshToken(str(old))["jti"]
         self.refresh(old)
         self.assertTrue(BlacklistedToken.objects.filter(token__jti=jti).exists())
+
+    def test_sign_out_everywhere_also_stops_a_rotated_token(self):
+        new = self.refresh(issue_refresh_token(self.user)).cookies[REFRESH_COOKIE].value
+        User.objects.filter(pk=self.user.pk).update(sessions_valid_after=timezone.now() + timedelta(seconds=1))
+        self.assertEqual(self.refresh(new).status_code, 401)
+
+    def test_rotation_keeps_the_staff_sign_in_time(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        staff = User.objects.create_user(email="once-staff@t.com", password=PASSWORD, is_staff=True)
+        token = issue_refresh_token(staff)
+        signed_in = int((timezone.now() - timedelta(hours=11, minutes=59)).timestamp())
+        token[AUTH_TIME_CLAIM] = signed_in
+        new = self.refresh(token).cookies[REFRESH_COOKIE].value
+        self.assertEqual(RefreshToken(new)[AUTH_TIME_CLAIM], signed_in)
