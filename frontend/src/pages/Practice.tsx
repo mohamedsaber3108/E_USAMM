@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import PracticeStandardPanel from '@/components/practice/PracticeStandardPanel';
 
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
 
@@ -229,6 +230,16 @@ function SolveModal({
             <div className="rounded-xl border border-border bg-muted/30 p-4">
               <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">{problem.prompt}</p>
             </div>
+          )}
+
+          {problem && (
+            <PracticeStandardPanel
+              objective={problem.objective}
+              skill={problem.skill}
+              completion_criteria={problem.completion_criteria}
+              pass_score={problem.pass_score}
+              prerequisites={problem.prerequisites}
+            />
           )}
 
           {!result && problem && (
