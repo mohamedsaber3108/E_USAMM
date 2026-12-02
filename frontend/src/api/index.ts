@@ -90,6 +90,8 @@ export interface CardType {
   is_completed?: boolean;
   user_answer?: unknown;
   is_correct?: boolean | null;
+  /** Guided mode (O19-3.2b): true while earlier cards are not completed. */
+  locked?: boolean;
 }
 
 export interface CourseContent {
@@ -100,6 +102,8 @@ export interface CourseContent {
   total_points: number;
   cards: CardType[];
   enrollment: Enrollment | null;
+  learning_mode?: 'browse' | 'guided';
+  next_card_id?: number | null;
 }
 
 export interface Enrollment {
