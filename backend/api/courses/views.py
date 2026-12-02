@@ -256,6 +256,12 @@ class CardActionView(generics.GenericAPIView):
 
     def post(self, request, card_id, action_type):
         enrollment, card = self._get_enrollment_and_card(request, card_id)
+        from .guided import is_locked
+        if is_locked(card, enrollment, request.user):
+            return Response(
+                {"detail": "Finish the earlier cards first.", "code": "card_locked"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         if action_type == "reveal":
             return self._reveal(enrollment, card)

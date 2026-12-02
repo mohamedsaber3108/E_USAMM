@@ -932,6 +932,7 @@
     "failed": "Failed to load notifications. Please try again."
   },
   "player": {
+    "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done" },
     "needEnroll": "You need to enroll first.",
     "failed": "Failed to load course content.",
     "goToCourse": "Go to Course Page",

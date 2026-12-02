@@ -310,7 +310,7 @@ class ArabicEngine(BaseEngine):
                           object_id=course.pk,
                           triggered_by=triggered_by)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         return job
 
@@ -376,7 +376,7 @@ class ArabicEngine(BaseEngine):
                               object_id=obj.pk,
                               triggered_by=triggered_by)
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             logger.info(f"Translated {label} pk={obj.pk}: {saved_fields}")
             return job
