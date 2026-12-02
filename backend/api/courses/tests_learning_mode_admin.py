@@ -106,3 +106,43 @@ class LearningModeAdmin(TestCase):
         self.assertNotIn(cards[2].id, state.locked)  # done card stays open
         self.assertNotIn(cards[0].id, state.locked)  # the next card is open
         self.assertEqual(state.locked, {cards[1].id, cards[3].id})
+
+
+class AdminCourseListAndStatus(LearningModeAdmin):
+    """Repair of /admin/courses: a staff list with drafts, and a publish switch that works."""
+
+    def test_the_list_shows_drafts_with_mode_and_status(self):
+        r = self.as_user(self.plain_staff).get("/api/v1/admin/courses/")
+        self.assertEqual(r.status_code, 200)
+        row = next(x for x in r.data["results"] if x["id"] == self.course.pk)
+        self.assertEqual((row["status"], row["is_published"], row["learning_mode"]), ("draft", False, "browse"))
+        self.assertEqual(self.as_user(self.plain_staff).get("/api/v1/admin/courses/?status=published").data["count"], 0)
+        self.assertEqual(self.as_user(self.plain_staff).get("/api/v1/admin/courses/?status=nope").status_code, 400)
+        self.assertEqual(self.as_user(self.plain_staff).get("/api/v1/admin/courses/?search=py").data["count"], 1)
+
+    def test_learners_cannot_list(self):
+        self.assertEqual(self.as_user(self.learner).get("/api/v1/admin/courses/").status_code, 403)
+        self.assertEqual(APIClient().get("/api/v1/admin/courses/").status_code, 401)
+
+    def test_publish_sets_the_date_once_and_is_audited(self):
+        url = f"/api/v1/admin/courses/{self.course.pk}/status/"
+        c = self.as_user(self.staff)
+        r = c.post(url, {"status": "published"}, format="json")
+        self.assertEqual((r.status_code, r.data["is_published"]), (200, True))
+        self.course.refresh_from_db()
+        first = self.course.published_at
+        self.assertIsNotNone(first)
+        c.post(url, {"status": "draft"}, format="json")
+        c.post(url, {"status": "published"}, format="json")
+        self.course.refresh_from_db()
+        self.assertEqual((self.course.status, self.course.published_at), ("published", first))
+        rows = AdminAuditLog.objects.filter(model_name="Course", action="update")
+        self.assertEqual([r.changes["status"]["to"] for r in rows.order_by("id")], ["published", "draft", "published"])
+
+    def test_plain_staff_cannot_publish_and_bad_status_is_400(self):
+        url = f"/api/v1/admin/courses/{self.course.pk}/status/"
+        self.assertEqual(self.as_user(self.plain_staff).post(url, {"status": "published"}, format="json").status_code, 403)
+        for value in ("archived", "", None, ["published"]):
+            self.assertEqual(self.as_user(self.staff).post(url, {"status": value}, format="json").status_code, 400, value)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.status, "draft")

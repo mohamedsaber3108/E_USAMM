@@ -40,6 +40,7 @@ interface Course {
   total_points: number;
   created_at: string;
   is_published: boolean;
+  learning_mode: 'browse' | 'guided';
 }
 
 interface CourseRequest {
@@ -172,7 +173,8 @@ export default function AdminCourses() {
   const { data: coursesData, isLoading: coursesLoading } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
-      const res = await client.get<CoursesResponse>('/courses/');
+      // Staff list: every course, drafts included (the public /courses/ list shows published only).
+      const res = await client.get<CoursesResponse>('/admin/courses/');
       return res.data;
     },
     enabled: !!isAdmin,
@@ -190,14 +192,33 @@ export default function AdminCourses() {
 
   // Toggle publish mutation
   const togglePublishMutation = useMutation({
-    mutationFn: ({ slug, is_published }: { slug: string; is_published: boolean }) =>
-      client.patch(`/courses/${slug}/`, { is_published }),
+    mutationFn: ({ id, is_published }: { id: number; is_published: boolean }) =>
+      client.post(`/admin/courses/${id}/status/`, { status: is_published ? 'published' : 'draft' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-courses'] });
       toast.success(isAr ? 'تم تحديث حالة الدورة' : 'Course status updated');
     },
-    onError: () => {
-      toast.error(isAr ? 'فشل تحديث الحالة' : 'Failed to update status');
+    onError: (err: unknown) => {
+      const forbidden = (err as { response?: { status?: number } })?.response?.status === 403;
+      toast.error(forbidden
+        ? (isAr ? 'تحتاج صلاحية تعديل الدورات.' : 'You need the course edit permission.')
+        : (isAr ? 'فشل تحديث الحالة' : 'Failed to update status'));
+    },
+  });
+
+  // Learning mode (browse / guided), same write right as publishing
+  const learningModeMutation = useMutation({
+    mutationFn: ({ id, learning_mode }: { id: number; learning_mode: 'browse' | 'guided' }) =>
+      client.patch(`/admin/courses/${id}/learning-mode/`, { learning_mode }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-courses'] });
+      toast.success(isAr ? 'تم تحديث طريقة التعلّم' : 'Learning mode updated');
+    },
+    onError: (err: unknown) => {
+      const forbidden = (err as { response?: { status?: number } })?.response?.status === 403;
+      toast.error(forbidden
+        ? (isAr ? 'تحتاج صلاحية تعديل الدورات.' : 'You need the course edit permission.')
+        : (isAr ? 'فشل تحديث طريقة التعلّم' : 'Failed to update the learning mode'));
     },
   });
 
@@ -397,6 +418,9 @@ export default function AdminCourses() {
                             {isAr ? 'البطاقات' : 'Cards'}
                           </th>
                           <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                            {isAr ? 'طريقة التعلّم' : 'Learning mode'}
+                          </th>
+                          <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                             {isAr ? 'تاريخ الإنشاء' : 'Created'}
                           </th>
                           <th className="text-center py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
@@ -445,6 +469,23 @@ export default function AdminCourses() {
                             <td className="py-3 px-4 text-center text-gray-700 dark:text-gray-300">
                               {course.total_cards}
                             </td>
+                            <td className="py-3 px-4">
+                              <select
+                                aria-label={(isAr ? 'طريقة التعلّم: ' : 'Learning mode: ') + course.title}
+                                className="rounded-md border border-input bg-background px-2 py-1 text-sm"
+                                value={course.learning_mode}
+                                disabled={learningModeMutation.isPending}
+                                onChange={(e) =>
+                                  learningModeMutation.mutate({
+                                    id: course.id,
+                                    learning_mode: e.target.value as 'browse' | 'guided',
+                                  })
+                                }
+                              >
+                                <option value="browse">{isAr ? 'حر (كل البطاقات مفتوحة)' : 'Browse (all cards open)'}</option>
+                                <option value="guided">{isAr ? 'موجّه (بالترتيب)' : 'Guided (in order)'}</option>
+                              </select>
+                            </td>
                             <td className="py-3 px-4 text-sm text-gray-500">
                               {new Date(course.created_at).toLocaleDateString(
                                 isAr ? 'ar-SA' : 'en-US',
@@ -456,7 +497,7 @@ export default function AdminCourses() {
                                 <button
                                   onClick={() =>
                                     togglePublishMutation.mutate({
-                                      slug: course.slug,
+                                      id: course.id,
                                       is_published: !course.is_published,
                                     })
                                   }
@@ -469,6 +510,9 @@ export default function AdminCourses() {
                                   title={course.is_published
                                     ? (isAr ? 'إلغاء النشر' : 'Unpublish')
                                     : (isAr ? 'نشر' : 'Publish')}
+                                  aria-label={(course.is_published
+                                    ? (isAr ? 'إلغاء النشر: ' : 'Unpublish: ')
+                                    : (isAr ? 'نشر: ' : 'Publish: ')) + course.title}
                                 >
                                   {course.is_published ? (
                                     <EyeOff className="w-4 h-4" />
@@ -477,7 +521,7 @@ export default function AdminCourses() {
                                   )}
                                 </button>
                                 <a
-                                  href={`/api/admin/courses/course/${course.id}/change/`}
+                                  href={`/admin/courses/course/${course.id}/change/`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="p-2 rounded-lg hover:bg-teal-50 text-teal-600 transition-colors"
