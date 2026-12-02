@@ -1695,5 +1695,83 @@
     "confirmOn": "Confirm: turn on",
     "confirmOff": "Confirm: turn off",
     "cancel": "Cancel"
+  },
+  "adminUserInsights": {
+    "tabs": {
+      "access": "Why access",
+      "timeline": "Timeline",
+      "notes": "Notes",
+      "grants": "Grants"
+    },
+    "loading": "Loading…",
+    "loadFailed": "Could not load this section.",
+    "empty": "Nothing here yet.",
+    "reason": {
+      "suspended": "Account is suspended",
+      "superuser": "Super admin",
+      "staff": "Staff member",
+      "group": "Member of group {{name}}",
+      "grant": "Granted {{module}} until {{until}}",
+      "none": "A regular learner: no extra access."
+    },
+    "modulesTitle": "Modules",
+    "onForEveryone": "On for everyone",
+    "offForEveryone": "Off for everyone",
+    "grantedUntil": "Granted until {{until}}",
+    "notEnforced": "Grants are recorded and shown here. Features do not read them yet.",
+    "event": {
+      "joined": "Joined",
+      "last_login": "Last sign-in",
+      "enrolled": "Enrolled in {{course}}",
+      "completed": "Completed {{course}}",
+      "order": "Order ({{status}})",
+      "admin_update": "Account changed by staff",
+      "admin_create": "Created by staff",
+      "admin_delete": "Deleted by staff",
+      "admin_note_added": "Note added",
+      "admin_grant_added": "Grant added",
+      "admin_grant_revoked": "Grant ended",
+      "admin_other": "Staff action"
+    },
+    "by": "by {{email}}",
+    "timelineLimit": "Showing the newest {{limit}} events.",
+    "notePlaceholder": "Write a note for other staff (not shown to the learner)",
+    "noteAdd": "Add note",
+    "noteAdded": "Note added.",
+    "noteHelp": "Notes cannot be edited or deleted.",
+    "grantModule": "Module",
+    "grantDays": "Days (1 to 90)",
+    "grantReason": "Reason",
+    "grantAdd": "Grant",
+    "grantAdded": "Grant added.",
+    "grantRevoke": "End grant",
+    "grantRevoked": "Grant ended.",
+    "grantActive": "Active",
+    "grantEnded": "Ended",
+    "grantUntil": "until {{until}}",
+    "superuserOnly": "Only a super admin can grant or end access.",
+    "error": {
+      "invalid_text": "A note must be 1 to 2000 characters.",
+      "invalid_key": "Choose a module.",
+      "invalid_reason": "The reason must be 3 to 300 characters.",
+      "invalid_days": "Days must be a whole number from 1 to 90.",
+      "self_grant": "You cannot grant access to your own account.",
+      "grant_exists": "This person already has an active grant for this module. End it first.",
+      "forbidden": "You are not allowed to do this.",
+      "generic": "Something went wrong. Try again."
+    },
+    "modules": {
+      "courses": "Courses",
+      "learning_paths": "Learning paths",
+      "bundles": "Bundles",
+      "practice": "Practice",
+      "simulations": "Simulations",
+      "ai_coach": "AI coach",
+      "roadmaps": "Roadmaps",
+      "gamification": "Points and badges",
+      "certificates": "Certificates",
+      "analytics": "Progress analytics",
+      "knowledge_library": "Knowledge library"
+    }
   }
 }
