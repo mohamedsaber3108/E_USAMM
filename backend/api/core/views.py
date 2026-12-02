@@ -24,6 +24,7 @@ User = get_user_model()
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
+@throttle_classes([])  # Docker checks every 30 s from 127.0.0.1; the 100/day anon limit made it 429 (unhealthy).
 def health_check(request):
     """
     Health check endpoint for Docker monitoring.
