@@ -24,6 +24,7 @@ User = get_user_model()
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
+@throttle_classes([])  # Docker checks every 30 s from 127.0.0.1; the 100/day anon limit made it 429 (unhealthy).
 def health_check(request):
     """
     Health check endpoint for Docker monitoring.
@@ -54,7 +55,9 @@ def health_check(request):
             status["cache"] = "error: cache read/write mismatch"
             status["status"] = "degraded"
     except Exception as e:
-        status["cache"] = f"error: {str(e)}"
+        # Public, unthrottled route: the error text (it can name the Redis host or URL) stays in the log.
+        logger.warning("Health check: cache error: %s", e)
+        status["cache"] = "error"
         # Cache failure is not critical, just degraded
         if status["status"] == "healthy":
             status["status"] = "degraded"
