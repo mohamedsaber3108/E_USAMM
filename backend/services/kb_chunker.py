@@ -15,6 +15,8 @@ import math
 import re
 from dataclasses import dataclass
 
+from api.knowledge.models import HEADING_PATH_MAX, RightsError  # noqa: F401
+
 TOKEN_FACTOR = 1.3
 MIN_TOKENS = 300
 MAX_TOKENS = 800
@@ -25,8 +27,33 @@ _HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 _SENTENCE_END = re.compile(r"(?<=[.!?\u061f])\s+")
 
 
-class RightsError(Exception):
-    """Raised when a source may not be ingested (metadata_only or unreviewed)."""
+MAX_DOC_CHARS = 500_000  # about 80k English words; larger text is refused
+MAX_CHUNK_CHARS_PER_TOKEN = 8  # char cap per chunk for text with no spaces (CJK)
+
+
+class ChunkInputError(ValueError):
+    """Raised for empty or oversized document text."""
+
+
+def _hard_split(text, max_tokens):
+    """Cut text into pieces within max_tokens and a char cap. Keeps all characters."""
+    char_cap = max_tokens * MAX_CHUNK_CHARS_PER_TOKEN
+    pieces, cur = [], ""
+    for word in re.findall(r"\S+\s*", text) or [text]:
+        while len(word) > char_cap:  # one huge word with no spaces
+            if cur:
+                pieces.append(cur)
+                cur = ""
+            pieces.append(word[:char_cap])
+            word = word[char_cap:]
+        if cur and (len(cur) + len(word) > char_cap
+                    or estimate_tokens(cur + word) > max_tokens):
+            pieces.append(cur)
+            cur = ""
+        cur += word
+    if cur:
+        pieces.append(cur)
+    return [p for p in pieces if p.strip()]
 
 
 @dataclass(frozen=True)
@@ -145,15 +172,25 @@ def chunk_text(text, max_tokens=MAX_TOKENS):
 
     def emit(path, blocks):
         body = "\n\n".join(b for _, b in blocks)
-        out.append(Chunk(len(out), body, path, estimate_tokens(body), checksum(body)))
+        out.append(Chunk(
+            len(out), body, path[:HEADING_PATH_MAX],
+            estimate_tokens(body), checksum(body),
+        ))
 
+    char_cap = max_tokens * MAX_CHUNK_CHARS_PER_TOKEN
+    room = int(max_tokens * (1 - OVERLAP_MAX))  # leave room for the overlap prefix
     for path, blocks in _parse(text):
         units = []
         for kind, body in blocks:
-            if kind == "para" and estimate_tokens(body) > max_tokens:
-                # leave room for the overlap prefix so a chunk stays within max
-                room = int(max_tokens * (1 - OVERLAP_MAX))
-                units.extend(("para", p) for p in _split_long_para(body, room))
+            if kind == "para" and estimate_tokens(body) > room:
+                for p in _split_long_para(body, room):
+                    if estimate_tokens(p) > room or len(p) > char_cap:
+                        units.extend(("para", h) for h in _hard_split(p, room))
+                    else:
+                        units.append(("para", p))
+            elif estimate_tokens(body) > max_tokens or len(body) > char_cap:
+                # shortcut: an oversized code block or table is cut, not kept whole
+                units.extend((kind, h) for h in _hard_split(body, max_tokens))
             else:
                 units.append((kind, body))
         cur, cur_tokens, has_new = [], 0, False
@@ -165,6 +202,8 @@ def chunk_text(text, max_tokens=MAX_TOKENS):
                 cur = [("para", tail)] if tail else []
                 cur_tokens = estimate_tokens(tail) if tail else 0
                 has_new = False
+                if cur and cur_tokens + t > max_tokens:
+                    cur, cur_tokens = [], 0  # the tail would push the chunk over max
             cur.append(unit)
             cur_tokens += t
             has_new = True
@@ -181,4 +220,13 @@ def chunk_for_source(source, text, **limits):
         raise RightsError(
             "Source is metadata_only or its rights are not reviewed: not ingested."
         )
+    check_text(text)
     return chunk_text(text, **limits)
+
+
+def check_text(text):
+    """Refuse empty, whitespace-only or oversized (over MAX_DOC_CHARS) text."""
+    if not text or not text.strip():
+        raise ChunkInputError("Document text is empty.")
+    if len(text) > MAX_DOC_CHARS:
+        raise ChunkInputError(f"Document is over {MAX_DOC_CHARS} characters.")

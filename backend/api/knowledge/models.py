@@ -12,6 +12,7 @@ Provides the foundation for evidence-based content:
 """
 
 from django.db import models
+from django.utils import timezone
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from api.core.models import TimeStampedModel
@@ -55,14 +56,25 @@ VISIBILITY_CHOICES = [
 ]
 
 
+class RightsError(Exception):
+    """Raised when a source may not be ingested (metadata_only or unreviewed)."""
+
+
+TITLE_MAX = 300
+HEADING_PATH_MAX = 500
+
+
 def ingestion_allowed(source):
     """True only when the source may be cut into chunks (ADR-P15-003 rules 1-2).
 
     metadata_only never; every other level needs an admin review stamp.
+    A revoked source is not allowed until it is reviewed again.
     """
     if source is None or source.allowed_use == ALLOWED_USE_METADATA_ONLY:
         return False
     if source.allowed_use not in dict(ALLOWED_USE_CHOICES):
+        return False
+    if source.ingestion_revoked_at is not None:
         return False
     return source.rights_reviewed_at is not None
 
@@ -232,6 +244,10 @@ class KnowledgeSource(TimeStampedModel):
         related_name="+",
     )
     rights_reviewed_at = models.DateTimeField(null=True, blank=True)
+    ingestion_revoked_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="Set when allowed_use changes. Stored text is switched off, not deleted.",
+    )
 
     class Meta:
         ordering = ["-credibility", "title"]
@@ -240,6 +256,46 @@ class KnowledgeSource(TimeStampedModel):
 
     def __str__(self):
         return f"[{self.get_source_type_display()}] {self.title}"
+
+    def save(self, *args, **kwargs):
+        """Changing allowed_use clears the review stamp and switches off stored text."""
+        revoked = False
+        if self.pk:
+            old = (
+                KnowledgeSource.objects.filter(pk=self.pk)
+                .values_list("allowed_use", flat=True).first()
+            )
+            if old is not None and old != self.allowed_use:
+                self.rights_reviewed_by = None
+                self.rights_reviewed_at = None
+                self.ingestion_revoked_at = timezone.now()
+                revoked = True
+                fields = kwargs.get("update_fields")
+                if fields is not None:
+                    kwargs["update_fields"] = set(fields) | {
+                        "rights_reviewed_by", "rights_reviewed_at",
+                        "ingestion_revoked_at",
+                    }
+        super().save(*args, **kwargs)
+        if revoked:
+            self._set_stored_text_active(False)
+
+    def _set_stored_text_active(self, active):
+        SourceChunk.objects.filter(document__source=self).update(is_active=active)
+        SourceDocument.objects.filter(source=self).update(is_active=active)
+
+    def mark_rights_reviewed(self, user):
+        """Stamp the review from a real admin user and switch stored text back on."""
+        if self.allowed_use == ALLOWED_USE_METADATA_ONLY:
+            raise RightsError("metadata_only sources cannot be reviewed for ingestion.")
+        self.rights_reviewed_by = user
+        self.rights_reviewed_at = timezone.now()
+        self.ingestion_revoked_at = None
+        self.save(update_fields=[
+            "rights_reviewed_by", "rights_reviewed_at", "ingestion_revoked_at",
+            "updated_at",
+        ])
+        self._set_stored_text_active(True)
 
 
 class ContentCitation(TimeStampedModel):
@@ -631,11 +687,36 @@ class CourseConceptMap(TimeStampedModel):
         return f"{self.concept.name_en} @ {self.content_type.model}#{self.object_id} ({self.coverage_depth})"
 
 
+_RIGHTS_OK = {
+    "rights_reviewed_at__isnull": False,
+    "ingestion_revoked_at__isnull": True,
+}
+
+
+class SourceDocumentQuerySet(models.QuerySet):
+    def active(self):
+        """Readers must use this: skips revoked, metadata_only and unreviewed sources."""
+        return self.filter(
+            is_active=True,
+            **{f"source__{k}": v for k, v in _RIGHTS_OK.items()},
+        ).exclude(source__allowed_use=ALLOWED_USE_METADATA_ONLY)
+
+
+class SourceChunkQuerySet(models.QuerySet):
+    def active(self):
+        """Readers must use this: skips revoked, metadata_only and unreviewed sources."""
+        return self.filter(
+            is_active=True, document__is_active=True,
+            **{f"document__source__{k}": v for k, v in _RIGHTS_OK.items()},
+        ).exclude(document__source__allowed_use=ALLOWED_USE_METADATA_ONLY)
+
+
 class SourceDocument(TimeStampedModel):
     """Full text of one ingested document. Staff-only, never shown to learners.
 
     No vector column (ADR-P15-001). Only created for sources that pass
-    ingestion_allowed().
+    ingestion_allowed(). Switched off (is_active False), never deleted, when
+    the source rights are downgraded.
     """
 
     source = models.ForeignKey(
@@ -644,6 +725,9 @@ class SourceDocument(TimeStampedModel):
     title = models.CharField(max_length=300, blank=True, default="")
     text = models.TextField()
     content_hash = models.CharField(max_length=64, db_index=True)
+    is_active = models.BooleanField(default=True)
+
+    objects = SourceDocumentQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]
@@ -655,6 +739,14 @@ class SourceDocument(TimeStampedModel):
 
     def __str__(self):
         return f"{self.source_id}:{self.content_hash[:8]}"
+
+    def save(self, *args, **kwargs):
+        if not ingestion_allowed(self.source):
+            raise RightsError(
+                "Source is metadata_only, unreviewed or revoked: document not saved."
+            )
+        self.title = (self.title or "")[:TITLE_MAX]
+        super().save(*args, **kwargs)
 
 
 class SourceChunk(TimeStampedModel):
@@ -670,6 +762,9 @@ class SourceChunk(TimeStampedModel):
         default=0, help_text="Estimate: words x 1.3"
     )
     checksum = models.CharField(max_length=64)
+    is_active = models.BooleanField(default=True)
+
+    objects = SourceChunkQuerySet.as_manager()
 
     class Meta:
         ordering = ["document_id", "order"]

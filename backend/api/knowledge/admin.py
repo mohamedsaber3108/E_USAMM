@@ -14,23 +14,38 @@ from .models import (
     CourseConceptMap,
     SourceDocument,
     SourceChunk,
+    RightsError,
 )
 
 
 @admin.register(SourceDocument)
 class SourceDocumentAdmin(ModelAdmin):
-    list_display = ["id", "source", "title", "content_hash", "created_at"]
+    """View only. Documents come from the ingest service, never from the admin form."""
+    list_display = ["id", "source", "title", "is_active", "content_hash", "created_at"]
+    list_filter = ["is_active"]
     search_fields = ["title", "source__title"]
-    raw_id_fields = ["source"]
-    readonly_fields = ["content_hash", "created_at", "updated_at"]
+    readonly_fields = [
+        "source", "title", "text", "content_hash", "is_active",
+        "created_at", "updated_at",
+    ]
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(SourceChunk)
 class SourceChunkAdmin(ModelAdmin):
-    list_display = ["id", "document", "order", "heading_path", "tokens"]
+    """View only. Chunks come from the ingest service."""
+    list_display = ["id", "document", "order", "heading_path", "tokens", "is_active"]
+    list_filter = ["is_active"]
     search_fields = ["heading_path"]
-    raw_id_fields = ["document"]
-    readonly_fields = ["checksum", "created_at", "updated_at"]
+    readonly_fields = [
+        "document", "order", "text", "heading_path", "tokens", "checksum",
+        "is_active", "created_at", "updated_at",
+    ]
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(SourceTag)
@@ -69,7 +84,23 @@ class KnowledgeSourceAdmin(ModelAdmin):
     list_filter = ["source_type", "credibility", "is_active", "collection", "license"]
     search_fields = ["title", "title_ar", "authors", "description", "isbn_doi", "license"]
     filter_horizontal = ["tags"]
-    readonly_fields = ["created_at", "updated_at"]
+    readonly_fields = [
+        "created_at", "updated_at",
+        "rights_reviewed_by", "rights_reviewed_at", "ingestion_revoked_at",
+    ]
+    actions = ["mark_rights_reviewed"]
+
+    @admin.action(description="Mark rights reviewed (stamps me and the time)")
+    def mark_rights_reviewed(self, request, queryset):
+        done = 0
+        for source in queryset:
+            try:
+                source.mark_rights_reviewed(request.user)
+                done += 1
+            except RightsError as exc:
+                self.message_user(request, f"{source.title}: {exc}", level="error")
+        if done:
+            self.message_user(request, f"{done} source(s) marked as rights reviewed.")
 
     fieldsets = (
         (None, {
@@ -88,6 +119,7 @@ class KnowledgeSourceAdmin(ModelAdmin):
             "fields": (
                 "allowed_use", "visibility", "license_url", "rights_note",
                 "vendor", "doc_version", "rights_reviewed_by", "rights_reviewed_at",
+                "ingestion_revoked_at",
             )
         }),
         ("Organization", {

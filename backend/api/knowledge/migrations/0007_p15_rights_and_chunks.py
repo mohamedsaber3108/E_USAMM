@@ -53,6 +53,11 @@ class Migration(migrations.Migration):
             name='visibility',
             field=models.CharField(choices=[('internal', 'Internal'), ('citable', 'Citable as a reference'), ('public', 'Public')], default='internal', help_text='What learners may see. internal = nothing.', max_length=20),
         ),
+        migrations.AddField(
+            model_name='knowledgesource',
+            name='ingestion_revoked_at',
+            field=models.DateTimeField(blank=True, help_text='Set when allowed_use changes. Stored text is switched off, not deleted.', null=True),
+        ),
         migrations.CreateModel(
             name='SourceDocument',
             fields=[
@@ -62,6 +67,7 @@ class Migration(migrations.Migration):
                 ('title', models.CharField(blank=True, default='', max_length=300)),
                 ('text', models.TextField()),
                 ('content_hash', models.CharField(db_index=True, max_length=64)),
+                ('is_active', models.BooleanField(default=True)),
                 ('source', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='documents', to='knowledge.knowledgesource')),
             ],
             options={
@@ -79,6 +85,7 @@ class Migration(migrations.Migration):
                 ('heading_path', models.CharField(blank=True, default='', max_length=500)),
                 ('tokens', models.PositiveIntegerField(default=0, help_text='Estimate: words x 1.3')),
                 ('checksum', models.CharField(max_length=64)),
+                ('is_active', models.BooleanField(default=True)),
                 ('document', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='chunks', to='knowledge.sourcedocument')),
             ],
             options={

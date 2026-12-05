@@ -2,7 +2,7 @@
 
 from django.db import transaction
 
-from api.knowledge.models import SourceChunk, SourceDocument
+from api.knowledge.models import TITLE_MAX, SourceChunk, SourceDocument
 from services.kb_chunker import checksum, chunk_for_source
 
 
@@ -17,8 +17,13 @@ def store_document(source, text, title=""):
     with transaction.atomic():
         doc, created = SourceDocument.objects.get_or_create(
             source=source, content_hash=digest,
-            defaults={"title": title, "text": text},
+            defaults={"title": (title or "")[:TITLE_MAX], "text": text},
         )
+        if not created and not doc.is_active:
+            # rights were checked above, so switch the stored copy back on
+            SourceChunk.objects.filter(document=doc).update(is_active=True)
+            SourceDocument.objects.filter(pk=doc.pk).update(is_active=True)
+            doc.is_active = True
         if created:
             SourceChunk.objects.bulk_create(
                 SourceChunk(
