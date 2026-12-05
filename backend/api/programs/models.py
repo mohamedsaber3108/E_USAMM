@@ -1,0 +1,142 @@
+"""Programs: diplomas and training (ADR-P10-001, P10-006).
+
+No price field on purpose. Items point to courses or simulations with typed
+FKs (PROTECT), so content in a program cannot be deleted by mistake.
+"""
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
+
+
+class Program(models.Model):
+    KIND_DIPLOMA = "diploma"
+    KIND_TRAINING = "training"
+    KIND_CHOICES = [(KIND_DIPLOMA, "Diploma"), (KIND_TRAINING, "Training")]
+
+    STATUS_DRAFT = "draft"
+    STATUS_PUBLISHED = "published"
+    STATUS_ARCHIVED = "archived"
+    STATUS_CHOICES = [
+        (STATUS_DRAFT, "Draft"),
+        (STATUS_PUBLISHED, "Published"),
+        (STATUS_ARCHIVED, "Archived"),
+    ]
+
+    ACCESS_FREE = "free"
+    ACCESS_PAID = "paid"
+    ACCESS_CHOICES = [(ACCESS_FREE, "Free"), (ACCESS_PAID, "Paid")]
+
+    slug = models.SlugField(max_length=120, unique=True)
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES, default=KIND_DIPLOMA)
+    title_en = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True, default="")
+    description_en = models.TextField(blank=True, default="")
+    description_ar = models.TextField(blank=True, default="")
+    outcomes = models.JSONField(default=list, blank=True)
+    level = models.CharField(max_length=32, blank=True, default="")
+    duration_hours = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    # Safe default: paid. Slice 1 refuses self-enrolment for paid (ADR-P10-006).
+    access_mode = models.CharField(max_length=8, choices=ACCESS_CHOICES, default=ACCESS_PAID)
+    completion_rules = models.JSONField(default=dict, blank=True)
+    certificate_template = models.ForeignKey(
+        "courses.CertificateTemplate",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="programs",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["title_en"]
+
+    def __str__(self):
+        return self.title_en
+
+    def title_for(self, lang):
+        """Arabic title when asked and present, else English."""
+        if (lang or "").lower().startswith("ar") and self.title_ar:
+            return self.title_ar
+        return self.title_en
+
+
+class ProgramItem(models.Model):
+    TYPE_COURSE = "course"
+    TYPE_SIMULATION = "simulation"
+    TYPE_CHOICES = [(TYPE_COURSE, "Course"), (TYPE_SIMULATION, "Simulation")]
+
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="items")
+    order = models.PositiveIntegerField(default=0)
+    item_type = models.CharField(max_length=16, choices=TYPE_CHOICES)
+    course = models.ForeignKey(
+        "courses.Course", null=True, blank=True, on_delete=models.PROTECT, related_name="program_items"
+    )
+    simulation_template = models.ForeignKey(
+        "simulations.SimulationTemplate",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="program_items",
+    )
+    required = models.BooleanField(default=True)
+    unlock_rule = models.CharField(max_length=32, blank=True, default="")
+
+    class Meta:
+        ordering = ["program_id", "order", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["program", "order"], name="programs_item_order_uniq"),
+            models.CheckConstraint(
+                name="programs_item_exactly_one_ref",
+                check=(
+                    Q(item_type="course", course__isnull=False, simulation_template__isnull=True)
+                    | Q(item_type="simulation", course__isnull=True, simulation_template__isnull=False)
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.program_id}#{self.order} {self.item_type}"
+
+    def clean(self):
+        if self.item_type == self.TYPE_COURSE:
+            ok = self.course_id and not self.simulation_template_id
+        elif self.item_type == self.TYPE_SIMULATION:
+            ok = self.simulation_template_id and not self.course_id
+        else:
+            ok = False
+        if not ok:
+            raise ValidationError("Set exactly one reference that matches the item type.")
+
+
+class ProgramEnrollment(models.Model):
+    STATUS_ACTIVE = "active"
+    STATUS_COMPLETED = "completed"
+    STATUS_DROPPED = "dropped"
+    STATUS_CHOICES = [
+        (STATUS_ACTIVE, "Active"),
+        (STATUS_COMPLETED, "Completed"),
+        (STATUS_DROPPED, "Dropped"),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="program_enrollments")
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="enrollments")
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_ACTIVE)
+    progress_percentage = models.PositiveSmallIntegerField(default=0)
+    enrolled_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-enrolled_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "program"], name="programs_enrollment_user_program_uniq"),
+            models.CheckConstraint(
+                name="programs_enrollment_progress_0_100",
+                check=Q(progress_percentage__lte=100),
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} in {self.program_id} ({self.status})"
