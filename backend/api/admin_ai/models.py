@@ -247,14 +247,22 @@ class AIBudget(models.Model):
     period = models.CharField(max_length=10, choices=PERIOD_CHOICES)
     max_calls = models.PositiveIntegerField(null=True, blank=True)
     max_tokens = models.PositiveBigIntegerField(null=True, blank=True)
-    max_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    alert_pct = models.PositiveSmallIntegerField(default=80)
+    max_usd = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
+    alert_pct = models.PositiveSmallIntegerField(default=80, validators=[MaxValueValidator(100)])
     enabled = models.BooleanField(default=True)
 
     class Meta:
         app_label = "admin_ai"
         ordering = ["scope", "period"]
-        constraints = [models.UniqueConstraint(fields=["scope", "period"], name="ai_budget_scope_period_uniq")]
+        constraints = [
+            models.UniqueConstraint(fields=["scope", "period"], name="ai_budget_scope_period_uniq"),
+            models.CheckConstraint(
+                condition=models.Q(max_usd__isnull=True) | models.Q(max_usd__gte=0), name="ai_budget_max_usd_gte_0"
+            ),
+            models.CheckConstraint(condition=models.Q(alert_pct__gte=0, alert_pct__lte=100), name="ai_budget_alert_pct_0_100"),
+        ]
 
     def __str__(self):
         return f"{self.scope} {self.period}"
