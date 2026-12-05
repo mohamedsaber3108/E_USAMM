@@ -1443,7 +1443,15 @@
     "processing": "جارٍ المعالجة…",
     "securityNote": "لا نخزّن تفاصيل بطاقتك كاملة أبدًا.",
     "loadError": "تعذّر تحميل هذا العنصر.",
-    "checkoutError": "تعذّر إتمام عملية الشراء."
+    "checkoutError": "تعذّر إتمام عملية الشراء.",
+    "promoLabel": "كود الخصم",
+    "promoApply": "تطبيق",
+    "promoChecking": "جارٍ التحقق…",
+    "promoRemove": "إزالة",
+    "promoInvalid": "لا يمكن استخدام كود الخصم هذا.",
+    "promoOriginal": "السعر الأصلي",
+    "promoDiscount": "الخصم",
+    "promoFinal": "السعر النهائي"
   },
   "tour": {
     "title": "مرحباً بك في E-USAM!",
