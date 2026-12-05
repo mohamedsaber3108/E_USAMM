@@ -15,7 +15,38 @@ from .models import (
     SourceDocument,
     SourceChunk,
     RightsError,
+    CertificationBlueprint,
+    BlueprintMapping,
 )
+
+
+class _ReadOnlyAdmin(ModelAdmin):
+    """List and view only. Blueprints load from the fixture or the service."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(CertificationBlueprint)
+class CertificationBlueprintAdmin(_ReadOnlyAdmin):
+    list_display = ["vendor", "exam_code", "version", "title", "domain_count"]
+    search_fields = ["vendor", "exam_code", "title"]
+
+    def domain_count(self, obj):
+        return len(obj.domains)
+    domain_count.short_description = "Domains"
+
+
+@admin.register(BlueprintMapping)
+class BlueprintMappingAdmin(_ReadOnlyAdmin):
+    list_display = ["blueprint", "domain_code", "content_type", "object_id"]
+    list_filter = ["blueprint", "content_type"]
 
 
 @admin.register(SourceDocument)

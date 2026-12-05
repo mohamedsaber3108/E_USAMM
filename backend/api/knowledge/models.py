@@ -776,3 +776,116 @@ class SourceChunk(TimeStampedModel):
 
     def __str__(self):
         return f"chunk {self.order} of doc {self.document_id}"
+
+
+# ============================================================================
+# P15 task 10: certification blueprints (domain names and weights only)
+# ============================================================================
+
+BLUEPRINT_MAPPABLE = {
+    ("courses", "course"),
+    ("courses", "lesson"),
+    ("courses", "card"),
+}
+_WEIGHT_TOTAL = 100
+_WEIGHT_TOLERANCE = 0.01
+
+
+def validate_blueprint_domains(domains):
+    """Domains: list of {code, name, weight, target?}. Weights must sum to 100.
+
+    An empty list is allowed (a draft blueprint). Returns the list unchanged.
+    """
+    from django.core.exceptions import ValidationError
+
+    if not isinstance(domains, list):
+        raise ValidationError("domains must be a list.")
+    seen = set()
+    total = 0.0
+    for d in domains:
+        if not isinstance(d, dict):
+            raise ValidationError("Each domain must be an object.")
+        code = d.get("code")
+        name = d.get("name")
+        weight = d.get("weight")
+        if not isinstance(code, str) or not code.strip():
+            raise ValidationError("Each domain needs a code.")
+        if code in seen:
+            raise ValidationError(f"Duplicate domain code: {code}")
+        seen.add(code)
+        if not isinstance(name, str) or not name.strip():
+            raise ValidationError(f"Domain {code} needs a name.")
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or weight <= 0:
+            raise ValidationError(f"Domain {code} weight must be a number above 0.")
+        target = d.get("target", 1)
+        if isinstance(target, bool) or not isinstance(target, int) or target < 1:
+            raise ValidationError(f"Domain {code} target must be a whole number, 1 or more.")
+        total += weight
+    if domains and abs(total - _WEIGHT_TOTAL) > _WEIGHT_TOLERANCE:
+        raise ValidationError(f"Domain weights must sum to 100 (got {total:g}).")
+    return domains
+
+
+class CertificationBlueprint(TimeStampedModel):
+    """One public exam outline: vendor, exam code, version, domain names and weights.
+
+    Holds no text copied from the exam guide (rights). Each domain may carry a
+    target: how many mapped items count as fully covered (default 1).
+    """
+
+    vendor = models.CharField(max_length=100)
+    exam_code = models.CharField(max_length=50)
+    version = models.CharField(max_length=50, blank=True, default="")
+    title = models.CharField(max_length=300)
+    source_url = models.URLField(max_length=500, blank=True, default="")
+    domains = models.JSONField(default=list, validators=[validate_blueprint_domains])
+
+    class Meta:
+        ordering = ["vendor", "exam_code", "version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["vendor", "exam_code", "version"], name="uniq_blueprint_exam_version"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.vendor} {self.exam_code} {self.version}".strip()
+
+    def save(self, *args, **kwargs):
+        validate_blueprint_domains(self.domains)
+        super().save(*args, **kwargs)
+
+
+class BlueprintMapping(TimeStampedModel):
+    """Links one blueprint domain to a course, lesson or card."""
+
+    blueprint = models.ForeignKey(
+        CertificationBlueprint, on_delete=models.CASCADE, related_name="mappings"
+    )
+    domain_code = models.CharField(max_length=50)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    class Meta:
+        ordering = ["blueprint_id", "domain_code", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["blueprint", "domain_code", "content_type", "object_id"],
+                name="uniq_blueprint_mapping",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.blueprint_id}:{self.domain_code}->{self.content_type_id}:{self.object_id}"
+
+    def save(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+
+        codes = {d.get("code") for d in self.blueprint.domains}
+        if self.domain_code not in codes:
+            raise ValidationError(f"Unknown domain code: {self.domain_code}")
+        ct = self.content_type
+        if (ct.app_label, ct.model) not in BLUEPRINT_MAPPABLE:
+            raise ValidationError("Only a course, lesson or card can be mapped.")
+        super().save(*args, **kwargs)
