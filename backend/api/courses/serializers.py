@@ -124,6 +124,26 @@ class CourseCategorySerializer(serializers.ModelSerializer):
         return obj.courses.filter(status="published").count()
 
 
+def _learner_details(obj, details, context):
+    """Details for the legacy card payloads. Non-staff get server-only keys removed.
+
+    Deny-list only (no quiz allow-list), so legacy display fields keep working.
+    Knowledge cards keep "explanation": there it is lesson text, not an answer.
+    """
+    request = context.get("request") if context else None
+    user = getattr(request, "user", None)
+    if user is not None and (getattr(user, "is_staff", False) or getattr(user, "is_superuser", False)):
+        return details
+    from services.card_public import strip_server_only
+
+    cleaned = strip_server_only(details)
+    if obj.card_type == "knowledge" and isinstance(details, dict):
+        for k, v in details.items():
+            if str(k).lower() == "explanation":
+                cleaned[k] = v
+    return cleaned
+
+
 class CardSerializer(serializers.ModelSerializer):
     title = serializers.SerializerMethodField()
     content = serializers.SerializerMethodField()
@@ -152,8 +172,8 @@ class CardSerializer(serializers.ModelSerializer):
     def get_details(self, obj):
         lang = get_lang(self.context)
         if lang == "ar" and obj.details_ar:
-            return obj.details_ar
-        return obj.details
+            return _learner_details(obj, obj.details_ar, self.context)
+        return _learner_details(obj, obj.details, self.context)
 
 
 class CardWithProgressSerializer(serializers.ModelSerializer):
@@ -192,8 +212,8 @@ class CardWithProgressSerializer(serializers.ModelSerializer):
     def get_details(self, obj):
         lang = get_lang(self.context)
         if lang == "ar" and obj.details_ar:
-            return obj.details_ar
-        return obj.details
+            return _learner_details(obj, obj.details_ar, self.context)
+        return _learner_details(obj, obj.details, self.context)
 
     def _get_progress(self, obj):
         enrollment = self.context.get("enrollment")

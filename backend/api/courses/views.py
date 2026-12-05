@@ -326,11 +326,18 @@ class CardActionView(generics.GenericAPIView):
         # Check quiz answer
         is_correct = None
         feedback = None
+        correct_answer = None
+        reveal_extra = {}
         if card.card_type == "quiz":
             correct_answer = card.details.get("correctAnswer")
             if correct_answer is not None:
                 is_correct = user_answer == correct_answer
                 feedback = card.details.get("explanation", "")
+                # Shown only now, after the answer is in, for this card only.
+                reveal_extra = {
+                    "explanation": feedback,
+                    "wrongAnswerExplanations": card.details.get("wrongAnswerExplanations"),
+                }
 
         progress.is_completed = True
         progress.completed_at = timezone.now()
@@ -450,6 +457,9 @@ class CardActionView(generics.GenericAPIView):
                 "card_id": card.id,
                 "is_completed": True,
                 "is_correct": is_correct,
+                "correct": is_correct,
+                "correct_answer": correct_answer,
+                **reveal_extra,
                 "feedback": feedback,
                 "points_awarded": (
                     card.points if (is_correct is None or is_correct) else 0

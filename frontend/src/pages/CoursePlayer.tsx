@@ -574,7 +574,7 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
   );
 }
 
-function CardModal({
+export function CardModal({
   card, onClose, quizAnswer, setQuizAnswer, actionText, setActionText,
   onComplete, isCompleting, completionResult,
 }: {
@@ -670,8 +670,9 @@ function CardModal({
             <div className="space-y-2">
               {(card.details.options as string[]).map((opt: string, i: number) => {
                 const isSelected = quizAnswer === i;
-                const showResult = isCompleted;
-                const isCorrect = i === card.details?.correctAnswer;
+                const showResult = !!completionResult;
+                // The right answer comes from the server's complete response only.
+                const isCorrect = completionResult?.correct_answer === i;
                 let optClass = 'border rounded-lg p-3 cursor-pointer transition';
                 if (showResult && isCorrect) optClass += ' bg-green-50 border-green-500';
                 else if (showResult && isSelected && !isCorrect) optClass += ' bg-red-50 border-red-500';
@@ -688,9 +689,14 @@ function CardModal({
                   </div>
                 );
               })}
-              {isCompleted && card.details.explanation && (
+              {completionResult?.explanation && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {String(card.details.explanation)}</p>
+                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {String(completionResult.explanation)}</p>
+                  {Array.isArray(completionResult.wrongAnswerExplanations) &&
+                    typeof quizAnswer === 'number' &&
+                    completionResult.wrongAnswerExplanations[quizAnswer] && (
+                      <p className="text-sm text-blue-800 mt-1">{String(completionResult.wrongAnswerExplanations[quizAnswer])}</p>
+                    )}
                 </div>
               )}
               {completionResult && (
