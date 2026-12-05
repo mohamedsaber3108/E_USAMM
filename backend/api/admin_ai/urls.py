@@ -11,6 +11,12 @@ from .views import (
     AdminUserStatsView,
     AdminUsersView,
 )
+from .views_ai_control import (
+    CredentialDeactivateView,
+    CredentialListCreateView,
+    CredentialRotateView,
+    CredentialTestView,
+)
 from .views_ops import (
     AdminAuditLogListView,
     AdminBackupStatusView,
@@ -50,4 +56,9 @@ urlpatterns = [
     path('backup-status/', AdminBackupStatusView.as_view(), name='admin-backup-status'),
     path('integrations/', AdminIntegrationsView.as_view(), name='admin-integrations'),
     path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
+    path('ai-control/credentials/', CredentialListCreateView.as_view(), name='ai-credentials'),
+    path('ai-control/credentials/<int:pk>/rotate/', CredentialRotateView.as_view(), name='ai-credentials-rotate'),
+    path('ai-control/credentials/<int:pk>/deactivate/', CredentialDeactivateView.as_view(),
+         name='ai-credentials-deactivate'),
+    path('ai-control/credentials/<int:pk>/test/', CredentialTestView.as_view(), name='ai-credentials-test'),
 ]
