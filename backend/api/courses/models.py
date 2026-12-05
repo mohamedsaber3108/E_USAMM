@@ -997,6 +997,24 @@ class ModuleProgress(TimeStampedModel):
         return f"{self.enrollment_id}/{self.module_id}: {self.status}"
 
 
+class JourneyMigrationLog(models.Model):
+    """P01 A2: one row per journeyize_courses --apply. summary keeps the card ids it set."""
+
+    course = models.ForeignKey(
+        Course, on_delete=models.CASCADE, related_name="journey_migration_logs"
+    )
+    applied_by = models.CharField(max_length=150, blank=True, default="")
+    applied_at = models.DateTimeField(auto_now_add=True)
+    summary = models.JSONField(default=dict)
+    reverted = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-applied_at", "-id"]
+
+    def __str__(self):
+        return f"{self.course_id} @ {self.applied_at:%Y-%m-%d %H:%M} reverted={self.reverted}"
+
+
 class CardAttempt(models.Model):
     """One learner attempt on a card. CardProgress stays the summary."""
 
