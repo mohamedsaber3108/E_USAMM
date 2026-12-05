@@ -79,12 +79,17 @@ def is_enabled(key, user=None):
     return _evaluate_row(row, user)
 
 
-def evaluate_all(user=None):
-    """{key: bool} for every known module, for one caller. One query."""
+def evaluate_all(user=None, client_only=False):
+    """{key: bool} for every known module, for one caller. One query.
+
+    client_only=True keeps only keys whose row has client_visible=True.
+    A key with no row is not visible; the browser treats a missing key as off.
+    """
     rows = {r.key: r for r in FeatureFlag.objects.all()}
     return {
         key: (_evaluate_row(rows[key], user) if key in rows else default)
         for key, _group, default in MODULES
+        if not client_only or (key in rows and rows[key].client_visible)
     }
 
 

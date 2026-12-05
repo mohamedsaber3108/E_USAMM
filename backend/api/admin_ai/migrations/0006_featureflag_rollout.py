@@ -13,6 +13,11 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name='featureflag',
+            name='client_visible',
+            field=models.BooleanField(default=False),
+        ),
+        migrations.AddField(
+            model_name='featureflag',
             name='description',
             field=models.CharField(blank=True, default='', max_length=300),
         ),

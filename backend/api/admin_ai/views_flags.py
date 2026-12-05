@@ -13,4 +13,4 @@ class MyFlagsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(evaluate_all(request.user))
+        return Response(evaluate_all(request.user, client_only=True))

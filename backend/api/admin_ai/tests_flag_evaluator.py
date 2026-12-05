@@ -98,7 +98,10 @@ class MyFlagsEndpointTests(TestCase):
         self.assertIn(self.client.get(URL).status_code, (401, 403))
 
     def test_user_gets_plain_bool_dict(self):
-        FeatureFlag.objects.create(key="courses", enabled=False, reason="secret reason")
+        FeatureFlag.objects.create(
+            key="courses", enabled=False, reason="secret reason", client_visible=True
+        )
+        FeatureFlag.objects.create(key="bundles", enabled=True, client_visible=True)
         self.client.force_authenticate(self.user)
         resp = self.client.get(URL)
         self.assertEqual(resp.status_code, 200)
@@ -107,6 +110,15 @@ class MyFlagsEndpointTests(TestCase):
         self.assertTrue(data["bundles"])
         self.assertTrue(all(isinstance(v, bool) for v in data.values()))
         self.assertNotIn("secret reason", resp.content.decode())
+
+    def test_non_visible_flag_is_absent(self):
+        FeatureFlag.objects.create(key="practice", enabled=True)  # client_visible False
+        FeatureFlag.objects.create(key="simulations", enabled=True, client_visible=True)
+        self.client.force_authenticate(self.user)
+        data = self.client.get(URL).json()
+        self.assertNotIn("practice", data)
+        self.assertNotIn("roadmaps", data)  # no row at all
+        self.assertTrue(data["simulations"])
 
     def test_write_methods_refused(self):
         self.client.force_authenticate(self.user)

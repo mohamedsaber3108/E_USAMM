@@ -76,6 +76,8 @@ class FeatureFlag(models.Model):
     environment = models.CharField(max_length=30, blank=True, default="")  # blank = all
     expires_at = models.DateTimeField(null=True, blank=True)
     kill_switch = models.BooleanField(default=False)
+    # Only rows with client_visible=True are sent to the browser (GET /api/v1/flags/).
+    client_visible = models.BooleanField(default=False)
 
     class Meta:
         app_label = "admin_ai"
