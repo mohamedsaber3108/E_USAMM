@@ -287,6 +287,9 @@ class SimulationTemplate(models.Model):
         default=0.0,
         validators=[MinValueValidator(0.0), MaxValueValidator(100.0)])
 
+    # P04: 1 = legacy engine, 2 = deterministic engine (behind SIM_ENGINE_V2_ENABLED)
+    engine_version = models.PositiveSmallIntegerField(default=1)
+
     class Meta:
         ordering = ['-is_featured', '-created_at']
         indexes = [
@@ -464,6 +467,10 @@ class SimulationSession(models.Model):
     attempt_number = models.IntegerField(
         default=1,
         validators=[MinValueValidator(1)])
+
+    # P04: engine pin and RNG seed (null/1 for every legacy session)
+    engine_version = models.PositiveSmallIntegerField(default=1)
+    seed = models.BigIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ['-started_at']

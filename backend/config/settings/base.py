@@ -98,6 +98,9 @@ INSTALLED_APPS = [
 # (spec example: 'C' = Career). Default 'E' for E-USAM until the owner confirms.
 # REQUIRES CONFIGURATION: confirm the final platform letter.
 PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
+
+# P04: simulation engine v2 (deterministic core). Off by default.
+SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", "true", "yes")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).
 PLATFORM_BASE_CURRENCY = os.getenv("PLATFORM_BASE_CURRENCY", "EGP")
