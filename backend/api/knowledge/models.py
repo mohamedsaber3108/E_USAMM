@@ -40,6 +40,33 @@ MODIFIER_TYPE_CHOICES = [
 ]
 
 
+ALLOWED_USE_METADATA_ONLY = "metadata_only"
+ALLOWED_USE_CHOICES = [
+    (ALLOWED_USE_METADATA_ONLY, "Metadata only (never ingested)"),
+    ("grounding_only", "Grounding only (original writing, no copying)"),
+    ("quote_with_attribution", "Short quotes with attribution"),
+    ("redistributable", "Redistributable"),
+]
+
+VISIBILITY_CHOICES = [
+    ("internal", "Internal"),
+    ("citable", "Citable as a reference"),
+    ("public", "Public"),
+]
+
+
+def ingestion_allowed(source):
+    """True only when the source may be cut into chunks (ADR-P15-003 rules 1-2).
+
+    metadata_only never; every other level needs an admin review stamp.
+    """
+    if source is None or source.allowed_use == ALLOWED_USE_METADATA_ONLY:
+        return False
+    if source.allowed_use not in dict(ALLOWED_USE_CHOICES):
+        return False
+    return source.rights_reviewed_at is not None
+
+
 class SourceTag(TimeStampedModel):
     """Flexible tags for organizing and discovering sources."""
 
@@ -184,6 +211,27 @@ class KnowledgeSource(TimeStampedModel):
         blank=True, default="",
         help_text="How fast this source's claims perish — domain-dependent",
     )
+
+    # P15 rights model (ADR-P15-003). Additive. Safest values by default:
+    # nothing is ingested until an admin reviews rights.
+    allowed_use = models.CharField(
+        max_length=30, choices=ALLOWED_USE_CHOICES,
+        default=ALLOWED_USE_METADATA_ONLY,
+        help_text="Machine rule for reuse. metadata_only = never ingested.",
+    )
+    visibility = models.CharField(
+        max_length=20, choices=VISIBILITY_CHOICES, default="internal",
+        help_text="What learners may see. internal = nothing.",
+    )
+    license_url = models.URLField(max_length=500, blank=True, default="")
+    rights_note = models.TextField(blank=True, default="")
+    vendor = models.CharField(max_length=100, blank=True, default="")
+    doc_version = models.CharField(max_length=50, blank=True, default="")
+    rights_reviewed_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+",
+    )
+    rights_reviewed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-credibility", "title"]
@@ -581,3 +629,55 @@ class CourseConceptMap(TimeStampedModel):
 
     def __str__(self):
         return f"{self.concept.name_en} @ {self.content_type.model}#{self.object_id} ({self.coverage_depth})"
+
+
+class SourceDocument(TimeStampedModel):
+    """Full text of one ingested document. Staff-only, never shown to learners.
+
+    No vector column (ADR-P15-001). Only created for sources that pass
+    ingestion_allowed().
+    """
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.CASCADE, related_name="documents"
+    )
+    title = models.CharField(max_length=300, blank=True, default="")
+    text = models.TextField()
+    content_hash = models.CharField(max_length=64, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "content_hash"], name="uniq_doc_source_hash"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.source_id}:{self.content_hash[:8]}"
+
+
+class SourceChunk(TimeStampedModel):
+    """One chunk of a SourceDocument (ADR-P15-002). tokens is an estimate."""
+
+    document = models.ForeignKey(
+        SourceDocument, on_delete=models.CASCADE, related_name="chunks"
+    )
+    order = models.PositiveIntegerField()
+    text = models.TextField()
+    heading_path = models.CharField(max_length=500, blank=True, default="")
+    tokens = models.PositiveIntegerField(
+        default=0, help_text="Estimate: words x 1.3"
+    )
+    checksum = models.CharField(max_length=64)
+
+    class Meta:
+        ordering = ["document_id", "order"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["document", "order"], name="uniq_chunk_doc_order"
+            ),
+        ]
+
+    def __str__(self):
+        return f"chunk {self.order} of doc {self.document_id}"

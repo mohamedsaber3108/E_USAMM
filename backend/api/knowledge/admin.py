@@ -12,7 +12,25 @@ from .models import (
     Concept,
     ConceptRelationship,
     CourseConceptMap,
+    SourceDocument,
+    SourceChunk,
 )
+
+
+@admin.register(SourceDocument)
+class SourceDocumentAdmin(ModelAdmin):
+    list_display = ["id", "source", "title", "content_hash", "created_at"]
+    search_fields = ["title", "source__title"]
+    raw_id_fields = ["source"]
+    readonly_fields = ["content_hash", "created_at", "updated_at"]
+
+
+@admin.register(SourceChunk)
+class SourceChunkAdmin(ModelAdmin):
+    list_display = ["id", "document", "order", "heading_path", "tokens"]
+    search_fields = ["heading_path"]
+    raw_id_fields = ["document"]
+    readonly_fields = ["checksum", "created_at", "updated_at"]
 
 
 @admin.register(SourceTag)
@@ -65,6 +83,12 @@ class KnowledgeSourceAdmin(ModelAdmin):
         }),
         ("Content", {
             "fields": ("description", "description_ar", "key_topics", "language")
+        }),
+        ("Rights (P15)", {
+            "fields": (
+                "allowed_use", "visibility", "license_url", "rights_note",
+                "vendor", "doc_version", "rights_reviewed_by", "rights_reviewed_at",
+            )
         }),
         ("Organization", {
             "fields": ("collection", "tags", "is_active", "added_by")
