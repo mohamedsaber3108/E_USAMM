@@ -162,3 +162,29 @@ class FeatureGrant(models.Model):
 
     def __str__(self):
         return f"grant {self.key} to user {self.user_id}"
+
+
+class ServerError(models.Model):
+    """P09 A3 (ADR-P09-006): one group of unhandled server errors.
+
+    Holds the route, status, exception class name and a hash of the traceback
+    frames. Never holds request bodies, headers, cookies, query strings, user
+    ids or exception messages (messages can contain personal data).
+    """
+
+    fingerprint = models.CharField(max_length=64, unique=True)
+    route = models.CharField(max_length=255)
+    method = models.CharField(max_length=10)
+    status_code = models.PositiveSmallIntegerField(default=500)
+    exception_type = models.CharField(max_length=120)
+    traceback_hash = models.CharField(max_length=64)
+    count = models.PositiveIntegerField(default=1)
+    first_seen = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField()
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-last_seen"]
+
+    def __str__(self):
+        return f"{self.exception_type} {self.route} x{self.count}"
