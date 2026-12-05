@@ -1,6 +1,6 @@
 # eusam remaining work, 2026-12-05
 
-Main `fec3b88`. Live `e63d9e4` (reported, not read from the server). Nothing here is built by this file. Source: `.usam-ops/plan/PRS.md` "Remaining rows" (counts there: blocked by owner 47, in review 6, queued 133), the unmerged branches, DEPLOY_AUDIT_2026-12-04.md.
+Main `bcd0f21`. Live frontend `bcd0f21` (deployed 2026-12-05; server was e63d9e4 before, clean tree). Backend unchanged: same code as e63d9e4, no runtime change. Evidence: owner server output and chat-3 checks at 14:52 UTC (home 200, new bundle `index-MJsd2U6-.js` and `index-B_18-PzY.css`, skip-link code in JS, health healthy, backend healthy, worker, db, redis up). Nothing here is built by this file. Source: `.usam-ops/plan/PRS.md` "Remaining rows" (counts there: blocked by owner 47, in review 6, queued 133), the unmerged branches, DEPLOY_AUDIT_2026-12-04.md.
 
 Size: S under 1 h, M about a day, L several days.
 
@@ -8,7 +8,9 @@ Size: S under 1 h, M about a day, L several days.
 
 | Item | Kind | Priority | Size | What it needs |
 |---|---|---|---|---|
-| #81 Archived badge, #83 skip link and route focus (5 commits, frontend only) | not deployed | P1 | S | The owner runs DEPLOY_NOW-FOLLOWUP-1..3 (target fec3b88; backup, fast-forward, build, rsync, checks, undo). |
+| Disk is 95-96% full on `ip-172-31-34-239` (2.9G free of 58G) | ops risk | P1 | S | Owner finds what is big (`df -h /`, `sudo du -xh / --max-depth=2`) and frees space with OK. Delete nothing without the owner. A full disk can stop the build, docker and the database. |
+| npm audit triage: 31 vulnerabilities in frontend packages (15 moderate, 13 high, 3 critical) | security | P1 | M | Run `npm --prefix frontend audit`, sort by runtime vs build-only, fix by PR. Not done here. |
+| Owner browser checks after the 2026-12-05 deploy: skip link (Tab once), focus moves to main, Archived badge on /admin/courses | not verified | P1 | S | Owner does DEPLOY_NOW-FOLLOWUP-3 step 8 in a private window, English and Arabic, and writes the result. #81 and #83 are deployed, not yet seen. |
 | Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |
 | By-hand nginx CSP change for self-hosted fonts (#49) | not deployed | P2 | S | Owner confirms it was done. No file says so. The homepage sends no CSP header today (parked). |
 | `TRUSTED_PROXY_IPS`, gunicorn on 127.0.0.1:8002, NUM_PROXIES, cron line for the AI probe | not deployed | P2 | S | Owner confirms each server step from DEPLOY_BATCH.md. Not recorded. |
@@ -74,6 +76,6 @@ Size: S under 1 h, M about a day, L several days.
 
 ## Count
 
-- Lines in this file: 49 (4 not deployed, 12 not merged, 17 not built, 16 blocked or owner decision). Many lines group several matrix rows.
+- Lines in this file: 51 (6 not deployed or not verified, 12 not merged, 17 not built, 16 blocked or owner decision). Many lines group several matrix rows.
 - Unmerged branches: 20 (10 work branches for open PRs or PR-less, 2 superseded, 8 old, archive or duplicate).
 - Status copy of PRS.md in usam-ops-status is stale (still shows #8 to #11 "ready"). Refresh it from the repo copy.

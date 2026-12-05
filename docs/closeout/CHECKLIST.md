@@ -3,11 +3,13 @@
 | Item | Value |
 |---|---|
 | Date | 2026-12-05 |
-| Live sha | `e63d9e45b860bb560930541445ddd883f361f63c` |
-| Live evidence | Recorded in `.usam-ops/plan/DEPLOY_BATCH.md` ("DEPLOYED 2026-12-02 14:30 UTC, by the owner"). No server read confirms it. |
-| Public check | 2026-12-05 14:06 UTC (chat-3): `https://edu.usamif.com/api/v1/health/` gives 200 `{"status":"healthy","database":"connected","cache":"connected"}`. It reports no sha. |
-| Main sha | `fec3b887f2923c98a0488f9852e140b167c4c1d1` (origin/main) |
-| Live to main | 5 commits, 2 PRs (#81, #83), frontend only. `git rev-list --count e63d9e4..origin/main` = 5. |
+| Live frontend | `bcd0f21` (= fec3b88 + docs/closeout). Deployed 2026-12-05 by the owner (see "Update 2026-12-05 eusam live"). |
+| Live backend | Unchanged: same code as `e63d9e45b860bb560930541445ddd883f361f63c`. No backend runtime change since e63d9e4 (the diff e63d9e4..bcd0f21 is frontend only, plus one backend test file and docs). |
+| Live evidence | Server output from the owner: `git rev-parse` before = e63d9e4, clean tree; fast-forward to bcd0f21; `npm ci` and vite build passed (BUILD-OK, 3469 modules); rsync to `/var/www/eusam`. chat-3 public checks 2026-12-05 14:52 UTC: home 200, `index.html` loads `assets/index-MJsd2U6-.js` and `index-B_18-PzY.css` (the build's files), the JS holds the skip-link code, `/api/v1/health/` healthy, `eusam-backend` healthy, worker, db and redis up and unchanged. |
+| Server | Hostname `ip-172-31-34-239` (the sheet said "agent-ai": wrong). Repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Disk 95-96% full (2.9G free of 58G): see REMAINING P1. |
+| Frontend backup | `/var/www/eusam.rollback-2026-12-02b` (5.2M). |
+| Main sha | `bcd0f21` (origin/main, 2026-12-05). Code is the same as `fec3b887f2923c98a0488f9852e140b167c4c1d1` plus docs/closeout. |
+| Live to main | Done. `e63d9e4..bcd0f21` = #81, #83 (frontend), 1 backend test file, docs. |
 | Course-creation engine | ON HOLD by the owner. |
 
 ## How to read the marks
@@ -21,7 +23,7 @@
 
 | Feature | Requested | Built | Merged to main | Deployed | Verified live | Notes |
 |---|---|---|---|---|---|---|
-| Site up, API, database, cache | ✅ | ✅ | ✅ | ✅ | ✅ | Health 200 healthy, 2026-12-05 14:06 UTC (chat-3). Home page and sitemap 200 were checked 2026-11-27 (episodic record). Health is not a check of any feature below. |
+| Site up, API, database, cache, frontend bundle | ✅ | ✅ | ✅ | ✅ | ✅ | Health 200 healthy, 2026-12-05 14:06 and 14:52 UTC (chat-3). Home 200 and live `index.html` loads the new bundle (`index-MJsd2U6-.js`, `index-B_18-PzY.css`) at 14:52. Home page and sitemap 200 were checked 2026-11-27 (episodic record). Health is not a check of any feature below. |
 | Old-team base (PRs #1, #2, #4 to #9 old team, dark mode, AI coach, legal pages, neutral UX) | ✅ | ✅ | ✅ | ❓ | ❓ | Merges 224ae3f, 356a721, 3517a89, c388639, f327fa2, fe30345, fb97b14, a147742, 00a45c5, 8a69256. Live 9b627b1 includes them. No owner feature check recorded. |
 | Security batch 1: sandbox staff-only #2, bundle enrol needs payment #6, public routes #7, admin permission gaps #8, personal bundle privacy #9, auth rate limits #12, admin escalation #13, bad input 400 #14, webhook signature first #15, Origin check #19, promo redeem #17 | ✅ | ✅ | ✅ | ❓ | ❓ | 88534ed, c991992, e8b8e90, 9e9b1c5, 8475c08, 1f8c74d, 0fafa27, 32fdb0b, a5eec9c, 66d4f4e, 11a3b35. Pre-deploy steps (NUM_PROXIES, X-Real-IP, Redis) are in DEPLOY_BATCH. No result recorded. |
 | Masar suggests, never auto-enrols #5 | ✅ | ✅ | ✅ | ❓ | ❓ | d60e3f4. Old PR #1 is superseded (see Branches). |
@@ -48,8 +50,8 @@
 | ★ Admin user timeline, notes, time-limited grants (ADM-22 part 1, API) #72 | ✅ | ✅ | ✅ | ❓ | ❓ | 67e0cd8. Migration admin_ai 0005. Admin page is part 2, not merged. |
 | ★ Worker under uv run, health check not throttled #75; deploy scripts uv run #52 | ✅ | ✅ | ✅ | ❓ | ❓ | a706571, 8bea040. |
 | ★ /admin/courses lists drafts, Publish works, learning-mode select #79 | ✅ | ✅ | ✅ | ❓ | ❓ | e63d9e4 (the live sha). |
-| ★ Archived badge on /admin/courses #81 | ✅ | ✅ | ✅ ff2a669 | ❌ | ❌ | Not in live: `is-ancestor ff2a669 e63d9e4` exits 1. Sheet: DEPLOY_NOW-FOLLOWUP-1..3. |
-| ★ Focus moves to main after page change, skip link AR/EN (FE-03 part 3) #83 | ✅ | ✅ | ✅ fec3b88 | ❌ | ❌ | Not in live. Same sheet. |
+| ★ Archived badge on /admin/courses #81 | ✅ | ✅ | ✅ ff2a669 | ✅ | ❓ | Deployed 2026-12-05 in bcd0f21 (frontend rsync). The badge is not seen yet: owner browser check, DEPLOY_NOW-FOLLOWUP-3 step 8. |
+| ★ Focus moves to main after page change, skip link AR/EN (FE-03 part 3) #83 | ✅ | ✅ | ✅ fec3b88 | ✅ | ❓ | Deployed 2026-12-05 in bcd0f21. chat-3 saw the skip-link code in the live JS only. The skip link on screen and the focus move are owner browser checks, FOLLOWUP-3 step 8. |
 | ★ SEC-11 part 2, probe of every route #67 | ✅ | ✅ | ❌ | ❌ | ❌ | Branch `eusam/fix-sec11-part2`, review round 4 per PRS.md. |
 | ★ Admin health view fixed error text #69 | ✅ | ✅ | ❌ | ❌ | ❌ | Branch `eusam/fix-health-errors`. Reviewer APPROVE, judges-ready. |
 | ★ Refresh token works once, one refresh at a time #82 | ✅ | ✅ | ❌ | ❌ | ❌ | Branch `eusam/fix-refresh-blacklist`. PR number is from the commit subject. |
@@ -100,10 +102,23 @@ Remote branches not merged into origin/main (`git branch -r --no-merged origin/m
 | `archive/reflog-pc-2026-11-24` | cb5cd1f, 2026-11-24, reflog-only commits from PC | none | Archive. Keep, do not merge. |
 | `archive/untracked-docs-2026-11-24` | dfe8de7, 2026-11-24, 7 untracked report docs | none | Archive. Keep, do not merge. |
 
+## Update 2026-12-05 eusam live
+
+New facts from the owner's server output and chat-3's public checks (14:52 UTC). Docs only. Worktree branch `closeout/2026-12-05-live`, from origin/main bcd0f21.
+
+- Server hostname is `ip-172-31-34-239`, not "agent-ai". Repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Live before: `e63d9e4` (server `git rev-parse`), clean tree.
+- Frontend backup: `/var/www/eusam.rollback-2026-12-02b` (5.2M).
+- Fast-forwarded to `bcd0f21`. Diff from e63d9e4: frontend only, one backend test file, docs. So the backend runtime is unchanged.
+- `npm ci` and the vite build passed (BUILD-OK, 3469 modules). rsync published to `/var/www/eusam`.
+- chat-3 checks: home 200; new assets `index-MJsd2U6-.js` and `index-B_18-PzY.css` load and match the build; the JS has the skip-link code; `/api/v1/health/` healthy; `eusam-backend` healthy; worker, db, redis up and unchanged.
+- Marks changed: #81 and #83 Deployed ✅. Verified live ✅ only on the frontend bundle and health (first row). Skip link on screen, focus move and Archived badge stay ❓ (owner browser checks, DEPLOY_NOW-FOLLOWUP-3 step 8).
+- New P1 in REMAINING: disk 95-96% full (2.9G free of 58G). New P1: npm audit triage, 31 vulnerabilities in frontend packages (15 moderate, 13 high, 3 critical). Not triaged here.
+- Not run by this pass: tests, gh, any server command. All facts are from the reports above.
+
 ## Not checked
 
 - No GitHub PR state was read (no network). PR numbers come from PRS.md and commit subjects.
-- The server was not read. The live sha is a report.
+- Server facts for the frontend (2026-12-05) come from the owner's pasted output and chat-3's public checks. Older rows still rest on the recorded e63d9e4.
 - Merge shas of #2 to #43 were not each tested with `is-ancestor`. They are on the first-parent line before `e63d9e4`.
 - Whether the owner did the nginx CSP step for fonts: not recorded.
 - Homepage sends no CSP header (parked, chat-3).

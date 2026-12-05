@@ -1,6 +1,6 @@
 # eusam verify commands, 2026-12-05
 
-Main `fec3b887f2923c98a0488f9852e140b167c4c1d1`. Live (reported) `e63d9e45b860bb560930541445ddd883f361f63c`. No secret values below: env var names only.
+Main `bcd0f21` (code of `fec3b887f2923c98a0488f9852e140b167c4c1d1` plus docs/closeout). Live frontend `bcd0f21` (deployed 2026-12-05). Backend unchanged since `e63d9e45b860bb560930541445ddd883f361f63c`. No secret values below: env var names only.
 
 ## 1. Laptop: what is on GitHub
 
@@ -17,7 +17,7 @@ You should see:
 
 ## 2. Server: what is deployed
 
-The server is agent-ai. The repo path from the sheets is `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Check it on the server first.
+The server hostname is `ip-172-31-34-239` (the older sheets said "agent-ai": wrong). The repo path is `/home/ubuntu/.openclaw/workspace-architect/E-USAM` (seen in the owner's server output, 2026-12-05).
 
 ```
 hostname
@@ -26,8 +26,8 @@ git -C /home/ubuntu/.openclaw/workspace-architect/E-USAM status --short
 sudo docker ps --format '{{.Names}}  {{.Status}}'
 ```
 You should see:
-- `agent-ai`
-- Today: `e63d9e45b860bb560930541445ddd883f361f63c`. After the follow-up deploy: `fec3b887f2923c98a0488f9852e140b167c4c1d1`.
+- `ip-172-31-34-239`
+- Before the follow-up deploy: `e63d9e45b860bb560930541445ddd883f361f63c`. Now (2026-12-05): `bcd0f21` (full sha from `rev-parse`).
 - Empty status (clean).
 - `eusam-backend` healthy and `eusam-worker` Up.
 
@@ -36,7 +36,24 @@ Compare with main:
 git -C /home/ubuntu/.openclaw/workspace-architect/E-USAM fetch origin
 git -C /home/ubuntu/.openclaw/workspace-architect/E-USAM rev-list --count HEAD..origin/main
 ```
-You should see `5` today, `0` after the follow-up deploy.
+You should see `0` if the server is at origin/main. Later merges make it larger.
+
+Bundle-hash check (the frontend has no sha, so compare the file names):
+```
+curl -s https://edu.usamif.com/ | grep -o 'assets/index-[A-Za-z0-9_-]*\.\(js\|css\)'
+ls /var/www/eusam/assets | grep '^index-'
+```
+You should see the same names in both. On 2026-12-05 (bcd0f21): `assets/index-MJsd2U6-.js` and `assets/index-B_18-PzY.css`. Skip-link code in the JS:
+```
+curl -s https://edu.usamif.com/assets/index-MJsd2U6-.js | grep -c -i 'skip'
+```
+You should see a number above 0.
+
+Disk (P1, was 95-96% full, 2.9G free of 58G on 2026-12-05):
+```
+df -h /
+```
+You should see more than 2 GB free. Lower is a risk for the build and docker.
 
 The frontend files are not tied to a sha. The sheets do not write a REVISION file. A way to check: the newest build time.
 ```
@@ -83,6 +100,8 @@ You should see: tests pass except 1 old error (`test_simulation_api`) and 2 `mon
 
 ## 5. Redeploy live (e63d9e4) to main (fec3b88)
 
+DONE 2026-12-05: the owner fast-forwarded the server to `bcd0f21` (fec3b88 plus docs/closeout), built (BUILD-OK, 3469 modules; npm reported 31 vulnerabilities, 15 moderate, 13 high, 3 critical) and published with rsync. Backup is `/var/www/eusam.rollback-2026-12-02b` (5.2M). Kept below as the record and the undo path.
+
 Sheet: `outputs/eusam/DEPLOY_NOW-FOLLOWUP-1.md`, `-2.md`, `-3.md` in usam-ops-status. It covers live to main, frontend only: no migration, env, package, nginx or compose change. It does not cover the 10 open branches. Do not add #73 (migration practice 0003) to it.
 
 Commands, in order (from the sheets):
@@ -97,7 +116,7 @@ git -C $REPO status --short
 sudo docker ps --format '{{.Names}}  {{.Status}}'
 node -v
 ```
-You should see `agent-ai`, 2 GB or more free, `e63d9e4…`, clean, backend healthy, worker Up, Node 18 or newer.
+You should see `ip-172-31-34-239`, 2 GB or more free (2.9G on 2026-12-05, 95-96% used), `e63d9e4…`, clean, backend healthy, worker Up, Node 18 or newer.
 
 Step 3, backup first:
 ```
