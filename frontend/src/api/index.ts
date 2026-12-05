@@ -250,9 +250,35 @@ export interface JourneyAttemptResult {
   attempts: number;
   lesson: { id: number; status: string; mastery: number } | null;
   next_card_id: number | null;
+  /** Optional: text per option (same order as options), null where there is none. */
+  per_option_feedback?: (string | null)[] | null;
+  /** Optional: id of the card that taught this, shown as a review link after a wrong answer. */
+  review_card_id?: number | null;
+  /** Optional: why the answer is right, from the attempt response. */
+  explanation?: string;
+  per_option_feedback_ar?: (string | null)[] | null;
+  explanation_ar?: string;
+}
+
+/** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
+export interface JourneyCardPublic {
+  id: number;
+  card_id: string;
+  title: string;
+  title_ar: string;
+  type: CardType['card_type'];
+  variant: string;
+  phase: string | null;
+  content: string;
+  content_ar: string;
+  details: Record<string, unknown>;
+  details_ar: Record<string, unknown>;
 }
 
 export const journeyApi = {
+  card: (slug: string, cardId: number) =>
+    client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),
+
   outline: (slug: string) =>
     client.get<JourneyOutline>(`/courses/${slug}/journey/outline/`),
 

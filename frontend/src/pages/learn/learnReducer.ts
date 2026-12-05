@@ -1,4 +1,4 @@
-import type { CardType, JourneyAttemptResult, JourneyNextCard, JourneyOutline } from '@/api';
+import type { JourneyCardPublic, JourneyAttemptResult, JourneyNextCard, JourneyOutline } from '@/api';
 
 export type LearnFailure = 'notAvailable' | 'notEnrolled' | 'error';
 
@@ -8,8 +8,8 @@ export interface LearnState {
   outline: JourneyOutline | null;
   /** Summary from /journey/next/; null with phase ready means every card is done. */
   card: JourneyNextCard | null;
-  /** Full card (details) from the course content endpoint, when it could be read. */
-  detail: CardType | null;
+  /** Card body from the journey card endpoint (no answer keys), when it could be read. */
+  detail: JourneyCardPublic | null;
   result: JourneyAttemptResult | null;
   submitting: boolean;
   /** Reason code from a 423 answer (or null for the generic message). */
@@ -19,7 +19,7 @@ export interface LearnState {
 
 export type LearnAction =
   | { type: 'load' }
-  | { type: 'loaded'; outline: JourneyOutline; card: JourneyNextCard | null; detail: CardType | null }
+  | { type: 'loaded'; outline: JourneyOutline; card: JourneyNextCard | null; detail: JourneyCardPublic | null }
   | { type: 'failed'; failure: LearnFailure }
   | { type: 'submit' }
   | { type: 'submitted'; result: JourneyAttemptResult }

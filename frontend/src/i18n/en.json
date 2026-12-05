@@ -999,7 +999,13 @@
     "allDone": "You finished every card in this course.",
     "submitFailed": "Could not send your answer. Please try again.",
     "badAnswer": "Check your answer and try again.",
-    "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" }
+    "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" },
+    "mcq": {
+      "explanation": "Why",
+      "correct": "Correct.",
+      "incorrect": "Not quite.",
+      "reviewCard": "Review the card that taught this"
+    }
   },
   "player": {
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
