@@ -17,6 +17,7 @@ from .views_ai_control import (
     CredentialRotateView,
     CredentialTestView,
 )
+from .views_ai_discovery import CredentialDiscoverView, TaskRouteSaveView
 from .views_ops import (
     AdminAuditLogListView,
     AdminBackupStatusView,
@@ -61,4 +62,7 @@ urlpatterns = [
     path('ai-control/credentials/<int:pk>/deactivate/', CredentialDeactivateView.as_view(),
          name='ai-credentials-deactivate'),
     path('ai-control/credentials/<int:pk>/test/', CredentialTestView.as_view(), name='ai-credentials-test'),
+    path('ai-control/credentials/<int:pk>/discover/', CredentialDiscoverView.as_view(),
+         name='ai-credentials-discover'),
+    path('ai-control/routes/', TaskRouteSaveView.as_view(), name='ai-routes'),
 ]
