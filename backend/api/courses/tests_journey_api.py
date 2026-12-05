@@ -47,11 +47,16 @@ class JourneyApiTests(JourneyServiceBase):
     def test_unknown_course_is_404(self):
         self.assertEqual(self.client.get(url("nope", "outline/")).status_code, 404)
 
-    def test_flag_off_is_404_even_for_anonymous(self):
+    def test_flag_off_is_404_for_users_and_401_for_anonymous(self):
         with override_settings(JOURNEY_V2_ENABLED=False):
             self.assertEqual(self.client.get(url(self.slug, "outline/")).status_code, 404)
-            self.assertEqual(APIClient().get(url(self.slug, "outline/")).status_code, 404)
+            self.assertEqual(APIClient().get(url(self.slug, "outline/")).status_code, 401)
             self.assertEqual(self.attempt(self.a1).status_code, 404)
+
+    def test_outline_and_next_are_get_only(self):
+        for part in ("outline/", "next/"):
+            self.assertEqual(self.client.post(url(self.slug, part), {}, format="json").status_code, 405)
+            self.assertEqual(APIClient().post(url(self.slug, part), {}, format="json").status_code, 401)
 
     def test_outline_and_next(self):
         r = self.client.get(url(self.slug, "outline/"))
