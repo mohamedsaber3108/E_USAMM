@@ -166,7 +166,35 @@ class CheckoutView(APIView):
         # use; the use is counted when the order is paid, in Order.mark_paid).
         order_metadata = {}
         promo_code = (data.get("promo_code") or "").strip()
-        if promo_code:
+        if promo_code and getattr(settings, "PROMO_ENGINE_V2", False):
+            # ADR-P07-001: one engine call. It reads PromoCode, then the old
+            # BundlePromotion through an adapter. One code per order.
+            from api.bundles.redemption import PromotionRefused
+            from .promo import quote as promo_quote
+            try:
+                promo_result = promo_quote(request.user, promo_code, price, item_currency)
+            except PromotionRefused as e:
+                return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            price = promo_result.price
+            order_metadata = promo_result.metadata
+            if price <= 0:
+                # 100% discount: a free order, no gateway call.
+                order = Order.objects.create(
+                    user=request.user, item_type=item_type,
+                    course=item if item_type == "course" else None,
+                    bundle=item if item_type == "bundle" else None,
+                    amount=Decimal("0.00"), currency=item_currency, provider="manual",
+                    status="pending", idempotency_key=idempotency_key, metadata=order_metadata,
+                )
+                try:
+                    order.mark_paid(provider_reference=f"free-{order.id}")
+                except PromotionRefused as e:
+                    return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"order": OrderSerializer(order).data, "checkout": {"free": True}},
+                    status=status.HTTP_201_CREATED,
+                )
+        elif promo_code:
             from api.bundles.redemption import PromotionRefused, quote
             try:
                 promotion, price = quote(request.user, promo_code, price, item_currency)

@@ -212,6 +212,9 @@ class Order(TimeStampedModel):
                     self.provider_reference = provider_reference
                 self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
                 redeem_for_order(self)
+                if (self.metadata or {}).get("promo_code_id"):
+                    from .promo import redeem as promo_redeem
+                    promo_redeem(self)  # v2 engine; PromoRefused is a PromotionRefused
         except PromotionRefused as exc:
             # Refusal state and the pending Refund are saved together or not at all.
             with transaction.atomic():
@@ -548,6 +551,9 @@ class Refund(TimeStampedModel):
         if self.order.status == "refunded":
             from api.bundles.redemption import reverse_for_order
             reverse_for_order(self.order)
+            if (self.order.metadata or {}).get("promo_code_id"):
+                from .promo import reverse as promo_reverse
+                promo_reverse(self.order)
 
         # Announce for notifications/analytics (best-effort).
         try:
@@ -563,6 +569,66 @@ class Refund(TimeStampedModel):
             )
         except Exception:
             logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
+
+
+# ── Promo engine v2 (ADR-P07-001) ─────────────────────────────────────────────
+
+class PromoCode(TimeStampedModel):
+    """A discount code owned by the v2 engine. Old codes stay in bundles.BundlePromotion."""
+
+    DISCOUNT_TYPES = [("percent", "Percent"), ("fixed", "Fixed amount")]
+
+    code = models.CharField(max_length=50, unique=True)
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default="percent")
+    discount_value = models.DecimalField(max_digits=8, decimal_places=2)
+    currency = models.CharField(max_length=3, default="EGP")
+    min_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    max_uses = models.PositiveIntegerField(null=True, blank=True, help_text="Empty = unlimited")
+    uses_count = models.PositiveIntegerField(default=0)
+    per_user_limit = models.PositiveIntegerField(default=1)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Promo code"
+        verbose_name_plural = "Promo codes"
+
+    def __str__(self):
+        return self.code
+
+    def is_valid(self, now=None):
+        now = now or timezone.now()
+        if not self.is_active:
+            return False
+        if self.starts_at and now < self.starts_at:
+            return False
+        if self.expires_at and now >= self.expires_at:
+            return False
+        if self.max_uses is not None and self.uses_count >= self.max_uses:
+            return False
+        return True
+
+
+class PromoRedemption(TimeStampedModel):
+    """One use of a PromoCode by one order. held -> redeemed -> reversed, or held -> released."""
+
+    STATUS_CHOICES = [
+        ("held", "Held"),
+        ("redeemed", "Redeemed"),
+        ("released", "Released"),
+        ("reversed", "Reversed"),
+    ]
+
+    promo = models.ForeignKey(PromoCode, on_delete=models.PROTECT, related_name="redemptions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="promo_redemptions")
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="promo_redemption")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="held")
+    hold_expires_at = models.DateTimeField(null=True, blank=True)
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=["promo", "user", "status"])]
 
 
 # ── Reconciliation ────────────────────────────────────────────────────────────
