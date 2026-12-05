@@ -1,0 +1,282 @@
+# Design tokens
+
+Read from the code on main 6ac52b4. Paths are under `frontend/`. Format: `file:line`.
+Colour values are HSL triplets (`H S% L%`) used as `hsl(var(--name))`.
+
+## 1. Colours (light, `:root`)
+
+Block: `src/index.css:17-79`. Tailwind mapping: `tailwind.config.ts:47-130`.
+
+| Token | Value | index.css | Tailwind class |
+|---|---|---|---|
+| `--background` / `--foreground` | `180 15% 97%` / `180 70% 13%` | 18-19 | `background`, `foreground` (48-52) |
+| `--card` / `--card-foreground` | `0 0% 100%` / `180 70% 13%` | 21-22 | `card` (92-) |
+| `--popover` / `-foreground` | `0 0% 100%` / `180 70% 13%` | 24-25 | `popover` |
+| `--primary` / `-foreground` | `178 70% 13%` / `0 0% 100%` | 27-28 | `primary` |
+| `--secondary` / `-foreground` | `180 15% 92%` / `180 70% 13%` | 30-31 | `secondary` |
+| `--muted` / `-foreground` | `0 0% 95%` / `0 0% 40%` | 33-34 | `muted` |
+| `--accent` / `-foreground` | `180 20% 92%` / `180 70% 13%` | 36-37 | `accent` |
+| `--destructive` / `-foreground` | `0 84% 60%` / `0 0% 100%` | 39-40 | `destructive` |
+| `--success` / `-foreground` | `160 84% 39%` / `0 0% 100%` | 42-43 | `success` |
+| `--warning` / `-foreground` | `38 92% 50%` / `0 0% 100%` | 45-46 | `warning` |
+| `--info` / `-foreground` | `217 91% 60%` / `0 0% 100%` | 48-49 | `info` |
+| `--border`, `--input` | `180 12% 88%` | 51-52 | `border`, `input` |
+| `--ring` | `178 70% 13%` | 53 | `ring` |
+| `--deep-teal` | `178 70% 13%` | 58 | `usam-teal` |
+| `--light-gray` | `0 0% 95%` | 59 | `usam-light` |
+| `--pure-black` | `0 0% 0%` | 60 | none |
+| `--medium-gray` | `0 0% 78%` | 61 | `usam-gray` |
+| `--accent-teal` | `178 45% 70%` | 62 | `usam-accent` |
+| `--card-red/green/blue/yellow/black` | `0 84% 60%`, `160 84% 39%`, `217 91% 60%`, `45 93% 47%`, `0 0% 10%` | 65-69 | `card-red` ... (96-100) |
+| `--sidebar-*` (8 tokens) | background, foreground, primary, primary-foreground, accent, accent-foreground, border, ring | 71-78 | `sidebar` (120-129) |
+
+Hard-coded palette in Tailwind (not variables): see section 8.
+
+## 2. Dark mode variables
+
+- Switch: class strategy, `tailwind.config.ts:4` (`darkMode: ["class"]`). The `dark` class is set on the root element.
+- Override block: `.dark` at `src/index.css:81-118`.
+- Overridden (same names as light): background 82, foreground 83, card 85-86, popover 88-89, primary 91-92, secondary 94-95, muted 97-98, accent 100-101, destructive 103-104, border 106, input 107, ring 108, sidebar-* 110-117.
+- NOT overridden in `.dark` (they keep light values): `--success`, `--warning`, `--info`, `--card-red/green/blue/yellow/black`, `--deep-teal`, `--light-gray`, `--medium-gray`, `--accent-teal`, `--pure-black`, `--radius`. Check contrast before using these on dark surfaces.
+- Dark-only hard-coded rules for the onboarding popover: `src/index.css:397, 409, 420, 464, 473, 488-491`.
+
+## 3. Spacing
+
+- No custom spacing scale. `tailwind.config.ts` has no `spacing` key, so the Tailwind default (4px step) applies.
+- Only custom layout values: `container.center` (9), `container.padding: "2rem"` (10), `container.screens.2xl: "1400px"` (11-12).
+- `theme.extend` starts at line 15.
+
+## 4. Radius
+
+- Base variable: `--radius: 0.75rem` at `src/index.css:55` (not overridden in `.dark`).
+- Tailwind (`tailwind.config.ts:131-135`): `rounded-lg` = `var(--radius)` (132), `rounded-md` = `calc(var(--radius) - 2px)` (133), `rounded-sm` = `calc(var(--radius) - 4px)` (134).
+
+## 5. Type scale
+
+Fonts self-hosted, `src/index.css:2-9` (IBM Plex Sans 400-700 latin, IBM Plex Sans Arabic 400-700 arabic).
+
+| Family class | Stack | tailwind.config.ts |
+|---|---|---|
+| `font-heading` | IBM Plex Sans, IBM Plex Sans Arabic, sans-serif | 23 |
+| `font-body` | same as heading | 24 |
+| `font-arabic` | IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, sans-serif | 27 |
+| `font-arabic-heading` | IBM Plex Sans Arabic, IBM Plex Sans, sans-serif | 28 |
+
+RTL font rule: `src/index.css:350`.
+
+Sizes, `tailwind.config.ts:30-46` (size / line height):
+
+| Class | Size / line | Line |
+|---|---|---|
+| `text-xs` | 11 / 16 | 31 |
+| `text-sm` | 13 / 18 | 32 |
+| `text-base` | 15 / 22 | 33 |
+| `text-lg` | 17 / 26 | 34 |
+| `text-xl` | 20 / 28 | 35 |
+| `text-2xl` | 24 / 32 | 36 |
+| `text-3xl` | 30 / 38 | 37 |
+| `text-4xl` | 36 / 44 | 38 |
+| `text-5xl` | 48 / 56 | 39 |
+| `text-6xl` | 60 / 68 | 40 |
+| `text-7xl` | 72 / 80 | 41 |
+| `text-h1` | clamp(36px, 5vw, 48px) | 42 |
+| `text-h2` | clamp(28px, 4vw, 36px) | 43 |
+| `text-h3` | clamp(20px, 3vw, 24px) | 44 |
+| `text-body` | clamp(14px, 2vw, 16px) | 45 |
+
+Note: the default Tailwind sizes are overridden (`base` is 15px, not 16px).
+
+## 6. Motion durations and easing
+
+Source of truth: `src/styles/motion-tokens.css` (same values in `src/styles/motion-tokens.json`). Imported at `src/index.css:10`.
+
+| Variable | Value | motion-tokens.css |
+|---|---|---|
+| `--usam-motion-duration-hover` | 160ms | 4 |
+| `--usam-motion-duration-page-fade` | 250ms | 5 |
+| `--usam-motion-duration-page-fade-admin` | 150ms | 6 |
+| `--usam-motion-duration-dialog` | 200ms | 7 |
+| `--usam-motion-duration-sidebar` | 250ms | 8 |
+| `--usam-motion-duration-stagger` | 40ms | 9 |
+| `--usam-motion-duration-chart-draw` | 600ms | 10 |
+| `--usam-motion-duration-hero` | 5000ms | 11 |
+| `--usam-motion-easing-standard` | cubic-bezier(0.22, 1, 0.36, 1) | 13 |
+| `--usam-motion-easing-drawer` | cubic-bezier(0.32, 0.72, 0, 1) | 14 |
+| `--usam-motion-distance-rise` | 8px | 16 |
+| `--usam-motion-distance-slide` | 16px | 17 |
+| `--usam-motion-dialog-scale-from` | 0.96 | 18 |
+
+- Reduced motion: `@media (prefers-reduced-motion: reduce)` sets all eight durations to `0.01ms`, `motion-tokens.css:21-31`. JSON: `motion-tokens.json` key `reducedMotion`. Another reduced-motion block: `src/index.css:319`.
+- Tailwind utilities: `duration-hover` (`tailwind.config.ts:17`), `duration-dialog` (18), `duration-sidebar` (19), `ease-drawer` and `ease-standard` (21). Only these three durations are exposed; page-fade, stagger, chart-draw and hero have no utility.
+- Keyframes `tailwind.config.ts:136-181`; animations `182-194` use fixed `ease-out`, `linear` and `ease-in-out` times (for example `fade-in 0.5s ease-out`). They do NOT use the motion tokens. Also in `src/index.css`: shimmer 172, gradient-shift 212, `transition: all 0.15s ease` 440.
+
+## 7. Other CSS variables
+
+- `--radix-accordion-content-height` is set by Radix, used at `tailwind.config.ts:139, 143`. Not a design token.
+
+## 8. Hard-coded colours that bypass the variables
+
+### 8.1 Tailwind config (known debt)
+
+| Entry | File:line | Value |
+|---|---|---|
+| `accent.orange` | `tailwind.config.ts:84` | `hsl(25, 95%, 58%)` |
+| `accent.purple` | `tailwind.config.ts:85` | `hsl(270, 75%, 60%)` |
+| `accent.emerald` | `tailwind.config.ts:86` | `hsl(160, 84%, 45%)` |
+| `teal` 50-950 (11 steps) | `tailwind.config.ts:101-112` | fixed HSL, no variable, same in dark mode |
+| `pulse-glow` shadow | `tailwind.config.ts` keyframe `pulse-glow` | `rgba(10, 56, 54, ...)` |
+
+### 8.2 Palette classes (`bg-white`, `text-gray-*`, ...)
+
+Pattern: `(bg|text|border|ring|from|to|via|fill|stroke|divide|outline|shadow|placeholder)-<colour>(-NNN)?` where colour is white, black, gray, slate, zinc, neutral, stone, red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink or rose. Searched in `src/**/*.{ts,tsx,js,jsx}`.
+
+Count = lines that match, per file. **Total about 2808 lines in 100 files.** Files with 0 are not listed. The list gives per-file counts. For the exact lines, run this command (one pattern):
+
+`grep -rnE "\b(bg|text|border|ring|from|to|via|fill|stroke|divide|outline|shadow|placeholder)-(white|black|gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(-[0-9]{2,3})?\b" frontend/src --include=*.tsx --include=*.ts`
+
+Note: `teal-*` and `accent-orange/purple/emerald` come from the Tailwind config (8.1), so they are counted here although they are defined tokens. `bg-white` and `text-gray-*` are real bypasses.
+
+Pages (`src/pages/`):
+
+| File | Lines |
+|---|---|
+| LearningPaths.tsx | 93 |
+| LearningAnalytics.tsx | 90 |
+| Landing.tsx | 86 |
+| AdminSimulationGenerator.tsx | 84 |
+| AdminUsers.tsx | 82 |
+| Leaderboard.tsx | 81 |
+| AdminContentStandards.tsx | 80 |
+| AdminNotifications.tsx | 77 |
+| CoursePlayer.tsx | 75 |
+| AdminCourses.tsx | 70 |
+| AdminDashboard.tsx | 70 |
+| Profile.tsx | 69 |
+| AdminBundles.tsx | 67 |
+| AdminCertificates.tsx | 65 |
+| Challenges.tsx | 63 |
+| KnowledgeLibrary.tsx | 57 |
+| BundleDetail.tsx | 55 |
+| MyLearning.tsx | 54 |
+| AdminChallenges.tsx | 50 |
+| AdminRoadmaps.tsx | 50 |
+| AdminKnowledge.tsx | 46 |
+| Onboarding.tsx | 47 |
+| AdminLearningPaths.tsx | 47 |
+| Badges.tsx | 45 |
+| DynamicSimulationPlayer.tsx | 39 |
+| Bundles.tsx | 38 |
+| CareerJourney.tsx | 37 |
+| Dashboard.tsx | 36 |
+| RoadmapDetail.tsx | 35 |
+| Notifications.tsx | 34 |
+| AdminLeaderboardAnalytics.tsx | 28 |
+| CareerPaths.tsx | 26 |
+| AdminSystemHealth.tsx | 25 |
+| CourseDetail.tsx | 25 |
+| AdminAuditLog.tsx | 24 |
+| AdminFeatureFlags.tsx | 23 |
+| MasarShowcase.tsx | 21 |
+| AdminBackup.tsx | 18 |
+| AICoach.tsx | 15 |
+| AdminIntegrations.tsx | 14 |
+| Pricing.tsx | 14 |
+| CourseAssessment.tsx | 13 |
+| CourseCatalog.tsx | 11 |
+| NotFound.tsx | 6 |
+| Login.tsx | 5 |
+| SimulationPlayer.tsx, Simulations.tsx | 4 each |
+| CertificateVerify.tsx | 3 |
+| About, Categories, Contact, SimulationResultPage | 2 each |
+| Checkout, LandingMotion.test, LandingMotionReduced.test, MyCareerPath, Practice, VerifyEmail | 1 each |
+
+Components (`src/components/`):
+
+| File | Lines |
+|---|---|
+| simulation/CareerMapPanel.tsx | 58 |
+| CategoryIcon.tsx | 49 |
+| simulation/ResultScreen.tsx | 46 |
+| simulation/CommunicationInterface.tsx | 38 |
+| simulation/NarrativeInterface.tsx | 36 |
+| LevelProgress.tsx | 32 |
+| simulation/WorkspaceInterface.tsx | 31 |
+| simulation/PrioritizationInterface.tsx | 30 |
+| simulation/DashboardInterface.tsx | 29 |
+| LearningOnboardingModal.tsx | 28 |
+| simulation/SimulationHUD.tsx | 28 |
+| MasarCompanion.tsx | 27 |
+| simulation/HintButton.tsx | 25 |
+| AchievementPopup.tsx | 22 |
+| WeeklyGoalWidget.tsx | 22 |
+| simulation/AnalysisInterface.tsx | 22 |
+| simulation/ConsequenceReveal.tsx | 19 |
+| AIWorkspace.tsx | 18 |
+| PWAPrompt.tsx | 15 |
+| CodeSandbox.tsx | 14 |
+| MasarSuggestions.tsx | 14 |
+| CourseCard.tsx | 12 |
+| admin/AdminShared.tsx | 12 |
+| BundlesSection.tsx | 9 |
+| SolutionsMenu.tsx | 7 |
+| Header.tsx | 6 |
+| LoadingSkeletons.tsx, GlobalSearch.tsx, WelcomeOverlay.tsx | 4 each |
+| OptimizedImage.tsx, admin/AdminEnvBar.tsx, admin/AdminNav.tsx | 3 each |
+| CategoryFilter, ExploreCoursesModal, QuickActions, animations/index | 2 each |
+| CookieConsentBanner, Footer, LoadingSpinner, Navbar, StreakWidget, admin/AdminCommandPalette, admin/AdminLayout | 1 each |
+| ui/alert-dialog, ui/dialog, ui/drawer, ui/sheet, ui/toast | 1 each |
+
+Other: `src/App.tsx` 3.
+
+### 8.3 Hex colours
+
+Pattern: `#[0-9a-fA-F]{3,8}\b` in `src/**/*.{ts,tsx,css}`. **146 hex values in 22 files.** Three more matches are HTML entities, not colours: `pages/ForgotPassword.tsx:37`, `pages/ResetPassword.tsx:26`, `pages/ResetPassword.tsx:75`.
+
+| File | Values | Lines |
+|---|---|---|
+| `src/index.css` | 21 | 389, 398, 406, 410, 416, 421, 426, 445 (2), 453 (2), 460, 461, 465, 466, 470, 474, 478, 485, 492 |
+| `src/components/simulation/AnalysisInterface.tsx` | 19 | 33 (6), 102, 103, 104, 105 (2), 133, 140 (2), 179, 180, 181, 182 (2) |
+| `src/pages/Landing.tsx` | 16 | 327 (3), 392, 411, 609 (2), 729 (3), 736, 819 (3), 825, 847 |
+| `src/pages/AdminDashboard.tsx` | 24 | 132, 133, 134, 169, 313 (6), 422, 426, 428, 432, 441, 444, 449, 452, 502, 503, 508, 514, 519, 520 |
+| `src/components/simulation/DashboardInterface.tsx` | 8 | 247, 248, 249, 251 (2), 259 (3) |
+| `src/lib/onboarding/engine.ts` | 7 | 230 (2), 237, 238, 241 (2), 244 |
+| `src/components/MasarCompanion.tsx` | 6 | 457 (6) |
+| `src/pages/BundleDetail.tsx` | 6 | 90 (3), 147 (3) |
+| `src/pages/CourseDetail.tsx` | 6 | 142 (3), 192 (3) |
+| `src/components/MasarCharacter.tsx` | 5 | 120, 126, 132, 138, 147 |
+| `src/components/ui/chart.tsx` | 5 | 48 (5) |
+| `src/components/auth/SocialLoginButtons.tsx` | 4 | 27, 28, 29, 30 (Google brand colours, keep) |
+| `src/pages/CoursePlayer.tsx` | 4 | 258, 261 (3) |
+| `src/styles/mobile.css` | 4 | 877, 891, 897, 971 |
+| `src/App.css` | 3 | 15, 18, 41 (Vite starter leftovers) |
+| `src/components/OptimizedImage.tsx` | 3 | 43, 47, 48 |
+| `src/components/CardVisualElement.tsx` | 2 | 50, 51 |
+| `src/components/MasarIcon.tsx` | 1 | 15 |
+| `src/pages/AdminChallenges.tsx` | 1 | 105 |
+| `src/pages/Leaderboard.tsx` | 1 | 362 |
+
+Repeated values worth a token: `#0d9488` (teal), `#0a2929` / `#0d3333` / `#0f3d3d` / `#071e1e` / `#041414` / `#0a2a2a` (dark teal gradients), `#e5e7eb`, `#6b7280`, `#374151`, `#9ca3af`, `#1f2937` (Tailwind gray hex), `#10b981`, `#f59e0b`, `#3b82f6`, `#8b5cf6`, `#ef4444`, `#14b8a6`.
+
+### 8.4 rgb() / rgba()
+
+Pattern: `rgba?\(` in `src/**/*.{ts,tsx,css}`. **34 values in 6 files.**
+
+| File | Values | Lines |
+|---|---|---|
+| `src/styles/mobile.css` | 12 | 317, 679, 720, 721, 729, 743, 758, 819, 864, 922, 938, 947 |
+| `src/index.css` | 10 | 156, 161, 165, 170, 391 (2), 399 (2), 448, 455 |
+| `src/lib/onboarding/engine.ts` | 5 | 166, 230, 240 (2), 241 |
+| `src/lib/animations.ts` | 4 | 130, 134, 144, 149 |
+| `src/pages/Landing.tsx` | 2 | 335 (2) |
+| `src/components/MasarCharacter.tsx` | 1 | 348 |
+
+### 8.5 Totals
+
+| Kind | Count |
+|---|---|
+| Palette-class lines | about 2808 |
+| Hex values | 146 |
+| rgb()/rgba() values | 34 |
+| Total | about 2988 |
+
+Palette lines are lines, hex and rgb are values, so the total mixes units. Counts were taken with grep on 2026-12-05; they do not exclude comments or test files, except where named.
