@@ -307,6 +307,8 @@ class Course(TimeStampedModel):
         _("Learning mode"), max_length=10, default="browse",
         choices=[("browse", _("Browse")), ("guided", _("Guided"))],
     )
+    # P01: 1 = legacy flat cards, 2 = Learning Journey (used only when JOURNEY_V2_ENABLED).
+    structure_version = models.PositiveSmallIntegerField(_("Structure version"), default=1)
     published_at = models.DateTimeField(_("Published Date"), null=True, blank=True)
     is_featured = models.BooleanField(_("Featured on Homepage"), default=False)
 
