@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
-import { LockedCard, GuidedNextBar } from './CoursePlayer';
+import { LockedCard, GuidedNextBar, ModeChangeNotice } from './CoursePlayer';
 import type { CardType } from '@/api';
 
 vi.mock('react-i18next', () => ({
@@ -62,5 +62,25 @@ describe('guided mode parts (O19-3.2b)', () => {
 
   it('has the same guided strings in Arabic', () => {
     expect(Object.keys(ar.player.guided).sort()).toEqual(Object.keys(en.player.guided).sort());
+  });
+});
+
+describe('ModeChangeNotice (O19-3.2b follow-up)', () => {
+  it('keeps an empty live region when there is no notice', () => {
+    render(<ModeChangeNotice notice={null} onDismiss={() => {}} />);
+    const region = screen.getByRole('status');
+    expect(region.textContent).toBe('');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows the text in the live region and Dismiss outside it', () => {
+    const onDismiss = vi.fn();
+    render(<ModeChangeNotice notice="nowGuided" onDismiss={onDismiss} />);
+    const region = screen.getByRole('status');
+    expect(region.textContent).toContain('opens cards in order');
+    const button = screen.getByRole('button', { name: 'Dismiss' });
+    expect(region.contains(button)).toBe(false);
+    fireEvent.click(button);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });

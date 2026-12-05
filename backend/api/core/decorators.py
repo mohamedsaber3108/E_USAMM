@@ -69,6 +69,9 @@ def _is_trusted_proxy(remote, trusted):
         addr = ipaddress.ip_address(remote)
     except ValueError:
         return False
+    # ::ffff:127.0.0.1 (IPv4 seen through an IPv6 socket) is the same peer as 127.0.0.1.
+    if getattr(addr, "ipv4_mapped", None) is not None:
+        addr = addr.ipv4_mapped
     for entry in trusted:
         try:
             if addr in ipaddress.ip_network(entry, strict=False):
@@ -78,17 +81,27 @@ def _is_trusted_proxy(remote, trusted):
     return False
 
 
+def _plain_ipv4(addr):
+    """::ffff:a.b.c.d becomes a.b.c.d; any other value is returned unchanged."""
+    try:
+        mapped = ipaddress.ip_address(addr).ipv4_mapped if ":" in addr else None
+    except ValueError:
+        return addr
+    return str(mapped) if mapped is not None else addr
+
+
 def client_ip(request):
     """
     Real client address for rate limits (settings.RATELIMIT_IP_META_KEY).
 
-    nginx (deploy/nginx-eusam.conf) overwrites X-Real-IP with $remote_addr, so
-    that header cannot be set by the client. We never read X-Forwarded-For:
-    its first part is client-supplied. Falls back to REMOTE_ADDR when the
-    header is missing or not an IP (direct call, tests). The app server must
-    only be reachable through nginx, or X-Real-IP can be forged.
+    X-Real-IP is used only when the connecting peer (REMOTE_ADDR) is in
+    settings.TRUSTED_PROXY_IPS (default loopback: nginx in front of gunicorn on
+    127.0.0.1:8002; deploy/nginx-eusam.conf sets X-Real-IP to $remote_addr).
+    From any other peer the header is ignored and REMOTE_ADDR is the client.
+    X-Forwarded-For is never read: its first part is client-supplied.
     """
-    remote = request.META.get("REMOTE_ADDR") or "0.0.0.0"
+    # ::ffff:198.51.100.20 and 198.51.100.20 are one peer: key rate limits by the plain IPv4 form.
+    remote = _plain_ipv4(request.META.get("REMOTE_ADDR") or "0.0.0.0")
     # EDU-SEC-11: X-Real-IP counts only when the peer is our own proxy (TRUSTED_PROXY_IPS).
     # From any other peer the header is client-written and is ignored.
     from django.conf import settings
@@ -99,7 +112,7 @@ def client_ip(request):
     if real:
         try:
             ipaddress.ip_address(real)
-            return real
+            return _plain_ipv4(real)
         except ValueError:
             pass
     return remote

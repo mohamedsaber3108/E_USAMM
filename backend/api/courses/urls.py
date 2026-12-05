@@ -51,6 +51,8 @@ from .views_assessment import (
     AssessmentGenerateView,
 )
 
+from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
+
 router = DefaultRouter()
 router.register(r"courses", CourseViewSet, basename="course")
 router.register(r"categories", CourseCategoryViewSet, basename="category")
@@ -61,6 +63,9 @@ router.register(r"admin/certificates", AdminCertificateViewSet, basename="admin-
 router.register(r"admin/certificate-templates", AdminCertificateTemplateViewSet, basename="admin-certificate-template")
 
 urlpatterns = [
+    path("admin/courses/", AdminCourseListView.as_view(), name="admin-course-list"),
+    path("admin/courses/<int:pk>/status/", AdminCourseStatusView.as_view(), name="admin-course-status"),
+    path("admin/courses/<int:pk>/learning-mode/", AdminCourseLearningModeView.as_view(), name="admin-course-learning-mode"),
     path("", include(router.urls)),
     path(
         "cards/<int:card_id>/<str:action_type>/",

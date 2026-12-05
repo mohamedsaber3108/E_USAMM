@@ -942,7 +942,7 @@
     "failed": "Failed to load notifications. Please try again."
   },
   "player": {
-    "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done" },
+    "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
     "needEnroll": "You need to enroll first.",
     "failed": "Failed to load course content.",
     "goToCourse": "Go to Course Page",
@@ -1146,6 +1146,8 @@
     "dismiss": "Not now"
   },
   "common": {
+    "skipToContent": "Skip to main content",
+    "mainContent": "Main content",
     "sandboxOff": "Code running is turned off for now.",
     "loading": "Loading...",
     "error": "Something went wrong",

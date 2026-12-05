@@ -10,6 +10,7 @@ import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/Mas
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Lock } from 'lucide-react';
+import { modeChangeNotice, readAndRememberMode } from '@/lib/modeChange';
 
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -66,6 +67,14 @@ export default function CoursePlayer() {
 
   const content: CourseContent | undefined = data?.data;
   const enrollment = content?.enrollment;
+  // O19-3.2b: a short notice when the course switched mode since the learner's last visit.
+  const [modeNotice, setModeNotice] = useState<'nowGuided' | 'nowBrowse' | null>(null);
+  const modeNow = content?.learning_mode === 'guided' ? 'guided' : 'browse';
+  const courseKey = content?.id;
+  useEffect(() => {
+    if (courseKey == null) return;
+    setModeNotice(modeChangeNotice(readAndRememberMode(courseKey, modeNow), modeNow));
+  }, [courseKey, modeNow]);
 
   // Fetch certificate when course is already completed (e.g. returning to a completed course)
   useEffect(() => {
@@ -237,6 +246,7 @@ export default function CoursePlayer() {
               <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
                 {progress.revealed}/{progress.total} {t('player.cards')} · {progress.points}/{progress.totalPoints} {t('player.pts')}
               </p>
+              <ModeChangeNotice notice={modeNotice} onDismiss={() => setModeNotice(null)} />
               {content.learning_mode === 'guided' && (
                 <GuidedNextBar cards={content.cards} nextCardId={content.next_card_id} onOpen={handleCardClick} />
               )}
@@ -441,6 +451,26 @@ export default function CoursePlayer() {
             </div>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** O19-3.2b: one-time line when the course switched mode. The live region always exists,
+ * so screen readers announce the text when it appears; the button sits outside it. */
+export function ModeChangeNotice({ notice, onDismiss }: { notice: 'nowGuided' | 'nowBrowse' | null; onDismiss: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className={notice ? 'mt-2 flex flex-wrap items-center gap-2 text-sm text-foreground' : 'sr-only'}>
+      <p role="status" data-testid="mode-change-notice">{notice ? t(`player.guided.${notice}`) : ''}</p>
+      {notice && (
+        <button
+          type="button"
+          className="min-h-[32px] rounded px-2 text-xs underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={onDismiss}
+        >
+          {t('player.guided.dismiss')}
+        </button>
       )}
     </div>
   );
