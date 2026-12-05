@@ -1,8 +1,9 @@
 """P15 task 7: keyword retrieve() over SourceChunk (SQLite fallback path)."""
 
 from datetime import date, timedelta
-from unittest import mock
+from unittest import mock, skipUnless
 
+from django.db import connection
 from django.test import TestCase
 from django.utils import timezone
 
@@ -84,6 +85,158 @@ class RetrieveBasicTests(TestCase):
         with mock.patch.object(kb_retrieval, "_postgres_ranks") as pg:
             retrieve("buckets")
         pg.assert_not_called()
+
+
+class NormalizeArTests(TestCase):
+    def test_removes_tashkeel(self):
+        self.assertEqual(kb_retrieval.normalize_ar("كِتَابٌ"), "كتاب")
+        self.assertEqual(kb_retrieval.normalize_ar("مُحَمَّد"), "محمد")
+
+    def test_removes_tatweel(self):
+        self.assertEqual(kb_retrieval.normalize_ar("الـــسحابة"), "السحابه")
+
+    def test_alef_variants(self):
+        for ch in ("\u0623", "\u0625", "\u0622", "\u0671"):
+            with self.subTest(ch=hex(ord(ch))):
+                self.assertEqual(kb_retrieval.normalize_ar(f"{ch}مر"), "\u0627مر")
+
+    def test_teh_marbuta_and_alef_maksura(self):
+        self.assertEqual(kb_retrieval.normalize_ar("مدرسة"), "مدرسه")
+        self.assertEqual(kb_retrieval.normalize_ar("مستشفى"), "مستشفي")
+
+    def test_other_text_unchanged_and_bad_types(self):
+        self.assertEqual(kb_retrieval.normalize_ar("S3 Buckets"), "S3 Buckets")
+        self.assertEqual(kb_retrieval.normalize_ar(None), "")
+        self.assertEqual(kb_retrieval.normalize_ar(5), "")
+
+    def test_query_variants_match_stored_text(self):
+        # stored has tashkeel, alef hamza, ة and ى; query is the plain spelling
+        _, c = make(text="أَمَانُ المَدْرَسَة في المستشفى", heading="h")
+        for q in ("امان", "إمان", "المدرسه", "مستشفي", "المـــدرسة"):
+            with self.subTest(q=q):
+                self.assertEqual([x.chunk.pk for x in retrieve(q)], [c.pk])
+
+    def test_stored_plain_matches_query_with_marks(self):
+        _, c = make(text="امان المدرسه", heading="h")
+        self.assertEqual([x.chunk.pk for x in retrieve("أَمَان")], [c.pk])
+
+    def test_nearby_inputs(self):
+        _, c = make(text="aws buckets الأمان", heading="h")
+        # only diacritics / only tatweel: empty after normalisation, no hits
+        self.assertEqual(kb_retrieval._terms("\u064e\u064f\u0651"), [])
+        self.assertEqual(retrieve("\u064e\u064f\u0651"), [])
+        self.assertEqual(retrieve("\u0640\u0640\u0640"), [])
+        # tashkeel inside a word must not split the word
+        self.assertEqual(kb_retrieval._terms("كِتَاب"), ["كتاب"])
+        # mixed Arabic and English: either side matches (OR)
+        self.assertEqual([x.chunk.pk for x in retrieve("buckets الامان")], [c.pk])
+        self.assertEqual([x.chunk.pk for x in retrieve("zzz الامان")], [c.pk])
+        self.assertEqual(retrieve("zzz yyy"), [])
+
+
+class RetrieveClampTests(TestCase):
+    def test_clamp_int(self):
+        f = kb_retrieval._clamp_int
+        self.assertEqual(f(5, 10, 1, 50), 5)
+        self.assertEqual(f(0, 10, 1, 50), 1)
+        self.assertEqual(f(-3, 10, 1, 50), 1)
+        self.assertEqual(f(999, 10, 1, 50), 50)
+        self.assertEqual(f("7", 10, 1, 50), 7)
+        for bad in (None, "x", [], {}, True, float("nan"), float("inf")):
+            with self.subTest(bad=bad):
+                self.assertEqual(f(bad, 10, 1, 50), 10)
+
+    def test_limit_bad_type_uses_default(self):
+        for i in range(kb_retrieval.DEFAULT_LIMIT + 2):
+            make(title=f"S{i}")
+        self.assertEqual(len(retrieve("buckets", limit="abc")), kb_retrieval.DEFAULT_LIMIT)
+        self.assertEqual(len(retrieve("buckets", limit=None)), kb_retrieval.DEFAULT_LIMIT)
+
+    def test_max_age_days_clamped(self):
+        today = date.today()
+        _, recent = make(title="R", pub=today)
+        _, old = make(title="O", pub=today - timedelta(days=3000))
+        make(title="V", pub=today - timedelta(days=4000))
+        # 10**9 is clamped to 3650: the 4000-day source stays out
+        got = {x.chunk.pk for x in retrieve("buckets", max_age_days=10**9)}
+        self.assertEqual(got, {recent.pk, old.pk})
+        # 0 and negative are clamped to 1 day: only today's source
+        for v in (0, -5):
+            self.assertEqual([x.chunk.pk for x in retrieve("buckets", max_age_days=v)], [recent.pk])
+
+    def test_max_age_days_bad_type_means_no_filter(self):
+        make(title="O", pub=date(2000, 1, 1))
+        make(title="U", pub=None)
+        self.assertEqual(len(retrieve("buckets", max_age_days="abc")), 2)
+
+    def test_constants(self):
+        self.assertEqual((kb_retrieval.MIN_LIMIT, kb_retrieval.MAX_LIMIT), (1, 50))
+        self.assertEqual((kb_retrieval.MIN_AGE_DAYS, kb_retrieval.MAX_AGE_DAYS), (1, 3650))
+
+
+class RetrieveTextCapTests(TestCase):
+    def test_long_chunk_text_is_capped_with_ellipsis(self):
+        cap = kb_retrieval.MAX_CHUNK_CHARS
+        _, c = make(text="buckets " + "x" * (cap * 2))
+        r = retrieve("buckets")[0]
+        self.assertEqual(len(r.text), cap)
+        self.assertTrue(r.text.endswith(kb_retrieval.ELLIPSIS))
+        self.assertTrue(r.text.startswith("buckets x"))
+        self.assertEqual(r.chunk.pk, c.pk)
+
+    def test_short_and_exact_text_unchanged(self):
+        cap = kb_retrieval.MAX_CHUNK_CHARS
+        _, c = make(title="A", text="buckets " + "y" * (cap - 8))
+        _, d = make(title="B", text="buckets short")
+        got = {x.chunk.pk: x.text for x in retrieve("buckets")}
+        self.assertEqual(len(got[c.pk]), cap)
+        self.assertFalse(got[c.pk].endswith(kb_retrieval.ELLIPSIS))
+        self.assertEqual(got[d.pk], "buckets short")
+
+
+class RetrieveOrTests(TestCase):
+    def test_any_term_matches_and_more_terms_rank_higher(self):
+        _, one = make(title="A", text="buckets only")
+        _, other = make(title="B", text="lifecycle only")
+        _, both = make(title="C", text="buckets and lifecycle")
+        r = retrieve("buckets lifecycle")
+        self.assertEqual({x.chunk.pk for x in r}, {one.pk, other.pk, both.pk})
+        self.assertEqual(r[0].chunk.pk, both.pk)
+
+
+@skipUnless(connection.vendor == "postgresql", "needs PostgreSQL full-text search")
+class PostgresRanksTests(TestCase):
+    def _ranks(self, query):
+        qs = SourceChunk.objects.active().select_related("document__source")
+        return {c.pk: r for c, r in kb_retrieval._postgres_ranks(qs, kb_retrieval._terms(query))}
+
+    def test_or_semantics(self):
+        _, one = make(title="A", text="buckets only")
+        _, both = make(title="B", text="buckets and lifecycle")
+        _, none = make(title="C", text="kubernetes")
+        got = self._ranks("buckets lifecycle")  # AND would drop chunk A
+        self.assertEqual(set(got), {one.pk, both.pk})
+        self.assertGreater(got[both.pk], got[one.pk])
+        self.assertNotIn(none.pk, got)
+
+    def test_arabic_stored_text_is_normalised(self):
+        _, c = make(text="أَمَانُ المَدْرَسَة", heading="h")
+        self.assertIn(c.pk, self._ranks("امان"))
+        self.assertIn(c.pk, self._ranks("المدرسه"))
+
+    def test_empty_and_marks_only_query(self):
+        make()
+        self.assertEqual(retrieve("\u064e\u064f"), [])
+
+    def test_retrieve_uses_postgres_path_and_same_score_formula(self):
+        _, c = make()
+        r = retrieve("buckets")[0]
+        self.assertAlmostEqual(r.score, r.text_rank * r.authority * r.freshness)
+        self.assertEqual(r.chunk.pk, c.pk)
+
+    def test_hostile_query_is_plain_text(self):
+        make()
+        self.assertEqual(retrieve("buckets' | & ! ( ) :*"), retrieve("buckets"))
 
 
 class RetrieveRankingTests(TestCase):
