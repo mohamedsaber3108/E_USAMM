@@ -30,7 +30,8 @@ from .engine.actions.levers import ActionError
 from .engine.core.world import WorldConfigError
 from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
 from .engine.snapshots import SnapshotError, save_snapshot
-from .models import SimulationSession, SimulationTemplate
+from .engine.assessment import assess
+from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
 
 FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
 SCENARIOS = {'marketing_budget_v2'}  # allow-list: a request can never name a path
@@ -64,6 +65,17 @@ def _scenario_of(session):
 
 def _total_ticks(spec):
     return spec['definition'].get('ticks', DEFAULT_TICKS)
+
+
+def profile_of(assessment):
+    """Performance profile: the Beta estimate per competency and the evidence with tick ids."""
+    return {
+        'competencies': assessment.competencies,
+        'ticks_observed': assessment.ticks_observed,
+        'evidence': [{'competency': e.competency, 'rule': e.rule, 'tick': e.tick,
+                      'positive': e.positive, 'weight': e.weight, 'detail': e.detail}
+                     for e in assessment.evidence.all()],
+    }
 
 
 def _body(request):
@@ -207,10 +219,21 @@ class FinishView(V2Base):
     def post(self, request, pk):
         with transaction.atomic():
             session = self.session_for(request, pk, lock=True)
-            _, world, _ = self.world_of(session)
+            spec, world, _ = self.world_of(session)
             replayed = session.status != 'in_progress'
             if not replayed:
                 session.status = 'completed'
                 session.completed_at = timezone.now()
                 session.save(update_fields=['status', 'completed_at', 'last_activity_at'])
-        return self.view_of(session, world, replayed=replayed)
+            # One assessment per session: the row is created once, a repeat finish reads it.
+            assessment = SimulationAssessment.objects.filter(session=session).first()
+            if assessment is None:
+                result = assess(spec, session.seed, session.pk, session.decision_history, world.tick)
+                assessment = SimulationAssessment.objects.create(
+                    session=session, competencies=result['competencies'], ticks_observed=world.tick)
+                CompetencyEvidence.objects.bulk_create(
+                    CompetencyEvidence(assessment=assessment, competency=e['competency'], rule=e['rule'],
+                                       tick=e['tick'], positive=e['positive'], weight=e['weight'],
+                                       detail=e['detail'][:300])
+                    for e in result['evidence'])
+        return self.view_of(session, world, replayed=replayed, assessment=profile_of(assessment))

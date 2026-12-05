@@ -503,6 +503,40 @@ class SimulationTickSnapshot(models.Model):
         return f'snapshot {self.session_id}@{self.tick}'
 
 
+class SimulationAssessment(models.Model):
+    """P04 T7: one competency assessment per finished engine v2 session.
+
+    OneToOne to the session, so finishing twice cannot write a second one.
+    Separate from ConceptMastery on purpose (ADR-P04-007).
+    """
+    session = models.OneToOneField(
+        SimulationSession, on_delete=models.CASCADE, related_name='assessment')
+    competencies = models.JSONField(default=dict, blank=True)  # {name: {alpha, beta, mean, n}}
+    ticks_observed = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'assessment {self.session_id}'
+
+
+class CompetencyEvidence(models.Model):
+    """P04 T7: one piece of evidence, with the tick it came from."""
+    assessment = models.ForeignKey(
+        SimulationAssessment, on_delete=models.CASCADE, related_name='evidence')
+    competency = models.CharField(max_length=64)
+    rule = models.CharField(max_length=64)
+    tick = models.PositiveIntegerField()
+    positive = models.BooleanField()
+    weight = models.FloatField(default=1.0)
+    detail = models.CharField(max_length=300, blank=True, default='')
+
+    class Meta:
+        ordering = ['assessment_id', 'tick', 'rule', 'id']
+
+    def __str__(self):
+        return f'{self.rule}@{self.tick}'
+
+
 class SimulationResult(models.Model):
     """Completed simulation analysis."""
 
