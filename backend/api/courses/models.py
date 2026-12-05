@@ -309,6 +309,12 @@ class Course(TimeStampedModel):
     )
     # P01: 1 = legacy flat cards, 2 = Learning Journey (used only when JOURNEY_V2_ENABLED).
     structure_version = models.PositiveSmallIntegerField(_("Structure version"), default=1)
+    # P01 (ADR-P01-001): read ONLY when structure_version == 2. v1 courses use learning_mode.
+    unlock_policy = models.CharField(
+        _("Unlock policy"), max_length=10, default="mastery",
+        choices=[("free", _("Free")), ("sequential", _("Sequential")), ("mastery", _("Mastery"))],
+    )
+    mastery_threshold = models.FloatField(_("Mastery threshold"), default=0.8)
     published_at = models.DateTimeField(_("Published Date"), null=True, blank=True)
     is_featured = models.BooleanField(_("Featured on Homepage"), default=False)
 
@@ -484,6 +490,12 @@ class CourseModule(models.Model):
     )
     active = models.BooleanField(default=True)
 
+    # P01 additive fields. mastery_threshold null = fall back to Course.mastery_threshold.
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_modules"
+    )
+    mastery_threshold = models.FloatField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -526,6 +538,13 @@ class Lesson(models.Model):
     xp_reward = models.PositiveIntegerField(default=20)
     active = models.BooleanField(default=True)
 
+    # P01 additive fields. shortcut: pack A1.3 `unlock_rule` JSON is left out (plan section 2.4).
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_lessons"
+    )
+    summary = models.TextField(blank=True, default="")
+    summary_ar = models.TextField(blank=True, default="")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -536,6 +555,43 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f"{self.module.title} - Lesson {self.position}: {self.title}"
+
+
+class LearningObjective(models.Model):
+    """P01: a measurable objective of a course, optionally scoped to a module or lesson."""
+
+    BLOOM_CHOICES = [
+        ("remember", "Remember"),
+        ("understand", "Understand"),
+        ("apply", "Apply"),
+        ("analyze", "Analyze"),
+        ("evaluate", "Evaluate"),
+        ("create", "Create"),
+    ]
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="objectives")
+    module = models.ForeignKey(
+        CourseModule, on_delete=models.CASCADE, null=True, blank=True, related_name="scoped_objectives"
+    )
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.CASCADE, null=True, blank=True, related_name="scoped_objectives"
+    )
+    text = models.CharField(max_length=300)
+    text_ar = models.CharField(max_length=300, blank=True)
+    bloom_level = models.CharField(max_length=12, choices=BLOOM_CHOICES, default="understand")
+    order = models.PositiveIntegerField(default=0)
+    # shortcut: pack A1.1 also lists a knowledge.Concept FK; left out to avoid a cross-app
+    # dependency in this slice. Add when the concept link is needed.
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["course", "order", "id"]
+        verbose_name = "Learning Objective"
+        verbose_name_plural = "Learning Objectives"
+
+    def __str__(self):
+        return f"{self.course_id}: {self.text[:60]}"
 
 
 class Card(TimeStampedModel):
@@ -616,6 +672,20 @@ class Card(TimeStampedModel):
         default=dict, blank=True, verbose_name="Details (Arabic)",
         help_text="Same structure as details but in Arabic",
     )
+
+    # P01 journey fields (additive; unused while structure_version == 1)
+    PHASE_CHOICES = [
+        ("hook", "Hook"), ("activate", "Activate"), ("explore", "Explore"),
+        ("explain", "Explain"), ("worked_example", "Worked example"),
+        ("faded_example", "Faded example"), ("check", "Check"),
+        ("practice", "Practice"), ("reflect", "Reflect"), ("takeaways", "Takeaways"),
+    ]
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.SET_NULL, null=True, blank=True, related_name="cards"
+    )
+    phase = models.CharField(max_length=20, choices=PHASE_CHOICES, null=True, blank=True)
+    variant = models.CharField(max_length=40, blank=True, default="")
+    estimated_seconds = models.PositiveIntegerField(default=60)
 
     # Ordering & Display
     order = models.PositiveIntegerField(_("Display Order"), default=0)
