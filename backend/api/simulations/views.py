@@ -39,6 +39,7 @@ from .serializers import (
     UserCareerJourneySerializer,
     UserCareerJourneyCreateSerializer
 )
+from . import sim_bounds
 from services.simulation_ai_service import get_simulation_ai_service
 from services.simulation_quality_service import (
     calculate_quality_score_from_dict,
@@ -363,18 +364,25 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                 'feedback_points': []
             }
 
+        # Bound every AI-parsed number before it is saved (P04 task 1)
+        evaluation = sim_bounds.as_dict(evaluation)
+        evaluation['score'] = sim_bounds.clamp_score(
+            evaluation.get('score', 0), session.current_phase.max_phase_score)
+        evaluation['consequence_narrative'] = str(evaluation.get('consequence_narrative') or '')
+
         # Update session state
         session.current_score += evaluation['score']
         session.decisions_made += 1
         session.total_time_seconds += time_spent
 
         # Apply resource changes
-        for resource_id, change in evaluation.get('resource_changes', {}).items():
-            if resource_id in session.resources_state:
-                session.resources_state[resource_id] += change
+        sim_bounds.apply_resource_changes(
+            session.resources_state, evaluation.get('resource_changes'),
+            session.template.resources_config)
 
         # Apply environment changes
-        session.environment_state.update(evaluation.get('environment_changes', {}))
+        session.environment_state.update(
+            sim_bounds.scrub_json(sim_bounds.as_dict(evaluation.get('environment_changes'))))
 
         # Record decision
         session.decision_history.append({
