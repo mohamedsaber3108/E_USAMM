@@ -43,6 +43,17 @@ FUNCTIONS = {
     'exp': _exp,
 }
 
+# name -> (min args, max args); checked at compile time.
+ARITY = {
+    'min': (2, 8),
+    'max': (2, 8),
+    'clamp': (3, 3),
+    'abs': (1, 1),
+    'sigmoid': (1, 1),
+    'log': (1, 1),
+    'exp': (1, 1),
+}
+
 _BINOPS = {
     ast.Add: lambda a, b: a + b,
     ast.Sub: lambda a, b: a - b,
@@ -50,6 +61,21 @@ _BINOPS = {
     ast.Div: lambda a, b: a / b if b != 0 else 0.0,
     ast.Pow: lambda a, b: _safe_pow(a, b),
 }
+
+
+def _fin(r):
+    """Bound a number: complex or NaN -> 0.0, otherwise clamp to +-LIMIT."""
+    if isinstance(r, complex) or r != r:
+        return 0.0
+    return _clamp(r, -LIMIT, LIMIT)
+
+
+def _num(x):
+    """Operand as a finite float. Ints never stay ints, so no huge-int growth."""
+    f = float(x)  # OverflowError for a huge int; evaluate() maps it to ExprError
+    if f != f or f in (math.inf, -math.inf):
+        raise ExprError('non-finite number')
+    return f
 _CMPOPS = {
     ast.Lt: lambda a, b: a < b,
     ast.LtE: lambda a, b: a <= b,
@@ -64,12 +90,12 @@ def _safe_pow(a, b):
     if abs(b) > 64:
         raise ExprError('exponent too large')
     try:
-        r = a ** b
-    except (OverflowError, ZeroDivisionError):
+        r = float(a) ** float(b)
+    except OverflowError as exc:
+        raise ExprError('power overflow') from exc
+    except ZeroDivisionError:
         return 0.0
-    if isinstance(r, complex):
-        return 0.0
-    return r
+    return r  # may be complex (negative base, fractional exponent); _fin handles it
 
 
 def _check(node, names, depth=0):
@@ -81,6 +107,10 @@ def _check(node, names, depth=0):
     elif isinstance(node, ast.Constant):
         if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
             raise ExprError('only numbers are allowed')
+        try:
+            _num(node.value)
+        except OverflowError as exc:
+            raise ExprError('number too large') from exc
     elif isinstance(node, ast.Name):
         if node.id not in names:
             raise ExprError(f'unknown name: {node.id}')
@@ -110,6 +140,9 @@ def _check(node, names, depth=0):
             raise ExprError('call not allowed')
         if node.keywords:
             raise ExprError('keyword arguments not allowed')
+        lo, hi = ARITY[node.func.id]
+        if not lo <= len(node.args) <= hi:
+            raise ExprError(f'{node.func.id} takes {lo} to {hi} arguments')
         for a in node.args:
             _check(a, names, d)
     else:
@@ -124,9 +157,12 @@ def compile_expr(text, names):
         raise ExprError('expression too long')
     try:
         tree = ast.parse(text.strip(), mode='eval')
-    except SyntaxError as exc:
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
         raise ExprError('syntax error') from exc
-    _check(tree, set(names))
+    try:
+        _check(tree, set(names))
+    except RecursionError as exc:
+        raise ExprError('expression too deep') from exc
     return tree
 
 
@@ -134,11 +170,12 @@ def _eval(node, env):
     if isinstance(node, ast.Expression):
         return _eval(node.body, env)
     if isinstance(node, ast.Constant):
-        return node.value
+        return _num(node.value)
     if isinstance(node, ast.Name):
-        return env[node.id]
+        return _num(env[node.id])
     if isinstance(node, ast.BinOp):
-        return _BINOPS[type(node.op)](_eval(node.left, env), _eval(node.right, env))
+        # Every operand is a float and every result is bounded, so values stay small.
+        return _fin(_BINOPS[type(node.op)](_eval(node.left, env), _eval(node.right, env)))
     if isinstance(node, ast.UnaryOp):
         v = _eval(node.operand, env)
         if isinstance(node.op, ast.Not):
@@ -158,16 +195,23 @@ def _eval(node, env):
     if isinstance(node, ast.IfExp):
         return _eval(node.body if _eval(node.test, env) else node.orelse, env)
     if isinstance(node, ast.Call):
-        return FUNCTIONS[node.func.id](*[_eval(a, env) for a in node.args])
+        return _fin(FUNCTIONS[node.func.id](*[_eval(a, env) for a in node.args]))
     raise ExprError('not allowed')  # unreachable after compile_expr
 
 
 def evaluate(text_or_tree, env):
-    """Evaluate a checked expression. Numeric results are finite and clamped."""
+    """Evaluate a checked expression. Numeric results are finite and clamped.
+
+    Pass only trees returned by compile_expr (they were validated). Any numeric
+    failure is raised as ExprError.
+    """
     tree = text_or_tree if isinstance(text_or_tree, ast.AST) else compile_expr(text_or_tree, env.keys())
-    result = _eval(tree, env)
+    try:
+        result = _eval(tree, env)
+    except (TypeError, ValueError, OverflowError, ZeroDivisionError, RecursionError, KeyError) as exc:
+        if isinstance(exc, ExprError):
+            raise
+        raise ExprError(f'evaluation failed: {type(exc).__name__}') from exc
     if isinstance(result, bool):
         return result
-    if isinstance(result, complex) or result != result:  # complex or NaN
-        return 0.0
-    return _clamp(result, -LIMIT, LIMIT)
+    return _fin(result)
