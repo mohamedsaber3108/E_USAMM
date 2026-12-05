@@ -517,11 +517,12 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
 
         # Bound every AI-parsed number before it is saved (P04 task 1)
         evaluation = sim_bounds.as_dict(evaluation)
-        evaluation['score'] = sim_bounds.clamp_score(evaluation.get('score', 0), task.max_score)
+        score = sim_bounds.clamp_score(evaluation.get('score', 0), task.max_score)
+        evaluation = {**sim_bounds.cap_json(evaluation), 'score': score}
 
         # Update task
         task.learner_response = response_data
-        task.ai_evaluation = sim_bounds.scrub_json(evaluation)
+        task.ai_evaluation = sim_bounds.cap_json(evaluation)
         task.score = evaluation['score']
         task.status = 'completed'
         task.completed_at = timezone.now()
@@ -538,7 +539,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
             world.kpi_values, evaluation.get('kpi_changes'), profile_kpis)
 
         # Apply stakeholder reactions
-        stakeholder_reactions = sim_bounds.scrub_json(
+        stakeholder_reactions = sim_bounds.cap_json(
             sim_bounds.as_dict(evaluation.get('stakeholder_reactions')))
         for stakeholder_id, reaction in stakeholder_reactions.items():
             reaction = sim_bounds.as_dict(reaction)
@@ -640,11 +641,12 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         sim_bounds.apply_kpi_updates(
             world.kpi_values, world_update.get('kpi_updates'),
             session.template.profession_profile.kpis)
-        world.upcoming_events = sim_bounds.scrub_json(world_update.get('new_events', []))
+        world.upcoming_events = sim_bounds.cap_json(world_update.get('new_events', []))
 
-        market_updates = sim_bounds.scrub_json(sim_bounds.as_dict(world_update.get('market_updates')))
+        market_updates = sim_bounds.cap_json(sim_bounds.as_dict(world_update.get('market_updates')))
         if market_updates:
-            world.market_state.update(market_updates)
+            world.market_state = sim_bounds.cap_json(
+                {**sim_bounds.as_dict(world.market_state), **market_updates})
 
         stakeholder_updates = world_update.get('stakeholder_updates')
         for stakeholder_update in stakeholder_updates if isinstance(stakeholder_updates, list) else []:
@@ -657,7 +659,7 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                     break
 
         if world_update.get('world_log_entry'):
-            world.world_log.append(sim_bounds.scrub_json(world_update['world_log_entry']))
+            world.world_log = sim_bounds.append_world_log(world.world_log, world_update['world_log_entry'])
 
         world.save()
 

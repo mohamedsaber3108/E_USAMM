@@ -369,6 +369,8 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
         evaluation['score'] = sim_bounds.clamp_score(
             evaluation.get('score', 0), session.current_phase.max_phase_score)
         evaluation['consequence_narrative'] = str(evaluation.get('consequence_narrative') or '')
+        # the response echoes evaluation: keep NaN and oversize values out of it
+        evaluation = {**sim_bounds.cap_json(evaluation), 'score': evaluation['score']}
 
         # Update session state
         session.current_score += evaluation['score']
@@ -381,8 +383,10 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             session.template.resources_config)
 
         # Apply environment changes
-        session.environment_state.update(
-            sim_bounds.scrub_json(sim_bounds.as_dict(evaluation.get('environment_changes'))))
+        session.environment_state = sim_bounds.cap_json({
+            **sim_bounds.as_dict(session.environment_state),
+            **sim_bounds.cap_json(sim_bounds.as_dict(evaluation.get('environment_changes'))),
+        })
 
         # Record decision
         session.decision_history.append({

@@ -1,5 +1,6 @@
 """P04 task 1: AI-parsed numbers are bounded before they are saved. No real AI calls."""
 
+from decimal import Decimal
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -190,8 +191,134 @@ class HostileAdvanceTimeTests(_Base):
         service.generate_tasks.side_effect = RuntimeError('no ai')
         with mock.patch('api.simulations.views_dynamic.get_simulation_ai_service', return_value=service):
             response = self.call('advance_time')
-        self.assertLess(response.status_code, 500)
+        self.assertEqual(response.status_code, 200)
         self.world.refresh_from_db()
         self.assertEqual(self.world.kpi_values, {'nps': 100, 'roas': 2.0})
         self.assertEqual(self.world.stakeholders[0]['trust_level'], 40)
         self.assertLessEqual(self.world.simulation_week, 520)
+
+    def advance(self, update):
+        self.task.status = 'completed'
+        self.task.save()
+        service = mock.Mock()
+        service.advance_world.return_value = update
+        service.generate_tasks.side_effect = RuntimeError('no ai')
+        with mock.patch('api.simulations.views_dynamic.get_simulation_ai_service', return_value=service):
+            return self.call('advance_time')
+
+    def test_huge_int_and_decimal_kpi_updates(self):
+        response = self.advance({
+            'kpi_updates': {'nps': 10**400, 'roas': Decimal('2.5')},
+            'stakeholder_updates': [{'id': 'ceo', 'trust_delta': 10**400}],
+        })
+        self.assertEqual(response.status_code, 200)
+        self.world.refresh_from_db()
+        self.assertEqual(self.world.kpi_values['nps'], 50)  # huge int ignored
+        self.assertEqual(self.world.kpi_values['roas'], 2.5)
+        self.assertEqual(self.world.stakeholders[0]['trust_level'], 50)
+
+    def test_new_events_market_and_world_log_are_capped(self):
+        deep = {'a': {'b': {'c': {'d': {'e': {'f': 1}}}}}}
+        self.world.world_log = [{'n': i} for i in range(sb.WORLD_LOG_MAX)]
+        self.world.save()
+        response = self.advance({
+            'new_events': [{'t': 'x' * 5000}] * 100 + [deep],
+            'market_updates': {f'k{i}': i for i in range(500)},
+            'world_log_entry': {'last': True},
+        })
+        self.assertEqual(response.status_code, 200)
+        self.world.refresh_from_db()
+        self.assertEqual(len(self.world.upcoming_events), sb.JSON_MAX_ITEMS)
+        self.assertEqual(len(self.world.upcoming_events[0]['t']), sb.JSON_MAX_STR)
+        self.assertLessEqual(len(self.world.market_state), sb.JSON_MAX_KEYS)
+        self.assertEqual(len(self.world.world_log), sb.WORLD_LOG_MAX)
+        self.assertEqual(self.world.world_log[-1], {'last': True})
+        self.assertEqual(self.world.world_log[0], {'n': 1})  # oldest dropped
+
+
+class CapJsonUnitTests(SimpleTestCase):
+    def test_key_count_key_length_string_and_list(self):
+        out = sb.cap_json({str(i) + ('k' * 100): i for i in range(80)})
+        self.assertEqual(len(out), sb.JSON_MAX_KEYS)
+        self.assertTrue(all(len(k) <= sb.JSON_MAX_KEY_LEN for k in out))
+        self.assertEqual(len(sb.cap_json('x' * 9999)), sb.JSON_MAX_STR)
+        self.assertEqual(len(sb.cap_json(list(range(99)))), sb.JSON_MAX_ITEMS)
+
+    def test_depth_cap(self):
+        value = 1
+        for _ in range(8):
+            value = {'n': value}
+        out = sb.cap_json(value)
+        depth = 0
+        while isinstance(out, dict):
+            out = out['n']
+            depth += 1
+        self.assertEqual(depth, sb.JSON_MAX_DEPTH)
+        self.assertIsNone(out)
+
+    def test_small_value_unchanged_and_nan_scrubbed(self):
+        self.assertEqual(sb.cap_json({'a': [1, 'b', {'c': 2}]}), {'a': [1, 'b', {'c': 2}]})
+        self.assertEqual(sb.cap_json({'a': NAN}), {'a': None})
+
+    def test_huge_int_and_decimal(self):
+        self.assertIsNone(sb.as_number(10**400))
+        self.assertIsNone(sb.as_number(-10**400))
+        self.assertEqual(sb.as_number(Decimal('2.5')), 2.5)
+        self.assertIsNone(sb.as_number(Decimal('NaN')))
+        self.assertEqual(sb.apply_kpi_delta(Decimal('100'), Decimal('10')), 110)
+        self.assertEqual(sb.clamp_score(Decimal('7.5'), Decimal('20')), 7.5)
+        self.assertEqual(sb.apply_kpi_delta(100, 10**400), 100)
+        state = {'cash': 10.0}
+        sb.apply_resource_changes(state, {'cash': 10**400}, [])
+        self.assertEqual(state['cash'], 10.0)
+        kpis = {'a': 100}
+        sb.apply_kpi_updates(kpis, {'a': 10**400}, [])
+        self.assertEqual(kpis['a'], 100)
+
+    def test_apply_step_failure_keeps_old_value(self):
+        kpis = {'a': 100}
+        with mock.patch.object(sb, 'apply_kpi_delta', side_effect=RuntimeError('boom')):
+            with self.assertLogs('api.simulations.sim_bounds', level='WARNING') as cm:
+                sb.apply_kpi_changes(kpis, {'a': 5}, [])
+        self.assertEqual(kpis['a'], 100)
+        self.assertEqual(len(cm.records), 1)
+
+
+class GuidedDecideTests(TestCase):
+    def test_decide_with_hostile_resource_and_environment_changes(self):
+        from api.simulations.views import SimulationSessionViewSet
+        from api.simulations.models import SimulationPhase
+        user = User.objects.create_user(email='dc@t.com', password='Str0ng-Test-Pass!42')
+        domain = Domain.objects.create(name='Fin', slug='fin', icon='x')
+        template = SimulationTemplate.objects.create(
+            title='G', slug='g-sb', description='d', domain=domain,
+            resources_config=[{'id': 'cash', 'min': 0, 'max': 100}])
+        SimulationPhase.objects.create(
+            template=template, phase_id='p1', title='P1', order=1,
+            transitions={'default': 'p2'}, max_phase_score=20)
+        p2 = SimulationPhase.objects.create(
+            template=template, phase_id='p2', title='P2', order=2, is_terminal=True)
+        session = SimulationSession.objects.create(
+            user=user, template=template, current_phase=template.phases.get(phase_id='p1'),
+            resources_state={'cash': 50}, environment_state={'old': 1})
+        evaluation = {
+            'score': 10**400,
+            'resource_changes': {'cash': 10**400, 'ghost': 5},
+            'environment_changes': {
+                **{f'k{i}': {'v': 'y' * 5000} for i in range(80)}, 'nan': float('nan')},
+        }
+        service = mock.Mock()
+        service.evaluate_decision.return_value = evaluation
+        service.generate_phase_narrative.return_value = 'next'
+        request = APIRequestFactory().post(
+            '/x/', {'decision_type': 'choice', 'decision_data': {'action_id': 'a'}}, format='json')
+        force_authenticate(request, user=user)
+        with mock.patch('api.simulations.views.get_simulation_ai_service', return_value=service):
+            response = SimulationSessionViewSet.as_view({'post': 'decide'})(request, pk=session.id)
+        response.render()
+        self.assertEqual(response.status_code, 200)
+        session.refresh_from_db()
+        self.assertEqual(session.resources_state, {'cash': 50})
+        self.assertEqual(session.current_score, 0)
+        self.assertLessEqual(len(session.environment_state), sb.JSON_MAX_KEYS)
+        self.assertEqual(session.current_phase_id, p2.id)
