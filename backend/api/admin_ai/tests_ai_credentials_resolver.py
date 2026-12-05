@@ -26,6 +26,7 @@ class ResolverTests(TestCase):
         key_patch = mock.patch.dict("os.environ", {"AI_CREDENTIALS_MASTER_KEY": Fernet.generate_key().decode()})
         key_patch.start()
         self.addCleanup(key_patch.stop)
+        ai_credentials._warned.clear()
         self.cred = AIProviderCredential(provider="bedrock", label="main", is_active=True)
         self.cred.set_secret(VAULT_SECRET)
         self.cred.save()
@@ -94,6 +95,66 @@ class ResolverTests(TestCase):
         text = repr(r) + str(r)
         for bad in ("fake-vault", "env-sec", "env-id", VAULT_SECRET, self.cred.encrypted_secret):
             self.assertNotIn(bad, text)
+
+    def _no_active(self, how):
+        if how == "revoked":
+            AIProviderCredential.objects.filter(pk=self.cred.pk).update(encrypted_secret="")
+        else:
+            AIProviderCredential.objects.filter(pk=self.cred.pk).update(is_active=False)
+
+    def test_flag_on_no_active_row_warns_and_falls_back(self):
+        env = _env(AWS_ACCESS_KEY_ID="env-id", AWS_SECRET_ACCESS_KEY="env-sec")
+        for how in ("revoked", "inactive"):
+            ai_credentials._warned.clear()
+            self._no_active(how)
+            with override_settings(AI_VAULT_ENABLED=True, AI_VAULT_STRICT=False):
+                with mock.patch.dict("os.environ", env, clear=True):
+                    with self.assertLogs("services.ai_credentials", level="WARNING") as logs:
+                        r = ai_credentials.resolve()
+            self.assertEqual(r.source, "env")
+            self.assertEqual(len(logs.output), 1)
+
+    def test_strict_returns_none_without_fallback(self):
+        env = _env(AWS_ACCESS_KEY_ID="env-id", AWS_SECRET_ACCESS_KEY="env-sec")
+        self._no_active("inactive")
+        with override_settings(AI_VAULT_ENABLED=True, AI_VAULT_STRICT=True):
+            with mock.patch.dict("os.environ", env, clear=True):
+                with self.assertLogs("services.ai_credentials", level="WARNING"):
+                    self.assertEqual(ai_credentials.resolve().source, "none")
+        # strict also covers a vault lookup failure
+        ai_credentials._warned.clear()
+        with override_settings(AI_VAULT_ENABLED=True, AI_VAULT_STRICT=True):
+            with mock.patch.dict("os.environ", env, clear=True), mock.patch.object(
+                ai_credentials, "_vault_pick", side_effect=RuntimeError("db down")
+            ):
+                self.assertEqual(ai_credentials.resolve().source, "none")
+
+    @override_settings(AI_VAULT_ENABLED=True)
+    def test_warning_is_logged_once_per_key(self):
+        self._no_active("inactive")
+        with mock.patch.dict("os.environ", _env(), clear=True), mock.patch("boto3.Session"):
+            with self.assertLogs("services.ai_credentials", level="WARNING") as logs:
+                for _ in range(3):
+                    ai_credentials.resolve()
+        self.assertEqual(len(logs.output), 1)
+
+    @override_settings(AI_VAULT_ENABLED=True)
+    def test_keys_failure_drops_cached_client(self):
+        with mock.patch.dict("os.environ", _env(), clear=True):
+            client, fake, c1, _ = self._build()
+            self.assertIsNotNone(c1)
+            self.cred.set_secret(json.dumps({"access_key_id": "fake-new-id", "secret_access_key": "fake-new-secret"}))
+            self.cred.save()
+            with mock.patch.object(ai_credentials.Resolved, "keys", side_effect=RuntimeError("boom")):
+                self.assertIsNone(client.client)
+        self.assertIsNone(client._bedrock_runtime)
+        self.assertIsNone(client._client_key)
+
+    @override_settings(AI_VAULT_ENABLED=True)
+    def test_vault_region_wins_over_env_region(self):
+        AIProviderCredential.objects.filter(pk=self.cred.pk).update(region="eu-west-1")
+        with mock.patch.dict("os.environ", _env(AWS_BEDROCK_REGION="ap-south-1"), clear=True):
+            self.assertEqual(ai_credentials.resolve().region, "eu-west-1")
 
     @override_settings(AI_VAULT_ENABLED=False)
     def test_none_when_nothing_resolves(self):

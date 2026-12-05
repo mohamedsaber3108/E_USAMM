@@ -50,6 +50,23 @@ class Resolved:
         return None
 
 
+_warned = set()  # (reason, credential id, version) already logged; one warning per distinct key
+
+
+def _warn_once(reason, cred_id, version):
+    key = (reason, cred_id, version)
+    if key in _warned:
+        return
+    _warned.add(key)
+    logger.warning("AI vault: %s (id=%s, version=%s); %s", reason, cred_id, version, _fallback_text())
+
+
+def _fallback_text():
+    if getattr(settings, "AI_VAULT_STRICT", False):
+        return "strict mode: no fallback"
+    return "falling back to env/default chain"
+
+
 def _vault_pick(provider, region):
     """Return (id, version, region) of the active vault credential that decrypts, else None."""
     from api.admin_ai.models import AIProviderCredential
@@ -62,16 +79,17 @@ def _vault_pick(provider, region):
         .first()
     )
     if cred is None:
+        _warn_once("no active vault credential (revoked, inactive or missing)", None, None)
         return None
     try:  # prove it decrypts now; the plain value is dropped at once
         data = json.loads(cred.get_secret())
         if not (data["access_key_id"] and data["secret_access_key"]):
             raise ValueError("empty key")
     except SecretBoxUnavailable:
-        logger.warning("AI vault: master key unavailable; falling back to env/default chain")
+        _warn_once("master key unavailable", cred.pk, cred.version)
         return None
     except Exception:  # bad token, bad JSON, missing field: never log the cause text
-        logger.warning("AI vault: credential %s could not be decrypted; falling back", cred.pk)
+        _warn_once("credential could not be decrypted", cred.pk, cred.version)
         return None
     return cred.pk, cred.version, region or cred.region or None
 
@@ -83,11 +101,13 @@ def resolve(provider="bedrock", region=None) -> Resolved:
         try:
             picked = _vault_pick(provider, explicit)
         except Exception:  # DB down or table missing: do not break AI
-            logger.warning("AI vault: lookup failed; falling back to env/default chain")
+            _warn_once("lookup failed", None, None)
             picked = None
         if picked:
             cid, version, vregion = picked
             return Resolved("vault", vregion or region, cid, version)  # shortcut: DB read per call, add a short TTL if it shows up in profiles
+        if getattr(settings, "AI_VAULT_STRICT", False):
+            return Resolved("none", region)
     if os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY"):
         return Resolved("env", region)
     try:
