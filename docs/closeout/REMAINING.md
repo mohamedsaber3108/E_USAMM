@@ -44,6 +44,10 @@ Size: S under 1 h, M about a day, L several days.
 | TST-04 CI back to green and one local gate | not built | P1 | M | Actions jobs ended with 0 steps on the owner account. Needs a fix or the local gate as policy. |
 | TST-05, 06, 07, 08, 10, 14, 15, 16, 17, 18, 19 | not built | P2 | L | Build. axe, Playwright journeys, route smoke, AI eval gate, recovery tests, RTL QA. |
 | Baselines: tsc 72 errors, ESLint 161 errors, 1 old backend error, 2 monthly_report month-boundary tests | not built | P3 | M | Burn-down PRs. Old on main. |
+| Frontend tsc debt: `npx tsc --noEmit -p tsconfig.app.json` reports older type errors in files such as Dashboard, AdminNotifications, BundleDetail, AuthContext, MasarCompanion, CourseDetail (found in the PR 111 review; none in new files) | not built | P2 | S-M | Fix in a separate cleanup PR. |
+| Approvals carry-overs from the PR 110 review, for the slice that wires execute and expiry: N2 `mark_executed` does not check the caller's permission; N3 an expired row's audit uses `requested_by` as actor; N4 an approved request can still execute after `expires_at` | not built | P2 | S | Fix in the execute and expiry slice, with tests. |
+| Journey attempt locking is proven only one after another on SQLite (SQLite ignores `select_for_update`) (PR 108 review) | not built | P3 | S | Run a concurrent test on Postgres. |
+| Log scrubber and AIBudget check constraints were tested on SQLite only (PR 109) | not built | P3 | S | Check on Postgres. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
