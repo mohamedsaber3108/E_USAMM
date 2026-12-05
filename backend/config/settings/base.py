@@ -171,6 +171,11 @@ FX_AUTO_SYNC_INTERVAL = int(os.getenv("FX_AUTO_SYNC_INTERVAL", "3600"))
 # Set a real provider's keys below to activate its adapter (see
 # api/payments/gateways.py). PAYMENTS_DEFAULT_PROVIDER selects the default.
 PAYMENTS_DEFAULT_PROVIDER = os.getenv("PAYMENTS_DEFAULT_PROVIDER", "manual")
+# Kill switch (ADR-P07-004). Off by default: checkout refuses every provider
+# except 'manual' with 503 code payments_disabled.
+PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Order reference v2 (ADR-P07-002): new orders get E-YYYY-XXXXXXXX. Off = E-PAY-<pk>.
+ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true", "yes", "on")
 # Stripe (global)
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")

@@ -129,6 +129,13 @@ class Order(TimeStampedModel):
             models.Index(fields=["user", "status"]),
             models.Index(fields=["provider", "provider_reference"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reference"],
+                condition=~models.Q(reference=""),
+                name="payments_order_reference_unique_nonempty",
+            ),
+        ]
 
     def __str__(self):
         return f"Order #{self.pk} — {self.user} — {self.item_label} ({self.status})"
@@ -152,6 +159,15 @@ class Order(TimeStampedModel):
         # explicit FX service sets it.
         if self.currency == self.base_currency:
             self.base_amount_minor = self.amount_minor
+
+        # ADR-P07-002: with ORDER_REF_V2 on, new orders get E-YYYY-XXXXXXXX
+        # before the first save. Old rows keep their reference.
+        if not self.reference and not self.pk and getattr(dj_settings, "ORDER_REF_V2", False):
+            from .references import new_order_reference
+
+            self.reference = new_order_reference(
+                self.platform_code, lambda r: Order.objects.filter(reference=r).exists()
+            )
 
         super().save(*args, **kwargs)
 
