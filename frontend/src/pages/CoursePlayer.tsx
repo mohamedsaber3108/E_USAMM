@@ -682,7 +682,8 @@ export function CardModal({
                 return (
                   <div
                     key={i}
-                    className={optClass}
+                    className={isCompleted ? optClass.replace('cursor-pointer', 'cursor-default') : optClass}
+                    aria-disabled={isCompleted || undefined}
                     onClick={() => !isCompleted && setQuizAnswer(i)}
                   >
                     <span className="text-sm">{opt}</span>

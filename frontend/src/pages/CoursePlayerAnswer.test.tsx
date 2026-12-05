@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import { CardModal } from './CoursePlayer';
 import type { CardType } from '@/api';
 
@@ -40,5 +40,19 @@ describe('CoursePlayer quiz answer colours', () => {
     expect(opt(container, 'A')!.className).toContain('bg-red-50');
     expect(opt(container, 'B')!.className).not.toMatch(/bg-(green|red|blue)-50/);
     expect(container.textContent).toContain('Because C');
+  });
+
+  it('locks the options after completion', () => {
+    const setQuizAnswer = vi.fn();
+    const { container } = render(
+      <CardModal
+        card={quiz} onClose={() => {}} quizAnswer={0} setQuizAnswer={setQuizAnswer}
+        actionText="" setActionText={() => {}} onComplete={() => {}} isCompleting={false}
+        completionResult={{ is_correct: false, correct_answer: 2, points_awarded: 0 }}
+      />,
+    );
+    fireEvent.click(opt(container, 'B'));
+    expect(setQuizAnswer).not.toHaveBeenCalled();
+    expect(opt(container, 'B').getAttribute('aria-disabled')).toBe('true');
   });
 });
