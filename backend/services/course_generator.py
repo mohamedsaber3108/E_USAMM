@@ -227,6 +227,16 @@ class CourseGenerator:
             # Calculate totals
             course.calculate_totals()
 
+            # The model output may ask for status "published": keep it only if the gate passes.
+            if course.status == "published":
+                from services.quality_assurance_service import PublishBlocked, ensure_publishable
+                try:
+                    ensure_publishable(course)
+                except PublishBlocked as blocked:
+                    print(f"Quality gate blocked publishing, saved as draft: {blocked.blocking_issues}")
+                    course.status = "draft"
+                    course.save(update_fields=["status"])
+
             return course
 
         except Exception as e:

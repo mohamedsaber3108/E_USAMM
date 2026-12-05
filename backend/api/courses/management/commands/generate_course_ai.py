@@ -110,19 +110,19 @@ class Command(BaseCommand):
 
             # Publish if requested
             if publish:
-                from services.quality_assurance_service import get_quality_assurance_service
-                qa = get_quality_assurance_service()
-                qa_result = qa.validate_for_publishing(course)
-
-                course.status = 'published'
-                course.published_at = course.updated_at
-                course.save()
-                self.stdout.write(self.style.SUCCESS('✅ Course published'))
-                if not qa_result["valid"]:
+                from services.quality_assurance_service import PublishBlocked, ensure_publishable
+                try:
+                    ensure_publishable(course)
+                except PublishBlocked as blocked:
                     self.stdout.write(self.style.WARNING(
-                        f"⚠️  Published despite {len(qa_result['blocking_issues'])} "
-                        f"quality-gate blocking issue(s): {qa_result['blocking_issues']}"
+                        f"⚠️  Not published: {len(blocked.blocking_issues)} "
+                        f"quality-gate blocking issue(s): {blocked.blocking_issues}. Course stays draft."
                     ))
+                else:
+                    course.status = 'published'
+                    course.published_at = course.updated_at
+                    course.save()
+                    self.stdout.write(self.style.SUCCESS('✅ Course published'))
             else:
                 self.stdout.write(self.style.WARNING('📝 Course saved as draft'))
 

@@ -367,9 +367,15 @@ class AdminAIChatView(APIView):
 
             publish_mode = settings_service.get_publish_mode()
             if publish_mode == "auto" and course.status == "draft":
-                course.status = "published"
-                course.save()
-                publish_note = "Auto-published (Auto mode)"
+                from services.quality_assurance_service import PublishBlocked, ensure_publishable
+                try:
+                    ensure_publishable(course)
+                except PublishBlocked as blocked:
+                    publish_note = "Draft — quality gate blocked auto-publish: " + "; ".join(map(str, blocked.blocking_issues))
+                else:
+                    course.status = "published"
+                    course.save()
+                    publish_note = "Auto-published (Auto mode)"
             else:
                 publish_note = "Draft — review before publishing"
 

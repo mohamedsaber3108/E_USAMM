@@ -869,6 +869,51 @@ class QualityAssuranceService:
         }
 
 
+class PublishBlocked(Exception):
+    """Raised by ensure_publishable when the quality gate refuses a course."""
+
+    def __init__(self, result: Dict[str, Any]):
+        self.result = result
+        self.blocking_issues = list(result.get("blocking_issues", []))
+        super().__init__("; ".join(str(i) for i in self.blocking_issues) or "quality gate blocked publishing")
+
+    def payload(self) -> Dict[str, Any]:
+        """Gate details for an API response body."""
+        return {
+            "valid": False,
+            "blocking_issues": self.blocking_issues,
+            "warnings": list(self.result.get("warnings", [])),
+        }
+
+
+def ensure_publishable(course, actor=None, *, override: bool = False, request=None) -> Dict[str, Any]:
+    """The ONE gate every route that sets a course to published must call.
+
+    Returns the validate_for_publishing result when the course may go live.
+    Raises PublishBlocked otherwise. A gate error fails closed (blocked).
+    Override: only the AI-generate API had one (force=true). It is allowed only
+    for staff and writes an AdminAuditLog row with the blocking issues.
+    """
+    try:
+        result = get_quality_assurance_service().validate_for_publishing(course)
+    except Exception as exc:
+        logger.error("Quality gate failed for course %s", getattr(course, "pk", None), exc_info=True)
+        result = {"valid": False, "blocking_issues": [f"Quality gate error: {exc}"], "warnings": []}
+    if result.get("valid"):
+        return result
+    if override and actor is not None and (getattr(actor, "is_staff", False) or getattr(actor, "is_superuser", False)):
+        from api.core.audit import record
+
+        record(
+            actor, "publish_override", "Course",
+            object_id=getattr(course, "pk", ""), object_repr=getattr(course, "title", "") or "",
+            changes={"blocking_issues": [str(i) for i in result.get("blocking_issues", [])][:20]},
+            request=request,
+        )
+        return result
+    raise PublishBlocked(result)
+
+
 # Singleton instance
 _qa_service = None
 
