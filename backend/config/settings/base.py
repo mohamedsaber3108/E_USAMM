@@ -93,6 +93,17 @@ INSTALLED_APPS = [
      "api.legal",
  ]
 
+# ── Staff MFA (P06 task 10, ADR-P06-002) ─────────────────────────────────────
+# Off by default: no current admin is affected until the owner turns it on.
+ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "false").strip().lower() in ("1", "true", "yes")
+# shortcut: django-otp apps load only when the package is installed, so an
+# environment without it still boots. Make them unconditional once locked.
+try:
+    import django_otp  # noqa: F401
+    INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
+except ImportError:
+    pass
+
 # ── Commerce / Money foundation ───────────────────────────────────────────────
 # Platform code namespaces financial references across the owner's ecosystem
 # (spec example: 'C' = Career). Default 'E' for E-USAM until the owner confirms.
