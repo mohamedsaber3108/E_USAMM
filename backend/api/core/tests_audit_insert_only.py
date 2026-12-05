@@ -62,6 +62,24 @@ class RecordTests(TestCase):
         self.assertEqual(len(row.object_repr), 200)
         self.assertEqual(row.changes, {"a": 1})
 
+    def test_old_call_signature_leaves_new_fields_empty(self):
+        row = record(None, "create", "Course", 1, "x", {}, None, True)
+        row.refresh_from_db()
+        for name in ("reason", "correlation_id", "user_agent", "approval_id"):
+            self.assertIsNone(getattr(row, name))
+
+    def test_new_fields_are_stored_and_still_insert_only(self):
+        row = record(None, "update", "Course", 2, reason="typo fix", correlation_id="c-1",
+                     user_agent="u" * 400, approval_id="ap-9")
+        row.refresh_from_db()
+        self.assertEqual(row.reason, "typo fix")
+        self.assertEqual(row.correlation_id, "c-1")
+        self.assertEqual(len(row.user_agent), 300)
+        self.assertEqual(row.approval_id, "ap-9")
+        row.reason = "changed"
+        with self.assertRaises(AuditLogImmutableError):
+            row.save()
+
     def test_strict_raises_and_best_effort_returns_none(self):
         with self.assertRaises(Exception):
             record(object(), "create", "Course", strict=True)
