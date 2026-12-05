@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import serializers
 from .models import (
     SourceTag,
@@ -126,6 +127,32 @@ class SourceCollectionDetailSerializer(serializers.ModelSerializer):
             "slug", "domain", "is_active", "source_count", "sources",
             "created_at", "updated_at",
         ]
+
+
+class SourceCollectionPublicDetailSerializer(SourceCollectionDetailSerializer):
+    """Non-staff view: sources only when the public library flag is on, active
+    rows only, public fields only. Flag off: empty list, so the page still renders."""
+
+    sources = serializers.SerializerMethodField()
+
+    class Meta(SourceCollectionDetailSerializer.Meta):
+        fields = [
+            f for f in SourceCollectionDetailSerializer.Meta.fields
+            if f not in ("is_active", "updated_at")
+        ]
+
+    def _rows(self, obj):
+        if not getattr(settings, "KB_PUBLIC_LIBRARY_ENABLED", False):
+            return []
+        return obj.sources.filter(is_active=True)
+
+    def get_sources(self, obj):
+        return KnowledgeSourcePublicListSerializer(self._rows(obj), many=True).data
+
+    def get_source_count(self, obj):
+        return len(self._rows(obj))
+
+    source_count = serializers.SerializerMethodField()
 
 
 class ContentCitationSerializer(serializers.ModelSerializer):

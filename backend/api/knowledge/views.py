@@ -20,6 +20,7 @@ from .serializers import (
     SourceTagSerializer,
     SourceCollectionSerializer,
     SourceCollectionDetailSerializer,
+    SourceCollectionPublicDetailSerializer,
     KnowledgeSourceListSerializer,
     KnowledgeSourceDetailSerializer,
     KnowledgeSourceCreateSerializer,
@@ -54,7 +55,10 @@ class SourceCollectionViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == "retrieve":
-            return SourceCollectionDetailSerializer
+            user = getattr(self.request, "user", None)
+            if user and user.is_authenticated and user.is_staff:
+                return SourceCollectionDetailSerializer
+            return SourceCollectionPublicDetailSerializer
         return SourceCollectionSerializer
 
     def get_permissions(self):
@@ -75,6 +79,12 @@ class KnowledgeSourceViewSet(viewsets.ModelViewSet):
     def _is_staff(self):
         user = getattr(self.request, "user", None)
         return bool(user and user.is_authenticated and user.is_staff)
+
+    def get_queryset(self):
+        # Inactive rows are visible to staff only.
+        if self._is_staff():
+            return KnowledgeSource.objects.all()
+        return KnowledgeSource.objects.filter(is_active=True)
 
     def get_serializer_class(self):
         public = not self._is_staff()
@@ -158,6 +168,9 @@ class ContentCitationViewSet(viewsets.ModelViewSet):
         citations = self.get_queryset().filter(
             content_type_id=content_type_id, object_id=object_id
         )
+        user = getattr(request, "user", None)
+        if not (user and user.is_authenticated and user.is_staff):
+            citations = citations.filter(source__is_active=True)
         serializer = self.get_serializer(citations, many=True)
         return Response(serializer.data)
 
