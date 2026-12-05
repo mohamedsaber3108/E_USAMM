@@ -21,6 +21,26 @@ class JourneyModelsBase(TestCase):
         )
 
 
+class LessonModuleFieldsTests(JourneyModelsBase):
+    def test_defaults_and_objective_links(self):
+        module = CourseModule.objects.create(course=self.course, title="M", position=1)
+        lesson = Lesson.objects.create(module=module, title="L", position=1)
+        self.assertIsNone(module.mastery_threshold)
+        self.assertEqual((lesson.summary, lesson.summary_ar), ("", ""))
+        obj = LearningObjective.objects.create(course=self.course, text="O")
+        module.objectives.add(obj)
+        lesson.objectives.add(obj)
+        self.assertEqual(list(module.objectives.all()), [obj])
+        self.assertEqual(list(lesson.objectives.all()), [obj])
+
+    def test_admin_changelists_load(self):
+        admin_user = User.objects.create_superuser(email="a@t.com", password="Str0ng-Test-Pass!42")
+        self.client.force_login(admin_user)
+        for name in ("card", "course"):
+            r = self.client.get(f"/admin/courses/{name}/")
+            self.assertEqual(r.status_code, 200, name)
+
+
 class CardJourneyFieldsTests(JourneyModelsBase):
     def test_defaults_and_save_unchanged(self):
         card = Card.objects.create(course=self.course, card_id="k1", card_type="knowledge",

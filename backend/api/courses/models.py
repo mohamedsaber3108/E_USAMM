@@ -490,6 +490,12 @@ class CourseModule(models.Model):
     )
     active = models.BooleanField(default=True)
 
+    # P01 additive fields. mastery_threshold null = fall back to Course.mastery_threshold.
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_modules"
+    )
+    mastery_threshold = models.FloatField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -531,6 +537,13 @@ class Lesson(models.Model):
     is_free_preview = models.BooleanField(default=False)
     xp_reward = models.PositiveIntegerField(default=20)
     active = models.BooleanField(default=True)
+
+    # P01 additive fields. shortcut: pack A1.3 `unlock_rule` JSON is left out (plan section 2.4).
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_lessons"
+    )
+    summary = models.TextField(blank=True, default="")
+    summary_ar = models.TextField(blank=True, default="")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
