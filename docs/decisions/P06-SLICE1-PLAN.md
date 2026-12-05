@@ -69,3 +69,13 @@ This slice implements task 1 only.
 
 - Approve adding `django-otp` (license BSD-2, maintained) before task 10.
 - Approve refund/export approval thresholds (pack gives X, N, Y, Z, no values).
+
+## 6. Grant endpoint slice: required rules (from PR 107 Security 6)
+
+When the grant and role-assignment endpoint is built, it must:
+
+1. Check every code in a role being assigned with `can_grant`, not only single codes.
+2. Cap the expiry of a new grant or role at the granter's own expiry.
+3. Accept only staff users as the target.
+4. Require an approval step for critical codes.
+5. Write an audit row for every grant, revoke or role change.
