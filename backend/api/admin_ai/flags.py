@@ -8,6 +8,12 @@ Not enforced yet: no feature reads is_enabled() in this PR, so a switch is only
 recorded. Wiring each module to its switch is a follow-up.
 """
 
+import hashlib
+import os
+
+from django.conf import settings
+from django.utils import timezone
+
 from .models import FeatureFlag
 
 # (key, group, default_enabled)
@@ -28,10 +34,39 @@ MODULES = (
 DEFAULTS = {key: default for key, _group, default in MODULES}
 
 
-def is_enabled(key):
+def _bucket(key, user):
+    """Stable 0-99 bucket for (flag key, user id)."""
+    digest = hashlib.sha256(f"{key}:{user.pk}".encode()).digest()
+    return int.from_bytes(digest[:4], "big") % 100
+
+
+def _current_environment():
+    return getattr(settings, "ENVIRONMENT", "") or os.environ.get("ENVIRONMENT", "")
+
+
+def _evaluate_row(row, user):
+    if row.kill_switch or not row.enabled:
+        return False
+    if row.expires_at is not None and row.expires_at <= timezone.now():
+        return False
+    if row.environment and row.environment != _current_environment():
+        return False
+    if row.rollout_pct >= 100:
+        return True
+    if row.rollout_pct <= 0:
+        return False
+    # Partial rollout needs a known user; anonymous callers are outside it.
+    if user is None or not getattr(user, "is_authenticated", False):
+        return False
+    return _bucket(row.key, user) < row.rollout_pct
+
+
+def is_enabled(key, user=None):
     """True if the module is on.
 
     Unknown key: False (fail closed). Known key with no row: its default.
+    With a row: kill_switch wins (off), then enabled, expiry, environment,
+    and rollout_pct (stable hash of user id; no user = only 100 percent is on).
     A database error is raised, not swallowed. Callers that wire a feature to
     this switch must decide what to do then; the follow-up PR that enforces
     switches settles it (default proposal: treat the module as on, log it).
@@ -39,7 +74,18 @@ def is_enabled(key):
     if key not in DEFAULTS:
         return False
     row = FeatureFlag.objects.filter(key=key).first()
-    return row.enabled if row else DEFAULTS[key]
+    if row is None:
+        return DEFAULTS[key]
+    return _evaluate_row(row, user)
+
+
+def evaluate_all(user=None):
+    """{key: bool} for every known module, for one caller. One query."""
+    rows = {r.key: r for r in FeatureFlag.objects.all()}
+    return {
+        key: (_evaluate_row(rows[key], user) if key in rows else default)
+        for key, _group, default in MODULES
+    }
 
 
 def build_status():
