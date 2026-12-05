@@ -84,4 +84,12 @@ describe('AdminCourses repair', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Publish: Draft course' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('You need the course edit permission.'));
   });
+
+  it('an archived course shows an Archived badge and no publish button', async () => {
+    api.get.mockImplementation((url: string) =>
+      Promise.resolve({ data: url === '/admin/courses/' ? { count: 1, results: [{ ...draft, status: 'archived' }] } : [] }));
+    renderPage();
+    expect(await screen.findByText('Archived')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Publish: Draft course' })).toBeNull();
+  });
 });

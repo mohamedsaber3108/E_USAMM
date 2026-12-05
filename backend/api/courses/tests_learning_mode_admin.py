@@ -14,7 +14,9 @@ from api.courses.models import Course, CourseCategory, Domain
 User = get_user_model()
 
 
-class LearningModeAdmin(TestCase):
+class LearningModeBase(TestCase):
+    """Shared fixture only (no tests), so subclasses do not rerun tests."""
+
     def setUp(self):
         cache.clear()
         domain = Domain.objects.create(name="Tech", slug="tech", icon="x")
@@ -35,6 +37,8 @@ class LearningModeAdmin(TestCase):
         c.force_authenticate(user)
         return c
 
+
+class LearningModeAdmin(LearningModeBase):
     def test_staff_switch_a_draft_to_guided_and_it_is_audited(self):
         c = self.as_user(self.staff)
         self.assertEqual(c.get(self.url).data["learning_mode"], "browse")
@@ -108,7 +112,7 @@ class LearningModeAdmin(TestCase):
         self.assertEqual(state.locked, {cards[1].id, cards[3].id})
 
 
-class AdminCourseListAndStatus(LearningModeAdmin):
+class AdminCourseListAndStatus(LearningModeBase):
     """Repair of /admin/courses: a staff list with drafts, and a publish switch that works."""
 
     def test_the_list_shows_drafts_with_mode_and_status(self):
@@ -148,7 +152,7 @@ class AdminCourseListAndStatus(LearningModeAdmin):
         self.assertEqual(self.course.status, "draft")
 
 
-class JudgesFollowUps(LearningModeAdmin):
+class JudgesFollowUps(LearningModeBase):
     """#78 judges and #79 review follow-ups."""
 
     def test_guided_back_to_browse_opens_every_card(self):
