@@ -54,6 +54,30 @@ class KnowledgeSourceDetailSerializer(serializers.ModelSerializer):
         return obj.citations.count()
 
 
+# Fields hidden from non-staff readers when the public library is on. Rights text
+# (license) and bookkeeping stay internal; rights notes and file paths are not on
+# the model yet and must be added here when they are (P15 task 1).
+_INTERNAL_SOURCE_FIELDS = {
+    "license", "is_active", "created_at", "updated_at", "citation_count",
+}
+
+
+class KnowledgeSourcePublicListSerializer(KnowledgeSourceListSerializer):
+    class Meta(KnowledgeSourceListSerializer.Meta):
+        fields = [
+            f for f in KnowledgeSourceListSerializer.Meta.fields
+            if f not in _INTERNAL_SOURCE_FIELDS
+        ]
+
+
+class KnowledgeSourcePublicDetailSerializer(KnowledgeSourceDetailSerializer):
+    class Meta(KnowledgeSourceDetailSerializer.Meta):
+        fields = [
+            f for f in KnowledgeSourceDetailSerializer.Meta.fields
+            if f not in _INTERNAL_SOURCE_FIELDS
+        ]
+
+
 class KnowledgeSourceCreateSerializer(serializers.ModelSerializer):
     tag_ids = serializers.PrimaryKeyRelatedField(
         many=True, queryset=SourceTag.objects.all(),

@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -22,6 +23,8 @@ from .serializers import (
     KnowledgeSourceListSerializer,
     KnowledgeSourceDetailSerializer,
     KnowledgeSourceCreateSerializer,
+    KnowledgeSourcePublicListSerializer,
+    KnowledgeSourcePublicDetailSerializer,
     ContentCitationSerializer,
     QualityStandardSerializer,
     GenerationAuditSerializer,
@@ -69,15 +72,29 @@ class KnowledgeSourceViewSet(viewsets.ModelViewSet):
     search_fields = ["title", "title_ar", "authors", "description", "key_topics"]
     filterset_fields = ["source_type", "credibility", "collection", "language"]
 
+    def _is_staff(self):
+        user = getattr(self.request, "user", None)
+        return bool(user and user.is_authenticated and user.is_staff)
+
     def get_serializer_class(self):
+        public = not self._is_staff()
         if self.action == "retrieve":
-            return KnowledgeSourceDetailSerializer
+            return (
+                KnowledgeSourcePublicDetailSerializer
+                if public else KnowledgeSourceDetailSerializer
+            )
         if self.action in ["create", "update", "partial_update"]:
             return KnowledgeSourceCreateSerializer
-        return KnowledgeSourceListSerializer
+        return (
+            KnowledgeSourcePublicListSerializer
+            if public else KnowledgeSourceListSerializer
+        )
 
     def get_permissions(self):
-        if self.action in ["list", "retrieve"]:
+        # Staff only, unless the public library flag is on (default off).
+        if self.action in ["list", "retrieve"] and getattr(
+            settings, "KB_PUBLIC_LIBRARY_ENABLED", False
+        ):
             return [AllowAny()]
         return [IsAdminUser()]
 
