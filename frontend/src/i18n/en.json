@@ -941,6 +941,40 @@
     },
     "failed": "Failed to load notifications. Please try again."
   },
+  "learn": {
+    "loading": "Loading your lessons...",
+    "sidebar": "Lessons",
+    "lessonStatus": { "locked": "Locked", "in_progress": "In progress", "completed": "Completed", "mastered": "Mastered", "available": "Open" },
+    "lockedReason": {
+      "previous_lesson_incomplete": "Finish the previous lesson to open this one.",
+      "previous_lesson_not_mastered": "Reach the mastery score in the previous lesson to open this one.",
+      "default": "This lesson is locked."
+    },
+    "lockedTitle": "Lesson locked",
+    "notAvailable": "The guided journey is not available for this course yet.",
+    "openClassic": "Open the classic player",
+    "notEnrolled": "You need to enroll in this course first.",
+    "goToCourse": "Go to the course page",
+    "failed": "Could not load the lesson. Please try again.",
+    "retry": "Try again",
+    "submit": "Submit",
+    "submitting": "Sending...",
+    "continue": "Continue",
+    "gotIt": "Got it",
+    "correct": "Correct",
+    "incorrect": "Not quite",
+    "answerPlaceholder": "Write your answer here",
+    "allDone": "You finished every card in this course.",
+    "submitFailed": "Could not send your answer. Please try again.",
+    "badAnswer": "Check your answer and try again.",
+    "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" },
+    "mcq": {
+      "explanation": "Why",
+      "correct": "Correct.",
+      "incorrect": "Not quite.",
+      "reviewCard": "Review the card that taught this"
+    }
+  },
   "player": {
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
     "needEnroll": "You need to enroll first.",
