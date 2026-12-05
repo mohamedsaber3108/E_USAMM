@@ -69,6 +69,86 @@ class PaymentsGuardTest(TestCase):
         self.assertEqual(resp.status_code, 501, resp.content)
 
 
+class KillSwitchEverywhereTest(TestCase):
+    """Webhook, staff confirm and refund approve are also off (PR 141 round 2)."""
+
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            email="ksadmin@test.com", password="pw12345!", first_name="A", last_name="D")
+        self.buyer = User.objects.create_user(
+            email="ksbuyer@test.com", password="pw12345!", first_name="B", last_name="Y")
+        cat = CourseCategory.objects.create(name="K", slug="k")
+        self.course = Course.objects.create(
+            title="KS", slug="ks-paid", description="d", category=cat,
+            instructor=self.admin, status="published", duration_hours=1,
+            currency="EGP", pricing_type="one_time", price=Decimal("100.00"))
+        self.api = APIClient()
+        self.api.force_authenticate(user=self.admin)
+
+    def _order(self, provider):
+        return Order.objects.create(
+            user=self.buyer, item_type="course", course=self.course,
+            amount=Decimal("100.00"), currency="EGP", provider=provider, status="pending")
+
+    def test_webhook_503_and_no_write(self):
+        from api.payments.models import WebhookEvent
+        resp = APIClient().post("/api/v1/payments/webhook/stripe/", {"id": "evt_1"},
+                                format="json")
+        self.assertEqual(resp.status_code, 503, resp.content)
+        self.assertEqual(resp.json()["code"], "payments_disabled")
+        self.assertEqual(WebhookEvent.objects.count(), 0)
+
+    def test_staff_confirm_non_manual_503_and_order_unchanged(self):
+        order = self._order("stripe")
+        resp = self.api.post(f"/api/v1/payments/orders/{order.id}/confirm/", {}, format="json")
+        self.assertEqual(resp.status_code, 503, resp.content)
+        self.assertEqual(resp.json()["code"], "payments_disabled")
+        order.refresh_from_db()
+        self.assertEqual(order.status, "pending")
+
+    def test_staff_confirm_manual_still_works(self):
+        order = self._order("manual")
+        resp = self.api.post(f"/api/v1/payments/orders/{order.id}/confirm/", {}, format="json")
+        self.assertEqual(resp.status_code, 200, resp.content)
+        order.refresh_from_db()
+        self.assertEqual(order.status, "paid")
+
+    def test_refund_approve_non_manual_503_and_unchanged(self):
+        from api.payments.models import Refund
+        order = self._order("stripe")
+        refund = Refund.objects.create(
+            order=order, amount_minor=order.amount_minor, currency="EGP",
+            requested_by=self.buyer, status="requested")
+        resp = self.api.post(f"/api/v1/payments/refunds/{refund.id}/approve/", {}, format="json")
+        self.assertEqual(resp.status_code, 503, resp.content)
+        self.assertEqual(resp.json()["code"], "payments_disabled")
+        refund.refresh_from_db()
+        self.assertEqual(refund.status, "requested")
+
+    def test_refused_checkout_skips_idempotency_lookup(self):
+        Order.objects.create(
+            user=self.admin, item_type="course", course=self.course,
+            amount=Decimal("100.00"), currency="EGP", provider="stripe",
+            status="pending", idempotency_key="k1")
+        resp = self.api.post(URL, {"item_type": "course", "item_id": self.course.id,
+                                   "provider": "stripe", "idempotency_key": "k1"},
+                             format="json")
+        self.assertEqual(resp.status_code, 503, resp.content)
+
+
+class PaymentsEnabledParseTest(TestCase):
+    def test_unknown_value_means_off(self):
+        import os
+        from unittest import mock
+        import importlib
+        from config.settings import base
+        for value, expected in (("maybe", False), ("", False), ("true", True), ("1", True)):
+            with mock.patch.dict(os.environ, {"PAYMENTS_ENABLED": value}):
+                importlib.reload(base)
+                self.assertIs(base.PAYMENTS_ENABLED, expected, value)
+        importlib.reload(base)
+
+
 class EnvExampleTest(TestCase):
     def _values(self):
         path = Path(settings.BASE_DIR) / ".env.example"
