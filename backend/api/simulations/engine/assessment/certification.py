@@ -46,7 +46,10 @@ class Evaluation:
 
 
 def run_passes(rule, run):
-    if DIFFICULTY_RANK.get(run.difficulty, -1) < DIFFICULTY_RANK[rule.min_difficulty]:
+    if not rule.competencies:   # all([]) is True: an empty rule must never pass
+        return False
+    # Unknown run difficulty ranks lowest, unknown rule difficulty ranks highest: both fail closed.
+    if DIFFICULTY_RANK.get(run.difficulty, -1) < DIFFICULTY_RANK.get(rule.min_difficulty, 99):
         return False
     if run.critical:
         return False
@@ -93,7 +96,7 @@ def issue(rule, user):
         return None, 'rule_inactive'
     existing = SimulationCertificate.objects.filter(user=user, rule=rule).first()
     if existing:
-        return existing, 'already_issued'
+        return existing, 'revoked' if existing.revoked_at else 'already_issued'
     result = evaluate(rule, user)
     if not result.passed:
         return None, 'not_passed'

@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
 from unittest import mock
 
 from api.simulations.engine.assessment import certification as cert
@@ -55,6 +56,21 @@ class EvaluatorTests(SimpleTestCase):
             min_scenarios = 1
         self.assertFalse(cert.evaluate_runs(Loose, [run(1), run(2)]).passed)
 
+    def test_empty_competencies_never_pass(self):
+        class Empty(Rule):
+            competencies = []
+        self.assertFalse(cert.run_passes(Empty, run(1)))
+        self.assertFalse(cert.evaluate_runs(Empty, [run(1), run(2), run(3)]).passed)
+
+    def test_unknown_rule_difficulty_fails_closed(self):
+        class Odd(Rule):
+            min_difficulty = 'legendary'
+        self.assertFalse(cert.evaluate_runs(Odd, [run(1), run(2), run(3, 'advanced')]).passed)
+
+    def test_unknown_run_difficulty_does_not_crash_or_pass(self):
+        r = cert.evaluate_runs(Rule, [run(1), run(2), run(3, 'weird')])
+        self.assertFalse(r.passed)
+
     def test_stub_denies(self):
         self.assertFalse(cert.has_entitlement(object(), 'cert.sim_verified'))
 
@@ -86,6 +102,43 @@ class IssueTests(TestCase):
         self.assertEqual((why1, why2), ('issued', 'already_issued'))
         self.assertEqual(c1.pk, c2.pk)
         self.assertEqual(SimulationCertificate.objects.count(), 1)
+
+    def test_revoked_certificate_returns_revoked(self):
+        with mock.patch.object(cert, 'has_entitlement', return_value=True):
+            c, _ = cert.issue(self.rule, self.user)
+            c.revoked_at = timezone.now()
+            c.save()
+            c2, why = cert.issue(self.rule, self.user)
+        self.assertEqual(why, 'revoked')
+        self.assertEqual(c2.pk, c.pk)
+        self.assertEqual(SimulationCertificate.objects.count(), 1)
+
+    def test_other_users_sessions_are_ignored(self):
+        other = get_user_model().objects.create_user(
+            email='other@t.com', password='Str0ng-Test-Pass!42')
+        with mock.patch.object(cert, 'has_entitlement', return_value=True):
+            c, why = cert.issue(self.rule, other)
+        self.assertEqual((c, why), (None, 'not_passed'))
+        self.assertEqual(len(cert.load_runs(other)), 0)
+
+    def test_v1_sessions_are_ignored(self):
+        SimulationSession.objects.update(engine_version=1)
+        self.assertEqual(cert.load_runs(self.user), [])
+        with mock.patch.object(cert, 'has_entitlement', return_value=True):
+            c, why = cert.issue(self.rule, self.user)
+        self.assertEqual((c, why), (None, 'not_passed'))
+
+    def test_empty_competencies_rule_cannot_issue(self):
+        self.rule.competencies = []
+        self.rule.save()
+        with mock.patch.object(cert, 'has_entitlement', return_value=True):
+            c, why = cert.issue(self.rule, self.user)
+        self.assertEqual((c, why), (None, 'not_passed'))
+
+    def test_rule_clean_refuses_empty_competencies(self):
+        r = SimCertificationRule(name='x', slug='x', competencies=[])
+        with self.assertRaises(ValidationError):
+            r.full_clean()
 
     def test_db_blocks_duplicate(self):
         kw = dict(user=self.user, rule=self.rule, difficulty='intermediate')

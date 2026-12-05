@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django.core.validators import MinValueValidator, MaxValueValidator
 from datetime import timedelta
@@ -520,6 +521,11 @@ class SimCertificationRule(models.Model):
         default=0.7, validators=[MinValueValidator(0.0), MaxValueValidator(1.0)])
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        super().clean()
+        if not isinstance(self.competencies, list) or not self.competencies:
+            raise ValidationError({'competencies': 'At least one competency is required.'})
 
     def __str__(self):
         return self.name
