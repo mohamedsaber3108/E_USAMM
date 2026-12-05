@@ -20,6 +20,7 @@ from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
 from services import journey_service
+from services.card_public import public_card
 
 from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
 
@@ -92,6 +93,22 @@ class JourneyNextView(JourneyBaseView):
                 "card_type": card.card_type, "phase": card.phase, "lesson_id": card.lesson_id,
             }}
         )
+
+
+class JourneyCardView(JourneyBaseView):
+    """Learner-safe card body: answer keys and grader data are removed."""
+
+    def get(self, request, slug, card_id):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = get_object_or_404(Card, id=card_id, course=course, is_active=True)
+        allowed, reason = journey_service.can_access(request.user, card)
+        if reason == "inactive":
+            raise Http404
+        if not allowed:
+            return self.locked(reason)
+        return Response(public_card(card))
 
 
 class JourneyAttemptView(JourneyBaseView):
