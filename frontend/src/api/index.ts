@@ -252,7 +252,25 @@ export interface JourneyAttemptResult {
   next_card_id: number | null;
 }
 
+/** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
+export interface JourneyCardPublic {
+  id: number;
+  card_id: string;
+  title: string;
+  title_ar: string;
+  type: CardType['card_type'];
+  variant: string;
+  phase: string | null;
+  content: string;
+  content_ar: string;
+  details: Record<string, unknown>;
+  details_ar: Record<string, unknown>;
+}
+
 export const journeyApi = {
+  card: (slug: string, cardId: number) =>
+    client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),
+
   outline: (slug: string) =>
     client.get<JourneyOutline>(`/courses/${slug}/journey/outline/`),
 

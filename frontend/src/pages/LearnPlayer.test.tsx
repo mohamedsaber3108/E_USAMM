@@ -17,7 +17,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
 const api = vi.hoisted(() => ({
-  journeyApi: { outline: vi.fn(), next: vi.fn(), attempt: vi.fn() },
+  journeyApi: { outline: vi.fn(), next: vi.fn(), attempt: vi.fn(), card: vi.fn() },
   coursesApi: { fetchContent: vi.fn() },
 }));
 vi.mock('@/api', () => api);
@@ -38,7 +38,10 @@ const outline = {
   }],
 };
 const next = { card: { id: 11, card_id: 'q1', title: 'Pick one', card_type: 'quiz', phase: null, lesson_id: 1 } };
-const content = { cards: [{ id: 11, content: 'What is let?', details: { options: ['A keyword', 'A fruit'], correctAnswer: 0 } }] };
+const cardBody = {
+  id: 11, card_id: 'q1', title: 'Pick one', title_ar: '', type: 'quiz', variant: '', phase: null,
+  content: 'What is let?', content_ar: '', details: { options: ['A keyword', 'A fruit'] }, details_ar: {},
+};
 
 function renderPage() {
   return render(
@@ -52,10 +55,18 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.journeyApi.outline.mockResolvedValue({ data: outline });
   api.journeyApi.next.mockResolvedValue({ data: next });
-  api.coursesApi.fetchContent.mockResolvedValue({ data: content });
+  api.journeyApi.card.mockResolvedValue({ data: cardBody });
 });
 
 describe('LearnPlayer', () => {
+  it('reads the card body from the journey card endpoint, not the course content', async () => {
+    renderPage();
+    expect(await screen.findByText('What is let?')).toBeTruthy();
+    expect(screen.getByText('A keyword')).toBeTruthy();
+    expect(api.journeyApi.card).toHaveBeenCalledWith('js', 11);
+    expect(api.coursesApi.fetchContent).not.toHaveBeenCalled();
+  });
+
   it('shows the sidebar from the outline and one card from next', async () => {
     renderPage();
     expect(await screen.findByText('Pick one')).toBeTruthy();

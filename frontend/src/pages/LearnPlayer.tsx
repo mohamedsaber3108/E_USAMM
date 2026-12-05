@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Lock, CheckCircle2, Circle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
-import { coursesApi, journeyApi, type CardType, type JourneyLesson } from '@/api';
+import { journeyApi, type CardType, type JourneyCardPublic, type JourneyLesson } from '@/api';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
 function httpStatus(err: unknown): number | undefined {
@@ -51,7 +51,7 @@ function Sidebar({ lessons, currentLessonId }: { lessons: { module: string; less
 
 function CardBody({ card, detail, quizAnswer, setQuizAnswer, text, setText, disabled }: {
   card: { card_type: CardType['card_type']; title: string };
-  detail: CardType | null;
+  detail: JourneyCardPublic | null;
   quizAnswer: number | null;
   setQuizAnswer: (v: number) => void;
   text: string;
@@ -60,14 +60,15 @@ function CardBody({ card, detail, quizAnswer, setQuizAnswer, text, setText, disa
 }) {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
-  const arDetails = (detail as { details_ar?: Record<string, unknown> } | null)?.details_ar;
+  const arDetails = detail?.details_ar;
+  const body = isAr && detail?.content_ar ? detail.content_ar : detail?.content;
   const details = ((isAr && arDetails && Object.keys(arDetails).length ? arDetails : detail?.details) ?? {}) as Record<string, unknown>;
   const options = Array.isArray(details.options) ? (details.options as string[]) : [];
   const extras = ['explanation', 'example', 'whyItMatters', 'discussionGoal', 'followUp', 'usageRule', 'learningEffect', 'expectedOutput']
     .filter(k => card.card_type !== 'quiz' && typeof details[k] === 'string' && details[k]);
   return (
     <div className="space-y-4">
-      {detail?.content && <p className="leading-relaxed">{detail.content}</p>}
+      {body && <p className="leading-relaxed">{body}</p>}
       {extras.map(k => (
         <p key={k} className="text-sm leading-relaxed whitespace-pre-line">{String(details[k])}</p>
       ))}
@@ -116,11 +117,10 @@ export default function LearnPlayer() {
     try {
       const [outline, next] = await Promise.all([journeyApi.outline(slug), journeyApi.next(slug)]);
       const card = next.data.card;
-      let detail: CardType | null = null;
+      let detail: JourneyCardPublic | null = null;
       if (card) {
         try {
-          const content = await coursesApi.fetchContent(slug);
-          detail = content.data.cards.find(c => c.id === card.id) ?? null;
+          detail = (await journeyApi.card(slug, card.id)).data;
         } catch {
           detail = null; // the card still shows by title; details are best effort
         }
