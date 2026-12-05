@@ -138,7 +138,8 @@ class TokenRefreshTests(AuthBase):
 
     def test_refresh_missing_token(self):
         r = self.client.post(self.url, {}, format="json")
-        self.assertEqual(r.status_code, 400)
+        # Cookie-aware refresh: an empty body with no refresh cookie is 401 (was 400 from plain simplejwt).
+        self.assertEqual(r.status_code, 401)
 
     def test_refresh_with_access_token_rejected(self):
         access = str(RefreshToken.for_user(self.user).access_token)

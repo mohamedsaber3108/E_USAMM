@@ -4,6 +4,7 @@ Bundle Models - E-USAM Platform
 Supports course bundles with simulations and career journeys.
 """
 
+import logging
 from django.db import models
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify
@@ -298,7 +299,7 @@ class UserBundle(models.Model):
                 from api.core.engines.event_bus import EventBus
                 EventBus.emit('bundle.completed', event_type='bundle.completed', user=self.user, bundle=self.bundle, user_bundle=self, bundle_title=self.bundle.title, bundle_type='curated')
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
     
     def mark_course_completed(self, course_id: int):
         """Mark a course as completed"""

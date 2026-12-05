@@ -2,6 +2,7 @@
 Career Views - ViewSets for career goals, roadmaps, and user progress
 """
 
+import logging
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -133,7 +134,7 @@ class UserCareerGoalViewSet(viewsets.ModelViewSet):
             from api.core.engines.event_bus import EventBus
             EventBus.emit('career.milestone_completed', event_type='career.milestone_completed', user=request.user, milestone=milestone, career_goal=user_career_goal.career_goal)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         # Update current stage if needed
         if milestone.stage != user_career_goal.current_stage:
