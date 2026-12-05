@@ -29,7 +29,7 @@ from .serializers import (
 )
 from .gateways import get_gateway, available_providers, UnknownProviderError
 from .permissions import CanApproveRefund
-from .throttles import PaymentWebhookIPThrottle
+from .throttles import PaymentWebhookIPThrottle, PromoPreviewThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,61 @@ def _payments_disabled():
 def _provider_blocked(provider_id):
     """True while PAYMENTS_ENABLED is off and the provider is not 'manual'."""
     return provider_id != "manual" and not settings.PAYMENTS_ENABLED
+
+
+def _promo_generic_refusal():
+    """ONE message for every refused code (wrong, expired, used up, already used): no enumeration."""
+    from .promo import GENERIC_MESSAGE
+    return Response(
+        {"detail": GENERIC_MESSAGE, "code": "promo_invalid"},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+class PromoPreviewView(APIView):
+    """
+    Price a promo code for an item without creating an order or counting a use
+    (P07 T8, ADR-P07-001). 404 while PROMO_ENGINE_V2 is off. The order itself
+    is re-priced by CheckoutView; nothing from this response is trusted there.
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [PromoPreviewThrottle]
+
+    def post(self, request):
+        if not getattr(settings, "PROMO_ENGINE_V2", False):
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        serializer = CheckoutRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        item_type, item_id = data["item_type"], data["item_id"]
+        code = (data.get("promo_code") or "").strip()
+        if not code:
+            return _promo_generic_refusal()
+        if item_type == "course":
+            item = Course.objects.filter(pk=item_id, status="published").first()
+        else:
+            item = visible_bundles(request.user).filter(pk=item_id).first()
+        if item is None:
+            return Response({"detail": "Item not found."}, status=status.HTTP_404_NOT_FOUND)
+        price = Decimal(item.price or 0)
+        if getattr(item, "pricing_type", "free") == "free" or price <= 0:
+            return _promo_generic_refusal()
+        currency = (getattr(item, "currency", None) or settings.PLATFORM_BASE_CURRENCY).upper()
+        if currency not in settings.PLATFORM_ENABLED_CURRENCIES or item_type == "course":
+            currency = settings.PLATFORM_BASE_CURRENCY  # same rule as CheckoutView
+        from api.bundles.redemption import PromotionRefused
+        from .promo import quote as promo_quote
+        try:
+            result = promo_quote(request.user, code, price, currency)
+        except PromotionRefused:
+            return _promo_generic_refusal()
+        return Response({
+            "currency": currency,
+            "original": f"{price:.2f}",
+            "discount": f"{price - result.price:.2f}",
+            "final": f"{result.price:.2f}",
+        })
 
 
 class CheckoutView(APIView):
@@ -174,7 +229,7 @@ class CheckoutView(APIView):
             try:
                 promo_result = promo_quote(request.user, promo_code, price, item_currency)
             except PromotionRefused as e:
-                return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+                return _promo_generic_refusal()
             price = promo_result.price
             order_metadata = promo_result.metadata
             if price <= 0:
@@ -189,7 +244,7 @@ class CheckoutView(APIView):
                 try:
                     order.mark_paid(provider_reference=f"free-{order.id}")
                 except PromotionRefused as e:
-                    return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+                    return _promo_generic_refusal()
                 return Response(
                     {"order": OrderSerializer(order).data, "checkout": {"free": True}},
                     status=status.HTTP_201_CREATED,
@@ -462,7 +517,11 @@ def payment_webhook(request, provider):
 @permission_classes([IsAuthenticated])
 def payment_providers(request):
     """List providers usable right now (for the checkout UI, which needs login)."""
-    return Response({"providers": available_providers()})
+    return Response({
+        "providers": available_providers(),
+        # The checkout shows the promo field only while the promo engine is on.
+        "promo_enabled": bool(getattr(settings, "PROMO_ENGINE_V2", False)),
+    })
 
 
 # ── FX / display currency (display-only; EGP is always the settled base) ──────

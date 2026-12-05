@@ -1410,7 +1410,15 @@
     "processing": "Processing…",
     "securityNote": "We never store your full card details.",
     "loadError": "Could not load this item.",
-    "checkoutError": "Checkout could not be completed."
+    "checkoutError": "Checkout could not be completed.",
+    "promoLabel": "Promo code",
+    "promoApply": "Apply",
+    "promoChecking": "Checking…",
+    "promoRemove": "Remove",
+    "promoInvalid": "This promo code cannot be used.",
+    "promoOriginal": "Original price",
+    "promoDiscount": "Discount",
+    "promoFinal": "Final price"
   },
   "tour": {
     "title": "Welcome to E-USAM!",
