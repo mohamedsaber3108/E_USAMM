@@ -24,8 +24,9 @@ TIMELINE_LIMIT = 100
 # Audit detail keys staff may see on the timeline; any other key a writer stores is dropped.
 TIMELINE_CHANGE_KEYS = frozenset({
     "is_active", "is_staff", "sessions_revoked", "sessions_ended",
-    "note_id", "grant_id", "key", "days", "reason", "message",
+    "note_id", "grant_id", "key", "days",
 })
+# "message" (free text from the Django admin mirror) is left off: a later writer could put personal data in it.
 
 
 class _IsSuperuser(BasePermission):
@@ -135,6 +136,11 @@ class AdminUserGrantsView(APIView):
             return Response({"error": f"days must be 1 to {FeatureGrant.MAX_DAYS}", "code": "invalid_days"}, status=400)
         now = timezone.now()
         with transaction.atomic():
+            # Lock the user row so two grants of the same module at once cannot both pass the check.
+            get_user_model().objects.select_for_update().filter(pk=target.pk).first()
+            if FeatureGrant.objects.filter(user=target, key=key).active(now).exists():
+                return Response({"error": "an active grant for this module exists; revoke it first",
+                                 "code": "grant_exists"}, status=409)
             grant = FeatureGrant.objects.create(user=target, key=key, reason=reason.strip(),
                                                 expires_at=now + timedelta(days=days), granted_by=request.user)
             record(request.user, "grant_added", "User", object_id=target.pk, object_repr=target.email or "",
@@ -171,7 +177,7 @@ class AdminUserAccessView(APIView):
 
         target = _target(user_id)
         now = timezone.now()
-        active = [g for g in FeatureGrant.objects.filter(user=target, revoked_at__isnull=True, expires_at__gt=now)]
+        active = list(FeatureGrant.objects.filter(user=target).active(now))
         reasons = []
         if not target.is_active:
             reasons.append({"code": "suspended"})
