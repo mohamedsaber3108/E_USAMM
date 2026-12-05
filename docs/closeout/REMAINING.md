@@ -39,11 +39,55 @@ Size: S under 1 h, M about a day, L several days.
 |---|---|---|---|---|
 | SEC-10 part 2: idle limit, revoke on password reset | not built | P1 | M | Build. MFA part is blocked (below). |
 | SEC-11 rest: silent excepts in files of open PRs, split ai_service, 6 dead routes, stale worktrees | not built | P1 | M | Build after #67 and the lows branch merge. |
+| Legacy answer-key leak: `CardSerializer` and `CardWithProgressSerializer` (`backend/api/courses/serializers.py`) send `details.correctAnswer` to every client, so quiz answers can be read before answering (found in the P02 audit, PR 114) | security | P1 | M | After P02 tasks 1-3 land, a separate PR strips `correctAnswer` (and other server-only keys) from the legacy serializers for non-staff users and moves the legacy `CoursePlayer` to server-side grading. |
 | SEC-12, SEC-16, SEC-19, SEC-22, SEC-23 (deploy dry-run, secrets, standing rules, licence register, crew tooling) | not built | P2 | M | Build. |
 | SEC-15 part 2: data-flow record | not built | P2 | S | Build. |
 | TST-04 CI back to green and one local gate | not built | P1 | M | Actions jobs ended with 0 steps on the owner account. Needs a fix or the local gate as policy. |
 | TST-05, 06, 07, 08, 10, 14, 15, 16, 17, 18, 19 | not built | P2 | L | Build. axe, Playwright journeys, route smoke, AI eval gate, recovery tests, RTL QA. |
 | Baselines: tsc 72 errors, ESLint 161 errors, 1 old backend error, 2 monthly_report month-boundary tests | not built | P3 | M | Burn-down PRs. Old on main. |
+| Frontend tsc debt: `npx tsc --noEmit -p tsconfig.app.json` reports older type errors in files such as Dashboard, AdminNotifications, BundleDetail, AuthContext, MasarCompanion, CourseDetail (found in the PR 111 review; none in new files) | not built | P2 | S-M | Fix in a separate cleanup PR. |
+| Approvals carry-overs from the PR 110 review, for the slice that wires execute and expiry: N2 `mark_executed` does not check the caller's permission; N3 an expired row's audit uses `requested_by` as actor; N4 an approved request can still execute after `expires_at` | not built | P2 | S | Fix in the execute and expiry slice, with tests. |
+| Journey attempt locking is proven only one after another on SQLite (SQLite ignores `select_for_update`) (PR 108 review) | not built | P3 | S | Run a concurrent test on Postgres. |
+| Log scrubber and AIBudget check constraints were tested on SQLite only (PR 109) | not built | P3 | S | Check on Postgres. |
+| `ai_credentials.resolve()` has a 30-second TTL cache (PR 116 review). It delays pickup of a rotated key | not built | P3 | S | Test rotation with patched time. |
+| Unused `BedrockClient` attributes `aws_access_key` and `aws_secret_key` in `backend/services/ai_service.py` (PR 116 review) | not built | P3 | S | Remove them. |
+| `resolve()` reads the database on every `.client` access when `AI_VAULT_ENABLED` is on (PR 116 review) | not built | P3 | S | Cache the read or measure the cost. |
+| On the resolve "none" path, `_bedrock_runtime` is not cleared, so a stale client stays in memory (PR 116 review) | not built | P3 | S | Also clear `_bedrock_runtime` on that path. |
+| Quiz cards: a variant that needs another top-level display key must be added to `QUIZ_ALLOWED_KEYS` in `services/card_public.py` (PR 119) | not built | P3 | S | Add the key when such a variant is built. |
+| `boss_challenge` and `skip_if_known` server-only key names are guesses until their schema exists (PR 121) | not built | P3 | S | Check the names when the schema lands. |
+| `LearnPlayer` does not read the review link `?card=` yet (PR 120) | not built | P3 | S | Read the param and open that card. |
+| ai_workspace chat and hint put raw card details, including the answer key, into the LLM prompt (`backend/api/ai_workspace/views.py` about lines 148 and 301, `templates.py` about 204, `services/ai_context.py` about 179). A learner could coax the answer out (PR 123 review) | security | P2 | S | Strip server-only keys (`services/card_public`) before building the chat and hint prompts. Only evaluate may see the key. Fix in progress on branch `eusam/fix-ai-workspace-prompt-keys`. |
+| `validate_details` does not check that Arabic and English option counts match when a card is written (PR 121 review) | not built | P3 | S | Add the check. |
+| No results endpoint, so a reopened finished quiz in the legacy player cannot show green and red (PR 123) | not built | P3 | M | Build a results endpoint and use it in the legacy player. |
+| The complete response has both `is_correct` and `correct` (PR 123) | not built | P3 | S | Deprecate one. Suggest dropping `correct`. |
+| Frontend has no special message for 409 `card_not_revealed` (PR 123) | not built | P3 | S | Add a clear message for that code. |
+| Health: a failed migrations check is not cached, so each probe repeats it (PR 127) | not built | P3 | S | Cache a failed migrations check for 10-15 s. |
+| Dockerfile: `ARG GIT_SHA` sits before the apt layer, so each new sha rebuilds that layer (PR 127) | not built | P3 | S | Move `ARG GIT_SHA` after the apt layer. |
+| Deploy block does not compare the deployed commit with the expected sha (PR 127) | not built | P3 | S | Add the compare step to the deploy block. |
+| `card_public` strips `right` even when its value is a list or dict (PR 128) | not built | P3 | S | Strip `right` only when its value is not a list or dict. |
+| A direct `strip_server_only` call may remain in the chat view (PR 128) | not built | P3 | S | Confirm none is left. |
+| Reveal and gamification may take a lock before `CardProgress` (PR 128) | not built | P3 | S | Confirm they take no lock before `CardProgress`. |
+| ops `requires_approval` uses `context` without a None guard (PR 131) | not built | P3 | S | Use `context or {}`. |
+| Admin system health: the Arabic text has no render test (PR 136) | not built | P3 | S | Add a test that renders the Arabic. |
+| Admin system health: `StatusBadge` is defined inside render (PR 136) | not built | P3 | S | Move `StatusBadge` out of render. |
+| Knowledge: the public collection list still shows `source_count` with the flag off (PR 137) | not built | P3 | S | Hide it when the flag is off, or note it is intended. |
+| Knowledge: tags and for-content show titles with the flag off (PR 137) | owner decision | P3 | S | Decide if intended. |
+| Knowledge: the axios 401 handler may redirect before the not-available state shows (PR 137) | not built | P3 | S | Check and fix the order. |
+| `card_from_model` runs a `.exists()` query per card, an N+1 (PR 144 review) | not built | P3 | S | Follow-up PR: fetch the needed ids in one query and reuse them. |
+| Simulation inputs: noise and start values are not validated, and the number of equations and variables is not capped (PR 138 review) | not built | P2 | S | Follow-up PR: validate noise and start values, and cap equations and variables. A large input can use too much CPU or memory. |
+| `LocalCounter` has no size cap and no eviction, so it can grow without limit (PR 139 review) | not built | P2 | S | Follow-up PR: add a cap and eviction. |
+| `AI_FALLBACK_PREFIXES` does not list `/api/v1/ai/` (PR 139 review) | not built | P2 | S | Follow-up PR: add `/api/v1/ai/` to `AI_FALLBACK_PREFIXES`, with a test. |
+| No test that email case does not change the rate-limit key (PR 139 review) | not built | P3 | S | Follow-up PR: add an email case test. |
+| The actor name uses `getpass` (PR 140 review) | not built | P3 | S | Follow-up PR: use `pwd.getpwuid(os.getuid()).pw_name` plus `SUDO_USER` instead of `getpass`. |
+| No reset test with the flag off (PR 140 review) | not built | P3 | S | Follow-up PR: add a reset test with the flag off. |
+| Test name `test_step_up_needed_even_with_flag_off` is misleading (PR 140 review) | not built | P3 | S | Follow-up PR: rename the test. |
+| Chunking keeps adding units to a chunk after its characters pass the char cap (PR 143 review) | not built | P3 | S | Follow-up PR: stop adding units once the chunk chars pass the cap. |
+| `bulk_create` skips the model checks, with no test or rule (PR 143 review) | not built | P3 | S | Follow-up PR: add a `bulk_create` bypass test, or write a docs rule that readers use `.active()`. |
+| `MIN_TOKENS` is unused (PR 143 review) | not built | P3 | S | Follow-up PR: remove `MIN_TOKENS`. |
+| Error events have no retention purge job, and the count column is a small integer (PR 146 review) | not built | P2 | S | Follow-up PR: add a retention purge job for error events, and use `BigInteger` for count (needs a migration, backup first). |
+| PR 149 review: platform code comes from settings, no hard-coded E-PAY, all gateway paths are guarded | resolved by check | P3 | S | Resolved by check in PR 155. No follow-up. |
+| TOTP key encryption: the TOTP secret is not yet encrypted with `secret_box` (ADR-P06-008 risk) | not built | P1 | M | Follow-up PR after PR 104 merges: encrypt the TOTP key with `secret_box`. |
+| Gate list before `ADMIN_MFA_REQUIRED` goes on (ADR-P06-008 is not on main, so the list is kept here) | not built | P1 | M | Two gates must pass first: (1) a Postgres parallel lock test (SQLite ignores `select_for_update`); (2) a gate PR on the Django admin and the `IsAdminUser` views, so they cannot skip step-up. Add both to ADR-P06-008 when it lands. Follow-up PR for each. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |

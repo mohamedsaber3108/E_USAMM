@@ -307,6 +307,14 @@ class Course(TimeStampedModel):
         _("Learning mode"), max_length=10, default="browse",
         choices=[("browse", _("Browse")), ("guided", _("Guided"))],
     )
+    # P01: 1 = legacy flat cards, 2 = Learning Journey (used only when JOURNEY_V2_ENABLED).
+    structure_version = models.PositiveSmallIntegerField(_("Structure version"), default=1)
+    # P01 (ADR-P01-001): read ONLY when structure_version == 2. v1 courses use learning_mode.
+    unlock_policy = models.CharField(
+        _("Unlock policy"), max_length=10, default="mastery",
+        choices=[("free", _("Free")), ("sequential", _("Sequential")), ("mastery", _("Mastery"))],
+    )
+    mastery_threshold = models.FloatField(_("Mastery threshold"), default=0.8)
     published_at = models.DateTimeField(_("Published Date"), null=True, blank=True)
     is_featured = models.BooleanField(_("Featured on Homepage"), default=False)
 
@@ -482,6 +490,12 @@ class CourseModule(models.Model):
     )
     active = models.BooleanField(default=True)
 
+    # P01 additive fields. mastery_threshold null = fall back to Course.mastery_threshold.
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_modules"
+    )
+    mastery_threshold = models.FloatField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -524,6 +538,13 @@ class Lesson(models.Model):
     xp_reward = models.PositiveIntegerField(default=20)
     active = models.BooleanField(default=True)
 
+    # P01 additive fields. shortcut: pack A1.3 `unlock_rule` JSON is left out (plan section 2.4).
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_lessons"
+    )
+    summary = models.TextField(blank=True, default="")
+    summary_ar = models.TextField(blank=True, default="")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -534,6 +555,43 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f"{self.module.title} - Lesson {self.position}: {self.title}"
+
+
+class LearningObjective(models.Model):
+    """P01: a measurable objective of a course, optionally scoped to a module or lesson."""
+
+    BLOOM_CHOICES = [
+        ("remember", "Remember"),
+        ("understand", "Understand"),
+        ("apply", "Apply"),
+        ("analyze", "Analyze"),
+        ("evaluate", "Evaluate"),
+        ("create", "Create"),
+    ]
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="objectives")
+    module = models.ForeignKey(
+        CourseModule, on_delete=models.CASCADE, null=True, blank=True, related_name="scoped_objectives"
+    )
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.CASCADE, null=True, blank=True, related_name="scoped_objectives"
+    )
+    text = models.CharField(max_length=300)
+    text_ar = models.CharField(max_length=300, blank=True)
+    bloom_level = models.CharField(max_length=12, choices=BLOOM_CHOICES, default="understand")
+    order = models.PositiveIntegerField(default=0)
+    # shortcut: pack A1.1 also lists a knowledge.Concept FK; left out to avoid a cross-app
+    # dependency in this slice. Add when the concept link is needed.
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["course", "order", "id"]
+        verbose_name = "Learning Objective"
+        verbose_name_plural = "Learning Objectives"
+
+    def __str__(self):
+        return f"{self.course_id}: {self.text[:60]}"
 
 
 class Card(TimeStampedModel):
@@ -614,6 +672,20 @@ class Card(TimeStampedModel):
         default=dict, blank=True, verbose_name="Details (Arabic)",
         help_text="Same structure as details but in Arabic",
     )
+
+    # P01 journey fields (additive; unused while structure_version == 1)
+    PHASE_CHOICES = [
+        ("hook", "Hook"), ("activate", "Activate"), ("explore", "Explore"),
+        ("explain", "Explain"), ("worked_example", "Worked example"),
+        ("faded_example", "Faded example"), ("check", "Check"),
+        ("practice", "Practice"), ("reflect", "Reflect"), ("takeaways", "Takeaways"),
+    ]
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.SET_NULL, null=True, blank=True, related_name="cards"
+    )
+    phase = models.CharField(max_length=20, choices=PHASE_CHOICES, null=True, blank=True)
+    variant = models.CharField(max_length=40, blank=True, default="")
+    estimated_seconds = models.PositiveIntegerField(default=60)
 
     # Ordering & Display
     order = models.PositiveIntegerField(_("Display Order"), default=0)
@@ -838,6 +910,20 @@ class CardProgress(TimeStampedModel):
         _("Correct"), null=True, blank=True, help_text="For quiz cards"
     )
 
+    # P01 additive summary fields (CardAttempt holds the full history)
+    attempts = models.PositiveIntegerField(_("Attempts"), default=0)
+    time_spent_sec = models.PositiveIntegerField(_("Time spent (sec)"), default=0)
+    confidence = models.PositiveSmallIntegerField(
+        _("Confidence"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(4)],
+    )
+    first_attempt_correct = models.BooleanField(
+        _("First attempt correct"), null=True, blank=True
+    )
+    last_attempt_at = models.DateTimeField(_("Last attempt at"), null=True, blank=True)
+
     class Meta:
         verbose_name = _("Card Progress")
         verbose_name_plural = _("Card Progress Records")
@@ -850,6 +936,107 @@ class CardProgress(TimeStampedModel):
     def __str__(self):
         status = "✓" if self.is_revealed else "✗"
         return f"{status} {self.enrollment.user.email} - {self.card.title}"
+
+
+PROGRESS_STATUS_CHOICES = [
+    ("locked", "Locked"),
+    ("available", "Available"),
+    ("in_progress", "In progress"),
+    ("completed", "Completed"),
+    ("mastered", "Mastered"),
+]
+
+
+class LessonProgress(TimeStampedModel):
+    """Materialized lesson status (ADR-P01-003). Written only by a recompute service."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="lesson_progress"
+    )
+    lesson = models.ForeignKey(
+        "Lesson", on_delete=models.CASCADE, related_name="progress_records"
+    )
+    status = models.CharField(
+        max_length=12, choices=PROGRESS_STATUS_CHOICES, default="locked"
+    )
+    mastery = models.FloatField(
+        default=0.0, validators=[MinValueValidator(0), MaxValueValidator(1)]
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [["enrollment", "lesson"]]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.lesson_id}: {self.status}"
+
+
+class ModuleProgress(TimeStampedModel):
+    """Materialized module status (ADR-P01-003). Written only by a recompute service."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="module_progress"
+    )
+    module = models.ForeignKey(
+        "CourseModule", on_delete=models.CASCADE, related_name="progress_records"
+    )
+    status = models.CharField(
+        max_length=12, choices=PROGRESS_STATUS_CHOICES, default="locked"
+    )
+    mastery = models.FloatField(
+        default=0.0, validators=[MinValueValidator(0), MaxValueValidator(1)]
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [["enrollment", "module"]]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.module_id}: {self.status}"
+
+
+class JourneyMigrationLog(models.Model):
+    """P01 A2: one row per journeyize_courses --apply. summary keeps the card ids it set."""
+
+    course = models.ForeignKey(
+        Course, on_delete=models.CASCADE, related_name="journey_migration_logs"
+    )
+    applied_by = models.CharField(max_length=150, blank=True, default="")
+    applied_at = models.DateTimeField(auto_now_add=True)
+    summary = models.JSONField(default=dict)
+    reverted = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-applied_at", "-id"]
+
+    def __str__(self):
+        return f"{self.course_id} @ {self.applied_at:%Y-%m-%d %H:%M} reverted={self.reverted}"
+
+
+class CardAttempt(models.Model):
+    """One learner attempt on a card. CardProgress stays the summary."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="card_attempts"
+    )
+    card = models.ForeignKey(
+        Card, on_delete=models.CASCADE, related_name="attempts"
+    )
+    answer = models.JSONField(null=True, blank=True)
+    is_correct = models.BooleanField(null=True, blank=True)
+    score = models.FloatField(null=True, blank=True)
+    time_spent_sec = models.PositiveIntegerField(default=0)
+    hint_level_used = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["enrollment", "card"])]
+
+    def __str__(self):
+        return f"Attempt {self.pk} card={self.card_id}"
 
 
 # ============================================================================

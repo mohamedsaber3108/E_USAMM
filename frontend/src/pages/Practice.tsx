@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { isAiUnavailable } from '@/lib/aiUnavailable';
 import PracticeStandardPanel from '@/components/practice/PracticeStandardPanel';
 
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -194,7 +195,8 @@ function SolveModal({
         toast.success(`+${attempt.xp_awarded} ${t('practice.xp')}`);
       }
     },
-    onError: () => toast.error(t('practice.submitting')),
+    onError: (err) =>
+      toast.error(isAiUnavailable(err) ? t('common.aiUnavailable') : t('practice.submitting')),
   });
 
   const isCoding = problem?.problem_type === 'coding';

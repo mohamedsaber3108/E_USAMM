@@ -79,6 +79,7 @@ REST_FRAMEWORK.update(
             "promo_apply": "1000000000/day",
             "ai_credentials_write": "1000000000/day",
             "ai_credentials_test": "1000000000/day",
+            "journey_attempt": "30/min",
         },
     }
 )

@@ -421,6 +421,7 @@ dependencies = [
     { name = "django-jazzmin" },
     { name = "django-lifecycle" },
     { name = "django-modeltranslation" },
+    { name = "django-otp" },
     { name = "django-ratelimit" },
     { name = "django-rq" },
     { name = "django-silk" },
@@ -481,6 +482,7 @@ requires-dist = [
     { name = "django-jazzmin", specifier = "==3.0.1" },
     { name = "django-lifecycle", specifier = "==1.2.4" },
     { name = "django-modeltranslation", specifier = ">=0.19.16" },
+    { name = "django-otp", specifier = ">=1.5.0" },
     { name = "django-ratelimit", specifier = ">=4.1.0" },
     { name = "django-rq", specifier = ">=3.1" },
     { name = "django-silk", specifier = ">=5.4.0" },
@@ -643,6 +645,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/4e/31/111be1615706b4da9e3a834dd559f910ecc66847bf88660cd445260ee95a/django_modeltranslation-0.19.16.tar.gz", hash = "sha256:b0d51f2a5c6a1e2f1a8b8504d142a83f83bcb8649baaa128d9fdb9b6b413164d", size = 77714, upload-time = "2025-07-13T09:05:24.428Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ef/dc/b9991b774cb8f16ceafaa9f45a354505ab5524cdc7ccc6527945859319a9/django_modeltranslation-0.19.16-py3-none-any.whl", hash = "sha256:d10b0bf221791ce2b0bc4299d061fc02ea34aae0d7091e65c865b6753e7f5cb0", size = 93405, upload-time = "2025-07-13T09:05:22.574Z" },
+]
+
+[[package]]
+name = "django-otp"
+version = "1.7.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6c/f0/ee8f799266aebb15766aa5036ceb4127dbb2c2cfb283bdb0547439f1e191/django_otp-1.7.6.tar.gz", hash = "sha256:58d13cdea0a79df8f920771d85edddcfd25edcf2bad7f4c49e60aafe35a9ba6d", size = 79706, upload-time = "2026-12-04T17:54:19.923Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/86/6e456a2a985ab8cf44a933c5affedc6c291494c5ce89ee09ac0328043560/django_otp-1.7.6-py3-none-any.whl", hash = "sha256:2a618765a6f3cae2afd697e94ec41037b479332eec2f3a3b7d89a5f1e3f6210c", size = 73696, upload-time = "2026-12-04T17:54:18.848Z" },
 ]
 
 [[package]]

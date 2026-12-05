@@ -1002,10 +1002,15 @@ export interface CheckoutResponse {
 
 export const paymentsApi = {
   /** List payment providers usable right now (manual + any configured). */
-  getProviders: () => client.get<{ providers: string[] }>('/payments/providers/'),
+  getProviders: () => client.get<{ providers: string[]; promo_enabled?: boolean }>('/payments/providers/'),
+
+  /** Price a promo code (display only; the server re-checks it on checkout). 404 while the promo engine is off. */
+  previewPromo: (params: { item_type: 'course' | 'bundle'; item_id: number; promo_code: string }) =>
+    client.post<{ currency: string; original: string; discount: string; final: string }>(
+      '/payments/promo/preview/', params),
 
   /** Create an order + start checkout for a course or bundle. */
-  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string }) =>
+  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string; promo_code?: string }) =>
     client.post<CheckoutResponse>('/payments/checkout/', params),
 
   /** The current user's order history. */

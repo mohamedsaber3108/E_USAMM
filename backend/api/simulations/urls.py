@@ -36,6 +36,9 @@ router.register(r'domain-cycles', DomainUpdateCycleViewSet, basename='domain-cyc
 router.register(r'feedback', SimulationFeedbackViewSet, basename='feedback')
 
 urlpatterns = [
+    # P04 engine v2 runtime API (every route is 404 unless SIM_ENGINE_V2_ENABLED)
+    path('sim/v2/', include('api.simulations.urls_v2')),
+
     # Admin simulation generation endpoint
     path('admin/generate/', generate_simulation, name='admin-simulation-generate'),
     path('admin/generate/confirm/', confirm_simulation, name='admin-simulation-confirm'),
