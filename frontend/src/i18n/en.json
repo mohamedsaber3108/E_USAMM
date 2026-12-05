@@ -80,6 +80,31 @@
       "career_api": "Career course API"
     }
   },
+  "adminSystemHealth": {
+    "title": "System health",
+    "description": "Monitor system health",
+    "subtitle": "Monitor database, cache, job queue and AI status",
+    "refresh": "Refresh",
+    "overall": "Overall status",
+    "loadFailed": "Failed to load system health data",
+    "database": "Database",
+    "cache": "Cache (Redis)",
+    "queue": "Job queue (RQ)",
+    "ai": "AI probe",
+    "queued": "Queued",
+    "failed": "Failed",
+    "workers": "Workers",
+    "unknown": "unknown",
+    "state": {
+      "healthy": "healthy",
+      "degraded": "degraded",
+      "unhealthy": "unhealthy",
+      "connected": "connected",
+      "ok": "ok",
+      "error": "error",
+      "never_run": "never run"
+    }
+  },
   "adminBackup": {
     "title": "Backups",
     "subtitle": "Last backup and last restore test",
