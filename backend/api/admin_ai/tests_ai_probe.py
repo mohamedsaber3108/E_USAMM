@@ -47,9 +47,26 @@ class ProbeTests(TestCase):
                if k not in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")}
         with mock.patch.dict("os.environ", env, clear=True), mock.patch(
             "services.ai_service.get_ai_service", return_value=ai
-        ):
+        ), mock.patch("boto3.Session", return_value=mock.Mock(get_credentials=lambda: None)):
             self.assertEqual(ai_probe.run_probe()["status"], "skipped")
         ai.generate_text.assert_not_called()
+
+    def test_ai_configured_env_keys(self):
+        with mock.patch.dict("os.environ", KEY_ENV), mock.patch("boto3.Session") as sess:
+            self.assertTrue(ai_probe.ai_configured())
+        sess.assert_not_called()
+
+    def test_ai_configured_default_chain(self):
+        with mock.patch.dict("os.environ", {"AWS_ACCESS_KEY_ID": "", "AWS_SECRET_ACCESS_KEY": ""}), mock.patch(
+            "boto3.Session", return_value=mock.Mock(get_credentials=lambda: object())
+        ):
+            self.assertTrue(ai_probe.ai_configured())
+
+    def test_ai_configured_neither(self):
+        with mock.patch.dict("os.environ", {"AWS_ACCESS_KEY_ID": "", "AWS_SECRET_ACCESS_KEY": ""}), mock.patch(
+            "boto3.Session", return_value=mock.Mock(get_credentials=lambda: None)
+        ):
+            self.assertFalse(ai_probe.ai_configured())
 
     @override_settings(AI_PROBE_DAILY_MAX=5)
     def test_empty_reply_and_exception_are_fail(self):
@@ -75,7 +92,9 @@ class ProbeTests(TestCase):
             self.assertEqual(ai_probe.run_probe()["status"], "capped")
         env = {k: v for k, v in __import__("os").environ.items()
                if k not in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")}
-        with mock.patch.dict("os.environ", env, clear=True):
+        with mock.patch.dict("os.environ", env, clear=True), mock.patch(
+            "boto3.Session", return_value=mock.Mock(get_credentials=lambda: None)
+        ):
             self.assertEqual(ai_probe.run_probe()["status"], "skipped")
         self.assertEqual(ai_probe.get_last_probe(), real)
         self.assertEqual(ai_probe.get_last_skip()["status"], "skipped")

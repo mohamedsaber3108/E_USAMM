@@ -12,6 +12,7 @@ Provides the foundation for evidence-based content:
 """
 
 from django.db import models
+from django.utils import timezone
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from api.core.models import TimeStampedModel
@@ -38,6 +39,44 @@ MODIFIER_TYPE_CHOICES = [
     ("recency_penalty", "Recency Penalty"),
     ("methodology_bonus", "Methodology Quality Bonus"),
 ]
+
+
+ALLOWED_USE_METADATA_ONLY = "metadata_only"
+ALLOWED_USE_CHOICES = [
+    (ALLOWED_USE_METADATA_ONLY, "Metadata only (never ingested)"),
+    ("grounding_only", "Grounding only (original writing, no copying)"),
+    ("quote_with_attribution", "Short quotes with attribution"),
+    ("redistributable", "Redistributable"),
+]
+
+VISIBILITY_CHOICES = [
+    ("internal", "Internal"),
+    ("citable", "Citable as a reference"),
+    ("public", "Public"),
+]
+
+
+class RightsError(Exception):
+    """Raised when a source may not be ingested (metadata_only or unreviewed)."""
+
+
+TITLE_MAX = 300
+HEADING_PATH_MAX = 500
+
+
+def ingestion_allowed(source):
+    """True only when the source may be cut into chunks (ADR-P15-003 rules 1-2).
+
+    metadata_only never; every other level needs an admin review stamp.
+    A revoked source is not allowed until it is reviewed again.
+    """
+    if source is None or source.allowed_use == ALLOWED_USE_METADATA_ONLY:
+        return False
+    if source.allowed_use not in dict(ALLOWED_USE_CHOICES):
+        return False
+    if source.ingestion_revoked_at is not None:
+        return False
+    return source.rights_reviewed_at is not None
 
 
 class SourceTag(TimeStampedModel):
@@ -185,6 +224,31 @@ class KnowledgeSource(TimeStampedModel):
         help_text="How fast this source's claims perish — domain-dependent",
     )
 
+    # P15 rights model (ADR-P15-003). Additive. Safest values by default:
+    # nothing is ingested until an admin reviews rights.
+    allowed_use = models.CharField(
+        max_length=30, choices=ALLOWED_USE_CHOICES,
+        default=ALLOWED_USE_METADATA_ONLY,
+        help_text="Machine rule for reuse. metadata_only = never ingested.",
+    )
+    visibility = models.CharField(
+        max_length=20, choices=VISIBILITY_CHOICES, default="internal",
+        help_text="What learners may see. internal = nothing.",
+    )
+    license_url = models.URLField(max_length=500, blank=True, default="")
+    rights_note = models.TextField(blank=True, default="")
+    vendor = models.CharField(max_length=100, blank=True, default="")
+    doc_version = models.CharField(max_length=50, blank=True, default="")
+    rights_reviewed_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+",
+    )
+    rights_reviewed_at = models.DateTimeField(null=True, blank=True)
+    ingestion_revoked_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="Set when allowed_use changes. Stored text is switched off, not deleted.",
+    )
+
     class Meta:
         ordering = ["-credibility", "title"]
         verbose_name = "Knowledge Source"
@@ -192,6 +256,46 @@ class KnowledgeSource(TimeStampedModel):
 
     def __str__(self):
         return f"[{self.get_source_type_display()}] {self.title}"
+
+    def save(self, *args, **kwargs):
+        """Changing allowed_use clears the review stamp and switches off stored text."""
+        revoked = False
+        if self.pk:
+            old = (
+                KnowledgeSource.objects.filter(pk=self.pk)
+                .values_list("allowed_use", flat=True).first()
+            )
+            if old is not None and old != self.allowed_use:
+                self.rights_reviewed_by = None
+                self.rights_reviewed_at = None
+                self.ingestion_revoked_at = timezone.now()
+                revoked = True
+                fields = kwargs.get("update_fields")
+                if fields is not None:
+                    kwargs["update_fields"] = set(fields) | {
+                        "rights_reviewed_by", "rights_reviewed_at",
+                        "ingestion_revoked_at",
+                    }
+        super().save(*args, **kwargs)
+        if revoked:
+            self._set_stored_text_active(False)
+
+    def _set_stored_text_active(self, active):
+        SourceChunk.objects.filter(document__source=self).update(is_active=active)
+        SourceDocument.objects.filter(source=self).update(is_active=active)
+
+    def mark_rights_reviewed(self, user):
+        """Stamp the review from a real admin user and switch stored text back on."""
+        if self.allowed_use == ALLOWED_USE_METADATA_ONLY:
+            raise RightsError("metadata_only sources cannot be reviewed for ingestion.")
+        self.rights_reviewed_by = user
+        self.rights_reviewed_at = timezone.now()
+        self.ingestion_revoked_at = None
+        self.save(update_fields=[
+            "rights_reviewed_by", "rights_reviewed_at", "ingestion_revoked_at",
+            "updated_at",
+        ])
+        self._set_stored_text_active(True)
 
 
 class ContentCitation(TimeStampedModel):
@@ -781,3 +885,207 @@ class CourseConceptMap(TimeStampedModel):
 
     def __str__(self):
         return f"{self.concept.name_en} @ {self.content_type.model}#{self.object_id} ({self.coverage_depth})"
+
+
+_RIGHTS_OK = {
+    "rights_reviewed_at__isnull": False,
+    "ingestion_revoked_at__isnull": True,
+}
+
+
+class SourceDocumentQuerySet(models.QuerySet):
+    def active(self):
+        """Readers must use this: skips revoked, metadata_only and unreviewed sources."""
+        return self.filter(
+            is_active=True,
+            **{f"source__{k}": v for k, v in _RIGHTS_OK.items()},
+        ).exclude(source__allowed_use=ALLOWED_USE_METADATA_ONLY)
+
+
+class SourceChunkQuerySet(models.QuerySet):
+    def active(self):
+        """Readers must use this: skips revoked, metadata_only and unreviewed sources."""
+        return self.filter(
+            is_active=True, document__is_active=True,
+            **{f"document__source__{k}": v for k, v in _RIGHTS_OK.items()},
+        ).exclude(document__source__allowed_use=ALLOWED_USE_METADATA_ONLY)
+
+
+class SourceDocument(TimeStampedModel):
+    """Full text of one ingested document. Staff-only, never shown to learners.
+
+    No vector column (ADR-P15-001). Only created for sources that pass
+    ingestion_allowed(). Switched off (is_active False), never deleted, when
+    the source rights are downgraded.
+    """
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.CASCADE, related_name="documents"
+    )
+    title = models.CharField(max_length=300, blank=True, default="")
+    text = models.TextField()
+    content_hash = models.CharField(max_length=64, db_index=True)
+    is_active = models.BooleanField(default=True)
+
+    objects = SourceDocumentQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "content_hash"], name="uniq_doc_source_hash"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.source_id}:{self.content_hash[:8]}"
+
+    def save(self, *args, **kwargs):
+        if not ingestion_allowed(self.source):
+            raise RightsError(
+                "Source is metadata_only, unreviewed or revoked: document not saved."
+            )
+        self.title = (self.title or "")[:TITLE_MAX]
+        super().save(*args, **kwargs)
+
+
+class SourceChunk(TimeStampedModel):
+    """One chunk of a SourceDocument (ADR-P15-002). tokens is an estimate."""
+
+    document = models.ForeignKey(
+        SourceDocument, on_delete=models.CASCADE, related_name="chunks"
+    )
+    order = models.PositiveIntegerField()
+    text = models.TextField()
+    heading_path = models.CharField(max_length=500, blank=True, default="")
+    tokens = models.PositiveIntegerField(
+        default=0, help_text="Estimate: words x 1.3"
+    )
+    checksum = models.CharField(max_length=64)
+    is_active = models.BooleanField(default=True)
+
+    objects = SourceChunkQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["document_id", "order"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["document", "order"], name="uniq_chunk_doc_order"
+            ),
+        ]
+
+    def __str__(self):
+        return f"chunk {self.order} of doc {self.document_id}"
+
+
+# ============================================================================
+# P15 task 10: certification blueprints (domain names and weights only)
+# ============================================================================
+
+BLUEPRINT_MAPPABLE = {
+    ("courses", "course"),
+    ("courses", "lesson"),
+    ("courses", "card"),
+}
+_WEIGHT_TOTAL = 100
+_WEIGHT_TOLERANCE = 0.01
+
+
+def validate_blueprint_domains(domains):
+    """Domains: list of {code, name, weight, target?}. Weights must sum to 100.
+
+    An empty list is allowed (a draft blueprint). Returns the list unchanged.
+    """
+    from django.core.exceptions import ValidationError
+
+    if not isinstance(domains, list):
+        raise ValidationError("domains must be a list.")
+    seen = set()
+    total = 0.0
+    for d in domains:
+        if not isinstance(d, dict):
+            raise ValidationError("Each domain must be an object.")
+        code = d.get("code")
+        name = d.get("name")
+        weight = d.get("weight")
+        if not isinstance(code, str) or not code.strip():
+            raise ValidationError("Each domain needs a code.")
+        if code in seen:
+            raise ValidationError(f"Duplicate domain code: {code}")
+        seen.add(code)
+        if not isinstance(name, str) or not name.strip():
+            raise ValidationError(f"Domain {code} needs a name.")
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or weight <= 0:
+            raise ValidationError(f"Domain {code} weight must be a number above 0.")
+        target = d.get("target", 1)
+        if isinstance(target, bool) or not isinstance(target, int) or target < 1:
+            raise ValidationError(f"Domain {code} target must be a whole number, 1 or more.")
+        total += weight
+    if domains and abs(total - _WEIGHT_TOTAL) > _WEIGHT_TOLERANCE:
+        raise ValidationError(f"Domain weights must sum to 100 (got {total:g}).")
+    return domains
+
+
+class CertificationBlueprint(TimeStampedModel):
+    """One public exam outline: vendor, exam code, version, domain names and weights.
+
+    Holds no text copied from the exam guide (rights). Each domain may carry a
+    target: how many mapped items count as fully covered (default 1).
+    """
+
+    vendor = models.CharField(max_length=100)
+    exam_code = models.CharField(max_length=50)
+    version = models.CharField(max_length=50, blank=True, default="")
+    title = models.CharField(max_length=300)
+    source_url = models.URLField(max_length=500, blank=True, default="")
+    domains = models.JSONField(default=list, validators=[validate_blueprint_domains])
+
+    class Meta:
+        ordering = ["vendor", "exam_code", "version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["vendor", "exam_code", "version"], name="uniq_blueprint_exam_version"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.vendor} {self.exam_code} {self.version}".strip()
+
+    def save(self, *args, **kwargs):
+        validate_blueprint_domains(self.domains)
+        super().save(*args, **kwargs)
+
+
+class BlueprintMapping(TimeStampedModel):
+    """Links one blueprint domain to a course, lesson or card."""
+
+    blueprint = models.ForeignKey(
+        CertificationBlueprint, on_delete=models.CASCADE, related_name="mappings"
+    )
+    domain_code = models.CharField(max_length=50)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    class Meta:
+        ordering = ["blueprint_id", "domain_code", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["blueprint", "domain_code", "content_type", "object_id"],
+                name="uniq_blueprint_mapping",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.blueprint_id}:{self.domain_code}->{self.content_type_id}:{self.object_id}"
+
+    def save(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+
+        codes = {d.get("code") for d in self.blueprint.domains}
+        if self.domain_code not in codes:
+            raise ValidationError(f"Unknown domain code: {self.domain_code}")
+        ct = self.content_type
+        if (ct.app_label, ct.model) not in BLUEPRINT_MAPPABLE:
+            raise ValidationError("Only a course, lesson or card can be mapped.")
+        super().save(*args, **kwargs)

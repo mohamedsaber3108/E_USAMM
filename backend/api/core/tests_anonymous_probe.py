@@ -202,7 +202,9 @@ class AnonymousWriteProbe(TestCase):
         shared = {k: sorted(v.values()) for k, v in views.items() if len(v) > 1}
         self.assertEqual(shared, {}, "a reviewed public-write name is used by more than one view")
 
-    @override_settings(CAREER_API_KEY=PROBE_KEY)
+    # SIM_ENGINE_V2_ENABLED on: with the flag off the sim v2 routes answer 404 before any permission
+    # check, which would hide whether they refuse strangers. On, they must answer 401/403.
+    @override_settings(CAREER_API_KEY=PROBE_KEY, SIM_ENGINE_V2_ENABLED=True)
     def test_every_route_refuses_anonymous_writes_unless_reviewed(self):
         cache.clear()
         client = APIClient(raise_request_exception=False)

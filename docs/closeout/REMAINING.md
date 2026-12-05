@@ -73,6 +73,21 @@ Size: S under 1 h, M about a day, L several days.
 | Knowledge: the public collection list still shows `source_count` with the flag off (PR 137) | not built | P3 | S | Hide it when the flag is off, or note it is intended. |
 | Knowledge: tags and for-content show titles with the flag off (PR 137) | owner decision | P3 | S | Decide if intended. |
 | Knowledge: the axios 401 handler may redirect before the not-available state shows (PR 137) | not built | P3 | S | Check and fix the order. |
+| `card_from_model` runs a `.exists()` query per card, an N+1 (PR 144 review) | not built | P3 | S | Follow-up PR: fetch the needed ids in one query and reuse them. |
+| Simulation inputs: noise and start values are not validated, and the number of equations and variables is not capped (PR 138 review) | not built | P2 | S | Follow-up PR: validate noise and start values, and cap equations and variables. A large input can use too much CPU or memory. |
+| `LocalCounter` has no size cap and no eviction, so it can grow without limit (PR 139 review) | not built | P2 | S | Follow-up PR: add a cap and eviction. |
+| `AI_FALLBACK_PREFIXES` does not list `/api/v1/ai/` (PR 139 review) | not built | P2 | S | Follow-up PR: add `/api/v1/ai/` to `AI_FALLBACK_PREFIXES`, with a test. |
+| No test that email case does not change the rate-limit key (PR 139 review) | not built | P3 | S | Follow-up PR: add an email case test. |
+| The actor name uses `getpass` (PR 140 review) | not built | P3 | S | Follow-up PR: use `pwd.getpwuid(os.getuid()).pw_name` plus `SUDO_USER` instead of `getpass`. |
+| No reset test with the flag off (PR 140 review) | not built | P3 | S | Follow-up PR: add a reset test with the flag off. |
+| Test name `test_step_up_needed_even_with_flag_off` is misleading (PR 140 review) | not built | P3 | S | Follow-up PR: rename the test. |
+| Chunking keeps adding units to a chunk after its characters pass the char cap (PR 143 review) | not built | P3 | S | Follow-up PR: stop adding units once the chunk chars pass the cap. |
+| `bulk_create` skips the model checks, with no test or rule (PR 143 review) | not built | P3 | S | Follow-up PR: add a `bulk_create` bypass test, or write a docs rule that readers use `.active()`. |
+| `MIN_TOKENS` is unused (PR 143 review) | not built | P3 | S | Follow-up PR: remove `MIN_TOKENS`. |
+| Error events have no retention purge job, and the count column is a small integer (PR 146 review) | not built | P2 | S | Follow-up PR: add a retention purge job for error events, and use `BigInteger` for count (needs a migration, backup first). |
+| PR 149 review: platform code comes from settings, no hard-coded E-PAY, all gateway paths are guarded | resolved by check | P3 | S | Resolved by check in PR 155. No follow-up. |
+| TOTP key encryption: the TOTP secret is not yet encrypted with `secret_box` (ADR-P06-008 risk) | not built | P1 | M | Follow-up PR after PR 104 merges: encrypt the TOTP key with `secret_box`. |
+| Gate list before `ADMIN_MFA_REQUIRED` goes on (ADR-P06-008 is not on main, so the list is kept here) | not built | P1 | M | Two gates must pass first: (1) a Postgres parallel lock test (SQLite ignores `select_for_update`); (2) a gate PR on the Django admin and the `IsAdminUser` views, so they cannot skip step-up. Add both to ADR-P06-008 when it lands. Follow-up PR for each. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
@@ -103,6 +118,7 @@ Size: S under 1 h, M about a day, L several days.
 | O19-3.1c diploma and course creation engine | blocked | P3 | L | ON HOLD. Owner sends product specs. |
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
+| Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
 
 ## Count
 

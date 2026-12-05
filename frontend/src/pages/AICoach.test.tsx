@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { MessageBubble } from './AICoach';
 
 const enroll = vi.fn();
-const click = vi.fn(() => Promise.resolve());
+const click = vi.fn((..._args: unknown[]) => Promise.resolve());
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

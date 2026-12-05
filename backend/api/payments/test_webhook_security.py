@@ -51,6 +51,7 @@ def sign(body: bytes) -> str:
 
 
 @mock.patch.dict(gateways._GATEWAYS, {"fakepay": FakeGateway})
+@override_settings(PAYMENTS_ENABLED=True)
 class WebhookSecurityTest(TestCase):
     def setUp(self):
         cache.clear()

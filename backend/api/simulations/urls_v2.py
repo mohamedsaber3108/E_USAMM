@@ -1,0 +1,12 @@
+from django.urls import path
+
+from .views_v2 import ActionView, AdvanceView, FinishView, SessionCreateView, SessionStateView
+
+# Mounted at simulations/sim/v2/ by the app urls.py.
+urlpatterns = [
+    path('sessions/', SessionCreateView.as_view(), name='sim-v2-create'),
+    path('sessions/<int:pk>/', SessionStateView.as_view(), name='sim-v2-state'),
+    path('sessions/<int:pk>/actions/', ActionView.as_view(), name='sim-v2-actions'),
+    path('sessions/<int:pk>/advance/', AdvanceView.as_view(), name='sim-v2-advance'),
+    path('sessions/<int:pk>/finish/', FinishView.as_view(), name='sim-v2-finish'),
+]
