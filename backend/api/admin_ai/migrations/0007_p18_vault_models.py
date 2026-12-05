@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_ai', '0005_user_notes_feature_grants'),
+        ('admin_ai', '0006_featureflag_rollout'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
