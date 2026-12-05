@@ -817,6 +817,23 @@ class QualityAssuranceService:
                     getattr(course, "id", None),
                 )
 
+        # P02 task 7: card quality rules. Warnings only unless CARD_QUALITY_BLOCKING.
+        card_quality = []
+        try:
+            from django.conf import settings
+            from services.card_quality_rules import check_course_cards
+
+            card_quality = [
+                w.as_dict()
+                for w in check_course_cards(course.cards.filter(is_active=True).order_by("order"))
+            ]
+            blocking_mode = getattr(settings, "CARD_QUALITY_BLOCKING", False)
+            for w in card_quality:
+                text = f"Card quality [{w['code']}]: {w['message']}"
+                (blocking_issues if blocking_mode else warnings).append(text)
+        except Exception:
+            logger.exception("Card quality rules failed for course id=%s", getattr(course, "id", None))
+
         # Warnings (non-blocking)
         if not course.title_ar:
             warnings.append("Arabic title is missing")
@@ -837,6 +854,7 @@ class QualityAssuranceService:
             "source_authority": authority_result,
             "arabic_quality": arabic_quality_result,
             "parity": parity_result,
+            "card_quality": card_quality,
             "blocking_issues": blocking_issues,
             "warnings": warnings,
         }
