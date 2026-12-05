@@ -184,7 +184,9 @@ def next_card(course, user):
 def can_access(user, card):
     """(allowed, reason). Only v2 courses are gated here; entitlement is checked by the caller."""
     course = card.course
-    if not is_v2(course) or card.lesson_id is None:
+    if card.lesson_id is None:
+        return True, None  # a lesson-less card is never locked
+    if not is_v2(course):
         return True, None
     if user.is_staff:
         return True, None

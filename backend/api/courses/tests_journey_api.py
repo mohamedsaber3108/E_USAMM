@@ -61,6 +61,10 @@ class JourneyApiTests(JourneyServiceBase):
         r = self.client.get(url(self.slug, "next/"))
         self.assertEqual((r.status_code, r.json()["card"]["id"]), (200, self.a1.id))
 
+    def test_lesson_less_card_attempt_is_200_not_404(self):
+        orphan = self.card("orphan", None, 9)
+        self.assertEqual(self.attempt(orphan).status_code, 200)
+
     def test_locked_card_is_423_and_records_nothing(self):
         r = self.attempt(self.b1)
         self.assertEqual(r.status_code, 423)
@@ -179,7 +183,12 @@ class JourneyApiTests(JourneyServiceBase):
         def count():
             with CaptureQueriesContext(connection) as ctx:
                 self.assertEqual(self.client.get(url(self.slug, "outline/")).status_code, 200)
-            return len(ctx)
+            # Count only the app's own SELECTs. The silk profiler middleware adds
+            # its own inserts, updates, EXPLAINs and an occasional cleanup query.
+            return len([
+                q for q in ctx.captured_queries
+                if q["sql"].startswith("SELECT") and "silk_" not in q["sql"]
+            ])
 
         two = count()
         for i in range(3, 6):
