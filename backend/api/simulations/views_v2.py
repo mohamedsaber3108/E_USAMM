@@ -1,0 +1,216 @@
+"""Runtime API for engine v2 (P04 T5). Every route answers 404 unless SIM_ENGINE_V2_ENABLED.
+
+POST sessions/            start a session {scenario, seed?}
+GET  sessions/<id>/       state
+POST sessions/<id>/actions/  {action_id, action, value}  (idempotent by action_id)
+POST sessions/<id>/advance/  {ticks?}
+POST sessions/<id>/finish/   (idempotent)
+
+Access: signed-in owner only; another user's session is a 404. State is rebuilt
+by replaying the decision log from the seed (engine/actions/decisions.py).
+Errors from the engine (validator, snapshot, action) are HTTP 400.
+"""
+import json
+import secrets
+from pathlib import Path
+
+from django.conf import settings
+from django.db import transaction
+from django.http import Http404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
+from rest_framework.views import APIView
+
+from .engine.actions import decisions
+from .engine.actions.decisions import DecisionConflict
+from .engine.actions.levers import ActionError
+from .engine.core.world import WorldConfigError
+from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
+from .engine.snapshots import SnapshotError, save_snapshot
+from .models import SimulationSession, SimulationTemplate
+
+FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
+SCENARIOS = {'marketing_budget_v2'}  # allow-list: a request can never name a path
+MAX_OPEN_SESSIONS = 20
+MAX_SEED = 2 ** 63 - 1
+_spec_cache = {}
+
+
+class SimV2Throttle(SimpleRateThrottle):
+    """Per-user limit with its own counter. Rate: settings.SIM_V2_THROTTLE_RATE."""
+    scope = 'sim_v2'
+
+    def get_rate(self):
+        return getattr(settings, 'SIM_V2_THROTTLE_RATE', '120/min')
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {'scope': self.scope, 'ident': request.user.pk}
+
+
+def load_spec(scenario):
+    if not isinstance(scenario, str) or scenario not in SCENARIOS:
+        raise ActionError('unknown scenario')
+    if scenario not in _spec_cache:
+        _spec_cache[scenario] = json.loads((FIXTURES / f'{scenario}.json').read_text())
+    return _spec_cache[scenario]
+
+
+def _scenario_of(session):
+    return session.template.slug.removeprefix('v2-').replace('-', '_')
+
+
+def _total_ticks(spec):
+    return spec['definition'].get('ticks', DEFAULT_TICKS)
+
+
+def _body(request):
+    return request.data if isinstance(request.data, dict) else {}
+
+
+class V2Base(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [SimV2Throttle]
+
+    def initial(self, request, *args, **kwargs):
+        if not getattr(settings, 'SIM_ENGINE_V2_ENABLED', False):
+            raise Http404  # flag off: the route does not exist, for everyone
+        super().initial(request, *args, **kwargs)
+
+    def handle_exception(self, exc):
+        if isinstance(exc, (ActionError, SnapshotError, WorldConfigError)):
+            return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(exc, DecisionConflict):
+            return Response({'detail': str(exc)}, status=status.HTTP_409_CONFLICT)
+        return super().handle_exception(exc)
+
+    def session_for(self, request, pk, lock=False):
+        qs = SimulationSession.objects.select_related('template').filter(
+            user=request.user, engine_version=2)
+        if lock:
+            qs = qs.select_for_update()
+        try:
+            return qs.get(pk=pk)
+        except SimulationSession.DoesNotExist:
+            raise Http404 from None
+
+    def view_of(self, session, world, **extra):
+        spec = load_spec(_scenario_of(session))
+        data = {
+            'session_id': session.pk,
+            'scenario': _scenario_of(session),
+            'status': session.status,
+            'tick': world.tick,
+            'ticks_total': _total_ticks(spec),
+            'state': world.state,
+            'events': world.event_log,
+            'pending': decisions.pending_for_tick(session.decision_history, spec['definition'], world.tick),
+        }
+        data.update(extra)
+        return Response(data)
+
+    def world_of(self, session):
+        spec = load_spec(_scenario_of(session))
+        tick = session.environment_state.get('tick', 0)
+        world, by_tick = decisions.rebuild(spec, session.seed, session.pk, session.decision_history, tick)
+        return spec, world, by_tick
+
+
+class SessionCreateView(V2Base):
+    def post(self, request):
+        body = _body(request)
+        scenario = body.get('scenario')
+        spec = load_spec(scenario)
+        seed = body.get('seed')
+        if seed is None:
+            seed = secrets.randbelow(2 ** 31)
+        elif isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= MAX_SEED:
+            raise ActionError(f'seed must be a whole number from 0 to {MAX_SEED}')
+        with transaction.atomic():
+            open_count = SimulationSession.objects.filter(
+                user=request.user, engine_version=2, status='in_progress').count()
+            if open_count >= MAX_OPEN_SESSIONS:
+                return Response({'detail': 'too many open sessions'}, status=status.HTTP_409_CONFLICT)
+            template, _ = SimulationTemplate.objects.get_or_create(
+                slug='v2-' + scenario.replace('_', '-'),
+                defaults={'title': spec['definition'].get('title') or scenario,
+                          'description': 'Engine v2 scenario', 'engine_version': 2,
+                          'is_active': False})
+            if template.engine_version != 2:
+                raise ActionError('scenario template is not an engine v2 template')
+            session = SimulationSession.objects.create(
+                user=request.user, template=template, engine_version=2, seed=seed,
+                environment_state={'tick': 0}, decision_history=[])
+            _, world, _ = self.world_of(session)
+            save_snapshot(session, 0, world.state, [])
+        resp = self.view_of(session, world, seed=seed)
+        resp.status_code = status.HTTP_201_CREATED
+        return resp
+
+
+class SessionStateView(V2Base):
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        _, world, _ = self.world_of(session)
+        return self.view_of(session, world)
+
+
+class ActionView(V2Base):
+    def post(self, request, pk):
+        body = _body(request)
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            spec, world, _ = self.world_of(session)
+            log = list(session.decision_history)
+            entry, replayed = decisions.record(
+                log, spec['definition'], body.get('action_id'), world.tick,
+                body.get('action'), body.get('value'))
+            if not replayed:
+                if session.status != 'in_progress':
+                    return Response({'detail': 'session is finished'}, status=status.HTTP_409_CONFLICT)
+                session.decision_history = log
+                session.decisions_made = len(log)
+                session.save(update_fields=['decision_history', 'decisions_made', 'last_activity_at'])
+        resp = self.view_of(session, world, accepted=entry, replayed=replayed)
+        resp.status_code = status.HTTP_200_OK if replayed else status.HTTP_201_CREATED
+        return resp
+
+
+class AdvanceView(V2Base):
+    def post(self, request, pk):
+        body = _body(request)
+        n = body.get('ticks', 1)
+        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= MAX_TICKS:
+            raise ActionError(f'ticks must be a whole number from 1 to {MAX_TICKS}')
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            if session.status != 'in_progress':
+                return Response({'detail': 'session is finished'}, status=status.HTTP_409_CONFLICT)
+            spec, world, _ = self.world_of(session)
+            remaining = _total_ticks(spec) - world.tick
+            if n > remaining:
+                raise ActionError(f'only {remaining} ticks are left')
+            definition = spec['definition']
+            for _ in range(n):
+                t = world.tick
+                before = len(world.event_log)
+                world.step(decisions.pending_for_tick(session.decision_history, definition, t))
+                save_snapshot(session, world.tick, world.state, world.event_log[before:])
+            session.environment_state = {'tick': world.tick}
+            session.save(update_fields=['environment_state', 'last_activity_at'])
+        return self.view_of(session, world, advanced=n)
+
+
+class FinishView(V2Base):
+    def post(self, request, pk):
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            _, world, _ = self.world_of(session)
+            replayed = session.status != 'in_progress'
+            if not replayed:
+                session.status = 'completed'
+                session.completed_at = timezone.now()
+                session.save(update_fields=['status', 'completed_at', 'last_activity_at'])
+        return self.view_of(session, world, replayed=replayed)
