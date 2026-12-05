@@ -77,6 +77,7 @@ REST_FRAMEWORK.update(
             "user": "100000000000/day",
             "forget_password": "1000000000/day",
             "promo_apply": "1000000000/day",
+            "journey_attempt": "30/min",
         },
     }
 )

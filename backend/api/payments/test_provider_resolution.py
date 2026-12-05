@@ -122,7 +122,8 @@ class CheckoutProviderSafetyTest(TestCase):
         order_id = resp.json()["order"]["id"]
         self.assertEqual(Order.objects.get(pk=order_id).provider, "manual")
 
-    @override_settings(BANK_OF_ALEXANDRIA_MERCHANT_ID="sandbox-merchant-id")
+    @override_settings(BANK_OF_ALEXANDRIA_MERCHANT_ID="sandbox-merchant-id",
+                       PAYMENTS_ENABLED=True)
     def test_boa_requested_but_unimplemented_returns_501_not_500(self):
         # BoA is "enabled" (merchant id set) but the adapter is not implemented.
         # Checkout must surface a controlled 501 (not configured / not

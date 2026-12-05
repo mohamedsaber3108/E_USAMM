@@ -13,6 +13,7 @@ Flow:
 import logging
 from decimal import Decimal
 
+from django.conf import settings
 from rest_framework import status, viewsets, mixins
 from rest_framework.decorators import api_view, permission_classes, action, throttle_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
@@ -28,15 +29,88 @@ from .serializers import (
 )
 from .gateways import get_gateway, available_providers, UnknownProviderError
 from .permissions import CanApproveRefund
-from .throttles import PaymentWebhookIPThrottle
+from .throttles import PaymentWebhookIPThrottle, PromoCheckoutThrottle, PromoPreviewThrottle
+
+GENERIC_PROMO_MESSAGE = "This promotion code cannot be used."
 
 logger = logging.getLogger(__name__)
+
+
+def _payments_disabled():
+    return Response(
+        {"detail": "Online payments are not enabled.", "code": "payments_disabled"},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
+
+
+def _provider_blocked(provider_id):
+    """True while PAYMENTS_ENABLED is off and the provider is not 'manual'."""
+    return provider_id != "manual" and not settings.PAYMENTS_ENABLED
+
+
+def _promo_generic_refusal():
+    """ONE message for every refused code (wrong, expired, used up, already used): no enumeration."""
+    from .promo import GENERIC_MESSAGE
+    return Response(
+        {"detail": GENERIC_MESSAGE, "code": "promo_invalid"},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+class PromoPreviewView(APIView):
+    """
+    Price a promo code for an item without creating an order or counting a use
+    (P07 T8, ADR-P07-001). 404 while PROMO_ENGINE_V2 is off. The order itself
+    is re-priced by CheckoutView; nothing from this response is trusted there.
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [PromoPreviewThrottle]
+
+    def post(self, request):
+        if not getattr(settings, "PROMO_ENGINE_V2", False):
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        serializer = CheckoutRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        item_type, item_id = data["item_type"], data["item_id"]
+        code = (data.get("promo_code") or "").strip()
+        if not code:
+            return _promo_generic_refusal()
+        if item_type == "course":
+            item = Course.objects.filter(pk=item_id, status="published").first()
+        else:
+            item = visible_bundles(request.user).filter(pk=item_id).first()
+        if item is None:
+            return Response({"detail": "Item not found."}, status=status.HTTP_404_NOT_FOUND)
+        price = Decimal(item.price or 0)
+        if getattr(item, "pricing_type", "free") == "free" or price <= 0:
+            return _promo_generic_refusal()
+        currency = (getattr(item, "currency", None) or settings.PLATFORM_BASE_CURRENCY).upper()
+        if currency not in settings.PLATFORM_ENABLED_CURRENCIES or item_type == "course":
+            currency = settings.PLATFORM_BASE_CURRENCY  # same rule as CheckoutView
+        from api.bundles.redemption import PromotionRefused
+        from .promo import quote as promo_quote
+        try:
+            result = promo_quote(request.user, code, price, currency)
+        except PromotionRefused:
+            return _promo_generic_refusal()
+        return Response({
+            "currency": currency,
+            "original": f"{price:.2f}",
+            "discount": f"{price - result.price:.2f}",
+            "final": f"{result.price:.2f}",
+        })
 
 
 class CheckoutView(APIView):
     """Create an order for a course/bundle and start a provider checkout."""
 
     permission_classes = [IsAuthenticated]
+
+    def get_throttles(self):
+        # Default throttles plus a per-user cap that only counts requests with a promo_code.
+        return super().get_throttles() + [PromoCheckoutThrottle()]
 
     def post(self, request):
         serializer = CheckoutRequestSerializer(data=request.data)
@@ -46,6 +120,22 @@ class CheckoutView(APIView):
         item_type = data["item_type"]
         item_id = data["item_id"]
         provider = data.get("provider") or None
+
+        # Kill switch (ADR-P07-004) FIRST: while PAYMENTS_ENABLED is off only
+        # 'manual' may start a paid checkout. A refused request does no
+        # idempotency or promo lookup. shortcut: free items still need one
+        # price read to tell them from paid ones, because free grants stay allowed.
+        try:
+            early_provider = get_gateway(provider).provider_id
+        except UnknownProviderError:
+            early_provider = "manual"  # the 400 for an unknown provider comes later
+        if early_provider != "manual" and not settings.PAYMENTS_ENABLED:
+            model = Course if item_type == "course" else CourseBundle
+            row = model.objects.filter(pk=item_id).values("pricing_type", "price").first()
+            if row is not None and not (
+                row["pricing_type"] == "free" or Decimal(row["price"] or 0) <= 0
+            ):
+                return _payments_disabled()
 
         # Idempotency: a repeated POST with the same key (e.g. page refresh)
         # returns the existing order instead of creating a duplicate charge.
@@ -95,15 +185,14 @@ class CheckoutView(APIView):
         # Server-side currency verification — the frontend NEVER decides currency.
         # We take it from the product (DB), validate it against enabled currencies,
         # and fall back to the platform base currency (EGP).
-        from django.conf import settings as dj_settings
-        item_currency = (getattr(item, "currency", None) or dj_settings.PLATFORM_BASE_CURRENCY).upper()
-        if item_currency not in dj_settings.PLATFORM_ENABLED_CURRENCIES:
-            item_currency = dj_settings.PLATFORM_BASE_CURRENCY
+        item_currency = (getattr(item, "currency", None) or settings.PLATFORM_BASE_CURRENCY).upper()
+        if item_currency not in settings.PLATFORM_ENABLED_CURRENCIES:
+            item_currency = settings.PLATFORM_BASE_CURRENCY
         if item_type == "course":
             # A course price is canonical EGP by rule (see api/payments/pricing.py).
             # Never reinterpret that number in another currency — charge the
             # stored EGP amount, in EGP.
-            item_currency = dj_settings.PLATFORM_BASE_CURRENCY
+            item_currency = settings.PLATFORM_BASE_CURRENCY
             if not is_free:
                 from .pricing import is_approved_course_price
                 if not is_approved_course_price(price):
@@ -138,7 +227,39 @@ class CheckoutView(APIView):
         # use; the use is counted when the order is paid, in Order.mark_paid).
         order_metadata = {}
         promo_code = (data.get("promo_code") or "").strip()
-        if promo_code:
+        if promo_code and getattr(settings, "PROMO_ENGINE_V2", False):
+            # ADR-P07-001: one engine call. It reads PromoCode, then the old
+            # BundlePromotion through an adapter. One code per order.
+            from api.bundles.redemption import PromotionRefused
+            from .promo import quote as promo_quote
+            try:
+                promo_result = promo_quote(request.user, promo_code, price, item_currency)
+            except PromotionRefused as e:
+                return _promo_generic_refusal()
+            price = promo_result.price
+            order_metadata = promo_result.metadata
+            if price <= 0:
+                # 100% discount: a free order, no gateway call.
+                order = Order.objects.create(
+                    user=request.user, item_type=item_type,
+                    course=item if item_type == "course" else None,
+                    bundle=item if item_type == "bundle" else None,
+                    amount=Decimal("0.00"), currency=item_currency, provider="manual",
+                    status="pending", idempotency_key=idempotency_key, metadata=order_metadata,
+                )
+                try:
+                    order.mark_paid(provider_reference=f"free-{order.id}")
+                except PromotionRefused:
+                    # Last use was taken during redeem. No money moved, so remove
+                    # the failed zero-amount order (an idempotent retry must not
+                    # replay it) and give the same text as any other bad code.
+                    order.delete()
+                    return _promo_generic_refusal()
+                return Response(
+                    {"order": OrderSerializer(order).data, "checkout": {"free": True}},
+                    status=status.HTTP_201_CREATED,
+                )
+        elif promo_code:
             from api.bundles.redemption import PromotionRefused, quote
             try:
                 promotion, price = quote(request.user, promo_code, price, item_currency)
@@ -164,6 +285,11 @@ class CheckoutView(APIView):
                 {"detail": str(e), "available_providers": available_providers()},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        # Late defence in depth (ADR-P07-004): right before any order or gateway
+        # call, refuse a non-manual provider while the switch is off.
+        if _provider_blocked(gateway.provider_id):
+            return _payments_disabled()
 
         # Create the order and a provider checkout.
         order = Order.objects.create(
@@ -236,6 +362,8 @@ class OrderViewSet(mixins.RetrieveModelMixin, mixins.ListModelMixin, viewsets.Ge
         Idempotent — safe to call more than once.
         """
         order = self.get_object()
+        if _provider_blocked(order.provider):
+            return _payments_disabled()
         if order.status == "paid":
             return Response(OrderSerializer(order).data)
 
@@ -298,6 +426,10 @@ def payment_webhook(request, provider):
             {"detail": "This provider does not use webhooks."},
             status=status.HTTP_404_NOT_FOUND,
         )
+
+    # Kill switch: nothing is verified, stored or settled while payments are off.
+    if _provider_blocked(gateway.provider_id):
+        return _payments_disabled()
 
     # Cap the body before reading it.
     try:
@@ -395,7 +527,11 @@ def payment_webhook(request, provider):
 @permission_classes([IsAuthenticated])
 def payment_providers(request):
     """List providers usable right now (for the checkout UI, which needs login)."""
-    return Response({"providers": available_providers()})
+    return Response({
+        "providers": available_providers(),
+        # The checkout shows the promo field only while the promo engine is on.
+        "promo_enabled": bool(getattr(settings, "PROMO_ENGINE_V2", False)),
+    })
 
 
 # ── FX / display currency (display-only; EGP is always the settled base) ──────
@@ -408,8 +544,7 @@ def fx_currencies(request):
     the only settlement currency; the rest are display-only conversions.
     """
     from .fx import CurrencyConversionService
-    from django.conf import settings as dj_settings
-    base = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+    base = getattr(settings, "PLATFORM_BASE_CURRENCY", "EGP")
     return Response({
         "base_currency": base,
         "display_currencies": CurrencyConversionService.display_currencies(),
@@ -424,8 +559,7 @@ def fx_rates(request):
     """Current resolved display rates (1 base = rate * currency), or null if
     unavailable (then the UI must fall back to the base currency)."""
     from .fx import CurrencyConversionService
-    from django.conf import settings as dj_settings
-    base = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+    base = getattr(settings, "PLATFORM_BASE_CURRENCY", "EGP")
     out = []
     for cur in CurrencyConversionService.display_currencies():
         if cur == base:
@@ -518,6 +652,8 @@ class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         provider gateway. Enforced server-side (the real boundary).
         """
         refund = self.get_object()
+        if _provider_blocked(refund.order.provider):
+            return _payments_disabled()
         if refund.status not in ("requested",):
             return Response({"detail": f"Cannot approve a refund in status '{refund.status}'."}, status=400)
 

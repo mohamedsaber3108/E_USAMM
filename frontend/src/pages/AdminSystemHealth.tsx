@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
 import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,50 +10,61 @@ import {
   Activity,
   Database,
   Server,
+  Bot,
   AlertTriangle,
   CheckCircle2,
   XCircle,
 } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
+// Shape of GET /admin/health/ (admin_ai AdminSystemHealthView). Every field may be missing.
+interface Check {
+  status?: string;
+  detail?: string;
+  latency_ms?: number;
+  queued_jobs?: number;
+  failed_jobs?: number;
+  workers?: number;
+}
 interface HealthData {
-  status: string;
-  checks: {
-    database: { status: string; latency_ms?: number };
-    cache: { status: string; latency_ms?: number };
-    queue: {
-      status: string;
-      queued_jobs: number;
-      failed_jobs: number;
-      workers: number;
-    };
-  };
-  timestamp: string;
+  status?: string;
+  timestamp?: string;
+  database?: Check;
+  cache?: Check;
+  queue?: Check;
+  ai_probe?: Check;
+  model_gaps?: { status?: string; gaps?: Record<string, string[]> };
 }
 
-const STATUS_ICON = {
-  healthy: <CheckCircle2 className="w-5 h-5 text-green-500" />,
-  degraded: <AlertTriangle className="w-5 h-5 text-amber-500" />,
-  unhealthy: <XCircle className="w-5 h-5 text-red-500" />,
+const GOOD = new Set(['healthy', 'connected', 'ok']);
+const WARN = new Set(['degraded', 'never_run']);
+
+const BADGE = {
+  good: 'bg-green-100 text-green-700 border-green-200',
+  warn: 'bg-amber-100 text-amber-700 border-amber-200',
+  bad: 'bg-red-100 text-red-700 border-red-200',
+  unknown: 'bg-gray-100 text-gray-700 border-gray-200',
 };
 
-const STATUS_BADGE = {
-  healthy: 'bg-green-100 text-green-700 border-green-200',
-  degraded: 'bg-amber-100 text-amber-700 border-amber-200',
-  unhealthy: 'bg-red-100 text-red-700 border-red-200',
-};
-
-function getStatusIcon(status: string) {
-  return STATUS_ICON[status as keyof typeof STATUS_ICON] || STATUS_ICON.unhealthy;
+function level(status?: string): keyof typeof BADGE {
+  if (!status) return 'unknown';
+  if (GOOD.has(status)) return 'good';
+  if (WARN.has(status)) return 'warn';
+  return 'bad';
 }
 
-function getStatusBadge(status: string) {
-  return STATUS_BADGE[status as keyof typeof STATUS_BADGE] || STATUS_BADGE.unhealthy;
+function StatusIcon({ status }: { status?: string }) {
+  const l = level(status);
+  if (l === 'good') return <CheckCircle2 className="w-5 h-5 text-green-500" />;
+  if (l === 'bad') return <XCircle className="w-5 h-5 text-red-500" />;
+  return <AlertTriangle className="w-5 h-5 text-amber-500" />;
 }
+
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? String(v) : '-');
 
 export default function AdminSystemHealth() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
   const isAr = i18n.language === 'ar';
 
@@ -75,19 +85,40 @@ export default function AdminSystemHealth() {
     return null;
   }
 
+  const stateText = (status?: string) => {
+    if (!status) return t('adminSystemHealth.unknown');
+    const key = `adminSystemHealth.state.${status}`;
+    const text = t(key);
+    return text === key ? status : text;
+  };
+
+  const StatusBadge = ({ status }: { status?: string }) => (
+    <Badge className={BADGE[level(status)]}>{stateText(status)}</Badge>
+  );
+
+  const latency = (c?: Check) =>
+    typeof c?.latency_ms === 'number' && Number.isFinite(c.latency_ms) ? (
+      <span className="text-sm text-gray-500 dark:text-gray-400">{c.latency_ms.toFixed(1)}ms</span>
+    ) : null;
+
+  const when = health?.timestamp ? new Date(health.timestamp) : null;
+  const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(isAr ? 'ar-EG' : 'en-US') : '';
+  const queue = health?.queue;
+  const gapStatus = health?.model_gaps?.status;
+  const gapEntries =
+    gapStatus === 'gaps' && health?.model_gaps?.gaps && typeof health.model_gaps.gaps === 'object'
+      ? Object.entries(health.model_gaps.gaps).filter(([, models]) => Array.isArray(models))
+      : [];
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <SEO
-        title={isAr ? 'صحة النظام' : 'System Health'}
-        description={isAr ? 'مراقبة صحة النظام' : 'Monitor system health'}
-        url="/admin/system-health"
-      />
+    <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
+      <SEO title={t('adminSystemHealth.title')} description={t('adminSystemHealth.description')} url="/admin/system-health" />
 
       <AdminPageHeader
         icon={Activity}
         iconColor="text-green-500"
-        title={isAr ? 'صحة النظام' : 'System Health'}
-        subtitle={isAr ? 'مراقبة حالة قاعدة البيانات والتخزين المؤقت وقائمة المهام' : 'Monitor database, cache, and job queue status'}
+        title={t('adminSystemHealth.title')}
+        subtitle={t('adminSystemHealth.subtitle')}
         actions={
           <button
             onClick={() => refetch()}
@@ -95,7 +126,7 @@ export default function AdminSystemHealth() {
             className="px-4 py-2 text-sm bg-gray-100 dark:bg-gray-800 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {isFetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}
-            {isAr ? 'تحديث' : 'Refresh'}
+            {t('adminSystemHealth.refresh')}
           </button>
         }
       />
@@ -104,122 +135,137 @@ export default function AdminSystemHealth() {
         <div className="flex justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
         </div>
-      ) : health ? (
+      ) : health && typeof health === 'object' ? (
         <div className="space-y-6">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {getStatusIcon(health.status)}
-                    <div>
-                      <p className="font-semibold text-lg text-gray-900 dark:text-white">
-                        {isAr ? 'الحالة العامة' : 'Overall Status'}
-                      </p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {new Date(health.timestamp).toLocaleString(isAr ? 'ar-EG' : 'en-US')}
-                      </p>
-                    </div>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <StatusIcon status={health.status} />
+                  <div>
+                    <p className="font-semibold text-lg text-gray-900 dark:text-white">{t('adminSystemHealth.overall')}</p>
+                    {whenText && <p className="text-sm text-gray-500 dark:text-gray-400">{whenText}</p>}
                   </div>
-                  <Badge className={getStatusBadge(health.status)}>
-                    {health.status.toUpperCase()}
-                  </Badge>
+                </div>
+                <StatusBadge status={health.status} />
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Database className="w-5 h-5 text-blue-500" />
+                  {t('adminSystemHealth.database')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <StatusBadge status={health.database?.status} />
+                  {latency(health.database)}
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Database className="w-5 h-5 text-blue-500" />
-                    {isAr ? 'قاعدة البيانات' : 'Database'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between">
-                    <Badge className={getStatusBadge(health.checks.database.status)}>
-                      {health.checks.database.status}
-                    </Badge>
-                    {health.checks.database.latency_ms !== undefined && (
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
-                        {health.checks.database.latency_ms.toFixed(1)}ms
-                      </span>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Server className="w-5 h-5 text-purple-500" />
+                  {t('adminSystemHealth.cache')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <StatusBadge status={health.cache?.status} />
+                  {latency(health.cache)}
+                </div>
+              </CardContent>
+            </Card>
 
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Server className="w-5 h-5 text-purple-500" />
-                    {isAr ? 'التخزين المؤقت (Redis)' : 'Cache (Redis)'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between">
-                    <Badge className={getStatusBadge(health.checks.cache.status)}>
-                      {health.checks.cache.status}
-                    </Badge>
-                    {health.checks.cache.latency_ms !== undefined && (
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
-                        {health.checks.cache.latency_ms.toFixed(1)}ms
-                      </span>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-green-500" />
-                    {isAr ? 'قائمة المهام (RQ)' : 'Job Queue (RQ)'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Badge className={getStatusBadge(health.checks.queue.status)}>
-                        {health.checks.queue.status}
-                      </Badge>
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-green-500" />
+                  {t('adminSystemHealth.queue')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <StatusBadge status={queue?.status} />
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div>
+                      <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.queued')}</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.queued_jobs)}</p>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400">{isAr ? 'في الانتظار' : 'Queued'}</p>
-                        <p className="font-semibold text-gray-900 dark:text-white">{health.checks.queue.queued_jobs}</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400">{isAr ? 'فاشلة' : 'Failed'}</p>
-                        <p className={`font-semibold ${health.checks.queue.failed_jobs > 0 ? 'text-red-600' : 'text-gray-900 dark:text-white'}`}>
-                          {health.checks.queue.failed_jobs}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400">{isAr ? 'عمال' : 'Workers'}</p>
-                        <p className="font-semibold text-gray-900 dark:text-white">{health.checks.queue.workers}</p>
-                      </div>
+                    <div>
+                      <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.failed')}</p>
+                      <p className={`font-semibold ${(queue?.failed_jobs ?? 0) > 0 ? 'text-red-600' : 'text-gray-900 dark:text-white'}`}>
+                        {num(queue?.failed_jobs)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.workers')}</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.workers)}</p>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Bot className="w-5 h-5 text-pink-500" />
+                  {t('adminSystemHealth.ai')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <StatusBadge status={health.ai_probe?.status} />
+                  {latency(health.ai_probe)}
+                </div>
+              </CardContent>
+            </Card>
           </div>
+
+          <Card data-testid="model-gaps-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Bot className="w-5 h-5 text-amber-500" />
+                {t('adminSystemHealth.modelGaps.title')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              {gapStatus === 'ok' && (
+                <p className="text-gray-700 dark:text-gray-300">{t('adminSystemHealth.modelGaps.none')}</p>
+              )}
+              {gapStatus === 'gaps' && (
+                <>
+                  <p className="text-gray-700 dark:text-gray-300">{t('adminSystemHealth.modelGaps.found')}</p>
+                  <ul className="space-y-1">
+                    {gapEntries.map(([task, models]) => (
+                      <li key={task} className="text-gray-900 dark:text-white">
+                        <span className="font-semibold">{task}</span>
+                        {': '}
+                        <bdi dir="ltr">{models.join(', ')}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {gapStatus !== 'ok' && gapStatus !== 'gaps' && (
+                <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.modelGaps.notChecked')}</p>
+              )}
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('adminSystemHealth.modelGaps.info')}</p>
+            </CardContent>
+          </Card>
         </div>
       ) : (
         <Card>
           <CardContent className="py-16 text-center">
             <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-            <p className="text-gray-500 dark:text-gray-400">
-              {isAr ? 'تعذر تحميل بيانات صحة النظام' : 'Failed to load system health data'}
-            </p>
+            <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.loadFailed')}</p>
           </CardContent>
         </Card>
       )}

@@ -59,6 +59,28 @@ def has_catalogue_permission(user, code: str) -> bool:
         return False
     if user.is_superuser:
         return True
-    if not perm.django_perm:  # superuser-only code (ai_control.*)
+    if not perm.django_perm:  # superuser-only code (ai_control.*): no grants either
         return False
-    return user.has_perm(perm.django_perm)
+    if user.has_perm(perm.django_perm):
+        return True
+    return _has_access_grant(user, code)
+
+
+def _has_access_grant(user, code: str) -> bool:
+    """True if a non-expired access.UserRole (via its role) or access.Grant gives the code."""
+    from api.access.models import Grant, RolePermission, UserRole, active
+
+    if active(Grant.objects.filter(user=user, code=code)).exists():
+        return True
+    role_ids = active(UserRole.objects.filter(user=user)).values("role_id")
+    return RolePermission.objects.filter(role_id__in=role_ids, code=code).exists()
+
+
+def can_grant(granter, code: str, target=None) -> bool:
+    """Escalation guard: the granter must hold the code; nobody self-grants a critical code."""
+    perm = CATALOGUE.get(code)
+    if perm is None or not has_catalogue_permission(granter, code):
+        return False
+    if perm.sensitivity == "critical" and target is not None and target == granter:
+        return False
+    return True
