@@ -51,6 +51,7 @@ from .views_assessment import (
     AssessmentGenerateView,
 )
 
+from .views_journey import JourneyOutlineView, JourneyNextView, JourneyAttemptView
 from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
 
 router = DefaultRouter()
@@ -132,4 +133,11 @@ urlpatterns += [
     path("courses/<slug:slug>/assessment/submit/", AssessmentSubmitView.as_view(), name="assessment-submit"),
     path("courses/<slug:slug>/assessment/results/", AssessmentResultsView.as_view(), name="assessment-results"),
     path("courses/<slug:slug>/assessment/generate/", AssessmentGenerateView.as_view(), name="assessment-generate"),
+]
+
+# Learning journey (P01). Return 404 unless JOURNEY_V2_ENABLED and the course is v2.
+urlpatterns += [
+    path("courses/<slug:slug>/journey/outline/", JourneyOutlineView.as_view(), name="journey-outline"),
+    path("courses/<slug:slug>/journey/next/", JourneyNextView.as_view(), name="journey-next"),
+    path("courses/<slug:slug>/journey/card/<int:card_id>/attempt/", JourneyAttemptView.as_view(), name="journey-attempt"),
 ]
