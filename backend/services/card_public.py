@@ -12,7 +12,12 @@ _EXTRA_SERVER_ONLY = (
     "answer", "answers", "solution", "solutions", "hidden_tests", "hiddentests", "blanks_answers",
     "correctorder", "correctpairs", "correctmapping", "errorindexes", "outcome", "rubric",
     "explanation", "explanations", "wronganswerexplanations", "tests.hidden",
+    "is_correct", "iscorrect", "correct",
+    "isright", "isanswer", "is_answer",
 )
+# "right" is also the right-hand column of a matching card, so it is removed only
+# when its value is a bool (an answer flag on an option), not when it is a list.
+_BOOL_ONLY_KEYS = frozenset({"right"})
 
 
 def registry_server_only_keys() -> frozenset:
@@ -45,6 +50,8 @@ def strip_server_only(value, _path=()):
             low = str(k).lower()
             if low in SERVER_ONLY_KEYS or _path + (low,) in SERVER_ONLY_PATHS:
                 continue
+            if low in _BOOL_ONLY_KEYS and isinstance(v, bool):
+                continue
             out[k] = strip_server_only(v, _path + (low,))
         return out
     if isinstance(value, list):
@@ -52,11 +59,16 @@ def strip_server_only(value, _path=()):
     return value
 
 
-def _details(card, details):
+def public_details(card_type, details):
+    """Learner-safe details. Non-dict input gives {}. Quiz cards use the allow-list first."""
     details = details if isinstance(details, dict) else {}
-    if card.card_type == "quiz":
+    if card_type == "quiz":
         details = {k: v for k, v in details.items() if str(k).lower() in QUIZ_ALLOWED_KEYS}
     return strip_server_only(details)
+
+
+def _details(card, details):
+    return public_details(card.card_type, details)
 
 
 def public_card(card):

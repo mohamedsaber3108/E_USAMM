@@ -93,6 +93,7 @@ INSTALLED_APPS = [
      "api.payments",
      "api.practice",
      "api.legal",
+     "api.learning",
      "api.billing",
  ]
 

@@ -26,7 +26,6 @@ here; ``predict`` is ungraded by design.
 
 from __future__ import annotations
 
-import unicodedata
 from typing import Optional
 
 from services import card_variants as cv
@@ -43,12 +42,9 @@ class InvalidAnswer(ValueError):
     pass
 
 
-def _norm_text(s: str, case_sensitive: bool) -> str:
-    s = unicodedata.normalize("NFKC", s)
-    # drop combining marks (Arabic tashkeel, accents) so typing is forgiving
-    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
-    s = " ".join(s.split())
-    return s if case_sensitive else s.casefold()
+MAX_ANSWER_TEXT = 500  # typed text longer than this is rejected, never normalised
+
+_norm_text = cv.norm_text
 
 
 def _result(score: float, per_item: list, explanation: Optional[str], hint: str = "") -> dict:
@@ -130,6 +126,10 @@ def _grade_fill_blank(d, answer):
     for k, v in answer.items():
         if k not in d["answers"] or not isinstance(v, str):
             raise InvalidAnswer("fill_blank answer has an unknown blank or a non-text value")
+        if len(v) > MAX_ANSWER_TEXT:
+            raise InvalidAnswer("fill_blank answer text is too long")
+        if not _norm_text(v, False):
+            raise InvalidAnswer("fill_blank answer text is empty")
     cs = bool(d.get("caseSensitive", False))
     per = []
     for blank, accepted in d["answers"].items():

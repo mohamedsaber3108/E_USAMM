@@ -24,6 +24,30 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Optional
 
+import unicodedata
+
+# Size caps (P02 review lows). Authors and AI generators stay far below these.
+MAX_LIST_ITEMS = 50      # options, items, left, right, categories, lines, blanks
+MAX_TEXT_CHARS = 2000    # any one option, item text, line
+MAX_TEMPLATE_CHARS = 4000
+MAX_ID_CHARS = 64
+MAX_ACCEPTED_PER_BLANK = 20
+MAX_ACCEPTED_CHARS = 200
+TATWEEL = "\u0640"
+
+
+def norm_text(s: str, case_sensitive: bool = False) -> str:
+    """Compare form of typed text: NFKC, Arabic-Indic digits to 0-9, no tatweel,
+    no combining marks (tashkeel, accents), single spaces, casefolded."""
+    s = unicodedata.normalize("NFKC", s).replace(TATWEEL, "")
+    s = "".join(
+        str(unicodedata.digit(ch)) if unicodedata.category(ch) == "Nd" else ch for ch in s
+    )
+    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
+    s = " ".join(s.split())
+    return s if case_sensitive else s.casefold()
+
+
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z0-9_-]+)\s*\}\}")
 
 PASSIVE = "passive"
@@ -62,6 +86,14 @@ def _is_text(v) -> bool:
     return isinstance(v, str) and bool(v.strip())
 
 
+def _is_short(v, limit=MAX_TEXT_CHARS) -> bool:
+    return isinstance(v, str) and len(v) <= limit
+
+
+def _too_many(v) -> bool:
+    return isinstance(v, list) and len(v) > MAX_LIST_ITEMS
+
+
 def _need_dict(details) -> list:
     return [] if isinstance(details, dict) else ["details must be an object"]
 
@@ -72,10 +104,16 @@ def _check_id_items(details: dict, key: str, errors: list, minimum: int = 2) -> 
     if not isinstance(items, list) or len(items) < minimum:
         errors.append(f"{key} must be a list of at least {minimum} items")
         return []
+    if _too_many(items):
+        errors.append(f"{key} has more than {MAX_LIST_ITEMS} items")
+        return []
     ids = []
     for i, it in enumerate(items):
         if not isinstance(it, dict) or not _is_text(it.get("id")) or not _is_text(it.get("text")):
             errors.append(f"{key}[{i}] needs non-empty string id and text")
+            continue
+        if not _is_short(it["id"], MAX_ID_CHARS) or not _is_short(it["text"]):
+            errors.append(f"{key}[{i}] id or text is too long")
             continue
         ids.append(it["id"])
     if len(set(ids)) != len(ids):
@@ -142,8 +180,10 @@ def _validate_mcq(d) -> list:
     options = d.get("options")
     if not isinstance(options, list) or len(options) < 2:
         return ["options must be a list of at least 2 strings"]
-    if not all(_is_text(o) for o in options):
-        errors.append("every option must be a non-empty string")
+    if _too_many(options):
+        return [f"options has more than {MAX_LIST_ITEMS} entries"]
+    if not all(_is_text(o) and _is_short(o) for o in options):
+        errors.append(f"every option must be a non-empty string of at most {MAX_TEXT_CHARS} characters")
     ca = d.get("correctAnswer")
     if not _is_int(ca) or not 0 <= ca < len(options):
         errors.append("correctAnswer must be an index into options")
@@ -212,8 +252,12 @@ def _validate_fill_blank(d) -> list:
     answers = d.get("answers")
     if not _is_text(template):
         return ["template must be a string with {{id}} placeholders"]
+    if len(template) > MAX_TEMPLATE_CHARS:
+        return [f"template is longer than {MAX_TEMPLATE_CHARS} characters"]
     if not isinstance(answers, dict) or not answers:
         return ["answers must be an object of blankId -> [accepted strings]"]
+    if len(answers) > MAX_LIST_ITEMS:
+        return [f"answers has more than {MAX_LIST_ITEMS} blanks"]
     placeholders = PLACEHOLDER_RE.findall(template)
     if not placeholders:
         errors.append("template has no {{id}} placeholder")
@@ -224,6 +268,10 @@ def _validate_fill_blank(d) -> list:
     for k, v in answers.items():
         if not isinstance(v, list) or not v or not all(_is_text(x) for x in v):
             errors.append(f"answers[{k}] must be a non-empty list of strings")
+        elif len(v) > MAX_ACCEPTED_PER_BLANK or not all(_is_short(x, MAX_ACCEPTED_CHARS) for x in v):
+            errors.append(f"answers[{k}] has too many or too long accepted strings")
+        elif any(not norm_text(x) for x in v):
+            errors.append(f"answers[{k}] has an accepted string that is empty after normalising")
     if "caseSensitive" in d and not isinstance(d["caseSensitive"], bool):
         errors.append("caseSensitive must be true or false")
     return errors
@@ -236,6 +284,8 @@ def _validate_spot_the_error(d) -> list:
     lines = d.get("lines")
     if not isinstance(lines, list) or len(lines) < 2 or not all(_is_text(x) for x in lines):
         return ["lines must be a list of at least 2 non-empty strings"]
+    if _too_many(lines) or not all(_is_short(x) for x in lines):
+        return [f"lines: at most {MAX_LIST_ITEMS} lines of {MAX_TEXT_CHARS} characters"]
     idx = d.get("errorIndexes")
     if (
         not isinstance(idx, list)
@@ -254,9 +304,10 @@ def _validate_predict(d) -> list:
     if not _is_text(d.get("prompt")):
         errors.append("prompt must be a non-empty string")
     if "options" in d and (
-        not isinstance(d["options"], list) or not all(_is_text(o) for o in d["options"])
+        not isinstance(d["options"], list) or _too_many(d["options"])
+        or not all(_is_text(o) and _is_short(o) for o in d["options"])
     ):
-        errors.append("options must be a list of strings")
+        errors.append(f"options must be a list of at most {MAX_LIST_ITEMS} short strings")
     if "outcome" in d and not isinstance(d["outcome"], str):
         errors.append("outcome must be a string")
     return errors
@@ -300,8 +351,12 @@ _VARIANT_LIST = [
     _v("discussion", "ai_socratic", INTERACTIVE),
     # power
     _v("power", "flashcard_deck", ACTIVE, default=True),
-    _v("power", "boss_challenge", CONSTRUCTIVE),
-    _v("power", "skip_if_known", ACTIVE),
+    # No schema yet (shortcut): list every plausible answer key so nothing leaks
+    # when the generator adds one. Replace with the real schema in the power task.
+    _v("power", "boss_challenge", CONSTRUCTIVE,
+       server_only=("rubric", "solution", "correctAnswer", "correctAnswers", "answers")),
+    _v("power", "skip_if_known", ACTIVE,
+       server_only=("correctAnswer", "correctAnswers", "answers", "correctOrder")),
 ]
 
 VARIANTS = {(v.family, v.name): v for v in _VARIANT_LIST}

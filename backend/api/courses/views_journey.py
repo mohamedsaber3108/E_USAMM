@@ -6,6 +6,7 @@ Existing endpoints are not touched.
 """
 
 import json
+import logging
 
 from django.conf import settings
 from django.db import transaction
@@ -19,14 +20,24 @@ from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
-from services import journey_service
+from services import card_grading, card_variants, concept_mastery, journey_service
 from services.card_public import public_card
 
 from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
 
+logger = logging.getLogger(__name__)
+
 MAX_ANSWER_BYTES = 16 * 1024
 MAX_BODY_BYTES = 20 * 1024  # answer cap plus room for the other fields
 MAX_ANSWER_DEPTH = 20
+
+
+def _quiz_variant(card):
+    """Resolved quiz variant name; unknown names count as mcq so the old 0-3 check holds."""
+    try:
+        return card_variants.resolve_variant("quiz", card.variant)
+    except ValueError:
+        return "mcq"
 
 
 def _too_deep(value, limit=MAX_ANSWER_DEPTH):
@@ -150,6 +161,11 @@ class JourneyAttemptView(JourneyBaseView):
         for value, high in ((time_spent, 86400), (hint, 5)):
             if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= high:
                 return Response({"detail": "Invalid time_spent_sec or hint_level_used."}, status=400)
+        confidence = data.get("confidence")  # optional 1-4 tap (ADR-P02-002)
+        if confidence is not None and (
+            isinstance(confidence, bool) or not isinstance(confidence, int) or not 1 <= confidence <= 4
+        ):
+            return Response({"detail": "confidence must be 1 to 4."}, status=400)
         if _too_deep(answer):
             return Response({"detail": "answer is nested too deeply."}, status=400)
         try:
@@ -158,29 +174,56 @@ class JourneyAttemptView(JourneyBaseView):
             return Response({"detail": "answer must be JSON."}, status=400)
         if size > MAX_ANSWER_BYTES:
             return Response({"detail": "answer is too large (limit 16 KB)."}, status=400)
-        if card.card_type == "quiz" and (
+        if card.card_type == "quiz" and _quiz_variant(card) == "mcq" and (
             isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer <= 3
         ):
             return Response({"detail": "Quiz cards require an option number (0-3)."}, status=400)
         if card.card_type == "action" and (not answer or (isinstance(answer, str) and not answer.strip())):
             return Response({"detail": "Action cards require a submission."}, status=400)
 
-        is_correct, feedback = None, None
+        # Correctness comes only from the server grader; client-sent values are ignored.
+        is_correct, feedback, score, result, result_ar = None, None, None, None, None
         if card.card_type == "quiz":
-            correct = (card.details or {}).get("correctAnswer")
-            if correct is not None:
-                is_correct = answer == correct
-                feedback = (card.details or {}).get("explanation", "")
-        score = None if is_correct is None else (1.0 if is_correct else 0.0)
+            try:
+                result = card_grading.grade(card.details or {}, card.variant, answer)
+            except card_grading.InvalidAnswer:
+                return Response({"detail": "Answer has the wrong shape for this card."}, status=400)
+            except card_grading.InvalidCardDetails:
+                if _quiz_variant(card) != "mcq":
+                    return Response({"detail": "This card cannot be graded."}, status=400)
+                result = None  # only an old mcq card with just correctAnswer keeps the legacy check below
+            except Exception:  # never a 500 and never a partial write
+                logger.warning("journey grade failed for card %s", card.id)
+                return Response({"detail": "This card cannot be graded."}, status=400)
+            if result is not None:
+                is_correct, score = result["correct"], result["score"]
+                feedback = result["explanation"] or ""
+                if card.details_ar:
+                    try:  # Arabic texts only; correctness always comes from the main details
+                        result_ar = card_grading.grade(card.details_ar, card.variant, answer)
+                    except Exception:
+                        logger.warning("journey arabic grade failed for card %s", card.id)
+                        result_ar = None
+            else:
+                correct = (card.details or {}).get("correctAnswer")
+                if correct is not None:
+                    is_correct = answer == correct
+                    feedback = (card.details or {}).get("explanation", "")
+                    score = 1.0 if is_correct else 0.0
 
         with transaction.atomic():
             # Row lock: parallel attempts by one learner run one after another, so counts stay right.
             enrollment = CourseEnrollment.objects.select_for_update().get(pk=enrollment.pk)
             now = timezone.now()
-            CardAttempt.objects.create(
+            attempt = CardAttempt.objects.create(
                 enrollment=enrollment, card=card, answer=answer, is_correct=is_correct,
-                score=score, time_spent_sec=time_spent, hint_level_used=hint,
+                score=score, time_spent_sec=time_spent, hint_level_used=hint, result=result,
             )
+            mastery_delta = None  # no concept or not graded: no update
+            if card.concept_id and score is not None:
+                mastery_delta = concept_mastery.record_attempt(
+                    request.user, card.concept, attempt.id, score, confidence
+                )
             progress, _ = CardProgress.objects.get_or_create(enrollment=enrollment, card=card)
             if progress.first_attempt_correct is None:
                 progress.first_attempt_correct = is_correct
@@ -206,4 +249,10 @@ class JourneyAttemptView(JourneyBaseView):
                 "id": card.lesson_id, "status": lesson_state["status"], "mastery": lesson_state["mastery"],
             },
             "next_card_id": nxt.id if nxt else None,
+            "per_option_feedback": None if result is None else result["per_option_feedback"],
+            "next_step": None if result is None else result["next_step"],
+            "explanation": None if result is None else result["explanation"],
+            "per_option_feedback_ar": None if result_ar is None else result_ar["per_option_feedback"],
+            "explanation_ar": None if result_ar is None else result_ar["explanation"],
+            "mastery_delta": mastery_delta,
         })
