@@ -11,6 +11,7 @@ from .views import (
     AdminUserStatsView,
     AdminUsersView,
 )
+from .views_errors import AdminServerErrorListView
 from .views_ops import (
     AdminAuditLogListView,
     AdminBackupStatusView,
@@ -49,5 +50,6 @@ urlpatterns = [
     path('monthly-report/', AdminMonthlyReportView.as_view(), name='admin-monthly-report'),
     path('backup-status/', AdminBackupStatusView.as_view(), name='admin-backup-status'),
     path('integrations/', AdminIntegrationsView.as_view(), name='admin-integrations'),
+    path('server-errors/', AdminServerErrorListView.as_view(), name='admin-server-errors'),
     path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
 ]

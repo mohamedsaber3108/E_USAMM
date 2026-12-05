@@ -210,6 +210,11 @@ try:
 except ValueError:
     AI_PROBE_DAILY_MAX = 288
 
+# P18: read AI provider keys from the encrypted vault first. Off = env / default chain only.
+AI_VAULT_ENABLED = os.getenv("AI_VAULT_ENABLED", "").strip().lower() in ("1", "true", "yes")
+# Intended production default once the vault holds keys: no fall-through to env when the vault fails.
+AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "true", "yes")
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -322,6 +327,7 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
     # Custom middleware
     "middleware.rate_limit_middleware.RateLimitMiddleware",
+    "api.admin_ai.error_capture.ServerErrorCaptureMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
