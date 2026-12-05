@@ -18,7 +18,7 @@ class ApprovalTests(TestCase):
             return User.objects.create_user(email=e, password="pw-12345-x", **kw)
 
         self.requester = mk("r@example.com", is_staff=True)
-        self.decider = mk("d@example.com", is_staff=True)
+        self.decider = mk("d@example.com", is_staff=True, is_superuser=True)
         self.nocode = mk("n@example.com", is_staff=True)
         Grant.objects.create(user=self.decider, code="finance.refund.approve")
 
@@ -44,7 +44,7 @@ class ApprovalTests(TestCase):
     def test_kind_without_code_needs_superuser(self):
         r = self.req("role_escalation")
         with self.assertRaises(PermissionDenied):
-            services.decide(r, self.decider, True)
+            services.decide(r, self.nocode, True)
         root = get_user_model().objects.create_superuser(email="s@example.com", password="pw-12345-x")
         self.assertEqual(services.decide(r, root, True).status, "approved")
 

@@ -30,6 +30,25 @@ X, N, Y, Z. It gives no values.
 - Concurrency was checked by reading the code only. It was not run on
   Postgres. SQLite ignores `select_for_update`.
 
-## Open for the owner
-Give the values for X, N, Y, Z. Then a later task reads `threshold` and
-`required_approvals`, adds views, and wires refunds and exports.
+## Owner values (2026-12-05)
+Starting values, editable from admin later:
+- Refund above 1000 EGP needs a second approval by a super admin.
+- Any export containing users' personal data needs super admin approval.
+
+Stored as `ApprovalPolicy.threshold` JSON:
+- refund: `{"currency": "EGP", "amount_gt": 1000, "approver": "super_admin"}`
+- export: `{"contains_pii": true, "approver": "super_admin"}`
+
+`manage.py seed_approval_policies` creates them (enabled, one approval). It
+keeps a threshold an admin already changed unless `--force`. Nothing runs it
+automatically. No migration.
+
+`requires_approval(kind, context=None)`: refund is needed when
+`context["amount"]` is above `amount_gt` in the same currency; export is needed
+unless `contains_pii` is false. Missing or odd context, other currency, other
+kinds, and a missing or disabled policy all mean approval is required.
+`decide()` for refund and export needs a superuser (also active staff).
+
+## Not wired yet
+No refund or export endpoint calls `requires_approval` or `request()`. That is
+a later slice. Until then no existing flow changes.

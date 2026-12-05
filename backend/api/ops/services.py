@@ -1,6 +1,7 @@
 """Approval workflow. Self-approval is never allowed."""
 
 from datetime import timedelta
+from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -11,6 +12,9 @@ from api.core.permission_catalogue import has_catalogue_permission
 from api.ops.models import ApprovalPolicy, ApprovalRequest
 
 DEFAULT_TTL = timedelta(days=7)
+
+# Owner decision 2026-12-05: these kinds are decided by a super admin only.
+SUPERUSER_KINDS = {"refund", "export"}
 
 # Catalogue code that lets someone decide each kind. A kind not listed has no
 # catalogue code yet, so only a superuser may decide it (see ADR-P06-007).
@@ -48,13 +52,34 @@ def request(kind, payload, user, reason, ttl=DEFAULT_TTL):
     return req
 
 
-def requires_approval(kind):
-    """Fail closed: approval is required unless an enabled policy with a threshold says otherwise."""
-    policy = ApprovalPolicy.objects.filter(kind=kind).first()
-    if policy is None or not policy.enabled or policy.threshold is None:
+def _amount_over(threshold, context):
+    try:
+        limit = Decimal(str(threshold["amount_gt"]))
+        if context.get("currency") != threshold["currency"]:
+            return True
+        amount = Decimal(str(context["amount"]))
+    except (KeyError, TypeError, InvalidOperation):
         return True
-    # shortcut: threshold values are not defined yet (ADR-P06-007), so a set threshold is not
-    # evaluated; stay closed until a later task reads it.
+    if not amount.is_finite():
+        return True
+    return amount > limit
+
+
+def requires_approval(kind, context=None):
+    """Fail closed: approval is required unless an enabled policy threshold says it is not.
+
+    refund: context {"amount", "currency"}; needed when amount > threshold amount_gt.
+    export: context {"contains_pii"}; needed when true or unknown.
+    Any other kind, or an unreadable threshold or context, means approval is required.
+    """
+    policy = ApprovalPolicy.objects.filter(kind=kind).first()
+    if policy is None or not policy.enabled or not isinstance(policy.threshold, dict):
+        return True
+    context = context if isinstance(context, dict) else {}
+    if kind == "refund":
+        return _amount_over(policy.threshold, context)
+    if kind == "export":
+        return context.get("contains_pii") is not False
     return True
 
 
@@ -100,6 +125,8 @@ def mark_expired(now=None):
 
 
 def _may_decide(user, kind):
+    if kind in SUPERUSER_KINDS and not user.is_superuser:
+        return False
     code = KIND_CODES.get(kind)
     if code is None:
         return bool(user.is_active and user.is_superuser)

@@ -15,7 +15,7 @@ class LifecycleTests(TestCase):
     def setUp(self):
         User = get_user_model()
         self.requester = User.objects.create_user(email="r@example.com", password="pw-12345-x", is_staff=True)
-        self.decider = User.objects.create_user(email="d@example.com", password="pw-12345-x", is_staff=True)
+        self.decider = User.objects.create_user(email="d@example.com", password="pw-12345-x", is_staff=True, is_superuser=True)
         Grant.objects.create(user=self.decider, code="finance.refund.approve")
 
     def req(self):
