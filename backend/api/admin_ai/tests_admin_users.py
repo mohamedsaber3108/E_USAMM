@@ -1,12 +1,13 @@
 """EDU-ADM-22 part 1: timeline, notes, time-limited grants, why access."""
 
+import threading
 from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -170,11 +171,13 @@ class AdminUsersPart1ReviewFindings(_Fixture):
         self.assertNotIn("secret-value", str(events))
         self.assertNotIn("amount", str(events))
 
-    def test_django_admin_rows_named_user_in_lower_case_are_on_the_timeline(self):
+    def test_django_admin_rows_named_user_in_lower_case_are_on_the_timeline_without_free_text(self):
         AdminAuditLog.objects.create(user=self.root, action="update", model_name="user", object_id=str(self.learner.pk),
-                                     changes={"message": "Changed first name."})
+                                     changes={"message": "Changed phone to 0100 000 0000."})
         events = self.client_for(self.staff).get(self.url("timeline/")).data["events"]
-        self.assertIn({"message": "Changed first name."}, [e.get("changes") for e in events])
+        row = next(e for e in events if e["kind"] == "admin_update")
+        self.assertEqual((row["by"], row["changes"]), ("root@t.com", {}))
+        self.assertNotIn("0100", str(events))
 
     def test_timeline_is_capped_at_100(self):
         AdminAuditLog.objects.bulk_create([
@@ -215,3 +218,89 @@ class AdminUsersPart1ReviewFindings(_Fixture):
             c.raise_request_exception = False
             self.assertEqual(c.post(self.url(f"grants/{gid}/revoke/")).status_code, 500)
         self.assertIsNone(FeatureGrant.objects.get().revoked_at)
+
+
+class AdminUsersLowsFollowUp(_Fixture):
+    """Judges' lows on #72: one active grant per module, expiry re-checked at call time."""
+
+    def test_a_second_active_grant_of_the_same_module_is_409(self):
+        self.assertEqual(self.grant().status_code, 201)
+        r = self.grant(days=30)
+        self.assertEqual((r.status_code, r.data["code"]), (409, "grant_exists"))
+        self.assertEqual(FeatureGrant.objects.count(), 1)
+        self.assertEqual(AdminAuditLog.objects.filter(action="grant_added").count(), 1)
+        self.assertEqual(self.grant(key="practice").status_code, 201)
+
+    def test_after_revoke_or_expiry_a_new_grant_is_allowed(self):
+        gid = self.grant().data["id"]
+        self.client_for(self.root).post(self.url(f"grants/{gid}/revoke/"))
+        self.assertEqual(self.grant().status_code, 201)
+        FeatureGrant.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
+        self.assertEqual(self.grant().status_code, 201)
+
+    def test_user_has_grant_rechecks_expiry_and_revoke_on_every_call(self):
+        from api.admin_ai.models import user_has_grant
+
+        self.assertFalse(user_has_grant(self.learner, "ai_coach"))
+        gid = self.grant().data["id"]
+        self.assertTrue(user_has_grant(self.learner, "ai_coach"))
+        self.assertFalse(user_has_grant(self.learner, "practice"))
+        later = timezone.now() + timedelta(days=8)
+        self.assertFalse(user_has_grant(self.learner, "ai_coach", now=later))
+        self.client_for(self.root).post(self.url(f"grants/{gid}/revoke/"))
+        self.assertFalse(user_has_grant(self.learner, "ai_coach"))
+
+    def test_anonymous_never_has_a_grant(self):
+        from django.contrib.auth.models import AnonymousUser
+
+        from api.admin_ai.models import user_has_grant
+
+        self.assertFalse(user_has_grant(AnonymousUser(), "ai_coach"))
+
+    def test_a_suspended_user_has_no_grant(self):
+        from api.admin_ai.models import user_has_grant
+
+        self.grant()
+        self.learner.is_active = False
+        self.learner.save()
+        self.assertFalse(user_has_grant(self.learner, "ai_coach"))
+
+    def test_grant_reason_free_text_is_not_on_the_timeline(self):
+        self.grant(reason="secret pilot reason")
+        events = self.client_for(self.staff).get(self.url("timeline/")).data["events"]
+        row = next(e for e in events if e["kind"] == "admin_grant_added")
+        self.assertNotIn("reason", row["changes"])
+        self.assertNotIn("secret pilot reason", str(events))
+
+
+class AdminUsersConcurrentGrants(TransactionTestCase):
+    """Two grants of one module sent at once: the user-row lock lets only one through."""
+
+    def test_only_one_active_grant_is_created_under_parallel_requests(self):
+        from django.db import connection, connections
+
+        if connection.vendor != "postgresql":
+            self.skipTest("needs PostgreSQL: SQLite has no row locks, so select_for_update does nothing")
+        root = User.objects.create_user(email="root@t.com", password="pw12345!", is_staff=True, is_superuser=True)
+        learner = User.objects.create_user(email="learner@t.com", password="pw12345!")
+        url = BASE % learner.pk + "grants/"
+        n = 6
+        barrier = threading.Barrier(n)
+        codes = []
+
+        def worker():
+            try:
+                c = APIClient()
+                c.force_authenticate(root)
+                barrier.wait(timeout=10)
+                codes.append(c.post(url, {"key": "ai_coach", "reason": "pilot class", "days": 7}, format="json").status_code)
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=worker) for _ in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=30)
+        self.assertEqual(sorted(codes), [201] + [409] * (n - 1))
+        self.assertEqual(FeatureGrant.objects.filter(user=learner, key="ai_coach").count(), 1)

@@ -2,26 +2,24 @@
 Admin AI Chat URL Configuration
 """
 from django.urls import path
+
 from .views import (
     AdminAIChatView,
-    AdminDashboardView,
     AdminAnalyticsView,
-    AdminUsersView,
+    AdminDashboardView,
     AdminUserDetailView,
     AdminUserStatsView,
+    AdminUsersView,
 )
 from .views_ops import (
     AdminAuditLogListView,
-    AdminSystemHealthView,
+    AdminBackupStatusView,
+    AdminFeatureFlagsView,
+    AdminIntegrationsView,
     AdminLeaderboardAnalyticsView,
     AdminMonthlyReportView,
-    AdminBackupStatusView,
-    AdminIntegrationsView,
-    AdminFeatureFlagsView,
+    AdminSystemHealthView,
 )
-
-app_name = 'admin_ai'
-
 from .views_users import (
     AdminUserAccessView,
     AdminUserGrantRevokeView,
@@ -29,6 +27,8 @@ from .views_users import (
     AdminUserNotesView,
     AdminUserTimelineView,
 )
+
+app_name = 'admin_ai'
 
 urlpatterns = [
     path('chat/', AdminAIChatView.as_view(), name='chat'),

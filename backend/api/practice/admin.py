@@ -14,9 +14,12 @@ class PracticeProblemAdmin(ModelAdmin):
     list_filter = ["problem_type", "difficulty", "is_active", "language", "domain"]
     search_fields = ["title", "title_ar", "prompt", "prompt_ar", "tags"]
     readonly_fields = ["created_at", "updated_at"]
+    filter_horizontal = ["prerequisites"]
     fieldsets = (
         (None, {"fields": ("title", "title_ar", "problem_type", "difficulty")}),
         ("Prompt", {"fields": ("prompt", "prompt_ar")}),
+        ("Practice standard", {"fields": ("objective", "objective_ar", "skill", "prerequisites",
+                                          "completion_criteria", "completion_criteria_ar", "pass_score")}),
         ("Coding support", {"fields": ("language", "starter_code", "expected_output")}),
         ("Evaluation", {"fields": ("evaluation_guidance", "solution", "xp_reward")}),
         ("Links & meta", {"fields": ("tags", "domain", "course", "source_card", "is_active", "created_by")}),
