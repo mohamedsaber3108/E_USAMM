@@ -287,6 +287,9 @@ class SimulationTemplate(models.Model):
         default=0.0,
         validators=[MinValueValidator(0.0), MaxValueValidator(100.0)])
 
+    # P04: 1 = legacy engine, 2 = deterministic engine (behind SIM_ENGINE_V2_ENABLED)
+    engine_version = models.PositiveSmallIntegerField(default=1)
+
     class Meta:
         ordering = ['-is_featured', '-created_at']
         indexes = [
@@ -465,6 +468,10 @@ class SimulationSession(models.Model):
         default=1,
         validators=[MinValueValidator(1)])
 
+    # P04: engine pin and RNG seed (null/1 for every legacy session)
+    engine_version = models.PositiveSmallIntegerField(default=1)
+    seed = models.BigIntegerField(null=True, blank=True)
+
     class Meta:
         ordering = ['-started_at']
         indexes = [
@@ -475,6 +482,25 @@ class SimulationSession(models.Model):
 
     def __str__(self):
         return f'{self.user.username} - {self.template.title} ({self.status})'
+
+
+class SimulationTickSnapshot(models.Model):
+    """P04 (ADR-P04-005): engine state after one tick, zlib-compressed JSON."""
+    session = models.ForeignKey(
+        SimulationSession, on_delete=models.CASCADE, related_name='tick_snapshots')
+    tick = models.PositiveIntegerField()
+    state = models.BinaryField()
+    events = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['session_id', 'tick']
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'tick'], name='sim_tick_snapshot_unique'),
+        ]
+
+    def __str__(self):
+        return f'snapshot {self.session_id}@{self.tick}'
 
 
 class SimulationResult(models.Model):
