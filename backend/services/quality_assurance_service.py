@@ -929,6 +929,56 @@ class QualityAssuranceService:
         }
 
 
+class PublishBlocked(Exception):
+    """Raised by ensure_publishable when the quality gate refuses a course."""
+
+    def __init__(self, result: Dict[str, Any]):
+        self.result = result
+        self.blocking_issues = list(result.get("blocking_issues", []))
+        super().__init__("; ".join(str(i) for i in self.blocking_issues) or "quality gate blocked publishing")
+
+    def payload(self) -> Dict[str, Any]:
+        """Gate details for an API response body."""
+        return {
+            "valid": False,
+            "blocking_issues": self.blocking_issues,
+            "warnings": list(self.result.get("warnings", [])),
+        }
+
+
+def ensure_publishable(course, actor=None, *, override: bool = False, request=None) -> Dict[str, Any]:
+    """The ONE gate every route that sets a course to published must call.
+
+    Returns the validate_for_publishing result when the course may go live.
+    Raises PublishBlocked otherwise. A gate error fails closed (blocked).
+    Override: only the AI-generate API had one (force=true). It is allowed only
+    for a superuser or a member of the "publish_gate_override" group, never a
+    gate error. The AdminAuditLog row is written by Course.save after the save worked.
+    On success the course instance is marked cleared, so Course.save lets it through.
+    """
+    from api.courses.publish_guard import can_override_publish_gate, mark_cleared
+
+    gate_error = False
+    try:
+        result = get_quality_assurance_service().validate_for_publishing(course)
+    except Exception:
+        # The detail goes to the log only. The caller gets a generic message.
+        logger.error("Quality gate failed for course %s", getattr(course, "pk", None), exc_info=True)
+        gate_error = True
+        result = {
+            "valid": False,
+            "blocking_issues": ["The quality check could not run. Try again; if it keeps failing, ask an admin."],
+            "warnings": [],
+        }
+    if result.get("valid"):
+        mark_cleared(course)
+        return result
+    if override and not gate_error and can_override_publish_gate(actor):
+        mark_cleared(course, actor, result.get("blocking_issues", []), request)
+        return result
+    raise PublishBlocked(result)
+
+
 # Singleton instance
 _qa_service = None
 

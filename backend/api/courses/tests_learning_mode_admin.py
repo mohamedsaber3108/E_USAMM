@@ -128,6 +128,8 @@ class AdminCourseListAndStatus(LearningModeBase):
         self.assertEqual(self.as_user(self.learner).get("/api/v1/admin/courses/").status_code, 403)
         self.assertEqual(APIClient().get("/api/v1/admin/courses/").status_code, 401)
 
+    @mock.patch("services.quality_assurance_service.QualityAssuranceService.validate_for_publishing",
+                new=lambda self, course: {"valid": True, "blocking_issues": [], "warnings": []})
     def test_publish_sets_the_date_once_and_is_audited(self):
         url = f"/api/v1/admin/courses/{self.course.pk}/status/"
         c = self.as_user(self.staff)
@@ -197,6 +199,8 @@ class JudgesFollowUps(LearningModeBase):
         self.assertEqual(c.post("/api/v1/admin/courses/999999/status/", {"status": "published"}, format="json").status_code, 404)
         self.assertEqual(c.patch("/api/v1/admin/courses/999999/learning-mode/", {"learning_mode": "guided"}, format="json").status_code, 404)
 
+    @mock.patch("services.quality_assurance_service.QualityAssuranceService.validate_for_publishing",
+                new=lambda self, course: {"valid": True, "blocking_issues": [], "warnings": []})
     def test_a_failed_audit_write_rolls_back_a_publish(self):
         c = self.as_user(self.staff)
         c.raise_request_exception = False

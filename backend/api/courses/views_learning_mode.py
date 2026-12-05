@@ -109,6 +109,13 @@ class AdminCourseStatusView(APIView):
                 # Archived courses are restored in the Django admin on purpose, not with one click here.
                 return Response({"error": "archived course: restore it in the Django admin",
                                  "code": "archived"}, status=409)
+            if new == "published" and course.status != "published":
+                from services.quality_assurance_service import PublishBlocked, ensure_publishable
+                try:
+                    ensure_publishable(course)
+                except PublishBlocked as blocked:
+                    return Response({"error": "quality gate blocked publishing", "code": "quality_gate_blocked",
+                                     "quality_gate": blocked.payload()}, status=400)
             if new != course.status:
                 old = course.status
                 course.status = new

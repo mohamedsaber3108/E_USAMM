@@ -184,10 +184,44 @@ class CourseAdmin(ModelAdmin):
         return format_html("<strong>{} {}</strong>", currency, obj.price)
     price_display.short_description = _("Price")
 
+    def save_model(self, request, obj, form, change):
+        """A plain status edit to Published goes through the same quality gate."""
+        if obj.status == "published" and "status" in form.changed_data:
+            from services.quality_assurance_service import PublishBlocked, ensure_publishable
+            if obj.pk:
+                try:
+                    ensure_publishable(obj)
+                except PublishBlocked as blocked:
+                    obj.status = type(obj).objects.filter(pk=obj.pk).values_list("status", flat=True).first() or "draft"
+                    self.message_user(
+                        request,
+                        f"Not published: quality gate blocked it: {'; '.join(map(str, blocked.blocking_issues))}",
+                        level="ERROR",
+                    )
+            else:
+                obj.status = "draft"
+                self.message_user(request, "New courses are saved as draft. Publish after adding cards.", level="WARNING")
+        super().save_model(request, obj, form, change)
+
     @action(description="Publish selected courses")
     def publish_courses(self, request, queryset):
         from django.utils import timezone
-        count = queryset.update(status="published", published_at=timezone.now())
+        from services.quality_assurance_service import PublishBlocked, ensure_publishable
+        count = 0
+        for course in queryset:
+            try:
+                ensure_publishable(course)
+            except PublishBlocked as blocked:
+                self.message_user(
+                    request,
+                    f"Skipped '{course.title}': quality gate blocked publishing: {'; '.join(map(str, blocked.blocking_issues))}",
+                    level="WARNING",
+                )
+                continue
+            course.status = "published"
+            course.published_at = timezone.now()
+            course.save(update_fields=["status", "published_at"])
+            count += 1
         self.message_user(request, f"{count} courses published.")
 
     @action(description="Unpublish selected courses")
@@ -978,31 +1012,34 @@ class CourseRequestAdmin(ModelAdmin):
         
         generated = queryset.filter(status="generated")
         published_count = 0
-        blocked_with_issues = 0
+        skipped = 0
 
-        from services.quality_assurance_service import get_quality_assurance_service
-        qa = get_quality_assurance_service()
+        from services.quality_assurance_service import PublishBlocked, ensure_publishable
 
         for req in generated:
             if req.generated_course:
                 course = req.generated_course
-                qa_result = qa.validate_for_publishing(course)
+                try:
+                    ensure_publishable(course)
+                except PublishBlocked as blocked:
+                    skipped += 1
+                    self.message_user(
+                        request,
+                        f"Skipped '{course.title}': quality gate blocked publishing: "
+                        f"{'; '.join(map(str, blocked.blocking_issues))}",
+                        level="WARNING",
+                    )
+                    continue
                 course.status = "published"
                 course.published_at = timezone.now()
                 course.save(update_fields=["status", "published_at"])
                 req.mark_published()
                 published_count += 1
-                if not qa_result["valid"]:
-                    blocked_with_issues += 1
 
         if published_count > 0:
             msg = f"📢 {published_count} courses published and now visible in the catalog."
-            if blocked_with_issues:
-                msg += (
-                    f" ⚠️ {blocked_with_issues} of these had unresolved quality-gate "
-                    f"issues at publish time — check each course's Admin Knowledge "
-                    f"review queue for details."
-                )
+            if skipped:
+                msg += f" {skipped} skipped by the quality gate."
             self.message_user(request, msg)
         else:
             self.message_user(

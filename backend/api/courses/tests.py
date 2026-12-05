@@ -494,6 +494,8 @@ class BackgroundTaskTests(TestCase):
         self.assertFalse(result["success"])
         self.assertIn("Invalid status", result.get("error", ""))
     
+    @patch("services.quality_assurance_service.QualityAssuranceService.validate_for_publishing",
+           new=lambda self, course: {"valid": True, "blocking_issues": [], "warnings": []})
     def test_publish_generated_course(self):
         """Test publishing a generated course"""
         from tasks.course_generation_tasks import publish_generated_course
@@ -596,6 +598,8 @@ class AdminActionTests(TestCase):
         # Check queue was called
         mock_queue.enqueue.assert_called()
     
+    @patch("services.quality_assurance_service.QualityAssuranceService.validate_for_publishing",
+           new=lambda self, course: {"valid": True, "blocking_issues": [], "warnings": []})
     def test_publish_generated_courses_action(self):
         """Test the publish_generated_courses admin action"""
         from api.courses.admin import CourseRequestAdmin
