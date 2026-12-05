@@ -376,6 +376,7 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
     # Custom middleware
     "middleware.rate_limit_middleware.RateLimitMiddleware",
+    "api.admin_ai.error_capture.ServerErrorCaptureMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
