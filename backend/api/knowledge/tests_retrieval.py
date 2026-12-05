@@ -80,6 +80,7 @@ class RetrieveBasicTests(TestCase):
         self.assertEqual(len(retrieve("buckets", limit=10**6)), 3)
         self.assertLessEqual(MAX_LIMIT, 50)
 
+    @skipUnless(connection.vendor == "sqlite", "fallback path is SQLite only")
     def test_uses_fallback_path_on_sqlite(self):
         make()
         with mock.patch.object(kb_retrieval, "_postgres_ranks") as pg:
@@ -115,6 +116,20 @@ class NormalizeArTests(TestCase):
         for q in ("امان", "إمان", "المدرسه", "مستشفي", "المـــدرسة"):
             with self.subTest(q=q):
                 self.assertEqual([x.chunk.pk for x in retrieve(q)], [c.pk])
+
+    def test_sql_translate_strings_equal_normalize_ar(self):
+        # Runs on every database: the strings the Postgres path sends to
+        # translate() must do exactly what normalize_ar does, char for char.
+        expr = kb_retrieval._folded_sql("text")
+        self.assertEqual(expr.extra["function"], "translate")
+        sql_from, sql_to = [e.value for e in expr.source_expressions[1:]]
+        self.assertEqual(sql_from, kb_retrieval._AR_FROM)
+        self.assertEqual(sql_to, kb_retrieval._AR_TO)
+        self.assertGreater(len(sql_from), len(sql_to))  # extra chars are deleted
+        for i, ch in enumerate(sql_from):
+            want = sql_to[i] if i < len(sql_to) else ""
+            self.assertEqual(kb_retrieval.normalize_ar(ch), want, repr(ch))
+        self.assertEqual(kb_retrieval.normalize_ar("\u0649\u0629"), "\u064a\u0647")
 
     def test_stored_plain_matches_query_with_marks(self):
         _, c = make(text="امان المدرسه", heading="h")
