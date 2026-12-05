@@ -424,6 +424,9 @@ class ModelRouter:
         Get the primary model for a task type.
         Backward-compatible: returns a single ModelConfig.
         """
+        routed = cls._route_chain(task_type)
+        if routed:
+            return routed[0]
         chain = cls.FALLBACK_CHAINS.get(task_type)
         if chain:
             return chain[0]
@@ -432,8 +435,43 @@ class ModelRouter:
 
     @classmethod
     def get_fallback_chain(cls, task_type: TaskType) -> list:
-        """Get the full fallback chain for a task type."""
-        return cls.FALLBACK_CHAINS.get(task_type, [cls.DEFAULT_MODEL])
+        """Full chain (ADR-P18-002): enabled DB route, then the code chain, then DEFAULT_MODEL."""
+        code = cls.FALLBACK_CHAINS.get(task_type) or []
+        merged, seen = [], set()
+        for cfg in [*cls._route_chain(task_type), *code, *([] if code else [cls.DEFAULT_MODEL])]:
+            if cfg.model_id not in seen:
+                seen.add(cfg.model_id)
+                merged.append(cfg)
+        return merged
+
+    @classmethod
+    def _route_chain(cls, task_type: TaskType) -> list:
+        """Configs from the enabled AITaskRoute row for this task, or [] (never raises).
+
+        Only Bedrock routes apply: BedrockClient is the only runtime caller today.
+        shortcut: one small DB read per call; add a short TTL cache if it shows in profiles.
+        """
+        try:
+            from api.admin_ai.models import AITaskRoute
+
+            row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, provider="bedrock").first()
+            if row is None:
+                return []
+            known = {c.model_id: c for c in cls.FALLBACK_CHAINS.get(task_type) or []}
+            ids = [row.model_id, *[m for m in (row.fallback or []) if isinstance(m, str)]]
+            return [
+                known.get(m)
+                or ModelConfig(
+                    model_id=m,
+                    provider="bedrock",
+                    max_tokens=cls.DEFAULT_MODEL.max_tokens,
+                    temperature=cls.DEFAULT_MODEL.temperature,
+                )
+                for m in ids
+                if m
+            ]
+        except Exception:  # DB down, no table, DB blocked in a unit test: use the code chain
+            return []
 
     @classmethod
     def get_budget(cls, task_type: TaskType) -> TaskBudget:

@@ -118,6 +118,7 @@ Size: S under 1 h, M about a day, L several days.
 | O19-3.1c diploma and course creation engine | blocked | P3 | L | ON HOLD. Owner sends product specs. |
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
+| Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
 
 ## Count
 

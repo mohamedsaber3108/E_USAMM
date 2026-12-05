@@ -15,6 +15,7 @@ from .models import WorkspaceSession, CourseTemplate
 from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
+from services.card_public import public_details, strip_server_only
 from services import ai_budget
 
 logger = logging.getLogger(__name__)
@@ -100,6 +101,7 @@ class WorkspaceChatView(APIView):
 Guidelines:
 - Be encouraging and supportive. Mistakes are learning opportunities.
 - Never give away answers directly. Guide the learner toward understanding.
+- Never state the correct option or answer.
 - Keep responses concise but helpful (2-4 paragraphs max).
 - Use the user's language (respond in Arabic if they write in Arabic).
 - Reference specific card content when relevant.
@@ -222,7 +224,7 @@ Be fair but encouraging. Score based on understanding demonstrated, not perfecti
         session.add_message("assistant", f"[Evaluation]: {evaluation['feedback']}")
 
         return Response({
-            "evaluation": evaluation,
+            "evaluation": strip_server_only(evaluation),  # AI JSON may echo an answer key
             "attempts": session.attempts,
             "best_score": session.best_score,
         })
@@ -313,7 +315,9 @@ class WorkspaceHintView(APIView):
 
         # Use Arabic content if available and language is Arabic
         card_content = card.content_ar if is_arabic and card.content_ar else card.content
-        card_details = card.details_ar if is_arabic and card.details_ar else card.details
+        card_details = public_details(
+            card.card_type, card.details_ar if is_arabic and card.details_ar else card.details
+        )
 
         lang_instruction = "You MUST respond entirely in Arabic (العربية). Keep technical terms in English but explain everything in Arabic." if is_arabic else "Respond in English."
 
@@ -329,7 +333,7 @@ Student's previous attempts: {session.attempts}
 {lang_instruction}
 Keep the hint concise (2-3 sentences max). Be encouraging."""
 
-        system_prompt = "أنت مدرس مساعد تقدم تلميحات للطلاب. لا تعطِ الإجابة مباشرة أبداً. أجب بالعربية." if is_arabic else "You are a helpful tutor giving hints to students. Never give the answer directly."
+        system_prompt = "أنت مدرس مساعد تقدم تلميحات للطلاب. لا تعطِ الإجابة مباشرة أبداً. لا تذكر الخيار الصحيح أو الإجابة الصحيحة أبداً. أجب بالعربية." if is_arabic else "You are a helpful tutor giving hints to students. Never give the answer directly. Never state the correct option or answer."
 
         ai_service = get_ai_service()
         try:
