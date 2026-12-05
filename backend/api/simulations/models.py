@@ -484,6 +484,25 @@ class SimulationSession(models.Model):
         return f'{self.user.username} - {self.template.title} ({self.status})'
 
 
+class SimulationTickSnapshot(models.Model):
+    """P04 (ADR-P04-005): engine state after one tick, zlib-compressed JSON."""
+    session = models.ForeignKey(
+        SimulationSession, on_delete=models.CASCADE, related_name='tick_snapshots')
+    tick = models.PositiveIntegerField()
+    state = models.BinaryField()
+    events = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['session_id', 'tick']
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'tick'], name='sim_tick_snapshot_unique'),
+        ]
+
+    def __str__(self):
+        return f'snapshot {self.session_id}@{self.tick}'
+
+
 class SimulationResult(models.Model):
     """Completed simulation analysis."""
 
