@@ -19,6 +19,7 @@ never learner or AI text.
 """
 import logging
 import math
+from decimal import Decimal
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +28,27 @@ KPI_MIN_STEP = 5.0
 ABS_LIMIT = 1_000_000.0
 TRUST_MIN, TRUST_MAX, TRUST_MAX_STEP = 0, 100, 10
 RESOURCE_CAP = 1_000_000.0
+NUMBER_LIMIT = 10**18  # AI numbers beyond this are ignored, not clamped
+JSON_MAX_KEYS = 50
+JSON_MAX_KEY_LEN = 64
+JSON_MAX_STR = 2000
+JSON_MAX_ITEMS = 20
+JSON_MAX_DEPTH = 5
+WORLD_LOG_MAX = 100  # keep the newest 100 world_log entries
 
 
 def as_number(value):
     """Return value as a finite int/float, or None. Bool and strings are rejected."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
         return None
-    if isinstance(value, float) and not math.isfinite(value):
+    if isinstance(value, Decimal):
+        if not value.is_finite() or abs(value) > NUMBER_LIMIT:
+            return None
+        return float(value)
+    if isinstance(value, int):
+        # check before any float conversion: float(10**400) raises OverflowError
+        return None if abs(value) > NUMBER_LIMIT else value
+    if not math.isfinite(value) or abs(value) > NUMBER_LIMIT:
         return None
     return value
 
@@ -107,11 +122,14 @@ def apply_kpi_changes(kpi_values, changes, kpi_defs):
     for kpi_id, delta in as_dict(changes).items():
         if kpi_id not in kpi_values:
             continue
-        old = kpi_values[kpi_id]
-        new = apply_kpi_delta(old, delta, _kpi_def(kpi_defs, kpi_id), 'kpi_change')
-        kpi_values[kpi_id] = new
-        old_n = as_number(old) or 0
-        applied[kpi_id] = new - old_n
+        try:
+            old = kpi_values[kpi_id]
+            new = apply_kpi_delta(old, delta, _kpi_def(kpi_defs, kpi_id), 'kpi_change')
+            old_n = as_number(old) or 0
+            applied[kpi_id] = new - old_n
+            kpi_values[kpi_id] = new
+        except Exception:
+            logger.warning('sim_bounds: kpi_change failed, old value kept')
     return applied
 
 
@@ -123,13 +141,16 @@ def apply_kpi_updates(kpi_values, updates, kpi_defs):
     for kpi_id, new_value in as_dict(updates).items():
         if kpi_id not in kpi_values:
             continue
-        target = as_number(new_value)
-        if target is None:
-            _warn('kpi_update', 'not a number, ignored')
-            continue
-        cur = as_number(kpi_values[kpi_id]) or 0
-        kpi_values[kpi_id] = apply_kpi_delta(
-            cur, target - cur, _kpi_def(kpi_defs, kpi_id), 'kpi_update')
+        try:
+            target = as_number(new_value)
+            if target is None:
+                _warn('kpi_update', 'not a number, ignored')
+                continue
+            cur = as_number(kpi_values[kpi_id]) or 0
+            kpi_values[kpi_id] = apply_kpi_delta(
+                cur, target - cur, _kpi_def(kpi_defs, kpi_id), 'kpi_update')
+        except Exception:
+            logger.warning('sim_bounds: kpi_update failed, old value kept')
 
 
 def apply_trust(current, delta):
@@ -156,24 +177,27 @@ def apply_resource_changes(resources_state, changes, resources_config):
     for res_id, delta in as_dict(changes).items():
         if res_id not in resources_state:
             continue
-        cur = as_number(resources_state[res_id])
-        if cur is None:
-            _warn('resource', 'current value is not a number, reset to 0')
-            cur = 0
-        d = as_number(delta)
-        if d is None:
-            _warn('resource', 'change is not a number, ignored')
-            resources_state[res_id] = cur
-            continue
-        rdef = defs.get(res_id, {})
-        low = as_number(rdef.get('min'))
-        high = as_number(rdef.get('max'))
-        low = 0 if low is None or low < 0 else low
-        high = RESOURCE_CAP if high is None else min(high, RESOURCE_CAP)
-        new = _clamp(cur + d, low, high)
-        if new != cur + d:
-            _warn('resource', 'clamped')
-        resources_state[res_id] = new
+        try:
+            cur = as_number(resources_state[res_id])
+            if cur is None:
+                _warn('resource', 'current value is not a number, reset to 0')
+                cur = 0
+            d = as_number(delta)
+            if d is None:
+                _warn('resource', 'change is not a number, ignored')
+                resources_state[res_id] = cur
+                continue
+            rdef = defs.get(res_id, {})
+            low = as_number(rdef.get('min'))
+            high = as_number(rdef.get('max'))
+            low = 0 if low is None or low < 0 else low
+            high = RESOURCE_CAP if high is None else min(high, RESOURCE_CAP)
+            new = _clamp(cur + d, low, high)
+            if new != cur + d:
+                _warn('resource', 'clamped')
+            resources_state[res_id] = new
+        except Exception:
+            logger.warning('sim_bounds: resource change failed, old value kept')
 
 
 def scrub_json(value):
@@ -185,3 +209,35 @@ def scrub_json(value):
     if isinstance(value, (list, tuple)):
         return [scrub_json(v) for v in value]
     return value
+
+
+def cap_json(value, depth=1):
+    """Scrub NaN/inf and bound size of AI JSON before it is stored.
+
+    At most JSON_MAX_KEYS keys per dict (keys cut to JSON_MAX_KEY_LEN chars),
+    strings cut to JSON_MAX_STR, lists cut to JSON_MAX_ITEMS, and containers
+    deeper than JSON_MAX_DEPTH levels become None.
+    """
+    if isinstance(value, Decimal):
+        value = as_number(value)
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, str):
+        return value[:JSON_MAX_STR]
+    if isinstance(value, (dict, list, tuple)):
+        if depth > JSON_MAX_DEPTH:
+            return None
+        if isinstance(value, dict):
+            out = {}
+            for k, v in list(value.items())[:JSON_MAX_KEYS]:
+                out[str(k)[:JSON_MAX_KEY_LEN]] = cap_json(v, depth + 1)
+            return out
+        return [cap_json(v, depth + 1) for v in list(value)[:JSON_MAX_ITEMS]]
+    return value
+
+
+def append_world_log(log, entry):
+    """Append entry to log (a list) and keep only the newest WORLD_LOG_MAX."""
+    log = list(log) if isinstance(log, list) else []
+    log.append(cap_json(entry))
+    return log[-WORLD_LOG_MAX:]
