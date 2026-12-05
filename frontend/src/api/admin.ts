@@ -137,6 +137,59 @@ export interface FeatureFlagsResponse {
   note: string;
 }
 
+export interface UserAccessReason {
+  code: 'suspended' | 'superuser' | 'staff' | 'group' | 'grant';
+  name?: string;
+  key?: string;
+  until?: string;
+  reason?: string;
+}
+
+export interface UserAccess {
+  user_id: number;
+  is_active: boolean;
+  is_staff: boolean;
+  is_superuser: boolean;
+  groups: string[];
+  reasons: UserAccessReason[];
+  modules: { key: string; on_for_everyone: boolean; granted_until: string | null }[];
+  grants_enforced: boolean;
+}
+
+export interface UserTimelineEvent {
+  at: string;
+  kind: string;
+  by?: string | null;
+  course?: string;
+  status?: string;
+  item_type?: string;
+  changes?: Record<string, unknown>;
+}
+
+export interface UserTimeline {
+  user_id: number;
+  events: UserTimelineEvent[];
+  limit: number;
+}
+
+export interface UserNote {
+  id: number;
+  text: string;
+  author: string | null;
+  created_at: string;
+}
+
+export interface UserGrant {
+  id: number;
+  key: string;
+  reason: string;
+  expires_at: string;
+  created_at: string;
+  granted_by: string | null;
+  revoked_at: string | null;
+  active: boolean;
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -146,6 +199,16 @@ export const adminApi = {
       client.patch(`/admin/users/${userId}/`, { is_active: isActive }),
     setStaff: (userId: number, isStaff: boolean) =>
       client.patch(`/admin/users/${userId}/`, { is_staff: isStaff }),
+    // EDU-ADM-22 part 2: why access, timeline, notes, time-limited grants.
+    access: (userId: number) => client.get<UserAccess>(`/admin/users/${userId}/access/`),
+    timeline: (userId: number) => client.get<UserTimeline>(`/admin/users/${userId}/timeline/`),
+    notes: (userId: number) => client.get<{ results: UserNote[] }>(`/admin/users/${userId}/notes/`),
+    addNote: (userId: number, text: string) => client.post<UserNote>(`/admin/users/${userId}/notes/`, { text }),
+    grants: (userId: number) => client.get<{ results: UserGrant[] }>(`/admin/users/${userId}/grants/`),
+    addGrant: (userId: number, data: { key: string; days: number; reason: string }) =>
+      client.post<UserGrant>(`/admin/users/${userId}/grants/`, data),
+    revokeGrant: (userId: number, grantId: number) =>
+      client.post<UserGrant>(`/admin/users/${userId}/grants/${grantId}/revoke/`, {}),
   },
 
   // ── System health / audit / analytics (api/admin_ai) ──────────────────

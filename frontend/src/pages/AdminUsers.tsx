@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminApi } from '@/api/admin';
+import AdminUserInsights from '@/components/admin/AdminUserInsights';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -219,6 +220,7 @@ function UserDetailDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { user: currentUser } = useAuth();
 
   if (!user) return null;
 
@@ -235,7 +237,7 @@ function UserDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="w-5 h-5 text-teal-600" />
@@ -308,6 +310,11 @@ function UserDetailDialog({
               <span className="text-gray-500 dark:text-gray-400">{t('admin.users.lastLogin', 'Last Login')}:</span>
               <span className="text-gray-900 dark:text-white">{formatDate(user.last_login)}</span>
             </div>
+          </div>
+
+          {/* EDU-ADM-22 part 2: why access, timeline, notes, grants */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+            <AdminUserInsights userId={user.id} canGrant={!!currentUser?.is_superuser} />
           </div>
         </div>
       </DialogContent>

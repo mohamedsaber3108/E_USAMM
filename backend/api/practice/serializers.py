@@ -39,7 +39,35 @@ class PracticeProblemDetailSerializer(serializers.ModelSerializer):
             "id", "title", "prompt", "problem_type", "problem_type_display",
             "difficulty", "difficulty_display", "language", "starter_code",
             "expected_output", "tags", "domain", "course", "xp_reward",
+            "objective", "skill", "completion_criteria", "pass_score", "prerequisites",
         ]
+
+    objective = serializers.SerializerMethodField()
+    completion_criteria = serializers.SerializerMethodField()
+    prerequisites = serializers.SerializerMethodField()
+
+    def get_objective(self, obj):
+        if get_lang(self.context) == "ar" and obj.objective_ar:
+            return obj.objective_ar
+        return obj.objective
+
+    def get_completion_criteria(self, obj):
+        if get_lang(self.context) == "ar" and obj.completion_criteria_ar:
+            return obj.completion_criteria_ar
+        return obj.completion_criteria
+
+    def get_prerequisites(self, obj):
+        """[{id, title, passed}] for active prerequisites; passed is for the signed-in learner."""
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        prereqs = [p for p in obj.prerequisites.filter(is_active=True).exclude(pk=obj.pk)]
+        passed = set()
+        if user is not None and user.is_authenticated and prereqs:
+            passed = set(PracticeAttempt.objects.filter(
+                user=user, problem__in=prereqs, passed=True).values_list("problem_id", flat=True))
+        ar = get_lang(self.context) == "ar"
+        return [{"id": p.id, "title": (p.title_ar if ar and p.title_ar else p.title), "passed": p.id in passed}
+                for p in prereqs]
 
     def get_title(self, obj):
         if get_lang(self.context) == "ar" and obj.title_ar:

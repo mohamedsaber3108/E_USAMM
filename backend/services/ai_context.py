@@ -156,6 +156,7 @@ class AIContextService:
                 "learning_outcomes": (c.learning_outcomes or [])[:5],
             }
         except Exception:
+            logger.debug("AI Context: lookup failed", exc_info=True)  # EDU-SEC-11: was silent
             return None
 
     # ------------------------------------------------------------------
@@ -182,6 +183,7 @@ class AIContextService:
                 course_category=card.course.category.name if card.course.category else "",
             )
         except Exception:
+            logger.debug("AI Context: lookup failed", exc_info=True)  # EDU-SEC-11: was silent
             return None
 
     @staticmethod
@@ -196,6 +198,7 @@ class AIContextService:
             ).order_by("-order")[:limit].values("title", "card_type", "content")
             return list(prev_cards)
         except Exception:
+            logger.debug("AI Context: lookup failed", exc_info=True)  # EDU-SEC-11: was silent
             return []
 
     # ------------------------------------------------------------------

@@ -1083,6 +1083,12 @@ export interface PracticeProblemDetail extends PracticeProblemListItem {
   prompt: string;
   starter_code: string;
   expected_output: string;
+  // EDU-O19-PRACTICE-STD (#73): the practice standard. Older servers omit these.
+  objective?: string;
+  skill?: string;
+  completion_criteria?: string;
+  pass_score?: number;
+  prerequisites?: { id: number; title: string; passed: boolean }[];
 }
 
 export interface PracticeEvaluation {
