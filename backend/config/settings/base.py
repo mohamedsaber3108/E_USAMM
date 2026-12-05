@@ -197,6 +197,9 @@ ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
 if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
     ORIGIN_CHECK_MODE = "log"
 
+# P15: public knowledge library (kb.public_library). Off by default; staff always see it.
+KB_PUBLIC_LIBRARY_ENABLED = os.getenv("KB_PUBLIC_LIBRARY_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
 # Course API for Career (T-15). Empty key = API off (answers 503). Env names only.
 CAREER_API_KEY = os.getenv("CAREER_API_KEY", "")
 CAREER_API_RATE = os.getenv("CAREER_API_RATE", "120/min")
