@@ -3,7 +3,9 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from api.courses.models import Card, Course, CourseCategory, CourseModule, Domain, Lesson
+from api.courses.models import (
+    Card, Course, CourseCategory, CourseModule, Domain, LearningObjective, Lesson,
+)
 
 User = get_user_model()
 
@@ -17,6 +19,16 @@ class JourneyModelsBase(TestCase):
             title="Legacy", slug="legacy", description="d", category=cat, difficulty="beginner",
             duration_hours=1, instructor=self.teacher, status="published",
         )
+
+
+class LearningObjectiveTests(JourneyModelsBase):
+    def test_create_defaults_and_order(self):
+        b = LearningObjective.objects.create(course=self.course, text="B", order=2)
+        a = LearningObjective.objects.create(course=self.course, text="A", order=1)
+        self.assertEqual(a.bloom_level, "understand")
+        self.assertIsNone(a.module)
+        self.assertIsNone(a.lesson)
+        self.assertEqual(list(self.course.objectives.all()), [a, b])
 
 
 class CourseUnlockPolicyTests(JourneyModelsBase):

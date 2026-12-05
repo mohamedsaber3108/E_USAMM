@@ -544,6 +544,43 @@ class Lesson(models.Model):
         return f"{self.module.title} - Lesson {self.position}: {self.title}"
 
 
+class LearningObjective(models.Model):
+    """P01: a measurable objective of a course, optionally scoped to a module or lesson."""
+
+    BLOOM_CHOICES = [
+        ("remember", "Remember"),
+        ("understand", "Understand"),
+        ("apply", "Apply"),
+        ("analyze", "Analyze"),
+        ("evaluate", "Evaluate"),
+        ("create", "Create"),
+    ]
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="objectives")
+    module = models.ForeignKey(
+        CourseModule, on_delete=models.CASCADE, null=True, blank=True, related_name="scoped_objectives"
+    )
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.CASCADE, null=True, blank=True, related_name="scoped_objectives"
+    )
+    text = models.CharField(max_length=300)
+    text_ar = models.CharField(max_length=300, blank=True)
+    bloom_level = models.CharField(max_length=12, choices=BLOOM_CHOICES, default="understand")
+    order = models.PositiveIntegerField(default=0)
+    # shortcut: pack A1.1 also lists a knowledge.Concept FK; left out to avoid a cross-app
+    # dependency in this slice. Add when the concept link is needed.
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["course", "order", "id"]
+        verbose_name = "Learning Objective"
+        verbose_name_plural = "Learning Objectives"
+
+    def __str__(self):
+        return f"{self.course_id}: {self.text[:60]}"
+
+
 class Card(TimeStampedModel):
     """
     Individual Card Model - The atomic unit of course content
