@@ -14,6 +14,7 @@ Size: S under 1 h, M about a day, L several days.
 | Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |
 | By-hand nginx CSP change for self-hosted fonts (#49) | not deployed | P2 | S | Owner confirms it was done. No file says so. The homepage sends no CSP header today (parked). |
 | `TRUSTED_PROXY_IPS`, gunicorn on 127.0.0.1:8002, NUM_PROXIES, cron line for the AI probe | not deployed | P2 | S | Owner confirms each server step from DEPLOY_BATCH.md. Not recorded. |
+| `docs/reset_migrations_clean.sh` line 62 holds a default admin password written in the script (value not repeated here) | security | P2 | S | Owner decides: remove it, or read it from an env variable. Found by the P00 review and the PR 92 round 2 check. |
 
 ## Not merged (branches kept, none deleted)
 
@@ -38,11 +39,28 @@ Size: S under 1 h, M about a day, L several days.
 |---|---|---|---|---|
 | SEC-10 part 2: idle limit, revoke on password reset | not built | P1 | M | Build. MFA part is blocked (below). |
 | SEC-11 rest: silent excepts in files of open PRs, split ai_service, 6 dead routes, stale worktrees | not built | P1 | M | Build after #67 and the lows branch merge. |
+| Legacy answer-key leak: `CardSerializer` and `CardWithProgressSerializer` (`backend/api/courses/serializers.py`) send `details.correctAnswer` to every client, so quiz answers can be read before answering (found in the P02 audit, PR 114) | security | P1 | M | After P02 tasks 1-3 land, a separate PR strips `correctAnswer` (and other server-only keys) from the legacy serializers for non-staff users and moves the legacy `CoursePlayer` to server-side grading. |
 | SEC-12, SEC-16, SEC-19, SEC-22, SEC-23 (deploy dry-run, secrets, standing rules, licence register, crew tooling) | not built | P2 | M | Build. |
 | SEC-15 part 2: data-flow record | not built | P2 | S | Build. |
 | TST-04 CI back to green and one local gate | not built | P1 | M | Actions jobs ended with 0 steps on the owner account. Needs a fix or the local gate as policy. |
 | TST-05, 06, 07, 08, 10, 14, 15, 16, 17, 18, 19 | not built | P2 | L | Build. axe, Playwright journeys, route smoke, AI eval gate, recovery tests, RTL QA. |
 | Baselines: tsc 72 errors, ESLint 161 errors, 1 old backend error, 2 monthly_report month-boundary tests | not built | P3 | M | Burn-down PRs. Old on main. |
+| Frontend tsc debt: `npx tsc --noEmit -p tsconfig.app.json` reports older type errors in files such as Dashboard, AdminNotifications, BundleDetail, AuthContext, MasarCompanion, CourseDetail (found in the PR 111 review; none in new files) | not built | P2 | S-M | Fix in a separate cleanup PR. |
+| Approvals carry-overs from the PR 110 review, for the slice that wires execute and expiry: N2 `mark_executed` does not check the caller's permission; N3 an expired row's audit uses `requested_by` as actor; N4 an approved request can still execute after `expires_at` | not built | P2 | S | Fix in the execute and expiry slice, with tests. |
+| Journey attempt locking is proven only one after another on SQLite (SQLite ignores `select_for_update`) (PR 108 review) | not built | P3 | S | Run a concurrent test on Postgres. |
+| Log scrubber and AIBudget check constraints were tested on SQLite only (PR 109) | not built | P3 | S | Check on Postgres. |
+| `ai_credentials.resolve()` has a 30-second TTL cache (PR 116 review). It delays pickup of a rotated key | not built | P3 | S | Test rotation with patched time. |
+| Unused `BedrockClient` attributes `aws_access_key` and `aws_secret_key` in `backend/services/ai_service.py` (PR 116 review) | not built | P3 | S | Remove them. |
+| `resolve()` reads the database on every `.client` access when `AI_VAULT_ENABLED` is on (PR 116 review) | not built | P3 | S | Cache the read or measure the cost. |
+| On the resolve "none" path, `_bedrock_runtime` is not cleared, so a stale client stays in memory (PR 116 review) | not built | P3 | S | Also clear `_bedrock_runtime` on that path. |
+| Quiz cards: a variant that needs another top-level display key must be added to `QUIZ_ALLOWED_KEYS` in `services/card_public.py` (PR 119) | not built | P3 | S | Add the key when such a variant is built. |
+| `boss_challenge` and `skip_if_known` server-only key names are guesses until their schema exists (PR 121) | not built | P3 | S | Check the names when the schema lands. |
+| `LearnPlayer` does not read the review link `?card=` yet (PR 120) | not built | P3 | S | Read the param and open that card. |
+| ai_workspace chat and hint put raw card details, including the answer key, into the LLM prompt (`backend/api/ai_workspace/views.py` about lines 148 and 301, `templates.py` about 204, `services/ai_context.py` about 179). A learner could coax the answer out (PR 123 review) | security | P2 | S | Strip server-only keys (`services/card_public`) before building the chat and hint prompts. Only evaluate may see the key. Fix in progress on branch `eusam/fix-ai-workspace-prompt-keys`. |
+| `validate_details` does not check that Arabic and English option counts match when a card is written (PR 121 review) | not built | P3 | S | Add the check. |
+| No results endpoint, so a reopened finished quiz in the legacy player cannot show green and red (PR 123) | not built | P3 | M | Build a results endpoint and use it in the legacy player. |
+| The complete response has both `is_correct` and `correct` (PR 123) | not built | P3 | S | Deprecate one. Suggest dropping `correct`. |
+| Frontend has no special message for 409 `card_not_revealed` (PR 123) | not built | P3 | S | Add a clear message for that code. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
