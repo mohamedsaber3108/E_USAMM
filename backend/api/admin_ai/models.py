@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -67,6 +68,14 @@ class FeatureFlag(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     updated_at = models.DateTimeField(auto_now=True)
+    # P06 task 5: additive rollout controls. Defaults keep old rows behaving as before.
+    description = models.CharField(max_length=300, blank=True, default="")
+    rollout_pct = models.PositiveSmallIntegerField(
+        default=100, validators=[MinValueValidator(0), MaxValueValidator(100)]
+    )
+    environment = models.CharField(max_length=30, blank=True, default="")  # blank = all
+    expires_at = models.DateTimeField(null=True, blank=True)
+    kill_switch = models.BooleanField(default=False)
 
     class Meta:
         app_label = "admin_ai"
