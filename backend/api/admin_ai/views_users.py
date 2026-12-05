@@ -24,7 +24,7 @@ TIMELINE_LIMIT = 100
 # Audit detail keys staff may see on the timeline; any other key a writer stores is dropped.
 TIMELINE_CHANGE_KEYS = frozenset({
     "is_active", "is_staff", "sessions_revoked", "sessions_ended",
-    "note_id", "grant_id", "key", "days", "reason",
+    "note_id", "grant_id", "key", "days",
 })
 # "message" (free text from the Django admin mirror) is left off: a later writer could put personal data in it.
 

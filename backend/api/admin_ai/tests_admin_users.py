@@ -1,12 +1,13 @@
 """EDU-ADM-22 part 1: timeline, notes, time-limited grants, why access."""
 
+import threading
 from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -263,3 +264,43 @@ class AdminUsersLowsFollowUp(_Fixture):
         self.learner.is_active = False
         self.learner.save()
         self.assertFalse(user_has_grant(self.learner, "ai_coach"))
+
+    def test_grant_reason_free_text_is_not_on_the_timeline(self):
+        self.grant(reason="secret pilot reason")
+        events = self.client_for(self.staff).get(self.url("timeline/")).data["events"]
+        row = next(e for e in events if e["kind"] == "admin_grant_added")
+        self.assertNotIn("reason", row["changes"])
+        self.assertNotIn("secret pilot reason", str(events))
+
+
+class AdminUsersConcurrentGrants(TransactionTestCase):
+    """Two grants of one module sent at once: the user-row lock lets only one through."""
+
+    def test_only_one_active_grant_is_created_under_parallel_requests(self):
+        from django.db import connection, connections
+
+        if connection.vendor != "postgresql":
+            self.skipTest("needs PostgreSQL: SQLite has no row locks, so select_for_update does nothing")
+        root = User.objects.create_user(email="root@t.com", password="pw12345!", is_staff=True, is_superuser=True)
+        learner = User.objects.create_user(email="learner@t.com", password="pw12345!")
+        url = BASE % learner.pk + "grants/"
+        n = 6
+        barrier = threading.Barrier(n)
+        codes = []
+
+        def worker():
+            try:
+                c = APIClient()
+                c.force_authenticate(root)
+                barrier.wait(timeout=10)
+                codes.append(c.post(url, {"key": "ai_coach", "reason": "pilot class", "days": 7}, format="json").status_code)
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=worker) for _ in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=30)
+        self.assertEqual(sorted(codes), [201] + [409] * (n - 1))
+        self.assertEqual(FeatureGrant.objects.filter(user=learner, key="ai_coach").count(), 1)
