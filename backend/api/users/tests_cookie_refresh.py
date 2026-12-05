@@ -1,10 +1,13 @@
 """Cookie refresh works (the frontend posts {} with cookies) and keeps the SEC-10 rules."""
 
+import threading
 from datetime import timedelta
+from unittest import skipUnless
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.db import connection
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -89,3 +92,90 @@ class ReviewFindings(TestCase):
             cache.clear()
             codes = [APIClient().post(URL, {}, format="json").status_code for _ in range(31)]
         self.assertEqual(codes[-1], 429)
+
+
+@skipUnless(connection.vendor == "postgresql", "needs row locks (PostgreSQL)")
+class RefreshTokenParallelRotation(TransactionTestCase):
+    """Five parallel refreshes with one token: exactly one wins, the rest get 401."""
+
+    def test_only_one_parallel_refresh_succeeds(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        user = User.objects.create_user(email="race@t.com", password=PASSWORD)
+        token = str(issue_refresh_token(user))
+        n = 5
+        barrier = threading.Barrier(n)
+        codes = []
+
+        def worker():
+            try:
+                c = APIClient()
+                c.cookies[REFRESH_COOKIE] = token
+                barrier.wait(timeout=10)
+                codes.append(c.post(URL, {}, format="json").status_code)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=worker) for _ in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(codes), [200] + [401] * (n - 1))
+
+
+class RefreshTokenWorksOnce(TestCase):
+    """SEC-10 follow-up: BLACKLIST_AFTER_ROTATION. A rotated refresh token is refused afterwards."""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.user = User.objects.create_user(email="once@t.com", password=PASSWORD)
+
+    def refresh(self, token):
+        c = APIClient()
+        c.cookies[REFRESH_COOKIE] = str(token)
+        return c.post(URL, {}, format="json")
+
+    def test_the_setting_is_on(self):
+        self.assertTrue(settings.SIMPLE_JWT.get("BLACKLIST_AFTER_ROTATION"))
+
+    def test_an_old_refresh_token_is_refused_after_rotation(self):
+        old = issue_refresh_token(self.user)
+        first = self.refresh(old)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(self.refresh(old).status_code, 401)
+
+    def test_the_rotated_token_keeps_working_like_a_second_tab_after_the_first(self):
+        old = issue_refresh_token(self.user)
+        new = self.refresh(old).cookies[REFRESH_COOKIE].value
+        self.assertNotEqual(new, str(old))
+        third = self.refresh(new)
+        self.assertEqual(third.status_code, 200)
+        self.assertNotEqual(third.cookies[REFRESH_COOKIE].value, new)
+
+    def test_the_old_token_is_on_the_blacklist(self):
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        old = issue_refresh_token(self.user)
+        jti = RefreshToken(str(old))["jti"]
+        self.refresh(old)
+        self.assertTrue(BlacklistedToken.objects.filter(token__jti=jti).exists())
+
+    def test_sign_out_everywhere_also_stops_a_rotated_token(self):
+        new = self.refresh(issue_refresh_token(self.user)).cookies[REFRESH_COOKIE].value
+        User.objects.filter(pk=self.user.pk).update(sessions_valid_after=timezone.now() + timedelta(seconds=1))
+        self.assertEqual(self.refresh(new).status_code, 401)
+
+    def test_rotation_keeps_the_staff_sign_in_time(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        staff = User.objects.create_user(email="once-staff@t.com", password=PASSWORD, is_staff=True)
+        token = issue_refresh_token(staff)
+        signed_in = int((timezone.now() - timedelta(hours=11, minutes=59)).timestamp())
+        token[AUTH_TIME_CLAIM] = signed_in
+        new = self.refresh(token).cookies[REFRESH_COOKIE].value
+        self.assertEqual(RefreshToken(new)[AUTH_TIME_CLAIM], signed_in)

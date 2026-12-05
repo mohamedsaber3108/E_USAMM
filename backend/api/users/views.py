@@ -263,7 +263,9 @@ def _session_refresh_view():
     """
     from dj_rest_auth.jwt_auth import CookieTokenRefreshSerializer, get_refresh_view
     from django.contrib.auth import get_user_model
+    from django.db import transaction
     from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+    from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
     from rest_framework_simplejwt.settings import api_settings as jwt_settings
     from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -279,7 +281,12 @@ def _session_refresh_view():
             user = get_user_model().objects.filter(pk=token.get(jwt_settings.USER_ID_CLAIM)).first()
             if user is None or not user.is_active or not session_is_allowed(user, token):
                 raise InvalidToken("Session ended. Please sign in again.")
-            return super().validate(attrs)
+            # Rotation must be atomic: simplejwt checks the blacklist and then writes the row,
+            # so two parallel refreshes with one token could both pass. Lock the token's row
+            # until the blacklist write commits; the second request then sees it and fails.
+            with transaction.atomic():
+                OutstandingToken.objects.select_for_update().filter(jti=token["jti"]).first()
+                return super().validate(attrs)
 
     class SessionCookieTokenRefreshView(get_refresh_view()):
         serializer_class = SessionRefreshSerializer
