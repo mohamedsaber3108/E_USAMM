@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_ai', '0006_featureflag_rollout'),
+        ('admin_ai', '0008_p18_route_provider'),
     ]
 
     operations = [
