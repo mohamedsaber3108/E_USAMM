@@ -124,10 +124,10 @@ backend/api/*/migrations/
 ### Quick Deploy (for experienced users)
 ```bash
 # On local machine
-scp migrations.tar.gz ubuntu@ip-172-31-34-239.us-east-2.compute.internal:~/.openclaw/workspace-architect/E-USAM/
+scp migrations.tar.gz ubuntu@PRODUCTION_HOST:~/.openclaw/workspace-architect/E-USAM/
 
 # On server
-ssh ubuntu@ip-172-31-34-239.us-east-2.compute.internal
+ssh ubuntu@PRODUCTION_HOST
 cd ~/.openclaw/workspace-architect/E-USAM
 
 # Clean and deploy

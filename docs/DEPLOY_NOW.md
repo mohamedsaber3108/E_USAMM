@@ -41,12 +41,12 @@ That's it! The script will:
 
 1. **Transfer migrations:**
    ```bash
-   scp migrations.tar.gz ubuntu@ip-172-31-34-239.us-east-2.compute.internal:~/.openclaw/workspace-architect/E-USAM/
+   scp migrations.tar.gz ubuntu@PRODUCTION_HOST:~/.openclaw/workspace-architect/E-USAM/
    ```
 
 2. **SSH to server and follow steps:**
    ```bash
-   ssh ubuntu@ip-172-31-34-239.us-east-2.compute.internal
+   ssh ubuntu@PRODUCTION_HOST
    ```
    Then follow `SERVER_DEPLOYMENT_STEPS.md`
 
@@ -96,7 +96,7 @@ That's it! The script will:
 
 ```bash
 # SSH to server
-ssh ubuntu@ip-172-31-34-239.us-east-2.compute.internal
+ssh ubuntu@PRODUCTION_HOST
 cd ~/.openclaw/workspace-architect/E-USAM
 
 # 1. Check all containers are running

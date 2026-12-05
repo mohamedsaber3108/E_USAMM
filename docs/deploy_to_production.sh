@@ -3,7 +3,7 @@
 # Deploys clean migrations to production server
 set -e
 
-SERVER="ubuntu@ip-172-31-34-239.us-east-2.compute.internal"
+SERVER="${EUSAM_SSH_TARGET:?set EUSAM_SSH_TARGET to user@production-host}"
 REMOTE_PATH="~/.openclaw/workspace-architect/E-USAM"
 
 echo "========================================"

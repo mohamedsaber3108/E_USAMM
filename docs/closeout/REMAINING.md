@@ -8,7 +8,7 @@ Size: S under 1 h, M about a day, L several days.
 
 | Item | Kind | Priority | Size | What it needs |
 |---|---|---|---|---|
-| Disk is 95-96% full on `ip-172-31-34-239` (2.9G free of 58G) | ops risk | P1 | S | Owner finds what is big (`df -h /`, `sudo du -xh / --max-depth=2`) and frees space with OK. Delete nothing without the owner. A full disk can stop the build, docker and the database. |
+| Disk is 95-96% full on `the production host` (2.9G free of 58G) | ops risk | P1 | S | Owner finds what is big (`df -h /`, `sudo du -xh / --max-depth=2`) and frees space with OK. Delete nothing without the owner. A full disk can stop the build, docker and the database. |
 | npm audit triage: 31 vulnerabilities in frontend packages (15 moderate, 13 high, 3 critical) | security | P1 | M | Run `npm --prefix frontend audit`, sort by runtime vs build-only, fix by PR. Not done here. |
 | Owner browser checks after the 2026-12-05 deploy: skip link (Tab once), focus moves to main, Archived badge on /admin/courses | not verified | P1 | S | Owner does DEPLOY_NOW-FOLLOWUP-3 step 8 in a private window, English and Arabic, and writes the result. #81 and #83 are deployed, not yet seen. |
 | Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |

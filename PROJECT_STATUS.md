@@ -13,7 +13,7 @@
 | `origin/main` HEAD | `8a69256147c1c84651a0f4bb2397f178222bfce7` (Merge PR #9) |
 | Latest feature commit in main | `da805fa65e1dc4e20f1356734117f63b81cd10f6` (finalization) |
 | **Production (live `edu.usamif.com`) currently runs** | `fb97b14c55f23c815c8a2adfc09dcc3650e2fa86` |
-| Production host | EC2 `ip-172-31-34-239` (172.31.34.239), Ubuntu 24.04, repo at `/home/ubuntu/.openclaw/workspace-architect/E-USAM`, web root `/var/www/eusam`, backend `eusam-backend` gunicorn on `127.0.0.1:8002` |
+| Production host | EC2 `the production host` (172.31.34.239), Ubuntu 24.04, repo at `/home/ubuntu/.openclaw/workspace-architect/E-USAM`, web root `/var/www/eusam`, backend `eusam-backend` gunicorn on `127.0.0.1:8002` |
 | **Production is BEHIND main** | main has PR #7/#8/#9 (hotfix + docs + finalization) NOT yet deployed |
 
 **Key gap:** `main` (`8a69256`) contains three merged changes that are **not yet on production** (`fb97b14`): the legal-footer hotfix (PR #7), the legal/privacy audit docs (PR #8), and the production-finalization neutral-UX change (PR #9). The finalization deploy was attempted but **halted at Step 1 (NO-GO)** — see §6.
@@ -69,7 +69,7 @@ Replaces customer-facing dev/lifecycle wording with neutral production UX. Copy/
 
 ## 4. Exact last completed step
 
-The last successful action was: **the production deploy of `8a69256` was attempted and correctly HALTED at Step 1 (INSPECT) because the operator connected to the WRONG host.** No production change occurred. Details in §6. The last *successful* production deploy was `fb97b14` (on 2026-10-18, host `ip-172-31-34-239`) — see `PRODUCTION_RELEASE_2026-10-18.md`.
+The last successful action was: **the production deploy of `8a69256` was attempted and correctly HALTED at Step 1 (INSPECT) because the operator connected to the WRONG host.** No production change occurred. Details in §6. The last *successful* production deploy was `fb97b14` (on 2026-10-18, host `the production host`) — see `PRODUCTION_RELEASE_2026-10-18.md`.
 
 ---
 
@@ -83,8 +83,8 @@ The last successful action was: **the production deploy of `8a69256` was attempt
 
 ## 6. Known issues / blockers
 
-- **DEPLOY BLOCKER (operational):** the finalization deploy attempt ran against the **wrong EC2 host** `ip-172-31-17-101` (Ubuntu 26.04, 13 GB disk, **no E-USAM installed** — no repo, no venv, no `pg_dump`, no `/var/www/eusam`, `eusam-backend` inactive/absent). Nothing was created or changed there. **Before resuming the deploy, confirm the correct production host is `ip-172-31-34-239` and that `edu.usamif.com` still points at it.** If prod was genuinely moved/rebuilt, treat as an incident before deploying.
-- **Deploy environment facts (host `ip-172-31-34-239`):** no system `python` (use venv `…/backend/.venv/bin/python`); deploy key is `~/.ssh/eusam_deploy_ed25519` (set `git config core.sshCommand`); DB auth via `~/.pgpass` (0600) — the Django prod settings load the password from `backend/.env` `POSTGRES_PASSWORD`; write `~/.pgpass` from settings, don't echo it.
+- **DEPLOY BLOCKER (operational):** the finalization deploy attempt ran against the **wrong EC2 host** (another EC2 host) (Ubuntu 26.04, 13 GB disk, **no E-USAM installed** — no repo, no venv, no `pg_dump`, no `/var/www/eusam`, `eusam-backend` inactive/absent). Nothing was created or changed there. **Before resuming the deploy, confirm the correct production host is `the production host` and that `edu.usamif.com` still points at it.** If prod was genuinely moved/rebuilt, treat as an incident before deploying.
+- **Deploy environment facts (host `the production host`):** no system `python` (use venv `…/backend/.venv/bin/python`); deploy key is `~/.ssh/eusam_deploy_ed25519` (set `git config core.sshCommand`); DB auth via `~/.pgpass` (0600) — the Django prod settings load the password from `backend/.env` `POSTGRES_PASSWORD`; write `~/.pgpass` from settings, don't echo it.
 - **All 13 legal policies are DRAFT / 0 published.** Public legal pages intentionally show neutral "currently unavailable". Publishing requires legal review + owner facts (BLOCKED).
 - **Shell note (dev machine, Windows/pwsh):** heavy commands sometimes show a phantom `^C`; redirect output to a file and re-read, or run via a background process.
 
@@ -131,9 +131,9 @@ These exist in the working tree on the dev machine but are **not committed** (le
 
 ## 11. RECOMMENDED STARTING POINT FOR NEXT SESSION
 
-1. **Confirm the production host.** SSH to `ip-172-31-34-239` and run:
+1. **Confirm the production host.** SSH to `the production host` and run:
    `hostname; systemctl is-active eusam-backend; ls -ld /home/ubuntu/.openclaw/workspace-architect/E-USAM /var/www/eusam`
-   Expect hostname `ip-172-31-34-239`, `eusam-backend` active, both dirs present. If not, STOP — investigate where production actually lives before any deploy.
+   Expect hostname `the production host`, `eusam-backend` active, both dirs present. If not, STOP — investigate where production actually lives before any deploy.
 2. **Deploy `8a69256` to production** using the runbook in §5 (fresh backup first — hard gate; expect **no new migrations**).
 3. **Run the live browser verification** (EN/AR × desktop/mobile) for the finalization UX.
 4. Only after the live browser pass → update the release verdict to **LIVE VERIFIED**.

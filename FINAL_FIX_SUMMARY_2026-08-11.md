@@ -178,7 +178,7 @@ User Directive: "CRITICAL RECOVERY - REVERT EVERYTHING!"
 ## 🌐 PRODUCTION ENVIRONMENT
 
 **URL**: https://edu.usamif.com  
-**Server**: Ubuntu 24.04 LTS (ip-172-31-34-239)  
+**Server**: Ubuntu 24.04 LTS (the production host)  
 **Uptime**: 100% during deployment  
 
 ### Services

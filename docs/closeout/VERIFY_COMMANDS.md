@@ -17,7 +17,7 @@ You should see:
 
 ## 2. Server: what is deployed
 
-The server hostname is `ip-172-31-34-239` (the older sheets said "agent-ai": wrong). The repo path is `/home/ubuntu/.openclaw/workspace-architect/E-USAM` (seen in the owner's server output, 2026-12-05).
+The server hostname is `the production host` (the older sheets said "agent-ai": wrong). The repo path is `/home/ubuntu/.openclaw/workspace-architect/E-USAM` (seen in the owner's server output, 2026-12-05).
 
 ```
 hostname
@@ -26,7 +26,7 @@ git -C /home/ubuntu/.openclaw/workspace-architect/E-USAM status --short
 sudo docker ps --format '{{.Names}}  {{.Status}}'
 ```
 You should see:
-- `ip-172-31-34-239`
+- `the production host`
 - Before the follow-up deploy: `e63d9e45b860bb560930541445ddd883f361f63c`. Now (2026-12-05): `bcd0f21` (full sha from `rev-parse`).
 - Empty status (clean).
 - `eusam-backend` healthy and `eusam-worker` Up.
@@ -116,7 +116,7 @@ git -C $REPO status --short
 sudo docker ps --format '{{.Names}}  {{.Status}}'
 node -v
 ```
-You should see `ip-172-31-34-239`, 2 GB or more free (2.9G on 2026-12-05, 95-96% used), `e63d9e4…`, clean, backend healthy, worker Up, Node 18 or newer.
+You should see `the production host`, 2 GB or more free (2.9G on 2026-12-05, 95-96% used), `e63d9e4…`, clean, backend healthy, worker Up, Node 18 or newer.
 
 Step 3, backup first:
 ```

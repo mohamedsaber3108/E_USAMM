@@ -6,7 +6,7 @@
 | Live frontend | `bcd0f21` (= fec3b88 + docs/closeout). Deployed 2026-12-05 by the owner (see "Update 2026-12-05 eusam live"). |
 | Live backend | Unchanged: same code as `e63d9e45b860bb560930541445ddd883f361f63c`. No backend runtime change since e63d9e4 (the diff e63d9e4..bcd0f21 is frontend only, plus one backend test file and docs). |
 | Live evidence | Server output from the owner: `git rev-parse` before = e63d9e4, clean tree; fast-forward to bcd0f21; `npm ci` and vite build passed (BUILD-OK, 3469 modules); rsync to `/var/www/eusam`. chat-3 public checks 2026-12-05 14:52 UTC: home 200, `index.html` loads `assets/index-MJsd2U6-.js` and `index-B_18-PzY.css` (the build's files), the JS holds the skip-link code, `/api/v1/health/` healthy, `eusam-backend` healthy, worker, db and redis up and unchanged. |
-| Server | Hostname `ip-172-31-34-239` (the sheet said "agent-ai": wrong). Repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Disk 95-96% full (2.9G free of 58G): see REMAINING P1. |
+| Server | Hostname `the production host` (the sheet said "agent-ai": wrong). Repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Disk 95-96% full (2.9G free of 58G): see REMAINING P1. |
 | Frontend backup | `/var/www/eusam.rollback-2026-12-02b` (5.2M). |
 | Main sha | `bcd0f21` (origin/main, 2026-12-05). Code is the same as `fec3b887f2923c98a0488f9852e140b167c4c1d1` plus docs/closeout. |
 | Live to main | Done. `e63d9e4..bcd0f21` = #81, #83 (frontend), 1 backend test file, docs. |
@@ -106,7 +106,7 @@ Remote branches not merged into origin/main (`git branch -r --no-merged origin/m
 
 New facts from the owner's server output and chat-3's public checks (14:52 UTC). Docs only. Worktree branch `closeout/2026-12-05-live`, from origin/main bcd0f21.
 
-- Server hostname is `ip-172-31-34-239`, not "agent-ai". Repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Live before: `e63d9e4` (server `git rev-parse`), clean tree.
+- Server hostname is `the production host`, not "agent-ai". Repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Live before: `e63d9e4` (server `git rev-parse`), clean tree.
 - Frontend backup: `/var/www/eusam.rollback-2026-12-02b` (5.2M).
 - Fast-forwarded to `bcd0f21`. Diff from e63d9e4: frontend only, one backend test file, docs. So the backend runtime is unchanged.
 - `npm ci` and the vite build passed (BUILD-OK, 3469 modules). rsync published to `/var/www/eusam`.
