@@ -141,10 +141,12 @@ LOGGING = {
             "style": "{",
         },
     },
+    "filters": {"scrub": {"()": "services.log_scrub.ScrubFilter"}},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
+            "filters": ["scrub"],
         },
     },
     "root": {
