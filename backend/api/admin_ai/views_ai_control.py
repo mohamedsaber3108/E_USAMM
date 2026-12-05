@@ -10,6 +10,7 @@
 
 import logging
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
@@ -33,11 +34,14 @@ MAX_REGION = 40
 
 
 def step_up_ok(request):
-    """Step-up MFA hook for writes. No require_recent_mfa exists on this branch.
+    """Step-up MFA gate for writes. Fails closed.
 
-    Returns True for now. PR 140 replaces the body with the real recent-MFA check.
+    ADMIN_MFA_REQUIRED off: True. On: no recent-MFA check exists on this branch (PR 140 is not
+    merged here), so False and every write is refused. PR 140 puts the real check in this branch.
     """
-    return True
+    if not getattr(settings, "ADMIN_MFA_REQUIRED", False):
+        return True
+    return False
 
 
 class CredentialWriteThrottle(SimpleRateThrottle):
@@ -52,6 +56,15 @@ class CredentialWriteThrottle(SimpleRateThrottle):
         if not (request.user and request.user.is_authenticated):
             return None
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
+
+
+class CredentialTestThrottle(CredentialWriteThrottle):
+    """Test connection has its own bucket, so testing cannot use up the write budget."""
+
+    scope = "ai_credentials_test"
+
+    def get_rate(self):
+        return self.THROTTLE_RATES.get(self.scope) or "30/hour"
 
 
 def _err(detail, code=status.HTTP_400_BAD_REQUEST):
@@ -86,7 +99,7 @@ def _audit(request, cred, op, reason, **extra):
         "create" if op == "create" else "update",
         "AIProviderCredential",
         object_id=cred.pk,
-        object_repr=repr(cred),
+        object_repr=f"{cred.provider}/{cred.label}"[:200],  # never a secret part
         changes={
             "op": op,
             "provider": cred.provider,
@@ -108,8 +121,10 @@ class _Base(APIView):
         code = "ai_control.view_usage" if self.request.method == "GET" else "ai_control.manage"
         return [HasPermission.for_code(code)()]
 
+    throttle_class = CredentialWriteThrottle
+
     def get_throttles(self):
-        return [] if self.request.method == "GET" else [CredentialWriteThrottle()]
+        return [] if self.request.method == "GET" else [self.throttle_class()]
 
     def _guard(self, request):
         """Return an error Response, or (data, reason)."""
@@ -202,6 +217,8 @@ class CredentialDeactivateView(_Base):
 class CredentialTestView(_Base):
     """Decrypt and validate only. Never calls the provider."""
 
+    throttle_class = CredentialTestThrottle
+
     def post(self, request, pk):
         bad, reason = self._guard(request)
         if bad:
@@ -219,9 +236,10 @@ class CredentialTestView(_Base):
             _audit(request, cred, "test", reason, ok=ok)
         return Response(
             {
-                "ok": ok,
+                "ok": None if ok else False,  # null = not connected, never a live "ok"
+                "validated": ok,
                 "checked": "decrypt and validate only",
-                "message": f"connection test not implemented for {cred.provider} yet",
+                "message": "format valid, not connected" if ok else "format not valid or cannot be decrypted",
                 "credential": _present(cred),
             }
         )

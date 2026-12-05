@@ -164,8 +164,9 @@ class CredentialsApiTests(TestCase):
         resp = self.c.post(f"{URL}{pk}/test/", {"reason": "check"}, format="json")  # sockets raise if used
         self.assertEqual(resp.status_code, 200, resp.content)
         body = resp.json()
-        self.assertTrue(body["ok"])
-        self.assertEqual(body["message"], "connection test not implemented for openai yet")
+        self.assertIsNone(body["ok"])
+        self.assertIs(body["validated"], True)
+        self.assertEqual(body["message"], "format valid, not connected")
         self.assertNotIn(FAKE_KEY, resp.content.decode())
         cred = AIProviderCredential.objects.get(pk=pk)
         self.assertTrue(cred.last_test_ok)
@@ -177,7 +178,8 @@ class CredentialsApiTests(TestCase):
         with mock.patch.dict(os.environ, {"AI_CREDENTIALS_MASTER_KEY": Fernet.generate_key().decode()}):
             resp = self.c.post(f"{URL}{pk}/test/", {"reason": "check"}, format="json")
         self.assertEqual(resp.status_code, 200)
-        self.assertFalse(resp.json()["ok"])
+        self.assertIs(resp.json()["ok"], False)
+        self.assertIs(resp.json()["validated"], False)
         self.assertFalse(AIProviderCredential.objects.get(pk=pk).last_test_ok)
 
     def test_writes_are_throttled_reads_are_not(self):
@@ -185,6 +187,115 @@ class CredentialsApiTests(TestCase):
             codes = [self._create(label=f"l{i}").status_code for i in range(3)]
             self.assertEqual(codes, [201, 201, 429])
             self.assertEqual(self.c.get(URL).status_code, 200)
+
+    # --- step-up gate (fails closed) ---
+
+    def _write_calls(self, pk):
+        return [
+            ("create", lambda: self._create(label="su")),
+            ("rotate", lambda: self.c.post(f"{URL}{pk}/rotate/", {"secret": {"api_key": FAKE_KEY2}, "reason": "r"}, format="json")),
+            ("deactivate", lambda: self.c.post(f"{URL}{pk}/deactivate/", {"reason": "r"}, format="json")),
+            ("test", lambda: self.c.post(f"{URL}{pk}/test/", {"reason": "r"}, format="json")),
+        ]
+
+    def test_step_up_required_refuses_every_write_and_changes_nothing(self):
+        pk = self._create().json()["id"]
+        audits = AdminAuditLog.objects.count()
+        with self.settings(ADMIN_MFA_REQUIRED=True):
+            for name, call in self._write_calls(pk):
+                resp = call()
+                self.assertEqual(resp.status_code, 403, name)
+                self.assertNotIn(FAKE_KEY2, resp.content.decode())
+            self.assertEqual(self.c.get(URL).status_code, 200)  # reads are not gated
+        cred = AIProviderCredential.objects.get(pk=pk)
+        self.assertEqual(cred.version, 1)
+        self.assertTrue(cred.is_active)
+        self.assertEqual(AIProviderCredential.objects.count(), 1)
+        self.assertEqual(AdminAuditLog.objects.count(), audits)
+
+    def test_step_up_off_allows_writes(self):
+        pk = self._create().json()["id"]
+        for flag in (False, None):  # None: setting present but empty
+            with self.settings(ADMIN_MFA_REQUIRED=flag):
+                self.assertEqual(self._create(label=f"o{flag}").status_code, 201)
+                self.assertEqual(self.c.post(f"{URL}{pk}/test/", {"reason": "r"}, format="json").status_code, 200)
+
+    def test_step_up_function_fails_closed(self):
+        from api.admin_ai.views_ai_control import step_up_ok
+
+        with self.settings(ADMIN_MFA_REQUIRED=True):
+            self.assertFalse(step_up_ok(None))
+        with self.settings(ADMIN_MFA_REQUIRED=False):
+            self.assertTrue(step_up_ok(None))
+
+    # --- test endpoint throttle ---
+
+    def test_test_endpoint_has_own_throttle_scope(self):
+        from api.admin_ai.views_ai_control import CredentialTestThrottle
+
+        self.assertEqual(CredentialTestThrottle.scope, "ai_credentials_test")
+        self.assertNotEqual(CredentialTestThrottle.scope, CredentialWriteThrottle.scope)
+        from api.admin_ai.views_ai_control import CredentialTestView, CredentialRotateView
+
+        self.assertIs(CredentialTestView.throttle_class, CredentialTestThrottle)
+        self.assertIs(CredentialRotateView.throttle_class, CredentialWriteThrottle)
+
+    def test_test_endpoint_throttled_separately_from_writes(self):
+        from api.admin_ai.views_ai_control import CredentialTestThrottle
+
+        pk = self._create().json()["id"]
+        rates = {"ai_credentials_write": "100/hour", "ai_credentials_test": "2/hour"}
+        with mock.patch.object(CredentialTestThrottle, "THROTTLE_RATES", rates):
+            codes = [self.c.post(f"{URL}{pk}/test/", {"reason": "r"}, format="json").status_code for _ in range(3)]
+            self.assertEqual(codes, [200, 200, 429])
+            self.assertEqual(self._create(label="after").status_code, 201)  # write bucket untouched
+
+    # --- audit object_repr ---
+
+    def test_audit_object_repr_is_provider_slash_label_only(self):
+        pk = self._create(label="main").json()["id"]
+        self.c.post(f"{URL}{pk}/rotate/", {"secret": {"api_key": FAKE_KEY2}, "reason": "r"}, format="json")
+        self.c.post(f"{URL}{pk}/test/", {"reason": "r"}, format="json")
+        self.c.post(f"{URL}{pk}/deactivate/", {"reason": "r"}, format="json")
+        rows = list(AdminAuditLog.objects.all())
+        self.assertEqual(len(rows), 4)
+        for row in rows:
+            self.assertEqual(row.object_repr, "openai/main")
+
+    # --- validate_secret: bad value inside the secret ---
+
+    def test_validate_secret_errors_do_not_echo_bad_values(self):
+        from services import ai_providers
+
+        bad_url = "http://" + FAKE_KEY + ".example/"
+        cases = [
+            ("openai_compatible", {"api_key": FAKE_KEY, "base_url": bad_url}),
+            ("openai_compatible", {"api_key": FAKE_KEY, "base_url": "https://u:" + FAKE_KEY + "@x.example/"}),
+            ("openai_compatible", {"api_key": FAKE_KEY, "base_url": "https://x.example/?k=" + FAKE_KEY}),
+            ("openai_compatible", {"api_key": FAKE_KEY, "base_url": "https://x.example:" + FAKE_KEY + "/"}),
+            ("openai_compatible", {"api_key": FAKE_KEY, "base_url": "https://x.example/ " + FAKE_KEY}),
+            ("azure_openai", {"api_key": FAKE_KEY, "endpoint": "https://" + FAKE_KEY + ".evil.example/", "deployment": "d"}),
+            ("openai", {"api_key": 12345}),
+            ("openai", {"api_key": "   "}),
+            ("openai", {"api_key": FAKE_KEY, FAKE_KEY: "x"}),
+            ("openai", {"api_key": "x" * 5000}),
+            ("openai", "{bad json " + FAKE_KEY),
+            ("openai", [FAKE_KEY]),
+            ("nope-" + FAKE_KEY, {"api_key": FAKE_KEY}),
+        ]
+        for provider, data in cases:
+            errors = ai_providers.validate_secret(provider, data)
+            self.assertTrue(errors, (provider, data))
+            text = " ".join(errors)
+            self.assertNotIn(FAKE_KEY, text, (provider, errors))
+            self.assertNotIn("x" * 50, text)
+
+    def test_bad_value_in_secret_rejected_by_api_without_echo(self):
+        resp = self._create(provider="openai_compatible",
+                            secret={"api_key": FAKE_KEY, "base_url": "http://" + FAKE_KEY + ".example/"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertNotIn(FAKE_KEY, resp.content.decode())
+        self.assertEqual(AdminAuditLog.objects.count(), 0)
 
     def test_secrets_absent_from_logs(self):
         with self.assertLogs(level="DEBUG") as cm:

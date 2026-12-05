@@ -36,7 +36,7 @@ def validate_secret(provider, data):
     Errors name keys and rules only, never values.
     """
     if provider not in PROVIDERS:
-        return [f"unknown provider: {str(provider)[:40]}"]
+        return ["unknown provider"]  # never echo the input: it could be a pasted secret
     if isinstance(data, (str, bytes)):
         try:
             data = json.loads(data)
