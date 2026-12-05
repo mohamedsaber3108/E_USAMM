@@ -49,6 +49,7 @@ ELLIPSIS = "\u2026"
 CANDIDATE_CAP = 500  # rows kept for Python scoring (see _postgres_ranks)
 FRESHNESS_FLOOR = 0.2
 FRESHNESS_UNKNOWN = 0.5
+SUBSTRING_RANK_FLOOR = 0.05
 
 _WORD = re.compile(r"\w+", re.UNICODE)
 
@@ -203,21 +204,27 @@ def retrieve(
     return out[:limit]
 
 
+def _folded_sql(name):
+    """translate(column, _AR_FROM, _AR_TO): the SQL twin of normalize_ar."""
+    from django.db.models import F, Func, TextField, Value
+
+    return Func(
+        F(name), Value(_AR_FROM), Value(_AR_TO), function="translate",
+        output_field=TextField(),
+    )
+
+
 def _postgres_ranks(qs, terms):
     from django.contrib.postgres.search import (
         SearchQuery, SearchRank, SearchVector,
     )
-    from django.db.models import F, Func, TextField, Value
+    from django.db.models import Q
 
     # Terms are already normalised (see _terms) and contain only \w characters.
     # Stored text is folded the same way inside the database: translate() maps
     # the same _AR_FROM/_AR_TO table, and drops the extra characters.
     # OR query, like the fallback: any term may match; more terms rank higher.
-    def folded(name):
-        return Func(
-            F(name), Value(_AR_FROM), Value(_AR_TO), function="translate",
-            output_field=TextField(),
-        )
+    folded = _folded_sql
 
     vector = SearchVector(folded("text"), folded("heading_path"), config="simple")
     sq = SearchQuery(
@@ -227,12 +234,23 @@ def _postgres_ranks(qs, terms):
     # and authority and freshness are applied after that cut. On a big corpus a
     # chunk with a weaker text match but a much better source can be missed.
     # Upgrade: push authority and freshness into SQL, or raise the cap.
+    # A full-word tsquery match misses a term that sits inside a longer stored
+    # word (query مستشفي vs stored المستشفي, with the article attached). The
+    # fallback path matches by substring, so match by substring here too, on
+    # the folded columns, and keep the tsquery rank for ordering.
+    any_term = Q()
+    for t in terms:
+        any_term |= Q(_ft__icontains=t) | Q(_fh__icontains=t)
     rows = (
-        qs.annotate(_rank=SearchRank(vector, sq))
-        .filter(_rank__gt=0)
+        qs.annotate(
+            _ft=folded("text"), _fh=folded("heading_path"),
+            _rank=SearchRank(vector, sq),
+        )
+        .filter(Q(_rank__gt=0) | any_term)
         .order_by("-_rank", "pk")[:CANDIDATE_CAP]
     )
-    return [(c, float(c._rank)) for c in rows]
+    # A substring-only hit has rank 0; give it a small floor so it still scores.
+    return [(c, max(float(c._rank), SUBSTRING_RANK_FLOOR)) for c in rows]
 
 
 def _fallback_candidates(qs, terms):
