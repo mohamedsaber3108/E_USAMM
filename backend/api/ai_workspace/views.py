@@ -10,7 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from django.utils import timezone
 
-from api.courses.models import Course, Card, CardProgress, CourseEnrollment
+from api.courses.models import Course, Card, CardAttempt, CardProgress, CourseEnrollment
 from .models import WorkspaceSession, CourseTemplate
 from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
@@ -19,6 +19,33 @@ from services.card_public import public_details, strip_server_only
 from services import ai_budget
 
 logger = logging.getLogger(__name__)
+
+# Hint levels: 1=gentle, 2=moderate, 3=strong. The server decides the level.
+HINT_LEVEL_MIN = 1
+HINT_LEVEL_MAX = 3
+HINT_L2_MIN_ATTEMPTS = 1      # at least one attempt on the card
+HINT_L3_MIN_ATTEMPTS = 3
+HINT_L2_MIN_SECONDS = 300     # seconds since the first attempt (needs 1+ attempt)
+HINT_L3_MIN_SECONDS = 900
+
+
+def server_hint_level(user, card, session):
+    """Level from the learner's attempts on this card and the time since the first one."""
+    attempts_qs = CardAttempt.objects.filter(enrollment__user=user, card=card)
+    count = max(attempts_qs.count(), session.attempts or 0)
+    level = HINT_LEVEL_MIN
+    if count >= HINT_L3_MIN_ATTEMPTS:
+        level = 3
+    elif count >= HINT_L2_MIN_ATTEMPTS:
+        level = 2
+    first = attempts_qs.order_by("created_at").first()
+    if first is not None:
+        elapsed = (timezone.now() - first.created_at).total_seconds()
+        if elapsed >= HINT_L3_MIN_SECONDS:
+            level = 3
+        elif elapsed >= HINT_L2_MIN_SECONDS:
+            level = max(level, 2)
+    return min(level, HINT_LEVEL_MAX)
 
 
 class WorkspaceChatView(APIView):
@@ -294,7 +321,6 @@ class WorkspaceHintView(APIView):
 
     def post(self, request, card_id):
         user = request.user
-        hint_level = request.data.get("level", 1)  # 1=gentle, 2=moderate, 3=strong
         lang = request.query_params.get("lang") or request.headers.get("Accept-Language", "en")[:2]
         is_arabic = lang == "ar"
 
@@ -306,6 +332,13 @@ class WorkspaceHintView(APIView):
         session, _ = WorkspaceSession.objects.get_or_create(
             user=user, card=card, defaults={"course": card.course}
         )
+
+        # The server picks the level. The client may only ask for a lower one.
+        hint_level = server_hint_level(user, card, session)
+        requested = request.data.get("level")
+        if isinstance(requested, int) and not isinstance(requested, bool) and 1 <= requested < hint_level:
+            hint_level = requested
+        logger.info("hint level chosen user=%s card=%s level=%s", user.id, card.id, hint_level)
 
         hint_instructions = {
             1: "Give a very subtle hint. Ask a guiding question that points the student in the right direction without revealing anything specific.",
