@@ -165,6 +165,15 @@ class CheckoutView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Kill switch (ADR-P07-004): only 'manual' may create a paid checkout
+        # while PAYMENTS_ENABLED is off. Refuse before any order row exists.
+        from django.conf import settings as dj_settings
+        if gateway.provider_id != "manual" and not getattr(dj_settings, "PAYMENTS_ENABLED", False):
+            return Response(
+                {"detail": "Online payments are not enabled.", "code": "payments_disabled"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         # Create the order and a provider checkout.
         order = Order.objects.create(
             user=request.user,
