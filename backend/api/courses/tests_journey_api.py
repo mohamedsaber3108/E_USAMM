@@ -96,6 +96,62 @@ class JourneyApiTests(JourneyServiceBase):
         self.assertEqual(r.status_code, 400)
         self.assertEqual(CardAttempt.objects.count(), 0)
 
+    def test_non_dict_body_is_400(self):
+        for body in ("[1, 2]", '"text"', "5"):
+            r = self.client.post(
+                url(self.slug, f"card/{self.a1.id}/attempt/"), body, content_type="application/json"
+            )
+            self.assertEqual(r.status_code, 400, body)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_body_over_cap_is_413_before_parsing(self):
+        r = self.client.post(
+            url(self.slug, f"card/{self.a1.id}/attempt/"),
+            {"answer": "x" * (30 * 1024)}, format="json",
+        )
+        self.assertEqual(r.status_code, 413)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_deeply_nested_answer_is_400_not_500(self):
+        from unittest import mock
+        from rest_framework.test import APIRequestFactory, force_authenticate
+        from api.courses.views_journey import JourneyAttemptView
+        depth = 5000  # parser stack overflows (the test client's middleware would too, so call the view)
+        body = '{"answer": ' + "[" * depth + "]" * depth + "}"
+        req = APIRequestFactory().post(
+            url(self.slug, f"card/{self.a1.id}/attempt/"), body, content_type="application/json"
+        )
+        force_authenticate(req, self.learner)
+        view = JourneyAttemptView.as_view()
+        self.assertEqual(view(req, slug=self.slug, card_id=self.a1.id).status_code, 400)
+        # json.dumps overflow on an answer the parser accepted
+        with mock.patch("api.courses.views_journey.json") as fake:
+            fake.dumps.side_effect = RecursionError
+            self.assertEqual(self.attempt(self.a1).status_code, 400)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_attempt_is_throttled_per_user(self):
+        from django.core.cache import cache
+        from unittest import mock
+        from api.core.throttles import JourneyAttemptThrottle
+        cache.clear()
+        rates = {**JourneyAttemptThrottle.THROTTLE_RATES, "journey_attempt": "3/min"}
+        with mock.patch.object(JourneyAttemptThrottle, "THROTTLE_RATES", rates):
+            codes = [self.attempt(self.a1).status_code for _ in range(4)]
+        cache.clear()
+        self.assertEqual(codes, [200, 200, 200, 429])
+
+    def test_inactive_lesson_card_is_404(self):
+        self.l1.active = False
+        self.l1.save()
+        self.assertEqual(self.attempt(self.a1).status_code, 404)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_inactive_module_card_is_404(self):
+        self.module.active = False
+        self.module.save()
+        self.assertEqual(self.attempt(self.b1).status_code, 404)
+
     def test_answer_at_limit_is_accepted(self):
         r = self.attempt(self.a1, {"answer": "x" * 1000})
         self.assertEqual(r.status_code, 200)

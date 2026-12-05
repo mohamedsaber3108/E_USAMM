@@ -15,13 +15,30 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
+from api.core.throttles import JourneyAttemptThrottle
 from services import journey_service
 
 from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
 
 MAX_ANSWER_BYTES = 16 * 1024
+MAX_BODY_BYTES = 20 * 1024  # answer cap plus room for the other fields
+MAX_ANSWER_DEPTH = 20
+
+
+def _too_deep(value, limit=MAX_ANSWER_DEPTH):
+    """True when lists/dicts nest deeper than limit. Iterative, so it cannot overflow the stack."""
+    stack = [(value, 1)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, (list, dict)):
+            if depth > limit:
+                return True
+            children = item.values() if isinstance(item, dict) else item
+            stack.extend((child, depth + 1) for child in children)
+    return False
 
 
 class JourneyBaseView(APIView):
@@ -78,25 +95,43 @@ class JourneyNextView(JourneyBaseView):
 
 
 class JourneyAttemptView(JourneyBaseView):
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, JourneyAttemptThrottle]
+
     def post(self, request, slug, card_id):
+        # Check the declared size before DRF parses the body.
+        try:
+            length = int(request.META.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            length = 0
+        if length > MAX_BODY_BYTES:
+            return Response({"detail": "Request body is too large."}, status=413)
         course, enrollment = self.load(request, slug)
         if enrollment is None:
             return self.not_enrolled()
         card = get_object_or_404(Card, id=card_id, course=course, is_active=True)
         allowed, reason = journey_service.can_access(request.user, card)
+        if reason == "inactive":
+            raise Http404
         if not allowed:
             return self.locked(reason)
 
-        data = request.data
+        try:
+            data = request.data
+        except RecursionError:  # deeply nested JSON blows the parser stack
+            return Response({"detail": "Body is nested too deeply."}, status=400)
+        if not isinstance(data, dict):
+            return Response({"detail": "Body must be a JSON object."}, status=400)
         answer = data.get("answer")
         time_spent = data.get("time_spent_sec", 0)
         hint = data.get("hint_level_used", 0)
         for value, high in ((time_spent, 86400), (hint, 5)):
             if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= high:
                 return Response({"detail": "Invalid time_spent_sec or hint_level_used."}, status=400)
+        if _too_deep(answer):
+            return Response({"detail": "answer is nested too deeply."}, status=400)
         try:
             size = len(json.dumps(answer).encode("utf-8"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, RecursionError):
             return Response({"detail": "answer must be JSON."}, status=400)
         if size > MAX_ANSWER_BYTES:
             return Response({"detail": "answer is too large (limit 16 KB)."}, status=400)

@@ -193,7 +193,10 @@ def can_access(user, card):
         return False, "not_enrolled"
     _, lesson_state = _build(course, enrollment)
     state = lesson_state.get(card.lesson_id)
-    if state is None or state["unlocked"]:
+    if state is None:
+        # The lesson or its module is inactive: _build leaves it out, so deny.
+        return False, "inactive"
+    if state["unlocked"]:
         return True, None
     return False, state["locked_reason"]
 
