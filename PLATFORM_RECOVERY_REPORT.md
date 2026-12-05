@@ -330,8 +330,8 @@ This conditional rendering is exactly what causes the "Slot failed" error in Rad
 1. **AWS Credentials Removed from Git**
    ```bash
    # BEFORE (exposed in .env.production):
-   AWS_ACCESS_KEY_ID=AKIAYKFQRAGEN2ZKTGPY
-   AWS_SECRET_ACCESS_KEY=c+78qqPJRhTO+fOT8Ep6V+f8c4y7w/jroqpBP+i3
+   AWS_ACCESS_KEY_ID=REDACTED-AWS-KEY-ID
+   AWS_SECRET_ACCESS_KEY=[REDACTED - rotated]
    
    # AFTER (commit 0f650be):
    - Removed .env.backup, .env.development
@@ -465,7 +465,7 @@ The platform is NOT in a corrupted state. Recent changes improved stability.
 
 3. **Rotate AWS Credentials**
    - Go to AWS IAM Console
-   - Delete key `AKIAYKFQRAGEN2ZKTGPY`
+   - Delete key `REDACTED-AWS-KEY-ID`
    - Generate new key
    - Update `.env.production` on server (NOT in git)
 

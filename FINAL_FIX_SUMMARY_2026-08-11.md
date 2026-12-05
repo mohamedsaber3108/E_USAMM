@@ -229,7 +229,7 @@ User Directive: "CRITICAL RECOVERY - REVERT EVERYTHING!"
 **Not caused by today's changes**
 
 1. **AWS Credentials in Git History**
-   - Key `AKIAYKFQRAGEN2ZKTGPY` exposed in old commits
+   - Key `REDACTED-AWS-KEY-ID` exposed in old commits
    - **Action**: Rotate in AWS IAM Console
 
 2. **No HTTPS Enforcement in Django**
