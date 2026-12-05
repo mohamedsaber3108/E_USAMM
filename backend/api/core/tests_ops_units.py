@@ -1,0 +1,92 @@
+"""Checks the rq worker systemd unit file text. Reads files only."""
+import re
+from pathlib import Path
+
+from django.test import SimpleTestCase
+
+ROOT = Path(__file__).resolve().parents[3]
+WORKER = ROOT / "deploy" / "systemd" / "eusam-rq-worker.service"
+BACKEND = ROOT / "eusam-backend.service"
+VENV_PY = "/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.venv/bin/python"
+
+SECRET_PATTERNS = [
+    r"AKIA[0-9A-Z]{16}",
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    r"(?i)(secret|password|passwd|token|api[_-]?key)\s*=\s*\S",
+    r"sk-[A-Za-z0-9]{20,}",
+]
+
+
+def parse(text):
+    """Return {section: {key: [values]}}; ignores comments and blanks."""
+    out, section = {}, None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", ";")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            out.setdefault(section, {})
+            continue
+        key, _, val = line.partition("=")
+        out[section].setdefault(key.strip(), []).append(val.strip())
+    return out
+
+
+class RqWorkerUnitTests(SimpleTestCase):
+    def setUp(self):
+        self.text = WORKER.read_text()
+        self.unit = parse(self.text)
+        self.backend = parse(BACKEND.read_text())
+
+    def test_exec_start_uses_venv_python_and_rqworker_default(self):
+        exec_start = self.unit["Service"]["ExecStart"]
+        self.assertEqual(len(exec_start), 1)
+        self.assertEqual(exec_start[0], VENV_PY + " manage.py rqworker default")
+
+    def test_same_working_dir_user_and_settings_as_backend(self):
+        for key in ("WorkingDirectory", "User", "Group"):
+            self.assertEqual(self.unit["Service"][key], self.backend["Service"][key])
+        settings_line = '"DJANGO_SETTINGS_MODULE=config.settings.production"'
+        self.assertIn(settings_line, self.unit["Service"]["Environment"])
+        self.assertIn(settings_line, self.backend["Service"]["Environment"])
+
+    def test_venv_is_under_working_dir(self):
+        wd = self.unit["Service"]["WorkingDirectory"][0]
+        self.assertEqual(VENV_PY, wd + "/.venv/bin/python")
+
+    def test_restart_always(self):
+        self.assertEqual(self.unit["Service"]["Restart"], ["always"])
+
+    def test_after_and_wants_redis(self):
+        self.assertIn("redis.service", self.unit["Unit"]["After"][0].split())
+        self.assertIn("redis.service", self.unit["Unit"]["Wants"][0].split())
+
+    def test_env_file_is_a_path_only(self):
+        self.assertEqual(
+            self.unit["Service"]["EnvironmentFile"], ["-/etc/eusam/ai-vault.env"]
+        )
+
+    def test_no_secret_text(self):
+        for pat in SECRET_PATTERNS:
+            self.assertIsNone(re.search(pat, self.text), pat)
+
+    def test_secret_scan_catches_bad_inputs(self):
+        bad = [
+            "Environment=AWS_KEY=AKIAABCDEFGHIJKLMNOP",
+            "Environment=API_KEY=abc",
+            "Environment=PASSWORD=hunter2",
+            "-----BEGIN RSA PRIVATE KEY-----",
+        ]
+        for sample in bad:
+            self.assertTrue(any(re.search(p, sample) for p in SECRET_PATTERNS), sample)
+
+    def test_parser_nearby_inputs(self):
+        # Comments, blanks and a missing Restart are handled.
+        p = parse("# c\n\n[Service]\nRestart=on-failure\n")
+        self.assertEqual(p["Service"]["Restart"], ["on-failure"])
+        p = parse("[Service]\nExecStart=/x/python manage.py rqworker high\n")
+        self.assertNotEqual(
+            p["Service"]["ExecStart"][0], VENV_PY + " manage.py rqworker default"
+        )
+        self.assertNotIn("Restart", p["Service"])
