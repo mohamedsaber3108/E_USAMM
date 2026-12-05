@@ -1151,6 +1151,7 @@
     "sandboxOff": "Code running is turned off for now.",
     "loading": "Loading...",
     "error": "Something went wrong",
+    "aiUnavailable": "The AI helper is not available right now. Nothing was lost. Please try again later.",
     "retry": "Try Again",
     "save": "Save",
     "cancel": "Cancel",

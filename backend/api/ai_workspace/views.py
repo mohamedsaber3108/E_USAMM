@@ -15,6 +15,7 @@ from .models import WorkspaceSession, CourseTemplate
 from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
+from services import ai_budget
 
 logger = logging.getLogger(__name__)
 
@@ -59,16 +60,24 @@ class WorkspaceChatView(APIView):
         # Call AI
         ai_service = get_ai_service()
         try:
-            response = ai_service._call_api(
-                prompt=full_prompt,
-                task_type=TaskType.TUTOR_RESPONSE,
-                max_tokens=1500,
-                temperature=0.7,
-                system_prompt=system_prompt,
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                response = ai_service._call_api(
+                    prompt=full_prompt,
+                    task_type=TaskType.TUTOR_RESPONSE,
+                    max_tokens=1500,
+                    temperature=0.7,
+                    system_prompt=system_prompt,
+                )
         except Exception as e:
             logger.error(f"AI call failed: {e}")
             response = "I'm having trouble connecting right now. Please try again in a moment."
+
+        # No real answer (cap reached, count unknown, or AI down): same typed 503 as the coach.
+        if not (response or "").strip():
+            return Response(
+                {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         # Save AI response
         session.add_message("assistant", response)
@@ -170,13 +179,19 @@ Be fair but encouraging. Score based on understanding demonstrated, not perfecti
 
         ai_service = get_ai_service()
         try:
-            response = ai_service._call_api(
-                prompt=eval_prompt,
-                task_type=TaskType.EVALUATION,
-                max_tokens=1500,
-                temperature=0.3,
-                system_prompt=template["system_prompt"],
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                response = ai_service._call_api(
+                    prompt=eval_prompt,
+                    task_type=TaskType.EVALUATION,
+                    max_tokens=1500,
+                    temperature=0.3,
+                    system_prompt=template["system_prompt"],
+                )
+            if not (response or "").strip():  # cap reached, count unknown, or AI down
+                return Response(
+                    {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             evaluation = self._parse_evaluation(response, card.points)
         except Exception as e:
             logger.error(f"Evaluation failed: {e}")
@@ -318,13 +333,19 @@ Keep the hint concise (2-3 sentences max). Be encouraging."""
 
         ai_service = get_ai_service()
         try:
-            hint = ai_service._call_api(
-                prompt=prompt,
-                task_type=TaskType.TUTOR_RESPONSE,
-                max_tokens=300,
-                temperature=0.5,
-                system_prompt=system_prompt,
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                hint = ai_service._call_api(
+                    prompt=prompt,
+                    task_type=TaskType.TUTOR_RESPONSE,
+                    max_tokens=300,
+                    temperature=0.5,
+                    system_prompt=system_prompt,
+                )
+            if not (hint or "").strip():  # cap reached, count unknown, or AI down
+                return Response(
+                    {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
         except Exception as e:
             hint = "فكّر فيما تطلبه البطاقة منك. راجع المفاهيم الأساسية وحاول تقسيم المشكلة إلى أجزاء أصغر." if is_arabic else "Think about what the card is asking you to demonstrate. Review the key concepts and try breaking the problem into smaller parts."
 
