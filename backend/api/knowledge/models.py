@@ -549,6 +549,206 @@ class GenerationAudit(TimeStampedModel):
     def __str__(self):
         return f"Gen #{self.id} [{self.status}] {self.model_id}"
 
+    # --- P16 reviewer rule -------------------------------------------------
+    # Reviewer = active staff user who is in the existing "Reviewer" group or
+    # holds the stock model permission knowledge.change_generationaudit
+    # (superusers hold every permission). No custom permission, no migration.
+    REVIEWER_GROUP = "Reviewer"
+    REVIEW_PERMISSION = "knowledge.change_generationaudit"
+
+    @classmethod
+    def user_can_approve(cls, user) -> bool:
+        if user is None or not getattr(user, "is_active", False):
+            return False
+        if not getattr(user, "is_staff", False):
+            return False
+        if user.has_perm(cls.REVIEW_PERMISSION):
+            return True
+        return user.groups.filter(name=cls.REVIEWER_GROUP).exists()
+
+    # Metadata keys that may name the person who started the generation.
+    # shortcut: GenerationAudit has no creator column (no migration allowed here);
+    # these keys are honoured if a caller stores one. Add a real FK when a migration is allowed.
+    CREATOR_METADATA_KEYS = ("created_by_id", "requested_by_id", "generated_by_id", "user_id")
+
+    def _content_course(self):
+        """The Course of the audited object (Course, Card or Lesson), else None."""
+        from api.courses.models import Card, Course, Lesson
+
+        obj = self.content_object
+        if isinstance(obj, Course):
+            return obj
+        if isinstance(obj, Card):
+            return obj.course
+        if isinstance(obj, Lesson):
+            return obj.module.course
+        return None
+
+    def _content_author_id(self):
+        """The instructor (author) id of the audited object. None when it cannot be found."""
+        course = self._content_course()
+        if course is None:
+            return None
+        return getattr(course, "instructor_id", None)
+
+    def _author_ids(self):
+        """
+        Every person counted as an author of the audited content, or None when
+        the course or its instructor cannot be found (the caller must refuse).
+        Course has one author field, `instructor`. Others counted: the creator
+        named in this audit's metadata, and whoever made the CourseRequest the
+        course was generated from (CourseRequest.requested_by).
+        """
+        instructor_id = self._content_author_id()
+        if instructor_id is None:
+            return None
+        ids = {instructor_id}
+        meta = self.metadata if isinstance(self.metadata, dict) else {}
+        for key in self.CREATOR_METADATA_KEYS:
+            value = meta.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                ids.add(value)
+        course = self._content_course()
+        ids.update(
+            course.requests.exclude(requested_by__isnull=True).values_list(
+                "requested_by_id", flat=True
+            )
+        )
+        return ids
+
+    @staticmethod
+    def content_fingerprint(course) -> dict:
+        """
+        Fingerprint of a course's cards and lessons. A hash over ids, fields and
+        updated_at, so bulk update(), deletes and adds all change it.
+        """
+        import hashlib
+        import json
+
+        from django.db.models import Max
+        from api.courses.models import Card, Lesson
+
+        cards = Card.objects.filter(course=course)
+        lessons = Lesson.objects.filter(module__course=course)
+        card_rows = list(
+            cards.order_by("id").values_list(
+                "id", "card_id", "card_type", "title", "title_ar", "content",
+                "content_ar", "details", "is_active", "order", "points", "updated_at",
+            )
+        )
+        lesson_rows = list(
+            lessons.order_by("id").values_list(
+                "id", "title", "title_ar", "lesson_type", "position", "active",
+                "summary", "summary_ar", "updated_at",
+            )
+        )
+        digest = hashlib.sha256(
+            json.dumps([card_rows, lesson_rows], default=str, sort_keys=True).encode()
+        ).hexdigest()
+        card_max = cards.aggregate(m=Max("updated_at"))["m"]
+        lesson_max = lessons.aggregate(m=Max("updated_at"))["m"]
+        return {
+            "cards": len(card_rows),
+            "lessons": len(lesson_rows),
+            "max_card_updated_at": card_max.isoformat() if card_max else None,
+            "max_lesson_updated_at": lesson_max.isoformat() if lesson_max else None,
+            "hash": digest,
+        }
+
+    def check_approval_allowed(self):
+        """Raise ValidationError unless this audit may stay 'approved'."""
+        from django.core.exceptions import ValidationError
+
+        if self.status != "approved":
+            return
+        if self.reviewed_by_id is None:
+            raise ValidationError("An approved audit needs a reviewer.")
+        if not self.user_can_approve(self.reviewed_by):
+            raise ValidationError("Only a reviewer can approve generated content.")
+        author_ids = self._author_ids()
+        if author_ids is None:
+            raise ValidationError(
+                "The course author could not be found, so this content cannot be approved."
+            )
+        if self.reviewed_by_id in author_ids:
+            raise ValidationError("A reviewer cannot approve their own course.")
+
+    def clean(self):
+        super().clean()
+        self.check_approval_allowed()
+
+    # Metadata keys written only by save() at approval time. Callers cannot set them.
+    FINGERPRINT_KEY = "content_fingerprint"
+    FINGERPRINT_SIG_KEY = "content_fingerprint_sig"
+    _PROTECTED_KEYS = (FINGERPRINT_KEY, FINGERPRINT_SIG_KEY)
+
+    @classmethod
+    def fingerprint_signature(cls, object_id, fingerprint_hash) -> str:
+        """HMAC-SHA256 (hex) of the content hash, bound to the audited object id, keyed by SECRET_KEY."""
+        import hashlib
+        import hmac
+
+        from django.conf import settings
+
+        message = f"{object_id}:{fingerprint_hash}".encode()
+        return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
+
+    def fingerprint_matches(self, course) -> bool:
+        """True only if the stored fingerprint has a valid signature AND equals the course's current content."""
+        import hmac
+
+        meta = self.metadata if isinstance(self.metadata, dict) else {}
+        saved = meta.get(self.FINGERPRINT_KEY)
+        saved_hash = saved.get("hash") if isinstance(saved, dict) else None
+        sig = meta.get(self.FINGERPRINT_SIG_KEY)
+        if not isinstance(saved_hash, str) or not isinstance(sig, str):
+            return False
+        expected = self.fingerprint_signature(self.object_id, saved_hash)
+        if not hmac.compare_digest(sig.encode(), expected.encode()):
+            return False
+        return hmac.compare_digest(
+            saved_hash.encode(), self.content_fingerprint(course)["hash"].encode()
+        )
+
+    def save(self, *args, **kwargs):
+        # The fingerprint and its signature are set here and nowhere else.
+        # Unchanged status and reviewer: keep what is stored, ignore the caller.
+        old = None
+        if self.pk:
+            old = (
+                type(self).objects.filter(pk=self.pk)
+                .values("status", "reviewed_by_id", "metadata").first()
+            )
+        approval_changed = (
+            old is None
+            or old["status"] != self.status
+            or old["reviewed_by_id"] != self.reviewed_by_id
+        )
+        meta = dict(self.metadata) if isinstance(self.metadata, dict) else {}
+        for key in self._PROTECTED_KEYS:
+            meta.pop(key, None)
+        if not approval_changed:
+            old_meta = old["metadata"] if isinstance(old["metadata"], dict) else {}
+            for key in self._PROTECTED_KEYS:
+                if key in old_meta:
+                    meta[key] = old_meta[key]
+        elif self.status == "approved":
+            # Re-check only when approval is new or its status/reviewer changed,
+            # so later edits of notes/metadata do not break old approvals.
+            self.check_approval_allowed()
+            # Remember what was approved (signed); the publish gate compares against it.
+            course = self._content_course()
+            if course is not None:
+                fingerprint = self.content_fingerprint(course)
+                meta[self.FINGERPRINT_KEY] = fingerprint
+                meta[self.FINGERPRINT_SIG_KEY] = self.fingerprint_signature(
+                    self.object_id, fingerprint["hash"]
+                )
+        # Keep None as None when nothing was stored (old behaviour for unapproved rows).
+        if meta or isinstance(self.metadata, dict):
+            self.metadata = meta
+        super().save(*args, **kwargs)
+
 
 # ============================================================================
 # CONCEPT GRAPH (Phase 1.3) — BUILD NEW, additive to CourseRelationship

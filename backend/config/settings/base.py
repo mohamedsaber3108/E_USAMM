@@ -224,6 +224,16 @@ ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
 if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
     ORIGIN_CHECK_MODE = "log"
 
+# P16 publish gate card floor ("minimum 35, not a fixed target").
+# warn = below the floor passes with a warning; block = below the floor fails.
+try:
+    PUBLISH_MIN_CARDS_FLOOR = int(os.getenv("PUBLISH_MIN_CARDS_FLOOR", "35"))
+except ValueError:
+    PUBLISH_MIN_CARDS_FLOOR = 35
+PUBLISH_FLOOR_MODE = os.getenv("PUBLISH_FLOOR_MODE", "warn").strip().lower()
+if PUBLISH_FLOOR_MODE not in ("warn", "block"):
+    PUBLISH_FLOOR_MODE = "warn"
+
 # P15: public knowledge library (kb.public_library). Off by default; staff always see it.
 KB_PUBLIC_LIBRARY_ENABLED = os.getenv("KB_PUBLIC_LIBRARY_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
 

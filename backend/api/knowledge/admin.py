@@ -207,9 +207,53 @@ class GenerationAuditAdmin(ModelAdmin):
     readonly_fields = [
         "content_type", "object_id", "prompt_version", "model_id",
         "temperature", "max_tokens", "input_tokens", "output_tokens",
-        "generation_time_ms", "quality_score", "metadata", "created_at"
+        "generation_time_ms", "quality_score", "metadata", "created_at",
+        "reviewed_by", "reviewed_at",
     ]
     date_hierarchy = "created_at"
+
+    def get_form(self, request, obj=None, **kwargs):
+        """Validate with the signed-in user as reviewer, so the form rule sees who approves."""
+        form_class = super().get_form(request, obj, **kwargs)
+        user = request.user
+
+        class ReviewerAwareForm(form_class):
+            def _post_clean(self):
+                if self.cleaned_data.get("status") == "approved" and (
+                    self.instance.reviewed_by_id is None or "status" in self.changed_data
+                ):
+                    self.instance.reviewed_by = user
+                super()._post_clean()
+
+        return ReviewerAwareForm
+
+    def save_model(self, request, obj, form, change):
+        """The reviewer is always the signed-in user; the model enforces who may approve."""
+        from django.contrib import messages
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone
+
+        if obj.status == "approved" and (not change or "status" in form.changed_data):
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+        try:
+            super().save_model(request, obj, form, change)
+        except ValidationError as exc:
+            # Error only: response_change and log_change skip the "changed successfully" parts.
+            request._approval_refused = True
+            self.message_user(request, " ".join(exc.messages), level=messages.ERROR)
+
+    def log_change(self, request, obj, message):
+        if getattr(request, "_approval_refused", False):
+            return None
+        return super().log_change(request, obj, message)
+
+    def response_change(self, request, obj):
+        if getattr(request, "_approval_refused", False):
+            from django.http import HttpResponseRedirect
+
+            return HttpResponseRedirect(request.path)
+        return super().response_change(request, obj)
 
     fieldsets = (
         ("Content", {
