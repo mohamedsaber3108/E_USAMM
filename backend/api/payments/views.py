@@ -13,6 +13,7 @@ Flow:
 import logging
 from decimal import Decimal
 
+from django.conf import settings
 from rest_framework import status, viewsets, mixins
 from rest_framework.decorators import api_view, permission_classes, action, throttle_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
@@ -33,6 +34,18 @@ from .throttles import PaymentWebhookIPThrottle
 logger = logging.getLogger(__name__)
 
 
+def _payments_disabled():
+    return Response(
+        {"detail": "Online payments are not enabled.", "code": "payments_disabled"},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
+
+
+def _provider_blocked(provider_id):
+    """True while PAYMENTS_ENABLED is off and the provider is not 'manual'."""
+    return provider_id != "manual" and not settings.PAYMENTS_ENABLED
+
+
 class CheckoutView(APIView):
     """Create an order for a course/bundle and start a provider checkout."""
 
@@ -46,6 +59,22 @@ class CheckoutView(APIView):
         item_type = data["item_type"]
         item_id = data["item_id"]
         provider = data.get("provider") or None
+
+        # Kill switch (ADR-P07-004) FIRST: while PAYMENTS_ENABLED is off only
+        # 'manual' may start a paid checkout. A refused request does no
+        # idempotency or promo lookup. shortcut: free items still need one
+        # price read to tell them from paid ones, because free grants stay allowed.
+        try:
+            early_provider = get_gateway(provider).provider_id
+        except UnknownProviderError:
+            early_provider = "manual"  # the 400 for an unknown provider comes later
+        if early_provider != "manual" and not settings.PAYMENTS_ENABLED:
+            model = Course if item_type == "course" else CourseBundle
+            row = model.objects.filter(pk=item_id).values("pricing_type", "price").first()
+            if row is not None and not (
+                row["pricing_type"] == "free" or Decimal(row["price"] or 0) <= 0
+            ):
+                return _payments_disabled()
 
         # Idempotency: a repeated POST with the same key (e.g. page refresh)
         # returns the existing order instead of creating a duplicate charge.
@@ -95,15 +124,14 @@ class CheckoutView(APIView):
         # Server-side currency verification — the frontend NEVER decides currency.
         # We take it from the product (DB), validate it against enabled currencies,
         # and fall back to the platform base currency (EGP).
-        from django.conf import settings as dj_settings
-        item_currency = (getattr(item, "currency", None) or dj_settings.PLATFORM_BASE_CURRENCY).upper()
-        if item_currency not in dj_settings.PLATFORM_ENABLED_CURRENCIES:
-            item_currency = dj_settings.PLATFORM_BASE_CURRENCY
+        item_currency = (getattr(item, "currency", None) or settings.PLATFORM_BASE_CURRENCY).upper()
+        if item_currency not in settings.PLATFORM_ENABLED_CURRENCIES:
+            item_currency = settings.PLATFORM_BASE_CURRENCY
         if item_type == "course":
             # A course price is canonical EGP by rule (see api/payments/pricing.py).
             # Never reinterpret that number in another currency — charge the
             # stored EGP amount, in EGP.
-            item_currency = dj_settings.PLATFORM_BASE_CURRENCY
+            item_currency = settings.PLATFORM_BASE_CURRENCY
             if not is_free:
                 from .pricing import is_approved_course_price
                 if not is_approved_course_price(price):
@@ -236,6 +264,8 @@ class OrderViewSet(mixins.RetrieveModelMixin, mixins.ListModelMixin, viewsets.Ge
         Idempotent — safe to call more than once.
         """
         order = self.get_object()
+        if _provider_blocked(order.provider):
+            return _payments_disabled()
         if order.status == "paid":
             return Response(OrderSerializer(order).data)
 
@@ -298,6 +328,10 @@ def payment_webhook(request, provider):
             {"detail": "This provider does not use webhooks."},
             status=status.HTTP_404_NOT_FOUND,
         )
+
+    # Kill switch: nothing is verified, stored or settled while payments are off.
+    if _provider_blocked(gateway.provider_id):
+        return _payments_disabled()
 
     # Cap the body before reading it.
     try:
@@ -408,8 +442,7 @@ def fx_currencies(request):
     the only settlement currency; the rest are display-only conversions.
     """
     from .fx import CurrencyConversionService
-    from django.conf import settings as dj_settings
-    base = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+    base = getattr(settings, "PLATFORM_BASE_CURRENCY", "EGP")
     return Response({
         "base_currency": base,
         "display_currencies": CurrencyConversionService.display_currencies(),
@@ -424,8 +457,7 @@ def fx_rates(request):
     """Current resolved display rates (1 base = rate * currency), or null if
     unavailable (then the UI must fall back to the base currency)."""
     from .fx import CurrencyConversionService
-    from django.conf import settings as dj_settings
-    base = getattr(dj_settings, "PLATFORM_BASE_CURRENCY", "EGP")
+    base = getattr(settings, "PLATFORM_BASE_CURRENCY", "EGP")
     out = []
     for cur in CurrencyConversionService.display_currencies():
         if cur == base:
@@ -518,6 +550,8 @@ class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         provider gateway. Enforced server-side (the real boundary).
         """
         refund = self.get_object()
+        if _provider_blocked(refund.order.provider):
+            return _payments_disabled()
         if refund.status not in ("requested",):
             return Response({"detail": f"Cannot approve a refund in status '{refund.status}'."}, status=400)
 
