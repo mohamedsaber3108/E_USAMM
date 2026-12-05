@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from api.core.audit import record
 from api.core.permission_catalogue import has_catalogue_permission
-from api.ops.models import ApprovalRequest
+from api.ops.models import ApprovalPolicy, ApprovalRequest
 
 DEFAULT_TTL = timedelta(days=7)
 
@@ -33,8 +33,70 @@ def request(kind, payload, user, reason, ttl=DEFAULT_TTL):
         expires_at=timezone.now() + ttl,
     )
     req.full_clean()
-    req.save()
+    with transaction.atomic():
+        req.save()
+        record(
+            user,
+            "approval_requested",
+            "ApprovalRequest",
+            object_id=req.pk,
+            object_repr=req.kind,
+            changes={"kind": req.kind},
+            reason=req.reason,
+            approval_id=str(req.pk),
+        )
     return req
+
+
+def requires_approval(kind):
+    """Fail closed: approval is required unless an enabled policy with a threshold says otherwise."""
+    policy = ApprovalPolicy.objects.filter(kind=kind).first()
+    if policy is None or not policy.enabled or policy.threshold is None:
+        return True
+    # shortcut: threshold values are not defined yet (ADR-P06-007), so a set threshold is not
+    # evaluated; stay closed until a later task reads it.
+    return True
+
+
+def mark_executed(req, user):
+    with transaction.atomic():
+        req = ApprovalRequest.objects.select_for_update().get(pk=req.pk)
+        if req.status != "approved":
+            raise ValidationError("Only an approved request can be executed.")
+        req.status = "executed"
+        req.save(update_fields=["status"])
+        record(
+            user,
+            "approval_executed",
+            "ApprovalRequest",
+            object_id=req.pk,
+            object_repr=req.kind,
+            changes={"kind": req.kind},
+            reason=req.reason,
+            approval_id=str(req.pk),
+        )
+    return req
+
+
+def mark_expired(now=None):
+    now = now or timezone.now()
+    count = 0
+    with transaction.atomic():
+        for req in ApprovalRequest.objects.select_for_update().filter(status="pending", expires_at__lte=now):
+            req.status = "expired"
+            req.save(update_fields=["status"])
+            record(
+                req.requested_by,
+                "approval_expired",
+                "ApprovalRequest",
+                object_id=req.pk,
+                object_repr=req.kind,
+                changes={"kind": req.kind},
+                reason="expired",
+                approval_id=str(req.pk),
+            )
+            count += 1
+    return count
 
 
 def _may_decide(user, kind):
@@ -53,6 +115,8 @@ def decide(req, user, approve, note=""):
             raise ValidationError("This request has expired.")
         if user.pk == req.requested_by_id:
             raise PermissionDenied("You cannot decide your own request.")
+        if not (user.is_active and user.is_staff):
+            raise PermissionDenied("Only active staff may decide.")
         if not _may_decide(user, req.kind):
             raise PermissionDenied("You lack the permission to decide this kind.")
         req.status = "approved" if approve else "rejected"

@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
                 ('kind', models.CharField(choices=[('export', 'Export'), ('refund', 'Refund'), ('role_escalation', 'Role escalation'), ('other', 'Other')], max_length=20)),
                 ('payload', models.JSONField(blank=True, default=dict, validators=[api.ops.models.validate_payload_size])),
                 ('reason', models.TextField()),
-                ('status', models.CharField(choices=[('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('expired', 'Expired'), ('cancelled', 'Cancelled')], default='pending', max_length=10)),
+                ('status', models.CharField(choices=[('pending', 'Pending'), ('approved', 'Approved'), ('executed', 'Executed'), ('rejected', 'Rejected'), ('expired', 'Expired'), ('cancelled', 'Cancelled')], default='pending', max_length=10)),
                 ('decided_at', models.DateTimeField(blank=True, null=True)),
                 ('decision_note', models.TextField(blank=True, default='')),
                 ('expires_at', models.DateTimeField()),

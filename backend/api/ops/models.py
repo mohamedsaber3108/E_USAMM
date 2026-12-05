@@ -25,6 +25,7 @@ class ApprovalRequest(models.Model):
     STATUS_CHOICES = [
         ("pending", "Pending"),
         ("approved", "Approved"),
+        ("executed", "Executed"),
         ("rejected", "Rejected"),
         ("expired", "Expired"),
         ("cancelled", "Cancelled"),
@@ -56,3 +57,7 @@ class ApprovalPolicy(models.Model):
     # Null on purpose: the owner has not given numbers. Nothing reads it yet.
     threshold = models.JSONField(null=True, blank=True)
     enabled = models.BooleanField(default=True)
+
+    def clean(self):
+        if self.required_approvals > 1:
+            raise ValidationError("More than one approver is not built yet.")
