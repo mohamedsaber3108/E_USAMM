@@ -1,0 +1,150 @@
+"""P01 task 9: journey API under /api/v1/courses/<slug>/journey/.
+
+Check order (docs/kiro-pack/07 section 2): flag off -> 404, then auth -> 401,
+then course missing or v1 -> 404, then enrollment -> 403, then unlock -> 423.
+Existing endpoints are not touched.
+"""
+
+import json
+
+from django.conf import settings
+from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from services import journey_service
+
+from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
+
+MAX_ANSWER_BYTES = 16 * 1024
+
+
+class JourneyBaseView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def initial(self, request, *args, **kwargs):
+        if not getattr(settings, "JOURNEY_V2_ENABLED", False):
+            raise Http404
+        super().initial(request, *args, **kwargs)
+
+    def load(self, request, slug):
+        """Return (course, enrollment) or raise Http404. Caller maps a missing enrollment to 403."""
+        course = get_object_or_404(Course, slug=slug)
+        if not journey_service.is_v2(course):
+            raise Http404
+        enrollment = CourseEnrollment.objects.filter(user=request.user, course=course).first()
+        return course, enrollment
+
+    @staticmethod
+    def not_enrolled():
+        return Response(
+            {"detail": "You must be enrolled to use this course.", "code": "not_enrolled"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    @staticmethod
+    def locked(reason):
+        return Response(
+            {"detail": "This lesson is locked.", "code": "lesson_locked", "reason": reason},
+            status=status.HTTP_423_LOCKED,
+        )
+
+
+class JourneyOutlineView(JourneyBaseView):
+    def get(self, request, slug):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        return Response(journey_service.outline(course, request.user))
+
+
+class JourneyNextView(JourneyBaseView):
+    def get(self, request, slug):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = journey_service.next_card(course, request.user)
+        return Response(
+            {"card": None if card is None else {
+                "id": card.id, "card_id": card.card_id, "title": card.title,
+                "card_type": card.card_type, "phase": card.phase, "lesson_id": card.lesson_id,
+            }}
+        )
+
+
+class JourneyAttemptView(JourneyBaseView):
+    def post(self, request, slug, card_id):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = get_object_or_404(Card, id=card_id, course=course, is_active=True)
+        allowed, reason = journey_service.can_access(request.user, card)
+        if not allowed:
+            return self.locked(reason)
+
+        data = request.data
+        answer = data.get("answer")
+        time_spent = data.get("time_spent_sec", 0)
+        hint = data.get("hint_level_used", 0)
+        for value, high in ((time_spent, 86400), (hint, 5)):
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= high:
+                return Response({"detail": "Invalid time_spent_sec or hint_level_used."}, status=400)
+        try:
+            size = len(json.dumps(answer).encode("utf-8"))
+        except (TypeError, ValueError):
+            return Response({"detail": "answer must be JSON."}, status=400)
+        if size > MAX_ANSWER_BYTES:
+            return Response({"detail": "answer is too large (limit 16 KB)."}, status=400)
+        if card.card_type == "quiz" and (
+            isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer <= 3
+        ):
+            return Response({"detail": "Quiz cards require an option number (0-3)."}, status=400)
+        if card.card_type == "action" and (not answer or (isinstance(answer, str) and not answer.strip())):
+            return Response({"detail": "Action cards require a submission."}, status=400)
+
+        is_correct, feedback = None, None
+        if card.card_type == "quiz":
+            correct = (card.details or {}).get("correctAnswer")
+            if correct is not None:
+                is_correct = answer == correct
+                feedback = (card.details or {}).get("explanation", "")
+        score = None if is_correct is None else (1.0 if is_correct else 0.0)
+
+        with transaction.atomic():
+            now = timezone.now()
+            CardAttempt.objects.create(
+                enrollment=enrollment, card=card, answer=answer, is_correct=is_correct,
+                score=score, time_spent_sec=time_spent, hint_level_used=hint,
+            )
+            progress, _ = CardProgress.objects.get_or_create(enrollment=enrollment, card=card)
+            if progress.first_attempt_correct is None:
+                progress.first_attempt_correct = is_correct
+            if not progress.is_revealed:
+                progress.is_revealed, progress.revealed_at = True, now
+            progress.is_completed, progress.completed_at = True, now
+            progress.user_answer, progress.is_correct = answer, is_correct
+            progress.attempts += 1
+            progress.time_spent_sec += time_spent
+            progress.last_attempt_at = now
+            progress.save()
+            enrollment.update_progress()
+            enrollment.save()
+            lesson_state = journey_service.recompute(request.user, card.lesson) if card.lesson_id else None
+
+        nxt = journey_service.next_card(course, request.user)
+        return Response({
+            "card_id": card.id,
+            "is_correct": is_correct,
+            "score": score,
+            "feedback": feedback,
+            "attempts": progress.attempts,
+            "lesson": None if lesson_state is None else {
+                "id": card.lesson_id, "status": lesson_state["status"], "mastery": lesson_state["mastery"],
+            },
+            "next_card_id": nxt.id if nxt else None,
+        })

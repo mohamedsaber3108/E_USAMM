@@ -1,0 +1,120 @@
+"""P01 task 9: journey API statuses and the legacy-route regression."""
+
+from django.test import override_settings
+from rest_framework.test import APIClient
+
+from api.courses.models import CardAttempt, CardProgress, LessonProgress
+from api.courses.tests_journey_service import JourneyServiceBase, User
+
+
+def url(slug, tail):
+    return f"/api/v1/courses/{slug}/journey/{tail}"
+
+
+@override_settings(JOURNEY_V2_ENABLED=True)
+class JourneyApiTests(JourneyServiceBase):
+    def setUp(self):
+        super().setUp()
+        self.client = APIClient()
+        self.client.force_authenticate(self.learner)
+        self.slug = self.course.slug
+
+    def attempt(self, card, body=None, client=None):
+        return (client or self.client).post(
+            url(self.slug, f"card/{card.id}/attempt/"), body or {"answer": 1}, format="json"
+        )
+
+    def test_anonymous_is_401(self):
+        r = APIClient().get(url(self.slug, "outline/"))
+        self.assertEqual(r.status_code, 401)
+
+    def test_not_enrolled_is_403_on_every_endpoint(self):
+        other = User.objects.create_user(email="o@t.com", password="Str0ng-Test-Pass!42")
+        c = APIClient()
+        c.force_authenticate(other)
+        self.assertEqual(c.get(url(self.slug, "outline/")).status_code, 403)
+        self.assertEqual(c.get(url(self.slug, "next/")).status_code, 403)
+        self.assertEqual(self.attempt(self.a1, client=c).status_code, 403)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_v1_course_is_404(self):
+        self.course.structure_version = 1
+        self.course.save()
+        self.assertEqual(self.client.get(url(self.slug, "outline/")).status_code, 404)
+        self.assertEqual(self.client.get(url(self.slug, "next/")).status_code, 404)
+        self.assertEqual(self.attempt(self.a1).status_code, 404)
+
+    def test_unknown_course_is_404(self):
+        self.assertEqual(self.client.get(url("nope", "outline/")).status_code, 404)
+
+    def test_flag_off_is_404_even_for_anonymous(self):
+        with override_settings(JOURNEY_V2_ENABLED=False):
+            self.assertEqual(self.client.get(url(self.slug, "outline/")).status_code, 404)
+            self.assertEqual(APIClient().get(url(self.slug, "outline/")).status_code, 404)
+            self.assertEqual(self.attempt(self.a1).status_code, 404)
+
+    def test_outline_and_next(self):
+        r = self.client.get(url(self.slug, "outline/"))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["next_card_id"], self.a1.id)
+        self.assertEqual(r.json()["modules"][0]["lessons"][1]["status"], "locked")
+        r = self.client.get(url(self.slug, "next/"))
+        self.assertEqual((r.status_code, r.json()["card"]["id"]), (200, self.a1.id))
+
+    def test_locked_card_is_423_and_records_nothing(self):
+        r = self.attempt(self.b1)
+        self.assertEqual(r.status_code, 423)
+        self.assertEqual(r.json()["code"], "lesson_locked")
+        self.assertEqual(r.json()["reason"], "previous_lesson_incomplete")
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_attempt_records_and_recomputes_then_unlocks(self):
+        r = self.attempt(self.a1, {})
+        self.assertEqual(r.status_code, 200)
+        r = self.attempt(self.a2, {"answer": 1, "time_spent_sec": 12})
+        body = r.json()
+        self.assertEqual((r.status_code, body["is_correct"], body["lesson"]["status"]), (200, True, "mastered"))
+        self.assertEqual(body["next_card_id"], self.b1.id)
+        self.assertEqual(CardAttempt.objects.filter(card=self.a2).count(), 1)
+        cp = CardProgress.objects.get(card=self.a2)
+        self.assertEqual((cp.attempts, cp.time_spent_sec, cp.first_attempt_correct), (1, 12, True))
+        self.assertEqual(LessonProgress.objects.get(lesson=self.l1).status, "mastered")
+        self.assertEqual(self.attempt(self.b1, {}).status_code, 200)  # lesson 2 now open
+        self.enrollment.refresh_from_db()
+        self.assertGreater(self.enrollment.cards_revealed, 0)
+
+    def test_wrong_then_right_retry_keeps_history(self):
+        self.attempt(self.a1, {})
+        self.assertFalse(self.attempt(self.a2, {"answer": 0}).json()["is_correct"])
+        self.assertTrue(self.attempt(self.a2, {"answer": 1}).json()["is_correct"])
+        cp = CardProgress.objects.get(card=self.a2)
+        self.assertEqual((cp.attempts, cp.first_attempt_correct, cp.is_correct), (2, False, True))
+        self.assertEqual(CardAttempt.objects.filter(card=self.a2).count(), 2)
+
+    def test_oversized_answer_is_400(self):
+        r = self.attempt(self.a1, {"answer": "x" * (16 * 1024 + 1)})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_answer_at_limit_is_accepted(self):
+        r = self.attempt(self.a1, {"answer": "x" * 1000})
+        self.assertEqual(r.status_code, 200)
+
+    def test_bad_quiz_answer_and_bad_numbers_are_400(self):
+        self.attempt(self.a1, {})
+        self.assertEqual(self.attempt(self.a2, {"answer": 9}).status_code, 400)
+        self.assertEqual(self.attempt(self.a1, {"time_spent_sec": -1}).status_code, 400)
+
+    def test_card_of_other_course_is_404(self):
+        from api.courses.models import Card, Course
+        other = Course.objects.create(
+            title="O", slug="o", description="d", category=self.course.category, difficulty="beginner",
+            duration_hours=1, instructor=self.teacher, status="published",
+        )
+        c = Card.objects.create(course=other, card_id="z", card_type="knowledge", title="z", content="c")
+        self.assertEqual(self.attempt(c).status_code, 404)
+
+    def test_existing_card_reveal_route_still_works(self):
+        r = self.client.post(f"/api/v1/cards/{self.a1.id}/reveal/")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["is_revealed"])
