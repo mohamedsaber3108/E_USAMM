@@ -17,12 +17,11 @@
     },
     "groups": {
       "overview": "نظرة عامة",
-      "content": "المحتوى",
-      "users": "المستخدمون",
-      "finance": "المالية",
+      "learningContent": "المحتوى التعليمي",
+      "usersAccess": "المستخدمون والصلاحيات",
+      "commerce": "التجارة",
       "ai": "الذكاء الاصطناعي",
-      "quality": "الجودة",
-      "security": "الأمان",
+      "operations": "العمليات",
       "settings": "الإعدادات"
     },
     "items": {
