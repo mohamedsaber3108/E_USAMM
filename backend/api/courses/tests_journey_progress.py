@@ -3,7 +3,8 @@
 from django.db import IntegrityError, transaction
 
 from api.courses.models import (
-    Card, CardAttempt, CardProgress, CourseEnrollment,
+    Card, CardAttempt, CardProgress, CourseEnrollment, CourseModule, Lesson,
+    LessonProgress, ModuleProgress,
 )
 from api.courses.tests_journey_models import JourneyModelsBase
 
@@ -31,6 +32,31 @@ class CardProgressFieldsTests(ProgressBase):
         CardProgress.objects.create(enrollment=self.enrollment, card=self.card)
         with self.assertRaises(IntegrityError), transaction.atomic():
             CardProgress.objects.create(enrollment=self.enrollment, card=self.card)
+
+
+class LessonModuleProgressTests(ProgressBase):
+    def setUp(self):
+        super().setUp()
+        self.module = CourseModule.objects.create(course=self.course, title="M", position=1)
+        self.lesson = Lesson.objects.create(module=self.module, title="L", position=1)
+
+    def test_defaults(self):
+        lp = LessonProgress.objects.create(enrollment=self.enrollment, lesson=self.lesson)
+        mp = ModuleProgress.objects.create(enrollment=self.enrollment, module=self.module)
+        for row in (lp, mp):
+            row.refresh_from_db()
+            self.assertEqual((row.status, row.mastery), ("locked", 0.0))
+            self.assertIsNone(row.started_at)
+            self.assertIsNone(row.completed_at)
+            self.assertIsNotNone(row.updated_at)
+
+    def test_unique_per_enrollment(self):
+        LessonProgress.objects.create(enrollment=self.enrollment, lesson=self.lesson)
+        ModuleProgress.objects.create(enrollment=self.enrollment, module=self.module)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            LessonProgress.objects.create(enrollment=self.enrollment, lesson=self.lesson)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ModuleProgress.objects.create(enrollment=self.enrollment, module=self.module)
 
 
 class CardAttemptTests(ProgressBase):

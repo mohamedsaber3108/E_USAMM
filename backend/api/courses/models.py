@@ -938,6 +938,65 @@ class CardProgress(TimeStampedModel):
         return f"{status} {self.enrollment.user.email} - {self.card.title}"
 
 
+PROGRESS_STATUS_CHOICES = [
+    ("locked", "Locked"),
+    ("available", "Available"),
+    ("in_progress", "In progress"),
+    ("completed", "Completed"),
+    ("mastered", "Mastered"),
+]
+
+
+class LessonProgress(TimeStampedModel):
+    """Materialized lesson status (ADR-P01-003). Written only by a recompute service."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="lesson_progress"
+    )
+    lesson = models.ForeignKey(
+        "Lesson", on_delete=models.CASCADE, related_name="progress_records"
+    )
+    status = models.CharField(
+        max_length=12, choices=PROGRESS_STATUS_CHOICES, default="locked"
+    )
+    mastery = models.FloatField(
+        default=0.0, validators=[MinValueValidator(0), MaxValueValidator(1)]
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [["enrollment", "lesson"]]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.lesson_id}: {self.status}"
+
+
+class ModuleProgress(TimeStampedModel):
+    """Materialized module status (ADR-P01-003). Written only by a recompute service."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="module_progress"
+    )
+    module = models.ForeignKey(
+        "CourseModule", on_delete=models.CASCADE, related_name="progress_records"
+    )
+    status = models.CharField(
+        max_length=12, choices=PROGRESS_STATUS_CHOICES, default="locked"
+    )
+    mastery = models.FloatField(
+        default=0.0, validators=[MinValueValidator(0), MaxValueValidator(1)]
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [["enrollment", "module"]]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.module_id}: {self.status}"
+
+
 class CardAttempt(models.Model):
     """One learner attempt on a card. CardProgress stays the summary."""
 
