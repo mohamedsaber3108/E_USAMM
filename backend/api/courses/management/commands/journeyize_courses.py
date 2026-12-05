@@ -115,7 +115,11 @@ class Command(BaseCommand):
                 self.stdout.write(f"{course.slug}: already structure_version={course.structure_version}. Nothing changed.")
                 return
             slots = build_plan(course)
+            if not any(s["cards"] for s in slots):
+                self.stdout.write(f"{course.slug}: nothing to place. Nothing changed.")
+                return
             new_modules, new_lessons, card_ids, phases_set = {}, [], [], 0
+            card_lessons = {}
             for s in slots:
                 lesson = s["lesson"]
                 if lesson is None:
@@ -140,6 +144,7 @@ class Command(BaseCommand):
                         phases_set += 1
                     card.save(update_fields=fields)
                     card_ids.append(card.id)
+                    card_lessons[str(card.id)] = lesson.id
             course.structure_version = 2
             course.save(update_fields=["structure_version"])
             JourneyMigrationLog.objects.create(
@@ -147,6 +152,7 @@ class Command(BaseCommand):
                 applied_by=by,
                 summary={
                     "card_ids": card_ids,
+                    "card_lessons": card_lessons,
                     "created_module_ids": [m.id for m in new_modules.values()],
                     "created_lesson_ids": new_lessons,
                     "phases_set": phases_set,
@@ -155,12 +161,24 @@ class Command(BaseCommand):
         self.stdout.write(f"{course.slug}: applied. {len(card_ids)} cards placed, structure_version=2.")
 
     def _revert(self, course):
+        skipped = 0
         with transaction.atomic():
+            course = Course.objects.select_for_update().get(pk=course.pk)
             log = JourneyMigrationLog.objects.filter(course=course, reverted=False).first()
             if log is None:
                 raise CommandError(f"{course.slug}: no applied log to revert.")
-            Card.objects.filter(course=course, id__in=log.summary.get("card_ids", [])).update(lesson=None)
+            card_lessons = log.summary.get("card_lessons")
+            if card_lessons is None:  # old log without lesson ids: legacy behaviour
+                card_lessons = {str(i): None for i in log.summary.get("card_ids", [])}
+            for card in Card.objects.filter(course=course, id__in=[int(i) for i in card_lessons]):
+                expected = card_lessons[str(card.id)]
+                if expected is not None and card.lesson_id != expected:
+                    skipped += 1  # edited after apply: leave it
+                    continue
+                if card.lesson_id is not None:
+                    Card.objects.filter(pk=card.pk).update(lesson=None)
             Course.objects.filter(pk=course.pk).update(structure_version=1)
             log.reverted = True
             log.save(update_fields=["reverted"])
         self.stdout.write(f"{course.slug}: reverted to structure_version=1. Created rows were kept.")
+        self.stdout.write(f"{course.slug}: {skipped} edited cards skipped.")

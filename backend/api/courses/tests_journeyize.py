@@ -5,7 +5,7 @@ from io import StringIO
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-from api.courses.models import Card, Course, CourseModule, JourneyMigrationLog, Lesson
+from api.courses.models import Card, CardProgress, CourseEnrollment, Course, CourseModule, JourneyMigrationLog, Lesson
 from api.courses.tests_journey_models import JourneyModelsBase
 
 TYPES = ["knowledge", "knowledge", "quiz", "action", "discussion", "power"]
@@ -93,6 +93,46 @@ class JourneyizeTests(JourneyModelsBase):
         self.run_cmd("--apply", "--course", "legacy")
         self.assertEqual(Lesson.objects.count(), 3)
         self.assertEqual(JourneyMigrationLog.objects.count(), 2)
+
+    def test_partly_full_last_lesson(self):
+        self.run_cmd("--apply", "--course", "legacy")
+        sizes = [l.cards.count() for l in Lesson.objects.order_by("id")]
+        self.assertEqual(sizes, [8, 8, 4])
+
+    def test_progress_and_enrollment_survive_apply_and_revert(self):
+        enr = CourseEnrollment.objects.create(user=self.teacher, course=self.course)
+        card = Card.objects.get(course=self.course, card_id="c0")
+        CardProgress.objects.create(enrollment=enr, card=card, is_revealed=True)
+        key = lambda: (
+            list(CourseEnrollment.objects.values_list("id", "user_id", "course_id", "status")),
+            list(CardProgress.objects.values_list("id", "enrollment_id", "card_id", "is_revealed")),
+        )
+        before = key()
+        self.run_cmd("--apply", "--course", "legacy")
+        self.assertEqual(key(), before)
+        self.run_cmd("--revert", "--course", "legacy")
+        self.assertEqual(key(), before)
+
+    def test_revert_skips_edited_card(self):
+        self.run_cmd("--apply", "--course", "legacy")
+        edited = Card.objects.get(course=self.course, card_id="c0")
+        new_lesson = Lesson.objects.exclude(id=edited.lesson_id).first()
+        Card.objects.filter(pk=edited.pk).update(lesson=new_lesson)
+        out = self.run_cmd("--revert", "--course", "legacy")
+        self.assertIn("1 edited cards skipped", out)
+        edited.refresh_from_db()
+        self.assertEqual(edited.lesson_id, new_lesson.id)
+        self.assertEqual(Card.objects.filter(course=self.course, lesson__isnull=False).count(), 1)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.structure_version, 1)
+
+    def test_empty_course_stays_v1_without_log(self):
+        Card.objects.filter(course=self.course).delete()
+        out = self.run_cmd("--apply", "--course", "legacy")
+        self.assertIn("nothing to place", out)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.structure_version, 1)
+        self.assertEqual(JourneyMigrationLog.objects.count(), 0)
 
     def test_existing_lessons_are_used(self):
         module = CourseModule.objects.create(course=self.course, title="M", position=1)
