@@ -12,7 +12,10 @@ export type MasarExpression =
   | 'confused'
   | 'empathetic'
   | 'proud'
-  | 'concerned';
+  | 'concerned'
+  | 'teaching'
+  | 'encouraging'
+  | 'pointing';
 
 export type MasarGesture =
   | 'idle'

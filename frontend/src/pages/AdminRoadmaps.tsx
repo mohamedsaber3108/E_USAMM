@@ -143,7 +143,7 @@ export default function AdminRoadmaps() {
   const { data: goals = [], isLoading: goalsLoading } = useQuery<CareerGoal[]>({
     queryKey: ['admin-career-goals', goalSearch],
     queryFn: async () => {
-      const res = await adminApi.careers.goals({ search: goalSearch || undefined });
+      const res = await adminApi.careers.goals<CareerGoal[]>({ search: goalSearch || undefined });
       return res.data;
     },
     enabled: !!isAdmin,

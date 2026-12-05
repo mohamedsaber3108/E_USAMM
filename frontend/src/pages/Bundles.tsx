@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { BookOpen, Clock, TrendingUp, Search, Layers, Package, Gamepad2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import SortSelect from '@/components/SortSelect';
@@ -30,7 +30,7 @@ const containerVariants = {
   show: { transition: { staggerChildren: 0.08 } },
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 30, scale: 0.95 },
   show: {
     opacity: 1,
@@ -40,7 +40,7 @@ const cardVariants = {
   },
 };
 
-const heroVariants = {
+const heroVariants: Variants = {
   hidden: { opacity: 0, y: -20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
 };
@@ -86,7 +86,9 @@ export default function Bundles() {
         search: searchQuery || undefined,
       }),
   });
-  const bundles = response?.results || response?.data?.results || [];
+  // The response may be the raw page or an axios response wrapping it; type-only widening.
+  const payload: { results?: CourseBundle[]; data?: { results?: CourseBundle[] } } | undefined = response;
+  const bundles = payload?.results || payload?.data?.results || [];
 
   // Filter bundles client-side for instant search feedback
   const filteredBundles = useMemo(() => {
