@@ -6,6 +6,8 @@ and query patterns rather than building parallel infrastructure.
 """
 
 import logging
+import os
+import re
 from datetime import timedelta
 
 from django.core.cache import cache
@@ -160,6 +162,16 @@ class AdminAuditLogListView(ListAPIView):
 # 2. SYSTEM HEALTH
 # ============================================================================
 
+MODEL_GAPS_CACHE_KEY = 'admin_health_model_gaps'
+MODEL_GAPS_CACHE_SECONDS = 600
+_ACCOUNT_ID = re.compile(r'(?<!\d)\d{12}(?!\d)')
+
+
+def _mask_account_id(text):
+    """Hide any 12-digit AWS account id (for example inside an ARN)."""
+    return _ACCOUNT_ID.sub('************', text)
+
+
 class AdminSystemHealthView(APIView):
     """
     Admin system health: DB, Redis, django_rq queue depth + failed jobs.
@@ -174,7 +186,9 @@ class AdminSystemHealthView(APIView):
             'queue': self._check_rq(),
             'ai_probe': self._check_ai_probe(),
             'ai_usage': self._check_ai_usage(),
+            'model_gaps': self._check_model_gaps(),
         }
+        # model_gaps is informational: it is not read for the overall status below.
         overall = 'healthy'
         if health['database']['status'] != 'connected':
             overall = 'unhealthy'
@@ -235,6 +249,48 @@ class AdminSystemHealthView(APIView):
             return usage_today()
         except Exception:
             return {'status': 'error', 'detail': 'usage unavailable'}
+
+    def _check_model_gaps(self):
+        """Models in the routing chains that the account does not offer (P09 T8).
+
+        Informational. Names only. Makes no network call unless AI_VAULT_ENABLED is on
+        and AWS credentials exist. Cached 10 minutes.
+        """
+        not_checked = {'status': 'not_checked', 'gaps': {}}
+        try:
+            from services.ai_probe import ai_configured
+            flag = getattr(settings, 'AI_VAULT_ENABLED', None)
+            if flag is None:
+                flag = os.environ.get('AI_VAULT_ENABLED', '')
+            if str(flag).strip().lower() not in ('1', 'true', 'yes', 'on') or not ai_configured():
+                return not_checked
+            cached = cache.get(MODEL_GAPS_CACHE_KEY)
+            if cached is not None:
+                return cached
+        except Exception:
+            logger.warning("health check: model gaps precheck failed", exc_info=True)
+            return not_checked
+
+        try:
+            from services.ai_service import ModelRouter
+            gaps = ModelRouter.validate_chains()
+            # validate_chains returns {} both for "no gaps" and "discovery failed".
+            if not gaps and not ModelRouter._available_model_ids:
+                result = not_checked
+            else:
+                clean = {
+                    str(task): [_mask_account_id(str(m)) for m in models]
+                    for task, models in gaps.items()
+                }
+                result = {'status': 'gaps' if clean else 'ok', 'gaps': clean}
+        except Exception:
+            logger.warning("health check: model gaps unavailable", exc_info=True)
+            result = not_checked
+        try:
+            cache.set(MODEL_GAPS_CACHE_KEY, result, MODEL_GAPS_CACHE_SECONDS)
+        except Exception:
+            logger.warning("health check: model gaps cache write failed", exc_info=True)
+        return result
 
     def _check_rq(self):
         try:
