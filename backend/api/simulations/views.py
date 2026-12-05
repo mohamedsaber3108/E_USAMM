@@ -192,15 +192,25 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
         """Get leaderboard for a specific simulation."""
         template = self.get_object()
 
+        from api.gamification.leaderboard_privacy import (
+            display_name, is_staff_viewer, request_language,
+        )
+        lang = request_language(request)
+        staff = is_staff_viewer(request)
+        me = request.user.id if request.user.is_authenticated else None
+
         results = SimulationResult.objects.filter(
             template=template
+        ).exclude(
+            user__profile__leaderboard_opt_out=True
         ).select_related('user').order_by('-final_score', 'time_spent_seconds')[:50]
 
         leaderboard_data = []
         for rank, result in enumerate(results, 1):
             leaderboard_data.append({
-                'user_id': result.user.id,
-                'username': result.user.get_full_name() or result.user.email.split('@')[0],
+                'user_id': result.user.id if staff else None,
+                'is_self': result.user.id == me,
+                'username': display_name(result.user, rank, lang),
                 'avatar': getattr(result.user, 'avatar_url', None),
                 'score': result.final_score,
                 'grade': result.final_grade,

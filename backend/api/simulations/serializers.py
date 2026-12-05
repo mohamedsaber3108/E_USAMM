@@ -134,7 +134,8 @@ class SimulationResultSerializer(serializers.ModelSerializer):
 class LeaderboardEntrySerializer(serializers.Serializer):
     """Leaderboard entry."""
 
-    user_id = serializers.IntegerField()
+    user_id = serializers.IntegerField(allow_null=True, required=False)  # staff only
+    is_self = serializers.BooleanField(default=False)
     username = serializers.CharField()
     avatar = serializers.URLField(allow_null=True)
     score = serializers.IntegerField()
