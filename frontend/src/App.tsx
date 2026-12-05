@@ -3,7 +3,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState, Component, type ReactNode, type ErrorInfo } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode, type ErrorInfo } from "react";
+import { useRouteFocus } from "@/lib/routeFocus";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { pageTransition } from "@/lib/pageTransition";
 import { useTranslation } from "react-i18next";
@@ -247,6 +248,8 @@ function AppContent() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
   const [showWelcome, setShowWelcome] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  useRouteFocus(location.pathname, mainRef);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
   const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/');
 
@@ -285,8 +288,14 @@ function AppContent() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[80] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:ring-2 focus:ring-ring"
+      >
+        {i18n.t('common.skipToContent')}
+      </a>
       <Navbar />
-      <main className="min-h-screen">
+      <main id="main-content" ref={mainRef} tabIndex={-1} aria-label={i18n.t('common.mainContent')} className="min-h-screen focus:outline-none">
         <AnimatedRoutes />
       </main>
       {!hideFooter && <Footer />}

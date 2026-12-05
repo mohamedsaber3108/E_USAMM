@@ -91,7 +91,7 @@ class CourseAdmin(ModelAdmin):
         "average_rating",
         "total_cards",
     ]
-    list_filter = ["status", "difficulty", "is_featured", "category", "pricing_type", "is_quality_reviewed"]
+    list_filter = ["status", "learning_mode", "difficulty", "is_featured", "category", "pricing_type", "is_quality_reviewed"]
     search_fields = ["title", "title_ar", "description", "instructor__email"]
     prepopulated_fields = {"slug": ("title",)}
 
@@ -111,7 +111,7 @@ class CourseAdmin(ModelAdmin):
             "fields": ["duration_hours", "age_group", "learning_outcomes", "prerequisites", "skills_covered"],
         }),
         (_("Pricing"), {"fields": ["pricing_type", "price", "currency"]}),
-        (_("Publishing"), {"fields": ["status", "is_featured", "published_at"]}),
+        (_("Publishing"), {"fields": ["status", "is_featured", "published_at", "learning_mode"]}),
         (_("SEO"), {
             "fields": ["meta_description", "meta_description_ar"],
             "classes": ["collapse"],
