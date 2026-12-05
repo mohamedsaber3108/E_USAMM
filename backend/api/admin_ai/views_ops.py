@@ -190,8 +190,10 @@ class AdminSystemHealthView(APIView):
         try:
             connection.ensure_connection()
             return {'status': 'connected'}
-        except Exception as e:
-            return {'status': 'error', 'detail': str(e)}
+        except Exception:
+            # EDU-SEC-15: the error text can carry the host, user or driver detail; keep it in the log.
+            logger.warning("health check: database unavailable", exc_info=True)
+            return {'status': 'error', 'detail': 'database unavailable'}
 
     def _check_cache(self):
         try:
@@ -199,8 +201,9 @@ class AdminSystemHealthView(APIView):
             if cache.get('admin_health_check') == 'ok':
                 return {'status': 'connected'}
             return {'status': 'error', 'detail': 'read/write mismatch'}
-        except Exception as e:
-            return {'status': 'error', 'detail': str(e)}
+        except Exception:
+            logger.warning("health check: cache unavailable", exc_info=True)
+            return {'status': 'error', 'detail': 'cache unavailable'}
 
     def _check_ai_probe(self):
         """Last AI probe result. Informational: it does not change the overall status."""
@@ -221,8 +224,9 @@ class AdminSystemHealthView(APIView):
             if skip:
                 out['last_skip'] = {'status': skip['status'], 'at': skip['at'], 'detail': skip['detail']}
             return out
-        except Exception as e:
-            return {'status': 'error', 'detail': str(e)}
+        except Exception:
+            logger.warning("health check: AI probe status unavailable", exc_info=True)
+            return {'status': 'error', 'detail': 'AI probe status unavailable'}
 
     def _check_ai_usage(self):
         """Today's real AI call count and caps (T-05c). Informational."""
@@ -244,8 +248,9 @@ class AdminSystemHealthView(APIView):
                 'failed_jobs': len(failed_registry),
                 'workers': len(django_rq.get_workers(queue)),
             }
-        except Exception as e:
-            return {'status': 'error', 'detail': str(e)}
+        except Exception:
+            logger.warning("health check: queue unavailable", exc_info=True)
+            return {'status': 'error', 'detail': 'queue unavailable'}
 
 
 # ============================================================================
