@@ -210,6 +210,77 @@ export const cardsApi = {
     client.post<CardActionResponse>(`/cards/${cardId}/complete/`, { user_answer: userAnswer }),
 };
 
+// Learning journey (P01). Every call returns 404 while JOURNEY_V2_ENABLED is off or the course is v1.
+export interface JourneyCardRef {
+  id: number;
+  card_id: string;
+  title: string;
+  card_type: CardType['card_type'];
+  phase: string | null;
+  completed?: boolean;
+}
+
+export interface JourneyLesson {
+  id: number;
+  title: string;
+  position: number;
+  status: 'locked' | 'in_progress' | 'completed' | 'mastered' | string;
+  mastery: number;
+  locked_reason: string | null;
+  cards: JourneyCardRef[];
+}
+
+export interface JourneyOutline {
+  course: { id: number; slug: string; title: string };
+  unlock_policy: string;
+  mastery_threshold: number;
+  next_card_id: number | null;
+  modules: { id: number; title: string; position: number; status: string; mastery: number; lessons: JourneyLesson[] }[];
+}
+
+export interface JourneyNextCard extends JourneyCardRef {
+  lesson_id: number | null;
+}
+
+export interface JourneyAttemptResult {
+  card_id: number;
+  is_correct: boolean | null;
+  score: number | null;
+  feedback: string | null;
+  attempts: number;
+  lesson: { id: number; status: string; mastery: number } | null;
+  next_card_id: number | null;
+}
+
+/** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
+export interface JourneyCardPublic {
+  id: number;
+  card_id: string;
+  title: string;
+  title_ar: string;
+  type: CardType['card_type'];
+  variant: string;
+  phase: string | null;
+  content: string;
+  content_ar: string;
+  details: Record<string, unknown>;
+  details_ar: Record<string, unknown>;
+}
+
+export const journeyApi = {
+  card: (slug: string, cardId: number) =>
+    client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),
+
+  outline: (slug: string) =>
+    client.get<JourneyOutline>(`/courses/${slug}/journey/outline/`),
+
+  next: (slug: string) =>
+    client.get<{ card: JourneyNextCard | null }>(`/courses/${slug}/journey/next/`),
+
+  attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
+    client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
+};
+
 export const enrollmentsApi = {
   fetchMyCourses: (params?: { order?: 'recent' }) =>
     client.get<PaginatedResponse<Enrollment>>('/enrollments/my-courses/', { params }),
