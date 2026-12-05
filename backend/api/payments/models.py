@@ -18,6 +18,7 @@ through its lifecycle; `Order.grant_entitlement()` does the rest.
 import logging
 from decimal import Decimal
 from django.db import models
+from django.db.models.functions import Upper
 from django.conf import settings
 from django.utils import timezone
 from api.core.models import TimeStampedModel
@@ -244,6 +245,8 @@ class Order(TimeStampedModel):
         """
         import logging
         self.transactions.filter(status="succeeded").update(status="failed")
+        if self.amount_minor <= 0:
+            return  # free order: no money came in, so no zero-amount Refund
         # Caller holds the order row lock, so this look-up-or-create cannot race:
         # a Refund for this order and reason that already exists is reused.
         refund, created = Refund.objects.get_or_create(
@@ -578,7 +581,8 @@ class PromoCode(TimeStampedModel):
 
     DISCOUNT_TYPES = [("percent", "Percent"), ("fixed", "Fixed amount")]
 
-    code = models.CharField(max_length=50, unique=True)
+    # Stored upper-cased and trimmed (save and clean). Unique on Upper(code) below.
+    code = models.CharField(max_length=50)
     discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default="percent")
     discount_value = models.DecimalField(max_digits=8, decimal_places=2)
     currency = models.CharField(max_length=3, default="EGP")
@@ -593,9 +597,39 @@ class PromoCode(TimeStampedModel):
     class Meta:
         verbose_name = "Promo code"
         verbose_name_plural = "Promo codes"
+        constraints = [
+            models.UniqueConstraint(Upper("code"), name="payments_promocode_code_upper_uniq"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(discount_type="percent", discount_value__gte=0, discount_value__lte=100)
+                    | models.Q(discount_type="fixed", discount_value__gt=0)
+                ),
+                name="payments_promocode_discount_valid",
+            ),
+        ]
 
     def __str__(self):
         return self.code
+
+    @staticmethod
+    def normalize(code):
+        return (code or "").strip().upper()
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        self.code = self.normalize(self.code)
+        if not self.code:
+            raise ValidationError({"code": "Code cannot be empty."})
+        value = self.discount_value
+        if value is not None:
+            if self.discount_type == "percent" and not (0 <= value <= 100):
+                raise ValidationError({"discount_value": "A percent discount must be between 0 and 100."})
+            if self.discount_type == "fixed" and value <= 0:
+                raise ValidationError({"discount_value": "A fixed discount must be above 0."})
+
+    def save(self, *args, **kwargs):
+        self.code = self.normalize(self.code)
+        super().save(*args, **kwargs)
 
     def is_valid(self, now=None):
         now = now or timezone.now()

@@ -3,6 +3,7 @@
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
+from django.db.models.functions import Upper
 
 
 class Migration(migrations.Migration):
@@ -19,7 +20,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-                ('code', models.CharField(max_length=50, unique=True)),
+                ('code', models.CharField(max_length=50)),
                 ('discount_type', models.CharField(choices=[('percent', 'Percent'), ('fixed', 'Fixed amount')], default='percent', max_length=10)),
                 ('discount_value', models.DecimalField(decimal_places=2, max_digits=8)),
                 ('currency', models.CharField(default='EGP', max_length=3)),
@@ -34,6 +35,17 @@ class Migration(migrations.Migration):
             options={
                 'verbose_name': 'Promo code',
                 'verbose_name_plural': 'Promo codes',
+                'constraints': [
+                    models.UniqueConstraint(Upper('code'), name='payments_promocode_code_upper_uniq'),
+                    models.CheckConstraint(
+                        condition=models.Q(
+                            models.Q(('discount_type', 'percent'), ('discount_value__gte', 0), ('discount_value__lte', 100)),
+                            models.Q(('discount_type', 'fixed'), ('discount_value__gt', 0)),
+                            _connector='OR',
+                        ),
+                        name='payments_promocode_discount_valid',
+                    ),
+                ],
             },
         ),
         migrations.CreateModel(

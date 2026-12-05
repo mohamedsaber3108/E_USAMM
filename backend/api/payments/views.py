@@ -29,7 +29,9 @@ from .serializers import (
 )
 from .gateways import get_gateway, available_providers, UnknownProviderError
 from .permissions import CanApproveRefund
-from .throttles import PaymentWebhookIPThrottle
+from .throttles import PaymentWebhookIPThrottle, PromoCheckoutThrottle
+
+GENERIC_PROMO_MESSAGE = "This promotion code cannot be used."
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,10 @@ class CheckoutView(APIView):
     """Create an order for a course/bundle and start a provider checkout."""
 
     permission_classes = [IsAuthenticated]
+
+    def get_throttles(self):
+        # Default throttles plus a per-user cap that only counts requests with a promo_code.
+        return super().get_throttles() + [PromoCheckoutThrottle()]
 
     def post(self, request):
         serializer = CheckoutRequestSerializer(data=request.data)
@@ -188,8 +194,14 @@ class CheckoutView(APIView):
                 )
                 try:
                     order.mark_paid(provider_reference=f"free-{order.id}")
-                except PromotionRefused as e:
-                    return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+                except PromotionRefused:
+                    # Last use was taken during redeem. No money moved, so remove
+                    # the failed zero-amount order (an idempotent retry must not
+                    # replay it) and give the same text as any other bad code.
+                    order.delete()
+                    return Response(
+                        {"detail": GENERIC_PROMO_MESSAGE}, status=status.HTTP_400_BAD_REQUEST
+                    )
                 return Response(
                     {"order": OrderSerializer(order).data, "checkout": {"free": True}},
                     status=status.HTTP_201_CREATED,

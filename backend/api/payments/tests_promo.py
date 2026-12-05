@@ -18,7 +18,9 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db import connection, connections
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, connection, connections, transaction
+from django.db.models.query import QuerySet
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -402,3 +404,238 @@ class PromoRaceTests(Base, TransactionTestCase):
         self.assertEqual(p.uses_count, 1)
         self.assertEqual(sorted(results), ["paid", "refused", "refused", "refused"])
         self.assertEqual(PromoRedemption.objects.filter(status="redeemed").count(), 1)
+
+
+# ── Security review of PR 155 ────────────────────────────────────────────────
+
+@override_settings(PROMO_ENGINE_V2=True)
+class PromoCodeNormalisationTests(Base, TestCase):
+    """Fix 1: codes stored upper-case and trimmed, found case-insensitively."""
+
+    def setUp(self):
+        cache.clear()
+        self._setup_course()
+        self.user = self._user(1)
+
+    def test_save_upper_cases_and_trims(self):
+        p = self._code("  save10 ")
+        p.refresh_from_db()
+        self.assertEqual(p.code, "SAVE10")
+
+    def test_lower_case_entry_with_spaces_finds_upper_case_code(self):
+        self._code("SAVE10")
+        q = promo.quote(self.user, " save10 ", Decimal("300"), "EGP")
+        self.assertEqual(q.engine, "v2")
+        self.assertEqual(q.metadata["promo_code"], "SAVE10")
+
+    def test_clean_normalises_and_rejects_empty(self):
+        p = PromoCode(code=" abc ", discount_type="percent", discount_value=Decimal("10"))
+        p.clean()
+        self.assertEqual(p.code, "ABC")
+        with self.assertRaises(ValidationError):
+            PromoCode(code="   ", discount_type="percent", discount_value=Decimal("10")).clean()
+
+    def test_clean_rejects_bad_discount_values(self):
+        for kind, value in (("percent", "101"), ("percent", "-1"), ("fixed", "0")):
+            with self.assertRaises(ValidationError):
+                PromoCode(code="X", discount_type=kind, discount_value=Decimal(value)).clean()
+
+    def test_case_variants_cannot_both_exist(self):
+        self._code("SAVE10")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self._code("save10")  # save() upper-cases it, so the unique index refuses it
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PromoCode.objects.bulk_create([PromoCode(code="save10", discount_value=Decimal("5"))])
+
+    def test_nearby_inputs(self):
+        self._code("SAVE10")
+        self._code("خصم10")  # Arabic letters: no case, matched as typed
+        self._code("ÄBC")
+        cases = {
+            "SAVE10\t": True,      # trailing tab is trimmed
+            "\nsave10\n": True,    # newlines at the ends are trimmed
+            "SAVE\t10": False,     # a tab inside the code is not removed
+            "SAVE\n10": False,
+            "save 10": False,
+            "خصم10": True,
+            " خصم10 ": True,
+            "äbc": True,           # non-ASCII case folding (see not-checked on SQLite LIKE)
+            "": False,
+            "   ": False,
+        }
+        for text, should_match in cases.items():
+            with self.subTest(text=repr(text)):
+                if should_match:
+                    self.assertEqual(promo.quote(self.user, text, Decimal("300"), "EGP").engine, "v2")
+                else:
+                    with self.assertRaises(PromotionRefused) as ctx:
+                        promo.quote(self.user, text, Decimal("300"), "EGP")
+                    self.assertEqual(str(ctx.exception), promo.GENERIC_MESSAGE)
+
+
+class PromoCodeDbConstraintTests(Base, TestCase):
+    """Fix 2: bad discount rows are refused by the database."""
+
+    def _bad(self, kind, value):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PromoCode.objects.create(code=f"B{kind}{value}", discount_type=kind,
+                                     discount_value=Decimal(value))
+
+    def test_percent_out_of_range(self):
+        self._bad("percent", "100.01")
+        self._bad("percent", "-1")
+
+    def test_fixed_zero_or_negative(self):
+        self._bad("fixed", "0")
+        self._bad("fixed", "-5")
+
+    def test_edges_are_allowed(self):
+        PromoCode.objects.create(code="P0", discount_type="percent", discount_value=Decimal("0"))
+        PromoCode.objects.create(code="P100", discount_type="percent", discount_value=Decimal("100"))
+        PromoCode.objects.create(code="F1", discount_type="fixed", discount_value=Decimal("0.01"))
+        self.assertEqual(PromoCode.objects.count(), 3)
+
+
+@override_settings(PROMO_ENGINE_V2=True)
+class PromoCheckoutThrottleTests(Base, TestCase):
+    """Fix 3: promo attempts at checkout are throttled per user."""
+
+    def setUp(self):
+        cache.clear()
+        self._setup_course()
+        self.user = self._user(1)
+        self.api = APIClient()
+        self.api.force_authenticate(self.user)
+
+    def _post(self, **extra):
+        body = {"item_type": "course", "item_id": self.course.pk, "provider": "manual"}
+        body.update(extra)
+        return self.api.post(CHECKOUT, body, format="json")
+
+    @override_settings(PROMO_CHECKOUT_THROTTLE_RATE="3/hour")
+    def test_guessing_codes_hits_429(self):
+        codes = [self._post(promo_code=f"GUESS{i}").status_code for i in range(5)]
+        self.assertEqual(codes, [400, 400, 400, 429, 429])
+        self.assertFalse(Order.objects.exists())
+
+    @override_settings(PROMO_CHECKOUT_THROTTLE_RATE="1/hour")
+    def test_requests_without_a_code_are_not_counted(self):
+        self.assertEqual(self._post().status_code, 201)
+        cache.clear()
+        self.assertEqual(self._post(promo_code="NOPE").status_code, 400)
+        self.assertEqual(self._post(promo_code="NOPE").status_code, 429)
+
+
+@override_settings(PROMO_ENGINE_V2=True)
+class PromoSameMessageTests(Base, TestCase):
+    """Fix 4: unknown, expired, per-user used and total used look the same."""
+
+    def setUp(self):
+        cache.clear()
+        self._setup_course()
+        self.user = self._user(1)
+        self.api = APIClient()
+        self.api.force_authenticate(self.user)
+
+    def _post(self, code):
+        body = {"item_type": "course", "item_id": self.course.pk, "provider": "manual",
+                "promo_code": code}
+        return self.api.post(CHECKOUT, body, format="json")
+
+    def test_response_bodies_are_equal(self):
+        now = timezone.now()
+        self._code("OLD", expires_at=now - timedelta(seconds=1))
+        self._code("ONCE", per_user_limit=1)
+        self._code("FULLUP", max_uses=1, uses_count=1)
+        other = self._user(9)
+        q = promo.quote(other, "ONCE", Decimal("300"), "EGP")
+        self._order(other, q, "270").mark_paid(provider_reference="o")
+        # The same user has already used ONCE.
+        q = promo.quote(self.user, "ONCE", Decimal("300"), "EGP")
+        self._order(self.user, q, "270").mark_paid(provider_reference="u")
+        self.api = APIClient()
+        self.api.force_authenticate(self._user(10))
+        bodies = {}
+        for name, code in (("unknown", "NOPE"), ("expired", "OLD"), ("total", "FULLUP")):
+            r = self._post(code)
+            self.assertEqual(r.status_code, 400)
+            bodies[name] = r.content
+        self.api.force_authenticate(self.user)
+        CourseEnrollment.objects.filter(user=self.user).delete()  # paying enrolled them (409 otherwise)
+        r = self._post("ONCE")
+        self.assertEqual(r.status_code, 400)
+        bodies["per_user"] = r.content
+        self.assertEqual(len(set(bodies.values())), 1, bodies)
+
+    def test_old_engine_code_already_used_gives_the_same_text(self):
+        now = timezone.now()
+        bp = BundlePromotion.objects.create(
+            name="Old", promotion_type="percentage", discount_value=Decimal("10"),
+            start_date=now - timedelta(days=1), end_date=now + timedelta(days=1), code="OLDTEN")
+        PromotionRedemption.objects.create(
+            user=self.user, promotion=bp,
+            order=Order.objects.create(user=self.user, item_type="course", course=self.course,
+                                       amount=Decimal("270"), currency="EGP", provider="manual",
+                                       status="paid"))
+        self.assertEqual(self._post("OLDTEN").content, self._post("NOPE").content)
+
+
+@override_settings(PROMO_ENGINE_V2=True)
+class PromoLockOrderTests(Base, TestCase):
+    """Fix 5: redeem and reverse lock the code row, then the redemption row."""
+
+    def setUp(self):
+        self._setup_course()
+        self.user = self._user(1)
+
+    def _record(self):
+        seen = []
+        real = QuerySet.select_for_update
+
+        def spy(qs, *a, **kw):
+            seen.append(qs.model.__name__)
+            return real(qs, *a, **kw)
+
+        return seen, mock.patch.object(QuerySet, "select_for_update", spy)
+
+    def test_redeem_then_reverse_lock_order(self):
+        self._code()
+        o = self._order(self.user, promo.quote(self.user, "SAVE", Decimal("300"), "EGP"), "270")
+        seen, patch = self._record()
+        with patch, transaction.atomic():
+            promo.redeem(o)
+        self.assertEqual([m for m in seen if m.startswith("Promo")], ["PromoCode", "PromoRedemption"])
+        seen, patch = self._record()
+        with patch:
+            self.assertTrue(promo.reverse(o))
+        self.assertEqual([m for m in seen if m.startswith("Promo")], ["PromoCode", "PromoRedemption"])
+        self.assertFalse(promo.reverse(o))  # second call is a no-op
+
+
+@override_settings(PROMO_ENGINE_V2=True)
+class PromoFreeOrderCleanupTests(Base, TestCase):
+    """Low: a free order that loses the last use leaves no order and no Refund."""
+
+    def setUp(self):
+        cache.clear()
+        self._setup_course()
+        self.user = self._user(1)
+        self.api = APIClient()
+        self.api.force_authenticate(self.user)
+
+    def test_last_use_taken_during_redeem(self):
+        p = self._code("FULL", discount_value=Decimal("100"), max_uses=1)
+        stale = promo.quote(self.user, "FULL", Decimal("300"), "EGP")  # quoted before the other payment
+        other = self._user(5)
+        self._order(other, promo.quote(other, "FULL", Decimal("300"), "EGP"), "0").mark_paid(
+            provider_reference="x")
+        with mock.patch("api.payments.promo.quote", return_value=stale):
+            r = self.api.post(CHECKOUT, {"item_type": "course", "item_id": self.course.pk,
+                                         "provider": "manual", "promo_code": "FULL"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["detail"], promo.GENERIC_MESSAGE)
+        self.assertFalse(Refund.objects.exists())
+        self.assertFalse(Order.objects.filter(user=self.user).exists())
+        self.assertFalse(CourseEnrollment.objects.filter(user=self.user).exists())
+        p.refresh_from_db()
+        self.assertEqual(p.uses_count, 1)
