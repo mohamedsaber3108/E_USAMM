@@ -29,7 +29,9 @@ from .models import PromoCode, PromoRedemption
 from .pricing import PricingError, apply_discount
 
 GENERIC_MESSAGE = legacy.GENERIC_MESSAGE
-ALREADY_USED_MESSAGE = legacy.ALREADY_USED_MESSAGE
+# "Already used" gives the same text as unknown and expired, so a user cannot
+# tell a real code from a fake one (security review of PR 155).
+ALREADY_USED_MESSAGE = GENERIC_MESSAGE
 USED_UP_AT_PAYMENT_MESSAGE = legacy.USED_UP_AT_PAYMENT_MESSAGE
 
 
@@ -79,9 +81,16 @@ def _user_uses(promo, user, exclude_order=None):
 def quote(user, code, price, currency):
     """Return a PromoQuote or raise PromoRefused / PromotionRefused (same message rules)."""
     code = (code or "").strip()
-    promo = PromoCode.objects.filter(code=code).first() if code else None
+    promo = (
+        PromoCode.objects.filter(Q(code__iexact=code) | Q(code=PromoCode.normalize(code))).first()
+        if code
+        else None
+    )
     if promo is None:
-        legacy_promo, new_price = legacy.quote(user, code, price, currency)
+        try:
+            legacy_promo, new_price = legacy.quote(user, code, price, currency)
+        except legacy.PromotionRefused:
+            raise PromoRefused(GENERIC_MESSAGE)  # also hides the legacy "already used" text
         return PromoQuote(
             "legacy",
             new_price,
@@ -137,8 +146,9 @@ def redeem(order):
     promo_id = (order.metadata or {}).get("promo_code_id")
     if not promo_id:
         return
+    # Lock order (same in reverse): code row first, then the redemption row.
     promo = PromoCode.objects.select_for_update().get(pk=promo_id)
-    row = PromoRedemption.objects.filter(order=order).first()
+    row = PromoRedemption.objects.select_for_update().filter(order=order).first()
     if row is not None and row.status in ("redeemed", "reversed"):
         return  # already counted for this order
     if _user_uses(promo, order.user, exclude_order=order) >= promo.per_user_limit:
@@ -172,6 +182,15 @@ def release(order):
 def reverse(order):
     """Give the use back and mark the row reversed. Safe to call twice."""
     with transaction.atomic():
+        # Same lock order as redeem: code row first, then the redemption row.
+        promo_id = (
+            PromoRedemption.objects.filter(order=order, status="redeemed")
+            .values_list("promo_id", flat=True)
+            .first()
+        )
+        if promo_id is None:
+            return False
+        PromoCode.objects.select_for_update().get(pk=promo_id)
         row = (
             PromoRedemption.objects.select_for_update()
             .filter(order=order, status="redeemed")
