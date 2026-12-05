@@ -81,6 +81,10 @@ class UnlockMatrixTests(JourneyServiceBase):
         staff = User.objects.create_user(email="s@t.com", password="Str0ng-Test-Pass!42", is_staff=True)
         self.assertEqual(js.can_access(staff, self.b1), (True, None))
 
+    def test_lesson_less_card_is_never_locked(self):
+        orphan = self.card("orphan", None, 9)
+        self.assertEqual(js.can_access(self.learner, orphan), (True, None))
+
     def test_v1_course_never_gated_here(self):
         self.course.structure_version = 1
         self.course.save()
