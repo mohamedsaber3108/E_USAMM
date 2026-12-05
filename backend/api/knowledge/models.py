@@ -462,13 +462,94 @@ class GenerationAudit(TimeStampedModel):
             return True
         return user.groups.filter(name=cls.REVIEWER_GROUP).exists()
 
-    def _content_author_id(self):
-        """The instructor (author) of the audited object, if it has one."""
+    # Metadata keys that may name the person who started the generation.
+    # shortcut: GenerationAudit has no creator column (no migration allowed here);
+    # these keys are honoured if a caller stores one. Add a real FK when a migration is allowed.
+    CREATOR_METADATA_KEYS = ("created_by_id", "requested_by_id", "generated_by_id", "user_id")
+
+    def _content_course(self):
+        """The Course of the audited object (Course, Card or Lesson), else None."""
+        from api.courses.models import Card, Course, Lesson
+
         obj = self.content_object
-        if obj is None:
+        if isinstance(obj, Course):
+            return obj
+        if isinstance(obj, Card):
+            return obj.course
+        if isinstance(obj, Lesson):
+            return obj.module.course
+        return None
+
+    def _content_author_id(self):
+        """The instructor (author) id of the audited object. None when it cannot be found."""
+        course = self._content_course()
+        if course is None:
             return None
-        course = getattr(obj, "course", None) or obj
         return getattr(course, "instructor_id", None)
+
+    def _author_ids(self):
+        """
+        Every person counted as an author of the audited content, or None when
+        the course or its instructor cannot be found (the caller must refuse).
+        Course has one author field, `instructor`. Others counted: the creator
+        named in this audit's metadata, and whoever made the CourseRequest the
+        course was generated from (CourseRequest.requested_by).
+        """
+        instructor_id = self._content_author_id()
+        if instructor_id is None:
+            return None
+        ids = {instructor_id}
+        meta = self.metadata if isinstance(self.metadata, dict) else {}
+        for key in self.CREATOR_METADATA_KEYS:
+            value = meta.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                ids.add(value)
+        course = self._content_course()
+        ids.update(
+            course.requests.exclude(requested_by__isnull=True).values_list(
+                "requested_by_id", flat=True
+            )
+        )
+        return ids
+
+    @staticmethod
+    def content_fingerprint(course) -> dict:
+        """
+        Fingerprint of a course's cards and lessons. A hash over ids, fields and
+        updated_at, so bulk update(), deletes and adds all change it.
+        """
+        import hashlib
+        import json
+
+        from django.db.models import Max
+        from api.courses.models import Card, Lesson
+
+        cards = Card.objects.filter(course=course)
+        lessons = Lesson.objects.filter(module__course=course)
+        card_rows = list(
+            cards.order_by("id").values_list(
+                "id", "card_id", "card_type", "title", "title_ar", "content",
+                "content_ar", "details", "is_active", "order", "points", "updated_at",
+            )
+        )
+        lesson_rows = list(
+            lessons.order_by("id").values_list(
+                "id", "title", "title_ar", "lesson_type", "position", "active",
+                "summary", "summary_ar", "updated_at",
+            )
+        )
+        digest = hashlib.sha256(
+            json.dumps([card_rows, lesson_rows], default=str, sort_keys=True).encode()
+        ).hexdigest()
+        card_max = cards.aggregate(m=Max("updated_at"))["m"]
+        lesson_max = lessons.aggregate(m=Max("updated_at"))["m"]
+        return {
+            "cards": len(card_rows),
+            "lessons": len(lesson_rows),
+            "max_card_updated_at": card_max.isoformat() if card_max else None,
+            "max_lesson_updated_at": lesson_max.isoformat() if lesson_max else None,
+            "hash": digest,
+        }
 
     def check_approval_allowed(self):
         """Raise ValidationError unless this audit may stay 'approved'."""
@@ -480,8 +561,12 @@ class GenerationAudit(TimeStampedModel):
             raise ValidationError("An approved audit needs a reviewer.")
         if not self.user_can_approve(self.reviewed_by):
             raise ValidationError("Only a reviewer can approve generated content.")
-        author_id = self._content_author_id()
-        if author_id is not None and author_id == self.reviewed_by_id:
+        author_ids = self._author_ids()
+        if author_ids is None:
+            raise ValidationError(
+                "The course author could not be found, so this content cannot be approved."
+            )
+        if self.reviewed_by_id in author_ids:
             raise ValidationError("A reviewer cannot approve their own course.")
 
     def clean(self):
@@ -504,6 +589,13 @@ class GenerationAudit(TimeStampedModel):
                 or old["reviewed_by_id"] != self.reviewed_by_id
             ):
                 self.check_approval_allowed()
+                # Remember what was approved; the publish gate compares against it.
+                course = self._content_course()
+                if course is not None:
+                    self.metadata = {
+                        **(self.metadata or {}),
+                        "content_fingerprint": self.content_fingerprint(course),
+                    }
         super().save(*args, **kwargs)
 
 
