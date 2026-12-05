@@ -35,6 +35,7 @@ const Categories = lazy(() => import("./pages/Categories"));
 const CourseCatalog = lazy(() => import("./pages/CourseCatalog"));
 const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
+const LearnPlayer = lazy(() => import("./pages/LearnPlayer"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -163,6 +164,7 @@ function AnimatedRoutes() {
             <Route path="/courses" element={<CourseCatalog />} />
             <Route path="/courses/:slug" element={<CourseDetail />} />
             <Route path="/player/:slug" element={<CoursePlayer />} />
+            <Route path="/learn/:slug" element={<ProtectedRoute><LearnPlayer /></ProtectedRoute>} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
@@ -251,7 +253,7 @@ function AppContent() {
   const mainRef = useRef<HTMLElement>(null);
   useRouteFocus(location.pathname, mainRef);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
-  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/');
+  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/') || location.pathname.startsWith('/learn/');
 
 
   // RTL/LTR direction is handled by i18n/index.ts (applyDirection on languageChanged)

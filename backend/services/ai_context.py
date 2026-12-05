@@ -15,6 +15,7 @@ from typing import Optional, Dict, List, Any
 from dataclasses import dataclass, asdict
 from django.core.cache import cache
 from django.db import models
+from services.card_public import strip_server_only
 from django.db.models import Q, Avg, Count
 
 logger = logging.getLogger(__name__)
@@ -176,7 +177,7 @@ class AIContextService:
                 card_type=card.card_type,
                 title=card.title,
                 content=card.content,
-                details=card.details or {},
+                details=strip_server_only(card.details or {}),
                 points=card.points,
                 course_title=card.course.title,
                 course_difficulty=card.course.difficulty,

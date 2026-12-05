@@ -910,6 +910,20 @@ class CardProgress(TimeStampedModel):
         _("Correct"), null=True, blank=True, help_text="For quiz cards"
     )
 
+    # P01 additive summary fields (CardAttempt holds the full history)
+    attempts = models.PositiveIntegerField(_("Attempts"), default=0)
+    time_spent_sec = models.PositiveIntegerField(_("Time spent (sec)"), default=0)
+    confidence = models.PositiveSmallIntegerField(
+        _("Confidence"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(4)],
+    )
+    first_attempt_correct = models.BooleanField(
+        _("First attempt correct"), null=True, blank=True
+    )
+    last_attempt_at = models.DateTimeField(_("Last attempt at"), null=True, blank=True)
+
     class Meta:
         verbose_name = _("Card Progress")
         verbose_name_plural = _("Card Progress Records")
@@ -922,6 +936,108 @@ class CardProgress(TimeStampedModel):
     def __str__(self):
         status = "✓" if self.is_revealed else "✗"
         return f"{status} {self.enrollment.user.email} - {self.card.title}"
+
+
+PROGRESS_STATUS_CHOICES = [
+    ("locked", "Locked"),
+    ("available", "Available"),
+    ("in_progress", "In progress"),
+    ("completed", "Completed"),
+    ("mastered", "Mastered"),
+]
+
+
+class LessonProgress(TimeStampedModel):
+    """Materialized lesson status (ADR-P01-003). Written only by a recompute service."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="lesson_progress"
+    )
+    lesson = models.ForeignKey(
+        "Lesson", on_delete=models.CASCADE, related_name="progress_records"
+    )
+    status = models.CharField(
+        max_length=12, choices=PROGRESS_STATUS_CHOICES, default="locked"
+    )
+    mastery = models.FloatField(
+        default=0.0, validators=[MinValueValidator(0), MaxValueValidator(1)]
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [["enrollment", "lesson"]]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.lesson_id}: {self.status}"
+
+
+class ModuleProgress(TimeStampedModel):
+    """Materialized module status (ADR-P01-003). Written only by a recompute service."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="module_progress"
+    )
+    module = models.ForeignKey(
+        "CourseModule", on_delete=models.CASCADE, related_name="progress_records"
+    )
+    status = models.CharField(
+        max_length=12, choices=PROGRESS_STATUS_CHOICES, default="locked"
+    )
+    mastery = models.FloatField(
+        default=0.0, validators=[MinValueValidator(0), MaxValueValidator(1)]
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [["enrollment", "module"]]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.module_id}: {self.status}"
+
+
+class JourneyMigrationLog(models.Model):
+    """P01 A2: one row per journeyize_courses --apply. summary keeps the card ids it set."""
+
+    course = models.ForeignKey(
+        Course, on_delete=models.CASCADE, related_name="journey_migration_logs"
+    )
+    applied_by = models.CharField(max_length=150, blank=True, default="")
+    applied_at = models.DateTimeField(auto_now_add=True)
+    summary = models.JSONField(default=dict)
+    reverted = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-applied_at", "-id"]
+
+    def __str__(self):
+        return f"{self.course_id} @ {self.applied_at:%Y-%m-%d %H:%M} reverted={self.reverted}"
+
+
+class CardAttempt(models.Model):
+    """One learner attempt on a card. CardProgress stays the summary."""
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="card_attempts"
+    )
+    card = models.ForeignKey(
+        Card, on_delete=models.CASCADE, related_name="attempts"
+    )
+    answer = models.JSONField(null=True, blank=True)
+    is_correct = models.BooleanField(null=True, blank=True)
+    score = models.FloatField(null=True, blank=True)
+    result = models.JSONField(null=True, blank=True)  # full server grade result
+    time_spent_sec = models.PositiveIntegerField(default=0)
+    hint_level_used = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["enrollment", "card"])]
+
+    def __str__(self):
+        return f"Attempt {self.pk} card={self.card_id}"
 
 
 # ============================================================================
