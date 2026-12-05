@@ -971,6 +971,7 @@
   },
   "player": {
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
+    "cardNotRevealed": "Open the card first, then answer it.",
     "needEnroll": "You need to enroll first.",
     "failed": "Failed to load course content.",
     "goToCourse": "Go to Course Page",

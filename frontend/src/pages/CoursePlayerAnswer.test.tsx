@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
-import { CardModal } from './CoursePlayer';
+import { CardModal, completeErrorMessage } from './CoursePlayer';
+import en from '@/i18n/en.json';
+import ar from '@/i18n/ar.json';
 import type { CardType } from '@/api';
 
 vi.mock('react-i18next', () => ({
@@ -24,6 +26,21 @@ const show = (completionResult?: unknown, quizAnswer: number | null = 0) =>
 
 const opt = (c: HTMLElement, text: string) =>
   Array.from(c.querySelectorAll('div.border')).find(d => d.textContent === text) as HTMLElement;
+
+describe('CoursePlayer 409 card_not_revealed message', () => {
+  const t = (k: string) => `T:${k}`;
+  it('gives a translated message for 409 card_not_revealed only', () => {
+    const err = { response: { status: 409, data: { code: 'card_not_revealed' } } };
+    expect(completeErrorMessage(err, t)).toBe('T:player.cardNotRevealed');
+    expect(completeErrorMessage({ response: { status: 409, data: { code: 'other' } } }, t)).toBeNull();
+    expect(completeErrorMessage({ response: { status: 400, data: {} } }, t)).toBeNull();
+    expect(completeErrorMessage(new Error('x'), t)).toBeNull();
+  });
+  it('has the key in English and Arabic', () => {
+    expect((en as any).player.cardNotRevealed).toBeTruthy();
+    expect((ar as any).player.cardNotRevealed).toBeTruthy();
+  });
+});
 
 describe('CoursePlayer quiz answer colours', () => {
   it('shows no right or wrong colour before answering', () => {

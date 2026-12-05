@@ -63,6 +63,10 @@ export default function CoursePlayer() {
     mutationFn: ({ cardId, answer }: { cardId: number; answer: any }) =>
       cardsApi.complete(cardId, answer),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['course-content', slug] }),
+    onError: (err) => {
+      const msg = completeErrorMessage(err, t);
+      if (msg) toast(msg);
+    },
   });
 
   const content: CourseContent | undefined = data?.data;
@@ -458,6 +462,12 @@ export default function CoursePlayer() {
 
 /** O19-3.2b: one-time line when the course switched mode. The live region always exists,
  * so screen readers announce the text when it appears; the button sits outside it. */
+/** Text for a failed complete call. Only card_not_revealed (409) has its own message. */
+export function completeErrorMessage(err: unknown, t: (key: string) => string): string | null {
+  const res = (err as { response?: { status?: number; data?: { code?: string } } })?.response;
+  return res?.status === 409 && res.data?.code === 'card_not_revealed' ? t('player.cardNotRevealed') : null;
+}
+
 export function ModeChangeNotice({ notice, onDismiss }: { notice: 'nowGuided' | 'nowBrowse' | null; onDismiss: () => void }) {
   const { t } = useTranslation();
   return (
