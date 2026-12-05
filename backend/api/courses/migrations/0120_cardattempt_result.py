@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('courses', '0118_lesson_module_progress'),
+        ('courses', '0119_journey_migration_log'),
     ]
 
     operations = [
