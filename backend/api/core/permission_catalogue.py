@@ -38,6 +38,9 @@ CATALOGUE = {
         _finance("finance.reconciliation.run", "reconciliation_manage", "high", "Manage reconciliation"),
         _finance("legal.policy.publish", "legal_publish", "critical", "Publish legal policies"),
         _finance("legal.privacy.approve", "privacy_handle", "high", "Handle privacy requests"),
+        # P18: superuser-only for now (empty django_perm: no Django perm to grant, no model).
+        CataloguePermission("ai_control.manage", "", "critical", "Manage AI control settings"),
+        CataloguePermission("ai_control.view_usage", "", "high", "View AI usage"),
     )
 }
 
@@ -56,6 +59,8 @@ def has_catalogue_permission(user, code: str) -> bool:
         return False
     if user.is_superuser:
         return True
+    if not perm.django_perm:  # superuser-only code (ai_control.*): no grants either
+        return False
     if user.has_perm(perm.django_perm):
         return True
     return _has_access_grant(user, code)

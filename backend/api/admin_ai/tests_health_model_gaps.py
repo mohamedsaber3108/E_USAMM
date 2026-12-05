@@ -91,6 +91,7 @@ class ModelGapsHealth(TestCase):
     @override_settings(AI_VAULT_ENABLED=True)
     def test_no_credentials_makes_no_call(self):
         with mock.patch.dict(os.environ, {"AWS_ACCESS_KEY_ID": ""}), \
+                mock.patch("boto3.Session.get_credentials", return_value=None), \
                 mock.patch(VALIDATE) as validate, mock.patch("boto3.client") as boto:
             response = self._get()
         validate.assert_not_called()

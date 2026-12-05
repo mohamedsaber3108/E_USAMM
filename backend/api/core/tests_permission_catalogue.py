@@ -9,13 +9,13 @@ from api.payments.models import FinancePermission
 class CatalogueShapeTests(SimpleTestCase):
     def test_every_finance_perm_is_mapped(self):
         declared = {f"payments.{c}" for c, _ in FinancePermission._meta.permissions}
-        mapped = {p.django_perm for p in CATALOGUE.values()}
+        mapped = {p.django_perm for p in CATALOGUE.values() if p.django_perm}
         self.assertEqual(declared, mapped)
 
     def test_codes_and_sensitivity_valid(self):
         for code, perm in CATALOGUE.items():
             self.assertEqual(code, perm.code)
-            self.assertGreaterEqual(code.count("."), 2)
+            self.assertGreaterEqual(code.count("."), 1)  # ai_control.* has two parts
             self.assertIn(perm.sensitivity, SENSITIVITY)
 
 
@@ -50,6 +50,14 @@ class HasCataloguePermissionTests(TestCase):
         staff = User.objects.get(pk=self.staff.pk)
         self.assertFalse(has_catalogue_permission(plain, "finance.payment.view"))
         self.assertTrue(has_catalogue_permission(staff, "finance.payment.view"))
+
+    def test_ai_control_superuser_only(self):
+        plain = get_user_model().objects.create_user(email="ca@example.com", password="pw-12345-x")
+        for code in ("ai_control.manage", "ai_control.view_usage"):
+            self.assertFalse(has_catalogue_permission(plain, code))
+            self.assertFalse(has_catalogue_permission(self.staff, code))
+            self.assertTrue(has_catalogue_permission(self.root, code))
+        self.assertEqual(CATALOGUE["ai_control.manage"].sensitivity, "critical")
 
     def test_superuser_allowed_inactive_and_anonymous_denied(self):
         self.assertTrue(has_catalogue_permission(self.root, "finance.report.export"))
