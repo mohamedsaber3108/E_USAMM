@@ -18,7 +18,9 @@ def _env(**extra):
 
 class BedrockClientCredentialTests(SimpleTestCase):
     def _build(self, env):
-        with mock.patch.dict("os.environ", env, clear=True), mock.patch("boto3.client") as fake:
+        with mock.patch.dict("os.environ", env, clear=True), mock.patch(
+            "boto3.client"
+        ) as fake, mock.patch("boto3.Session"):  # Session().get_credentials() is a Mock, not None
             client = BedrockClient().client
         return client, fake
 
@@ -39,6 +41,22 @@ class BedrockClientCredentialTests(SimpleTestCase):
         self.assertNotIn("aws_access_key_id", kwargs)
         self.assertNotIn("aws_secret_access_key", kwargs)
         self.assertIn("region_name", kwargs)
+
+    def test_no_keys_and_no_resolved_credentials_fails_closed(self):
+        bc = BedrockClient()
+        with mock.patch.dict("os.environ", _env(), clear=True), mock.patch(
+            "boto3.client"
+        ) as fake, mock.patch("boto3.Session") as sess, mock.patch(
+            "services.ai_budget.reserve_call"
+        ) as reserve:
+            sess.return_value.get_credentials.return_value = None
+            with self.assertLogs("services.ai_service", level="WARNING") as logs:
+                self.assertIsNone(bc.client)
+                self.assertEqual(bc.invoke_model("m", "hi"), "")
+            fake.assert_not_called()
+            reserve.assert_not_called()  # the daily cap counter is not spent
+        warnings = [m for m in logs.output if "no AWS credentials" in m]
+        self.assertEqual(len(warnings), 1)  # one warning, not one per call
 
     def test_only_one_key_set_uses_default_chain(self):
         _, fake = self._build(_env(AWS_ACCESS_KEY_ID="test-id"))
