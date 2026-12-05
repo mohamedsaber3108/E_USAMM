@@ -106,6 +106,9 @@ INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
 # (spec example: 'C' = Career). Default 'E' for E-USAM until the owner confirms.
 # REQUIRES CONFIGURATION: confirm the final platform letter.
 PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
+
+# P04: simulation engine v2 (deterministic core). Off by default.
+SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
