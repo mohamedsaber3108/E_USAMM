@@ -9,6 +9,7 @@ import SEO from '@/components/SEO';
 import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/MasarCompanion';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { Lock } from 'lucide-react';
 
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -146,6 +147,10 @@ export default function CoursePlayer() {
     : { pct: 0, revealed: 0, total: content.total_cards, points: 0, totalPoints: content.total_points };
 
   const handleCardClick = (card: CardType) => {
+    if (card.locked) {
+      toast(t('player.guided.locked'));
+      return;
+    }
     if (!card.is_revealed) {
       revealMutation.mutate(card.id);
     }
@@ -232,6 +237,9 @@ export default function CoursePlayer() {
               <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">
                 {progress.revealed}/{progress.total} {t('player.cards')} · {progress.points}/{progress.totalPoints} {t('player.pts')}
               </p>
+              {content.learning_mode === 'guided' && (
+                <GuidedNextBar cards={content.cards} nextCardId={content.next_card_id} onOpen={handleCardClick} />
+              )}
             </div>
             <div className="flex items-center gap-3">
               {/* Circular progress */}
@@ -277,7 +285,7 @@ export default function CoursePlayer() {
       <div className="container mx-auto px-4 py-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
           {filteredCards.map(card => (
-            <GameCard
+            card.locked ? <LockedCard key={card.id} card={card} onClick={() => handleCardClick(card)} /> : <GameCard
               key={card.id}
               card={card}
               onClick={() => handleCardClick(card)}
@@ -435,6 +443,51 @@ export default function CoursePlayer() {
         </div>
       )}
     </div>
+  );
+}
+
+/** O19-3.2b: guided-mode line under the title: what comes next, with a button to open it. */
+export function GuidedNextBar({ cards, nextCardId, onOpen }: { cards: CardType[]; nextCardId: number | null | undefined; onOpen: (card: CardType) => void }) {
+  const { t } = useTranslation();
+  const next = cards.find((c) => c.id === nextCardId);
+  return (
+    <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" data-testid="guided-next-bar">
+      <span className="rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-semibold">{t('player.guided.badge')}</span>
+      {next ? (
+        <>
+          <span className="text-muted-foreground">{t('player.guided.next')}:</span>
+          <span className="font-medium">{next.title}</span>
+          <button
+            type="button"
+            onClick={() => onOpen(next)}
+            className="ms-1 inline-flex items-center min-h-11 sm:min-h-0 rounded-md border border-border px-3 sm:px-2 py-1 sm:py-0.5 text-sm sm:text-xs hover:bg-muted transition-colors duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t('player.guided.open')}
+          </button>
+        </>
+      ) : (
+        <span className="text-muted-foreground">{t('player.guided.allDone')}</span>
+      )}
+    </div>
+  );
+}
+
+/** O19-3.2b: a card that opens once the earlier cards are done. Shows title only, never content. */
+export function LockedCard({ card, onClick }: { card: CardType; onClick?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      aria-disabled="true"
+      onClick={onClick}
+      aria-label={t('player.guided.lockedLabel', { title: card.title })}
+      data-testid="locked-card"
+      className="w-full aspect-[2.5/3.5] rounded-xl cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border-2 border-dashed border-border bg-muted/60 text-muted-foreground p-3 flex flex-col items-center justify-center gap-2 text-center select-none"
+    >
+      <Lock className="w-6 h-6" aria-hidden="true" />
+      <span className="text-xs font-semibold line-clamp-2">{card.title}</span>
+      <span className="text-[11px]">{t('player.guided.locked')}</span>
+    </button>
   );
 }
 

@@ -476,17 +476,40 @@ class CourseContentSerializer(serializers.ModelSerializer):
             "total_points",
             "cards",
             "enrollment",
+            "learning_mode",
+            "next_card_id",
         ]
+
+    next_card_id = serializers.SerializerMethodField()
+
+    def _guided(self, obj):
+        if "_guided_cache" not in self.__dict__:
+            from .guided import guided_state
+            request = self.context.get("request")
+            self.__dict__["_guided_cache"] = guided_state(obj, self.context.get("enrollment"), getattr(request, "user", None))
+        return self.__dict__["_guided_cache"]
 
     def get_title(self, obj):
         return localized(obj, "title", self.context)
 
+    def get_next_card_id(self, obj):
+        return self._guided(obj).next_card_id
+
     def get_cards(self, obj):
-        cards = obj.cards.filter(is_active=True).order_by("order")
+        cards = obj.cards.filter(is_active=True).order_by("order", "id")
         enrollment = self.context.get("enrollment")
-        return CardWithProgressSerializer(
+        data = CardWithProgressSerializer(
             cards, many=True, context={"enrollment": enrollment, "request": self.context.get("request")}
         ).data
+        locked = self._guided(obj).locked
+        for row in data:
+            row["locked"] = row["id"] in locked
+            if row["locked"]:
+                # A locked card shows its title and type only, never its content or answer.
+                for key in ("content", "details", "user_answer", "is_correct"):
+                    if key in row:
+                        row[key] = None
+        return data
 
     def get_enrollment(self, obj):
         enrollment = self.context.get("enrollment")

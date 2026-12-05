@@ -56,3 +56,66 @@ def is_allowed(action):
 
 def is_no_tool(action):
     return _valid(action) and action in NO_TOOL_ACTIONS
+
+
+# EDU-SEC-15: the model's tool arguments are untrusted input. Each allowed tool
+# takes only these keys, with these types and bounds; anything else is dropped
+# or refused before a handler runs.
+_TEXT = (str, 200)
+PARAM_RULES = {
+    "list_courses": {"search": _TEXT, "page": ("int", 1, 1000), "page_size": ("int", 1, 50), "type": _TEXT},
+    "show_analytics": {"type": _TEXT},
+    "analyze_weak_courses": {},
+    "improve_course": {"course_id": ("int", 1, 10**9)},
+    "create_course": {
+        "title": _TEXT, "title_ar": _TEXT, "description": (str, 2000), "description_ar": (str, 2000),
+        "difficulty": ("choice", "beginner", "intermediate", "advanced"),
+        "card_count": ("int", 5, 100), "domain": _TEXT,
+    },
+    "create_bundle": {
+        "title": _TEXT, "title_ar": _TEXT, "description": (str, 2000), "description_ar": (str, 2000),
+        "difficulty": ("choice", "beginner", "intermediate", "advanced"),
+        "course_count": ("int", 1, 20), "topic": _TEXT, "domain": _TEXT,
+    },
+    "create_roadmap": {"topic": _TEXT, "title": _TEXT},
+    "help": {},
+}
+
+
+class ToolArgumentError(ValueError):
+    """A tool argument broke its rule; the message names the key, never echoes the value."""
+
+
+def validate_params(action, params):
+    """Return a clean copy of params for an allowed action, or raise ToolArgumentError."""
+    rules = PARAM_RULES.get(action, {})
+    if params is None:
+        return {}
+    if not isinstance(params, dict):
+        raise ToolArgumentError("parameters must be an object")
+    clean = {}
+    for key, value in params.items():
+        rule = rules.get(key)
+        if rule is None or value is None:
+            continue  # unknown keys are dropped, never passed on
+        kind = rule[0]
+        if kind is str:
+            if not isinstance(value, str):
+                raise ToolArgumentError(f"{key} must be text")
+            value = value.strip()
+            if len(value) > rule[1]:
+                raise ToolArgumentError(f"{key} is too long")
+        elif kind == "int":
+            if isinstance(value, bool) or not isinstance(value, (int, str)):
+                raise ToolArgumentError(f"{key} must be a whole number")
+            try:
+                value = int(value)
+            except ValueError as exc:
+                raise ToolArgumentError(f"{key} must be a whole number") from exc
+            if not rule[1] <= value <= rule[2]:
+                raise ToolArgumentError(f"{key} must be between {rule[1]} and {rule[2]}")
+        elif kind == "choice":
+            if value not in rule[1:]:
+                raise ToolArgumentError(f"{key} must be one of: {', '.join(rule[1:])}")
+        clean[key] = value
+    return clean
