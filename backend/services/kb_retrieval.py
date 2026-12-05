@@ -7,8 +7,10 @@ metadata_only and unreviewed sources), and each source is checked again with
 ingestion_allowed(). A source that fails either check never returns a chunk.
 
 Score = text rank x authority x freshness.
-  text rank  Postgres: full-text rank ('simple' config, language neutral).
-             Other databases: share of query terms found (icontains).
+  text rank  Both paths match ANY query term (OR). Postgres: full-text rank
+             ('simple' config, language neutral). Other databases: share of
+             query terms found. Query and stored text are Arabic-normalised
+             (normalize_ar) on both paths.
   authority  source_authority_service base score plus its non-recency
              modifiers, 0..1. Recency is left to the freshness factor so age
              is not counted twice.
@@ -29,7 +31,6 @@ from datetime import date, timedelta
 from typing import Iterable, Optional, Union
 
 from django.db import connection
-from django.db.models import Q
 
 from api.knowledge.models import (
     ALLOWED_USE_CHOICES, SourceChunk, ingestion_allowed,
@@ -38,12 +39,53 @@ from services.source_authority_service import DECAY_RATES, compute_authority_sco
 
 MAX_TERMS = 12
 MAX_QUERY_CHARS = 500
+DEFAULT_LIMIT = 10
+MIN_LIMIT = 1
 MAX_LIMIT = 50
-CANDIDATE_CAP = 500  # fallback path: rows pulled before Python ranking
+MIN_AGE_DAYS = 1
+MAX_AGE_DAYS = 3650
+MAX_CHUNK_CHARS = 2000  # text returned per chunk, ellipsis included
+ELLIPSIS = "\u2026"
+CANDIDATE_CAP = 500  # rows kept for Python scoring (see _postgres_ranks)
 FRESHNESS_FLOOR = 0.2
 FRESHNESS_UNKNOWN = 0.5
 
 _WORD = re.compile(r"\w+", re.UNICODE)
+
+# Arabic normalisation. One table drives both Python and the Postgres
+# translate() call, so query and stored text are folded the same way.
+# _AR_FROM[i] maps to _AR_TO[i]; characters past len(_AR_TO) are deleted
+# (tashkeel U+064B..U+0652, dagger alef U+0670, tatweel U+0640).
+_AR_FROM = "\u0623\u0625\u0622\u0671\u0629\u0649" "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0670\u0640"
+_AR_TO = "\u0627\u0627\u0627\u0627\u0647\u064a"  # alef x4 -> ا, ة -> ه, ى -> ي
+_AR_TABLE = str.maketrans(
+    {f: (_AR_TO[i] if i < len(_AR_TO) else None) for i, f in enumerate(_AR_FROM)}
+)
+
+
+def normalize_ar(text) -> str:
+    """Fold Arabic spelling variants: drop tashkeel and tatweel, أ إ آ ٱ -> ا,
+    ة -> ه, ى -> ي. Non-strings give ''. Other text is returned unchanged."""
+    if not isinstance(text, str):
+        return ""
+    return text.translate(_AR_TABLE)
+
+
+def _clamp_int(value, default, lo, hi):
+    """int(value) clamped to lo..hi; anything not a number gives default."""
+    if isinstance(value, bool):
+        return default
+    try:
+        n = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return max(lo, min(n, hi))
+
+
+def _cap_text(text: str) -> str:
+    if len(text) <= MAX_CHUNK_CHARS:
+        return text
+    return text[: MAX_CHUNK_CHARS - len(ELLIPSIS)] + ELLIPSIS
 
 
 @dataclass(frozen=True)
@@ -53,13 +95,15 @@ class RetrievedChunk:
     text_rank: float
     authority: float
     freshness: float
+    text: str = ""  # chunk.text capped at MAX_CHUNK_CHARS; use this, not chunk.text
 
 
 def _terms(query) -> list[str]:
     if not isinstance(query, str):
         return []
     seen = []
-    for w in _WORD.findall(query[:MAX_QUERY_CHARS].lower()):
+    # normalise before splitting: tashkeel marks are not \w and would cut words
+    for w in _WORD.findall(normalize_ar(query[:MAX_QUERY_CHARS]).lower()):
         if len(w) >= 2 and w not in seen:
             seen.append(w)
     return seen[:MAX_TERMS]
@@ -96,7 +140,7 @@ def retrieve(
     allowed_use: Union[str, Iterable[str], None] = None,
     min_authority: Optional[float] = None,
     max_age_days: Optional[int] = None,
-    limit: int = 10,
+    limit: int = DEFAULT_LIMIT,
 ) -> list[RetrievedChunk]:
     """Best chunks for query, highest score first. Empty list when nothing fits.
 
@@ -109,7 +153,11 @@ def retrieve(
     terms = _terms(query)
     if not terms:
         return []
-    limit = max(1, min(int(limit), MAX_LIMIT))
+    limit = _clamp_int(limit, DEFAULT_LIMIT, MIN_LIMIT, MAX_LIMIT)
+    max_age_days = (
+        None if max_age_days is None
+        else _clamp_int(max_age_days, None, MIN_AGE_DAYS, MAX_AGE_DAYS)
+    )
 
     qs = SourceChunk.objects.active().filter(
         document__source__is_active=True
@@ -123,7 +171,7 @@ def retrieve(
         qs = qs.filter(document__source__allowed_use__in=[u for u in uses if u in valid])
     today = date.today()
     if max_age_days is not None:
-        cutoff = today - timedelta(days=int(max_age_days))
+        cutoff = today - timedelta(days=max_age_days)
         qs = qs.filter(document__source__publication_date__gte=cutoff)
 
     ranks = _postgres_ranks(qs, terms) if connection.vendor == "postgresql" else None
@@ -149,6 +197,7 @@ def retrieve(
             chunk=chunk,
             score=text_rank * authority * freshness,
             text_rank=text_rank, authority=authority, freshness=freshness,
+            text=_cap_text(chunk.text or ""),
         ))
     out.sort(key=lambda r: (-r.score, r.chunk.pk))
     return out[:limit]
@@ -158,26 +207,49 @@ def _postgres_ranks(qs, terms):
     from django.contrib.postgres.search import (
         SearchQuery, SearchRank, SearchVector,
     )
+    from django.db.models import F, Func, TextField, Value
 
-    vector = SearchVector("text", "heading_path", config="simple")
-    sq = SearchQuery(" ".join(terms), config="simple", search_type="plain")
+    # Terms are already normalised (see _terms) and contain only \w characters.
+    # Stored text is folded the same way inside the database: translate() maps
+    # the same _AR_FROM/_AR_TO table, and drops the extra characters.
+    # OR query, like the fallback: any term may match; more terms rank higher.
+    def folded(name):
+        return Func(
+            F(name), Value(_AR_FROM), Value(_AR_TO), function="translate",
+            output_field=TextField(),
+        )
+
+    vector = SearchVector(folded("text"), folded("heading_path"), config="simple")
+    sq = SearchQuery(
+        " | ".join(f"'{t}'" for t in terms), config="simple", search_type="raw"
+    )
+    # shortcut: only the CANDIDATE_CAP best by text rank reach Python scoring,
+    # and authority and freshness are applied after that cut. On a big corpus a
+    # chunk with a weaker text match but a much better source can be missed.
+    # Upgrade: push authority and freshness into SQL, or raise the cap.
     rows = (
         qs.annotate(_rank=SearchRank(vector, sq))
         .filter(_rank__gt=0)
-        .order_by("-_rank")[:CANDIDATE_CAP]
+        .order_by("-_rank", "pk")[:CANDIDATE_CAP]
     )
     return [(c, float(c._rank)) for c in rows]
 
 
 def _fallback_candidates(qs, terms):
-    """icontains path (SQLite and any non-Postgres database)."""
-    cond = Q()
-    for t in terms:
-        cond |= Q(text__icontains=t) | Q(heading_path__icontains=t)
+    """Non-Postgres path (SQLite). OR match, same as the Postgres path.
+
+    Stored text is folded with normalize_ar in Python, because SQLite cannot do
+    it in SQL, so rows are scanned in pk order (iterator, no row-count limit)
+    and only matches are kept.
+    shortcut: full scan; first CANDIDATE_CAP matches by pk, so later matches
+    can be missed. Fine for dev/test sizes; Postgres is the production path.
+    """
     out = []
-    for c in qs.filter(cond).order_by("pk")[:CANDIDATE_CAP]:
-        hay = f"{c.heading_path}\n{c.text}".lower()
+    for c in qs.order_by("pk").iterator(chunk_size=CANDIDATE_CAP):
+        hay = normalize_ar(f"{c.heading_path}\n{c.text}").lower()
         hit = sum(1 for t in terms if t in hay)
         if hit:
             out.append((c, hit / len(terms)))
+            if len(out) >= CANDIDATE_CAP:
+                break
     return out
