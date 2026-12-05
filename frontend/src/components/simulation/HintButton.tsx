@@ -3,6 +3,7 @@ import { Lightbulb, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import api from '../../api/client';
+import { isAiUnavailable } from '../../lib/aiUnavailable';
 
 interface HintButtonProps {
   sessionId: number;
@@ -31,7 +32,11 @@ export const HintButton: React.FC<HintButtonProps> = ({ sessionId, taskId, onHin
       onHintUsed?.();
     } catch (error) {
       console.error('Hint error:', error);
-      setHint('Unable to generate hint at this time. Consider the task requirements and what a senior professional would prioritize.');
+      setHint(
+        isAiUnavailable(error)
+          ? t('common.aiUnavailable')
+          : 'Unable to generate hint at this time. Consider the task requirements and what a senior professional would prioritize.'
+      );
     } finally {
       setLoading(false);
     }
