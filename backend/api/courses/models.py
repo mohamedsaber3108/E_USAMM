@@ -309,6 +309,12 @@ class Course(TimeStampedModel):
     )
     # P01: 1 = legacy flat cards, 2 = Learning Journey (used only when JOURNEY_V2_ENABLED).
     structure_version = models.PositiveSmallIntegerField(_("Structure version"), default=1)
+    # P01 (ADR-P01-001): read ONLY when structure_version == 2. v1 courses use learning_mode.
+    unlock_policy = models.CharField(
+        _("Unlock policy"), max_length=10, default="mastery",
+        choices=[("free", _("Free")), ("sequential", _("Sequential")), ("mastery", _("Mastery"))],
+    )
+    mastery_threshold = models.FloatField(_("Mastery threshold"), default=0.8)
     published_at = models.DateTimeField(_("Published Date"), null=True, blank=True)
     is_featured = models.BooleanField(_("Featured on Homepage"), default=False)
 

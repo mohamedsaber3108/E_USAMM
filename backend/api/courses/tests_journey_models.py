@@ -1,0 +1,30 @@
+"""P01 tasks 2-5: additive model fields. Defaults must keep legacy behavior."""
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from api.courses.models import Card, Course, CourseCategory, CourseModule, Domain, Lesson
+
+User = get_user_model()
+
+
+class JourneyModelsBase(TestCase):
+    def setUp(self):
+        domain = Domain.objects.create(name="Tech", slug="tech", icon="x")
+        cat = CourseCategory.objects.create(name="Prog", slug="prog", domain=domain)
+        self.teacher = User.objects.create_user(email="t@t.com", password="Str0ng-Test-Pass!42")
+        self.course = Course.objects.create(
+            title="Legacy", slug="legacy", description="d", category=cat, difficulty="beginner",
+            duration_hours=1, instructor=self.teacher, status="published",
+        )
+
+
+class CourseUnlockPolicyTests(JourneyModelsBase):
+    def test_defaults(self):
+        self.assertEqual(self.course.unlock_policy, "mastery")
+        self.assertEqual(self.course.mastery_threshold, 0.8)
+
+    def test_v1_course_keeps_learning_mode_rule(self):
+        # unlock_policy is not read for v1: learning_mode and structure_version are untouched.
+        self.assertEqual(self.course.learning_mode, "browse")
+        self.assertEqual(self.course.structure_version, 1)
