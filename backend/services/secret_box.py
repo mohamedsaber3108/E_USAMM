@@ -5,6 +5,7 @@ newest first. The first key encrypts; all keys decrypt. Fails closed: there
 is no fallback to SECRET_KEY. Plaintext and keys are never logged.
 """
 import hashlib
+import hmac
 import os
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
@@ -39,8 +40,15 @@ def decrypt(token: str) -> str:
 
 
 def fingerprint(plaintext: str) -> str:
-    """Short non-reversible id for UI masking: last 4 chars + sha256 prefix."""
-    digest = hashlib.sha256(plaintext.encode("utf-8")).hexdigest()[:8]
+    """Short non-reversible id for UI masking: last 4 chars + keyed HMAC prefix.
+
+    Keyed with the current (first) master key, so a leaked fingerprint cannot be
+    guessed offline. shortcut: it changes when the first key rotates.
+    """
+    keys = [k.strip() for k in os.environ.get(ENV_NAME, "").split(",") if k.strip()]
+    if not keys:
+        raise SecretBoxUnavailable(f"{ENV_NAME} is not set")
+    digest = hmac.new(keys[0].encode(), plaintext.encode("utf-8"), hashlib.sha256).hexdigest()[:8]
     # shortcut: last 4 chars are shown; secrets under 12 chars show none of them.
     tail = plaintext[-4:] if len(plaintext) >= 12 else ""
     return f"...{tail}#{digest}"
