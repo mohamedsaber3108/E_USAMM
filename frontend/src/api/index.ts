@@ -58,7 +58,7 @@ export interface CourseListItem {
   learning_outcomes: string[];
 }
 
-export interface CourseDetail extends CourseListItem {
+export interface CourseDetail extends Omit<CourseListItem, 'category'> {
   description: string;
   cover_image: string | null;
   age_group: string;
@@ -813,13 +813,13 @@ export const bundlesApi = {
   fetchAll: (params?: { domain?: string; search?: string }) =>
     client.get<PaginatedResponse<CourseBundle>>('/bundles/', { params }),
 
-  fetchById: (id: number) =>
+  fetchById: (id: number | string) =>
     client.get<CourseBundle>(`/bundles/${id}/`),
 
   fetchMyBundles: () =>
     client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/bundles/my-bundles/'),
 
-  enroll: (id: number) =>
+  enroll: (id: number | string) =>
     client.post(`/bundles/${id}/enroll/`),
 };
 

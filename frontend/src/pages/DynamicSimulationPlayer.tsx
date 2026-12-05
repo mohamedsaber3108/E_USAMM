@@ -307,7 +307,9 @@ export const DynamicSimulationPlayer = () => {
     if (!acc[task.input_type]) acc[task.input_type] = [];
     acc[task.input_type].push(task);
     return acc;
-  }, {} as Record<string, typeof activeTasks>);
+  // any[]: each interface declares its own task type with a literal input_type; tasks are grouped by that key.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  }, {} as Record<string, any[]>);
 
   const allTasksComplete = activeTasks.length === 0;
 
