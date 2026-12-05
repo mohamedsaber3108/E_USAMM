@@ -208,6 +208,9 @@ try:
 except ValueError:
     AI_PROBE_DAILY_MAX = 288
 
+# P18: read AI provider keys from the encrypted vault first. Off = env / default chain only.
+AI_VAULT_ENABLED = os.getenv("AI_VAULT_ENABLED", "").strip().lower() in ("1", "true", "yes")
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (

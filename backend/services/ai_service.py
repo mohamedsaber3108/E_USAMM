@@ -481,13 +481,29 @@ class BedrockClient:
         self.aws_region = os.environ.get("AWS_BEDROCK_REGION", "us-east-2")
         self._client = None
         self._bedrock_runtime = None
+        self._client_key = None
         self._warned_no_credentials = False
 
     @property
     def client(self):
         """Lazy initialization of Bedrock client"""
-        if self._bedrock_runtime is None:
-            try:
+        # P18: resolve every time; the cache key changes when a vault credential
+        # is rotated, so the client is rebuilt without a restart.
+        if self._bedrock_runtime is not None and self._client_key is None:
+            return self._bedrock_runtime  # client injected by a test, not built here
+        try:
+            from services import ai_credentials
+
+            resolved = ai_credentials.resolve("bedrock")
+            if resolved.source == "none":
+                if not self._warned_no_credentials:
+                    logger.warning(
+                        "Bedrock: no AWS credentials resolved (no env keys, "
+                        "profile or instance role); AI is not configured"
+                    )
+                    self._warned_no_credentials = True
+                return None
+            if self._bedrock_runtime is None or self._client_key != resolved.cache_key:
                 import boto3
                 from botocore.config import Config
 
@@ -498,27 +514,20 @@ class BedrockClient:
                     read_timeout=60,
                 )
 
-                kwargs = {"region_name": self.aws_region, "config": config}
-                if self.aws_access_key and self.aws_secret_key:
-                    kwargs["aws_access_key_id"] = self.aws_access_key
-                    kwargs["aws_secret_access_key"] = self.aws_secret_key
-                else:
-                    # No explicit keys: boto3 default chain (env, profile, IAM role).
-                    # Fail closed when nothing resolves, so no call and no cap count.
-                    if boto3.Session().get_credentials() is None:
-                        if not self._warned_no_credentials:
-                            logger.warning(
-                                "Bedrock: no AWS credentials resolved (no env keys, "
-                                "profile or instance role); AI is not configured"
-                            )
-                            self._warned_no_credentials = True
-                        return None
+                kwargs = {"region_name": resolved.region, "config": config}
+                keys = resolved.keys()  # None = boto3 default chain
+                if keys:
+                    kwargs["aws_access_key_id"], kwargs["aws_secret_access_key"] = keys
                 self._bedrock_runtime = boto3.client("bedrock-runtime", **kwargs)
-                logger.info(f"Bedrock client initialized for region {self.aws_region}")
-            except ImportError:
-                logger.warning("boto3 library not installed")
-            except Exception as e:
-                logger.error(f"Failed to initialize Bedrock client: {e}")
+                self._client_key = resolved.cache_key
+                logger.info(
+                    f"Bedrock client initialized for region {resolved.region} "
+                    f"(credentials: {resolved.source})"
+                )
+        except ImportError:
+            logger.warning("boto3 library not installed")
+        except Exception as e:
+            logger.error(f"Failed to initialize Bedrock client: {type(e).__name__}")
         return self._bedrock_runtime
 
     def invoke_model(
