@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    SessionCookieTokenRefreshView,
     AdminRevokeUserSessionsView,
     RevokeMySessionsView,
     UserView,
@@ -20,7 +21,6 @@ from .cognito_views import (
 )
 from .social_views import GoogleSocialLoginView, GitHubSocialLoginView
 from dj_rest_auth.views import UserDetailsView
-from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework.routers import DefaultRouter
 
 urlpatterns = [
@@ -32,7 +32,7 @@ urlpatterns = [
     path("sessions/revoke/", RevokeMySessionsView.as_view(), name="sessions-revoke"),
     path("admin/users/<int:user_id>/revoke-sessions/", AdminRevokeUserSessionsView.as_view(), name="admin-user-sessions-revoke"),
     path("user/", UserDetailsView.as_view(), name="user-details"),
-    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("token/refresh/", SessionCookieTokenRefreshView.as_view(), name="token_refresh"),
     # Cognito auth
     path("cognito/register/", CognitoRegisterView.as_view(), name="cognito-register"),
     path("cognito/verify-email/", CognitoVerifyEmailView.as_view(), name="cognito-verify-email"),

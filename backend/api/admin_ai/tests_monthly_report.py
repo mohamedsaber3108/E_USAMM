@@ -37,7 +37,8 @@ class MonthlyReportTests(TestCase):
             pricing_type="one_time", price=Decimal("250"), currency="EGP",
         )
         self.client = APIClient()
-        self.now = timezone.now()
+        # The report counts by Cairo month; near midnight UTC the UTC month differs, so use local time.
+        self.now = timezone.localtime(timezone.now())
 
     def _enrol(self, **kw):
         return CourseEnrollment.objects.create(user=self.learner, course=self.course, **kw)
