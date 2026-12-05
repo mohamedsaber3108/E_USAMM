@@ -75,7 +75,17 @@ class UrlRuleTests(SimpleTestCase):
             self.assertTrue(self._compat(f"https://{host}/v1"), host)
         self.assertTrue(self._compat(f"https://{meta}:443/"))
 
+    def test_obfuscated_and_wrapped_hosts_blocked(self):
+        for host in (
+            "127.1", "2130706433", "0x7f000001", "017700000001", "0x7f.1", "127.0.0.1.", "localhost.",
+            "a.localhost.", "[::1]", "[::ffff:127.0.0.1]", "[64:ff9b::7f00:1]", "100.64.0.1", "100.127.255.254",
+            "1.2.3", "0177.0.0.1", "[::ffff:7f00:1]",
+        ):
+            self.assertTrue(self._compat(f"https://{host}/v1"), host)
+
     def test_public_hosts_pass(self):
+        self.assertEqual(self._compat("https://llm.example.com./v1"), [])
+        self.assertEqual(self._compat("https://[2606:4700:4700::1111]/v1"), [])
         self.assertEqual(self._compat("https://llm.example.com/v1"), [])
         self.assertEqual(self._compat("https://llm.example.com:443/v1"), [])
         self.assertEqual(self._compat("https://8.8.8.8/v1"), [])

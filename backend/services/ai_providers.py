@@ -6,6 +6,8 @@ credential for it. This module only validates; it never calls a provider and nev
 
 import ipaddress
 import json
+import re
+import socket
 from urllib.parse import urlparse
 
 MAX_VALUE_LEN = 4096
@@ -71,16 +73,18 @@ _BLOCKED_SUFFIXES = (".localhost", ".internal", ".local")
 AZURE_SUFFIX = ".openai.azure.com"
 
 
+# Only digits, dots, hex letters and x, starting with a digit: an IP written in a non-standard way.
+_IP_LOOKING = re.compile(r"^[0-9][0-9a-fx.]*$")
+_NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
+
+
 def _ip_blocked(ip):
-    return (
-        ip == _METADATA_IP
-        or ip.is_loopback
-        or ip.is_private
-        or ip.is_link_local
-        or ip.is_reserved
-        or ip.is_multicast
-        or ip.is_unspecified
-    )
+    if ip.version == 6:
+        if ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        elif ip in _NAT64:
+            ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+    return ip == _METADATA_IP or not ip.is_global or ip.is_multicast
 
 
 def _check_url(provider, key, value):
@@ -109,11 +113,16 @@ def _check_url(provider, key, value):
         ip = ipaddress.ip_address(host)
     except ValueError:
         ip = None
+    if ip is None and _IP_LOOKING.match(host):
+        # Short, decimal, octal or hex IPv4 forms. inet_aton only classifies; either way we refuse.
+        try:
+            socket.inet_aton(host)
+        except OSError:
+            pass
+        return [f"{key} host is not allowed"]
     if ip is not None:
-        if getattr(ip, "ipv4_mapped", None) is not None:
-            ip = ip.ipv4_mapped
         if _ip_blocked(ip):
             return [f"{key} host is not allowed"]
-    elif host in _BLOCKED_NAMES or host.endswith(_BLOCKED_SUFFIXES):
+    elif host in _BLOCKED_NAMES or host == "localhost" or host.endswith(_BLOCKED_SUFFIXES):
         return [f"{key} host is not allowed"]
     return []
