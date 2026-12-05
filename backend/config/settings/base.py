@@ -222,6 +222,16 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "api.core.utils.CustomPagination",
     "PAGE_SIZE": 25,
+    # P00 F-02: a default limit for every view. Generous on purpose; dev.py and
+    # production.py replace these with their own rates through REST_FRAMEWORK.update.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "api.core.throttles.ClientIPAnonRateThrottle",
+        "api.core.throttles.ClientIPUserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
+        "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
+    },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",

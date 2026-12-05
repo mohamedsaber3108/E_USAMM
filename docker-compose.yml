@@ -33,6 +33,8 @@ services:
   backend:
     build:
       context: ./backend
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
     container_name: eusam-backend
     env_file: .env.production
     environment:
@@ -60,6 +62,8 @@ services:
   worker:
     build:
       context: ./backend
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
     container_name: eusam-worker
     # The image installs packages into /app/.venv with uv; plain python has no Django.
     command: uv run --no-sync python manage.py rqworker default
