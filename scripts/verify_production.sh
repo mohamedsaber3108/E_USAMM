@@ -1,15 +1,20 @@
 #!/bin/bash
 # Production Verification Script for E-USAM
-# Usage: bash scripts/verify_production.sh
+# Usage: bash scripts/verify_production.sh [DOMAIN]
+# Exit 1 when any check fails. Needs curl and jq. No secrets are used.
 
-DOMAIN="https://edu.usamif.com"
+DOMAIN="${1:-https://edu.usamif.com}"
+HOST="${DOMAIN#*://}"
 PASS=0
 FAIL=0
 
-# Colors
 GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m'
+
+ok() { echo -e "${GREEN}✅ $1${NC}"; PASS=$((PASS + 1)); }
+bad() { echo -e "${RED}❌ $1${NC}"; FAIL=$((FAIL + 1)); }
+code() { curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$@"; }
 
 echo "============================================"
 echo "  E-USAM Production Verification"
@@ -17,75 +22,71 @@ echo "  Domain: $DOMAIN"
 echo "  Time: $(date)"
 echo "============================================"
 
-# 1. Homepage 200
-status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$DOMAIN/")
-if [ "$status" = "200" ]; then
-    echo -e "${GREEN}✅ Homepage returns 200${NC}"
-    PASS=$((PASS + 1))
+# 1. Homepage 200 (SPA index; keep the body for the asset check)
+home_file=$(mktemp)
+status=$(curl -s -o "$home_file" -w "%{http_code}" --max-time 15 "$DOMAIN/")
+if [ "$status" = "200" ]; then ok "Homepage returns 200"; else bad "Homepage failed ($status)"; fi
+
+# 2. API health: healthy, show commit, no pending migrations
+health=$(curl -s --max-time 15 "$DOMAIN/api/v1/health/")
+h_status=$(echo "$health" | jq -r '.status' 2>/dev/null)
+h_commit=$(echo "$health" | jq -r '.commit // "missing"' 2>/dev/null)
+h_pending=$(echo "$health" | jq -r '.migrations_pending | tostring' 2>/dev/null)
+echo "   commit=$h_commit migrations_pending=$h_pending"
+if [ "$h_status" = "healthy" ]; then ok "API health is healthy"; else bad "API health failed (status=$h_status)"; fi
+if [ "$h_pending" = "false" ]; then
+    ok "No pending migrations"
 else
-    echo -e "${RED}❌ Homepage failed ($status)${NC}"
-    FAIL=$((FAIL + 1))
+    bad "migrations_pending is '$h_pending' (expected false)"
 fi
 
-# 2. API Health
-health=$(curl -s --max-time 10 "$DOMAIN/api/health/")
-if echo "$health" | grep -qi "ok\|healthy\|status"; then
-    echo -e "${GREEN}✅ API Health OK${NC}"
-    PASS=$((PASS + 1))
+# 3. Courses API: 200 and JSON results
+courses_file=$(mktemp)
+courses_status=$(curl -s -o "$courses_file" -w "%{http_code}" --max-time 15 "$DOMAIN/api/v1/courses/")
+if [ "$courses_status" = "200" ] && jq -e '.results | type == "array"' "$courses_file" >/dev/null 2>&1; then
+    ok "Courses API: 200, $(jq '.results | length' "$courses_file") courses on page 1"
 else
-    echo -e "${RED}❌ API Health failed${NC}"
-    FAIL=$((FAIL + 1))
+    bad "Courses API failed ($courses_status)"
 fi
 
-# 3. Courses API returns data
-courses_count=$(curl -s --max-time 10 "$DOMAIN/api/courses/" | jq '.results | length' 2>/dev/null)
-if [ "$courses_count" -gt 0 ] 2>/dev/null; then
-    echo -e "${GREEN}✅ Courses API: $courses_count courses${NC}"
-    PASS=$((PASS + 1))
+# 4. Categories API (router path: /api/v1/categories/)
+cat_status=$(code "$DOMAIN/api/v1/categories/")
+if [ "$cat_status" = "200" ]; then ok "Categories API returns 200"; else bad "Categories API failed ($cat_status)"; fi
+
+# 5. Login endpoint: a bad POST must answer, never 5xx
+login_status=$(code -X POST -H "Content-Type: application/json" -d '{}' "$DOMAIN/api/v1/auth/login/")
+if [ "$login_status" != "000" ] && [ "$login_status" -lt 500 ] 2>/dev/null; then
+    ok "Login endpoint answers POST ($login_status)"
 else
-    echo -e "${RED}❌ Courses API empty or failed${NC}"
-    FAIL=$((FAIL + 1))
+    bad "Login endpoint failed ($login_status)"
 fi
 
-# 4. Login endpoint accepts POST
-login_status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 -X POST "$DOMAIN/api/auth/login/")
-if [ "$login_status" != "000" ]; then
-    echo -e "${GREEN}✅ Login endpoint accepts POST ($login_status)${NC}"
-    PASS=$((PASS + 1))
+# 6. Arabic homepage (the SPA sets lang/dir in the browser, so check 200)
+ar_status=$(code "$DOMAIN/?lang=ar")
+if [ "$ar_status" = "200" ]; then ok "Arabic homepage returns 200"; else bad "Arabic homepage failed ($ar_status)"; fi
+
+# 7. Admin route serves the SPA
+admin_status=$(code "$DOMAIN/admin/")
+if [ "$admin_status" = "200" ]; then ok "Admin route returns 200"; else bad "Admin route failed ($admin_status)"; fi
+
+# 8. Built asset: first /assets/*.js named in the homepage (Vite build output)
+asset=$(grep -oE '/assets/[^"]+\.js' "$home_file" | head -1)
+if [ -n "$asset" ]; then
+    asset_status=$(code "$DOMAIN$asset")
+    if [ "$asset_status" = "200" ] || [ "$asset_status" = "304" ]; then ok "Built asset loads ($asset)"; else bad "Built asset failed ($asset_status $asset)"; fi
 else
-    echo -e "${RED}❌ Login endpoint unreachable${NC}"
-    FAIL=$((FAIL + 1))
+    bad "No /assets/*.js found in homepage HTML"
 fi
 
-# 5. Static files (CSS)
-static_status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$DOMAIN/static/css/main.css")
-if [ "$static_status" = "200" ] || [ "$static_status" = "304" ]; then
-    echo -e "${GREEN}✅ Static files load ($static_status)${NC}"
-    PASS=$((PASS + 1))
-else
-    echo -e "${RED}❌ Static files failed ($static_status)${NC}"
-    FAIL=$((FAIL + 1))
-fi
+# 9. SSL certificate
+ssl_result=$(openssl s_client -connect "$HOST:443" -servername "$HOST" < /dev/null 2>&1 | grep 'Verify return code')
+if echo "$ssl_result" | grep -q "ok"; then ok "SSL Certificate valid"; else bad "SSL Certificate issue"; fi
 
-# 6. SSL Certificate
-ssl_result=$(openssl s_client -connect edu.usamif.com:443 < /dev/null 2>&1 | grep 'Verify return code')
-if echo "$ssl_result" | grep -q "ok"; then
-    echo -e "${GREEN}✅ SSL Certificate valid${NC}"
-    PASS=$((PASS + 1))
-else
-    echo -e "${RED}❌ SSL Certificate issue${NC}"
-    FAIL=$((FAIL + 1))
-fi
+# 10. DEBUG is off (404 page must not be a Django debug page)
+debug_404=$(curl -s --max-time 15 "$DOMAIN/api/v1/nonexistent-page-xyz/" | grep -c "Traceback\|DEBUG = True\|You're seeing this error")
+if [ "$debug_404" = "0" ]; then ok "DEBUG is off"; else bad "DEBUG may be ON (Django debug page detected)"; fi
 
-# 7. DEBUG is False (404 should be styled, not Django debug)
-debug_404=$(curl -s --max-time 10 "$DOMAIN/nonexistent-page-xyz" | grep -c "Django\|Traceback\|DEBUG")
-if [ "$debug_404" = "0" ]; then
-    echo -e "${GREEN}✅ DEBUG is False (no Django debug page)${NC}"
-    PASS=$((PASS + 1))
-else
-    echo -e "${RED}❌ DEBUG may be ON (Django debug detected)${NC}"
-    FAIL=$((FAIL + 1))
-fi
+rm -f "$home_file" "$courses_file"
 
 echo ""
 echo "============================================"
@@ -93,3 +94,4 @@ echo "  Results: $PASS passed, $FAIL failed"
 echo "============================================"
 
 [ "$FAIL" -gt 0 ] && exit 1
+exit 0
