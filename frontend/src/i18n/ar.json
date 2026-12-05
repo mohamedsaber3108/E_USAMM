@@ -591,6 +591,8 @@
     "cardType": { "knowledge": "معرفة", "quiz": "اختبار", "action": "تطبيق", "discussion": "نقاش", "power": "قوة" },
     "mcq": {
       "explanation": "السبب",
+      "correct": "إجابة صحيحة.",
+      "incorrect": "ليست صحيحة تمامًا.",
       "reviewCard": "راجع البطاقة التي شرحت هذا"
     }
   },

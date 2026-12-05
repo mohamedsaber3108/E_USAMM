@@ -970,6 +970,8 @@
     "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" },
     "mcq": {
       "explanation": "Why",
+      "correct": "Correct.",
+      "incorrect": "Not quite.",
       "reviewCard": "Review the card that taught this"
     }
   },

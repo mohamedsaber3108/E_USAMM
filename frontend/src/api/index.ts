@@ -254,7 +254,10 @@ export interface JourneyAttemptResult {
   per_option_feedback?: (string | null)[] | null;
   /** Optional: id of the card that taught this, shown as a review link after a wrong answer. */
   review_card_id?: number | null;
-  next_step?: unknown;
+  /** Optional: why the answer is right, from the attempt response. */
+  explanation?: string;
+  per_option_feedback_ar?: (string | null)[] | null;
+  explanation_ar?: string;
 }
 
 /** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
