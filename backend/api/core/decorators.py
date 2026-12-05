@@ -10,6 +10,16 @@ from functools import wraps
 from rest_framework import status
 from rest_framework.response import Response
 
+from middleware.rate_limit_middleware import (
+    CACHE_ERRORS,
+    CLOSED_RETRY_AFTER,
+    FALLBACK_AUTH_LIMIT,
+    FALLBACK_AUTH_WINDOW,
+    local_counter,
+    note_cache_ok,
+    report_cache_down,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -142,9 +152,14 @@ def _window_seconds(rate):
     return int(_split_rate(rate)[1])
 
 
-def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
+def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None, on_cache_down="open"):
     """
     Rate limiting decorator for class-based views.
+
+    on_cache_down (ADR-P09-005, revised) is what happens when the shared cache
+    raises a connection error: "open" lets the request pass, "local" counts it
+    in a per-process counter (5 per IP and 5 per account in 15 minutes), and
+    "closed" answers 503 with Retry-After (staff login, MFA verify).
 
     Each decorated view gets its own counter group (class and method name).
     Every call counts. With account_rate, a second counter keyed on the hashed
@@ -170,6 +185,7 @@ def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
                 from django_ratelimit.core import is_ratelimited
 
                 group = f"{type(self).__name__}.{view_func.__name__}"
+                local_wait = 0
                 # Count both; do not short-circuit, so each counter stays true.
                 try:
                     by_key = is_ratelimited(
@@ -179,17 +195,41 @@ def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
                         request, group=group + ":account", key=account_key,
                         rate=account_rate, method=method, increment=True,
                     )
-                except Exception as exc:  # ADR-P09-005: cache down, fail open
-                    from middleware.rate_limit_middleware import warn_cache_down
-
-                    warn_cache_down(exc)
+                    note_cache_ok()
+                except CACHE_ERRORS as exc:  # ADR-P09-005 (revised): only cache errors
+                    report_cache_down(exc, auth=on_cache_down != "open")
+                    if on_cache_down == "closed":
+                        return Response(
+                            {
+                                "detail": "Service temporarily unavailable. Please try again shortly.",
+                                "code": "rate_limit_unavailable",
+                            },
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            headers={"Retry-After": str(CLOSED_RETRY_AFTER)},
+                        )
                     by_key = by_account = False
+                    if on_cache_down == "local":
+                        if account_rate:
+                            # Login-style routes: 5 per IP and 5 per account in 15 minutes.
+                            limit, local_wait = FALLBACK_AUTH_LIMIT, FALLBACK_AUTH_WINDOW
+                        else:
+                            # No account key (register, resend, refresh): the route's own rate, per IP.
+                            from django_ratelimit.core import _split_rate
+
+                            limit, local_wait = _split_rate(rate)
+                        by_key = not local_counter.hit(
+                            f"{group}:ip:{client_ip(request)}", limit, local_wait
+                        )[0]
+                        if account_rate:
+                            by_account = not local_counter.hit(
+                                f"{group}:acct:{account_key(group, request)}", limit, local_wait
+                            )[0]
                 if by_key or by_account:
                     logger.warning(
                         "rate limit 429 route=%s group=%s by=%s",
                         request.path, group, "ip" if by_key else "account",
                     )
-                    wait = _window_seconds(rate if by_key else account_rate)
+                    wait = local_wait or _window_seconds(rate if by_key else account_rate)
                     return Response(
                         {
                             "detail": "Rate limit exceeded. Please try again later.",

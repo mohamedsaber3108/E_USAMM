@@ -5,6 +5,7 @@ and provides decorators for protecting sensitive endpoints.
 """
 
 import logging
+import threading
 import time
 from functools import wraps
 from typing import Callable, Optional, Dict, Any
@@ -33,21 +34,79 @@ def ratelimit_error(request, exception=None):
 
 logger = logging.getLogger(__name__)
 
-# ADR-P09-005: when the cache is down, limits fail OPEN (the request passes) and
-# one warning per minute is logged. No client data goes in the log.
+try:
+    from redis.exceptions import RedisError
+except ImportError:  # redis client not installed (e.g. locmem cache only)
+
+    class RedisError(Exception):
+        pass
+
+
+# ADR-P09-005 (revised): only cache connection errors are caught. Any other
+# exception (a bad key, a bad rate string) is a bug and must propagate.
+CACHE_ERRORS = (RedisError, ConnectionError, TimeoutError)
+
+# When the cache is down: auth routes and AI routes use a per-process local
+# counter (weaker by the worker count, far better than no limit); staff/MFA
+# verify fail closed (503); every other route fails open.
+FALLBACK_AUTH_LIMIT = 5
+FALLBACK_AUTH_WINDOW = 15 * 60
+CLOSED_RETRY_AFTER = 60
+
+# Logged at most once per minute per level. No client data goes in the log.
 _WARN_EVERY_SECONDS = 60
-_last_warning = [float("-inf")]
+_last_warning = [float("-inf")]  # WARNING timer (non-auth routes)
+_last_error = [float("-inf")]  # ERROR timer (auth routes)
+_cache_down = [False]
 
 
-def warn_cache_down(exc: Exception) -> None:
-    """Log at most one warning per minute that the rate limit cache is down."""
+def report_cache_down(exc: Exception, auth: bool = False) -> None:
+    """Log that the cache is down: ERROR for auth routes, WARNING elsewhere, once a minute each."""
+    _cache_down[0] = True
+    timer, level = (_last_error, logging.ERROR) if auth else (_last_warning, logging.WARNING)
     now = time.monotonic()
-    if now - _last_warning[0] >= _WARN_EVERY_SECONDS:
-        _last_warning[0] = now
-        logger.warning(
-            "rate limit cache unavailable (%s); limits are off until it is back",
+    if now - timer[0] >= _WARN_EVERY_SECONDS:
+        timer[0] = now
+        logger.log(
+            level,
+            "rate limit cache unavailable (%s); local fallback or fail-open in use",
             type(exc).__name__,
         )
+
+
+def note_cache_ok() -> None:
+    """Log one INFO line when the cache works again after an outage."""
+    if _cache_down[0]:
+        _cache_down[0] = False
+        logger.info("rate limit cache recovered; shared limits are on again")
+
+
+class LocalCounter:
+    """Per-process counters with a time window (shortcut: not shared between workers)."""
+
+    def __init__(self):
+        self._data = {}
+        self._lock = threading.Lock()
+
+    def hit(self, key: str, limit: int, window: int) -> tuple[bool, int]:
+        """Count one hit. Returns (allowed, seconds until the window ends)."""
+        now = time.monotonic()
+        with self._lock:
+            if len(self._data) > 10000:
+                self._data = {k: v for k, v in self._data.items() if v[1] > now}
+            count, expires = self._data.get(key, (0, 0.0))
+            if expires <= now:
+                count, expires = 0, now + window
+            count += 1
+            self._data[key] = (count, expires)
+            return count <= limit, int(expires - now) + 1
+
+    def clear(self) -> None:
+        with self._lock:
+            self._data.clear()
+
+
+local_counter = LocalCounter()
 
 
 class RateLimitExceeded(Exception):
@@ -68,6 +127,8 @@ class RateLimiter:
         max_requests: int,
         window_seconds: int = 3600,
         block_duration: int = 3600,
+        fallback: Optional[tuple] = None,
+        auth: bool = False,
     ):
         """
         Initialize the rate limiter.
@@ -82,6 +143,15 @@ class RateLimiter:
         self.max_requests = max_requests
         self.window_seconds = window_seconds
         self.block_duration = block_duration
+        # (limit, window) used per process when the cache is down; None = fail open.
+        self.fallback = fallback
+        self.auth = auth
+
+    def local_check(self, identifier: str) -> tuple[bool, int]:
+        """Local per-process check, used when the shared cache is down."""
+        limit, window = self.fallback
+        allowed, _ = local_counter.hit(f"{self.key_prefix}:{identifier}", limit, window)
+        return allowed, 0
 
     def _get_cache_key(self, identifier: str) -> str:
         """Generate cache key for the identifier"""
@@ -110,10 +180,14 @@ class RateLimiter:
             tuple: (is_allowed, remaining_requests)
         """
         try:
-            return self._check_rate_limit(identifier)
-        except Exception as exc:  # cache down: fail open, never 500
-            warn_cache_down(exc)
+            result = self._check_rate_limit(identifier)
+        except CACHE_ERRORS as exc:  # cache down: local fallback or fail open, never 500
+            report_cache_down(exc, auth=self.auth)
+            if self.fallback:
+                return self.local_check(identifier)
             return True, self.max_requests
+        note_cache_ok()
+        return result
 
     def _check_rate_limit(self, identifier: str) -> tuple[bool, int]:
         # Check if blocked
@@ -145,28 +219,34 @@ class RateLimiter:
         try:
             cache.delete(cache_key)
             cache.delete(block_key)
-        except Exception as exc:
-            warn_cache_down(exc)
+        except CACHE_ERRORS as exc:
+            report_cache_down(exc, auth=self.auth)
 
 
 # Pre-configured rate limiters for different endpoint types
 RATE_LIMITERS = {
     # Authentication endpoints - strict limits
+    # (fallback = per-process limit used while the cache is down)
     "auth_login": RateLimiter(
-        "auth_login", max_requests=10, window_seconds=300, block_duration=900
+        "auth_login", max_requests=10, window_seconds=300, block_duration=900,
+        fallback=(FALLBACK_AUTH_LIMIT, FALLBACK_AUTH_WINDOW), auth=True,
     ),
     "auth_register": RateLimiter(
-        "auth_register", max_requests=5, window_seconds=3600, block_duration=3600
+        "auth_register", max_requests=5, window_seconds=3600, block_duration=3600,
+        fallback=(FALLBACK_AUTH_LIMIT, FALLBACK_AUTH_WINDOW), auth=True,
     ),
     "password_reset": RateLimiter(
-        "password_reset", max_requests=3, window_seconds=3600, block_duration=3600
+        "password_reset", max_requests=3, window_seconds=3600, block_duration=3600,
+        fallback=(FALLBACK_AUTH_LIMIT, FALLBACK_AUTH_WINDOW), auth=True,
     ),
-    # AI endpoints - moderate limits (expensive operations)
+    # AI endpoints - moderate limits (expensive operations; same limit locally)
     "ai_coach": RateLimiter(
-        "ai_coach", max_requests=50, window_seconds=3600, block_duration=1800
+        "ai_coach", max_requests=50, window_seconds=3600, block_duration=1800,
+        fallback=(50, 3600),
     ),
     "ai_tutor": RateLimiter(
-        "ai_tutor", max_requests=50, window_seconds=3600, block_duration=1800
+        "ai_tutor", max_requests=50, window_seconds=3600, block_duration=1800,
+        fallback=(50, 3600),
     ),
     # API general - standard limits
     "api_general": RateLimiter(
@@ -288,8 +368,33 @@ class RateLimitMiddleware:
         "/api/v1/gamification/": "gamification",
     }
 
+    # AI routes with no shared limit today (ai_coach, ai_workspace, admin AI chat).
+    # They get the ai_coach limit per process, and only while the cache is down.
+    AI_FALLBACK_PREFIXES = ("/api/v1/ai-coach/", "/api/v1/workspace/", "/api/v1/admin/chat/")
+
     def __init__(self, get_response: Callable):
         self.get_response = get_response
+
+    def _ai_when_cache_down(self, request):
+        try:
+            cache.get("ratelimit:probe")  # one cheap call to learn if the cache is up
+        except CACHE_ERRORS as exc:
+            report_cache_down(exc)
+            limiter = RATE_LIMITERS["ai_coach"]
+            allowed, _left = limiter.local_check(get_client_identifier(request))
+            if not allowed:
+                return JsonResponse(
+                    {
+                        "error": "Rate limit exceeded",
+                        "detail": str(_("Too many requests. Please try again later.")),
+                        "retry_after": limiter.window_seconds,
+                    },
+                    status=429,
+                    headers={"Retry-After": str(limiter.window_seconds)},
+                )
+        else:
+            note_cache_ok()
+        return self.get_response(request)
 
     def __call__(self, request):
         # Skip rate limiting for certain paths
@@ -299,6 +404,8 @@ class RateLimitMiddleware:
         # Find matching rate limiter
         limiter_name = self._get_limiter_for_path(request.path)
         if not limiter_name:
+            if request.path.startswith(self.AI_FALLBACK_PREFIXES):
+                return self._ai_when_cache_down(request)
             return self.get_response(request)
 
         limiter = RATE_LIMITERS.get(limiter_name)
