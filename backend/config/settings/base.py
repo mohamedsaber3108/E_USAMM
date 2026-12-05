@@ -91,6 +91,7 @@ INSTALLED_APPS = [
      "api.payments",
      "api.practice",
      "api.legal",
+     "api.learning",
  ]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────

@@ -20,7 +20,7 @@ from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
-from services import card_grading, card_variants, journey_service
+from services import card_grading, card_variants, concept_mastery, journey_service
 from services.card_public import public_card
 
 from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
@@ -161,6 +161,11 @@ class JourneyAttemptView(JourneyBaseView):
         for value, high in ((time_spent, 86400), (hint, 5)):
             if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= high:
                 return Response({"detail": "Invalid time_spent_sec or hint_level_used."}, status=400)
+        confidence = data.get("confidence")  # optional 1-4 tap (ADR-P02-002)
+        if confidence is not None and (
+            isinstance(confidence, bool) or not isinstance(confidence, int) or not 1 <= confidence <= 4
+        ):
+            return Response({"detail": "confidence must be 1 to 4."}, status=400)
         if _too_deep(answer):
             return Response({"detail": "answer is nested too deeply."}, status=400)
         try:
@@ -210,10 +215,15 @@ class JourneyAttemptView(JourneyBaseView):
             # Row lock: parallel attempts by one learner run one after another, so counts stay right.
             enrollment = CourseEnrollment.objects.select_for_update().get(pk=enrollment.pk)
             now = timezone.now()
-            CardAttempt.objects.create(
+            attempt = CardAttempt.objects.create(
                 enrollment=enrollment, card=card, answer=answer, is_correct=is_correct,
                 score=score, time_spent_sec=time_spent, hint_level_used=hint, result=result,
             )
+            mastery_delta = None  # no concept or not graded: no update
+            if card.concept_id and score is not None:
+                mastery_delta = concept_mastery.record_attempt(
+                    request.user, card.concept, attempt.id, score, confidence
+                )
             progress, _ = CardProgress.objects.get_or_create(enrollment=enrollment, card=card)
             if progress.first_attempt_correct is None:
                 progress.first_attempt_correct = is_correct
@@ -244,4 +254,5 @@ class JourneyAttemptView(JourneyBaseView):
             "explanation": None if result is None else result["explanation"],
             "per_option_feedback_ar": None if result_ar is None else result_ar["per_option_feedback"],
             "explanation_ar": None if result_ar is None else result_ar["explanation"],
+            "mastery_delta": mastery_delta,
         })
