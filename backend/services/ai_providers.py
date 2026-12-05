@@ -78,13 +78,17 @@ _IP_LOOKING = re.compile(r"^[0-9][0-9a-fx.]*$")
 _NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
 
 
-def _ip_blocked(ip):
+def ip_blocked(ip):
+    """True when `ip` (an ipaddress object) is not a public unicast address."""
     if ip.version == 6:
         if ip.ipv4_mapped is not None:
             ip = ip.ipv4_mapped
         elif ip in _NAT64:
             ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
     return ip == _METADATA_IP or not ip.is_global or ip.is_multicast
+
+
+_ip_blocked = ip_blocked  # old name, kept for callers of PR 135
 
 
 def _check_url(provider, key, value):
@@ -121,7 +125,7 @@ def _check_url(provider, key, value):
             pass
         return [f"{key} host is not allowed"]
     if ip is not None:
-        if _ip_blocked(ip):
+        if ip_blocked(ip):
             return [f"{key} host is not allowed"]
     elif host in _BLOCKED_NAMES or host == "localhost" or host.endswith(_BLOCKED_SUFFIXES):
         return [f"{key} host is not allowed"]

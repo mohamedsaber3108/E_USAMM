@@ -63,6 +63,7 @@ class Base(TestCase):
         return m
 
 
+@override_settings(AI_VAULT_ENABLED=True)
 class DiscoverEndpointTests(Base):
     def post(self, cred, **over):
         body = {"reason": "check models"}
@@ -142,10 +143,10 @@ class DiscoverEndpointTests(Base):
             provider="openai_compatible", secret={"api_key": FAKE_KEY, "base_url": "https://llm.example.com/v1"}
         )
         with mock.patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("10.0.0.5", 443))]):
-            with mock.patch.object(disc, "_https_get_json") as get:
+            with mock.patch.object(disc, "_PinnedHTTPSConnection") as conn:
                 body = self.post(cred).json()
         self.assertEqual(body["status"], "error")
-        get.assert_not_called()
+        conn.assert_not_called()
 
     def test_reason_required_and_superuser_only(self):
         cred = self.make_cred()

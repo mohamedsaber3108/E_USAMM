@@ -7,18 +7,20 @@
 - The provider adapters are the only code here that touches the network (_FETCHERS).
 """
 
+import http.client
 import ipaddress
 import json
 import logging
 import os
 import re
 import socket
-import urllib.error
-import urllib.request
+import ssl
+import time
 from dataclasses import dataclass, field
 from typing import List
 from urllib.parse import urlparse
 
+from django.conf import settings
 from django.core.cache import cache
 
 from services import ai_providers
@@ -26,9 +28,11 @@ from services import ai_providers
 logger = logging.getLogger(__name__)
 
 CACHE_SECONDS = 300
-TIMEOUT_SECONDS = 10
+TIMEOUT_SECONDS = 10  # default for settings.AI_DISCOVERY_DEADLINE_SECONDS: whole request, not per read
 MAX_BODY_BYTES = 2_000_000
+READ_CHUNK = 65536
 MAX_MODELS = 2000
+MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$")
 
 STATUS_OK = "ok"
 STATUS_ERROR = "error"  # the provider call failed
@@ -52,40 +56,87 @@ class Result:
 # ---------------------------------------------------------------- provider adapters
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
+def _deadline_seconds():
+    try:
+        value = float(getattr(settings, "AI_DISCOVERY_DEADLINE_SECONDS", TIMEOUT_SECONDS))
+    except (TypeError, ValueError):
+        return TIMEOUT_SECONDS
+    return value if value > 0 else TIMEOUT_SECONDS
+
+
+def _remaining(deadline):
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise TimeoutError("deadline passed")
+    return left
+
+
+def resolve_public_ip(host):
+    """Resolve once at call time (ADR-P18-005). Every answer must be public, else refuse.
+
+    Returns the first address. The caller connects to that exact address, so a second
+    DNS answer (rebinding) can never be used.
+    """
+    infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    addrs = []
+    for info in infos:
+        addr = info[4][0]
+        if ai_providers.ip_blocked(ipaddress.ip_address(addr)):  # ValueError on junk: refused too
+            raise ValueError("host is not allowed")
+        addrs.append(addr)
+    if not addrs:
+        raise ValueError("host did not resolve")
+    return addrs[0]
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """Dials a checked IP, but sends SNI and the Host header for the name and verifies the cert for the name."""
+
+    def __init__(self, host, ip, deadline):
+        super().__init__(host, 443, timeout=_remaining(deadline))
+        self._pinned_ip = ip
+        self._deadline = deadline
+        self._tls_context = ssl.create_default_context()  # CERT_REQUIRED and check_hostname on
+
+    def connect(self):
+        raw = socket.create_connection((self._pinned_ip, 443), timeout=_remaining(self._deadline))
+        try:
+            self.sock = self._tls_context.wrap_socket(raw, server_hostname=self.host)
+        except Exception:
+            raw.close()
+            raise
 
 
 def _https_get_json(url, headers):
-    opener = urllib.request.build_opener(_NoRedirect)
-    req = urllib.request.Request(url, headers={"Accept": "application/json", **headers}, method="GET")
-    with opener.open(req, timeout=TIMEOUT_SECONDS) as resp:
-        body = resp.read(MAX_BODY_BYTES + 1)
-    if len(body) > MAX_BODY_BYTES:
-        raise ValueError("response too large")
-    return json.loads(body)
-
-
-def _host_is_public(host):
-    """Resolve at call time (ADR-P18-005) and refuse any non-public address.
-
-    shortcut: resolve-then-connect leaves a DNS rebinding window; pin the IP in a custom
-    connection class if this ever fronts untrusted tenants.
-    """
+    """GET one https URL. One DNS answer, pinned. No redirects. Total deadline. Body capped."""
+    deadline = time.monotonic() + _deadline_seconds()
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme != "https" or not host or parsed.username or parsed.password or parsed.port not in (None, 443):
+        raise ValueError("url is not allowed")
+    ip = resolve_public_ip(host)
+    path = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
+    conn = _PinnedHTTPSConnection(host, ip, deadline)
     try:
-        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-    except OSError:
-        return False
-    if not infos:
-        return False
-    for info in infos:
-        try:
-            if ai_providers._ip_blocked(ipaddress.ip_address(info[4][0])):
-                return False
-        except ValueError:
-            return False
-    return True
+        conn.request("GET", path, headers={"Accept": "application/json", **headers})
+        resp = conn.getresponse()
+        if resp.status != 200:  # a 3xx is an error too: redirects are never followed
+            raise ValueError(f"unexpected status class {resp.status // 100}xx")
+        chunks, total = [], 0
+        while True:
+            if conn.sock is not None:
+                conn.sock.settimeout(_remaining(deadline))
+            chunk = resp.read1(READ_CHUNK)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > MAX_BODY_BYTES:
+                raise ValueError("response too large")
+            chunks.append(chunk)
+            _remaining(deadline)
+    finally:
+        conn.close()
+    return json.loads(b"".join(chunks))
 
 
 def _ids(items, key):
@@ -95,6 +146,11 @@ def _ids(items, key):
         if isinstance(value, str) and value:
             out.append(value)
     return out
+
+
+def clean_names(names):
+    """Keep only well-formed model names. Others (long, markup, empty) are dropped."""
+    return [n for n in names if isinstance(n, str) and MODEL_NAME_RE.fullmatch(n)]
 
 
 def _fetch_bedrock(secret, region):
@@ -135,10 +191,9 @@ def _fetch_gemini(secret, region):
 
 
 def _fetch_openai_compatible(secret, region):
+    if ai_providers.validate_secret("openai_compatible", secret):  # full PR 135 URL rules, every call
+        raise ValueError("secret does not fit provider")
     base = secret["base_url"].rstrip("/")
-    host = (urlparse(base).hostname or "").lower()
-    if not _host_is_public(host):
-        raise ValueError("host is not allowed")
     data = _https_get_json(base + "/models", {"Authorization": f"Bearer {secret['api_key']}"})
     return _ids(data.get("data"), "id")
 
@@ -160,6 +215,10 @@ def _cache_key(provider, source, cred_id, version, region):
     return re.sub(r"[^A-Za-z0-9:_.-]", "_", raw)[:200]
 
 
+def _vault_on():
+    return bool(getattr(settings, "AI_VAULT_ENABLED", False))
+
+
 def _run(provider, secret, region, key, refresh):
     """Fetch (or serve from cache). `secret` is the decoded secret dict, or None for the AWS default chain."""
     if not ai_providers.is_known(provider):
@@ -167,12 +226,14 @@ def _run(provider, secret, region, key, refresh):
     fetch = _FETCHERS.get(provider)
     if fetch is None:
         return Result(STATUS_UNSUPPORTED, message="this provider has no model list API")
+    if not _vault_on():
+        return Result(STATUS_NO_KEY, message="the credential vault is off")
     if not refresh:
         hit = cache.get(key)
         if hit is not None:
             return Result(STATUS_OK, list(hit), cached=True)
     try:
-        models = sorted(set(fetch(secret, region)))[:MAX_MODELS]
+        models = sorted(set(clean_names(fetch(secret, region))))[:MAX_MODELS]
     except Exception as exc:  # class name only: the text may carry URLs or key fragments
         logger.warning("AI model discovery failed (%s): %s", provider, type(exc).__name__)
         return Result(STATUS_ERROR, message=f"provider call failed ({type(exc).__name__})")
@@ -202,6 +263,8 @@ def discover_for_provider(provider, refresh=False):
     """Discover with whatever credential the runtime would use for this provider."""
     if provider not in _FETCHERS:
         return _run(provider, None, "", "", refresh)
+    if not _vault_on():  # before resolve(): that may probe the AWS default chain (a network call)
+        return Result(STATUS_NO_KEY, message="the credential vault is off")
     from services import ai_credentials
 
     try:
@@ -213,7 +276,7 @@ def discover_for_provider(provider, refresh=False):
             secret = {"access_key_id": keys[0], "secret_access_key": keys[1]} if keys else None
         else:
             secret = ai_credentials.secret_for(resolved)
-            if secret is None:
+            if secret is None or ai_providers.validate_secret(provider, secret):
                 return Result(STATUS_NO_KEY, message="no usable credential for this provider")
     except Exception:
         return Result(STATUS_NO_KEY, message="credential cannot be read")
