@@ -120,9 +120,24 @@ class GenerationAuditAdmin(ModelAdmin):
     readonly_fields = [
         "content_type", "object_id", "prompt_version", "model_id",
         "temperature", "max_tokens", "input_tokens", "output_tokens",
-        "generation_time_ms", "quality_score", "metadata", "created_at"
+        "generation_time_ms", "quality_score", "metadata", "created_at",
+        "reviewed_by", "reviewed_at",
     ]
     date_hierarchy = "created_at"
+
+    def save_model(self, request, obj, form, change):
+        """The reviewer is always the signed-in user; the model enforces who may approve."""
+        from django.contrib import messages
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone
+
+        if obj.status == "approved" and (not change or "status" in form.changed_data):
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+        try:
+            super().save_model(request, obj, form, change)
+        except ValidationError as exc:
+            self.message_user(request, " ".join(exc.messages), level=messages.ERROR)
 
     fieldsets = (
         ("Content", {

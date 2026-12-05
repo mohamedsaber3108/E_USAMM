@@ -176,13 +176,19 @@ class GenerationAuditViewSet(viewsets.ReadOnlyModelViewSet):
                 {"detail": "status must be 'approved' or 'rejected'"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        from django.core.exceptions import ValidationError
         from django.utils import timezone
 
         audit.status = new_status
         audit.reviewed_by = request.user
         audit.reviewed_at = timezone.now()
         audit.review_notes = request.data.get("notes", "")
-        audit.save()
+        try:
+            audit.save()
+        except ValidationError as exc:
+            return Response(
+                {"detail": " ".join(exc.messages)}, status=status.HTTP_403_FORBIDDEN
+            )
         return Response(self.get_serializer(audit).data)
 
 

@@ -705,13 +705,34 @@ class QualityAssuranceService:
         return result
 
     @staticmethod
+    def _publish_floor():
+        """(floor, mode) from settings; mode is 'warn' or 'block'."""
+        from django.conf import settings
+
+        try:
+            floor = int(getattr(settings, "PUBLISH_MIN_CARDS_FLOOR", PUBLISH_MIN_CARDS_FLOOR))
+        except (TypeError, ValueError):
+            floor = PUBLISH_MIN_CARDS_FLOOR
+        mode = str(getattr(settings, "PUBLISH_FLOOR_MODE", "warn")).strip().lower()
+        if mode not in ("warn", "block"):
+            mode = "warn"
+        return floor, mode
+
+    @staticmethod
     def _has_human_review(course) -> bool:
-        """True if the latest GenerationAudit of the course is approved by a person."""
+        """True if the latest audit is approved by a reviewer AND newer than the last content change."""
+        return QualityAssuranceService._review_state(course) == "ok"
+
+    @staticmethod
+    def _review_state(course) -> str:
+        """'ok', 'missing' (no valid approval) or 'stale' (approval older than a card or lesson edit)."""
         from django.contrib.contenttypes.models import ContentType
+        from django.db.models import Max
+        from api.courses.models import Card, Lesson
         from api.knowledge.models import GenerationAudit
 
         if getattr(course, "pk", None) is None:
-            return False
+            return "missing"
         latest = (
             GenerationAudit.objects.filter(
                 content_type=ContentType.objects.get_for_model(course),
@@ -720,9 +741,21 @@ class QualityAssuranceService:
             .order_by("-created_at", "-id")
             .first()
         )
-        return bool(
+        if not (
             latest and latest.status == "approved" and latest.reviewed_by_id is not None
-        )
+        ):
+            return "missing"
+        # Approval time: reviewed_at, else the audit's last save.
+        approved_at = latest.reviewed_at or latest.updated_at
+        changed_at = [
+            Card.objects.filter(course=course).aggregate(m=Max("updated_at"))["m"],
+            Lesson.objects.filter(module__course=course).aggregate(m=Max("updated_at"))["m"],
+        ]
+        changed_at = [t for t in changed_at if t is not None]
+        # shortcut: a deleted card or lesson leaves no timestamp; upgrade if deletes must stale approvals.
+        if changed_at and max(changed_at) >= approved_at:
+            return "stale"
+        return "ok"
 
     def validate_for_publishing(self, course) -> Dict[str, Any]:
         """
@@ -745,11 +778,11 @@ class QualityAssuranceService:
 
         # Load domain standard for thresholds
         standard = self._load_domain_standard(course)
-        # Floor, not a target: a domain standard may raise it, never lower it.
-        effective_min_cards = max(
-            standard.get("min_cards_per_course", MIN_CARDS) if standard else MIN_CARDS,
-            PUBLISH_MIN_CARDS_FLOOR,
+        # Domain minimum always blocks. The global floor blocks only in block mode.
+        effective_min_cards = (
+            standard.get("min_cards_per_course", MIN_CARDS) if standard else MIN_CARDS
         )
+        floor, floor_mode = self._publish_floor()
         effective_min_score = (
             standard.get("min_quality_score", MIN_QUALITY_SCORE) if standard else MIN_QUALITY_SCORE
         )
@@ -767,6 +800,15 @@ class QualityAssuranceService:
             blocking_issues.append(
                 f"Minimum {effective_min_cards} cards required (current: {cards_count})"
             )
+        elif cards_count < floor:
+            if floor_mode == "block":
+                blocking_issues.append(
+                    f"Minimum {floor} cards required (current: {cards_count})"
+                )
+            else:
+                warnings.append(
+                    f"Below the {floor}-card publishing floor (current: {cards_count})"
+                )
 
         if not course.title:
             blocking_issues.append("Course title is required")
@@ -793,10 +835,13 @@ class QualityAssuranceService:
 
         # Peer review gate
         if require_peer_review:
-            is_reviewed = getattr(course, "is_peer_reviewed", False) or (
-                self._has_human_review(course)
-            )
-            if not is_reviewed:
+            review_state = self._review_state(course)
+            if review_state == "stale":
+                blocking_issues.append(
+                    "This domain requires peer review before publishing "
+                    "(approval is older than the latest card or lesson change)"
+                )
+            elif review_state != "ok":
                 blocking_issues.append(
                     "This domain requires peer review before publishing"
                 )
