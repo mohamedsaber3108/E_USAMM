@@ -1,6 +1,7 @@
 """PAYMENTS_ENABLED kill switch and .env.example name checks (ADR-P07-004)."""
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -33,6 +34,24 @@ class PaymentsGuardTest(TestCase):
             price=Decimal("0.00"), **common)
         self.api = APIClient()
         self.api.force_authenticate(user=self.user)
+
+    def test_late_check_refuses_when_early_check_is_bypassed(self):
+        """First get_gateway call (early check) says manual; the later one says stripe."""
+        from api.payments.gateways import get_gateway as real_get
+        calls = {"n": 0}
+
+        def fake(provider=None):
+            calls["n"] += 1
+            return real_get("manual" if calls["n"] == 1 else "stripe")
+
+        with mock.patch("api.payments.views.get_gateway", side_effect=fake), \
+                mock.patch("api.payments.gateways.StripeGateway.create_checkout") as cc:
+            resp = self.api.post(URL, {"item_type": "course", "item_id": self.paid.id,
+                                       "provider": "stripe"}, format="json")
+        self.assertEqual(resp.status_code, 503, resp.content)
+        self.assertEqual(resp.json()["code"], "payments_disabled")
+        cc.assert_not_called()
+        self.assertEqual(Order.objects.count(), 0)
 
     def test_default_is_off(self):
         self.assertFalse(settings.PAYMENTS_ENABLED)

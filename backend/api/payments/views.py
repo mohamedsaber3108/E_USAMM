@@ -193,6 +193,11 @@ class CheckoutView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Late defence in depth (ADR-P07-004): right before any order or gateway
+        # call, refuse a non-manual provider while the switch is off.
+        if _provider_blocked(gateway.provider_id):
+            return _payments_disabled()
+
         # Create the order and a provider checkout.
         order = Order.objects.create(
             user=request.user,
