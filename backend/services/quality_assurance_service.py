@@ -30,7 +30,7 @@ CARD_DISTRIBUTION_TARGETS = {
 # Minimum cards per course
 MIN_CARDS = 10
 
-# Publish gate floor: "minimum 35, not a fixed target" (ADR-P16-004).
+# Publish gate floor: "minimum 35, not a fixed target" (ADR-P16-001).
 PUBLISH_MIN_CARDS_FLOOR = 35
 
 # Minimum quality score for approval
@@ -727,8 +727,6 @@ class QualityAssuranceService:
     def _review_state(course) -> str:
         """'ok', 'missing' (no valid approval) or 'stale' (approval older than a card or lesson edit)."""
         from django.contrib.contenttypes.models import ContentType
-        from django.db.models import Max
-        from api.courses.models import Card, Lesson
         from api.knowledge.models import GenerationAudit
 
         if getattr(course, "pk", None) is None:
@@ -745,15 +743,12 @@ class QualityAssuranceService:
             latest and latest.status == "approved" and latest.reviewed_by_id is not None
         ):
             return "missing"
-        # Approval time: reviewed_at, else the audit's last save.
-        approved_at = latest.reviewed_at or latest.updated_at
-        changed_at = [
-            Card.objects.filter(course=course).aggregate(m=Max("updated_at"))["m"],
-            Lesson.objects.filter(module__course=course).aggregate(m=Max("updated_at"))["m"],
-        ]
-        changed_at = [t for t in changed_at if t is not None]
-        # shortcut: a deleted card or lesson leaves no timestamp; upgrade if deletes must stale approvals.
-        if changed_at and max(changed_at) >= approved_at:
+        # The fingerprint saved at approval time must equal the current one.
+        # It covers field values, adds and deletes, and bulk update() calls.
+        # An approval with no fingerprint cannot be checked, so it counts as stale.
+        saved = (latest.metadata or {}).get("content_fingerprint")
+        saved_hash = saved.get("hash") if isinstance(saved, dict) else None
+        if saved_hash != GenerationAudit.content_fingerprint(course)["hash"]:
             return "stale"
         return "ok"
 
@@ -807,7 +802,9 @@ class QualityAssuranceService:
                 )
             else:
                 warnings.append(
-                    f"Below the {floor}-card publishing floor (current: {cards_count})"
+                    f"Below the {floor}-card publishing floor (current: {cards_count}). "
+                    f"ADR-P16-001: the floor is {floor} cards (default {PUBLISH_MIN_CARDS_FLOOR}), a minimum "
+                    f"and not a fixed target; it warns now and blocks once block mode is on."
                 )
 
         if not course.title:
@@ -839,7 +836,7 @@ class QualityAssuranceService:
             if review_state == "stale":
                 blocking_issues.append(
                     "This domain requires peer review before publishing "
-                    "(approval is older than the latest card or lesson change)"
+                    "(content changed since it was approved)"
                 )
             elif review_state != "ok":
                 blocking_issues.append(
