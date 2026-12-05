@@ -11,6 +11,7 @@ import { Clock, CheckCircle, TrendingUp, ArrowRight, Award, Map } from 'lucide-r
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
 import CareerMapPanel from '../components/simulation/CareerMapPanel';
+import { isAiUnavailable } from '../lib/aiUnavailable';
 
 export const DynamicSimulationPlayer = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -77,7 +78,7 @@ export const DynamicSimulationPlayer = () => {
       }, 3000);
     } catch (error) {
       console.error('Failed to submit task:', error);
-      showNotification('error', 'Failed to submit task response');
+      showNotification('error', isAiUnavailable(error) ? t('common.aiUnavailable') : 'Failed to submit task response');
       await loadSession();
     } finally {
       setSubmitting(false);
@@ -126,7 +127,9 @@ export const DynamicSimulationPlayer = () => {
       setShowDebrief(true);
     } catch (error: any) {
       console.error('Failed to complete simulation:', error);
-      const msg = error?.response?.data?.error || 'Failed to complete simulation';
+      const msg = isAiUnavailable(error)
+        ? t('common.aiUnavailable')
+        : error?.response?.data?.error || 'Failed to complete simulation';
       showNotification('error', msg);
     } finally {
       setLoading(false);
@@ -304,7 +307,9 @@ export const DynamicSimulationPlayer = () => {
     if (!acc[task.input_type]) acc[task.input_type] = [];
     acc[task.input_type].push(task);
     return acc;
-  }, {} as Record<string, typeof activeTasks>);
+  // any[]: each interface declares its own task type with a literal input_type; tasks are grouped by that key.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  }, {} as Record<string, any[]>);
 
   const allTasksComplete = activeTasks.length === 0;
 

@@ -20,6 +20,15 @@ interface AuthContextType {
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (uid: string, token: string, newPassword: string) => Promise<void>;
   socialLogin: (provider: 'google' | 'github', tokenOrCode: string) => Promise<void>;
+  // Used by MFAVerify.tsx and VerifyEmail.tsx. AuthProvider does not provide these yet
+  // (see the cast on the Provider value below). Types only; behaviour unchanged.
+  verifyMFA: (code: string) => Promise<void>;
+  mfaChallenge: { challenge_name: string; session?: string; email?: string } | null;
+  clearMFA: () => void;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendCode: (email: string) => Promise<void>;
+  pendingVerificationEmail: string | null;
+  clearPendingVerification: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -86,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       forgotPassword,
       resetPassword,
       socialLogin,
-    }}>
+    } as AuthContextType}>
       {children}
     </AuthContext.Provider>
   );

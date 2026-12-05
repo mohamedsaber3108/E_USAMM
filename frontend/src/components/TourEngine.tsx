@@ -9,23 +9,8 @@ import {
   stopOnboarding,
 } from '@/lib/onboarding/engine';
 
-export interface TourStep {
-  id: string;
-  target?: string;
-  title: string;
-  title_ar?: string;
-  description: string;
-  description_ar?: string;
-  masarExpression?: string;
-  masarGesture?: string;
-  action?: 'click' | 'hover' | 'type' | 'navigate';
-  nextTrigger: 'auto' | 'manual' | 'action_complete';
-  autoAdvanceDelay?: number;
-  spotlightPadding?: number;
-  tooltipPosition?: 'top' | 'bottom' | 'left' | 'right' | 'auto';
-  canSkip?: boolean;
-  media?: { type: 'image' | 'video' | 'gif'; url: string };
-}
+// Single source of truth lives in TourContext (type-only re-export).
+export type { TourStep } from '@/contexts/TourContext';
 
 export function TourEngine() {
   const navigate = useNavigate();

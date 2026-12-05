@@ -8,6 +8,7 @@ using AWS Bedrock with intelligent model selection based on task type.
 import os
 import json
 import logging
+import threading
 from enum import Enum
 from typing import Optional, Dict, Any, List
 from dataclasses import dataclass
@@ -423,6 +424,9 @@ class ModelRouter:
         Get the primary model for a task type.
         Backward-compatible: returns a single ModelConfig.
         """
+        routed = cls._route_chain(task_type)
+        if routed:
+            return routed[0]
         chain = cls.FALLBACK_CHAINS.get(task_type)
         if chain:
             return chain[0]
@@ -431,8 +435,43 @@ class ModelRouter:
 
     @classmethod
     def get_fallback_chain(cls, task_type: TaskType) -> list:
-        """Get the full fallback chain for a task type."""
-        return cls.FALLBACK_CHAINS.get(task_type, [cls.DEFAULT_MODEL])
+        """Full chain (ADR-P18-002): enabled DB route, then the code chain, then DEFAULT_MODEL."""
+        code = cls.FALLBACK_CHAINS.get(task_type) or []
+        merged, seen = [], set()
+        for cfg in [*cls._route_chain(task_type), *code, *([] if code else [cls.DEFAULT_MODEL])]:
+            if cfg.model_id not in seen:
+                seen.add(cfg.model_id)
+                merged.append(cfg)
+        return merged
+
+    @classmethod
+    def _route_chain(cls, task_type: TaskType) -> list:
+        """Configs from the enabled AITaskRoute row for this task, or [] (never raises).
+
+        Only Bedrock routes apply: BedrockClient is the only runtime caller today.
+        shortcut: one small DB read per call; add a short TTL cache if it shows in profiles.
+        """
+        try:
+            from api.admin_ai.models import AITaskRoute
+
+            row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, provider="bedrock").first()
+            if row is None:
+                return []
+            known = {c.model_id: c for c in cls.FALLBACK_CHAINS.get(task_type) or []}
+            ids = [row.model_id, *[m for m in (row.fallback or []) if isinstance(m, str)]]
+            return [
+                known.get(m)
+                or ModelConfig(
+                    model_id=m,
+                    provider="bedrock",
+                    max_tokens=cls.DEFAULT_MODEL.max_tokens,
+                    temperature=cls.DEFAULT_MODEL.temperature,
+                )
+                for m in ids
+                if m
+            ]
+        except Exception:  # DB down, no table, DB blocked in a unit test: use the code chain
+            return []
 
     @classmethod
     def get_budget(cls, task_type: TaskType) -> TaskBudget:
@@ -478,37 +517,64 @@ class BedrockClient:
     def __init__(self):
         self.aws_access_key = os.environ.get("AWS_ACCESS_KEY_ID", "")
         self.aws_secret_key = os.environ.get("AWS_SECRET_ACCESS_KEY", "")
-        self.aws_region = os.environ.get("AWS_BEDROCK_REGION", "us-east-2")
         self._client = None
+        self._lock = threading.Lock()
         self._bedrock_runtime = None
+        self._client_key = None
+        self._warned_no_credentials = False
 
     @property
     def client(self):
         """Lazy initialization of Bedrock client"""
-        if self._bedrock_runtime is None and self.aws_access_key:
-            try:
-                import boto3
-                from botocore.config import Config
+        # P18: resolve every time; the cache key changes when a vault credential
+        # is rotated, so the client is rebuilt without a restart.
+        if self._bedrock_runtime is not None and self._client_key is None:
+            return self._bedrock_runtime  # client injected by a test, not built here
+        try:
+            from services import ai_credentials
 
-                # Configure retry strategy
-                config = Config(
-                    retries={"max_attempts": 3, "mode": "adaptive"},
-                    connect_timeout=10,
-                    read_timeout=60,
-                )
+            resolved = ai_credentials.resolve("bedrock")
+            if resolved.source == "none":
+                if not self._warned_no_credentials:
+                    logger.warning(
+                        "Bedrock: no AWS credentials resolved (no env keys, "
+                        "profile or instance role); AI is not configured"
+                    )
+                    self._warned_no_credentials = True
+                return None
+            with self._lock:
+                if self._bedrock_runtime is None or self._client_key != resolved.cache_key:
+                    import boto3
+                    from botocore.config import Config
 
-                self._bedrock_runtime = boto3.client(
-                    "bedrock-runtime",
-                    aws_access_key_id=self.aws_access_key,
-                    aws_secret_access_key=self.aws_secret_key,
-                    region_name=self.aws_region,
-                    config=config,
-                )
-                logger.info(f"Bedrock client initialized for region {self.aws_region}")
-            except ImportError:
-                logger.warning("boto3 library not installed")
-            except Exception as e:
-                logger.error(f"Failed to initialize Bedrock client: {e}")
+                    # Configure retry strategy
+                    config = Config(
+                        retries={"max_attempts": 3, "mode": "adaptive"},
+                        connect_timeout=10,
+                        read_timeout=60,
+                    )
+
+                    kwargs = {"region_name": resolved.region, "config": config}
+                    try:
+                        keys = resolved.keys()  # None = boto3 default chain
+                    except Exception as e:
+                        # Never keep serving the old client after a key failure.
+                        self._bedrock_runtime = None
+                        self._client_key = None
+                        logger.error(f"Bedrock credentials could not be read: {type(e).__name__}")
+                        return None
+                    if keys:
+                        kwargs["aws_access_key_id"], kwargs["aws_secret_access_key"] = keys
+                    self._bedrock_runtime = boto3.client("bedrock-runtime", **kwargs)
+                    self._client_key = resolved.cache_key
+                    logger.info(
+                        f"Bedrock client initialized for region {resolved.region} "
+                        f"(credentials: {resolved.source})"
+                    )
+        except ImportError:
+            logger.warning("boto3 library not installed")
+        except Exception as e:
+            logger.error(f"Failed to initialize Bedrock client: {type(e).__name__}")
         return self._bedrock_runtime
 
     def invoke_model(

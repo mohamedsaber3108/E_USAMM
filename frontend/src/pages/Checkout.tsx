@@ -37,6 +37,11 @@ export default function Checkout() {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [providers, setProviders] = useState<string[]>([]);
+  const [promoEnabled, setPromoEnabled] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [promoError, setPromoError] = useState(false);
+  const [promo, setPromo] = useState<{ code: string; original: string; discount: string; final: string } | null>(null);
   const [result, setResult] = useState<{ kind: 'pending' | 'free' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
@@ -49,13 +54,14 @@ export default function Checkout() {
       try {
         const [courseRes, providersRes] = await Promise.all([
           slug ? coursesApi.fetchBySlug(slug) : Promise.resolve(null as any),
-          paymentsApi.getProviders().catch(() => ({ data: { providers: [] } })),
+          paymentsApi.getProviders().catch(() => ({ data: { providers: [] as string[], promo_enabled: false } })),
         ]);
         if (cancelled) return;
         if (courseRes?.data) {
           setItem(courseRes.data as unknown as CheckoutItem);
         }
         setProviders(providersRes?.data?.providers || []);
+        setPromoEnabled(providersRes?.data?.promo_enabled === true);
       } catch {
         if (!cancelled) setResult({ kind: 'error', message: t('checkout.loadError', 'Could not load this item.') });
       } finally {
@@ -69,12 +75,35 @@ export default function Checkout() {
   // A provider is "real/usable" only if something beyond manual offline settlement exists.
   const hasRealProvider = providers.some((p) => p !== 'manual');
 
+  const applyPromo = async () => {
+    const code = promoInput.trim();
+    if (!code || !item) return;
+    setPromoChecking(true);
+    setPromoError(false);
+    try {
+      const res = await paymentsApi.previewPromo({ item_type: 'course', item_id: item.id, promo_code: code });
+      setPromo({ code, original: res.data.original, discount: res.data.discount, final: res.data.final });
+    } catch (err: any) {
+      setPromo(null);
+      if (err?.response?.status === 404) setPromoEnabled(false); // engine switched off
+      else setPromoError(true); // one message for every failure: no code enumeration
+    } finally {
+      setPromoChecking(false);
+    }
+  };
+
+  const removePromo = () => {
+    setPromo(null);
+    setPromoInput('');
+    setPromoError(false);
+  };
+
   const handleProceed = async () => {
     if (!agreeTerms || !item) return;
     setSubmitting(true);
     setResult(null);
     try {
-      const res = await paymentsApi.checkout({ item_type: 'course', item_id: item.id });
+      const res = await paymentsApi.checkout({ item_type: 'course', item_id: item.id, ...(promo ? { promo_code: promo.code } : {}) });
       const data = res.data;
       if (data.checkout?.free) {
         setResult({ kind: 'free', message: t('checkout.freeGranted', 'Access granted. Enjoy your course!') });
@@ -111,6 +140,8 @@ export default function Checkout() {
   // Course prices are canonical EGP (whole numbers). What the visitor is charged is
   // always this EGP amount; the estimate below is display-only and server-derived.
   const baseText = formatMoney(toMinor(Number(price), BASE_CURRENCY), BASE_CURRENCY, i18n.language, { wholeIfInteger: true });
+  const promoMoney = (v: string) =>
+    formatMoney(toMinor(Number(v), BASE_CURRENCY), BASE_CURRENCY, i18n.language, { wholeIfInteger: true });
   const quote = isDisplayOnly ? usableQuote(item?.price_quotes, displayCurrency) : null;
 
   return (
@@ -138,15 +169,55 @@ export default function Checkout() {
             </div>
           </div>
 
-          {/* Totals (no discount/coupon/tax configured yet — shown transparently) */}
+          {/* Promo code: only while the server says the promo engine is on */}
+          {promoEnabled && !isFree && !result && (
+            <div className="py-4 border-b border-border text-sm">
+              <label htmlFor="promo-code" className="block mb-1.5 text-muted-foreground">
+                {t('checkout.promoLabel', 'Promo code')}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="promo-code"
+                  type="text"
+                  dir="ltr"
+                  autoComplete="off"
+                  maxLength={50}
+                  value={promoInput}
+                  disabled={!!promo}
+                  onChange={(e) => { setPromoInput(e.target.value); setPromoError(false); }}
+                  className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-start"
+                />
+                {promo ? (
+                  <Button type="button" variant="outline" onClick={removePromo}>{t('checkout.promoRemove', 'Remove')}</Button>
+                ) : (
+                  <Button type="button" variant="outline" disabled={!promoInput.trim() || promoChecking} onClick={applyPromo}>
+                    {promoChecking ? t('checkout.promoChecking', 'Checking…') : t('checkout.promoApply', 'Apply')}
+                  </Button>
+                )}
+              </div>
+              {promoError && (
+                <p role="alert" className="mt-2 text-destructive">
+                  {t('checkout.promoInvalid', 'This promo code cannot be used.')}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Totals (tax not configured yet; a promo discount is shown when applied) */}
           <div className="py-4 space-y-2 text-sm border-b border-border">
             <div className="flex justify-between text-muted-foreground">
-              <span>{t('checkout.subtotal', 'Subtotal')}</span>
-              <span>{isFree ? t('courses.free', 'Free') : baseText}</span>
+              <span>{promo ? t('checkout.promoOriginal', 'Original price') : t('checkout.subtotal', 'Subtotal')}</span>
+              <span>{isFree ? t('courses.free', 'Free') : promo ? promoMoney(promo.original) : baseText}</span>
             </div>
+            {promo && (
+              <div className="flex justify-between text-primary">
+                <span>{t('checkout.promoDiscount', 'Discount')}</span>
+                <span>{`− ${promoMoney(promo.discount)}`}</span>
+              </div>
+            )}
             <div className="flex justify-between font-semibold text-foreground">
-              <span>{t('checkout.total', 'Total')}</span>
-              <span>{isFree ? t('courses.free', 'Free') : baseText}</span>
+              <span>{promo ? t('checkout.promoFinal', 'Final price') : t('checkout.total', 'Total')}</span>
+              <span>{isFree ? t('courses.free', 'Free') : promo ? promoMoney(promo.final) : baseText}</span>
             </div>
             <p className="text-[11px] text-muted-foreground pt-1">
               {t('checkout.settlementNote', 'Payment is charged in EGP (the base currency).')}

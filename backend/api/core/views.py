@@ -44,7 +44,12 @@ def _migrations_pending():
         if pending is None:
             from django.db.migrations.executor import MigrationExecutor
             executor = MigrationExecutor(connection)
-            pending = len(executor.migration_plan(executor.loader.graph.leaf_nodes())) > 0
+            # A gap (older migration unapplied while newer ones are recorded) is not in the plan
+            # to the leaf nodes, so also compare every graph node with the applied set.
+            pending = (
+                len(executor.migration_plan(executor.loader.graph.leaf_nodes())) > 0
+                or bool(set(executor.loader.graph.nodes) - set(executor.loader.applied_migrations))
+            )
             cache.set(key, pending, 60)
         return pending
     except Exception as e:

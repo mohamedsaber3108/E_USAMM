@@ -31,10 +31,17 @@ _LAST_SECONDS = 7 * 24 * 3600
 def ai_configured():
     """True when the AI service can really call a model.
 
-    services.ai_service.BedrockClient builds its client only from AWS_ACCESS_KEY_ID and
-    AWS_SECRET_ACCESS_KEY (no instance role, no Anthropic path), so both are required.
+    True when both explicit AWS env keys are set, or when boto3 can resolve credentials from
+    its default chain (for example an instance role). Nothing from the credentials is read out.
     """
-    return bool(os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY"))
+    if os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY"):
+        return True
+    try:
+        import boto3
+
+        return boto3.Session().get_credentials() is not None
+    except Exception:
+        return False
 
 
 def _reserve_call():

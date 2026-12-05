@@ -1,5 +1,6 @@
 # FILE: backend/api/courses/admin.py
 
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
@@ -323,8 +324,28 @@ class CourseAdmin(ModelAdmin):
 # ============================================================================
 
 
+class CardAdminForm(forms.ModelForm):
+    class Meta:
+        model = Card
+        fields = "__all__"
+
+    def clean(self):
+        cleaned = super().clean()
+        course = cleaned.get("course")
+        objectives = cleaned.get("objectives")
+        if course and objectives:
+            if any(o.course_id != course.pk for o in objectives):
+                self.add_error(
+                    "objectives", _("Objectives must belong to the card's course.")
+                )
+        return cleaned
+
+
 @admin.register(Card)
 class CardAdmin(ModelAdmin):
+    form = CardAdminForm
+    filter_horizontal = ["objectives"]
+    raw_id_fields = ["concept"]
     list_display = [
         "card_id",
         "course",
@@ -348,6 +369,7 @@ class CardAdmin(ModelAdmin):
             "classes": ["collapse"],
         }),
         (_("Settings"), {"fields": ["points", "order", "is_active", "is_preview"]}),
+        (_("Learning links"), {"fields": ["objectives", "concept"]}),
     ]
 
     actions = ["translate_cards"]

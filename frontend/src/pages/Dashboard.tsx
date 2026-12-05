@@ -59,7 +59,7 @@ export default function Dashboard() {
   // Fetch unified dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['dashboardStats'],
-    queryFn: dashboardApi.getStats,
+    queryFn: () => dashboardApi.getStats().then((res) => res.data),
     enabled: isAuthenticated,
     staleTime: 30000, // Match backend cache TTL
   });

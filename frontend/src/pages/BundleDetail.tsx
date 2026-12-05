@@ -5,7 +5,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ToastAction } from '@/components/ui/toast';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { BookOpen, Clock, TrendingUp, CheckCircle, ArrowLeft, Play, Package, Gamepad2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { useToast } from '@/components/ui/use-toast';
@@ -30,7 +30,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 };
