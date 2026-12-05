@@ -250,6 +250,14 @@ export interface JourneyAttemptResult {
   attempts: number;
   lesson: { id: number; status: string; mastery: number } | null;
   next_card_id: number | null;
+  /** Optional: text per option (same order as options), null where there is none. */
+  per_option_feedback?: (string | null)[] | null;
+  /** Optional: id of the card that taught this, shown as a review link after a wrong answer. */
+  review_card_id?: number | null;
+  /** Optional: why the answer is right, from the attempt response. */
+  explanation?: string;
+  per_option_feedback_ar?: (string | null)[] | null;
+  explanation_ar?: string;
 }
 
 /** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
@@ -1073,10 +1081,15 @@ export interface CheckoutResponse {
 
 export const paymentsApi = {
   /** List payment providers usable right now (manual + any configured). */
-  getProviders: () => client.get<{ providers: string[] }>('/payments/providers/'),
+  getProviders: () => client.get<{ providers: string[]; promo_enabled?: boolean }>('/payments/providers/'),
+
+  /** Price a promo code (display only; the server re-checks it on checkout). 404 while the promo engine is off. */
+  previewPromo: (params: { item_type: 'course' | 'bundle'; item_id: number; promo_code: string }) =>
+    client.post<{ currency: string; original: string; discount: string; final: string }>(
+      '/payments/promo/preview/', params),
 
   /** Create an order + start checkout for a course or bundle. */
-  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string }) =>
+  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string; promo_code?: string }) =>
     client.post<CheckoutResponse>('/payments/checkout/', params),
 
   /** The current user's order history. */

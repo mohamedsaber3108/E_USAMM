@@ -65,7 +65,7 @@ class CognitoRegisterView(APIView):
     """
     permission_classes = [AllowAny]
 
-    @ratelimit_view(key="ip", rate="10/h", method="POST")
+    @ratelimit_view(key="ip", rate="10/h", method="POST", on_cache_down="local")
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
         password = request.data.get("password", "")
@@ -113,7 +113,7 @@ class CognitoVerifyEmailView(APIView):
     permission_classes = [AllowAny]
 
     # Numbers are proposals. Per IP and per hashed email.
-    @ratelimit_view(key="ip", rate="10/h", method="POST", account_rate="10/15m")
+    @ratelimit_view(key="ip", rate="10/h", method="POST", account_rate="10/15m", on_cache_down="local")
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
         code = request.data.get("code", "").strip()
@@ -148,7 +148,7 @@ class CognitoResendCodeView(APIView):
     """
     permission_classes = [AllowAny]
 
-    @ratelimit_view(key="ip", rate="3/h", method="POST")
+    @ratelimit_view(key="ip", rate="3/h", method="POST", on_cache_down="local")
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
 
@@ -180,7 +180,7 @@ class CognitoLoginView(APIView):
     """
     permission_classes = [AllowAny]
 
-    @ratelimit_view(key="ip", rate="5/m", method="POST", account_rate="10/15m")
+    @ratelimit_view(key="ip", rate="5/m", method="POST", account_rate="10/15m", on_cache_down="local")
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
         password = request.data.get("password", "")
@@ -266,7 +266,7 @@ class CognitoMFAVerifyView(APIView):
     permission_classes = [AllowAny]
 
     # Numbers are proposals. Per IP and per hashed email.
-    @ratelimit_view(key="ip", rate="10/m", method="POST", account_rate="10/15m")
+    @ratelimit_view(key="ip", rate="10/m", method="POST", account_rate="10/15m", on_cache_down="closed")
     def post(self, request):
         session = request.data.get("session", "")
         mfa_code = request.data.get("code", "").strip()
@@ -329,7 +329,7 @@ class CognitoForgotPasswordView(APIView):
     """
     permission_classes = [AllowAny]
 
-    @ratelimit_view(key="ip", rate="5/h", method="POST", account_rate="10/15m")
+    @ratelimit_view(key="ip", rate="5/h", method="POST", account_rate="10/15m", on_cache_down="local")
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
 
@@ -366,7 +366,7 @@ class CognitoResetPasswordView(APIView):
     permission_classes = [AllowAny]
 
     # Numbers are proposals. Per IP and per hashed email.
-    @ratelimit_view(key="ip", rate="10/h", method="POST", account_rate="10/15m")
+    @ratelimit_view(key="ip", rate="10/h", method="POST", account_rate="10/15m", on_cache_down="local")
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
         code = request.data.get("code", "").strip()

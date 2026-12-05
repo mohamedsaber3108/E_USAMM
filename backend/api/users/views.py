@@ -41,7 +41,7 @@ class RateLimitedLoginView(APIView):
 
     permission_classes = [AllowAny]
 
-    @ratelimit_view(key="ip", rate="5/m", method="POST", account_rate="10/15m")
+    @ratelimit_view(key="ip", rate="5/m", method="POST", account_rate="10/15m", on_cache_down="local")
     def post(self, request):
         from dj_rest_auth.views import LoginView
 
@@ -291,7 +291,7 @@ def _session_refresh_view():
     class SessionCookieTokenRefreshView(get_refresh_view()):
         serializer_class = SessionRefreshSerializer
 
-        @ratelimit_view(key="ip", rate="30/m", method="POST")
+        @ratelimit_view(key="ip", rate="30/m", method="POST", on_cache_down="local")
         def post(self, request, *args, **kwargs):
             return super().post(request, *args, **kwargs)
 

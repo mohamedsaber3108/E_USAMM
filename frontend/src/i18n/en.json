@@ -1,5 +1,6 @@
 {
   "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue" } },
+  "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
   "adminPalette": { "button": "Search admin", "label": "Search admin pages", "placeholder": "Go to an admin page...", "empty": "No admin page found." },
   "adminAudit": { "title": "Audit log", "subtitle": "Every admin action on the platform. Entries cannot be edited or deleted.", "seoDescription": "Admin activity audit log", "filters": "Filters", "actor": "Person", "actorHint": "Email or user number", "action": "Action", "model": "Model", "from": "From date", "to": "To date", "search": "Search description", "clear": "Clear filters", "tableTitle": "Activity", "total": "{{total}} entries", "empty": "No audit entries found.", "error": "Could not load the audit log.", "badFilter": "The filters are not valid. Check the dates.", "retry": "Try again", "pageOf": "Page {{page}} of {{pages}}", "prev": "Previous page", "next": "Next page", "actions": { "create": "Create", "update": "Update", "delete": "Delete", "bulk_action": "Bulk action" }, "columns": { "time": "Time", "user": "User", "action": "Action", "model": "Model", "object": "Object", "ip": "IP" } },
   "adminNav": {
@@ -17,12 +18,11 @@
     },
     "groups": {
       "overview": "Overview",
-      "content": "Content",
-      "users": "Users",
-      "finance": "Finance",
+      "learningContent": "Learning content",
+      "usersAccess": "Users and access",
+      "commerce": "Commerce",
       "ai": "AI",
-      "quality": "Quality",
-      "security": "Security",
+      "operations": "Operations",
       "settings": "Settings"
     },
     "items": {
@@ -78,6 +78,38 @@
       "google_oauth": "Google sign-in",
       "github_oauth": "GitHub sign-in",
       "career_api": "Career course API"
+    }
+  },
+  "adminSystemHealth": {
+    "title": "System health",
+    "description": "Monitor system health",
+    "subtitle": "Monitor database, cache, job queue and AI status",
+    "refresh": "Refresh",
+    "overall": "Overall status",
+    "loadFailed": "Failed to load system health data",
+    "database": "Database",
+    "cache": "Cache (Redis)",
+    "queue": "Job queue (RQ)",
+    "ai": "AI probe",
+    "queued": "Queued",
+    "failed": "Failed",
+    "workers": "Workers",
+    "unknown": "unknown",
+    "modelGaps": {
+      "title": "AI model gaps",
+      "none": "Every model in the routing chains is available.",
+      "found": "These models are in the routing chains but not offered by the account:",
+      "notChecked": "Not checked",
+      "info": "For information only. It does not change the overall status."
+    },
+    "state": {
+      "healthy": "healthy",
+      "degraded": "degraded",
+      "unhealthy": "unhealthy",
+      "connected": "connected",
+      "ok": "ok",
+      "error": "error",
+      "never_run": "never run"
     }
   },
   "adminBackup": {
@@ -967,7 +999,13 @@
     "allDone": "You finished every card in this course.",
     "submitFailed": "Could not send your answer. Please try again.",
     "badAnswer": "Check your answer and try again.",
-    "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" }
+    "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" },
+    "mcq": {
+      "explanation": "Why",
+      "correct": "Correct.",
+      "incorrect": "Not quite.",
+      "reviewCard": "Review the card that taught this"
+    }
   },
   "player": {
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
@@ -1180,6 +1218,7 @@
     "sandboxOff": "Code running is turned off for now.",
     "loading": "Loading...",
     "error": "Something went wrong",
+    "aiUnavailable": "The AI helper is not available right now. Nothing was lost. Please try again later.",
     "retry": "Try Again",
     "save": "Save",
     "cancel": "Cancel",
@@ -1439,7 +1478,15 @@
     "processing": "Processing…",
     "securityNote": "We never store your full card details.",
     "loadError": "Could not load this item.",
-    "checkoutError": "Checkout could not be completed."
+    "checkoutError": "Checkout could not be completed.",
+    "promoLabel": "Promo code",
+    "promoApply": "Apply",
+    "promoChecking": "Checking…",
+    "promoRemove": "Remove",
+    "promoInvalid": "This promo code cannot be used.",
+    "promoOriginal": "Original price",
+    "promoDiscount": "Discount",
+    "promoFinal": "Final price"
   },
   "tour": {
     "title": "Welcome to E-USAM!",

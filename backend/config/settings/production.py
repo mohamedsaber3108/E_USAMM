@@ -138,14 +138,18 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {
         "verbose": {
-            "format": "{levelname} {asctime} {module} {message}",
+            "format": "{levelname} {asctime} {module} [{request_id}] {message}",
             "style": "{",
         },
+    },
+    "filters": {
+        "request_id": {"()": "middleware.request_id.RequestIDFilter"},
     },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
+            "filters": ["request_id"],
         },
     },
     "root": {

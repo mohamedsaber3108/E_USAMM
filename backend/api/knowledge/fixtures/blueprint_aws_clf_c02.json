@@ -1,0 +1,21 @@
+[
+  {
+    "model": "knowledge.certificationblueprint",
+    "pk": 1,
+    "fields": {
+      "created_at": "2026-12-05T00:00:00Z",
+      "updated_at": "2026-12-05T00:00:00Z",
+      "vendor": "AWS",
+      "exam_code": "CLF-C02",
+      "version": "",
+      "title": "AWS Certified Cloud Practitioner",
+      "source_url": "https://aws.amazon.com/certification/certified-cloud-practitioner/",
+      "domains": [
+        {"code": "1", "name": "Cloud Concepts", "weight": 24},
+        {"code": "2", "name": "Security and Compliance", "weight": 30},
+        {"code": "3", "name": "Cloud Technology and Services", "weight": 34},
+        {"code": "4", "name": "Billing, Pricing, and Support", "weight": 12}
+      ]
+    }
+  }
+]
