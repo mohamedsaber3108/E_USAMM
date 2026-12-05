@@ -57,9 +57,16 @@ def _state(user):
 
 
 def check_lock(user, request=None):
-    """Raise MFALocked while the user is locked."""
-    state = StaffMFAState.objects.filter(user=user).first()
-    if state and state.locked_until and state.locked_until > timezone.now():
+    """Raise MFALocked while the user is locked.
+
+    Must run inside transaction.atomic(): it takes a row lock on the user's
+    StaffMFAState, held until the caller's transaction ends, so the lock check,
+    the code check and the failure count are one serialised unit per user.
+    (SQLite ignores select_for_update; parallel locking is only provable on
+    PostgreSQL, see ADR-P06-008.)
+    """
+    state = StaffMFAState.objects.select_for_update().get(pk=_state(user).pk)
+    if state.locked_until and state.locked_until > timezone.now():
         raise MFALocked()
 
 
@@ -156,12 +163,12 @@ def mark_verified(user):
 
 def confirm_enrolment(user, code, request=None):
     """Confirm the pending device with a code. Returns recovery codes or None."""
-    check_lock(user, request)
-    device = get_device(user, confirmed=False)
-    if device is None or not device.verify_token(code):
-        register_failure(user, "confirm", request)
-        return None
     with transaction.atomic():
+        check_lock(user, request)
+        device = get_device(user, confirmed=False)
+        if device is None or not device.verify_token(code):
+            register_failure(user, "confirm", request)
+            return None
         device.confirmed = True
         device.save()
         mark_verified(user)
@@ -170,12 +177,12 @@ def confirm_enrolment(user, code, request=None):
 
 
 def verify_totp(user, code, request=None):
-    check_lock(user, request)
-    device = get_device(user, confirmed=True)
-    if device is None or not device.verify_token(code):
-        register_failure(user, "totp", request)
-        return False
     with transaction.atomic():
+        check_lock(user, request)
+        device = get_device(user, confirmed=True)
+        if device is None or not device.verify_token(code):
+            register_failure(user, "totp", request)
+            return False
         mark_verified(user)
         _audit(user, "mfa_verify_success", request, kind="totp")
     return True
@@ -183,29 +190,29 @@ def verify_totp(user, code, request=None):
 
 def verify_recovery_code(user, code, request=None):
     """Single use: the used_at update only matches an unused row."""
-    check_lock(user, request)
-    updated = StaffRecoveryCode.objects.filter(
-        user=user, code_hash=_hash_code(code), used_at__isnull=True,
-    ).order_by("id")[:1]
-    ids = list(updated.values_list("id", flat=True))
-    if not ids or not StaffRecoveryCode.objects.filter(
-            id=ids[0], used_at__isnull=True).update(used_at=timezone.now()):
-        register_failure(user, "recovery", request)
-        return False
     with transaction.atomic():
+        check_lock(user, request)
+        updated = StaffRecoveryCode.objects.filter(
+            user=user, code_hash=_hash_code(code), used_at__isnull=True,
+        ).order_by("id")[:1]
+        ids = list(updated.values_list("id", flat=True))
+        if not ids or not StaffRecoveryCode.objects.filter(
+                id=ids[0], used_at__isnull=True).update(used_at=timezone.now()):
+            register_failure(user, "recovery", request)
+            return False
         mark_verified(user)
         _audit(user, "mfa_recovery_use", request,
                codes_left=recovery_codes_left(user))
     return True
 
 
-def reset_mfa(user, operator):
+def reset_mfa(user, operator, os_user=""):
     """Break-glass: remove the device, codes and state. Audited."""
     with transaction.atomic():
         _device_model().objects.filter(user=user).delete()
         n = StaffRecoveryCode.objects.filter(user=user).delete()[0]
         StaffMFAState.objects.filter(user=user).delete()
-        _audit(user, "mfa_reset", None, operator=operator, codes_removed=n)
+        _audit(user, "mfa_reset", None, operator=operator, os_user=os_user, codes_removed=n)
 
 
 def require_recent_mfa(request, minutes=5, force=False):

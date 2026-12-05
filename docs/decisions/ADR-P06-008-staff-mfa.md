@@ -9,8 +9,10 @@ Status: accepted. Extends ADR-P06-002. Applies to PR 140.
 - Per-user lock: 5 failed codes (TOTP, confirm or recovery) in 15 minutes lock the user for 15 minutes. State is in `StaffMFAState` (database, migration 0011).
 - Audit rows (`core.audit.record`): mfa_enrol, mfa_confirm, mfa_verify_success, mfa_verify_failure, mfa_lock, mfa_recovery_use, mfa_recovery_issue, mfa_recovery_regenerate, mfa_reset.
 - Break-glass: `manage.py reset_staff_mfa --email <address> --operator <name>`. Audited.
-- Regenerating codes always needs a step-up (verified within 5 minutes), even with the flag off.
-- `ADMIN_MFA_REQUIRED` stays False by default.
+- Regenerating codes always needs a step-up (verified within 5 minutes).
+- `ADMIN_MFA_REQUIRED` stays False by default. While it is off, all four endpoints (enrol, confirm, verify, regenerate) return 404 and create no device, key or state.
+- The lock is checked inside the same database transaction as the code check, under a row lock (`select_for_update` on the user's `StaffMFAState`). A failure is counted and the lock re-checked together, so a 6th attempt right after the 5th is refused. SQLite ignores row locks, so parallel locking is not proven by the tests (they run attempts one after another). Prove it on PostgreSQL before turning the flag on.
+- `reset_staff_mfa` writes both `--operator` and the OS user (`getpass.getuser()`, fallback `unknown`) to the audit row.
 
 ## Known risks (open)
 

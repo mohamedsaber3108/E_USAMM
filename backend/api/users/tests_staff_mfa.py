@@ -105,6 +105,7 @@ class FlagOffTests(StaffMFABase):
 
 
 @skipUnless(OTP, "django-otp not installed")
+@override_settings(ADMIN_MFA_REQUIRED=True)
 class TotpFlowTests(StaffMFABase):
     def _enrol(self):
         res = self.client.post("/api/v1/auth/staff-mfa/enrol/")
@@ -165,6 +166,7 @@ def _actions():
     return list(AdminAuditLog.objects.values_list("action", flat=True))
 
 
+@override_settings(ADMIN_MFA_REQUIRED=True)
 class RecoveryLockTests(StaffMFABase):
     """Brute-force lock on recovery codes. No django-otp needed."""
 
@@ -226,6 +228,7 @@ class RecoveryLockTests(StaffMFABase):
         self.assertEqual(_actions().count("mfa_recovery_use"), 8)
 
 
+@override_settings(ADMIN_MFA_REQUIRED=True)
 class RegenerateTests(StaffMFABase):
     def test_step_up_needed_even_with_flag_off(self):
         # force=True: no step-up recorded -> 403 (needs a device first)
@@ -241,6 +244,7 @@ class RegenerateTests(StaffMFABase):
 
 
 @skipUnless(OTP, "django-otp not installed")
+@override_settings(ADMIN_MFA_REQUIRED=True)
 class OtpAuditResetTests(StaffMFABase):
     def _enrolled(self):
         self.client.post("/api/v1/auth/staff-mfa/enrol/")
@@ -288,6 +292,8 @@ class OtpAuditResetTests(StaffMFABase):
         from api.core.models import AdminAuditLog
         row = AdminAuditLog.objects.get(action="mfa_reset")
         self.assertEqual(row.changes["operator"], "alice")
+        import getpass
+        self.assertEqual(row.changes["os_user"], getpass.getuser())
 
 
 class ResetCommandNoDeviceTests(StaffMFABase):
@@ -296,3 +302,37 @@ class ResetCommandNoDeviceTests(StaffMFABase):
         from django.core.management.base import CommandError
         with self.assertRaises(CommandError):
             call_command("reset_staff_mfa", email=self.staff.email)
+
+
+class EndpointsOffTests(StaffMFABase):
+    URLS = ("enrol", "confirm", "verify", "recovery-codes/regenerate")
+
+    def test_all_404_when_off_and_nothing_created(self):
+        for u in self.URLS:
+            res = self.client.post("/api/v1/auth/staff-mfa/%s/" % u, {"code": "000000"}, format="json")
+            self.assertEqual(res.status_code, 404, u)
+        self.assertFalse(StaffMFAState.objects.exists())
+        self.assertEqual(_actions(), [])
+        if OTP:
+            self.assertIsNone(staff_mfa.get_device(self.staff))
+
+    @override_settings(ADMIN_MFA_REQUIRED=True)
+    def test_not_404_when_on(self):
+        for u in self.URLS:
+            res = self.client.post("/api/v1/auth/staff-mfa/%s/" % u, {"code": "000000"}, format="json")
+            self.assertNotEqual(res.status_code, 404, u)
+
+
+class LockBeforeVerifyTests(StaffMFABase):
+    def test_sixth_attempt_refused_right_after_fifth(self):
+        codes = staff_mfa.issue_recovery_codes(self.staff)
+        for _ in range(5):
+            self.assertFalse(staff_mfa.verify_recovery_code(self.staff, "aaaa-bbbb-cccc"))
+        # a valid code straight after the 5th failure must not get through
+        with self.assertRaises(staff_mfa.MFALocked):
+            staff_mfa.verify_recovery_code(self.staff, codes[0])
+        self.assertEqual(recovery_unused(self.staff), 10)
+
+
+def recovery_unused(user):
+    return StaffRecoveryCode.objects.filter(user=user, used_at__isnull=True).count()
