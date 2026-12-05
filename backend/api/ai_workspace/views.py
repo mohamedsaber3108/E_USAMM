@@ -15,6 +15,7 @@ from .models import WorkspaceSession, CourseTemplate
 from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
+from services.card_public import strip_server_only
 
 logger = logging.getLogger(__name__)
 
@@ -207,7 +208,7 @@ Be fair but encouraging. Score based on understanding demonstrated, not perfecti
         session.add_message("assistant", f"[Evaluation]: {evaluation['feedback']}")
 
         return Response({
-            "evaluation": evaluation,
+            "evaluation": strip_server_only(evaluation),  # AI JSON may echo an answer key
             "attempts": session.attempts,
             "best_score": session.best_score,
         })
@@ -298,7 +299,7 @@ class WorkspaceHintView(APIView):
 
         # Use Arabic content if available and language is Arabic
         card_content = card.content_ar if is_arabic and card.content_ar else card.content
-        card_details = card.details_ar if is_arabic and card.details_ar else card.details
+        card_details = strip_server_only(card.details_ar if is_arabic and card.details_ar else card.details)
 
         lang_instruction = "You MUST respond entirely in Arabic (العربية). Keep technical terms in English but explain everything in Arabic." if is_arabic else "Respond in English."
 
