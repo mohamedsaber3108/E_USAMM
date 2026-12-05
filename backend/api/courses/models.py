@@ -1009,6 +1009,7 @@ class CardAttempt(models.Model):
     answer = models.JSONField(null=True, blank=True)
     is_correct = models.BooleanField(null=True, blank=True)
     score = models.FloatField(null=True, blank=True)
+    result = models.JSONField(null=True, blank=True)  # full server grade result
     time_spent_sec = models.PositiveIntegerField(default=0)
     hint_level_used = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
