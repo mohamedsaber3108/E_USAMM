@@ -27,6 +27,7 @@ from rest_framework.views import APIView
 from .engine.actions import decisions
 from .engine.actions.decisions import DecisionConflict
 from .engine.actions.levers import ActionError
+from .engine.core.expr import ExprError
 from .engine.core.world import WorldConfigError
 from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
 from .engine.snapshots import SnapshotError, save_snapshot
@@ -92,7 +93,7 @@ class V2Base(APIView):
         super().initial(request, *args, **kwargs)
 
     def handle_exception(self, exc):
-        if isinstance(exc, (ActionError, SnapshotError, WorldConfigError)):
+        if isinstance(exc, (ActionError, SnapshotError, WorldConfigError, ExprError)):
             return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         if isinstance(exc, DecisionConflict):
             return Response({'detail': str(exc)}, status=status.HTTP_409_CONFLICT)

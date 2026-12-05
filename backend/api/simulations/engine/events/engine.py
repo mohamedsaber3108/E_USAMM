@@ -18,6 +18,7 @@ An ExprError in `when` logs a warning and the event does not fire (ADR-P04-009).
 import logging
 
 from ..core.expr import ExprError, compile_expr, evaluate
+from ..core.world import WorldConfigError
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +28,11 @@ STREAM = 'events'
 class EventEngine:
     def __init__(self, events, names, rng_streams):
         self._events = {}
+        self._warned = set()
         for eid in sorted(events or {}):
             spec = events[eid]
+            if 'when' in spec and not isinstance(spec['when'], str):
+                raise WorldConfigError(f'event {str(eid)[:50]}: when must be text')
             self._events[eid] = {
                 'when': compile_expr(spec['when'], names) if 'when' in spec else None,
                 'at_tick': spec.get('at_tick'),
@@ -56,8 +60,20 @@ class EventEngine:
                     if not evaluate(ev['when'], state):
                         continue
                 except ExprError as exc:
-                    logger.warning('event %s trigger failed (%s); not fired', eid, exc)
+                    if eid not in self._warned:  # once per event, not once per tick
+                        self._warned.add(eid)
+                        logger.warning('event %s trigger failed (%s); not fired', eid, exc)
                     continue
             self.fired_ids.add(eid)
             out.append({'id': eid, 'tick': tick, 'message': ev['message'], 'effects': dict(ev['effects'])})
         return out
+
+    def get_state(self):
+        """Plain JSON data: which events fired and where the events stream stands."""
+        version, internal, gauss = self._rng.getstate()
+        return {'fired_ids': sorted(self.fired_ids), 'rng': [version, list(internal), gauss]}
+
+    def set_state(self, data):
+        version, internal, gauss = data['rng']
+        self._rng.setstate((version, tuple(internal), gauss))
+        self.fired_ids = set(data['fired_ids'])
