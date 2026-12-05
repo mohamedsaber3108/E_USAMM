@@ -30,6 +30,9 @@ CARD_DISTRIBUTION_TARGETS = {
 # Minimum cards per course
 MIN_CARDS = 10
 
+# Publish gate floor: "minimum 35, not a fixed target" (ADR-P16-004).
+PUBLISH_MIN_CARDS_FLOOR = 35
+
 # Minimum quality score for approval
 MIN_QUALITY_SCORE = 70
 
@@ -701,6 +704,26 @@ class QualityAssuranceService:
 
         return result
 
+    @staticmethod
+    def _has_human_review(course) -> bool:
+        """True if the latest GenerationAudit of the course is approved by a person."""
+        from django.contrib.contenttypes.models import ContentType
+        from api.knowledge.models import GenerationAudit
+
+        if getattr(course, "pk", None) is None:
+            return False
+        latest = (
+            GenerationAudit.objects.filter(
+                content_type=ContentType.objects.get_for_model(course),
+                object_id=course.pk,
+            )
+            .order_by("-created_at", "-id")
+            .first()
+        )
+        return bool(
+            latest and latest.status == "approved" and latest.reviewed_by_id is not None
+        )
+
     def validate_for_publishing(self, course) -> Dict[str, Any]:
         """
         Validate if a course is ready for publishing.
@@ -722,8 +745,10 @@ class QualityAssuranceService:
 
         # Load domain standard for thresholds
         standard = self._load_domain_standard(course)
-        effective_min_cards = (
-            standard.get("min_cards_per_course", MIN_CARDS) if standard else MIN_CARDS
+        # Floor, not a target: a domain standard may raise it, never lower it.
+        effective_min_cards = max(
+            standard.get("min_cards_per_course", MIN_CARDS) if standard else MIN_CARDS,
+            PUBLISH_MIN_CARDS_FLOOR,
         )
         effective_min_score = (
             standard.get("min_quality_score", MIN_QUALITY_SCORE) if standard else MIN_QUALITY_SCORE
@@ -768,7 +793,9 @@ class QualityAssuranceService:
 
         # Peer review gate
         if require_peer_review:
-            is_reviewed = getattr(course, "is_peer_reviewed", False)
+            is_reviewed = getattr(course, "is_peer_reviewed", False) or (
+                self._has_human_review(course)
+            )
             if not is_reviewed:
                 blocking_issues.append(
                     "This domain requires peer review before publishing"
