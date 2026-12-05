@@ -256,6 +256,12 @@ class CardActionView(generics.GenericAPIView):
 
     def post(self, request, card_id, action_type):
         enrollment, card = self._get_enrollment_and_card(request, card_id)
+        from .guided import is_locked
+        if is_locked(card, enrollment, request.user):
+            return Response(
+                {"detail": "Finish the earlier cards first.", "code": "card_locked"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         if action_type == "reveal":
             return self._reveal(enrollment, card)
@@ -497,9 +503,14 @@ class MyEnrollmentsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return CourseEnrollment.objects.filter(user=self.request.user).select_related(
+        qs = CourseEnrollment.objects.filter(user=self.request.user).select_related(
             "course", "course__category"
         )
+        # FE-23: ?order=recent puts the course opened last first (learner home "continue").
+        if self.request.query_params.get("order") == "recent":
+            from django.db.models import F
+            qs = qs.order_by(F("last_accessed_at").desc(nulls_last=True), "-enrolled_at")
+        return qs
 
 
 class MyProgressView(generics.GenericAPIView):

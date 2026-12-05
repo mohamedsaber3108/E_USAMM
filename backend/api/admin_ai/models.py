@@ -74,3 +74,57 @@ class FeatureFlag(models.Model):
 
     def __str__(self):
         return f"{self.key} enabled={self.enabled}"
+
+
+class UserNote(models.Model):
+    """EDU-ADM-22: a staff note on a learner's account. Append-only (no edit, no delete)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="admin_notes")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+",
+    )
+    text = models.CharField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "-created_at"])]
+
+    def __str__(self):
+        return f"note {self.pk} on user {self.user_id}"
+
+
+class FeatureGrant(models.Model):
+    """EDU-ADM-22: a time-limited grant of one module (flags.MODULES key) to one user, with a reason.
+
+    A grant never changes is_staff, is_superuser or groups. Like the module switches (T-11c),
+    no feature reads grants yet: they are recorded and shown under "why access".
+    """
+
+    MAX_DAYS = 90
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="feature_grants")
+    key = models.CharField(max_length=50)
+    reason = models.CharField(max_length=300)
+    expires_at = models.DateTimeField()
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "expires_at"])]
+
+    def is_active(self, now=None):
+        from django.utils import timezone
+
+        now = now or timezone.now()
+        return self.revoked_at is None and self.expires_at > now
+
+    def __str__(self):
+        return f"grant {self.key} to user {self.user_id}"

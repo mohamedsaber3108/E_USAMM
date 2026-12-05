@@ -40,6 +40,7 @@ interface Course {
   total_points: number;
   created_at: string;
   is_published: boolean;
+  learning_mode: 'browse' | 'guided';
 }
 
 interface CourseRequest {
@@ -56,6 +57,7 @@ interface CourseRequest {
 interface CoursesResponse {
   results: Course[];
   count: number;
+  limit?: number;
 }
 
 // Constants
@@ -73,6 +75,7 @@ const LANGUAGE_OPTIONS = [
 const STATUS_COLORS: Record<string, string> = {
   published: 'bg-green-100 text-green-700 border-green-200',
   draft: 'bg-gray-100 text-gray-700 border-gray-200',
+  archived: 'bg-slate-200 text-slate-700 border-slate-300',
   pending: 'bg-amber-100 text-amber-700 border-amber-200',
   approved: 'bg-blue-100 text-blue-700 border-blue-200',
   rejected: 'bg-red-100 text-red-700 border-red-200',
@@ -172,7 +175,8 @@ export default function AdminCourses() {
   const { data: coursesData, isLoading: coursesLoading } = useQuery({
     queryKey: ['admin-courses'],
     queryFn: async () => {
-      const res = await client.get<CoursesResponse>('/courses/');
+      // Staff list: every course, drafts included (the public /courses/ list shows published only).
+      const res = await client.get<CoursesResponse>('/admin/courses/');
       return res.data;
     },
     enabled: !!isAdmin,
@@ -190,14 +194,37 @@ export default function AdminCourses() {
 
   // Toggle publish mutation
   const togglePublishMutation = useMutation({
-    mutationFn: ({ slug, is_published }: { slug: string; is_published: boolean }) =>
-      client.patch(`/courses/${slug}/`, { is_published }),
+    mutationFn: ({ id, is_published }: { id: number; is_published: boolean }) =>
+      client.post(`/admin/courses/${id}/status/`, { status: is_published ? 'published' : 'draft' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-courses'] });
       toast.success(isAr ? 'تم تحديث حالة الدورة' : 'Course status updated');
     },
-    onError: () => {
-      toast.error(isAr ? 'فشل تحديث الحالة' : 'Failed to update status');
+    onError: (err: unknown) => {
+      const r = (err as { response?: { status?: number; data?: { code?: string } } })?.response;
+      if (r?.data?.code === 'archived') {
+        toast.error(isAr ? 'الدورة مؤرشفة. أعدها من لوحة إدارة Django.' : 'This course is archived. Restore it in the Django admin.');
+        return;
+      }
+      toast.error(r?.status === 403
+        ? (isAr ? 'تحتاج صلاحية تعديل الدورات.' : 'You need the course edit permission.')
+        : (isAr ? 'فشل تحديث الحالة' : 'Failed to update status'));
+    },
+  });
+
+  // Learning mode (browse / guided), same write right as publishing
+  const learningModeMutation = useMutation({
+    mutationFn: ({ id, learning_mode }: { id: number; learning_mode: 'browse' | 'guided' }) =>
+      client.patch(`/admin/courses/${id}/learning-mode/`, { learning_mode }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-courses'] });
+      toast.success(isAr ? 'تم تحديث طريقة التعلّم' : 'Learning mode updated');
+    },
+    onError: (err: unknown) => {
+      const forbidden = (err as { response?: { status?: number } })?.response?.status === 403;
+      toast.error(forbidden
+        ? (isAr ? 'تحتاج صلاحية تعديل الدورات.' : 'You need the course edit permission.')
+        : (isAr ? 'فشل تحديث طريقة التعلّم' : 'Failed to update the learning mode'));
     },
   });
 
@@ -381,6 +408,13 @@ export default function AdminCourses() {
                   />
                 ) : (
                   <div className="overflow-x-auto">
+                    {coursesData && coursesData.count > courses.length && (
+                      <p role="status" className="px-4 pb-2 text-sm text-muted-foreground" data-testid="courses-cap">
+                        {isAr
+                          ? `تظهر أحدث ${courses.length} دورة من ${coursesData.count}. استخدم لوحة إدارة Django للبقية.`
+                          : `Showing the newest ${courses.length} of ${coursesData.count} courses. Use the Django admin for the rest.`}
+                      </p>
+                    )}
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-gray-200 dark:border-gray-700">
@@ -395,6 +429,9 @@ export default function AdminCourses() {
                           </th>
                           <th className="text-center py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                             {isAr ? 'البطاقات' : 'Cards'}
+                          </th>
+                          <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                            {isAr ? 'طريقة التعلّم' : 'Learning mode'}
                           </th>
                           <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                             {isAr ? 'تاريخ الإنشاء' : 'Created'}
@@ -425,11 +462,13 @@ export default function AdminCourses() {
                             <td className="py-3 px-4">
                               <Badge
                                 variant="outline"
-                                className={STATUS_COLORS[course.is_published ? 'published' : 'draft']}
+                                className={STATUS_COLORS[course.status === 'archived' ? 'archived' : course.is_published ? 'published' : 'draft']}
                               >
-                                {course.is_published
-                                  ? (isAr ? 'منشور' : 'Published')
-                                  : (isAr ? 'مسودة' : 'Draft')}
+                                {course.status === 'archived'
+                                  ? (isAr ? 'مؤرشفة' : 'Archived')
+                                  : course.is_published
+                                    ? (isAr ? 'منشور' : 'Published')
+                                    : (isAr ? 'مسودة' : 'Draft')}
                               </Badge>
                             </td>
                             <td className="py-3 px-4">
@@ -445,6 +484,23 @@ export default function AdminCourses() {
                             <td className="py-3 px-4 text-center text-gray-700 dark:text-gray-300">
                               {course.total_cards}
                             </td>
+                            <td className="py-3 px-4">
+                              <select
+                                aria-label={(isAr ? 'طريقة التعلّم: ' : 'Learning mode: ') + course.title}
+                                className="rounded-md border border-input bg-background px-2 py-1 text-sm"
+                                value={course.learning_mode}
+                                disabled={learningModeMutation.isPending}
+                                onChange={(e) =>
+                                  learningModeMutation.mutate({
+                                    id: course.id,
+                                    learning_mode: e.target.value as 'browse' | 'guided',
+                                  })
+                                }
+                              >
+                                <option value="browse">{isAr ? 'حر (كل البطاقات مفتوحة)' : 'Browse (all cards open)'}</option>
+                                <option value="guided">{isAr ? 'موجّه (بالترتيب)' : 'Guided (in order)'}</option>
+                              </select>
+                            </td>
                             <td className="py-3 px-4 text-sm text-gray-500">
                               {new Date(course.created_at).toLocaleDateString(
                                 isAr ? 'ar-SA' : 'en-US',
@@ -453,10 +509,11 @@ export default function AdminCourses() {
                             </td>
                             <td className="py-3 px-4">
                               <div className="flex items-center justify-center gap-1">
+                                {course.status !== 'archived' && (
                                 <button
                                   onClick={() =>
                                     togglePublishMutation.mutate({
-                                      slug: course.slug,
+                                      id: course.id,
                                       is_published: !course.is_published,
                                     })
                                   }
@@ -469,6 +526,9 @@ export default function AdminCourses() {
                                   title={course.is_published
                                     ? (isAr ? 'إلغاء النشر' : 'Unpublish')
                                     : (isAr ? 'نشر' : 'Publish')}
+                                  aria-label={(course.is_published
+                                    ? (isAr ? 'إلغاء النشر: ' : 'Unpublish: ')
+                                    : (isAr ? 'نشر: ' : 'Publish: ')) + course.title}
                                 >
                                   {course.is_published ? (
                                     <EyeOff className="w-4 h-4" />
@@ -476,8 +536,9 @@ export default function AdminCourses() {
                                     <Eye className="w-4 h-4" />
                                   )}
                                 </button>
+                                )}
                                 <a
-                                  href={`/api/admin/courses/course/${course.id}/change/`}
+                                  href={`/admin/courses/course/${course.id}/change/`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="p-2 rounded-lg hover:bg-teal-50 text-teal-600 transition-colors"
