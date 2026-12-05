@@ -7,7 +7,10 @@ Any save that sets "published" without that mark runs the gate here, or is refus
 gated at its call site (see the RESULT file table).
 
 Ways to skip the check (all explicit):
-  * allow_ungated_publish(): a context manager, for tests and repair scripts.
+  * allow_ungated_publish(): a context manager, for tests, repair scripts and the
+    staff-only seed commands (they create curated courses as published).
+    loaddata (raw save, no Course.save) and bulk_create skip this guard. They are
+    offline staff tools, listed in the RESULT grep table.
   * settings.COURSE_PUBLISH_GUARD_BYPASS: False by default. base.py sets it True
     only when the process is `manage.py test`, so old fixtures that create
     published courses keep working. Tests of the guard turn it off with
@@ -59,6 +62,16 @@ def mark_cleared(course, actor=None, issues=None, request=None):
 
 def before_save(course, update_fields=None):
     """Refuse (PublishBlocked) a not-cleared change of an existing course to published."""
+    from api.courses.models import Course
+
+    # Remember if this save writes the status column, for the audit row in after_save.
+    course._publish_status_in_save = False
+    if course.status == "published" and (update_fields is None or "status" in update_fields):
+        if course.pk is None:
+            course._publish_status_in_save = True
+        elif getattr(course, "_publish_override_audit", None):
+            prior_status = Course.objects.filter(pk=course.pk).values_list("status", flat=True).first()
+            course._publish_status_in_save = update_fields is not None or prior_status != "published"
     if course.status != "published":
         return
     if update_fields is not None and "status" not in update_fields:
@@ -67,14 +80,18 @@ def before_save(course, update_fields=None):
         return
     if _ungated.get() or getattr(settings, "COURSE_PUBLISH_GUARD_BYPASS", False):
         return
-    from api.courses.models import Course
     from services.quality_assurance_service import ensure_publishable
 
     if course.pk is None:
-        # shortcut: creating a row as published is not guarded. About 60 operator-run seed
-        # commands do it with curated content, and the two AI generators now force draft.
-        # Guard it too once the seeds create as draft, or run inside allow_ungated_publish().
-        return
+        # A new row created as published has no cards yet, so the gate cannot pass it.
+        # Create it as draft, or run staff-only seeds inside allow_ungated_publish().
+        from services.quality_assurance_service import PublishBlocked
+
+        raise PublishBlocked({
+            "valid": False,
+            "blocking_issues": ["A new course cannot be created as published. Create it as draft, then publish it."],
+            "warnings": [],
+        })
     prior = Course.objects.filter(pk=course.pk).values_list("status", flat=True).first()
     if prior == "published":
         return
@@ -84,14 +101,23 @@ def before_save(course, update_fields=None):
 def after_save(course):
     """Write the override audit row (after a successful save) and reset the marks."""
     pending = getattr(course, "_publish_override_audit", None)
+    status_in_save = getattr(course, "_publish_status_in_save", False)
     course._publish_cleared = False
     course._publish_override_audit = None
-    if pending:
-        from api.core.audit import record
+    course._publish_status_in_save = False
+    if pending and status_in_save:
+        try:
+            from django.db import transaction
 
-        actor, issues, request = pending
-        record(
-            actor, "publish_override", "Course",
-            object_id=course.pk, object_repr=course.title or "",
-            changes={"blocking_issues": issues}, request=request,
-        )
+            from api.core.audit import record
+
+            actor, issues, request = pending
+            with transaction.atomic():  # savepoint: a DB error here must not poison the outer transaction
+                record(
+                    actor, "publish_override", "Course",
+                    object_id=course.pk, object_repr=course.title or "",
+                    changes={"blocking_issues": issues}, request=request,
+                )
+        except Exception:
+            # The publish already happened. A failed audit must never hide or undo it.
+            logger.exception("Publish override audit failed for course %s", course.pk)

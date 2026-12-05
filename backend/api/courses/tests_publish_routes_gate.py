@@ -413,3 +413,86 @@ class ContentPipelinePublish(Base):
         with stub(PASS), mock.patch("api.core.engines.content.EventBus"):
             ContentPipeline("course").publish(self.course)
         self.assertEqual(self.status(), "published")
+
+
+@override_settings(COURSE_PUBLISH_GUARD_BYPASS=False)
+class CreateAsPublished(Base):
+    """r3 point 1: a new row created with status published is guarded too."""
+
+    def make(self, slug, status="published"):
+        return Course.objects.create(title=slug, slug=slug, description="d", category=self.cat,
+                                     instructor=self.teacher, status=status, duration_hours=1)
+
+    def test_create_as_published_is_refused_even_if_gate_would_pass(self):
+        with stub(PASS), self.assertRaises(PublishBlocked):
+            self.make("new-pub")
+        self.assertFalse(Course.objects.filter(slug="new-pub").exists())
+
+    def test_create_as_draft_works(self):
+        self.assertEqual(self.make("new-draft", "draft").status, "draft")
+
+    def test_create_inside_allow_ungated_publish_works(self):
+        from api.courses.publish_guard import allow_ungated_publish
+
+        with allow_ungated_publish():
+            self.make("seeded")
+        self.assertEqual(Course.objects.get(slug="seeded").status, "published")
+
+    def test_every_seed_command_runs_inside_the_ungated_context(self):
+        import importlib
+        import pkgutil
+
+        import api.courses.management.commands as pkg
+        from api.courses import publish_guard
+
+        names = [m.name for m in pkgutil.iter_modules(pkg.__path__)
+                 if m.name.startswith("seed_") or m.name == "load_sample_courses"]
+        self.assertGreater(len(names), 40)
+        seen = []
+        for name in names:
+            cmd = importlib.import_module(f"{pkg.__name__}.{name}").Command()
+            with mock.patch.object(type(cmd), "_handle_seed", lambda s, *a, **k: seen.append(publish_guard._ungated.get())):
+                cmd.handle()
+        self.assertEqual(seen, [True] * len(names))
+        self.assertFalse(publish_guard._ungated.get())
+
+
+@override_settings(COURSE_PUBLISH_GUARD_BYPASS=False)
+class OverrideAuditWrite(Base):
+    """r3 point 2: audit only when status is in the save; a failed audit never undoes a publish."""
+
+    def cleared_by_override(self):
+        with stub(FAIL):
+            ensure_publishable(self.course, self.staff, override=True)
+
+    def audit_count(self):
+        return AdminAuditLog.objects.filter(action="publish_override").count()
+
+    def test_save_without_status_in_update_fields_writes_no_audit(self):
+        self.cleared_by_override()
+        self.course.title = "Other"
+        self.course.save(update_fields=["title"])
+        self.assertEqual(self.audit_count(), 0)
+
+    def test_update_fields_with_status_writes_audit(self):
+        self.cleared_by_override()
+        self.course.status = "published"
+        self.course.save(update_fields=["status"])
+        self.assertEqual(self.audit_count(), 1)
+
+    def test_full_save_with_status_unchanged_writes_no_audit(self):
+        Course.objects.filter(pk=self.course.pk).update(status="published")
+        self.course.refresh_from_db()
+        self.cleared_by_override()
+        self.course.save()
+        self.assertEqual(self.audit_count(), 0)
+
+    def test_failed_audit_is_logged_and_publish_stays(self):
+        self.cleared_by_override()
+        self.course.status = "published"
+        with mock.patch("api.core.audit.record", side_effect=RuntimeError("audit down")):
+            with self.assertLogs("api.courses.publish_guard", level="ERROR") as logs:
+                self.course.save()
+        self.assertTrue(any("audit failed" in line for line in logs.output))
+        self.assertEqual(self.status(), "published")
+        self.assertEqual(self.audit_count(), 0)

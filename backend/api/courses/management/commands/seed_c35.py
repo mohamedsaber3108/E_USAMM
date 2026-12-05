@@ -176,6 +176,12 @@ class Command(BaseCommand):
         parser.add_argument("--dry-run", action="store_true")
 
     def handle(self, *args, **options):
+        from api.courses.publish_guard import allow_ungated_publish
+
+        with allow_ungated_publish():  # staff-only seed: curated courses are created as published
+            return self._handle_seed(*args, **options)
+
+    def _handle_seed(self, *args, **options):
         instructor = (
             User.objects.filter(is_superuser=True).first() or User.objects.first()
         )
