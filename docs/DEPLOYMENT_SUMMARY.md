@@ -149,13 +149,13 @@ See `SERVER_DEPLOYMENT_STEPS.md` for complete step-by-step instructions with ver
 ### Environment Variables (.env.production)
 ```ini
 # Django
-SECRET_KEY=xK7mP2nQ9vR4wY6zA8cF1eH3jL5oT0uI7bD9gN2sX4mW6qE8rU1yP3aV5kJ0tZ
+SECRET_KEY=[REDACTED - rotated]
 DJANGO_SETTINGS_MODULE=config.settings.production
 
 # Database
 POSTGRES_DB=eusam_production
 POSTGRES_USER=eusam_user
-POSTGRES_PASSWORD=E-USAM_Prod_2024_Str0ng!Pass#DB
+POSTGRES_PASSWORD=[REDACTED - rotated]
 
 # AWS Bedrock (DeepSeek v3)
 AWS_ACCESS_KEY_ID=your-aws-access-key-id
