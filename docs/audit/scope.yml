@@ -1,0 +1,15 @@
+profile: code-only
+production: read-only
+base_branch: main
+include:
+  - backend/api
+  - frontend/src
+exclude:
+  - node_modules
+  - backend/venv
+  - "**/migrations/__pycache__"
+rules:
+  migrations: additive-only
+  deletes: none
+  secrets: paths-only
+phases_order: [P00, P06, P01, P02, P07, P13B, P13A, P13C, P15, P16, P17, P03, P04, P14, P05, P08, P09, P10, P11, P18, P12]
