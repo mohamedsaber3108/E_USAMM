@@ -28,6 +28,7 @@ from .serializers import (
     SimulationSessionSerializer,
     SimulationResultSerializer
 )
+from services import ai_budget
 from services.simulation_ai_service import get_simulation_ai_service
 from services.gamification_service import get_gamification_service
 
@@ -127,12 +128,13 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
 
         try:
             ai_service = get_simulation_ai_service()
-            world_data = ai_service.generate_world(
-                template=template,
-                profession_profile=template.profession_profile,
-                user_level=seniority_level,
-                language=language
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                world_data = ai_service.generate_world(
+                    template=template,
+                    profession_profile=template.profession_profile,
+                    user_level=seniority_level,
+                    language=language
+                )
         except Exception as e:
             logger.warning(f"AI world generation failed, using fallback: {str(e)}")
             world_data = None
@@ -179,17 +181,18 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 if not used_fallback:
                     try:
                         ai_service = get_simulation_ai_service()
-                        tasks_data = ai_service.generate_tasks(
-                            world=world,
-                            profession_profile=template.profession_profile,
-                            session_state={
-                                'completed_tasks': [],
-                                'decision_history': [],
-                                'seniority_level': seniority_level,
-                                'duration_weeks': template.duration_weeks
-                            },
-                            language=language
-                        )
+                        with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                            tasks_data = ai_service.generate_tasks(
+                                world=world,
+                                profession_profile=template.profession_profile,
+                                session_state={
+                                    'completed_tasks': [],
+                                    'decision_history': [],
+                                    'seniority_level': seniority_level,
+                                    'duration_weeks': template.duration_weeks
+                                },
+                                language=language
+                            )
                     except Exception as e:
                         logger.warning(f"AI task generation failed, using fallback: {str(e)}")
                         tasks_data = None
@@ -496,13 +499,14 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         world = session.world
 
         try:
-            evaluation = ai_service.evaluate_task_response(
-                task=task,
-                response=response_data,
-                world=world,
-                profession_profile=session.template.profession_profile,
-                language=language
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                evaluation = ai_service.evaluate_task_response(
+                    task=task,
+                    response=response_data,
+                    world=world,
+                    profession_profile=session.template.profession_profile,
+                    language=language
+                )
         except Exception as e:
             logger.warning(f"AI evaluation failed, using fallback: {str(e)}")
             evaluation = {
@@ -597,12 +601,13 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         world_update = None
         try:
             ai_service = get_simulation_ai_service()
-            world_update = ai_service.advance_world(
-                world=world,
-                completed_tasks=completed_tasks,
-                profession_profile=session.template.profession_profile,
-                language=language
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                world_update = ai_service.advance_world(
+                    world=world,
+                    completed_tasks=completed_tasks,
+                    profession_profile=session.template.profession_profile,
+                    language=language
+                )
         except Exception as e:
             logger.warning(f"AI advance_world failed, using fallback: {str(e)}")
 
@@ -657,18 +662,19 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         tasks_data = None
         try:
             ai_service = get_simulation_ai_service()
-            tasks_data = ai_service.generate_tasks(
-                world=world,
-                profession_profile=session.template.profession_profile,
-                session_state={
-                    'completed_tasks': [
-                        {'responsibility_area': t.responsibility_area, 'score': t.score}
-                        for t in completed_tasks
-                    ],
-                    'decision_history': []
-                },
-                language=language
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                tasks_data = ai_service.generate_tasks(
+                    world=world,
+                    profession_profile=session.template.profession_profile,
+                    session_state={
+                        'completed_tasks': [
+                            {'responsibility_area': t.responsibility_area, 'score': t.score}
+                            for t in completed_tasks
+                        ],
+                        'decision_history': []
+                    },
+                    language=language
+                )
         except Exception as e:
             logger.warning(f"AI task generation failed in advance_time, using fallback: {str(e)}")
 
@@ -742,13 +748,19 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         try:
             ai_service = get_simulation_ai_service()
             world = session.world
-            hint = ai_service.generate_task_hint(
-                task=task,
-                world=world,
-                profession_profile=session.template.profession_profile,
-                hint_level=hint_level,
-                language=language
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                hint = ai_service.generate_task_hint(
+                    task=task,
+                    world=world,
+                    profession_profile=session.template.profession_profile,
+                    hint_level=hint_level,
+                    language=language
+                )
+            if not (hint or '').strip():  # cap reached, count unknown, or AI down: same typed 503 as the coach
+                return Response(
+                    {'code': 'ai_unavailable', 'detail': 'The AI coach is not available right now. Please try again.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE
+                )
         except Exception as e:
             logger.warning(f"AI hint generation failed, using fallback: {str(e)}")
             hints_by_level = {
@@ -798,13 +810,14 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         language = getattr(request.user, 'preferred_language', 'en') or 'en'
 
         try:
-            debrief = ai_service.generate_comprehensive_debrief(
-                session=session,
-                world=world,
-                all_tasks=all_tasks,
-                profession_profile=session.template.profession_profile,
-                language=language
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                debrief = ai_service.generate_comprehensive_debrief(
+                    session=session,
+                    world=world,
+                    all_tasks=all_tasks,
+                    profession_profile=session.template.profession_profile,
+                    language=language
+                )
         except Exception as e:
             debrief = {
                 'strengths': ['Completed the simulation'],

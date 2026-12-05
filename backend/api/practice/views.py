@@ -15,6 +15,7 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 
 from api.courses.serializers import get_lang
+from services import ai_budget
 from services.ai_service import get_ai_service, TaskType
 from services.gamification_service import get_gamification_service
 
@@ -96,6 +97,11 @@ class PracticeSubmitView(APIView):
 
         is_ar = get_lang(self.context()) == "ar"
         evaluation = self._evaluate(problem, submission, output, is_ar)
+        if evaluation is None:  # no real answer: same typed 503 as the coach, nothing saved
+            return Response(
+                {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         # EDU-O19-PRACTICE-STD: the server decides "passed" from the problem's pass_score; the AI's
         # own flag is ignored. An answer that could not be evaluated never passes.
         evaluation["passed"] = (not evaluation.get("unevaluated")) and evaluation["score"] >= problem.pass_score
@@ -176,12 +182,15 @@ Be fair and encouraging. Judge understanding, not perfection."""
 
         try:
             ai = get_ai_service()
-            response = ai._call_api(
-                prompt=prompt,
-                task_type=TaskType.EVALUATION,
-                max_tokens=1200,
-                temperature=0.3,
-            )
+            with ai_budget.for_user(self.request.user.id):  # T-05c per-user daily cap
+                response = ai._call_api(
+                    prompt=prompt,
+                    task_type=TaskType.EVALUATION,
+                    max_tokens=1200,
+                    temperature=0.3,
+                )
+            if not (response or "").strip():  # cap reached, count unknown, or AI down
+                return None
             return self._parse(response)
         except Exception as e:
             logger.error(f"Practice evaluation failed: {e}")
