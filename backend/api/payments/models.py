@@ -233,6 +233,12 @@ class Order(TimeStampedModel):
         except Exception:
             pass  # ledger must never block settlement
 
+        try:
+            from .receipts import issue_receipt
+            issue_receipt(self, when=self.paid_at)  # no-op while RECEIPTS_ENABLED is off
+        except Exception:
+            logging.getLogger(__name__).error("receipt not issued for order %s", self.pk, exc_info=True)
+
         self.grant_entitlement()
 
     def _queue_refund_for_refused_order(self, reason: str):
@@ -547,6 +553,12 @@ class Refund(TimeStampedModel):
         self.order.status = "refunded" if total_refunded >= self.order.amount_minor else "partially_refunded"
         self.order.save(update_fields=["status", "updated_at"])
 
+        try:
+            from .receipts import issue_credit_note
+            issue_credit_note(self)  # no-op while RECEIPTS_ENABLED is off
+        except Exception:
+            logging.getLogger(__name__).error("credit note not issued for refund %s", self.pk, exc_info=True)
+
         # A fully refunded order gives its promotion use back (partial refunds keep it).
         if self.order.status == "refunded":
             from api.bundles.redemption import reverse_for_order
@@ -569,6 +581,64 @@ class Refund(TimeStampedModel):
             )
         except Exception:
             logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
+
+
+# ── Receipts and credit notes (ADR-P07-006) ──────────────────────────────────
+
+class ReceiptCounter(models.Model):
+    """Last number used for one (kind, year). Only ever goes up, so a number is never reused."""
+    kind = models.CharField(max_length=12)
+    year = models.PositiveSmallIntegerField()
+    last_seq = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["kind", "year"], name="payments_receiptcounter_kind_year_uniq")]
+
+
+class Receipt(models.Model):
+    """
+    Append-only receipt (kind 'receipt') or credit note (kind 'credit_note').
+    A credit note points at the receipt it reverses. Number, amount, order and
+    links cannot change after the first save, and a row cannot be deleted one by one.
+    """
+    KIND_CHOICES = [("receipt", "Receipt"), ("credit_note", "Credit note")]
+    FROZEN = ("number", "kind", "order_id", "refund_id", "original_id", "amount_minor", "currency", "year", "seq")
+
+    number = models.CharField(max_length=32, unique=True)
+    kind = models.CharField(max_length=12, choices=KIND_CHOICES, default="receipt")
+    year = models.PositiveSmallIntegerField()
+    seq = models.PositiveIntegerField()
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="receipts")
+    refund = models.ForeignKey(Refund, on_delete=models.PROTECT, null=True, blank=True, related_name="credit_notes")
+    original = models.ForeignKey(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="credit_notes")
+    amount_minor = models.BigIntegerField()
+    currency = models.CharField(max_length=3, default="EGP")
+    issued_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order"], condition=models.Q(kind="receipt"),
+                name="payments_receipt_one_per_order"),
+            models.UniqueConstraint(
+                fields=["refund"], condition=models.Q(kind="credit_note"),
+                name="payments_receipt_one_credit_note_per_refund"),
+        ]
+
+    def __str__(self):
+        return self.number
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old = Receipt.objects.filter(pk=self.pk).values(*self.FROZEN).first()
+            if old is not None and any(old[f] != getattr(self, f) for f in self.FROZEN):
+                raise ValueError("A receipt cannot be changed after it is issued.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValueError("A receipt cannot be deleted.")
 
 
 # ── Promo engine v2 (ADR-P07-001) ─────────────────────────────────────────────
