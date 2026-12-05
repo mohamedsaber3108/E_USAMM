@@ -151,6 +151,8 @@ class JourneyAttemptView(JourneyBaseView):
         score = None if is_correct is None else (1.0 if is_correct else 0.0)
 
         with transaction.atomic():
+            # Row lock: parallel attempts by one learner run one after another, so counts stay right.
+            enrollment = CourseEnrollment.objects.select_for_update().get(pk=enrollment.pk)
             now = timezone.now()
             CardAttempt.objects.create(
                 enrollment=enrollment, card=card, answer=answer, is_correct=is_correct,
@@ -167,8 +169,7 @@ class JourneyAttemptView(JourneyBaseView):
             progress.time_spent_sec += time_spent
             progress.last_attempt_at = now
             progress.save()
-            enrollment.update_progress()
-            enrollment.save()
+            enrollment.update_progress()  # saves only the fields it changes (update_fields)
             lesson_state = journey_service.recompute(request.user, card.lesson) if card.lesson_id else None
 
         nxt = journey_service.next_card(course, request.user)
