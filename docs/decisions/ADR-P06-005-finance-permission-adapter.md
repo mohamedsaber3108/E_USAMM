@@ -3,8 +3,11 @@
 Status: accepted for slice 1 task 1.
 
 ## Context
-`payments.FinancePermission` (managed=False) declares 10 Django perms, enforced by
-`backend/api/payments/permissions.py`. Pack says merge into the catalogue, keep the table.
+`payments.FinancePermission` (managed=False) declares 10 Django perms. Eight are enforced by classes in
+`backend/api/payments/permissions.py` (`CanViewPayments`, `CanRefund`, `CanApproveRefund`,
+`CanEditPricing`, `CanManageCurrency`, `CanManageSubscriptions`, `CanExportFinancial`,
+`CanManageReconciliation`). `legal_publish` and `privacy_handle` have no enforcing class yet; they
+are declared only. Pack says merge into the catalogue, keep the table.
 
 ## Decision
 Catalogue module `backend/api/core/permission_catalogue.py` holds a mapping from catalogue code
