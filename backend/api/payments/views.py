@@ -22,6 +22,8 @@ from rest_framework.views import APIView
 
 from api.courses.models import Course, CourseBundle, CourseEnrollment
 from api.courses.views_bundle import visible_bundles
+from api.bundles.adapter import SOURCE_BUNDLE, get_bundle
+from api.bundles.models import Bundle
 from .models import Order, Transaction, Refund
 from .serializers import (
     OrderSerializer, CheckoutRequestSerializer,
@@ -77,6 +79,9 @@ class PromoPreviewView(APIView):
         code = (data.get("promo_code") or "").strip()
         if not code:
             return _promo_generic_refusal()
+        if item_type == "bundle_v2":
+            # shortcut: no promo preview for bundle_v2 yet; add it with P13B pricing.
+            return Response({"detail": "Item not found."}, status=status.HTTP_404_NOT_FOUND)
         if item_type == "course":
             item = Course.objects.filter(pk=item_id, status="published").first()
         else:
@@ -130,7 +135,10 @@ class CheckoutView(APIView):
         except UnknownProviderError:
             early_provider = "manual"  # the 400 for an unknown provider comes later
         if early_provider != "manual" and not settings.PAYMENTS_ENABLED:
-            model = Course if item_type == "course" else CourseBundle
+            if item_type == "bundle_v2":
+                model = Bundle
+            else:
+                model = Course if item_type == "course" else CourseBundle
             row = model.objects.filter(pk=item_id).values("pricing_type", "price").first()
             if row is not None and not (
                 row["pricing_type"] == "free" or Decimal(row["price"] or 0) <= 0
@@ -161,6 +169,21 @@ class CheckoutView(APIView):
             except Course.DoesNotExist:
                 return Response({"detail": "Course not found."}, status=status.HTTP_404_NOT_FOUND)
             already = CourseEnrollment.objects.filter(user=request.user, course=item).exists()
+        elif item_type == "bundle_v2":
+            # ADR-P07-003: price, courses and "can it be sold" come from the adapter.
+            bundle_view = get_bundle(SOURCE_BUNDLE, item_id)
+            if bundle_view is None:
+                return Response({"detail": "Bundle not found."}, status=status.HTTP_404_NOT_FOUND)
+            if not bundle_view.is_purchasable or not bundle_view.courses:
+                return Response(
+                    {"detail": "This bundle is not available for purchase."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            item = Bundle.objects.get(pk=item_id)
+            owned = CourseEnrollment.objects.filter(
+                user=request.user, course_id__in=bundle_view.courses
+            ).count()
+            already = owned >= len(bundle_view.courses)
         else:
             try:
                 item = visible_bundles(request.user).get(pk=item_id)
@@ -179,8 +202,14 @@ class CheckoutView(APIView):
                 status=status.HTTP_409_CONFLICT,
             )
 
-        price = Decimal(item.price or 0)
-        is_free = getattr(item, "pricing_type", "free") == "free" or price <= 0
+        if item_type == "bundle_v2":
+            # Adapter price in minor units, no discount applied here. A promo
+            # (if any) is applied once, below.
+            price = Decimal(bundle_view.price_minor) / 100
+            is_free = price <= 0
+        else:
+            price = Decimal(item.price or 0)
+            is_free = getattr(item, "pricing_type", "free") == "free" or price <= 0
 
         # Server-side currency verification — the frontend NEVER decides currency.
         # We take it from the product (DB), validate it against enabled currencies,
@@ -208,6 +237,7 @@ class CheckoutView(APIView):
                 item_type=item_type,
                 course=item if item_type == "course" else None,
                 bundle=item if item_type == "bundle" else None,
+                bundle_v2=item if item_type == "bundle_v2" else None,
                 amount=Decimal("0.00"),
                 currency=item_currency,
                 provider="manual",
@@ -244,6 +274,7 @@ class CheckoutView(APIView):
                     user=request.user, item_type=item_type,
                     course=item if item_type == "course" else None,
                     bundle=item if item_type == "bundle" else None,
+                bundle_v2=item if item_type == "bundle_v2" else None,
                     amount=Decimal("0.00"), currency=item_currency, provider="manual",
                     status="pending", idempotency_key=idempotency_key, metadata=order_metadata,
                 )
@@ -297,6 +328,7 @@ class CheckoutView(APIView):
             item_type=item_type,
             course=item if item_type == "course" else None,
             bundle=item if item_type == "bundle" else None,
+                bundle_v2=item if item_type == "bundle_v2" else None,
             amount=price,
             currency=item_currency,
             provider=gateway.provider_id,
