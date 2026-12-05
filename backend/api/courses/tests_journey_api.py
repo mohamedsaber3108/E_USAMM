@@ -229,6 +229,136 @@ class JourneyApiTests(JourneyServiceBase):
         c = Card.objects.create(course=other, card_id="z", card_type="knowledge", title="z", content="c")
         self.assertEqual(self.attempt(c).status_code, 404)
 
+    def full_mcq(self):
+        self.a2.variant = "mcq"
+        self.a2.details = {
+            "options": ["A", "B", "C"], "correctAnswer": 1, "explanation": "because",
+            "wrongAnswerExplanations": ["A is off", "C is off"],
+        }
+        self.a2.save()
+        self.attempt(self.a1, {})
+
+    def test_graded_correct_and_wrong_mcq(self):
+        self.full_mcq()
+        wrong = self.attempt(self.a2, {"answer": 0}).json()
+        self.assertEqual((wrong["is_correct"], wrong["score"]), (False, 0.0))
+        self.assertEqual(wrong["per_option_feedback"][0], {"option": 0, "selected": True, "feedback": "A is off"})
+        self.assertIsNone(wrong["per_option_feedback"][1]["feedback"])
+        self.assertEqual(wrong["next_step"]["type"], "retry")
+        right = self.attempt(self.a2, {"answer": 1}).json()
+        self.assertEqual((right["is_correct"], right["score"], right["feedback"]), (True, 1.0, "because"))
+        self.assertEqual(right["next_step"]["type"], "continue")
+
+    def test_explanation_and_arabic_texts_in_attempt_not_in_card_read(self):
+        from services.card_public import public_card
+        self.full_mcq()
+        self.a2.details_ar = {
+            "options": ["أ", "ب", "ج"], "correctAnswer": 1, "explanation": "لأن",
+            "wrongAnswerExplanations": ["أ خطأ", "ج خطأ"],
+        }
+        self.a2.save()
+        body = self.attempt(self.a2, {"answer": 0}).json()
+        self.assertEqual(body["explanation"], "because")
+        self.assertEqual(body["explanation_ar"], "لأن")
+        self.assertEqual(body["per_option_feedback_ar"][0]["feedback"], "أ خطأ")
+        pub = public_card(self.a2)
+        for key in ("per_option_feedback", "per_option_feedback_ar", "explanation_ar", "next_step"):
+            self.assertNotIn(key, pub)
+        self.assertNotIn("أ خطأ", str(pub))
+        no_ar = self.attempt(self.a1, {}).json()
+        self.assertIsNone(no_ar["explanation_ar"])
+
+    def test_arabic_is_null_without_details_ar(self):
+        self.full_mcq()
+        body = self.attempt(self.a2, {"answer": 1}).json()
+        self.assertEqual((body["explanation"], body["explanation_ar"], body["per_option_feedback_ar"]),
+                         ("because", None, None))
+
+    def test_client_sent_correctness_is_ignored(self):
+        self.full_mcq()
+        r = self.attempt(self.a2, {"answer": 0, "correct": True, "is_correct": True, "score": 1})
+        self.assertEqual((r.json()["is_correct"], r.json()["score"]), (False, 0.0))
+        self.assertFalse(CardAttempt.objects.get(card=self.a2).is_correct)
+
+    def test_old_keys_stay_and_result_is_stored(self):
+        self.full_mcq()
+        body = self.attempt(self.a2, {"answer": 1}).json()
+        for key in ("card_id", "is_correct", "score", "feedback", "attempts", "lesson", "next_card_id"):
+            self.assertIn(key, body)
+        stored = CardAttempt.objects.get(card=self.a2).result
+        self.assertEqual((stored["correct"], stored["score"]), (True, 1.0))
+        self.assertEqual(stored["per_option_feedback"], body["per_option_feedback"])
+
+    def test_ungraded_card_has_null_new_keys_and_no_result(self):
+        body = self.attempt(self.a1, {}).json()
+        self.assertEqual((body["per_option_feedback"], body["next_step"]), (None, None))
+        self.assertIsNone(CardAttempt.objects.get(card=self.a1).result)
+
+    def test_other_variant_answer_shape_and_bad_shape(self):
+        self.a2.variant = "order_steps"
+        self.a2.details = {"items": [{"id": "x", "text": "X"}, {"id": "y", "text": "Y"}], "correctOrder": ["x", "y"]}
+        self.a2.save()
+        self.attempt(self.a1, {})
+        ok = self.attempt(self.a2, {"answer": ["x", "y"]})
+        self.assertEqual((ok.status_code, ok.json()["is_correct"]), (200, True))
+        self.assertEqual(self.attempt(self.a2, {"answer": ["x"]}).status_code, 400)
+
+    def test_broken_details_ar_keeps_200_and_nulls_arabic(self):
+        self.full_mcq()
+        self.a2.details_ar = {"options": "x"}
+        self.a2.save()
+        r = self.attempt(self.a2, {"answer": 1})
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertTrue(body["is_correct"])
+        self.assertEqual((body["explanation_ar"], body["per_option_feedback_ar"]), (None, None))
+
+    def test_unexpected_grade_error_is_400_and_records_nothing(self):
+        from unittest import mock
+        self.full_mcq()
+        before = CardAttempt.objects.count()
+        with mock.patch("services.card_grading.grade", side_effect=KeyError("boom")):
+            r = self.attempt(self.a2, {"answer": 1})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(CardAttempt.objects.count(), before)
+        self.assertFalse(CardProgress.objects.filter(card=self.a2).exists())
+
+    def test_legacy_mcq_with_only_correct_answer_still_grades(self):
+        self.attempt(self.a1, {})
+        r = self.attempt(self.a2, {"answer": 1})
+        self.assertEqual((r.status_code, r.json()["is_correct"]), (200, True))
+        self.assertIsNone(r.json()["next_step"])
+        self.assertFalse(self.attempt(self.a2, {"answer": 0}).json()["is_correct"])
+
+    def test_invalid_details_on_non_mcq_is_400_and_records_nothing(self):
+        self.a2.variant = "order_steps"
+        self.a2.details = {"correctAnswer": 1}
+        self.a2.save()
+        self.attempt(self.a1, {})
+        r = self.attempt(self.a2, {"answer": 1})
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(CardAttempt.objects.filter(card=self.a2).exists())
+
+    def fill_blank_card(self, answers):
+        self.a2.variant = "fill_blank"
+        self.a2.details = {"template": "Pay {{b1}}", "answers": answers}
+        self.a2.save()
+        self.attempt(self.a1, {})
+
+    def test_empty_fill_blank_answer_is_400_and_records_nothing(self):
+        self.fill_blank_card({"b1": ["cash"]})
+        for empty in ("", "   ", "\u0640"):
+            r = self.attempt(self.a2, {"answer": {"b1": empty}})
+            self.assertEqual(r.status_code, 400)
+        self.assertFalse(CardAttempt.objects.filter(card=self.a2).exists())
+
+    def test_old_english_fill_blank_still_grades_after_digit_normalisation(self):
+        self.fill_blank_card({"b1": ["Plan 9", "cash"]})
+        ok = self.attempt(self.a2, {"answer": {"b1": "  PLAN \u0669 "}})
+        self.assertEqual((ok.status_code, ok.json()["is_correct"]), (200, True))
+        bad = self.attempt(self.a2, {"answer": {"b1": "card"}})
+        self.assertEqual((bad.status_code, bad.json()["is_correct"]), (200, False))
+
     def test_existing_card_reveal_route_still_works(self):
         r = self.client.post(f"/api/v1/cards/{self.a1.id}/reveal/")
         self.assertEqual(r.status_code, 200)

@@ -126,6 +126,8 @@ REST_FRAMEWORK.update(
             "forget_password": "20/hour",
             "promo_apply": "20/hour",
             "contact_form": "5/hour",
+            "ai_credentials_write": "20/hour",
+            "ai_credentials_test": "30/hour",
             "journey_attempt": "30/min",
         },
     }
@@ -138,14 +140,19 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {
         "verbose": {
-            "format": "{levelname} {asctime} {module} {message}",
+            "format": "{levelname} {asctime} {module} [{request_id}] {message}",
             "style": "{",
         },
+    },
+    "filters": {
+        "scrub": {"()": "services.log_scrub.ScrubFilter"},
+        "request_id": {"()": "middleware.request_id.RequestIDFilter"},
     },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
+            "filters": ["scrub", "request_id"],
         },
     },
     "root": {

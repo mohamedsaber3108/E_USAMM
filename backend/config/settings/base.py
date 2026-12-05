@@ -87,19 +87,33 @@ INSTALLED_APPS = [
      "api.simulations",
      "api.bundles",
      "api.knowledge",
+     "api.access",
+     "api.ops",
      "api.sandbox",
      "api.payments",
      "api.practice",
      "api.legal",
+     "api.learning",
+     "api.billing",
  ]
+
+# ── Staff MFA (P06 task 10, ADR-P06-002) ─────────────────────────────────────
+# Off by default: no current admin is affected until the owner turns it on.
+ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "false").strip().lower() in ("1", "true", "yes")
+INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
 # Platform code namespaces financial references across the owner's ecosystem
 # (spec example: 'C' = Career). Default 'E' for E-USAM until the owner confirms.
 # REQUIRES CONFIGURATION: confirm the final platform letter.
 PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
+
+# P04: simulation engine v2 (deterministic core). Off by default.
+SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
+# P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
+ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1", "true", "yes")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).
 PLATFORM_BASE_CURRENCY = os.getenv("PLATFORM_BASE_CURRENCY", "EGP")
@@ -164,6 +178,9 @@ FX_AUTO_SYNC = (
     os.getenv("FX_AUTO_SYNC", "true").lower() in ("1", "true", "yes")
     and "test" not in sys.argv[1:2]  # never touch the network from the test suite
 )
+# Publish-gate backstop in Course.save (api/courses/publish_guard.py). Off only for
+# `manage.py test`, so old fixtures can create published courses. Never set it in production.
+COURSE_PUBLISH_GUARD_BYPASS = "test" in sys.argv[1:2]
 FX_AUTO_SYNC_INTERVAL = int(os.getenv("FX_AUTO_SYNC_INTERVAL", "3600"))
 
 # ── Payments ────────────────────────────────────────────────────────────────
@@ -171,6 +188,17 @@ FX_AUTO_SYNC_INTERVAL = int(os.getenv("FX_AUTO_SYNC_INTERVAL", "3600"))
 # Set a real provider's keys below to activate its adapter (see
 # api/payments/gateways.py). PAYMENTS_DEFAULT_PROVIDER selects the default.
 PAYMENTS_DEFAULT_PROVIDER = os.getenv("PAYMENTS_DEFAULT_PROVIDER", "manual")
+# Kill switch (ADR-P07-004). Off by default: checkout refuses every provider
+# except 'manual' with 503 code payments_disabled.
+PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Order reference v2 (ADR-P07-002): new orders get E-YYYY-XXXXXXXX. Off = E-PAY-<pk>.
+ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Receipts and credit notes (ADR-P07-006): off = no Receipt rows are written.
+RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Promo engine v2 (ADR-P07-001): off = the bundles.BundlePromotion path only.
+PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Minutes a promo hold (pending use) lasts before it stops counting for the per-user limit.
+PROMO_HOLD_MINUTES = int(os.getenv("PROMO_HOLD_MINUTES", "30"))
 # Stripe (global)
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
@@ -199,6 +227,39 @@ ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
 if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
     ORIGIN_CHECK_MODE = "log"
 
+# P16 publish gate card floor ("minimum 35, not a fixed target").
+# warn = below the floor passes with a warning; block = below the floor fails.
+try:
+    PUBLISH_MIN_CARDS_FLOOR = int(os.getenv("PUBLISH_MIN_CARDS_FLOOR", "35"))
+except ValueError:
+    PUBLISH_MIN_CARDS_FLOOR = 35
+PUBLISH_FLOOR_MODE = os.getenv("PUBLISH_FLOOR_MODE", "warn").strip().lower()
+if PUBLISH_FLOOR_MODE not in ("warn", "block"):
+    PUBLISH_FLOOR_MODE = "warn"
+
+# P15: public knowledge library (kb.public_library). Off by default; staff always see it.
+KB_PUBLIC_LIBRARY_ENABLED = os.getenv("KB_PUBLIC_LIBRARY_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
+# P15 task 8: ground course generation in retrieved KB chunks. Off by default.
+KB_GROUNDING_ENABLED = os.getenv("KB_GROUNDING_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+# Overlap guard: most consecutive words a course may copy from one chunk (owner may change).
+try:
+    KB_OVERLAP_MAX_WORDS = max(1, int(os.getenv("KB_OVERLAP_MAX_WORDS", "12")))
+except ValueError:
+    KB_OVERLAP_MAX_WORDS = 12
+
+# P15 prompt caps for grounded generation (characters).
+def _kb_int(name, default):
+    try:
+        return max(1, int(os.getenv(name, str(default))))
+    except ValueError:
+        return default
+
+
+KB_PROMPT_CHUNK_MAX_CHARS = _kb_int("KB_PROMPT_CHUNK_MAX_CHARS", 1500)
+KB_PROMPT_TOTAL_MAX_CHARS = _kb_int("KB_PROMPT_TOTAL_MAX_CHARS", 6000)
+KB_QUERY_MAX_CHARS = _kb_int("KB_QUERY_MAX_CHARS", 300)
+
 # Course API for Career (T-15). Empty key = API off (answers 503). Env names only.
 CAREER_API_KEY = os.getenv("CAREER_API_KEY", "")
 CAREER_API_RATE = os.getenv("CAREER_API_RATE", "120/min")
@@ -209,6 +270,11 @@ try:
     AI_PROBE_DAILY_MAX = max(0, int(os.getenv("AI_PROBE_DAILY_MAX", "288")))
 except ValueError:
     AI_PROBE_DAILY_MAX = 288
+
+# P18: read AI provider keys from the encrypted vault first. Off = env / default chain only.
+AI_VAULT_ENABLED = os.getenv("AI_VAULT_ENABLED", "").strip().lower() in ("1", "true", "yes")
+# Intended production default once the vault holds keys: no fall-through to env when the vault fails.
+AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "true", "yes")
 
 # Auth
 REST_FRAMEWORK = {
@@ -309,6 +375,7 @@ AUTHENTICATION_BACKENDS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "middleware.request_id.RequestIDMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -322,6 +389,7 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
     # Custom middleware
     "middleware.rate_limit_middleware.RateLimitMiddleware",
+    "api.admin_ai.error_capture.ServerErrorCaptureMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import type { Variants } from 'framer-motion';
 import { motion } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
 import { categoriesApi } from '@/api';
@@ -11,7 +12,7 @@ const container = {
   show: { transition: { staggerChildren: 0.08 } }
 };
 
-const item = {
+const item: Variants = {
   hidden: { opacity: 0, y: 30, scale: 0.9 },
   show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }
 };

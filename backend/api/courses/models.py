@@ -461,7 +461,12 @@ class Course(TimeStampedModel):
                                 field_name: f"LLM scaffolding detected in item {i}: '{marker}'"
                             })
 
+        # Backstop for the publish quality gate (see api/courses/publish_guard.py).
+        from api.courses import publish_guard
+
+        publish_guard.before_save(self, kwargs.get("update_fields"))
         super().save(*args, **kwargs)
+        publish_guard.after_save(self)
 
     def calculate_totals(self):
         """Recalculate total_cards and total_points from all cards"""
@@ -687,6 +692,15 @@ class Card(TimeStampedModel):
     variant = models.CharField(max_length=40, blank=True, default="")
     estimated_seconds = models.PositiveIntegerField(default=60)
 
+    # P02 additive fields (ADR-P02-003). Objectives must belong to the card's course.
+    objectives = models.ManyToManyField(
+        "LearningObjective", blank=True, related_name="linked_cards"
+    )
+    concept = models.ForeignKey(
+        "knowledge.Concept", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="cards",
+    )
+
     # Ordering & Display
     order = models.PositiveIntegerField(_("Display Order"), default=0)
     is_active = models.BooleanField(_("Active"), default=True)
@@ -710,6 +724,17 @@ class Card(TimeStampedModel):
 
     def __str__(self):
         return f"{self.course.title} - {self.get_card_type_display()}: {self.title}"
+
+    def clean(self):
+        super().clean()
+        # Only saved cards have an M2M; the admin form and the m2m_changed
+        # receiver below cover the add path.
+        if self.pk and self.course_id:
+            if self.objectives.exclude(course_id=self.course_id).exists():
+                from django.core.exceptions import ValidationError
+                raise ValidationError(
+                    {"objectives": "Objectives must belong to the card's course."}
+                )
 
     def save(self, *args, **kwargs):
         from api.translation.validators import contains_scaffolding
@@ -753,6 +778,27 @@ class Card(TimeStampedModel):
                             })
                     elif isinstance(item, dict):
                         self._validate_details_ar(item, f"{current_path}[{i}]")
+
+
+def _check_card_objectives_course(sender, instance, action, reverse, pk_set, **kwargs):
+    """Reject an objective from another course when linking Card <-> LearningObjective."""
+    if action != "pre_add" or not pk_set:
+        return
+    from django.core.exceptions import ValidationError
+
+    if reverse:  # objective.linked_cards.add(card_pks)
+        bad = Card.objects.filter(pk__in=pk_set).exclude(course_id=instance.course_id)
+    else:  # card.objectives.add(objective_pks)
+        bad = LearningObjective.objects.filter(pk__in=pk_set).exclude(
+            course_id=instance.course_id
+        )
+    if bad.exists():
+        raise ValidationError("Objectives must belong to the card's course.")
+
+
+models.signals.m2m_changed.connect(
+    _check_card_objectives_course, sender=Card.objectives.through
+)
 
 
 # ============================================================================
@@ -1027,6 +1073,7 @@ class CardAttempt(models.Model):
     answer = models.JSONField(null=True, blank=True)
     is_correct = models.BooleanField(null=True, blank=True)
     score = models.FloatField(null=True, blank=True)
+    result = models.JSONField(null=True, blank=True)  # full server grade result
     time_spent_sec = models.PositiveIntegerField(default=0)
     hint_level_used = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)

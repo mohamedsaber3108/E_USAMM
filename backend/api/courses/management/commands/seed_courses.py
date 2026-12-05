@@ -1333,6 +1333,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        from api.courses.publish_guard import allow_ungated_publish
+
+        with allow_ungated_publish():  # staff-only seed: curated courses are created as published
+            return self._handle_seed(*args, **options)
+
+    def _handle_seed(self, *args, **options):
         if options["clear"]:
             self.stdout.write("Clearing seeded courses...")
             for c_list in [COURSES, COURSES2]:

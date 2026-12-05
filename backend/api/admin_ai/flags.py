@@ -29,6 +29,7 @@ MODULES = (
     ("certificates", "progress", True),
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
+    ("entitlements.enforce", "billing", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}

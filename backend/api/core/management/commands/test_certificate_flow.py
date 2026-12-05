@@ -180,7 +180,9 @@ class Command(BaseCommand):
             # Update if already exists
             course.has_certificates = True
             course.status = 'published'
-            course.save()
+            from api.courses.publish_guard import allow_ungated_publish
+            with allow_ungated_publish():  # throwaway test course, not learner content
+                course.save()
         
         self.log_result("Test course created/found", True)
         self.stdout.write(f"   Course: {course.title}")

@@ -120,7 +120,7 @@ export default function AdminLearningPaths() {
   const { data: paths = [], isLoading } = useQuery<LearningPath[]>({
     queryKey: ['admin-learning-paths', searchQuery, activeFilter],
     queryFn: async () => {
-      const res = await adminApi.learningPaths.list({
+      const res = await adminApi.learningPaths.list<LearningPath[]>({
         search: searchQuery || undefined,
         is_active: activeFilter !== 'all' ? activeFilter : undefined,
       });

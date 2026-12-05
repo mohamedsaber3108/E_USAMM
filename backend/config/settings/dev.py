@@ -1,12 +1,14 @@
 from .base import *
 
-INSTALLED_APPS += [
-    "django_extensions",
-    "silk",
-]
+import sys
 
-MIDDLEWARE += [
-    "silk.middleware.SilkyMiddleware",
+# Silk runs EXPLAIN queries that break query-count tests and aborted
+# Postgres transactions, so it stays off under tests (or DISABLE_SILK=1).
+_SILK_ON = "test" not in sys.argv and os.getenv("DISABLE_SILK") != "1"
+
+INSTALLED_APPS += ["django_extensions"] + (["silk"] if _SILK_ON else [])
+
+MIDDLEWARE += (["silk.middleware.SilkyMiddleware"] if _SILK_ON else []) + [
     "middleware.request_logging.RequestLoggingMiddleware",
 ]
 
@@ -77,6 +79,8 @@ REST_FRAMEWORK.update(
             "user": "100000000000/day",
             "forget_password": "1000000000/day",
             "promo_apply": "1000000000/day",
+            "ai_credentials_write": "1000000000/day",
+            "ai_credentials_test": "1000000000/day",
             "journey_attempt": "30/min",
         },
     }

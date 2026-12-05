@@ -367,6 +367,11 @@ class AdminAuditLog(TimeStampedModel):
     object_repr = models.CharField(max_length=200, blank=True)
     changes = models.JSONField(default=dict, blank=True, help_text="Fields changed")
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    # P06 additive columns, all optional.
+    reason = models.TextField(null=True, blank=True)
+    correlation_id = models.CharField(max_length=64, null=True, blank=True)
+    user_agent = models.CharField(max_length=300, null=True, blank=True)
+    approval_id = models.CharField(max_length=64, null=True, blank=True)
 
     def __str__(self):
         return f"{self.user} | {self.action} {self.model_name} | {self.created_at:%H:%M}"

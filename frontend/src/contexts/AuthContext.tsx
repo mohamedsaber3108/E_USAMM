@@ -20,13 +20,43 @@ interface AuthContextType {
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (uid: string, token: string, newPassword: string) => Promise<void>;
   socialLogin: (provider: 'google' | 'github', tokenOrCode: string) => Promise<void>;
+  // Used by MFAVerify.tsx and VerifyEmail.tsx.
+  verifyMFA: (code: string) => Promise<void>;
+  mfaChallenge: { challenge_name: string; session?: string; email?: string } | null;
+  clearMFA: () => void;
+  setMfaChallenge: (c: { challenge_name: string; session?: string; email?: string } | null) => void;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendCode: (email: string) => Promise<void>;
+  pendingVerificationEmail: string | null;
+  clearPendingVerification: () => void;
 }
+
+const PENDING_KEY = 'pendingVerificationEmail';
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [mfaChallenge, setMfaChallenge] = useState<AuthContextType['mfaChallenge']>(null);
+  const [pendingVerificationEmail, setPendingEmail] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem(PENDING_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  // Keeps the pending email across a reload (sessionStorage), not across tabs.
+  const setPendingState = (email: string | null) => {
+    setPendingEmail(email);
+    try {
+      if (email) sessionStorage.setItem(PENDING_KEY, email);
+      else sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      /* storage blocked: keep state only */
+    }
+  };
 
   const fetchUser = useCallback(async () => {
     try {
@@ -66,6 +96,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await authApi.resetPassword(uid, token, newPassword, newPassword);
   };
 
+  const verifyEmail = async (email: string, code: string) => {
+    await authApi.verifyEmail(email, code);
+    setPendingState(null);
+  };
+
+  const resendCode = async (email: string) => {
+    await authApi.resendCode(email);
+  };
+
+  const clearPendingVerification = () => setPendingState(null);
+
+  const clearMFA = () => setMfaChallenge(null);
+
+  // shortcut: nothing calls setMfaChallenge yet, because /auth/login/ never returns a
+  // Cognito challenge. Wire it when the Login page uses the Cognito login.
+  const verifyMFA = async (code: string) => {
+    if (!mfaChallenge || !mfaChallenge.session || !mfaChallenge.email) {
+      throw new Error('No MFA session active. Please sign in again.');
+    }
+    await authApi.verifyMFA({
+      session: mfaChallenge.session,
+      code,
+      email: mfaChallenge.email,
+      challenge_name: mfaChallenge.challenge_name,
+    });
+    setMfaChallenge(null);
+    await fetchUser();
+  };
+
   const socialLogin = async (provider: 'google' | 'github', tokenOrCode: string) => {
     if (provider === 'google') {
       await authApi.googleLogin(tokenOrCode);
@@ -86,6 +145,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       forgotPassword,
       resetPassword,
       socialLogin,
+      verifyEmail,
+      resendCode,
+      pendingVerificationEmail,
+      clearPendingVerification,
+      verifyMFA,
+      mfaChallenge,
+      clearMFA,
+      setMfaChallenge,
     }}>
       {children}
     </AuthContext.Provider>
