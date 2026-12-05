@@ -170,7 +170,7 @@
 These are **pre-existing issues** (not caused by today's changes):
 
 1. **AWS Credentials in Git History**
-   - Key `AKIAYKFQRAGEN2ZKTGPY` exposed in old commits
+   - Key `REDACTED-AWS-KEY-ID` exposed in old commits
    - **Action Required**: Rotate keys in AWS IAM Console
 
 2. **No HTTPS Enforcement**

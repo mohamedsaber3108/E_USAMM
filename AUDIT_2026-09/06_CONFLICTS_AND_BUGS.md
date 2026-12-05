@@ -12,7 +12,7 @@ Each item has a file/line reference and a proposed fix.
 - **Fix:** If `not qa_result["valid"]`, return `400` with the blocking issues and leave `status='draft'`. Add an explicit `force=true` admin override flag if you want a manual bypass.
 
 ### 2. Real AWS key in git history
-- **Where:** commit `155cd78` (`backend/.env.backup`), key `AKIAYKFQRAGEN2ZKTGPY`.
+- **Where:** commit `155cd78` (`backend/.env.backup`), key `REDACTED-AWS-KEY-ID`.
 - **Problem:** `.env` files were sanitized on disk this session, but the key persists in history.
 - **Fix:** Rotate the IAM key now; then `git filter-repo --path backend/.env.backup --invert-paths` (and any other env paths) to scrub history; force-push after coordinating with the team.
 
