@@ -5,7 +5,7 @@ from rest_framework.test import APIClient
 
 from api.courses.models import Card, Course
 from api.courses.tests_journey_service import JourneyServiceBase, User
-from services.card_public import SERVER_ONLY_KEYS, strip_server_only
+from services.card_public import SERVER_ONLY_KEYS, registry_server_only_keys, strip_server_only
 
 
 def card_url(slug, card):
@@ -38,12 +38,68 @@ class JourneyCardReadTests(JourneyServiceBase):
         self.assertEqual((body["id"], body["type"], body["variant"]), (self.a2.id, "quiz", "mcq"))
         self.assertIn("phase", body)
         self.assertEqual(body["details"]["options"], ["A", "B"])
-        self.assertEqual(body["details"]["explanation"], "why")
+        self.assertEqual(body["details"], {"options": ["A", "B"]})
         self.assertEqual(body["details_ar"], {"options": ["ا", "ب"]})
-        self.assertEqual(body["details"]["nested"], {"options": [{"text": "x"}]})
         text = r.content.decode()
         for key in SERVER_ONLY_KEYS:
-            self.assertNotIn(f'"{key}"', text)
+            self.assertNotIn(f'"{key}"', text.lower())
+        self.assertNotIn("why", text)
+
+    def test_registry_keys_all_stripped(self):
+        keys = registry_server_only_keys()
+        self.assertTrue(keys)
+        for key in keys:
+            if "." in key:
+                head, tail = key.split(".", 1)
+                data = {head: {tail: "x", "ok": 1}}
+                self.assertEqual(strip_server_only(data), {head: {"ok": 1}}, key)
+            else:
+                self.assertEqual(strip_server_only({key: "x", "ok": 1}), {"ok": 1}, key)
+                self.assertEqual(strip_server_only({key.upper(): "x"}), {}, key)
+
+    def _quiz(self, variant, details):
+        self.a2.variant = variant
+        self.a2.details = details
+        self.a2.details_ar = {}
+        self.a2.save()
+        return self.get(self.a2).json()["details"]
+
+    def test_fill_blank_shape(self):
+        d = self._quiz("fill_blank", {
+            "template": "A {{b1}} B", "answers": {"b1": ["x"]}, "explanation": "e", "Answers": ["y"],
+        })
+        self.assertEqual(d, {"template": "A {{b1}} B"})
+
+    def test_categorize_shape(self):
+        d = self._quiz("categorize", {
+            "items": [{"id": "i1", "text": "t"}], "categories": [{"id": "c1", "label": "L"}],
+            "correctMapping": {"i1": "c1"}, "explanation": "e",
+        })
+        self.assertEqual(set(d), {"items", "categories"})
+
+    def test_spot_the_error_shape(self):
+        d = self._quiz("spot_the_error", {
+            "lines": ["a", "b"], "errorIndexes": [1], "explanation": "e", "extra_secret": "z",
+        })
+        self.assertEqual(d, {"lines": ["a", "b"]})
+
+    def test_key_case_variants_removed(self):
+        d = self._quiz("mcq", {
+            "options": ["A"], "CorrectAnswer": 1, "ANSWERS": [1], "Explanation": "e",
+            "WrongAnswerExplanations": ["w"],
+        })
+        self.assertEqual(d, {"options": ["A"]})
+
+    def test_non_quiz_uses_deny_list_case_insensitive(self):
+        self.a1.card_type = "action"
+        self.a1.details = {"note": "n", "Solution": "s", "Rubric": "r", "tests": {"Hidden": [1], "public": [2]}}
+        self.a1.save()
+        r = self.get(self.a1)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["details"], {"note": "n", "tests": {"public": [2]}})
+
+    def test_no_store_header(self):
+        self.assertEqual(self.get(self.a2)["Cache-Control"], "no-store")
 
     def test_source_card_is_not_changed(self):
         self.get(self.a2)

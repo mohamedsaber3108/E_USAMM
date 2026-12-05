@@ -102,6 +102,16 @@ describe('LearnPlayer', () => {
     expect(link.getAttribute('href')).toBe('/player/js');
   });
 
+  it.each([404, 423, undefined])('shows an error with retry when the card call fails (%s)', async (status) => {
+    api.journeyApi.card.mockRejectedValueOnce(status ? { response: { status } } : new Error('network'));
+    renderPage();
+    expect(await screen.findByText(en.learn.failed)).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: en.learn.retry }));
+    expect(await screen.findByText('What is let?')).toBeTruthy();
+    expect(api.journeyApi.card).toHaveBeenCalledTimes(2);
+  });
+
   it('has the same learn keys in Arabic', () => {
     const keys = (o: unknown, p = ''): string[] =>
       Object.entries(o as Record<string, unknown>).flatMap(([k, v]) =>

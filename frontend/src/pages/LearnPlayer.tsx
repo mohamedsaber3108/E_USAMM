@@ -69,7 +69,9 @@ export default function LearnPlayer() {
         try {
           detail = (await journeyApi.card(slug, card.id)).data;
         } catch {
-          detail = null; // the card still shows by title; details are best effort
+          // 404, 423 or network: show the error state with retry, never a blank quiz
+          dispatch({ type: 'failed', failure: 'error' });
+          return;
         }
       }
       dispatch({ type: 'loaded', outline: outline.data, card, detail });
