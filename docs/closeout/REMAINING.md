@@ -49,6 +49,13 @@ Size: S under 1 h, M about a day, L several days.
 | Approvals carry-overs from the PR 110 review, for the slice that wires execute and expiry: N2 `mark_executed` does not check the caller's permission; N3 an expired row's audit uses `requested_by` as actor; N4 an approved request can still execute after `expires_at` | not built | P2 | S | Fix in the execute and expiry slice, with tests. |
 | Journey attempt locking is proven only one after another on SQLite (SQLite ignores `select_for_update`) (PR 108 review) | not built | P3 | S | Run a concurrent test on Postgres. |
 | Log scrubber and AIBudget check constraints were tested on SQLite only (PR 109) | not built | P3 | S | Check on Postgres. |
+| `ai_credentials.resolve()` has a 30-second TTL cache (PR 116 review). It delays pickup of a rotated key | not built | P3 | S | Test rotation with patched time. |
+| Unused `BedrockClient` attributes `aws_access_key` and `aws_secret_key` in `backend/services/ai_service.py` (PR 116 review) | not built | P3 | S | Remove them. |
+| `resolve()` reads the database on every `.client` access when `AI_VAULT_ENABLED` is on (PR 116 review) | not built | P3 | S | Cache the read or measure the cost. |
+| On the resolve "none" path, `_bedrock_runtime` is not cleared, so a stale client stays in memory (PR 116 review) | not built | P3 | S | Also clear `_bedrock_runtime` on that path. |
+| Quiz cards: a variant that needs another top-level display key must be added to `QUIZ_ALLOWED_KEYS` in `services/card_public.py` (PR 119) | not built | P3 | S | Add the key when such a variant is built. |
+| `boss_challenge` and `skip_if_known` server-only key names are guesses until their schema exists (PR 121) | not built | P3 | S | Check the names when the schema lands. |
+| `LearnPlayer` does not read the review link `?card=` yet (PR 120) | not built | P3 | S | Read the param and open that card. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
