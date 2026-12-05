@@ -84,8 +84,12 @@ class PublishGateP16Test(TestCase):
         if age_minutes:
             fields["created_at"] = timezone.now() - timedelta(minutes=age_minutes)
         if fingerprint:
+            fp = GenerationAudit.content_fingerprint(course)
             fields["metadata"] = {
-                "content_fingerprint": GenerationAudit.content_fingerprint(course)
+                "content_fingerprint": fp,
+                "content_fingerprint_sig": GenerationAudit.fingerprint_signature(
+                    course.pk, fp["hash"]
+                ),
             }
         GenerationAudit.objects.filter(pk=audit.pk).update(**fields)
         return audit
@@ -262,6 +266,130 @@ class PublishGateP16Test(TestCase):
         self.assertEqual(saved["content_fingerprint"]["lessons"], 0)
         self.assertNotIn(PEER_MSG, self._issues(course))
         Card.objects.filter(course=course).update(content="bulk edit")
+        self.assertIn(STALE_MSG, self._issues(course))
+
+    # --- fingerprint protection (HMAC + keep-on-save) ---
+    def _saved_approval(self, course):
+        audit = GenerationAudit(
+            content_type=ContentType.objects.get_for_model(course),
+            object_id=course.pk, model_id="m", status="approved",
+            reviewed_by=self.reviewer,
+        )
+        audit.save()
+        return GenerationAudit.objects.get(pk=audit.pk)
+
+    def test_valid_signature_passes_and_is_stored(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        self.assertIn("content_fingerprint_sig", audit.metadata)
+        self.assertTrue(audit.fingerprint_matches(course))
+        self.assertNotIn(PEER_MSG, self._issues(course))
+
+    def test_tampered_hash_fails(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        meta = dict(audit.metadata)
+        meta["content_fingerprint"] = {**meta["content_fingerprint"], "hash": "0" * 64}
+        GenerationAudit.objects.filter(pk=audit.pk).update(metadata=meta)
+        self.assertIn(STALE_MSG, self._issues(course))
+
+    def test_forged_fingerprint_with_new_hash_but_old_signature_fails(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        Card.objects.filter(course=course).update(content="changed")
+        meta = dict(audit.metadata)
+        meta["content_fingerprint"] = GenerationAudit.content_fingerprint(course)
+        GenerationAudit.objects.filter(pk=audit.pk).update(metadata=meta)
+        self.assertIn(STALE_MSG, self._issues(course))
+
+    def test_missing_or_bad_signature_is_stale(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        meta = dict(audit.metadata)
+        meta["content_fingerprint_sig"] = "bad"
+        GenerationAudit.objects.filter(pk=audit.pk).update(metadata=meta)
+        self.assertIn(STALE_MSG, self._issues(course))
+        del meta["content_fingerprint_sig"]
+        GenerationAudit.objects.filter(pk=audit.pk).update(metadata=meta)
+        self.assertIn(STALE_MSG, self._issues(course))
+
+    def test_caller_metadata_cannot_make_stale_approval_fresh(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        Card.objects.filter(course=course).update(content="changed")
+        self.assertIn(STALE_MSG, self._issues(course))
+        # A caller builds a fresh, fully signed fingerprint and saves it
+        fp = GenerationAudit.content_fingerprint(course)
+        audit.metadata = {
+            "content_fingerprint": fp,
+            "content_fingerprint_sig": GenerationAudit.fingerprint_signature(
+                course.pk, fp["hash"]
+            ),
+        }
+        audit.review_notes = "touch"
+        audit.save()
+        self.assertIn(STALE_MSG, self._issues(course))
+        saved = GenerationAudit.objects.get(pk=audit.pk).metadata
+        self.assertNotEqual(saved["content_fingerprint"]["hash"], fp["hash"])
+
+    def test_caller_cannot_add_fingerprint_to_unapproved_row(self):
+        course = self._course(36, peer=True)
+        audit = GenerationAudit(
+            content_type=ContentType.objects.get_for_model(course),
+            object_id=course.pk, model_id="m", status="pending",
+            metadata={"content_fingerprint": {"hash": "x"}, "content_fingerprint_sig": "y", "k": 1},
+        )
+        audit.save()
+        self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).metadata, {"k": 1})
+
+    def test_other_metadata_keys_stay_editable(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        audit.metadata = {**audit.metadata, "note": "ok"}
+        audit.save()
+        self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).metadata["note"], "ok")
+        self.assertNotIn(PEER_MSG, self._issues(course))
+
+    def test_signature_depends_on_secret_key(self):
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        with override_settings(SECRET_KEY="another-secret-key"):
+            self.assertFalse(audit.fingerprint_matches(course))
+
+    def test_admin_metadata_is_read_only_and_form_cannot_edit_it(self):
+        from django.contrib.admin.sites import AdminSite
+
+        self.assertIn("metadata", GenerationAuditAdmin.readonly_fields)
+        boss = User.objects.create_superuser(email="boss4@example.com", password="x")
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        before = GenerationAudit.objects.get(pk=audit.pk).metadata
+        request = RequestFactory().get("/")
+        request.user = boss
+        model_admin = GenerationAuditAdmin(GenerationAudit, AdminSite())
+        form_class = model_admin.get_form(request, audit)
+        self.assertNotIn("metadata", form_class.base_fields)
+        self.client.force_login(boss)
+        self.client.post(
+            f"/admin/knowledge/generationaudit/{audit.pk}/change/",
+            {"status": "approved", "review_notes": "n", "metadata": "{}"},
+        )
+        self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).metadata, before)
+
+    def test_serializer_ignores_metadata_writes(self):
+        from api.knowledge.serializers import GenerationAuditSerializer
+
+        course = self._course(36, peer=True)
+        audit = self._saved_approval(course)
+        ser = GenerationAuditSerializer(audit, data={"metadata": {}}, partial=True)
+        self.assertTrue(ser.is_valid(), ser.errors)
+        self.assertNotIn("metadata", ser.validated_data)
+
+    def test_old_approval_without_signature_needs_reapproval(self):
+        course = self._course(36, peer=True)
+        audit = self._audit(course, fingerprint=False)
+        fp = GenerationAudit.content_fingerprint(course)
+        GenerationAudit.objects.filter(pk=audit.pk).update(metadata={"content_fingerprint": fp})
         self.assertIn(STALE_MSG, self._issues(course))
 
     # --- floor message ---
@@ -681,6 +809,32 @@ class EditPublishedCourseAdminTest(TestCase):
             gate.assert_not_called()
         course.refresh_from_db()
         self.assertEqual((course.title, course.status), ("Edited in admin", "published"))
+
+
+class EditPublishedCourseApiTest(TestCase):
+    """Through the real HTTP endpoint: editing a published course does not re-gate."""
+
+    def test_api_edit_attempts_do_not_regate_or_unpublish(self):
+        boss = User.objects.create_superuser(email="boss5@example.com", password="x")
+        domain = Domain.objects.create(name="AP", slug="ap", icon="x")
+        cat = CourseCategory.objects.create(name="AP", slug="ap-c", domain=domain)
+        course = Course.objects.create(
+            title="T", slug="ap-1", description="d", category=cat,
+            difficulty="intermediate", duration_hours=1, instructor=boss,
+            status="published", published_at=timezone.now(),
+        )
+        client = APIClient()
+        client.force_authenticate(boss)
+        service = get_quality_assurance_service()
+        url = f"/api/v1/courses/{course.slug}/"
+        with patch.object(type(service), "validate_for_publishing") as gate:
+            self.assertEqual(client.get(url).status_code, 200)
+            for method in (client.patch, client.put):
+                resp = method(url, {"title": "Hacked"}, format="json")
+                self.assertEqual(resp.status_code, 405, resp.content)
+            gate.assert_not_called()
+        course.refresh_from_db()
+        self.assertEqual((course.title, course.status), ("T", "published"))
 
 
 class EditPublishedCourseTest(TestCase):

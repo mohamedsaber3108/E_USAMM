@@ -22,4 +22,5 @@ B. A course is reviewed when its latest `GenerationAudit` has status `approved` 
 - Peer-review domains can pass the gate for the first time, after a human approves in admin.
 - Content generated without an audit row (old seed courses) has no review fact and fails where review is required. This is correct but may surface in the baseline report.
 - Undo: revert the one read; no data change.
+- The approval stores a content hash with an HMAC signature (key: `SECRET_KEY`) in `GenerationAudit.metadata`. A missing or bad signature counts as stale. The hash covers cards and lessons only. It does not cover modules, course fields or quiz data.
 - Risk: a reviewer approves by habit. `reviewed_by` and `reviewed_at` make it traceable.

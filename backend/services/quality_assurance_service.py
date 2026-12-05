@@ -745,10 +745,10 @@ class QualityAssuranceService:
             return "missing"
         # The fingerprint saved at approval time must equal the current one.
         # It covers field values, adds and deletes, and bulk update() calls.
-        # An approval with no fingerprint cannot be checked, so it counts as stale.
-        saved = (latest.metadata or {}).get("content_fingerprint")
-        saved_hash = saved.get("hash") if isinstance(saved, dict) else None
-        if saved_hash != GenerationAudit.content_fingerprint(course)["hash"]:
+        # The fingerprint carries an HMAC signature. A missing or bad signature,
+        # or no fingerprint at all, counts as stale (re-approval needed).
+        # The hash does not cover modules, course fields or quiz data (ADR-P16-004).
+        if not latest.fingerprint_matches(course):
             return "stale"
         return "ok"
 
