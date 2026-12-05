@@ -112,7 +112,7 @@ class JourneyCardReadTests(JourneyServiceBase):
     def test_flag_off_is_404(self):
         with override_settings(JOURNEY_V2_ENABLED=False):
             self.assertEqual(self.get(self.a1).status_code, 404)
-            self.assertEqual(self.get(self.a1, APIClient()).status_code, 404)
+            self.assertEqual(self.get(self.a1, APIClient()).status_code, 401)  # auth is checked before the flag
 
     def test_anonymous_is_401(self):
         self.assertEqual(self.get(self.a1, APIClient()).status_code, 401)
