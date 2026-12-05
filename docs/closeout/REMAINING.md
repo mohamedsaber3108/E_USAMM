@@ -1,0 +1,79 @@
+# eusam remaining work, 2026-12-05
+
+Main `fec3b88`. Live `e63d9e4` (reported, not read from the server). Nothing here is built by this file. Source: `.usam-ops/plan/PRS.md` "Remaining rows" (counts there: blocked by owner 47, in review 6, queued 133), the unmerged branches, DEPLOY_AUDIT_2026-12-04.md.
+
+Size: S under 1 h, M about a day, L several days.
+
+## Not deployed
+
+| Item | Kind | Priority | Size | What it needs |
+|---|---|---|---|---|
+| #81 Archived badge, #83 skip link and route focus (5 commits, frontend only) | not deployed | P1 | S | The owner runs DEPLOY_NOW-FOLLOWUP-1..3 (target fec3b88; backup, fast-forward, build, rsync, checks, undo). |
+| Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |
+| By-hand nginx CSP change for self-hosted fonts (#49) | not deployed | P2 | S | Owner confirms it was done. No file says so. The homepage sends no CSP header today (parked). |
+| `TRUSTED_PROXY_IPS`, gunicorn on 127.0.0.1:8002, NUM_PROXIES, cron line for the AI probe | not deployed | P2 | S | Owner confirms each server step from DEPLOY_BATCH.md. Not recorded. |
+
+## Not merged (branches kept, none deleted)
+
+| Item | Kind | Priority | Size | What it needs |
+|---|---|---|---|---|
+| #67 `eusam/fix-sec11-part2` (probe of every route, tests) | not merged | P1 | S | Review round 4 on 2ccc97b, then judges. 6 dead routes it found are a follow-up. |
+| #69 `eusam/fix-health-errors` | not merged | P1 | S | Reviewer APPROVE is done. Needs judges and a tester, then merge. |
+| #82 `eusam/fix-refresh-blacklist` | not merged | P1 | S | Reviewer and judges. Security fix for refresh token reuse. |
+| `eusam/fix-sec11-lows` (no PR number found) | not merged | P2 | S | Open the PR, then review. Branch is 1 commit. |
+| #74 `eusam/fix-admin-users-lows`, #76 `eusam/feat-admin-users-part2` | not merged | P2 | S | Judges and a tester. Merge #74 first. |
+| #80 `eusam/feat-mode-change-notice` | not merged | P2 | S | Judges and a tester. |
+| `eusam/feat-motion-part2` (#70 or #71) | not merged | P2 | S | Find which PR number it is. Judges and a tester. |
+| #73 `eusam/feat-practice-standard` | not merged | P2 | M | Judges and a tester. Has migration practice 0003: needs backup and a migration step in a deploy sheet. |
+| #77 `eusam/feat-practice-standard-page` | not merged | P2 | S | Merge #73 first. It stacks on #73. |
+| `eusam/test-practice-legal-coach` (#11), `feat/masar-no-auto-enrol` (#1) | not merged (superseded) | P3 | S | Owner may close both. Content is in main via #14 and #5. |
+| Old-team and archive branches (`production-ready`, `setup/local-development`, `fix/phase-0-critical-fixes`, `local/*`, `archive/*`) | not merged | P3 | S | Owner decision: keep as archive, or close. Not reviewed. |
+| #67 and others: the DEPLOY sheet for the open PRs | not deployed | P2 | M | A new sheet after each merge. The follow-up sheet covers only fec3b88. |
+
+## Not built
+
+| Item | Kind | Priority | Size | What it needs |
+|---|---|---|---|---|
+| SEC-10 part 2: idle limit, revoke on password reset | not built | P1 | M | Build. MFA part is blocked (below). |
+| SEC-11 rest: silent excepts in files of open PRs, split ai_service, 6 dead routes, stale worktrees | not built | P1 | M | Build after #67 and the lows branch merge. |
+| SEC-12, SEC-16, SEC-19, SEC-22, SEC-23 (deploy dry-run, secrets, standing rules, licence register, crew tooling) | not built | P2 | M | Build. |
+| SEC-15 part 2: data-flow record | not built | P2 | S | Build. |
+| TST-04 CI back to green and one local gate | not built | P1 | M | Actions jobs ended with 0 steps on the owner account. Needs a fix or the local gate as policy. |
+| TST-05, 06, 07, 08, 10, 14, 15, 16, 17, 18, 19 | not built | P2 | L | Build. axe, Playwright journeys, route smoke, AI eval gate, recovery tests, RTL QA. |
+| Baselines: tsc 72 errors, ESLint 161 errors, 1 old backend error, 2 monthly_report month-boundary tests | not built | P3 | M | Burn-down PRs. Old on main. |
+| ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
+| ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
+| ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
+| ADM-22 part 2: admin users page | not built | P2 | M | Branch #76 exists (not merged). |
+| FE-23 part 2 (notes, bookmarks, favourites), FE-05, 06, 09, 10, 12, 13, 15, 16, 18, 20, 21, 22 | not built | P2 | L | Build. Visible work. |
+| O19-3.1a, 3.1b, 3.3, 3.4, 3.5, 4a to 4c, 5, 7a, 10a, 10c, 10d | not built | P2 | L | Defaults are recorded in PRS.md (owner may change). |
+| AI-05, 08 to 20, 23 to 25, 27, 31, 32 | not built | P3 | L | Build. |
+| FEAT-01, 03, 05 to 09, 11, 12, 15, 17, 23, 24, 30, 31, 34, 35, 37 | not built | P3 | L | Build. |
+| SHC-01 to 09, 11, 12, 15, 16, 18 | not built | P3 | L | Build. |
+
+## Blocked or owner decision
+
+| Item | Kind | Priority | Size | What it needs |
+|---|---|---|---|---|
+| Payments: FEAT-20, SEC-17, SEC-18, TST-09, ADM-25, SHC-14 | blocked | P1 | L | Owner picks the provider and switches PAYMENTS_ENABLED. Own Mastercard merchant: values set by the owner on the server (names MPGS_MERCHANT_ID, MPGS_API_PASSWORD, MPGS_WEBHOOK_SECRET). Stays off. |
+| Prices and discount limits: ADM-26, 27, FEAT-19, 26, 27, 28 | owner decision | P2 | M | Owner gives prices. None are invented. |
+| SEC-10 part 2 MFA | blocked | P1 | M | Owner sets the Cognito MFA setting. |
+| SEC-20 remove old access (Mahmoud-Elwazeer, USAM24 keys, deploy key, remotes) | blocked | P1 | S | Owner action. The owner must check deploy keys, webhooks and Actions secrets in GitHub settings, and `git remote -v` on the live repo. |
+| SEC-13, SEC-14, TST-11, TST-12 (staging, restore proof, monitoring, k6) | blocked | P2 | L | A paid host or service: owner approval. |
+| SEC-21, FEAT-21 legal review and policy publish | blocked | P2 | M | Counsel review by the owner. Legal Center check of seeded policies (Arabic and English) is also waiting. |
+| O19-13d, O19-7b AI failover | blocked | P2 | M | A second AI provider key from the owner. |
+| AI-02 | blocked | P3 | S | Live data access: owner decision. |
+| AI-11, FE-19, FEAT-13, FEAT-14 | owner decision | P3 | M | A licence choice by the owner. |
+| AI-21, 22, 28, 29, FE-17, FEAT-02, 04, 10, SHC-13, SHC-20 | blocked | P3 | L | A paid host, GPU or service. |
+| FE-14 claim fixes | blocked | P2 | S | The owner gives the real numbers to show. |
+| FEAT-25 move Career practice, FEAT-29, FEAT-36, ADM-30, ADM-32, SHC-17, AI-26 | owner decision | P3 | M | An owner action or approval. |
+| TST-21 learning-loop test | blocked | P3 | S | A test account from the owner. |
+| O19-3.1c diploma and course creation engine | blocked | P3 | L | ON HOLD. Owner sends product specs. |
+| O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
+| Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
+
+## Count
+
+- Lines in this file: 49 (4 not deployed, 12 not merged, 17 not built, 16 blocked or owner decision). Many lines group several matrix rows.
+- Unmerged branches: 20 (10 work branches for open PRs or PR-less, 2 superseded, 8 old, archive or duplicate).
+- Status copy of PRS.md in usam-ops-status is stale (still shows #8 to #11 "ready"). Refresh it from the repo copy.
