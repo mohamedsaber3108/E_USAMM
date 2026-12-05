@@ -296,17 +296,78 @@ class CardActionView(generics.GenericAPIView):
             }
         )
 
+    @staticmethod
+    def _quiz_reveal(request, card):
+        """Answer, explanation and wrong-answer notes for a quiz card, in the learner's language.
+
+        Shown only after the answer is in, for this card only. The key comes from the
+        English details; the texts come from details_ar for Arabic learners when set.
+        """
+        from .serializers import get_lang
+
+        en = card.details if isinstance(card.details, dict) else {}
+        ar = card.details_ar if isinstance(card.details_ar, dict) else {}
+        use_ar = get_lang({"request": request}) == "ar" and bool(ar)
+        text = ar if use_ar else en
+        correct_answer = en.get("correctAnswer", ar.get("correctAnswer"))
+        if correct_answer is None:
+            return None, None, {}
+        feedback = text.get("explanation", en.get("explanation", ""))
+        wrong = text.get("wrongAnswerExplanations", en.get("wrongAnswerExplanations"))
+        return correct_answer, feedback, {"explanation": feedback, "wrongAnswerExplanations": wrong}
+
+    def _stored_result(self, request, enrollment, card, progress):
+        """Result of an already completed card. No writes, no XP."""
+        correct_answer, feedback, reveal_extra = (None, None, {})
+        if card.card_type == "quiz":
+            correct_answer, feedback, reveal_extra = self._quiz_reveal(request, card)
+        enrollment.refresh_from_db()
+        return {
+            "card_id": card.id,
+            "is_completed": True,
+            "already_completed": True,
+            "is_correct": progress.is_correct,
+            "correct": progress.is_correct,
+            "correct_answer": correct_answer,
+            **reveal_extra,
+            "feedback": feedback,
+            "points_awarded": 0,
+            "progress": {
+                "progress_percentage": float(enrollment.progress_percentage),
+                "cards_revealed": enrollment.cards_revealed,
+                "points_earned": enrollment.points_earned,
+                "status": enrollment.status,
+            },
+        }
+
     def _complete(self, request, enrollment, card):
         user_answer = request.data.get("user_answer")
         if user_answer is None:
             return Response({"detail": "user_answer is required."}, status=400)
 
+        existing = CardProgress.objects.filter(enrollment=enrollment, card=card).first()
+        # The card must be opened (revealed) before it can be completed.
+        if existing is None or not existing.is_revealed:
+            return Response(
+                {"detail": "Open the card first.", "code": "card_not_revealed"}, status=409
+            )
+        if existing.is_completed:
+            # Second complete: return the stored result. No change, no new XP.
+            return Response(self._stored_result(request, enrollment, card, existing))
+
         # Validate interaction based on card type
         if card.card_type == "quiz":
-            # Quiz cards must have a valid answer (0-indexed option number)
-            if not isinstance(user_answer, int) and user_answer not in [0, 1, 2, 3]:
+            # Quiz cards need an option index: an int (not a bool) inside the options list.
+            options = (card.details or {}).get("options")
+            upper = len(options) if isinstance(options, list) else None
+            if (
+                isinstance(user_answer, bool)
+                or not isinstance(user_answer, int)
+                or user_answer < 0
+                or (upper is not None and user_answer >= upper)
+            ):
                 return Response(
-                    {"detail": "Quiz cards require a valid option selection (0-3)."},
+                    {"detail": "Quiz cards require a valid option selection."},
                     status=400
                 )
         elif card.card_type == "action":
@@ -329,15 +390,9 @@ class CardActionView(generics.GenericAPIView):
         correct_answer = None
         reveal_extra = {}
         if card.card_type == "quiz":
-            correct_answer = card.details.get("correctAnswer")
+            correct_answer, feedback, reveal_extra = self._quiz_reveal(request, card)
             if correct_answer is not None:
                 is_correct = user_answer == correct_answer
-                feedback = card.details.get("explanation", "")
-                # Shown only now, after the answer is in, for this card only.
-                reveal_extra = {
-                    "explanation": feedback,
-                    "wrongAnswerExplanations": card.details.get("wrongAnswerExplanations"),
-                }
 
         progress.is_completed = True
         progress.completed_at = timezone.now()

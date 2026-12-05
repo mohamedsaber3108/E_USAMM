@@ -127,15 +127,19 @@ class CourseCategorySerializer(serializers.ModelSerializer):
 def _learner_details(obj, details, context):
     """Details for the legacy card payloads. Non-staff get server-only keys removed.
 
-    Deny-list only (no quiz allow-list), so legacy display fields keep working.
+    Quiz cards use the allow-list from card_public (plus the deny-list at depth).
+    Other types use the deny-list only, so legacy display fields keep working.
     Knowledge cards keep "explanation": there it is lesson text, not an answer.
+    No request in context means stripped (fails closed).
     """
     request = context.get("request") if context else None
     user = getattr(request, "user", None)
     if user is not None and (getattr(user, "is_staff", False) or getattr(user, "is_superuser", False)):
         return details
-    from services.card_public import strip_server_only
+    from services.card_public import QUIZ_ALLOWED_KEYS, strip_server_only
 
+    if obj.card_type == "quiz" and isinstance(details, dict):
+        details = {k: v for k, v in details.items() if str(k).lower() in QUIZ_ALLOWED_KEYS}
     cleaned = strip_server_only(details)
     if obj.card_type == "knowledge" and isinstance(details, dict):
         for k, v in details.items():
