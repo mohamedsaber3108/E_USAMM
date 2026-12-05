@@ -91,6 +91,7 @@ INSTALLED_APPS = [
      "api.payments",
      "api.practice",
      "api.legal",
+     "api.billing",
  ]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
@@ -100,6 +101,8 @@ INSTALLED_APPS = [
 PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
+# P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
+ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1", "true", "yes")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).
 PLATFORM_BASE_CURRENCY = os.getenv("PLATFORM_BASE_CURRENCY", "EGP")
