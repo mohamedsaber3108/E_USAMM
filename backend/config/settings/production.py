@@ -126,6 +126,7 @@ REST_FRAMEWORK.update(
             "forget_password": "20/hour",
             "promo_apply": "20/hour",
             "contact_form": "5/hour",
+            "journey_attempt": "30/min",
         },
     }
 )
