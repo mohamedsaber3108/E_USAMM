@@ -46,6 +46,33 @@ class RequiresApprovalTests(TestCase):
         self.assertFalse(self.refund({"amount": "999.99", "currency": "EGP"}))
         self.assertTrue(self.refund({"amount": "1000.01", "currency": "EGP"}))
 
+    def test_float_amounts(self):
+        self.assertFalse(self.refund({"amount": 1000.0, "currency": "EGP"}))
+        self.assertTrue(self.refund({"amount": 1000.01, "currency": "EGP"}))
+
+    def test_non_positive_and_non_finite_need_approval(self):
+        for amount in (-5000, -0.01, 0, float("nan"), float("inf"), float("-inf")):
+            self.assertTrue(self.refund({"amount": amount, "currency": "EGP"}), amount)
+
+    def test_bad_threshold_needs_approval(self):
+        for bad in ("abc", "NaN", None, [], {}):
+            ApprovalPolicy.objects.filter(kind="refund").update(
+                threshold={"currency": "EGP", "amount_gt": bad}
+            )
+            self.assertTrue(self.refund({"amount": 1, "currency": "EGP"}), bad)
+
+    def test_seed_writes_audit_rows(self):
+        from api.core.models import AdminAuditLog
+
+        # setUp already seeded once.
+        self.assertEqual(AdminAuditLog.objects.filter(action="approval_policy_seeded").count(), 2)
+        call_command("seed_approval_policies")
+        self.assertEqual(AdminAuditLog.objects.filter(action="approval_policy_seeded").count(), 2)
+        call_command("seed_approval_policies", force=True)
+        rows = AdminAuditLog.objects.filter(action="approval_policy_seeded")
+        self.assertEqual(rows.count(), 4)
+        self.assertEqual(rows.first().reason, "seed approval policies")
+
     def test_refund_fails_closed(self):
         self.assertTrue(self.refund({"currency": "EGP"}))
         self.assertTrue(self.refund({"amount": 10, "currency": "USD"}))
@@ -83,6 +110,28 @@ class SuperuserDecideTests(TestCase):
             req = services.request(kind, {}, self.requester, "why")
             with self.assertRaises(PermissionDenied):
                 services.decide(req, self.staff, True)
+
+    def test_inactive_superuser_cannot_decide(self):
+        self.boss.is_active = False
+        self.boss.save()
+        for kind in ("refund", "export"):
+            req = services.request(kind, {}, self.requester, "why")
+            with self.assertRaises(PermissionDenied):
+                services.decide(req, self.boss, True)
+
+    def test_superuser_without_staff_flag_cannot_decide(self):
+        self.boss.is_staff = False
+        self.boss.save()
+        req = services.request("refund", {}, self.requester, "why")
+        with self.assertRaises(PermissionDenied):
+            services.decide(req, self.boss, True)
+
+    def test_superuser_requester_cannot_approve_own_refund(self):
+        req = services.request("refund", {}, self.boss, "why")
+        with self.assertRaises(PermissionDenied):
+            services.decide(req, self.boss, True)
+        req.refresh_from_db()
+        self.assertEqual(req.status, "pending")
 
     def test_superuser_can_decide(self):
         for kind in ("refund", "export"):

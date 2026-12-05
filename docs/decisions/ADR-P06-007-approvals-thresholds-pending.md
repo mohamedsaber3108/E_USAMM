@@ -49,6 +49,18 @@ unless `contains_pii` is false. Missing or odd context, other currency, other
 kinds, and a missing or disabled policy all mean approval is required.
 `decide()` for refund and export needs a superuser (also active staff).
 
+## PR 131 review notes
+- `is_superuser` is the super-admin flag. The decider must also be active staff.
+- A refund amount that is zero, negative, NaN, infinite or unreadable needs
+  approval. A bad threshold needs approval too. Nothing raises a 500.
+- A disabled policy means approval is always required (fail closed).
+- Seed and `--force` write an audit row (`approval_policy_seeded`).
+- Nothing is wired to refund or export endpoints yet.
+- When exports are wired, the PII flag must be computed on the server from the
+  export type and field list. It is never taken from the client.
+- Run `manage.py seed_approval_policies` on deploy. Without it a missing policy
+  still fails closed.
+
 ## Not wired yet
 No refund or export endpoint calls `requires_approval` or `request()`. That is
 a later slice. Until then no existing flow changes.

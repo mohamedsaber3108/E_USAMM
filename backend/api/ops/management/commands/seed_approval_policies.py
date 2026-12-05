@@ -1,7 +1,9 @@
 """Seed the owner's starting approval thresholds (ADR-P06-007). Run by hand; nothing calls it."""
 
 from django.core.management.base import BaseCommand
+from django.db import transaction
 
+from api.core.audit import record
 from api.ops.models import ApprovalPolicy
 
 DEFAULTS = {
@@ -18,14 +20,26 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         for kind, threshold in DEFAULTS.items():
-            policy, created = ApprovalPolicy.objects.get_or_create(
-                kind=kind, defaults={"threshold": threshold, "enabled": True, "required_approvals": 1}
-            )
-            if created:
-                self.stdout.write(f"{kind}: created")
-            elif policy.threshold is None or options["force"]:
-                policy.threshold = threshold
-                policy.save(update_fields=["threshold"])
-                self.stdout.write(f"{kind}: threshold set")
-            else:
-                self.stdout.write(f"{kind}: kept existing threshold")
+            with transaction.atomic():
+                policy, created = ApprovalPolicy.objects.get_or_create(
+                    kind=kind, defaults={"threshold": threshold, "enabled": True, "required_approvals": 1}
+                )
+                if created:
+                    action = "created"
+                elif policy.threshold is None or options["force"]:
+                    policy.threshold = threshold
+                    policy.save(update_fields=["threshold"])
+                    action = "threshold set"
+                else:
+                    self.stdout.write(f"{kind}: kept existing threshold")
+                    continue
+                record(
+                    None,
+                    "approval_policy_seeded",
+                    "ApprovalPolicy",
+                    object_id=policy.pk,
+                    object_repr=kind,
+                    changes={"kind": kind, "result": action, "threshold": threshold},
+                    reason="seed approval policies",
+                )
+                self.stdout.write(f"{kind}: {action}")

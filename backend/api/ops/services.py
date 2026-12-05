@@ -1,7 +1,7 @@
 """Approval workflow. Self-approval is never allowed."""
 
 from datetime import timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -55,14 +55,16 @@ def request(kind, payload, user, reason, ttl=DEFAULT_TTL):
 def _amount_over(threshold, context):
     try:
         limit = Decimal(str(threshold["amount_gt"]))
+        if not limit.is_finite():
+            return True
         if context.get("currency") != threshold["currency"]:
             return True
         amount = Decimal(str(context["amount"]))
-    except (KeyError, TypeError, InvalidOperation):
+        if not amount.is_finite() or amount <= 0:
+            return True
+        return amount > limit
+    except (KeyError, TypeError, ValueError, ArithmeticError):
         return True
-    if not amount.is_finite():
-        return True
-    return amount > limit
 
 
 def requires_approval(kind, context=None):
@@ -125,7 +127,7 @@ def mark_expired(now=None):
 
 
 def _may_decide(user, kind):
-    if kind in SUPERUSER_KINDS and not user.is_superuser:
+    if kind in SUPERUSER_KINDS and not (user.is_active and user.is_staff and user.is_superuser):
         return False
     code = KIND_CODES.get(kind)
     if code is None:
