@@ -7,6 +7,8 @@ shared gamification service.
 import json
 import logging
 
+from django.conf import settings
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -33,6 +35,16 @@ def _normalize(text):
     return " ".join((text or "").split()).casefold()
 
 logger = logging.getLogger(__name__)
+
+MAX_SUBMISSION_CHARS = 5000
+
+
+class PracticeSubmitThrottle(UserRateThrottle):
+    """Per-user limit on submit, so answers cannot be guessed fast. Rate: settings.PRACTICE_SUBMIT_THROTTLE_RATE."""
+    scope = "practice_submit"
+
+    def get_rate(self):
+        return getattr(settings, "PRACTICE_SUBMIT_THROTTLE_RATE", "30/min")
 
 
 class PracticeProblemListView(ListAPIView):
@@ -90,6 +102,7 @@ class PracticeSubmitView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [PracticeSubmitThrottle]
 
     def post(self, request, problem_id):
         user = request.user
@@ -99,6 +112,12 @@ class PracticeSubmitView(APIView):
         if not submission:
             return Response(
                 {"error": "submission is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if len(submission) > MAX_SUBMISSION_CHARS:
+            return Response(
+                {"error": f"submission is too long (max {MAX_SUBMISSION_CHARS} characters)"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -144,6 +163,11 @@ class PracticeSubmitView(APIView):
         # own flag is ignored. An answer that could not be evaluated never passes.
         evaluation["passed"] = (not evaluation.get("unevaluated")) and evaluation["score"] >= problem.pass_score
 
+        # XP only on the first pass of a problem: a repeat pass earns nothing.
+        already_passed = PracticeAttempt.objects.filter(
+            user=user, problem=problem, passed=True
+        ).exists()
+
         attempt = PracticeAttempt.objects.create(
             user=user,
             problem=problem,
@@ -159,7 +183,7 @@ class PracticeSubmitView(APIView):
         # Award XP only on a passing attempt, scaled to score, capped at the
         # problem's reward. Idempotent per attempt via source_id.
         xp_awarded = 0
-        if evaluation["passed"]:
+        if evaluation["passed"] and not already_passed:
             amount = max(1, round(problem.xp_reward * evaluation["score"] / 100))
             try:
                 result = get_gamification_service().award_xp(

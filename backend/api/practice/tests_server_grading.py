@@ -2,6 +2,8 @@
 
 from unittest import mock
 
+from django.test import override_settings
+
 from api.practice.models import PracticeAttempt, PracticeProblem
 from api.practice.tests import PracticeBase, ai_json, ai_returning, AI_CALL
 
@@ -85,6 +87,33 @@ class ServerGradingTests(PracticeBase):
             r = self.submit(self.p_easy, {"submission": "x", "passed": True, "score": 100})
         self.assertFalse(r.json()["passed"])
         self.assertEqual(r.json()["score"], 10)
+
+    def test_correct_answer_twice_gives_no_xp_the_second_time(self):
+        self.login()
+        first = self.submit(self.p_exact, {"submission": SECRET}).json()
+        second = self.submit(self.p_exact, {"submission": SECRET}).json()
+        self.assertEqual(first["xp_awarded"], 10)
+        self.assertTrue(second["passed"])
+        self.assertEqual(second["xp_awarded"], 0)
+
+    def test_submission_over_5000_chars_is_400(self):
+        self.login()
+        ok = self.submit(self.p_exact, {"submission": "a" * 5000})
+        self.assertEqual(ok.status_code, 201)
+        r = self.submit(self.p_exact, {"submission": "a" * 5001})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(PracticeAttempt.objects.filter(user=self.user).count(), 1)
+
+    def test_submit_is_throttled_per_user(self):
+        from django.core.cache import cache
+        cache.clear()
+        with override_settings(PRACTICE_SUBMIT_THROTTLE_RATE="3/min"):
+            self.login()
+            codes = [self.submit(self.p_exact, {"submission": "no"}).status_code for _ in range(5)]
+            self.assertEqual(codes, [201, 201, 201, 429, 429])
+            self.login(self.other)  # another user has their own counter
+            self.assertEqual(self.submit(self.p_exact, {"submission": "no"}).status_code, 201)
+        cache.clear()
 
     def test_coding_problem_is_ungraded_even_with_matching_output(self):
         self.login()
