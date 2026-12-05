@@ -200,6 +200,14 @@ if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
 # P15: public knowledge library (kb.public_library). Off by default; staff always see it.
 KB_PUBLIC_LIBRARY_ENABLED = os.getenv("KB_PUBLIC_LIBRARY_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
 
+# P15 task 8: ground course generation in retrieved KB chunks. Off by default.
+KB_GROUNDING_ENABLED = os.getenv("KB_GROUNDING_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+# Overlap guard: most consecutive words a course may copy from one chunk (owner may change).
+try:
+    KB_OVERLAP_MAX_WORDS = max(1, int(os.getenv("KB_OVERLAP_MAX_WORDS", "12")))
+except ValueError:
+    KB_OVERLAP_MAX_WORDS = 12
+
 # Course API for Career (T-15). Empty key = API off (answers 503). Env names only.
 CAREER_API_KEY = os.getenv("CAREER_API_KEY", "")
 CAREER_API_RATE = os.getenv("CAREER_API_RATE", "120/min")
