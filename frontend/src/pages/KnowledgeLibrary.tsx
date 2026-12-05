@@ -174,8 +174,14 @@ export default function KnowledgeLibrary() {
   const {
     data: sourcesData = [],
     isLoading: sourcesLoading,
+    error: sourcesError,
   } = useQuery({
     queryKey: ['public-knowledge-sources', searchTerm, typeFilter],
+    // 403/401 means the library is switched off: do not retry.
+    retry: (count, err) => {
+      const s = (err as { response?: { status?: number } })?.response?.status;
+      return s !== 403 && s !== 401 && count < 2;
+    },
     queryFn: async () => {
       const params: Record<string, string> = {};
       if (searchTerm) params.search = searchTerm;
@@ -230,6 +236,27 @@ export default function KnowledgeLibrary() {
 
   const getTitle = (item: { title: string; title_ar: string }) =>
     isAr && item.title_ar ? item.title_ar : item.title;
+
+  const sourcesStatus = (sourcesError as { response?: { status?: number } } | null)
+    ?.response?.status;
+  if (sourcesStatus === 403 || sourcesStatus === 401) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4"
+        dir={isAr ? 'rtl' : 'ltr'}
+      >
+        <div className="text-center max-w-md" role="status">
+          <Library className="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
+          <h1 className="text-xl font-semibold text-gray-700 dark:text-gray-200">
+            {t('knowledgeLibrary.unavailableTitle')}
+          </h1>
+          <p className="text-sm text-gray-500 mt-2">
+            {t('knowledgeLibrary.unavailableBody')}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
