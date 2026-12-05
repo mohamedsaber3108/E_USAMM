@@ -61,6 +61,18 @@ Size: S under 1 h, M about a day, L several days.
 | No results endpoint, so a reopened finished quiz in the legacy player cannot show green and red (PR 123) | not built | P3 | M | Build a results endpoint and use it in the legacy player. |
 | The complete response has both `is_correct` and `correct` (PR 123) | not built | P3 | S | Deprecate one. Suggest dropping `correct`. |
 | Frontend has no special message for 409 `card_not_revealed` (PR 123) | not built | P3 | S | Add a clear message for that code. |
+| Health: a failed migrations check is not cached, so each probe repeats it (PR 127) | not built | P3 | S | Cache a failed migrations check for 10-15 s. |
+| Dockerfile: `ARG GIT_SHA` sits before the apt layer, so each new sha rebuilds that layer (PR 127) | not built | P3 | S | Move `ARG GIT_SHA` after the apt layer. |
+| Deploy block does not compare the deployed commit with the expected sha (PR 127) | not built | P3 | S | Add the compare step to the deploy block. |
+| `card_public` strips `right` even when its value is a list or dict (PR 128) | not built | P3 | S | Strip `right` only when its value is not a list or dict. |
+| A direct `strip_server_only` call may remain in the chat view (PR 128) | not built | P3 | S | Confirm none is left. |
+| Reveal and gamification may take a lock before `CardProgress` (PR 128) | not built | P3 | S | Confirm they take no lock before `CardProgress`. |
+| ops `requires_approval` uses `context` without a None guard (PR 131) | not built | P3 | S | Use `context or {}`. |
+| Admin system health: the Arabic text has no render test (PR 136) | not built | P3 | S | Add a test that renders the Arabic. |
+| Admin system health: `StatusBadge` is defined inside render (PR 136) | not built | P3 | S | Move `StatusBadge` out of render. |
+| Knowledge: the public collection list still shows `source_count` with the flag off (PR 137) | not built | P3 | S | Hide it when the flag is off, or note it is intended. |
+| Knowledge: tags and for-content show titles with the flag off (PR 137) | owner decision | P3 | S | Decide if intended. |
+| Knowledge: the axios 401 handler may redirect before the not-available state shows (PR 137) | not built | P3 | S | Check and fix the order. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
