@@ -33,6 +33,7 @@ interface HealthData {
   cache?: Check;
   queue?: Check;
   ai_probe?: Check;
+  model_gaps?: { status?: string; gaps?: Record<string, string[]> };
 }
 
 const GOOD = new Set(['healthy', 'connected', 'ok']);
@@ -103,6 +104,11 @@ export default function AdminSystemHealth() {
   const when = health?.timestamp ? new Date(health.timestamp) : null;
   const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(isAr ? 'ar-EG' : 'en-US') : '';
   const queue = health?.queue;
+  const gapStatus = health?.model_gaps?.status;
+  const gapEntries =
+    gapStatus === 'gaps' && health?.model_gaps?.gaps && typeof health.model_gaps.gaps === 'object'
+      ? Object.entries(health.model_gaps.gaps).filter(([, models]) => Array.isArray(models))
+      : [];
 
   return (
     <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
@@ -222,6 +228,38 @@ export default function AdminSystemHealth() {
               </CardContent>
             </Card>
           </div>
+
+          <Card data-testid="model-gaps-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Bot className="w-5 h-5 text-amber-500" />
+                {t('adminSystemHealth.modelGaps.title')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              {gapStatus === 'ok' && (
+                <p className="text-gray-700 dark:text-gray-300">{t('adminSystemHealth.modelGaps.none')}</p>
+              )}
+              {gapStatus === 'gaps' && (
+                <>
+                  <p className="text-gray-700 dark:text-gray-300">{t('adminSystemHealth.modelGaps.found')}</p>
+                  <ul className="space-y-1">
+                    {gapEntries.map(([task, models]) => (
+                      <li key={task} className="text-gray-900 dark:text-white">
+                        <span className="font-semibold">{task}</span>
+                        {': '}
+                        <bdi dir="ltr">{models.join(', ')}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {gapStatus !== 'ok' && gapStatus !== 'gaps' && (
+                <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.modelGaps.notChecked')}</p>
+              )}
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('adminSystemHealth.modelGaps.info')}</p>
+            </CardContent>
+          </Card>
         </div>
       ) : (
         <Card>

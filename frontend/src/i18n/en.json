@@ -94,6 +94,13 @@
     "failed": "Failed",
     "workers": "Workers",
     "unknown": "unknown",
+    "modelGaps": {
+      "title": "AI model gaps",
+      "none": "Every model in the routing chains is available.",
+      "found": "These models are in the routing chains but not offered by the account:",
+      "notChecked": "Not checked",
+      "info": "For information only. It does not change the overall status."
+    },
     "state": {
       "healthy": "healthy",
       "degraded": "degraded",
