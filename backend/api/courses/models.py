@@ -660,6 +660,20 @@ class Card(TimeStampedModel):
         help_text="Same structure as details but in Arabic",
     )
 
+    # P01 journey fields (additive; unused while structure_version == 1)
+    PHASE_CHOICES = [
+        ("hook", "Hook"), ("activate", "Activate"), ("explore", "Explore"),
+        ("explain", "Explain"), ("worked_example", "Worked example"),
+        ("faded_example", "Faded example"), ("check", "Check"),
+        ("practice", "Practice"), ("reflect", "Reflect"), ("takeaways", "Takeaways"),
+    ]
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.SET_NULL, null=True, blank=True, related_name="cards"
+    )
+    phase = models.CharField(max_length=20, choices=PHASE_CHOICES, null=True, blank=True)
+    variant = models.CharField(max_length=40, blank=True, default="")
+    estimated_seconds = models.PositiveIntegerField(default=60)
+
     # Ordering & Display
     order = models.PositiveIntegerField(_("Display Order"), default=0)
     is_active = models.BooleanField(_("Active"), default=True)

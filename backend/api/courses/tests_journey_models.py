@@ -21,6 +21,30 @@ class JourneyModelsBase(TestCase):
         )
 
 
+class CardJourneyFieldsTests(JourneyModelsBase):
+    def test_defaults_and_save_unchanged(self):
+        card = Card.objects.create(course=self.course, card_id="k1", card_type="knowledge",
+                                   title="C1", content="c", order=1)
+        card.refresh_from_db()
+        self.assertIsNone(card.lesson)
+        self.assertIsNone(card.phase)
+        self.assertEqual(card.variant, "")
+        self.assertEqual(card.estimated_seconds, 60)
+        card.title = "C1b"
+        card.save()
+        self.assertEqual(Card.objects.get(pk=card.pk).title, "C1b")
+
+    def test_lesson_link_and_set_null(self):
+        module = CourseModule.objects.create(course=self.course, title="M", position=1)
+        lesson = Lesson.objects.create(module=module, title="L", position=1)
+        card = Card.objects.create(course=self.course, card_id="k1", card_type="knowledge",
+                                   title="C1", content="c", lesson=lesson, phase="hook")
+        self.assertEqual(list(lesson.cards.all()), [card])
+        lesson.delete()
+        card.refresh_from_db()
+        self.assertIsNone(card.lesson)
+
+
 class LearningObjectiveTests(JourneyModelsBase):
     def test_create_defaults_and_order(self):
         b = LearningObjective.objects.create(course=self.course, text="B", order=2)
