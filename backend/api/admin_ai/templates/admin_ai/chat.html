@@ -329,7 +329,7 @@
 
             // Get CSRF token
             const csrfToken = getCookie('csrftoken');
-            console.log('CSRF Token:', csrfToken);
+
 
             try {
                 const response = await fetch('/api/v1/admin/chat/', {

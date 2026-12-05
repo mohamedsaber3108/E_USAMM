@@ -224,7 +224,7 @@ class AIContextService:
                     total=models.Sum("amount")
                 )["total"] or 0
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             # Streak
             streak = 0
@@ -236,7 +236,7 @@ class AIContextService:
                 quiz = OnboardingQuiz.objects.get(user_id=user_id, is_completed=True)
                 skill_level = quiz.skill_level or "beginner"
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             return UserLearningContext(
                 user_id=user_id,
@@ -273,7 +273,7 @@ class AIContextService:
                     "previous_answer": progress.user_answer,
                 }
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         return {"is_revealed": False, "is_completed": False, "is_correct": None, "previous_answer": None}
 
@@ -308,7 +308,7 @@ class AIContextService:
                 "interests": quiz.specific_interests,
             }
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         # Course IDs
         enrollments = CourseEnrollment.objects.filter(user_id=user_id)
@@ -414,7 +414,7 @@ class AIContextService:
                     total=models.Sum("amount")
                 )["total"] or 0
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             # Streak
             current_streak = 0
@@ -424,7 +424,7 @@ class AIContextService:
                 if streak_obj:
                     current_streak = streak_obj.current_streak
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             # Skill level from onboarding
             skill_level = "beginner"
@@ -433,7 +433,7 @@ class AIContextService:
                 quiz = OnboardingQuiz.objects.get(user_id=user_id, is_completed=True)
                 skill_level = quiz.skill_level or "beginner"
             except Exception:
-                pass
+                logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
             return {
                 "skill_level": skill_level,

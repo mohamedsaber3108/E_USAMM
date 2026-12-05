@@ -2,6 +2,7 @@
 Bundle Serializers - E-USAM Platform
 """
 
+import logging
 from rest_framework import serializers
 from .models import Bundle, UserBundle, BundleFeature, BundlePromotion
 from api.courses.serializers import CourseListSerializer
@@ -169,7 +170,7 @@ class UserBundleCreateSerializer(serializers.ModelSerializer):
             from api.core.engines.event_bus import EventBus
             EventBus.emit('bundle.purchased', event_type='bundle.purchased', user=user, bundle=bundle, user_bundle=user_bundle)
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
 
         return user_bundle
 

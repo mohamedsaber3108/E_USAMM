@@ -13,6 +13,7 @@ See services/dialect_policy.py's EGYPTIAN_COLLOQUIAL_INSTRUCTION for the
 target tone examples this file's strings are written to match.
 """
 
+import logging
 from django.utils import timezone
 from datetime import timedelta
 from .models import SmartNudge, UserLearningPattern, StudySession, AIInsight
@@ -345,4 +346,4 @@ class NudgeGenerator:
                 related_skill=related_skill,
             )
         except Exception:
-            pass
+            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass

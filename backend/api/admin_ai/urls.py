@@ -22,6 +22,14 @@ from .views_ops import (
 
 app_name = 'admin_ai'
 
+from .views_users import (
+    AdminUserAccessView,
+    AdminUserGrantRevokeView,
+    AdminUserGrantsView,
+    AdminUserNotesView,
+    AdminUserTimelineView,
+)
+
 urlpatterns = [
     path('chat/', AdminAIChatView.as_view(), name='chat'),
     path('dashboard/', AdminDashboardView.as_view(), name='dashboard'),
@@ -29,6 +37,12 @@ urlpatterns = [
     path('users/', AdminUsersView.as_view(), name='admin-users-list'),
     path('users/stats/', AdminUserStatsView.as_view(), name='admin-users-stats'),
     path('users/<int:user_id>/', AdminUserDetailView.as_view(), name='admin-user-detail'),
+    path('users/<int:user_id>/timeline/', AdminUserTimelineView.as_view(), name='admin-user-timeline'),
+    path('users/<int:user_id>/notes/', AdminUserNotesView.as_view(), name='admin-user-notes'),
+    path('users/<int:user_id>/grants/', AdminUserGrantsView.as_view(), name='admin-user-grants'),
+    path('users/<int:user_id>/grants/<int:grant_id>/revoke/', AdminUserGrantRevokeView.as_view(),
+         name='admin-user-grant-revoke'),
+    path('users/<int:user_id>/access/', AdminUserAccessView.as_view(), name='admin-user-access'),
     path('audit-log/', AdminAuditLogListView.as_view(), name='admin-audit-log'),
     path('health/', AdminSystemHealthView.as_view(), name='admin-health'),
     path('leaderboard-analytics/', AdminLeaderboardAnalyticsView.as_view(), name='admin-leaderboard-analytics'),
