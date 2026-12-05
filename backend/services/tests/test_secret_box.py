@@ -52,8 +52,18 @@ class SecretBoxTests(SimpleTestCase):
 
     def test_fingerprint(self):
         secret = "sk-test-abcdefghijkl"
-        fp = secret_box.fingerprint(secret)
-        self.assertEqual(fp, secret_box.fingerprint(secret))
-        self.assertNotIn(secret, fp)
-        self.assertNotEqual(fp, secret_box.fingerprint(secret + "x"))
-        self.assertNotIn("abc", secret_box.fingerprint("abcdef"))
+        key1 = Fernet.generate_key().decode()
+        key2 = Fernet.generate_key().decode()
+        with _env(key1):
+            fp = secret_box.fingerprint(secret)
+            self.assertEqual(fp, secret_box.fingerprint(secret))
+            self.assertNotIn(secret, fp)
+            self.assertNotEqual(fp, secret_box.fingerprint(secret + "x"))
+            self.assertNotIn("abc", secret_box.fingerprint("abcdef"))
+        with _env(key2):
+            self.assertNotEqual(fp, secret_box.fingerprint(secret))
+
+    def test_fingerprint_needs_key(self):
+        with _env(""):
+            with self.assertRaises(SecretBoxUnavailable):
+                secret_box.fingerprint("x")
