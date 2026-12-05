@@ -516,7 +516,12 @@ class Refund(TimeStampedModel):
                 LedgerService.record_payment(self.order)
             LedgerService.record_refund(self.order, self.amount_minor, self.reference)
         except Exception:
-            logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
+            # EDU-SEC-11: a missing money record must be seen and fixed by hand, so this logs at error.
+            # The refund itself still completes (the provider has already paid it back).
+            logging.getLogger(__name__).error(
+                "refund %s completed but its ledger entries were not posted (order %s); post them by hand",
+                self.reference or self.pk, self.order_id, exc_info=True,
+            )
 
         # Update the order's status (full vs partial).
         total_refunded = self.already_refunded_minor + self.amount_minor
