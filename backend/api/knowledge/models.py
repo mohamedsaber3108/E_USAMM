@@ -445,6 +445,67 @@ class GenerationAudit(TimeStampedModel):
     def __str__(self):
         return f"Gen #{self.id} [{self.status}] {self.model_id}"
 
+    # --- P16 reviewer rule -------------------------------------------------
+    # Reviewer = active staff user who is in the existing "Reviewer" group or
+    # holds the stock model permission knowledge.change_generationaudit
+    # (superusers hold every permission). No custom permission, no migration.
+    REVIEWER_GROUP = "Reviewer"
+    REVIEW_PERMISSION = "knowledge.change_generationaudit"
+
+    @classmethod
+    def user_can_approve(cls, user) -> bool:
+        if user is None or not getattr(user, "is_active", False):
+            return False
+        if not getattr(user, "is_staff", False):
+            return False
+        if user.has_perm(cls.REVIEW_PERMISSION):
+            return True
+        return user.groups.filter(name=cls.REVIEWER_GROUP).exists()
+
+    def _content_author_id(self):
+        """The instructor (author) of the audited object, if it has one."""
+        obj = self.content_object
+        if obj is None:
+            return None
+        course = getattr(obj, "course", None) or obj
+        return getattr(course, "instructor_id", None)
+
+    def check_approval_allowed(self):
+        """Raise ValidationError unless this audit may stay 'approved'."""
+        from django.core.exceptions import ValidationError
+
+        if self.status != "approved":
+            return
+        if self.reviewed_by_id is None:
+            raise ValidationError("An approved audit needs a reviewer.")
+        if not self.user_can_approve(self.reviewed_by):
+            raise ValidationError("Only a reviewer can approve generated content.")
+        author_id = self._content_author_id()
+        if author_id is not None and author_id == self.reviewed_by_id:
+            raise ValidationError("A reviewer cannot approve their own course.")
+
+    def clean(self):
+        super().clean()
+        self.check_approval_allowed()
+
+    def save(self, *args, **kwargs):
+        # Re-check only when approval is new or its status/reviewer changed,
+        # so later edits of notes/metadata do not break old approvals.
+        if self.status == "approved":
+            old = None
+            if self.pk:
+                old = (
+                    type(self).objects.filter(pk=self.pk)
+                    .values("status", "reviewed_by_id").first()
+                )
+            if (
+                old is None
+                or old["status"] != "approved"
+                or old["reviewed_by_id"] != self.reviewed_by_id
+            ):
+                self.check_approval_allowed()
+        super().save(*args, **kwargs)
+
 
 # ============================================================================
 # CONCEPT GRAPH (Phase 1.3) — BUILD NEW, additive to CourseRelationship

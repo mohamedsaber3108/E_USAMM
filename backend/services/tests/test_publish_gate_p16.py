@@ -1,27 +1,47 @@
-"""P16 T1+T2: human review gate (GenerationAudit) and 35-card floor."""
+"""P16: reviewer gate (GenerationAudit), card floor settings, approval/version tie."""
 
 from datetime import timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
-from django.test import TestCase
+from django.core.exceptions import ValidationError
+from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
+from rest_framework.test import APIClient
 
-from api.courses.models import Card, Course, CourseCategory, Domain
+from api.courses.models import Card, Course, CourseCategory, CourseModule, Domain, Lesson
+from api.knowledge.admin import GenerationAuditAdmin
 from api.knowledge.models import GenerationAudit, QualityStandard
 from services.quality_assurance_service import get_quality_assurance_service
 
 User = get_user_model()
 
 PEER_MSG = "requires peer review"
+STALE_MSG = "older than the latest card or lesson change"
 CARDS_MSG = "cards required"
+FLOOR_WARN = "publishing floor"
+
+
+def make_reviewer(email="rev@example.com", via="group"):
+    user = User.objects.create_user(email=email, password="x", is_staff=True)
+    if via == "group":
+        group, _ = Group.objects.get_or_create(name=GenerationAudit.REVIEWER_GROUP)
+        user.groups.add(group)
+    else:
+        perm = Permission.objects.get(
+            content_type__app_label="knowledge", codename="change_generationaudit"
+        )
+        user.user_permissions.add(perm)
+    return User.objects.get(pk=user.pk)  # drop the permission cache
 
 
 class PublishGateP16Test(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(email="gate@example.com", password="x")
-        self.reviewer = User.objects.create_user(email="rev@example.com", password="x")
+        self.reviewer = make_reviewer()
         self.qa = get_quality_assurance_service()
         self.n = 0
 
@@ -49,19 +69,28 @@ class PublishGateP16Test(TestCase):
         return course
 
     def _audit(self, course, status="approved", reviewer=True, age_minutes=0):
+        """Create an audit row directly in the DB (bypasses model rules on purpose)."""
         audit = GenerationAudit.objects.create(
             content_type=ContentType.objects.get_for_model(course),
-            object_id=course.pk, model_id="m", status=status,
-            reviewed_by=self.reviewer if reviewer else None,
+            object_id=course.pk, model_id="m", status="pending",
         )
+        fields = {"status": status}
+        if reviewer:
+            fields["reviewed_by"] = self.reviewer
+            fields["reviewed_at"] = timezone.now()
         if age_minutes:
-            GenerationAudit.objects.filter(pk=audit.pk).update(
-                created_at=timezone.now() - timedelta(minutes=age_minutes)
-            )
+            fields["created_at"] = timezone.now() - timedelta(minutes=age_minutes)
+        GenerationAudit.objects.filter(pk=audit.pk).update(**fields)
         return audit
 
+    def _result(self, course):
+        return self.qa.validate_for_publishing(course)
+
     def _issues(self, course):
-        return " ".join(self.qa.validate_for_publishing(course)["blocking_issues"])
+        return " ".join(self._result(course)["blocking_issues"])
+
+    def _warnings(self, course):
+        return " ".join(self._result(course)["warnings"])
 
     # --- review gate ---
     def test_approved_audit_with_reviewer_passes(self):
@@ -99,28 +128,309 @@ class PublishGateP16Test(TestCase):
         self._audit(a)
         self.assertIn(PEER_MSG, self._issues(b))
 
-    def test_legacy_is_peer_reviewed_attribute_accepted(self):
+    def test_is_peer_reviewed_attribute_no_longer_bypasses(self):
         course = self._course(35, peer=True)
-        course.is_peer_reviewed = True  # field does not exist today
-        self.assertNotIn(PEER_MSG, self._issues(course))
+        course.is_peer_reviewed = True
+        self.assertIn(PEER_MSG, self._issues(course))
 
     def test_not_required_domain_ignores_audit(self):
         self.assertNotIn(PEER_MSG, self._issues(self._course(35, peer=False)))
 
-    # --- card floor ---
-    def test_standard_20_with_30_cards_blocked(self):
-        self.assertIn("Minimum 35 cards required (current: 30)", self._issues(self._course(30, 20)))
+    # --- approval tied to the course version ---
+    def test_card_edit_after_approval_makes_it_stale(self):
+        course = self._course(35, peer=True)
+        self._audit(course)
+        self.assertNotIn(PEER_MSG, self._issues(course))
+        card = course.cards.first()
+        card.content = "edited"
+        card.save()
+        self.assertIn(STALE_MSG, self._issues(course))
 
-    def test_34_blocked_35_and_50_pass(self):
+    def test_lesson_edit_after_approval_makes_it_stale(self):
+        course = self._course(35, peer=True)
+        module = CourseModule.objects.create(course=course, title="m", position=1)
+        lesson = Lesson.objects.create(module=module, title="l", position=1)
+        self._audit(course)
+        self.assertNotIn(PEER_MSG, self._issues(course))
+        lesson.title = "l2"
+        lesson.save()
+        self.assertIn(STALE_MSG, self._issues(course))
+
+    def test_edit_before_approval_is_fine_and_new_approval_clears_stale(self):
+        course = self._course(35, peer=True)
+        self._audit(course)
+        card = course.cards.first()
+        card.save()
+        self.assertIn(STALE_MSG, self._issues(course))
+        self._audit(course)  # newer approval after the edit
+        self.assertNotIn(PEER_MSG, self._issues(course))
+
+    def test_deactivating_a_card_makes_approval_stale(self):
+        course = self._course(36, peer=True)
+        self._audit(course)
+        card = course.cards.first()
+        card.is_active = False
+        card.save()
+        self.assertIn(STALE_MSG, self._issues(course))
+
+    # --- card floor settings ---
+    def test_default_mode_is_warn_and_floor_35(self):
+        from django.conf import settings
+        self.assertEqual(settings.PUBLISH_MIN_CARDS_FLOOR, 35)
+        self.assertEqual(settings.PUBLISH_FLOOR_MODE, "warn")
+
+    @override_settings(PUBLISH_FLOOR_MODE="warn")
+    def test_warn_mode_30_passes_with_warning(self):
+        course = self._course(30, 20)
+        self.assertNotIn(CARDS_MSG, self._issues(course))
+        self.assertIn(FLOOR_WARN, self._warnings(course))
+        self.assertIn("(current: 30)", self._warnings(course))
+
+    @override_settings(PUBLISH_FLOOR_MODE="warn")
+    def test_warn_mode_35_and_50_no_warning(self):
+        for n in (35, 50):
+            course = self._course(n, 20)
+            self.assertNotIn(CARDS_MSG, self._issues(course), n)
+            self.assertNotIn(FLOOR_WARN, self._warnings(course), n)
+
+    @override_settings(PUBLISH_FLOOR_MODE="block")
+    def test_block_mode_30_fails(self):
+        course = self._course(30, 20)
+        self.assertIn("Minimum 35 cards required (current: 30)", self._issues(course))
+        self.assertFalse(self._result(course)["valid"])
+
+    @override_settings(PUBLISH_FLOOR_MODE="block")
+    def test_block_mode_35_and_50_pass(self):
+        for n in (35, 50):
+            course = self._course(n, 20)
+            self.assertNotIn(CARDS_MSG, self._issues(course), n)
+            self.assertNotIn(FLOOR_WARN, self._warnings(course), n)
+
+    @override_settings(PUBLISH_FLOOR_MODE="block")
+    def test_block_mode_34_fails(self):
         self.assertIn(CARDS_MSG, self._issues(self._course(34, 20)))
-        self.assertNotIn(CARDS_MSG, self._issues(self._course(35, 20)))
-        self.assertNotIn(CARDS_MSG, self._issues(self._course(50, 20)))
 
-    def test_standard_above_floor_still_wins(self):
+    @override_settings(PUBLISH_FLOOR_MODE="block", PUBLISH_MIN_CARDS_FLOOR=40)
+    def test_floor_value_is_a_setting(self):
+        self.assertIn("Minimum 40 cards required", self._issues(self._course(37, 20)))
+        self.assertNotIn(CARDS_MSG, self._issues(self._course(40, 20)))
+
+    @override_settings(PUBLISH_FLOOR_MODE="nonsense")
+    def test_unknown_mode_falls_back_to_warn(self):
+        course = self._course(30, 20)
+        self.assertNotIn(CARDS_MSG, self._issues(course))
+        self.assertIn(FLOOR_WARN, self._warnings(course))
+
+    @override_settings(PUBLISH_FLOOR_MODE=" BLOCK ")
+    def test_mode_is_trimmed_and_case_insensitive(self):
+        self.assertIn(CARDS_MSG, self._issues(self._course(30, 20)))
+
+    @override_settings(PUBLISH_FLOOR_MODE="warn")
+    def test_domain_standard_above_floor_still_blocks_in_warn_mode(self):
         self.assertIn("Minimum 40 cards required", self._issues(self._course(37, 40)))
         self.assertNotIn(CARDS_MSG, self._issues(self._course(40, 40)))
 
+    @override_settings(PUBLISH_FLOOR_MODE="warn")
+    def test_domain_standard_below_floor_blocks_below_its_own_minimum(self):
+        self.assertIn("Minimum 20 cards required", self._issues(self._course(15, 20)))
+
     def test_inactive_cards_not_counted(self):
-        course = self._course(35, 20)
-        Card.objects.filter(course=course, card_id="k0").update(is_active=False)
-        self.assertIn("(current: 34)", self._issues(course))
+        with override_settings(PUBLISH_FLOOR_MODE="block"):
+            course = self._course(35, 20)
+            Card.objects.filter(course=course, card_id="k0").update(is_active=False)
+            self.assertIn("(current: 34)", self._issues(course))
+
+
+class ReviewerRuleTest(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user(
+            email="author@example.com", password="x", is_staff=True
+        )
+        domain = Domain.objects.create(name="RD", slug="rd", icon="x")
+        cat = CourseCategory.objects.create(name="RC", slug="rc", domain=domain)
+        self.course = Course.objects.create(
+            title="T", slug="rr-1", description="d", category=cat,
+            difficulty="intermediate", duration_hours=1, instructor=self.author,
+        )
+
+    def _new(self, status="pending", reviewer=None, course=None):
+        course = course or self.course
+        return GenerationAudit(
+            content_type=ContentType.objects.get_for_model(course),
+            object_id=course.pk, model_id="m", status=status, reviewed_by=reviewer,
+        )
+
+    def test_author_cannot_approve_own_course(self):
+        for via in ("group", "perm"):
+            author = make_reviewer(f"a-{via}@example.com", via)
+            self.course.instructor = author
+            self.course.save()
+            with self.assertRaises(ValidationError):
+                self._new("approved", author).save()
+        self.assertEqual(GenerationAudit.objects.count(), 0)
+
+    def test_superuser_author_cannot_approve_own_course(self):
+        boss = User.objects.create_superuser(email="boss@example.com", password="x")
+        self.course.instructor = boss
+        self.course.save()
+        with self.assertRaises(ValidationError):
+            self._new("approved", boss).save()
+
+    def test_other_reviewer_via_group_or_permission_can_approve(self):
+        for via in ("group", "perm"):
+            audit = self._new("approved", make_reviewer(f"r-{via}@example.com", via))
+            audit.save()
+            self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).status, "approved")
+
+    def test_staff_without_role_cannot_approve(self):
+        plain = User.objects.create_user(email="plain@example.com", password="x", is_staff=True)
+        with self.assertRaises(ValidationError):
+            self._new("approved", plain).save()
+
+    def test_non_staff_with_group_cannot_approve(self):
+        user = make_reviewer("ns@example.com")
+        user.is_staff = False
+        user.save()
+        with self.assertRaises(ValidationError):
+            self._new("approved", user).save()
+
+    def test_inactive_reviewer_cannot_approve(self):
+        user = make_reviewer("inactive@example.com")
+        user.is_active = False
+        user.save()
+        with self.assertRaises(ValidationError):
+            self._new("approved", user).save()
+
+    def test_approved_without_reviewer_rejected(self):
+        with self.assertRaises(ValidationError):
+            self._new("approved", None).save()
+
+    def test_full_clean_enforces_rule(self):
+        with self.assertRaises(ValidationError):
+            self._new("approved", self.author).clean()
+
+    def test_non_approved_statuses_need_no_role(self):
+        for status in ("pending", "rejected", "auto_approved"):
+            self._new(status, None).save()
+
+    def test_editing_notes_of_old_approval_is_not_blocked(self):
+        reviewer = make_reviewer()
+        audit = self._new("approved", reviewer)
+        audit.save()
+        reviewer.groups.clear()  # reviewer loses the role later
+        audit = GenerationAudit.objects.get(pk=audit.pk)
+        audit.review_notes = "typo"
+        audit.save()
+
+    def test_instructor_of_card_parent_course_is_the_author(self):
+        card = Card.objects.create(
+            course=self.course, card_id="c1", card_type="knowledge", title="t",
+            content="c", points=1, order=1,
+        )
+        author = make_reviewer("cardauthor@example.com")
+        self.course.instructor = author
+        self.course.save()
+        with self.assertRaises(ValidationError):
+            self._new("approved", author, course=card).save()
+
+    # --- API path ---
+    def _api(self, user, audit, status="approved"):
+        client = APIClient()
+        client.force_authenticate(user)
+        return client.post(
+            f"/api/v1/knowledge/audits/{audit.pk}/review/", {"status": status}, format="json"
+        )
+
+    def test_api_author_cannot_approve(self):
+        author = make_reviewer("apiauthor@example.com")
+        self.course.instructor = author
+        self.course.save()
+        audit = self._new("pending")
+        audit.save()
+        resp = self._api(author, audit)
+        self.assertEqual(resp.status_code, 403, resp.content)
+        self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).status, "pending")
+
+    def test_api_staff_without_role_cannot_approve(self):
+        plain = User.objects.create_user(email="p2@example.com", password="x", is_staff=True)
+        audit = self._new("pending")
+        audit.save()
+        self.assertEqual(self._api(plain, audit).status_code, 403)
+        self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).status, "pending")
+
+    def test_api_reviewer_can_approve_and_staff_can_reject(self):
+        audit = self._new("pending")
+        audit.save()
+        reviewer = make_reviewer()
+        self.assertEqual(self._api(reviewer, audit).status_code, 200)
+        saved = GenerationAudit.objects.get(pk=audit.pk)
+        self.assertEqual((saved.status, saved.reviewed_by_id), ("approved", reviewer.pk))
+        audit2 = self._new("pending")
+        audit2.save()
+        plain = User.objects.create_user(email="p3@example.com", password="x", is_staff=True)
+        self.assertEqual(self._api(plain, audit2, "rejected").status_code, 200)
+
+    # --- admin path ---
+    def _admin_save(self, user, audit, changed=("status",)):
+        from django.contrib.admin.sites import AdminSite
+
+        model_admin = GenerationAuditAdmin(GenerationAudit, AdminSite())
+        request = RequestFactory().post("/")
+        request.user = user
+        request._messages = SimpleNamespace(add=lambda *a, **k: None)
+        audit.status = "approved"
+        model_admin.save_model(request, audit, SimpleNamespace(changed_data=list(changed)), True)
+
+    def test_admin_author_cannot_approve(self):
+        author = make_reviewer("adminauthor@example.com")
+        self.course.instructor = author
+        self.course.save()
+        audit = self._new("pending")
+        audit.save()
+        self._admin_save(author, audit)
+        self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).status, "pending")
+
+    def test_admin_reviewer_approves_as_self(self):
+        audit = self._new("pending")
+        audit.save()
+        reviewer = make_reviewer()
+        self._admin_save(reviewer, audit)
+        saved = GenerationAudit.objects.get(pk=audit.pk)
+        self.assertEqual((saved.status, saved.reviewed_by_id), ("approved", reviewer.pk))
+
+
+class EditPublishedCourseTest(TestCase):
+    """Editing a published course never runs the gate and never unpublishes it."""
+
+    def test_editing_published_course_does_not_regate_or_unpublish(self):
+        author = User.objects.create_user(email="ed@example.com", password="x")
+        domain = Domain.objects.create(name="ED", slug="ed", icon="x")
+        cat = CourseCategory.objects.create(name="EC", slug="ec", domain=domain)
+        QualityStandard.objects.create(
+            domain=domain, min_sources_per_course=0, min_sources_per_card=0,
+            min_quality_score=0, min_cards_per_course=35, min_learning_outcomes=1,
+            require_peer_review=True, max_ai_temperature=0.5,
+            card_distribution={"knowledge": 100},
+        )
+        course = Course.objects.create(
+            title="T", slug="ed-1", description="d", category=cat,
+            difficulty="intermediate", duration_hours=1, instructor=author,
+            status="published", published_at=timezone.now(),
+        )
+        card = Card.objects.create(
+            course=course, card_id="c1", card_type="knowledge", title="t",
+            content="c", points=1, order=1,
+        )
+        service = get_quality_assurance_service()
+        # The course would fail the gate today (1 card, no review).
+        self.assertFalse(service.validate_for_publishing(course)["valid"])
+        with patch.object(type(service), "validate_for_publishing") as gate:
+            card.content = "edited"
+            card.save()
+            course.title = "New title"
+            course.save()
+            course.save(update_fields=["description"])
+            gate.assert_not_called()
+        course.refresh_from_db()
+        self.assertEqual(course.status, "published")
+        self.assertIsNotNone(course.published_at)

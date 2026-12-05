@@ -863,7 +863,8 @@ class QualityStandardDomainScoringTest(TestCase):
         return course
 
     def test_cybersecurity_requires_more_cards_than_soft_skills(self):
-        """Cyber standard (30) is under the 35 floor, so 25 cards fail the floor.
+        """Cyber standard (30) blocks 25 cards on its own minimum (the 35 floor only
+        warns by default, see services/tests/test_publish_gate_p16.py).
         A soft-skills course (standard 20) with 40 cards passes the card check."""
         from services.quality_assurance_service import get_quality_assurance_service
 
@@ -875,9 +876,9 @@ class QualityStandardDomainScoringTest(TestCase):
         result_cyber = qa.validate_for_publishing(course_cyber)
         result_soft = qa.validate_for_publishing(course_soft)
 
-        # Cyber should be blocked on cards (standard 30 raised to floor 35, has 25)
+        # Cyber should be blocked on cards (domain standard 30, has 25)
         cyber_blocking = " ".join(result_cyber["blocking_issues"])
-        self.assertIn("Minimum 35 cards required", cyber_blocking)
+        self.assertIn("Minimum 30 cards required", cyber_blocking)
 
         # Soft skills should NOT be blocked on card count (needs 20, has 25)
         soft_blocking = " ".join(result_soft["blocking_issues"])
