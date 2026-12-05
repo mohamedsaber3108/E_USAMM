@@ -171,13 +171,19 @@ def ratelimit_view(key="user", rate="10/h", method="POST", account_rate=None):
 
                 group = f"{type(self).__name__}.{view_func.__name__}"
                 # Count both; do not short-circuit, so each counter stays true.
-                by_key = is_ratelimited(
-                    request, group=group, key=key, rate=rate, method=method, increment=True
-                )
-                by_account = bool(account_rate) and is_ratelimited(
-                    request, group=group + ":account", key=account_key,
-                    rate=account_rate, method=method, increment=True,
-                )
+                try:
+                    by_key = is_ratelimited(
+                        request, group=group, key=key, rate=rate, method=method, increment=True
+                    )
+                    by_account = bool(account_rate) and is_ratelimited(
+                        request, group=group + ":account", key=account_key,
+                        rate=account_rate, method=method, increment=True,
+                    )
+                except Exception as exc:  # ADR-P09-005: cache down, fail open
+                    from middleware.rate_limit_middleware import warn_cache_down
+
+                    warn_cache_down(exc)
+                    by_key = by_account = False
                 if by_key or by_account:
                     logger.warning(
                         "rate limit 429 route=%s group=%s by=%s",

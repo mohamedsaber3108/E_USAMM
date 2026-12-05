@@ -4,6 +4,7 @@ Handles rate limit exceeded responses with user-friendly messages
 and provides decorators for protecting sensitive endpoints.
 """
 
+import logging
 import time
 from functools import wraps
 from typing import Callable, Optional, Dict, Any
@@ -28,6 +29,25 @@ def ratelimit_error(request, exception=None):
         },
         status=429,
     )
+
+
+logger = logging.getLogger(__name__)
+
+# ADR-P09-005: when the cache is down, limits fail OPEN (the request passes) and
+# one warning per minute is logged. No client data goes in the log.
+_WARN_EVERY_SECONDS = 60
+_last_warning = [float("-inf")]
+
+
+def warn_cache_down(exc: Exception) -> None:
+    """Log at most one warning per minute that the rate limit cache is down."""
+    now = time.monotonic()
+    if now - _last_warning[0] >= _WARN_EVERY_SECONDS:
+        _last_warning[0] = now
+        logger.warning(
+            "rate limit cache unavailable (%s); limits are off until it is back",
+            type(exc).__name__,
+        )
 
 
 class RateLimitExceeded(Exception):
@@ -89,6 +109,13 @@ class RateLimiter:
         Returns:
             tuple: (is_allowed, remaining_requests)
         """
+        try:
+            return self._check_rate_limit(identifier)
+        except Exception as exc:  # cache down: fail open, never 500
+            warn_cache_down(exc)
+            return True, self.max_requests
+
+    def _check_rate_limit(self, identifier: str) -> tuple[bool, int]:
         # Check if blocked
         if self.is_blocked(identifier):
             return False, 0
@@ -115,8 +142,11 @@ class RateLimiter:
         """Reset rate limit for identifier"""
         cache_key = self._get_cache_key(identifier)
         block_key = self._get_block_key(identifier)
-        cache.delete(cache_key)
-        cache.delete(block_key)
+        try:
+            cache.delete(cache_key)
+            cache.delete(block_key)
+        except Exception as exc:
+            warn_cache_down(exc)
 
 
 # Pre-configured rate limiters for different endpoint types
