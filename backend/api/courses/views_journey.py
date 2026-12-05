@@ -108,7 +108,9 @@ class JourneyCardView(JourneyBaseView):
             raise Http404
         if not allowed:
             return self.locked(reason)
-        return Response(public_card(card))
+        response = Response(public_card(card))
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class JourneyAttemptView(JourneyBaseView):
