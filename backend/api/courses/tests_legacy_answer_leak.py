@@ -221,3 +221,37 @@ class LegacyAnswerLeakTests(TestCase):
     def test_reveal_has_no_answer(self):
         r = self.client.post(f"/api/v1/cards/{self.quiz.id}/reveal/")
         self.assertNotIn("correct_answer", r.json())
+
+    def test_answer_like_item_keys_are_removed(self):
+        from services.card_public import public_details
+
+        for key in ("isRight", "right", "isAnswer", "is_answer", "isCorrect", "ISCORRECT"):
+            out = public_details("quiz", {"items": [{"text": "a", key: True}, {"text": "b", key: False}]})
+            self.assertEqual(out["items"], [{"text": "a"}, {"text": "b"}], key)
+        # A matching card keeps its right-hand column (a list, not a flag).
+        out = public_details("quiz", {"left": ["a"], "right": ["x"]})
+        self.assertEqual(out["right"], ["x"])
+
+    def test_double_complete_awards_one_xp(self):
+        from api.gamification.models import XPTransaction
+
+        self.reveal(self.quiz)
+        self.assertEqual(self.complete(self.quiz, 1).status_code, 200)
+        self.assertEqual(self.complete(self.quiz, 1).status_code, 200)
+        # SQLite ignores select_for_update, so this checks the sequential path only.
+        self.assertEqual(XPTransaction.objects.filter(user=self.learner, source="card_complete").count(), 1)
+
+    def test_bad_shapes_do_not_crash(self):
+        bad = Card.objects.create(course=self.course, card_id="bs", card_type="quiz", title="B", content="c",
+                                  order=20, details=["x"], details_ar="oops")
+        opts = Card.objects.create(course=self.course, card_id="bo", card_type="quiz", title="O", content="c",
+                                   order=21, details={"question": "Q", "options": "abc", "correctAnswer": 0})
+        for lang in ("en", "ar"):
+            r = self.client.get(f"/api/v1/courses/{self.course.slug}/content/", HTTP_ACCEPT_LANGUAGE=lang)
+            self.assertEqual(r.status_code, 200, r.content)
+            row = next(c for c in r.json()["cards"] if c["id"] == bad.id)
+            self.assertEqual(row["details"], {})
+        for card, answer in ((bad, 0), (opts, 0)):
+            self.reveal(card)
+            r = self.complete(card, answer)
+            self.assertIn(r.status_code, (200, 400), r.content)

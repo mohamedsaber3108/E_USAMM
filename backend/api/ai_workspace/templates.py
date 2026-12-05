@@ -3,7 +3,7 @@ AI Workspace Templates - Course-specific AI behavior configuration.
 """
 
 from api.courses.models import Course
-from services.card_public import strip_server_only
+from services.card_public import public_details
 from .models import CourseTemplate
 
 
@@ -203,7 +203,7 @@ def build_context_prompt(user, card, session) -> str:
 
     # Add card details context
     # Server-only keys (answers, explanations) never go into a learner-facing prompt.
-    details = strip_server_only(card.details) if card.details else {}
+    details = public_details(card.card_type, card.details) if card.details else {}
     if details:
         context_parts.append(f"Card Details: {str(details)[:500]}")
 

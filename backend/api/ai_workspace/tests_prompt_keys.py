@@ -56,6 +56,25 @@ class PromptKeyTests(TestCase):
             self.assertIn("options", text)
             self.assertNotIn(MARKER, text)
 
+    def test_quiz_unknown_extra_key_absent_from_prompts(self):
+        self.card.details = {**DETAILS, "secretNote": MARKER, "choices": [{"text": "a", "isRight": True}]}
+        self.card.details_ar = dict(self.card.details)
+        self.card.save()
+        _, chat = self._run("chat", {"message": "help"})
+        _, hint = self._run("hint", {"level": 1})
+        for text in (chat, hint):
+            self.assertNotIn(MARKER, text)
+            self.assertNotIn("secretNote", text)
+
+    def test_system_prompts_forbid_stating_the_answer(self):
+        line = "Never state the correct option or answer."
+        _, chat = self._run("chat", {"message": "help"})
+        _, hint = self._run("hint", {"level": 1})
+        _, hint_ar = self._run("hint", {"level": 1}, query="?lang=ar")
+        self.assertIn(line, chat)
+        self.assertIn(line, hint)
+        self.assertIn("لا تذكر الخيار الصحيح أو الإجابة الصحيحة أبداً", hint_ar)
+
     def test_evaluate_grades_and_response_has_no_key(self):
         reply = json.dumps({"score": 90, "passed": True, "feedback": "good", "correctAnswer": MARKER})
         r, text = self._run("evaluate", {"answer": "b"}, reply=reply)

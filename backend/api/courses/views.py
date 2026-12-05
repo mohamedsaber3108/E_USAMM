@@ -9,7 +9,7 @@ from rest_framework.permissions import (
 from api.core.permissions import IsInGroup
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.db import models
+from django.db import models, transaction
 from django_filters.rest_framework import DjangoFilterBackend
 from django.core.cache import cache
 from django.http import HttpResponse
@@ -327,7 +327,7 @@ class CardActionView(generics.GenericAPIView):
             "is_completed": True,
             "already_completed": True,
             "is_correct": progress.is_correct,
-            "correct": progress.is_correct,
+            "correct": progress.is_correct,  # deprecated: use is_correct
             "correct_answer": correct_answer,
             **reveal_extra,
             "feedback": feedback,
@@ -345,7 +345,18 @@ class CardActionView(generics.GenericAPIView):
         if user_answer is None:
             return Response({"detail": "user_answer is required."}, status=400)
 
-        existing = CardProgress.objects.filter(enrollment=enrollment, card=card).first()
+        # Lock the progress row so two parallel completes cannot both pass the
+        # already-completed check and award XP twice. shortcut: SQLite ignores
+        # select_for_update, so the lock only holds on PostgreSQL.
+        with transaction.atomic():
+            existing = (
+                CardProgress.objects.select_for_update()
+                .filter(enrollment=enrollment, card=card)
+                .first()
+            )
+            return self._complete_locked(request, enrollment, card, user_answer, existing)
+
+    def _complete_locked(self, request, enrollment, card, user_answer, existing):
         # The card must be opened (revealed) before it can be completed.
         if existing is None or not existing.is_revealed:
             return Response(
@@ -358,7 +369,7 @@ class CardActionView(generics.GenericAPIView):
         # Validate interaction based on card type
         if card.card_type == "quiz":
             # Quiz cards need an option index: an int (not a bool) inside the options list.
-            options = (card.details or {}).get("options")
+            options = card.details.get("options") if isinstance(card.details, dict) else None
             upper = len(options) if isinstance(options, list) else None
             if (
                 isinstance(user_answer, bool)
@@ -512,7 +523,7 @@ class CardActionView(generics.GenericAPIView):
                 "card_id": card.id,
                 "is_completed": True,
                 "is_correct": is_correct,
-                "correct": is_correct,
+                "correct": is_correct,  # deprecated: use is_correct. Kept for old clients.
                 "correct_answer": correct_answer,
                 **reveal_extra,
                 "feedback": feedback,
