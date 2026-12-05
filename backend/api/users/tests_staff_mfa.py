@@ -16,7 +16,11 @@ from . import staff_mfa
 from .models import StaffMFAState, StaffRecoveryCode
 
 User = get_user_model()
-OTP = staff_mfa.otp_available()
+try:
+    import django_otp  # noqa: F401
+    OTP = True
+except ImportError:  # local venv without django-otp: TOTP tests skip
+    OTP = False
 
 
 def _totp(device):
@@ -156,7 +160,139 @@ class TotpFlowTests(StaffMFABase):
         self.assertEqual(c.post("/api/v1/auth/staff-mfa/enrol/").status_code, 403)
 
 
-@skipUnless(not OTP, "only meaningful without django-otp")
-class NoBackendTests(StaffMFABase):
-    def test_endpoint_503_without_package(self):
-        self.assertEqual(self.client.post("/api/v1/auth/staff-mfa/enrol/").status_code, 503)
+def _actions():
+    from api.core.models import AdminAuditLog
+    return list(AdminAuditLog.objects.values_list("action", flat=True))
+
+
+class RecoveryLockTests(StaffMFABase):
+    """Brute-force lock on recovery codes. No django-otp needed."""
+
+    def _fail(self, n):
+        return [staff_mfa.verify_recovery_code(self.staff, "aaaa-bbbb-cccc") for _ in range(n)]
+
+    def test_five_failures_lock_and_audit(self):
+        codes = staff_mfa.issue_recovery_codes(self.staff)
+        self._fail(5)
+        state = StaffMFAState.objects.get(user=self.staff)
+        self.assertGreater(state.locked_until, timezone.now())
+        self.assertEqual(_actions().count("mfa_lock"), 1)
+        self.assertEqual(_actions().count("mfa_verify_failure"), 5)
+        with self.assertRaises(staff_mfa.MFALocked):
+            staff_mfa.verify_recovery_code(self.staff, codes[0])
+
+    def test_four_failures_do_not_lock(self):
+        codes = staff_mfa.issue_recovery_codes(self.staff)
+        self._fail(4)
+        self.assertTrue(staff_mfa.verify_recovery_code(self.staff, codes[0]))
+        self.assertEqual(StaffMFAState.objects.get(user=self.staff).failed_count, 0)
+
+    def test_lock_expires(self):
+        codes = staff_mfa.issue_recovery_codes(self.staff)
+        self._fail(5)
+        StaffMFAState.objects.filter(user=self.staff).update(
+            locked_until=timezone.now() - timedelta(seconds=1))
+        self.assertTrue(staff_mfa.verify_recovery_code(self.staff, codes[0]))
+
+    def test_old_failures_leave_the_window(self):
+        staff_mfa.issue_recovery_codes(self.staff)
+        self._fail(4)
+        StaffMFAState.objects.filter(user=self.staff).update(
+            failed_window_start=timezone.now() - timedelta(minutes=16))
+        self._fail(1)
+        self.assertFalse(StaffMFAState.objects.get(user=self.staff).locked_until)
+
+    def test_locked_user_gets_429_over_http(self):
+        staff_mfa.issue_recovery_codes(self.staff)
+        for _ in range(5):
+            self.client.post("/api/v1/auth/staff-mfa/verify/", {"recovery_code": "x-y"}, format="json")
+        res = self.client.post("/api/v1/auth/staff-mfa/verify/", {"recovery_code": "x-y"}, format="json")
+        self.assertEqual(res.status_code, 429)
+
+    def test_lock_is_per_user(self):
+        other = User.objects.create_user(email="o2@test.local", password="pw12345!", is_staff=True)
+        codes = staff_mfa.issue_recovery_codes(other)
+        self._fail(5)
+        self.assertTrue(staff_mfa.verify_recovery_code(other, codes[0]))
+
+    def test_recovery_use_audited_and_low_warning(self):
+        codes = staff_mfa.issue_recovery_codes(self.staff)
+        for c in codes[:7]:
+            self.client.post("/api/v1/auth/staff-mfa/verify/", {"recovery_code": c}, format="json")
+        res = self.client.post(
+            "/api/v1/auth/staff-mfa/verify/", {"recovery_code": codes[7]}, format="json")
+        self.assertEqual(res.data["recovery_codes_left"], 2)
+        self.assertTrue(res.data["low_recovery_codes"])
+        self.assertEqual(_actions().count("mfa_recovery_use"), 8)
+
+
+class RegenerateTests(StaffMFABase):
+    def test_step_up_needed_even_with_flag_off(self):
+        # force=True: no step-up recorded -> 403 (needs a device first)
+        res = self.client.post("/api/v1/auth/staff-mfa/recovery-codes/regenerate/")
+        self.assertEqual(res.status_code, 403)
+
+    def test_learner_denied(self):
+        learner = User.objects.create_user(email="l2@test.local", password="pw12345!")
+        c = APIClient()
+        c.force_authenticate(learner)
+        self.assertEqual(
+            c.post("/api/v1/auth/staff-mfa/recovery-codes/regenerate/").status_code, 403)
+
+
+@skipUnless(OTP, "django-otp not installed")
+class OtpAuditResetTests(StaffMFABase):
+    def _enrolled(self):
+        self.client.post("/api/v1/auth/staff-mfa/enrol/")
+        device = staff_mfa.get_device(self.staff, confirmed=False)
+        return self.client.post(
+            "/api/v1/auth/staff-mfa/confirm/", {"code": _totp(device)},
+            format="json").data["recovery_codes"]
+
+    def test_totp_failures_lock(self):
+        self._enrolled()
+        for _ in range(5):
+            self.client.post("/api/v1/auth/staff-mfa/verify/", {"code": "000000"}, format="json")
+        res = self.client.post("/api/v1/auth/staff-mfa/verify/", {"code": "000000"}, format="json")
+        self.assertEqual(res.status_code, 429)
+        self.assertEqual(_actions().count("mfa_lock"), 1)
+
+    def test_flow_writes_audit_rows(self):
+        codes = self._enrolled()
+        self.client.post("/api/v1/auth/staff-mfa/verify/", {"code": "000000"}, format="json")
+        self.client.post("/api/v1/auth/staff-mfa/verify/", {"recovery_code": codes[0]}, format="json")
+        got = set(_actions())
+        for a in ("mfa_enrol", "mfa_confirm", "mfa_verify_failure", "mfa_recovery_use"):
+            self.assertIn(a, got)
+
+    def test_regenerate_with_step_up(self):
+        old = self._enrolled()  # confirm marks verified just now
+        res = self.client.post("/api/v1/auth/staff-mfa/recovery-codes/regenerate/")
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(staff_mfa.verify_recovery_code(self.staff, old[0]))
+        self.assertIn("mfa_recovery_regenerate", _actions())
+        StaffMFAState.objects.filter(user=self.staff).update(
+            last_verified_at=timezone.now() - timedelta(minutes=6))
+        self.assertEqual(
+            self.client.post("/api/v1/auth/staff-mfa/recovery-codes/regenerate/").status_code, 403)
+
+    def test_reset_command(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        self._enrolled()
+        with self.assertRaises(CommandError):
+            call_command("reset_staff_mfa", email=self.staff.email, operator=" ")
+        call_command("reset_staff_mfa", email=self.staff.email, operator="alice")
+        self.assertFalse(staff_mfa.has_confirmed_device(self.staff))
+        self.assertFalse(StaffRecoveryCode.objects.filter(user=self.staff).exists())
+        from api.core.models import AdminAuditLog
+        row = AdminAuditLog.objects.get(action="mfa_reset")
+        self.assertEqual(row.changes["operator"], "alice")
+
+
+class ResetCommandNoDeviceTests(StaffMFABase):
+    def test_operator_required(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with self.assertRaises(CommandError):
+            call_command("reset_staff_mfa", email=self.staff.email)

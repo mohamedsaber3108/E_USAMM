@@ -237,6 +237,10 @@ class StaffMFAState(models.Model):
     user = models.OneToOneField(
         "users.User", on_delete=models.CASCADE, related_name="mfa_state")
     last_verified_at = models.DateTimeField(null=True, blank=True)
+    # Brute-force lock (stored in the database, not only in cache).
+    failed_count = models.PositiveSmallIntegerField(default=0)
+    failed_window_start = models.DateTimeField(null=True, blank=True)
+    locked_until = models.DateTimeField(null=True, blank=True)
 
 
 class StaffRecoveryCode(models.Model):

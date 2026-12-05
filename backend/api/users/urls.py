@@ -20,7 +20,7 @@ from .cognito_views import (
     CognitoResetPasswordView,
 )
 from .social_views import GoogleSocialLoginView, GitHubSocialLoginView
-from .staff_mfa_views import StaffMFAEnrolView, StaffMFAConfirmView, StaffMFAVerifyView
+from .staff_mfa_views import StaffMFAEnrolView, StaffMFAConfirmView, StaffMFAVerifyView, StaffMFARegenerateView
 from dj_rest_auth.views import UserDetailsView
 from rest_framework.routers import DefaultRouter
 
@@ -46,6 +46,7 @@ urlpatterns = [
     path("staff-mfa/enrol/", StaffMFAEnrolView.as_view(), name="staff-mfa-enrol"),
     path("staff-mfa/confirm/", StaffMFAConfirmView.as_view(), name="staff-mfa-confirm"),
     path("staff-mfa/verify/", StaffMFAVerifyView.as_view(), name="staff-mfa-verify"),
+    path("staff-mfa/recovery-codes/regenerate/", StaffMFARegenerateView.as_view(), name="staff-mfa-regenerate"),
     # Social login
     path("social/google/", GoogleSocialLoginView.as_view(), name="social-google"),
     path("social/github/", GitHubSocialLoginView.as_view(), name="social-github"),

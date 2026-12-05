@@ -6,44 +6,57 @@ from rest_framework.views import APIView
 from . import staff_mfa
 
 
-class _StaffMFAView(APIView):
+class StaffMFAEnrolView(APIView):
     permission_classes = [IsAdminUser]
 
-    def initial(self, request, *args, **kwargs):
-        super().initial(request, *args, **kwargs)
-        if not staff_mfa.otp_available():
-            from rest_framework.exceptions import APIException
-            exc = APIException("MFA backend not installed.")
-            exc.status_code = 503
-            raise exc
-
-
-class StaffMFAEnrolView(_StaffMFAView):
     def post(self, request):
         try:
-            uri = staff_mfa.start_enrolment(request.user)
+            uri = staff_mfa.start_enrolment(request.user, request)
         except ValueError:
             return Response({"detail": "already_enrolled"}, status=status.HTTP_409_CONFLICT)
         return Response({"otpauth_uri": uri})
 
 
-class StaffMFAConfirmView(_StaffMFAView):
+class StaffMFAConfirmView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request):
-        codes = staff_mfa.confirm_enrolment(request.user, str(request.data.get("code", "")))
+        codes = staff_mfa.confirm_enrolment(
+            request.user, str(request.data.get("code", "")), request)
         if codes is None:
             return Response({"detail": "invalid_code"}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"recovery_codes": codes})
 
 
-class StaffMFAVerifyView(_StaffMFAView):
+class StaffMFAVerifyView(APIView):
+    permission_classes = [IsAdminUser]
+
     def post(self, request):
         code = str(request.data.get("code", ""))
         recovery = str(request.data.get("recovery_code", ""))
         ok = False
         if code:
-            ok = staff_mfa.verify_totp(request.user, code)
+            ok = staff_mfa.verify_totp(request.user, code, request)
         elif recovery:
-            ok = staff_mfa.verify_recovery_code(request.user, recovery)
+            ok = staff_mfa.verify_recovery_code(request.user, recovery, request)
         if not ok:
             return Response({"detail": "invalid_code"}, status=status.HTTP_400_BAD_REQUEST)
-        return Response({"verified": True})
+        body = {"verified": True}
+        if recovery:
+            left = staff_mfa.recovery_codes_left(request.user)
+            body["recovery_codes_left"] = left
+            body["low_recovery_codes"] = left <= 2
+        return Response(body)
+
+
+class StaffMFARegenerateView(APIView):
+    """New recovery codes. Always needs a fresh second factor (step-up)."""
+    permission_classes = [IsAdminUser]
+
+    def post(self, request):
+        staff_mfa.require_recent_mfa(request, force=True)
+        try:
+            codes = staff_mfa.regenerate_recovery_codes(request.user, request)
+        except ValueError:
+            return Response({"detail": "not_enrolled"}, status=status.HTTP_409_CONFLICT)
+        return Response({"recovery_codes": codes})
