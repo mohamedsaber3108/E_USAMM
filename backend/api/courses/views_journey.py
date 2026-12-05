@@ -6,6 +6,7 @@ Existing endpoints are not touched.
 """
 
 import json
+import logging
 
 from django.conf import settings
 from django.db import transaction
@@ -23,6 +24,8 @@ from services import card_grading, card_variants, journey_service
 from services.card_public import public_card
 
 from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
+
+logger = logging.getLogger(__name__)
 
 MAX_ANSWER_BYTES = 16 * 1024
 MAX_BODY_BYTES = 20 * 1024  # answer cap plus room for the other fields
@@ -177,14 +180,20 @@ class JourneyAttemptView(JourneyBaseView):
             except card_grading.InvalidAnswer:
                 return Response({"detail": "Answer has the wrong shape for this card."}, status=400)
             except card_grading.InvalidCardDetails:
-                result = None  # old cards without full details keep the legacy check below
+                if _quiz_variant(card) != "mcq":
+                    return Response({"detail": "This card cannot be graded."}, status=400)
+                result = None  # only an old mcq card with just correctAnswer keeps the legacy check below
+            except Exception:  # never a 500 and never a partial write
+                logger.warning("journey grade failed for card %s", card.id)
+                return Response({"detail": "This card cannot be graded."}, status=400)
             if result is not None:
                 is_correct, score = result["correct"], result["score"]
                 feedback = result["explanation"] or ""
                 if card.details_ar:
                     try:  # Arabic texts only; correctness always comes from the main details
                         result_ar = card_grading.grade(card.details_ar, card.variant, answer)
-                    except ValueError:
+                    except Exception:
+                        logger.warning("journey arabic grade failed for card %s", card.id)
                         result_ar = None
             else:
                 correct = (card.details or {}).get("correctAnswer")

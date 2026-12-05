@@ -128,6 +128,8 @@ def _grade_fill_blank(d, answer):
             raise InvalidAnswer("fill_blank answer has an unknown blank or a non-text value")
         if len(v) > MAX_ANSWER_TEXT:
             raise InvalidAnswer("fill_blank answer text is too long")
+        if not _norm_text(v, False):
+            raise InvalidAnswer("fill_blank answer text is empty")
     cs = bool(d.get("caseSensitive", False))
     per = []
     for blank, accepted in d["answers"].items():
