@@ -1166,7 +1166,6 @@ export interface PracticeProblemListItem {
 export interface PracticeProblemDetail extends PracticeProblemListItem {
   prompt: string;
   starter_code: string;
-  expected_output: string;
   // EDU-O19-PRACTICE-STD (#73): the practice standard. Older servers omit these.
   objective?: string;
   skill?: string;
@@ -1182,6 +1181,8 @@ export interface PracticeEvaluation {
   improvements: string[];
   feedback: string;
   next_steps: string[];
+  /** Coding practice is not graded on the server yet. */
+  ungraded?: boolean;
 }
 
 export interface PracticeAttempt {
@@ -1195,6 +1196,7 @@ export interface PracticeAttempt {
   evaluation: PracticeEvaluation;
   xp_awarded: number;
   created_at: string;
+  graded_by?: 'server';
 }
 
 export interface PracticeListParams {
@@ -1218,7 +1220,7 @@ export const practiceApi = {
     client.get<PracticeProblemDetail>(`/practice/problems/${id}/`),
 
   /** Submit an attempt for AI evaluation + XP. */
-  submit: (id: number, data: { submission: string; output?: string }) =>
+  submit: (id: number, data: { submission: string }) =>
     client.post<PracticeAttempt>(`/practice/problems/${id}/submit/`, data),
 
   /** The current user's recent attempts. */

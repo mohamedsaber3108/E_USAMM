@@ -23,8 +23,14 @@ from .models import PracticeProblem, PracticeAttempt
 from .serializers import (
     PracticeProblemListSerializer,
     PracticeProblemDetailSerializer,
+    PracticeProblemStaffDetailSerializer,
     PracticeAttemptSerializer,
 )
+
+
+def _normalize(text):
+    """Case-insensitive compare with all whitespace runs collapsed."""
+    return " ".join((text or "").split()).casefold()
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +74,12 @@ class PracticeProblemDetailView(RetrieveAPIView):
     permission_classes = [AllowAny]
     queryset = PracticeProblem.objects.filter(is_active=True).select_related("domain", "course")
 
+    def get_serializer_class(self):
+        # Only staff see expected_output; learners never do.
+        if getattr(self.request.user, "is_staff", False):
+            return PracticeProblemStaffDetailSerializer
+        return PracticeProblemDetailSerializer
+
 
 class PracticeSubmitView(APIView):
     """
@@ -82,7 +94,7 @@ class PracticeSubmitView(APIView):
     def post(self, request, problem_id):
         user = request.user
         submission = (request.data.get("submission") or "").strip()
-        output = (request.data.get("output") or "").strip()
+        # Any client-sent "output" or "passed" is ignored: the server never trusts a client result.
 
         if not submission:
             return Response(
@@ -96,7 +108,33 @@ class PracticeSubmitView(APIView):
             return Response({"error": "Problem not found"}, status=status.HTTP_404_NOT_FOUND)
 
         is_ar = get_lang(self.context()) == "ar"
-        evaluation = self._evaluate(problem, submission, output, is_ar)
+        if problem.problem_type == "coding":
+            # No sandbox yet and learner code is never run on the server: practice only, no pass, no XP.
+            evaluation = {
+                "score": 0, "passed": False, "ungraded": True, "practice_only": True,
+                "strengths": [], "improvements": [], "next_steps": [],
+                "feedback": (
+                    "التمارين البرمجية للتدريب فقط ولا تُقيَّم على الخادم الآن."
+                    if is_ar
+                    else "Coding practice is not graded yet. It is practice only."
+                ),
+            }
+        elif problem.expected_output.strip():
+            # A stored final answer exists: compare it on the server.
+            ok = _normalize(submission) == _normalize(problem.expected_output)
+            evaluation = {
+                "score": 100 if ok else 0, "passed": ok,
+                "strengths": [], "improvements": [], "next_steps": [],
+                "feedback": (
+                    ("إجابة صحيحة." if ok else "الإجابة غير صحيحة.")
+                    if is_ar
+                    else ("Correct answer." if ok else "That answer is not correct.")
+                ),
+            }
+        else:
+            evaluation = self._evaluate(problem, submission, is_ar)
+        if evaluation is not None:
+            evaluation["graded_by"] = "server"
         if evaluation is None:  # no real answer: same typed 503 as the coach, nothing saved
             return Response(
                 {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
@@ -110,7 +148,7 @@ class PracticeSubmitView(APIView):
             user=user,
             problem=problem,
             submission=submission,
-            output=output,
+            output="",
             score=evaluation["score"],
             passed=evaluation["passed"],
             feedback=evaluation["feedback"],
@@ -147,13 +185,11 @@ class PracticeSubmitView(APIView):
     def context(self):
         return {"request": self.request}
 
-    def _evaluate(self, problem, submission, output, is_ar):
+    def _evaluate(self, problem, submission, is_ar):
         lang_line = (
             "Respond in Arabic." if is_ar else "Respond in English."
         )
         full_submission = submission
-        if output:
-            full_submission += f"\n\n--- Output ---\n{output}"
 
         prompt = f"""Evaluate this learner's practice submission.
 
