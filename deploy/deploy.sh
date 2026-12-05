@@ -170,16 +170,20 @@ PY
 )
 
 check_health() {
-  # TODO(T-22): /api/v1/health/ does not report the deployed git SHA (it returns only
-  # status, database, cache). Add a SHA to that response, then compare it with TARGET_SHA here.
+  # The health "commit" field is the first 7 characters of backend/.git_sha (written in step d3).
   # The regex allows zero or more spaces: DRF output is compact, like {"status":"healthy",...}.
-  local i body
+  local i body commit want="${TARGET_SHA:0:7}"
   for i in 1 2 3 4 5 6 7 8 9 10; do
     if body="$(curl -fsS --max-time 10 "$HEALTH_URL" 2>/dev/null)" && printf '%s' "$body" | grep -Eq '"status": *"healthy"'; then
-      log "HEALTH ok at $HEALTH_URL (attempt $i). Note: this does not prove the SHA the process runs."
-      return 0
+      commit="$(printf '%s' "$body" | sed -nE 's/.*"commit": *"([^"]*)".*/\1/p')"
+      if [ "$commit" = "$want" ]; then
+        log "HEALTH ok at $HEALTH_URL (attempt $i). commit $commit matches the target."
+        return 0
+      fi
+      log "HEALTH healthy but commit is '${commit:-missing}', expected $want (attempt $i of 10)"
+    else
+      log "HEALTH not ready (attempt $i of 10)"
     fi
-    log "HEALTH not ready (attempt $i of 10)"
     sleep 3
   done
   return 1
@@ -271,8 +275,12 @@ if [ "$DRY" = 0 ]; then
   git -C "$REPO_DIR" merge --ff-only "$TARGET_SHA"
   [ "$(git -C "$REPO_DIR" rev-parse HEAD)" = "$TARGET_SHA" ] || die "HEAD is not $TARGET_SHA after merge"
   log "STEP d2: fast-forwarded to $TARGET_SHA"
+  # d3: the health endpoint reads this file (untracked, in .gitignore) to show the commit.
+  printf '%s\n' "$TARGET_SHA" > "$BACKEND_DIR/.git_sha"
+  log "STEP d3: wrote $BACKEND_DIR/.git_sha"
 else
   log "STEP d2: dry-run, would check origin/main == target, clean tree, ancestor, then git merge --ff-only"
+  log "STEP d3: dry-run, would write the target SHA to $BACKEND_DIR/.git_sha"
 fi
 
 # (f, then e) Frontend build first, so a build failure stops the run before the database migrates.
@@ -298,7 +306,7 @@ step "g: restart $UNIT" "$REPO_DIR" $SUDO systemctl restart "$UNIT"
 # (h) health and smoke
 log "STEP h: health check"
 if [ "$DRY" = 1 ]; then
-  log "  dry-run, would poll $HEALTH_URL up to 10 times for status healthy"
+  log "  dry-run, would poll $HEALTH_URL up to 10 times for status healthy and commit ${TARGET_SHA:0:7} (first 7 of target)"
 else
   check_health || die "health check failed"
 fi
