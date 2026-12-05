@@ -70,6 +70,7 @@ def _fallback_text():
 def _vault_pick(provider, region):
     """Return (id, version, region) of the active vault credential that decrypts, else None."""
     from api.admin_ai.models import AIProviderCredential
+    from services import ai_providers
     from services.secret_box import SecretBoxUnavailable
 
     cred = (
@@ -83,8 +84,11 @@ def _vault_pick(provider, region):
         return None
     try:  # prove it decrypts now; the plain value is dropped at once
         data = json.loads(cred.get_secret())
-        if not (data["access_key_id"] and data["secret_access_key"]):
-            raise ValueError("empty key")
+        if provider == "bedrock":
+            if not (data["access_key_id"] and data["secret_access_key"]):
+                raise ValueError("empty key")
+        elif ai_providers.validate_secret(provider, data):
+            raise ValueError("secret does not fit provider")
     except SecretBoxUnavailable:
         _warn_once("master key unavailable", cred.pk, cred.version)
         return None
@@ -94,7 +98,33 @@ def _vault_pick(provider, region):
     return cred.pk, cred.version, region or cred.region or None
 
 
+def resolve_other(provider, region=None) -> Resolved:
+    """Non-Bedrock providers (ADR-P18-005): vault only. No env or default-chain fallback."""
+    region = region or ""
+    if getattr(settings, "AI_VAULT_ENABLED", False):
+        try:
+            picked = _vault_pick(provider, region)
+        except Exception:
+            _warn_once("lookup failed", None, None)
+            picked = None
+        if picked:
+            cid, version, vregion = picked
+            return Resolved("vault", vregion or "", cid, version)
+    return Resolved("none", region)
+
+
+def secret_for(resolved):
+    """Return the secret dict of a vault-resolved credential (any provider), else None."""
+    if resolved.source != "vault":
+        return None
+    from api.admin_ai.models import AIProviderCredential
+
+    return json.loads(AIProviderCredential.objects.get(pk=resolved.credential_id).get_secret())
+
+
 def resolve(provider="bedrock", region=None) -> Resolved:
+    if provider != "bedrock":
+        return resolve_other(provider, region)
     explicit = region
     region = region or os.environ.get("AWS_BEDROCK_REGION", DEFAULT_REGION)
     if getattr(settings, "AI_VAULT_ENABLED", False):

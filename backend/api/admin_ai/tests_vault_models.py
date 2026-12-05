@@ -11,7 +11,8 @@ from django.test import TestCase
 from api.admin_ai.models import AIBudget, AIProviderCredential, AITaskRoute
 from services.secret_box import ENV_NAME, SecretBoxUnavailable
 
-PLAIN = "unit-test-secret-value-1234567890"
+PLAIN = '{"access_key_id": "fake-id-1234", "secret_access_key": "unit-test-secret-value-1234567890"}'
+PLAIN2 = '{"access_key_id": "fake-id-1234", "secret_access_key": "unit-test-secret-value-1234567891"}'
 
 
 class VaultModelTests(TestCase):
@@ -34,7 +35,7 @@ class VaultModelTests(TestCase):
             c.set_secret(PLAIN)
             self.assertEqual(c.version, 1)
             self.assertIsNone(c.rotated_at)
-            c.set_secret(PLAIN + "x")
+            c.set_secret(PLAIN2)
             self.assertEqual(c.version, 2)
             self.assertIsNotNone(c.rotated_at)
 

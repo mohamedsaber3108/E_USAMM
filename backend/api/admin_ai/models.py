@@ -185,16 +185,36 @@ class AIProviderCredential(models.Model):
     last_tested_at = models.DateTimeField(null=True, blank=True)
     last_test_ok = models.BooleanField(null=True, blank=True)
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from services import ai_providers
+
+        if not ai_providers.is_known(self.provider):
+            raise ValidationError({"provider": "Unknown provider."})
+
     class Meta:
         app_label = "admin_ai"
         ordering = ["provider", "label"]
 
     def set_secret(self, plain):
-        """Encrypt and store `plain`. Raises SecretBoxUnavailable if the master key is missing or bad."""
+        """Encrypt and store `plain` (JSON text or dict, per the provider registry).
+
+        Raises ValidationError if it does not fit the provider, and SecretBoxUnavailable
+        if the master key is missing or bad.
+        """
+        import json
+
+        from django.core.exceptions import ValidationError
         from django.utils import timezone
 
-        from services import secret_box
+        from services import ai_providers, secret_box
 
+        errors = ai_providers.validate_secret(self.provider, plain)
+        if errors:
+            raise ValidationError(errors)
+        if isinstance(plain, dict):
+            plain = json.dumps(plain)
         token = secret_box.encrypt(plain)  # fails closed before any field changes
         if self.encrypted_secret:
             self.version += 1
@@ -220,6 +240,7 @@ class AITaskRoute(models.Model):
     """P18: which model answers one AI task key, with fallbacks. Not wired to runtime yet."""
 
     task = models.CharField(max_length=60, unique=True)
+    provider = models.CharField(max_length=40, default="bedrock")  # ADR-P18-005; fallback entries stay model ids
     model_id = models.CharField(max_length=200)
     fallback = models.JSONField(default=list, blank=True)
     enabled = models.BooleanField(default=True)
