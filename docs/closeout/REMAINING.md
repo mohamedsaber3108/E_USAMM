@@ -56,6 +56,11 @@ Size: S under 1 h, M about a day, L several days.
 | Quiz cards: a variant that needs another top-level display key must be added to `QUIZ_ALLOWED_KEYS` in `services/card_public.py` (PR 119) | not built | P3 | S | Add the key when such a variant is built. |
 | `boss_challenge` and `skip_if_known` server-only key names are guesses until their schema exists (PR 121) | not built | P3 | S | Check the names when the schema lands. |
 | `LearnPlayer` does not read the review link `?card=` yet (PR 120) | not built | P3 | S | Read the param and open that card. |
+| ai_workspace chat and hint put raw card details, including the answer key, into the LLM prompt (`backend/api/ai_workspace/views.py` about lines 148 and 301, `templates.py` about 204, `services/ai_context.py` about 179). A learner could coax the answer out (PR 123 review) | security | P2 | S | Strip server-only keys (`services/card_public`) before building the chat and hint prompts. Only evaluate may see the key. Fix in progress on branch `eusam/fix-ai-workspace-prompt-keys`. |
+| `validate_details` does not check that Arabic and English option counts match when a card is written (PR 121 review) | not built | P3 | S | Add the check. |
+| No results endpoint, so a reopened finished quiz in the legacy player cannot show green and red (PR 123) | not built | P3 | M | Build a results endpoint and use it in the legacy player. |
+| The complete response has both `is_correct` and `correct` (PR 123) | not built | P3 | S | Deprecate one. Suggest dropping `correct`. |
+| Frontend has no special message for 409 `card_not_revealed` (PR 123) | not built | P3 | S | Add a clear message for that code. |
 | ADM-03, 04 (permission registry, step-up guard) | not built | P1 | L | Build. Role model default taken (owner may change). |
 | ADM-06, 07, 12, 14 (feature switch enforcement, AI usage board) | not built | P2 | M | Build. Base merged. |
 | ADM-10, 13, 15 to 21, 23, 24, 28 to 31, O19-11f to 11o | not built | P2 | L | Admin modules on real data with RBAC and audit. |
