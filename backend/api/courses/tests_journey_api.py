@@ -183,7 +183,12 @@ class JourneyApiTests(JourneyServiceBase):
         def count():
             with CaptureQueriesContext(connection) as ctx:
                 self.assertEqual(self.client.get(url(self.slug, "outline/")).status_code, 200)
-            return len(ctx)
+            # Count only the app's own SELECTs. The silk profiler middleware adds
+            # its own inserts, updates, EXPLAINs and an occasional cleanup query.
+            return len([
+                q for q in ctx.captured_queries
+                if q["sql"].startswith("SELECT") and "silk_" not in q["sql"]
+            ])
 
         two = count()
         for i in range(3, 6):
