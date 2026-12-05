@@ -12,6 +12,7 @@ _EXTRA_SERVER_ONLY = (
     "answer", "answers", "solution", "solutions", "hidden_tests", "hiddentests", "blanks_answers",
     "correctorder", "correctpairs", "correctmapping", "errorindexes", "outcome", "rubric",
     "explanation", "explanations", "wronganswerexplanations", "tests.hidden",
+    "is_correct", "iscorrect", "correct",
 )
 
 

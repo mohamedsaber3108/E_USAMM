@@ -259,6 +259,7 @@ class JourneyApiTests(JourneyServiceBase):
         pub = public_card(self.a2)
         for key in ("per_option_feedback", "per_option_feedback_ar", "explanation_ar", "next_step"):
             self.assertNotIn(key, pub)
+        self.assertNotIn("أ خطأ", str(pub))
         no_ar = self.attempt(self.a1, {}).json()
         self.assertIsNone(no_ar["explanation_ar"])
 

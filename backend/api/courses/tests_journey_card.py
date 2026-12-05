@@ -101,6 +101,14 @@ class JourneyCardReadTests(JourneyServiceBase):
     def test_no_store_header(self):
         self.assertEqual(self.get(self.a2)["Cache-Control"], "no-store")
 
+    def test_option_objects_lose_is_correct_flags(self):
+        self.a2.details = {"options": [
+            {"text": "A", "is_correct": True}, {"text": "B", "isCorrect": False, "correct": True},
+        ]}
+        self.a2.save()
+        body = self.get(self.a2).json()
+        self.assertEqual(body["details"]["options"], [{"text": "A"}, {"text": "B"}])
+
     def test_source_card_is_not_changed(self):
         self.get(self.a2)
         self.a2.refresh_from_db()
