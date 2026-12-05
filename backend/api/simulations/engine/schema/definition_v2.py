@@ -24,12 +24,23 @@ MAX_ACTIONS = 100
 MAX_TICKS = 1000
 DEFAULT_TICKS = 52
 MAX_TITLE = 200
+MAX_ERRORS = 50   # error strings returned; one more entry says "too many errors"
 MAX_VALUE = 1e12  # same bound as engine.core.expr.LIMIT
 
 _NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]{0,63}$')
 _RESERVED = {'min', 'max', 'clamp', 'abs', 'sigmoid', 'log', 'exp', 'True', 'False', 'None'}
 _TOP_KEYS = {'schema_version', 'title', 'ticks', 'vars', 'equations', 'noise', 'actions'}
 _ACTION_KEYS = {'var', 'min', 'max'}
+
+
+class _Errors(list):
+    """List that stops growing after MAX_ERRORS and adds one final entry."""
+
+    def append(self, item):
+        if len(self) < MAX_ERRORS:
+            super().append(item)
+        elif len(self) == MAX_ERRORS:
+            super().append('too many errors, more were left out')
 
 
 def _is_number(x):
@@ -43,7 +54,7 @@ def _bad_name(name):
 def validate_definition(d):
     if not isinstance(d, dict):
         return ['definition must be an object']
-    errors = []
+    errors = _Errors()
     for key in sorted(k for k in d if k not in _TOP_KEYS):
         errors.append(f'unknown key: {str(key)[:50]}')
     if d.get('schema_version') != SCHEMA_VERSION or isinstance(d.get('schema_version'), bool):
@@ -106,8 +117,8 @@ def validate_definition(d):
                 errors.append(f'bad action name: {str(aid)[:50]}')
             elif not isinstance(spec, dict) or set(spec) != _ACTION_KEYS:
                 errors.append(f'actions.{aid} needs exactly var, min and max')
-            elif spec['var'] not in names:
+            elif not isinstance(spec['var'], str) or spec['var'] not in names:
                 errors.append(f'actions.{aid}.var is not a declared variable')
             elif not (_is_number(spec['min']) and _is_number(spec['max'])) or spec['min'] > spec['max']:
                 errors.append(f'actions.{aid} needs numbers with min <= max')
-    return errors
+    return list(errors)
