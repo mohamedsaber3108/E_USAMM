@@ -47,6 +47,9 @@ def _num(x):
 
 
 def _expr_ok(text, names, label, errors):
+    if not isinstance(text, str):
+        errors.append(f'{label}: must be text')
+        return
     try:
         compile_expr(text, names)
     except ExprError as exc:
@@ -83,8 +86,8 @@ def validate_sections(definition, sections):
         if not _NAME.match(str(fid)) or not isinstance(spec, dict) or set(spec) - {'from', 'to', 'rate'} or 'rate' not in spec:
             errors.append(f'flows.{str(fid)[:50]} needs a good name and keys from, to, rate')
             continue
-        ends = [spec[k] for k in ('from', 'to') if spec.get(k) is not None]
-        if not ends or any(e not in names for e in ends):
+        ends = [spec[k] for k in ('from', 'to') if k in spec]
+        if not ends or any(not isinstance(e, str) or e not in names for e in ends):
             errors.append(f'flows.{fid}: from and to must be declared variables, at least one given')
         flow_ends.update(e for e in ends if isinstance(e, str))
         _expr_ok(spec['rate'], names, f'flows.{fid}.rate', errors)
@@ -174,6 +177,7 @@ class StocksFlowsWorld(World):
         self.clamps = {k: (s.get('min'), s.get('max')) for k, s in sections.get('clamps', {}).items()}
         self.events = EventEngine(sections.get('events', {}), names, self.rng)
         self.event_log = []  # [{id, tick, message}] in firing order
+        self._warned = set()  # labels already logged, so a failing expression logs once
         self.state = self._apply_clamps(self.state)
 
     @classmethod
@@ -197,8 +201,35 @@ class StocksFlowsWorld(World):
         try:
             return float(evaluate(tree, env))
         except ExprError as exc:
-            logger.warning('%s failed (%s); skipped', label, exc)
+            if label not in self._warned:
+                self._warned.add(label)
+                logger.warning('%s failed (%s); skipped', label, exc)
             return None
+
+    def snapshot_state(self):
+        """Variables plus what a restore needs: tick, fired events, event log, RNG positions.
+
+        Plain JSON, ready for snapshots.pack_state. The variables stay at the top
+        level; the extras sit under '_engine'.
+        """
+        out = dict(self.state)
+        rng = {}
+        for name in ('noise',):
+            version, internal, gauss = self.rng.stream(name).getstate()
+            rng[name] = [version, list(internal), gauss]
+        out['_engine'] = {'tick': self.tick, 'events': self.events.get_state(),
+                          'event_log': list(self.event_log), 'rng': rng}
+        return out
+
+    def restore_state(self, snap):
+        """Put a world built from the same spec and seed back to a snapshot_state() result."""
+        extra = snap['_engine']
+        self.state = {k: v for k, v in snap.items() if k != '_engine'}
+        self.tick = extra['tick']
+        self.event_log = list(extra['event_log'])
+        self.events.set_state(extra['events'])
+        for name, (version, internal, gauss) in extra['rng'].items():
+            self.rng.stream(name).setstate((version, tuple(internal), gauss))
 
     def step(self, actions=None):
         env = dict(self.state)
