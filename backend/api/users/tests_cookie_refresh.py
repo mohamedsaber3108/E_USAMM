@@ -1,10 +1,13 @@
 """Cookie refresh works (the frontend posts {} with cookies) and keeps the SEC-10 rules."""
 
+import threading
 from datetime import timedelta
+from unittest import skipUnless
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.db import connection
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -83,6 +86,37 @@ class ReviewFindings(TestCase):
             cache.clear()
             codes = [APIClient().post(URL, {}, format="json").status_code for _ in range(31)]
         self.assertEqual(codes[-1], 429)
+
+
+@skipUnless(connection.vendor == "postgresql", "needs row locks (PostgreSQL)")
+class RefreshTokenParallelRotation(TransactionTestCase):
+    """Five parallel refreshes with one token: exactly one wins, the rest get 401."""
+
+    def test_only_one_parallel_refresh_succeeds(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        user = User.objects.create_user(email="race@t.com", password=PASSWORD)
+        token = str(issue_refresh_token(user))
+        n = 5
+        barrier = threading.Barrier(n)
+        codes = []
+
+        def worker():
+            try:
+                c = APIClient()
+                c.cookies[REFRESH_COOKIE] = token
+                barrier.wait(timeout=10)
+                codes.append(c.post(URL, {}, format="json").status_code)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=worker) for _ in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(codes), [200] + [401] * (n - 1))
 
 
 class RefreshTokenWorksOnce(TestCase):
