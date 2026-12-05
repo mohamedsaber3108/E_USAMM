@@ -16,6 +16,10 @@ RUN uv sync --no-dev
 
 COPY . .
 
+# Deployed commit, shown by /api/v1/health/ (pass with --build-arg GIT_SHA=<sha>; not a secret)
+ARG GIT_SHA=unknown
+ENV GIT_SHA=$GIT_SHA
+
 # Fix line endings (Windows CRLF to Unix LF)
 RUN apt-get update && apt-get install -y --no-install-recommends dos2unix && \
     dos2unix entrypoint.sh && \
