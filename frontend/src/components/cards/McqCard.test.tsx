@@ -164,6 +164,6 @@ describe('McqCard', () => {
     render(<Harness result={{ ...base, is_correct: false, per_option_feedback: ['x', null, null] }} disabled />);
     const html = document.body.innerHTML;
     expect(html).toContain('text-start');
-    expect(html).not.toMatch(/\b(text-left|text-right|ml-|mr-|pl-|pr-)/);
+    expect(html).not.toMatch(/\b(text-(left|right)|[mp][lr]-)/);
   });
 });
