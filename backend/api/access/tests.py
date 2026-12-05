@@ -57,6 +57,45 @@ class AccessTests(TestCase):
         Grant.objects.create(user=self.plain, code=VIEW)
         self.assertFalse(has_catalogue_permission(self.plain, VIEW))
 
+    def test_revoking_role_denies(self):
+        ur = UserRole.objects.create(user=self.staff, role=Role.objects.get(code="analyst"))
+        self.assertTrue(has_catalogue_permission(self.fresh(self.staff), VIEW))
+        ur.delete()
+        self.assertFalse(has_catalogue_permission(self.fresh(self.staff), VIEW))
+
+    def test_revoking_grant_denies(self):
+        g = Grant.objects.create(user=self.staff, code=VIEW)
+        self.assertTrue(has_catalogue_permission(self.fresh(self.staff), VIEW))
+        g.delete()
+        self.assertFalse(has_catalogue_permission(self.fresh(self.staff), VIEW))
+
+    def test_inactive_user_denied(self):
+        Grant.objects.create(user=self.staff, code=VIEW)
+        UserRole.objects.create(user=self.staff, role=Role.objects.get(code="analyst"))
+        self.assertTrue(has_catalogue_permission(self.fresh(self.staff), VIEW))
+        self.staff.is_active = False
+        self.staff.save()
+        self.assertFalse(has_catalogue_permission(self.fresh(self.staff), VIEW))
+
+    def test_access_lookup_uses_two_queries(self):
+        UserRole.objects.create(user=self.staff, role=Role.objects.get(code="analyst"))
+        user = self.fresh(self.staff)
+        user.has_perm("payments.payment_view")  # warm Django's own perm cache
+        with self.assertNumQueries(2):  # one Grant query, one RolePermission query
+            self.assertTrue(has_catalogue_permission(user, VIEW))
+
+    def test_future_dated_grant_and_role_ignored(self):
+        future = timezone.now() + timedelta(hours=1)
+        Grant.objects.create(user=self.staff, code=VIEW, granted_at=future)
+        UserRole.objects.create(user=self.staff, role=Role.objects.get(code="analyst"), granted_at=future)
+        self.assertFalse(has_catalogue_permission(self.fresh(self.staff), VIEW))
+        Grant.objects.update(granted_at=timezone.now() - timedelta(minutes=1))
+        self.assertTrue(has_catalogue_permission(self.fresh(self.staff), VIEW))
+        Grant.objects.all().delete()
+        self.assertFalse(has_catalogue_permission(self.fresh(self.staff), VIEW))  # role still future
+        UserRole.objects.update(granted_at=timezone.now() - timedelta(minutes=1))
+        self.assertTrue(has_catalogue_permission(self.fresh(self.staff), VIEW))
+
     def test_unknown_code_rejected_by_model_validation(self):
         with self.assertRaises(ValidationError):
             Grant(user=self.staff, code="nope.nope.nope").full_clean()

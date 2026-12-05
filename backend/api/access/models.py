@@ -67,5 +67,6 @@ class Grant(_Expiring):
 
 
 def active(qs):
-    """Rows with no expiry or an expiry in the future."""
-    return qs.filter(Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now()))
+    """Rows already started (granted_at <= now) with no expiry or an expiry in the future."""
+    now = timezone.now()
+    return qs.filter(granted_at__lte=now).filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
