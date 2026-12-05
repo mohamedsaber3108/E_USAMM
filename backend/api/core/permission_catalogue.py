@@ -1,0 +1,59 @@
+"""P06 permission catalogue, slice 1 (plain code, no models, no migration).
+
+Catalogue codes look like ``resource.object.action``. The finance codes are an
+adapter over the existing ``payments.FinancePermission`` Django perms, so group
+and user grants made today keep working (ADR-P06-005).
+
+shortcut: the catalogue is a hand-written dict. Move it to the access.Permission
+table (plan task 6) when custom roles are built.
+"""
+
+from dataclasses import dataclass
+
+SENSITIVITY = ("low", "medium", "high", "critical")
+
+
+@dataclass(frozen=True)
+class CataloguePermission:
+    code: str
+    django_perm: str  # "<app_label>.<codename>"
+    sensitivity: str
+    description: str
+
+
+def _finance(code, codename, sensitivity, description):
+    return CataloguePermission(code, f"payments.{codename}", sensitivity, description)
+
+
+CATALOGUE = {
+    p.code: p
+    for p in (
+        _finance("finance.payment.view", "payment_view", "medium", "View payments and financial data"),
+        _finance("finance.payment.refund", "payment_refund", "high", "Request refunds"),
+        _finance("finance.refund.approve", "refund_approve", "critical", "Approve or reject refunds"),
+        _finance("pricing.price.edit", "pricing_edit", "high", "Edit pricing"),
+        _finance("finance.currency.configure", "currency_manage", "high", "Manage currencies"),
+        _finance("finance.subscription.configure", "subscription_manage", "high", "Manage subscriptions"),
+        _finance("finance.report.export", "financial_export", "critical", "Export financial data"),
+        _finance("finance.reconciliation.run", "reconciliation_manage", "high", "Manage reconciliation"),
+        _finance("legal.policy.publish", "legal_publish", "critical", "Publish legal policies"),
+        _finance("legal.privacy.approve", "privacy_handle", "high", "Handle privacy requests"),
+    )
+}
+
+
+def has_catalogue_permission(user, code: str) -> bool:
+    """True if the active, authenticated staff user holds the catalogue permission.
+
+    Non-staff users get False even with the grant, as in payments/permissions.py.
+
+    Unknown code: False (fail closed). Superusers pass, as in payments/permissions.py.
+    """
+    perm = CATALOGUE.get(code)
+    if perm is None:
+        return False
+    if not (user and user.is_authenticated and user.is_active and user.is_staff):
+        return False
+    if user.is_superuser:
+        return True
+    return user.has_perm(perm.django_perm)
