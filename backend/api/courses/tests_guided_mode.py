@@ -35,6 +35,7 @@ class GuidedModeTests(TestCase):
         return r.json()
 
     def complete(self, card):
+        self.client.post(f"/api/v1/cards/{card.id}/reveal/")
         return self.client.post(f"/api/v1/cards/{card.id}/complete/", {"user_answer": "done"}, format="json")
 
     def test_only_the_first_card_is_open_at_start(self):
@@ -123,6 +124,7 @@ class GuidedReviewFindings(GuidedModeTests):
         CourseEnrollment.objects.create(user=staff, course=self.course)
         c = APIClient()
         c.force_authenticate(staff)
+        c.post(f"/api/v1/cards/{self.cards[2].id}/reveal/")
         self.assertEqual(c.post(f"/api/v1/cards/{self.cards[2].id}/complete/", {"user_answer": "x"}, format="json").status_code, 200)
 
     def test_guided_assessment_waits_for_every_card(self):
