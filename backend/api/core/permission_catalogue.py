@@ -43,14 +43,16 @@ CATALOGUE = {
 
 
 def has_catalogue_permission(user, code: str) -> bool:
-    """True if the active, authenticated user holds the catalogue permission.
+    """True if the active, authenticated staff user holds the catalogue permission.
+
+    Non-staff users get False even with the grant, as in payments/permissions.py.
 
     Unknown code: False (fail closed). Superusers pass, as in payments/permissions.py.
     """
     perm = CATALOGUE.get(code)
     if perm is None:
         return False
-    if not (user and user.is_authenticated and user.is_active):
+    if not (user and user.is_authenticated and user.is_active and user.is_staff):
         return False
     if user.is_superuser:
         return True

@@ -40,6 +40,17 @@ class HasCataloguePermissionTests(TestCase):
         self.assertTrue(has_catalogue_permission(staff, "finance.payment.view"))
         self.assertFalse(has_catalogue_permission(staff, "finance.payment.refund"))
 
+    def test_non_staff_with_grant_denied_staff_with_grant_allowed(self):
+        User = get_user_model()
+        perm = Permission.objects.get(codename="payment_view", content_type__app_label="payments")
+        plain = User.objects.create_user(email="cn@example.com", password="pw-12345-x")
+        plain.user_permissions.add(perm)
+        self.staff.user_permissions.add(perm)
+        plain = User.objects.get(pk=plain.pk)
+        staff = User.objects.get(pk=self.staff.pk)
+        self.assertFalse(has_catalogue_permission(plain, "finance.payment.view"))
+        self.assertTrue(has_catalogue_permission(staff, "finance.payment.view"))
+
     def test_superuser_allowed_inactive_and_anonymous_denied(self):
         self.assertTrue(has_catalogue_permission(self.root, "finance.report.export"))
         self.root.is_active = False
