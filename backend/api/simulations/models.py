@@ -503,6 +503,51 @@ class SimulationTickSnapshot(models.Model):
         return f'snapshot {self.session_id}@{self.tick}'
 
 
+class SimCertificationRule(models.Model):
+    """P04 T8 (ADR-P04-008): what a learner must show to earn a simulation certificate."""
+    DIFFICULTY_CHOICES = [('beginner', 'Beginner'), ('intermediate', 'Intermediate'),
+                          ('advanced', 'Advanced')]
+
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=80, unique=True)
+    competencies = models.JSONField(
+        default=list, help_text='Required competency names, each must reach min_estimate')
+    min_scenarios = models.PositiveSmallIntegerField(
+        default=3, validators=[MinValueValidator(3)])
+    min_difficulty = models.CharField(
+        max_length=20, choices=DIFFICULTY_CHOICES, default='intermediate')
+    min_estimate = models.FloatField(
+        default=0.7, validators=[MinValueValidator(0.0), MaxValueValidator(1.0)])
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class SimulationCertificate(models.Model):
+    """P04 T8: a simulation-verified certificate. One per user and rule. No PDF yet."""
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='simulation_certificates')
+    rule = models.ForeignKey(
+        SimCertificationRule, on_delete=models.PROTECT, related_name='certificates')
+    scenarios_passed = models.JSONField(default=list)  # template ids
+    scores = models.JSONField(default=dict)            # {competency: lowest passing estimate}
+    difficulty = models.CharField(max_length=20)
+    verification_code = models.CharField(max_length=40, unique=True)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_reason = models.CharField(max_length=300, blank=True, default='')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'rule'], name='sim_certificate_user_rule_unique'),
+        ]
+
+    def __str__(self):
+        return f'{self.verification_code} ({self.user_id})'
+
+
 class SimulationAssessment(models.Model):
     """P04 T7: one competency assessment per finished engine v2 session.
 
