@@ -484,7 +484,17 @@
       "nextSteps": "Next steps",
       "xpEarned": "XP earned"
     },
-    "loginToSubmit": "Please sign in to submit and earn XP."
+    "loginToSubmit": "Please sign in to submit and earn XP.",
+    "standard": {
+      "objective": "Goal",
+      "skill": "Skill",
+      "done": "Done when",
+      "passScore": "Pass score: {{score}} out of 100",
+      "before": "Do these first",
+      "passed": "passed",
+      "notYet": "not yet",
+      "advisory": "Suggested order. You can still try this one."
+    }
   },
   "features": {
     "seoTitle": "Explore Features | E-USAM",
