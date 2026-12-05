@@ -485,7 +485,7 @@ class BedrockClient:
     @property
     def client(self):
         """Lazy initialization of Bedrock client"""
-        if self._bedrock_runtime is None and self.aws_access_key:
+        if self._bedrock_runtime is None:
             try:
                 import boto3
                 from botocore.config import Config
@@ -497,13 +497,12 @@ class BedrockClient:
                     read_timeout=60,
                 )
 
-                self._bedrock_runtime = boto3.client(
-                    "bedrock-runtime",
-                    aws_access_key_id=self.aws_access_key,
-                    aws_secret_access_key=self.aws_secret_key,
-                    region_name=self.aws_region,
-                    config=config,
-                )
+                kwargs = {"region_name": self.aws_region, "config": config}
+                if self.aws_access_key and self.aws_secret_key:
+                    kwargs["aws_access_key_id"] = self.aws_access_key
+                    kwargs["aws_secret_access_key"] = self.aws_secret_key
+                # With no explicit keys boto3 uses its default chain (IAM role).
+                self._bedrock_runtime = boto3.client("bedrock-runtime", **kwargs)
                 logger.info(f"Bedrock client initialized for region {self.aws_region}")
             except ImportError:
                 logger.warning("boto3 library not installed")
