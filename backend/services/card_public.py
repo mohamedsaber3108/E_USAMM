@@ -1,0 +1,76 @@
+"""Learner-safe view of a card: answer keys and grader data never leave the server.
+
+The key list comes from the variant registry (card_variants). Keys are matched
+case-insensitively. Quiz-family cards also use an allow-list on details.
+"""
+
+from services.card_variants import VARIANTS
+
+# Legacy and spelling variants kept on top of the registry. Compared lower case.
+_EXTRA_SERVER_ONLY = (
+    "correct_answer", "correctanswers", "correct_answers", "correctoption", "correct_option",
+    "answer", "answers", "solution", "solutions", "hidden_tests", "hiddentests", "blanks_answers",
+    "correctorder", "correctpairs", "correctmapping", "errorindexes", "outcome", "rubric",
+    "explanation", "explanations", "wronganswerexplanations", "tests.hidden",
+)
+
+
+def registry_server_only_keys() -> frozenset:
+    """Union of every variant's server-only keys, as registered (original case)."""
+    return frozenset(k for v in VARIANTS.values() for k in v.server_only)
+
+
+def _lower_set(keys) -> frozenset:
+    return frozenset(k.lower() for k in keys)
+
+
+# Plain keys are removed at any depth. Dotted keys (tests.hidden) are removed at that path.
+_ALL = _lower_set(registry_server_only_keys()) | _lower_set(_EXTRA_SERVER_ONLY)
+SERVER_ONLY_KEYS = frozenset(k for k in _ALL if "." not in k)
+SERVER_ONLY_PATHS = frozenset(tuple(k.split(".")) for k in _ALL if "." in k)
+
+# Top-level details keys a quiz-family card may show (lower case).
+# Non-answer display keys: title, question, text; the rest carry the question body.
+QUIZ_ALLOWED_KEYS = frozenset({
+    "prompt", "options", "template", "items", "left", "right", "categories", "lines",
+    "title", "question", "text",
+})
+
+
+def strip_server_only(value, _path=()):
+    """Return a copy of value without server-only keys at any depth (dicts and lists)."""
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            low = str(k).lower()
+            if low in SERVER_ONLY_KEYS or _path + (low,) in SERVER_ONLY_PATHS:
+                continue
+            out[k] = strip_server_only(v, _path + (low,))
+        return out
+    if isinstance(value, list):
+        return [strip_server_only(v, _path) for v in value]
+    return value
+
+
+def _details(card, details):
+    details = details if isinstance(details, dict) else {}
+    if card.card_type == "quiz":
+        details = {k: v for k, v in details.items() if str(k).lower() in QUIZ_ALLOWED_KEYS}
+    return strip_server_only(details)
+
+
+def public_card(card):
+    """Card fields a learner may see. details and details_ar are stripped."""
+    return {
+        "id": card.id,
+        "card_id": card.card_id,
+        "title": card.title,
+        "title_ar": card.title_ar,
+        "type": card.card_type,
+        "variant": card.variant,
+        "phase": card.phase,
+        "content": card.content,
+        "content_ar": card.content_ar,
+        "details": _details(card, card.details),
+        "details_ar": _details(card, card.details_ar),
+    }

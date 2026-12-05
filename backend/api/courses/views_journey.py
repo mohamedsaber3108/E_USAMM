@@ -1,0 +1,209 @@
+"""P01 task 9: journey API under /api/v1/courses/<slug>/journey/.
+
+Check order: auth -> 401 (anonymous never learns the flag state), then flag off -> 404,
+then course missing or v1 -> 404, then enrollment -> 403, then unlock -> 423.
+Existing endpoints are not touched.
+"""
+
+import json
+
+from django.conf import settings
+from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.settings import api_settings
+from rest_framework.views import APIView
+
+from api.core.throttles import JourneyAttemptThrottle
+from services import journey_service
+from services.card_public import public_card
+
+from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
+
+MAX_ANSWER_BYTES = 16 * 1024
+MAX_BODY_BYTES = 20 * 1024  # answer cap plus room for the other fields
+MAX_ANSWER_DEPTH = 20
+
+
+def _too_deep(value, limit=MAX_ANSWER_DEPTH):
+    """True when lists/dicts nest deeper than limit. Iterative, so it cannot overflow the stack."""
+    stack = [(value, 1)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, (list, dict)):
+            if depth > limit:
+                return True
+            children = item.values() if isinstance(item, dict) else item
+            stack.extend((child, depth + 1) for child in children)
+    return False
+
+
+class JourneyBaseView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)  # auth first: anonymous gets 401
+        if not getattr(settings, "JOURNEY_V2_ENABLED", False):
+            raise Http404
+
+    def load(self, request, slug):
+        """Return (course, enrollment) or raise Http404. Caller maps a missing enrollment to 403."""
+        course = get_object_or_404(Course, slug=slug)
+        if not journey_service.is_v2(course):
+            raise Http404
+        enrollment = CourseEnrollment.objects.filter(user=request.user, course=course).first()
+        return course, enrollment
+
+    @staticmethod
+    def not_enrolled():
+        return Response(
+            {"detail": "You must be enrolled to use this course.", "code": "not_enrolled"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    @staticmethod
+    def locked(reason):
+        return Response(
+            {"detail": "This lesson is locked.", "code": "lesson_locked", "reason": reason},
+            status=status.HTTP_423_LOCKED,
+        )
+
+
+class JourneyOutlineView(JourneyBaseView):
+    http_method_names = ["get", "head", "options"]
+
+    def get(self, request, slug):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        return Response(journey_service.outline(course, request.user))
+
+
+class JourneyNextView(JourneyBaseView):
+    http_method_names = ["get", "head", "options"]
+
+    def get(self, request, slug):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = journey_service.next_card(course, request.user)
+        return Response(
+            {"card": None if card is None else {
+                "id": card.id, "card_id": card.card_id, "title": card.title,
+                "card_type": card.card_type, "phase": card.phase, "lesson_id": card.lesson_id,
+            }}
+        )
+
+
+class JourneyCardView(JourneyBaseView):
+    """Learner-safe card body: answer keys and grader data are removed."""
+
+    def get(self, request, slug, card_id):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = get_object_or_404(Card, id=card_id, course=course, is_active=True)
+        allowed, reason = journey_service.can_access(request.user, card)
+        if reason == "inactive":
+            raise Http404
+        if not allowed:
+            return self.locked(reason)
+        response = Response(public_card(card))
+        response["Cache-Control"] = "no-store"
+        return response
+
+
+class JourneyAttemptView(JourneyBaseView):
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, JourneyAttemptThrottle]
+
+    def post(self, request, slug, card_id):
+        # Check the declared size before DRF parses the body.
+        try:
+            length = int(request.META.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            length = 0
+        if length > MAX_BODY_BYTES:
+            return Response({"detail": "Request body is too large."}, status=413)
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = get_object_or_404(Card, id=card_id, course=course, is_active=True)
+        allowed, reason = journey_service.can_access(request.user, card)
+        if reason == "inactive":
+            raise Http404
+        if not allowed:
+            return self.locked(reason)
+
+        try:
+            data = request.data
+        except RecursionError:  # deeply nested JSON blows the parser stack
+            return Response({"detail": "Body is nested too deeply."}, status=400)
+        if not isinstance(data, dict):
+            return Response({"detail": "Body must be a JSON object."}, status=400)
+        answer = data.get("answer")
+        time_spent = data.get("time_spent_sec", 0)
+        hint = data.get("hint_level_used", 0)
+        for value, high in ((time_spent, 86400), (hint, 5)):
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= high:
+                return Response({"detail": "Invalid time_spent_sec or hint_level_used."}, status=400)
+        if _too_deep(answer):
+            return Response({"detail": "answer is nested too deeply."}, status=400)
+        try:
+            size = len(json.dumps(answer).encode("utf-8"))
+        except (TypeError, ValueError, RecursionError):
+            return Response({"detail": "answer must be JSON."}, status=400)
+        if size > MAX_ANSWER_BYTES:
+            return Response({"detail": "answer is too large (limit 16 KB)."}, status=400)
+        if card.card_type == "quiz" and (
+            isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer <= 3
+        ):
+            return Response({"detail": "Quiz cards require an option number (0-3)."}, status=400)
+        if card.card_type == "action" and (not answer or (isinstance(answer, str) and not answer.strip())):
+            return Response({"detail": "Action cards require a submission."}, status=400)
+
+        is_correct, feedback = None, None
+        if card.card_type == "quiz":
+            correct = (card.details or {}).get("correctAnswer")
+            if correct is not None:
+                is_correct = answer == correct
+                feedback = (card.details or {}).get("explanation", "")
+        score = None if is_correct is None else (1.0 if is_correct else 0.0)
+
+        with transaction.atomic():
+            # Row lock: parallel attempts by one learner run one after another, so counts stay right.
+            enrollment = CourseEnrollment.objects.select_for_update().get(pk=enrollment.pk)
+            now = timezone.now()
+            CardAttempt.objects.create(
+                enrollment=enrollment, card=card, answer=answer, is_correct=is_correct,
+                score=score, time_spent_sec=time_spent, hint_level_used=hint,
+            )
+            progress, _ = CardProgress.objects.get_or_create(enrollment=enrollment, card=card)
+            if progress.first_attempt_correct is None:
+                progress.first_attempt_correct = is_correct
+            if not progress.is_revealed:
+                progress.is_revealed, progress.revealed_at = True, now
+            progress.is_completed, progress.completed_at = True, now
+            progress.user_answer, progress.is_correct = answer, is_correct
+            progress.attempts += 1
+            progress.time_spent_sec += time_spent
+            progress.last_attempt_at = now
+            progress.save()
+            enrollment.update_progress()  # saves only the fields it changes (update_fields)
+            lesson_state = journey_service.recompute(request.user, card.lesson) if card.lesson_id else None
+
+        nxt = journey_service.next_card(course, request.user)
+        return Response({
+            "card_id": card.id,
+            "is_correct": is_correct,
+            "score": score,
+            "feedback": feedback,
+            "attempts": progress.attempts,
+            "lesson": None if lesson_state is None else {
+                "id": card.lesson_id, "status": lesson_state["status"], "mastery": lesson_state["mastery"],
+            },
+            "next_card_id": nxt.id if nxt else None,
+        })
