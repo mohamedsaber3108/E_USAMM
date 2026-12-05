@@ -14,6 +14,7 @@ Size: S under 1 h, M about a day, L several days.
 | Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |
 | By-hand nginx CSP change for self-hosted fonts (#49) | not deployed | P2 | S | Owner confirms it was done. No file says so. The homepage sends no CSP header today (parked). |
 | `TRUSTED_PROXY_IPS`, gunicorn on 127.0.0.1:8002, NUM_PROXIES, cron line for the AI probe | not deployed | P2 | S | Owner confirms each server step from DEPLOY_BATCH.md. Not recorded. |
+| `docs/reset_migrations_clean.sh` line 62 holds a default admin password written in the script (value not repeated here) | security | P2 | S | Owner decides: remove it, or read it from an env variable. Found by the P00 review and the PR 92 round 2 check. |
 
 ## Not merged (branches kept, none deleted)
 
