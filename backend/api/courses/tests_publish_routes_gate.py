@@ -9,7 +9,7 @@ from unittest import mock
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from rest_framework.test import APIClient
 
 from api.core.models import AdminAuditLog
@@ -48,18 +48,162 @@ class GateFunction(Base):
             with self.assertRaises(PublishBlocked) as ctx:
                 ensure_publishable(self.course)
             self.assertEqual(ctx.exception.payload()["blocking_issues"], ["only 3 cards"])
-            # override needs staff, and a non-staff actor is still blocked
+            # a plain user is still blocked
             with self.assertRaises(PublishBlocked):
                 ensure_publishable(self.course, self.teacher, override=True)
             self.assertFalse(AdminAuditLog.objects.filter(action="publish_override").exists())
+            # superuser: allowed, but the audit row is written by Course.save, not before
             ensure_publishable(self.course, self.staff, override=True)
+            self.assertFalse(AdminAuditLog.objects.filter(action="publish_override").exists())
+            self.course.status = "published"
+            self.course.save()
             row = AdminAuditLog.objects.get(action="publish_override")
             self.assertEqual((row.user, row.object_id), (self.staff, str(self.course.pk)))
 
-    def test_gate_error_fails_closed(self):
-        with mock.patch(TARGET, side_effect=RuntimeError("boom")):
-            with self.assertRaises(PublishBlocked):
-                ensure_publishable(self.course)
+    def test_gate_error_fails_closed_with_generic_message_and_log(self):
+        with mock.patch(TARGET, side_effect=RuntimeError("secret-db-detail")):
+            with self.assertLogs("services.quality_assurance_service", level="ERROR") as logs:
+                with self.assertRaises(PublishBlocked) as ctx:
+                    ensure_publishable(self.course, self.staff, override=True)  # no override on a gate error
+        self.assertNotIn("secret-db-detail", str(ctx.exception))
+        self.assertNotIn("secret-db-detail", str(ctx.exception.payload()))
+        self.assertTrue(any("secret-db-detail" in line for line in logs.output))
+
+
+class OverrideRights(Base):
+    def attempt(self, user):
+        with stub(FAIL):
+            return ensure_publishable(self.course, user, override=True)
+
+    def test_plain_staff_refused(self):
+        plain = User.objects.create_user(email="p@t.com", password="pw12345!", is_staff=True)
+        with self.assertRaises(PublishBlocked):
+            self.attempt(plain)
+
+    def test_group_member_allowed_and_audited_after_save(self):
+        from django.contrib.auth.models import Group
+        from api.courses.publish_guard import OVERRIDE_GROUP
+
+        member = User.objects.create_user(email="g@t.com", password="pw12345!", is_staff=True)
+        member.groups.add(Group.objects.create(name=OVERRIDE_GROUP))
+        self.attempt(member)
+        self.assertFalse(AdminAuditLog.objects.filter(action="publish_override").exists())
+        self.course.status = "published"
+        self.course.save()
+        self.assertEqual(AdminAuditLog.objects.get(action="publish_override").user, member)
+
+    def test_superuser_allowed(self):
+        self.assertFalse(self.attempt(self.staff)["valid"])
+
+    def test_no_audit_row_when_save_fails(self):
+        self.attempt(self.staff)
+        self.course.status = "published"
+        with mock.patch("django.db.models.Model.save", side_effect=RuntimeError("db down")):
+            with self.assertRaises(RuntimeError):
+                self.course.save()
+        self.assertFalse(AdminAuditLog.objects.filter(action="publish_override").exists())
+
+
+@override_settings(COURSE_PUBLISH_GUARD_BYPASS=False)
+class CourseSaveGuard(Base):
+    def publish_by_save(self):
+        self.course.status = "published"
+        self.course.save()
+
+    def test_uncleared_publish_is_refused_when_gate_fails(self):
+        with stub(FAIL), self.assertRaises(PublishBlocked):
+            self.publish_by_save()
+        self.assertEqual(self.status(), "draft")
+
+    def test_uncleared_publish_runs_gate_and_passes(self):
+        with stub(PASS):
+            self.publish_by_save()
+        self.assertEqual(self.status(), "published")
+
+    def test_cleared_instance_passes_once(self):
+        with stub(PASS):
+            ensure_publishable(self.course)
+        self.publish_by_save()
+        self.assertEqual(self.status(), "published")
+        # the mark is spent: unpublish, then a second uncleared publish is checked again
+        Course.objects.filter(pk=self.course.pk).update(status="draft")
+        self.course.refresh_from_db()
+        with stub(FAIL), self.assertRaises(PublishBlocked):
+            self.publish_by_save()
+
+    def test_already_published_resave_is_not_rechecked(self):
+        Course.objects.filter(pk=self.course.pk).update(status="published")
+        self.course.refresh_from_db()
+        with stub(FAIL):
+            self.course.title = "New"
+            self.course.save()
+        self.assertEqual(self.status(), "published")
+
+    def test_update_fields_without_status_is_not_checked(self):
+        self.course.status = "published"
+        with stub(FAIL):
+            self.course.save(update_fields=["title"])
+        self.assertEqual(self.status(), "draft")
+
+    def test_explicit_context_allows(self):
+        from api.courses.publish_guard import allow_ungated_publish
+
+        with stub(FAIL), allow_ungated_publish():
+            self.publish_by_save()
+        self.assertEqual(self.status(), "published")
+
+    def test_production_default_is_not_bypassed(self):
+        from django.conf import settings as dj
+
+        # override_settings above forces False; the default in base.py is only True under `manage.py test`.
+        self.assertFalse(dj.COURSE_PUBLISH_GUARD_BYPASS)
+
+
+class CourseGeneratorDraftFirst(Base):
+    """CourseGenerator.generate_course: no live window and no published_at when the gate fails."""
+
+    def run_gen(self, result, status="published"):
+        import json
+        from django.db.models.signals import post_save
+        from services.course_generator import CourseGenerator
+
+        cards = [{"card_id": f"k{i}", "card_type": "knowledge", "title": f"T{i}", "content": "c", "order": i}
+                 for i in range(1, 31)]
+        course = {"title": "Gen Course", "slug": "gen-course", "description": "d", "category_slug": "prog",
+                  "status": status, "difficulty": "beginner", "duration_hours": 1}
+        gen = CourseGenerator.__new__(CourseGenerator)
+        gen.instructor = self.teacher
+        gen.client = mock.Mock()
+        gen.client.messages.create.return_value.content = [mock.Mock(text=json.dumps({"course": course, "cards": cards}))]
+        seen = []
+
+        def spy(sender, instance, **kw):
+            seen.append((instance.status, instance.published_at))
+
+        post_save.connect(spy, sender=Course, weak=False)
+        try:
+            with stub(result):
+                out = gen.generate_course("Topic")
+        finally:
+            post_save.disconnect(spy, sender=Course)
+        return out, seen
+
+    @override_settings(COURSE_PUBLISH_GUARD_BYPASS=False)
+    def test_gate_fail_never_live_and_published_at_empty(self):
+        out, seen = self.run_gen(FAIL)
+        self.assertIsNotNone(out)
+        self.assertTrue(seen)
+        self.assertTrue(all(s == ("draft", None) for s in seen), seen)
+        out.refresh_from_db()
+        self.assertEqual((out.status, out.published_at), ("draft", None))
+
+    @override_settings(COURSE_PUBLISH_GUARD_BYPASS=False)
+    def test_gate_pass_publishes_with_published_at(self):
+        out, seen = self.run_gen(PASS)
+        self.assertEqual(seen[0], ("draft", None))
+        out.refresh_from_db()
+        self.assertEqual(out.status, "published")
+        self.assertIsNotNone(out.published_at)
 
 
 class AdminStatusApi(Base):

@@ -923,7 +923,7 @@ Generate the COMPLETE course now."""
                 duration_hours=course_data.get("duration_hours", 10),
                 instructor=instructor,
                 category=category,
-                status=course_data.get("status", "draft"),
+                status="draft",  # never from model output: callers publish through ensure_publishable
                 pricing_type=course_data.get("pricing_type", "free"),
                 learning_outcomes=course_data.get("learning_outcomes", []),
                 prerequisites=course_data.get("prerequisites", ""),

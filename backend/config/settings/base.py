@@ -164,6 +164,9 @@ FX_AUTO_SYNC = (
     os.getenv("FX_AUTO_SYNC", "true").lower() in ("1", "true", "yes")
     and "test" not in sys.argv[1:2]  # never touch the network from the test suite
 )
+# Publish-gate backstop in Course.save (api/courses/publish_guard.py). Off only for
+# `manage.py test`, so old fixtures can create published courses. Never set it in production.
+COURSE_PUBLISH_GUARD_BYPASS = "test" in sys.argv[1:2]
 FX_AUTO_SYNC_INTERVAL = int(os.getenv("FX_AUTO_SYNC_INTERVAL", "3600"))
 
 # ── Payments ────────────────────────────────────────────────────────────────

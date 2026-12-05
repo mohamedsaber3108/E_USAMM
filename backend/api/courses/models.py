@@ -461,7 +461,12 @@ class Course(TimeStampedModel):
                                 field_name: f"LLM scaffolding detected in item {i}: '{marker}'"
                             })
 
+        # Backstop for the publish quality gate (see api/courses/publish_guard.py).
+        from api.courses import publish_guard
+
+        publish_guard.before_save(self, kwargs.get("update_fields"))
         super().save(*args, **kwargs)
+        publish_guard.after_save(self)
 
     def calculate_totals(self):
         """Recalculate total_cards and total_points from all cards"""

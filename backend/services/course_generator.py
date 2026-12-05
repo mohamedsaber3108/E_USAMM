@@ -11,9 +11,11 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from django.utils.text import slugify
 import json
+import logging
 
 from services.pii_masking import mask_pii
 
+logger = logging.getLogger(__name__)
 User = get_user_model()
 
 COURSE_GENERATION_PROMPT = """You are an expert educational content creator. Generate a comprehensive professional course with 30+ cards.
@@ -204,13 +206,15 @@ class CourseGenerator:
             if Course.objects.filter(slug=slug).exists():
                 return Course.objects.get(slug=slug)
 
-            # Create course
+            # Always create as draft with no published_at: there is no live window.
+            # The model may ask for "published"; that is decided by the gate below.
+            wants_publish = course_data.get("status") == "published"
             course = Course.objects.create(
-                **{k: v for k, v in course_data.items()},
+                **{k: v for k, v in course_data.items() if k not in ("status", "published_at", "slug")},
+                status="draft",
                 slug=slug,
                 category=category,
                 instructor=self.instructor,
-                published_at=timezone.now(),
             )
 
             # Create cards
@@ -228,19 +232,21 @@ class CourseGenerator:
             course.calculate_totals()
 
             # The model output may ask for status "published": keep it only if the gate passes.
-            if course.status == "published":
+            if wants_publish:
                 from services.quality_assurance_service import PublishBlocked, ensure_publishable
                 try:
                     ensure_publishable(course)
+                    course.status = "published"
+                    course.published_at = timezone.now()
+                    course.save(update_fields=["status", "published_at"])
                 except PublishBlocked as blocked:
-                    print(f"Quality gate blocked publishing, saved as draft: {blocked.blocking_issues}")
-                    course.status = "draft"
-                    course.save(update_fields=["status"])
+                    logger.warning("Quality gate blocked publishing, course %s stays draft: %s",
+                                   course.pk, blocked.blocking_issues)
 
             return course
 
-        except Exception as e:
-            print(f"Error generating course: {e}")
+        except Exception:
+            logger.error("Error generating course", exc_info=True)
             return None
 
     def generate_bundle(self, topic: str, course_titles: list = None):

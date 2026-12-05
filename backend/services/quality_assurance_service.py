@@ -937,24 +937,29 @@ def ensure_publishable(course, actor=None, *, override: bool = False, request=No
     Returns the validate_for_publishing result when the course may go live.
     Raises PublishBlocked otherwise. A gate error fails closed (blocked).
     Override: only the AI-generate API had one (force=true). It is allowed only
-    for staff and writes an AdminAuditLog row with the blocking issues.
+    for a superuser or a member of the "publish_gate_override" group, never a
+    gate error. The AdminAuditLog row is written by Course.save after the save worked.
+    On success the course instance is marked cleared, so Course.save lets it through.
     """
+    from api.courses.publish_guard import can_override_publish_gate, mark_cleared
+
+    gate_error = False
     try:
         result = get_quality_assurance_service().validate_for_publishing(course)
-    except Exception as exc:
+    except Exception:
+        # The detail goes to the log only. The caller gets a generic message.
         logger.error("Quality gate failed for course %s", getattr(course, "pk", None), exc_info=True)
-        result = {"valid": False, "blocking_issues": [f"Quality gate error: {exc}"], "warnings": []}
+        gate_error = True
+        result = {
+            "valid": False,
+            "blocking_issues": ["The quality check could not run. Try again; if it keeps failing, ask an admin."],
+            "warnings": [],
+        }
     if result.get("valid"):
+        mark_cleared(course)
         return result
-    if override and actor is not None and (getattr(actor, "is_staff", False) or getattr(actor, "is_superuser", False)):
-        from api.core.audit import record
-
-        record(
-            actor, "publish_override", "Course",
-            object_id=getattr(course, "pk", ""), object_repr=getattr(course, "title", "") or "",
-            changes={"blocking_issues": [str(i) for i in result.get("blocking_issues", [])][:20]},
-            request=request,
-        )
+    if override and not gate_error and can_override_publish_gate(actor):
+        mark_cleared(course, actor, result.get("blocking_issues", []), request)
         return result
     raise PublishBlocked(result)
 
