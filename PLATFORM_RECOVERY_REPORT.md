@@ -331,7 +331,7 @@ This conditional rendering is exactly what causes the "Slot failed" error in Rad
    ```bash
    # BEFORE (exposed in .env.production):
    AWS_ACCESS_KEY_ID=REDACTED-AWS-KEY-ID
-   AWS_SECRET_ACCESS_KEY=c+78qqPJRhTO+fOT8Ep6V+f8c4y7w/jroqpBP+i3
+   AWS_SECRET_ACCESS_KEY=[REDACTED - rotated]
    
    # AFTER (commit 0f650be):
    - Removed .env.backup, .env.development
