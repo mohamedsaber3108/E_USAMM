@@ -1,6 +1,6 @@
 """P01 task 9: journey API under /api/v1/courses/<slug>/journey/.
 
-Check order (docs/kiro-pack/07 section 2): flag off -> 404, then auth -> 401,
+Check order: auth -> 401 (anonymous never learns the flag state), then flag off -> 404,
 then course missing or v1 -> 404, then enrollment -> 403, then unlock -> 423.
 Existing endpoints are not touched.
 """
@@ -45,9 +45,9 @@ class JourneyBaseView(APIView):
     permission_classes = [IsAuthenticated]
 
     def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)  # auth first: anonymous gets 401
         if not getattr(settings, "JOURNEY_V2_ENABLED", False):
             raise Http404
-        super().initial(request, *args, **kwargs)
 
     def load(self, request, slug):
         """Return (course, enrollment) or raise Http404. Caller maps a missing enrollment to 403."""
@@ -73,6 +73,8 @@ class JourneyBaseView(APIView):
 
 
 class JourneyOutlineView(JourneyBaseView):
+    http_method_names = ["get", "head", "options"]
+
     def get(self, request, slug):
         course, enrollment = self.load(request, slug)
         if enrollment is None:
@@ -81,6 +83,8 @@ class JourneyOutlineView(JourneyBaseView):
 
 
 class JourneyNextView(JourneyBaseView):
+    http_method_names = ["get", "head", "options"]
+
     def get(self, request, slug):
         course, enrollment = self.load(request, slug)
         if enrollment is None:
