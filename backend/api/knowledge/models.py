@@ -573,29 +573,76 @@ class GenerationAudit(TimeStampedModel):
         super().clean()
         self.check_approval_allowed()
 
+    # Metadata keys written only by save() at approval time. Callers cannot set them.
+    FINGERPRINT_KEY = "content_fingerprint"
+    FINGERPRINT_SIG_KEY = "content_fingerprint_sig"
+    _PROTECTED_KEYS = (FINGERPRINT_KEY, FINGERPRINT_SIG_KEY)
+
+    @classmethod
+    def fingerprint_signature(cls, object_id, fingerprint_hash) -> str:
+        """HMAC-SHA256 (hex) of the content hash, bound to the audited object id, keyed by SECRET_KEY."""
+        import hashlib
+        import hmac
+
+        from django.conf import settings
+
+        message = f"{object_id}:{fingerprint_hash}".encode()
+        return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
+
+    def fingerprint_matches(self, course) -> bool:
+        """True only if the stored fingerprint has a valid signature AND equals the course's current content."""
+        import hmac
+
+        meta = self.metadata if isinstance(self.metadata, dict) else {}
+        saved = meta.get(self.FINGERPRINT_KEY)
+        saved_hash = saved.get("hash") if isinstance(saved, dict) else None
+        sig = meta.get(self.FINGERPRINT_SIG_KEY)
+        if not isinstance(saved_hash, str) or not isinstance(sig, str):
+            return False
+        expected = self.fingerprint_signature(self.object_id, saved_hash)
+        if not hmac.compare_digest(sig.encode(), expected.encode()):
+            return False
+        return hmac.compare_digest(
+            saved_hash.encode(), self.content_fingerprint(course)["hash"].encode()
+        )
+
     def save(self, *args, **kwargs):
-        # Re-check only when approval is new or its status/reviewer changed,
-        # so later edits of notes/metadata do not break old approvals.
-        if self.status == "approved":
-            old = None
-            if self.pk:
-                old = (
-                    type(self).objects.filter(pk=self.pk)
-                    .values("status", "reviewed_by_id").first()
+        # The fingerprint and its signature are set here and nowhere else.
+        # Unchanged status and reviewer: keep what is stored, ignore the caller.
+        old = None
+        if self.pk:
+            old = (
+                type(self).objects.filter(pk=self.pk)
+                .values("status", "reviewed_by_id", "metadata").first()
+            )
+        approval_changed = (
+            old is None
+            or old["status"] != self.status
+            or old["reviewed_by_id"] != self.reviewed_by_id
+        )
+        meta = dict(self.metadata) if isinstance(self.metadata, dict) else {}
+        for key in self._PROTECTED_KEYS:
+            meta.pop(key, None)
+        if not approval_changed:
+            old_meta = old["metadata"] if isinstance(old["metadata"], dict) else {}
+            for key in self._PROTECTED_KEYS:
+                if key in old_meta:
+                    meta[key] = old_meta[key]
+        elif self.status == "approved":
+            # Re-check only when approval is new or its status/reviewer changed,
+            # so later edits of notes/metadata do not break old approvals.
+            self.check_approval_allowed()
+            # Remember what was approved (signed); the publish gate compares against it.
+            course = self._content_course()
+            if course is not None:
+                fingerprint = self.content_fingerprint(course)
+                meta[self.FINGERPRINT_KEY] = fingerprint
+                meta[self.FINGERPRINT_SIG_KEY] = self.fingerprint_signature(
+                    self.object_id, fingerprint["hash"]
                 )
-            if (
-                old is None
-                or old["status"] != "approved"
-                or old["reviewed_by_id"] != self.reviewed_by_id
-            ):
-                self.check_approval_allowed()
-                # Remember what was approved; the publish gate compares against it.
-                course = self._content_course()
-                if course is not None:
-                    self.metadata = {
-                        **(self.metadata or {}),
-                        "content_fingerprint": self.content_fingerprint(course),
-                    }
+        # Keep None as None when nothing was stored (old behaviour for unapproved rows).
+        if meta or isinstance(self.metadata, dict):
+            self.metadata = meta
         super().save(*args, **kwargs)
 
 
