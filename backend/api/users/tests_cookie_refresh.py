@@ -77,9 +77,15 @@ class ReviewFindings(TestCase):
         self.assertNotIn("JWT_AUTH_HTTP_ONLY", settings.REST_AUTH)
 
     def test_refresh_is_rate_limited_per_ip(self):
+        from unittest import mock
+
         from django.core.cache import cache
         from django.test import override_settings
-        with override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}, RATELIMIT_ENABLE=True):
+        # Freeze the clock django-ratelimit reads, so the one-minute window cannot roll over mid-burst.
+        frozen = mock.Mock()
+        frozen.time.return_value = 1_700_000_000
+        with override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}, RATELIMIT_ENABLE=True), \
+                mock.patch("django_ratelimit.core.time", frozen):
             cache.clear()
             codes = [APIClient().post(URL, {}, format="json").status_code for _ in range(31)]
         self.assertEqual(codes[-1], 429)
