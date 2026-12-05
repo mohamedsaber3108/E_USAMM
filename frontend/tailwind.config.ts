@@ -13,7 +13,11 @@ export default {
       },
     },
     extend: {
-      transitionDuration: { hover: "var(--usam-motion-duration-hover)", dialog: "var(--usam-motion-duration-dialog)" },
+      transitionDuration: {
+        hover: "var(--usam-motion-duration-hover)",
+        dialog: "var(--usam-motion-duration-dialog)",
+        sidebar: "var(--usam-motion-duration-sidebar)",
+      },
       transitionTimingFunction: { drawer: "var(--usam-motion-easing-drawer)", standard: "var(--usam-motion-easing-standard)" },
       fontFamily: {
         heading: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],
