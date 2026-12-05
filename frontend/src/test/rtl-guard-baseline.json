@@ -1,0 +1,16 @@
+{
+  "files": [
+    "components/Navbar.tsx",
+    "components/animations/index.tsx",
+    "components/simulation/CareerMapPanel.tsx",
+    "components/simulation/SimulationHUD.tsx",
+    "components/ui/alert-dialog.tsx",
+    "components/ui/carousel.tsx",
+    "components/ui/dialog.tsx",
+    "components/ui/resizable.tsx",
+    "components/ui/sheet.tsx",
+    "components/ui/sidebar.tsx",
+    "pages/DynamicSimulationPlayer.tsx",
+    "pages/Landing.tsx"
+  ]
+}
