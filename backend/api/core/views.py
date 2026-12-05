@@ -14,12 +14,42 @@ from django.core.exceptions import ValidationError
 from django.conf import settings
 from datetime import timedelta
 import logging
+import os
 
 from .throttles import ContactFormThrottle
 
 logger = logging.getLogger(__name__)
 
 User = get_user_model()
+
+
+def _deployed_commit():
+    """Commit from env GIT_SHA, else the file backend/.git_sha written at build, else 'unknown'."""
+    sha = os.environ.get("GIT_SHA", "").strip()
+    if not sha:
+        try:
+            with open(os.path.join(settings.BASE_DIR, ".git_sha")) as f:
+                sha = f.read().strip()
+        except OSError:
+            sha = ""
+    return sha[:7] if sha else "unknown"
+
+
+def _migrations_pending():
+    """True when any migration is unapplied (cached 60 s); None when it cannot be computed.
+    Public route: only a boolean, never migration names or a count."""
+    key = "health_migrations_pending"
+    try:
+        pending = cache.get(key)
+        if pending is None:
+            from django.db.migrations.executor import MigrationExecutor
+            executor = MigrationExecutor(connection)
+            pending = len(executor.migration_plan(executor.loader.graph.leaf_nodes())) > 0
+            cache.set(key, pending, 60)
+        return pending
+    except Exception as e:
+        logger.warning("Health check: migration check failed: %s", e)
+        return None
 
 
 @api_view(["GET"])
@@ -61,6 +91,11 @@ def health_check(request):
         # Cache failure is not critical, just degraded
         if status["status"] == "healthy":
             status["status"] = "degraded"
+
+    status["commit"] = _deployed_commit()
+    status["migrations_pending"] = _migrations_pending()
+    if status["migrations_pending"]:
+        status["warnings"] = ["migrations_pending"]
 
     # Return appropriate HTTP status code
     http_status = 200 if status["status"] == "healthy" else 503
