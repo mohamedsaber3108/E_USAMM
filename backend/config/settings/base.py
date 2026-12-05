@@ -208,6 +208,18 @@ try:
 except ValueError:
     KB_OVERLAP_MAX_WORDS = 12
 
+# P15 prompt caps for grounded generation (characters).
+def _kb_int(name, default):
+    try:
+        return max(1, int(os.getenv(name, str(default))))
+    except ValueError:
+        return default
+
+
+KB_PROMPT_CHUNK_MAX_CHARS = _kb_int("KB_PROMPT_CHUNK_MAX_CHARS", 1500)
+KB_PROMPT_TOTAL_MAX_CHARS = _kb_int("KB_PROMPT_TOTAL_MAX_CHARS", 6000)
+KB_QUERY_MAX_CHARS = _kb_int("KB_QUERY_MAX_CHARS", 300)
+
 # Course API for Career (T-15). Empty key = API off (answers 503). Env names only.
 CAREER_API_KEY = os.getenv("CAREER_API_KEY", "")
 CAREER_API_RATE = os.getenv("CAREER_API_RATE", "120/min")
