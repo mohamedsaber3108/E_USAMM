@@ -39,7 +39,7 @@ Code read in full or in large part: `backend/api/payments/{models,billing}.py` (
 | A2 `grant_package`, `revoke_package` | MISSING | `Order.grant_entitlement` enrols courses only. |
 | A2 `can_access_course` | PARTIAL | Logic is spread in `courses/views.py` (`content`, `enroll`). |
 | A2 DRF helpers, 402 contract | MISSING | One plain 402 in `enroll`. |
-| A3 Registry (about 60 keys incl. P14/P15 addendum) | MISSING | No key table. Seed in T2 with free-tier defaults that equal today's behaviour. |
+| A3 Registry (every key in the A3 table and the P14/P15 addendum) | MISSING | No key table. Seed in T2 with free-tier defaults that equal today's behaviour. |
 | A4 Purchase to entitlement wiring | MISSING | `Order` has no `package`, `credits`, `cert_fee`, `program`, `org_seats` type. P07 owns checkout. |
 | A5 `useEntitlements`, `/api/v1/me/entitlements` | MISSING | Not found. Endpoint in T7, hook in slice 2. |
 | A6 Observability, abuse controls | PARTIAL | `ai_budget.usage_today` (top 5 users). No cost per package. Slice 3. |
