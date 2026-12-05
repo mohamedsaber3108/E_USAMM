@@ -182,6 +182,46 @@ class KnowledgeService:
         ).first()
 
 
+QUALITY_BAR_KEY = "quality_bar"
+QUALITY_BAR_GATE_ID = "publish_gate"
+
+
+def record_quality_result(course, score: Optional[int], valid: bool, detail: dict) -> bool:
+    """P16 T3: store the publish-gate result on the course's latest GenerationAudit.
+
+    Writes quality_score and metadata["quality_bar"] = {gate, status, detail}.
+    Merges into the stored metadata, so the PR 160 fingerprint and signature stay.
+    Does not touch status or reviewer, so the save is not an approval change and
+    GenerationAudit.save keeps the protected keys. Never sets auto_approved.
+    Returns False (and writes nothing) when the course has no audit.
+    """
+    from api.knowledge.models import GenerationAudit
+
+    if getattr(course, "pk", None) is None:
+        return False
+    latest = (
+        GenerationAudit.objects.filter(
+            content_type=ContentType.objects.get_for_model(course),
+            object_id=course.pk,
+        )
+        .order_by("-created_at", "-id")
+        .first()
+    )
+    if latest is None:
+        return False
+    meta = dict(latest.metadata) if isinstance(latest.metadata, dict) else {}
+    meta[QUALITY_BAR_KEY] = {
+        "gate": QUALITY_BAR_GATE_ID,
+        "status": "pass" if valid else "block",
+        "detail": detail,
+    }
+    latest.metadata = meta
+    if score is not None:
+        latest.quality_score = max(0, min(int(score), 32767))
+    latest.save(update_fields=["metadata", "quality_score", "updated_at"])
+    return True
+
+
 _knowledge_service = None
 
 
