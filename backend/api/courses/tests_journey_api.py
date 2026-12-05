@@ -96,6 +96,107 @@ class JourneyApiTests(JourneyServiceBase):
         self.assertEqual(r.status_code, 400)
         self.assertEqual(CardAttempt.objects.count(), 0)
 
+    def test_non_dict_body_is_400(self):
+        for body in ("[1, 2]", '"text"', "5"):
+            r = self.client.post(
+                url(self.slug, f"card/{self.a1.id}/attempt/"), body, content_type="application/json"
+            )
+            self.assertEqual(r.status_code, 400, body)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_body_over_cap_is_413_before_parsing(self):
+        r = self.client.post(
+            url(self.slug, f"card/{self.a1.id}/attempt/"),
+            {"answer": "x" * (30 * 1024)}, format="json",
+        )
+        self.assertEqual(r.status_code, 413)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_deeply_nested_answer_is_400_not_500(self):
+        from unittest import mock
+        from rest_framework.test import APIRequestFactory, force_authenticate
+        from api.courses.views_journey import JourneyAttemptView
+        depth = 5000  # parser stack overflows (the test client's middleware would too, so call the view)
+        body = '{"answer": ' + "[" * depth + "]" * depth + "}"
+        req = APIRequestFactory().post(
+            url(self.slug, f"card/{self.a1.id}/attempt/"), body, content_type="application/json"
+        )
+        force_authenticate(req, self.learner)
+        view = JourneyAttemptView.as_view()
+        self.assertEqual(view(req, slug=self.slug, card_id=self.a1.id).status_code, 400)
+        # json.dumps overflow on an answer the parser accepted
+        with mock.patch("api.courses.views_journey.json") as fake:
+            fake.dumps.side_effect = RecursionError
+            self.assertEqual(self.attempt(self.a1).status_code, 400)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_attempt_is_throttled_per_user(self):
+        from django.core.cache import cache
+        from unittest import mock
+        from api.core.throttles import JourneyAttemptThrottle
+        cache.clear()
+        rates = {**JourneyAttemptThrottle.THROTTLE_RATES, "journey_attempt": "3/min"}
+        with mock.patch.object(JourneyAttemptThrottle, "THROTTLE_RATES", rates):
+            codes = [self.attempt(self.a1).status_code for _ in range(4)]
+        cache.clear()
+        self.assertEqual(codes, [200, 200, 200, 429])
+
+    def test_inactive_lesson_card_is_404(self):
+        self.l1.active = False
+        self.l1.save()
+        self.assertEqual(self.attempt(self.a1).status_code, 404)
+        self.assertEqual(CardAttempt.objects.count(), 0)
+
+    def test_inactive_module_card_is_404(self):
+        self.module.active = False
+        self.module.save()
+        self.assertEqual(self.attempt(self.b1).status_code, 404)
+
+    def test_two_attempts_in_a_row_keep_counts_right(self):
+        self.assertEqual(self.attempt(self.a1, {"time_spent_sec": 5}).status_code, 200)
+        r = self.attempt(self.a1, {"time_spent_sec": 7})
+        self.assertEqual((r.status_code, r.json()["attempts"]), (200, 2))
+        cp = CardProgress.objects.get(card=self.a1)
+        self.assertEqual((cp.attempts, cp.time_spent_sec), (2, 12))
+        self.assertEqual(CardAttempt.objects.filter(card=self.a1).count(), 2)
+        self.assertEqual(CardProgress.objects.filter(card=self.a1).count(), 1)
+        self.assertEqual(LessonProgress.objects.filter(lesson=self.l1).count(), 1)
+
+    def test_progress_rows_are_unique_per_enrollment(self):
+        from django.db import IntegrityError, transaction
+        from api.courses.models import ModuleProgress
+        self.attempt(self.a1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            LessonProgress.objects.create(enrollment=self.enrollment, lesson=self.l1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ModuleProgress.objects.create(enrollment=self.enrollment, module=self.module)
+
+    def test_outline_query_count_does_not_grow_with_lessons(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        from api.courses.models import Lesson
+
+        def count():
+            with CaptureQueriesContext(connection) as ctx:
+                self.assertEqual(self.client.get(url(self.slug, "outline/")).status_code, 200)
+            return len(ctx)
+
+        two = count()
+        for i in range(3, 6):
+            lesson = Lesson.objects.create(module=self.module, title=f"L{i}", position=i)
+            self.card(f"x{i}", lesson, 10 + i)
+        self.assertEqual(Lesson.objects.filter(module=self.module).count(), 5)
+        self.assertEqual(count(), two)
+
+    def test_v1_guided_lock_still_blocks(self):
+        self.course.structure_version = 1
+        self.course.learning_mode = "guided"
+        self.course.save()
+        for action in ("reveal", "complete"):
+            r = self.client.post(f"/api/v1/cards/{self.b2.id}/{action}/", {"user_answer": "x"}, format="json")
+            self.assertEqual(r.status_code, 403, action)
+            self.assertEqual(r.json()["code"], "card_locked")
+
     def test_answer_at_limit_is_accepted(self):
         r = self.attempt(self.a1, {"answer": "x" * 1000})
         self.assertEqual(r.status_code, 200)
