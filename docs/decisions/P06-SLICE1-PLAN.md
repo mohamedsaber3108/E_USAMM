@@ -52,7 +52,7 @@ Method: read code, grep callers. Pack docs were not trusted.
 | 7 | `ops.ApprovalRequest` + policy table (export, refund, role escalation) | new app `api/ops` | Yes, new tables | self-approval test |
 | 8 | A1 matrix doc | `docs/admin/ADMIN_CAPABILITY_MATRIX.md` | No | n/a |
 | 9 | Admin shell design folder, grouped sidebar | `frontend/src/admin/design/`, `AdminLayout.tsx` | No | vitest + tsc |
-| 10 | django-otp TOTP, step-up (needs ADR-P06-005 and dependency row) | settings, users | Yes (otp tables) | login tests |
+| 10 | django-otp TOTP, step-up (needs ADR-P06-002 and dependency row) | settings, users | Yes (otp tables) | login tests |
 | 11 | Admin notifications channel, export controls, encryption helper | later slices | Yes | later |
 
 This slice implements task 1 only.
