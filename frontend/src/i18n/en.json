@@ -17,12 +17,11 @@
     },
     "groups": {
       "overview": "Overview",
-      "content": "Content",
-      "users": "Users",
-      "finance": "Finance",
+      "learningContent": "Learning content",
+      "usersAccess": "Users and access",
+      "commerce": "Commerce",
       "ai": "AI",
-      "quality": "Quality",
-      "security": "Security",
+      "operations": "Operations",
       "settings": "Settings"
     },
     "items": {
