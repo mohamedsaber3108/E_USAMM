@@ -80,6 +80,18 @@ class RecordTests(TestCase):
         with self.assertRaises(AuditLogImmutableError):
             row.save()
 
+    def test_long_reason_is_trimmed_to_500(self):
+        row = record(None, "update", "Course", 3, reason="r" * 900)
+        row.refresh_from_db()
+        self.assertEqual(len(row.reason), 500)
+
+    def test_long_correlation_and_approval_ids_are_trimmed_to_64(self):
+        row = record(None, "update", "Course", 4, correlation_id="c" * 100,
+                     approval_id="a" * 100)
+        row.refresh_from_db()
+        self.assertEqual(len(row.correlation_id), 64)
+        self.assertEqual(len(row.approval_id), 64)
+
     def test_strict_raises_and_best_effort_returns_none(self):
         with self.assertRaises(Exception):
             record(object(), "create", "Course", strict=True)

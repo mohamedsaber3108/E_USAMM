@@ -46,10 +46,10 @@ def record(user, action, model_name, object_id="", object_repr="",
             object_repr=(object_repr or "")[:200],
             changes=changes or {},
             ip_address=audit_client_ip(request),
-            reason=reason,
-            correlation_id=correlation_id,
+            reason=reason[:500] if reason else reason,
+            correlation_id=correlation_id[:64] if correlation_id else correlation_id,
             user_agent=user_agent[:300] if user_agent else None,
-            approval_id=approval_id,
+            approval_id=approval_id[:64] if approval_id else approval_id,
         )
     except Exception:
         if strict:
