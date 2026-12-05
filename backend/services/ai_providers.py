@@ -4,6 +4,7 @@ Every key is optional at the system level: a provider only works once a Super Ad
 credential for it. This module only validates; it never calls a provider and never logs values.
 """
 
+import ipaddress
 import json
 from urllib.parse import urlparse
 
@@ -43,7 +44,10 @@ def validate_secret(provider, data):
         return ["secret must be a JSON object"]
     spec = PROVIDERS[provider]
     allowed = set(spec["required"]) | set(spec["optional"])
-    errors = [f"unknown key: {str(k)[:40]}" for k in data if k not in allowed]
+    errors = []
+    unknown = [k for k in data if k not in allowed]
+    if unknown:  # never echo key names: a pasted secret could be used as a key
+        errors.append(f"unknown key (count {len(unknown)})")
     for key in spec["required"]:
         if key not in data:
             errors.append(f"missing key: {key}")
@@ -56,9 +60,60 @@ def validate_secret(provider, data):
         if len(value) > cap:
             errors.append(f"{key} is too long (max {cap})")
         if key in spec["urls"]:
-            parsed = urlparse(value)
-            if parsed.scheme != "https" or not parsed.hostname:
-                errors.append(f"{key} must be an https URL")
-            elif parsed.username or parsed.password:
-                errors.append(f"{key} must not contain credentials")
+            errors.extend(_check_url(provider, key, value))
     return errors
+
+
+# Cloud metadata literal IP, built from an int so the dotted form is not written out.
+_METADATA_IP = ipaddress.IPv4Address(0xA9FEA9FE)
+_BLOCKED_NAMES = {"localhost", "metadata", "metadata.google.internal"}
+_BLOCKED_SUFFIXES = (".localhost", ".internal", ".local")
+AZURE_SUFFIX = ".openai.azure.com"
+
+
+def _ip_blocked(ip):
+    return (
+        ip == _METADATA_IP
+        or ip.is_loopback
+        or ip.is_private
+        or ip.is_link_local
+        or ip.is_reserved
+        or ip.is_multicast
+        or ip.is_unspecified
+    )
+
+
+def _check_url(provider, key, value):
+    """Static URL rules. No DNS lookup here: the adapter must re-resolve at call time (ADR-P18-005)."""
+    if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+        return [f"{key} must not contain whitespace or control characters"]
+    try:
+        parsed = urlparse(value)
+        port = parsed.port
+        host = (parsed.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return [f"{key} is not a valid URL"]
+    if parsed.scheme != "https" or not host:
+        return [f"{key} must be an https URL"]
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        return [f"{key} must not contain credentials"]
+    if parsed.query or parsed.fragment or "?" in value or "#" in value:
+        return [f"{key} must not contain a query or fragment"]
+    if port is not None and port != 443:
+        return [f"{key} must use port 443"]
+    if provider == "azure_openai":
+        if not host.endswith(AZURE_SUFFIX) or host.startswith("."):
+            return [f"{key} host must end with {AZURE_SUFFIX}"]
+        return []
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = None
+    if ip is not None:
+        if getattr(ip, "ipv4_mapped", None) is not None:
+            ip = ip.ipv4_mapped
+        if _ip_blocked(ip):
+            return [f"{key} host is not allowed"]
+    elif host in _BLOCKED_NAMES or host.endswith(_BLOCKED_SUFFIXES):
+        return [f"{key} host is not allowed"]
+    return []

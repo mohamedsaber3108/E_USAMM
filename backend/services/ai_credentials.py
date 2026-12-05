@@ -119,7 +119,13 @@ def secret_for(resolved):
         return None
     from api.admin_ai.models import AIProviderCredential
 
-    return json.loads(AIProviderCredential.objects.get(pk=resolved.credential_id).get_secret())
+    try:
+        cred = AIProviderCredential.objects.get(pk=resolved.credential_id)
+    except AIProviderCredential.DoesNotExist:
+        return None
+    if not cred.is_active or cred.version != resolved.version:
+        return None
+    return json.loads(cred.get_secret())
 
 
 def resolve(provider="bedrock", region=None) -> Resolved:

@@ -22,6 +22,12 @@ Status: accepted (owner decision 2026-12-05). Builds on ADR-P18-001.
 - `AITaskRoute` gets a `provider` column (default `bedrock`) so a task picks provider and model. This is migration `0008`, additive only.
 - `ai_credentials.resolve(provider=...)`: Bedrock is unchanged (vault, env, default chain). Any other provider uses the vault only, and only when `AI_VAULT_ENABLED` is on. With no active credential it returns source `none`. There is no env or chain fallback for them.
 
+## URL rules (PR 135 review)
+
+- `validate_secret` checks URLs by string and literal IP only. It makes no DNS call.
+- `azure_openai` endpoint host must end with `.openai.azure.com`. `openai_compatible` base_url blocks loopback, private, link-local, reserved, multicast and unspecified IPs, `localhost`, `*.localhost`, `*.internal`, `*.local`, `metadata` and the cloud metadata address. Scheme https and port 443 only. No userinfo, query, fragment, whitespace or control characters.
+- A name can point at a private IP later. So no adapter may ship unless it re-resolves DNS and re-checks the IP at call time, and it must disable redirects.
+
 ## Not in this change
 
 - Nothing calls a non-Bedrock provider. Adapters are a later task. No new dependency.

@@ -249,6 +249,14 @@ class AITaskRoute(models.Model):
     )
     updated_at = models.DateTimeField(auto_now=True)
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from services import ai_providers
+
+        if not ai_providers.is_known(self.provider):
+            raise ValidationError({"provider": "Unknown provider."})
+
     class Meta:
         app_label = "admin_ai"
         ordering = ["task"]

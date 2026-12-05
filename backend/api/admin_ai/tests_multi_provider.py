@@ -58,6 +58,49 @@ class RegistryTests(SimpleTestCase):
         self.assertNotIn("SECRETVALUE", " ".join(errors))
 
 
+class UrlRuleTests(SimpleTestCase):
+    def _compat(self, url):
+        return ai_providers.validate_secret("openai_compatible", {"api_key": "k", "base_url": url})
+
+    def _azure(self, url):
+        return ai_providers.validate_secret("azure_openai", {"api_key": "k", "endpoint": url, "deployment": "d"})
+
+    def test_blocked_hosts(self):
+        meta = str(ai_providers._METADATA_IP)
+        for host in (
+            "localhost", "a.localhost", "svc.internal", "x.local", "metadata", "metadata.google.internal",
+            "127.0.0.1", "10.0.0.5", "172.16.0.1", "192.168.1.1", meta, "0.0.0.0", "240.0.0.1", "224.0.0.1",
+            "[::1]", "[fe80::1]", "[fc00::1]", "[ff02::1]", "[::ffff:10.0.0.1]", "LOCALHOST",
+        ):
+            self.assertTrue(self._compat(f"https://{host}/v1"), host)
+        self.assertTrue(self._compat(f"https://{meta}:443/"))
+
+    def test_public_hosts_pass(self):
+        self.assertEqual(self._compat("https://llm.example.com/v1"), [])
+        self.assertEqual(self._compat("https://llm.example.com:443/v1"), [])
+        self.assertEqual(self._compat("https://8.8.8.8/v1"), [])
+
+    def test_port_query_fragment_userinfo_whitespace(self):
+        for url in (
+            "https://llm.example.com:8443/v1", "https://llm.example.com:22", "https://llm.example.com/v1?a=1",
+            "https://llm.example.com/v1#f", "https://u@llm.example.com", " https://llm.example.com",
+            "https://llm.example.com/a b", "https://llm.example.com/\x00", "https://llm.example.com/\n",
+        ):
+            self.assertTrue(self._compat(url), repr(url))
+
+    def test_azure_allow_list(self):
+        self.assertEqual(self._azure("https://my-res.openai.azure.com"), [])
+        for url in (
+            "https://evil.example.com", "https://openai.azure.com.evil.com", "https://.openai.azure.com",
+            "https://evilopenai.azure.com", "https://my-res.openai.azure.com:8443", "https://10.0.0.1",
+        ):
+            self.assertTrue(self._azure(url), url)
+
+    def test_unknown_key_errors_hide_names(self):
+        errors = ai_providers.validate_secret("openai", {"api_key": "k", "SECRETNAME1": "v", "SECRETNAME2": "v"})
+        self.assertEqual(errors, ["unknown key (count 2)"])
+
+
 class VaultProviderTests(TestCase):
     def setUp(self):
         patch = mock.patch.dict(os.environ, {"AI_CREDENTIALS_MASTER_KEY": Fernet.generate_key().decode()})
@@ -84,6 +127,27 @@ class VaultProviderTests(TestCase):
         with self.assertRaises(ValidationError):
             AIProviderCredential(provider="nope", label="x").full_clean()
         AIProviderCredential(provider="openai", label="x").full_clean()
+
+    def test_route_rejects_unknown_provider(self):
+        with self.assertRaises(ValidationError):
+            AITaskRoute(task="t2", provider="nope", model_id="m").full_clean()
+        AITaskRoute(task="t3", provider="openai", model_id="m").full_clean()
+
+    @override_settings(AI_VAULT_ENABLED=True)
+    def test_secret_for_checks_active_version_and_deleted(self):
+        c = AIProviderCredential(provider="openai", label="main", is_active=True)
+        c.set_secret(GOOD["openai"])
+        c.save()
+        r = ai_credentials.resolve(provider="openai")
+        c.set_secret({"api_key": "fake-key-2"})
+        c.save()
+        self.assertIsNone(ai_credentials.secret_for(r))  # version moved on
+        r2 = ai_credentials.resolve(provider="openai")
+        c.is_active = False
+        c.save()
+        self.assertIsNone(ai_credentials.secret_for(r2))
+        c.delete()
+        self.assertIsNone(ai_credentials.secret_for(r2))
 
     def test_route_has_provider_default(self):
         self.assertEqual(AITaskRoute.objects.create(task="t", model_id="m").provider, "bedrock")
