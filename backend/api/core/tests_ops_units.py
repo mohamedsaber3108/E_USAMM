@@ -33,6 +33,50 @@ def parse(text):
     return out
 
 
+SYNTH_SERVICE = WORKER.parent / "eusam-synthetic.service"
+SYNTH_TIMER = WORKER.parent / "eusam-synthetic.timer"
+
+
+class SyntheticUnitTests(SimpleTestCase):
+    def setUp(self):
+        self.service_text = SYNTH_SERVICE.read_text()
+        self.timer_text = SYNTH_TIMER.read_text()
+        self.service = parse(self.service_text)
+        self.timer = parse(self.timer_text)
+        self.worker = parse(WORKER.read_text())
+
+    def test_service_is_oneshot(self):
+        self.assertEqual(self.service["Service"]["Type"], ["oneshot"])
+
+    def test_exec_start_runs_synthetic_checks_with_same_venv(self):
+        self.assertEqual(
+            self.service["Service"]["ExecStart"],
+            [VENV_PY + " manage.py run_synthetic_checks"],
+        )
+
+    def test_same_user_dir_and_settings_as_worker(self):
+        for key in ("User", "Group", "WorkingDirectory"):
+            self.assertEqual(self.service["Service"][key], self.worker["Service"][key])
+        self.assertIn(
+            '"DJANGO_SETTINGS_MODULE=config.settings.production"',
+            self.service["Service"]["Environment"],
+        )
+
+    def test_timer_every_five_minutes_and_targets_service(self):
+        self.assertEqual(self.timer["Timer"]["OnUnitActiveSec"], ["5min"])
+        self.assertEqual(self.timer["Timer"]["Unit"], ["eusam-synthetic.service"])
+        self.assertEqual(self.timer["Install"]["WantedBy"], ["timers.target"])
+
+    def test_no_secret_text(self):
+        for text in (self.service_text, self.timer_text):
+            for pat in SECRET_PATTERNS:
+                self.assertIsNone(re.search(pat, text), pat)
+
+    def test_readme_has_install_steps(self):
+        readme = (WORKER.parent / "README.md").read_text()
+        self.assertIn("enable --now eusam-synthetic.timer", readme)
+
+
 class RqWorkerUnitTests(SimpleTestCase):
     def setUp(self):
         self.text = WORKER.read_text()

@@ -1,0 +1,17 @@
+[Unit]
+Description=E-USAM synthetic checks (one run)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend
+Environment="DJANGO_SETTINGS_MODULE=config.settings.production"
+Environment="PATH=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.venv/bin:/home/ubuntu/.local/bin:/usr/bin:/bin"
+# Optional file on the host. Its contents are never in the repo.
+EnvironmentFile=-/etc/eusam/ai-vault.env
+ExecStart=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.venv/bin/python manage.py run_synthetic_checks
+NoNewPrivileges=true
+PrivateTmp=true
