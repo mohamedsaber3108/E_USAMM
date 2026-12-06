@@ -6,7 +6,7 @@
 #   DEPLOY_EXPECTED_HOST=<name> deploy/rollback.sh <40-char SHA> --apply
 #
 # Env names: DEPLOY_EXPECTED_HOST (required), DEPLOY_REPO_DIR,
-# DEPLOY_BACKEND_UNIT, DEPLOY_LOG (lock file is DEPLOY_LOG + .lock, shared with deploy.sh),
+# DEPLOY_BACKEND_UNIT, DEPLOY_WORKER_UNIT (default eusam-rq-worker, restarted only if installed), DEPLOY_LOG (lock file is DEPLOY_LOG + .lock, shared with deploy.sh),
 # HEALTH_URL, FRONTEND_PUBLISH_DIR (absolute existing directory, not /; copied without delete).
 # The backend reads its own .env. This script does not load any env file.
 # Apply mode needs: passwordless sudo for the restart (or root), a writable log file.
@@ -48,6 +48,7 @@ FRONTEND_DIR="$REPO_DIR/frontend"
 # manage.py runs through uv, as in the image (plain python lacks the deps there).
 MANAGE=(uv run --no-sync python manage.py)
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
+WORKER_UNIT="${DEPLOY_WORKER_UNIT:-eusam-rq-worker}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
 LOCK_FILE="${LOG_FILE}.lock"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8002/api/v1/health/}"
@@ -116,6 +117,12 @@ check_publish_dir() {
   return 0
 }
 
+worker_unit_installed() {
+  local listed
+  listed="$(systemctl list-unit-files "${WORKER_UNIT}.service" --no-legend 2>/dev/null || true)"
+  printf '%s\n' "$listed" | grep -q "^${WORKER_UNIT}\.service"
+}
+
 check_health() {
   # The regex allows zero or more spaces: DRF output is compact, like {"status":"healthy",...}.
   local i body
@@ -162,6 +169,14 @@ export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.product
 
 # Detached checkout of the old commit. No reset, no clean, no deletes.
 step "1: git checkout --detach $TARGET_SHA" "$REPO_DIR" git checkout --detach "$TARGET_SHA"
+if [ "$DRY" = 1 ]; then
+  log "STEP 1b: dry-run, would write the target SHA to $BACKEND_DIR/.git_sha (mode 0644)"
+else
+  # Health reads this file, so it must show the rollback target, not the failed deploy.
+  printf '%s\n' "$TARGET_SHA" > "$BACKEND_DIR/.git_sha"
+  chmod 0644 "$BACKEND_DIR/.git_sha"  # the service user must be able to read it, whatever the umask
+  log "STEP 1b: wrote $BACKEND_DIR/.git_sha (mode 0644)"
+fi
 step "2: uv sync --no-dev (as in the Dockerfile)" "$BACKEND_DIR" uv sync --no-dev
 step "3: collectstatic --noinput" "$BACKEND_DIR" "${MANAGE[@]}" collectstatic --noinput
 step "4: npm ci" "$FRONTEND_DIR" npm ci
@@ -173,6 +188,15 @@ else
   log "STEP 6: skipped, FRONTEND_PUBLISH_DIR not set"
 fi
 step "7: restart $UNIT" "$REPO_DIR" $SUDO systemctl restart "$UNIT"
+
+# Restart the RQ worker too, only when its unit is installed (P12 T10).
+if [ "$DRY" = 1 ]; then
+  log "STEP 7b: dry-run, would restart $WORKER_UNIT if systemctl list-unit-files shows it, else print 'worker unit not installed, skipped'"
+elif worker_unit_installed; then
+  step "7b: restart $WORKER_UNIT" "$REPO_DIR" $SUDO systemctl restart "$WORKER_UNIT"
+else
+  log "STEP 7b: worker unit not installed, skipped ($WORKER_UNIT)"
+fi
 
 log "STEP 8: health check"
 if [ "$DRY" = 1 ]; then
