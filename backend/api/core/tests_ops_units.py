@@ -58,6 +58,25 @@ class RqWorkerUnitTests(SimpleTestCase):
     def test_restart_always(self):
         self.assertEqual(self.unit["Service"]["Restart"], ["always"])
 
+    def test_memory_limits(self):
+        svc = self.unit["Service"]
+        self.assertEqual(svc["MemoryHigh"], ["768M"])
+        self.assertEqual(svc["MemoryMax"], ["1G"])
+
+    def test_hardening(self):
+        svc = self.unit["Service"]
+        self.assertEqual(svc["NoNewPrivileges"], ["true"])
+        self.assertEqual(svc["PrivateTmp"], ["true"])
+
+    def test_readme_header_and_env_mode(self):
+        readme = (WORKER.parent / "README.md").read_text()
+        self.assertEqual(
+            readme.splitlines()[0], "Do not run until the owner decides."
+        )
+        self.assertIn("0640, owned by root:ubuntu", readme)
+        for word in ("MemoryHigh", "MemoryMax", "NoNewPrivileges", "PrivateTmp"):
+            self.assertIn(word, readme)
+
     def test_after_and_wants_redis(self):
         self.assertIn("redis.service", self.unit["Unit"]["After"][0].split())
         self.assertIn("redis.service", self.unit["Unit"]["Wants"][0].split())

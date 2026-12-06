@@ -14,6 +14,11 @@ EnvironmentFile=-/etc/eusam/ai-vault.env
 ExecStart=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.venv/bin/python manage.py rqworker default
 Restart=always
 RestartSec=3
+# Memory: above MemoryHigh the worker is slowed. Above MemoryMax it is killed and restarted.
+MemoryHigh=768M
+MemoryMax=1G
+NoNewPrivileges=true
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target
