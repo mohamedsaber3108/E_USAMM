@@ -9,6 +9,19 @@ distractor tag. ``score`` is an int from 0 to 100. A bad learner submission
 never raises; it returns ``feedback_key`` ``bad_shape``, ``empty`` or
 ``too_large``. A bad template spec (server side fault) raises GraderSpecError.
 
+The ``mcq_param`` shuffle seed stays server-side. It is never sent to the
+learner: the caller sends only ``build_mcq_options`` output (shown position and
+text) and keeps the seed with the attempt record.
+
+``multi_select`` hides per-option correctness by default (``per_part`` is
+``{}``). A caller must pass ``include_per_part=True`` to get it, and that must
+only be for staff or after a reveal, because per-option marks over retries
+reveal the whole key.
+
+Integer inputs over MAX_INT_BITS bits (about 100 digits) are refused with
+``too_large`` before any conversion to text, because Python raises ValueError
+when it converts a 4300 digit int to text.
+
 shortcut: numeric text parsing guesses one comma as a decimal comma ("1,5" is
 1.5). Upgrade to a locale-aware parser if thousands-only input is needed.
 """
@@ -30,6 +43,7 @@ MAX_INPUT_CHARS = 64
 MAX_SELECTED = 50
 MAX_OPTIONS = 50
 MAX_TEXT = 500
+MAX_INT_BITS = 332  # about 100 decimal digits
 
 _ARABIC_DIGITS = {ord(c): str(i) for i, c in enumerate("٠١٢٣٤٥٦٧٨٩")}
 _ARABIC_DIGITS.update({ord(c): str(i) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹")})
@@ -55,6 +69,10 @@ def _bad(feedback_key="bad_shape") -> dict:
 
 def _is_int(v) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _huge_int(v) -> bool:
+    return _is_int(v) and v.bit_length() > MAX_INT_BITS
 
 
 # ---------------------------------------------------------------- mcq_param
@@ -114,6 +132,8 @@ def grade_mcq_param(spec, params, seed, submission) -> dict:
         if not choice.strip().isdigit():
             return _bad()
         choice = int(choice.strip())
+    if _huge_int(choice):
+        return _bad("too_large")
     if not _is_int(choice) or not 0 <= choice < len(order):
         return _bad()
     ok = order[choice] == 0
@@ -135,13 +155,17 @@ def _ids(value, what) -> list:
     return out
 
 
-def grade_multi_select(spec, submission) -> dict:
+def grade_multi_select(spec, submission, include_per_part=False) -> dict:
     """``spec``: ``{"options": [ids], "correct": [ids]}``.
 
     ``submission``: ``{"selected": [ids]}``. Score is full only for an exact
     match. Otherwise score = (right picks - wrong picks) / right total, floor 0,
-    and ``correct`` is False. ``per_part`` maps each option id to True when the
-    learner handled it right (picked a right one, or left a wrong one out).
+    and ``correct`` is False.
+
+    ``per_part`` is ``{}`` by default so the learner result carries no
+    per-option correctness (it would reveal the key over retries). With
+    ``include_per_part=True`` it maps each option id to True when the learner
+    handled it right. Use that only for staff or after a reveal.
     """
     if not isinstance(spec, dict):
         raise GraderSpecError("spec must be an object")
@@ -162,12 +186,12 @@ def grade_multi_select(spec, submission) -> dict:
     for v in selected:
         if not isinstance(v, (str, int)) or isinstance(v, bool):
             return _bad()
-        if len(str(v)) > MAX_INPUT_CHARS:
+        if _huge_int(v) or len(str(v)) > MAX_INPUT_CHARS:
             return _bad("too_large")
         picked.add(str(v))
     if not picked <= set(options):
         return _bad()
-    per_part = {o: ((o in picked) == (o in right)) for o in options}
+    per_part = {o: ((o in picked) == (o in right)) for o in options} if include_per_part else {}
     if picked == right:
         return _result(True, 100, per_part, "correct")
     hits = len(picked & right)
@@ -182,6 +206,8 @@ def grade_multi_select(spec, submission) -> dict:
 def parse_number(text):
     """Text or number to Decimal, or None. Accepts Arabic-Indic digits and a decimal comma."""
     if isinstance(text, bool):
+        return None
+    if _huge_int(text):
         return None
     if isinstance(text, (int, float)):
         try:
@@ -255,7 +281,7 @@ def grade_numeric_calc(spec, params, submission) -> dict:
     raw = submission.get("value")
     if raw is None or (isinstance(raw, str) and not raw.strip()):
         return _bad("empty")
-    if isinstance(raw, str) and len(raw) > MAX_INPUT_CHARS:
+    if _huge_int(raw) or (isinstance(raw, str) and len(raw) > MAX_INPUT_CHARS):
         return _bad("too_large")
     got = parse_number(raw)
     if got is None:

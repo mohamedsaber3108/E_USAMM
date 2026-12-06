@@ -124,8 +124,26 @@ class MultiSelectTests(NoKeyMixin, SimpleTestCase):
     def test_partial(self):
         res = grade_multi_select(MS, {"selected": ["a"]})
         self.assertEqual((res["correct"], res["score"], res["feedback_key"]), (False, 50, "partial"))
+        self.assertEqual(res["per_part"], {})
+        res = grade_multi_select(MS, {"selected": ["a"]}, include_per_part=True)
         self.assertEqual(res["per_part"], {"a": True, "b": True, "c": False, "d": True})
         self.assertShape(res)
+
+    def test_default_result_has_no_per_option_marks(self):
+        # Same wrong pick against two different keys: the results are equal, so
+        # the learner learns nothing about which options are right.
+        other = {"options": ["a", "b", "c", "d"], "correct": ["b", "d"]}
+        sub = {"selected": ["a", "c"]}
+        one = grade_multi_select(MS, sub)
+        two = grade_multi_select(other, sub)
+        self.assertEqual(one["per_part"], {})
+        self.assertEqual(two["per_part"], {})
+        self.assertEqual(grade_multi_select(MS, {"selected": ["a"]})["per_part"], {})
+        self.assertEqual(grade_multi_select(MS, {"selected": ["b"]})["per_part"], {})
+
+    def test_huge_int_selected(self):
+        res = grade_multi_select(MS, {"selected": [10 ** 5000]})
+        self.assertEqual((res["correct"], res["feedback_key"]), (False, "too_large"))
 
     def test_extra_pick_cuts_score(self):
         self.assertEqual(grade_multi_select(MS, {"selected": ["a", "c", "d"]})["score"], 50)
@@ -247,6 +265,17 @@ class NumericCalcTests(NoKeyMixin, SimpleTestCase):
             self.assertFalse(res["correct"], sub)
             self.assertEqual(res["feedback_key"], fk, sub)
             self.assertShape(res, secrets=[10])
+
+    def test_huge_int_and_digit_string(self):
+        for value in [10 ** 5000, -(10 ** 5000), "9" * 5000]:
+            res = grade_numeric_calc(numeric(), P, {"value": value})
+            self.assertFalse(res["correct"])
+            self.assertEqual(res["feedback_key"], "too_large")
+        self.assertIsNone(parse_number(10 ** 5000))
+
+    def test_huge_int_mcq_choice(self):
+        res = grade_mcq_param(MCQ, MCQ_PARAMS, 7, {"choice": 10 ** 5000})
+        self.assertEqual((res["correct"], res["feedback_key"]), (False, "too_large"))
 
     def test_huge_unit_text(self):
         res = grade_numeric_calc(numeric(unit="USD"), P, {"value": "10", "unit": "U" * 100000})
