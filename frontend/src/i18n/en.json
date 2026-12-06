@@ -1740,6 +1740,27 @@
     "loginRequired": "Please log in to start a simulation.",
     "startFailed": "Failed to start simulation. Please try again."
   },
+  "simPlayV2": {
+    "loading": "Loading the briefing...",
+    "loadError": "The briefing could not be loaded. Please try again later.",
+    "fallbackNote": "This briefing is not available in your language yet. It is shown in the other language.",
+    "briefingTitle": "Mission briefing",
+    "role": "Your role",
+    "context": "The situation",
+    "objectives": "Objectives",
+    "constraints": "Limits",
+    "successCriteria": "How success is judged",
+    "tools": "Tools you can use",
+    "start": "Continue to planning",
+    "continue": "Continue",
+    "comingNext": "This step is coming next. It is not ready yet.",
+    "stage": {
+      "briefing": "Step 1 of 4: Briefing",
+      "planning": "Step 2 of 4: Planning",
+      "operate": "Step 3 of 4: Operate",
+      "debrief": "Step 4 of 4: Debrief"
+    }
+  },
   "simDetail": {
     "notFound": "Simulation not found",
     "backToList": "Back to Simulations",
@@ -1755,6 +1776,7 @@
     "learningObjectives": "Learning Objectives",
     "targetSkills": "Target Skills",
     "startSimulation": "Start Simulation",
+    "tryNewVersion": "Try the new version",
     "viewLeaderboard": "View Leaderboard"
   },
   "simHistory": {

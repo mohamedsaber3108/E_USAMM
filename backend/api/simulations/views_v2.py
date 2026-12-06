@@ -32,6 +32,7 @@ from .engine.core.world import WorldConfigError
 from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
 from .engine.snapshots import SnapshotError, save_snapshot
 from .engine.assessment import assess
+from .experience.briefing import build_briefing, pick_language
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
 
 FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
@@ -129,6 +130,26 @@ class V2Base(APIView):
         tick = session.environment_state.get('tick', 0)
         world, by_tick = decisions.rebuild(spec, session.seed, session.pk, session.decision_history, tick)
         return spec, world, by_tick
+
+
+class BriefingView(V2Base):
+    """GET scenarios/<id>/briefing/[?lang=en|ar][&session=<id>]. Seed only with the caller's own session."""
+
+    def get(self, request, scenario):
+        if scenario not in SCENARIOS:
+            raise Http404
+        session = None
+        raw = request.query_params.get('session')
+        if raw:
+            if not raw.isdigit():
+                raise ActionError('session must be a whole number')
+            session = self.session_for(request, int(raw))
+            if _scenario_of(session) != scenario:
+                raise Http404
+        data = build_briefing(scenario, pick_language(request), session)
+        if data is None:
+            raise Http404
+        return Response(data)
 
 
 class SessionCreateView(V2Base):
