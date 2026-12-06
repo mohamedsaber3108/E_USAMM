@@ -219,6 +219,44 @@ class ItemInstance(TimeStampedModel):
         return f"{self.template_id} #{self.attempt_no} (seed {self.seed})"
 
 
+class PracticeAttemptV2(TimeStampedModel):
+    """One graded try at an ItemInstance (ADR-P14-003). Server-graded, never AI.
+
+    ``idempotency_key`` is unique per user, so a replay returns the stored row.
+    Rows whose key starts with ``state:`` are the per-instance state row (hints
+    used, solution revealed); they hold no answer. History code must skip them.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="practice_attempts_v2",
+    )
+    instance = models.ForeignKey(ItemInstance, on_delete=models.CASCADE, related_name="attempts")
+    submission = models.JSONField(default=dict, blank=True)
+    results = models.JSONField(default=dict, blank=True)
+    score = models.PositiveSmallIntegerField(default=0, help_text="0-100")
+    correct = models.BooleanField(default=False)
+    hints_used = models.PositiveSmallIntegerField(default=0)
+    time_spent_ms = models.PositiveIntegerField(default=0)
+    confidence = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(4)],
+    )
+    idempotency_key = models.CharField(max_length=80)
+    revealed_solution = models.BooleanField(default=False)
+    xp_awarded = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Practice Attempt (v2)"
+        verbose_name_plural = "Practice Attempts (v2)"
+        indexes = [models.Index(fields=["user", "-created_at"], name="practice_pa2_user_created")]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "idempotency_key"], name="uniq_practice_attempt_v2_user_key"),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} -> instance {self.instance_id} ({self.score}/100)"
+
+
 class PracticeAttempt(TimeStampedModel):
     """One user submission against a PracticeProblem, with AI evaluation."""
 
