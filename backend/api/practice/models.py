@@ -169,6 +169,56 @@ class ItemTemplate(TimeStampedModel):
         return f"{self.code} v{self.version} ({self.status})"
 
 
+class ItemInstance(TimeStampedModel):
+    """One rendered draw of a published ItemTemplate (ADR-P14-003).
+
+    ``answer_key`` is server-only. Any learner serializer must use an explicit
+    allow-list that leaves out answer_key (and the template's answer_spec,
+    worked_solution and validation_report).
+    """
+
+    template = models.ForeignKey(ItemTemplate, on_delete=models.PROTECT, related_name="instances")
+    template_version = models.PositiveIntegerField(default=1)
+    seed = models.BigIntegerField(default=0)
+    params = models.JSONField(default=dict, blank=True)
+    stem = models.TextField(blank=True)
+    stem_ar = models.TextField(blank=True, verbose_name="Stem (Arabic)")
+    answer_key = models.JSONField(default=dict, blank=True, help_text="Server-only. Never sent to learners.")
+    difficulty = models.FloatField(default=0.0, help_text="Difficulty rating.")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True,
+        related_name="practice_item_instances",
+    )
+    attempt_no = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Item Instance"
+        verbose_name_plural = "Item Instances"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "template", "attempt_no"], name="uniq_item_instance_user_template_attempt",
+            ),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.template_id and self._state.adding and self.template.status != "published":
+            raise ValidationError({"template": "Instances can only be made from a published template."})
+
+    def save(self, *args, **kwargs):
+        # Enforced on create only, so later edits of old rows are not blocked
+        # when their template is retired.
+        if self._state.adding:
+            self.clean()
+            self.template_version = self.template.version
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.template_id} #{self.attempt_no} (seed {self.seed})"
+
+
 class PracticeAttempt(TimeStampedModel):
     """One user submission against a PracticeProblem, with AI evaluation."""
 
