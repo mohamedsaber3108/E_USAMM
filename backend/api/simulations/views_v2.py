@@ -33,6 +33,7 @@ from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
 from .engine.snapshots import SnapshotError, save_snapshot
 from .engine.assessment import assess
 from .experience.briefing import build_briefing, pick_language
+from .experience.series import build_series
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
 
 FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
@@ -120,6 +121,7 @@ class V2Base(APIView):
             'ticks_total': _total_ticks(spec),
             'state': world.state,
             'events': world.event_log,
+            'levers': spec['definition'].get('actions', {}),  # slider bounds (P05 T6)
             'pending': decisions.pending_for_tick(session.decision_history, spec['definition'], world.tick),
         }
         data.update(extra)
@@ -189,6 +191,14 @@ class SessionStateView(V2Base):
         session = self.session_for(request, pk)
         _, world, _ = self.world_of(session)
         return self.view_of(session, world)
+
+
+class SeriesView(V2Base):
+    """GET sessions/<id>/series/?vars=a,b&start=0&limit=100 (P05 T5)."""
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        return Response(build_series(session, request.query_params))
 
 
 class ActionView(V2Base):
