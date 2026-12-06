@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -188,6 +190,95 @@ class ServerError(models.Model):
 
     def __str__(self):
         return f"{self.exception_type} {self.route} x{self.count}"
+
+
+class AgentPlan(models.Model):
+    """P08 T5: one plan proposed by the admin agent. Status only moves forward (see advance()).
+
+    Only written when settings.AGENT_PLANS_DB is on. Steps and assumptions are redacted
+    by agent_plans.redact before they are stored. Never holds a secret.
+    """
+
+    STATUS_PROPOSED = "proposed"
+    STATUS_APPROVED = "approved"
+    STATUS_RUNNING = "running"
+    STATUS_DONE = "done"
+    STATUS_FAILED = "failed"
+    STATUS_CANCELLED = "cancelled"
+    STATUS_EXPIRED = "expired"
+    STATUS_CHOICES = [
+        (STATUS_PROPOSED, "Proposed"),
+        (STATUS_APPROVED, "Approved"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_DONE, "Done"),
+        (STATUS_FAILED, "Failed"),
+        (STATUS_CANCELLED, "Cancelled"),
+        (STATUS_EXPIRED, "Expired"),
+    ]
+    # Allowed moves. done, failed, cancelled and expired are final.
+    TRANSITIONS = {
+        STATUS_PROPOSED: {STATUS_APPROVED, STATUS_CANCELLED, STATUS_EXPIRED},
+        STATUS_APPROVED: {STATUS_RUNNING, STATUS_CANCELLED, STATUS_EXPIRED},
+        STATUS_RUNNING: {STATUS_DONE, STATUS_FAILED},
+        STATUS_DONE: set(),
+        STATUS_FAILED: set(),
+        STATUS_CANCELLED: set(),
+        STATUS_EXPIRED: set(),
+    }
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="agent_plans")
+    page = models.CharField(max_length=60, blank=True)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=STATUS_PROPOSED)
+    steps = models.JSONField(default=list, blank=True)
+    assumptions = models.JSONField(default=list, blank=True)
+    risks = models.JSONField(default=list, blank=True)
+    cost_estimate = models.DecimalField(
+        max_digits=10, decimal_places=4, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
+    rollback_note = models.TextField(blank=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["admin", "-created_at"], name="admin_ai_plan_admin_at")]
+
+    def advance(self, new_status):
+        """Move to new_status. Raises ValueError for a backward, repeated or unknown move."""
+        if new_status not in self.TRANSITIONS.get(self.status, set()):
+            raise ValueError(f"Plan cannot move from {self.status} to {new_status}.")
+        self.status = new_status
+        self.save(update_fields=["status", "updated_at"])
+
+    def __str__(self):
+        return f"plan {self.id} {self.status}"
+
+
+class AgentToolCall(models.Model):
+    """P08 T5: one tool call made while running an AgentPlan. args are redacted before saving."""
+
+    STATUS_PENDING = "pending"
+    STATUS_OK = "ok"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [(STATUS_PENDING, "Pending"), (STATUS_OK, "OK"), (STATUS_FAILED, "Failed")]
+
+    plan = models.ForeignKey(AgentPlan, on_delete=models.CASCADE, related_name="tool_calls")
+    tool = models.CharField(max_length=80)
+    args = models.JSONField(default=dict, blank=True)
+    result_summary = models.CharField(max_length=500, blank=True)
+    ids = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.tool} {self.status}"
 
 
 class AIProviderCredential(models.Model):
