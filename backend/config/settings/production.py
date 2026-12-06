@@ -130,6 +130,7 @@ REST_FRAMEWORK.update(
             "ai_credentials_test": "30/hour",
             "journey_attempt": "30/min",
             "workspace_hint": "20/hour",
+            "practice_v2": "60/min",
         },
     }
 )
