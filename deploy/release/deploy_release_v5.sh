@@ -1,7 +1,8 @@
 # ======================= EDIT THIS ONE LINE =======================
 TAG="release-20261206-4"
 # ==================================================================
-ALLOW_ALTER="${ALLOW_ALTER:-yes}"          # release 2: payments 0012 AlterField changes item_type choices only (no DB change), confirmed by chat-3
+ALLOW_ALTER="${ALLOW_ALTER:-no}"          # global switch stays no; see ALTER_OK for the one allowed migration
+ALTER_OK="payments.0012_order_bundle_v2"   # release 2 only: its AlterField changes item_type choices (max_length 10 unchanged, no DB change), confirmed by chat-3. Any other AlterField, and every remove, rename, delete or drop, still stops the block.
 DOCKER_PRUNE="${DOCKER_PRUNE:-no}"        # yes = also run docker image and builder prune (dangling only)
 # admin_ai mounts at /api/v1/admin/ (config/urls.py line 51). This route needs login.
 ADMIN_P="${ADMIN_P:-/api/v1/admin/dashboard/}"
@@ -297,7 +298,7 @@ fi
 if [ "$OK" = 1 ]; then
   PATTERN='remove field|delete model|rename field|rename model|remove index|remove constraint|raw sql'
   if [ "$ALLOW_ALTER" != "yes" ]; then PATTERN="$PATTERN|alter field"; fi
-  BAD=$(grep -n -i -E "$PATTERN" "$PLANF")
+  BAD=$(awk -v ok=" $ALTER_OK " -v pat="$PATTERN" '/^[a-z_]+[.][0-9][0-9][0-9][0-9]_/{m=$1} tolower($0) ~ pat { if (tolower($0) ~ /alter field/ && index(ok, " " m " ") > 0) next; print NR ": " m ": " $0 }' "$PLANF")
   for M in $(grep -oE '^[a-z_]+\.[0-9]{4}_[A-Za-z0-9_]+' "$PLANF" | sort -u); do
     N="${M#*.}"
     F=$(find "$R/backend/api" -path "*/migrations/$N.py" | head -1)
