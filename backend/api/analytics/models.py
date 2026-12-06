@@ -2,8 +2,11 @@
 Analytics Models - User behavior and platform analytics
 """
 
+import uuid
+
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 
 
 class UserActivity(models.Model):
@@ -58,6 +61,59 @@ class UserActivity(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.activity_type} at {self.created_at}"
+
+
+class LearningEvent(models.Model):
+    """One xAPI-style learning fact (ADR-P03-001). Append-only, ids and numbers only.
+
+    Write through services.learning_events.emit(), which validates context and
+    result. No learner free text is ever stored here.
+    """
+
+    VERBS = [
+        ("attempted", "Attempted"),
+        ("answered", "Answered"),
+        ("completed", "Completed"),
+        ("mastered", "Mastered"),
+        ("reviewed", "Reviewed"),
+        ("hinted", "Hinted"),
+        ("asked_ai", "Asked AI"),
+        ("started_sim", "Started simulation"),
+        ("decided", "Decided"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="learning_events",
+    )
+    verb = models.CharField(max_length=20, choices=VERBS)
+    object_type = models.CharField(max_length=40)
+    object_id = models.CharField(max_length=64)
+    context = models.JSONField(default=dict, blank=True)
+    result = models.JSONField(default=dict, blank=True)
+    timestamp = models.DateTimeField(default=timezone.now)
+    # Unique when set. Several rows may have no key (NULLs do not collide).
+    dedupe_key = models.CharField(max_length=100, null=True, blank=True, unique=True)
+
+    class Meta:
+        ordering = ["-timestamp"]
+        indexes = [
+            models.Index(fields=["actor", "timestamp"], name="le_actor_ts_idx"),
+            models.Index(
+                fields=["object_type", "object_id"], name="le_object_idx"
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        # Append-only: an existing row is never rewritten through the ORM.
+        if not self._state.adding:
+            raise ValueError("LearningEvent is append-only")
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.actor_id} {self.verb} {self.object_type}:{self.object_id}"
 
 
 class CourseAnalytics(models.Model):
