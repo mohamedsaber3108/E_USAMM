@@ -1,0 +1,86 @@
+import re
+from io import StringIO
+from pathlib import Path
+
+from django.core.management import call_command
+from django.test import TestCase
+
+from .models import FeatureDefinition, Package, PackageFeature
+from .seed_registry import ALIASES, FREE_PACKAGE_CODE, REGISTRY
+
+PACK = Path(__file__).resolve().parents[3] / "docs" / "kiro-pack" / "P13B_ENTITLEMENT_ENGINE.md"
+KEY = re.compile(r"`([a-z_]+(?:\.[a-z_]+)+)`")
+
+
+def pack_keys():
+    """Keys from the A3 table (column 2) and the P14/P15 addendum (column 1)."""
+    text = PACK.read_text(encoding="utf-8")
+    a3 = text.split("### A3.", 1)[1].split("### A4.", 1)[0]
+    addendum = text.split("## Addendum (P14/P15)", 1)[1].split("Go-live rule", 1)[0]
+    keys = set()
+    for chunk, column in ((a3, 2), (addendum, 1)):
+        for line in chunk.splitlines():
+            if line.startswith("|"):
+                cells = line.split("|")
+                if len(cells) > column:
+                    keys.update(KEY.findall(cells[column]))
+    return keys
+
+
+def seed():
+    call_command("seed_entitlement_registry", stdout=StringIO())
+
+
+class RegistrySeedTests(TestCase):
+    def test_every_key_names_an_enforcement_point(self):
+        for row in REGISTRY:
+            self.assertEqual(len(row), 7, row[0])
+            self.assertTrue(row[6].strip(), f"{row[0]} has no enforcement point")
+
+    def test_keys_are_unique(self):
+        keys = [r[0] for r in REGISTRY]
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_key_list_matches_pack_table(self):
+        if not PACK.exists():
+            self.skipTest("pack doc not present")
+        self.assertEqual({r[0] for r in REGISTRY}, pack_keys())
+
+    def test_run_twice_gives_same_counts(self):
+        seed()
+        counts = (FeatureDefinition.objects.count(), Package.objects.count(), PackageFeature.objects.count())
+        seed()
+        self.assertEqual(counts, (FeatureDefinition.objects.count(), Package.objects.count(), PackageFeature.objects.count()))
+        self.assertEqual(counts, (len(REGISTRY), 1, len(REGISTRY)))
+
+    def test_every_feature_has_type_period_default_in_free_package(self):
+        seed()
+        package = Package.objects.get(code=FREE_PACKAGE_CODE)
+        for feature in FeatureDefinition.objects.all():
+            self.assertTrue(feature.value_type and feature.period)
+            self.assertEqual(package.features.get(feature=feature).value, feature.default_value)
+
+    def test_alias_matches_target(self):
+        seed()
+        for alias, target in ALIASES.items():
+            a = FeatureDefinition.objects.get(key=alias)
+            t = FeatureDefinition.objects.get(key=target)
+            self.assertEqual((a.value_type, a.period, a.default_value), (t.value_type, t.period, t.default_value))
+
+    def test_admin_edit_is_kept(self):
+        seed()
+        FeatureDefinition.objects.filter(key="ai.masar.messages_per_day").update(default_value=7, name="Edited")
+        seed()
+        feature = FeatureDefinition.objects.get(key="ai.masar.messages_per_day")
+        self.assertEqual((feature.default_value, feature.name), (7, "Edited"))
+
+    def test_active_package_is_not_changed(self):
+        seed()
+        Package.objects.filter(code=FREE_PACKAGE_CODE).update(status="active")
+        PackageFeature.objects.filter(feature__key="courses.free").delete()
+        seed()
+        self.assertFalse(PackageFeature.objects.filter(feature__key="courses.free").exists())
+
+    def test_no_price_fields(self):
+        names = {f.name for f in Package._meta.get_fields()} | {f.name for f in FeatureDefinition._meta.get_fields()}
+        self.assertFalse({n for n in names if "price" in n or "amount" in n})
