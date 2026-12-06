@@ -197,6 +197,8 @@ ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true
 RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Promo engine v2 (ADR-P07-001): off = the bundles.BundlePromotion path only.
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Orders for bundles.Bundle (ADR-P07-003, item_type bundle_v2): off = checkout refuses them.
+ORDER_BUNDLE_V2_ENABLED = os.getenv("ORDER_BUNDLE_V2_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a promo hold (pending use) lasts before it stops counting for the per-user limit.
 PROMO_HOLD_MINUTES = int(os.getenv("PROMO_HOLD_MINUTES", "30"))
 # Stripe (global)
