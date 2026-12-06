@@ -100,6 +100,13 @@ class CognitoRegisterView(APIView):
 
         try:
             result = cognito_sign_up(email, password, first_name, last_name)
+            # Carry the 18+ confirmation: create the local row now (same helper as
+            # login) so the first login takes the existing-user path. An existing
+            # row is reused, not duplicated. Only runs after sign_up succeeded.
+            get_or_create_user_from_cognito(
+                {"email": email, "given_name": first_name, "family_name": last_name},
+                age_confirmed=True,
+            )
             delivery = result.get("CodeDeliveryDetails", {})
             return Response({
                 "detail": "Registration successful. Please check your email for the verification code.",

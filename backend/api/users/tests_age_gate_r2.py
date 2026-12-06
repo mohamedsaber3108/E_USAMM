@@ -62,6 +62,38 @@ class CognitoRegisterFlagTests(AuthBase):
         m.assert_called_once()
 
 
+class CognitoRegisterThenLoginTests(AuthBase):
+    email = "reg@example.com"
+    reg = {"email": "reg@example.com", "password": "Aa1!aaaa", "first_name": "R",
+           "last_name": "G", "age_confirmed": True}
+
+    def _register(self, body=None):
+        return self.client.post("/api/v1/auth/cognito/register/", body or self.reg, format="json")
+
+    def test_register_then_first_login_without_flag(self):
+        with mock.patch(CV + "cognito_sign_up", return_value={"UserSub": "s", "CodeDeliveryDetails": {}}):
+            self.assertEqual(self._register().status_code, 201)
+        claims = {"email": self.email, "given_name": "R", "family_name": "G"}
+        with mock.patch(CV + "cognito_initiate_auth", return_value={"AuthenticationResult": {"IdToken": "t"}}), \
+                mock.patch(CV + "validate_cognito_token", return_value=claims):
+            r = self.client.post("/api/v1/auth/cognito/login/",
+                                 {"email": self.email, "password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertIsNotNone(User.objects.get(email=self.email).profile.age_confirmed_at)
+
+    def test_failed_sign_up_creates_no_local_row(self):
+        with mock.patch(CV + "cognito_sign_up", side_effect=Exception("boom")):
+            r = self._register()
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(User.objects.filter(email=self.email).exists())
+
+    def test_repeated_register_makes_no_duplicate(self):
+        with mock.patch(CV + "cognito_sign_up", return_value={"UserSub": "s", "CodeDeliveryDetails": {}}):
+            self.assertEqual(self._register().status_code, 201)
+            self.assertEqual(self._register().status_code, 201)
+        self.assertEqual(User.objects.filter(email=self.email).count(), 1)
+
+
 class GitHubAgeGateTests(AuthBase):
     url = "/api/v1/auth/social/github/"
 
