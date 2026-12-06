@@ -38,7 +38,7 @@ class PracticeProblemDetailSerializer(serializers.ModelSerializer):
         fields = [
             "id", "title", "prompt", "problem_type", "problem_type_display",
             "difficulty", "difficulty_display", "language", "starter_code",
-            "expected_output", "tags", "domain", "course", "xp_reward",
+            "tags", "domain", "course", "xp_reward",
             "objective", "skill", "completion_criteria", "pass_score", "prerequisites",
         ]
 
@@ -80,13 +80,26 @@ class PracticeProblemDetailSerializer(serializers.ModelSerializer):
         return obj.prompt
 
 
+class PracticeProblemStaffDetailSerializer(PracticeProblemDetailSerializer):
+    """Staff only: the learner detail plus the expected output."""
+
+    class Meta(PracticeProblemDetailSerializer.Meta):
+        fields = PracticeProblemDetailSerializer.Meta.fields + ["expected_output"]
+
+
 class PracticeAttemptSerializer(serializers.ModelSerializer):
+    # Every attempt is graded (or marked ungraded) by the server, never by the client.
+    graded_by = serializers.SerializerMethodField()
+
     class Meta:
         model = PracticeAttempt
         fields = [
             "id", "problem", "submission", "output", "score", "passed",
-            "feedback", "evaluation", "xp_awarded", "created_at",
+            "feedback", "evaluation", "xp_awarded", "created_at", "graded_by",
         ]
         read_only_fields = [
-            "score", "passed", "feedback", "evaluation", "xp_awarded", "created_at",
+            "output", "score", "passed", "feedback", "evaluation", "xp_awarded", "created_at",
         ]
+
+    def get_graded_by(self, obj):
+        return "server"

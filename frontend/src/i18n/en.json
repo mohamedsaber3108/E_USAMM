@@ -511,6 +511,7 @@
       "score": "Score",
       "passed": "Great work!",
       "notPassed": "Keep going",
+      "ungraded": "Practice only, not graded",
       "strengths": "Strengths",
       "improvements": "To improve",
       "nextSteps": "Next steps",
