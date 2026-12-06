@@ -192,22 +192,39 @@ class BannedNameTests(SimpleTestCase):
 class HardeningTests(SimpleTestCase):
     BAD = ([1], {"a": 1})
 
-    def _each(self, mutate):
+    def _each(self, mutate, field):
         for bad in self.BAD:
             spec = with_check(make_spec())
             mutate(spec, bad)
             errs = ss.validate_scene_spec(spec)
-            self.assertTrue(errs)
+            self.assertTrue(any(field in e for e in errs), (field, bad, errs))
 
     def test_unhashable_values_give_errors(self):
-        self._each(lambda s, b: s["elements"][0].__setitem__("kind", b))
-        self._each(lambda s, b: s["elements"][0].__setitem__("style", b))
-        self._each(lambda s, b: s["beats"][0].__setitem__("block", b))
-        self._each(lambda s, b: s["beats"][0].__setitem__("reveal", b))
-        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("op", b))
-        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("target", b))
-        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("to", b))
-        self._each(lambda s, b: s["beats"][1]["check"].__setitem__("type", b))
+        self._each(lambda s, b: s["elements"][0].__setitem__("kind", b), "elements[0].kind")
+        self._each(lambda s, b: s["elements"][0].__setitem__("style", b), "elements[0].style")
+        self._each(lambda s, b: s["beats"][0].__setitem__("block", b), "beats[0].block")
+        self._each(lambda s, b: s["beats"][0].__setitem__("reveal", b), "beats[0].reveal")
+        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("op", b), "beats[0].ops[0].op")
+        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("target", b), "beats[0].ops[0].target")
+        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("to", b), "beats[0].ops[0].to")
+        self._each(lambda s, b: s["beats"][1]["check"].__setitem__("type", b), "beats[1].check.type")
+
+    def test_id_list_and_dict_give_errors(self):
+        self._each(lambda s, b: s["elements"][0].__setitem__("id", b), "elements[0].id")
+        self._each(lambda s, b: s["beats"][0].__setitem__("id", b), "beats[0].id")
+
+    def test_node_cap_wide_shallow_spec(self):
+        spec = make_spec()
+        spec["elements"] = [{} for _ in range(ss.MAX_NODES + 1)]
+        errs = ss.validate_scene_spec(spec)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("more than", errs[0])
+
+    def test_check_key_bool_refused(self):
+        spec = with_check(make_spec())
+        spec["beats"][1]["server"]["check_key"] = True
+        errs = ss.validate_scene_spec(spec)
+        self.assertTrue(any("beats[1].server.check_key" in e and "text or a number" in e for e in errs), errs)
 
     def test_deep_nesting_is_an_error_not_recursion(self):
         deep = cur = {}
