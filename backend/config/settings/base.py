@@ -222,6 +222,9 @@ BANK_OF_ALEXANDRIA_BASE_URL = os.getenv("BANK_OF_ALEXANDRIA_BASE_URL", "")
 from api.sandbox.flags import staff_only_enabled  # noqa: E402
 
 SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
+from api.practice.flags import practice_v2_flag  # noqa: E402
+
+PRACTICE_V2_ENABLED = practice_v2_flag(os.getenv("PRACTICE_V2_ENABLED"))  # off unless explicit on
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.
