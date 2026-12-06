@@ -15,7 +15,9 @@ export const briefingPath = (slug: string) =>
 export const STAGES = ['briefing', 'planning', 'operate', 'debrief'] as const;
 export type Stage = (typeof STAGES)[number];
 
-export type SimPlayEvent = { type: 'NEXT' };
+// START: the briefing's "start session" button. Planning is not built yet, so START goes straight to operate.
+// shortcut: remove START (use NEXT) when the planning stage lands (P05 T8+).
+export type SimPlayEvent = { type: 'NEXT' } | { type: 'START' };
 
 export const simPlayMachine = setup({
   types: { events: {} as SimPlayEvent },
@@ -23,7 +25,7 @@ export const simPlayMachine = setup({
   id: 'simPlayV2',
   initial: 'briefing',
   states: {
-    briefing: { on: { NEXT: 'planning' } },
+    briefing: { on: { NEXT: 'planning', START: 'operate' } },
     planning: { on: { NEXT: 'operate' } },
     operate: { on: { NEXT: 'debrief' } },
     debrief: { type: 'final' },
