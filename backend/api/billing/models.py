@@ -39,12 +39,40 @@ class FeatureDefinition(TimeStampedModel):
     period = models.CharField(max_length=10, choices=PERIODS, default="none")
     combine = models.CharField(max_length=10, choices=COMBINE, default="max")
     default_value = models.JSONField(default=bool, blank=True)
+    # P13C T1: display and catalogue fields. Defaults keep old rows valid.
+    name_ar = models.CharField(max_length=160, blank=True, default="")
+    description_ar = models.TextField(blank=True, default="")
+    # Private until the owner publishes it on the public pricing page.
+    is_public = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    # Read only in the UI: names of the code places that enforce this feature.
+    where_enforced = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["key"]
 
     def __str__(self):
         return self.key
+
+    @classmethod
+    def public_features(cls):
+        """Features the public pricing page may show: public and active only."""
+        return cls.objects.filter(is_public=True, is_active=True)
+
+    def _refuse_key_change_if_used(self):
+        if not self.pk:
+            return
+        old_key = type(self).objects.filter(pk=self.pk).values_list("key", flat=True).first()
+        if old_key is not None and old_key != self.key and self.package_values.exists():
+            raise ValidationError("The key cannot change once a package uses this feature.")
+
+    def clean(self):
+        super().clean()
+        self._refuse_key_change_if_used()
+
+    def save(self, *args, **kwargs):
+        self._refuse_key_change_if_used()
+        super().save(*args, **kwargs)
 
 
 class Package(TimeStampedModel):
@@ -65,6 +93,18 @@ class Package(TimeStampedModel):
         on_delete=models.SET_NULL,
         related_name="+",
     )
+    # P13C T1: display fields. Defaults keep old rows valid.
+    KINDS = [
+        ("plan", "Plan"),
+        ("addon", "Add-on"),
+        ("free", "Free"),
+    ]
+    name_ar = models.CharField(max_length=160, blank=True, default="")
+    description = models.TextField(blank=True, default="")
+    description_ar = models.TextField(blank=True, default="")
+    kind = models.CharField(max_length=10, choices=KINDS, default="plan")
+    badge = models.CharField(max_length=40, blank=True, default="")
+    sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["code", "-version"]
@@ -83,6 +123,12 @@ class Package(TimeStampedModel):
             code=self.code,
             version=latest.version + 1,
             name=self.name,
+            name_ar=self.name_ar,
+            description=self.description,
+            description_ar=self.description_ar,
+            kind=self.kind,
+            badge=self.badge,
+            sort_order=self.sort_order,
             status="draft",
             legacy_plan=self.legacy_plan,
         )

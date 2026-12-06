@@ -18,15 +18,16 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
 @admin.register(FeatureDefinition)
 class FeatureDefinitionAdmin(ReadOnlyAdmin):
-    list_display = ("key", "value_type", "period", "combine")
-    search_fields = ("key", "name")
+    list_display = ("key", "value_type", "period", "combine", "is_public", "is_active")
+    list_filter = ("is_public", "is_active")
+    search_fields = ("key", "name", "name_ar")
 
 
 @admin.register(Package)
 class PackageAdmin(ReadOnlyAdmin):
-    list_display = ("code", "version", "name", "status")
-    list_filter = ("status",)
-    search_fields = ("code", "name")
+    list_display = ("code", "version", "name", "kind", "badge", "sort_order", "status")
+    list_filter = ("status", "kind")
+    search_fields = ("code", "name", "name_ar")
 
 
 @admin.register(UserPackage)
