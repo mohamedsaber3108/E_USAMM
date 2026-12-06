@@ -3,7 +3,7 @@
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.db import DatabaseError
+from django.db import DatabaseError, connection, transaction
 from django.test import TestCase
 
 from api.core.models import AIUsageLog
@@ -91,6 +91,23 @@ class UsageLogTests(TestCase):
         self.fake.converse.side_effect = RuntimeError("boom")
         with mock.patch.object(AIUsageLog.objects, "create", side_effect=DatabaseError("down")):
             self.assertEqual(self._call(), "")
+
+    def test_real_db_error_inside_outer_atomic_keeps_caller_usable(self):
+        def bad_insert(*args, **kwargs):
+            with connection.cursor() as cursor:  # a real failing statement
+                cursor.execute("SELECT * FROM no_such_table_p08_r2")
+
+        self.fake.converse.return_value = reply({"inputTokens": 1})
+        user = User.objects.create_user(email="u2@example.com", password="Str0ng-Test-Pass!42")
+        with transaction.atomic():
+            with mock.patch.object(AIUsageLog.objects, "create", side_effect=bad_insert):
+                self.assertEqual(self._call(), SECRET_ANSWER)
+            # Same outer block: the caller's next queries must still work.
+            self.assertTrue(User.objects.filter(pk=user.pk).exists())
+            self.assertEqual(AIUsageLog.objects.count(), 0)
+            self.fake.converse.return_value = reply({"inputTokens": 2})
+            self.assertEqual(self._call(), SECRET_ANSWER)
+            self.assertEqual(AIUsageLog.objects.count(), 1)
 
     def test_user_from_budget_context(self):
         user = User.objects.create_user(email="u1@example.com", password="Str0ng-Test-Pass!42")

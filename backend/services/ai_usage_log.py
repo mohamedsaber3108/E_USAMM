@@ -46,17 +46,22 @@ def record_call(feature, model_id, response=None, latency_ms=0, success=True, er
                 user_id = None
         message = mask_pii(str(error))[:ERROR_MAX] if error is not None else ""
 
-        return AIUsageLog.objects.create(
-            feature=str(feature or "unknown")[:50],
-            model_id=str(model_id or "")[:100],
-            input_tokens=tokens_in or 0,
-            output_tokens=tokens_out or 0,
-            total_tokens=total or 0,
-            latency_ms=max(int(latency_ms or 0), 0),
-            user_id=user_id if isinstance(user_id, int) else None,
-            success=bool(success),
-            error_message=message,
-        )
+        from django.db import transaction
+
+        # Savepoint: a DB error rolls back only this insert, so the caller's
+        # outer transaction stays usable.
+        with transaction.atomic():
+            return AIUsageLog.objects.create(
+                feature=str(feature or "unknown")[:50],
+                model_id=str(model_id or "")[:100],
+                input_tokens=tokens_in or 0,
+                output_tokens=tokens_out or 0,
+                total_tokens=total or 0,
+                latency_ms=max(int(latency_ms or 0), 0),
+                user_id=user_id if isinstance(user_id, int) else None,
+                success=bool(success),
+                error_message=message,
+            )
     except Exception as exc:  # never break the model call
         logger.warning("AI usage log write failed: %s", type(exc).__name__)
         return None
