@@ -21,7 +21,7 @@ const BADGE: Record<PackageVersionStatus, string> = {
 export default function AdminPackages() {
   const { t, i18n } = useTranslation();
   const isAr = !!i18n.language?.startsWith('ar');
-  const { isLoading: authLoading, isAdmin } = useAdminGuard();
+  const { user, isLoading: authLoading, isAdmin } = useAdminGuard();
   const qc = useQueryClient();
   const [code, setCode] = useState<string | null>(null);
   const [versionNo, setVersionNo] = useState<number | null>(null);
@@ -158,6 +158,8 @@ export default function AdminPackages() {
                   defs={defs.data}
                   onSaved={onSaved}
                   onCloned={onCloned}
+                  onPublishChanged={refreshAll}
+                  currentUser={user}
                 />
               )}
               {defs.isError && <ApiError error={readApiError(defs.error)} fallback={t('adminPackages.loadFailed')} />}

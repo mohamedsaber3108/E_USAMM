@@ -8,7 +8,7 @@ import AdminPackages from './AdminPackages';
 import { pricingAdminApi } from '@/api';
 import { poundsToMinor, minorToPounds } from '@/admin/packages/money';
 
-let mockUser: { is_staff: boolean; is_superuser: boolean } | null = null;
+let mockUser: { id?: number; is_staff: boolean; is_superuser: boolean } | null = null;
 let mockLang = 'en';
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -30,6 +30,8 @@ vi.mock('@/api', () => ({
     clone: vi.fn(),
     saveMatrix: vi.fn(),
     savePrices: vi.fn(),
+    publish: vi.fn(),
+    decide: vi.fn(),
   },
 }));
 
@@ -90,7 +92,7 @@ describe('money helpers', () => {
 
 describe('AdminPackages', () => {
   beforeEach(() => {
-    mockUser = { is_staff: true, is_superuser: false };
+    mockUser = { id: 3, is_staff: true, is_superuser: false };
     mockLang = 'en';
     Object.values(api).forEach((f) => (f as ReturnType<typeof vi.fn>).mockReset());
     api.packages.mockResolvedValue({ data: [pkgRow] } as never);
@@ -182,11 +184,89 @@ describe('AdminPackages', () => {
     expect((await screen.findByTestId('api-error')).textContent).toContain('prices: Two prices have the same interval.');
   });
 
-  it('keeps Publish disabled with the note', async () => {
-    renderPage();
-    await openVersion(2);
-    expect((await screen.findByTestId('publish-btn') as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText('adminPackages.publishNote')).toBeDefined();
+  describe('publish button', () => {
+    const withRequest = (status: 'pending' | 'approved' = 'pending', requestedBy = 7) => ({
+      ...v(2, 'draft'),
+      publish_request: { id: 55, status, requested_by: requestedBy },
+    });
+    const btn = (id: string) => screen.getByTestId(id) as HTMLButtonElement;
+
+    it('is disabled on an active version and says only a draft can be published', async () => {
+      renderPage();
+      await openVersion(1);
+      await screen.findByTestId('publish-btn');
+      expect(btn('publish-btn').disabled).toBe(true);
+      expect(screen.getByTestId('publish-note').textContent).toBe('adminPackages.publishDraftOnly');
+      expect(screen.queryByTestId('publish-reason')).toBeNull();
+    });
+
+    it('is enabled on a draft once a reason is typed, and sends the request', async () => {
+      api.publish.mockResolvedValue({ data: { approval_id: 55, status: 'pending' } } as never);
+      renderPage();
+      await openVersion(2);
+      await screen.findByTestId('publish-btn');
+      expect(btn('publish-btn').disabled).toBe(true);
+      fireEvent.change(screen.getByTestId('publish-reason'), { target: { value: 'go live' } });
+      expect(btn('publish-btn').disabled).toBe(false);
+      fireEvent.click(btn('publish-btn'));
+      await waitFor(() => expect(api.publish).toHaveBeenCalledWith('plus', 2, 'go live'));
+      expect((await screen.findByTestId('publish-notice')).textContent).toBe('adminPackages.publishSent');
+    });
+
+    it('shows awaiting approval and no decide buttons to a non-superuser', async () => {
+      api.versions.mockResolvedValue({ data: [withRequest(), v(1, 'active')] } as never);
+      renderPage();
+      await openVersion(2);
+      await screen.findByTestId('publish-btn');
+      expect(btn('publish-btn').disabled).toBe(true);
+      expect(btn('publish-btn').textContent).toBe('adminPackages.awaitingApproval');
+      expect(screen.queryByTestId('approve-btn')).toBeNull();
+      expect(screen.getByTestId('publish-note').textContent).toBe('adminPackages.decideNeedsSuper');
+    });
+
+    it('shows Approve and Reject to a superuser who did not ask, and sends the decision', async () => {
+      mockUser = { id: 9, is_staff: true, is_superuser: true };
+      api.versions.mockResolvedValue({ data: [withRequest(), v(1, 'active')] } as never);
+      api.decide.mockResolvedValue({ data: { approval_id: 55, status: 'executed' } } as never);
+      renderPage();
+      await openVersion(2);
+      fireEvent.click(await screen.findByTestId('approve-btn'));
+      await waitFor(() => expect(api.decide).toHaveBeenCalledWith(55, true));
+      expect((await screen.findByTestId('publish-notice')).textContent).toBe('adminPackages.approvedDone');
+    });
+
+    it('sends reject', async () => {
+      mockUser = { id: 9, is_staff: true, is_superuser: true };
+      api.versions.mockResolvedValue({ data: [withRequest(), v(1, 'active')] } as never);
+      api.decide.mockResolvedValue({ data: { approval_id: 55, status: 'rejected' } } as never);
+      renderPage();
+      await openVersion(2);
+      fireEvent.click(await screen.findByTestId('reject-btn'));
+      await waitFor(() => expect(api.decide).toHaveBeenCalledWith(55, false));
+    });
+
+    it('hides Approve and Reject from the superuser who asked', async () => {
+      mockUser = { id: 7, is_staff: true, is_superuser: true };
+      api.versions.mockResolvedValue({ data: [withRequest('pending', 7), v(1, 'active')] } as never);
+      renderPage();
+      await openVersion(2);
+      await screen.findByTestId('publish-btn');
+      expect(screen.queryByTestId('approve-btn')).toBeNull();
+      expect(screen.queryByTestId('reject-btn')).toBeNull();
+      expect(screen.getByTestId('publish-note').textContent).toBe('adminPackages.selfDecide');
+    });
+
+    it('shows the 409 message when the draft changed after the request', async () => {
+      mockUser = { id: 9, is_staff: true, is_superuser: true };
+      api.versions.mockResolvedValue({ data: [withRequest(), v(1, 'active')] } as never);
+      api.decide.mockRejectedValue({
+        response: { status: 409, data: { detail: 'The draft changed after the request. Request approval again.' } },
+      });
+      renderPage();
+      await openVersion(2);
+      fireEvent.click(await screen.findByTestId('approve-btn'));
+      expect(await screen.findByText(/The draft changed after the request/)).toBeDefined();
+    });
   });
 
   it('compares two versions', async () => {

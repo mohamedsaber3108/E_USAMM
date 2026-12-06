@@ -104,11 +104,21 @@ class PackageVersionSerializer(serializers.ModelSerializer):
 
     features = PackageFeatureValueSerializer(many=True, read_only=True)
     prices = PackagePriceSerializer(many=True, read_only=True)
+    publish_request = serializers.SerializerMethodField()
 
     class Meta:
         model = Package
         fields = [
             "id", "code", "version", "status", "name", "name_ar", "description", "description_ar",
-            "kind", "badge", "sort_order", "features", "prices",
+            "kind", "badge", "sort_order", "features", "prices", "publish_request",
         ]
         read_only_fields = fields
+
+    def get_publish_request(self, obj):
+        """The open publish approval of a draft, or null. The editor shows its state."""
+        # Filled by the views that need it (context "open_requests"); null elsewhere, so
+        # compare and clone keep their fixed query counts.
+        req = (self.context.get("open_requests") or {}).get(obj.pk)
+        if req is None or obj.status != "draft":
+            return None
+        return {"id": req.pk, "status": req.status, "requested_by": req.requested_by_id}

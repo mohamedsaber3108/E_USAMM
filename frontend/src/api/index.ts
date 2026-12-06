@@ -1369,6 +1369,8 @@ export interface PricingVersion {
   badge: string;
   features: { key: string; value: FeatureValue }[];
   prices: PricingPrice[];
+  // The open publish approval of a draft, or null.
+  publish_request?: { id: number; status: 'pending' | 'approved'; requested_by: number } | null;
 }
 
 export interface PricingCompare {
@@ -1416,4 +1418,16 @@ export const pricingAdminApi = {
   // Replaces the whole price list. Amounts are whole minor units (piastres).
   savePrices: (code: string, version: number, prices: PricingPrice[]) =>
     client.put<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/versions/${version}/prices/`, { prices }),
+  // Asks for approval (202). The version stays a draft until a super admin approves.
+  publish: (code: string, version: number, reason: string) =>
+    client.post<{ approval_id: number; status: string }>(
+      `${PRICING_ADMIN}/packages/${code}/versions/${version}/publish/`,
+      { reason },
+    ),
+  // Super admin only. Approve also activates the version.
+  decide: (approvalId: number, approve: boolean, note = '') =>
+    client.post<{ approval_id: number; status: string }>(`${PRICING_ADMIN}/approvals/${approvalId}/decide/`, {
+      approve,
+      note,
+    }),
 };

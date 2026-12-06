@@ -36,6 +36,21 @@ def _open_requests(package):
     )
 
 
+def open_requests_for(packages):
+    """{package id: newest open request} for these packages, in one query."""
+    ids = [p.pk for p in packages if p.status == "draft"]
+    found = {}  # always one query, so the count does not depend on the rows
+    for req in ApprovalRequest.objects.filter(
+        kind="pricing", status__in=("pending", "approved"), payload__package_id__in=ids
+    ).order_by("pk"):
+        found[req.payload["package_id"]] = req
+    return found
+
+
+class PayloadChanged(ValidationError):
+    """The draft was edited after the approval was requested."""
+
+
 def request_publish(package, user, reason):
     """Create the pricing approval for a draft. Returns the ApprovalRequest."""
     with transaction.atomic():
@@ -53,6 +68,21 @@ def request_publish(package, user, reason):
         return approvals.request("pricing", payload, user, reason)
 
 
+def cancel_stale(approval, user):
+    """Cancel an approved request whose draft changed, so a new request can be made."""
+    with transaction.atomic():
+        req = ApprovalRequest.objects.select_for_update().get(pk=approval.pk)
+        if req.status not in ("pending", "approved"):
+            return req
+        req.status = "cancelled"
+        req.save(update_fields=["status"])
+        audit.record(
+            user, "approval_cancelled", "ApprovalRequest", object_id=req.pk, object_repr=req.kind,
+            changes={"kind": req.kind}, reason="draft changed after the request", approval_id=str(req.pk),
+        )
+    return req
+
+
 def execute_publish(approval, user):
     """Make the approved version active. Raises ValidationError on any mismatch."""
     with transaction.atomic():
@@ -67,7 +97,7 @@ def execute_publish(approval, user):
         if pkg.status != "draft":
             raise ValidationError("Only a draft version can be published.")
         if payload_hash(pkg) != req.payload.get("payload_hash"):
-            raise ValidationError("The draft changed after the request. Request approval again.")
+            raise PayloadChanged("The draft changed after the request. Request approval again.")
         pkg.status = "active"
         pkg.save(update_fields=["status", "updated_at"])
         audit.record(

@@ -48,9 +48,12 @@ interface Props {
   defs: PricingFeatureDef[];
   onSaved: (v: PricingVersion) => void;
   onCloned: (v: PricingVersion) => void;
+  // Called after a publish request or a decision, so the page reloads the versions.
+  onPublishChanged?: () => void;
+  currentUser?: { id?: number; is_superuser?: boolean } | null;
 }
 
-export default function VersionEditor({ version, defs, onSaved, onCloned }: Props) {
+export default function VersionEditor({ version, defs, onSaved, onCloned, onPublishChanged, currentUser }: Props) {
   const { t, i18n } = useTranslation();
   const isAr = !!i18n.language?.startsWith('ar');
   const editable = version.status === 'draft';
@@ -134,6 +137,39 @@ export default function VersionEditor({ version, defs, onSaved, onCloned }: Prop
     if (bad.length) return;
     save.mutate();
   };
+
+  const [reason, setReason] = useState('');
+  const [notice, setNotice] = useState('');
+  const open = version.publish_request ?? null;
+  const isSuper = !!currentUser?.is_superuser;
+  const isRequester = !!open && currentUser?.id === open.requested_by;
+
+  const requestPublish = useMutation({
+    mutationFn: () => pricingAdminApi.publish(version.code, version.version, reason.trim()),
+    onSuccess: () => {
+      setError(null);
+      setNotice(t('adminPackages.publishSent'));
+      onPublishChanged?.();
+    },
+    onError: (err) => {
+      setNotice('');
+      setError(readApiError(err));
+    },
+  });
+
+  const decide = useMutation({
+    mutationFn: (approve: boolean) => pricingAdminApi.decide((open as { id: number }).id, approve),
+    onSuccess: (_res, approve) => {
+      setError(null);
+      setNotice(t(approve ? 'adminPackages.approvedDone' : 'adminPackages.rejectedDone'));
+      onPublishChanged?.();
+    },
+    onError: (err) => {
+      setNotice('');
+      setError(readApiError(err));
+      onPublishChanged?.();
+    },
+  });
 
   const name = (d: PricingFeatureDef) => (isAr && d.name_ar ? d.name_ar : d.name);
 
@@ -273,17 +309,63 @@ export default function VersionEditor({ version, defs, onSaved, onCloned }: Prop
             {t('adminPackages.saveDraft')}
           </button>
         )}
+        {editable && !open && (
+          <input
+            type="text"
+            data-testid="publish-reason"
+            aria-label={t('adminPackages.publishReason')}
+            placeholder={t('adminPackages.publishReasonHint')}
+            className={`${inputClass} max-w-xs text-start`}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+        )}
         <button
           type="button"
           data-testid="publish-btn"
-          disabled
+          disabled={!editable || !!open || !reason.trim() || requestPublish.isPending}
           aria-describedby="publish-note"
-          className="px-4 py-2 text-sm rounded-md bg-gray-200 text-gray-500 cursor-not-allowed"
+          onClick={() => requestPublish.mutate()}
+          className="px-4 py-2 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          {t('adminPackages.publish')}
+          {requestPublish.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+          {open ? t('adminPackages.awaitingApproval') : t('adminPackages.publish')}
         </button>
-        <span id="publish-note" className="text-xs text-gray-500">{t('adminPackages.publishNote')}</span>
+        {open && isSuper && !isRequester && (
+          <>
+            <button
+              type="button"
+              data-testid="approve-btn"
+              onClick={() => decide.mutate(true)}
+              disabled={decide.isPending}
+              className="px-4 py-2 text-sm rounded-md bg-green-700 text-white hover:bg-green-800 disabled:opacity-50"
+            >
+              {t('adminPackages.approve')}
+            </button>
+            <button
+              type="button"
+              data-testid="reject-btn"
+              onClick={() => decide.mutate(false)}
+              disabled={decide.isPending}
+              className="px-4 py-2 text-sm rounded-md bg-red-700 text-white hover:bg-red-800 disabled:opacity-50"
+            >
+              {t('adminPackages.reject')}
+            </button>
+          </>
+        )}
+        <span id="publish-note" data-testid="publish-note" className="text-xs text-gray-500">
+          {!editable
+            ? t('adminPackages.publishDraftOnly')
+            : open && isSuper && isRequester
+              ? t('adminPackages.selfDecide')
+              : open && !isSuper
+                ? t('adminPackages.decideNeedsSuper')
+                : ''}
+        </span>
       </div>
+      <p role="status" aria-live="polite" data-testid="publish-notice" className="min-h-[1.25rem] text-sm text-green-700 dark:text-green-300 text-start">
+        {notice}
+      </p>
     </section>
   );
 }
