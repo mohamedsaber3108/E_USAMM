@@ -4,6 +4,7 @@ Leaderboard View - Separate file for leaderboard functionality
 
 from rest_framework import generics
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Sum
 from django.utils import timezone
@@ -22,6 +23,88 @@ from .leaderboard_privacy import (
 # Cache TTL constants
 LEADERBOARD_CACHE_TTL = 120  # 2 minutes
 LEADERBOARD_VERSION_KEY = "leaderboard:version"
+
+
+NEARBY_WINDOW = 5
+_PERIOD_DAYS = {"daily": 1, "weekly": 7, "monthly": 30}
+
+
+class NearbyLeaderboardView(APIView):
+    """The caller's rank with up to 5 learners above and 5 below.
+
+    Same periods and privacy shaping as LeaderboardView. Order is total XP
+    descending, then user id ascending, so ties are stable. An opted-out
+    caller gets an empty window plus their own rank (as on the main board).
+
+    shortcut: totals for every visible learner are read into memory,
+    switch to a SQL window query when the learner count passes ~50k.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from api.users.models import User
+
+        period = request.query_params.get("period", "all_time")
+        lang = request_language(request)
+        me = request.user
+
+        profile = getattr(me, "profile", None)
+        opted_out = bool(getattr(profile, "leaderboard_opt_out", False))
+        if opted_out:
+            return Response({
+                "leaderboard": [],
+                "user_rank": LeaderboardView()._get_user_rank(me, period),
+                "period": period,
+            })
+
+        queryset = XPTransaction.objects.filter(visible_to_others())
+        days = _PERIOD_DAYS.get(period)
+        if days:
+            queryset = queryset.filter(created_at__gte=timezone.now() - timedelta(days=days))
+
+        totals = list(
+            queryset.values("user")
+            .annotate(total_xp=Sum("amount"))
+            .order_by("-total_xp", "user")
+            .values_list("user", "total_xp")
+        )
+        if not any(uid == me.id for uid, _ in totals):
+            totals.append((me.id, 0))  # no XP in this period: ranked last
+
+        idx = next(i for i, (uid, _) in enumerate(totals) if uid == me.id)
+        start = max(0, idx - NEARBY_WINDOW)
+        window = totals[start:idx + NEARBY_WINDOW + 1]
+        users_map = {u.id: u for u in User.objects.filter(id__in=[uid for uid, _ in window])}
+
+        rows = []
+        for pos, (uid, xp) in enumerate(window, start=start):
+            user = users_map.get(uid)
+            if not user:
+                continue
+            xp = xp or 0
+            level = max(1, xp // 100)
+            name = display_name(user, pos + 1, lang)
+            rows.append({
+                "rank": pos + 1,
+                "user": {"display_name": name, "username": name},
+                "total_xp": xp,
+                "current_level": level,
+                "level_title": f"Level {level}",
+                "is_self": uid == me.id,
+            })
+
+        own_xp = totals[idx][1] or 0
+        return Response({
+            "leaderboard": rows,
+            "user_rank": {
+                "rank": idx + 1,
+                "total_xp": own_xp,
+                "current_level": max(1, own_xp // 100),
+                "level_title": f"Level {max(1, own_xp // 100)}",
+            },
+            "period": period,
+        })
 
 
 class LeaderboardView(generics.ListAPIView):
