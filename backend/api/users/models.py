@@ -130,6 +130,9 @@ class UserProfile(models.Model):
     push_notifications = models.BooleanField(default=False)
     weekly_digest = models.BooleanField(default=True)
 
+    # Privacy: hide this learner from other learners' leaderboards
+    leaderboard_opt_out = models.BooleanField(default=False)
+
     # Bio
     bio = models.TextField(blank=True)
     bio_ar = models.TextField(blank=True)

@@ -513,10 +513,14 @@ export interface UserCareerGoal {
 export interface LeaderboardEntry {
   rank: number;
   user: {
-    id: number;
-    username: string;
+    /** Staff views only. Learners never receive other users' ids. */
+    id?: number;
+    display_name?: string;
+    username?: string;
     avatar?: string;
   };
+  /** True on the signed-in learner's own row. */
+  is_self?: boolean;
   total_xp: number;
   current_level: number;
   level_title: string;
