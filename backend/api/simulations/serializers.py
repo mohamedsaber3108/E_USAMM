@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from api.core.engines.localization import LocalizedSerializerMixin, get_request_language
+from .action_public import public_actions
 from .models import (
     SimulationAIConfig,
     SimulationTemplate,
@@ -29,6 +30,14 @@ class SimulationPhaseSerializer(serializers.ModelSerializer):
     class Meta:
         model = SimulationPhase
         fields = '__all__'
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if not (user and user.is_authenticated and user.is_staff):
+            data['available_actions'] = public_actions(data.get('available_actions'))
+        return data
 
 
 class SimulationTemplateListSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):

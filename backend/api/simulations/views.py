@@ -40,6 +40,7 @@ from .serializers import (
     UserCareerJourneyCreateSerializer
 )
 from . import sim_bounds
+from .action_public import public_actions
 from services.simulation_ai_service import get_simulation_ai_service
 from services.simulation_quality_service import (
     calculate_quality_score_from_dict,
@@ -312,7 +313,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                 'phase_id': session.current_phase.phase_id,
                 'title': session.current_phase.title_ar if language == 'ar' else session.current_phase.title,
                 'input_mode': session.current_phase.input_mode,
-                'available_actions': session.current_phase.available_actions,
+                'available_actions': public_actions(session.current_phase.available_actions),
                 'time_limit_seconds': session.current_phase.time_limit_seconds
             }
         else:
@@ -455,7 +456,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                     'title': session.current_phase.title_ar if language == 'ar' else session.current_phase.title,
                     'narrative': next_narrative,
                     'input_mode': session.current_phase.input_mode,
-                    'available_actions': session.current_phase.available_actions,
+                    'available_actions': public_actions(session.current_phase.available_actions),
                     'time_limit_seconds': session.current_phase.time_limit_seconds
                 }
             }
