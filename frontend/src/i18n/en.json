@@ -112,6 +112,29 @@
       "never_run": "never run"
     }
   },
+  "adminKnowledge": {
+    "tabManager": "KB manager",
+    "rightsTitle": "Rights queue",
+    "rightsHelp": "Sources whose rights are not reviewed yet.",
+    "rightsEmpty": "No sources are waiting for a rights review.",
+    "allowedUse": "Allowed use",
+    "chunksTitle": "Chunk preview",
+    "chunksHelp": "Read the stored chunks of one document.",
+    "documentId": "Document number",
+    "load": "Load",
+    "chunksEmpty": "No chunks to show.",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "retrievalTitle": "Test retrieval",
+    "retrievalHelp": "Run a search and see the ranked chunk numbers. No AI is used.",
+    "query": "Search words",
+    "run": "Run",
+    "retrievalEmpty": "No chunk matches.",
+    "chunkId": "Chunk",
+    "score": "Score",
+    "loadError": "Could not load this panel."
+  },
   "adminBackup": {
     "title": "Backups",
     "subtitle": "Last backup and last restore test",

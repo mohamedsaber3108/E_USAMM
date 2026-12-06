@@ -946,7 +946,75 @@ class SourceDocument(TimeStampedModel):
                 "Source is metadata_only, unreviewed or revoked: document not saved."
             )
         self.title = (self.title or "")[:TITLE_MAX]
+        adding = self._state.adding
         super().save(*args, **kwargs)
+        if adding:
+            # A second, different text for the same source means it changed.
+            others = SourceDocument.objects.filter(source_id=self.source_id).exclude(pk=self.pk)
+            if others.exists():
+                KnowledgeUpdateAlert.objects.create(
+                    source_id=self.source_id,
+                    kind=KnowledgeUpdateAlert.KIND_CONTENT_CHANGED,
+                    detail=f"New content hash {self.content_hash[:12]} (document {self.pk}).",
+                )
+
+
+class KnowledgeUpdateAlert(TimeStampedModel):
+    """A source changed and staff should look at it (P15 task 11).
+
+    Open -> acknowledged -> resolved. Moving back is not allowed.
+    """
+
+    KIND_CONTENT_CHANGED = "content_changed"
+    KIND_DOC_VERSION_CHANGED = "doc_version_changed"
+    KIND_OTHER = "other"
+    KIND_CHOICES = [
+        (KIND_CONTENT_CHANGED, "Content changed"),
+        (KIND_DOC_VERSION_CHANGED, "Document version changed"),
+        (KIND_OTHER, "Other"),
+    ]
+    STATUS_OPEN = "open"
+    STATUS_ACKNOWLEDGED = "acknowledged"
+    STATUS_RESOLVED = "resolved"
+    STATUS_CHOICES = [
+        (STATUS_OPEN, "Open"),
+        (STATUS_ACKNOWLEDGED, "Acknowledged"),
+        (STATUS_RESOLVED, "Resolved"),
+    ]
+    # allowed moves: from -> to
+    MOVES = {
+        STATUS_OPEN: {STATUS_ACKNOWLEDGED, STATUS_RESOLVED},
+        STATUS_ACKNOWLEDGED: {STATUS_RESOLVED},
+        STATUS_RESOLVED: set(),
+    }
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.CASCADE, related_name="update_alerts"
+    )
+    kind = models.CharField(max_length=30, choices=KIND_CHOICES, default=KIND_OTHER)
+    detail = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_OPEN)
+    resolved_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["status", "-created_at"])]
+
+    def __str__(self):
+        return f"alert {self.pk} [{self.status}] source {self.source_id}"
+
+    def move_to(self, new_status, user=None):
+        """Change status along MOVES. Raises ValueError on an illegal move."""
+        if new_status not in self.MOVES.get(self.status, set()):
+            raise ValueError(f"Cannot move alert from {self.status} to {new_status}.")
+        self.status = new_status
+        if new_status == self.STATUS_RESOLVED:
+            self.resolved_by = user
+            self.resolved_at = timezone.now()
+        self.save(update_fields=["status", "resolved_by", "resolved_at", "updated_at"])
 
 
 class SourceChunk(TimeStampedModel):
