@@ -916,8 +916,29 @@ class QualityAssuranceService:
         if evidence_score["evidence_score"] < 25 and effective_min_sources == 0:
             warnings.append("Course has no knowledge source citations")
 
+        valid = len(blocking_issues) == 0
+
+        # P16 T3: keep the result on the latest audit. A write error never changes the verdict.
+        try:
+            from services.knowledge_service import record_quality_result
+
+            record_quality_result(
+                course,
+                quality_score.total,
+                valid,
+                {
+                    "blocking_issues": list(blocking_issues),
+                    "warnings": list(warnings),
+                    "min_quality_score": effective_min_score,
+                },
+            )
+        except Exception:
+            logger.exception(
+                "Could not record the quality result for course id=%s", getattr(course, "id", None)
+            )
+
         return {
-            "valid": len(blocking_issues) == 0,
+            "valid": valid,
             "quality_score": quality_score,
             "evidence_score": evidence_score,
             "source_authority": authority_result,

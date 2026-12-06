@@ -534,6 +534,7 @@
       "score": "Score",
       "passed": "Great work!",
       "notPassed": "Keep going",
+      "ungraded": "Practice only, not graded",
       "strengths": "Strengths",
       "improvements": "To improve",
       "nextSteps": "Next steps",
@@ -1028,6 +1029,23 @@
       "correct": "Correct.",
       "incorrect": "Not quite.",
       "reviewCard": "Review the card that taught this"
+    },
+    "dnd": {
+      "orderHelp": "Put the steps in order. Drag a step, or use the arrow buttons.",
+      "matchHelp": "Match each item. Drag a choice onto a row, or use the list on the row.",
+      "drag": "Drag {{item}}",
+      "step": "Step {{n}}",
+      "moveUp": "Move {{item}} up",
+      "moveDown": "Move {{item}} down",
+      "moved": "{{item}} is now number {{position}} of {{total}}",
+      "inPlace": "In place",
+      "notInPlace": "Not in place",
+      "matchRight": "Right match",
+      "matchWrong": "Not a match",
+      "dropHere": "Drop a choice here",
+      "choose": "Choose a match",
+      "chooseFor": "Match for {{item}}",
+      "clear": "Remove the match for {{item}}"
     }
   },
   "player": {
