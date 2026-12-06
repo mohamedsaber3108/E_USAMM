@@ -1234,6 +1234,77 @@ export const practiceApi = {
     client.get<PaginatedResponse<PracticeAttempt> | PracticeAttempt[]>('/practice/history/'),
 };
 
+// ── Practice v2 (drill) ───────────────────────────────────────────────────
+// Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
+// sends an answer key; these types carry none.
+
+export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc';
+
+export interface DrillTemplate {
+  code: string;
+  family: DrillFamily;
+  title: string;
+  bloom?: string;
+  estimated_seconds?: number;
+}
+
+export type DrillInputs =
+  | { type: 'single_choice'; options: { id: string; text: string }[] }
+  | { type: 'multi_choice'; options: { id: string; text: string }[] }
+  | { type: 'number'; has_unit: boolean }
+  | { type: 'unsupported' };
+
+export interface DrillInstance {
+  id: number;
+  template: string;
+  family: DrillFamily;
+  title: string;
+  stem: string;
+  inputs: DrillInputs;
+  attempt_no: number;
+  hints_total: number;
+}
+
+export type DrillSubmission =
+  | { choice: string }
+  | { selected: string[] }
+  | { value: string; unit?: string };
+
+export interface DrillResult {
+  correct: boolean;
+  score: number;
+  per_part?: Record<string, unknown>;
+  feedback_key: string;
+  message: string;
+  hints_used: number;
+  revealed: boolean;
+  xp_awarded: number;
+  worked_solution?: string;
+  attempt_id?: number;
+}
+
+export const drillApi = {
+  templates: () => client.get<DrillTemplate[]>('/practice/v2/templates/'),
+
+  next: (template: string) => client.post<DrillInstance>('/practice/v2/next/', { template }),
+
+  /** The Idempotency-Key makes a retry return the stored result and pay no second XP. */
+  attempt: (
+    id: number,
+    body: { submission: DrillSubmission; time_spent_ms?: number },
+    idempotencyKey: string,
+  ) =>
+    client.post<DrillResult>(`/practice/v2/instances/${id}/attempt/`, body, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+
+  hint: (id: number) =>
+    client.post<{ hint: string; hint_no: number; hints_left: number }>(`/practice/v2/instances/${id}/hint/`),
+
+  reveal: (id: number) =>
+    client.post<{ revealed: boolean; worked_solution: string }>(`/practice/v2/instances/${id}/reveal/`),
+};
+
 // ── Legal / Privacy / Consent ─────────────────────────────────────────────
 
 export interface PolicyVersionDTO {
