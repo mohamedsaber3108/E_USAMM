@@ -44,8 +44,34 @@ _OP_KEYS = {"op", "target", "to"}
 _CHECK_KEYS = {"type", "prompt"}
 
 
+MAX_DEPTH = 12
+MAX_NODES = 5000
+MAX_ERRORS = 50
+MAX_CHECK_KEY_LEN = 64
+
+
 def _is_int(v):
     return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _in(value, allowed):
+    """Set membership that is safe for unhashable values (list, dict): they are never members."""
+    return isinstance(value, str) and value in allowed
+
+
+def _too_big(spec):
+    """Iterative depth and node count check. No recursion, so deep input cannot overflow."""
+    stack = [(spec, 1)]
+    nodes = 0
+    while stack:
+        value, depth = stack.pop()
+        if isinstance(value, (dict, list)):
+            nodes += 1
+            if depth > MAX_DEPTH or nodes > MAX_NODES:
+                return True
+            children = value.values() if isinstance(value, dict) else value
+            stack.extend((c, depth + 1) for c in children)
+    return False
 
 
 def _banned_names(value, path, errors):
@@ -105,7 +131,7 @@ def _validate_elements(elements, errors):
             continue
         _unknown_keys(el, _ELEMENT_KEYS, p, errors)
         _check_id(el.get("id"), p, ids, errors)
-        if el.get("kind") not in ELEMENT_KINDS:
+        if not _in(el.get("kind"), ELEMENT_KINDS):
             errors.append(f"{p}.kind: unknown kind '{el.get('kind')}'")
         x, y = el.get("x"), el.get("y")
         if not _is_int(x) or not 0 <= x < GRID_W:
@@ -117,7 +143,7 @@ def _validate_elements(elements, errors):
                 errors.append(f"{p}: overlaps {cells[(x, y)]} at grid ({x},{y})")
             else:
                 cells[(x, y)] = f"elements[{i}]"
-        if el.get("style") not in STYLE_TOKENS:
+        if not _in(el.get("style"), STYLE_TOKENS):
             errors.append(f"{p}.style: unknown style token '{el.get('style')}'")
         _text_pair(el.get("label"), f"{p}.label", MAX_LABEL_LEN, errors)
     return ids
@@ -125,7 +151,7 @@ def _validate_elements(elements, errors):
 
 def _validate_beat(beat, p, element_ids, errors):
     _unknown_keys(beat, _BEAT_KEYS, p, errors)
-    if beat.get("block") not in BLOCKS:
+    if not _in(beat.get("block"), BLOCKS):
         errors.append(f"{p}.block: unknown block '{beat.get('block')}'")
     _text_pair(beat.get("text"), f"{p}.text", MAX_TEXT_LEN, errors)
     ops = beat.get("ops")
@@ -140,14 +166,14 @@ def _validate_beat(beat, p, element_ids, errors):
                 errors.append(f"{q}: must be an object")
                 continue
             _unknown_keys(op, _OP_KEYS, q, errors)
-            if op.get("op") not in OPS:
+            if not _in(op.get("op"), OPS):
                 errors.append(f"{q}.op: unknown op '{op.get('op')}'")
-            if op.get("target") not in element_ids:
+            if not _in(op.get("target"), element_ids):
                 errors.append(f"{q}.target: unknown element '{op.get('target')}'")
-            if "to" in op and op["to"] not in element_ids:
+            if "to" in op and not _in(op["to"], element_ids):
                 errors.append(f"{q}.to: unknown element '{op['to']}'")
     reveal = beat.get("reveal")
-    if reveal not in REVEAL_RULES:
+    if not _in(reveal, REVEAL_RULES):
         errors.append(f"{p}.reveal: must be one of {sorted(REVEAL_RULES)}")
     check = beat.get("check")
     server = beat.get(SERVER_KEY)
@@ -161,11 +187,15 @@ def _validate_beat(beat, p, element_ids, errors):
         errors.append(f"{p}.check: must be an object")
         return
     _unknown_keys(check, _CHECK_KEYS, f"{p}.check", errors)
-    if check.get("type") not in CHECK_TYPES:
+    if not _in(check.get("type"), CHECK_TYPES):
         errors.append(f"{p}.check.type: must be one of {sorted(CHECK_TYPES)}")
     _text_pair(check.get("prompt"), f"{p}.check.prompt", MAX_TEXT_LEN, errors)
     if not isinstance(server, dict) or "check_key" not in server or server["check_key"] in (None, ""):
         errors.append(f"{p}.{SERVER_KEY}.check_key: required when a check exists")
+    elif not isinstance(server["check_key"], (str, int)) or isinstance(server["check_key"], bool):
+        errors.append(f"{p}.{SERVER_KEY}.check_key: must be text or a number")
+    elif len(str(server["check_key"])) > MAX_CHECK_KEY_LEN:
+        errors.append(f"{p}.{SERVER_KEY}.check_key: longer than {MAX_CHECK_KEY_LEN} characters")
     else:
         _unknown_keys(server, {"check_key"}, f"{p}.{SERVER_KEY}", errors)
 
@@ -174,6 +204,15 @@ def validate_scene_spec(spec):
     """Return a list of error strings. Empty list means the spec is valid."""
     if not isinstance(spec, dict):
         return ["spec: must be an object"]
+    if _too_big(spec):
+        return [f"spec: nesting deeper than {MAX_DEPTH} or more than {MAX_NODES} objects"]
+    errors = _validate(spec)
+    if len(errors) > MAX_ERRORS:
+        errors = errors[: MAX_ERRORS - 1] + [f"spec: too many errors, {len(errors) - MAX_ERRORS + 1} more not shown"]
+    return errors
+
+
+def _validate(spec):
     errors = []
     _unknown_keys(spec, {"elements", "beats"}, "spec", errors)
     _banned_names(spec, "spec", errors)

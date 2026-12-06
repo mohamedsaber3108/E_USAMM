@@ -189,6 +189,66 @@ class BannedNameTests(SimpleTestCase):
         self.assertTrue(any("reserved" in e for e in ss.validate_scene_spec(spec)))
 
 
+class HardeningTests(SimpleTestCase):
+    BAD = ([1], {"a": 1})
+
+    def _each(self, mutate):
+        for bad in self.BAD:
+            spec = with_check(make_spec())
+            mutate(spec, bad)
+            errs = ss.validate_scene_spec(spec)
+            self.assertTrue(errs)
+
+    def test_unhashable_values_give_errors(self):
+        self._each(lambda s, b: s["elements"][0].__setitem__("kind", b))
+        self._each(lambda s, b: s["elements"][0].__setitem__("style", b))
+        self._each(lambda s, b: s["beats"][0].__setitem__("block", b))
+        self._each(lambda s, b: s["beats"][0].__setitem__("reveal", b))
+        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("op", b))
+        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("target", b))
+        self._each(lambda s, b: s["beats"][0]["ops"][0].__setitem__("to", b))
+        self._each(lambda s, b: s["beats"][1]["check"].__setitem__("type", b))
+
+    def test_deep_nesting_is_an_error_not_recursion(self):
+        deep = cur = {}
+        for _ in range(5000):
+            cur["a"] = {}
+            cur = cur["a"]
+        spec = make_spec()
+        spec["elements"][0]["label"] = deep
+        errs = ss.validate_scene_spec(spec)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("nesting", errs[0])
+
+    def test_deep_list_nesting(self):
+        deep = []
+        for _ in range(5000):
+            deep = [deep]
+        spec = make_spec()
+        spec["beats"][0]["ops"] = deep
+        self.assertEqual(len(ss.validate_scene_spec(spec)), 1)
+
+    def test_check_key_length_and_type(self):
+        spec = with_check(make_spec())
+        spec["beats"][1]["server"]["check_key"] = "k" * 65
+        self.assertTrue(any("check_key" in e for e in ss.validate_scene_spec(spec)))
+        spec["beats"][1]["server"]["check_key"] = ["x"]
+        self.assertTrue(any("check_key" in e for e in ss.validate_scene_spec(spec)))
+        spec["beats"][1]["server"]["check_key"] = "k" * 64
+        self.assertEqual(ss.validate_scene_spec(spec), [])
+
+    def test_error_count_is_capped(self):
+        spec = make_spec(n_elements=24)
+        for el in spec["elements"]:
+            el["kind"] = "bad"
+            el["style"] = "bad"
+            el["x"] = 99
+            el["y"] = 99
+        errs = ss.validate_scene_spec(spec)
+        self.assertEqual(len(errs), ss.MAX_ERRORS)
+        self.assertIn("too many errors", errs[-1])
+
+
 class LearnerViewTests(SimpleTestCase):
     def test_strips_check_answer(self):
         spec = with_check(make_spec())
