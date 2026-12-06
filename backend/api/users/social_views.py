@@ -8,6 +8,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from api.core.tokens import issue_refresh_token
+from django.utils import timezone
+from api.users.serializers import AGE_CONFIRM_MESSAGE, is_age_confirmed
 
 User = get_user_model()
 
@@ -36,17 +38,34 @@ def _set_jwt_cookies(response, user):
     return response
 
 
-def _get_or_create_social_user(email, first_name="", last_name="", provider=""):
+def _get_or_create_social_user(email, first_name="", last_name="", provider="", age_confirmed=False):
+    """Return (user, None) or (None, error Response).
+
+    18+ only (owner ruling 2026-12-06): an existing account logs in as before.
+    A NEW account is created only when the client sent age_confirmed=true.
+    """
     try:
-        user = User.objects.get(email=email)
+        return User.objects.get(email=email), None
     except User.DoesNotExist:
-        user = User.objects.create_user(
-            email=email,
-            first_name=first_name or email.split("@")[0],
-            last_name=last_name or "",
-            password=None,
+        pass
+    if not age_confirmed:
+        return None, Response(
+            {
+                "detail": AGE_CONFIRM_MESSAGE,
+                "code": "age_confirmation_required",
+                "age_confirmed": [AGE_CONFIRM_MESSAGE],
+            },
+            status=status.HTTP_400_BAD_REQUEST,
         )
-    return user
+    user = User.objects.create_user(
+        email=email,
+        first_name=first_name or email.split("@")[0],
+        last_name=last_name or "",
+        password=None,
+    )
+    user.profile.age_confirmed_at = timezone.now()
+    user.profile.save(update_fields=["age_confirmed_at"])
+    return user, None
 
 
 class GoogleSocialLoginView(APIView):
@@ -84,12 +103,15 @@ class GoogleSocialLoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        user = _get_or_create_social_user(
+        user, blocked = _get_or_create_social_user(
             email=email,
             first_name=idinfo.get("given_name", ""),
             last_name=idinfo.get("family_name", ""),
             provider="google",
+            age_confirmed=is_age_confirmed(request.data.get("age_confirmed")),
         )
+        if blocked:
+            return blocked
 
         response = Response({
             "detail": "Login successful.",
@@ -176,12 +198,15 @@ class GitHubSocialLoginView(APIView):
         first_name = parts[0] if parts else ""
         last_name = parts[1] if len(parts) > 1 else ""
 
-        user = _get_or_create_social_user(
+        user, blocked = _get_or_create_social_user(
             email=email,
             first_name=first_name,
             last_name=last_name,
             provider="github",
+            age_confirmed=is_age_confirmed(request.data.get("age_confirmed")),
         )
+        if blocked:
+            return blocked
 
         response = Response({
             "detail": "Login successful.",

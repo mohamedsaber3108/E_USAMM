@@ -623,7 +623,9 @@
     "privacy": "Privacy Policy",
     "and": "and acknowledge the",
     "marketing": "I would like to receive educational offers, news, and updates (optional).",
-    "mustAgree": "Please agree to the Terms of Service to create an account."
+    "mustAgree": "Please agree to the Terms of Service to create an account.",
+    "ageConfirm": "I am 18 or older",
+    "mustBe18": "You must be 18 or older to create an account."
   },
   "cookies": {
     "bannerTitle": "Your privacy choices",
