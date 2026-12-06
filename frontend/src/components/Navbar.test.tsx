@@ -12,6 +12,7 @@ vi.mock('@/contexts/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', t
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, d?: string) => d ?? k, i18n: { language: 'en', changeLanguage: vi.fn() } }),
 }));
+vi.mock('@/hooks/useProgramsEnabled', () => ({ useProgramsEnabled: () => false }));
 vi.mock('@/components/GlobalSearch', () => ({ default: () => null }));
 vi.mock('@/components/CurrencySelector', () => ({ default: () => null }));
 vi.mock('@/components/MasarIcon', () => ({ MasarIconCompact: () => null }));
