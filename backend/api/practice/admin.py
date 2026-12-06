@@ -13,7 +13,8 @@ class ItemTemplateAdmin(ModelAdmin):
     list_display = ["code", "family", "title", "status", "version", "domain", "course", "updated_at"]
     list_filter = ["status", "family", "domain"]
     search_fields = ["code", "title", "title_ar", "stem", "stem_ar"]
-    readonly_fields = ["created_at", "updated_at"]
+    # validation_report is written only by validate_practice_templates (P14 T7).
+    readonly_fields = ["validation_report", "created_at", "updated_at"]
     raw_id_fields = ["course"]
     filter_horizontal = ["concepts"]
 

@@ -165,6 +165,39 @@ class ItemTemplate(TimeStampedModel):
         verbose_name = "Item Template"
         verbose_name_plural = "Item Templates"
 
+    def _check_publish_gate(self):
+        """Publishing needs a passing validation_report for this content (P14 T7).
+
+        Applies when the row is new as published, or its stored status is not
+        published yet. A row that is already published is not re-checked here.
+        shortcut: QuerySet.update() and raw SQL skip this guard; the admin and
+        every service go through save(). Upgrade to a DB trigger if bulk
+        publish paths appear.
+        """
+        from django.core.exceptions import ValidationError
+
+        from services.practice_validator import report_allows_publish
+
+        if self.status != "published":
+            return
+        if not self._state.adding:
+            before = type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
+            if before == "published":
+                return
+        if not report_allows_publish(self):
+            raise ValidationError(
+                {"status": "Cannot publish: run validate_practice_templates first. "
+                           "The validation_report must pass for the current content."}
+            )
+
+    def clean(self):
+        super().clean()
+        self._check_publish_gate()
+
+    def save(self, *args, **kwargs):
+        self._check_publish_gate()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.code} v{self.version} ({self.status})"
 

@@ -4,10 +4,14 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 
 from api.practice.models import ItemInstance, ItemTemplate
+from api.practice.tests_helpers import create_published
 
 
 def make_template(code="t1", status="published", version=1):
-    return ItemTemplate.objects.create(code=code, family="mcq_param", title="T", stem="2+{a}", status=status, version=version)
+    kw = dict(code=code, family="mcq_param", title="T", stem="2+{a}", version=version)
+    if status == "published":
+        return create_published(**kw)
+    return ItemTemplate.objects.create(status=status, **kw)
 
 
 class ItemInstanceTests(TestCase):

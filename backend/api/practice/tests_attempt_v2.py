@@ -3,6 +3,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 
 from api.practice.models import ItemInstance, ItemTemplate, PracticeAttemptV2
+from api.practice.tests_helpers import create_published
 
 
 class PracticeAttemptV2Tests(TestCase):
@@ -10,7 +11,7 @@ class PracticeAttemptV2Tests(TestCase):
         User = get_user_model()
         self.user = User.objects.create_user(email="a1@example.com", password="pw-not-real-123")
         self.other = User.objects.create_user(email="a2@example.com", password="pw-not-real-123")
-        tpl = ItemTemplate.objects.create(code="t", family="mcq_param", title="T", stem="s", status="published")
+        tpl = create_published(code="t", family="mcq_param", title="T", stem="s")
         self.inst = ItemInstance.objects.create(template=tpl, user=self.user)
 
     def make(self, user=None, key="k1", **kw):
