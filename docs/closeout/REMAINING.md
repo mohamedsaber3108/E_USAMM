@@ -8,12 +8,13 @@ Size: S under 1 h, M about a day, L several days.
 
 | Item | Kind | Priority | Size | What it needs |
 |---|---|---|---|---|
-| Disk is 95-96% full on `ip-172-31-34-239` (2.9G free of 58G) | ops risk | P1 | S | Owner finds what is big (`df -h /`, `sudo du -xh / --max-depth=2`) and frees space with OK. Delete nothing without the owner. A full disk can stop the build, docker and the database. |
+| Disk is 95-96% full on `the production host` (2.9G free of 58G) | ops risk | P1 | S | Owner finds what is big (`df -h /`, `sudo du -xh / --max-depth=2`) and frees space with OK. Delete nothing without the owner. A full disk can stop the build, docker and the database. |
 | npm audit triage: 31 vulnerabilities in frontend packages (15 moderate, 13 high, 3 critical) | security | P1 | M | Run `npm --prefix frontend audit`, sort by runtime vs build-only, fix by PR. Not done here. |
 | Owner browser checks after the 2026-12-05 deploy: skip link (Tab once), focus moves to main, Archived badge on /admin/courses | not verified | P1 | S | Owner does DEPLOY_NOW-FOLLOWUP-3 step 8 in a private window, English and Arabic, and writes the result. #81 and #83 are deployed, not yet seen. |
 | Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |
 | By-hand nginx CSP change for self-hosted fonts (#49) | not deployed | P2 | S | Owner confirms it was done. No file says so. The homepage sends no CSP header today (parked). |
 | `TRUSTED_PROXY_IPS`, gunicorn on 127.0.0.1:8002, NUM_PROXIES, cron line for the AI probe | not deployed | P2 | S | Owner confirms each server step from DEPLOY_BATCH.md. Not recorded. |
+| Release 1.2 deploy must set `AGE_GATE_EFFECTIVE_AT` in the `/etc/eusam` env (deploy time, ISO 8601 UTC) and give the backend IAM role `cognito-idp:AdminGetUser` (PR 223, 18+ gate) | not deployed | P1 | S | Owner sets both at deploy. Unset means every new local row needs the 18+ flag at Cognito login (fails closed). Without AdminGetUser, old Cognito accounts with no local row are also asked. |
 | `docs/reset_migrations_clean.sh` line 62 holds a default admin password written in the script (value not repeated here) | security | P2 | S | Owner decides: remove it, or read it from an env variable. Found by the P00 review and the PR 92 round 2 check. |
 
 ## Not merged (branches kept, none deleted)
@@ -40,6 +41,8 @@ Size: S under 1 h, M about a day, L several days.
 | SEC-10 part 2: idle limit, revoke on password reset | not built | P1 | M | Build. MFA part is blocked (below). |
 | SEC-11 rest: silent excepts in files of open PRs, split ai_service, 6 dead routes, stale worktrees | not built | P1 | M | Build after #67 and the lows branch merge. |
 | Legacy answer-key leak: `CardSerializer` and `CardWithProgressSerializer` (`backend/api/courses/serializers.py`) send `details.correctAnswer` to every client, so quiz answers can be read before answering (found in the P02 audit, PR 114) | security | P1 | M | After P02 tasks 1-3 land, a separate PR strips `correctAnswer` (and other server-only keys) from the legacy serializers for non-staff users and moves the legacy `CoursePlayer` to server-side grading. |
+| Legacy practice answer leak: `PracticeProblemDetailSerializer.expected_output` (`backend/api/practice/serializers.py`) is sent to every client, and the browser match in `frontend/src/components/CodeSandbox.tsx` depends on it (P14 plan fact 3) | security | P1 | M | Later P14 task: add a server-side match endpoint, move `CodeSandbox` to it, then drop the field. Not changed in slice 1 because the browser match needs it. |
+| Legacy practice pays XP again on every repeat pass (keyed by attempt id in `backend/api/practice/views.py`). The new P14 path pays once per instance (P14 plan fact 6, ADR-P14-005) | not built | P2 | S | Owner decides whether to change legacy. Record only; legacy is unchanged. |
 | SEC-12, SEC-16, SEC-19, SEC-22, SEC-23 (deploy dry-run, secrets, standing rules, licence register, crew tooling) | not built | P2 | M | Build. |
 | SEC-15 part 2: data-flow record | not built | P2 | S | Build. |
 | TST-04 CI back to green and one local gate | not built | P1 | M | Actions jobs ended with 0 steps on the owner account. Needs a fix or the local gate as policy. |
@@ -97,6 +100,32 @@ Size: S under 1 h, M about a day, L several days.
 | AI-05, 08 to 20, 23 to 25, 27, 31, 32 | not built | P3 | L | Build. |
 | FEAT-01, 03, 05 to 09, 11, 12, 15, 17, 23, 24, 30, 31, 34, 35, 37 | not built | P3 | L | Build. |
 | SHC-01 to 09, 11, 12, 15, 16, 18 | not built | P3 | L | Build. |
+| Two runtimes and two databases on prod (found in the batch 8 check). Live traffic goes nginx, then 127.0.0.1:8002, then systemd `eusam-backend.service`, then the host postgres `eusam_db` (46 users, 70 courses). The docker stack serves nothing (its `eusam-db` has 1 user). Earlier "deployed and verified" claims checked health only, on the wrong target. RESULT-500 analysed the wrong database | ops risk | P0 | L | Why: deploys and checks aimed at the docker stack prove nothing about live. Follow-up PR: a cutover plan with a data migration (backup first, additive, rehearsed on a copy), then one runtime. Until then every deploy sheet and check must name the systemd service and `eusam_db`. Redo RESULT-500 on `eusam_db`. |
+| Live legacy practice trusts the client-reported output and sends `expected_output` to learners (P14 plan, PR 184) | security | P0 | M | Why: a learner can pass without running code and can read the answer. Follow-up PR: P14 T1, after the release 1 migrate. |
+| No live rq worker unit | ops risk | P1 | S | Why: queued jobs never run. Follow-up PR: add a systemd unit for the rq worker (and a deploy step) before any job feature is turned on. |
+| `django.request` errors do not reach stdout in production | not built | P1 | S | Why: 500 errors are invisible in the service log. Follow-up PR: configure `LOGGING` so `django.request` writes to stdout, with a test. |
+| PR 172 lows: (a) a `generate-ai` URL test, since the router shadows it and returns 405, before the override is live; (b) clear the pending override audit when a save fails; (c) re-grep `.update(status=<variable>)`; (d) check callers for the 422 to 400 change | not built | P1 | S | Follow-up PR: one small PR for (a) and (b) with tests, then the grep and caller check for (c) and (d). |
+| Catalog cache key uses `hash(frozenset)`, which is random per process (PR 172 area) | not built | P2 | S | Why: each worker builds its own key, so the cache misses across processes. Follow-up PR: use a stable key, such as a sorted tuple joined and hashed with hashlib. |
+| Login and Register are not wired to Cognito. `verifyMFA` does not store the tokens it returns | not built | P2 | M | Why: sign-in through Cognito cannot finish. Follow-up PR: wire both pages, store the tokens after `verifyMFA`, with tests. |
+| PR 152 lows: use `--memory=1g`; `chmod 700` on the dump directory; warn when the restore has more rows than live | not built | P2 | S | Follow-up PR: all three in the backup and restore script, with a test or a dry-run note. |
+| PR 157 lows: a force-with-reason override for custom Bedrock ARNs; bound the DNS and header time inside the deadline | not built | P2 | S | Why: a custom ARN is blocked with no way through, and slow DNS or headers can pass the deadline. Follow-up PR: add both, with tests. |
+| PR 155: confirm Django is 5.1 or newer for the `Upper()` unique constraint | not built | P2 | S | Follow-up PR: check the pinned version. If older, raise it or change the constraint. |
+| PR 159: drop citations for chunks cut by the total cap | not built | P3 | S | Why: a citation can point to text the model never saw. Follow-up PR: drop them, with a test. |
+| PR 161: no safe default for `request_id` in the verbose formatter | not built | P3 | S | Why: a log line outside a request can raise. Follow-up PR: add a default value, with a test. |
+| PR 162: future read endpoints must filter by `request.user`; `ConceptMastery` is missing from the data export | not built | P2 | S | Follow-up PR: add `ConceptMastery` to the export. Each new read endpoint gets a check that it filters by `request.user`. |
+| PR 165: no per-IP throttle; 429 has no "try again later" message; the minus sign is not inside `bdi` | not built | P3 | S | Follow-up PR: add the throttle, the 429 message (English and Arabic), and wrap the minus sign in `bdi`. |
+| PR 167: no learner 403 test | not built | P3 | S | Follow-up PR: add a test that a learner gets 403. |
+| PR 168 receipts: no backfill command before `RECEIPTS_ENABLED`; the receipt year uses Cairo time; the next PR that exposes receipts needs an IDOR and escape review | not built | P2 | M | Why: old orders have no receipt, and a wrong year or an open receipt id leaks or misleads. Follow-up PR: a backfill command first, Cairo-time year check, then a review of the receipts-exposing PR. `RECEIPTS_ENABLED` stays off until then. |
+| PR 169: fixture contains pk 1; no NaN or inf guard | not built | P3 | S | Follow-up PR: drop pk 1 from the fixture and reject NaN and inf, with a test. |
+| PR 170: no bad-spec finish test | not built | P3 | S | Follow-up PR: add a test that finishing with a bad spec fails safely. |
+| PR 160: approvals made before PR 160, and any `SECRET_KEY` rotation, make approvals stale | not built | P2 | S | Why: the approval check depends on the key and the old format. Follow-up PR: document it and add a re-approve step to the deploy and rotation notes. Re-request old approvals. |
+| minors support (parental consent) -- later, needs legal review | not built | P3 | L | The platform is 18+ only for now (owner ruling 2026-12-06). Supporting under-18 users needs counsel review and a parental-consent flow first. |
+| existing users: confirm 18+ on next login -- judges/owner to decide | owner decision | P2 | M | Existing users stay unblocked in the 18+ PR (their `age_confirmed_at` stays empty). Judges or owner decide if they must confirm on next login. |
+| wire cognitoLogin into a real screen (P1; the 202 path is unreachable until then) | not built | P1 | M | Login.tsx calls `/auth/login/`. Nothing calls `cognitoLogin`, so the Cognito `age_confirmation_required` 202 path cannot be reached. Follow-up PR: wire a screen, with tests. |
+| verifyMFA sends no age_confirmed (P1) | not built | P1 | S | `authApi.verifyMFA` posts no `age_confirmed`. A new Cognito learner at the MFA step gets the age answer with no way to send the flag. Follow-up PR: send it. |
+| frontend handler for 403 requires_verification | not built | P2 | S | Cognito login and MFA return 403 with `requires_verification` when the email is unverified. The frontend has no message for it. Follow-up PR: show it in English and Arabic. |
+| existing users: soft one-time 18+ prompt on next login, never blocking -- follow-up | not built | P2 | M | Follow-up PR. Show the 18+ box once after login and stamp `age_confirmed_at`. Never blocks sign-in. |
+| 18+ gate follow-ups: counsel publishes the new Terms draft `1.1.0-draft-18plus` (en and ar) in the Legal admin; the Cognito login page in the frontend is not wired to send `age_confirmed` on first login (the API gate is in place: a new Cognito learner gets 400 `age_confirmation_required` unless `age_confirmed=true`) | not built | P2 | S | Owner and counsel publish the draft. Follow-up: wire the inline 18+ box into a Cognito login screen when one is used. |
 
 ## Blocked or owner decision
 
@@ -118,6 +147,8 @@ Size: S under 1 h, M about a day, L several days.
 | O19-3.1c diploma and course creation engine | blocked | P3 | L | ON HOLD. Owner sends product specs. |
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
+| Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
+| LearningEvent retention (P03 T1, PR 215) | owner decision | P2 | S | Default period 400 days. No purge job exists yet; a later job will purge, owner to confirm the period and the job. Rows go when the user is deleted (actor FK is CASCADE). |
 
 ## Count
 

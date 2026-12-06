@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { isAiUnavailable } from '@/lib/aiUnavailable';
 import PracticeStandardPanel from '@/components/practice/PracticeStandardPanel';
 
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -172,7 +173,6 @@ function SolveModal({
 }) {
   const { t } = useTranslation();
   const [answer, setAnswer] = useState('');
-  const [codeOutput, setCodeOutput] = useState('');
   const [result, setResult] = useState<PracticeAttempt | null>(null);
 
   const { data: problem } = useQuery({
@@ -182,11 +182,8 @@ function SolveModal({
 
   const submitMutation = useMutation({
     mutationFn: async () => {
-      const payload =
-        problem?.problem_type === 'coding'
-          ? { submission: answer, output: codeOutput }
-          : { submission: answer };
-      return (await practiceApi.submit(problemId, payload)).data;
+      // The server grades. No browser-run output or result is sent.
+      return (await practiceApi.submit(problemId, { submission: answer })).data;
     },
     onSuccess: (attempt) => {
       setResult(attempt);
@@ -194,7 +191,8 @@ function SolveModal({
         toast.success(`+${attempt.xp_awarded} ${t('practice.xp')}`);
       }
     },
-    onError: () => toast.error(t('practice.submitting')),
+    onError: (err) =>
+      toast.error(isAiUnavailable(err) ? t('common.aiUnavailable') : t('practice.submitting')),
   });
 
   const isCoding = problem?.problem_type === 'coding';
@@ -250,11 +248,7 @@ function SolveModal({
                   <CodeSandbox
                     language={problem.language || 'python'}
                     initialCode={problem.starter_code || ''}
-                    expectedOutput={problem.expected_output || ''}
-                    onSubmit={(code, output) => {
-                      setAnswer(code);
-                      setCodeOutput(output);
-                    }}
+                    onSubmit={(code) => setAnswer(code)}
                   />
                 </Suspense>
               ) : (
@@ -291,7 +285,6 @@ function SolveModal({
               onRetry={() => {
                 setResult(null);
                 setAnswer('');
-                setCodeOutput('');
               }}
             />
           )}
@@ -301,9 +294,21 @@ function SolveModal({
   );
 }
 
-function ResultView({ result, onRetry }: { result: PracticeAttempt; onRetry: () => void }) {
+export function ResultView({ result, onRetry }: { result: PracticeAttempt; onRetry: () => void }) {
   const { t } = useTranslation();
   const ev = result.evaluation;
+  if (ev?.ungraded) {
+    return (
+      <div className="space-y-4" data-testid="practice-ungraded">
+        <div className="rounded-xl border border-border bg-muted/30 p-4 font-semibold">{t('practice.result.ungraded')}</div>
+        {ev.feedback && <p className="text-sm text-foreground/90 leading-relaxed">{ev.feedback}</p>}
+        <Button variant="outline" onClick={onRetry} className="w-full gap-2">
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          {t('practice.tryAgain')}
+        </Button>
+      </div>
+    );
+  }
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
       <div className={`rounded-xl border p-4 ${result.passed ? 'border-success/40 bg-success/5' : 'border-warning/40 bg-warning/5'}`}>

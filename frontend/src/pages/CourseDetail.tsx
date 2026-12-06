@@ -430,7 +430,7 @@ export default function CourseDetail() {
                 animate="show"
               >
                 {Object.entries(course.card_breakdown).map(([type, count], i) => {
-                  const config = cardTypeConfig[type] || { color: 'bg-gray-500', label: type, icon: '📋' };
+                  const config: { color: string; key?: string; label?: string; icon: string } = cardTypeConfig[type] || { color: 'bg-gray-500', label: type, icon: '📋' };
                   const percentage = totalCards > 0 ? ((count as number) / totalCards) * 100 : 0;
                   return (
                     <div key={type}>

@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -19,9 +20,12 @@ from .serializers import (
     SourceTagSerializer,
     SourceCollectionSerializer,
     SourceCollectionDetailSerializer,
+    SourceCollectionPublicDetailSerializer,
     KnowledgeSourceListSerializer,
     KnowledgeSourceDetailSerializer,
     KnowledgeSourceCreateSerializer,
+    KnowledgeSourcePublicListSerializer,
+    KnowledgeSourcePublicDetailSerializer,
     ContentCitationSerializer,
     QualityStandardSerializer,
     GenerationAuditSerializer,
@@ -51,7 +55,10 @@ class SourceCollectionViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == "retrieve":
-            return SourceCollectionDetailSerializer
+            user = getattr(self.request, "user", None)
+            if user and user.is_authenticated and user.is_staff:
+                return SourceCollectionDetailSerializer
+            return SourceCollectionPublicDetailSerializer
         return SourceCollectionSerializer
 
     def get_permissions(self):
@@ -69,15 +76,35 @@ class KnowledgeSourceViewSet(viewsets.ModelViewSet):
     search_fields = ["title", "title_ar", "authors", "description", "key_topics"]
     filterset_fields = ["source_type", "credibility", "collection", "language"]
 
+    def _is_staff(self):
+        user = getattr(self.request, "user", None)
+        return bool(user and user.is_authenticated and user.is_staff)
+
+    def get_queryset(self):
+        # Inactive rows are visible to staff only.
+        if self._is_staff():
+            return KnowledgeSource.objects.all()
+        return KnowledgeSource.objects.filter(is_active=True)
+
     def get_serializer_class(self):
+        public = not self._is_staff()
         if self.action == "retrieve":
-            return KnowledgeSourceDetailSerializer
+            return (
+                KnowledgeSourcePublicDetailSerializer
+                if public else KnowledgeSourceDetailSerializer
+            )
         if self.action in ["create", "update", "partial_update"]:
             return KnowledgeSourceCreateSerializer
-        return KnowledgeSourceListSerializer
+        return (
+            KnowledgeSourcePublicListSerializer
+            if public else KnowledgeSourceListSerializer
+        )
 
     def get_permissions(self):
-        if self.action in ["list", "retrieve"]:
+        # Staff only, unless the public library flag is on (default off).
+        if self.action in ["list", "retrieve"] and getattr(
+            settings, "KB_PUBLIC_LIBRARY_ENABLED", False
+        ):
             return [AllowAny()]
         return [IsAdminUser()]
 
@@ -141,6 +168,9 @@ class ContentCitationViewSet(viewsets.ModelViewSet):
         citations = self.get_queryset().filter(
             content_type_id=content_type_id, object_id=object_id
         )
+        user = getattr(request, "user", None)
+        if not (user and user.is_authenticated and user.is_staff):
+            citations = citations.filter(source__is_active=True)
         serializer = self.get_serializer(citations, many=True)
         return Response(serializer.data)
 
@@ -176,13 +206,19 @@ class GenerationAuditViewSet(viewsets.ReadOnlyModelViewSet):
                 {"detail": "status must be 'approved' or 'rejected'"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        from django.core.exceptions import ValidationError
         from django.utils import timezone
 
         audit.status = new_status
         audit.reviewed_by = request.user
         audit.reviewed_at = timezone.now()
         audit.review_notes = request.data.get("notes", "")
-        audit.save()
+        try:
+            audit.save()
+        except ValidationError as exc:
+            return Response(
+                {"detail": " ".join(exc.messages)}, status=status.HTTP_403_FORBIDDEN
+            )
         return Response(self.get_serializer(audit).data)
 
 

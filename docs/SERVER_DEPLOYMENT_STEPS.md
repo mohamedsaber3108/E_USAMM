@@ -13,7 +13,7 @@ These steps will cleanly reset and redeploy the E-USAM platform with properly st
 
 ### Step 1: SSH to Server
 ```bash
-ssh ubuntu@ip-172-31-34-239.us-east-2.compute.internal
+ssh ubuntu@PRODUCTION_HOST
 cd ~/.openclaw/workspace-architect/E-USAM
 ```
 
@@ -57,7 +57,7 @@ tar -czf ..\..\migrations.tar.gz */migrations/*.py
 cd ..\..
 
 # Transfer to server
-scp migrations.tar.gz ubuntu@ip-172-31-34-239.us-east-2.compute.internal:~/.openclaw/workspace-architect/E-USAM/
+scp migrations.tar.gz ubuntu@PRODUCTION_HOST:~/.openclaw/workspace-architect/E-USAM/
 ```
 
 **Back on the server:**

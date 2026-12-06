@@ -30,6 +30,9 @@ CARD_DISTRIBUTION_TARGETS = {
 # Minimum cards per course
 MIN_CARDS = 10
 
+# Publish gate floor: "minimum 35, not a fixed target" (ADR-P16-001).
+PUBLISH_MIN_CARDS_FLOOR = 35
+
 # Minimum quality score for approval
 MIN_QUALITY_SCORE = 70
 
@@ -701,6 +704,54 @@ class QualityAssuranceService:
 
         return result
 
+    @staticmethod
+    def _publish_floor():
+        """(floor, mode) from settings; mode is 'warn' or 'block'."""
+        from django.conf import settings
+
+        try:
+            floor = int(getattr(settings, "PUBLISH_MIN_CARDS_FLOOR", PUBLISH_MIN_CARDS_FLOOR))
+        except (TypeError, ValueError):
+            floor = PUBLISH_MIN_CARDS_FLOOR
+        mode = str(getattr(settings, "PUBLISH_FLOOR_MODE", "warn")).strip().lower()
+        if mode not in ("warn", "block"):
+            mode = "warn"
+        return floor, mode
+
+    @staticmethod
+    def _has_human_review(course) -> bool:
+        """True if the latest audit is approved by a reviewer AND newer than the last content change."""
+        return QualityAssuranceService._review_state(course) == "ok"
+
+    @staticmethod
+    def _review_state(course) -> str:
+        """'ok', 'missing' (no valid approval) or 'stale' (approval older than a card or lesson edit)."""
+        from django.contrib.contenttypes.models import ContentType
+        from api.knowledge.models import GenerationAudit
+
+        if getattr(course, "pk", None) is None:
+            return "missing"
+        latest = (
+            GenerationAudit.objects.filter(
+                content_type=ContentType.objects.get_for_model(course),
+                object_id=course.pk,
+            )
+            .order_by("-created_at", "-id")
+            .first()
+        )
+        if not (
+            latest and latest.status == "approved" and latest.reviewed_by_id is not None
+        ):
+            return "missing"
+        # The fingerprint saved at approval time must equal the current one.
+        # It covers field values, adds and deletes, and bulk update() calls.
+        # The fingerprint carries an HMAC signature. A missing or bad signature,
+        # or no fingerprint at all, counts as stale (re-approval needed).
+        # The hash does not cover modules, course fields or quiz data (ADR-P16-004).
+        if not latest.fingerprint_matches(course):
+            return "stale"
+        return "ok"
+
     def validate_for_publishing(self, course) -> Dict[str, Any]:
         """
         Validate if a course is ready for publishing.
@@ -722,9 +773,11 @@ class QualityAssuranceService:
 
         # Load domain standard for thresholds
         standard = self._load_domain_standard(course)
+        # Domain minimum always blocks. The global floor blocks only in block mode.
         effective_min_cards = (
             standard.get("min_cards_per_course", MIN_CARDS) if standard else MIN_CARDS
         )
+        floor, floor_mode = self._publish_floor()
         effective_min_score = (
             standard.get("min_quality_score", MIN_QUALITY_SCORE) if standard else MIN_QUALITY_SCORE
         )
@@ -742,6 +795,17 @@ class QualityAssuranceService:
             blocking_issues.append(
                 f"Minimum {effective_min_cards} cards required (current: {cards_count})"
             )
+        elif cards_count < floor:
+            if floor_mode == "block":
+                blocking_issues.append(
+                    f"Minimum {floor} cards required (current: {cards_count})"
+                )
+            else:
+                warnings.append(
+                    f"Below the {floor}-card publishing floor (current: {cards_count}). "
+                    f"ADR-P16-001: the floor is {floor} cards (default {PUBLISH_MIN_CARDS_FLOOR}), a minimum "
+                    f"and not a fixed target; it warns now and blocks once block mode is on."
+                )
 
         if not course.title:
             blocking_issues.append("Course title is required")
@@ -768,8 +832,13 @@ class QualityAssuranceService:
 
         # Peer review gate
         if require_peer_review:
-            is_reviewed = getattr(course, "is_peer_reviewed", False)
-            if not is_reviewed:
+            review_state = self._review_state(course)
+            if review_state == "stale":
+                blocking_issues.append(
+                    "This domain requires peer review before publishing "
+                    "(content changed since it was approved)"
+                )
+            elif review_state != "ok":
                 blocking_issues.append(
                     "This domain requires peer review before publishing"
                 )
@@ -817,6 +886,23 @@ class QualityAssuranceService:
                     getattr(course, "id", None),
                 )
 
+        # P02 task 7: card quality rules. Warnings only unless CARD_QUALITY_BLOCKING.
+        card_quality = []
+        try:
+            from django.conf import settings
+            from services.card_quality_rules import check_course_cards
+
+            card_quality = [
+                w.as_dict()
+                for w in check_course_cards(course.cards.filter(is_active=True).order_by("order"))
+            ]
+            blocking_mode = getattr(settings, "CARD_QUALITY_BLOCKING", False)
+            for w in card_quality:
+                text = f"Card quality [{w['code']}]: {w['message']}"
+                (blocking_issues if blocking_mode else warnings).append(text)
+        except Exception:
+            logger.exception("Card quality rules failed for course id=%s", getattr(course, "id", None))
+
         # Warnings (non-blocking)
         if not course.title_ar:
             warnings.append("Arabic title is missing")
@@ -830,16 +916,88 @@ class QualityAssuranceService:
         if evidence_score["evidence_score"] < 25 and effective_min_sources == 0:
             warnings.append("Course has no knowledge source citations")
 
+        valid = len(blocking_issues) == 0
+
+        # P16 T3: keep the result on the latest audit. A write error never changes the verdict.
+        try:
+            from services.knowledge_service import record_quality_result
+
+            record_quality_result(
+                course,
+                quality_score.total,
+                valid,
+                {
+                    "blocking_issues": list(blocking_issues),
+                    "warnings": list(warnings),
+                    "min_quality_score": effective_min_score,
+                },
+            )
+        except Exception:
+            logger.exception(
+                "Could not record the quality result for course id=%s", getattr(course, "id", None)
+            )
+
         return {
-            "valid": len(blocking_issues) == 0,
+            "valid": valid,
             "quality_score": quality_score,
             "evidence_score": evidence_score,
             "source_authority": authority_result,
             "arabic_quality": arabic_quality_result,
             "parity": parity_result,
+            "card_quality": card_quality,
             "blocking_issues": blocking_issues,
             "warnings": warnings,
         }
+
+
+class PublishBlocked(Exception):
+    """Raised by ensure_publishable when the quality gate refuses a course."""
+
+    def __init__(self, result: Dict[str, Any]):
+        self.result = result
+        self.blocking_issues = list(result.get("blocking_issues", []))
+        super().__init__("; ".join(str(i) for i in self.blocking_issues) or "quality gate blocked publishing")
+
+    def payload(self) -> Dict[str, Any]:
+        """Gate details for an API response body."""
+        return {
+            "valid": False,
+            "blocking_issues": self.blocking_issues,
+            "warnings": list(self.result.get("warnings", [])),
+        }
+
+
+def ensure_publishable(course, actor=None, *, override: bool = False, request=None) -> Dict[str, Any]:
+    """The ONE gate every route that sets a course to published must call.
+
+    Returns the validate_for_publishing result when the course may go live.
+    Raises PublishBlocked otherwise. A gate error fails closed (blocked).
+    Override: only the AI-generate API had one (force=true). It is allowed only
+    for a superuser or a member of the "publish_gate_override" group, never a
+    gate error. The AdminAuditLog row is written by Course.save after the save worked.
+    On success the course instance is marked cleared, so Course.save lets it through.
+    """
+    from api.courses.publish_guard import can_override_publish_gate, mark_cleared
+
+    gate_error = False
+    try:
+        result = get_quality_assurance_service().validate_for_publishing(course)
+    except Exception:
+        # The detail goes to the log only. The caller gets a generic message.
+        logger.error("Quality gate failed for course %s", getattr(course, "pk", None), exc_info=True)
+        gate_error = True
+        result = {
+            "valid": False,
+            "blocking_issues": ["The quality check could not run. Try again; if it keeps failing, ask an admin."],
+            "warnings": [],
+        }
+    if result.get("valid"):
+        mark_cleared(course)
+        return result
+    if override and not gate_error and can_override_publish_gate(actor):
+        mark_cleared(course, actor, result.get("blocking_issues", []), request)
+        return result
+    raise PublishBlocked(result)
 
 
 # Singleton instance

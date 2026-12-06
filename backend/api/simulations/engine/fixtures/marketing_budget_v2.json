@@ -1,0 +1,80 @@
+{
+  "kind": "stocks_flows",
+  "definition": {
+    "schema_version": 2,
+    "title": "Marketing budget (reference scenario)",
+    "ticks": 30,
+    "vars": {
+      "spend": 500,
+      "spend_eff": 0.6,
+      "awareness": 0.1,
+      "prospects": 5000,
+      "customers": 100,
+      "cash": 10000,
+      "price": 20,
+      "shock": 0
+    },
+    "equations": {
+      "shock": "shock * 0.9"
+    },
+    "noise": {
+      "prospects": 20
+    },
+    "actions": {
+      "set_spend": {"var": "spend", "min": 0, "max": 5000}
+    }
+  },
+  "balance": {
+    "win": [
+      {"var": "customers", "op": ">=", "value": 2400},
+      {"var": "cash", "op": ">=", "value": 0}
+    ],
+    "expert": {"set_spend": 1500}
+  },
+  "sections": {
+    "lookups": {
+      "spend_eff": {
+        "input": "spend",
+        "points": [[0, 0], [500, 0.6], [1000, 1.0], [2000, 1.2], [4000, 1.25]]
+      }
+    },
+    "delays": {
+      "awareness": {
+        "input": "0.1 + 0.6 * spend_eff * (1 - clamp(shock, 0, 1))",
+        "tau": 4
+      }
+    },
+    "flows": {
+      "new_prospects": {"to": "prospects", "rate": "40"},
+      "conversion": {"from": "prospects", "to": "customers", "rate": "prospects * awareness * 0.05"},
+      "churn": {"from": "customers", "rate": "customers * 0.02"},
+      "revenue": {"to": "cash", "rate": "customers * price"},
+      "marketing_cost": {"from": "cash", "rate": "spend"},
+      "fixed_cost": {"from": "cash", "rate": "800"}
+    },
+    "clamps": {
+      "awareness": {"min": 0, "max": 1},
+      "prospects": {"min": 0},
+      "customers": {"min": 0},
+      "cash": {"min": -1000000}
+    },
+    "events": {
+      "competitor_launch": {
+        "at_tick": 20,
+        "effects": {"shock": 0.3},
+        "message": "A competitor launches a big campaign."
+      },
+      "viral_mention": {
+        "probability": 0.05,
+        "once": false,
+        "effects": {"awareness": 0.05},
+        "message": "A post about your product goes viral."
+      },
+      "cash_crunch": {
+        "when": "cash < 2000",
+        "effects": {"shock": 0.1},
+        "message": "Cash is low. Suppliers get nervous."
+      }
+    }
+  }
+}

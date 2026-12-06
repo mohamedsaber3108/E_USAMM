@@ -310,6 +310,13 @@ def publish_generated_course(course_id: int):
 
     try:
         course = Course.objects.get(id=course_id)
+        from services.quality_assurance_service import PublishBlocked, ensure_publishable
+        try:
+            ensure_publishable(course)
+        except PublishBlocked as blocked:
+            logger.warning(f"Course #{course_id} not published, quality gate: {blocked.blocking_issues}")
+            return {"success": False, "course_id": course_id, "error": "quality gate blocked publishing",
+                    "blocking_issues": blocked.blocking_issues}
         course.status = "published"
         course.published_at = timezone.now()
         course.save(update_fields=["status", "published_at"])
@@ -464,8 +471,8 @@ def auto_publish_quality_courses():
     for course in drafts:
         modules_count = course.modules.count()
         if modules_count >= 3 and course.title_ar:
-            publish_generated_course(course.id)
-            published_count += 1
+            if publish_generated_course(course.id).get("success"):
+                published_count += 1
 
     if published_count:
         logger.info(f"Auto-published {published_count} quality courses")

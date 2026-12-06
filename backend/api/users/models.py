@@ -130,6 +130,13 @@ class UserProfile(models.Model):
     push_notifications = models.BooleanField(default=False)
     weekly_digest = models.BooleanField(default=True)
 
+    # Privacy: hide this learner from other learners' leaderboards
+    leaderboard_opt_out = models.BooleanField(default=False)
+
+    # 18+ only (owner ruling 2026-12-06): when the user confirmed they are 18+.
+    # Null for accounts created before the gate. No birth date is stored.
+    age_confirmed_at = models.DateTimeField(null=True, blank=True)
+
     # Bio
     bio = models.TextField(blank=True)
     bio_ar = models.TextField(blank=True)
@@ -229,3 +236,25 @@ class UserProfile(models.Model):
             if self.total_xp >= xp:
                 return name
         return "Explorer"
+
+
+class StaffMFAState(models.Model):
+    """When a staff user last passed a second factor (used for step-up)."""
+
+    user = models.OneToOneField(
+        "users.User", on_delete=models.CASCADE, related_name="mfa_state")
+    last_verified_at = models.DateTimeField(null=True, blank=True)
+    # Brute-force lock (stored in the database, not only in cache).
+    failed_count = models.PositiveSmallIntegerField(default=0)
+    failed_window_start = models.DateTimeField(null=True, blank=True)
+    locked_until = models.DateTimeField(null=True, blank=True)
+
+
+class StaffRecoveryCode(models.Model):
+    """One-time recovery code. Only an HMAC of the code is stored."""
+
+    user = models.ForeignKey(
+        "users.User", on_delete=models.CASCADE, related_name="mfa_recovery_codes")
+    code_hash = models.CharField(max_length=64, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True, blank=True)

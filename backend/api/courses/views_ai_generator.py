@@ -96,32 +96,31 @@ class AIGenerateCourseView(APIView):
                 # flipping status live. The gate is ENFORCING: blocking issues
                 # keep the course in draft and return 422, unless the admin
                 # explicitly passes force=true to override.
-                from services.quality_assurance_service import get_quality_assurance_service
-                qa = get_quality_assurance_service()
-                qa_result = qa.validate_for_publishing(course)
-
-                quality_gate = {
-                    "valid": qa_result["valid"],
-                    "blocking_issues": qa_result["blocking_issues"],
-                    "warnings": qa_result["warnings"],
-                }
-
-                if not qa_result["valid"] and not force:
+                from services.quality_assurance_service import PublishBlocked, ensure_publishable
+                try:
+                    qa_result = ensure_publishable(course, request.user, override=bool(force), request=request)
+                except PublishBlocked as blocked:
                     # Do NOT publish — leave as draft and report why.
                     logger.warning(
                         "Course id=%s blocked from publish by quality gate: %s",
-                        course.id, qa_result["blocking_issues"],
+                        course.id, blocked.blocking_issues,
                     )
                     return Response(
                         {
                             "success": False,
                             "message": "Course created as draft — quality gate blocked publishing.",
                             "course": self._course_payload(course),
-                            "quality_gate": quality_gate,
+                            "quality_gate": blocked.payload(),
                             "hint": "Fix the blocking issues and re-publish, or resend with force=true to override.",
                         },
-                        status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        status=status.HTTP_400_BAD_REQUEST,
                     )
+
+                quality_gate = {
+                    "valid": qa_result["valid"],
+                    "blocking_issues": qa_result["blocking_issues"],
+                    "warnings": qa_result["warnings"],
+                }
 
                 # Gate passed (or force override) — publish.
                 course.status = 'published'

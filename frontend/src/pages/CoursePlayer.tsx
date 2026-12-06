@@ -63,6 +63,10 @@ export default function CoursePlayer() {
     mutationFn: ({ cardId, answer }: { cardId: number; answer: any }) =>
       cardsApi.complete(cardId, answer),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['course-content', slug] }),
+    onError: (err) => {
+      const msg = completeErrorMessage(err, t);
+      if (msg) toast(msg);
+    },
   });
 
   const content: CourseContent | undefined = data?.data;
@@ -458,6 +462,12 @@ export default function CoursePlayer() {
 
 /** O19-3.2b: one-time line when the course switched mode. The live region always exists,
  * so screen readers announce the text when it appears; the button sits outside it. */
+/** Text for a failed complete call. Only card_not_revealed (409) has its own message. */
+export function completeErrorMessage(err: unknown, t: (key: string) => string): string | null {
+  const res = (err as { response?: { status?: number; data?: { code?: string } } })?.response;
+  return res?.status === 409 && res.data?.code === 'card_not_revealed' ? t('player.cardNotRevealed') : null;
+}
+
 export function ModeChangeNotice({ notice, onDismiss }: { notice: 'nowGuided' | 'nowBrowse' | null; onDismiss: () => void }) {
   const { t } = useTranslation();
   return (
@@ -574,7 +584,7 @@ function GameCard({ card, onClick }: { card: CardType; onClick: () => void }) {
   );
 }
 
-function CardModal({
+export function CardModal({
   card, onClose, quizAnswer, setQuizAnswer, actionText, setActionText,
   onComplete, isCompleting, completionResult,
 }: {
@@ -670,8 +680,9 @@ function CardModal({
             <div className="space-y-2">
               {(card.details.options as string[]).map((opt: string, i: number) => {
                 const isSelected = quizAnswer === i;
-                const showResult = isCompleted;
-                const isCorrect = i === card.details?.correctAnswer;
+                const showResult = !!completionResult;
+                // The right answer comes from the server's complete response only.
+                const isCorrect = completionResult?.correct_answer === i;
                 let optClass = 'border rounded-lg p-3 cursor-pointer transition';
                 if (showResult && isCorrect) optClass += ' bg-green-50 border-green-500';
                 else if (showResult && isSelected && !isCorrect) optClass += ' bg-red-50 border-red-500';
@@ -681,16 +692,22 @@ function CardModal({
                 return (
                   <div
                     key={i}
-                    className={optClass}
+                    className={isCompleted ? optClass.replace('cursor-pointer', 'cursor-default') : optClass}
+                    aria-disabled={isCompleted || undefined}
                     onClick={() => !isCompleted && setQuizAnswer(i)}
                   >
                     <span className="text-sm">{opt}</span>
                   </div>
                 );
               })}
-              {isCompleted && card.details.explanation && (
+              {completionResult?.explanation && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {String(card.details.explanation)}</p>
+                  <p className="text-sm text-blue-800">{t('player.modal.explanation')} {String(completionResult.explanation)}</p>
+                  {Array.isArray(completionResult.wrongAnswerExplanations) &&
+                    typeof quizAnswer === 'number' &&
+                    completionResult.wrongAnswerExplanations[quizAnswer] && (
+                      <p className="text-sm text-blue-800 mt-1">{String(completionResult.wrongAnswerExplanations[quizAnswer])}</p>
+                    )}
                 </div>
               )}
               {completionResult && (

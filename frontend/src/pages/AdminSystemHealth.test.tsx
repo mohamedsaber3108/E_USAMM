@@ -77,6 +77,39 @@ describe('AdminSystemHealth', () => {
     expect(screen.getAllByText('unknown').length).toBe(5);
   });
 
+  it('has the same modelGaps keys in en and ar', () => {
+    const keys = (o: object) => Object.keys(o).sort();
+    expect(keys((ar as Any).adminSystemHealth.modelGaps)).toEqual(keys((en as Any).adminSystemHealth.modelGaps));
+  });
+
+  it('shows the model gaps card with gaps', async () => {
+    mocks.health.mockResolvedValue({
+      data: { status: 'healthy', model_gaps: { status: 'gaps', gaps: { chat: ['old.model-v1:0', 'other.model'] } } },
+    });
+    renderPage();
+    const card = await screen.findByTestId('model-gaps-card');
+    expect(card.textContent).toContain('chat');
+    expect(card.textContent).toContain('old.model-v1:0, other.model');
+    expect(card.textContent).not.toContain('Not checked');
+  });
+
+  it('shows the model gaps card with no gaps', async () => {
+    mocks.health.mockResolvedValue({ data: { model_gaps: { status: 'ok', gaps: {} } } });
+    renderPage();
+    const card = await screen.findByTestId('model-gaps-card');
+    expect(card.textContent).toContain('Every model in the routing chains is available.');
+  });
+
+  it('shows not checked when the status says so or the field is missing', async () => {
+    mocks.health.mockResolvedValue({ data: { model_gaps: { status: 'not_checked', gaps: {} } } });
+    const first = renderPage();
+    expect((await screen.findByTestId('model-gaps-card')).textContent).toContain('Not checked');
+    first.unmount();
+    mocks.health.mockResolvedValue({ data: { status: 'healthy' } });
+    renderPage();
+    expect((await screen.findByTestId('model-gaps-card')).textContent).toContain('Not checked');
+  });
+
   it('shows the failure text when there is no body', async () => {
     mocks.health.mockResolvedValue({ data: null });
     renderPage();

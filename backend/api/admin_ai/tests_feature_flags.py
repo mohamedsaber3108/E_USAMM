@@ -37,7 +37,11 @@ class FeatureFlagTests(TestCase):
     def test_staff_reads_defaults_but_cannot_write(self):
         self.client.force_authenticate(self.staff)
         mods = self.client.get(URL).json()["modules"]
-        self.assertTrue(all(m["enabled"] for m in mods))
+        # entitlements.enforce (P13B) and learning_events (P03) start off.
+        off = ("entitlements.enforce", "learning_events")
+        self.assertTrue(all(m["enabled"] for m in mods if m["key"] not in off))
+        self.assertFalse(next(m for m in mods if m["key"] == "learning_events")["enabled"])
+        self.assertFalse(next(m for m in mods if m["key"] == "entitlements.enforce")["enabled"])
         self.assertTrue(all(m["enforced"] is False for m in mods))
         self.assertIn("courses", [m["key"] for m in mods])
         self.assertEqual(self._set(key="courses", enabled=False, reason="x").status_code, 403)

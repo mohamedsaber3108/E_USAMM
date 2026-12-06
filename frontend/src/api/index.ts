@@ -58,7 +58,7 @@ export interface CourseListItem {
   learning_outcomes: string[];
 }
 
-export interface CourseDetail extends CourseListItem {
+export interface CourseDetail extends Omit<CourseListItem, 'category'> {
   description: string;
   cover_image: string | null;
   age_group: string;
@@ -210,6 +210,85 @@ export const cardsApi = {
     client.post<CardActionResponse>(`/cards/${cardId}/complete/`, { user_answer: userAnswer }),
 };
 
+// Learning journey (P01). Every call returns 404 while JOURNEY_V2_ENABLED is off or the course is v1.
+export interface JourneyCardRef {
+  id: number;
+  card_id: string;
+  title: string;
+  card_type: CardType['card_type'];
+  phase: string | null;
+  completed?: boolean;
+}
+
+export interface JourneyLesson {
+  id: number;
+  title: string;
+  position: number;
+  status: 'locked' | 'in_progress' | 'completed' | 'mastered' | string;
+  mastery: number;
+  locked_reason: string | null;
+  cards: JourneyCardRef[];
+}
+
+export interface JourneyOutline {
+  course: { id: number; slug: string; title: string };
+  unlock_policy: string;
+  mastery_threshold: number;
+  next_card_id: number | null;
+  modules: { id: number; title: string; position: number; status: string; mastery: number; lessons: JourneyLesson[] }[];
+}
+
+export interface JourneyNextCard extends JourneyCardRef {
+  lesson_id: number | null;
+}
+
+export interface JourneyAttemptResult {
+  card_id: number;
+  is_correct: boolean | null;
+  score: number | null;
+  feedback: string | null;
+  attempts: number;
+  lesson: { id: number; status: string; mastery: number } | null;
+  next_card_id: number | null;
+  /** Optional: text per option (same order as options), null where there is none. */
+  per_option_feedback?: (string | null)[] | null;
+  /** Optional: id of the card that taught this, shown as a review link after a wrong answer. */
+  review_card_id?: number | null;
+  /** Optional: why the answer is right, from the attempt response. */
+  explanation?: string;
+  per_option_feedback_ar?: (string | null)[] | null;
+  explanation_ar?: string;
+}
+
+/** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
+export interface JourneyCardPublic {
+  id: number;
+  card_id: string;
+  title: string;
+  title_ar: string;
+  type: CardType['card_type'];
+  variant: string;
+  phase: string | null;
+  content: string;
+  content_ar: string;
+  details: Record<string, unknown>;
+  details_ar: Record<string, unknown>;
+}
+
+export const journeyApi = {
+  card: (slug: string, cardId: number) =>
+    client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),
+
+  outline: (slug: string) =>
+    client.get<JourneyOutline>(`/courses/${slug}/journey/outline/`),
+
+  next: (slug: string) =>
+    client.get<{ card: JourneyNextCard | null }>(`/courses/${slug}/journey/next/`),
+
+  attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
+    client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
+};
+
 export const enrollmentsApi = {
   fetchMyCourses: (params?: { order?: 'recent' }) =>
     client.get<PaginatedResponse<Enrollment>>('/enrollments/my-courses/', { params }),
@@ -279,7 +358,7 @@ export const authApi = {
   login: (email: string, password: string) =>
     client.post('/auth/login/', { email, password }),
 
-  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
+  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/register/', data),
 
   logout: () => client.post('/auth/logout/'),
@@ -298,17 +377,19 @@ export const authApi = {
     client.post('/auth/user/reset-password/confirm/', { uid, token, new_password1, new_password2 }),
 
   // Social login
-  googleLogin: (credential: string) =>
-    client.post('/auth/social/google/', { credential }),
+  // age_confirmed: only a NEW social account needs it (18+ only); the server ignores it for existing users.
+  googleLogin: (credential: string, ageConfirmed = false) =>
+    client.post('/auth/social/google/', { credential, age_confirmed: ageConfirmed }),
 
-  githubLogin: (code: string) =>
-    client.post('/auth/social/github/', { code }),
+  githubLogin: (code: string, ageConfirmed = false) =>
+    client.post('/auth/social/github/', { code, age_confirmed: ageConfirmed }),
 
   // Cognito (available when configured)
-  cognitoLogin: (email: string, password: string) =>
-    client.post('/auth/cognito/login/', { email, password }),
+  // ageConfirmed: send true only after the user ticked the 18+ box (a new account needs it).
+  cognitoLogin: (email: string, password: string, ageConfirmed = false) =>
+    client.post('/auth/cognito/login/', { email, password, age_confirmed: ageConfirmed }),
 
-  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string }) =>
+  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/cognito/register/', data),
 
   verifyEmail: (email: string, code: string) =>
@@ -317,7 +398,7 @@ export const authApi = {
   resendCode: (email: string) =>
     client.post('/auth/cognito/resend-code/', { email }),
 
-  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string }) =>
+  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string; age_confirmed?: boolean }) =>
     client.post('/auth/cognito/mfa/verify/', data),
 };
 
@@ -434,10 +515,14 @@ export interface UserCareerGoal {
 export interface LeaderboardEntry {
   rank: number;
   user: {
-    id: number;
-    username: string;
+    /** Staff views only. Learners never receive other users' ids. */
+    id?: number;
+    display_name?: string;
+    username?: string;
     avatar?: string;
   };
+  /** True on the signed-in learner's own row. */
+  is_self?: boolean;
   total_xp: number;
   current_level: number;
   level_title: string;
@@ -734,13 +819,13 @@ export const bundlesApi = {
   fetchAll: (params?: { domain?: string; search?: string }) =>
     client.get<PaginatedResponse<CourseBundle>>('/bundles/', { params }),
 
-  fetchById: (id: number) =>
+  fetchById: (id: number | string) =>
     client.get<CourseBundle>(`/bundles/${id}/`),
 
   fetchMyBundles: () =>
     client.get<{ results?: CourseBundle[]; data?: CourseBundle[] }>('/bundles/my-bundles/'),
 
-  enroll: (id: number) =>
+  enroll: (id: number | string) =>
     client.post(`/bundles/${id}/enroll/`),
 };
 
@@ -1002,10 +1087,15 @@ export interface CheckoutResponse {
 
 export const paymentsApi = {
   /** List payment providers usable right now (manual + any configured). */
-  getProviders: () => client.get<{ providers: string[] }>('/payments/providers/'),
+  getProviders: () => client.get<{ providers: string[]; promo_enabled?: boolean }>('/payments/providers/'),
+
+  /** Price a promo code (display only; the server re-checks it on checkout). 404 while the promo engine is off. */
+  previewPromo: (params: { item_type: 'course' | 'bundle'; item_id: number; promo_code: string }) =>
+    client.post<{ currency: string; original: string; discount: string; final: string }>(
+      '/payments/promo/preview/', params),
 
   /** Create an order + start checkout for a course or bundle. */
-  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string }) =>
+  checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string; promo_code?: string }) =>
     client.post<CheckoutResponse>('/payments/checkout/', params),
 
   /** The current user's order history. */
@@ -1082,7 +1172,6 @@ export interface PracticeProblemListItem {
 export interface PracticeProblemDetail extends PracticeProblemListItem {
   prompt: string;
   starter_code: string;
-  expected_output: string;
   // EDU-O19-PRACTICE-STD (#73): the practice standard. Older servers omit these.
   objective?: string;
   skill?: string;
@@ -1098,6 +1187,8 @@ export interface PracticeEvaluation {
   improvements: string[];
   feedback: string;
   next_steps: string[];
+  /** Coding practice is not graded on the server yet. */
+  ungraded?: boolean;
 }
 
 export interface PracticeAttempt {
@@ -1111,6 +1202,7 @@ export interface PracticeAttempt {
   evaluation: PracticeEvaluation;
   xp_awarded: number;
   created_at: string;
+  graded_by?: 'server';
 }
 
 export interface PracticeListParams {
@@ -1134,7 +1226,7 @@ export const practiceApi = {
     client.get<PracticeProblemDetail>(`/practice/problems/${id}/`),
 
   /** Submit an attempt for AI evaluation + XP. */
-  submit: (id: number, data: { submission: string; output?: string }) =>
+  submit: (id: number, data: { submission: string }) =>
     client.post<PracticeAttempt>(`/practice/problems/${id}/submit/`, data),
 
   /** The current user's recent attempts. */

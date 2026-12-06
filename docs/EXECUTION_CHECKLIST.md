@@ -1,3 +1,9 @@
+This file is archived. The only tracker is [PROGRESS.md](PROGRESS.md).
+
+## Archived
+
+The text below is the old checklist as it stood on main `6ac52b4`. Do not update it.
+
 # EXECUTION CHECKLIST (single tracker)
 
 Board built 2026-12-05 from the PR lists of that date (main 38045db). Every task row names a PR number. No PR number, no claim: such a task is "not started".

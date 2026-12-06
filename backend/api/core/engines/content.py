@@ -85,6 +85,9 @@ class ContentPipeline:
     def publish(self, content):
         """Stage 5: Publish content."""
         if hasattr(content, 'status'):
+            if self.content_type == 'course':
+                from services.quality_assurance_service import ensure_publishable
+                ensure_publishable(content)  # raises PublishBlocked
             content.status = 'published'
             content.save(update_fields=['status'])
         EventBus.emit('content.published', content=content)

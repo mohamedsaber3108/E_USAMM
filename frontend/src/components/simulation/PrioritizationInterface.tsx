@@ -9,6 +9,7 @@ import HintButton from './HintButton';
 interface PrioritizationItem {
   id: string;
   title: string;
+  label?: string;
   title_ar?: string;
   description: string;
   description_ar?: string;

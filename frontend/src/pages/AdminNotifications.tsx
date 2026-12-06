@@ -165,7 +165,7 @@ export default function AdminNotifications() {
   const { data: stats } = useQuery<NotificationStats>({
     queryKey: ['admin-notification-stats'],
     queryFn: async () => {
-      const res = await adminApi.notifications.stats();
+      const res = await adminApi.notifications.stats<NotificationStats>();
       return res.data;
     },
     enabled: !!isAdmin,

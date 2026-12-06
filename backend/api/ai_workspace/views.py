@@ -10,13 +10,43 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from django.utils import timezone
 
-from api.courses.models import Course, Card, CardProgress, CourseEnrollment
+from api.courses.models import Course, Card, CardAttempt, CardProgress, CourseEnrollment
 from .models import WorkspaceSession, CourseTemplate
 from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
+from services.card_public import public_details, strip_server_only
+from services import ai_budget
+from api.core.throttles import WorkspaceHintThrottle
 
 logger = logging.getLogger(__name__)
+
+# Hint levels: 1=gentle, 2=moderate, 3=strong. The server decides the level.
+HINT_LEVEL_MIN = 1
+HINT_LEVEL_MAX = 3
+HINT_L2_MIN_ATTEMPTS = 1      # at least one attempt on the card
+HINT_L3_MIN_ATTEMPTS = 3
+HINT_L2_MIN_SECONDS = 300     # seconds since the first attempt (needs 1+ attempt)
+HINT_L3_MIN_SECONDS = 900
+
+
+def server_hint_level(user, card, session):
+    """Level from the learner's attempts on this card and the time since the first one."""
+    attempts_qs = CardAttempt.objects.filter(enrollment__user=user, card=card)
+    count = max(attempts_qs.count(), session.attempts or 0)
+    level = HINT_LEVEL_MIN
+    if count >= HINT_L3_MIN_ATTEMPTS:
+        level = 3
+    elif count >= HINT_L2_MIN_ATTEMPTS:
+        level = 2
+    first = attempts_qs.order_by("created_at").first()
+    if first is not None:
+        elapsed = (timezone.now() - first.created_at).total_seconds()
+        if elapsed >= HINT_L3_MIN_SECONDS:
+            level = 3
+        elif elapsed >= HINT_L2_MIN_SECONDS:
+            level = max(level, 2)
+    return min(level, HINT_LEVEL_MAX)
 
 
 class WorkspaceChatView(APIView):
@@ -59,16 +89,24 @@ class WorkspaceChatView(APIView):
         # Call AI
         ai_service = get_ai_service()
         try:
-            response = ai_service._call_api(
-                prompt=full_prompt,
-                task_type=TaskType.TUTOR_RESPONSE,
-                max_tokens=1500,
-                temperature=0.7,
-                system_prompt=system_prompt,
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                response = ai_service._call_api(
+                    prompt=full_prompt,
+                    task_type=TaskType.TUTOR_RESPONSE,
+                    max_tokens=1500,
+                    temperature=0.7,
+                    system_prompt=system_prompt,
+                )
         except Exception as e:
             logger.error(f"AI call failed: {e}")
             response = "I'm having trouble connecting right now. Please try again in a moment."
+
+        # No real answer (cap reached, count unknown, or AI down): same typed 503 as the coach.
+        if not (response or "").strip():
+            return Response(
+                {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         # Save AI response
         session.add_message("assistant", response)
@@ -91,6 +129,7 @@ class WorkspaceChatView(APIView):
 Guidelines:
 - Be encouraging and supportive. Mistakes are learning opportunities.
 - Never give away answers directly. Guide the learner toward understanding.
+- Never state the correct option or answer.
 - Keep responses concise but helpful (2-4 paragraphs max).
 - Use the user's language (respond in Arabic if they write in Arabic).
 - Reference specific card content when relevant.
@@ -170,13 +209,19 @@ Be fair but encouraging. Score based on understanding demonstrated, not perfecti
 
         ai_service = get_ai_service()
         try:
-            response = ai_service._call_api(
-                prompt=eval_prompt,
-                task_type=TaskType.EVALUATION,
-                max_tokens=1500,
-                temperature=0.3,
-                system_prompt=template["system_prompt"],
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                response = ai_service._call_api(
+                    prompt=eval_prompt,
+                    task_type=TaskType.EVALUATION,
+                    max_tokens=1500,
+                    temperature=0.3,
+                    system_prompt=template["system_prompt"],
+                )
+            if not (response or "").strip():  # cap reached, count unknown, or AI down
+                return Response(
+                    {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             evaluation = self._parse_evaluation(response, card.points)
         except Exception as e:
             logger.error(f"Evaluation failed: {e}")
@@ -207,7 +252,7 @@ Be fair but encouraging. Score based on understanding demonstrated, not perfecti
         session.add_message("assistant", f"[Evaluation]: {evaluation['feedback']}")
 
         return Response({
-            "evaluation": evaluation,
+            "evaluation": strip_server_only(evaluation),  # AI JSON may echo an answer key
             "attempts": session.attempts,
             "best_score": session.best_score,
         })
@@ -274,10 +319,10 @@ class WorkspaceHintView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [WorkspaceHintThrottle]  # each hint is a paid AI call
 
     def post(self, request, card_id):
         user = request.user
-        hint_level = request.data.get("level", 1)  # 1=gentle, 2=moderate, 3=strong
         lang = request.query_params.get("lang") or request.headers.get("Accept-Language", "en")[:2]
         is_arabic = lang == "ar"
 
@@ -290,6 +335,16 @@ class WorkspaceHintView(APIView):
             user=user, card=card, defaults={"course": card.course}
         )
 
+        # The server picks the level. The client may only ask for a lower one.
+        hint_level = server_hint_level(user, card, session)
+        requested = request.data.get("level")
+        if isinstance(requested, int) and not isinstance(requested, bool) and 1 <= requested < hint_level:
+            hint_level = requested
+        logger.info(
+            "hint level chosen user=%s card=%s requested=%s level=%s",
+            user.id, card.id, requested, hint_level,
+        )
+
         hint_instructions = {
             1: "Give a very subtle hint. Ask a guiding question that points the student in the right direction without revealing anything specific.",
             2: "Give a moderate hint. Explain the general approach or concept needed, but don't give the specific answer.",
@@ -298,7 +353,9 @@ class WorkspaceHintView(APIView):
 
         # Use Arabic content if available and language is Arabic
         card_content = card.content_ar if is_arabic and card.content_ar else card.content
-        card_details = card.details_ar if is_arabic and card.details_ar else card.details
+        card_details = public_details(
+            card.card_type, card.details_ar if is_arabic and card.details_ar else card.details
+        )
 
         lang_instruction = "You MUST respond entirely in Arabic (العربية). Keep technical terms in English but explain everything in Arabic." if is_arabic else "Respond in English."
 
@@ -314,17 +371,23 @@ Student's previous attempts: {session.attempts}
 {lang_instruction}
 Keep the hint concise (2-3 sentences max). Be encouraging."""
 
-        system_prompt = "أنت مدرس مساعد تقدم تلميحات للطلاب. لا تعطِ الإجابة مباشرة أبداً. أجب بالعربية." if is_arabic else "You are a helpful tutor giving hints to students. Never give the answer directly."
+        system_prompt = "أنت مدرس مساعد تقدم تلميحات للطلاب. لا تعطِ الإجابة مباشرة أبداً. لا تذكر الخيار الصحيح أو الإجابة الصحيحة أبداً. أجب بالعربية." if is_arabic else "You are a helpful tutor giving hints to students. Never give the answer directly. Never state the correct option or answer."
 
         ai_service = get_ai_service()
         try:
-            hint = ai_service._call_api(
-                prompt=prompt,
-                task_type=TaskType.TUTOR_RESPONSE,
-                max_tokens=300,
-                temperature=0.5,
-                system_prompt=system_prompt,
-            )
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                hint = ai_service._call_api(
+                    prompt=prompt,
+                    task_type=TaskType.TUTOR_RESPONSE,
+                    max_tokens=300,
+                    temperature=0.5,
+                    system_prompt=system_prompt,
+                )
+            if not (hint or "").strip():  # cap reached, count unknown, or AI down
+                return Response(
+                    {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
         except Exception as e:
             hint = "فكّر فيما تطلبه البطاقة منك. راجع المفاهيم الأساسية وحاول تقسيم المشكلة إلى أجزاء أصغر." if is_arabic else "Think about what the card is asking you to demonstrate. Review the key concepts and try breaking the problem into smaller parts."
 

@@ -18,6 +18,7 @@ through its lifecycle; `Order.grant_entitlement()` does the rest.
 import logging
 from decimal import Decimal
 from django.db import models
+from django.db.models.functions import Upper
 from django.conf import settings
 from django.utils import timezone
 from api.core.models import TimeStampedModel
@@ -28,6 +29,7 @@ CURRENCY_CHOICES = [("EGP", "Egyptian Pound"), ("USD", "US Dollar")]
 ITEM_TYPE_CHOICES = [
     ("course", "Course"),
     ("bundle", "Course Bundle"),
+    ("bundle_v2", "Bundle (v2)"),
 ]
 
 # Provider identifiers. `manual` is a real, usable gateway (admin/offline
@@ -87,6 +89,15 @@ class Order(TimeStampedModel):
         blank=True,
         related_name="orders",
     )
+    # ADR-P07-003: orders for bundles.Bundle. Only its courses are granted
+    # until P13B (simulations and journeys are not).
+    bundle_v2 = models.ForeignKey(
+        "bundles.Bundle",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
 
     # Amount is snapshotted at order-creation time so later price changes
     # never alter a historical order.
@@ -129,6 +140,13 @@ class Order(TimeStampedModel):
             models.Index(fields=["user", "status"]),
             models.Index(fields=["provider", "provider_reference"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reference"],
+                condition=~models.Q(reference=""),
+                name="payments_order_reference_unique_nonempty",
+            ),
+        ]
 
     def __str__(self):
         return f"Order #{self.pk} — {self.user} — {self.item_label} ({self.status})"
@@ -153,6 +171,15 @@ class Order(TimeStampedModel):
         if self.currency == self.base_currency:
             self.base_amount_minor = self.amount_minor
 
+        # ADR-P07-002: with ORDER_REF_V2 on, new orders get E-YYYY-XXXXXXXX
+        # before the first save. Old rows keep their reference.
+        if not self.reference and not self.pk and getattr(dj_settings, "ORDER_REF_V2", False):
+            from .references import new_order_reference
+
+            self.reference = new_order_reference(
+                self.platform_code, lambda r: Order.objects.filter(reference=r).exists()
+            )
+
         super().save(*args, **kwargs)
 
         # Human-readable reference depends on the PK, so set it just after the
@@ -165,7 +192,9 @@ class Order(TimeStampedModel):
 
     @property
     def item(self):
-        return self.course if self.item_type == "course" else self.bundle
+        if self.item_type == "course":
+            return self.course
+        return self.bundle_v2 if self.item_type == "bundle_v2" else self.bundle
 
     @property
     def item_label(self):
@@ -196,6 +225,9 @@ class Order(TimeStampedModel):
                     self.provider_reference = provider_reference
                 self.save(update_fields=["status", "paid_at", "provider_reference", "updated_at"])
                 redeem_for_order(self)
+                if (self.metadata or {}).get("promo_code_id"):
+                    from .promo import redeem as promo_redeem
+                    promo_redeem(self)  # v2 engine; PromoRefused is a PromotionRefused
         except PromotionRefused as exc:
             # Refusal state and the pending Refund are saved together or not at all.
             with transaction.atomic():
@@ -214,6 +246,12 @@ class Order(TimeStampedModel):
         except Exception:
             pass  # ledger must never block settlement
 
+        try:
+            from .receipts import issue_receipt
+            issue_receipt(self, when=self.paid_at)  # no-op while RECEIPTS_ENABLED is off
+        except Exception:
+            logging.getLogger(__name__).error("receipt not issued for order %s", self.pk, exc_info=True)
+
         self.grant_entitlement()
 
     def _queue_refund_for_refused_order(self, reason: str):
@@ -225,6 +263,8 @@ class Order(TimeStampedModel):
         """
         import logging
         self.transactions.filter(status="succeeded").update(status="failed")
+        if self.amount_minor <= 0:
+            return  # free order: no money came in, so no zero-amount Refund
         # Caller holds the order row lock, so this look-up-or-create cannot race:
         # a Refund for this order and reason that already exists is reused.
         refund, created = Refund.objects.get_or_create(
@@ -254,7 +294,7 @@ class Order(TimeStampedModel):
         if self.entitlement_granted:
             return
 
-        from api.courses.models import CourseEnrollment
+        from api.courses.models import Course, CourseEnrollment
 
         if self.item_type == "course" and self.course_id:
             CourseEnrollment.objects.get_or_create(
@@ -267,6 +307,25 @@ class Order(TimeStampedModel):
 
         elif self.item_type == "bundle" and self.bundle_id:
             for course in self.bundle.courses.all():
+                CourseEnrollment.objects.get_or_create(
+                    user=self.user,
+                    course=course,
+                    defaults={"status": "active"},
+                )
+
+        elif self.item_type == "bundle_v2":
+            # Grant from the course ids saved at checkout, not from the live
+            # bundle (it may have been edited or deleted since). Courses only.
+            # shortcut: simulations and journeys wait for P13B.
+            ids = (self.metadata or {}).get("bundle_v2_course_ids") or []
+            courses = list(Course.objects.filter(pk__in=ids))
+            if not courses:
+                # Nothing to give: do not mark the order as granted.
+                logging.getLogger(__name__).error("Order %s (bundle_v2): no saved courses to grant", self.pk)
+                return
+            if len(courses) < len(set(ids)):
+                logging.getLogger(__name__).warning("Order %s (bundle_v2): some saved courses no longer exist", self.pk)
+            for course in courses:
                 CourseEnrollment.objects.get_or_create(
                     user=self.user,
                     course=course,
@@ -528,10 +587,19 @@ class Refund(TimeStampedModel):
         self.order.status = "refunded" if total_refunded >= self.order.amount_minor else "partially_refunded"
         self.order.save(update_fields=["status", "updated_at"])
 
+        try:
+            from .receipts import issue_credit_note
+            issue_credit_note(self)  # no-op while RECEIPTS_ENABLED is off
+        except Exception:
+            logging.getLogger(__name__).error("credit note not issued for refund %s", self.pk, exc_info=True)
+
         # A fully refunded order gives its promotion use back (partial refunds keep it).
         if self.order.status == "refunded":
             from api.bundles.redemption import reverse_for_order
             reverse_for_order(self.order)
+            if (self.order.metadata or {}).get("promo_code_id"):
+                from .promo import reverse as promo_reverse
+                promo_reverse(self.order)
 
         # Announce for notifications/analytics (best-effort).
         try:
@@ -547,6 +615,155 @@ class Refund(TimeStampedModel):
             )
         except Exception:
             logging.getLogger(__name__).debug("ignored error", exc_info=True)  # EDU-SEC-11: was a silent pass
+
+
+# ── Receipts and credit notes (ADR-P07-006) ──────────────────────────────────
+
+class ReceiptCounter(models.Model):
+    """Last number used for one (kind, year). Only ever goes up, so a number is never reused."""
+    kind = models.CharField(max_length=12)
+    year = models.PositiveSmallIntegerField()
+    last_seq = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["kind", "year"], name="payments_receiptcounter_kind_year_uniq")]
+
+
+class Receipt(models.Model):
+    """
+    Append-only receipt (kind 'receipt') or credit note (kind 'credit_note').
+    A credit note points at the receipt it reverses. Number, amount, order and
+    links cannot change after the first save, and a row cannot be deleted one by one.
+    """
+    KIND_CHOICES = [("receipt", "Receipt"), ("credit_note", "Credit note")]
+    FROZEN = ("number", "kind", "order_id", "refund_id", "original_id", "amount_minor", "currency", "year", "seq")
+
+    number = models.CharField(max_length=32, unique=True)
+    kind = models.CharField(max_length=12, choices=KIND_CHOICES, default="receipt")
+    year = models.PositiveSmallIntegerField()
+    seq = models.PositiveIntegerField()
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="receipts")
+    refund = models.ForeignKey(Refund, on_delete=models.PROTECT, null=True, blank=True, related_name="credit_notes")
+    original = models.ForeignKey(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="credit_notes")
+    amount_minor = models.BigIntegerField()
+    currency = models.CharField(max_length=3, default="EGP")
+    issued_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order"], condition=models.Q(kind="receipt"),
+                name="payments_receipt_one_per_order"),
+            models.UniqueConstraint(
+                fields=["refund"], condition=models.Q(kind="credit_note"),
+                name="payments_receipt_one_credit_note_per_refund"),
+        ]
+
+    def __str__(self):
+        return self.number
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old = Receipt.objects.filter(pk=self.pk).values(*self.FROZEN).first()
+            if old is not None and any(old[f] != getattr(self, f) for f in self.FROZEN):
+                raise ValueError("A receipt cannot be changed after it is issued.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValueError("A receipt cannot be deleted.")
+
+
+# ── Promo engine v2 (ADR-P07-001) ─────────────────────────────────────────────
+
+class PromoCode(TimeStampedModel):
+    """A discount code owned by the v2 engine. Old codes stay in bundles.BundlePromotion."""
+
+    DISCOUNT_TYPES = [("percent", "Percent"), ("fixed", "Fixed amount")]
+
+    # Stored upper-cased and trimmed (save and clean). Unique on Upper(code) below.
+    code = models.CharField(max_length=50)
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default="percent")
+    discount_value = models.DecimalField(max_digits=8, decimal_places=2)
+    currency = models.CharField(max_length=3, default="EGP")
+    min_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    max_uses = models.PositiveIntegerField(null=True, blank=True, help_text="Empty = unlimited")
+    uses_count = models.PositiveIntegerField(default=0)
+    per_user_limit = models.PositiveIntegerField(default=1)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Promo code"
+        verbose_name_plural = "Promo codes"
+        constraints = [
+            models.UniqueConstraint(Upper("code"), name="payments_promocode_code_upper_uniq"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(discount_type="percent", discount_value__gte=0, discount_value__lte=100)
+                    | models.Q(discount_type="fixed", discount_value__gt=0)
+                ),
+                name="payments_promocode_discount_valid",
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+    @staticmethod
+    def normalize(code):
+        return (code or "").strip().upper()
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        self.code = self.normalize(self.code)
+        if not self.code:
+            raise ValidationError({"code": "Code cannot be empty."})
+        value = self.discount_value
+        if value is not None:
+            if self.discount_type == "percent" and not (0 <= value <= 100):
+                raise ValidationError({"discount_value": "A percent discount must be between 0 and 100."})
+            if self.discount_type == "fixed" and value <= 0:
+                raise ValidationError({"discount_value": "A fixed discount must be above 0."})
+
+    def save(self, *args, **kwargs):
+        self.code = self.normalize(self.code)
+        super().save(*args, **kwargs)
+
+    def is_valid(self, now=None):
+        now = now or timezone.now()
+        if not self.is_active:
+            return False
+        if self.starts_at and now < self.starts_at:
+            return False
+        if self.expires_at and now >= self.expires_at:
+            return False
+        if self.max_uses is not None and self.uses_count >= self.max_uses:
+            return False
+        return True
+
+
+class PromoRedemption(TimeStampedModel):
+    """One use of a PromoCode by one order. held -> redeemed -> reversed, or held -> released."""
+
+    STATUS_CHOICES = [
+        ("held", "Held"),
+        ("redeemed", "Redeemed"),
+        ("released", "Released"),
+        ("reversed", "Reversed"),
+    ]
+
+    promo = models.ForeignKey(PromoCode, on_delete=models.PROTECT, related_name="redemptions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="promo_redemptions")
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="promo_redemption")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="held")
+    hold_expires_at = models.DateTimeField(null=True, blank=True)
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=["promo", "user", "status"])]
 
 
 # ── Reconciliation ────────────────────────────────────────────────────────────

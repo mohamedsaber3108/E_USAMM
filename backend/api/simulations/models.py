@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django.core.validators import MinValueValidator, MaxValueValidator
 from datetime import timedelta
@@ -287,6 +288,9 @@ class SimulationTemplate(models.Model):
         default=0.0,
         validators=[MinValueValidator(0.0), MaxValueValidator(100.0)])
 
+    # P04: 1 = legacy engine, 2 = deterministic engine (behind SIM_ENGINE_V2_ENABLED)
+    engine_version = models.PositiveSmallIntegerField(default=1)
+
     class Meta:
         ordering = ['-is_featured', '-created_at']
         indexes = [
@@ -465,6 +469,10 @@ class SimulationSession(models.Model):
         default=1,
         validators=[MinValueValidator(1)])
 
+    # P04: engine pin and RNG seed (null/1 for every legacy session)
+    engine_version = models.PositiveSmallIntegerField(default=1)
+    seed = models.BigIntegerField(null=True, blank=True)
+
     class Meta:
         ordering = ['-started_at']
         indexes = [
@@ -475,6 +483,109 @@ class SimulationSession(models.Model):
 
     def __str__(self):
         return f'{self.user.username} - {self.template.title} ({self.status})'
+
+
+class SimulationTickSnapshot(models.Model):
+    """P04 (ADR-P04-005): engine state after one tick, zlib-compressed JSON."""
+    session = models.ForeignKey(
+        SimulationSession, on_delete=models.CASCADE, related_name='tick_snapshots')
+    tick = models.PositiveIntegerField()
+    state = models.BinaryField()
+    events = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['session_id', 'tick']
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'tick'], name='sim_tick_snapshot_unique'),
+        ]
+
+    def __str__(self):
+        return f'snapshot {self.session_id}@{self.tick}'
+
+
+class SimCertificationRule(models.Model):
+    """P04 T8 (ADR-P04-008): what a learner must show to earn a simulation certificate."""
+    DIFFICULTY_CHOICES = [('beginner', 'Beginner'), ('intermediate', 'Intermediate'),
+                          ('advanced', 'Advanced')]
+
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=80, unique=True)
+    competencies = models.JSONField(
+        default=list, help_text='Required competency names, each must reach min_estimate')
+    min_scenarios = models.PositiveSmallIntegerField(
+        default=3, validators=[MinValueValidator(3)])
+    min_difficulty = models.CharField(
+        max_length=20, choices=DIFFICULTY_CHOICES, default='intermediate')
+    min_estimate = models.FloatField(
+        default=0.7, validators=[MinValueValidator(0.0), MaxValueValidator(1.0)])
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        super().clean()
+        if not isinstance(self.competencies, list) or not self.competencies:
+            raise ValidationError({'competencies': 'At least one competency is required.'})
+
+    def __str__(self):
+        return self.name
+
+
+class SimulationCertificate(models.Model):
+    """P04 T8: a simulation-verified certificate. One per user and rule. No PDF yet."""
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='simulation_certificates')
+    rule = models.ForeignKey(
+        SimCertificationRule, on_delete=models.PROTECT, related_name='certificates')
+    scenarios_passed = models.JSONField(default=list)  # template ids
+    scores = models.JSONField(default=dict)            # {competency: lowest passing estimate}
+    difficulty = models.CharField(max_length=20)
+    verification_code = models.CharField(max_length=40, unique=True)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_reason = models.CharField(max_length=300, blank=True, default='')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'rule'], name='sim_certificate_user_rule_unique'),
+        ]
+
+    def __str__(self):
+        return f'{self.verification_code} ({self.user_id})'
+
+
+class SimulationAssessment(models.Model):
+    """P04 T7: one competency assessment per finished engine v2 session.
+
+    OneToOne to the session, so finishing twice cannot write a second one.
+    Separate from ConceptMastery on purpose (ADR-P04-007).
+    """
+    session = models.OneToOneField(
+        SimulationSession, on_delete=models.CASCADE, related_name='assessment')
+    competencies = models.JSONField(default=dict, blank=True)  # {name: {alpha, beta, mean, n}}
+    ticks_observed = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'assessment {self.session_id}'
+
+
+class CompetencyEvidence(models.Model):
+    """P04 T7: one piece of evidence, with the tick it came from."""
+    assessment = models.ForeignKey(
+        SimulationAssessment, on_delete=models.CASCADE, related_name='evidence')
+    competency = models.CharField(max_length=64)
+    rule = models.CharField(max_length=64)
+    tick = models.PositiveIntegerField()
+    positive = models.BooleanField()
+    weight = models.FloatField(default=1.0)
+    detail = models.CharField(max_length=300, blank=True, default='')
+
+    class Meta:
+        ordering = ['assessment_id', 'tick', 'rule', 'id']
+
+    def __str__(self):
+        return f'{self.rule}@{self.tick}'
 
 
 class SimulationResult(models.Model):

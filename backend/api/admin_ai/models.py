@@ -162,3 +162,162 @@ class FeatureGrant(models.Model):
 
     def __str__(self):
         return f"grant {self.key} to user {self.user_id}"
+
+
+class ServerError(models.Model):
+    """P09 A3 (ADR-P09-006): one group of unhandled server errors.
+
+    Holds the route, status, exception class name and a hash of the traceback
+    frames. Never holds request bodies, headers, cookies, query strings, user
+    ids or exception messages (messages can contain personal data).
+    """
+
+    fingerprint = models.CharField(max_length=64, unique=True)
+    route = models.CharField(max_length=255)
+    method = models.CharField(max_length=10)
+    status_code = models.PositiveSmallIntegerField(default=500)
+    exception_type = models.CharField(max_length=120)
+    traceback_hash = models.CharField(max_length=64)
+    count = models.PositiveIntegerField(default=1)
+    first_seen = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField()
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-last_seen"]
+
+    def __str__(self):
+        return f"{self.exception_type} {self.route} x{self.count}"
+
+
+class AIProviderCredential(models.Model):
+    """P18 vault: one provider credential, encrypted at rest (ADR-P18-001). Not wired to runtime yet.
+
+    The plain secret is never stored, shown, or put in __str__/__repr__. Read it only with get_secret().
+    """
+
+    provider = models.CharField(max_length=40)
+    label = models.CharField(max_length=80)
+    region = models.CharField(max_length=40, blank=True)
+    encrypted_secret = models.TextField(blank=True)
+    fingerprint = models.CharField(max_length=40, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    rotated_at = models.DateTimeField(null=True, blank=True)
+    last_tested_at = models.DateTimeField(null=True, blank=True)
+    last_test_ok = models.BooleanField(null=True, blank=True)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from services import ai_providers
+
+        if not ai_providers.is_known(self.provider):
+            raise ValidationError({"provider": "Unknown provider."})
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["provider", "label"]
+
+    def set_secret(self, plain):
+        """Encrypt and store `plain` (JSON text or dict, per the provider registry).
+
+        Raises ValidationError if it does not fit the provider, and SecretBoxUnavailable
+        if the master key is missing or bad.
+        """
+        import json
+
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone
+
+        from services import ai_providers, secret_box
+
+        errors = ai_providers.validate_secret(self.provider, plain)
+        if errors:
+            raise ValidationError(errors)
+        if isinstance(plain, dict):
+            plain = json.dumps(plain)
+        token = secret_box.encrypt(plain)  # fails closed before any field changes
+        if self.encrypted_secret:
+            self.version += 1
+            self.rotated_at = timezone.now()
+        self.encrypted_secret = token
+        self.fingerprint = secret_box.fingerprint(plain)
+
+    def get_secret(self):
+        from services import secret_box
+
+        if not self.encrypted_secret:
+            return ""
+        return secret_box.decrypt(self.encrypted_secret)
+
+    def __str__(self):
+        return f"{self.provider}/{self.label} v{self.version} {self.fingerprint}"
+
+    def __repr__(self):
+        return f"<AIProviderCredential {self.pk} {self.provider}/{self.label} v{self.version}>"
+
+
+class AITaskRoute(models.Model):
+    """P18: which model answers one AI task key, with fallbacks. Not wired to runtime yet."""
+
+    task = models.CharField(max_length=60, unique=True)
+    provider = models.CharField(max_length=40, default="bedrock")  # ADR-P18-005; fallback entries stay model ids
+    model_id = models.CharField(max_length=200)
+    fallback = models.JSONField(default=list, blank=True)
+    enabled = models.BooleanField(default=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from services import ai_providers
+
+        if not ai_providers.is_known(self.provider):
+            raise ValidationError({"provider": "Unknown provider."})
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["task"]
+
+    def __str__(self):
+        return f"{self.task} -> {self.model_id}"
+
+
+class AIBudget(models.Model):
+    """P18: a spending or usage cap for one scope and period. Null limit = no limit. Not wired yet."""
+
+    PERIOD_DAILY = "daily"
+    PERIOD_MONTHLY = "monthly"
+    PERIOD_CHOICES = [(PERIOD_DAILY, "Daily"), (PERIOD_MONTHLY, "Monthly")]
+
+    scope = models.CharField(max_length=60)
+    period = models.CharField(max_length=10, choices=PERIOD_CHOICES)
+    max_calls = models.PositiveIntegerField(null=True, blank=True)
+    max_tokens = models.PositiveBigIntegerField(null=True, blank=True)
+    max_usd = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
+    alert_pct = models.PositiveSmallIntegerField(default=80, validators=[MaxValueValidator(100)])
+    enabled = models.BooleanField(default=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["scope", "period"]
+        constraints = [
+            models.UniqueConstraint(fields=["scope", "period"], name="ai_budget_scope_period_uniq"),
+            models.CheckConstraint(
+                condition=models.Q(max_usd__isnull=True) | models.Q(max_usd__gte=0), name="ai_budget_max_usd_gte_0"
+            ),
+            models.CheckConstraint(condition=models.Q(alert_pct__gte=0, alert_pct__lte=100), name="ai_budget_alert_pct_0_100"),
+        ]
+
+    def __str__(self):
+        return f"{self.scope} {self.period}"
