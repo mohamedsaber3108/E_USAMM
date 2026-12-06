@@ -25,6 +25,7 @@ import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import client from "@/api/client";
+import { isV2PlayRoute } from "@/features/simplay/machine";
 import "@/lib/onboarding/resetTour"; // Makes window.resetTour() available
 
 // Lazy load pages and heavy components for better performance
@@ -70,6 +71,7 @@ const Simulations = lazy(() => import("./pages/Simulations"));
 const SimulationDetail = lazy(() => import("./pages/SimulationDetail"));
 const SimulationHistory = lazy(() => import("./pages/SimulationHistory"));
 const SimulationResultPage = lazy(() => import("./pages/SimulationResultPage"));
+const SimulationPlayV2 = lazy(() => import("./pages/SimulationPlayV2"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
 const CareerJourney = lazy(() => import("./pages/CareerJourney"));
@@ -189,6 +191,7 @@ function AnimatedRoutes() {
             <Route path="/simulations/history" element={<SimulationHistory />} />
             <Route path="/simulations/result/:sessionId" element={<SimulationResultPage />} />
             <Route path="/simulations/:slug" element={<SimulationDetail />} />
+            <Route path="/simulations/:slug/play" element={<SimulationPlayV2 />} />
             <Route path="/simulations/play/:slug" element={<SimulationPlayer />} />
             <Route path="/simulations/dynamic/:sessionId" element={<DynamicSimulationPlayer />} />
             <Route path="/career-journey/:sequenceId" element={<CareerJourney />} />
@@ -245,6 +248,7 @@ function AnimatedRoutes() {
 
 const FULL_SCREEN_ROUTES = ['/ai-coach', '/simulations/play', '/simulations/dynamic'];
 
+
 function AppContent() {
   const { i18n } = useTranslation();
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -253,7 +257,7 @@ function AppContent() {
   const mainRef = useRef<HTMLElement>(null);
   useRouteFocus(location.pathname, mainRef);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
-  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/') || location.pathname.startsWith('/learn/');
+  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || isV2PlayRoute(location.pathname) || location.pathname.startsWith('/player/') || location.pathname.startsWith('/learn/');
 
 
   // RTL/LTR direction is handled by i18n/index.ts (applyDirection on languageChanged)
