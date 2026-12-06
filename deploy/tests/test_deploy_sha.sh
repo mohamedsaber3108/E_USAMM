@@ -18,9 +18,25 @@ if ! command -v flock >/dev/null 2>&1; then echo "SKIP: flock not installed"; ex
 # Fakes. curl answers from FAKE_HEALTH: "file" = commit read from the deployed backend/.git_sha,
 # "plain:<text>" = that exact body, anything else = commit field with that value.
 mkdir -p "$TMP/bin"
-for name in uv npm sudo sleep; do
+for name in uv npm sleep; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$TMP/bin/$name"
 done
+# Fake sudo: "sudo -n -l ..." (the permission probe) succeeds, anything else runs the fake command.
+cat > "$TMP/bin/sudo" <<'EOF'
+#!/usr/bin/env bash
+if [ "${1:-}" = "-n" ]; then exit 0; fi
+exec "$@"
+EOF
+# Fake systemctl: logs "restart <unit>" lines; list-unit-files lists the worker only if FAKE_WORKER=1.
+cat > "$TMP/bin/systemctl" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+  restart) echo "restart $2" >> "$SYSTEMCTL_LOG" ;;
+  list-unit-files)
+    if [ "${FAKE_WORKER:-0}" = 1 ]; then echo "eusam-rq-worker.service enabled enabled"; fi ;;
+esac
+exit 0
+EOF
 cat > "$TMP/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 case "$FAKE_HEALTH" in
@@ -52,10 +68,13 @@ export DEPLOY_REPO_DIR="$TMP/work"
 export DEPLOY_EXPECTED_HOST="$(hostname)"
 export DEPLOY_LOG="$TMP/deploy.log"
 export HOME="$TMP"
+export SYSTEMCTL_LOG="$TMP/systemctl.log"
+export FAKE_WORKER=0
 unset FRONTEND_PUBLISH_DIR SMOKE_URL
 
 reset_work() {
   rm -f "$TMP/work/backend/.git_sha"
+  git -C "$TMP/work" checkout -q main  # a rollback leaves a detached HEAD
   git -C "$TMP/work" reset -q --hard "$FIRST"
 }
 run() { bash "$SCRIPT" "$@" > "$TMP/out.txt" 2>&1; }
@@ -129,6 +148,85 @@ else bad "short sha (rc=$rc)"; fi
 # 11. .gitignore has the entry.
 if git -C "$HERE/../.." check-ignore -q backend/.git_sha; then ok ".git_sha is ignored by git"
 else bad ".git_sha is not ignored"; fi
+
+# 12. The file is mode 0644 even under a strict umask.
+reset_work
+export FAKE_HEALTH=file FAKE_WORKER=0
+export SYSTEMCTL_LOG="$TMP/systemctl.log"
+rc=0; ( umask 077; run "$TARGET" --apply ) || rc=$?
+if [ "$rc" = 0 ] && [ "$(stat -c %a "$TMP/work/backend/.git_sha")" = "644" ]; then ok ".git_sha is mode 0644 under umask 077"
+else bad ".git_sha mode (rc=$rc, mode=$(stat -c %a "$TMP/work/backend/.git_sha" 2>/dev/null))"; cat "$TMP/out.txt"; fi
+
+# 13. deploy.sh: worker unit installed -> restarted after the backend.
+reset_work
+export FAKE_WORKER=1; : > "$SYSTEMCTL_LOG"
+rc=0; run "$TARGET" --apply || rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$SYSTEMCTL_LOG")" = "$(printf 'restart eusam-backend\nrestart eusam-rq-worker')" ]; then
+  ok "deploy: installed worker unit is restarted after the backend"
+else bad "deploy worker installed (rc=$rc)"; cat "$SYSTEMCTL_LOG"; cat "$TMP/out.txt"; fi
+
+# 14. deploy.sh: worker unit absent -> skipped with the message, backend still restarted.
+reset_work
+export FAKE_WORKER=0; : > "$SYSTEMCTL_LOG"
+rc=0; run "$TARGET" --apply || rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$SYSTEMCTL_LOG")" = "restart eusam-backend" ] \
+  && grep -q "worker unit not installed, skipped" "$TMP/out.txt"; then
+  ok "deploy: absent worker unit is skipped"
+else bad "deploy worker absent (rc=$rc)"; cat "$SYSTEMCTL_LOG"; cat "$TMP/out.txt"; fi
+
+# 15. deploy.sh dry-run prints the worker step and restarts nothing.
+reset_work
+: > "$SYSTEMCTL_LOG"
+rc=0; run "$TARGET" || rc=$?
+if [ "$rc" = 0 ] && grep -q "STEP g2: dry-run, would restart eusam-rq-worker" "$TMP/out.txt" && [ ! -s "$SYSTEMCTL_LOG" ]; then
+  ok "deploy dry-run prints the worker step"
+else bad "deploy dry-run worker (rc=$rc)"; cat "$TMP/out.txt"; fi
+
+# Rollback tests. Deploy first so .git_sha holds TARGET, then roll back to FIRST.
+RB="$HERE/../rollback.sh"
+bash -n "$RB" && ok "bash -n rollback.sh" || bad "bash -n rollback.sh"
+rb() { bash "$RB" "$@" > "$TMP/out.txt" 2>&1; }
+deploy_then_state() {
+  reset_work
+  export FAKE_HEALTH=file
+  bash "$SCRIPT" "$TARGET" --apply > "$TMP/deploy-out.txt" 2>&1 || { bad "setup deploy failed"; cat "$TMP/deploy-out.txt"; }
+  : > "$SYSTEMCTL_LOG"
+}
+
+# 16. rollback rewrites .git_sha to the target, mode 0644, health ok.
+deploy_then_state
+export FAKE_WORKER=0
+rc=0; ( umask 077; rb "$FIRST" --apply ) || rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$TMP/work/backend/.git_sha")" = "$FIRST" ] \
+  && [ "$(stat -c %a "$TMP/work/backend/.git_sha")" = "644" ]; then
+  ok "rollback rewrites .git_sha to the rollback target (0644)"
+else bad "rollback sha (rc=$rc)"; cat "$TMP/out.txt"; fi
+
+# 17. rollback: worker installed -> restarted after the backend.
+deploy_then_state
+export FAKE_WORKER=1
+rc=0; rb "$FIRST" --apply || rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$SYSTEMCTL_LOG")" = "$(printf 'restart eusam-backend\nrestart eusam-rq-worker')" ]; then
+  ok "rollback: installed worker unit is restarted"
+else bad "rollback worker installed (rc=$rc)"; cat "$SYSTEMCTL_LOG"; cat "$TMP/out.txt"; fi
+
+# 18. rollback: worker absent -> skipped.
+deploy_then_state
+export FAKE_WORKER=0
+rc=0; rb "$FIRST" --apply || rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$SYSTEMCTL_LOG")" = "restart eusam-backend" ] \
+  && grep -q "worker unit not installed, skipped" "$TMP/out.txt"; then
+  ok "rollback: absent worker unit is skipped"
+else bad "rollback worker absent (rc=$rc)"; cat "$SYSTEMCTL_LOG"; cat "$TMP/out.txt"; fi
+
+# 19. rollback dry-run: prints the sha and worker steps, writes nothing.
+deploy_then_state
+before="$(cat "$TMP/work/backend/.git_sha")"
+rc=0; rb "$FIRST" || rc=$?
+if [ "$rc" = 0 ] && grep -q "STEP 1b: dry-run" "$TMP/out.txt" && grep -q "STEP 7b: dry-run" "$TMP/out.txt" \
+  && [ "$(cat "$TMP/work/backend/.git_sha")" = "$before" ]; then
+  ok "rollback dry-run prints sha and worker steps, writes nothing"
+else bad "rollback dry-run (rc=$rc)"; cat "$TMP/out.txt"; fi
 
 echo "passed=$PASS failed=$FAIL"
 [ "$FAIL" = 0 ]

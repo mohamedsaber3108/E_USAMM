@@ -11,6 +11,8 @@
 #   DEPLOY_REPO_DIR       default: parent of this script's folder.
 #   (manage.py runs as `uv run --no-sync python manage.py`; uv must be on PATH)
 #   DEPLOY_BACKEND_UNIT   default eusam-backend. Only this unit is restarted.
+#   DEPLOY_WORKER_UNIT    default eusam-rq-worker. Restarted after the backend, only if
+#                         `systemctl list-unit-files` shows it. Else: "worker unit not installed, skipped".
 #   DEPLOY_LOG            default $HOME/eusam-deploy.log (the lock file is DEPLOY_LOG + .lock)
 #   HEALTH_URL            default http://127.0.0.1:8002/api/v1/health/
 #   SMOKE_URL             optional. Arabic page URL for the RTL check. Skipped if empty.
@@ -53,6 +55,7 @@ FRONTEND_DIR="$REPO_DIR/frontend"
 # manage.py runs through uv, as in the image (plain python lacks the deps there).
 MANAGE=(uv run --no-sync python manage.py)
 UNIT="${DEPLOY_BACKEND_UNIT:-eusam-backend}"
+WORKER_UNIT="${DEPLOY_WORKER_UNIT:-eusam-rq-worker}"
 LOG_FILE="${DEPLOY_LOG:-$HOME/eusam-deploy.log}"
 LOCK_FILE="${LOG_FILE}.lock"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8002/api/v1/health/}"
@@ -169,6 +172,12 @@ sys.exit(0 if 0 <= age <= mx else 1)  # a future date is refused
 PY
 )
 
+worker_unit_installed() {
+  local listed
+  listed="$(systemctl list-unit-files "${WORKER_UNIT}.service" --no-legend 2>/dev/null || true)"
+  printf '%s\n' "$listed" | grep -q "^${WORKER_UNIT}\.service"
+}
+
 check_health() {
   # The health "commit" field is the first 7 characters of backend/.git_sha (written in step d3).
   # The regex allows zero or more spaces: DRF output is compact, like {"status":"healthy",...}.
@@ -277,7 +286,8 @@ if [ "$DRY" = 0 ]; then
   log "STEP d2: fast-forwarded to $TARGET_SHA"
   # d3: the health endpoint reads this file (untracked, in .gitignore) to show the commit.
   printf '%s\n' "$TARGET_SHA" > "$BACKEND_DIR/.git_sha"
-  log "STEP d3: wrote $BACKEND_DIR/.git_sha"
+  chmod 0644 "$BACKEND_DIR/.git_sha"  # the service user must be able to read it, whatever the umask
+  log "STEP d3: wrote $BACKEND_DIR/.git_sha (mode 0644)"
 else
   log "STEP d2: dry-run, would check origin/main == target, clean tree, ancestor, then git merge --ff-only"
   log "STEP d3: dry-run, would write the target SHA to $BACKEND_DIR/.git_sha"
@@ -302,6 +312,15 @@ fi
 
 # (g) restart the backend unit only
 step "g: restart $UNIT" "$REPO_DIR" $SUDO systemctl restart "$UNIT"
+
+# (g2) restart the RQ worker too, only when its unit is installed (P12 T10).
+if [ "$DRY" = 1 ]; then
+  log "STEP g2: dry-run, would restart $WORKER_UNIT if systemctl list-unit-files shows it, else print 'worker unit not installed, skipped'"
+elif worker_unit_installed; then
+  step "g2: restart $WORKER_UNIT" "$REPO_DIR" $SUDO systemctl restart "$WORKER_UNIT"
+else
+  log "STEP g2: worker unit not installed, skipped ($WORKER_UNIT)"
+fi
 
 # (h) health and smoke
 log "STEP h: health check"
