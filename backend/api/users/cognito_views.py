@@ -100,36 +100,53 @@ class CognitoRegisterView(APIView):
 
         try:
             result = cognito_sign_up(email, password, first_name, last_name)
-            # Carry the 18+ confirmation: create the local row now (same helper as
-            # login) so the first login takes the existing-user path. An existing
-            # row is reused, not duplicated. Only runs after sign_up succeeded.
+        except Exception as e:
+            return self._sign_up_error(e)
+
+        # Carry the 18+ confirmation: create the local row now (same helper as
+        # login; User + Profile in one atomic block) so the first login finds it.
+        # An existing row is reused, not duplicated. Runs only after sign_up succeeded.
+        try:
             get_or_create_user_from_cognito(
                 {"email": email, "given_name": first_name, "family_name": last_name},
                 age_confirmed=True,
             )
-            delivery = result.get("CodeDeliveryDetails", {})
-            return Response({
-                "detail": "Registration successful. Please check your email for the verification code.",
-                "user_sub": result.get("UserSub"),
-                "code_delivery": {
-                    "destination": delivery.get("Destination", ""),
-                    "method": delivery.get("DeliveryMedium", "EMAIL"),
-                    "attribute": delivery.get("AttributeName", "email"),
-                },
-            }, status=status.HTTP_201_CREATED)
         except Exception as e:
-            error_code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
-            msg = str(e)
+            # No PII in the log line. A retry hits UsernameExistsException (clear 400);
+            # the first login with the 18+ flag then creates the row. No 500 loop.
+            # Error type only: the message can hold the email. No user id exists yet.
+            logger.error("Cognito register: local user create failed after sign_up (%s)", type(e).__name__)
+            return Response(
+                {"detail": "Your account was created but setup did not finish. "
+                           "Please verify your email, then log in and confirm you are 18 or older."},
+                status=status.HTTP_202_ACCEPTED,
+            )
 
-            if error_code == "UsernameExistsException":
-                msg = "A user with this email already exists."
-            elif error_code == "InvalidPasswordException":
-                msg = "Password does not meet requirements. Must be 8+ characters with uppercase, lowercase, number, and symbol."
-            elif error_code == "InvalidParameterException":
-                msg = "Invalid parameter. Check email format and password requirements."
+        delivery = result.get("CodeDeliveryDetails", {})
+        return Response({
+            "detail": "Registration successful. Please check your email for the verification code.",
+            "user_sub": result.get("UserSub"),
+            "code_delivery": {
+                "destination": delivery.get("Destination", ""),
+                "method": delivery.get("DeliveryMedium", "EMAIL"),
+                "attribute": delivery.get("AttributeName", "email"),
+            },
+        }, status=status.HTTP_201_CREATED)
 
-            logger.warning(f"Cognito register failed: {error_code} - {e}")
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+    @staticmethod
+    def _sign_up_error(e):
+        error_code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
+        msg = str(e)
+
+        if error_code == "UsernameExistsException":
+            msg = "A user with this email already exists."
+        elif error_code == "InvalidPasswordException":
+            msg = "Password does not meet requirements. Must be 8+ characters with uppercase, lowercase, number, and symbol."
+        elif error_code == "InvalidParameterException":
+            msg = "Invalid parameter. Check email format and password requirements."
+
+        logger.warning(f"Cognito register failed: {error_code} - {e}")
+        return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class CognitoVerifyEmailView(APIView):

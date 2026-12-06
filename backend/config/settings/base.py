@@ -460,6 +460,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = "en"
+# 18+ gate: ISO 8601 UTC time, set at deploy. Cognito accounts created before it
+# may first-sync without the flag. Unset or bad value = fail closed (flag needed).
+AGE_GATE_EFFECTIVE_AT = os.getenv("AGE_GATE_EFFECTIVE_AT", "")
 TIME_ZONE = "Africa/Cairo"
 USE_I18N = True
 USE_TZ = True
