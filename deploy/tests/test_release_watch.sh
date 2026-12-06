@@ -25,6 +25,13 @@ echo '1.2.3.4 "GET /api/d HTTP/1.1" 200 5000'
 echo '1.2.3.4 "GET /api/e HTTP/1.1" 404 500'
 EOF
 chmod +x "$TMP/bin/journalctl"
+# Fake systemctl: unit file has --access-logfile unless FAKE_NO_ACCESS=1.
+cat > "$TMP/bin/systemctl" <<'EOF'
+#!/usr/bin/env bash
+echo "ExecStart=/x/gunicorn config.wsgi"
+[ "${FAKE_NO_ACCESS:-}" = "1" ] || echo "  --access-logfile -"
+EOF
+chmod +x "$TMP/bin/systemctl"
 # Fake python: prints its arguments so the test sees the command call.
 cat > "$TMP/bin/fakepy" <<'EOF'
 #!/usr/bin/env bash
@@ -48,6 +55,11 @@ echo "$OUT" | grep -q 'window_hours=24 unit=other-unit' && ok "default hours 24,
 OUT="$(FAKE_FAIL=1 run 2>&1)"
 echo "$OUT" | grep -q '^journal_5xx_lines=unavailable$' && ok "journalctl failure prints unavailable" || bad "unavailable: $OUT"
 echo "$OUT" | grep -q 'fakepy manage.py release_watch' && ok "command still runs after journal failure" || bad "command after failure"
+
+OUT="$(FAKE_NO_ACCESS=1 run 2>&1)"
+echo "$OUT" | grep -q '^5xx=unknown (no access log)$' && ok "no access log prints unknown" || bad "unknown: $OUT"
+echo "$OUT" | grep -q 'journal_5xx_lines=' && bad "count printed without access log" || ok "no 0 count without access log"
+echo "$OUT" | grep -q 'fakepy manage.py release_watch' && ok "command still runs without access log" || bad "command without access log"
 
 run abc >/dev/null 2>&1
 [ "$?" = "2" ] && ok "non-number hours refused" || bad "non-number accepted"

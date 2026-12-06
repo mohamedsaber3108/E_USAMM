@@ -1,10 +1,16 @@
-from datetime import timedelta
+from datetime import timedelta, timezone as dt_timezone
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count
 from django.utils import timezone
 
 from api.core.models import SyntheticCheckRun
+
+try:
+    from redis.exceptions import RedisError
+except ImportError:  # pragma: no cover
+    class RedisError(Exception):
+        pass
 
 
 def failed_rq_jobs(since):
@@ -24,11 +30,12 @@ def failed_rq_jobs(since):
             if ended is None:
                 continue
             if timezone.is_naive(ended):
-                ended = timezone.make_aware(ended, timezone.utc)
+                ended = timezone.make_aware(ended, dt_timezone.utc)
             if ended >= since:
                 count += 1
         return count
-    except Exception:
+    except (ImportError, OSError, RedisError):
+        # OSError covers ConnectionError and socket errors. Anything else is a real bug and must show.
         return None
 
 

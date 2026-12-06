@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, timezone as dt_timezone
 from io import StringIO
 from unittest import mock
 
@@ -55,6 +55,24 @@ class ReleaseWatchTests(TestCase):
             out = _run()
         self.assertNotIn("hunter2", out)
         self.assertNotIn("token", out)
+
+    def test_counting_loop_with_naive_ended_at(self):
+        now = timezone.now()
+        naive_new = (now - timedelta(hours=1)).astimezone(dt_timezone.utc).replace(tzinfo=None)
+        naive_old = (now - timedelta(hours=30)).astimezone(dt_timezone.utc).replace(tzinfo=None)
+        jobs = [
+            mock.Mock(ended_at=naive_new),
+            mock.Mock(ended_at=naive_old),
+            mock.Mock(ended_at=None),
+            None,
+        ]
+        queue = mock.Mock()
+        queue.failed_job_registry.get_job_ids.return_value = ["a", "b", "c", "d"]
+        with mock.patch("django_rq.get_queue", return_value=queue), mock.patch(
+            "rq.job.Job.fetch_many", return_value=jobs
+        ):
+            out = _run()
+        self.assertIn("failed_rq_jobs=1", out)
 
     def test_redis_down_prints_unavailable(self):
         _row("health", False)
