@@ -7,7 +7,7 @@ query string, header, cookie or body.
 import os
 import re
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from django.conf import settings
@@ -97,19 +97,59 @@ CHECKS = [
     ("bundles", "GET", "/api/v1/bundles/", _status_in({200})),
     ("legal_page", "GET", "/api/v1/legal/policies/current/", _status_in({200})),
     ("login_post", "POST", "/api/v1/auth/login/", _below_500),
-    ("admin_route", "GET", "/api/v1/admin/courses/", _status_in({200, 401, 403})),
+    ("admin_route", "GET", "/api/v1/admin/courses/", _status_in({401, 403})),
 ]
+
+
+class OffSiteRedirect(Exception):
+    """A redirect pointed at another host."""
+
+
+def check_allowed_host(base):
+    """Refuse a base URL whose host is not allowed.
+
+    Allowed: env SYNTHETIC_ALLOWED_HOSTS (comma list) if set, else settings.ALLOWED_HOSTS.
+    A leading dot matches subdomains. A bare '*' is ignored: it would allow any host.
+    """
+    env = os.environ.get("SYNTHETIC_ALLOWED_HOSTS", "").strip()
+    allowed = [h.strip().lower() for h in (env.split(",") if env else settings.ALLOWED_HOSTS) if h.strip()]
+    host = (urlsplit(base).hostname or "").lower()
+    for pattern in allowed:
+        if pattern == "*":
+            continue
+        if host == pattern or (pattern.startswith(".") and (host == pattern[1:] or host.endswith(pattern))):
+            return host
+    raise SyntheticConfigError("base URL host is not in SYNTHETIC_ALLOWED_HOSTS or ALLOWED_HOSTS")
+
+
+def _send(session, method, base, path, kwargs):
+    """Send one request and follow redirects by hand. A redirect to another host raises."""
+    url = base + path
+    for _ in range(MAX_REDIRECTS + 1):
+        response = session.request(method, url, allow_redirects=False, **kwargs)
+        location = (getattr(response, "headers", None) or {}).get("Location")
+        if response.status_code not in (301, 302, 303, 307, 308) or not location:
+            return response
+        target = urljoin(url, location)
+        if urlsplit(target).scheme not in ("http", "https") or urlsplit(target).netloc != urlsplit(base).netloc:
+            raise OffSiteRedirect()
+        if response.status_code in (301, 302, 303) and method == "POST":
+            method, kwargs = "GET", {k: v for k, v in kwargs.items() if k != "json"}
+        url = target
+    raise requests.exceptions.TooManyRedirects()
 
 
 def _request(session, method, base, path):
     """Return (response_or_None, ms, error_detail_or_None)."""
     start = time.monotonic()
     try:
-        kwargs = {"timeout": TIMEOUT_SECONDS, "allow_redirects": True}
+        kwargs = {"timeout": TIMEOUT_SECONDS}
         if method == "POST":
             kwargs["json"] = {}
-        response = session.request(method, base + path, **kwargs)
+        response = _send(session, method, base, path, kwargs)
         return response, int((time.monotonic() - start) * 1000), None
+    except OffSiteRedirect:
+        error = "redirect to another host, refused"
     except requests.exceptions.TooManyRedirects:
         error = f"redirect loop, stopped after {MAX_REDIRECTS} redirects"
     except requests.exceptions.Timeout:
@@ -141,6 +181,7 @@ def run_checks(base_url=None, session=None):
     from .views import _deployed_commit
 
     base = base_url or get_base_url()
+    check_allowed_host(base)
     session = session or requests.Session()
     session.max_redirects = MAX_REDIRECTS
     sha = _deployed_commit()

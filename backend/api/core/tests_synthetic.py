@@ -13,10 +13,14 @@ BASE = "https://example.test"
 HEALTH_OK = {"status": "healthy", "database": "connected", "migrations_pending": False}
 
 
+ALLOW = {"SYNTHETIC_ALLOWED_HOSTS": "example.test"}
+
+
 class FakeResponse:
-    def __init__(self, status=200, body=None):
+    def __init__(self, status=200, body=None, location=None):
         self.status_code = status
         self._body = body
+        self.headers = {"Location": location} if location else {}
 
     def json(self):
         if self._body is None:
@@ -53,7 +57,8 @@ class FakeSession:
 
 def run(routes=None):
     session = FakeSession(routes)
-    rows = synthetic.run_checks(base_url=BASE, session=session)
+    with mock.patch.dict("os.environ", ALLOW):
+        rows = synthetic.run_checks(base_url=BASE, session=session)
     return {r.check_name: r for r in rows}, session
 
 
@@ -118,9 +123,35 @@ class SyntheticRunTests(TestCase):
             self.assertEqual(rows["login_post"].ok, ok, status)
 
     def test_admin_route_statuses(self):
-        for status, ok in ((200, True), (401, True), (403, True), (302, False), (404, False), (500, False)):
+        for status, ok in ((200, False), (401, True), (403, True), (302, False), (404, False), (500, False), (503, False)):
             rows, _ = run({"/api/v1/admin/courses/": FakeResponse(status)})
             self.assertEqual(rows["admin_route"].ok, ok, status)
+
+    def test_admin_route_anonymous_200_is_a_fail(self):
+        rows, _ = run({"/api/v1/admin/courses/": FakeResponse(200, {"results": []})})
+        self.assertFalse(rows["admin_route"].ok)
+
+    def test_admin_route_5xx_is_a_fail(self):
+        rows, _ = run({"/api/v1/admin/courses/": FakeResponse(500)})
+        self.assertFalse(rows["admin_route"].ok)
+
+    def test_off_site_redirect_is_a_fail(self):
+        for target in ("https://evil.test/x", "//evil.test/x", "http://example.test.evil.test/"):
+            rows, session = run({"/api/v1/bundles/": FakeResponse(302, location=target)})
+            self.assertFalse(rows["bundles"].ok, target)
+            self.assertIn("another host", rows["bundles"].detail)
+            self.assertTrue(all(c[1].startswith("/") for c in session.calls))
+        self.assertTrue(rows["categories"].ok)
+
+    def test_same_host_redirect_is_followed(self):
+        rows, session = run({"/api/v1/bundles/": FakeResponse(301, location="/api/v1/categories/")})
+        self.assertTrue(rows["bundles"].ok)
+        self.assertTrue(all(c[2].get("allow_redirects") is False for c in session.calls))
+
+    def test_redirect_chain_is_capped(self):
+        rows, _ = run({"/api/v1/bundles/": FakeResponse(302, location="/api/v1/bundles/")})
+        self.assertFalse(rows["bundles"].ok)
+        self.assertIn("redirect loop", rows["bundles"].detail)
 
     def test_course_detail_slug_inputs(self):
         # list as plain array works
@@ -195,10 +226,31 @@ class BaseUrlTests(SimpleTestCase):
                     synthetic.get_base_url()
 
 
+class AllowedHostTests(TestCase):
+    def test_unknown_host_refuses_and_stores_nothing(self):
+        session = FakeSession()
+        with mock.patch.dict("os.environ", {"SYNTHETIC_ALLOWED_HOSTS": "other.test"}):
+            with self.assertRaises(synthetic.SyntheticConfigError):
+                synthetic.run_checks(base_url=BASE, session=session)
+        self.assertEqual(session.calls, [])
+        self.assertEqual(SyntheticCheckRun.objects.count(), 0)
+
+    def test_falls_back_to_allowed_hosts_setting(self):
+        with mock.patch.dict("os.environ", {"SYNTHETIC_ALLOWED_HOSTS": ""}):
+            with self.settings(ALLOWED_HOSTS=["example.test"]):
+                self.assertEqual(synthetic.check_allowed_host(BASE), "example.test")
+            with self.settings(ALLOWED_HOSTS=[".test"]):
+                self.assertEqual(synthetic.check_allowed_host(BASE), "example.test")
+            for hosts in (["*"], ["other.test"], []):
+                with self.settings(ALLOWED_HOSTS=hosts):
+                    with self.assertRaises(synthetic.SyntheticConfigError):
+                        synthetic.check_allowed_host(BASE)
+
+
 class CommandTests(TestCase):
     def call(self, session):
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch.dict("os.environ", {"SYNTHETIC_BASE_URL": BASE}), \
+        with mock.patch.dict("os.environ", {"SYNTHETIC_BASE_URL": BASE, **ALLOW}), \
                 mock.patch("api.core.synthetic.requests.Session", return_value=session):
             try:
                 call_command("run_synthetic_checks", stdout=out, stderr=err)
