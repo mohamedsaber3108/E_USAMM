@@ -1,8 +1,12 @@
 # ======================= EDIT THIS ONE LINE =======================
-TAG="release-20261206-4"
+TAG="release-20261206-5"
 # ==================================================================
-ALLOW_ALTER="${ALLOW_ALTER:-no}"          # global switch stays no; see ALTER_OK for the one allowed migration
-ALTER_OK="payments.0012_order_bundle_v2"   # release 2 only: its AlterField changes item_type choices (max_length 10 unchanged, no DB change), confirmed by chat-3. Any other AlterField, and every remove, rename, delete or drop, still stops the block.
+ALLOW_ALTER="${ALLOW_ALTER:-no}"          # global switch stays no; see ALTER_OK for allowed migrations
+ALTER_OK=""   # release 1.2 has no AlterField, so nothing is allowed: any AlterField, remove, rename, delete or drop stops the block. (Format if ever needed: space-separated app.migration names.)
+AGE_GATE_RESET="${AGE_GATE_RESET:-no}"    # yes = replace an existing AGE_GATE_EFFECTIVE_AT (moves the cutoff later; only with the Lead's OK)
+AGE_ENV=/etc/eusam/age-gate.env
+AGE_DROPIN_DIR=/etc/systemd/system/eusam-backend.service.d
+AGE_AT=""
 DOCKER_PRUNE="${DOCKER_PRUNE:-no}"        # yes = also run docker image and builder prune (dangling only)
 # admin_ai mounts at /api/v1/admin/ (config/urls.py line 51). This route needs login.
 ADMIN_P="${ADMIN_P:-/api/v1/admin/dashboard/}"
@@ -342,6 +346,50 @@ if [ "$OK" = 1 ]; then
   seed_cmd seed_access_roles
 fi
 
+# ---------- stage 6c: age-gate cutoff (after migrate, BEFORE the restart) ----------
+# Rollback note: the drop-in and env file stay in place and are harmless on old code, which ignores AGE_GATE_EFFECTIVE_AT.
+# A rerun keeps the first cutoff. Moving it later would let users who signed up in between skip the age check.
+if [ "$OK" = 1 ]; then
+  echo "=== 6c. AGE GATE ENV ==="
+  UGRP=$(systemctl show -p Group --value $UNIT 2>/dev/null)
+  if [ -z "$UGRP" ]; then UUSR=$(systemctl show -p User --value $UNIT 2>/dev/null); if [ -n "$UUSR" ]; then UGRP=$(id -gn "$UUSR" 2>/dev/null); fi; fi
+  if [ -z "$UGRP" ]; then stop "cannot find the group of $UNIT for $AGE_ENV (OWNER: which group runs the unit?)"; fi
+fi
+if [ "$OK" = 1 ]; then
+  OLDLINE=$(sudo grep -m1 -E '^AGE_GATE_EFFECTIVE_AT=' "$AGE_ENV" 2>/dev/null)
+  if [ -n "$OLDLINE" ] && [ "$AGE_GATE_RESET" != "yes" ]; then
+    echo "kept: $OLDLINE"
+    AGE_AT="${OLDLINE#AGE_GATE_EFFECTIVE_AT=}"
+    # a kept value must be ISO UTC with Z and not in the future, else STOP before the restart
+    if ! printf '%s' "$AGE_AT" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'; then
+      stop "kept AGE_GATE_EFFECTIVE_AT is not ISO UTC with Z ($AGE_AT). Not restarting. Tell the Lead."
+    else
+      AGE_EP=$(date -u -d "$AGE_AT" +%s 2>/dev/null); NOW_EP=$(date -u +%s)
+      if [ -z "$AGE_EP" ]; then stop "kept AGE_GATE_EFFECTIVE_AT does not parse as a date ($AGE_AT). Not restarting. Tell the Lead."
+      elif [ "$AGE_EP" -gt "$NOW_EP" ]; then stop "kept AGE_GATE_EFFECTIVE_AT ($AGE_AT) is later than now. Not restarting. Tell the Lead."; fi
+    fi
+  else
+    AGE_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    sudo mkdir -p /etc/eusam || stop "cannot create /etc/eusam"
+    printf 'AGE_GATE_EFFECTIVE_AT=%s\n' "$AGE_AT" | sudo tee "$AGE_ENV" > /dev/null || stop "cannot write $AGE_ENV"
+  fi
+fi
+if [ "$OK" = 1 ]; then
+  sudo chown root:"$UGRP" "$AGE_ENV" && sudo chmod 640 "$AGE_ENV" || stop "cannot set owner or mode on $AGE_ENV"
+  sudo mkdir -p "$AGE_DROPIN_DIR" || stop "cannot create $AGE_DROPIN_DIR"
+  printf '[Service]\nEnvironmentFile=%s\n' "$AGE_ENV" | sudo tee "$AGE_DROPIN_DIR/age-gate.conf" > /dev/null || stop "cannot write the age-gate drop-in"
+  sudo systemctl daemon-reload || stop "daemon-reload failed"
+fi
+if [ "$OK" = 1 ]; then
+  # prove the unit sees the file. Only the file list is read: never -p Environment, which could show other values.
+  if sudo systemctl show $UNIT -p EnvironmentFiles | grep -qF "$AGE_ENV"; then res PASS "$UNIT lists $AGE_ENV in EnvironmentFiles"
+  else stop "$UNIT does not list $AGE_ENV in EnvironmentFiles. Not restarting. Tell the Lead."; fi
+fi
+if [ "$OK" = 1 ]; then
+  echo "final line: $(sudo grep -E '^AGE_GATE_EFFECTIVE_AT=' "$AGE_ENV")"
+  if [ "$(sudo grep -c -E '^AGE_GATE_EFFECTIVE_AT=' "$AGE_ENV")" = "1" ]; then res PASS "age gate env written: AGE_GATE_EFFECTIVE_AT=$AGE_AT (restart below picks it up)"; else stop "$AGE_ENV does not hold exactly one AGE_GATE_EFFECTIVE_AT line"; fi
+fi
+
 # ---------- stage 7: collectstatic, frontend, restart ----------
 if [ "$OK" = 1 ]; then
   echo "=== 7. COLLECTSTATIC, FRONTEND BUILD, RESTART ==="
@@ -404,6 +452,12 @@ if [ "$OK" = 1 ]; then
     200|401|403) res PASS "$PRACTICE_P $C (no 5xx)" ;;
     *) if is5xx "$C"; then res FAIL "$PRACTICE_P $C (5xx; expected 200, 401 or 403)"; VFAIL=1; else res WARN "$PRACTICE_P $C (expected 200, 401 or 403)"; fi ;;
   esac
+  # age gate: a register call without age_confirmed must be refused with 400 (no account is created on a 400)
+  RTS=$(date +%s)
+  RREG=$(curl -s --max-time 15 -w '\n%{http_code}' -X POST -H 'Content-Type: application/json' -d "{\"email\":\"deploy-check-$RTS@example.com\",\"username\":\"deploy-check-$RTS@example.com\",\"password\":\"x\"}" "$DOM/api/v1/auth/register/")
+  RCODE="${RREG##*$'\n'}"; RBODY="${RREG%$'\n'*}"
+  if [ "$RCODE" = "400" ]; then res PASS "register without age_confirmed: 400"; else res FAIL "register without age_confirmed gave $RCODE (expected 400)"; VFAIL=1; fi
+  if printf '%s' "$RBODY" | grep -q 'age_confirmed'; then echo "register body: $(printf '%s' "$RBODY" | cut -c1-200)"; else res WARN "register 400 body does not mention age_confirmed (the 400 may come from another check)"; fi
   HB=$(curl -s --max-time 15 "$DOM/api/v1/health/")
   # cache or redis status from the health JSON (key cache, redis, or checks.cache). Informational only: never a FAIL (PR 139 falls back when Redis is down).
   CACHE_ST=$(printf '%s' "$HB" | grep -oE '"(cache|redis)": *("[^"]*"|[A-Za-z0-9_.]+|\{[^}]*\})' | head -1 | sed -E 's/^"[a-z]+": *//' | tr -d '"\n' | cut -c1-80)
@@ -427,6 +481,7 @@ fi
 # ---------- stage 11: rollback (code, deps, web root). The DB is NOT touched. ----------
 if [ "$CODE_MOVED" = 1 ] && { [ "$VFAIL" = 1 ] || [ "$OK" = 0 ]; }; then
   echo "=== 11. FAILURE: rolling back code, deps, units and web root ==="
+  # The age-gate drop-in and $AGE_ENV are left in place on purpose: the -4 code ignores AGE_GATE_EFFECTIVE_AT, so they are harmless.
   rollback
   print_restore
 fi
@@ -440,6 +495,7 @@ echo "SUMMARY|deployed_commit_git=${GIT_NOW:-none} tag_sha=${NEW_SHA:-none} comp
 if [ -n "$DUMP" ] && [ -s "$DUMP" ]; then echo "SUMMARY|dump=$(basename "$DUMP") size=$(du -h "$DUMP" | cut -f1)"; else echo "SUMMARY|dump=none"; fi
 echo "SUMMARY|deps_path=$DEPS_PATH"
 echo "SUMMARY|cache=$CACHE_ST"
+echo "SUMMARY|age_gate_effective_at=${AGE_AT:-none}"
 echo "SUMMARY|verify_failures=${VFN:-n/a}"
 if [ -n "$VFL" ]; then printf '%s\n' "$VFL" | sed 's/^/SUMMARY|verify_fail|/'; fi
 echo "SUMMARY|migrations_applied=$MIG_N"
