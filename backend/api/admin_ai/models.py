@@ -237,6 +237,9 @@ class AgentPlan(models.Model):
         max_digits=10, decimal_places=4, null=True, blank=True, validators=[MinValueValidator(0)]
     )
     rollback_note = models.TextField(blank=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="approved_agent_plans"
+    )
     verified_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -246,12 +249,25 @@ class AgentPlan(models.Model):
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["admin", "-created_at"], name="admin_ai_plan_admin_at")]
 
-    def advance(self, new_status):
-        """Move to new_status. Raises ValueError for a backward, repeated or unknown move."""
+    def advance(self, new_status, approver=None):
+        """Move to new_status. Raises ValueError for a backward, repeated or unknown move.
+
+        Moving to approved needs an approver who is active staff and is not the plan's creator.
+        """
         if new_status not in self.TRANSITIONS.get(self.status, set()):
             raise ValueError(f"Plan cannot move from {self.status} to {new_status}.")
+        fields = ["status", "updated_at"]
+        if new_status == self.STATUS_APPROVED:
+            if approver is None or not getattr(approver, "pk", None):
+                raise ValueError("Approving a plan needs an approver.")
+            if approver.pk == self.admin_id:
+                raise ValueError("The creator of a plan cannot approve it.")
+            if not (approver.is_active and approver.is_staff):
+                raise ValueError("The approver must be active staff.")
+            self.approved_by = approver
+            fields.append("approved_by")
         self.status = new_status
-        self.save(update_fields=["status", "updated_at"])
+        self.save(update_fields=fields)
 
     def __str__(self):
         return f"plan {self.id} {self.status}"
@@ -266,6 +282,7 @@ class AgentToolCall(models.Model):
     STATUS_CHOICES = [(STATUS_PENDING, "Pending"), (STATUS_OK, "OK"), (STATUS_FAILED, "Failed")]
 
     plan = models.ForeignKey(AgentPlan, on_delete=models.CASCADE, related_name="tool_calls")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="agent_tool_calls")
     tool = models.CharField(max_length=80)
     args = models.JSONField(default=dict, blank=True)
     result_summary = models.CharField(max_length=500, blank=True)

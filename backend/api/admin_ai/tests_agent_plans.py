@@ -25,6 +25,23 @@ def _user(name, **kw):
 class PlanModelTests(TestCase):
     def setUp(self):
         self.owner = _user("owner", is_staff=True)
+        self.boss = _user("boss", is_staff=True)
+
+    def test_approver_must_differ_from_creator(self):
+        p = AgentPlan.objects.create(admin=self.owner)
+        with self.assertRaises(ValueError):
+            p.advance("approved", approver=self.owner)
+        with self.assertRaises(ValueError):
+            p.advance("approved")  # no approver
+        with self.assertRaises(ValueError):
+            p.advance("approved", approver=_user("plain"))  # not staff
+        p.refresh_from_db()
+        self.assertEqual(p.status, "proposed")
+        self.assertIsNone(p.approved_by)
+        p.advance("approved", approver=self.boss)
+        p.refresh_from_db()
+        self.assertEqual(p.status, "approved")
+        self.assertEqual(p.approved_by_id, self.boss.pk)
 
     def test_create_defaults(self):
         p = AgentPlan.objects.create(admin=self.owner, page="courses", steps=[{"a": 1}])
@@ -36,7 +53,7 @@ class PlanModelTests(TestCase):
     def test_status_moves_forward_only(self):
         p = AgentPlan.objects.create(admin=self.owner)
         for nxt in ("approved", "running", "done"):
-            p.advance(nxt)
+            p.advance(nxt, approver=self.boss)
             p.refresh_from_db()
             self.assertEqual(p.status, nxt)
 
@@ -50,7 +67,7 @@ class PlanModelTests(TestCase):
             p.advance("nonsense")
         with self.assertRaises(ValueError):
             p.advance("")
-        p.advance("approved")
+        p.advance("approved", approver=self.boss)
         with self.assertRaises(ValueError):
             p.advance("proposed")  # backward
         p.refresh_from_db()
@@ -158,10 +175,10 @@ class FlagTests(TestCase):
     @override_settings(AGENT_PLANS_DB=True)
     def test_tool_call_args_redacted_and_status(self):
         admin = self.admin
-        plan = AgentPlan.objects.create(admin=admin)
+        plan = AgentPlan.objects.create(admin=admin, status="approved")
         call = agent_plans.record_tool_call(
             plan, "draft_course", {"api_key": FAKE_SK, "note": FAKE_AWS},
-            result_summary=f"ok {FAKE_SK}", ids=[1, 2],
+            result_summary=f"ok {FAKE_SK}", ids=[1, 2], actor=admin,
         )
         call.refresh_from_db()
         blob = json.dumps([call.args, call.result_summary, call.ids])
@@ -170,6 +187,78 @@ class FlagTests(TestCase):
         self.assertEqual(call.status, "ok")
         self.assertEqual(call.ids, [1, 2])
         self.assertEqual(plan.tool_calls.count(), 1)
+
+
+@override_settings(AGENT_PLANS_DB=True)
+class ToolCallRuleTests(TestCase):
+    def setUp(self):
+        self.admin = _user("tc", is_staff=True)
+        self.plan = AgentPlan.objects.create(admin=self.admin)  # proposed
+
+    def test_read_tool_allowed_while_proposed(self):
+        call = agent_plans.record_tool_call(self.plan, "list_courses", {}, actor=self.admin)
+        self.assertIsNotNone(call)
+        self.assertEqual(call.actor_id, self.admin.pk)
+
+    def test_write_tool_refused_while_proposed(self):
+        with self.assertLogs("api.admin_ai.agent_plans", level="WARNING"):
+            self.assertIsNone(agent_plans.record_tool_call(self.plan, "delete_course", {}, actor=self.admin))
+        self.assertEqual(AgentToolCall.objects.count(), 0)
+
+    def test_write_tool_allowed_while_approved_and_running(self):
+        for st in ("approved", "running"):
+            self.plan.status = st
+            self.assertIsNotNone(agent_plans.record_tool_call(self.plan, "delete_course", {}, actor=self.admin))
+        self.assertEqual(AgentToolCall.objects.count(), 2)
+
+    def test_write_tool_refused_on_final_plan(self):
+        self.plan.status = "done"
+        with self.assertLogs("api.admin_ai.agent_plans", level="WARNING"):
+            self.assertIsNone(agent_plans.record_tool_call(self.plan, "delete_course", {}, actor=self.admin))
+
+    def test_actor_must_be_active_staff(self):
+        with self.assertLogs("api.admin_ai.agent_plans", level="WARNING"):
+            self.assertIsNone(agent_plans.record_tool_call(self.plan, "list_courses", {}))
+            self.assertIsNone(agent_plans.record_tool_call(self.plan, "list_courses", {}, actor=_user("nostaff")))
+        self.assertEqual(AgentToolCall.objects.count(), 0)
+
+    def test_big_args_truncated_with_marker(self):
+        args = {f"k{i}": "v" * 400 for i in range(60)}  # about 24 KB
+        call = agent_plans.record_tool_call(self.plan, "list_courses", args, actor=self.admin)
+        call.refresh_from_db()
+        self.assertTrue(call.args["_truncated"])
+        self.assertGreater(call.args["_original_bytes"], agent_plans.MAX_ARGS_BYTES)
+        self.assertLessEqual(len(json.dumps(call.args).encode()), agent_plans.MAX_ARGS_BYTES)
+
+    def test_small_args_kept(self):
+        call = agent_plans.record_tool_call(self.plan, "list_courses", {"page": 2}, actor=self.admin)
+        self.assertEqual(call.args, {"page": 2})
+
+    def test_ids_capped_with_marker(self):
+        n = agent_plans.MAX_IDS
+        call = agent_plans.record_tool_call(self.plan, "list_courses", {}, ids=list(range(n + 50)), actor=self.admin)
+        call.refresh_from_db()
+        self.assertEqual(len(call.ids), n + 1)
+        self.assertEqual(call.ids[:n], list(range(n)))
+        self.assertIn("truncated 50", call.ids[-1])
+        call2 = agent_plans.record_tool_call(self.plan, "list_courses", {}, ids=list(range(n)), actor=self.admin)
+        self.assertEqual(len(call2.ids), n)
+
+    def test_db_failure_never_breaks_caller_or_its_transaction(self):
+        with mock.patch.object(AgentToolCall.objects, "create", side_effect=RuntimeError("db down")):
+            with self.assertLogs("api.admin_ai.agent_plans", level="WARNING"):
+                self.assertIsNone(agent_plans.record_tool_call(self.plan, "list_courses", {}, actor=self.admin))
+        # a real DB error inside the savepoint leaves the outer transaction usable
+        from django.db import IntegrityError
+
+        with mock.patch.object(AgentToolCall.objects, "create", side_effect=IntegrityError("boom")):
+            with self.assertLogs("api.admin_ai.agent_plans", level="WARNING"):
+                self.assertIsNone(agent_plans.record_tool_call(self.plan, "list_courses", {}, actor=self.admin))
+        self.assertIsNotNone(agent_plans.record_tool_call(self.plan, "list_courses", {}, actor=self.admin))
+
+    def test_unserialisable_args_do_not_raise(self):
+        call = agent_plans.record_tool_call(self.plan, "list_courses", {"x": object()}, actor=self.admin)
+        self.assertIsNotNone(call)
 
 
 class OwnerReadTests(TestCase):

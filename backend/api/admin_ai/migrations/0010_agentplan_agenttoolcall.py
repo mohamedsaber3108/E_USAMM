@@ -30,6 +30,7 @@ class Migration(migrations.Migration):
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
                 ('admin', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='agent_plans', to=settings.AUTH_USER_MODEL)),
+                ('approved_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='approved_agent_plans', to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 'ordering': ['-created_at'],
@@ -46,6 +47,7 @@ class Migration(migrations.Migration):
                 ('status', models.CharField(choices=[('pending', 'Pending'), ('ok', 'OK'), ('failed', 'Failed')], default='pending', max_length=10)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('plan', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='tool_calls', to='admin_ai.agentplan')),
+                ('actor', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='agent_tool_calls', to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 'ordering': ['created_at', 'id'],
