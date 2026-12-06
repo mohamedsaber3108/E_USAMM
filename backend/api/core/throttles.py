@@ -57,6 +57,17 @@ class JourneyAttemptThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
 
 
+class WorkspaceHintThrottle(UserRateThrottle):
+    """Per-user limit on AI workspace hints (each hint is a paid AI call)."""
+
+    scope = "workspace_hint"
+    fallback_rate = "20/hour"
+
+    def get_rate(self):
+        # Fallback keeps the throttle on if a settings file has no entry.
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
+
+
 class ContactFormThrottle(ClientIPScopedThrottle):
     """Per-client-IP limit for the public contact form."""
 
