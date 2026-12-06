@@ -19,6 +19,8 @@ export default function Register() {
   // optional and unchecked by default (no "agree to everything" checkbox).
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
+  // 18+ only (owner ruling 2026-12-06): required, no birth date asked.
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', password1: '', password2: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,10 +32,11 @@ export default function Register() {
     e.preventDefault();
     setError('');
     if (form.password1 !== form.password2) { setError(t('auth.passwordsMismatch')); return; }
+    if (!ageConfirmed) { setError(t('legalConsent.mustBe18')); return; }
     if (!agreeTerms) { setError(t('legalConsent.mustAgree')); return; }
     setLoading(true);
     try {
-      await register(form);
+      await register({ ...form, age_confirmed: true });
       // Record legal acceptance + marketing consent (best-effort; never blocks signup).
       try {
         const res = await legalApi.getCurrentPolicies();
@@ -44,7 +47,7 @@ export default function Register() {
       navigate(redirect);
     } catch (err: any) {
       const data = err.response?.data;
-      const msg = data?.email?.[0] || data?.password1?.[0] || data?.non_field_errors?.[0] || t('auth.registrationFailed');
+      const msg = (data?.age_confirmed ? t('legalConsent.mustBe18') : '') || data?.email?.[0] || data?.password1?.[0] || data?.non_field_errors?.[0] || t('auth.registrationFailed');
       setError(msg);
     } finally {
       setLoading(false);
@@ -88,6 +91,18 @@ export default function Register() {
               <label className="flex items-start gap-2.5 text-sm text-muted-foreground cursor-pointer">
                 <input
                   type="checkbox"
+                  id="age_confirmed"
+                  checked={ageConfirmed}
+                  onChange={(e) => setAgeConfirmed(e.target.checked)}
+                  required
+                  className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/40"
+                />
+                <span>{t('legalConsent.ageConfirm')}</span>
+              </label>
+
+              <label className="flex items-start gap-2.5 text-sm text-muted-foreground cursor-pointer">
+                <input
+                  type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
                   required
@@ -112,7 +127,7 @@ export default function Register() {
               </label>
             </div>
 
-            <Button type="submit" className="w-full" disabled={loading || !agreeTerms}>
+            <Button type="submit" className="w-full" disabled={loading || !agreeTerms || !ageConfirmed}>
               {loading ? t('auth.creating') : t('auth.registerBtn')}
             </Button>
           </form>
@@ -128,7 +143,7 @@ export default function Register() {
                 </span>
               </div>
             </div>
-            <SocialLoginButtons />
+            <SocialLoginButtons ageConfirmed={ageConfirmed} />
           </div>
 
           <p className="text-sm text-muted-foreground text-center mt-6">

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,18 +40,24 @@ function GitHubIcon() {
   );
 }
 
-export default function SocialLoginButtons() {
+const AGE_KEY = 'usam-age-confirmed';
+
+// ageConfirmed: the 18+ box on the Register page. A NEW social account is only
+// created when it is true; existing accounts sign in as before.
+export default function SocialLoginButtons({ ageConfirmed = false }: { ageConfirmed?: boolean }) {
   const { t } = useTranslation();
   const { socialLogin } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const ageRef = useRef(ageConfirmed);
+  ageRef.current = ageConfirmed;
 
   const handleGoogleCallback = useCallback(async (response: { credential: string }) => {
     setLoading('google');
     setError('');
     try {
-      await socialLogin('google', response.credential);
+      await socialLogin('google', response.credential, ageRef.current);
       navigate('/');
     } catch (err: any) {
       setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));
@@ -93,6 +99,8 @@ export default function SocialLoginButtons() {
 
   const handleGitHub = () => {
     if (!GITHUB_CLIENT_ID) return;
+    // The page reloads after GitHub; keep the 18+ answer for the return trip.
+    try { sessionStorage.setItem(AGE_KEY, ageRef.current ? '1' : ''); } catch { /* ignore */ }
     const redirectUri = `${window.location.origin}/login`;
     const githubUrl = `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email`;
     window.location.href = githubUrl;
@@ -109,7 +117,9 @@ export default function SocialLoginButtons() {
       setLoading('github');
       setError('');
       try {
-        await socialLogin('github', code);
+        let age = false;
+        try { age = sessionStorage.getItem(AGE_KEY) === '1'; sessionStorage.removeItem(AGE_KEY); } catch { /* ignore */ }
+        await socialLogin('github', code, age);
         navigate('/');
       } catch (err: any) {
         setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));

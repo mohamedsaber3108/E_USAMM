@@ -15,11 +15,11 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) => Promise<void>;
+  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string; age_confirmed: boolean }) => Promise<void>;
   logout: () => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (uid: string, token: string, newPassword: string) => Promise<void>;
-  socialLogin: (provider: 'google' | 'github', tokenOrCode: string) => Promise<void>;
+  socialLogin: (provider: 'google' | 'github', tokenOrCode: string, ageConfirmed?: boolean) => Promise<void>;
   // Used by MFAVerify.tsx and VerifyEmail.tsx.
   verifyMFA: (code: string) => Promise<void>;
   mfaChallenge: { challenge_name: string; session?: string; email?: string } | null;
@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fetchUser();
   };
 
-  const register = async (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) => {
+  const register = async (data: { email: string; password1: string; password2: string; first_name: string; last_name: string; age_confirmed: boolean }) => {
     await authApi.register(data);
     await fetchUser();
   };
@@ -125,11 +125,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fetchUser();
   };
 
-  const socialLogin = async (provider: 'google' | 'github', tokenOrCode: string) => {
+  const socialLogin = async (provider: 'google' | 'github', tokenOrCode: string, ageConfirmed = false) => {
     if (provider === 'google') {
-      await authApi.googleLogin(tokenOrCode);
+      await authApi.googleLogin(tokenOrCode, ageConfirmed);
     } else {
-      await authApi.githubLogin(tokenOrCode);
+      await authApi.githubLogin(tokenOrCode, ageConfirmed);
     }
     await fetchUser();
   };

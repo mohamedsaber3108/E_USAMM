@@ -15,6 +15,7 @@ from api.core.tokens import issue_refresh_token
 from django.conf import settings
 
 from api.core.decorators import ratelimit_view
+from api.users.serializers import AGE_CONFIRM_MESSAGE, is_age_confirmed
 from services.cognito_service import (
     cognito_sign_up,
     cognito_confirm_sign_up,
@@ -75,6 +76,13 @@ class CognitoRegisterView(APIView):
         if not all([email, password, first_name, last_name]):
             return Response(
                 {"detail": "email, password, first_name, last_name are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # 18+ only (owner ruling 2026-12-06).
+        if not is_age_confirmed(request.data.get("age_confirmed")):
+            return Response(
+                {"detail": AGE_CONFIRM_MESSAGE, "age_confirmed": [AGE_CONFIRM_MESSAGE]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

@@ -116,6 +116,8 @@ Size: S under 1 h, M about a day, L several days.
 | PR 169: fixture contains pk 1; no NaN or inf guard | not built | P3 | S | Follow-up PR: drop pk 1 from the fixture and reject NaN and inf, with a test. |
 | PR 170: no bad-spec finish test | not built | P3 | S | Follow-up PR: add a test that finishing with a bad spec fails safely. |
 | PR 160: approvals made before PR 160, and any `SECRET_KEY` rotation, make approvals stale | not built | P2 | S | Why: the approval check depends on the key and the old format. Follow-up PR: document it and add a re-approve step to the deploy and rotation notes. Re-request old approvals. |
+| minors support (parental consent) -- later, needs legal review | not built | P3 | L | The platform is 18+ only for now (owner ruling 2026-12-06). Supporting under-18 users needs counsel review and a parental-consent flow first. |
+| 18+ gate follow-ups: counsel publishes the new Terms draft `1.1.0-draft-18plus` (en and ar) in the Legal admin; the Cognito register path cannot stamp `age_confirmed_at` (no local profile at sign-up) | not built | P2 | S | Owner and counsel publish the draft. Follow-up PR: stamp the field when the Cognito user is first synced locally. |
 
 ## Blocked or owner decision
 
