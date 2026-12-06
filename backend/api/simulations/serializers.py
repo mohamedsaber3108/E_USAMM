@@ -26,6 +26,23 @@ class SimulationAIConfigSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+# Learner-visible phase fields. Rubric, transitions, AI prompts, scores and
+# timeout_action are server-only.
+PUBLIC_PHASE_FIELDS = (
+    'phase_id', 'title', 'title_ar', 'static_narrative', 'static_narrative_ar',
+    'input_mode', 'available_actions', 'is_terminal', 'time_limit_seconds', 'order',
+)
+
+# Template fields hidden from non-staff: AI wiring, and outcomes/events that
+# spoil the simulation. The frontend does not read them.
+STAFF_ONLY_TEMPLATE_FIELDS = ('ai_config', 'ai_config_overrides', 'endings', 'random_events')
+
+
+def _is_staff(context):
+    user = getattr(context.get('request'), 'user', None)
+    return bool(user and user.is_authenticated and user.is_staff)
+
+
 class SimulationPhaseSerializer(serializers.ModelSerializer):
     class Meta:
         model = SimulationPhase
@@ -33,9 +50,9 @@ class SimulationPhaseSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        request = self.context.get('request')
-        user = getattr(request, 'user', None)
-        if not (user and user.is_authenticated and user.is_staff):
+        if not _is_staff(self.context):
+            # Allow-list: new model fields stay private until added here.
+            data = {k: data[k] for k in PUBLIC_PHASE_FIELDS if k in data}
             data['available_actions'] = public_actions(data.get('available_actions'))
         return data
 
@@ -79,6 +96,17 @@ class SimulationTemplateDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = SimulationTemplate
         fields = '__all__'
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not _is_staff(self.context):
+            for key in STAFF_ONLY_TEMPLATE_FIELDS:
+                data.pop(key, None)
+            ctx = data.get('scenario_context')
+            if isinstance(ctx, dict):
+                # PR 208 stores a balance report here; learners must not see it.
+                data['scenario_context'] = {k: v for k, v in ctx.items() if k != 'balance'}
+        return data
 
 
 class SimulationSessionSerializer(serializers.ModelSerializer):
