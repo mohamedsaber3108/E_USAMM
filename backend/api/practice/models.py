@@ -114,6 +114,61 @@ class PracticeProblem(TimeStampedModel):
         return f"[{self.get_difficulty_display()}] {self.title}"
 
 
+ITEM_STATUS_CHOICES = [
+    ("draft", "Draft"),
+    ("review", "In review"),
+    ("published", "Published"),
+    ("retired", "Retired"),
+]
+
+
+class ItemTemplate(TimeStampedModel):
+    """Parameterised practice item (ADR-P14-002). Declarative JSON only: no stored code.
+
+    Content is draft until the owner publishes it. Instances (P14 T2) keep the
+    version they were made from; an edit after publish bumps ``version``.
+    """
+
+    code = models.SlugField(max_length=80, unique=True)
+    family = models.CharField(max_length=30, help_text="e.g. mcq_param, numeric_calc")
+
+    title = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True, verbose_name="Title (Arabic)")
+    stem = models.TextField(help_text="Question text. Slots look like {name}.")
+    stem_ar = models.TextField(blank=True, verbose_name="Stem (Arabic)")
+
+    param_schema = models.JSONField(default=dict, blank=True)
+    answer_spec = models.JSONField(default=dict, blank=True, help_text="Server-only. Never sent to learners.")
+    hints = models.JSONField(default=list, blank=True)
+    worked_solution = models.TextField(blank=True)
+    worked_solution_ar = models.TextField(blank=True, verbose_name="Worked solution (Arabic)")
+
+    concepts = models.ManyToManyField("knowledge.Concept", blank=True, related_name="practice_item_templates")
+    domain = models.ForeignKey(
+        "courses.Domain", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="practice_item_templates",
+    )
+    course = models.ForeignKey(
+        "courses.Course", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="practice_item_templates",
+    )
+    bloom = models.CharField(max_length=20, blank=True)
+    estimated_seconds = models.PositiveIntegerField(default=60)
+
+    status = models.CharField(max_length=20, choices=ITEM_STATUS_CHOICES, default="draft", db_index=True)
+    version = models.PositiveIntegerField(default=1)
+    validation_report = models.JSONField(default=dict, blank=True)
+    source_citations = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["code"]
+        verbose_name = "Item Template"
+        verbose_name_plural = "Item Templates"
+
+    def __str__(self):
+        return f"{self.code} v{self.version} ({self.status})"
+
+
 class PracticeAttempt(TimeStampedModel):
     """One user submission against a PracticeProblem, with AI evaluation."""
 

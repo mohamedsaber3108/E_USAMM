@@ -358,7 +358,7 @@ export const authApi = {
   login: (email: string, password: string) =>
     client.post('/auth/login/', { email, password }),
 
-  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
+  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/register/', data),
 
   logout: () => client.post('/auth/logout/'),
@@ -377,17 +377,19 @@ export const authApi = {
     client.post('/auth/user/reset-password/confirm/', { uid, token, new_password1, new_password2 }),
 
   // Social login
-  googleLogin: (credential: string) =>
-    client.post('/auth/social/google/', { credential }),
+  // age_confirmed: only a NEW social account needs it (18+ only); the server ignores it for existing users.
+  googleLogin: (credential: string, ageConfirmed = false) =>
+    client.post('/auth/social/google/', { credential, age_confirmed: ageConfirmed }),
 
-  githubLogin: (code: string) =>
-    client.post('/auth/social/github/', { code }),
+  githubLogin: (code: string, ageConfirmed = false) =>
+    client.post('/auth/social/github/', { code, age_confirmed: ageConfirmed }),
 
   // Cognito (available when configured)
-  cognitoLogin: (email: string, password: string) =>
-    client.post('/auth/cognito/login/', { email, password }),
+  // ageConfirmed: send true only after the user ticked the 18+ box (a new account needs it).
+  cognitoLogin: (email: string, password: string, ageConfirmed = false) =>
+    client.post('/auth/cognito/login/', { email, password, age_confirmed: ageConfirmed }),
 
-  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string }) =>
+  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/cognito/register/', data),
 
   verifyEmail: (email: string, code: string) =>
@@ -396,7 +398,7 @@ export const authApi = {
   resendCode: (email: string) =>
     client.post('/auth/cognito/resend-code/', { email }),
 
-  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string }) =>
+  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string; age_confirmed?: boolean }) =>
     client.post('/auth/cognito/mfa/verify/', data),
 };
 
@@ -513,10 +515,14 @@ export interface UserCareerGoal {
 export interface LeaderboardEntry {
   rank: number;
   user: {
-    id: number;
-    username: string;
+    /** Staff views only. Learners never receive other users' ids. */
+    id?: number;
+    display_name?: string;
+    username?: string;
     avatar?: string;
   };
+  /** True on the signed-in learner's own row. */
+  is_self?: boolean;
   total_xp: number;
   current_level: number;
   level_title: string;
@@ -1166,7 +1172,6 @@ export interface PracticeProblemListItem {
 export interface PracticeProblemDetail extends PracticeProblemListItem {
   prompt: string;
   starter_code: string;
-  expected_output: string;
   // EDU-O19-PRACTICE-STD (#73): the practice standard. Older servers omit these.
   objective?: string;
   skill?: string;
@@ -1182,6 +1187,8 @@ export interface PracticeEvaluation {
   improvements: string[];
   feedback: string;
   next_steps: string[];
+  /** Coding practice is not graded on the server yet. */
+  ungraded?: boolean;
 }
 
 export interface PracticeAttempt {
@@ -1195,6 +1202,7 @@ export interface PracticeAttempt {
   evaluation: PracticeEvaluation;
   xp_awarded: number;
   created_at: string;
+  graded_by?: 'server';
 }
 
 export interface PracticeListParams {
@@ -1218,7 +1226,7 @@ export const practiceApi = {
     client.get<PracticeProblemDetail>(`/practice/problems/${id}/`),
 
   /** Submit an attempt for AI evaluation + XP. */
-  submit: (id: number, data: { submission: string; output?: string }) =>
+  submit: (id: number, data: { submission: string }) =>
     client.post<PracticeAttempt>(`/practice/problems/${id}/submit/`, data),
 
   /** The current user's recent attempts. */

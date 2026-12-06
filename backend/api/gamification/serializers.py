@@ -247,15 +247,24 @@ class GlobalChallengeDetailSerializer(GlobalChallengeListSerializer):
         ]
 
     def get_top_participants(self, obj):
-        top = obj.participants.filter(status__in=["active", "completed"]).order_by("-progress")[:10]
+        from .leaderboard_privacy import display_name, request_language
+
+        request = self.context.get("request")
+        lang = request_language(request) if request else "en"
+        top = (
+            obj.participants.filter(status__in=["active", "completed"])
+            .exclude(user__profile__leaderboard_opt_out=True)
+            .select_related("user")
+            .order_by("-progress")[:10]
+        )
         return [
             {
-                "username": p.user.email.split("@")[0],
+                "username": display_name(p.user, rank, lang),
                 "progress": p.progress,
                 "percentage": p.progress_percentage,
                 "status": p.status,
             }
-            for p in top
+            for rank, p in enumerate(top, start=1)
         ]
 
 
@@ -275,4 +284,9 @@ class ChallengeParticipantSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "progress", "progress_percentage", "status", "joined_at", "completed_at"]
 
     def get_username(self, obj):
-        return obj.user.email.split("@")[0]
+        # Display name only; never the email or any part of it.
+        from .leaderboard_privacy import display_name, request_language
+
+        request = self.context.get("request")
+        lang = request_language(request) if request else "en"
+        return display_name(obj.user, getattr(obj, "public_rank", 0), lang)

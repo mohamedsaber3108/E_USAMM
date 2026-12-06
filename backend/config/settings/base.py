@@ -197,6 +197,8 @@ ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true
 RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Promo engine v2 (ADR-P07-001): off = the bundles.BundlePromotion path only.
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Orders for bundles.Bundle (ADR-P07-003, item_type bundle_v2): off = checkout refuses them.
+ORDER_BUNDLE_V2_ENABLED = os.getenv("ORDER_BUNDLE_V2_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a promo hold (pending use) lasts before it stops counting for the per-user limit.
 PROMO_HOLD_MINUTES = int(os.getenv("PROMO_HOLD_MINUTES", "30"))
 # Stripe (global)
@@ -220,6 +222,9 @@ BANK_OF_ALEXANDRIA_BASE_URL = os.getenv("BANK_OF_ALEXANDRIA_BASE_URL", "")
 from api.sandbox.flags import staff_only_enabled  # noqa: E402
 
 SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
+from api.practice.flags import practice_v2_flag  # noqa: E402
+
+PRACTICE_V2_ENABLED = practice_v2_flag(os.getenv("PRACTICE_V2_ENABLED"))  # off unless explicit on
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.
@@ -296,6 +301,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
         "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
+        "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
@@ -459,6 +465,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = "en"
+# 18+ gate: ISO 8601 UTC time, set at deploy. Cognito accounts created before it
+# may first-sync without the flag. Unset or bad value = fail closed (flag needed).
+AGE_GATE_EFFECTIVE_AT = os.getenv("AGE_GATE_EFFECTIVE_AT", "")
 TIME_ZONE = "Africa/Cairo"
 USE_I18N = True
 USE_TZ = True
@@ -871,6 +880,9 @@ AWS_COGNITO_REGION = os.getenv("AWS_COGNITO_REGION", os.getenv("AWS_BEDROCK_REGI
 AWS_COGNITO_USER_POOL_ID = os.getenv("AWS_COGNITO_USER_POOL_ID", "")
 AWS_COGNITO_APP_CLIENT_ID = os.getenv("AWS_COGNITO_APP_CLIENT_ID", "")
 AWS_COGNITO_APP_CLIENT_SECRET = os.getenv("AWS_COGNITO_APP_CLIENT_SECRET", "")
+# Cognito logins need a verified email (the local row is matched by email). On by default:
+# unset or empty is true. Only false, 0 or no (any case) turns it off.
+COGNITO_REQUIRE_EMAIL_VERIFIED = os.getenv("COGNITO_REQUIRE_EMAIL_VERIFIED", "").strip().lower() not in ("false", "0", "no")
 
 # Social OAuth Configuration
 GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "")

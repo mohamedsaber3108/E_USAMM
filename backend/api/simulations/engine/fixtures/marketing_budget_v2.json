@@ -24,6 +24,13 @@
       "set_spend": {"var": "spend", "min": 0, "max": 5000}
     }
   },
+  "balance": {
+    "win": [
+      {"var": "customers", "op": ">=", "value": 2400},
+      {"var": "cash", "op": ">=", "value": 0}
+    ],
+    "expert": {"set_spend": 1500}
+  },
   "sections": {
     "lookups": {
       "spend_eff": {
