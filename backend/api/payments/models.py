@@ -128,6 +128,8 @@ class Order(TimeStampedModel):
     idempotency_key = models.CharField(max_length=80, blank=True, db_index=True)
 
     paid_at = models.DateTimeField(null=True, blank=True)
+    # P07 T11: set only while ORDER_EXPIRY_ENABLED; the price is held until then.
+    price_locked_until = models.DateTimeField(null=True, blank=True)
     entitlement_granted = models.BooleanField(default=False)
 
     metadata = models.JSONField(default=dict, blank=True)
