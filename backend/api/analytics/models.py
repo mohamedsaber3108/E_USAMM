@@ -68,6 +68,10 @@ class LearningEvent(models.Model):
 
     Write through services.learning_events.emit(), which validates context and
     result. No learner free text is ever stored here.
+
+    Retention: default 400 days. The purge job does not exist yet; a later job
+    will do it (owner to confirm the period). Rows are deleted with the user:
+    actor is a ForeignKey with on_delete=CASCADE (migration 0002 matches).
     """
 
     VERBS = [

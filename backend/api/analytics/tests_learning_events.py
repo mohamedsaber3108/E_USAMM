@@ -131,8 +131,9 @@ class ValidatorTests(EmitBase):
 
 class DedupeTests(EmitBase):
     def test_second_emit_is_noop(self):
-        first = emit(self.user, "completed", "lesson", "5", dedupe_key="done:u1:l5")
-        second = emit(self.user, "completed", "lesson", "5", dedupe_key="done:u1:l5")
+        key = f"done:{self.user.pk}:l5"
+        first = emit(self.user, "completed", "lesson", "5", dedupe_key=key)
+        second = emit(self.user, "completed", "lesson", "5", dedupe_key=key)
         self.assertIsNotNone(first)
         self.assertIsNone(second)
         self.assertEqual(LearningEvent.objects.count(), 1)
@@ -143,17 +144,68 @@ class DedupeTests(EmitBase):
         self.assertEqual(LearningEvent.objects.count(), 2)
 
     def test_race_on_unique_returns_none(self):
-        emit(self.user, "completed", "lesson", "5", dedupe_key="k1")
+        k = f"k1:{self.user.pk}"
+        emit(self.user, "completed", "lesson", "5", dedupe_key=k)
         # Pretend the pre-check missed it: the unique constraint still holds.
         with mock.patch("api.analytics.models.LearningEvent.objects.filter") as f:
             f.return_value.exists.return_value = False
-            self.assertIsNone(emit(self.user, "completed", "lesson", "5", dedupe_key="k1"))
+            self.assertIsNone(emit(self.user, "completed", "lesson", "5", dedupe_key=k))
         self.assertEqual(LearningEvent.objects.count(), 1)
 
     def test_bad_dedupe_key_refused(self):
         self.assertIsNone(emit(self.user, "completed", "lesson", "5", dedupe_key="a b"))
         self.assertIsNone(emit(self.user, "completed", "lesson", "5", dedupe_key="k" * 101))
         self.assertEqual(LearningEvent.objects.count(), 0)
+
+    def test_dedupe_key_without_actor_id_refused(self):
+        other = User.objects.create_user(email="le2@t.com", password="pw-Strong-123!")
+        self.assertIsNone(emit(self.user, "completed", "lesson", "5", dedupe_key="done:l5"))
+        # Another learner's id does not count.
+        self.assertIsNone(emit(self.user, "completed", "lesson", "5",
+                               dedupe_key=f"done:{other.pk}:l5"))
+        self.assertEqual(LearningEvent.objects.count(), 0)
+
+    def test_dedupe_key_actor_id_must_be_whole_segment(self):
+        user = User.objects.create_user(email="le3@t.com", password="pw-Strong-123!")
+        key = f"done:{user.pk}0:l5"  # e.g. 5 vs 50
+        self.assertIsNone(emit(user, "completed", "lesson", "5", dedupe_key=key))
+
+    def test_dedupe_key_with_actor_id_ok(self):
+        ev = emit(self.user, "completed", "lesson", "5", dedupe_key=f"done:{self.user.pk}:l5")
+        self.assertIsNotNone(ev)
+
+
+class SessionKeyTests(EmitBase):
+    def test_uuid_session_ok(self):
+        u = uuid.uuid4()
+        ev = emit(self.user, "answered", "card", "1", context={"session": str(u)})
+        self.assertEqual(ev.context, {"session": str(u)})
+        ev2 = emit(self.user, "answered", "card", "1", context={"session": u})
+        self.assertEqual(ev2.context, {"session": str(u)})
+
+    def test_validate_payload_session(self):
+        u = str(uuid.uuid4())
+        self.assertEqual(validate_payload({"session": u}), {"session": u})
+        with self.assertRaises(InvalidEventData):
+            validate_payload({"session": "a" * 32})
+
+    def test_django_session_key_refused(self):
+        key = "abcdefghijklmnopqrstuvwxyz012345"  # 32 chars, like session_key
+        self.assertEqual(len(key), 32)
+        self.assertIsNone(emit(self.user, "answered", "card", "1", context={"session": key}))
+        # 32 hex chars without hyphens (uuid4().hex) is also not accepted.
+        self.assertIsNone(emit(self.user, "answered", "card", "1",
+                               context={"session": uuid.uuid4().hex}))
+        self.assertEqual(LearningEvent.objects.count(), 0)
+
+    def test_other_strings_refused(self):
+        for bad in ("abc", "1", "enum_value", "not-a-uuid", 5, True, None):
+            self.assertIsNone(
+                emit(self.user, "answered", "card", "1", context={"session": bad}), bad)
+        self.assertEqual(LearningEvent.objects.count(), 0)
+
+    def test_session_in_result_also_checked(self):
+        self.assertIsNone(emit(self.user, "answered", "card", "1", result={"session": "abc"}))
 
 
 class NeverRaisesTests(EmitBase):
@@ -174,10 +226,11 @@ class NeverRaisesTests(EmitBase):
         from django.db import transaction
 
         with transaction.atomic():
-            emit(self.user, "completed", "lesson", "5", dedupe_key="k2")
+            k = f"k2:{self.user.pk}"
+            emit(self.user, "completed", "lesson", "5", dedupe_key=k)
             with mock.patch("api.analytics.models.LearningEvent.objects.filter") as f:
                 f.return_value.exists.return_value = False
-                emit(self.user, "completed", "lesson", "5", dedupe_key="k2")
+                emit(self.user, "completed", "lesson", "5", dedupe_key=k)
             # The outer transaction is still alive.
             self.assertEqual(LearningEvent.objects.count(), 1)
 

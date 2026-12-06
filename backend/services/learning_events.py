@@ -9,7 +9,12 @@ transaction.on_commit(); emit() itself writes at once (inside a savepoint).
 context and result accept only the allow-listed keys below. A value must be a
 bool, a finite number, a UUID, or a short token string (letters, digits and
 _ . : - only, so a sentence cannot pass). Nested dicts, lists, None and long
-or spaced strings are refused.
+or spaced strings are refused. The "session" key must be a learning-session UUID
+(never the Django session key).
+
+A dedupe_key must contain the actor id as a whole segment (for example
+"done:<actor.pk>:lesson5"); emit() refuses it otherwise. Callers pass
+request.user as actor.
 """
 
 import logging
@@ -46,6 +51,14 @@ class InvalidEventData(ValueError):
 
 
 def _clean_value(key, value):
+    if key == "session":
+        # Must be a learning-session UUID (hyphenated text or uuid.UUID), never
+        # request.session.session_key (32 chars, no hyphens).
+        if isinstance(value, uuid.UUID):
+            return str(value)
+        if isinstance(value, str) and _UUID_TEXT.match(value):
+            return value
+        raise InvalidEventData("session: must be a UUID")
     if isinstance(value, bool):
         return value
     if isinstance(value, uuid.UUID):
@@ -125,6 +138,13 @@ def emit(actor, verb, object_type, object_id, context=None, result=None,
             fields["timestamp"] = timestamp
         if dedupe_key is not None:
             fields["dedupe_key"] = _token_field("dedupe_key", dedupe_key, MAX_DEDUPE_KEY_LEN)
+            # The key must carry the actor id as a whole segment, so one
+            # learner's key cannot block another learner's event.
+            if not re.search(
+                r"(?<![A-Za-z0-9])" + re.escape(str(actor.pk)) + r"(?![A-Za-z0-9])",
+                fields["dedupe_key"],
+            ):
+                raise InvalidEventData("dedupe_key: must contain the actor id")
             if LearningEvent.objects.filter(dedupe_key=fields["dedupe_key"]).exists():
                 return None
         try:
