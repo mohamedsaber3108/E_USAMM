@@ -42,6 +42,8 @@ def schema_from_rules(rules):
             props[key] = {"type": "integer", "minimum": rule[1], "maximum": rule[2]}
         elif kind == "choice":
             props[key] = {"type": "string", "enum": list(rule[1:])}
+        else:
+            raise ToolRegistryError(f"unknown rule kind for {str(key)[:100]}")
     return {"type": "object", "properties": props, "additionalProperties": False}
 
 
