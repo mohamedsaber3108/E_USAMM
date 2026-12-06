@@ -13,6 +13,7 @@ class RequireEmailVerifiedSettingTests(_R4):
     """Reuse the r4 login helper; run only the tests below."""
 
     def test_on_refuses_unverified(self):
+        cache.clear()
         with override_settings(COGNITO_REQUIRE_EMAIL_VERIFIED=True):
             r = self._login({"email": self.user.email, "email_verified": False})
         self.assertEqual(r.status_code, 403, r.content)
