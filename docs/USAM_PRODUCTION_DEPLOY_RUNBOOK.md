@@ -19,23 +19,33 @@ Last updated: 2026-09-03.
 
 ---
 
-## 0. Two deployment models exist in the repo — identify the live one FIRST
+## 0. The live deploy model: systemd (Compose is idle)
 
-The repository contains **two** backend deployment mechanisms. They are mutually
-exclusive in practice. **You must confirm which one is actually running in
-production before doing anything** (section A).
+The repository contains **two** backend deployment mechanisms. Only one is live.
 
-| Model | Evidence in repo | Backend bind |
-|-------|------------------|--------------|
-| **(1) systemd + Gunicorn + Nginx** | `eusam-backend.service`, `deploy/nginx-eusam.conf` | `127.0.0.1:8002` |
-| **(2) Docker Compose** | `docker-compose.yml`, `backend/Dockerfile` | container port `8000` |
+| Model | Evidence in repo | Backend bind | State |
+|-------|------------------|--------------|-------|
+| **(1) systemd + Gunicorn + Nginx** | `eusam-backend.service`, `deploy/nginx-eusam.conf` | `127.0.0.1:8002` | **LIVE.** Serves all traffic. |
+| **(2) Docker Compose** | `docker-compose.yml`, `backend/Dockerfile` | container port `8000` | **IDLE.** Serves no traffic. Its database is a test database. Do not start it on the live host. |
 
-Nginx (`deploy/nginx-eusam.conf`) proxies `/api/` to `127.0.0.1:8002`, which
-matches model (1). The compose backend health-checks `http://localhost:8000/api/v1/health/`,
-which is model (2). **Which is live = `REQUIRES PRODUCTION SERVER INSPECTION`.**
-The commands below are written for model (1) (systemd+Gunicorn+Nginx) because
-that is what the Nginx vhost wires to `edu.usamif.com`; where model (2) differs,
-it is called out. Do not run both.
+Verified by the Lead on 2026-12-06 (`docs/decisions/P12-SLICE1-PLAN.md`, intro;
+`docs/decisions/ADR-P12-001-docker-cutover.md`, Context). That check is not
+repeated by this document: still confirm the unit name and paths in section A
+before you change anything. Nginx (`deploy/nginx-eusam.conf`) proxies `/api/` to
+`127.0.0.1:8002`, which matches model (1). A move to Compose is a separate,
+gated plan: `docs/runbooks/compose-cutover.md`. The commands below are written
+for model (1). Where model (2) differs it is called out for reference only.
+
+Facts about the live host (from the P12 plan and ADR-P12-001; not re-read on the
+server by this edit):
+- Database name: `eusam_db` (host PostgreSQL).
+- Web root: `/var/www/eusam`.
+- There is **no rq worker unit installed** on the host yet. A unit file is
+  proposed in PR 205 (`deploy/systemd/eusam-rq-worker.service`). Until the owner
+  installs it, background jobs are queued and nothing runs them.
+- The AI vault environment file (path only: `/etc/eusam/ai-vault.env`, as named in
+  PR 205) is linked to the backend unit by a systemd drop-in file. Never print
+  the contents of that file. OWNER: check the drop-in file name on the host.
 
 Also note a **health-path discrepancy**: the verified health endpoint is
 `/api/v1/health/` (`backend/config/urls.py` → `health_check`). The legacy
@@ -70,8 +80,9 @@ Facts you can rely on from the repo (verify against the above):
 - Prod requires env vars `SECRET_KEY` and `POSTGRES_PASSWORD`, or Django refuses
   to boot (`ImproperlyConfigured`, `config/settings/production.py`).
 - Prod DB engine: PostgreSQL; default name `eusam_db`, user `eusam_user`
-  (`production.py`). **Compose uses DB name `eusam_production`** — the live name
-  is `REQUIRES PRODUCTION SERVER INSPECTION`.
+  (`production.py`). **Compose uses DB name `eusam_production`** (idle test DB).
+  The live name is **`eusam_db`** (P12 plan, intro). Confirm it from the running
+  service environment before you dump.
 
 ---
 
@@ -133,8 +144,9 @@ Do not force-push, reset --hard, or clean -fd on the production checkout.
 - Connection comes from env: `POSTGRES_DB` (default `eusam_db`), `POSTGRES_USER`
   (default `eusam_user`), `POSTGRES_HOST` (default `localhost`), `POSTGRES_PORT`
   (default `5432`).
-- The **actual** live database name/host is `REQUIRES PRODUCTION SERVER INSPECTION`
-  (defaults differ between `production.py` and `docker-compose.yml`).
+- The live database is `eusam_db` on the host PostgreSQL (P12 plan, intro).
+  The defaults differ between `production.py` and `docker-compose.yml`
+  (`eusam_production`, idle), so still read it from the service environment.
 - Identify the DB from the running service's environment (location/config only,
   not the password) before dumping.
 
@@ -192,14 +204,23 @@ Confirm which on the server (`REQUIRES PRODUCTION SERVER INSPECTION`).
 
 ## I. Backend deployment (BUILD — backend side)
 
-- Install/sync Python deps to match the release (project uses `pyproject.toml`;
-  CI runs `pip install -e ".[dev]"`; prod likely uses `uv`/venv — confirm).
-- `python manage.py collectstatic --noinput` — required: static is served via
-  WhiteNoise `CompressedManifestStaticFilesStorage`, `STATIC_ROOT=BASE_DIR/staticfiles`
-  (`config/settings/base.py`). Nginx also proxies `/static/` to the app
-  (`deploy/nginx-eusam.conf`).
-- `python manage.py check --deploy` — surfaces production security warnings
-  (SSL redirect, HSTS, secure cookies). Review before restart.
+Order of steps (the same order `deploy/deploy.sh` uses for the backend):
+
+1. Install Python deps with `uv sync --no-dev`, run in `backend/`. This is what
+   `deploy/deploy.sh` (step e1) and `deploy/rollback.sh` (step 2) run, and what
+   `backend/Dockerfile` runs. It is not `uv sync --frozen`. Later `uv run`
+   commands use `--no-sync` so they do not pull dev packages back in
+   (`docs/DEPLOY_RUNBOOK_T22.md`, line 137).
+2. `uv run --no-sync python manage.py check --deploy` — surfaces production
+   security warnings (SSL redirect, HSTS, secure cookies). Read every warning.
+   Run it with the production settings module (`config.settings.production`).
+   `deploy/deploy.sh` does not run this step yet, so run it by hand.
+3. `python manage.py collectstatic --noinput` — required: static is served via
+   WhiteNoise `CompressedManifestStaticFilesStorage`, `STATIC_ROOT=BASE_DIR/staticfiles`
+   (`config/settings/base.py`). Nginx also proxies `/static/` to the app
+   (`deploy/nginx-eusam.conf`).
+
+(CI uses `pip install -e ".[dev]"`; that is CI only, not production.)
 
 Model (2) Docker: `docker compose build backend` instead.
 
@@ -209,9 +230,9 @@ Model (2) Docker: `docker compose build backend` instead.
 
 - From `frontend/`: `npm ci` then `npm run build` (= `vite build`), output `dist/`
   (verified `frontend/package.json`). Type-check: `npx tsc --noEmit`.
-- Publish `dist/` to the Nginx web root. The vhost root is `/var/www/eusam`
-  (`deploy/nginx-eusam.conf`); confirm the live root
-  (`REQUIRES PRODUCTION SERVER INSPECTION`).
+- Publish `dist/` to the Nginx web root. The vhost root and the live web root are
+  both `/var/www/eusam` (`deploy/nginx-eusam.conf`; P12 plan, intro).
+  `deploy/deploy.sh` publishes to `FRONTEND_PUBLISH_DIR` without deleting old files.
 - The SPA fallback (`try_files $uri $uri/ /index.html`) and `sw.js`/`manifest.json`
   no-cache rules are already in the vhost — no change needed unless the vhost was
   edited on the server.
@@ -226,12 +247,13 @@ host 3000).
 - The platform uses `django-rq` + Redis (worker command: `python manage.py
   rqworker default`, verified in `docker-compose.yml`). This drives background
   jobs including auto-translation.
-- Before restart, confirm whether a worker runs as a **separate systemd unit**
-  (not present in the repo as a file — `REQUIRES PRODUCTION SERVER INSPECTION`)
-  or as the compose `worker` service.
-- Restart the worker after the backend so it loads the new code. If no worker is
-  running, background jobs (e.g. auto-translation) will queue/fail silently —
-  decide whether that is acceptable for this release.
+- **No worker unit is installed on the live host yet** (P12 plan, intro). The
+  compose `worker` service is idle with the rest of the compose stack. A worker
+  unit file is proposed in PR 205; installing it is an owner step.
+- Until then, background jobs (e.g. auto-translation) are queued and no process
+  runs them. Decide whether that is acceptable for this release.
+- Once a worker unit is installed, restart it after the backend so it loads the
+  new code.
 
 ---
 
@@ -242,7 +264,7 @@ Model (1) systemd:
   name) so Gunicorn picks up new code + migrations.
 - Reload Nginx only if the vhost changed (`nginx -t` first, then reload — never
   hard-restart if a config test fails).
-- Restart the worker unit (section K) if separate.
+- Restart the worker unit (section K) only if one is installed. None is today.
 
 Model (2) Docker: `docker compose up -d` (recreates changed services).
 

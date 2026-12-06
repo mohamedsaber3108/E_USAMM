@@ -36,7 +36,11 @@ When only `frontend/` changed, copy the dated frontend backup back into the publ
 
 ## 5. Compose model
 
-`docs/DEPLOY_RUNBOOK_T22.md` says Compose is not covered by the scripts. The image tags kept for rollback are named like `eusam-backend:rollback-<date>`. Disk cleanup must never remove them (dangling images only). Owner to fill: which model is live, and the exact retag and restart steps for the Compose model.
+The live model is systemd (`eusam-backend.service`, sections 3 and 4 above). The Docker Compose stack is idle and serves no traffic, so a bad deploy on the live site is never fixed with Compose. Do not start the compose stack to "roll back" (`docs/USAM_PRODUCTION_DEPLOY_RUNBOOK.md`, section 0; `docs/decisions/ADR-P12-001-docker-cutover.md`, Context).
+
+Facts for the live host that matter here: the database is `eusam_db`, the web root is `/var/www/eusam`, and no rq worker unit is installed yet (one is proposed in PR 205), so there is no worker to restart after a rollback.
+
+Only if the owner has approved a cutover to Compose (not done): `docs/DEPLOY_RUNBOOK_T22.md` says Compose is not covered by the scripts. The image tags kept for rollback are named like `eusam-backend:rollback-<date>`. Disk cleanup must never remove them (dangling images only). The cutover steps and undo are in [compose-cutover.md](compose-cutover.md). Owner to fill, for that case only: the exact retag and restart steps.
 
 ## 6. Do not
 

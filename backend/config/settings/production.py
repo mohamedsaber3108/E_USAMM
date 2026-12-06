@@ -129,6 +129,7 @@ REST_FRAMEWORK.update(
             "ai_credentials_write": "20/hour",
             "ai_credentials_test": "30/hour",
             "journey_attempt": "30/min",
+            "workspace_hint": "20/hour",
         },
     }
 )
@@ -168,7 +169,13 @@ LOGGING = {
         "django.request": {
             "handlers": ["console"],
             "level": "ERROR",
-            "propagate": True,
+            # False: the console handler is set here, so True would print each record twice.
+            "propagate": False,
+        },
+        "django.server": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
         },
     },
 }

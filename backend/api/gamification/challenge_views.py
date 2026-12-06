@@ -60,10 +60,17 @@ class GlobalChallengeViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["get"])
     def leaderboard(self, request, pk=None):
         challenge = self.get_object()
-        participants = challenge.participants.filter(
-            status__in=["active", "completed"]
-        ).order_by("-progress", "joined_at")[:50]
-        serializer = ChallengeParticipantSerializer(participants, many=True)
+        participants = list(
+            challenge.participants.filter(status__in=["active", "completed"])
+            .exclude(user__profile__leaderboard_opt_out=True)
+            .select_related("user")
+            .order_by("-progress", "joined_at")[:50]
+        )
+        for rank, p in enumerate(participants, start=1):
+            p.public_rank = rank
+        serializer = ChallengeParticipantSerializer(
+            participants, many=True, context={"request": request}
+        )
         return Response(serializer.data)
 
     @action(detail=False, methods=["get"])
@@ -124,6 +131,12 @@ class GlobalChallengeAdminViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["get"])
     def participants(self, request, pk=None):
         challenge = self.get_object()
-        participants = challenge.participants.all().order_by("-progress")
-        serializer = ChallengeParticipantSerializer(participants, many=True)
+        participants = list(
+            challenge.participants.all().select_related("user").order_by("-progress")
+        )
+        for rank, p in enumerate(participants, start=1):
+            p.public_rank = rank
+        serializer = ChallengeParticipantSerializer(
+            participants, many=True, context={"request": request}
+        )
         return Response(serializer.data)

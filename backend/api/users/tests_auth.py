@@ -244,6 +244,7 @@ class RegisterTests(AuthBase):
             "password2": PASSWORD,
             "first_name": "New",
             "last_name": "User",
+            "age_confirmed": True,
         }
         d.update(over)
         return d
@@ -253,6 +254,32 @@ class RegisterTests(AuthBase):
         self.assertIn(r.status_code, (200, 201), r.content)
         u = User.objects.get(email="new@example.com")
         self.assertEqual(u.first_name, "New")
+
+    def test_register_stamps_age_confirmed_at(self):
+        r = self.client.post(self.url, self.payload(), format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        u = User.objects.get(email="new@example.com")
+        self.assertIsNotNone(u.profile.age_confirmed_at)
+
+    def test_register_without_age_flag_is_400(self):
+        d = self.payload()
+        d.pop("age_confirmed")
+        r = self.client.post(self.url, d, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("18", str(r.json()["age_confirmed"]))
+        self.assertIn("عامًا", str(r.json()["age_confirmed"]))
+        self.assertFalse(User.objects.filter(email="new@example.com").exists())
+
+    def test_register_with_false_or_odd_age_flag_is_400(self):
+        for bad in (False, None, "no", "", 0):  # 5 posts: register is rate limited after 5
+            r = self.client.post(self.url, self.payload(age_confirmed=bad), format="json")
+            self.assertEqual(r.status_code, 400, bad)
+        self.assertFalse(User.objects.filter(email="new@example.com").exists())
+
+    def test_existing_user_login_unaffected_and_age_null(self):
+        self.assertIsNone(self.user.profile.age_confirmed_at)
+        r = self.client.post("/api/v1/auth/login/", {"email": self.user.email, "password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
 
     def test_register_duplicate_email(self):
         r = self.client.post(self.url, self.payload(email=self.user.email), format="json")
@@ -371,7 +398,17 @@ class PasswordResetTests(AuthBase):
 
 class CognitoRegisterTests(AuthBase):
     url = "/api/v1/auth/cognito/register/"
-    body = {"email": " New@Example.com ", "password": "Aa1!aaaa", "first_name": "N", "last_name": "U"}
+    body = {"email": " New@Example.com ", "password": "Aa1!aaaa", "first_name": "N", "last_name": "U", "age_confirmed": True}
+
+    @mock.patch(CV + "cognito_sign_up")
+    def test_requires_age_confirmed(self, m):
+        for extra in ({}, {"age_confirmed": False}, {"age_confirmed": "no"}, {"age_confirmed": None}):
+            b = {k: v for k, v in self.body.items() if k != "age_confirmed"}
+            b.update(extra)
+            r = self.client.post(self.url, b, format="json")
+            self.assertEqual(r.status_code, 400, extra)
+            self.assertIn("18", r.json()["detail"])
+        m.assert_not_called()
 
     @mock.patch(CV + "cognito_sign_up")
     def test_success(self, m):
