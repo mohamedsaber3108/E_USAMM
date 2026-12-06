@@ -5,7 +5,17 @@ try:
 except Exception:  # pragma: no cover - fallback if unfold unavailable
     from django.contrib.admin import ModelAdmin
 
-from .models import PracticeProblem, PracticeAttempt
+from .models import ItemTemplate, PracticeProblem, PracticeAttempt
+
+
+@admin.register(ItemTemplate)
+class ItemTemplateAdmin(ModelAdmin):
+    list_display = ["code", "family", "title", "status", "version", "domain", "course", "updated_at"]
+    list_filter = ["status", "family", "domain"]
+    search_fields = ["code", "title", "title_ar", "stem", "stem_ar"]
+    readonly_fields = ["created_at", "updated_at"]
+    raw_id_fields = ["course"]
+    filter_horizontal = ["concepts"]
 
 
 @admin.register(PracticeProblem)

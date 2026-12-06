@@ -40,6 +40,7 @@ from .serializers import (
     UserCareerJourneyCreateSerializer
 )
 from . import sim_bounds
+from .action_public import public_actions
 from services.simulation_ai_service import get_simulation_ai_service
 from services.simulation_quality_service import (
     calculate_quality_score_from_dict,
@@ -192,16 +193,26 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
         """Get leaderboard for a specific simulation."""
         template = self.get_object()
 
+        from api.gamification.leaderboard_privacy import (
+            display_name, is_staff_viewer, request_language,
+        )
+        lang = request_language(request)
+        staff = is_staff_viewer(request)
+        me = request.user.id if request.user.is_authenticated else None
+
         results = SimulationResult.objects.filter(
             template=template
+        ).exclude(
+            user__profile__leaderboard_opt_out=True
         ).select_related('user').order_by('-final_score', 'time_spent_seconds')[:50]
 
         leaderboard_data = []
         for rank, result in enumerate(results, 1):
             leaderboard_data.append({
-                'user_id': result.user.id,
-                'username': result.user.get_full_name() or result.user.email.split('@')[0],
-                'avatar': getattr(result.user, 'avatar_url', None),
+                'user_id': result.user.id if staff else None,
+                'is_self': result.user.id == me,
+                'username': display_name(result.user, rank, lang),
+                'avatar': getattr(result.user, 'avatar_url', None) if staff else None,
                 'score': result.final_score,
                 'grade': result.final_grade,
                 'time_spent': result.time_spent_seconds,
@@ -312,7 +323,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                 'phase_id': session.current_phase.phase_id,
                 'title': session.current_phase.title_ar if language == 'ar' else session.current_phase.title,
                 'input_mode': session.current_phase.input_mode,
-                'available_actions': session.current_phase.available_actions,
+                'available_actions': public_actions(session.current_phase.available_actions),
                 'time_limit_seconds': session.current_phase.time_limit_seconds
             }
         else:
@@ -455,7 +466,7 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
                     'title': session.current_phase.title_ar if language == 'ar' else session.current_phase.title,
                     'narrative': next_narrative,
                     'input_mode': session.current_phase.input_mode,
-                    'available_actions': session.current_phase.available_actions,
+                    'available_actions': public_actions(session.current_phase.available_actions),
                     'time_limit_seconds': session.current_phase.time_limit_seconds
                 }
             }

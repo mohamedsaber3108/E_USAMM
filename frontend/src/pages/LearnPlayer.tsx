@@ -56,11 +56,13 @@ export default function LearnPlayer() {
   const [state, dispatch] = useReducer(learnReducer, initialLearnState);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [text, setText] = useState('');
+  const [structured, setStructured] = useState<unknown>(null);
 
   const load = useCallback(async () => {
     dispatch({ type: 'load' });
     setQuizAnswer(null);
     setText('');
+    setStructured(null);
     try {
       const [outline, next] = await Promise.all([journeyApi.outline(slug), journeyApi.next(slug)]);
       const card = next.data.card;
@@ -87,7 +89,7 @@ export default function LearnPlayer() {
   const submit = async () => {
     const card = state.card;
     if (!card) return;
-    const answer = card.card_type === 'quiz' ? quizAnswer : card.card_type === 'action' ? text.trim() : 'completed';
+    const answer = card.card_type === 'quiz' ? (structured ?? quizAnswer) : card.card_type === 'action' ? text.trim() : 'completed';
     dispatch({ type: 'submit' });
     try {
       const res = await journeyApi.attempt(slug, card.id, { answer });
@@ -139,7 +141,7 @@ export default function LearnPlayer() {
 
   const lessons = (state.outline?.modules ?? []).flatMap(m => m.lessons.map(lesson => ({ module: m.title, lesson })));
   const card = state.card;
-  const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null : card?.card_type === 'action' ? !text.trim() : false;
+  const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
   const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant);
@@ -164,6 +166,8 @@ export default function LearnPlayer() {
               onChoice={setQuizAnswer}
               text={text}
               onText={setText}
+              answer={structured}
+              onAnswer={setStructured}
               disabled={!!result || state.submitting}
               result={result}
             />
