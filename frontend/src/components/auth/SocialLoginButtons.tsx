@@ -53,14 +53,43 @@ export default function SocialLoginButtons({ ageConfirmed = false }: { ageConfir
   const ageRef = useRef(ageConfirmed);
   ageRef.current = ageConfirmed;
 
+  // Set when the server says a NEW account needs the 18+ box (code age_confirmation_required).
+  const [needAge, setNeedAge] = useState<{ provider: 'google' | 'github'; token: string } | null>(null);
+
+  const retryWithAge = async () => {
+    if (!needAge) return;
+    if (needAge.provider === 'github') {
+      // A GitHub code works once, so ask GitHub again and send the answer on return.
+      try { sessionStorage.setItem(AGE_KEY, '1'); } catch { /* ignore */ }
+      redirectToGitHub();
+      return;
+    }
+    setLoading('google');
+    setError('');
+    try {
+      await socialLogin('google', needAge.token, true);
+      setNeedAge(null);
+      navigate('/');
+    } catch (err: any) {
+      setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));
+    } finally {
+      setLoading(null);
+    }
+  };
+
   const handleGoogleCallback = useCallback(async (response: { credential: string }) => {
     setLoading('google');
     setError('');
+    setNeedAge(null);
     try {
       await socialLogin('google', response.credential, ageRef.current);
       navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));
+      if (err.response?.data?.code === 'age_confirmation_required') {
+        setNeedAge({ provider: 'google', token: response.credential });
+      } else {
+        setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));
+      }
     } finally {
       setLoading(null);
     }
@@ -101,6 +130,10 @@ export default function SocialLoginButtons({ ageConfirmed = false }: { ageConfir
     if (!GITHUB_CLIENT_ID) return;
     // The page reloads after GitHub; keep the 18+ answer for the return trip.
     try { sessionStorage.setItem(AGE_KEY, ageRef.current ? '1' : ''); } catch { /* ignore */ }
+    redirectToGitHub();
+  };
+
+  const redirectToGitHub = () => {
     const redirectUri = `${window.location.origin}/login`;
     const githubUrl = `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email`;
     window.location.href = githubUrl;
@@ -122,7 +155,11 @@ export default function SocialLoginButtons({ ageConfirmed = false }: { ageConfir
         await socialLogin('github', code, age);
         navigate('/');
       } catch (err: any) {
-        setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));
+        if (err.response?.data?.code === 'age_confirmation_required') {
+          setNeedAge({ provider: 'github', token: code });
+        } else {
+          setError(err.response?.data?.detail || t('auth.socialLoginFailed', 'Social login failed.'));
+        }
       } finally {
         setLoading(null);
       }
@@ -139,6 +176,24 @@ export default function SocialLoginButtons({ ageConfirmed = false }: { ageConfir
       {error && (
         <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3">
           {error}
+        </div>
+      )}
+
+      {needAge && (
+        <div className="space-y-2">
+          <p role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3">
+            {t('legalConsent.mustBe18')}
+          </p>
+          <label className="flex items-start gap-2.5 text-sm text-muted-foreground cursor-pointer">
+            <input
+              type="checkbox"
+              id="social_age_confirmed"
+              checked={false}
+              onChange={(e) => { if (e.target.checked) void retryWithAge(); }}
+              className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/40"
+            />
+            <span>{t('legalConsent.ageConfirm')}</span>
+          </label>
         </div>
       )}
 

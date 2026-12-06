@@ -21,6 +21,7 @@ from jose import jwt, JWTError
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -117,10 +118,17 @@ def validate_cognito_token(id_token: str) -> dict:
     return claims
 
 
-def get_or_create_user_from_cognito(claims: dict) -> User:
+class AgeConfirmationRequired(Exception):
+    """A NEW learner account needs age_confirmed=true (18+ only)."""
+
+
+def get_or_create_user_from_cognito(claims: dict, age_confirmed: bool = False) -> User:
     """
     Find or create a Django User from Cognito ID token claims.
     Syncs name and email on each login.
+
+    18+ only: an existing account logs in as before. A NEW account is created
+    only when age_confirmed is True, else AgeConfirmationRequired is raised.
     """
     email = claims.get("email", "")
     if not email:
@@ -130,24 +138,24 @@ def get_or_create_user_from_cognito(claims: dict) -> User:
     first_name = claims.get("given_name", "")
     last_name = claims.get("family_name", "")
 
-    user, created = User.objects.get_or_create(
-        email=email,
-        defaults={
-            "first_name": first_name,
-            "last_name": last_name,
-        },
-    )
+    user = User.objects.filter(email=email).first()
+    if user is None:
+        if not age_confirmed:
+            raise AgeConfirmationRequired()
+        user = User.objects.create_user(email=email, password=None, first_name=first_name, last_name=last_name)
+        user.profile.age_confirmed_at = timezone.now()
+        user.profile.save(update_fields=["age_confirmed_at"])
+        return user
 
-    if not created:
-        changed = False
-        if first_name and user.first_name != first_name:
-            user.first_name = first_name
-            changed = True
-        if last_name and user.last_name != last_name:
-            user.last_name = last_name
-            changed = True
-        if changed:
-            user.save(update_fields=["first_name", "last_name"])
+    changed = False
+    if first_name and user.first_name != first_name:
+        user.first_name = first_name
+        changed = True
+    if last_name and user.last_name != last_name:
+        user.last_name = last_name
+        changed = True
+    if changed:
+        user.save(update_fields=["first_name", "last_name"])
 
     return user
 

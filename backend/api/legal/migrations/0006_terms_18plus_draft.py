@@ -2,7 +2,8 @@
 18+ only (owner ruling 2026-12-06): add the adults-only clause to the Terms.
 
 Published or current versions are never edited. For each language this adds ONE
-new DRAFT Terms version. Its body is the latest non-retired Terms body plus the
+new DRAFT Terms version. Its body is the latest PUBLISHED Terms body (or, when
+nothing is published yet, the latest non-retired draft) plus the
 18+ clause. The owner reviews it with counsel and publishes it from the admin.
 
 Idempotent. If a language has no Terms version yet, nothing is created for it.
@@ -11,7 +12,10 @@ Reverse is a no-op: a leftover draft is harmless and nothing is deleted.
 
 from django.db import migrations
 
+# 18 characters; PolicyVersion.version allows 20, so it fits.
 VERSION = "1.1.0-draft-18plus"
+# Same as api.legal.models.PUBLIC_STATUSES (not imported: migrations stay frozen).
+PUBLIC_STATUSES = ("published", "current")
 
 CLAUSE = {
     "en": (
@@ -36,15 +40,17 @@ def add_clause(apps, schema_editor):
     if policy is None:
         return
     for lang, clause in CLAUSE.items():
-        base = (
+        rows = (
             PolicyVersion.objects.filter(
                 policy=policy, language=lang, jurisdiction="default", audience="all"
             )
-            .exclude(status="retired")
             .exclude(version=VERSION)
             .order_by("-effective_date", "-id")
-            .first()
         )
+        # Published text first. Only when nothing is published yet (the seeded
+        # drafts) fall back to the latest non-retired draft; there is no public
+        # text to diverge from.
+        base = rows.filter(status__in=PUBLIC_STATUSES).first() or rows.exclude(status="retired").first()
         if base is None:
             continue
         PolicyVersion.objects.get_or_create(

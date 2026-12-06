@@ -24,3 +24,24 @@ class Terms18PlusDraftTests(TestCase):
         self.assertIn("18", new.get(language="ar").body)
         after = PolicyVersion.objects.filter(policy=policy).exclude(version=mig.VERSION).count()
         self.assertEqual(before, after)  # no existing version changed or added
+
+    def test_copies_published_body_not_a_newer_unpublished_one(self):
+        policy = Policy.objects.get(policy_type="terms")
+        PolicyVersion.objects.filter(policy=policy, version=mig.VERSION).delete()
+        # The seeded Terms are drafts; publish the English one for this test.
+        pub = PolicyVersion.objects.filter(
+            policy=policy, language="en", jurisdiction="default", audience="all"
+        ).exclude(status="retired").first()
+        pub.status = "published"
+        pub.save()
+        PolicyVersion.objects.create(
+            policy=policy, language="en", jurisdiction="default", audience="all",
+            version="9.9.9", title="newer", body="NEWER-UNPUBLISHED-BODY", status="approved",
+        )
+        mig.add_clause(django_apps, None)
+        v = PolicyVersion.objects.get(policy=policy, language="en", version=mig.VERSION)
+        self.assertTrue(v.body.startswith(pub.body))
+        self.assertNotIn("NEWER-UNPUBLISHED-BODY", v.body)
+
+    def test_version_string_fits_the_column(self):
+        self.assertLessEqual(len(mig.VERSION), PolicyVersion._meta.get_field("version").max_length)

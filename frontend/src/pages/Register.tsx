@@ -61,7 +61,7 @@ export default function Register() {
           <h1 className="text-2xl font-bold text-foreground mb-1">{t('auth.createAccount')}</h1>
           <p className="text-sm text-muted-foreground mb-6">{t('auth.startJourney')}</p>
 
-          {error && <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{error}</div>}
+          {error && <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{error}</div>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">

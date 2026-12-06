@@ -118,7 +118,8 @@ Size: S under 1 h, M about a day, L several days.
 | PR 160: approvals made before PR 160, and any `SECRET_KEY` rotation, make approvals stale | not built | P2 | S | Why: the approval check depends on the key and the old format. Follow-up PR: document it and add a re-approve step to the deploy and rotation notes. Re-request old approvals. |
 | minors support (parental consent) -- later, needs legal review | not built | P3 | L | The platform is 18+ only for now (owner ruling 2026-12-06). Supporting under-18 users needs counsel review and a parental-consent flow first. |
 | existing users: confirm 18+ on next login -- judges/owner to decide | owner decision | P2 | M | Existing users stay unblocked in the 18+ PR (their `age_confirmed_at` stays empty). Judges or owner decide if they must confirm on next login. |
-| 18+ gate follow-ups: counsel publishes the new Terms draft `1.1.0-draft-18plus` (en and ar) in the Legal admin; the Cognito register path cannot stamp `age_confirmed_at` (no local profile at sign-up) | not built | P2 | S | Owner and counsel publish the draft. Follow-up PR: stamp the field when the Cognito user is first synced locally. |
+| existing users: soft one-time 18+ prompt on next login, never blocking -- follow-up | not built | P2 | M | Follow-up PR. Show the 18+ box once after login and stamp `age_confirmed_at`. Never blocks sign-in. |
+| 18+ gate follow-ups: counsel publishes the new Terms draft `1.1.0-draft-18plus` (en and ar) in the Legal admin; the Cognito login page in the frontend is not wired to send `age_confirmed` on first login (the API gate is in place: a new Cognito learner gets 400 `age_confirmation_required` unless `age_confirmed=true`) | not built | P2 | S | Owner and counsel publish the draft. Follow-up: wire the inline 18+ box into a Cognito login screen when one is used. |
 
 ## Blocked or owner decision
 

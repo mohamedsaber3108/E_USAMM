@@ -26,9 +26,21 @@ from services.cognito_service import (
     cognito_confirm_forgot_password,
     validate_cognito_token,
     get_or_create_user_from_cognito,
+    AgeConfirmationRequired,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _age_required_response():
+    return Response(
+        {
+            "detail": AGE_CONFIRM_MESSAGE,
+            "code": "age_confirmation_required",
+            "age_confirmed": [AGE_CONFIRM_MESSAGE],
+        },
+        status=status.HTTP_400_BAD_REQUEST,
+    )
 
 
 def _set_jwt_cookies(response, user):
@@ -244,7 +256,11 @@ class CognitoLoginView(APIView):
 
         try:
             claims = validate_cognito_token(id_token)
-            user = get_or_create_user_from_cognito(claims)
+            user = get_or_create_user_from_cognito(
+                claims, age_confirmed=is_age_confirmed(request.data.get("age_confirmed"))
+            )
+        except AgeConfirmationRequired:
+            return _age_required_response()
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
 
@@ -314,7 +330,11 @@ class CognitoMFAVerifyView(APIView):
 
         try:
             claims = validate_cognito_token(id_token)
-            user = get_or_create_user_from_cognito(claims)
+            user = get_or_create_user_from_cognito(
+                claims, age_confirmed=is_age_confirmed(request.data.get("age_confirmed"))
+            )
+        except AgeConfirmationRequired:
+            return _age_required_response()
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
 
