@@ -358,7 +358,7 @@ export const authApi = {
   login: (email: string, password: string) =>
     client.post('/auth/login/', { email, password }),
 
-  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string }) =>
+  register: (data: { email: string; password1: string; password2: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/register/', data),
 
   logout: () => client.post('/auth/logout/'),
@@ -377,17 +377,19 @@ export const authApi = {
     client.post('/auth/user/reset-password/confirm/', { uid, token, new_password1, new_password2 }),
 
   // Social login
-  googleLogin: (credential: string) =>
-    client.post('/auth/social/google/', { credential }),
+  // age_confirmed: only a NEW social account needs it (18+ only); the server ignores it for existing users.
+  googleLogin: (credential: string, ageConfirmed = false) =>
+    client.post('/auth/social/google/', { credential, age_confirmed: ageConfirmed }),
 
-  githubLogin: (code: string) =>
-    client.post('/auth/social/github/', { code }),
+  githubLogin: (code: string, ageConfirmed = false) =>
+    client.post('/auth/social/github/', { code, age_confirmed: ageConfirmed }),
 
   // Cognito (available when configured)
-  cognitoLogin: (email: string, password: string) =>
-    client.post('/auth/cognito/login/', { email, password }),
+  // ageConfirmed: send true only after the user ticked the 18+ box (a new account needs it).
+  cognitoLogin: (email: string, password: string, ageConfirmed = false) =>
+    client.post('/auth/cognito/login/', { email, password, age_confirmed: ageConfirmed }),
 
-  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string }) =>
+  cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/cognito/register/', data),
 
   verifyEmail: (email: string, code: string) =>
@@ -396,7 +398,7 @@ export const authApi = {
   resendCode: (email: string) =>
     client.post('/auth/cognito/resend-code/', { email }),
 
-  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string }) =>
+  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string; age_confirmed?: boolean }) =>
     client.post('/auth/cognito/mfa/verify/', data),
 };
 
