@@ -20,7 +20,7 @@ from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
-from services import card_grading, card_variants, concept_mastery, journey_service
+from services import card_grading, card_variants, concept_mastery, journey_service, learning_events
 from services.card_public import public_card
 
 from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
@@ -131,6 +131,35 @@ class JourneyCardView(JourneyBaseView):
 class JourneyAttemptView(JourneyBaseView):
     throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, JourneyAttemptThrottle]
 
+    @staticmethod
+    def _emit_events(user, course, card, attempt, score, is_correct, hint, time_spent, done):
+        """Learning events (P03 T2): ids and numbers only, never the answer. Never raises."""
+        try:
+            ctx = {"course": course.id, "card": card.id}
+            if card.lesson_id:
+                ctx["lesson"] = card.lesson_id
+            if card.concept_id:
+                ctx["concept"] = card.concept_id
+            res = {"hint_level": hint, "duration_sec": time_spent}
+            if score is not None:
+                res["score"] = score
+            if is_correct is not None:
+                res["success"] = bool(is_correct)
+            events = [{
+                "verb": "attempted" if score is None else "answered",
+                "object_type": "card", "object_id": card.id,
+                "context": ctx, "result": res,
+            }]
+            for kind, obj_id in done:
+                events.append({
+                    "verb": "completed", "object_type": kind, "object_id": obj_id,
+                    "context": {"course": course.id},
+                    "dedupe_key": f"done:{user.pk}:{kind}:{obj_id}",
+                })
+            learning_events.emit_many(user, events)
+        except Exception:  # noqa: BLE001
+            logger.warning("learning event build failed for card %s", card.id)
+
     def post(self, request, slug, card_id):
         # Check the declared size before DRF parses the body.
         try:
@@ -236,8 +265,13 @@ class JourneyAttemptView(JourneyBaseView):
             progress.last_attempt_at = now
             progress.save()
             enrollment.update_progress()  # saves only the fields it changes (update_fields)
-            lesson_state = journey_service.recompute(request.user, card.lesson) if card.lesson_id else None
+            done = []
+            lesson_state = (
+                journey_service.recompute(request.user, card.lesson, newly_completed=done)
+                if card.lesson_id else None
+            )
 
+        self._emit_events(request.user, course, card, attempt, score, is_correct, hint, time_spent, done)
         nxt = journey_service.next_card(course, request.user)
         return Response({
             "card_id": card.id,
