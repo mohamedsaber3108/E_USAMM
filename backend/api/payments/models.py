@@ -294,7 +294,7 @@ class Order(TimeStampedModel):
         if self.entitlement_granted:
             return
 
-        from api.courses.models import CourseEnrollment
+        from api.courses.models import Course, CourseEnrollment
 
         if self.item_type == "course" and self.course_id:
             CourseEnrollment.objects.get_or_create(
@@ -313,9 +313,19 @@ class Order(TimeStampedModel):
                     defaults={"status": "active"},
                 )
 
-        elif self.item_type == "bundle_v2" and self.bundle_v2_id:
-            # Courses only. shortcut: simulations and journeys wait for P13B.
-            for course in self.bundle_v2.courses.all():
+        elif self.item_type == "bundle_v2":
+            # Grant from the course ids saved at checkout, not from the live
+            # bundle (it may have been edited or deleted since). Courses only.
+            # shortcut: simulations and journeys wait for P13B.
+            ids = (self.metadata or {}).get("bundle_v2_course_ids") or []
+            courses = list(Course.objects.filter(pk__in=ids))
+            if not courses:
+                # Nothing to give: do not mark the order as granted.
+                logging.getLogger(__name__).error("Order %s (bundle_v2): no saved courses to grant", self.pk)
+                return
+            if len(courses) < len(set(ids)):
+                logging.getLogger(__name__).warning("Order %s (bundle_v2): some saved courses no longer exist", self.pk)
+            for course in courses:
                 CourseEnrollment.objects.get_or_create(
                     user=self.user,
                     course=course,

@@ -126,6 +126,10 @@ class CheckoutView(APIView):
         item_id = data["item_id"]
         provider = data.get("provider") or None
 
+        # bundle_v2 is behind its own flag (off by default): no lookup, no order.
+        if item_type == "bundle_v2" and not settings.ORDER_BUNDLE_V2_ENABLED:
+            return Response({"detail": "Item not found."}, status=status.HTTP_404_NOT_FOUND)
+
         # Kill switch (ADR-P07-004) FIRST: while PAYMENTS_ENABLED is off only
         # 'manual' may start a paid checkout. A refused request does no
         # idempotency or promo lookup. shortcut: free items still need one
@@ -136,14 +140,17 @@ class CheckoutView(APIView):
             early_provider = "manual"  # the 400 for an unknown provider comes later
         if early_provider != "manual" and not settings.PAYMENTS_ENABLED:
             if item_type == "bundle_v2":
-                model = Bundle
+                # Same price field as the sale below: the adapter's price_minor.
+                gate_view = get_bundle(SOURCE_BUNDLE, item_id)
+                if gate_view is not None and gate_view.price_minor > 0:
+                    return _payments_disabled()
             else:
                 model = Course if item_type == "course" else CourseBundle
-            row = model.objects.filter(pk=item_id).values("pricing_type", "price").first()
-            if row is not None and not (
-                row["pricing_type"] == "free" or Decimal(row["price"] or 0) <= 0
-            ):
-                return _payments_disabled()
+                row = model.objects.filter(pk=item_id).values("pricing_type", "price").first()
+                if row is not None and not (
+                    row["pricing_type"] == "free" or Decimal(row["price"] or 0) <= 0
+                ):
+                    return _payments_disabled()
 
         # Idempotency: a repeated POST with the same key (e.g. page refresh)
         # returns the existing order instead of creating a duplicate charge.
@@ -163,6 +170,7 @@ class CheckoutView(APIView):
                 )
 
         # Resolve the item and its price.
+        snapshot = {}
         if item_type == "course":
             try:
                 item = Course.objects.get(pk=item_id, status="published")
@@ -180,6 +188,8 @@ class CheckoutView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             item = Bundle.objects.get(pk=item_id)
+            # Saved now, granted from at payment time (bundle may change or vanish).
+            snapshot = {"bundle_v2_course_ids": list(bundle_view.courses)}
             owned = CourseEnrollment.objects.filter(
                 user=request.user, course_id__in=bundle_view.courses
             ).count()
@@ -243,6 +253,7 @@ class CheckoutView(APIView):
                 provider="manual",
                 status="pending",
                 idempotency_key=idempotency_key,
+                metadata=dict(snapshot),
             )
             order.mark_paid(provider_reference=f"free-{order.id}")
             return Response(
@@ -255,7 +266,7 @@ class CheckoutView(APIView):
 
         # Optional promo code: validate and price it now (this does NOT count a
         # use; the use is counted when the order is paid, in Order.mark_paid).
-        order_metadata = {}
+        order_metadata = dict(snapshot)
         promo_code = (data.get("promo_code") or "").strip()
         if promo_code and getattr(settings, "PROMO_ENGINE_V2", False):
             # ADR-P07-001: one engine call. It reads PromoCode, then the old
@@ -267,14 +278,14 @@ class CheckoutView(APIView):
             except PromotionRefused as e:
                 return _promo_generic_refusal()
             price = promo_result.price
-            order_metadata = promo_result.metadata
+            order_metadata = {**snapshot, **promo_result.metadata}
             if price <= 0:
                 # 100% discount: a free order, no gateway call.
                 order = Order.objects.create(
                     user=request.user, item_type=item_type,
                     course=item if item_type == "course" else None,
                     bundle=item if item_type == "bundle" else None,
-                bundle_v2=item if item_type == "bundle_v2" else None,
+                    bundle_v2=item if item_type == "bundle_v2" else None,
                     amount=Decimal("0.00"), currency=item_currency, provider="manual",
                     status="pending", idempotency_key=idempotency_key, metadata=order_metadata,
                 )
@@ -297,6 +308,7 @@ class CheckoutView(APIView):
             except PromotionRefused as e:
                 return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
             order_metadata = {
+                **snapshot,
                 "promotion_id": promotion.pk,
                 "promotion_code": promotion.code,
             }
@@ -328,7 +340,7 @@ class CheckoutView(APIView):
             item_type=item_type,
             course=item if item_type == "course" else None,
             bundle=item if item_type == "bundle" else None,
-                bundle_v2=item if item_type == "bundle_v2" else None,
+            bundle_v2=item if item_type == "bundle_v2" else None,
             amount=price,
             currency=item_currency,
             provider=gateway.provider_id,
