@@ -114,7 +114,82 @@ class LeaderboardPrivacyTests(APITestCase):
         self.assertFalse(self.viewer.profile.leaderboard_opt_out)
 
 
+class DisplayNameRuleTests(APITestCase):
+    def name(self, first_name, email="who.ever@example.test", rank=3, lang="en"):
+        from api.gamification.leaderboard_privacy import display_name
+
+        class U:
+            pass
+
+        u = U()
+        u.first_name = first_name
+        u.email = email
+        return display_name(u, rank, lang)
+
+    def test_plain_name_kept(self):
+        self.assertEqual(self.name("Alice"), "Alice")
+        self.assertEqual(self.name("سارة"), "سارة")
+
+    def test_email_like_name_falls_back(self):
+        self.assertEqual(self.name("bob@example.test"), "Learner #3")
+        self.assertEqual(self.name("bob@example.test", lang="ar"), "متعلم رقم 3")
+
+    def test_link_falls_back(self):
+        self.assertEqual(self.name("https://x.test/me"), "Learner #3")
+
+    def test_phone_like_digits_fall_back(self):
+        self.assertEqual(self.name("0123 456 7890"), "Learner #3")
+        self.assertEqual(self.name("٠١٢٣٤٥٦٧٨٩"), "Learner #3")
+        self.assertEqual(self.name("Room 12"), "Room 12")
+
+    def test_email_prefix_name_falls_back(self):
+        self.assertEqual(self.name("Who.Ever"), "Learner #3")
+
+    def test_long_name_is_cut(self):
+        self.assertEqual(len(self.name("A" * 100)), 40)
+
+
+class OptOutCacheTests(APITestCase):
+    def test_opt_out_clears_cached_board(self):
+        cache.clear()
+        a = make_user("a.one@example.test", "Ann", 200)
+        b = make_user("b.two@example.test", "Ben", 100)
+        client = APIClient()
+        client.force_authenticate(b)
+        names = [r["user"]["display_name"] for r in client.get(URL).json()["leaderboard"]]
+        self.assertIn("Ann", names)
+        a.profile.leaderboard_opt_out = True
+        a.profile.save()
+        names = [r["user"]["display_name"] for r in client.get(URL).json()["leaderboard"]]
+        self.assertNotIn("Ann", names)
+
+
 class ChallengeAndSimulationPrivacyTests(APITestCase):
+    def test_challenge_top_participants_hide_opted_out_and_emails(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        from api.gamification.models import ChallengeParticipant, GlobalChallenge
+        from api.gamification.serializers import GlobalChallengeDetailSerializer
+
+        now = timezone.now()
+        ch = GlobalChallenge.objects.create(
+            title="C", description="d", action_type="reach_xp", target_count=10,
+            starts_at=now, ends_at=now + timedelta(days=1),
+        )
+        shown = make_user("shown.person@example.test", "Sue", 1)
+        mail = make_user("mailer.person@example.test", "me@example.test", 1)
+        hidden = make_user("hidden.person@example.test", "Hugo", 1)
+        hidden.profile.leaderboard_opt_out = True
+        hidden.profile.save()
+        for user, progress in ((shown, 9), (mail, 8), (hidden, 10)):
+            ChallengeParticipant.objects.create(challenge=ch, user=user, progress=progress)
+        top = GlobalChallengeDetailSerializer(ch).get_top_participants(ch)
+        self.assertEqual([t["username"] for t in top], ["Sue", "Learner #2"])
+        text = json.dumps(top)
+        self.assertNotIn("Hugo", text)
+        self.assertNotIn("example.test", text)
+
     def test_challenge_username_has_no_email(self):
         from api.gamification.serializers import ChallengeParticipantSerializer
 

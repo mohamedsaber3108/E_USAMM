@@ -21,6 +21,7 @@ from .leaderboard_privacy import (
 
 # Cache TTL constants
 LEADERBOARD_CACHE_TTL = 120  # 2 minutes
+LEADERBOARD_VERSION_KEY = "leaderboard:version"
 
 
 class LeaderboardView(generics.ListAPIView):
@@ -44,7 +45,10 @@ class LeaderboardView(generics.ListAPIView):
 
         # The cache holds viewer-neutral rows (with the user id, server side only).
         # Per-viewer fields (is_self, staff id) are added after the cache read.
-        cache_key = f"leaderboard:v2:{period}:{limit}:{lang}"
+        # The version number is bumped when a profile is saved (see signals.py),
+        # so an opt-out change drops every cached board at once.
+        version = cache.get(LEADERBOARD_VERSION_KEY, 0)
+        cache_key = f"leaderboard:v2:{version}:{period}:{limit}:{lang}"
         rows = cache.get(cache_key)
 
         if rows is None:

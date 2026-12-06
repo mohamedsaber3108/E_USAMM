@@ -211,7 +211,7 @@ class SimulationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
                 'user_id': result.user.id if staff else None,
                 'is_self': result.user.id == me,
                 'username': display_name(result.user, rank, lang),
-                'avatar': getattr(result.user, 'avatar_url', None),
+                'avatar': getattr(result.user, 'avatar_url', None) if staff else None,
                 'score': result.final_score,
                 'grade': result.final_grade,
                 'time_spent': result.time_spent_seconds,

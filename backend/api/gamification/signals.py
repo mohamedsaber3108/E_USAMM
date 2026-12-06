@@ -13,6 +13,18 @@ from django.utils import timezone
 from .models import XPTransaction, GlobalChallenge, ChallengeParticipant
 
 
+@receiver(post_save, sender="users.UserProfile")
+def bump_leaderboard_cache_version(sender, instance, **kwargs):
+    """A profile save (opt-out or name change) invalidates every cached board."""
+    from django.core.cache import cache
+    from .leaderboard_view import LEADERBOARD_VERSION_KEY
+
+    try:
+        cache.incr(LEADERBOARD_VERSION_KEY)
+    except ValueError:
+        cache.set(LEADERBOARD_VERSION_KEY, 1, None)
+
+
 @receiver(post_save, sender=XPTransaction)
 def update_challenge_progress(sender, instance, created, **kwargs):
     """
