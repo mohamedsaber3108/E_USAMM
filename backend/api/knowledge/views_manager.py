@@ -10,7 +10,10 @@ from rest_framework.views import APIView
 
 from services.kb_retrieval import MAX_LIMIT, MAX_QUERY_CHARS, retrieve
 
-from .models import KnowledgeSource, KnowledgeUpdateAlert, SourceChunk
+from .models import (
+    ALLOWED_USE_METADATA_ONLY, KnowledgeSource, KnowledgeUpdateAlert,
+    SourceChunk, SourceDocument, ingestion_allowed,
+)
 
 PAGE_SIZE_DEFAULT = 20
 PAGE_SIZE_MAX = 100
@@ -70,20 +73,29 @@ class ChunkPreviewView(APIView):
             doc_id = int(raw)
         except (TypeError, ValueError):
             return Response({"detail": "document id required"}, status=400)
+        doc = SourceDocument.objects.select_related("source").filter(pk=doc_id).first()
+        # Text is shown only when the source may be ingested right now.
+        # Unreviewed, metadata_only (use or visibility) and revoked: metadata only.
+        show_text = (
+            doc is not None
+            and ingestion_allowed(doc.source)
+            and doc.source.visibility != ALLOWED_USE_METADATA_ONLY
+        )
         qs = SourceChunk.objects.filter(document_id=doc_id).order_by("order", "id")
         rows, meta = _page(request, qs)
-        results = [
-            {
+        results = []
+        for c in rows:
+            item = {
                 "id": c.id,
                 "order": c.order,
                 "heading_path": c.heading_path,
                 "tokens": c.tokens,
                 "is_active": c.is_active,
-                "text": c.text[:1000],
             }
-            for c in rows
-        ]
-        return Response({**meta, "results": results})
+            if show_text:
+                item["text"] = c.text[:1000]
+            results.append(item)
+        return Response({**meta, "text_withheld": not show_text, "results": results})
 
 
 class TestRetrievalView(APIView):
@@ -122,6 +134,7 @@ def _alert_json(a):
         "detail": a.detail,
         "status": a.status,
         "created_at": a.created_at,
+        "acknowledged_by": a.acknowledged_by_id,
         "resolved_by": a.resolved_by_id,
     }
 
@@ -146,8 +159,14 @@ class UpdateAlertStatusView(APIView):
             alert = KnowledgeUpdateAlert.objects.get(pk=pk)
         except KnowledgeUpdateAlert.DoesNotExist:
             return Response({"detail": "not found"}, status=404)
+        data = request.data
+        new_status = data.get("status") if hasattr(data, "get") else None
+        if not isinstance(new_status, str) or new_status not in dict(
+            KnowledgeUpdateAlert.STATUS_CHOICES
+        ):
+            return Response({"detail": "status must be a known status string"}, status=400)
         try:
-            alert.move_to(request.data.get("status"), request.user)
+            alert.move_to(new_status, request.user)
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=400)
         return Response(_alert_json(alert))

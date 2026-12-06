@@ -126,6 +126,39 @@ class ChunkPreviewTests(Base):
         r = self.get("document=999999").json()
         self.assertEqual(r["results"], [])
 
+    def test_reviewed_source_returns_text(self):
+        r = self.get(f"document={self.doc.pk}").json()
+        self.assertFalse(r["text_withheld"])
+        self.assertEqual(r["results"][0]["text"], "chunk 0")
+
+    def assert_metadata_only(self):
+        r = self.get(f"document={self.doc.pk}").json()
+        self.assertTrue(r["text_withheld"])
+        self.assertEqual(r["count"], 5)
+        self.assertEqual(len(r["results"]), 5)
+        for item in r["results"]:
+            self.assertNotIn("text", item)
+            self.assertIn("order", item)
+
+    def test_unreviewed_source_withholds_text(self):
+        KnowledgeSource.objects.filter(pk=self.doc.source_id).update(rights_reviewed_at=None)
+        self.assert_metadata_only()
+
+    def test_metadata_only_use_withholds_text(self):
+        KnowledgeSource.objects.filter(pk=self.doc.source_id).update(
+            allowed_use="metadata_only")
+        self.assert_metadata_only()
+
+    def test_metadata_only_visibility_withholds_text(self):
+        KnowledgeSource.objects.filter(pk=self.doc.source_id).update(
+            visibility="metadata_only")
+        self.assert_metadata_only()
+
+    def test_revoked_source_withholds_text(self):
+        KnowledgeSource.objects.filter(pk=self.doc.source_id).update(
+            ingestion_revoked_at=timezone.now())
+        self.assert_metadata_only()
+
 
 class TestRetrievalTests(Base):
     def get(self, qs):
@@ -171,6 +204,47 @@ class UpdateAlertTests(Base):
         SourceDocument.objects.create(source=self.src, text="v2", content_hash="other")
         a = KnowledgeUpdateAlert.objects.get()
         self.assertEqual((a.source_id, a.kind, a.status), (self.src.pk, "content_changed", "open"))
+
+    def test_bad_bodies_give_400(self):
+        a = KnowledgeUpdateAlert.objects.create(source=self.src)
+        c = self.client_for(self.staff)
+        url = f"{ALERTS}{a.pk}/status/"
+        for body in ([1, 2], "resolved", 5, None, {"status": 5}, {"status": ["resolved"]},
+                     {"status": None}, {"status": {"x": 1}}, {"status": "nope"}):
+            with self.subTest(body=body):
+                r = c.post(url, body, format="json")
+                self.assertEqual(r.status_code, 400)
+        a.refresh_from_db()
+        self.assertEqual(a.status, "open")
+
+    def test_acknowledge_stores_user(self):
+        a = KnowledgeUpdateAlert.objects.create(source=self.src)
+        r = self.client_for(self.staff).post(
+            f"{ALERTS}{a.pk}/status/", {"status": "acknowledged"}, format="json")
+        self.assertEqual(r.json()["acknowledged_by"], self.staff.pk)
+        a.refresh_from_db()
+        self.assertEqual(a.acknowledged_by_id, self.staff.pk)
+
+    def test_same_hash_creates_no_alert(self):
+        from services.kb_ingest import store_document
+        src = KnowledgeSource.objects.create(
+            title="Same", allowed_use="grounding_only", rights_reviewed_at=timezone.now())
+        store_document(src, "first text")
+        store_document(src, "first text")
+        self.assertEqual(KnowledgeUpdateAlert.objects.filter(source=src).count(), 0)
+        store_document(src, "second text")
+        self.assertEqual(KnowledgeUpdateAlert.objects.filter(source=src).count(), 1)
+
+    def test_alert_failure_rolls_back_document_save(self):
+        from unittest import mock
+        before = SourceDocument.objects.filter(source=self.src).count()
+        with mock.patch.object(
+            KnowledgeUpdateAlert.objects, "create", side_effect=RuntimeError("boom")
+        ):
+            with self.assertRaises(RuntimeError):
+                SourceDocument.objects.create(source=self.src, text="v3", content_hash="v3h")
+        self.assertEqual(SourceDocument.objects.filter(source=self.src).count(), before)
+        self.assertEqual(KnowledgeUpdateAlert.objects.count(), 0)
 
     def test_status_moves(self):
         a = KnowledgeUpdateAlert.objects.create(source=self.src)

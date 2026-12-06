@@ -11,7 +11,7 @@ Provides the foundation for evidence-based content:
 - PromptVersion: Versioned prompts for reproducibility
 """
 
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -947,16 +947,23 @@ class SourceDocument(TimeStampedModel):
             )
         self.title = (self.title or "")[:TITLE_MAX]
         adding = self._state.adding
-        super().save(*args, **kwargs)
-        if adding:
-            # A second, different text for the same source means it changed.
-            others = SourceDocument.objects.filter(source_id=self.source_id).exclude(pk=self.pk)
-            if others.exists():
-                KnowledgeUpdateAlert.objects.create(
-                    source_id=self.source_id,
-                    kind=KnowledgeUpdateAlert.KIND_CONTENT_CHANGED,
-                    detail=f"New content hash {self.content_hash[:12]} (document {self.pk}).",
-                )
+        # Save and alert succeed or fail together.
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if adding:
+                # A different text for the same source means it changed.
+                # Same content_hash as an existing document is not a change.
+                others = SourceDocument.objects.filter(
+                    source_id=self.source_id
+                ).exclude(pk=self.pk)
+                if others.exists() and not others.filter(
+                    content_hash=self.content_hash
+                ).exists():
+                    KnowledgeUpdateAlert.objects.create(
+                        source_id=self.source_id,
+                        kind=KnowledgeUpdateAlert.KIND_CONTENT_CHANGED,
+                        detail=f"New content hash {self.content_hash[:12]} (document {self.pk}).",
+                    )
 
 
 class KnowledgeUpdateAlert(TimeStampedModel):
@@ -998,6 +1005,9 @@ class KnowledgeUpdateAlert(TimeStampedModel):
         User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     resolved_at = models.DateTimeField(null=True, blank=True)
+    acknowledged_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         ordering = ["-created_at", "-id"]
@@ -1011,10 +1021,14 @@ class KnowledgeUpdateAlert(TimeStampedModel):
         if new_status not in self.MOVES.get(self.status, set()):
             raise ValueError(f"Cannot move alert from {self.status} to {new_status}.")
         self.status = new_status
+        if new_status == self.STATUS_ACKNOWLEDGED:
+            self.acknowledged_by = user
         if new_status == self.STATUS_RESOLVED:
             self.resolved_by = user
             self.resolved_at = timezone.now()
-        self.save(update_fields=["status", "resolved_by", "resolved_at", "updated_at"])
+        self.save(update_fields=[
+            "status", "acknowledged_by", "resolved_by", "resolved_at", "updated_at",
+        ])
 
 
 class SourceChunk(TimeStampedModel):
