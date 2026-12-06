@@ -148,7 +148,8 @@ Size: S under 1 h, M about a day, L several days.
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
 | Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
-| LearningEvent retention (P03 T1, PR 215) | owner decision | P2 | S | Default period 400 days. No purge job exists yet; a later job will purge, owner to confirm the period and the job. Rows go when the user is deleted (actor FK is CASCADE). |
+| LearningEvent retention (P03 T1, PR 215) | owner decision | P2 | S | Period confirmed by the owner on 2026-12-06: 400 days. Command `prune_learning_events` exists (`--days`, `--dry-run`). Rows go when the user is deleted (actor FK is CASCADE). |
+| Schedule `manage.py prune_learning_events` (daily timer or cron); first run `--dry-run`. Also the owner publishes Privacy draft `1.1.0-draft-ret400` (en, ar) in the Legal admin | owner install | P2 | S | Owner installs the timer on the server and publishes the draft after counsel review. |
 
 ## Count
 
