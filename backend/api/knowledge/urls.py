@@ -11,6 +11,14 @@ from .views import (
     ConceptRelationshipViewSet,
 )
 
+from .views_manager import (
+    RightsQueueView,
+    ChunkPreviewView,
+    TestRetrievalView,
+    UpdateAlertListView,
+    UpdateAlertStatusView,
+)
+
 router = DefaultRouter()
 router.register(r"tags", SourceTagViewSet, basename="source-tag")
 router.register(r"collections", SourceCollectionViewSet, basename="source-collection")
@@ -22,5 +30,10 @@ router.register(r"concepts", ConceptViewSet, basename="concept")
 router.register(r"concept-relationships", ConceptRelationshipViewSet, basename="concept-relationship")
 
 urlpatterns = [
+    path("kb-manager/rights-queue/", RightsQueueView.as_view(), name="kb-rights-queue"),
+    path("kb-manager/chunks/", ChunkPreviewView.as_view(), name="kb-chunk-preview"),
+    path("kb-manager/test-retrieval/", TestRetrievalView.as_view(), name="kb-test-retrieval"),
+    path("kb-manager/alerts/", UpdateAlertListView.as_view(), name="kb-alerts"),
+    path("kb-manager/alerts/<int:pk>/status/", UpdateAlertStatusView.as_view(), name="kb-alert-status"),
     path("", include(router.urls)),
 ]
