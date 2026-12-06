@@ -15,6 +15,7 @@ from api.core.tokens import issue_refresh_token
 from django.conf import settings
 
 from api.core.decorators import ratelimit_view
+from api.users.serializers import AGE_CONFIRM_MESSAGE, is_age_confirmed
 from services.cognito_service import (
     cognito_sign_up,
     cognito_confirm_sign_up,
@@ -25,9 +26,22 @@ from services.cognito_service import (
     cognito_confirm_forgot_password,
     validate_cognito_token,
     get_or_create_user_from_cognito,
+    AgeConfirmationRequired,
+    EmailNotVerified,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _age_required_response():
+    return Response(
+        {
+            "detail": AGE_CONFIRM_MESSAGE,
+            "code": "age_confirmation_required",
+            "age_confirmed": [AGE_CONFIRM_MESSAGE],
+        },
+        status=status.HTTP_400_BAD_REQUEST,
+    )
 
 
 def _set_jwt_cookies(response, user):
@@ -78,31 +92,63 @@ class CognitoRegisterView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # 18+ only (owner ruling 2026-12-06).
+        if not is_age_confirmed(request.data.get("age_confirmed")):
+            return Response(
+                {"detail": AGE_CONFIRM_MESSAGE, "age_confirmed": [AGE_CONFIRM_MESSAGE]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         try:
             result = cognito_sign_up(email, password, first_name, last_name)
-            delivery = result.get("CodeDeliveryDetails", {})
-            return Response({
-                "detail": "Registration successful. Please check your email for the verification code.",
-                "user_sub": result.get("UserSub"),
-                "code_delivery": {
-                    "destination": delivery.get("Destination", ""),
-                    "method": delivery.get("DeliveryMedium", "EMAIL"),
-                    "attribute": delivery.get("AttributeName", "email"),
-                },
-            }, status=status.HTTP_201_CREATED)
         except Exception as e:
-            error_code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
-            msg = str(e)
+            return self._sign_up_error(e)
 
-            if error_code == "UsernameExistsException":
-                msg = "A user with this email already exists."
-            elif error_code == "InvalidPasswordException":
-                msg = "Password does not meet requirements. Must be 8+ characters with uppercase, lowercase, number, and symbol."
-            elif error_code == "InvalidParameterException":
-                msg = "Invalid parameter. Check email format and password requirements."
+        # Carry the 18+ confirmation: create the local row now (same helper as
+        # login; User + Profile in one atomic block) so the first login finds it.
+        # An existing row is reused, not duplicated. Runs only after sign_up succeeded.
+        try:
+            get_or_create_user_from_cognito(
+                {"email": email, "given_name": first_name, "family_name": last_name},
+                age_confirmed=True,
+                create_only=True,
+            )
+        except Exception as e:
+            # No PII in the log line. A retry hits UsernameExistsException (clear 400);
+            # the first login with the 18+ flag then creates the row. No 500 loop.
+            # Error type only: the message can hold the email. No user id exists yet.
+            logger.error("Cognito register: local user create failed after sign_up (%s)", type(e).__name__)
+            return Response(
+                {"detail": "Your account was created but setup did not finish. "
+                           "Please verify your email, then log in and confirm you are 18 or older."},
+                status=status.HTTP_202_ACCEPTED,
+            )
 
-            logger.warning(f"Cognito register failed: {error_code} - {e}")
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+        delivery = result.get("CodeDeliveryDetails", {})
+        return Response({
+            "detail": "Registration successful. Please check your email for the verification code.",
+            "user_sub": result.get("UserSub"),
+            "code_delivery": {
+                "destination": delivery.get("Destination", ""),
+                "method": delivery.get("DeliveryMedium", "EMAIL"),
+                "attribute": delivery.get("AttributeName", "email"),
+            },
+        }, status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def _sign_up_error(e):
+        error_code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
+        msg = str(e)
+
+        if error_code == "UsernameExistsException":
+            msg = "A user with this email already exists."
+        elif error_code == "InvalidPasswordException":
+            msg = "Password does not meet requirements. Must be 8+ characters with uppercase, lowercase, number, and symbol."
+        elif error_code == "InvalidParameterException":
+            msg = "Invalid parameter. Check email format and password requirements."
+
+        logger.warning(f"Cognito register failed: {error_code} - {e}")
+        return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class CognitoVerifyEmailView(APIView):
@@ -236,7 +282,16 @@ class CognitoLoginView(APIView):
 
         try:
             claims = validate_cognito_token(id_token)
-            user = get_or_create_user_from_cognito(claims)
+            user = get_or_create_user_from_cognito(
+                claims, age_confirmed=is_age_confirmed(request.data.get("age_confirmed"))
+            )
+        except AgeConfirmationRequired:
+            return _age_required_response()
+        except EmailNotVerified:
+            return Response(
+                {"detail": "Email not verified. Please verify your email first.", "requires_verification": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
 
@@ -306,7 +361,16 @@ class CognitoMFAVerifyView(APIView):
 
         try:
             claims = validate_cognito_token(id_token)
-            user = get_or_create_user_from_cognito(claims)
+            user = get_or_create_user_from_cognito(
+                claims, age_confirmed=is_age_confirmed(request.data.get("age_confirmed"))
+            )
+        except AgeConfirmationRequired:
+            return _age_required_response()
+        except EmailNotVerified:
+            return Response(
+                {"detail": "Email not verified. Please verify your email first.", "requires_verification": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
 

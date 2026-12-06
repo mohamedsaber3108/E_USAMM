@@ -491,9 +491,14 @@ class LeaderboardTimeWindowTest(TestCase):
         leaderboard = response.data["leaderboard"]
         self.assertGreaterEqual(len(leaderboard), 2)
 
-        xp_values = {entry["user"]["first_name"]: entry["total_xp"] for entry in leaderboard}
+        xp_values = {entry["user"]["display_name"]: entry["total_xp"] for entry in leaderboard}
         self.assertEqual(xp_values["Bob"], 600)
         self.assertEqual(xp_values["Alice"], 200)
+
+        # Privacy (PR 201): non-staff viewers never see first_name or email.
+        for entry in leaderboard:
+            self.assertNotIn("first_name", entry["user"])
+            self.assertNotIn("email", entry["user"])
 
     def test_weekly_leaderboard_excludes_old_xp(self):
         """Weekly leaderboard should only count XP from the last 7 days."""
@@ -510,7 +515,7 @@ class LeaderboardTimeWindowTest(TestCase):
         self.assertEqual(response.status_code, 200)
         leaderboard = response.data["leaderboard"]
 
-        xp_values = {entry["user"]["first_name"]: entry["total_xp"] for entry in leaderboard}
+        xp_values = {entry["user"]["display_name"]: entry["total_xp"] for entry in leaderboard}
         self.assertEqual(xp_values.get("Alice"), 200)
         self.assertEqual(xp_values.get("Bob"), 100)
 
@@ -527,8 +532,8 @@ class LeaderboardTimeWindowTest(TestCase):
         response = view(request)
 
         leaderboard = response.data["leaderboard"]
-        self.assertEqual(leaderboard[0]["user"]["first_name"], "Alice")
-        self.assertEqual(leaderboard[1]["user"]["first_name"], "Bob")
+        self.assertEqual(leaderboard[0]["user"]["display_name"], "Alice")
+        self.assertEqual(leaderboard[1]["user"]["display_name"], "Bob")
 
 
 class NotificationEngineEmailTest(TestCase):

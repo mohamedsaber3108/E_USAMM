@@ -175,7 +175,7 @@ class SubmitTests(PracticeBase):
         a = PracticeAttempt.objects.get()
         self.assertEqual((a.user_id, a.problem_id), (self.user.id, self.p_easy.id))
         self.assertEqual(a.submission, "my answer")  # trimmed
-        self.assertEqual(a.output, "out")
+        self.assertEqual(a.output, "")  # client output is ignored
         self.assertEqual(a.score, 80)
         self.assertTrue(a.passed)
         self.assertEqual(a.xp_awarded, 16)  # round(20 * 80 / 100)
@@ -212,7 +212,7 @@ class SubmitTests(PracticeBase):
         prompt = fake.return_value._call_api.call_args.kwargs["prompt"]
         self.assertIn("Explain X", prompt)
         self.assertIn("ANSWER", prompt)
-        self.assertIn("PRINTED", prompt)
+        self.assertNotIn("PRINTED", prompt)  # client-reported output never reaches the grader
         self.assertNotIn("SECRET-SOLUTION", prompt)
         self.assertIn("Respond in English.", prompt)
 

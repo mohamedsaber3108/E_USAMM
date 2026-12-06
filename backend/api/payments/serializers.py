@@ -19,7 +19,7 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "id", "reference", "item_type", "course", "bundle", "item_label",
+            "id", "reference", "item_type", "course", "bundle", "bundle_v2", "item_label",
             "amount", "amount_minor", "currency",
             # Explicit canonical base (EGP). Additive: makes the money contract
             # unambiguous without breaking existing consumers.
@@ -38,7 +38,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
 class CheckoutRequestSerializer(serializers.Serializer):
     """Request body for creating an order + checkout."""
-    item_type = serializers.ChoiceField(choices=["course", "bundle"])
+    item_type = serializers.ChoiceField(choices=["course", "bundle", "bundle_v2"])
     item_id = serializers.IntegerField(min_value=1)
     provider = serializers.CharField(required=False, allow_blank=True)
     promo_code = serializers.CharField(required=False, allow_blank=True, max_length=50)

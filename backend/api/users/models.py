@@ -130,6 +130,13 @@ class UserProfile(models.Model):
     push_notifications = models.BooleanField(default=False)
     weekly_digest = models.BooleanField(default=True)
 
+    # Privacy: hide this learner from other learners' leaderboards
+    leaderboard_opt_out = models.BooleanField(default=False)
+
+    # 18+ only (owner ruling 2026-12-06): when the user confirmed they are 18+.
+    # Null for accounts created before the gate. No birth date is stored.
+    age_confirmed_at = models.DateTimeField(null=True, blank=True)
+
     # Bio
     bio = models.TextField(blank=True)
     bio_ar = models.TextField(blank=True)
