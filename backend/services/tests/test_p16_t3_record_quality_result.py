@@ -113,6 +113,56 @@ class RecordQualityResultTest(TestCase):
         self.assertTrue(saved.fingerprint_matches(course))
         self.assertIn("quality_bar", saved.metadata)
 
+    def test_detail_lists_are_capped(self):
+        course = self._course(36)
+        audit = self._audit(course, status="pending", reviewer=False, fingerprint=False)
+        detail = {
+            "blocking_issues": ["b" * 1000 for _ in range(120)],
+            "warnings": ["w" * 301, "short"],
+            "min_quality_score": 70,
+        }
+        self.assertTrue(record_quality_result(course, 50, False, detail))
+        saved = self._reload(audit).metadata["quality_bar"]["detail"]
+        self.assertEqual(len(saved["blocking_issues"]), 50)
+        self.assertTrue(all(len(i) == 300 for i in saved["blocking_issues"]))
+        self.assertEqual([len(i) for i in saved["warnings"]], [300, 5])
+        self.assertEqual(saved["min_quality_score"], 70)
+
+    def test_fingerprint_changed_between_read_and_write_is_kept(self):
+        import services.knowledge_service as ks
+
+        course = self._course(36, peer=True)
+        audit = self._audit(course)
+        original = ks._latest_audit_id
+
+        def read_then_change(c):
+            found = original(c)  # the unlocked read
+            meta = dict(self._reload(audit).metadata)
+            meta["content_fingerprint"] = "changed-after-read"
+            meta["content_fingerprint_sig"] = "sig-after-read"
+            GenerationAudit.objects.filter(pk=audit.pk).update(metadata=meta)
+            return found
+
+        with patch.object(ks, "_latest_audit_id", side_effect=read_then_change):
+            self.assertTrue(record_quality_result(course, 50, True, {}))
+        meta = self._reload(audit).metadata
+        self.assertEqual(meta["content_fingerprint"], "changed-after-read")
+        self.assertEqual(meta["content_fingerprint_sig"], "sig-after-read")
+        self.assertIn("quality_bar", meta)
+
+    def test_failed_write_keeps_callers_transaction_usable(self):
+        from django.db import DatabaseError
+
+        course = self._course(36)
+        audit = self._audit(course, status="pending", reviewer=False, fingerprint=False)
+        before = self._reload(audit).metadata
+        with patch.object(GenerationAudit, "save", side_effect=DatabaseError("boom")):
+            self.assertFalse(record_quality_result(course, 50, True, {}))
+        # The outer (test) transaction still works and nothing was stored.
+        self.assertEqual(self._reload(audit).metadata, before)
+        self.assertTrue(record_quality_result(course, 50, True, {}))
+        self.assertIn("quality_bar", self._reload(audit).metadata)
+
     def test_write_error_does_not_change_verdict(self):
         course = self._course(36)
         with patch("services.knowledge_service.record_quality_result", side_effect=RuntimeError("x")):
