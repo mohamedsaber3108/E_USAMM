@@ -416,7 +416,8 @@ if [ "$OK" = 1 ]; then
   else GIT_CMP=FAIL; res FAIL "git HEAD (${GIT_NOW:-none}) differs from the tag sha $NEW_SHA"; VFAIL=1; fi
   VP="$R/scripts/verify_production.sh"
   if [ -f "$VP" ] && command -v jq > /dev/null 2>&1 && command -v openssl > /dev/null 2>&1; then
-    if bash "$VP" "$DOM"; then res PASS "verify_production.sh"; else res WARN "verify_production.sh had a failure; its /admin/ check expects 200 but /admin/ is a 302 to login on both old and new code. Read its lines above."; fi
+    VOUT=$(bash "$VP" "$DOM" 2>&1); VRC=$?; printf '%s\n' "$VOUT"; VFN=$(printf '%s\n' "$VOUT" | grep -c '❌'); VFL=$(printf '%s\n' "$VOUT" | grep '❌' | head -20)
+    if [ "$VRC" = 0 ]; then res PASS "verify_production.sh"; else res WARN "verify_production.sh had a failure; its /admin/ check expects 200 but /admin/ is a 302 to login on both old and new code. Read its lines above."; fi
   else
     res WARN "verify_production.sh skipped (script, jq or openssl missing). The curl checks above ran."
   fi
@@ -438,6 +439,8 @@ echo "SUMMARY|deployed_commit_git=${GIT_NOW:-none} tag_sha=${NEW_SHA:-none} comp
 if [ -n "$DUMP" ] && [ -s "$DUMP" ]; then echo "SUMMARY|dump=$(basename "$DUMP") size=$(du -h "$DUMP" | cut -f1)"; else echo "SUMMARY|dump=none"; fi
 echo "SUMMARY|deps_path=$DEPS_PATH"
 echo "SUMMARY|cache=$CACHE_ST"
+echo "SUMMARY|verify_failures=${VFN:-n/a}"
+if [ -n "$VFL" ]; then printf '%s\n' "$VFL" | sed 's/^/SUMMARY|verify_fail|/'; fi
 echo "SUMMARY|migrations_applied=$MIG_N"
 echo "SUMMARY|migrations_expected_live=$EXP_N of 7"
 echo "SUMMARY|migrations_release=$REL_N"
