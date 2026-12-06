@@ -70,7 +70,8 @@ class PermissionMatrixTests(AdminReadBase):
                 self.assertEqual(self.as_user(user).get(url).status_code, 200, url)
 
     def test_writes_are_not_allowed(self):
-        for url in self.URLS:
+        # features/ and packages/ accept POST since T9 (see tests_admin_write); these two stay read only.
+        for url in self.URLS[2:]:
             self.assertEqual(self.as_user(self.root).post(url, {}).status_code, 405, url)
 
 

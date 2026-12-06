@@ -136,6 +136,17 @@ class Package(TimeStampedModel):
             PackageFeature(package=copy, feature_id=pf.feature_id, value=pf.value)
             for pf in self.features.all()
         )
+        # P13C T9: prices are copied too, so a draft starts equal to what it was cloned from.
+        PackagePrice.objects.bulk_create(
+            PackagePrice(
+                package=copy,
+                interval=pp.interval,
+                amount_minor=pp.amount_minor,
+                student_amount_minor=pp.student_amount_minor,
+                valid_from=pp.valid_from,
+            )
+            for pp in self.prices.all()
+        )
         return copy
 
 

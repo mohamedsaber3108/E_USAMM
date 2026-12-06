@@ -1,5 +1,6 @@
 """P13C T8: read-only serializers for the admin pricing API. Minor units stay integers."""
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from .models import FeatureDefinition, Package, PackageFeature, PackagePrice
@@ -13,6 +14,73 @@ class FeatureSerializer(serializers.ModelSerializer):
             "combine", "default_value", "is_public", "is_active", "where_enforced",
         ]
         read_only_fields = fields
+
+
+def check_feature_value(value_type, value):
+    """Validate a feature value against its type. Same rules as the entitlement resolver's value check.
+
+    bool: true or false. int: a whole number from 0, or -1 for unlimited. enum: a non-empty string.
+    """
+    if value_type == "bool":
+        ok = isinstance(value, bool)
+    elif value_type == "int":
+        ok = isinstance(value, int) and not isinstance(value, bool) and value >= -1
+    elif value_type == "enum":
+        ok = isinstance(value, str) and 0 < len(value.strip()) <= 100
+    else:
+        ok = False
+    if not ok:
+        raise serializers.ValidationError(f"Not a valid {value_type} value.")
+
+
+class FeatureWriteSerializer(serializers.ModelSerializer):
+    """Input for create and edit. `where_enforced` is read only. Key rules live on the model."""
+
+    key = serializers.RegexField(r"^[a-z0-9_]+(\.[a-z0-9_]+)*$", max_length=100, validators=[])
+
+    class Meta:
+        model = FeatureDefinition
+        fields = [
+            "key", "name", "name_ar", "description", "description_ar", "value_type", "period",
+            "combine", "default_value", "is_public", "is_active",
+        ]
+        extra_kwargs = {"key": {"validators": []}}
+
+    def validate(self, attrs):
+        value_type = attrs.get("value_type") or (self.instance.value_type if self.instance else "bool")
+        if "default_value" in attrs:
+            check_feature_value(value_type, attrs["default_value"])
+        return attrs
+
+    def validate_key(self, value):
+        taken = FeatureDefinition.objects.filter(key=value)
+        if self.instance is not None:
+            taken = taken.exclude(pk=self.instance.pk)
+        if taken.exists():
+            raise serializers.ValidationError("A feature with this key already exists.")
+        return value
+
+
+class PackageCreateSerializer(serializers.Serializer):
+    code = serializers.SlugField(max_length=80)
+    name = serializers.CharField(max_length=160)
+    name_ar = serializers.CharField(max_length=160, required=False, allow_blank=True, default="")
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+    description_ar = serializers.CharField(required=False, allow_blank=True, default="")
+    kind = serializers.ChoiceField(choices=Package.KINDS, default="plan")
+    badge = serializers.CharField(max_length=40, required=False, allow_blank=True, default="")
+    sort_order = serializers.IntegerField(min_value=0, max_value=100000, default=0)
+
+
+class PriceWriteSerializer(serializers.Serializer):
+    interval = serializers.ChoiceField(choices=PackagePrice.INTERVALS)
+    amount_minor = serializers.IntegerField(min_value=0)
+    student_amount_minor = serializers.IntegerField(min_value=0, required=False, allow_null=True, default=None)
+    valid_from = serializers.DateTimeField(required=False)
+
+    def validate(self, attrs):
+        attrs.setdefault("valid_from", timezone.now())
+        return attrs
 
 
 class PackageFeatureValueSerializer(serializers.ModelSerializer):
