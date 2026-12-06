@@ -94,6 +94,9 @@ class AdminAIService:
         }
         cache.set(f"admin_plan:{plan_id}", payload, PLAN_CACHE_TTL)
         cache.set(f"admin_plan:latest:{user_id}", plan_id, PLAN_CACHE_TTL)
+        from api.admin_ai import agent_plans  # P08 T5: no-op unless AGENT_PLANS_DB is on
+
+        agent_plans.record_plan(user_id, action, params, plan_data, plan_id=plan_id)
         return plan_id
 
     def get_plan(self, plan_id: str) -> Optional[dict]:
