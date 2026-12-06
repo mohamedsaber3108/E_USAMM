@@ -4,10 +4,13 @@ from datetime import timedelta
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from api.ai_workspace.models import WorkspaceSession
+from services.card_public import SERVER_ONLY_KEYS
 from api.courses.models import Card, CardAttempt, Course, CourseCategory, CourseEnrollment, Domain
 
 User = get_user_model()
@@ -36,6 +39,7 @@ class HintLevelTests(TestCase):
         self.enrollment = CourseEnrollment.objects.create(user=self.user, course=self.course)
         self.client = APIClient()
         self.client.force_authenticate(self.user)
+        cache.clear()  # throttle counters live in the cache
 
     def _attempts(self, n):
         for _ in range(n):
@@ -85,8 +89,57 @@ class HintLevelTests(TestCase):
         for body in ({}, {"level": 3}):
             _, text = self._hint(body)
             self.assertIn("options", text)
-            for key in KEYS + ["correctAnswer", "solution", "expected_output", "rubric", "hidden_tests"]:
+            for key in KEYS:  # marker values only; plain words like "solution" may be system text
                 self.assertNotIn(key, text)
+
+    def test_prompt_has_no_server_only_marker(self):
+        """Every server-only key carries a unique marker; none may reach the prompt."""
+        markers = {k: f"MRK-{i}-{k.upper()}-ZZ" for i, k in enumerate(sorted(SERVER_ONLY_KEYS))}
+        details = {"question": "PUBLIC-Q?", "options": ["opt-a", "opt-b"], **markers}
+        # Quiz uses the allow-list; code uses strip_server_only.
+        for card_type in ("quiz", "code"):
+            card = Card.objects.create(
+                course=self.course, card_id=f"m-{card_type}", card_type=card_type, title="T",
+                content="c", order=5, details=dict(details), details_ar=dict(details),
+            )
+            for lang in ("en", "ar"):
+                ai = mock.Mock()
+                ai._call_api.return_value = "a hint"
+                with mock.patch("api.ai_workspace.views.get_ai_service", return_value=ai):
+                    r = self.client.post(
+                        f"/api/v1/workspace/{card.id}/hint/?lang={lang}", {"level": 3}, format="json"
+                    )
+                self.assertEqual(r.status_code, 200, r.content)
+                kw = ai._call_api.call_args.kwargs
+                text = kw["prompt"] + "\n" + kw["system_prompt"]
+                self.assertIn("PUBLIC-Q?", text)
+                for key, marker in markers.items():
+                    self.assertNotIn(marker, text, f"{card_type}/{lang}: {key}")
+
+    def test_attempts_counter_alone_sets_level(self):
+        """No CardAttempt rows, so the time branch cannot apply: only session.attempts counts."""
+        session = WorkspaceSession.objects.create(user=self.user, card=self.card, course=self.course)
+        self.assertFalse(CardAttempt.objects.exists())
+        for attempts, level in ((0, 1), (1, 2), (2, 2), (3, 3), (7, 3)):
+            session.attempts = attempts
+            session.save(update_fields=["attempts"])
+            self.assertEqual(self._hint()[0]["level"], level, attempts)
+
+    def test_hint_is_throttled_per_user(self):
+        cache.clear()
+        ai = mock.Mock()
+        ai._call_api.return_value = "a hint"
+        url = f"/api/v1/workspace/{self.card.id}/hint/"
+        with mock.patch("api.ai_workspace.views.get_ai_service", return_value=ai):
+            for i in range(20):
+                self.assertEqual(self.client.post(url, {}, format="json").status_code, 200, i)
+            self.assertEqual(self.client.post(url, {}, format="json").status_code, 429)
+            # Another user has their own counter.
+            other = User.objects.create_user(email="o2@t.com", password="Str0ng-Test-Pass!42")
+            c2 = APIClient()
+            c2.force_authenticate(other)
+            self.assertEqual(c2.post(url, {}, format="json").status_code, 200)
+        self.assertEqual(ai._call_api.call_count, 21)
 
     def test_level_is_logged(self):
         self._attempts(1)
@@ -95,4 +148,5 @@ class HintLevelTests(TestCase):
         line = [m for m in cm.output if "hint level chosen" in m][0]
         self.assertIn(f"user={self.user.id}", line)
         self.assertIn(f"card={self.card.id}", line)
+        self.assertIn("requested=3", line)
         self.assertIn("level=2", line)

@@ -17,6 +17,7 @@ from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
 from services.card_public import public_details, strip_server_only
 from services import ai_budget
+from api.core.throttles import WorkspaceHintThrottle
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +319,7 @@ class WorkspaceHintView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = [WorkspaceHintThrottle]  # each hint is a paid AI call
 
     def post(self, request, card_id):
         user = request.user
@@ -338,7 +340,10 @@ class WorkspaceHintView(APIView):
         requested = request.data.get("level")
         if isinstance(requested, int) and not isinstance(requested, bool) and 1 <= requested < hint_level:
             hint_level = requested
-        logger.info("hint level chosen user=%s card=%s level=%s", user.id, card.id, hint_level)
+        logger.info(
+            "hint level chosen user=%s card=%s requested=%s level=%s",
+            user.id, card.id, requested, hint_level,
+        )
 
         hint_instructions = {
             1: "Give a very subtle hint. Ask a guiding question that points the student in the right direction without revealing anything specific.",
