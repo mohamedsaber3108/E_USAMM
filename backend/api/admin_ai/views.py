@@ -23,7 +23,6 @@ from api.core.authentication import SafeJWTCookieAuthentication
 import logging
 import json
 from services import ai_budget
-from services.agent_tools.untrusted import wrap_untrusted
 from .operator_policy import (
     DISABLED_MESSAGE,
     REFUSED_MESSAGE,
@@ -205,7 +204,7 @@ class AdminAIChatView(APIView):
 
             response = f"""📋 **Course Plan Preview**
 
-**Title:** {wrap_untrusted(title, 'course', 300)}
+**Title:** {title}
 **Difficulty:** {difficulty}
 **Total Cards:** {plan_dict['computed_card_count']}
 **Rationale:** {plan_dict['rationale']}
@@ -272,11 +271,11 @@ class AdminAIChatView(APIView):
 
             courses_preview = ""
             for i, c in enumerate(course_suggestions, 1):
-                courses_preview += f"  {i}. **{wrap_untrusted(c['title'], 'course', 300)}** — {wrap_untrusted(c.get('description', ''), 'course', 500)}\n"
+                courses_preview += f"  {i}. **{c['title']}** — {c.get('description', '')}\n"
 
             response = f"""📋 **Bundle Plan Preview**
 
-**Bundle:** {wrap_untrusted(title, 'course', 300)}
+**Bundle:** {title}
 **Difficulty:** {difficulty}
 **Courses ({len(course_suggestions)}):**
 {courses_preview}
@@ -584,7 +583,7 @@ class AdminAIChatView(APIView):
             recommendations = score.recommendations if hasattr(score, 'recommendations') else []
             details = score.details if hasattr(score, 'details') else {}
 
-            response = f"""🔍 **Quality Report: {wrap_untrusted(course.title, 'course', 300)}** (ID {course.id})
+            response = f"""🔍 **Quality Report: {course.title}** (ID {course.id})
 
 **Overall Score:** {score.total}/100 {"✅ PASSED" if score.passed else "❌ BELOW THRESHOLD"}
 
