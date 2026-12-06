@@ -5,7 +5,9 @@ create a new version (Package.new_version) and edit the draft copy.
 """
 
 from django.core.exceptions import ValidationError
+from django.conf import settings
 from django.db import models, transaction
+from django.utils import timezone
 
 from api.core.models import TimeStampedModel
 
@@ -126,3 +128,68 @@ class PackageFeature(TimeStampedModel):
     def delete(self, *args, **kwargs):
         self._refuse_if_package_active()
         return super().delete(*args, **kwargs)
+
+
+class UserPackage(TimeStampedModel):
+    """P13B slice 1 T3: a package granted to a user. Read by the resolver only."""
+
+    STATUS = [
+        ("active", "Active"),
+        ("grace", "Grace"),
+        ("cancelled", "Cancelled"),
+        ("expired", "Expired"),
+    ]
+    SOURCES = [
+        ("order", "Order"),
+        ("promo", "Promo"),
+        ("manual", "Manual"),
+        ("org_seat", "Org seat"),
+        ("referral", "Referral"),
+        ("migration", "Migration"),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="user_packages")
+    package = models.ForeignKey(Package, on_delete=models.PROTECT, related_name="user_packages")
+    # Version the user got, kept for grandfathering (edge case 28).
+    package_version = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=10, choices=STATUS, default="active")
+    source = models.CharField(max_length=10, choices=SOURCES, default="manual")
+    source_id = models.CharField(max_length=100, blank=True, default="")
+    starts_at = models.DateTimeField(default=timezone.now)
+    ends_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-starts_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "package", "source", "source_id"], name="billing_userpackage_grant_uniq"
+            ),
+        ]
+        indexes = [models.Index(fields=["user", "status"])]
+
+    def __str__(self):
+        return f"{self.user_id} -> {self.package} ({self.status})"
+
+
+class EntitlementOverride(TimeStampedModel):
+    """P13B slice 1 T3: a value that beats every package for one user.
+
+    `segment` is stored but ignored by the resolver until segments exist (ADR-P13B-002).
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name="entitlement_overrides"
+    )
+    segment = models.CharField(max_length=80, blank=True, default="")
+    feature = models.ForeignKey(FeatureDefinition, on_delete=models.PROTECT, related_name="overrides")
+    value = models.JSONField(default=bool, blank=True)
+    reason = models.CharField(max_length=255, blank=True, default="")
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user", "feature"])]
+
+    def __str__(self):
+        return f"{self.user_id or self.segment} / {self.feature}"

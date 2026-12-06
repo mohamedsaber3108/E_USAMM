@@ -29,6 +29,7 @@ CURRENCY_CHOICES = [("EGP", "Egyptian Pound"), ("USD", "US Dollar")]
 ITEM_TYPE_CHOICES = [
     ("course", "Course"),
     ("bundle", "Course Bundle"),
+    ("bundle_v2", "Bundle (v2)"),
 ]
 
 # Provider identifiers. `manual` is a real, usable gateway (admin/offline
@@ -83,6 +84,15 @@ class Order(TimeStampedModel):
     )
     bundle = models.ForeignKey(
         "courses.CourseBundle",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    # ADR-P07-003: orders for bundles.Bundle. Only its courses are granted
+    # until P13B (simulations and journeys are not).
+    bundle_v2 = models.ForeignKey(
+        "bundles.Bundle",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -182,7 +192,9 @@ class Order(TimeStampedModel):
 
     @property
     def item(self):
-        return self.course if self.item_type == "course" else self.bundle
+        if self.item_type == "course":
+            return self.course
+        return self.bundle_v2 if self.item_type == "bundle_v2" else self.bundle
 
     @property
     def item_label(self):
@@ -282,7 +294,7 @@ class Order(TimeStampedModel):
         if self.entitlement_granted:
             return
 
-        from api.courses.models import CourseEnrollment
+        from api.courses.models import Course, CourseEnrollment
 
         if self.item_type == "course" and self.course_id:
             CourseEnrollment.objects.get_or_create(
@@ -295,6 +307,25 @@ class Order(TimeStampedModel):
 
         elif self.item_type == "bundle" and self.bundle_id:
             for course in self.bundle.courses.all():
+                CourseEnrollment.objects.get_or_create(
+                    user=self.user,
+                    course=course,
+                    defaults={"status": "active"},
+                )
+
+        elif self.item_type == "bundle_v2":
+            # Grant from the course ids saved at checkout, not from the live
+            # bundle (it may have been edited or deleted since). Courses only.
+            # shortcut: simulations and journeys wait for P13B.
+            ids = (self.metadata or {}).get("bundle_v2_course_ids") or []
+            courses = list(Course.objects.filter(pk__in=ids))
+            if not courses:
+                # Nothing to give: do not mark the order as granted.
+                logging.getLogger(__name__).error("Order %s (bundle_v2): no saved courses to grant", self.pk)
+                return
+            if len(courses) < len(set(ids)):
+                logging.getLogger(__name__).warning("Order %s (bundle_v2): some saved courses no longer exist", self.pk)
+            for course in courses:
                 CourseEnrollment.objects.get_or_create(
                     user=self.user,
                     course=course,

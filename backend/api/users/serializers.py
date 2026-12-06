@@ -41,6 +41,8 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "email_notifications",
             "push_notifications",
             "weekly_digest",
+            # Privacy (writable)
+            "leaderboard_opt_out",
             # Bio / social (writable)
             "bio",
             "bio_ar",
