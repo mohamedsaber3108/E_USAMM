@@ -41,6 +41,8 @@ Size: S under 1 h, M about a day, L several days.
 | SEC-10 part 2: idle limit, revoke on password reset | not built | P1 | M | Build. MFA part is blocked (below). |
 | SEC-11 rest: silent excepts in files of open PRs, split ai_service, 6 dead routes, stale worktrees | not built | P1 | M | Build after #67 and the lows branch merge. |
 | Legacy answer-key leak: `CardSerializer` and `CardWithProgressSerializer` (`backend/api/courses/serializers.py`) send `details.correctAnswer` to every client, so quiz answers can be read before answering (found in the P02 audit, PR 114) | security | P1 | M | After P02 tasks 1-3 land, a separate PR strips `correctAnswer` (and other server-only keys) from the legacy serializers for non-staff users and moves the legacy `CoursePlayer` to server-side grading. |
+| Legacy practice answer leak: `PracticeProblemDetailSerializer.expected_output` (`backend/api/practice/serializers.py`) is sent to every client, and the browser match in `frontend/src/components/CodeSandbox.tsx` depends on it (P14 plan fact 3) | security | P1 | M | Later P14 task: add a server-side match endpoint, move `CodeSandbox` to it, then drop the field. Not changed in slice 1 because the browser match needs it. |
+| Legacy practice pays XP again on every repeat pass (keyed by attempt id in `backend/api/practice/views.py`). The new P14 path pays once per instance (P14 plan fact 6, ADR-P14-005) | not built | P2 | S | Owner decides whether to change legacy. Record only; legacy is unchanged. |
 | SEC-12, SEC-16, SEC-19, SEC-22, SEC-23 (deploy dry-run, secrets, standing rules, licence register, crew tooling) | not built | P2 | M | Build. |
 | SEC-15 part 2: data-flow record | not built | P2 | S | Build. |
 | TST-04 CI back to green and one local gate | not built | P1 | M | Actions jobs ended with 0 steps on the owner account. Needs a fix or the local gate as policy. |
@@ -146,6 +148,7 @@ Size: S under 1 h, M about a day, L several days.
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
 | Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
+| LearningEvent retention (P03 T1, PR 215) | owner decision | P2 | S | Default period 400 days. No purge job exists yet; a later job will purge, owner to confirm the period and the job. Rows go when the user is deleted (actor FK is CASCADE). |
 
 ## Count
 

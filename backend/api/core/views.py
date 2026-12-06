@@ -23,15 +23,23 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
+def _read_git_sha_file():
+    """Content of backend/.git_sha (written by deploy.sh and rollback.sh), or '' when unreadable."""
+    try:
+        with open(os.path.join(settings.BASE_DIR, ".git_sha")) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+# Read once, when the process starts. A restart that fails leaves the old process running,
+# and it keeps showing the sha it started with.
+_STARTUP_FILE_SHA = _read_git_sha_file()
+
+
 def _deployed_commit():
-    """Commit from env GIT_SHA, else the file backend/.git_sha written at build, else 'unknown'."""
-    sha = os.environ.get("GIT_SHA", "").strip()
-    if not sha:
-        try:
-            with open(os.path.join(settings.BASE_DIR, ".git_sha")) as f:
-                sha = f.read().strip()
-        except OSError:
-            sha = ""
+    """Commit from backend/.git_sha (read at process start), else env GIT_SHA, else 'unknown'."""
+    sha = _STARTUP_FILE_SHA or os.environ.get("GIT_SHA", "").strip()
     return sha[:7] if sha else "unknown"
 
 

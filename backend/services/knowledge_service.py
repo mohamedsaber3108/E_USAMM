@@ -182,6 +182,83 @@ class KnowledgeService:
         ).first()
 
 
+QUALITY_BAR_KEY = "quality_bar"
+QUALITY_BAR_GATE_ID = "publish_gate"
+
+
+def record_quality_result(course, score: Optional[int], valid: bool, detail: dict) -> bool:
+    """P16 T3: store the publish-gate result on the course's latest GenerationAudit.
+
+    Writes quality_score and metadata["quality_bar"] = {gate, status, detail}.
+    Merges into the stored metadata, so the PR 160 fingerprint and signature stay.
+    Does not touch status or reviewer, so the save is not an approval change and
+    GenerationAudit.save keeps the protected keys. Never sets auto_approved.
+    Returns False (and writes nothing) when the course has no audit.
+    """
+    from django.db import transaction
+
+    from api.knowledge.models import GenerationAudit
+
+    if getattr(course, "pk", None) is None:
+        return False
+    audit_id = _latest_audit_id(course)
+    if audit_id is None:
+        return False
+    try:
+        # Nested atomic = savepoint: a failure here rolls back only this write
+        # and leaves the caller's transaction usable.
+        with transaction.atomic():
+            # Lock the row and re-read it, so the merge starts from the stored
+            # metadata (fingerprint and signature included), never a stale copy.
+            latest = GenerationAudit.objects.select_for_update().get(pk=audit_id)
+            meta = dict(latest.metadata) if isinstance(latest.metadata, dict) else {}
+            # quality_bar is an unsigned note for people. It is NOT an approval:
+            # nothing may read it to decide that content is approved or fresh.
+            meta[QUALITY_BAR_KEY] = {
+                "gate": QUALITY_BAR_GATE_ID,
+                "status": "pass" if valid else "block",
+                "detail": _cap_detail(detail),
+            }
+            latest.metadata = meta
+            if score is not None:
+                latest.quality_score = max(0, min(int(score), 32767))
+            latest.save(update_fields=["metadata", "quality_score", "updated_at"])
+    except GenerationAudit.DoesNotExist:
+        return False
+    except Exception:
+        logger.warning("record_quality_result failed for audit %s", audit_id, exc_info=True)
+        return False
+    return True
+
+
+QUALITY_DETAIL_MAX_ITEMS = 50
+QUALITY_DETAIL_MAX_CHARS = 300
+
+
+def _cap_detail(detail) -> dict:
+    """Limit blocking_issues and warnings: at most 50 items, 300 chars each."""
+    out = dict(detail) if isinstance(detail, dict) else {}
+    for key in ("blocking_issues", "warnings"):
+        if key in out:
+            items = out[key] if isinstance(out[key], (list, tuple)) else [out[key]]
+            out[key] = [str(i)[:QUALITY_DETAIL_MAX_CHARS] for i in items[:QUALITY_DETAIL_MAX_ITEMS]]
+    return out
+
+
+def _latest_audit_id(course):
+    from api.knowledge.models import GenerationAudit
+
+    return (
+        GenerationAudit.objects.filter(
+            content_type=ContentType.objects.get_for_model(course),
+            object_id=course.pk,
+        )
+        .order_by("-created_at", "-id")
+        .values_list("id", flat=True)
+        .first()
+    )
+
+
 _knowledge_service = None
 
 

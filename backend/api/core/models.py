@@ -383,3 +383,44 @@ class AdminAuditLog(TimeStampedModel):
 
     def delete(self, *args, **kwargs):
         raise AuditLogImmutableError("Audit rows cannot be deleted.")
+
+
+class SyntheticCheckRunQuerySet(models.QuerySet):
+    # shortcut: rows can be deleted so a later retention task (ADR-P12-003) can prune; updates are blocked.
+    def update(self, **kwargs):
+        raise AuditLogImmutableError("Synthetic check rows cannot be updated.")
+
+    def bulk_update(self, objs, fields, batch_size=None):
+        raise AuditLogImmutableError("Synthetic check rows cannot be updated.")
+
+
+class SyntheticCheckRun(models.Model):
+    """One result of one synthetic HTTP check. Append only. No user data, no query string."""
+
+    DETAIL_MAX = 200
+
+    objects = SyntheticCheckRunQuerySet.as_manager()
+
+    check_name = models.CharField(max_length=60)
+    ok = models.BooleanField()
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    duration_ms = models.PositiveIntegerField(default=0)
+    detail = models.CharField(max_length=DETAIL_MAX, blank=True, default="")
+    release_sha = models.CharField(max_length=40, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["check_name", "-created_at"]),
+            models.Index(fields=["-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.check_name} | {'ok' if self.ok else 'FAIL'} | {self.created_at:%Y-%m-%d %H:%M}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise AuditLogImmutableError("Synthetic check rows cannot be updated.")
+        self.detail = (self.detail or "")[: self.DETAIL_MAX]
+        super().save(*args, **kwargs)
