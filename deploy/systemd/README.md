@@ -40,6 +40,9 @@ The backend unit is not touched by any of these steps.
 `eusam-synthetic.timer` starts it 2 minutes after boot and then every 5 minutes.
 It uses the same user, folder, venv and settings as the worker unit.
 It needs `SYNTHETIC_BASE_URL` or `FRONTEND_URL` in the env file to know which site to check.
+It reads two optional env files: `/etc/eusam/ai-vault.env` and `/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.env` (DB and site variables). Values are never in this repo.
+Before install, check which env file the backend really uses: `systemctl cat eusam-backend`. If it differs from the second path, edit that `EnvironmentFile=` line.
+A run is stopped after 120 seconds (`TimeoutStartSec=120`). `ProtectSystem=full` makes `/usr`, `/boot` and `/etc` read-only for the run.
 
 Install (owner, on the live server):
 

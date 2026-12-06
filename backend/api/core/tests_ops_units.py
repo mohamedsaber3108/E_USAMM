@@ -62,6 +62,14 @@ class SyntheticUnitTests(SimpleTestCase):
             self.service["Service"]["Environment"],
         )
 
+    def test_timeout_and_two_env_files(self):
+        svc = self.service["Service"]
+        self.assertEqual(svc["TimeoutStartSec"], ["120"])
+        self.assertEqual(len(svc["EnvironmentFile"]), 2)
+        self.assertEqual(svc["EnvironmentFile"][0], "-/etc/eusam/ai-vault.env")
+        self.assertTrue(svc["EnvironmentFile"][1].startswith("-/"))
+        self.assertTrue(svc["EnvironmentFile"][1].endswith("/backend/.env"))
+
     def test_timer_every_five_minutes_and_targets_service(self):
         self.assertEqual(self.timer["Timer"]["OnUnitActiveSec"], ["5min"])
         self.assertEqual(self.timer["Timer"]["Unit"], ["eusam-synthetic.service"])
