@@ -19,11 +19,19 @@ FROM="$(git rev-parse --verify --quiet "${FROM_IN}^{commit}")" || { echo "bad sh
 TO="$(git rev-parse --verify --quiet "${TO_IN}^{commit}")" || { echo "bad sha: $TO_IN" >&2; exit 1; }
 
 OUT_DIR="$ROOT/docs/releases"
-OUT="$OUT_DIR/RELEASE_$(date +%F).md"
+DAY="$(date +%F)"
+OUT="$OUT_DIR/RELEASE_${DAY}.md"
+# Never overwrite an existing release file: refuse with exit 1.
+if [ -e "$OUT" ]; then
+  echo "refusing to overwrite existing file: $OUT" >&2
+  exit 1
+fi
+# Capture first, so set -e stops on a git failure before any file is written.
+PR_HASHES="$(git log --first-parent --format=%H "${FROM}..${TO}")"
 mkdir -p "$OUT_DIR"
 
 {
-  echo "# Release $(date +%F)"
+  echo "# Release ${DAY}"
   echo
   echo "From: ${FROM:0:7}"
   echo "To: ${TO:0:7}"
@@ -51,7 +59,7 @@ mkdir -p "$OUT_DIR"
         echo "- (no PR number) ${subj}"
         ;;
     esac
-  done < <(git log --first-parent --format=%H "${FROM}..${TO}")
+  done <<< "$PR_HASHES"
   if [ "$found" -eq 0 ]; then
     echo "- none"
   fi

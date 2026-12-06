@@ -71,6 +71,23 @@ for v in FAKE_SECRET_VALUE_AAA FAKE_SECRET_VALUE_BBB "FAKE SECRET VALUE CCC" FAK
   if grep -qF -- "$v" "$F" "$TMP/stdout" "$TMP/stderr"; then bad "value leaked: $v"; else ok "no leak: $v"; fi
 done
 
+# Existing file is never overwritten: second run exits non-zero and the file is unchanged.
+echo "SENTINEL" >> "$F"
+BEFORE="$(cksum < "$F")"
+if run "$BASE" "$TO" > /dev/null 2> "$TMP/stderr2"; then bad "existing file refused"; else ok "existing file refused"; fi
+if grep -qF "refusing to overwrite" "$TMP/stderr2"; then ok "refusal message printed"; else bad "refusal message printed"; fi
+if [ "$(cksum < "$F")" = "$BEFORE" ] && grep -qF SENTINEL "$F"; then ok "existing file unchanged"; else bad "existing file unchanged"; fi
+rm -f "$F"
+
+# A failing git log stops the script (set -e) and writes no file.
+FAKE="$TMP/fakebin"
+mkdir -p "$FAKE"
+REALGIT="$(command -v git)"
+printf '#!/usr/bin/env bash\ncase "$*" in *--first-parent*) echo "fatal: bad range" >&2; exit 128;; esac\nexec "%s" "$@"\n' "$REALGIT" > "$FAKE/git"
+chmod +x "$FAKE/git"
+if (cd "$R" && PATH="$FAKE:$PATH" bash "$SCRIPT" "$BASE" "$TO") > /dev/null 2>&1; then bad "git log failure exits non-zero"; else ok "git log failure exits non-zero"; fi
+if ls "$R"/docs/releases/RELEASE_*.md > /dev/null 2>&1; then bad "no file after git log failure"; else ok "no file after git log failure"; fi
+
 # Bad sha exits non-zero.
 if run deadbeefnotasha "$TO" > /dev/null 2>&1; then bad "bad FROM exits non-zero"; else ok "bad FROM exits non-zero"; fi
 if run "$BASE" notasha > /dev/null 2>&1; then bad "bad TO exits non-zero"; else ok "bad TO exits non-zero"; fi
@@ -83,6 +100,7 @@ if [ "$(grep -c '^- none' "$F")" -eq 3 ]; then ok "empty range lists none x3"; e
 
 # Only the first PR: second one must be absent.
 FIRST="$(git -C "$R" rev-parse HEAD~1)"
+rm -f "$F"
 run "$BASE" "$FIRST" > /dev/null 2>&1
 if grep -qF "#12" "$F"; then bad "range respects TO"; else ok "range respects TO"; fi
 
