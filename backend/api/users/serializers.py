@@ -8,7 +8,20 @@ from dj_rest_auth.registration.serializers import RegisterSerializer
 from smtplib import SMTPException
 from .models import UserProfile
 
+from django.utils import timezone
+
 User = get_user_model()
+
+# Shown on any 18+ gate failure. EN and AR in one string so every client shows both.
+AGE_CONFIRM_MESSAGE = (
+    "You must confirm that you are 18 or older to sign up. "
+    "يجب تأكيد أن عمرك 18 عامًا أو أكثر للتسجيل."
+)
+
+
+def is_age_confirmed(value):
+    """True only for a real JSON true (or the string 'true'). Anything else is no."""
+    return value is True or (isinstance(value, str) and value.strip().lower() == "true")
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
@@ -119,6 +132,22 @@ class CustomRegisterSerializer(RegisterSerializer):
 
     _has_phone_field = False
 
+    # 18+ only (owner ruling 2026-12-06). Must be explicitly true.
+    age_confirmed = serializers.BooleanField(
+        required=True,
+        write_only=True,
+        error_messages={
+            "required": AGE_CONFIRM_MESSAGE,
+            "null": AGE_CONFIRM_MESSAGE,
+            "invalid": AGE_CONFIRM_MESSAGE,
+        },
+    )
+
+    def validate_age_confirmed(self, value):
+        if value is not True:
+            raise serializers.ValidationError(AGE_CONFIRM_MESSAGE)
+        return value
+
     def validate_email(self, email):
         """
         Check if the email already exists
@@ -144,6 +173,10 @@ class CustomRegisterSerializer(RegisterSerializer):
         user.first_name = cleaned_data.get("first_name", "")
         user.last_name = cleaned_data.get("last_name", "")
         user.save()
+        # Set on the cached profile: the user post_save signal re-saves it, and a
+        # queryset update would be overwritten by that stale copy.
+        user.profile.age_confirmed_at = timezone.now()
+        user.profile.save(update_fields=["age_confirmed_at"])
         return user
 
 
