@@ -119,7 +119,9 @@ def validate_cognito_token(id_token: str) -> dict:
 
     # The login and MFA views match the local row by email, so the email must be
     # verified. Cognito may send a bool or the string "true"; missing or false is refused.
-    if claims.get("email_verified") not in (True, "true", "True"):
+    # Turn off with COGNITO_REQUIRE_EMAIL_VERIFIED=false only after the pre-deploy check.
+    if getattr(settings, "COGNITO_REQUIRE_EMAIL_VERIFIED", True) and \
+            claims.get("email_verified") not in (True, "true", "True"):
         raise EmailNotVerified("Email is not verified.")
 
     return claims
