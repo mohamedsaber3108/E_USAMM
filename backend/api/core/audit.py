@@ -26,6 +26,21 @@ def audit_client_ip(request):
     return None if ip == "0.0.0.0" else ip
 
 
+def strip_nul(value):
+    """Remove NUL from every string, recursively through dicts and lists.
+
+    Postgres cannot store NUL in text or jsonb, so a strict audit write with
+    one would fail. Dict keys are cleaned too. Other types are returned as is.
+    """
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, dict):
+        return {strip_nul(k): strip_nul(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [strip_nul(v) for v in value]
+    return value
+
+
 def record(user, action, model_name, object_id="", object_repr="",
            changes=None, request=None, strict=True, *,
            reason=None, correlation_id=None, user_agent=None, approval_id=None):
@@ -43,8 +58,8 @@ def record(user, action, model_name, object_id="", object_repr="",
             action=action,
             model_name=model_name,
             object_id=str(object_id),
-            object_repr=(object_repr or "")[:200],
-            changes=changes or {},
+            object_repr=strip_nul(object_repr or "")[:200],
+            changes=strip_nul(changes or {}),
             ip_address=audit_client_ip(request),
             reason=reason[:500] if reason else reason,
             correlation_id=correlation_id[:64] if correlation_id else correlation_id,
