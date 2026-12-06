@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { entryDisplayName, isSelfEntry } from '@/lib/leaderboardEntry';
 import { Flame, Target, Clock, Users, Zap } from 'lucide-react';
 
 // Rank badge component
@@ -91,11 +92,11 @@ function LeaderboardRow({
       
       {/* User info */}
       <div className="flex items-center gap-3 flex-1 min-w-0">
-        <UserAvatar username={entry.user.username} avatar={entry.user.avatar} />
+        <UserAvatar username={entryDisplayName(entry)} avatar={entry.user.avatar} />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-gray-900 dark:text-white truncate">
-              {entry.user.username}
+              {entryDisplayName(entry)}
             </span>
             {isCurrentUser && (
               <Badge className="bg-teal-100 text-teal-800 border-teal-200 text-xs">
@@ -545,27 +546,27 @@ export default function Leaderboard() {
             {/* 2nd place */}
             <div className="text-center pt-6">
               <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white font-bold text-lg mb-2">
-                {leaderboard[1].user.username.charAt(0).toUpperCase()}
+                {entryDisplayName(leaderboard[1]).charAt(0).toUpperCase()}
               </div>
-              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{leaderboard[1].user.username}</p>
+              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{entryDisplayName(leaderboard[1])}</p>
               <p className="text-xs text-amber-600 font-bold">{leaderboard[1].total_xp} XP</p>
               <span className="text-lg">🥈</span>
             </div>
             {/* 1st place */}
             <div className="text-center">
               <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center text-white font-bold text-xl mb-2 ring-4 ring-amber-200">
-                {leaderboard[0].user.username.charAt(0).toUpperCase()}
+                {entryDisplayName(leaderboard[0]).charAt(0).toUpperCase()}
               </div>
-              <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{leaderboard[0].user.username}</p>
+              <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{entryDisplayName(leaderboard[0])}</p>
               <p className="text-sm text-amber-600 font-bold">{leaderboard[0].total_xp} XP</p>
               <span className="text-2xl">🥇</span>
             </div>
             {/* 3rd place */}
             <div className="text-center pt-8">
               <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center text-white font-bold mb-2">
-                {leaderboard[2].user.username.charAt(0).toUpperCase()}
+                {entryDisplayName(leaderboard[2]).charAt(0).toUpperCase()}
               </div>
-              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{leaderboard[2].user.username}</p>
+              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{entryDisplayName(leaderboard[2])}</p>
               <p className="text-xs text-amber-600 font-bold">{leaderboard[2].total_xp} XP</p>
               <span className="text-lg">🥉</span>
             </div>
@@ -581,7 +582,7 @@ export default function Leaderboard() {
             totalXp={user_rank.total_xp}
             currentLevel={user_rank.current_level}
             levelTitle={user_rank.level_title}
-            username={user.first_name ? `${user.first_name} ${user.last_name}` : user.email.split('@')[0]}
+            username={user.first_name || `#${user_rank.rank}`}
           />
         </div>
       )}
@@ -590,9 +591,9 @@ export default function Leaderboard() {
       <div className="leaderboard-table space-y-3" data-tour="leaderboard">
         {displayedUsers.map(entry => (
           <LeaderboardRow
-            key={entry.user.id}
+            key={entry.rank}
             entry={entry}
-            isCurrentUser={user?.id === entry.user.id}
+            isCurrentUser={isSelfEntry(entry)}
           />
         ))}
       </div>
