@@ -44,6 +44,7 @@ from .serializers import (
 from .filters import CourseFilter
 from api.payments.pricing import get_catalog_cache_version
 
+from services import learning_events
 from services.gamification_service import GamificationService
 from services.notification_service import NotificationService
 from services.certificate_service import get_certificate_service
@@ -413,6 +414,16 @@ class CardActionView(generics.GenericAPIView):
             progress.is_revealed = True
             progress.revealed_at = timezone.now()
         progress.save()
+
+        # Learning event (P03 T2): ids only, never the answer. emit() never raises.
+        # No dedupe_key: a second complete returned above, so this runs once per card.
+        learning_events.emit(
+            request.user,
+            "completed" if is_correct is None else "answered",
+            "card", card.id,
+            context={"course": card.course_id, **({"lesson": card.lesson_id} if card.lesson_id else {})},
+            result={} if is_correct is None else {"success": bool(is_correct)},
+        )
 
         # Explicitly update progress
         enrollment.update_progress()
