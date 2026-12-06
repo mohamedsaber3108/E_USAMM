@@ -226,6 +226,55 @@ class RegistryTest(CourseFixtureMixin, TestCase):
         self.assertEqual(result["gates"][0]["status"], "not_run")
         self.assertEqual(result["gates"][0]["name"], "grounding_coverage")
 
+    @override_settings(QUALITY_BAR_MODE="enforce")
+    def test_enforce_crashed_gate_is_fail(self):
+        course = self._make(cards=3)
+        with patch.dict(qb._LIVE, {1: MagicMock(side_effect=RuntimeError("boom"))}):
+            result = qb.run_quality_bar(course)
+        self.assertEqual(result["gates"][0]["status"], "fail")
+        self.assertEqual(result["overall"], "fail")
+        self.assertTrue(result["would_block"])
+
+    @override_settings(QUALITY_BAR_MODE="enforce")
+    def test_enforce_unknown_status_is_fail(self):
+        course = self._make(cards=3)
+        with patch.dict(qb._LIVE, {1: MagicMock(return_value={"gate": 1, "name": "x", "status": "weird"})}):
+            result = qb.run_quality_bar(course)
+        self.assertEqual(result["gates"][0]["status"], "fail")
+
+    def test_info_mode_unknown_status_is_not_run(self):
+        course = self._make(cards=3)
+        with patch.dict(qb._LIVE, {1: MagicMock(return_value={"gate": 1, "name": "x", "status": "weird"})}):
+            result = qb.run_quality_bar(course)
+        self.assertEqual(result["gates"][0]["status"], "not_run")
+        self.assertFalse(result["would_block"])
+
+    @override_settings(QUALITY_BAR_MODE="enforce")
+    def test_enforce_required_gate_not_run_is_fail(self):
+        def ok(n):
+            return MagicMock(return_value={"gate": n, "name": "x", "status": "pass", "reason": "", "details": {}})
+        patched = {n: ok(n) for n in qb.REQUIRED_GATES}
+        patched[7] = MagicMock(return_value={"gate": 7, "name": "x", "status": "not_run", "reason": "r", "details": {}})
+        with patch.dict(qb._LIVE, patched):
+            result = qb.run_quality_bar(self._make(cards=3))
+        self.assertEqual(result["overall"], "fail")
+        self.assertTrue(result["would_block"])
+
+    @override_settings(QUALITY_BAR_MODE="enforce")
+    def test_enforce_all_required_pass_is_pass(self):
+        patched = {
+            n: MagicMock(return_value={"gate": n, "name": "x", "status": "pass", "reason": "", "details": {}})
+            for n in qb.REQUIRED_GATES
+        }
+        with patch.dict(qb._LIVE, patched):
+            result = qb.run_quality_bar(self._make(cards=3))
+        self.assertEqual(result["overall"], "pass")
+        self.assertFalse(result["would_block"])
+
+    def test_gate_numbers_match_tables(self):
+        self.assertEqual(set(qb.GATE_NUMBERS), set(qb._LIVE) | set(qb._NOT_BUILT))
+        self.assertFalse(set(qb._LIVE) & set(qb._NOT_BUILT))
+
     def test_mode_defaults_to_warn_and_never_blocks(self):
         result = qb.run_quality_bar(self._make(cards=10))  # gate 1 fails
         self.assertEqual(result["overall"], "fail")

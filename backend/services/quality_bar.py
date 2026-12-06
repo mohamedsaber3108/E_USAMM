@@ -176,6 +176,16 @@ _LIVE_NAMES = {
 
 GATE_NUMBERS = tuple(range(1, 11))
 
+# Fails at import if a gate is in both tables, in neither, or unknown.
+assert not (set(_LIVE) & set(_NOT_BUILT)), "gate in both _LIVE and _NOT_BUILT"
+assert set(GATE_NUMBERS) == set(_LIVE) | set(_NOT_BUILT), "GATE_NUMBERS differs from _LIVE + _NOT_BUILT"
+
+# Gates that must run and pass in enforce mode. Built gates only: an unbuilt
+# gate can never run. Gate 9 is left out because it is not_run when the
+# domain does not ask for peer review, and fails by itself when it does.
+REQUIRED_GATES = (1, 4, 5, 7)
+VALID_STATUSES = (PASS, WARN, FAIL, NOT_RUN)
+
 
 def overall_status(statuses: List[str]) -> str:
     """fail beats warn beats pass. not_run alone is never a pass."""
@@ -198,9 +208,20 @@ def get_mode() -> str:
 def run_quality_bar(course) -> Dict[str, Any]:
     """Run gates 1 to 10 in order. Returns ``{mode, overall, would_block, gates}``.
 
-    ``would_block`` is True only in ``enforce`` mode with an overall ``fail``.
-    It is information. Nothing reads it to block a publish in this task.
+    WRITES: gate 4 calls ``validate_source_authority``, which saves
+    SourceScoreModifier rows. Never call this from a GET handler or any
+    read-only path. Call it from a POST, a command or a task.
+
+    In ``enforce`` mode a gate that raises or returns an unknown status counts
+    as ``fail``, and a required gate (``REQUIRED_GATES``) that is ``not_run``
+    makes the overall result ``fail``. In ``warn`` mode a crashed gate is
+    ``not_run`` and nothing is forced. ``would_block`` is True only in
+    ``enforce`` mode with an overall ``fail``. Nothing reads it to block a
+    publish in this task.
     """
+    mode = get_mode()
+    enforce = mode == MODE_ENFORCE
+    broken = FAIL if enforce else NOT_RUN
     gates: List[Dict[str, Any]] = []
     for number in GATE_NUMBERS:
         if number in _NOT_BUILT:
@@ -208,15 +229,22 @@ def run_quality_bar(course) -> Dict[str, Any]:
             gates.append(_not_run(number, name, reason))
             continue
         try:
-            gates.append(_LIVE[number](course))
+            gate = _LIVE[number](course)
+            if not isinstance(gate, dict) or gate.get("status") not in VALID_STATUSES:
+                gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate returned an unknown status"))
+            else:
+                gates.append(gate)
         except Exception:
             logger.exception("Quality bar gate %s failed for course id=%s", number, getattr(course, "id", None))
-            gates.append(_not_run(number, _LIVE_NAMES[number], "gate could not run (error)"))
+            gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate could not run (error)"))
     overall = overall_status([g["status"] for g in gates])
-    mode = get_mode()
+    if enforce and overall != FAIL:
+        by_no = {g["gate"]: g["status"] for g in gates}
+        if any(by_no.get(n) != PASS and by_no.get(n) != WARN for n in REQUIRED_GATES):
+            overall = FAIL
     return {
         "mode": mode,
         "overall": overall,
-        "would_block": mode == MODE_ENFORCE and overall == FAIL,
+        "would_block": enforce and overall == FAIL,
         "gates": gates,
     }
