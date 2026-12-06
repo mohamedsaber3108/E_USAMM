@@ -39,6 +39,72 @@ class CertificateTemplateDraftTests(JourneyModelsBase):
         a = CertificateTemplate.objects.create(name="A")
         self.assertEqual(CertificateTemplate.get_default(), a)
 
+    def _run_action(self, name, queryset):
+        from unittest import mock
+
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        ma = admin.site._registry[CertificateTemplate]
+        with mock.patch.object(ma, "message_user") as msg:
+            getattr(ma, name)(RequestFactory().post("/"), queryset)
+        return msg
+
+    def test_admin_set_default_on_draft_changes_nothing(self):
+        old = CertificateTemplate.objects.create(name="A", is_default=True)
+        d = CertificateTemplate.objects.create(name="D", status="draft")
+        msg = self._run_action(
+            "set_as_default", CertificateTemplate.objects.filter(pk=d.pk)
+        )
+        old.refresh_from_db()
+        d.refresh_from_db()
+        self.assertTrue(old.is_default)
+        self.assertFalse(d.is_default)
+        self.assertFalse(d.is_active)
+        self.assertEqual(msg.call_args.kwargs.get("level"), "ERROR")
+
+    def test_admin_set_default_on_retired_changes_nothing(self):
+        old = CertificateTemplate.objects.create(name="A", is_default=True)
+        r = CertificateTemplate.objects.create(name="R", status="retired")
+        self._run_action(
+            "set_as_default", CertificateTemplate.objects.filter(pk=r.pk)
+        )
+        old.refresh_from_db()
+        r.refresh_from_db()
+        self.assertTrue(old.is_default)
+        self.assertFalse(r.is_default)
+
+    def test_admin_set_default_on_approved_works(self):
+        old = CertificateTemplate.objects.create(name="A", is_default=True)
+        new = CertificateTemplate.objects.create(name="B")
+        self._run_action(
+            "set_as_default", CertificateTemplate.objects.filter(pk=new.pk)
+        )
+        old.refresh_from_db()
+        new.refresh_from_db()
+        self.assertFalse(old.is_default)
+        self.assertTrue(new.is_default)
+
+    def test_admin_activate_on_draft_changes_nothing(self):
+        d = CertificateTemplate.objects.create(name="D", status="draft")
+        self._run_action("activate_templates", CertificateTemplate.objects.filter(pk=d.pk))
+        d.refresh_from_db()
+        self.assertFalse(d.is_active)
+
+    def test_admin_form_save_of_retired_row_cannot_be_default(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        r = CertificateTemplate.objects.create(name="R", status="retired")
+        r.is_default = True
+        r.is_active = True
+        admin.site._registry[CertificateTemplate].save_model(
+            RequestFactory().post("/"), r, None, True
+        )
+        r.refresh_from_db()
+        self.assertFalse(r.is_default)
+        self.assertFalse(r.is_active)
+
     def test_existing_certificate_and_verify_view_unchanged(self):
         t = CertificateTemplate.objects.create(name="A", is_default=True)
         cert = Certificate.objects.create(
