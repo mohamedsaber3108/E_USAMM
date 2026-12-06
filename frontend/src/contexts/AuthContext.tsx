@@ -20,6 +20,9 @@ interface AuthContextType {
   forgotPassword: (email: string) => Promise<void>;
   resetPassword: (uid: string, token: string, newPassword: string) => Promise<void>;
   socialLogin: (provider: 'google' | 'github', tokenOrCode: string, ageConfirmed?: boolean) => Promise<void>;
+  // Cognito login. NO screen calls this yet (Login uses /auth/login/); a future Cognito
+  // login screen must show <AgeConfirmPrompt> on 'age_required' and call again with true.
+  cognitoLogin: (email: string, password: string, ageConfirmed?: boolean) => Promise<'ok' | 'mfa' | 'age_required'>;
   // Used by MFAVerify.tsx and VerifyEmail.tsx.
   verifyMFA: (code: string) => Promise<void>;
   mfaChallenge: { challenge_name: string; session?: string; email?: string } | null;
@@ -125,6 +128,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fetchUser();
   };
 
+  const cognitoLogin = async (email: string, password: string, ageConfirmed = false) => {
+    try {
+      const { data } = await authApi.cognitoLogin(email, password, ageConfirmed);
+      if (data?.mfa_required) {
+        setMfaChallenge({ challenge_name: data.challenge_name, session: data.session, email: data.email });
+        return 'mfa' as const;
+      }
+    } catch (err: any) {
+      if (err?.response?.status === 400 && err.response?.data?.code === 'age_confirmation_required') {
+        return 'age_required' as const;
+      }
+      throw err;
+    }
+    await fetchUser();
+    return 'ok' as const;
+  };
+
   const socialLogin = async (provider: 'google' | 'github', tokenOrCode: string, ageConfirmed = false) => {
     if (provider === 'google') {
       await authApi.googleLogin(tokenOrCode, ageConfirmed);
@@ -145,6 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       forgotPassword,
       resetPassword,
       socialLogin,
+      cognitoLogin,
       verifyEmail,
       resendCode,
       pendingVerificationEmail,

@@ -385,8 +385,9 @@ export const authApi = {
     client.post('/auth/social/github/', { code, age_confirmed: ageConfirmed }),
 
   // Cognito (available when configured)
-  cognitoLogin: (email: string, password: string) =>
-    client.post('/auth/cognito/login/', { email, password }),
+  // ageConfirmed: send true only after the user ticked the 18+ box (a new account needs it).
+  cognitoLogin: (email: string, password: string, ageConfirmed = false) =>
+    client.post('/auth/cognito/login/', { email, password, age_confirmed: ageConfirmed }),
 
   cognitoRegister: (data: { email: string; password: string; first_name: string; last_name: string; age_confirmed: boolean }) =>
     client.post('/auth/cognito/register/', data),
@@ -397,7 +398,7 @@ export const authApi = {
   resendCode: (email: string) =>
     client.post('/auth/cognito/resend-code/', { email }),
 
-  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string }) =>
+  verifyMFA: (data: { session: string; code: string; email: string; challenge_name: string; age_confirmed?: boolean }) =>
     client.post('/auth/cognito/mfa/verify/', data),
 };
 

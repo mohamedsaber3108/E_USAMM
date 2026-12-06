@@ -117,7 +117,16 @@ def validate_cognito_token(id_token: str) -> dict:
     if claims.get("token_use") != "id":
         raise ValueError("Not an ID token")
 
+    # The login and MFA views match the local row by email, so the email must be
+    # verified. Cognito may send a bool or the string "true"; missing or false is refused.
+    if claims.get("email_verified") not in (True, "true", "True"):
+        raise EmailNotVerified("Email is not verified.")
+
     return claims
+
+
+class EmailNotVerified(ValueError):
+    """The ID token email_verified claim is missing or false."""
 
 
 class AgeConfirmationRequired(Exception):
@@ -152,7 +161,7 @@ def _created_before_age_gate(claims: dict, email: str) -> bool:
         return False
 
 
-def get_or_create_user_from_cognito(claims: dict, age_confirmed: bool = False) -> User:
+def get_or_create_user_from_cognito(claims: dict, age_confirmed: bool = False, create_only: bool = False) -> User:
     """
     Find or create a Django User from Cognito ID token claims.
     Syncs name and email on each login.
@@ -183,6 +192,11 @@ def get_or_create_user_from_cognito(claims: dict, age_confirmed: bool = False) -
             if age_confirmed:
                 user.profile.age_confirmed_at = timezone.now()
                 user.profile.save(update_fields=["age_confirmed_at"])
+        return user
+
+    if create_only:
+        # Register path: the email is not verified yet, so an existing row is
+        # left untouched (no name sync, no stamp change).
         return user
 
     changed = False

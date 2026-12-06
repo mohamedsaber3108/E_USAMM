@@ -27,6 +27,7 @@ from services.cognito_service import (
     validate_cognito_token,
     get_or_create_user_from_cognito,
     AgeConfirmationRequired,
+    EmailNotVerified,
 )
 
 logger = logging.getLogger(__name__)
@@ -110,6 +111,7 @@ class CognitoRegisterView(APIView):
             get_or_create_user_from_cognito(
                 {"email": email, "given_name": first_name, "family_name": last_name},
                 age_confirmed=True,
+                create_only=True,
             )
         except Exception as e:
             # No PII in the log line. A retry hits UsernameExistsException (clear 400);
@@ -285,6 +287,11 @@ class CognitoLoginView(APIView):
             )
         except AgeConfirmationRequired:
             return _age_required_response()
+        except EmailNotVerified:
+            return Response(
+                {"detail": "Email not verified. Please verify your email first.", "requires_verification": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
 
@@ -359,6 +366,11 @@ class CognitoMFAVerifyView(APIView):
             )
         except AgeConfirmationRequired:
             return _age_required_response()
+        except EmailNotVerified:
+            return Response(
+                {"detail": "Email not verified. Please verify your email first.", "requires_verification": True},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
 
