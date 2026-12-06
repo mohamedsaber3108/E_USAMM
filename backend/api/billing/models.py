@@ -176,6 +176,76 @@ class PackageFeature(TimeStampedModel):
         return super().delete(*args, **kwargs)
 
 
+class PackagePrice(TimeStampedModel):
+    """P13C T2: price of one package version for one interval, in EGP minor units (piastres).
+
+    No float. Frozen once the package is active. A later `valid_from` schedules a change.
+    No prices are seeded: values are the owner's decision.
+    """
+
+    INTERVALS = [
+        ("monthly", "Monthly"),
+        ("quarterly", "Quarterly"),
+        ("annual", "Annual"),
+        ("one_time", "One time"),
+    ]
+
+    package = models.ForeignKey(Package, on_delete=models.CASCADE, related_name="prices")
+    interval = models.CharField(max_length=10, choices=INTERVALS)
+    amount_minor = models.PositiveIntegerField()
+    student_amount_minor = models.PositiveIntegerField(null=True, blank=True)
+    valid_from = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["package_id", "interval", "-valid_from"]
+        constraints = [
+            models.UniqueConstraint(fields=["package", "interval", "valid_from"], name="billing_packageprice_uniq"),
+            models.CheckConstraint(
+                condition=models.Q(student_amount_minor__isnull=True)
+                | models.Q(student_amount_minor__lte=models.F("amount_minor")),
+                name="billing_packageprice_student_lte_amount",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.package} {self.interval} {self.amount_minor} from {self.valid_from:%Y-%m-%d}"
+
+    def _check_package_and_amounts(self):
+        package = Package.objects.filter(pk=self.package_id).values("status", "kind").first()
+        if package is None:
+            return
+        # Check the stored package status, not an in-memory copy.
+        if package["status"] == "active":
+            raise ValidationError("This package is active. Create a new version and edit that instead.")
+        is_free = package["kind"] == "free"
+        for name in ("amount_minor", "student_amount_minor"):
+            value = getattr(self, name)
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValidationError({name: "Use a whole number of minor units."})
+            if value < 0 or (value == 0 and not is_free):
+                raise ValidationError({name: "The price must be above zero, unless the package is free."})
+        if self.student_amount_minor is not None and self.amount_minor is not None:
+            if self.student_amount_minor > self.amount_minor:
+                raise ValidationError({"student_amount_minor": "The student price cannot be above the normal price."})
+
+    def clean(self):
+        super().clean()
+        self._check_package_and_amounts()
+
+    # shortcut: queryset update() and bulk_create() skip save(); upgrade with a DB trigger if a caller needs them.
+    def save(self, *args, **kwargs):
+        self._check_package_and_amounts()
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        package_status = Package.objects.filter(pk=self.package_id).values_list("status", flat=True).first()
+        if package_status == "active":
+            raise ValidationError("This package is active. Create a new version and edit that instead.")
+        return super().delete(*args, **kwargs)
+
+
 class UserPackage(TimeStampedModel):
     """P13B slice 1 T3: a package granted to a user. Read by the resolver only."""
 

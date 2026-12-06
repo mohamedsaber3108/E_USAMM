@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import EntitlementOverride, FeatureDefinition, Package, PackageFeature, UserPackage
+from .models import EntitlementOverride, FeatureDefinition, Package, PackageFeature, PackagePrice, UserPackage
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
@@ -41,6 +41,13 @@ class UserPackageAdmin(ReadOnlyAdmin):
 class EntitlementOverrideAdmin(ReadOnlyAdmin):
     list_display = ("user", "segment", "feature", "value", "starts_at", "ends_at")
     raw_id_fields = ("user",)
+
+
+@admin.register(PackagePrice)
+class PackagePriceAdmin(ReadOnlyAdmin):
+    list_display = ("package", "interval", "amount_minor", "student_amount_minor", "valid_from")
+    list_filter = ("interval",)
+    list_select_related = ("package",)
 
 
 @admin.register(PackageFeature)
