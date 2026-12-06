@@ -99,6 +99,7 @@ const LegalCenter = lazy(() => import("./pages/LegalCenter"));
 const PrivacyCenter = lazy(() => import("./pages/PrivacyCenter"));
 const AdminFinance = lazy(() => import("./pages/AdminFinance"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
+const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -218,6 +219,7 @@ function AnimatedRoutes() {
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/admin/finance" element={<AdminRoute><AdminFinance /></AdminRoute>} />
             <Route path="/admin/pricing" element={<AdminRoute><AdminPricing /></AdminRoute>} />
+            <Route path="/admin/packages" element={<AdminRoute><AdminPackages /></AdminRoute>} />
             </Route>
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
