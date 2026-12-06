@@ -4,6 +4,7 @@ export interface BriefingData {
   language: string;
   fallback: boolean;
   briefing: {
+    title?: string;
     role?: string;
     context?: string;
     objectives?: string[];
@@ -39,6 +40,7 @@ export default function BriefingStage({ data, onStart }: { data: BriefingData; o
           {t('simPlayV2.fallbackNote')}
         </p>
       )}
+      {b.title && <p className="mt-2 text-xl">{b.title}</p>}
       {b.role && (
         <section className="mt-4">
           <h2 className="text-lg font-semibold">{t('simPlayV2.role')}</h2>

@@ -3,11 +3,8 @@ import { Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMachine } from '@xstate/react';
 import client from '@/api/client';
-import { simPlayMachine } from '@/features/simplay/machine';
+import { briefingPath, simPlayMachine } from '@/features/simplay/machine';
 import BriefingStage, { type BriefingData } from '@/features/simplay/BriefingStage';
-
-// A slug such as marketing-budget-v2 names the scenario marketing_budget_v2.
-const scenarioOf = (slug: string) => slug.replace(/-/g, '_');
 
 export default function SimulationPlayV2() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -21,7 +18,7 @@ export default function SimulationPlayV2() {
     let live = true;
     const lang = (i18n.language || 'en').startsWith('ar') ? 'ar' : 'en';
     client
-      .get(`/simulations/sim/v2/scenarios/${encodeURIComponent(scenarioOf(slug))}/briefing/`, { params: { lang } })
+      .get(briefingPath(slug), { params: { lang } })
       .then((r) => live && setData(r.data))
       .catch((e) => {
         if (!live) return;

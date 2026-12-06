@@ -7,6 +7,19 @@ import ar from '@/i18n/ar.json';
 import client from '@/api/client';
 import { simPlayMachine, isV2PlayRoute } from '@/features/simplay/machine';
 import SimulationPlayV2 from './SimulationPlayV2';
+import SimulationDetail from './SimulationDetail';
+
+vi.mock('@/services/simulationService', () => ({
+  simulationService: {
+    getTemplate: vi.fn().mockResolvedValue({
+      id: 1, slug: 'marketing-budget-v2', title: 'Marketing budget', description: 'd', difficulty: 'beginner',
+      estimated_minutes: 10, xp_reward: 5, learning_objectives: [], target_skills: [], experience_type: 'x',
+      simulation_mode: 'guided', passing_score: 5, max_score: 10, time_mode: 'relaxed',
+    }),
+    getMyHistory: vi.fn().mockResolvedValue([]),
+  },
+}));
+vi.mock('@/services/dynamicSimulationService', () => ({ dynamicSimulationService: {} }));
 
 let lang = 'en';
 vi.mock('react-i18next', () => ({
@@ -112,6 +125,38 @@ describe('SimulationPlayV2', () => {
   it('has the same keys in Arabic and English', () => {
     expect(Object.keys(ar.simPlayV2)).toEqual(Object.keys(en.simPlayV2));
     expect(Object.keys(ar.simPlayV2.stage)).toEqual(Object.keys(en.simPlayV2.stage));
+  });
+});
+
+describe('detail page link', () => {
+  function renderDetail() {
+    return render(
+      <MemoryRouter initialEntries={['/simulations/marketing-budget-v2']}>
+        <Routes>
+          <Route path="/simulations/:slug" element={<SimulationDetail />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('shows the new-version link when the briefing answers 200', async () => {
+    vi.mocked(client.get).mockResolvedValue({ data: briefing });
+    renderDetail();
+    const link = await screen.findByText(en.simDetail.tryNewVersion);
+    expect(link.closest('a')?.getAttribute('href')).toBe('/simulations/marketing-budget-v2/play');
+    expect(vi.mocked(client.get).mock.calls[0][0]).toBe(
+      '/simulations/sim/v2/scenarios/marketing_budget_v2/briefing/');
+  });
+
+  it('hides the link when the briefing answers 404 (flag off or nothing published)', async () => {
+    vi.mocked(client.get).mockRejectedValue({ response: { status: 404 } });
+    renderDetail();
+    expect(await screen.findByText(en.simDetail.startSimulation)).toBeTruthy();
+    expect(screen.queryByText(en.simDetail.tryNewVersion)).toBeNull();
+  });
+
+  it('has the Arabic string', () => {
+    expect(ar.simDetail.tryNewVersion).toBeTruthy();
   });
 });
 
