@@ -136,13 +136,13 @@ class Command(BaseCommand):
                     lesson = Lesson.objects.create(module=module, title=f"Lesson {lpos}", position=lpos)
                     new_lessons.append(lesson.id)
                 for card in s["cards"]:
-                    card.lesson = lesson
-                    fields = ["lesson"]
+                    # Placement only: queryset update skips Card.save() text validation,
+                    # so legacy text is neither blocked nor changed.
+                    values = {"lesson": lesson}
                     if card.id in s["phases"]:
-                        card.phase = s["phases"][card.id]
-                        fields.append("phase")
+                        values["phase"] = s["phases"][card.id]
                         phases_set += 1
-                    card.save(update_fields=fields)
+                    Card.objects.filter(pk=card.pk).update(**values)
                     card_ids.append(card.id)
                     card_lessons[str(card.id)] = lesson.id
             course.structure_version = 2
