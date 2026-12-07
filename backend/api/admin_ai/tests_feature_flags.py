@@ -39,7 +39,7 @@ class FeatureFlagTests(TestCase):
         mods = self.client.get(URL).json()["modules"]
         # entitlements.enforce (P13B) and learning_events (P03) start off.
         off = ("entitlements.enforce", "learning_events", "reminder_policy",
-               "achievement_rules")
+               "achievement_rules", "learner_insights")
         self.assertTrue(all(m["enabled"] for m in mods if m["key"] not in off))
         self.assertFalse(next(m for m in mods if m["key"] == "learning_events")["enabled"])
         self.assertFalse(next(m for m in mods if m["key"] == "entitlements.enforce")["enabled"])
@@ -54,7 +54,7 @@ class FeatureFlagTests(TestCase):
         self.assertTrue(all(isinstance(m["wired"], bool) for m in mods))
         self.assertEqual(
             [m["key"] for m in mods if m["wired"]],
-            ["learning_events", "reminder_policy", "achievement_rules"],
+            ["learning_events", "reminder_policy", "achievement_rules", "learner_insights"],
         )
         self.assertIn("courses", [m["key"] for m in mods if not m["wired"]])
 

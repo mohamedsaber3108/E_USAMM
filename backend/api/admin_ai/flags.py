@@ -33,6 +33,7 @@ MODULES = (
     ("learning_events", "progress", False),
     ("reminder_policy", "progress", False),
     ("achievement_rules", "progress", False),
+    ("learner_insights", "progress", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
@@ -43,6 +44,7 @@ WIRED = frozenset({
     "learning_events",  # services/learning_events.py
     "reminder_policy",  # services/reminder_policy.py
     "achievement_rules",  # services/achievement_rules.py
+    "learner_insights",  # api/analytics/views_insights.py
 })
 
 

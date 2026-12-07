@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import LearnerInsightsCard from '@/components/LearnerInsightsCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -372,6 +373,8 @@ export default function LearningAnalytics() {
                 : 'A comprehensive view of your learning patterns and performance'}
             </p>
           </motion.div>
+
+          <LearnerInsightsCard />
 
           {/* Stat Cards */}
           {isDataLoading ? (
