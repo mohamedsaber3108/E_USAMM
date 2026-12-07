@@ -65,7 +65,7 @@ class V2View(APIView):
         super().initial(request, *args, **kwargs)
 
     # TODO(ADR-P14-005): entitlement seam. ``practice.items_per_day`` (consume on next/) and
-    # ``practice.families`` must be checked here once services.entitlements has a non-enforcing
+    # ``practice.families`` must be checked here once the entitlements service has a non-enforcing
     # check. Today it only has has/value/remaining, which deny unknown keys, so calling it would
     # lock learners out. Free-tier default equals today: unlimited.
 

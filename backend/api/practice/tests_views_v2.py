@@ -90,6 +90,14 @@ class PracticeV2ApiTests(TestCase):
         self.c = APIClient()
         self.c.force_authenticate(self.user)
 
+    def test_anonymous_writes_are_refused_when_flag_on(self):
+        # CI regression: the anonymous-write probe needs 401/403 here, not 404.
+        anon = APIClient()
+        for path in ("next/", "instances/1/attempt/", "instances/1/hint/", "instances/1/reveal/"):
+            for method in ("post", "put", "patch", "delete"):
+                r = getattr(anon, method)(BASE + path, {}, format="json")
+                self.assertIn(r.status_code, (401, 403), (method, path, r.status_code))
+
     def code(self, family):
         return "t-" + family.replace("_", "-")
 
