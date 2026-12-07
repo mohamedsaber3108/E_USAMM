@@ -33,6 +33,7 @@ urlpatterns = [
     path("api/v1/pricing/admin/", include("api.billing.urls")),
     # new app endpoints - Phase 1
     path("api/v1/programs/", include("api.programs.urls")),
+    path("api/v1/discussions/", include("api.discussions.urls")),
     path("api/v1/careers/", include("api.careers.urls")),
     path("api/v1/gamification/", include("api.gamification.urls")),
     path("api/v1/ai-coach/", include("api.ai_coach.urls")),

@@ -201,6 +201,7 @@ class CardWithProgressSerializer(serializers.ModelSerializer):
             "points",
             "order",
             "is_preview",
+            "lesson_id",
             "is_revealed",
             "is_completed",
             "user_answer",

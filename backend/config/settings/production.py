@@ -132,6 +132,7 @@ REST_FRAMEWORK.update(
             "workspace_hint": "20/hour",
             "leaderboard_nearby": "30/min",
             "practice_v2": "60/min",
+            "discussion_write": "20/min",
         },
     }
 )

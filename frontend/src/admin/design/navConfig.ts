@@ -41,6 +41,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'users', path: '/admin/users', icon: 'users' },
       { labelKey: 'notifications', path: '/admin/notifications', icon: 'notifications' },
       { labelKey: 'approvals', path: '/admin/approvals', icon: 'approvals' },
+      { labelKey: 'discussionsModeration', path: '/admin/discussions', icon: 'notifications' },
     ],
   },
   {
