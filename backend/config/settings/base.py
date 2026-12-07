@@ -225,6 +225,9 @@ SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
 from api.practice.flags import practice_v2_flag  # noqa: E402
 
 PRACTICE_V2_ENABLED = practice_v2_flag(os.getenv("PRACTICE_V2_ENABLED"))  # off unless explicit on
+# Adaptive daily drill (ADR-P14-004). Default taken, owner may change. Bad values fall back in the view.
+PRACTICE_DAILY_DRILL_SIZE = os.getenv("PRACTICE_DAILY_DRILL_SIZE", "5")  # read with int() in the view
+PRACTICE_NO_REPEAT_WINDOW = os.getenv("PRACTICE_NO_REPEAT_WINDOW", "5")
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.

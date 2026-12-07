@@ -152,6 +152,92 @@ class NextView(V2View):
         return Response(data, status=status.HTTP_201_CREATED)
 
 
+DAILY_HISTORY_ROWS = 300
+
+
+def _daily_size():
+    try:
+        return max(1, min(int(getattr(settings, "PRACTICE_DAILY_DRILL_SIZE", 5)), 20))
+    except (TypeError, ValueError):
+        return 5
+
+
+def _window():
+    try:
+        return max(0, min(int(getattr(settings, "PRACTICE_NO_REPEAT_WINDOW", 5)), 50))
+    except (TypeError, ValueError):
+        return 5
+
+
+class DailyDrillView(V2View):
+    """GET /api/v1/practice/v2/daily/: today's adaptive drill (ADR-P14-004, no new table).
+
+    The list is picked from results BEFORE today (UTC), so it does not change
+    while the learner works through it. ``done`` marks templates answered
+    correctly today. Size: setting PRACTICE_DAILY_DRILL_SIZE (default 5).
+    """
+
+    def get(self, request):
+        from datetime import datetime, time, timezone as dt_tz
+
+        from django.utils import timezone
+
+        from services.practice_selector import select
+
+        user = request.user
+        now = timezone.now().astimezone(dt_tz.utc)
+        start = datetime.combine(now.date(), time.min, tzinfo=dt_tz.utc)
+
+        past = list(
+            PracticeAttemptV2.objects.filter(user=user, created_at__lt=start)
+            .order_by("-created_at")
+            .values("instance_id", "instance__template__code", "instance__template__family", "correct",
+                    "revealed_solution", "idempotency_key", "created_at")[:DAILY_HISTORY_ROWS]
+        )
+        attempted = {r["instance_id"] for r in past if not r["idempotency_key"].startswith(STATE_PREFIX)}
+        by_template, by_family, last_seen, order = {}, {}, {}, []
+        for r in past:  # newest first
+            if r["idempotency_key"].startswith(STATE_PREFIX):
+                if not r["revealed_solution"] or r["instance_id"] in attempted:
+                    continue  # no reveal, or the attempt rows already say it
+                hit = 0
+            else:
+                hit = 1 if (r["correct"] and not r["revealed_solution"]) else 0
+            code, fam = r["instance__template__code"], r["instance__template__family"]
+            by_template.setdefault(code, []).append(hit)
+            by_family.setdefault(fam, []).append(hit)
+            last_seen.setdefault(code, r["created_at"].timestamp())
+            if code not in order:
+                order.append(code)
+
+        templates = list(ItemTemplate.objects.filter(status="published").prefetch_related("concepts").order_by("code"))
+        candidates = [{
+            "code": t.code, "family": t.family, "concepts": {c.pk for c in t.concepts.all()},
+            "last_seen": last_seen.get(t.code),
+        } for t in templates]
+        picks = select(
+            candidates, by_template, by_family, order[:_window()], _daily_size(), "%s|%s" % (user.pk, now.date()),
+        )
+
+        done_codes = set(
+            PracticeAttemptV2.objects.filter(user=user, created_at__gte=start, correct=True)
+            .values_list("instance__template__code", flat=True)
+        )
+        info = {t.code: t for t in templates}
+        items = []
+        for p in picks:
+            t = info[p["code"]]
+            items.append({
+                "code": t.code, "family": t.family, "estimated_seconds": t.estimated_seconds,
+                "title": (t.title_ar if get_lang(self.ctx()) == "ar" and t.title_ar else t.title),
+                "reason": p["reason"], "done": t.code in done_codes,
+            })
+        return Response({
+            "date": now.date().isoformat(), "size": _daily_size(),
+            "completed": sum(1 for i in items if i["done"]), "items": items,
+        })
+
+
 HISTORY_LIMIT = 50
 
 
