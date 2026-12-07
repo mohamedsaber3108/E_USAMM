@@ -1,5 +1,5 @@
 {
-  "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue" } },
+  "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
   "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
   "programs": {
     "nav": "Programs",

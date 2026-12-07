@@ -553,6 +553,9 @@ class EnrollmentSerializer(serializers.ModelSerializer):
     course_total_points = serializers.IntegerField(
         source="course.total_points", read_only=True
     )
+    course_structure_version = serializers.IntegerField(
+        source="course.structure_version", read_only=True
+    )
 
     class Meta:
         model = CourseEnrollment
@@ -565,6 +568,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
             "course_category",
             "course_total_cards",
             "course_total_points",
+            "course_structure_version",
             "status",
             "progress_percentage",
             "cards_revealed",
