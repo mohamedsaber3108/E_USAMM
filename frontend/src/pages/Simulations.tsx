@@ -5,6 +5,7 @@ import { simulationService, SimulationTemplate, SimulationSession } from '../ser
 import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import { Play, Clock, Trophy, TrendingUp, Zap, RotateCcw, History } from 'lucide-react';
 import api from '../api/client';
+import V2ScenarioList from '@/features/simplay/V2ScenarioList';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/ui/use-toast';
 import { SkeletonGrid, SimulationCardSkeleton } from '../components/LoadingSkeletons';
@@ -146,6 +147,8 @@ const Simulations = () => {
             {t('sim.viewHistory', 'View My History')}
           </Link>
         </motion.div>
+
+        <V2ScenarioList />
 
         {/* Filters */}
         <div className="flex gap-3 mb-8 flex-wrap justify-center">

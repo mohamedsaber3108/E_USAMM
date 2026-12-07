@@ -616,6 +616,12 @@ class NoRewriteTests(Base):
         self.assertEqual(before, (sub.updated_at, sub.status, en.updated_at, en.status))
         self.assertEqual((UserPackage.objects.count(), EntitlementOverride.objects.count()), (0, 0))
 
+    # Views that call the seam on purpose (slice 2, behind entitlements.enforce). Add one line per wired view.
+    WIRED_VIEWS = (
+        "api/ai_workspace/views.py",
+        "api/simulations/experience/sim_access.py",  # sim advisor/forecast consult limit (P05)
+    )
+
     def test_resolver_is_not_imported_by_live_code(self):
         import pathlib
         import re
@@ -624,7 +630,7 @@ class NoRewriteTests(Base):
         hits = []
         for path in root.rglob("*.py"):
             rel = path.relative_to(root).as_posix()
-            if rel.startswith(("services/entitlements", "api/billing/tests", "api/billing/migrations")):
+            if rel.startswith(("services/entitlements", "api/billing/tests", "api/billing/migrations")) or rel in self.WIRED_VIEWS:
                 continue
             # The staff user drawer only shows what the resolver says. It gates nothing (owner order 2026-12-07).
             if rel == "api/billing/views_admin.py":

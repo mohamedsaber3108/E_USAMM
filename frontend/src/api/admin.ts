@@ -130,6 +130,40 @@ export interface FeatureFlagModule {
   reason: string;
   updated_at: string | null;
   enforced: boolean;
+  /** true when some code reads this switch; false means it is only recorded */
+  wired: boolean;
+}
+
+export interface ApprovalRow {
+  id: number;
+  kind: string;
+  status: string;
+  reason: string;
+  payload: Record<string, unknown>;
+  requested_by: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string;
+  expires_at: string;
+  created_at: string;
+  superuser_only: boolean;
+  can_decide: boolean;
+}
+
+export interface XpRule {
+  id: number;
+  verb: string;
+  conditions: Record<string, unknown>;
+  xp: number;
+  active: boolean;
+  order: number;
+  updated_at: string;
+}
+
+export interface XpRulesResponse {
+  results: XpRule[];
+  min: number;
+  max: number;
 }
 
 export interface UserGrantRow {
@@ -269,6 +303,21 @@ export const adminApi = {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
     set: (data: { key: string; enabled: boolean; reason: string }) =>
       client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
+  },
+
+  // ── Approvals (api/ops) ───────────────────────────────────────────────
+  approvals: {
+    list: (status: 'pending' | 'decided' | 'all') =>
+      client.get<{ results: ApprovalRow[] }>('/admin/approvals/', { params: { status } }),
+    decide: (id: number, data: { approve: boolean; note: string }) =>
+      client.post<ApprovalRow>(`/admin/approvals/${id}/decide/`, data),
+  },
+
+  // ── XP rules (api/gamification) ───────────────────────────────────────
+  xpRules: {
+    list: () => client.get<XpRulesResponse>('/admin/xp-rules/'),
+    update: (id: number, data: { xp?: number; active?: boolean; reason: string }) =>
+      client.patch<XpRule>(`/admin/xp-rules/${id}/`, data),
   },
 
   // ── Course bundles (api/courses admin) ────────────────────────────────

@@ -12,7 +12,7 @@ from .views import (
     WeeklyGoalSetView,
     OnboardingTourCompleteView,
 )
-from .leaderboard_view import LeaderboardView
+from .leaderboard_view import LeaderboardView, NearbyLeaderboardView
 from .challenge_views import GlobalChallengeViewSet, GlobalChallengeAdminViewSet
 
 router = DefaultRouter()
@@ -27,6 +27,7 @@ router.register(r"admin/global-challenges", GlobalChallengeAdminViewSet, basenam
 urlpatterns = [
     path("", include(router.urls)),
     path("leaderboard/", LeaderboardView.as_view(), name="leaderboard"),
+    path("leaderboard/nearby/", NearbyLeaderboardView.as_view(), name="leaderboard-nearby"),
     path("streak/", DailyStreakView.as_view(), name="daily-streak"),
     path("streak/update/", DailyStreakUpdateView.as_view(), name="daily-streak-update"),
     path("weekly-goal/", WeeklyGoalView.as_view(), name="weekly-goal"),

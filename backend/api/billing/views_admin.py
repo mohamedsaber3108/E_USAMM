@@ -21,9 +21,14 @@ from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from rest_framework.permissions import BasePermission
+
 from api.core import audit
 from api.core.permission_classes import HasPermission
+from api.ops import services as ops_services
+from api.ops.models import ApprovalRequest
 
+from . import publish
 from .models import EntitlementOverride, FeatureDefinition, Package, PackageFeature, PackagePrice, UserPackage
 from .serializers import (
     FeatureSerializer,
@@ -36,6 +41,7 @@ from .serializers import (
 
 CanViewPricing = HasPermission.for_code("pricing.view")
 CanEditPricing = HasPermission.for_code("pricing.package.edit")
+CanPublishPricing = HasPermission.for_code("pricing.package.publish")
 
 
 def _versions_qs(code):
@@ -62,6 +68,10 @@ class PricingView(APIView):
 
 
 PricingReadView = PricingView  # T8 name, kept for the read views below
+
+
+def _publish_context(versions):
+    return {"open_requests": publish.open_requests_for(versions)}
 
 
 def _django_errors(exc):
@@ -205,7 +215,7 @@ class AdminPackageVersionsView(PricingReadView):
         versions = list(_versions_qs(code))
         if not versions:
             raise NotFound("Package not found.")
-        return Response(PackageVersionSerializer(versions, many=True).data)
+        return Response(PackageVersionSerializer(versions, many=True, context=_publish_context(versions)).data)
 
 
 class AdminPackageCloneView(PricingView):
@@ -278,7 +288,7 @@ class AdminVersionFeaturesView(PricingView):
                     PackageFeature.objects.create(package=pkg, feature=feature, value=value)
                 after[key] = value
             _audit(request, "update", "PackageFeature", pkg, before, after)
-        return Response(PackageVersionSerializer(_versions_qs(code).get(pk=pkg.pk)).data)
+        return Response(PackageVersionSerializer(_versions_qs(code).get(pk=pkg.pk), context=_publish_context([pkg])).data)
 
 
 class AdminVersionPricesView(PricingView):
@@ -307,7 +317,7 @@ class AdminVersionPricesView(PricingView):
             except DjangoValidationError as exc:
                 raise _django_errors(exc)
             _audit(request, "update", "PackagePrice", pkg, before, [_price_snapshot(p) for p in new])
-        return Response(PackageVersionSerializer(_versions_qs(code).get(pk=pkg.pk)).data)
+        return Response(PackageVersionSerializer(_versions_qs(code).get(pk=pkg.pk), context=_publish_context([pkg])).data)
 
 
 def _version_number(request, name):
@@ -357,6 +367,64 @@ def diff_versions(a, b):
         ],
     }
     return {"features": features, "prices": prices}
+
+
+class AdminVersionPublishView(APIView):
+    """POST {"reason"}: ask for approval to publish a draft. 202 with the approval id."""
+
+    permission_classes = [CanPublishPricing]
+
+    def post(self, request, code, version):
+        reason = request.data.get("reason") if hasattr(request.data, "get") else None
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValidationError({"reason": "A reason is required."})
+        pkg = Package.objects.filter(code=code, version=version).first()
+        if pkg is None:
+            raise NotFound("Version not found.")
+        try:
+            req = publish.request_publish(pkg, request.user, reason)
+        except DjangoValidationError as exc:
+            raise Conflict({"detail": " ".join(exc.messages)})
+        return Response({"approval_id": req.pk, "status": req.status}, status=status.HTTP_202_ACCEPTED)
+
+
+class IsActiveSuperuser(BasePermission):
+    def has_permission(self, request, view):
+        u = request.user
+        return bool(u and u.is_authenticated and u.is_active and u.is_staff and u.is_superuser)
+
+
+class AdminApprovalDecideView(APIView):
+    """POST {"approve": bool, "note"}: decide a pricing approval. Superuser only, never your own request.
+
+    Approve also publishes the version in the same transaction. If the draft changed after the
+    request, nothing is published, the request is cancelled and the answer is 409.
+    """
+
+    permission_classes = [IsActiveSuperuser]
+
+    def post(self, request, pk):
+        approve = request.data.get("approve") if hasattr(request.data, "get") else None
+        if not isinstance(approve, bool):
+            raise ValidationError({"approve": "Send true or false."})
+        note = request.data.get("note", "")
+        if not isinstance(note, str):
+            raise ValidationError({"note": "A text note is required."})
+        req = ApprovalRequest.objects.filter(pk=pk, kind="pricing").first()
+        if req is None:
+            raise NotFound("Approval not found.")
+        try:
+            with transaction.atomic():
+                req = ops_services.decide(req, request.user, approve, note)
+                if approve:
+                    publish.execute_publish(req, request.user)
+                    req.refresh_from_db()
+        except publish.PayloadChanged as exc:
+            publish.cancel_stale(req, request.user)
+            raise Conflict({"detail": " ".join(exc.messages), "code": "payload_changed"})
+        except DjangoValidationError as exc:
+            raise Conflict({"detail": " ".join(exc.messages)})
+        return Response({"approval_id": req.pk, "status": req.status})
 
 
 class AdminPackageCompareView(PricingReadView):

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { gamificationApi, domainsApi, LeaderboardEntry, Domain } from '@/api';
+import { gamificationApi, domainsApi, LeaderboardEntry, Domain, type NearbyLeaderboardResponse } from '@/api';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -129,6 +129,42 @@ function LeaderboardRow({
         </div>
       </div>
     </div>
+  );
+}
+
+// "Around you": the caller with up to 5 learners above and below (rank, name, XP only)
+function NearbyBoard({ data }: { data: NearbyLeaderboardResponse }) {
+  const { t } = useTranslation();
+  if (data.hidden) {
+    return <p role="status" className="text-center py-12 text-gray-600 dark:text-gray-300">{t('leaderboard.hiddenFromBoard')}</p>;
+  }
+  return (
+    <ol className="space-y-3" data-testid="nearby-board">
+      {data.leaderboard.map(entry => {
+        const name = entry.user.display_name || entry.user.username || `#${entry.rank}`;
+        return (
+          <li
+            key={`${entry.rank}-${name}`}
+            aria-current={entry.is_self ? 'true' : undefined}
+            className={`flex items-center gap-4 p-4 rounded-lg ${
+              entry.is_self ? 'bg-teal-50 border-2 border-teal-300 ring-2 ring-teal-100' : 'bg-white dark:bg-gray-800 border border-gray-200'
+            }`}
+          >
+            <div className="w-12 flex justify-center shrink-0"><RankBadge rank={entry.rank} /></div>
+            <span className="flex-1 min-w-0 truncate font-semibold text-gray-900 dark:text-white">
+              {name}
+              {entry.is_self && (
+                <Badge className="ms-2 bg-teal-100 text-teal-800 border-teal-200 text-xs">{t('leaderboard.you')}</Badge>
+              )}
+            </span>
+            <div className="text-center shrink-0">
+              <p className="font-bold text-amber-600">{entry.total_xp.toLocaleString()}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('leaderboard.xp')}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -446,6 +482,7 @@ export default function Leaderboard() {
   const [selectedDomain, setSelectedDomain] = useState<number | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<Period>('all_time');
   const [displayCount, setDisplayCount] = useState(50);
+  const [view, setView] = useState<'all' | 'nearby'>('all');
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   if (authLoading) return (
@@ -470,6 +507,16 @@ export default function Leaderboard() {
     queryFn: () => gamificationApi.fetchLeaderboard(selectedDomain || undefined, 100, selectedPeriod),
     refetchInterval: 30000,
   });
+
+  // "Around you": the endpoint answers 404 while its flag is off, and then the tab is hidden.
+  const nearby = useQuery({
+    queryKey: ['leaderboardNearby', selectedPeriod],
+    queryFn: () => gamificationApi.fetchLeaderboardNearby(selectedPeriod),
+    retry: false,
+    refetchInterval: 30000,
+  });
+  const nearbyOff = (nearby.error as { response?: { status?: number } } | null)?.response?.status === 404;
+  const showNearby = view === 'nearby' && !nearbyOff;
 
   if (isLoading) {
     return <LoadingSkeleton />;
@@ -513,6 +560,27 @@ export default function Leaderboard() {
         <p className="text-gray-600 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.subtitle')}</p>
       </div>
 
+      {/* View: Everyone / Around you (hidden when the nearby endpoint is off) */}
+      {!nearbyOff && (
+        <div role="group" aria-label={t('leaderboard.viewLabel')} className="flex gap-1 mb-4 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg w-fit">
+          {([['all', t('leaderboard.viewEveryone')], ['nearby', t('leaderboard.viewNearby')]] as ['all' | 'nearby', string][]).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={view === key}
+              onClick={() => setView(key)}
+              className={`px-4 py-2 min-h-11 rounded-md text-sm font-medium transition-all motion-reduce:transition-none ${
+                view === key
+                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Period Tabs */}
       <div className="flex gap-1 mb-6 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg w-fit">
         {(Object.entries(periodLabels) as [Period, string][]).map(([key]) => (
@@ -531,7 +599,7 @@ export default function Leaderboard() {
       </div>
 
       {/* Domain Filter Tabs */}
-      {domains.length > 0 && (
+      {domains.length > 0 && !showNearby && (
         <DomainTabs
           domains={domains}
           selectedDomain={selectedDomain}
@@ -540,7 +608,7 @@ export default function Leaderboard() {
       )}
 
       {/* Hall of Fame — Top 3 */}
-      {leaderboard.length >= 3 && (
+      {leaderboard.length >= 3 && !showNearby && (
         <div className="mb-8">
           <div className="grid grid-cols-3 gap-4 max-w-xl mx-auto">
             {/* 2nd place */}
@@ -575,7 +643,7 @@ export default function Leaderboard() {
       )}
 
       {/* User's Rank Card */}
-      {user_rank && user && (
+      {user_rank && user && !showNearby && (
         <div className="mb-6">
           <UserRankCard 
             rank={user_rank.rank}
@@ -588,6 +656,14 @@ export default function Leaderboard() {
       )}
 
       {/* Leaderboard List */}
+      {showNearby && (
+        nearby.data?.data
+          ? <NearbyBoard data={nearby.data.data} />
+          : nearby.isError
+            ? <p role="alert" className="text-center py-12 text-gray-500 dark:text-gray-400">{t('leaderboard.nearbyFailed')}</p>
+            : <div role="status" className="h-32 animate-pulse rounded-lg bg-gray-200 motion-reduce:animate-none" />
+      )}
+      {!showNearby && (
       <div className="leaderboard-table space-y-3" data-tour="leaderboard">
         {displayedUsers.map(entry => (
           <LeaderboardRow
@@ -597,9 +673,10 @@ export default function Leaderboard() {
           />
         ))}
       </div>
+      )}
 
       {/* Load More Button */}
-      {hasMore && (
+      {hasMore && !showNearby && (
         <div className="text-center mt-6">
           <Button 
             variant="outline"

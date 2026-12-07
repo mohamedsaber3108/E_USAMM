@@ -12,6 +12,7 @@ from .models import (
     Course,
     CourseCategory,
     Card,
+    CardExperience,
     CourseEnrollment,
     CardProgress,
     CourseReview,
@@ -441,6 +442,20 @@ class CardAdmin(ModelAdmin):
 # ============================================================================
 # ENROLLMENTS
 # ============================================================================
+
+
+@admin.register(CardExperience)
+class CardExperienceAdmin(ModelAdmin):
+    """P17 T4. The scene spec is checked by the T1 validator in the model clean()."""
+
+    list_display = ("card", "status", "version", "updated_by", "updated_at")
+    list_filter = ("status",)
+    raw_id_fields = ("card",)
+    readonly_fields = ("updated_by", "created_at", "updated_at")
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(CourseEnrollment)
