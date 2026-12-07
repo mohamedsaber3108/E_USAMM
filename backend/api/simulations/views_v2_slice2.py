@@ -4,6 +4,8 @@ POST sessions/<id>/rewind/        {tick}     (T10)
 GET  sessions/<id>/attempts/                 (T10)
 GET  sessions/<id>/debrief/chat/             (T13) saved messages
 POST sessions/<id>/debrief/chat/  {message}  (T13)
+GET  daily/                                  (T14)
+GET  leaderboard/?scenario&seed&difficulty   (T14)
 """
 from django.db import transaction
 from django.http import Http404
@@ -13,7 +15,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
 from . import flags
-from .experience import debrief, debrief_chat, rewind
+from .engine.actions.levers import ActionError
+from .experience import daily, debrief, debrief_chat, ranking, rewind
 from .experience.briefing import pick_language
 from .models import SimulationAssessment, SimulationSession
 from .views_v2 import MAX_OPEN_SESSIONS, SimV2Throttle, V2Base, _scenario_of, load_spec
@@ -57,6 +60,29 @@ class AttemptsView(Gated):
 
     def get(self, request, pk):
         return Response(rewind.attempts_of(self.session_for(request, pk)))
+
+
+class DailyView(Gated):
+    """GET daily/: today's scenario, seed and difficulty, and the caller's best score on it (T14)."""
+    flag = staticmethod(flags.daily_enabled)
+
+    def get(self, request):
+        return Response(daily.public(daily.today_challenge(), request.user))
+
+
+class LeaderboardView(Gated):
+    """GET leaderboard/?scenario&seed&difficulty: top 10 and 5 neighbours each side of the caller (T14)."""
+    flag = staticmethod(flags.daily_enabled)
+
+    def get(self, request):
+        q = request.query_params
+        scenario, difficulty = q.get('scenario', ''), q.get('difficulty', ranking.DEFAULT_DIFFICULTY)
+        seed = q.get('seed', '')
+        if scenario not in ranking.known_scenarios() or difficulty not in ranking.DIFFICULTIES:
+            raise ActionError('unknown scenario or difficulty')
+        if not seed.isdigit() or len(seed) > 18:
+            raise ActionError('seed must be a whole number')
+        return Response(ranking.board(request, scenario, int(seed), difficulty))
 
 
 class ChatThrottle(SimpleRateThrottle):

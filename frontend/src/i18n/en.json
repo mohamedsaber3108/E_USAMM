@@ -2015,6 +2015,20 @@
       "limit": "You are asking too fast. Wait a minute and try again.",
       "error": "That did not work. Press the same button again."
     },
+    "daily": {
+      "title": "Daily Challenge",
+      "help": "Everyone plays the same game today. Compare your score with others on the same game.",
+      "best": "Your best score today",
+      "none": "not played yet",
+      "play": "Play today's challenge",
+      "board": "Show the leaderboard",
+      "rank": "Place",
+      "name": "Name",
+      "score": "Score",
+      "you": "you",
+      "empty": "Nobody has finished today's challenge yet.",
+      "error": "That did not work. Press the same button again."
+    },
     "advisors": {
       "title": "Advisors",
       "remaining": "Questions left",

@@ -16,7 +16,7 @@ type Tab = (typeof TABS)[number];
 
 interface Props {
   initial: SessionView;
-  onFinished: () => void;
+  onFinished: (sessionId?: number) => void;
 }
 
 // shortcut: only the first page of the series (100 ticks) is charted; follow next_start for longer scenarios.
@@ -129,7 +129,7 @@ export default function OperateStage({ initial, onFinished }: Props) {
               <p role="status">{t('simPlayV2.operate.over')}</p>
               <button type="button" className="mt-2 rounded bg-primary px-4 py-2 text-primary-foreground"
                 disabled={busy}
-                onClick={() => run(async () => { await finish(view.session_id); onFinished(); })}>
+                onClick={() => run(async () => { await finish(view.session_id); onFinished(view.session_id); })}>
                 {t('simPlayV2.operate.finish')}
               </button>
             </div>

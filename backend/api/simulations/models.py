@@ -1332,4 +1332,6 @@ class SimulationFeedback(models.Model):
 # Note: Fields are added via migration 0006_risk_mitigation.py to avoid duplicate definitions
 # The add_to_class approach was causing issues with Django's migration system
 
-from .models_experience import AdvisorProfile, DebriefMessage, ScenarioPresentation  # noqa: E402,F401
+from .models_experience import (  # noqa: E402,F401
+    AdvisorProfile, DailyChallenge, DebriefMessage, ScenarioPresentation, SimulationRunRank,
+)

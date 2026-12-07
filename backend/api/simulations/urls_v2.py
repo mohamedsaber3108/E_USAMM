@@ -5,7 +5,7 @@ from .views_v2 import (
     ScenarioListView, SeriesView, SessionCreateView, SessionStateView,
     AdvisorsView, ForecastView,
 )
-from .views_v2_slice2 import AttemptsView, DebriefChatView, RewindView
+from .views_v2_slice2 import AttemptsView, DailyView, DebriefChatView, LeaderboardView, RewindView
 
 # Mounted at simulations/sim/v2/ by the app urls.py.
 urlpatterns = [
@@ -20,6 +20,8 @@ urlpatterns = [
     path('sessions/<int:pk>/consult/', ConsultView.as_view(), name='sim-v2-consult'),
     path('sessions/<int:pk>/debrief/', DebriefView.as_view(), name='sim-v2-debrief'),
     path('sessions/<int:pk>/debrief/chat/', DebriefChatView.as_view(), name='sim-v2-debrief-chat'),
+    path('daily/', DailyView.as_view(), name='sim-v2-daily'),
+    path('leaderboard/', LeaderboardView.as_view(), name='sim-v2-leaderboard'),
     path('sessions/<int:pk>/rewind/', RewindView.as_view(), name='sim-v2-rewind'),
     path('sessions/<int:pk>/attempts/', AttemptsView.as_view(), name='sim-v2-attempts'),
     path('sessions/<int:pk>/reflection/', ReflectionView.as_view(), name='sim-v2-reflection'),
