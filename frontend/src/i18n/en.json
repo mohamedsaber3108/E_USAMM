@@ -131,8 +131,7 @@
       "aiControl": "AI control",
       "approvals": "Approvals",
       "xpRules": "XP rules",
-      "backup": "Backup",
-      "legacyDjangoAdmin": "Django admin (legacy)"
+      "backup": "Backup"
     }
   },
   "adminApprovals": {

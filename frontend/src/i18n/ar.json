@@ -131,8 +131,7 @@
       "aiControl": "التحكم في الذكاء الاصطناعي",
       "approvals": "طلبات الموافقة",
       "xpRules": "قواعد نقاط الخبرة",
-      "backup": "النسخ الاحتياطي",
-      "legacyDjangoAdmin": "لوحة Django القديمة"
+      "backup": "النسخ الاحتياطي"
     }
   },
   "adminApprovals": {

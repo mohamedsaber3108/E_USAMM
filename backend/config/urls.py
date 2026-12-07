@@ -15,6 +15,11 @@ from sitemaps import sitemaps
 from api.courses.views_seo import course_seo_page
 
 
+# Django admin is superuser-only. The middleware hides it with a 404 for everyone else.
+admin.site.has_permission = lambda request: bool(
+    request.user.is_active and request.user.is_superuser
+)
+
 urlpatterns = [
     path("api/v1/health/", health_check, name="health-check"),
     path("api/v1/contact/", contact_form, name="contact-form"),

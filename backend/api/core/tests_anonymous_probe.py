@@ -223,6 +223,8 @@ class AnonymousWriteProbe(TestCase):
                 code = resp.status_code
                 if code == 302 and urlparse(resp.get("Location", "")).path in LOGIN_PATHS:
                     continue
+                if code == 404 and path.startswith("/django-admin/"):
+                    continue  # HideDjangoAdminMiddleware answers 404 to everyone but superusers
                 if code not in closed:
                     # A 404 here came from the view: the sample path reaches it (plan_probe checked).
                     open_routes.append(f"{method.upper()} {path} ({qualname}) -> {code}")

@@ -109,17 +109,12 @@ for p in /admin /admin/practice-templates /admin/ai-control /admin/packages /adm
     rm -f "$spa_file"
 done
 
-# 12. Django admin moved to /django-admin/: 302 to its login page
-dj_out=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 "$DOMAIN/django-admin/")
-dj_status="${dj_out%% *}"
-dj_loc="${dj_out#* }"
-if [ "$dj_status" = "302" ]; then
-    case "$dj_loc" in
-        "$DOMAIN"/django-admin/login/*) ok "Django admin returns 302 to ${dj_loc#"$DOMAIN"}" ;;
-        *) bad "Django admin 302 goes elsewhere ($dj_loc)" ;;
-    esac
+# 12. Django admin is hidden from the public: /django-admin/ must be 404 (no login page)
+dj_status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$DOMAIN/django-admin/")
+if [ "$dj_status" = "404" ]; then
+    ok "Django admin /django-admin/ is hidden (404)"
 else
-    bad "Django admin /django-admin/ failed ($dj_status, expected 302)"
+    bad "Django admin /django-admin/ failed ($dj_status, expected 404)"
 fi
 
 rm -f "$home_file" "$courses_file"

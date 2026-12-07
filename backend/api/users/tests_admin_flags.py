@@ -46,19 +46,28 @@ class AuthUserStaffFlagsTests(TestCase):
 
 
 class DjangoAdminMountTests(TestCase):
-    def test_anonymous_redirects_to_django_admin_login(self):
-        r = self.client.get("/django-admin/")
-        self.assertEqual(r.status_code, 302)
-        self.assertTrue(r["Location"].startswith("/django-admin/login/"))
+    def test_anonymous_gets_404_not_a_login_page(self):
+        for path in ("/django-admin/", "/django-admin/login/", "/django-admin/users/user/"):
+            self.assertEqual(self.client.get(path).status_code, 404, path)
+
+    def test_inactive_superuser_gets_404(self):
+        u = User.objects.create_superuser(email="s4@t.local", password="pw12345!x")
+        self.client.force_login(u)
+        User.objects.filter(pk=u.pk).update(is_active=False)
+        self.assertEqual(self.client.get("/django-admin/").status_code, 404)
+
+    def test_learner_gets_404(self):
+        u = User.objects.create_user(email="l@t.local", password="pw12345!x")
+        self.client.force_login(u)
+        self.assertEqual(self.client.get("/django-admin/").status_code, 404)
 
     def test_old_admin_path_is_not_a_django_route(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
 
-    def test_staff_without_model_permissions_gets_nothing(self):
-        # Access stays permission-based (see tests_admin_escalation): plain staff hold no model rights.
+    def test_staff_gets_404(self):
         u = User.objects.create_user(email="s2@t.local", password="pw12345!x", is_staff=True)
         self.client.force_login(u)
-        self.assertEqual(self.client.get("/django-admin/users/user/").status_code, 403)
+        self.assertEqual(self.client.get("/django-admin/users/user/").status_code, 404)
 
     def test_superuser_enters(self):
         u = User.objects.create_superuser(email="s3@t.local", password="pw12345!x")
