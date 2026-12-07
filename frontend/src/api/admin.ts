@@ -132,6 +132,7 @@ export interface FeatureFlagModule {
   enforced: boolean;
   /** true when some code reads this switch; false means it is only recorded */
   wired: boolean;
+  kill_switch?: boolean;
 }
 
 export interface ApprovalRow {
@@ -205,6 +206,19 @@ export interface UserEntitlements {
   overrides: UserOverrideRow[];
   features: UserEntitlementFeature[];
   available_packages: { code: string; name: string; name_ar: string; version: number }[];
+}
+
+export interface AdminInboxRow {
+  id: number;
+  severity: 'info' | 'warning' | 'critical';
+  category: string;
+  title: string;
+  body: string;
+  status: 'open' | 'acked';
+  count: number;
+  created_at: string;
+  last_seen_at: string;
+  acked_at: string | null;
 }
 
 export interface FeatureFlagsResponse {
@@ -301,8 +315,19 @@ export const adminApi = {
   integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
-    set: (data: { key: string; enabled: boolean; reason: string }) =>
+    set: (data: { key: string; enabled?: boolean; kill_switch?: boolean; reason: string }) =>
       client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
+  },
+
+  // ── Sidebar module registry (P06 S2 T08) ──────────────────────────────
+  modules: () =>
+    client.get<{ modules: { key: string; visible: boolean; reason: string }[] }>('/admin/modules/'),
+
+  // ── Admin inbox (P06 S2 T04) ──────────────────────────────────────────
+  inbox: {
+    list: (status: 'open' | 'acked') =>
+      client.get<{ results: AdminInboxRow[]; open_count: number }>('/admin/inbox/', { params: { status } }),
+    ack: (id: number) => client.post<AdminInboxRow>(`/admin/inbox/${id}/ack/`),
   },
 
   // ── Approvals (api/ops) ───────────────────────────────────────────────

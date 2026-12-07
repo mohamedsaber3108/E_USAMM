@@ -5,6 +5,7 @@ import { useAdminGuard } from '@/components/admin/AdminShared';
 import { ADMIN_NAV_GROUPS, LEGACY_DJANGO_ADMIN } from '@/admin/design/navConfig';
 import { ADMIN_ICONS } from '@/admin/design/icons';
 import { useCollapsedGroups } from '@/admin/design/useCollapsedGroups';
+import { useHiddenModules } from '@/admin/design/useHiddenModules';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600';
 
@@ -19,12 +20,13 @@ export default function AdminNav() {
   const { user } = useAdminGuard();
   const { collapsed, toggle } = useCollapsedGroups();
   const isSuper = Boolean(user?.is_superuser);
+  const hidden = useHiddenModules(Boolean(user?.is_staff));
   const LegacyIcon = ADMIN_ICONS[LEGACY_DJANGO_ADMIN.icon];
 
   return (
     <nav aria-label={t('adminNav.label')}>
       {ADMIN_NAV_GROUPS.map((group) => {
-        const items = group.items.filter((i) => !i.superuserOnly || isSuper);
+        const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey));
         if (items.length === 0) return null;
         const isCollapsed = collapsed.includes(group.key);
         const listId = `admin-nav-list-${group.key}`;

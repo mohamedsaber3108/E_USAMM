@@ -4,7 +4,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_ai', '0010_agentplan_agenttoolcall'),
+        ('admin_ai', '0011_adminnotification'),
     ]
 
     operations = [

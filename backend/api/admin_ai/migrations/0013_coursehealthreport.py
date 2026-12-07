@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_ai', '0011_searchqueryday'),
+        ('admin_ai', '0012_searchqueryday'),
         ('courses', '0124_card_beat_progress'),
     ]
 

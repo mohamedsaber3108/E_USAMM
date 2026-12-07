@@ -483,3 +483,32 @@ class CourseHealthReport(models.Model):
 
     def __str__(self):
         return f"course {self.course_id} {self.day}: {','.join(self.issues) or 'ok'}"
+
+
+class AdminNotification(models.Model):
+    """P06 S2 T04: one inbox row for staff. Repeats of an open dedup_key bump `count`."""
+
+    SEVERITY_CHOICES = [("info", "Info"), ("warning", "Warning"), ("critical", "Critical")]
+    STATUS_CHOICES = [("open", "Open"), ("acked", "Acknowledged")]
+
+    severity = models.CharField(max_length=10, choices=SEVERITY_CHOICES, default="info")
+    category = models.CharField(max_length=40)
+    title = models.CharField(max_length=200)
+    body = models.CharField(max_length=1000, blank=True)
+    dedup_key = models.CharField(max_length=120)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="open")
+    count = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField()
+    acked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    acked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-last_seen_at", "-id"]
+        indexes = [models.Index(fields=["status", "dedup_key"], name="adminnotif_status_dedup")]
+
+    def __str__(self):
+        return f"{self.severity}:{self.category}:{self.title}"[:200]

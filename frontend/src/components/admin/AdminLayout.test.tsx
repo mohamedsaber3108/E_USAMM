@@ -9,6 +9,7 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuth,
 }));
 
+vi.mock('@/api/admin', () => ({ adminApi: { modules: () => Promise.resolve({ data: { modules: [] } }) } }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
