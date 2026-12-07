@@ -15,4 +15,5 @@ urlpatterns = [
     path("certificates/verify/<str:code>/", views.CertificateVerifyView.as_view(), name="certificate-verify"),
     path("<slug:slug>/", views.ProgramDetailView.as_view(), name="detail"),
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
+    path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
 ]

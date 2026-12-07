@@ -247,7 +247,9 @@ export default function Certificates() {
 
         {programRows.length > 0 && (
           <section className="mt-10" aria-labelledby="program-certificates" data-testid="program-certificates">
-            <h2 id="program-certificates" className="text-xl font-semibold mb-4">{t('certificates.programSection')}</h2>
+            <h2 id="program-certificates" className="text-xl font-semibold mb-4">
+              {t(programRows.some((r) => r.kind === 'simulation') ? 'certificates.simulationSection' : 'certificates.programSection')}
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {programRows.map((row) => (
                 <Card key={row.verification_code} className="overflow-hidden">
@@ -256,6 +258,11 @@ export default function Certificates() {
                       <Award className="h-5 w-5 text-primary" />
                       <h3 className="font-semibold line-clamp-1">{row.program_title}</h3>
                     </div>
+                    {row.kind === 'simulation' && (
+                      <Badge variant="secondary" className="mb-2" data-testid="cert-kind-simulation">
+                        {t('certificates.kindSimulation')}
+                      </Badge>
+                    )}
                     <p className="text-sm text-muted-foreground flex items-center gap-2 mb-4">
                       <Calendar className="h-4 w-4" />
                       {formatDate(row.issued_at)}

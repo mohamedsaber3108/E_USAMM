@@ -115,6 +115,7 @@ const Features = lazy(() => import("./pages/Features"));
 const LegalCenter = lazy(() => import("./pages/LegalCenter"));
 const PrivacyCenter = lazy(() => import("./pages/PrivacyCenter"));
 const AdminFinance = lazy(() => import("./pages/AdminFinance"));
+const AdminPromoCodes = lazy(() => import("./pages/AdminPromoCodes"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 
@@ -253,6 +254,7 @@ function AnimatedRoutes() {
             <Route path="/admin/finance" element={<AdminRoute><AdminFinance /></AdminRoute>} />
             <Route path="/admin/pricing" element={<AdminRoute><AdminPricing /></AdminRoute>} />
             <Route path="/admin/packages" element={<AdminRoute><AdminPackages /></AdminRoute>} />
+            <Route path="/admin/promo-codes" element={<AdminRoute><AdminPromoCodes /></AdminRoute>} />
             </Route>
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />

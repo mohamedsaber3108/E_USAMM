@@ -79,6 +79,7 @@ def item_payload(row):
     return {
         "order": it.order,
         "required": it.required,
+        "capstone": it.is_capstone,
         "status": row["status"],
         "locked": row["locked"],
         **ref,

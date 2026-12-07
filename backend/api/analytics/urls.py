@@ -8,6 +8,7 @@ from .views import (
     user_growth,
     course_performance,
 )
+from .views_insights import MyInsightsView
 
 router = DefaultRouter()
 router.register(r"activity", UserActivityViewSet, basename="user-activity")
@@ -15,6 +16,7 @@ router.register(r"course-stats", CourseAnalyticsViewSet, basename="course-analyt
 router.register(r"my-stats", UserLearningStatsViewSet, basename="user-learning-stats")
 
 urlpatterns = [
+    path("my-insights/", MyInsightsView.as_view(), name="my-insights"),
     path("", include(router.urls)),
     # Admin Analytics Endpoints
     path("overview/", admin_overview, name="admin-analytics-overview"),

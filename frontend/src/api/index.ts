@@ -1082,6 +1082,7 @@ export interface ProgramSummary {
 export interface ProgramItemRow {
   order: number;
   required: boolean;
+  capstone?: boolean;
   status: ProgramItemState;
   locked: boolean;
   type: 'course' | 'simulation';
@@ -1096,7 +1097,8 @@ export interface ProgramCertificateRef {
 }
 
 export interface ProgramCertificateRow extends ProgramCertificateRef {
-  program_slug: string;
+  kind?: 'program' | 'simulation';
+  program_slug: string | null;
   program_title: string;
 }
 
@@ -1104,7 +1106,7 @@ export interface ProgramCertificateVerification {
   valid: boolean;
   message?: string;
   certificate?: {
-    kind: 'program';
+    kind: 'program' | 'simulation';
     program_title: string;
     program_kind: string;
     recipient_name: string;
@@ -1126,8 +1128,26 @@ export interface ProgramDetail extends ProgramSummary {
   enrollment: ProgramEnrollmentState | null;
 }
 
+export interface ProgramLink {
+  title: string;
+  url: string;
+}
+
+export interface ProgramSessionRow {
+  order: number;
+  title: string;
+  description: string;
+  starts_at: string | null;
+  duration_minutes: number;
+  links_visible: boolean;
+  join_url?: string;
+  prework?: ProgramLink[];
+  materials?: ProgramLink[];
+}
+
 // Every call answers 404 while the programs flag is off.
 export const programsApi = {
+  sessions: (slug: string) => client.get<{ results: ProgramSessionRow[] }>(`/programs/${slug}/sessions/`),
   list: () => client.get<{ results: ProgramSummary[] }>('/programs/'),
   detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
   enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
@@ -1278,7 +1298,25 @@ export const analyticsApi = {
 
   getMyStats: () =>
     client.get<UserLearningStats>('/analytics/my-stats/'),
+
+  getMyInsights: () =>
+    client.get<LearnerInsights>('/analytics/my-insights/'),
 };
+
+export type LearnerInsights =
+  | { enabled: false }
+  | {
+      enabled: true;
+      mastery: {
+        concepts_tracked: number;
+        concepts_mastered: number;
+        average_mastery: number;
+        misconceptions: number;
+        weakest: { name_en: string; name_ar: string; p_mastery: number }[];
+      };
+      time: { days: number; minutes: number };
+      review: { window_days: number; days_reviewed: number };
+    };
 
 // Certificate types
 export interface Certificate {
@@ -1447,6 +1485,10 @@ export const paymentsApi = {
   /** Create an order + start checkout for a course or bundle. */
   checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string; promo_code?: string }) =>
     client.post<CheckoutResponse>('/payments/checkout/', params),
+
+  /** Funnel step "price shown" (P07-S2-T14). 404 while the server flag is off; callers ignore errors. */
+  reportPricingViewed: (item_type: 'course' | 'bundle' | 'bundle_v2', item_id: number) =>
+    client.post('/payments/funnel/', { stage: 'pricing_viewed', item_type, item_id }),
 
   /** The current user's order history. */
   getOrders: () => client.get<PaginatedResponse<PaymentOrder>>('/payments/orders/'),

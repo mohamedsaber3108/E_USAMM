@@ -30,15 +30,26 @@ MODULES = (
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
     ("entitlements.enforce", "billing", False),
+    # P08 T3: kill switch for the admin AI agent chat. On with no row (the owner rule: on after
+    # verification, so no row is seeded). A row with enabled off, or kill_switch on, turns it off.
+    ("ai.agent", "ai", True),
     ("learning_events", "progress", False),
     ("pricing.packages_public", "billing", False),
+    ("reminder_policy", "progress", False),
+    ("achievement_rules", "progress", False),
+    ("learner_insights", "progress", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
 
 # Modules that code reads through is_enabled(). Every other module is only recorded.
 # Add a key here in the same PR that adds the reader.
-WIRED = frozenset({"learning_events"})  # services/learning_events.py
+WIRED = frozenset({
+    "learning_events",  # services/learning_events.py
+    "reminder_policy",  # services/reminder_policy.py
+    "achievement_rules",  # services/achievement_rules.py
+    "learner_insights",  # api/analytics/views_insights.py
+})
 
 
 def _bucket(key, user):

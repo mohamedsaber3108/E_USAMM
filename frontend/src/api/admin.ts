@@ -16,6 +16,12 @@ import type { PriceIssue, PriceQuotes } from '@/lib/pricing';
 // ── Params / generic response helpers ──────────────────────────────────────
 type Params = Record<string, string | number | boolean | undefined>;
 
+interface MoneyDto { amount_minor: number; amount: string; currency: string; display_en: string; display_ar: string }
+export interface PromoImpact {
+  days: number; stacking_rule: string; eligible_orders: number; estimate: boolean;
+  revenue: MoneyDto; discount: MoneyDto; revenue_after: MoneyDto;
+}
+
 // ── Pricing dashboard types ─────────────────────────────────────────────────
 export interface AdminPricingCourse {
   id: number;
@@ -448,6 +454,16 @@ export const adminApi = {
       client.post(`/payments/refunds/${id}/approve/`, { notes }),
     rejectRefund: (id: number, notes?: string) =>
       client.post(`/payments/refunds/${id}/reject/`, { notes }),
+    funnel: <T = unknown>(params?: Params) =>
+      client.get<T>('/payments/admin/finance/funnel/', { params }),
+  },
+
+  // ── Promo batch tools (P07-S2-T11; 404 while PROMO_BATCH_TOOLS_ENABLED is off) ──
+  promoBatch: {
+    create: (data: Record<string, unknown>) =>
+      client.post<{ count: number; codes: string[] }>('/payments/admin/promo/batch/', data),
+    impact: (params: Params) =>
+      client.get<PromoImpact>('/payments/admin/promo/impact/', { params }),
   },
 };
 

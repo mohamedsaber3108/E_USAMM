@@ -20,6 +20,7 @@ from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.authentication import SessionAuthentication
 from api.core.authentication import SafeJWTCookieAuthentication
+from api.core.permission_classes import HasPermission
 import logging
 import json
 from services import ai_budget
@@ -78,11 +79,23 @@ class AdminAIChatView(APIView):
     """
     # EDU-SEC-15: CSRF is enforced for the session cookie (was exempt); JWT cookie as on every API.
     authentication_classes = [SafeJWTCookieAuthentication, SessionAuthentication]
-    permission_classes = [IsAdminUser]
+    # P08 T3: staff plus the catalogue code ai_agent.use (superusers pass).
+    permission_classes = [IsAdminUser, HasPermission.for_code("ai_agent.use")]
+
+    @staticmethod
+    def _agent_flag_on(user):
+        """Flag ai.agent (kill switch). A read error means off: an agent must not run blind."""
+        from .flags import is_enabled
+
+        try:
+            return is_enabled("ai.agent", user)
+        except Exception:
+            logger.exception("ai.agent flag read failed; agent chat off")
+            return False
 
     def post(self, request):
-        if not operator_enabled():
-            logger.warning("Admin AI Chat blocked for user %s: ADMIN_AI_OPERATOR_ENABLED is off", request.user.id)
+        if not operator_enabled() or not self._agent_flag_on(request.user):
+            logger.warning("Admin AI Chat blocked for user %s: operator env switch or ai.agent flag is off", request.user.id)
             return Response(
                 {"response": DISABLED_MESSAGE, "success": False, "error": "operator_disabled"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -133,6 +146,25 @@ class AdminAIChatView(APIView):
         except ToolArgumentError as exc:
             _audit_log(user, "ai_tool_bad_args", "AdminAI", changes={"tool": str(action)[:100], "error": str(exc)[:200]}, request=request)
             return {"response": f"I could not run '{action}': {exc}.", "success": False, "action": "refused"}
+
+        if is_allowed(action):  # P08 T6: per-admin and per-tool daily caps, counted in the database
+            gate = ai_budget.reserve_agent_call(user.id, action)
+            if gate["ok"] is not True:
+                capped = gate.get("capped")
+                _audit_log(
+                    user, "ai_agent_cap_stop", "AdminAI",
+                    changes={"tool": str(action)[:100], "scope": capped or "unknown", "cap": gate.get("cap"), "used": gate.get("used")},
+                    request=request,
+                )
+                return {
+                    "response": ai_budget.AGENT_CAP_TEXT,
+                    "success": False,
+                    "action": "capped",
+                    "error": "agent_cap",
+                }
+            if gate["warn"]:
+                logger.warning("AI agent cap warning: %s", gate["warn"])
+                _audit_log(user, "ai_agent_cap_warn", "AdminAI", changes={"tool": str(action)[:100], **gate["warn"]}, request=request)
 
         handlers = {
             'create_course': self._handle_plan_course,
