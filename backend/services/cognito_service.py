@@ -14,6 +14,7 @@ import logging
 import hmac
 import hashlib
 import base64
+from datetime import datetime, timezone as dt_timezone
 
 import boto3
 import requests
@@ -21,6 +22,8 @@ from jose import jwt, JWTError
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -114,13 +117,60 @@ def validate_cognito_token(id_token: str) -> dict:
     if claims.get("token_use") != "id":
         raise ValueError("Not an ID token")
 
+    # The login and MFA views match the local row by email, so the email must be
+    # verified. Cognito may send a bool or the string "true"; missing or false is refused.
+    # Turn off with COGNITO_REQUIRE_EMAIL_VERIFIED=false only after the pre-deploy check.
+    if getattr(settings, "COGNITO_REQUIRE_EMAIL_VERIFIED", True) and \
+            claims.get("email_verified") not in (True, "true", "True"):
+        raise EmailNotVerified("Email is not verified.")
+
     return claims
 
 
-def get_or_create_user_from_cognito(claims: dict) -> User:
+class EmailNotVerified(ValueError):
+    """The ID token email_verified claim is missing or false."""
+
+
+class AgeConfirmationRequired(Exception):
+    """A NEW local account needs age_confirmed=true (18+ only)."""
+
+
+def cognito_user_create_date(username: str):
+    """Cognito UserCreateDate via admin_get_user (needs cognito-idp:AdminGetUser).
+    The ID token has no creation time (auth_time is the last sign-in), so it is not used."""
+    client = _get_cognito_client()
+    return client.admin_get_user(UserPoolId=COGNITO_USER_POOL_ID, Username=username)["UserCreateDate"]
+
+
+def _created_before_age_gate(claims: dict, email: str) -> bool:
+    """True only when the Cognito account is older than AGE_GATE_EFFECTIVE_AT.
+    Any doubt (unset or bad cutoff, Cognito read error) returns False = fail closed."""
+    raw = getattr(settings, "AGE_GATE_EFFECTIVE_AT", "") or ""
+    try:
+        cutoff = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+        if cutoff.tzinfo is None:
+            cutoff = cutoff.replace(tzinfo=dt_timezone.utc)
+    except ValueError:
+        logger.warning("AGE_GATE_EFFECTIVE_AT is unset or not ISO 8601: first-sync fails closed")
+        return False
+    try:
+        created = cognito_user_create_date(claims.get("cognito:username") or email)
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=dt_timezone.utc)
+        return created < cutoff
+    except Exception as e:
+        logger.error("Cognito UserCreateDate read failed (%s): first-sync fails closed", type(e).__name__)
+        return False
+
+
+def get_or_create_user_from_cognito(claims: dict, age_confirmed: bool = False, create_only: bool = False) -> User:
     """
     Find or create a Django User from Cognito ID token claims.
     Syncs name and email on each login.
+
+    18+: an existing row logs in as before and age_confirmed_at is never changed.
+    A missing row is created when age_confirmed is True (stamped) or the Cognito
+    account pre-dates the gate (not stamped); else AgeConfirmationRequired.
     """
     email = claims.get("email", "")
     if not email:
@@ -130,24 +180,36 @@ def get_or_create_user_from_cognito(claims: dict) -> User:
     first_name = claims.get("given_name", "")
     last_name = claims.get("family_name", "")
 
-    user, created = User.objects.get_or_create(
-        email=email,
-        defaults={
-            "first_name": first_name,
-            "last_name": last_name,
-        },
-    )
+    user = User.objects.filter(email=email).first()
+    if user is None:
+        # No local row does NOT prove an old account: the app client is public
+        # (direct SignUp skips our register view) and a local create can fail
+        # after sign_up. So with no flag, only a Cognito account created before
+        # AGE_GATE_EFFECTIVE_AT gets in (age left null). Unset cutoff or a failed
+        # Cognito read fails closed. User + Profile are created in one transaction.
+        if not age_confirmed and not _created_before_age_gate(claims, email):
+            raise AgeConfirmationRequired()
+        with transaction.atomic():
+            user = User.objects.create_user(email=email, password=None, first_name=first_name, last_name=last_name)
+            if age_confirmed:
+                user.profile.age_confirmed_at = timezone.now()
+                user.profile.save(update_fields=["age_confirmed_at"])
+        return user
 
-    if not created:
-        changed = False
-        if first_name and user.first_name != first_name:
-            user.first_name = first_name
-            changed = True
-        if last_name and user.last_name != last_name:
-            user.last_name = last_name
-            changed = True
-        if changed:
-            user.save(update_fields=["first_name", "last_name"])
+    if create_only:
+        # Register path: the email is not verified yet, so an existing row is
+        # left untouched (no name sync, no stamp change).
+        return user
+
+    changed = False
+    if first_name and user.first_name != first_name:
+        user.first_name = first_name
+        changed = True
+    if last_name and user.last_name != last_name:
+        user.last_name = last_name
+        changed = True
+    if changed:
+        user.save(update_fields=["first_name", "last_name"])
 
     return user
 

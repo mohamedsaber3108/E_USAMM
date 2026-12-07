@@ -18,6 +18,7 @@ Option 2.
 - Deterministic graders live in `services/practice_graders.py` (pure Python, no LLM, no network). Same input gives the same output.
 - `ItemInstance.answer_key` and the template `answer_spec` are never put in a learner serializer. Learner serializers use an allow-list of fields, not a deny-list, so a new field is hidden by default.
 - The attempt response returns: `correct`, `score`, `per_part` (right or wrong per part), a message key and text, `attempts`, and the worked solution only after a pass or after reveal. It never returns the expected value, the distractor tags or the tolerance.
+- The `mcq_param` shuffle seed stays server-side and is never sent to the learner; the learner gets only the shown option positions and texts. `multi_select` returns no per-option marks to the learner by default (`per_part` is empty), because per-option marks over retries reveal the whole key. Integer input over about 100 digits is refused with `too_large` before any conversion.
 - Attempts are idempotent: a header `Idempotency-Key` is unique per user; a replay returns the stored result and pays no second XP.
 - Open-text families later use the legacy AI path as a rubric step. Its score never sets `correct` alone; deterministic checks (length, required elements) run first. That is a later ADR.
 - Staff preview shows the key, in a staff-only endpoint, and is audited.

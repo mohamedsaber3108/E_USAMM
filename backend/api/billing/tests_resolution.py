@@ -133,12 +133,31 @@ class ResolutionOrderTests(Base):
         self.override(self.f, 7)
         self.assertEqual(ent.value(self.user, "ai.msgs"), 7)
 
-    def test_malformed_override_falls_through(self):
-        self.override(self.f, "many")
-        self.override(self.f, -4)
-        self.override(self.f, True)
+    def test_malformed_override_denies_and_logs_never_grants(self):
+        """M2 from the PR 209 review: a bad override must not fall through to a package."""
         self.grant(self.package("p", {self.f: 30}))
-        self.assertEqual(ent.value(self.user, "ai.msgs"), 30)
+        for bad in ("many", -4, True, [], 1.5):
+            EntitlementOverride.objects.all().delete()
+            self.override(self.f, bad)
+            with self.assertLogs("services.entitlements", level="WARNING") as logs:
+                self.assertIsNone(ent.value(self.user, "ai.msgs"), bad)
+            self.assertIn("malformed entitlement override", logs.output[0])
+            self.assertFalse(ent.has(self.user, "ai.msgs"))
+            self.assertEqual(ent.remaining(self.user, "ai.msgs"), 0)
+
+    def test_valid_override_after_a_malformed_older_one_wins(self):
+        self.override(self.f, "many")
+        self.override(self.f, 4)
+        self.assertEqual(ent.value(self.user, "ai.msgs"), 4)
+
+    def test_malformed_newest_override_hides_older_valid_one(self):
+        self.override(self.f, 4)
+        self.override(self.f, "many")
+        self.assertIsNone(ent.value(self.user, "ai.msgs"))
+
+    def test_expired_malformed_override_is_ignored(self):
+        self.override(self.f, "many", ends_at=PAST)
+        self.assertEqual(ent.value(self.user, "ai.msgs"), 10)
 
     def test_override_can_deny(self):
         b = self.feature("sim.access", default=True)
@@ -195,9 +214,12 @@ class CombineRuleTests(Base):
     def test_other_negative_and_null_are_malformed(self):
         f = self.feature("k", "int", default=3)
         self.override(f, -2)
-        self.assertEqual(ent.value(self.user, "k"), 3)
+        self.assertIsNone(ent.value(self.user, "k"))  # a bad override denies (M2)
         EntitlementOverride.objects.all().delete()
         self.override(f, False)
+        self.assertIsNone(ent.value(self.user, "k"))
+        EntitlementOverride.objects.all().delete()
+        self.grant(self.package("p", {f: -2}))  # a bad package value is skipped, default applies
         self.assertEqual(ent.value(self.user, "k"), 3)
 
     def test_zero_limit_is_not_entitled_but_known(self):
@@ -244,6 +266,96 @@ class CombineRuleTests(Base):
         self.package("p", {f: 8}, legacy_plan=plan, version=2)
         Subscription.objects.create(user=self.user, plan=plan, status="active")
         self.assertEqual(ent.value(self.user, "k"), 8)
+
+
+class EnumPrecedenceTests(Base):
+    """Documented in the services.entitlements docstring: override > package > default; oldest package row first."""
+
+    def setUp(self):
+        super().setUp()
+        self.f = self.feature("tier", "enum", default="free")
+
+    def test_default_when_nothing_else(self):
+        self.assertEqual(ent.value(self.user, "tier"), "free")
+
+    def test_package_beats_default(self):
+        self.grant(self.package("p", {self.f: "gold"}))
+        self.assertEqual(ent.value(self.user, "tier"), "gold")
+
+    def test_override_beats_package_and_default(self):
+        self.grant(self.package("p", {self.f: "gold"}))
+        self.override(self.f, "silver")
+        self.assertEqual(ent.value(self.user, "tier"), "silver")
+
+    def test_two_packages_the_oldest_row_wins(self):
+        self.grant(self.package("a", {self.f: "gold"}))
+        self.grant(self.package("b", {self.f: "silver"}))
+        self.assertEqual(ent.value(self.user, "tier"), "gold")
+
+    def test_user_package_beats_legacy_subscription(self):
+        plan = Plan.objects.create(code="lp", name="LP")
+        self.package("legacy", {self.f: "bronze"}, legacy_plan=plan)  # created first, lower row id
+        Subscription.objects.create(user=self.user, plan=plan, status="active")
+        self.grant(self.package("p", {self.f: "gold"}))
+        self.assertEqual(ent.value(self.user, "tier"), "gold")
+
+    def test_malformed_package_value_skipped_and_empty_override_denies(self):
+        self.grant(self.package("p", {self.f: ""}))
+        self.assertEqual(ent.value(self.user, "tier"), "free")
+        self.override(self.f, "")
+        self.assertIsNone(ent.value(self.user, "tier"))
+
+
+class ResolveManyTests(Base):
+    def test_matches_value_for_each_key(self):
+        a = self.feature("a", "int", default=2)
+        b = self.feature("b", default=True)
+        c = self.feature("c", "enum", default="x")
+        self.grant(self.package("p", {a: 9}))
+        self.override(b, False)
+        got = ent.resolve_many(self.user, ["a", "b", "c", "nope"])
+        self.assertEqual(got, {"a": 9, "b": False, "c": "x", "nope": None})
+        for key in ("a", "b", "c", "nope"):
+            self.assertEqual(got[key], ent.value(self.user, key))
+
+    def test_four_queries_for_one_or_many_keys(self):
+        feats = [self.feature(f"k{i}", "int", "sum", default=1) for i in range(8)]
+        for i, f in enumerate(feats):
+            self.grant(self.package(f"p{i}", {f: i}))
+        plan = Plan.objects.create(code="lp", name="LP")
+        self.package("legacy", {feats[0]: 5}, legacy_plan=plan)
+        Subscription.objects.create(user=self.user, plan=plan, status="active")
+        self.override(feats[1], 3)
+        with self.assertNumQueries(4):
+            one = ent.resolve_many(self.user, ["k0"])
+        with self.assertNumQueries(4):
+            many = ent.resolve_many(self.user, [f"k{i}" for i in range(8)] + ["nope"])
+        self.assertEqual(one["k0"], 5)  # 0 from the grant + 5 legacy
+        self.assertEqual(many["k1"], 3)
+        self.assertEqual(many["k7"], 7)
+        self.assertIsNone(many["nope"])
+
+    def test_denied_inputs(self):
+        self.feature("a", default=True)
+        with self.assertNumQueries(0):
+            self.assertEqual(ent.resolve_many(AnonymousUser(), ["a"]), {"a": None})
+            self.assertEqual(ent.resolve_many(None, ["a"]), {"a": None})
+            self.assertEqual(ent.resolve_many(self.user, []), {})
+        self.assertEqual(ent.resolve_many(self.user, ["", None, 5, "a"]).get("a"), True)
+
+    def test_other_users_rows_do_not_leak(self):
+        a = self.feature("a", "int", default=1)
+        self.grant(self.package("p", {a: 50}), user=self.other)
+        self.override(a, 70, user=self.other)
+        self.assertEqual(ent.resolve_many(self.user, ["a"]), {"a": 1})
+
+    def test_internal_error_denies_all(self):
+        from unittest import mock
+
+        self.feature("a", default=True)
+        with mock.patch("api.billing.models.FeatureDefinition.objects") as m:
+            m.filter.side_effect = RuntimeError("db down")
+            self.assertEqual(ent.resolve_many(self.user, ["a", "b"]), {"a": None, "b": None})
 
 
 class WindowTests(Base):

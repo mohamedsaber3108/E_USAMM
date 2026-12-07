@@ -14,6 +14,7 @@ Size: S under 1 h, M about a day, L several days.
 | Per-feature live checks for everything in live e63d9e4 | not deployed (unverified) | P1 | S | The owner runs the "Live check after deploy" lines in DEPLOY_BATCH.md and writes the results. None are recorded. |
 | By-hand nginx CSP change for self-hosted fonts (#49) | not deployed | P2 | S | Owner confirms it was done. No file says so. The homepage sends no CSP header today (parked). |
 | `TRUSTED_PROXY_IPS`, gunicorn on 127.0.0.1:8002, NUM_PROXIES, cron line for the AI probe | not deployed | P2 | S | Owner confirms each server step from DEPLOY_BATCH.md. Not recorded. |
+| Release 1.2 deploy must set `AGE_GATE_EFFECTIVE_AT` in the `/etc/eusam` env (deploy time, ISO 8601 UTC) and give the backend IAM role `cognito-idp:AdminGetUser` (PR 223, 18+ gate) | not deployed | P1 | S | Owner sets both at deploy. Unset means every new local row needs the 18+ flag at Cognito login (fails closed). Without AdminGetUser, old Cognito accounts with no local row are also asked. |
 | `docs/reset_migrations_clean.sh` line 62 holds a default admin password written in the script (value not repeated here) | security | P2 | S | Owner decides: remove it, or read it from an env variable. Found by the P00 review and the PR 92 round 2 check. |
 
 ## Not merged (branches kept, none deleted)
@@ -118,6 +119,13 @@ Size: S under 1 h, M about a day, L several days.
 | PR 169: fixture contains pk 1; no NaN or inf guard | not built | P3 | S | Follow-up PR: drop pk 1 from the fixture and reject NaN and inf, with a test. |
 | PR 170: no bad-spec finish test | not built | P3 | S | Follow-up PR: add a test that finishing with a bad spec fails safely. |
 | PR 160: approvals made before PR 160, and any `SECRET_KEY` rotation, make approvals stale | not built | P2 | S | Why: the approval check depends on the key and the old format. Follow-up PR: document it and add a re-approve step to the deploy and rotation notes. Re-request old approvals. |
+| minors support (parental consent) -- later, needs legal review | not built | P3 | L | The platform is 18+ only for now (owner ruling 2026-12-06). Supporting under-18 users needs counsel review and a parental-consent flow first. |
+| existing users: confirm 18+ on next login -- judges/owner to decide | owner decision | P2 | M | Existing users stay unblocked in the 18+ PR (their `age_confirmed_at` stays empty). Judges or owner decide if they must confirm on next login. |
+| wire cognitoLogin into a real screen (P1; the 202 path is unreachable until then) | not built | P1 | M | Login.tsx calls `/auth/login/`. Nothing calls `cognitoLogin`, so the Cognito `age_confirmation_required` 202 path cannot be reached. Follow-up PR: wire a screen, with tests. |
+| verifyMFA sends no age_confirmed (P1) | not built | P1 | S | `authApi.verifyMFA` posts no `age_confirmed`. A new Cognito learner at the MFA step gets the age answer with no way to send the flag. Follow-up PR: send it. |
+| frontend handler for 403 requires_verification | not built | P2 | S | Cognito login and MFA return 403 with `requires_verification` when the email is unverified. The frontend has no message for it. Follow-up PR: show it in English and Arabic. |
+| existing users: soft one-time 18+ prompt on next login, never blocking -- follow-up | not built | P2 | M | Follow-up PR. Show the 18+ box once after login and stamp `age_confirmed_at`. Never blocks sign-in. |
+| 18+ gate follow-ups: counsel publishes the new Terms draft `1.1.0-draft-18plus` (en and ar) in the Legal admin; the Cognito login page in the frontend is not wired to send `age_confirmed` on first login (the API gate is in place: a new Cognito learner gets 400 `age_confirmation_required` unless `age_confirmed=true`) | not built | P2 | S | Owner and counsel publish the draft. Follow-up: wire the inline 18+ box into a Cognito login screen when one is used. |
 
 ## Blocked or owner decision
 
@@ -140,6 +148,7 @@ Size: S under 1 h, M about a day, L several days.
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
 | Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
+| SyntheticCheckRun retention (P12 T11, PR 231): rows are written every 5 minutes and never pruned | not built | P2 | S | Follow-up PR: prune rows older than N days with a job, and test it. |
 | LearningEvent retention (P03 T1, PR 215) | owner decision | P2 | S | Default period 400 days. No purge job exists yet; a later job will purge, owner to confirm the period and the job. Rows go when the user is deleted (actor FK is CASCADE). |
 
 ## Count

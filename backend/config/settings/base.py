@@ -281,6 +281,9 @@ AI_VAULT_ENABLED = os.getenv("AI_VAULT_ENABLED", "").strip().lower() in ("1", "t
 # Intended production default once the vault holds keys: no fall-through to env when the vault fails.
 AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "true", "yes")
 
+# P08 T5: also write admin agent plans to the database. Off = old cache path only.
+AGENT_PLANS_DB = os.getenv("AGENT_PLANS_DB", "").strip().lower() in ("1", "true", "yes", "on")
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -465,6 +468,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = "en"
+# 18+ gate: ISO 8601 UTC time, set at deploy. Cognito accounts created before it
+# may first-sync without the flag. Unset or bad value = fail closed (flag needed).
+AGE_GATE_EFFECTIVE_AT = os.getenv("AGE_GATE_EFFECTIVE_AT", "")
 TIME_ZONE = "Africa/Cairo"
 USE_I18N = True
 USE_TZ = True
@@ -877,6 +883,9 @@ AWS_COGNITO_REGION = os.getenv("AWS_COGNITO_REGION", os.getenv("AWS_BEDROCK_REGI
 AWS_COGNITO_USER_POOL_ID = os.getenv("AWS_COGNITO_USER_POOL_ID", "")
 AWS_COGNITO_APP_CLIENT_ID = os.getenv("AWS_COGNITO_APP_CLIENT_ID", "")
 AWS_COGNITO_APP_CLIENT_SECRET = os.getenv("AWS_COGNITO_APP_CLIENT_SECRET", "")
+# Cognito logins need a verified email (the local row is matched by email). On by default:
+# unset or empty is true. Only false, 0 or no (any case) turns it off.
+COGNITO_REQUIRE_EMAIL_VERIFIED = os.getenv("COGNITO_REQUIRE_EMAIL_VERIFIED", "").strip().lower() not in ("false", "0", "no")
 
 # Social OAuth Configuration
 GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "")

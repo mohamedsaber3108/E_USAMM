@@ -1,0 +1,366 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
+import { aiControlApi, type AICredential, type AIRouteSaved } from '@/api';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Loader2, KeyRound } from 'lucide-react';
+import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+
+const TABS = ['credentials', 'routes', 'status'] as const;
+type Tab = (typeof TABS)[number];
+const PROVIDERS = ['bedrock', 'openai', 'anthropic', 'google_gemini', 'azure_openai', 'openai_compatible'];
+// Same values as services.ai_service.TaskType.
+const TASKS = [
+  'course_generation', 'sandbox_search', 'template_generation', 'card_formatting', 'diagnostic_questions',
+  'bundle_recommendation', 'answer_correction', 'learning_coach', 'assessment_analysis', 'path_recommendation',
+  'tutor_response', 'evaluation', 'quiz_variants', 'reengagement', 'course_request_detection',
+  'simulation_narrative', 'simulation_evaluation', 'simulation_hint', 'simulation_debrief',
+  'simulation_world_gen', 'simulation_template', 'course_enhancement', 'assessment_generation',
+];
+
+// The API error text is shown as the server sent it.
+function errorText(err: unknown, fallback: string): string {
+  const d = (err as { response?: { data?: { detail?: unknown; secret?: unknown } } })?.response?.data;
+  if (typeof d?.detail === 'string') return d.detail;
+  if (Array.isArray(d?.secret)) return d.secret.join(' ');
+  return fallback;
+}
+
+const inputClass =
+  'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-start';
+const btnClass =
+  'px-3 py-1.5 text-sm rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50';
+const primaryClass = 'px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50';
+
+function CredentialsTab() {
+  const { t, i18n } = useTranslation();
+  const qc = useQueryClient();
+  const [reason, setReason] = useState('');
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const [rotateId, setRotateId] = useState<number | null>(null);
+  const [secret, setSecret] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ provider: 'bedrock', label: '', region: '' });
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['ai-control-credentials'],
+    queryFn: async () => (await aiControlApi.credentials()).data.results,
+  });
+
+  const done = (text: string) => {
+    setMsg(text);
+    setErr('');
+    setSecret('');
+    setRotateId(null);
+    setAdding(false);
+    qc.invalidateQueries({ queryKey: ['ai-control-credentials'] });
+  };
+  const fail = (e: unknown) => {
+    setMsg('');
+    setErr(errorText(e, t('adminAIControl.saveError')));
+  };
+  const needReason = () => {
+    if (reason.trim()) return false;
+    setMsg('');
+    setErr(t('adminAIControl.reasonRequired'));
+    return true;
+  };
+
+  const test = useMutation({
+    mutationFn: (id: number) => aiControlApi.testCredential(id, reason.trim()),
+    onSuccess: (r) => done(r.data.validated ? t('adminAIControl.testOk') : t('adminAIControl.testBad')),
+    onError: fail,
+  });
+  const rotate = useMutation({
+    mutationFn: (id: number) => aiControlApi.rotateCredential(id, { secret, reason: reason.trim() }),
+    onSuccess: () => done(t('adminAIControl.rotated')),
+    onError: fail,
+  });
+  const create = useMutation({
+    mutationFn: () =>
+      aiControlApi.createCredential({ ...form, label: form.label.trim(), secret, reason: reason.trim() }),
+    onSuccess: () => done(t('adminAIControl.added')),
+    onError: fail,
+  });
+
+  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
+  const rows: AICredential[] = data ?? [];
+  const busy = test.isPending || rotate.isPending || create.isPending;
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.neverShown')}</p>
+      <div>
+        <label htmlFor="aic-reason" className="block text-sm font-medium text-start">
+          {t('adminAIControl.reasonLabel')}
+        </label>
+        <input
+          id="aic-reason"
+          type="text"
+          maxLength={500}
+          autoComplete="off"
+          className={inputClass}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </div>
+      {msg && <p role="status" className="text-sm text-green-700 dark:text-green-300 text-start">{msg}</p>}
+      {err && <p role="alert" className="text-sm text-red-600 text-start">{err}</p>}
+
+      {isLoading ? (
+        <div className="flex justify-center py-10" role="status" aria-label={t('adminAIControl.loading')}>
+          <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
+        </div>
+      ) : isError ? (
+        <p role="alert" className="text-sm text-red-600 text-start">{t('adminAIControl.loadFailed')}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-start" data-testid="aic-empty">
+          {t('adminAIControl.credentialsEmpty')}
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {rows.map((c) => (
+            <Card key={c.id} data-testid={`cred-${c.id}`}>
+              <CardContent className="space-y-2 pt-4 text-sm text-start">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">
+                    <bdi dir="ltr">{c.provider}</bdi> / <bdi dir="ltr">{c.label}</bdi>
+                  </span>
+                  <Badge>{c.is_active ? t('adminAIControl.active') : t('adminAIControl.inactive')}</Badge>
+                </div>
+                <p className="text-gray-500 dark:text-gray-400">
+                  {t('adminAIControl.hint')}: <bdi dir="ltr" className="font-mono">{c.fingerprint}</bdi>
+                </p>
+                <p className="text-gray-500 dark:text-gray-400">
+                  {t('adminAIControl.lastTest')}:{' '}
+                  {c.last_tested_at ? (
+                    <>
+                      <bdi>{fmt(c.last_tested_at)}</bdi>{' '}
+                      {c.last_test_ok ? t('adminAIControl.testOkShort') : t('adminAIControl.testBadShort')}
+                    </>
+                  ) : (
+                    t('adminAIControl.never')
+                  )}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className={btnClass}
+                    disabled={busy}
+                    onClick={() => !needReason() && test.mutate(c.id)}
+                  >
+                    {t('adminAIControl.test')}
+                  </button>
+                  <button
+                    type="button"
+                    className={btnClass}
+                    disabled={busy}
+                    onClick={() => {
+                      setRotateId(rotateId === c.id ? null : c.id);
+                      setSecret('');
+                    }}
+                  >
+                    {t('adminAIControl.rotate')}
+                  </button>
+                </div>
+                {rotateId === c.id && (
+                  <form
+                    className="space-y-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!needReason()) rotate.mutate(c.id);
+                    }}
+                  >
+                    <label htmlFor={`aic-new-secret-${c.id}`} className="block font-medium">
+                      {t('adminAIControl.newSecret')}
+                    </label>
+                    <input
+                      id={`aic-new-secret-${c.id}`}
+                      type="password"
+                      autoComplete="off"
+                      className={inputClass}
+                      value={secret}
+                      onChange={(e) => setSecret(e.target.value)}
+                    />
+                    <button type="submit" className={primaryClass} disabled={busy || !secret}>
+                      {t('adminAIControl.rotateConfirm')}
+                    </button>
+                  </form>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {!adding ? (
+        <button type="button" className={btnClass} onClick={() => { setAdding(true); setSecret(''); }}>
+          {t('adminAIControl.add')}
+        </button>
+      ) : (
+        <form
+          className="space-y-2 max-w-md"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!needReason()) create.mutate();
+          }}
+        >
+          <label htmlFor="aic-provider" className="block text-sm font-medium">{t('adminAIControl.provider')}</label>
+          <select
+            id="aic-provider"
+            className={inputClass}
+            value={form.provider}
+            onChange={(e) => setForm({ ...form, provider: e.target.value })}
+          >
+            {PROVIDERS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+          <label htmlFor="aic-label" className="block text-sm font-medium">{t('adminAIControl.label')}</label>
+          <input id="aic-label" type="text" maxLength={80} className={inputClass} value={form.label}
+            onChange={(e) => setForm({ ...form, label: e.target.value })} />
+          <label htmlFor="aic-region" className="block text-sm font-medium">{t('adminAIControl.region')}</label>
+          <input id="aic-region" type="text" maxLength={40} className={inputClass} value={form.region}
+            onChange={(e) => setForm({ ...form, region: e.target.value })} />
+          <label htmlFor="aic-secret" className="block text-sm font-medium">{t('adminAIControl.secretJson')}</label>
+          <input id="aic-secret" type="password" autoComplete="off" className={inputClass} value={secret}
+            onChange={(e) => setSecret(e.target.value)} />
+          <div className="flex gap-2">
+            <button type="submit" className={primaryClass} disabled={busy || !secret || !form.label.trim()}>
+              {t('adminAIControl.addConfirm')}
+            </button>
+            <button type="button" className={btnClass} onClick={() => { setAdding(false); setSecret(''); }}>
+              {t('adminAIControl.cancel')}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function RoutesTab() {
+  const { t } = useTranslation();
+  const [form, setForm] = useState({
+    task: TASKS[0], provider: 'bedrock', model_id: '', fallback: '', enabled: true, reason: '',
+  });
+  const [saved, setSaved] = useState<AIRouteSaved | null>(null);
+  const [err, setErr] = useState('');
+
+  const save = useMutation({
+    mutationFn: () =>
+      aiControlApi.saveRoute({
+        task: form.task,
+        provider: form.provider,
+        model_id: form.model_id.trim(),
+        fallback: form.fallback.split(',').map((m) => m.trim()).filter(Boolean),
+        enabled: form.enabled,
+        reason: form.reason.trim(),
+      }),
+    onSuccess: (r) => { setSaved(r.data); setErr(''); },
+    onError: (e) => { setSaved(null); setErr(errorText(e, t('adminAIControl.saveError'))); },
+  });
+
+  return (
+    <div className="space-y-4">
+      <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.routesNoList')}</p>
+      {saved && (
+        <div role="status" className="text-sm text-green-700 dark:text-green-300 text-start">
+          <p>{t('adminAIControl.routeSaved', { task: saved.task })}</p>
+          {saved.warning && <p className="text-amber-700 dark:text-amber-300">{saved.warning}</p>}
+        </div>
+      )}
+      {err && <p role="alert" className="text-sm text-red-600 text-start">{err}</p>}
+      <form
+        className="space-y-2 max-w-md"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!form.reason.trim() || !form.model_id.trim()) {
+            setSaved(null);
+            setErr(t('adminAIControl.routeRequired'));
+            return;
+          }
+          save.mutate();
+        }}
+      >
+        <label htmlFor="aic-task" className="block text-sm font-medium">{t('adminAIControl.task')}</label>
+        <select id="aic-task" className={inputClass} value={form.task}
+          onChange={(e) => setForm({ ...form, task: e.target.value })}>
+          {TASKS.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+        <label htmlFor="aic-rprovider" className="block text-sm font-medium">{t('adminAIControl.provider')}</label>
+        <select id="aic-rprovider" className={inputClass} value={form.provider}
+          onChange={(e) => setForm({ ...form, provider: e.target.value })}>
+          {PROVIDERS.map((p) => <option key={p} value={p}>{p}</option>)}
+        </select>
+        <label htmlFor="aic-model" className="block text-sm font-medium">{t('adminAIControl.modelId')}</label>
+        <input id="aic-model" type="text" maxLength={200} dir="ltr" className={inputClass} value={form.model_id}
+          onChange={(e) => setForm({ ...form, model_id: e.target.value })} />
+        <label htmlFor="aic-fallback" className="block text-sm font-medium">{t('adminAIControl.fallback')}</label>
+        <input id="aic-fallback" type="text" dir="ltr" className={inputClass} value={form.fallback}
+          onChange={(e) => setForm({ ...form, fallback: e.target.value })} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.enabled}
+            onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
+          {t('adminAIControl.enabled')}
+        </label>
+        <label htmlFor="aic-rreason" className="block text-sm font-medium">{t('adminAIControl.reasonLabel')}</label>
+        <input id="aic-rreason" type="text" maxLength={500} autoComplete="off" className={inputClass} value={form.reason}
+          onChange={(e) => setForm({ ...form, reason: e.target.value })} />
+        <button type="submit" className={primaryClass} disabled={save.isPending}>
+          {t('adminAIControl.routeSave')}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default function AdminAIControl() {
+  const { t, i18n } = useTranslation();
+  const { isLoading: authLoading, isAdmin } = useAdminGuard();
+  const [tab, setTab] = useState<Tab>('credentials');
+
+  if (authLoading) return <AdminLoadingSkeleton statCards={3} />;
+  if (!isAdmin) return <Navigate to="/" replace />;
+
+  const dir = i18n.language?.startsWith('ar') ? 'rtl' : 'ltr';
+
+  return (
+    <div className="container mx-auto px-4 py-8" dir={dir} data-testid="aic-root">
+      <SEO title={t('adminAIControl.title')} description={t('adminAIControl.subtitle')} url="/admin/ai-control" />
+      <AdminPageHeader
+        icon={KeyRound}
+        iconColor="text-indigo-600"
+        title={t('adminAIControl.title')}
+        subtitle={t('adminAIControl.subtitle')}
+      />
+      <div role="tablist" aria-label={t('adminAIControl.title')} className="mb-6 flex gap-2">
+        {TABS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`aic-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`aic-panel-${id}`}
+            onClick={() => setTab(id)}
+            className={`px-4 py-2 text-sm rounded-md ${tab === id ? 'bg-teal-700 text-white' : btnClass}`}
+          >
+            {t(`adminAIControl.tabs.${id}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`aic-panel-${tab}`} aria-labelledby={`aic-tab-${tab}`}>
+        {tab === 'credentials' && <CredentialsTab />}
+        {tab === 'routes' && <RoutesTab />}
+        {tab === 'status' && (
+          <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">
+            {t('adminAIControl.statusNote')}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

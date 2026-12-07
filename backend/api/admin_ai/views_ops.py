@@ -187,6 +187,7 @@ class AdminSystemHealthView(APIView):
             'ai_probe': self._check_ai_probe(),
             'ai_usage': self._check_ai_usage(),
             'model_gaps': self._check_model_gaps(),
+            'synthetic': self._check_synthetic(),
         }
         # model_gaps is informational: it is not read for the overall status below.
         overall = 'healthy'
@@ -241,6 +242,16 @@ class AdminSystemHealthView(APIView):
         except Exception:
             logger.warning("health check: AI probe status unavailable", exc_info=True)
             return {'status': 'error', 'detail': 'AI probe status unavailable'}
+
+    def _check_synthetic(self):
+        """Last synthetic run time and the checks that failed last time. Informational."""
+        try:
+            from .views_synthetic import synthetic_summary
+            last_run_at, failing, _ = synthetic_summary()
+            return {'last_run_at': last_run_at.isoformat() if last_run_at else None, 'failing': failing}
+        except Exception:
+            logger.warning("health check: synthetic status unavailable", exc_info=True)
+            return {'last_run_at': None, 'failing': [], 'detail': 'synthetic status unavailable'}
 
     def _check_ai_usage(self):
         """Today's real AI call count and caps (T-05c). Informational."""

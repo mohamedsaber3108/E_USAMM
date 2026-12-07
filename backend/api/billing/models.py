@@ -193,3 +193,40 @@ class EntitlementOverride(TimeStampedModel):
 
     def __str__(self):
         return f"{self.user_id or self.segment} / {self.feature}"
+
+
+class UsageCounter(TimeStampedModel):
+    """P13B slice 1 T4: units a user has used of one feature in one period (Cairo time)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="usage_counters")
+    feature = models.ForeignKey(FeatureDefinition, on_delete=models.PROTECT, related_name="usage_counters")
+    # day "2026-12-06", week "2026-W49", month "2026-12", or "all" for no reset.
+    period_key = models.CharField(max_length=16)
+    used = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "feature", "period_key"], name="billing_usagecounter_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} / {self.feature} / {self.period_key} = {self.used}"
+
+
+class UsageEvent(TimeStampedModel):
+    """One consume call. The unique idempotency key makes a retry count once."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="usage_events")
+    feature = models.ForeignKey(FeatureDefinition, on_delete=models.PROTECT, related_name="usage_events")
+    counter = models.ForeignKey(UsageCounter, on_delete=models.CASCADE, related_name="events")
+    idempotency_key = models.CharField(max_length=200, unique=True)
+    units = models.PositiveIntegerField(default=1)
+    used_after = models.PositiveIntegerField(default=0)
+    refunded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"{self.idempotency_key} ({self.units})"
