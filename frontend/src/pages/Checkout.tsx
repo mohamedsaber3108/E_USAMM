@@ -98,6 +98,11 @@ export default function Checkout() {
     setPromoError(false);
   };
 
+  const goToResult = (orderId: number) => {
+    const course = item?.slug ? `?course=${encodeURIComponent(item.slug)}` : '';
+    navigate(`/checkout/result/${orderId}${course}`, { replace: true });
+  };
+
   const handleProceed = async () => {
     if (!agreeTerms || !item) return;
     setSubmitting(true);
@@ -105,19 +110,29 @@ export default function Checkout() {
     try {
       const res = await paymentsApi.checkout({ item_type: 'course', item_id: item.id, ...(promo ? { promo_code: promo.code } : {}) });
       const data = res.data;
-      if (data.checkout?.free) {
-        setResult({ kind: 'free', message: t('checkout.freeGranted', 'Access granted. Enjoy your course!') });
-        return;
-      }
       if (data.checkout?.redirect_url) {
         window.location.href = data.checkout.redirect_url;
         return;
       }
-      // No redirect + not free => provider not actually able to collect payment yet.
+      // Free grant, or no provider redirect: show the result page for this order.
+      if (data.order?.id) {
+        goToResult(data.order.id);
+        return;
+      }
+      if (data.checkout?.free) {
+        setResult({ kind: 'free', message: t('checkout.freeGranted', 'Access granted. Enjoy your course!') });
+        return;
+      }
+      // No order id + not free => provider not actually able to collect payment yet.
       setResult({ kind: 'pending', message: t('checkout.pendingProvider', 'Your order was recorded, but online payment is not yet available. Our team will contact you to complete payment.') });
     } catch (err: any) {
       // 501 = provider not configured/implemented → honest pending state (NOT an error of the user's).
       if (err?.response?.status === 501) {
+        const orderId = err?.response?.data?.order?.id;
+        if (orderId) {
+          goToResult(orderId);
+          return;
+        }
         setResult({ kind: 'pending', message: t('checkout.pendingProvider', 'Your order was recorded, but online payment is not yet available. Our team will contact you to complete payment.') });
       } else {
         setResult({ kind: 'error', message: err?.response?.data?.detail || t('checkout.checkoutError', 'Checkout could not be completed.') });

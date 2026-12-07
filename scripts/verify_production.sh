@@ -97,6 +97,31 @@ if echo "$ssl_result" | grep -q "ok"; then ok "SSL Certificate valid"; else bad 
 debug_404=$(curl -s --max-time 15 "$DOMAIN/api/v1/nonexistent-page-xyz/" | grep -c "Traceback\|DEBUG = True\|You're seeing this error")
 if [ "$debug_404" = "0" ]; then ok "DEBUG is off"; else bad "DEBUG may be ON (Django debug page detected)"; fi
 
+# 11. SPA admin pages must load directly: 200 and the SPA shell (<div id="root">)
+for p in /admin /admin/practice-templates /admin/ai-control /admin/packages /admin/approvals /admin/xp-rules /admin/feature-flags; do
+    spa_file=$(mktemp)
+    spa_status=$(curl -s -o "$spa_file" -w "%{http_code}" --max-time 15 "$DOMAIN$p")
+    if [ "$spa_status" = "200" ] && grep -q 'id="root"' "$spa_file"; then
+        ok "Direct load $p returns the SPA shell"
+    else
+        bad "Direct load $p failed ($spa_status, SPA shell missing or wrong)"
+    fi
+    rm -f "$spa_file"
+done
+
+# 12. Django admin moved to /django-admin/: 302 to its login page
+dj_out=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 "$DOMAIN/django-admin/")
+dj_status="${dj_out%% *}"
+dj_loc="${dj_out#* }"
+if [ "$dj_status" = "302" ]; then
+    case "$dj_loc" in
+        "$DOMAIN"/django-admin/login/*) ok "Django admin returns 302 to ${dj_loc#"$DOMAIN"}" ;;
+        *) bad "Django admin 302 goes elsewhere ($dj_loc)" ;;
+    esac
+else
+    bad "Django admin /django-admin/ failed ($dj_status, expected 302)"
+fi
+
 rm -f "$home_file" "$courses_file"
 
 echo ""

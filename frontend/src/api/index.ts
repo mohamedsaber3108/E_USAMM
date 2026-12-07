@@ -56,6 +56,8 @@ export interface CourseListItem {
     status: string;
   } | null;
   learning_outcomes: string[];
+  /** 2 = the guided path (/learn/) can exist for this course. */
+  structure_version?: number;
 }
 
 export interface CourseDetail extends Omit<CourseListItem, 'category'> {
@@ -459,7 +461,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
+    client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {
@@ -1042,6 +1044,25 @@ export const programsApi = {
     client.get<ProgramCertificateVerification>(`/programs/certificates/verify/${encodeURIComponent(code)}/`),
 };
 
+export interface SkillTreeNode {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  domain: string | null;
+  level: number;
+}
+export interface SkillTreeData {
+  max_level: number;
+  nodes: SkillTreeNode[];
+  edges: { source: number; target: number; type: string }[];
+}
+
+// Answers 404 while the skill tree flag is off.
+export const skillTreeApi = {
+  get: (domain?: string) =>
+    client.get<SkillTreeData>('/knowledge/skill-tree/', { params: domain ? { domain } : undefined }),
+};
+
 export const courseRequestsApi = {
   create: (data: { topic: string; description: string }) =>
     client.post<CourseRequest>('/courses/requests/', data),
@@ -1297,7 +1318,10 @@ export interface PaymentOrder {
   amount: string;
   currency: string;
   provider: string;
-  status: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
+  status:
+    | 'created' | 'pending' | 'authorized' | 'requires_action' | 'processing' | 'paid'
+    | 'failed' | 'cancelled' | 'expired' | 'partially_refunded' | 'refunded' | 'disputed';
+  reference?: string;
   provider_reference: string;
   paid_at: string | null;
   entitlement_granted: boolean;
