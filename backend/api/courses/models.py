@@ -1086,6 +1086,41 @@ class CardAttempt(models.Model):
         return f"Attempt {self.pk} card={self.card_id}"
 
 
+class CardExperience(TimeStampedModel):
+    """P17 T4: the beat scene of a card (ADR-P17-001). A card with no row renders as it does today.
+
+    spec is checked by services.scene_spec.validate_scene_spec in clean() (admin forms and full_clean).
+    save() does not validate, so code that writes a spec must call full_clean() first.
+    """
+
+    STATUS_DRAFT = "draft"
+    STATUS_PUBLISHED = "published"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_PUBLISHED, "Published")]
+
+    card = models.OneToOneField(Card, on_delete=models.CASCADE, related_name="experience")
+    spec = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_DRAFT)
+    updated_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "card experience"
+        verbose_name_plural = "card experiences"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from services.scene_spec import validate_scene_spec
+
+        errors = validate_scene_spec(self.spec)
+        if errors:
+            raise ValidationError({"spec": errors})
+
+    def __str__(self):
+        return f"Experience card={self.card_id} v{self.version} {self.status}"
+
+
 # ============================================================================
 # REVIEW & RATING MODELS
 # ============================================================================
@@ -1234,6 +1269,21 @@ class CertificateTemplate(models.Model):
     is_active = models.BooleanField(default=True)
     is_default = models.BooleanField(default=False)
 
+    STATUS_DRAFT = "draft"
+    STATUS_APPROVED = "approved"
+    STATUS_RETIRED = "retired"
+    STATUS_CHOICES = [
+        (STATUS_DRAFT, "Draft"),
+        (STATUS_APPROVED, "Approved"),
+        (STATUS_RETIRED, "Retired"),
+    ]
+    status = models.CharField(
+        max_length=10, choices=STATUS_CHOICES, default=STATUS_APPROVED
+    )
+    version = models.PositiveIntegerField(default=1)
+    title_ar = models.CharField(max_length=200, blank=True)
+    message_ar = models.TextField(blank=True)
+
     # Design Settings
     orientation = models.CharField(
         max_length=20, choices=ORIENTATION_CHOICES, default="landscape"
@@ -1316,6 +1366,10 @@ class CertificateTemplate(models.Model):
         return f"{self.name}{default_tag}{active_tag}"
 
     def save(self, *args, **kwargs):
+        # A draft can never be live or the default
+        if self.status == self.STATUS_DRAFT:
+            self.is_active = False
+            self.is_default = False
         # Only one default template
         if self.is_default:
             CertificateTemplate.objects.filter(is_default=True).update(is_default=False)
@@ -1323,10 +1377,11 @@ class CertificateTemplate(models.Model):
 
     @classmethod
     def get_default(cls):
-        """Get default template"""
+        """Get default template (approved rows only)"""
+        approved = cls.objects.filter(status=cls.STATUS_APPROVED)
         return (
-            cls.objects.filter(is_default=True, is_active=True).first()
-            or cls.objects.filter(is_active=True).first()
+            approved.filter(is_default=True, is_active=True).first()
+            or approved.filter(is_active=True).first()
         )
 
 

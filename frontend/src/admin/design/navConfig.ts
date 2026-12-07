@@ -31,6 +31,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'challenges', path: '/admin/challenges', icon: 'challenges' },
       { labelKey: 'certificates', path: '/admin/certificates', icon: 'certificates' },
       { labelKey: 'contentStandards', path: '/admin/content-standards', icon: 'standards' },
+      { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
     ],
   },
   {
@@ -46,6 +47,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'bundles', path: '/admin/bundles', icon: 'bundles' },
       { labelKey: 'finance', path: '/admin/finance', icon: 'finance' },
       { labelKey: 'pricing', path: '/admin/pricing', icon: 'pricing' },
+      { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
     ],
   },
   { key: 'ai', items: [{ labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' }] },
@@ -62,6 +64,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { labelKey: 'integrations', path: '/admin/integrations', icon: 'integrations' },
       { labelKey: 'featureFlags', path: '/admin/feature-flags', icon: 'flags' },
+      { labelKey: 'aiControl', path: '/admin/ai-control', icon: 'integrations' },
       { labelKey: 'backup', path: '/admin/backup', icon: 'backup' },
     ],
   },

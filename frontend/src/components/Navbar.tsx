@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect, Fragment } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, GraduationCap, Award, Tag } from 'lucide-react';
+import { useProgramsEnabled } from '@/hooks/useProgramsEnabled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
@@ -20,6 +21,7 @@ export function Navbar() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const programsEnabled = useProgramsEnabled();
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'ar' ? 'en' : 'ar';
@@ -68,6 +70,7 @@ export function Navbar() {
     { to: '/features', label: t('nav.features'), show: true, icon: Sparkles },
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
     { to: '/bundles', label: t('nav.bundles'), show: true, icon: Package },
+    { to: '/pricing', label: t('nav.pricing'), show: true, icon: Tag },
     { to: '/simulations', label: t('nav.simulations'), show: true, icon: Gamepad2, requiresAuth: true },
     { to: '/about', label: t('nav.about'), show: true, icon: Info },
     { to: '/faq', label: t('nav.faq'), show: true, icon: HelpCircle },
@@ -85,7 +88,12 @@ export function Navbar() {
     { to: '/leaderboard', label: t('nav.leaderboard', 'Leaderboard'), show: true, icon: Trophy },
   ];
 
-  const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;
+  const baseLinks = isAuthenticated ? authenticatedLinks : publicLinks;
+  // The programs link shows only when the API answers (flag on). A 404 hides it.
+  const programsLink = { to: '/programs', label: t('programs.nav'), show: true, icon: GraduationCap };
+  const navLinks = programsEnabled
+    ? baseLinks.flatMap(l => (l.to === '/bundles' ? [l, programsLink] : [l]))
+    : baseLinks;
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -190,6 +198,22 @@ export function Navbar() {
             <div className="w-20 h-8" />
           ) : isAuthenticated ? (
             <div className="flex items-center gap-3">
+              <Link
+                to="/pricing"
+                aria-label={t('nav.pricing')}
+                title={t('nav.pricing')}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Tag className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/certificates"
+                aria-label={t('nav.certificates')}
+                title={t('nav.certificates')}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Award className="h-4 w-4" aria-hidden="true" />
+              </Link>
               <Link
                 to="/profile"
                 className="text-sm text-muted-foreground hover:text-foreground font-medium transition-colors"
@@ -326,6 +350,22 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                     >
                       {t('nav.profile')}
+                    </Link>
+                    <Link
+                      to="/certificates"
+                      role="menuitem"
+                      className="block py-3 px-4 rounded-xl text-sm font-medium text-foreground hover:text-primary hover:bg-accent/40 transition-colors"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {t('nav.certificates')}
+                    </Link>
+                    <Link
+                      to="/pricing"
+                      role="menuitem"
+                      className="block py-3 px-4 rounded-xl text-sm font-medium text-foreground hover:text-primary hover:bg-accent/40 transition-colors"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {t('nav.pricing')}
                     </Link>
                     <button
                       role="menuitem"

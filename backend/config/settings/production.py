@@ -131,6 +131,7 @@ REST_FRAMEWORK.update(
             "journey_attempt": "30/min",
             "workspace_hint": "20/hour",
             "leaderboard_nearby": "30/min",
+            "practice_v2": "60/min",
         },
     }
 )
