@@ -4,6 +4,7 @@ Same permission as the other admin knowledge views (IsAdminUser).
 No AI call is made anywhere in this file.
 """
 
+from django.conf import settings
 from django.db import transaction
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
@@ -86,8 +87,18 @@ class ChunkPreviewView(APIView):
             and ingestion_allowed(doc.source)
             and doc.source.visibility != ALLOWED_USE_METADATA_ONLY
         )
+        # P15-S2-T05 kill switch (default ON): KB_CHUNK_TEXT_PREVIEW_ENABLED=0 withholds all text.
+        if not getattr(settings, "KB_CHUNK_TEXT_PREVIEW_ENABLED", True):
+            show_text = False
         qs = SourceChunk.objects.filter(document_id=doc_id).order_by("order", "id")
         rows, meta = _page(request, qs)
+        if show_text:
+            # Reading stored source text is a staff action worth a trail (best effort).
+            audit.record(
+                request.user, "view_chunks", "SourceDocument", object_id=doc_id,
+                object_repr=doc.source.title, request=request, strict=False,
+                changes={"page": meta["page"], "chunks": len(rows)},
+            )
         results = []
         for c in rows:
             item = {
@@ -114,6 +125,10 @@ class TestRetrievalView(APIView):
             return Response({"detail": "q required"}, status=400)
         limit = _int(request.query_params.get("limit"), 10, 1, MAX_LIMIT)
         hits = retrieve(q, limit=limit)
+        audit.record(
+            request.user, "test_retrieval", "KnowledgeSource", object_repr=q[:100],
+            request=request, strict=False, changes={"hits": len(hits), "limit": limit},
+        )
         return Response({
             "query": q,
             "results": [
