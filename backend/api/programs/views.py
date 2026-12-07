@@ -10,9 +10,12 @@ from rest_framework.views import APIView
 
 from api.core.throttles import ProgramEnrollThrottle
 
+from api.simulations.models import SimulationCertificate
+
 from . import services
 from .flags import programs_enabled
 from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
+from .sessions import link_payload
 from .serializers import (
     _lang,
     certificate_payload,
@@ -102,6 +105,41 @@ class ProgramEnrollView(FlagGatedView):
         )
 
 
+class ProgramSessionsView(FlagGatedView):
+    """Published sessions of a published program. Links and join URL go to enrolled learners only."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        try:
+            program = _published().get(slug=slug)
+        except Program.DoesNotExist:
+            raise Http404
+        enrolled = (
+            request.user.is_authenticated
+            and ProgramEnrollment.objects.filter(user=request.user, program=program)
+            .exclude(status=ProgramEnrollment.STATUS_DROPPED)
+            .exists()
+        )
+        lang = _lang(request)
+        results = []
+        for s in program.sessions.filter(is_published=True):
+            row = {
+                "order": s.order,
+                "title": s.title_for(lang),
+                "description": s.description_for(lang),
+                "starts_at": s.starts_at,
+                "duration_minutes": s.duration_minutes,
+                "links_visible": bool(enrolled),
+            }
+            if enrolled:
+                row["join_url"] = s.join_url
+                row["prework"] = link_payload(s.prework_links, lang)
+                row["materials"] = link_payload(s.materials, lang)
+            results.append(row)
+        return Response({"results": results})
+
+
 class MyProgramsView(FlagGatedView):
     permission_classes = [IsAuthenticated]
 
@@ -140,12 +178,32 @@ class MyCertificatesView(FlagGatedView):
         lang = _lang(request)
         results = [
             {
+                "kind": "program",
                 "program_slug": c.program.slug,
                 "program_title": c.program.title_for(lang),
                 **certificate_payload(c),
             }
             for c in rows
         ]
+        # P10-S2-T15: simulation-verified certificates join the same list.
+        # program_title carries the rule name so older clients still render it.
+        sims = (
+            SimulationCertificate.objects.filter(user=request.user, revoked_at__isnull=True)
+            .select_related("rule")
+            .order_by("-issued_at")
+        )
+        results += [
+            {
+                "kind": "simulation",
+                "program_slug": None,
+                "program_title": c.rule.name,
+                "verification_code": c.verification_code,
+                "issued_at": c.issued_at,
+                "verify_path": f"/certificates/verify/{c.verification_code}",
+            }
+            for c in sims
+        ]
+        results.sort(key=lambda r: r["issued_at"], reverse=True)
         return Response({"results": results})
 
 
@@ -160,6 +218,29 @@ class CertificateVerifyView(FlagGatedView):
             .select_related("program", "user")
             .first()
         )
+        if cert is None:
+            sim = (
+                SimulationCertificate.objects.filter(verification_code=code)
+                .select_related("rule", "user")
+                .first()
+            )
+            if sim is not None:
+                valid = sim.revoked_at is None
+                return Response(
+                    {
+                        "valid": valid,
+                        "verified": valid,
+                        "message": "Certificate is valid" if valid else "Certificate has been revoked",
+                        "certificate": {
+                            "kind": "simulation",
+                            "program_title": sim.rule.name,
+                            "program_kind": "simulation",
+                            "recipient_name": f"{sim.user.first_name} {sim.user.last_name}".strip(),
+                            "issued_at": sim.issued_at,
+                            "verification_code": sim.verification_code,
+                        },
+                    }
+                )
         if cert is None:
             return Response(
                 {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},

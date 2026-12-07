@@ -1,6 +1,16 @@
 {
   "dashboard": { "continue": { "title": "تابع من حيث توقفت", "progress": "تم إنجاز {{pct}} بالمئة", "button": "متابعة", "empty": "ليس لديك دورة قيد التقدم.", "browse": "تصفح الدورات" } },
   "knowledgeLibrary": { "unavailableTitle": "مكتبة المعرفة غير متاحة بعد", "unavailableBody": "عد إلينا قريبًا." },
+  "learnerInsights": {
+    "title": "تقدمك في لمحة",
+    "mastered": "أتقنت {{done}} من {{total}} مفهومًا",
+    "noConcepts": "لا توجد مفاهيم مرصودة بعد. أجب عن بعض أسئلة التدريب.",
+    "average": "متوسط الإتقان: {{pct}} بالمئة",
+    "misconceptions": "مفاهيم تحتاج تصحيحًا: {{count}}",
+    "weakest": "أضعف المفاهيم",
+    "time": "وقت الدراسة في آخر {{days}} يومًا: {{minutes}} دقيقة",
+    "review": "أيام المراجعة في آخر {{days}} يومًا: {{count}}"
+  },
   "masteryCheck": {
     "link": "ابدأ اختبار الوحدة",
     "title": "اختبار الوحدة",
@@ -68,6 +78,14 @@
     "typeSimulation": "محاكاة",
     "required": "إلزامي",
     "optional": "اختياري",
+    "sessions": "الجلسات",
+    "sessionMinutes": "{{count}} دقيقة",
+    "sessionJoin": "انضم إلى الجلسة",
+    "sessionPrework": "قبل الجلسة",
+    "sessionMaterials": "المواد",
+    "sessionEnrolToSee": "سجّل في البرنامج لترى الروابط والمواد.",
+    "capstone": "المشروع الختامي",
+    "capstoneNote": "أكمل المشروع الختامي لإنهاء هذا البرنامج.",
     "stateNotStarted": "لم يبدأ",
     "stateInProgress": "قيد التقدم",
     "stateCompleted": "مكتمل",
@@ -82,6 +100,34 @@
   },
   "adminPalette": { "button": "بحث في الإدارة", "label": "البحث في صفحات الإدارة", "placeholder": "اذهب إلى صفحة إدارة...", "empty": "لا توجد صفحة مطابقة." },
   "adminAudit": { "title": "سجل المراجعة", "subtitle": "كل إجراءات الإدارة على المنصة. لا يمكن تعديل الإدخالات أو حذفها.", "seoDescription": "سجل نشاط الإدارة", "filters": "التصفية", "actor": "الشخص", "actorHint": "البريد أو رقم المستخدم", "action": "الإجراء", "model": "النموذج", "from": "من تاريخ", "to": "إلى تاريخ", "search": "بحث في الوصف", "clear": "مسح التصفية", "tableTitle": "النشاط", "total": "{{total}} إدخال", "empty": "لا توجد إدخالات في السجل.", "error": "تعذّر تحميل سجل المراجعة.", "badFilter": "التصفية غير صحيحة. راجع التواريخ.", "retry": "حاول مرة أخرى", "pageOf": "صفحة {{page}} من {{pages}}", "prev": "الصفحة السابقة", "next": "الصفحة التالية", "actions": { "create": "إنشاء", "update": "تعديل", "delete": "حذف", "bulk_action": "إجراء جماعي" }, "columns": { "time": "الوقت", "user": "المستخدم", "action": "الإجراء", "model": "النموذج", "object": "الكائن", "ip": "عنوان IP" } },
+  "promoBatch": {
+    "title": "أكواد الخصم",
+    "intro": "أنشئ عدة أكواد للاستخدام مرة واحدة، واعرف كم كان سيكلف الخصم.",
+    "off": "أدوات الأكواد متوقفة على هذا الخادم.",
+    "forbidden": "تحتاج إلى صلاحية الأسعار لاستخدام هذه الصفحة.",
+    "rule": "كود واحد لكل طلب. الخصومات لا تجتمع.",
+    "prefix": "بادئة الكود",
+    "count": "عدد الأكواد",
+    "type": "نوع الخصم",
+    "percent": "نسبة مئوية",
+    "fixed": "مبلغ ثابت (جنيه)",
+    "value": "قيمة الخصم",
+    "minOrder": "الحد الأدنى للطلب (جنيه)",
+    "maxUses": "مرات الاستخدام لكل كود",
+    "perUser": "مرات الاستخدام لكل شخص",
+    "days": "عدد الأيام السابقة",
+    "preview": "اعرض التكلفة",
+    "generate": "أنشئ الأكواد",
+    "orders": "الطلبات التي ينطبق عليها",
+    "revenue": "الإيراد في تلك المدة",
+    "discount": "الخصم الممنوح",
+    "after": "الإيراد بعد الخصم",
+    "estimate": "هذا تقدير مبني على طلبات مدفوعة سابقة.",
+    "created": "تم إنشاء {{count}} كود",
+    "copy": "انسخ الكل",
+    "copied": "تم النسخ",
+    "failed": "حدث خطأ. راجع الأرقام وحاول مرة أخرى."
+  },
   "adminNav": {
     "label": "قائمة الإدارة",
     "menu": "القائمة",
@@ -118,6 +164,7 @@
       "finance": "المالية",
       "pricing": "الأسعار",
       "packages": "الباقات والأسعار",
+      "promoBatch": "أكواد الخصم",
       "simulationGenerator": "مولّد المحاكاة",
       "contentStandards": "معايير المحتوى",
       "practiceTemplates": "قوالب التدريب",
@@ -132,7 +179,50 @@
       "approvals": "طلبات الموافقة",
       "xpRules": "قواعد نقاط الخبرة",
       "backup": "النسخ الاحتياطي",
+      "discussionsModeration": "بلاغات النقاش",
       "legacyDjangoAdmin": "لوحة Django القديمة"
+    }
+  },
+  "discussions": {
+    "panelTitle": "النقاش",
+    "empty": "لا توجد نقاشات بعد. ابدأ نقاشًا.",
+    "newThread": "ابدأ نقاشًا",
+    "titleLabel": "العنوان",
+    "bodyLabel": "التفاصيل (اختياري)",
+    "typeQuestion": "سؤال",
+    "typeDiscussion": "نقاش",
+    "create": "انشر النقاش",
+    "reply": "ردّ",
+    "replyPlaceholder": "اكتب ردًا",
+    "send": "إرسال",
+    "back": "العودة إلى النقاشات",
+    "posts": "{{count}} ردود",
+    "shareSolution": "شارك حلّك",
+    "solutionBadge": "حلّ مشارَك",
+    "solutionHint": "أنهِ إجابتك أولًا لتتمكن من مشاركتها هنا.",
+    "accept": "اعتمد الإجابة",
+    "accepted": "معتمدة",
+    "like": "إعجاب",
+    "helpful": "مفيد",
+    "report": "إبلاغ",
+    "reported": "شكرًا. سيراجع المشرف البلاغ.",
+    "you": "أنت",
+    "locked": "هذا النقاش مغلق.",
+    "error": "حدث خطأ. حاول مرة أخرى.",
+    "tooFast": "مشاركات كثيرة. انتظر دقيقة.",
+    "mod": {
+      "title": "بلاغات النقاش",
+      "subtitle": "نقاشات وردود تم الإبلاغ عنها. أخفِ كل بلاغ أو تجاهله.",
+      "open": "مفتوحة",
+      "actioned": "مخفية",
+      "dismissed": "متجاهلة",
+      "hide": "إخفاء",
+      "dismiss": "تجاهل",
+      "empty": "لا توجد بلاغات هنا.",
+      "thread": "نقاش",
+      "post": "ردّ",
+      "reason": { "spam": "رسائل مزعجة", "abuse": "إساءة", "off_topic": "خارج الموضوع", "other": "أخرى" },
+      "error": "تعذّر تحميل البلاغات أو تحديثها."
     }
   },
   "adminApprovals": {
@@ -286,6 +376,19 @@
     }
   },
   "adminKnowledge": {
+    "activationTitle": "فحص المكتبة العامة",
+    "activationHelp": "قائمة للقراءة فقط يجب أن تنجح قبل أن يفتح المالك المكتبة العامة. هذه الصفحة لا تفتحها.",
+    "activationFlagOn": "المكتبة العامة مفتوحة.",
+    "activationFlagOff": "المكتبة العامة مغلقة.",
+    "activationReady": "كل الفحوصات ناجحة.",
+    "activationNotReady": "بعض الفحوصات فاشلة. أبقِ المكتبة مغلقة.",
+    "activationPass": "ناجح",
+    "activationFail": "فاشل",
+    "activationCheck_has_citable_sources": "مصدر واحد على الأقل قابل للاستشهاد أو عام",
+    "activationCheck_internal_sources_would_list": "لا يوجد مصدر نشط بقي داخليًا",
+    "activationCheck_rights_unreviewed": "لكل مصدر معروض مراجعة حقوق",
+    "activationCheck_revoked": "لا يوجد مصدر معروض تم سحبه",
+    "activationCheck_missing_license": "لكل مصدر معروض ترخيص",
     "tabManager": "إدارة قاعدة المعرفة",
     "assetsTitle": "أصول المعرفة",
     "assetsHelp": "أصول تعليمية لكل مفهوم. تبقى الأصول الجديدة مسودة حتى يعتمدها شخص.",
@@ -849,6 +952,8 @@
   },
   "learn": {
     "loading": "جارٍ تحميل دروسك...",
+    "sourcesTitle": "المصادر والمراجع",
+    "sourcesOpen": "فتح المصدر",
     "sidebar": "الدروس",
     "lessonStatus": { "locked": "مقفل", "in_progress": "قيد التقدم", "completed": "مكتمل", "mastered": "متقَن", "available": "مفتوح" },
     "lockedReason": {
@@ -944,7 +1049,10 @@
       "language": "لغة المشهد",
       "lang_en": "English",
       "lang_ar": "العربية",
-      "saveFailed": "تعذّر حفظ تقدمك في هذا المشهد."
+      "saveFailed": "تعذّر حفظ تقدمك في هذا المشهد.",
+      "code": { "label": "الشيفرة" },
+      "plot": { "label": "رسم بياني" },
+      "story": { "label": "قصة البيانات" }
     }
   },
   "player": {
@@ -1444,6 +1552,21 @@
     "ladderNote": "تقديرات للعرض فقط. يتم تحصيل المبلغ دائمًا بالجنيه المصري."
   },
   "adminFinance": {
+    "funnel": {
+      "title": "مسار الشراء",
+      "period": "الفترة",
+      "lastDays": "آخر {{count}} يوم",
+      "step": "الخطوة",
+      "people": "عدد الأشخاص",
+      "share": "من الخطوة السابقة",
+      "stages": {
+        "pricing_viewed": "شاهد السعر",
+        "checkout_started": "بدأ الدفع",
+        "promo_applied": "استخدم كود خصم",
+        "order_paid": "دفع",
+        "receipt_issued": "حصل على إيصال"
+      }
+    },
     "title": "مركز التحكّم المالي",
     "subtitle": "إيرادات ومعاملات واستردادات ودفتر أستاذ وتسوية حقيقية.",
     "forbidden": "ليس لديك إذن لعرض مركز التحكّم المالي.",
@@ -1504,6 +1627,11 @@
     "programView": "عرض والتحقق",
     "programVerifyTitle": "شهادة برنامج",
     "programCertifies": "أتم البرنامج",
+    "simulationSection": "شهادات البرامج والمحاكاة",
+    "kindProgram": "برنامج",
+    "kindSimulation": "موثّقة بالمحاكاة",
+    "simulationVerifyTitle": "شهادة موثّقة بالمحاكاة",
+    "simulationCertifies": "أثبت مهارات",
     "pageTitle": "شهاداتي",
     "title": "الشهادات",
     "subtitle": "شهاداتك وإنجازاتك المكتسبة",
@@ -1575,9 +1703,7 @@
     "emailNotificationsDesc": "استلم تحديثات حول تقدمك",
     "preferencesSaved": "تم حفظ التفضيلات",
     "preferencesError": "فشل حفظ التفضيلات",
-    "verified": "موثّق",
-    "oauthComingSoon": "تسجيل دخول جوجل قريباً",
-    "comingSoon": "قريباً"
+    "verified": "موثّق"
   },
   "achievements": {
     "types": {
@@ -2269,7 +2395,8 @@
       "saved": "تم الحفظ.",
       "saveError": "تعذر حفظ الملاحظة. حاول مرة أخرى."
     },
-    "comingNext": "هذه الخطوة قادمة قريباً. لم تجهز بعد.",
+    "noSession": "تحتاج هذه الخطوة إلى جلسة بدأت. ارجع إلى المحاكاة واضغط ابدأ.",
+    "backToSim": "العودة إلى المحاكاة",
     "stage": {
       "briefing": "الخطوة 1 من 4: الإحاطة",
       "planning": "الخطوة 2 من 4: التخطيط",
@@ -2360,6 +2487,7 @@
   "adminAIControl": {
     "title": "التحكم في الذكاء الاصطناعي",
     "subtitle": "مفاتيح مزودي الذكاء الاصطناعي ومسارات النماذج",
+    "launchStateLink": "حالة الإطلاق (للمشرف الأعلى)",
     "tabs": { "credentials": "بيانات الاعتماد", "routes": "المسارات", "switches": "المفاتيح", "budgets": "الميزانيات والاستخدام", "status": "الحالة" },
     "budgetsNote": "عدم وجود ميزانية يعني عدم وجود حد. حفظ الميزانية لا ينفق شيئًا. عند استهلاك الميزانية تعرض إجابات الذكاء الاصطناعي رسالة حد قصيرة بالإنجليزية والعربية. يُحسب الإنفاق من سجل الاستخدام. الدولار هو عدد الرموز مضروبًا في سعر النموذج. النموذج بلا سعر معروف يُحسب بصفر دولار.",
     "budgetsLoadFailed": "تعذر تحميل الميزانيات.",
@@ -2445,6 +2573,17 @@
     "routeSaved": "تم حفظ المسار للمهمة {{task}}.",
     "routeRequired": "معرّف النموذج والسبب مطلوبان.",
     "statusNote": "لا يعرض الخادم إن كان AI_VAULT_ENABLED مفعّلًا. اطلب من المالك التحقق منه على الخادم."
+  },
+  "adminLaunchState": {
+    "title": "حالة الإطلاق",
+    "summary": "{{passed}} من {{total}} إعدادات إطلاق وصلت إلى هدفها.",
+    "loadFailed": "تعذّر تحميل حالة الإطلاق.",
+    "loading": "جارٍ تحميل حالة الإطلاق",
+    "pass": "ناجح",
+    "fail": "فاشل",
+    "now": "الحالي",
+    "target": "الهدف",
+    "note": "أسماء وحالات فقط. لا تُعرض القيم السرية أبدًا."
   },
   "adminFeatureFlags": {
     "title": "مفاتيح الميزات",

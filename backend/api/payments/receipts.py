@@ -54,11 +54,14 @@ def issue_receipt(order, when=None):
         if existing:
             return existing
         seq = _next_seq("receipt", when.year)
-        return Receipt.objects.create(
+        created = Receipt.objects.create(
             number=format_number("receipt", when.year, seq), kind="receipt",
             year=when.year, seq=seq, order=order,
             amount_minor=order.amount_minor, currency=order.currency, issued_at=when,
         )
+        from .funnel import record as funnel_record
+        funnel_record("receipt_issued", order.user, order=order)  # no-op while the funnel flag is off
+        return created
 
 
 def issue_credit_note(refund, when=None):

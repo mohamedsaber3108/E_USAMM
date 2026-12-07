@@ -7,6 +7,7 @@ import { adminApi, type FeatureFlagModule, type FeatureFlagsResponse } from '@/a
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, ToggleRight, AlertTriangle, TriangleAlert } from 'lucide-react';
+import LaunchStateCard from '@/components/admin/LaunchStateCard';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
 // Known groups, in page order. A module in any other group is shown under "other".
@@ -139,6 +140,8 @@ export default function AdminFeatureFlags() {
           {data?.note && i18n.language?.startsWith('en') && <p className="mt-1 font-normal">{data.note}</p>}
         </div>
       </div>
+
+      {user?.is_superuser && <LaunchStateCard />}
 
       {!canEdit && !isLoading && (
         <p id="ff-edit-status" tabIndex={-1} role="status" className="mb-4 text-sm text-gray-600 dark:text-gray-300 text-start">
