@@ -11,6 +11,7 @@ from rest_framework import serializers
 from api.courses.serializers import get_lang
 from services.practice_generator import SchemaError, render_stem
 from services.practice_graders import build_mcq_options
+from services.practice_visuals import build_chart, build_log, build_regions
 
 from .models import ItemInstance, ItemTemplate
 
@@ -44,10 +45,20 @@ class TemplateListSerializer(serializers.ModelSerializer):
         return _pick(self.context, obj.title, obj.title_ar)
 
 
-def build_inputs(instance):
+def build_inputs(instance, arabic=False):
     """What the learner may see to answer. No marks, no key, no seed."""
     family = instance.template.family
     key = instance.answer_key or {}
+    if family == "chart_read":
+        return {"type": "number", "has_unit": bool(key.get("unit")), "chart": build_chart(key, instance.params)}
+    if family == "diagnosis_logs":
+        return {
+            "type": "single_choice",
+            "options": build_mcq_options(key, instance.params, instance.seed),
+            "log": build_log(key, instance.params),
+        }
+    if family == "design_critique":
+        return {"type": "hotspots", "regions": build_regions(key, arabic)}
     if family == "mcq_param":
         return {"type": "single_choice", "options": build_mcq_options(key, instance.params, instance.seed)}
     if family == "multi_select":
@@ -85,7 +96,7 @@ class InstanceSerializer(serializers.ModelSerializer):
         return _pick(self.context, obj.stem, obj.stem_ar)
 
     def get_inputs(self, obj):
-        return build_inputs(obj)
+        return build_inputs(obj, get_lang(self.context) == "ar")
 
     def get_hints_total(self, obj):
         hints = obj.template.hints

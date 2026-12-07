@@ -31,6 +31,7 @@ from services.practice_graders import (
     grade_multi_select,
     grade_numeric_calc,
 )
+from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
 from .models import ItemInstance, ItemTemplate, PracticeAttemptV2
@@ -371,12 +372,14 @@ class AttemptView(V2View):
         family = inst.template.family
         spec = inst.answer_key or {}
         try:
-            if family == "mcq_param":
+            if family in ("mcq_param", "diagnosis_logs"):
                 res = grade_mcq_param(spec, inst.params, inst.seed, submission)
             elif family == "multi_select":
                 res = grade_multi_select(spec, submission)
-            elif family == "numeric_calc":
+            elif family in ("numeric_calc", "chart_read"):
                 res = grade_numeric_calc(spec, inst.params, submission)
+            elif family == "design_critique":
+                res = grade_design_critique(spec, submission)
             elif family == "code_trace":
                 res = grade_code_trace(spec, inst.params, submission)
             else:

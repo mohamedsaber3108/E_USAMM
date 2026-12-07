@@ -649,7 +649,10 @@
         "mcq_param": "Choose one",
         "multi_select": "Choose all that apply",
         "numeric_calc": "Calculate",
-        "code_trace": "Trace the code"
+        "code_trace": "Trace the code",
+        "chart_read": "Read the chart",
+        "diagnosis_logs": "Diagnose from logs",
+        "design_critique": "Critique the design"
       },
       "minutes_one": "About {{count}} minute",
       "minutes_other": "About {{count}} minutes",
@@ -667,6 +670,9 @@
       "back": "Back to drills",
       "error": "Something went wrong. Please try again.",
       "unsupported": "This drill type is not available yet.",
+      "chart": "Chart",
+      "log": "Log",
+      "markFlaws": "Mark every part that has a flaw.",
       "today": "Today's drill",
       "todayProgress": "{{done}} of {{total}} done",
       "todayIntro": "Picked for you from your recent results. Same list all day.",
