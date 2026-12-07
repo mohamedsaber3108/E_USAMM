@@ -1,6 +1,8 @@
 """Program certificate evaluator (ADR-P10-002).
 
 Reads progress only. Issues at most one certificate per user and program.
+services.recompute() calls issue_if_earned() when it finds a completed
+enrollment, so a certificate appears the moment the program is done.
 """
 from django.db import IntegrityError, transaction
 
@@ -17,18 +19,19 @@ def sim_verified_ok(enrollment):
     return False
 
 
-def evaluate_certificate(enrollment):
-    """Return the ProgramCertificate for this enrollment, or None if not earned.
+def _existing(enrollment):
+    return ProgramCertificate.objects.filter(user=enrollment.user, program=enrollment.program).first()
 
-    A second call returns the same row. A revoked row is still returned
-    (check is_valid); it is never re-issued.
+
+def issue_if_earned(enrollment):
+    """Issue the certificate for an enrollment that is already completed.
+
+    Does not recompute (recompute calls this). Idempotent: an existing row,
+    revoked or not, is returned and never replaced.
     """
-    existing = ProgramCertificate.objects.filter(user=enrollment.user, program=enrollment.program).first()
+    existing = _existing(enrollment)
     if existing:
         return existing
-    if enrollment.status == ProgramEnrollment.STATUS_DROPPED:
-        return None
-    enrollment = services.recompute(enrollment)
     if enrollment.status != ProgramEnrollment.STATUS_COMPLETED:
         return None
     if (enrollment.program.completion_rules or {}).get("requires_sim_verified") and not sim_verified_ok(enrollment):
@@ -39,4 +42,21 @@ def evaluate_certificate(enrollment):
                 user=enrollment.user, program=enrollment.program, enrollment=enrollment
             )
     except IntegrityError:
-        return ProgramCertificate.objects.filter(user=enrollment.user, program=enrollment.program).first()
+        # Another request issued it first.
+        return _existing(enrollment)
+
+
+def evaluate_certificate(enrollment):
+    """Return the ProgramCertificate for this enrollment, or None if not earned.
+
+    A second call returns the same row. A revoked row is still returned
+    (check is_valid); it is never re-issued.
+    """
+    existing = _existing(enrollment)
+    if existing:
+        return existing
+    if enrollment.status == ProgramEnrollment.STATUS_DROPPED:
+        return None
+    # recompute() issues the certificate when the enrollment is complete.
+    enrollment = services.recompute(enrollment)
+    return _existing(enrollment)
