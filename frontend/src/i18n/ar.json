@@ -213,7 +213,27 @@
       "connected": "متصل",
       "ok": "سليم",
       "error": "خطأ",
-      "never_run": "لم يعمل بعد"
+      "never_run": "لم يعمل بعد",
+      "not_checked": "لم يُفحص",
+      "disabled": "متوقف",
+      "enabled": "يعمل"
+    },
+    "host": {
+      "title": "فحوصات الخادم",
+      "info": "للعلم فقط. لا يغيّر الحالة العامة.",
+      "disabledText": "فحوصات الخادم متوقفة (HOST_HEALTH_ENABLED).",
+      "cpu": "حِمل المعالج",
+      "cpuValue": "{{load}} على {{cores}} أنوية",
+      "disk": "القرص",
+      "diskValue": "مستخدم {{used}}٪، متبقي {{free}} جيجابايت",
+      "slowQueries": "استعلامات بطيئة",
+      "slowQueriesValue": "{{count}} تعمل أكثر من {{seconds}} ثوانٍ",
+      "tls": "شهادة TLS",
+      "tlsValue": "متبقي {{days}} يوماً",
+      "cron": "المهام المجدولة",
+      "cronValue": "آخر تشغيل منذ {{minutes}} دقيقة",
+      "backupAge": "عمر النسخة الاحتياطية",
+      "backupAgeValue": "آخر نسخة سليمة منذ {{days}} يوماً"
     }
   },
   "adminKnowledge": {

@@ -213,7 +213,27 @@
       "connected": "connected",
       "ok": "ok",
       "error": "error",
-      "never_run": "never run"
+      "never_run": "never run",
+      "not_checked": "not checked",
+      "disabled": "switched off",
+      "enabled": "on"
+    },
+    "host": {
+      "title": "Server checks",
+      "info": "For information only. It does not change the overall status.",
+      "disabledText": "Server checks are switched off (HOST_HEALTH_ENABLED).",
+      "cpu": "CPU load",
+      "cpuValue": "{{load}} on {{cores}} cores",
+      "disk": "Disk",
+      "diskValue": "{{used}}% used, {{free}} GB free",
+      "slowQueries": "Slow queries",
+      "slowQueriesValue": "{{count}} running over {{seconds}} s",
+      "tls": "TLS certificate",
+      "tlsValue": "{{days}} days left",
+      "cron": "Scheduled jobs",
+      "cronValue": "last run {{minutes}} min ago",
+      "backupAge": "Backup age",
+      "backupAgeValue": "last good backup {{days}} days ago"
     }
   },
   "adminKnowledge": {

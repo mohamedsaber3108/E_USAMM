@@ -11,10 +11,11 @@ type Any = any;
 
 const mocks = vi.hoisted(() => ({ health: vi.fn() }));
 
-const fakeT = (key: string) => {
+const fakeT = (key: string, params?: Record<string, unknown>) => {
   let text: Any = en;
   for (const part of key.split('.')) text = text?.[part];
-  return typeof text === 'string' ? text : key;
+  if (typeof text !== 'string') return key;
+  return text.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(params?.[name] ?? ''));
 };
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: fakeT, i18n: { language: 'en' } }) }));
@@ -108,6 +109,41 @@ describe('AdminSystemHealth', () => {
     mocks.health.mockResolvedValue({ data: { status: 'healthy' } });
     renderPage();
     expect((await screen.findByTestId('model-gaps-card')).textContent).toContain('Not checked');
+  });
+
+  it('has the same host keys in en and ar', () => {
+    const keys = (o: object) => Object.keys(o).sort();
+    expect(keys((ar as Any).adminSystemHealth.host)).toEqual(keys((en as Any).adminSystemHealth.host));
+  });
+
+  it('shows each server check', async () => {
+    mocks.health.mockResolvedValue({
+      data: {
+        status: 'healthy',
+        host: {
+          status: 'enabled',
+          cpu: { status: 'ok', load_1m: 0.4, cores: 4 },
+          disk: { status: 'degraded', used_percent: 85, free_gb: 12 },
+          slow_queries: { status: 'ok', count: 0, running_over_seconds: 5 },
+          tls: { status: 'not_checked' },
+          cron: { status: 'ok', minutes_since_last_run: 12 },
+          backup_age: { status: 'error', days_since_ok: 9 },
+        },
+      },
+    });
+    renderPage();
+    const card = await screen.findByTestId('host-health-card');
+    expect(card.textContent).toContain('0.4 on 4 cores');
+    expect(card.textContent).toContain('85% used, 12 GB free');
+    expect(card.textContent).toContain('last run 12 min ago');
+    expect(card.textContent).toContain('last good backup 9 days ago');
+    expect(screen.getByTestId('host-tls').textContent).toContain('not checked');
+  });
+
+  it('shows the switched-off text when the kill switch is on', async () => {
+    mocks.health.mockResolvedValue({ data: { host: { status: 'disabled' } } });
+    renderPage();
+    expect((await screen.findByTestId('host-health-card')).textContent).toContain('switched off');
   });
 
   it('shows the failure text when there is no body', async () => {
