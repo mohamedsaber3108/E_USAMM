@@ -371,7 +371,7 @@ class PublishGateP16Test(TestCase):
         self.assertNotIn("metadata", form_class.base_fields)
         self.client.force_login(boss)
         self.client.post(
-            f"/admin/knowledge/generationaudit/{audit.pk}/change/",
+            f"/django-admin/knowledge/generationaudit/{audit.pk}/change/",
             {"status": "approved", "review_notes": "n", "metadata": "{}"},
         )
         self.assertEqual(GenerationAudit.objects.get(pk=audit.pk).metadata, before)
@@ -739,7 +739,7 @@ class AdminErrorPathTest(TestCase):
     def _post(self):
         self.client.force_login(self.boss)
         return self.client.post(
-            f"/admin/knowledge/generationaudit/{self.audit.pk}/change/",
+            f"/django-admin/knowledge/generationaudit/{self.audit.pk}/change/",
             {"status": "approved", "review_notes": "ok"}, follow=True,
         )
 
@@ -759,7 +759,7 @@ class AdminErrorPathTest(TestCase):
         from django.http import HttpResponseRedirect
 
         added = []
-        request = RequestFactory().post("/admin/x/")
+        request = RequestFactory().post("/django-admin/x/")
         request.user = self.boss
         request._messages = SimpleNamespace(add=lambda level, msg, extra="": added.append(level))
         model_admin = GenerationAuditAdmin(GenerationAudit, AdminSite())
@@ -777,7 +777,7 @@ class AdminErrorPathTest(TestCase):
         reviewer.save()
         self.client.force_login(reviewer)
         resp = self.client.post(
-            f"/admin/knowledge/generationaudit/{self.audit.pk}/change/",
+            f"/django-admin/knowledge/generationaudit/{self.audit.pk}/change/",
             {"status": "approved", "review_notes": "ok"}, follow=True,
         )
         texts = [str(m) for m in resp.context["messages"]]
