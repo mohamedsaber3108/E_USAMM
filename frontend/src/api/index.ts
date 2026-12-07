@@ -56,6 +56,8 @@ export interface CourseListItem {
     status: string;
   } | null;
   learning_outcomes: string[];
+  /** 2 = the guided path (/learn/) can exist for this course. */
+  structure_version?: number;
 }
 
 export interface CourseDetail extends Omit<CourseListItem, 'category'> {

@@ -302,6 +302,7 @@
     "contact": "Contact",
     "dashboard": "Dashboard",
     "myLearning": "My Learning",
+    "myPath": "My Path",
     "simulations": "Simulations",
     "masar": "Masar",
     "aiCoach": "Masar",
@@ -1173,6 +1174,17 @@
       "default": "This lesson is locked."
     },
     "lockedTitle": "Lesson locked",
+    "entry": { "start": "Start guided path", "continue": "Continue guided path" },
+    "explore": {
+      "title": "Explore",
+      "state": { "done": "Done", "current": "You are here", "next": "Next on your path", "open": "Open", "locked": "Locked" },
+      "offPath": "You are off your guided path.",
+      "offPathNext": "You are off your guided path. Next: {{title}}",
+      "returnToPath": "Return to path",
+      "stepNav": "Card steps",
+      "back": "Back",
+      "next": "Next"
+    },
     "notAvailable": "The guided journey is not available for this course yet.",
     "openClassic": "Open the classic player",
     "notEnrolled": "You need to enroll in this course first.",

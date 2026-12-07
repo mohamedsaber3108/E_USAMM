@@ -301,7 +301,9 @@ class CourseListSerializer(serializers.ModelSerializer):
             "is_enrolled",
             "user_progress",
             "learning_outcomes",
+            "structure_version",  # read-only; the guided path (/learn/) exists for 2 only
         ]
+        read_only_fields = ["structure_version"]
 
     def get_currency(self, obj):
         return course_price_payload(obj)["currency"]

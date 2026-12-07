@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect, Fragment } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, GraduationCap, Award, Tag } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, Milestone, GraduationCap, Award, Tag } from 'lucide-react';
 import { useProgramsEnabled } from '@/hooks/useProgramsEnabled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
@@ -80,6 +80,7 @@ export function Navbar() {
   const authenticatedLinks = [
     { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: LayoutDashboard },
     { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: BookOpen },
+    { to: '/my-path', label: t('nav.myPath'), show: true, icon: Milestone },
     { to: '/simulations', label: t('nav.simulations'), show: true, icon: Gamepad2 },
     { to: '/practice', label: t('nav.practice'), show: true, icon: Dumbbell },
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
