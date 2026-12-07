@@ -57,6 +57,7 @@ const LearningPaths = lazy(() => import("./pages/LearningPaths"));
 const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
 const MyCareerPath = lazy(() => import("./pages/MyCareerPath"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Leagues = lazy(() => import("./pages/Leagues"));
 const Challenges = lazy(() => import("./pages/Challenges"));
 const Badges = lazy(() => import("./pages/Badges"));
 const Certificates = lazy(() => import("./pages/Certificates"));
@@ -193,6 +194,7 @@ function AnimatedRoutes() {
             <Route path="/my-path" element={<ProtectedRoute><MyCareerPath /></ProtectedRoute>} />
             <Route path="/learning-paths" element={<LearningPaths />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/leagues" element={<Leagues />} />
             <Route path="/challenges" element={<Challenges />} />
             <Route path="/badges" element={<Badges />} />
             <Route path="/certificates" element={<Certificates />} />

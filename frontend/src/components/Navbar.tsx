@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, Milestone, GraduationCap, Award, Tag } from 'lucide-react';
 import { useProgramsEnabled } from '@/hooks/useProgramsEnabled';
+import { useLeaguesEnabled } from '@/hooks/useLeague';
 import { useSkillTreeEnabled } from '@/hooks/useSkillTree';
 import { Network } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,6 +25,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const programsEnabled = useProgramsEnabled();
+  const leaguesEnabled = useLeaguesEnabled(isAuthenticated);
   const skillTreeEnabled = useSkillTreeEnabled(isAuthenticated);
 
   const toggleLanguage = () => {
@@ -98,11 +100,16 @@ export function Navbar() {
   const withPrograms = programsEnabled
     ? baseLinks.flatMap(l => (l.to === '/bundles' ? [l, programsLink] : [l]))
     : baseLinks;
+  // The leagues link shows only when the API answers (LEAGUES_ENABLED on). A 404 hides it.
+  const leaguesLink = { to: '/leagues', label: t('leagues.nav'), show: true, icon: Trophy };
+  const withLeagues = leaguesEnabled
+    ? withPrograms.flatMap(l => (l.to === '/leaderboard' ? [l, leaguesLink] : [l]))
+    : withPrograms;
   // The skill tree link shows only for signed-in learners when the API answers (flag on).
   const skillTreeLink = { to: '/skill-tree', label: t('skillTree.nav'), show: true, icon: Network };
   const navLinks = skillTreeEnabled
-    ? withPrograms.flatMap(l => (l.to === '/leaderboard' ? [l, skillTreeLink] : [l]))
-    : withPrograms;
+    ? withLeagues.flatMap(l => (l.to === '/leaderboard' ? [l, skillTreeLink] : [l]))
+    : withLeagues;
 
   const isActive = (path: string) => location.pathname === path;
 

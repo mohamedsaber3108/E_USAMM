@@ -13,6 +13,7 @@ from .views import (
     OnboardingTourCompleteView,
 )
 from .leaderboard_view import LeaderboardView, NearbyLeaderboardView
+from .leagues_view import MyLeagueView
 from .challenge_views import GlobalChallengeViewSet, GlobalChallengeAdminViewSet
 
 router = DefaultRouter()
@@ -28,6 +29,7 @@ urlpatterns = [
     path("", include(router.urls)),
     path("leaderboard/", LeaderboardView.as_view(), name="leaderboard"),
     path("leaderboard/nearby/", NearbyLeaderboardView.as_view(), name="leaderboard-nearby"),
+    path("leagues/me/", MyLeagueView.as_view(), name="leagues-me"),
     path("streak/", DailyStreakView.as_view(), name="daily-streak"),
     path("streak/update/", DailyStreakUpdateView.as_view(), name="daily-streak-update"),
     path("weekly-goal/", WeeklyGoalView.as_view(), name="weekly-goal"),

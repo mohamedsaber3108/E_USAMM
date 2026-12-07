@@ -759,7 +759,21 @@ export interface NearbyLeaderboardResponse {
   hidden?: boolean;
 }
 
+/** GET /gamification/leagues/me/ . Names only, no ids. 404 while LEAGUES_ENABLED is off. */
+export interface MyLeagueResponse {
+  week_start: string;
+  week_end: string;
+  tier: number;
+  tier_name: string;
+  max_tier: number;
+  hidden: boolean;
+  standings: { rank: number; display_name: string; xp: number; is_self: boolean }[];
+  last_result: { week_start: string; rank: number; outcome: 'promoted' | 'stayed' | 'demoted' } | null;
+}
+
 export const gamificationApi = {
+  fetchMyLeague: () => client.get<MyLeagueResponse>('/gamification/leagues/me/'),
+
   /** 404 while LEADERBOARD_NEARBY_ENABLED is off. */
   fetchLeaderboardNearby: (period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') =>
     client.get<NearbyLeaderboardResponse>('/gamification/leaderboard/nearby/', { params: { period } }),
