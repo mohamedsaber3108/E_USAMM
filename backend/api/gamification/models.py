@@ -2,6 +2,10 @@
 Gamification Models - XP, Badges, Levels, Streaks, Challenges
 """
 
+import hashlib
+import json
+
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
 
@@ -468,3 +472,64 @@ class WeeklyGoal(models.Model):
         self.completed_cards += count
         self.save(update_fields=["completed_cards", "updated_at"])
         return self.is_completed
+
+
+XP_RULE_CONDITION_KEYS = {
+    "min_score",
+    "first_attempt",
+    "card_type",
+    "correct",
+    "max_hint_level",
+    "hint_multipliers",
+}
+
+
+def conditions_hash(conditions):
+    """Stable sha256 of a conditions dict (key order does not matter)."""
+    raw = json.dumps(conditions or {}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+class XPRule(models.Model):
+    """Editable XP amount for an event verb (ADR-P03-003).
+
+    Nothing reads this table yet; XP_REWARDS and the card xp_map stay in force.
+    """
+
+    verb = models.CharField(max_length=60)
+    conditions = models.JSONField(default=dict, blank=True)
+    conditions_hash = models.CharField(max_length=64, editable=False, blank=True)
+    xp = models.PositiveIntegerField()
+    active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=100)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["verb", "conditions_hash"], name="unique_xprule_verb_conditions"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.verb} {self.conditions or ''} = {self.xp} XP"
+
+    def save(self, *args, **kwargs):
+        if not isinstance(self.conditions, dict):
+            raise ValidationError("conditions must be an object")
+        unknown = set(self.conditions) - XP_RULE_CONDITION_KEYS
+        if unknown:
+            raise ValidationError(f"unknown condition keys: {sorted(unknown)}")
+        self.conditions_hash = conditions_hash(self.conditions)
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "conditions" in update_fields:
+            kwargs["update_fields"] = {*update_fields, "conditions_hash"}
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def lookup(cls, verb, conditions=None):
+        """Active rule for an exact (verb, conditions) pair, else None."""
+        return cls.objects.filter(
+            verb=verb, conditions_hash=conditions_hash(conditions), active=True
+        ).first()

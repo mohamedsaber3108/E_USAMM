@@ -1,11 +1,13 @@
 from django.urls import path
 
 from .views_v2 import (
-    ActionView, AdvanceView, BriefingView, FinishView, SeriesView, SessionCreateView, SessionStateView,
+    ActionView, AdvanceView, BriefingView, FinishView, ScenarioListView, SeriesView, SessionCreateView,
+    SessionStateView,
 )
 
 # Mounted at simulations/sim/v2/ by the app urls.py.
 urlpatterns = [
+    path('scenarios/', ScenarioListView.as_view(), name='sim-v2-scenarios'),
     path('scenarios/<str:scenario>/briefing/', BriefingView.as_view(), name='sim-v2-briefing'),
     path('sessions/', SessionCreateView.as_view(), name='sim-v2-create'),
     path('sessions/<int:pk>/', SessionStateView.as_view(), name='sim-v2-state'),
