@@ -32,6 +32,8 @@ urlpatterns = [
     path("api/v1/", include("api.courses.urls")),
     # P13C T8: packages and features admin read API (no overlap with the course pricing paths above)
     path("api/v1/pricing/admin/", include("api.billing.urls")),
+    # P13C T3: public packages list (switch pricing.packages_public, default off)
+    path("api/v1/pricing/packages/", include("api.billing.urls_public")),
     # new app endpoints - Phase 1
     path("api/v1/programs/", include("api.programs.urls")),
     path("api/v1/careers/", include("api.careers.urls")),
