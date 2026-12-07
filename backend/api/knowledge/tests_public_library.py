@@ -141,7 +141,7 @@ class PublicLibraryFlagTests(TestCase):
         params = {"content_type": ct.id, "object_id": 1}
         rows = self._client().get(url, params).json()
         rows = rows["results"] if isinstance(rows, dict) else rows
-        self.assertEqual([r["quote"] for r in rows], ["q1"])
+        self.assertEqual([r["source_title"] for r in rows], ["Live source"])
         staff_rows = self._client(self.staff).get(url, params).json()
         staff_rows = staff_rows["results"] if isinstance(staff_rows, dict) else staff_rows
         self.assertEqual(len(staff_rows), 2)
