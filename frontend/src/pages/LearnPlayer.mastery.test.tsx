@@ -88,20 +88,28 @@ describe('T06 feedback panel', () => {
     expect(screen.queryByTestId('feedback-panel')).toBeNull();
   });
 
-  it('?card=7 opens the teaching card read-only with a way back', async () => {
+  // After the main merge ?card=<id> opens inside the explore player (card must be in the outline).
+  const withCard7 = {
+    ...baseOutline, mastery_ux: true, optional_card_ids: [],
+    modules: [{ ...baseOutline.modules[0], lessons: [{ ...baseOutline.modules[0].lessons[0], cards: [
+      { id: 7, card_id: 't1', title: 'Teach it', card_type: 'knowledge', phase: null },
+    ] }] }],
+  };
+
+  it('?card=7 opens the teaching card in the player with the map', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: withCard7 });
     api.journeyApi.card.mockResolvedValue({ data: { ...quizBody, id: 7, title: 'Teach it', type: 'knowledge', content: 'Lesson text' } });
     renderAt('/learn/js?card=7');
-    expect(await screen.findByText('Teach it')).toBeTruthy();
-    expect(api.journeyApi.card).toHaveBeenCalledWith('js', 7);
-    expect(api.journeyApi.outline).not.toHaveBeenCalled();
-    expect(screen.getByRole('link', { name: en.learn.review.back }).getAttribute('href')).toBe('/learn/js');
+    await waitFor(() => expect(api.journeyApi.card).toHaveBeenCalledWith('js', 7));
+    expect((await screen.findAllByText('Teach it')).length).toBeGreaterThan(0);
   });
 
-  it('?card=7 that the server refuses shows the error and the way back', async () => {
-    api.journeyApi.card.mockRejectedValue({ response: { status: 423 } });
+  it('?card=7 that the server refuses shows the locked notice', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: withCard7 });
+    api.journeyApi.card.mockRejectedValue({ response: { status: 423, data: { reason: null } } });
     renderAt('/learn/js?card=7');
-    expect(await screen.findByText(en.learn.failed)).toBeTruthy();
-    expect(screen.getByRole('link', { name: en.learn.review.back })).toBeTruthy();
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByText(en.learn.lockedTitle)).toBeTruthy();
   });
 
   it('a bad ?card value falls back to the guided player', async () => {
