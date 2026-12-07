@@ -330,6 +330,19 @@
   },
   "adminKnowledge": {
     "tabManager": "KB manager",
+    "activationTitle": "Public library check",
+    "activationHelp": "Read-only list to pass before the owner turns the public library on. This page never turns it on.",
+    "activationFlagOn": "Public library is ON.",
+    "activationFlagOff": "Public library is OFF.",
+    "activationReady": "All checks pass.",
+    "activationNotReady": "Some checks fail. Keep the library off.",
+    "activationPass": "Pass",
+    "activationFail": "Fail",
+    "activationCheck_has_citable_sources": "At least one citable or public source",
+    "activationCheck_internal_sources_would_list": "No active source left as internal",
+    "activationCheck_rights_unreviewed": "Every shown source has a rights review",
+    "activationCheck_revoked": "No shown source is revoked",
+    "activationCheck_missing_license": "Every shown source has a license",
     "assetsTitle": "Knowledge assets",
     "assetsHelp": "Teaching assets for each concept. New assets stay draft until a person approves them.",
     "assetsOff": "Knowledge assets are switched off.",
@@ -1320,6 +1333,8 @@
   },
   "learn": {
     "loading": "Loading your lessons...",
+    "sourcesTitle": "Sources and references",
+    "sourcesOpen": "Open source",
     "sidebar": "Lessons",
     "lessonStatus": { "locked": "Locked", "in_progress": "In progress", "completed": "Completed", "mastered": "Mastered", "available": "Open" },
     "lockedReason": {

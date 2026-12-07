@@ -329,6 +329,19 @@
     }
   },
   "adminKnowledge": {
+    "activationTitle": "فحص المكتبة العامة",
+    "activationHelp": "قائمة للقراءة فقط يجب أن تنجح قبل أن يفتح المالك المكتبة العامة. هذه الصفحة لا تفتحها.",
+    "activationFlagOn": "المكتبة العامة مفتوحة.",
+    "activationFlagOff": "المكتبة العامة مغلقة.",
+    "activationReady": "كل الفحوصات ناجحة.",
+    "activationNotReady": "بعض الفحوصات فاشلة. أبقِ المكتبة مغلقة.",
+    "activationPass": "ناجح",
+    "activationFail": "فاشل",
+    "activationCheck_has_citable_sources": "مصدر واحد على الأقل قابل للاستشهاد أو عام",
+    "activationCheck_internal_sources_would_list": "لا يوجد مصدر نشط بقي داخليًا",
+    "activationCheck_rights_unreviewed": "لكل مصدر معروض مراجعة حقوق",
+    "activationCheck_revoked": "لا يوجد مصدر معروض تم سحبه",
+    "activationCheck_missing_license": "لكل مصدر معروض ترخيص",
     "tabManager": "إدارة قاعدة المعرفة",
     "assetsTitle": "أصول المعرفة",
     "assetsHelp": "أصول تعليمية لكل مفهوم. تبقى الأصول الجديدة مسودة حتى يعتمدها شخص.",
@@ -892,6 +905,8 @@
   },
   "learn": {
     "loading": "جارٍ تحميل دروسك...",
+    "sourcesTitle": "المصادر والمراجع",
+    "sourcesOpen": "فتح المصدر",
     "sidebar": "الدروس",
     "lessonStatus": { "locked": "مقفل", "in_progress": "قيد التقدم", "completed": "مكتمل", "mastered": "متقَن", "available": "مفتوح" },
     "lockedReason": {
