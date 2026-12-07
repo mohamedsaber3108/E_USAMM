@@ -564,7 +564,29 @@ export interface WeeklyGoal {
   updated_at: string;
 }
 
+/** One row of GET /gamification/leaderboard/nearby/. Display name only, no ids. */
+export interface NearbyLeaderboardEntry {
+  rank: number;
+  user: { display_name?: string; username?: string };
+  total_xp: number;
+  current_level: number;
+  level_title: string;
+  is_self?: boolean;
+}
+
+export interface NearbyLeaderboardResponse {
+  leaderboard: NearbyLeaderboardEntry[];
+  user_rank?: { rank: number; total_xp: number; current_level: number; level_title?: string };
+  period: string;
+  /** True when the caller opted out: the window is empty. */
+  hidden?: boolean;
+}
+
 export const gamificationApi = {
+  /** 404 while LEADERBOARD_NEARBY_ENABLED is off. */
+  fetchLeaderboardNearby: (period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') =>
+    client.get<NearbyLeaderboardResponse>('/gamification/leaderboard/nearby/', { params: { period } }),
+
   fetchLeaderboard: (domainId?: number, limit = 100, period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') => {
     const params: Record<string, string> = { limit: limit.toString(), period };
     if (domainId) params.domain = domainId.toString();
