@@ -1086,6 +1086,37 @@ class CardAttempt(models.Model):
         return f"Attempt {self.pk} card={self.card_id}"
 
 
+class ModuleMasteryCheck(models.Model):
+    """P02: one Module Mastery Check attempt. item_ids are Card ids, in the order shown.
+
+    status open -> passed or failed. remediation holds card ids only (never answers).
+    """
+
+    STATUS_CHOICES = [("open", "Open"), ("passed", "Passed"), ("failed", "Failed")]
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="mastery_checks"
+    )
+    module = models.ForeignKey(CourseModule, on_delete=models.CASCADE, related_name="mastery_checks")
+    item_ids = models.JSONField(default=list)
+    status = models.CharField(max_length=8, choices=STATUS_CHOICES, default="open")
+    score = models.FloatField(null=True, blank=True)
+    threshold = models.FloatField(default=0.8)
+    weakest_concept = models.ForeignKey(
+        "knowledge.Concept", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    remediation = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+        indexes = [models.Index(fields=["enrollment", "module"], name="courses_mmc_enr_mod_idx")]
+
+    def __str__(self):
+        return f"MasteryCheck {self.pk} module={self.module_id} {self.status}"
+
+
 class CardExperience(TimeStampedModel):
     """P17 T4: the beat scene of a card (ADR-P17-001). A card with no row renders as it does today.
 

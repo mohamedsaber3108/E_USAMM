@@ -133,6 +133,10 @@ export default function LearnPlayer() {
     );
   }
 
+  // P02: modules whose lessons are all done and whose check is switched on.
+  const checks = state.outline?.mastery_check_enabled
+    ? (state.outline.modules ?? []).filter(m => m.status === 'completed' || m.status === 'mastered').map(m => ({ id: m.id, title: m.title }))
+    : [];
   const card = state.card;
   const tree = state.outline ? buildExploreTree(state.outline, card?.id) : [];
   const { prev, next: following } = neighbours(tree, card?.id);
@@ -151,7 +155,20 @@ export default function LearnPlayer() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <SEO title={state.outline?.course.title ?? t('learn.sidebar')} />
-      <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
+      <div className="w-full md:w-72 shrink-0">
+        <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
+        {checks.length > 0 && (
+          <ul className="space-y-1 p-4 border-t">
+            {checks.map((c) => (
+              <li key={c.id} className="text-sm">
+                <Link className="underline text-teal-700 min-h-11 inline-flex items-center" to={`/learn/${slug}/check/${c.id}`}>
+                  {t('masteryCheck.link')}: {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
         {offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
