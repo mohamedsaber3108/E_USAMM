@@ -24,7 +24,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
 vi.mock('@/api/admin', () => ({
-  adminApi: { featureFlags: { list: vi.fn(), set: vi.fn() } },
+  adminApi: { featureFlags: { list: vi.fn(), set: vi.fn() }, launchState: { get: vi.fn() } },
 }));
 
 const mod = (key: string, group: string, enabled = true, wired = false) => ({
@@ -67,6 +67,8 @@ const keysDeep = (o: Record<string, unknown>, p = ''): string[] =>
 describe('AdminFeatureFlags', () => {
   beforeEach(() => {
     mockUser = { is_staff: true, is_superuser: true };
+    vi.mocked(adminApi.launchState.get).mockReset();
+    vi.mocked(adminApi.launchState.get).mockResolvedValue({ data: { passed: 0, total: 0, flags: [] } } as never);
     vi.mocked(adminApi.featureFlags.list).mockReset();
     vi.mocked(adminApi.featureFlags.set).mockReset();
   });
@@ -227,6 +229,39 @@ describe('AdminFeatureFlags', () => {
     vi.mocked(adminApi.featureFlags.list).mockRejectedValue(new Error('boom'));
     renderPage();
     expect(await screen.findByText('adminFeatureFlags.loadFailed')).toBeDefined();
+  });
+
+  it('shows the launch state card with PASS and FAIL rows to a super admin', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
+    vi.mocked(adminApi.launchState.get).mockResolvedValue({
+      data: {
+        passed: 1,
+        total: 2,
+        flags: [
+          { name: 'AI_VAULT_ENABLED', state: 'off', target: 'on', ok: false },
+          { name: 'PAYMENTS_ENABLED', state: 'off', target: 'off', ok: true },
+        ],
+      },
+    } as never);
+    renderPage();
+    const bad = await screen.findByTestId('launch-AI_VAULT_ENABLED');
+    expect(bad.textContent).toContain('adminLaunchState.fail');
+    expect(screen.getByTestId('launch-PAYMENTS_ENABLED').textContent).toContain('adminLaunchState.pass');
+  });
+
+  it('hides the launch state card and makes no call for staff who are not superusers', async () => {
+    mockUser = { is_staff: true, is_superuser: false };
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
+    renderPage();
+    await screen.findByTestId('flag-courses');
+    expect(screen.queryByTestId('launch-state-card')).toBeNull();
+    expect(adminApi.launchState.get).not.toHaveBeenCalled();
+  });
+
+  it('has the launch state keys in en and ar', () => {
+    const e = keysDeep((en as Record<string, Record<string, unknown>>).adminLaunchState).sort();
+    const a = keysDeep((ar as Record<string, Record<string, unknown>>).adminLaunchState).sort();
+    expect(a).toEqual(e);
   });
 
   it('sends a non-staff user home and makes no call', () => {
