@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { certificatesApi, Certificate } from '@/api';
+import { certificatesApi, programsApi, Certificate } from '@/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +40,14 @@ export default function Certificates() {
       return (Array.isArray(data) ? data : data.results ?? []) as Certificate[];
     },
   });
+
+  // Program certificates: a 404 (flag off) or any error just hides the section.
+  const { data: programCerts } = useQuery({
+    queryKey: ['certificates', 'programs'],
+    queryFn: async () => (await programsApi.myCertificates()).data.results ?? [],
+    retry: false,
+  });
+  const programRows = programCerts ?? [];
 
   const filteredCertificates = certificates?.filter((cert) =>
     filterCourse === 'all' ? true : cert.course.id.toString() === filterCourse
@@ -226,7 +234,7 @@ export default function Certificates() {
               </motion.div>
             ))}
           </div>
-        ) : (
+        ) : programRows.length > 0 ? null : (
           <div className="text-center py-16">
             <Award className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-xl font-semibold mb-2">{t('certificates.noCertificates')}</h3>
@@ -235,6 +243,31 @@ export default function Certificates() {
               <Button>{t('certificates.browseCourses')}</Button>
             </Link>
           </div>
+        )}
+
+        {programRows.length > 0 && (
+          <section className="mt-10" aria-labelledby="program-certificates" data-testid="program-certificates">
+            <h2 id="program-certificates" className="text-xl font-semibold mb-4">{t('certificates.programSection')}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {programRows.map((row) => (
+                <Card key={row.verification_code} className="overflow-hidden">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Award className="h-5 w-5 text-primary" />
+                      <h3 className="font-semibold line-clamp-1">{row.program_title}</h3>
+                    </div>
+                    <p className="text-sm text-muted-foreground flex items-center gap-2 mb-4">
+                      <Calendar className="h-4 w-4" />
+                      {formatDate(row.issued_at)}
+                    </p>
+                    <Link to={row.verify_path} className="text-sm font-medium text-primary underline">
+                      {t('certificates.programView')}
+                    </Link>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </>

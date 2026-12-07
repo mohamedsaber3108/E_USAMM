@@ -19,6 +19,12 @@ class CataloguePermission:
     django_perm: str  # "<app_label>.<codename>"
     sensitivity: str
     description: str
+    # P13C T5: no Django perm; granted only through access roles or grants (and to superusers).
+    role_only: bool = False
+
+
+def _role_only(code, sensitivity, description):
+    return CataloguePermission(code, "", sensitivity, description, role_only=True)
 
 
 def _finance(code, codename, sensitivity, description):
@@ -41,6 +47,11 @@ CATALOGUE = {
         # P18: superuser-only for now (empty django_perm: no Django perm to grant, no model).
         CataloguePermission("ai_control.manage", "", "critical", "Manage AI control settings"),
         CataloguePermission("ai_control.view_usage", "", "high", "View AI usage"),
+        # P13C T5: packages and prices editor. Role-only codes.
+        _role_only("pricing.view", "medium", "View packages, features and prices"),
+        _role_only("pricing.package.edit", "high", "Edit draft packages and prices"),
+        _role_only("pricing.package.publish", "critical", "Request publishing of a package version"),
+        _role_only("pricing.override.grant", "critical", "Grant entitlement overrides to users"),
     )
 }
 
@@ -59,9 +70,9 @@ def has_catalogue_permission(user, code: str) -> bool:
         return False
     if user.is_superuser:
         return True
-    if not perm.django_perm:  # superuser-only code (ai_control.*): no grants either
+    if not perm.django_perm and not perm.role_only:  # superuser-only code (ai_control.*): no grants either
         return False
-    if user.has_perm(perm.django_perm):
+    if perm.django_perm and user.has_perm(perm.django_perm):
         return True
     return _has_access_grant(user, code)
 

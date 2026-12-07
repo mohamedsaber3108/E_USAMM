@@ -86,6 +86,7 @@ INSTALLED_APPS = [
     "api.marketing",
      "api.simulations",
      "api.bundles",
+     "api.programs",
      "api.knowledge",
      "api.access",
      "api.ops",
@@ -114,6 +115,8 @@ SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", 
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
 ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1", "true", "yes")
+# P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
+LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).
 PLATFORM_BASE_CURRENCY = os.getenv("PLATFORM_BASE_CURRENCY", "EGP")
@@ -291,6 +294,9 @@ AI_VAULT_ENABLED = os.getenv("AI_VAULT_ENABLED", "").strip().lower() in ("1", "t
 # Intended production default once the vault holds keys: no fall-through to env when the vault fails.
 AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "true", "yes")
 
+# P08 T5: also write admin agent plans to the database. Off = old cache path only.
+AGENT_PLANS_DB = os.getenv("AGENT_PLANS_DB", "").strip().lower() in ("1", "true", "yes", "on")
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -312,6 +318,7 @@ REST_FRAMEWORK = {
         "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
         "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
+        "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
     },
     "DEFAULT_FILTER_BACKENDS": [

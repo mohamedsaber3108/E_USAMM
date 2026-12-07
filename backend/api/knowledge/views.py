@@ -5,11 +5,15 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
+
+from api.core import audit
 
 from .models import (
     SourceTag,
     SourceCollection,
     KnowledgeSource,
+    RightsError,
     ContentCitation,
     QualityStandard,
     GenerationAudit,
@@ -17,6 +21,8 @@ from .models import (
     ConceptRelationship,
 )
 from .serializers import (
+    RIGHTS_WRITABLE,
+    KnowledgeSourceRightsSerializer,
     SourceTagSerializer,
     SourceCollectionSerializer,
     SourceCollectionDetailSerializer,
@@ -93,6 +99,8 @@ class KnowledgeSourceViewSet(viewsets.ModelViewSet):
                 KnowledgeSourcePublicDetailSerializer
                 if public else KnowledgeSourceDetailSerializer
             )
+        if self.action == "rights":
+            return KnowledgeSourceRightsSerializer
         if self.action in ["create", "update", "partial_update"]:
             return KnowledgeSourceCreateSerializer
         return (
@@ -120,6 +128,41 @@ class KnowledgeSourceViewSet(viewsets.ModelViewSet):
         sources = self.get_queryset().filter(key_topics__contains=[topic])
         serializer = KnowledgeSourceListSerializer(sources, many=True)
         return Response(serializer.data)
+
+    @action(detail=True, methods=["patch"], url_path="rights")
+    def rights(self, request, pk=None):
+        """Staff write path for rights fields (P15 T2). One audit row per change."""
+        source = self.get_object()
+        ser = KnowledgeSourceRightsSerializer(source, data=request.data, partial=True)
+        ser.is_valid(raise_exception=True)
+        data = dict(ser.validated_data)
+        reviewed = data.pop("reviewed", False)
+        before = {f: getattr(source, f) for f in RIGHTS_WRITABLE}
+        with transaction.atomic():
+            for field, value in data.items():
+                setattr(source, field, value)
+            if data:
+                source.save()  # allowed_use change clears the review stamp
+            if reviewed:
+                try:
+                    source.mark_rights_reviewed(request.user)
+                except RightsError as exc:
+                    transaction.set_rollback(True)
+                    return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            changes = {
+                f: {"old": before[f], "new": getattr(source, f)}
+                for f in data if before[f] != getattr(source, f)
+            }
+            if reviewed:
+                changes["rights_reviewed"] = True
+            if changes:
+                audit.record(
+                    request.user, "update", "KnowledgeSource",
+                    object_id=source.pk, object_repr=source.title,
+                    changes=changes, request=request,
+                )
+        source.refresh_from_db()
+        return Response(KnowledgeSourceDetailSerializer(source).data)
 
     @action(detail=True, methods=["get"], url_path="citations")
     def citations(self, request, pk=None):

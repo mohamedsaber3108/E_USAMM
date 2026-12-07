@@ -1,12 +1,24 @@
 from django.urls import path
 
-from .views_v2 import ActionView, AdvanceView, FinishView, SessionCreateView, SessionStateView
+from .views_v2 import (
+    ActionView, AdvanceView, BriefingView, ConsultView, DebriefView, FinishView, ReflectionView,
+    ScenarioListView, SeriesView, SessionCreateView, SessionStateView,
+    AdvisorsView, ForecastView,
+)
 
 # Mounted at simulations/sim/v2/ by the app urls.py.
 urlpatterns = [
+    path('scenarios/', ScenarioListView.as_view(), name='sim-v2-scenarios'),
+    path('scenarios/<str:scenario>/briefing/', BriefingView.as_view(), name='sim-v2-briefing'),
     path('sessions/', SessionCreateView.as_view(), name='sim-v2-create'),
     path('sessions/<int:pk>/', SessionStateView.as_view(), name='sim-v2-state'),
     path('sessions/<int:pk>/actions/', ActionView.as_view(), name='sim-v2-actions'),
+    path('sessions/<int:pk>/series/', SeriesView.as_view(), name='sim-v2-series'),
+    path('sessions/<int:pk>/advisors/', AdvisorsView.as_view(), name='sim-v2-advisors'),
+    path('sessions/<int:pk>/forecast/', ForecastView.as_view(), name='sim-v2-forecast'),
+    path('sessions/<int:pk>/consult/', ConsultView.as_view(), name='sim-v2-consult'),
+    path('sessions/<int:pk>/debrief/', DebriefView.as_view(), name='sim-v2-debrief'),
+    path('sessions/<int:pk>/reflection/', ReflectionView.as_view(), name='sim-v2-reflection'),
     path('sessions/<int:pk>/advance/', AdvanceView.as_view(), name='sim-v2-advance'),
     path('sessions/<int:pk>/finish/', FinishView.as_view(), name='sim-v2-finish'),
 ]
