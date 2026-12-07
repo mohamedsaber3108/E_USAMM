@@ -17,7 +17,7 @@ class ScenarioPresentation(models.Model):
     STATUS_PUBLISHED = 'published'
     STATUS_CHOICES = [(STATUS_DRAFT, 'Draft'), (STATUS_PUBLISHED, 'Published')]
     LOCALE_CHOICES = [('en', 'English'), ('ar', 'Arabic')]
-    BRIEFING_KEYS = ('role', 'context', 'objectives', 'constraints', 'success_criteria', 'tools')
+    BRIEFING_KEYS = ('title', 'role', 'context', 'objectives', 'constraints', 'success_criteria', 'tools')
 
     scenario = models.CharField(max_length=64, db_index=True)
     locale = models.CharField(max_length=5, choices=LOCALE_CHOICES)

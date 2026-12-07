@@ -312,7 +312,8 @@ class AdminAccessTests(TestCase):
         r = self.client.get("/admin/knowledge/sourcechunk/")
         self.assertEqual(r.status_code, 200)
 
-    def test_api_does_not_expose_rights_fields_or_chunks(self):
+    def test_api_does_not_expose_chunks_to_staff(self):
+        # P15 T2: staff now see rights fields (tests_rights_api); chunk text stays hidden.
         from rest_framework.test import APIClient
         User = get_user_model()
         staff = User.objects.create_user(
@@ -326,4 +327,3 @@ class AdminAccessTests(TestCase):
         self.assertEqual(r.status_code, 200)
         body = r.content.decode()
         self.assertNotIn("Sentence number", body)
-        self.assertNotIn("rights_note", body)

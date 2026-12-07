@@ -21,6 +21,7 @@ class ApprovalRequest(models.Model):
         ("refund", "Refund"),
         ("role_escalation", "Role escalation"),
         ("other", "Other"),
+        ("pricing", "Pricing"),
     ]
     STATUS_CHOICES = [
         ("pending", "Pending"),
