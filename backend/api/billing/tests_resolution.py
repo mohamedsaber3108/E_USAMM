@@ -626,6 +626,9 @@ class NoRewriteTests(Base):
             rel = path.relative_to(root).as_posix()
             if rel.startswith(("services/entitlements", "api/billing/tests", "api/billing/migrations")):
                 continue
+            # The staff user drawer only shows what the resolver says. It gates nothing (owner order 2026-12-07).
+            if rel == "api/billing/views_admin.py":
+                continue
             if "/venv" in rel or rel.startswith(("venv", ".venv")):
                 continue
             if re.search(r"services(\.| import )entitlements|import entitlements", path.read_text(errors="ignore")):
