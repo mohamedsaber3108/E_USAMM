@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
-import startSrc from '@/features/journey/LessonFlow.tsx?raw';
 
 const lang = vi.hoisted(() => ({ value: 'en' }));
 
@@ -115,8 +114,7 @@ describe('P01-S2-T01 lesson start and end screens', () => {
     expect(await screen.findByText('classic player')).toBeTruthy();
   });
 
-  it('has EN and AR keys and no physical left or right classes', () => {
+  it('has the same EN and AR keys (the RTL class guard covers the markup)', () => {
     expect(Object.keys(ar.learn.flow).sort()).toEqual(Object.keys(en.learn.flow).sort());
-    expect(startSrc).not.toMatch(/\b(ml|mr|pl|pr)-\d|text-left|text-right/);
   });
 });

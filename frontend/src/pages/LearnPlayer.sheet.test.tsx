@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
-import sheetSrc from '@/features/journey/MapSheet.tsx?raw';
 
 vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
@@ -85,9 +84,5 @@ describe('P01-S2-T03 mobile bottom sheet', () => {
     fireEvent.click(screen.getByRole('button', { name: en.learn.flow.openLessons }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: en.learn.sidebar })).toBeTruthy();
-  });
-
-  it('has no physical left or right classes', () => {
-    expect(sheetSrc).not.toMatch(/\b(ml|mr|pl|pr)-\d|text-left|text-right/);
   });
 });

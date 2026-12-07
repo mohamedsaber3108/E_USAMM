@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
-import reviewSrc from '@/features/journey/ReviewGrid.tsx?raw';
 
 vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
@@ -82,9 +81,5 @@ describe('P01-S2-T02 review mode', () => {
     fireEvent.click(await screen.findByRole('button', { name: en.learn.flow.reviewOn }));
     fireEvent.click(screen.getByRole('button', { name: en.learn.flow.reviewOff }));
     expect(await screen.findByText('Body')).toBeTruthy();
-  });
-
-  it('has no physical left or right classes', () => {
-    expect(reviewSrc).not.toMatch(/\b(ml|mr|pl|pr)-\d|text-left|text-right/);
   });
 });
