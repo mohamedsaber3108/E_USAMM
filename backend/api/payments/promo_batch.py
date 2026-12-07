@@ -8,8 +8,8 @@ Stacking rule: one code per order. The checkout takes a single promo_code, and
 promo.quote() prices that one code on the full price, so two discounts are never
 added together. The preview below states the same rule.
 
-Brute-force limit: unchanged. Codes are 10 characters from a 31-letter alphabet
-(about 8e14 values) and the preview and checkout routes are throttled per user
+Brute-force limit: unchanged. Codes are 10 characters from a 30-character alphabet
+(about 5.9e14 values) and the preview and checkout routes are throttled per user
 (throttles.PromoPreviewThrottle, PromoCheckoutThrottle).
 
 Money is read and written through api.payments.money (integer minor units).
