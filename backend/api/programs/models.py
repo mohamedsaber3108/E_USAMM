@@ -173,3 +173,48 @@ class ProgramItemProgress(models.Model):
 
     def __str__(self):
         return f"{self.enrollment_id}/{self.item_id} {self.status}"
+
+
+def _new_verification_code():
+    """64 hex chars (SHA256 of random bytes), same shape as Certificate.verification_code."""
+    import hashlib
+    import secrets
+
+    return hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+
+
+class ProgramCertificate(models.Model):
+    """Diploma record (ADR-P10-002). No PDF and no email in slice 1."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="program_certificates")
+    program = models.ForeignKey(Program, on_delete=models.PROTECT, related_name="certificates")
+    enrollment = models.ForeignKey(
+        ProgramEnrollment, null=True, blank=True, on_delete=models.SET_NULL, related_name="certificates"
+    )
+    issued_at = models.DateTimeField(auto_now_add=True)
+    verification_code = models.CharField(max_length=64, unique=True, editable=False, default=_new_verification_code)
+    is_revoked = models.BooleanField(default=False)
+    revoked_reason = models.TextField(blank=True, default="")
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-issued_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "program"], name="programs_certificate_user_program_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.program_id} certificate for {self.user_id}"
+
+    @property
+    def is_valid(self):
+        return not self.is_revoked
+
+    def revoke(self, reason=""):
+        from django.utils import timezone
+
+        self.is_revoked = True
+        self.revoked_reason = reason
+        self.revoked_at = timezone.now()
+        self.save(update_fields=["is_revoked", "revoked_reason", "revoked_at"])

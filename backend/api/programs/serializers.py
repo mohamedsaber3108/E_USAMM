@@ -2,17 +2,42 @@
 internals, no certificate template, no draft data)."""
 from rest_framework import serializers
 
-from .models import Program, ProgramEnrollment
+from .models import Program, ProgramCertificate, ProgramEnrollment
 
 
 def _lang(request):
     return (request.query_params.get("lang") or request.headers.get("Accept-Language") or "en")[:5]
 
 
+def certificate_payload(cert):
+    """Public shape of a certificate. A revoked one is not shown as earned."""
+    if cert is None or cert.is_revoked:
+        return None
+    return {
+        "verification_code": cert.verification_code,
+        "issued_at": cert.issued_at,
+        "verify_path": f"/certificates/verify/{cert.verification_code}",
+    }
+
+
+class _CertificateField(serializers.Field):
+    def __init__(self, **kwargs):
+        super().__init__(source="*", read_only=True, **kwargs)
+
+    def to_representation(self, enrollment):
+        # Views that list many enrollments set _certificate to avoid one query each.
+        if hasattr(enrollment, "_certificate"):
+            return certificate_payload(enrollment._certificate)
+        cert = ProgramCertificate.objects.filter(user_id=enrollment.user_id, program_id=enrollment.program_id).first()
+        return certificate_payload(cert)
+
+
 class EnrollmentSerializer(serializers.ModelSerializer):
+    certificate = _CertificateField()
+
     class Meta:
         model = ProgramEnrollment
-        fields = ["status", "progress_percentage", "enrolled_at", "completed_at"]
+        fields = ["status", "progress_percentage", "enrolled_at", "completed_at", "certificate"]
 
 
 class ProgramListSerializer(serializers.ModelSerializer):
@@ -38,10 +63,11 @@ class ProgramListSerializer(serializers.ModelSerializer):
 
 class MyProgramSerializer(serializers.ModelSerializer):
     program = ProgramListSerializer(read_only=True)
+    certificate = _CertificateField()
 
     class Meta:
         model = ProgramEnrollment
-        fields = ["program", "status", "progress_percentage", "enrolled_at", "completed_at"]
+        fields = ["program", "status", "progress_percentage", "enrolled_at", "completed_at", "certificate"]
 
 
 def item_payload(row):

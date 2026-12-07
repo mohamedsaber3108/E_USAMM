@@ -32,13 +32,21 @@ from .engine.core.world import WorldConfigError
 from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
 from .engine.snapshots import SnapshotError, save_snapshot
 from .engine.assessment import assess
+import re
+
+from .experience import advisors, debrief, sim_access
+from .experience import forecast as forecast_mod
+from .experience.briefing import build_briefing, pick_language
+from .experience.series import build_series
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
+from .models_experience import AdvisorProfile
 
 FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
 SCENARIOS = {'marketing_budget_v2'}  # allow-list: a request can never name a path
 MAX_OPEN_SESSIONS = 20
 MAX_SEED = 2 ** 63 - 1
 _spec_cache = {}
+_CONSULT_ID = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 
 
 class SimV2Throttle(SimpleRateThrottle):
@@ -119,6 +127,7 @@ class V2Base(APIView):
             'ticks_total': _total_ticks(spec),
             'state': world.state,
             'events': world.event_log,
+            'levers': spec['definition'].get('actions', {}),  # slider bounds (P05 T6)
             'pending': decisions.pending_for_tick(session.decision_history, spec['definition'], world.tick),
         }
         data.update(extra)
@@ -129,6 +138,26 @@ class V2Base(APIView):
         tick = session.environment_state.get('tick', 0)
         world, by_tick = decisions.rebuild(spec, session.seed, session.pk, session.decision_history, tick)
         return spec, world, by_tick
+
+
+class BriefingView(V2Base):
+    """GET scenarios/<id>/briefing/[?lang=en|ar][&session=<id>]. Seed only with the caller's own session."""
+
+    def get(self, request, scenario):
+        if scenario not in SCENARIOS:
+            raise Http404
+        session = None
+        raw = request.query_params.get('session')
+        if raw:
+            if not raw.isdigit():
+                raise ActionError('session must be a whole number')
+            session = self.session_for(request, int(raw))
+            if _scenario_of(session) != scenario:
+                raise Http404
+        data = build_briefing(scenario, pick_language(request), session)
+        if data is None:
+            raise Http404
+        return Response(data)
 
 
 class ScenarioListView(V2Base):
@@ -176,6 +205,14 @@ class SessionStateView(V2Base):
         return self.view_of(session, world)
 
 
+class SeriesView(V2Base):
+    """GET sessions/<id>/series/?vars=a,b&start=0&limit=100 (P05 T5)."""
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        return Response(build_series(session, request.query_params))
+
+
 class ActionView(V2Base):
     def post(self, request, pk):
         body = _body(request)
@@ -211,15 +248,157 @@ class AdvanceView(V2Base):
             remaining = _total_ticks(spec) - world.tick
             if n > remaining:
                 raise ActionError(f'only {remaining} ticks are left')
-            definition = spec['definition']
-            for _ in range(n):
-                t = world.tick
-                before = len(world.event_log)
-                world.step(decisions.pending_for_tick(session.decision_history, definition, t))
-                save_snapshot(session, world.tick, world.state, world.event_log[before:])
-            session.environment_state = {'tick': world.tick}
+            run_ticks(session, spec, world, n)
             session.save(update_fields=['environment_state', 'last_activity_at'])
         return self.view_of(session, world, advanced=n)
+
+
+def run_ticks(session, spec, world, n):
+    """Step the world n ticks, save one snapshot per tick, set the session tick (caller saves)."""
+    definition = spec['definition']
+    for _ in range(n):
+        t = world.tick
+        before = len(world.event_log)
+        world.step(decisions.pending_for_tick(session.decision_history, definition, t))
+        save_snapshot(session, world.tick, world.state, world.event_log[before:])
+    session.environment_state = {'tick': world.tick}
+
+
+class DebriefView(V2Base):
+    """GET sessions/<id>/debrief/ (P05 T11). Finished sessions only, owner only."""
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        if session.status != 'completed':
+            return Response({'detail': 'the session is not finished'}, status=status.HTTP_409_CONFLICT)
+        assessment = SimulationAssessment.objects.filter(session=session).first()
+        if assessment is None:
+            return Response({'detail': 'no assessment for this session'}, status=status.HTTP_409_CONFLICT)
+        return Response(debrief.build_debrief(session, load_spec(_scenario_of(session)), assessment))
+
+
+class ReflectionView(V2Base):
+    """POST sessions/<id>/reflection/ {text}: the learner's saved note (P05 T12). Not graded."""
+
+    def post(self, request, pk):
+        text = _body(request).get('text')
+        if not isinstance(text, str) or not text.strip() or len(text) > debrief.MAX_REFLECTION:
+            raise ActionError(f'text must be 1 to {debrief.MAX_REFLECTION} characters')
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            if session.status != 'completed':
+                return Response({'detail': 'the session is not finished'}, status=status.HTTP_409_CONFLICT)
+            saved = debrief.save_reflection(session, text.strip(), timezone.now())
+            session.save(update_fields=['resources_state', 'last_activity_at'])
+        return Response({'session_id': session.pk, 'reflection': saved})
+
+
+class AdvisorsView(V2Base):
+    """GET sessions/<id>/advisors/[?lang=]: advisors with cost first, consults left, past advice (P05 T8)."""
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        lang = pick_language(request)
+        log = [e for e in session.active_events if e.get('kind') == 'consult']
+        limit = sim_access.limit_for(request.user)
+        rows = []
+        for p in AdvisorProfile.objects.filter(scenario=_scenario_of(session)).order_by('key'):
+            try:
+                cost = advisors.cost_ticks(p)
+            except ActionError:
+                continue  # a bad profile is not offered
+            rows.append({'key': p.key, 'name': advisors._pick(p, 'name', lang),
+                         'viewpoint': advisors._pick(p, 'viewpoint', lang),
+                         'limits': advisors._pick(p, 'limits', lang), 'cost': {'ticks': cost}})
+        return Response({
+            'session_id': session.pk, 'status': session.status, 'advisors': rows,
+            'used': len(log), 'limit': None if limit == float('inf') else limit,  # None = unlimited
+            'remaining': None if limit == float('inf') else max(0, int(limit) - len(log)),
+            'history': log,
+        })
+
+
+class ForecastView(V2Base):
+    """POST sessions/<id>/forecast/ {plans: [{name?, actions: {lever: value}}], runs?} (P05 T9).
+
+    Seeded what-if runs from the current state. Nothing is written to the decision log and
+    the world does not change. Each forecast is counted per session
+    (resources_state['forecast_uses']); over the limit is 403.
+    """
+
+    def post(self, request, pk):
+        body = _body(request)
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            if session.status != 'in_progress':
+                return Response({'detail': 'session is finished'}, status=status.HTTP_409_CONFLICT)
+            spec, world, _ = self.world_of(session)
+            plans = forecast_mod.parse_plans(spec['definition'], body.get('plans'))
+            runs = forecast_mod.parse_runs(body.get('runs'))
+            state = dict(session.resources_state or {})
+            used = state.get('forecast_uses', 0)
+            if not sim_access.consume_forecast(request.user, session, used):
+                return Response({'detail': 'forecasts are not available'}, status=status.HTTP_403_FORBIDDEN)
+            result = forecast_mod.forecast(spec, session.seed, session.pk, session.decision_history,
+                                           world, plans, runs)
+            state['forecast_uses'] = used + 1
+            session.resources_state = state
+            session.save(update_fields=['resources_state', 'last_activity_at'])
+        limit = sim_access.forecast_limit_for(request.user)
+        result['used'] = used + 1
+        result['remaining'] = None if limit == float('inf') else max(0, int(limit) - used - 1)
+        return Response(result)
+
+
+class ConsultView(V2Base):
+    """POST sessions/<id>/consult/ {consult_id, advisor} (P05 T7).
+
+    Cost is the advisor's fixed tick cost, charged once per consult_id. The advice is stored
+    in session.active_events. It never changes a lever. Limit denied gives 403.
+    """
+
+    def post(self, request, pk):
+        body = _body(request)
+        cid, key = body.get('consult_id'), body.get('advisor')
+        if not isinstance(cid, str) or not _CONSULT_ID.match(cid):
+            raise ActionError('consult_id must be 1 to 64 letters, digits, - or _')
+        if not isinstance(key, str) or not key:
+            raise ActionError('advisor is required')
+        lang = pick_language(request)
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            log = list(session.active_events)
+            for e in log:
+                if e.get('kind') == 'consult' and e.get('id') == cid:
+                    if e['advisor'] != key:
+                        return Response({'detail': 'consult_id was already used for another advisor'},
+                                        status=status.HTTP_409_CONFLICT)
+                    spec, world, _ = self.world_of(session)
+                    return self.view_of(session, world, consult=e, replayed=True)
+            if session.status != 'in_progress':
+                return Response({'detail': 'session is finished'}, status=status.HTTP_409_CONFLICT)
+            profile = AdvisorProfile.objects.filter(scenario=_scenario_of(session), key=key).first()
+            if profile is None:
+                raise Http404
+            used = sum(1 for e in log if e.get('kind') == 'consult')
+            if not sim_access.consume(request.user, session, used):
+                return Response({'detail': 'advisor consults are not available'},
+                                status=status.HTTP_403_FORBIDDEN)
+            cost = advisors.cost_ticks(profile)
+            spec, world, _ = self.world_of(session)
+            remaining = _total_ticks(spec) - world.tick
+            if cost > remaining:
+                raise ActionError(f'only {remaining} ticks are left')
+            text, source = advisors.advise(profile, lang, world.tick, world.state, request.user.pk)
+            entry = {'kind': 'consult', 'id': cid, 'advisor': key, 'tick': world.tick,
+                     'cost': {'ticks': cost}, 'lang': lang, 'source': source, 'text': text}
+            log.append(entry)
+            session.active_events = log
+            run_ticks(session, spec, world, cost)
+            session.save(update_fields=['active_events', 'environment_state', 'last_activity_at'])
+        resp = self.view_of(session, world, consult=entry, replayed=False)
+        resp.status_code = status.HTTP_201_CREATED
+        return resp
 
 
 class FinishView(V2Base):

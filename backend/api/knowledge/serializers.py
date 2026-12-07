@@ -19,6 +19,19 @@ class SourceTagSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "name_ar", "slug"]
 
 
+# P15 T2 (ADR-P15-003): rights fields. Staff see all of them; public serializers
+# drop the private ones through _INTERNAL_SOURCE_FIELDS below.
+RIGHTS_FIELDS = [
+    "allowed_use", "visibility", "license_url", "rights_note", "vendor",
+    "doc_version", "rights_reviewed_by", "rights_reviewed_at",
+    "ingestion_revoked_at",
+]
+# Rights fields a staff admin may write through the rights action.
+RIGHTS_WRITABLE = [
+    "allowed_use", "visibility", "license_url", "rights_note", "vendor", "doc_version",
+]
+
+
 class KnowledgeSourceListSerializer(serializers.ModelSerializer):
     source_type_display = serializers.CharField(
         source="get_source_type_display", read_only=True
@@ -31,7 +44,7 @@ class KnowledgeSourceListSerializer(serializers.ModelSerializer):
             "id", "title", "title_ar", "source_type", "source_type_display",
             "credibility", "authors", "url", "license", "collection", "tags",
             "is_active", "created_at",
-        ]
+        ] + RIGHTS_FIELDS
 
 
 class KnowledgeSourceDetailSerializer(serializers.ModelSerializer):
@@ -49,17 +62,18 @@ class KnowledgeSourceDetailSerializer(serializers.ModelSerializer):
             "isbn_doi", "url", "license", "description", "description_ar",
             "key_topics", "language", "collection", "tags",
             "is_active", "citation_count", "created_at", "updated_at",
-        ]
+        ] + RIGHTS_FIELDS
 
     def get_citation_count(self, obj):
         return obj.citations.count()
 
 
 # Fields hidden from non-staff readers when the public library is on. Rights text
-# (license) and bookkeeping stay internal; rights notes and file paths are not on
-# the model yet and must be added here when they are (P15 task 1).
+# (license), the private rights note, the machine rule and the review stamp stay
+# internal: public readers get no rights field at all (staff only, P15 T2).
 _INTERNAL_SOURCE_FIELDS = {
     "license", "is_active", "created_at", "updated_at", "citation_count",
+    *RIGHTS_FIELDS,
 }
 
 
@@ -103,6 +117,20 @@ class KnowledgeSourceCreateSerializer(serializers.ModelSerializer):
         if tags:
             source.tags.set(tags)
         return source
+
+
+class KnowledgeSourceRightsSerializer(serializers.ModelSerializer):
+    """Staff write path for rights (P15 T2). Partial update only; the view audits it.
+
+    `reviewed=true` stamps the review with the calling admin (never client-supplied).
+    """
+
+    reviewed = serializers.BooleanField(required=False, write_only=True)
+
+    class Meta:
+        model = KnowledgeSource
+        fields = RIGHTS_WRITABLE + ["reviewed"]
+        extra_kwargs = {f: {"required": False} for f in RIGHTS_WRITABLE}
 
 
 class SourceCollectionSerializer(serializers.ModelSerializer):

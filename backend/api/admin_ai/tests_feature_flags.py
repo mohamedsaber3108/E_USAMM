@@ -47,6 +47,13 @@ class FeatureFlagTests(TestCase):
         self.assertEqual(self._set(key="courses", enabled=False, reason="x").status_code, 403)
         self.assertFalse(FeatureFlag.objects.exists())
 
+    def test_each_module_says_whether_code_reads_it(self):
+        self.client.force_authenticate(self.staff)
+        mods = self.client.get(URL).json()["modules"]
+        self.assertTrue(all(isinstance(m["wired"], bool) for m in mods))
+        self.assertEqual([m["key"] for m in mods if m["wired"]], ["learning_events"])
+        self.assertIn("courses", [m["key"] for m in mods if not m["wired"]])
+
     def test_superuser_turns_module_off_and_audit_entry_exists(self):
         self.client.force_authenticate(self.root)
         res = self._set(key="bundles", enabled=False, reason="Prices not ready")
