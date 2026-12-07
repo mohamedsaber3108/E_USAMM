@@ -306,6 +306,7 @@ REST_FRAMEWORK = {
         "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
         "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
+        "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
