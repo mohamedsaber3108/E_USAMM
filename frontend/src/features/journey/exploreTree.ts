@@ -16,6 +16,11 @@ export interface ExploreLesson {
   title: string;
   status: string;
   lockedReason: string | null;
+  mastery: number;
+  minutes: number | null;
+  summary: string;
+  summaryAr: string;
+  objectives: { text: string; textAr: string; bloom: string }[];
   cards: ExploreCard[];
 }
 
@@ -39,6 +44,11 @@ export function buildExploreTree(outline: JourneyOutline, currentCardId: number 
       title: lesson.title,
       status: lesson.status,
       lockedReason: lesson.locked_reason,
+      mastery: lesson.mastery ?? 0,
+      minutes: lesson.estimated_min ?? null,
+      summary: lesson.summary ?? '',
+      summaryAr: lesson.summary_ar ?? '',
+      objectives: (lesson.objectives ?? []).map(o => ({ text: o.text, textAr: o.text_ar, bloom: o.bloom_level })),
       cards: lesson.cards.map(card => {
         let state: ExploreCardState = 'open';
         if (card.id === currentCardId) state = 'current';

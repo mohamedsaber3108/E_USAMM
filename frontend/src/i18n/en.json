@@ -176,9 +176,11 @@
       "integrations": "Integrations",
       "featureFlags": "Feature flags",
       "aiControl": "AI control",
+      "aiInsights": "Search & course health",
       "approvals": "Approvals",
       "xpRules": "XP rules",
       "backup": "Backup",
+      "inbox": "Admin inbox",
       "discussionsModeration": "Discussion reports"
     }
   },
@@ -1415,6 +1417,26 @@
       "back": "Back",
       "next": "Next"
     },
+    "flow": {
+      "startTitle": "In this lesson",
+      "minutes": "About {{count}} min",
+      "objectives": "You will be able to:",
+      "bloom": { "remember": "Remember", "understand": "Understand", "apply": "Apply", "analyze": "Analyze", "evaluate": "Evaluate", "create": "Create" },
+      "endTitle": "Lesson done",
+      "takeaways": "Key takeaways",
+      "mastery": "Mastery: {{percent}}%",
+      "nextLesson": "Next lesson: {{title}}",
+      "courseDone": "This was the last lesson.",
+      "reviewOn": "Review lessons",
+      "reviewOff": "Back to learning",
+      "reviewTitle": "Review completed lessons",
+      "reviewEmpty": "Finish a lesson to review it here.",
+      "flip": "Show summary",
+      "flipBack": "Hide summary",
+      "noSummary": "No summary for this lesson yet.",
+      "openLessons": "Open lessons",
+      "closeLessons": "Close"
+    },
     "notAvailable": "The guided journey is not available for this course yet.",
     "openClassic": "Open the classic player",
     "notEnrolled": "You need to enroll in this course first.",
@@ -2522,6 +2544,26 @@
     "to": "To",
     "noDifferences": "No differences."
   },
+  "adminAIInsights": {
+    "title": "Search & course health",
+    "subtitle": "What learners search for, and which courses need care. Read only: nothing here changes a course.",
+    "searchTitle": "Top searches (last 30 days)",
+    "searchOff": "The search log is off. Set SEARCH_QUERY_LOG to turn it on. Only the text and a count are stored, never who searched.",
+    "searchEmpty": "No searches counted yet.",
+    "query": "Search text",
+    "count": "Times",
+    "healthTitle": "Course health",
+    "healthOff": "The health job is off. Set COURSE_HEALTH_JOB to turn it on, then run it.",
+    "healthEmpty": "No course needs attention in the newest report.",
+    "course": "Course",
+    "issues": "Issues",
+    "issue": { "stale": "Not edited for a long time", "weak_completion": "Few learners finish", "bad_questions": "Broken quiz questions" },
+    "enrolledCompleted": "{{completed}} of {{enrolled}} finished",
+    "staleDays": "{{days}} days since last edit",
+    "badCards": "Card ids: {{ids}}",
+    "loading": "Loading",
+    "loadFailed": "Could not load this report."
+  },
   "adminAIControl": {
     "title": "AI control",
     "subtitle": "AI provider keys and model routes",
@@ -2612,6 +2654,23 @@
     "routeRequired": "Model id and reason are required.",
     "statusNote": "The server does not show if AI_VAULT_ENABLED is on. Ask the owner to check it on the server."
   },
+  "adminInbox": {
+    "title": "Admin inbox",
+    "subtitle": "Alerts for staff. Repeated alerts are grouped into one line.",
+    "refresh": "Refresh",
+    "viewLabel": "Which alerts to show",
+    "open": "Open",
+    "acked": "Acknowledged",
+    "loading": "Loading the alerts",
+    "loadFailed": "Could not load the alerts.",
+    "empty": "No alerts here.",
+    "ack": "Acknowledge",
+    "ackKey": "Acknowledge: {{title}}",
+    "ackFailed": "Could not acknowledge the alert.",
+    "repeated": "Seen {{count}} times",
+    "lastSeen": "Last seen",
+    "severity": { "info": "Info", "warning": "Warning", "critical": "Critical" }
+  },
   "adminLaunchState": {
     "title": "Launch state",
     "summary": "{{passed}} of {{total}} launch settings are at their target.",
@@ -2658,7 +2717,14 @@
     "reasonRequired": "Write a reason first.",
     "confirmOn": "Confirm: turn on",
     "confirmOff": "Confirm: turn off",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "killActive": "Kill switch is on",
+    "killOn": "Kill switch",
+    "killRelease": "Release kill switch",
+    "killOnKey": "Turn on kill switch for {{key}}",
+    "killReleaseKey": "Release kill switch for {{key}}",
+    "confirmKillOn": "Confirm: kill switch on",
+    "confirmKillRelease": "Confirm: release"
   },
   "adminUserPackages": {
     "title": "Package and feature values",

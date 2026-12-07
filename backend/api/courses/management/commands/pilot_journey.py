@@ -15,6 +15,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
+from api.courses.management.commands.report_card_scaffolding import bad_fields
 from api.courses.models import Card, CardExperience, Course
 
 DEFAULT_SLUGS = ["content-marketing-strategy", "javascript-essentials", "python-for-data-analysis"]
@@ -35,6 +36,7 @@ class Command(BaseCommand):
         self.stdout.write(f"JOURNEY_V2_ENABLED={'on' if getattr(settings, 'JOURNEY_V2_ENABLED', False) else 'off'}")
         self.stdout.write(f"EXPERIENCE_ENGINE_ENABLED={'on' if flag else 'off'}")
         results = {}
+        rejected = {}
         for slug in slugs:
             course = Course.objects.filter(slug=slug).first()
             if course is None:
@@ -62,6 +64,10 @@ class Command(BaseCommand):
             else:
                 results[slug] = "would_convert" if first.startswith(f"{slug}: ") and "cards ->" in first else "unchanged"
             self.stdout.write(first)
+            rejected[slug] = sum(1 for c in Card.objects.filter(course=course) if bad_fields(c))
+            self.stdout.write(
+                f"{slug}: old_save_would_reject={rejected[slug]} cards (text is left unchanged by the move; clean later)"
+            )
             self.stdout.write(f"{slug}: {results[slug]}")
         for slug in slugs:
             course = Course.objects.filter(slug=slug).first()

@@ -134,6 +134,40 @@ class JourneyizeTests(JourneyModelsBase):
         self.assertEqual(self.course.structure_version, 1)
         self.assertEqual(JourneyMigrationLog.objects.count(), 0)
 
+    def test_scaffolded_card_can_be_journeyized_and_is_reported(self):
+        bad = Card.objects.get(course=self.course, card_id="c3")
+        Card.objects.filter(pk=bad.pk).update(content_ar="x التفاصيل التقنية: y")
+        before = Card.objects.get(pk=bad.pk).content_ar
+        self.run_cmd("--apply", "--course", "legacy")
+        bad.refresh_from_db()
+        self.assertEqual(bad.content_ar, before)
+        self.assertIsNotNone(bad.lesson_id)
+        out = StringIO()
+        call_command("report_card_scaffolding", "--slugs", "legacy", "other", stdout=out)
+        text = out.getvalue()
+        self.assertIn(f"CARD|legacy|{bad.id}|content_ar|", text)
+        self.assertIn("SUMMARY|legacy|bad_cards=1", text)
+        self.assertIn("SUMMARY|other|bad_cards=0", text)
+        self.run_cmd("--revert", "--course", "legacy")
+        bad.refresh_from_db()
+        self.assertEqual(bad.content_ar, before)
+
+    def test_details_ar_scaffolding_card_moves_and_dry_run_counts_it(self):
+        bad = Card.objects.get(course=self.course, card_id="c4")
+        details = {"example": "الإنجليزية: hello", "nested": [{"k": "ok"}]}
+        Card.objects.filter(pk=bad.pk).update(details_ar=details)
+        out = StringIO()
+        call_command("pilot_journey", "--slugs", "legacy", stdout=out)
+        self.assertIn("legacy: old_save_would_reject=1 cards", out.getvalue())
+        call_command("pilot_journey", "--slugs", "legacy", "--apply", stdout=StringIO())
+        bad.refresh_from_db()
+        self.assertEqual(bad.details_ar, details)
+        self.assertIsNotNone(bad.lesson_id)
+        rep = StringIO()
+        call_command("report_card_scaffolding", "--slugs", "legacy", stdout=rep)
+        self.assertIn(f"CARD|legacy|{bad.id}|details_ar.example|", rep.getvalue())
+        self.assertIn("SUMMARY|legacy|bad_cards=1", rep.getvalue())
+
     def test_existing_lessons_are_used(self):
         module = CourseModule.objects.create(course=self.course, title="M", position=1)
         lesson = Lesson.objects.create(module=module, title="L", position=1)

@@ -68,7 +68,7 @@
         "content_ar": "الأرقام تخبرنا. الرسوم البيانية تظهر. Seaborn و Matplotlib يحولان DataFrames إلى تصورات بجودة النشر في 3 أسطر من الكود.",
         "details_ar": {
           "explanation": "```python\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# التوزيع\nsns.histplot(df['age'], bins=20)\n\n# العلاقة\nsns.scatterplot(x='age', y='fare', data=df, hue='survived')\n\n# مقارنة الفئات\nsns.barplot(x='pclass', y='survived', data=df)\n\n# خريطة الحرارة (الارتباط)\nsns.heatmap(df.corr(), annot=True, cmap='coolwarm')\n\n# إضافة التسميات دائمًا\nplt.title('معدل البقاء على قيد الحياة حسب الفئة')\nplt.xlabel('فئة الراكب')\nplt.ylabel('معدل البقاء على قيد الحياة')\nplt.tight_layout()\nplt.show()\n```",
-          "example": "بالإنجليزية: خريطة حرارة الارتباط في سطرين:\n```python\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n```\nتعرض كل علاقة بين المتغيرات العددية على الفور. ما كان يستغرق ساعات في Excel.\n```",
+          "example": "خريطة حرارة الارتباط في سطرين:\n```python\nsns.heatmap(df[['price', 'quantity', 'discount', 'profit']].corr(), annot=True)\nplt.show()\n```\nتعرض كل علاقة بين المتغيرات العددية على الفور. ما كان يستغرق ساعات في Excel.",
           "whyItMatters": "الرؤى التي لم تُنقل هي رؤى مُهدرة. التصور ليس الخطوة النهائية — بل هو الطريقة التي تكتشف بها الأنماط وطريقة إقناع أصحاب المصلحة بالتصرف بناءً عليها."
         }
       },

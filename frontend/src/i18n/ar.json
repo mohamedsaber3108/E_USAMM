@@ -176,9 +176,11 @@
       "integrations": "الخدمات المتصلة",
       "featureFlags": "مفاتيح الميزات",
       "aiControl": "التحكم في الذكاء الاصطناعي",
+      "aiInsights": "البحث وصحة الدورات",
       "approvals": "طلبات الموافقة",
       "xpRules": "قواعد نقاط الخبرة",
       "backup": "النسخ الاحتياطي",
+      "inbox": "صندوق الإدارة",
       "discussionsModeration": "بلاغات النقاش"
     }
   },
@@ -971,6 +973,26 @@
       "stepNav": "خطوات البطاقات",
       "back": "السابق",
       "next": "التالي"
+    },
+    "flow": {
+      "startTitle": "في هذا الدرس",
+      "minutes": "حوالي {{count}} دقيقة",
+      "objectives": "بعد الدرس ستكون قادرًا على:",
+      "bloom": { "remember": "التذكر", "understand": "الفهم", "apply": "التطبيق", "analyze": "التحليل", "evaluate": "التقييم", "create": "الإبداع" },
+      "endTitle": "انتهى الدرس",
+      "takeaways": "أهم النقاط",
+      "mastery": "الإتقان: {{percent}}%",
+      "nextLesson": "الدرس التالي: {{title}}",
+      "courseDone": "كان هذا آخر درس.",
+      "reviewOn": "مراجعة الدروس",
+      "reviewOff": "العودة للتعلم",
+      "reviewTitle": "مراجعة الدروس المكتملة",
+      "reviewEmpty": "أكمل درسًا لتراجعه هنا.",
+      "flip": "عرض الملخص",
+      "flipBack": "إخفاء الملخص",
+      "noSummary": "لا يوجد ملخص لهذا الدرس بعد.",
+      "openLessons": "فتح الدروس",
+      "closeLessons": "إغلاق"
     },
     "notAvailable": "الرحلة الموجَّهة غير متاحة لهذه الدورة بعد.",
     "openClassic": "افتح المشغّل الكلاسيكي",
@@ -2534,6 +2556,26 @@
     "to": "إلى",
     "noDifferences": "لا توجد اختلافات."
   },
+  "adminAIInsights": {
+    "title": "البحث وصحة الدورات",
+    "subtitle": "ما يبحث عنه المتعلمون، وما الدورات التي تحتاج عناية. للقراءة فقط: لا شيء هنا يغيّر دورة.",
+    "searchTitle": "أكثر عمليات البحث (آخر 30 يومًا)",
+    "searchOff": "سجل البحث متوقف. فعّل SEARCH_QUERY_LOG لتشغيله. يُحفظ النص وعدده فقط، ولا يُحفظ من بحث.",
+    "searchEmpty": "لم تُحسب أي عملية بحث بعد.",
+    "query": "نص البحث",
+    "count": "عدد المرات",
+    "healthTitle": "صحة الدورات",
+    "healthOff": "مهمة الصحة متوقفة. فعّل COURSE_HEALTH_JOB ثم شغّلها.",
+    "healthEmpty": "لا توجد دورة تحتاج عناية في أحدث تقرير.",
+    "course": "الدورة",
+    "issues": "المشكلات",
+    "issue": { "stale": "لم تُعدَّل منذ وقت طويل", "weak_completion": "قلة من المتعلمين يُنهونها", "bad_questions": "أسئلة اختبار معطوبة" },
+    "enrolledCompleted": "أنهى {{completed}} من {{enrolled}}",
+    "staleDays": "مرّ {{days}} يومًا على آخر تعديل",
+    "badCards": "أرقام البطاقات: {{ids}}",
+    "loading": "جارٍ التحميل",
+    "loadFailed": "تعذّر تحميل هذا التقرير."
+  },
   "adminAIControl": {
     "title": "التحكم في الذكاء الاصطناعي",
     "subtitle": "مفاتيح مزودي الذكاء الاصطناعي ومسارات النماذج",
@@ -2624,6 +2666,23 @@
     "routeRequired": "معرّف النموذج والسبب مطلوبان.",
     "statusNote": "لا يعرض الخادم إن كان AI_VAULT_ENABLED مفعّلًا. اطلب من المالك التحقق منه على الخادم."
   },
+  "adminInbox": {
+    "title": "صندوق الإدارة",
+    "subtitle": "تنبيهات للفريق. التنبيهات المتكررة تُجمع في سطر واحد.",
+    "refresh": "تحديث",
+    "viewLabel": "أي التنبيهات تعرض",
+    "open": "مفتوحة",
+    "acked": "تم الاطلاع",
+    "loading": "جارٍ تحميل التنبيهات",
+    "loadFailed": "تعذّر تحميل التنبيهات.",
+    "empty": "لا توجد تنبيهات هنا.",
+    "ack": "تم الاطلاع",
+    "ackKey": "تم الاطلاع على: {{title}}",
+    "ackFailed": "تعذّر تسجيل الاطلاع.",
+    "repeated": "تكرر {{count}} مرة",
+    "lastSeen": "آخر ظهور",
+    "severity": { "info": "معلومة", "warning": "تحذير", "critical": "حرج" }
+  },
   "adminLaunchState": {
     "title": "حالة الإطلاق",
     "summary": "{{passed}} من {{total}} إعدادات إطلاق وصلت إلى هدفها.",
@@ -2674,7 +2733,14 @@
     "reasonRequired": "اكتب السبب أولًا.",
     "confirmOn": "تأكيد التشغيل",
     "confirmOff": "تأكيد الإيقاف",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "killActive": "قاطع الطوارئ مفعّل",
+    "killOn": "قاطع الطوارئ",
+    "killRelease": "إلغاء قاطع الطوارئ",
+    "killOnKey": "تفعيل قاطع الطوارئ لـ {{key}}",
+    "killReleaseKey": "إلغاء قاطع الطوارئ لـ {{key}}",
+    "confirmKillOn": "تأكيد قاطع الطوارئ",
+    "confirmKillRelease": "تأكيد الإلغاء"
   },
   "adminUserPackages": {
     "title": "الباقة وقيم الميزات",

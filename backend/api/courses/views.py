@@ -109,6 +109,12 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         List courses with caching for better performance.
         Cache key includes filter params for accurate results.
         """
+        # P08-S2-T11: count the search text (no user identity). No-op unless SEARCH_QUERY_LOG is on.
+        # Runs before the cache lookup so cached pages are counted too.
+        if request.query_params.get('search'):
+            from api.admin_ai import search_log
+            search_log.record(request.query_params.get('search'))
+
         # Build cache key based on query params
         cache_key_params = {
             'page': request.query_params.get('page', 1),

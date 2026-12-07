@@ -231,6 +231,11 @@ export interface JourneyLesson {
   status: 'locked' | 'in_progress' | 'completed' | 'mastered' | string;
   mastery: number;
   locked_reason: string | null;
+  /** P01-S2-T01: optional so older servers still type-check. */
+  estimated_min?: number;
+  summary?: string;
+  summary_ar?: string;
+  objectives?: { text: string; text_ar: string; bloom_level: string }[];
   cards: JourneyCardRef[];
 }
 
@@ -427,6 +432,28 @@ export const aiControlApi = {
     client.post<AISwitches>('/admin/ai-control/switches/', d),
   saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
     client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
+};
+
+// P08-S2 T11 + T13: read-only reports under AI control
+export interface SearchQueryReport {
+  enabled: boolean;
+  days: number;
+  results: { query: string; count: number }[];
+}
+export interface CourseHealthRow {
+  course_id: number;
+  title: string;
+  title_ar: string;
+  day: string;
+  issues: ('stale' | 'weak_completion' | 'bad_questions')[];
+  stale_days: number;
+  enrolled: number;
+  completed: number;
+  bad_card_ids: number[];
+}
+export const aiInsightsApi = {
+  searchQueries: () => client.get<SearchQueryReport>('/admin/ai-control/search-queries/'),
+  courseHealth: () => client.get<{ enabled: boolean; results: CourseHealthRow[] }>('/admin/ai-control/course-health/'),
 };
 
 export const journeyApi = {
