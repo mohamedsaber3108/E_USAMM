@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 
 import LoadingSpinner from '@/components/LoadingSpinner';
+import LeaderboardOptOutSwitch from '@/components/LeaderboardOptOutSwitch';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -724,6 +725,11 @@ export default function Profile() {
                 />
               </div>
             </div>
+          </ProfileSection>
+
+          {/* Privacy */}
+          <ProfileSection title={t('profile.privacy')} icon={Shield}>
+            <LeaderboardOptOutSwitch />
           </ProfileSection>
         </div>
       )}

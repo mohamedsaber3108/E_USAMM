@@ -368,6 +368,10 @@ export const authApi = {
 
   getUser: () => client.get('/auth/user/'),
 
+  /** P03 T18: hide (true) or show (false) the signed-in learner on every leaderboard. */
+  setLeaderboardOptOut: (optOut: boolean) =>
+    client.patch('/auth/user/', { profile: { leaderboard_opt_out: optOut } }),
+
   refreshToken: () => client.post('/auth/token/refresh/'),
 
   forgotPassword: (email: string) =>
