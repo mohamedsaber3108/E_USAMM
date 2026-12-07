@@ -145,7 +145,7 @@ export default function AdminApprovals() {
                   {t('adminApprovals.created')}: <bdi>{fmt(r.created_at)}</bdi> · {t('adminApprovals.expires')}: <bdi>{fmt(r.expires_at)}</bdi>
                 </p>
                 {Object.keys(r.payload ?? {}).length > 0 && (
-                  <pre dir="ltr" className="max-h-32 overflow-auto rounded bg-gray-50 dark:bg-gray-900 p-2 text-xs text-left">
+                  <pre dir="ltr" className="max-h-32 overflow-auto rounded bg-gray-50 dark:bg-gray-900 p-2 text-xs text-start">
                     {JSON.stringify(r.payload, null, 2)}
                   </pre>
                 )}
