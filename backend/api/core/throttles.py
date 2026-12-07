@@ -73,6 +73,22 @@ class ProgramEnrollThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
 
 
+class DiscussionWriteThrottle(SimpleRateThrottle):
+    """Per-user limit on discussion writes (threads, posts, reports, reactions)."""
+
+    scope = "discussion_write"
+    fallback_rate = "20/min"
+
+    def get_rate(self):
+        # Fallback keeps the throttle on if a settings file has no entry.
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
+
+    def get_cache_key(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
+
+
 class WorkspaceHintThrottle(UserRateThrottle):
     """Per-user limit on AI workspace hints (each hint is a paid AI call)."""
 

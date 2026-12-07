@@ -1,0 +1,79 @@
+"""One declarative list of every shipped feature and how it must be wired.
+
+Read by `manage.py audit_feature_wiring`. A feature is wired when:
+- its flag setting is known (settings attribute or env var; a flag that is unset counts as off),
+- its API URL resolves,
+- its learner page link is in frontend/src/components/Navbar.tsx or frontend/src/admin/design/navConfig.ts,
+- its admin page link is in navConfig.ts,
+- its package key is a FeatureDefinition row (seeded from api/billing/seed_registry.py).
+
+Every field except `name` is optional. Leave a field None when the feature has no such part.
+`optional=True` marks a feature whose code is on an open PR: a missing part is a WARN, not a FAIL,
+until the PR is merged. Remove `optional` when it merges.
+
+Paths in `url` are concrete sample paths (ids and slugs are placeholders). Only paths read from
+the URL files are listed. A part that could not be verified is left as None with a comment.
+"""
+from dataclasses import dataclass
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class Feature:
+    name: str
+    flag: Optional[str] = None  # setting or env var name, never a value
+    url: Optional[str] = None  # sample API path that must resolve
+    nav: Optional[str] = None  # learner page path that must appear in the nav files
+    admin_page: Optional[str] = None  # admin page path that must appear in navConfig.ts
+    package_key: Optional[str] = None  # billing FeatureDefinition.key
+    optional: bool = False  # on an open PR: missing parts are WARN, not FAIL
+
+
+SIM = "/api/v1/simulations/sim/v2"
+PRACTICE = "/api/v1/practice/v2"
+
+REGISTRY = [
+    # Learning
+    Feature("guided_path", "JOURNEY_V2_ENABLED", "/api/v1/courses/x/journey/outline/", "/my-learning", None, "cards.explore_mode"),
+    Feature("card_experience", "EXPERIENCE_ENGINE_ENABLED", None, "/my-learning", None, "cards.narration"),  # no own API path
+    Feature("mastery_check", None, None, "/my-learning", None, None, optional=True),  # PR open; API path not verified
+    # Simulations v2
+    Feature("sim_v2_scenarios", "SIM_ENGINE_V2_ENABLED", f"{SIM}/scenarios/", "/simulations", None, "sim.access"),
+    Feature("sim_v2_advisors", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/advisors/", "/simulations", None, "sim.advisor_consults_per_run"),
+    Feature("sim_v2_what_if", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/forecast/", "/simulations", None, "sim.forecast_credits_per_run"),
+    Feature("sim_v2_debrief", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/debrief/", "/simulations", None, "sim.debrief_chat"),
+    Feature("sim_v2_rewind", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/advance/", "/simulations", None, "sim.rewind"),
+    Feature("sim_v2_daily", "SIM_ENGINE_V2_ENABLED", None, "/simulations", None, None, optional=True),  # PR open; API path not verified
+    # Practice v2
+    Feature("practice_v2_drill", "PRACTICE_V2_ENABLED", f"{PRACTICE}/daily/", "/practice", None, "practice.items_per_day"),
+    Feature("practice_v2_families", "PRACTICE_V2_ENABLED", f"{PRACTICE}/templates/", "/practice", None, "practice.families"),
+    Feature("practice_v2_ratings", "PRACTICE_V2_ENABLED", None, "/practice", None, None, optional=True),  # PR open; API path not verified
+    Feature("practice_v2_code_trace", "PRACTICE_V2_ENABLED", None, "/practice", None, None, optional=True),  # PR open; API path not verified
+    # Programs
+    Feature("programs_certificates", "PROGRAMS_ENABLED", "/api/v1/programs/me/certificates/", "/programs", None, "programs.training_access"),
+    Feature("programs_capstone", "PROGRAMS_ENABLED", None, "/programs", None, None, optional=True),  # PR open; API path not verified
+    Feature("programs_sessions", "PROGRAMS_ENABLED", None, "/programs", None, None, optional=True),  # PR open; API path not verified
+    # Gamification
+    Feature("leaderboard_nearby", "LEADERBOARD_NEARBY_ENABLED", "/api/v1/gamification/leaderboard/nearby/", "/leaderboard"),
+    Feature("leaderboard_optout", None, None, "/leaderboard", None, None, optional=True),  # PR open (leaderboard opt-out UI)
+    Feature("leagues", None, "/api/v1/gamification/leagues/me/", "/leaderboard", None, "gam.leagues", optional=True),
+    Feature("skill_tree", "SKILL_TREE_ENABLED", "/api/v1/knowledge/skill-tree/", "/skill-tree", None, None),
+    Feature("discussions", None, "/api/v1/discussions/threads/1/", "/my-learning", None, "community.discussions.post", optional=True),
+    # AI Control
+    Feature("ai_control_switches", "AI_VAULT_ENABLED", "/api/v1/admin/ai-control/switches/", None, "/admin/ai-control"),
+    Feature("ai_control_routes", "AI_VAULT_ENABLED", "/api/v1/admin/ai-control/routes/", None, "/admin/ai-control"),
+    Feature("ai_control_budgets", "AI_VAULT_ENABLED", "/api/v1/admin/ai-control/budgets/", None, "/admin/ai-control"),
+    # Money and rules
+    Feature("packages", None, "/api/v1/pricing/admin/packages/", None, "/admin/packages"),
+    Feature("pricing", None, "/api/v1/pricing/admin/features/", "/pricing", "/admin/pricing"),
+    Feature("approvals", None, "/api/v1/admin/approvals/", None, "/admin/approvals"),
+    Feature("xp_rules", None, "/api/v1/admin/xp-rules/", None, "/admin/xp-rules"),
+    # Knowledge
+    Feature("knowledge_ingestion", "KB_GROUNDING_ENABLED", "/api/v1/knowledge/kb-manager/ingest/", None, "/admin/knowledge"),
+    Feature("knowledge_rights", "KB_GROUNDING_ENABLED", "/api/v1/knowledge/kb-manager/rights-queue/", None, "/admin/knowledge"),
+    Feature("knowledge_terms", None, None, None, "/admin/knowledge", None, optional=True),  # PR open; API path not verified
+    # Admin pages
+    Feature("admin_practice_templates", None, "/api/v1/practice/admin/templates/", None, "/admin/practice-templates"),
+    Feature("admin_programs", "PROGRAMS_ENABLED", None, None, "/admin/programs", None, optional=True),  # PR open
+    Feature("admin_scenarios", "SIM_ENGINE_V2_ENABLED", None, None, "/admin/scenarios", None, optional=True),  # PR open; path not verified
+]

@@ -221,6 +221,19 @@ export interface AdminInboxRow {
   acked_at: string | null;
 }
 
+export interface LaunchStateRow {
+  name: string;
+  state: string;
+  target: string;
+  ok: boolean;
+}
+
+export interface LaunchStateResponse {
+  flags: LaunchStateRow[];
+  passed: number;
+  total: number;
+}
+
 export interface FeatureFlagsResponse {
   modules: FeatureFlagModule[];
   note: string;
@@ -313,6 +326,10 @@ export const adminApi = {
   },
 
   integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
+  launchState: {
+    get: () => client.get<LaunchStateResponse>('/admin/launch-state/'),
+  },
+
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
     set: (data: { key: string; enabled?: boolean; kill_switch?: boolean; reason: string }) =>

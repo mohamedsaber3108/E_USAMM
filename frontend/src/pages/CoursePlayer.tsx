@@ -16,6 +16,7 @@ const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
 const AIWorkspace = lazy(() => import('@/components/AIWorkspace'));
 const CardVisualElement = lazy(() => import('@/components/CardVisualElement'));
+const DiscussionPanel = lazy(() => import('@/components/DiscussionPanel'));
 
 const cardTypeColors: Record<string, { bg: string; text: string; border: string }> = {
   knowledge: { bg: 'from-red-500 to-red-600', text: 'text-white', border: 'border-red-400' },
@@ -158,6 +159,12 @@ export default function CoursePlayer() {
   const progress = enrollment
     ? { pct: enrollment.progress_percentage, revealed: enrollment.cards_revealed, total: content.total_cards, points: enrollment.points_earned, totalPoints: content.total_points }
     : { pct: 0, revealed: 0, total: content.total_cards, points: 0, totalPoints: content.total_points };
+
+  const discussionLessonId =
+    expandedCard?.lesson_id ??
+    content.cards.find((c) => c.id === content.next_card_id)?.lesson_id ??
+    content.cards.find((c) => c.lesson_id != null)?.lesson_id ??
+    null;
 
   const handleCardClick = (card: CardType) => {
     if (card.locked) {
@@ -307,6 +314,13 @@ export default function CoursePlayer() {
           ))}
         </div>
       </div>
+
+      {/* P03 A4b: discussion for the lesson being worked on (guided lessons; hidden while the server flag is off) */}
+      {content.learning_mode === 'guided' && discussionLessonId != null && (
+        <Suspense fallback={null}>
+          <DiscussionPanel key={discussionLessonId} lessonId={discussionLessonId} />
+        </Suspense>
+      )}
 
       {/* Card modal */}
       {expandedCard && (

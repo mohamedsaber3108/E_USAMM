@@ -1,6 +1,40 @@
 {
   "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
   "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
+  "masteryCheck": {
+    "link": "Take the module check",
+    "title": "Module check",
+    "intro": "Answer every question to show you know this module. You need {{pct}} percent to pass.",
+    "scenario": "Scenario",
+    "start": "Start the check",
+    "starting": "Preparing your check...",
+    "submit": "Send my answers",
+    "submitting": "Checking...",
+    "attempt": "Try number {{n}}",
+    "itemOf": "Question {{n}} of {{total}}",
+    "loadFailed": "We could not load the check. Please try again.",
+    "submitFailed": "We could not send your answers. Please try again.",
+    "badAnswer": "One answer is not in the right form. Check each question.",
+    "notAvailable": "The module check is not open for this course.",
+    "notEnoughItems": "This module does not have enough questions for a check yet.",
+    "noScenario": "This module needs a scenario question before the check can start.",
+    "locked": "Finish the lessons of this module first.",
+    "retry": "Try again",
+    "passedTitle": "You passed",
+    "failedTitle": "Not yet",
+    "score": "Your score: {{pct}} percent",
+    "needed": "Needed: {{pct}} percent",
+    "right": "Right",
+    "wrong": "Not right",
+    "remediationTitle": "Your plan to get there",
+    "remediationIntro": "These cards cover the topic you missed most.",
+    "explanation": "Another way to see it",
+    "workedExample": "Worked example",
+    "variants": "Three new practice questions",
+    "openCard": "Open",
+    "tryAgain": "Take the check again",
+    "backToLessons": "Back to lessons"
+  },
   "skillTree": {
     "nav": "Skill tree",
     "title": "Your skill tree",
@@ -99,7 +133,50 @@
       "xpRules": "XP rules",
       "backup": "Backup",
       "inbox": "Admin inbox",
+      "discussionsModeration": "Discussion reports",
       "legacyDjangoAdmin": "Django admin (legacy)"
+    }
+  },
+  "discussions": {
+    "panelTitle": "Discussion",
+    "empty": "No threads yet. Start one.",
+    "newThread": "Start a thread",
+    "titleLabel": "Title",
+    "bodyLabel": "Details (optional)",
+    "typeQuestion": "Question",
+    "typeDiscussion": "Discussion",
+    "create": "Post thread",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply",
+    "send": "Send",
+    "back": "Back to threads",
+    "posts": "{{count}} replies",
+    "shareSolution": "Share your solution",
+    "solutionBadge": "Shared solution",
+    "solutionHint": "Finish your own answer first to share it here.",
+    "accept": "Accept answer",
+    "accepted": "Accepted",
+    "like": "Like",
+    "helpful": "Helpful",
+    "report": "Report",
+    "reported": "Thanks. A moderator will look at it.",
+    "you": "You",
+    "locked": "This thread is closed.",
+    "error": "Something went wrong. Try again.",
+    "tooFast": "Too many posts. Wait a minute.",
+    "mod": {
+      "title": "Discussion reports",
+      "subtitle": "Reported threads and replies. Hide or dismiss each one.",
+      "open": "Open",
+      "actioned": "Hidden",
+      "dismissed": "Dismissed",
+      "hide": "Hide",
+      "dismiss": "Dismiss",
+      "empty": "No reports here.",
+      "thread": "Thread",
+      "post": "Reply",
+      "reason": { "spam": "Spam", "abuse": "Abuse", "off_topic": "Off topic", "other": "Other" },
+      "error": "Could not load or update reports."
     }
   },
   "adminApprovals": {
@@ -1077,6 +1154,30 @@
     "courseFinder": "Browse the course catalogue",
     "chatLog": "Chat messages"
   },
+  "leagues": {
+    "nav": "Leagues",
+    "title": "Weekly league",
+    "subtitle": "Earn XP this week. The top learners in your league move up.",
+    "tier": "Your league",
+    "tier_1": "Bronze",
+    "tier_2": "Silver",
+    "tier_3": "Gold",
+    "tier_4": "Platinum",
+    "tier_5": "Diamond",
+    "weekEnds": "This week ends {{date}}",
+    "rank": "Rank",
+    "learner": "Learner",
+    "xp": "XP",
+    "you": "You",
+    "empty": "No one has earned XP in your league yet this week.",
+    "hidden": "You are hidden from leagues. Turn on \"Show me on the leaderboard\" in your profile to join.",
+    "lastWeek": "Last week: rank {{rank}}, {{outcome}}",
+    "promoted": "moved up",
+    "stayed": "stayed",
+    "demoted": "moved down",
+    "unavailable": "Leagues are not available right now.",
+    "failed": "We could not load your league. Try again soon."
+  },
   "leaderboard": {
     "title": "Leaderboard",
     "heading": "🏆 Leaderboard",
@@ -1262,6 +1363,31 @@
       "incorrect": "Not quite.",
       "reviewCard": "Review the card that taught this"
     },
+    "feedback": {
+      "nextStep": "Next step",
+      "reviewLink": "Review the card that taught this",
+      "masteryUp": "Your grasp of this idea went up by {{pct}} points.",
+      "masteryDown": "Your grasp of this idea went down by {{pct}} points.",
+      "masterySame": "Your grasp of this idea did not change.",
+      "mastered": "You have mastered this idea.",
+      "misconception": "This looks like a common mix-up. Review the teaching card before you go on."
+    },
+    "confidence": {
+      "label": "How sure are you? (optional)",
+      "c1": "Guessing",
+      "c2": "Not sure",
+      "c3": "Fairly sure",
+      "c4": "Certain"
+    },
+    "optional": {
+      "title": "You already know this idea.",
+      "body": "This worked example is optional for you.",
+      "skip": "Skip it"
+    },
+    "review": {
+      "title": "Review",
+      "back": "Back to where you were"
+    },
     "dnd": {
       "orderHelp": "Put the steps in order. Drag a step, or use the arrow buttons.",
       "matchHelp": "Match each item. Drag a choice onto a row, or use the list on the row.",
@@ -1290,7 +1416,10 @@
       "language": "Scene language",
       "lang_en": "English",
       "lang_ar": "العربية",
-      "saveFailed": "We could not save your progress on this scene."
+      "saveFailed": "We could not save your progress on this scene.",
+      "code": { "label": "Code" },
+      "plot": { "label": "Plot" },
+      "story": { "label": "Data story" }
     }
   },
   "player": {
@@ -2266,6 +2395,7 @@
   "adminAIControl": {
     "title": "AI control",
     "subtitle": "AI provider keys and model routes",
+    "launchStateLink": "Launch state (super admin)",
     "tabs": { "credentials": "Credentials", "routes": "Routes", "switches": "Switches", "budgets": "Budgets & usage", "status": "Status" },
     "budgetsNote": "No budget means no limit. Setting a budget spends nothing. When a budget is used up, AI answers show a short limit message in English and Arabic. Spend is counted from the usage log. USD is tokens times the model price. A model with no known price counts as 0 USD.",
     "budgetsLoadFailed": "Could not load the budgets.",
@@ -2368,6 +2498,17 @@
     "repeated": "Seen {{count}} times",
     "lastSeen": "Last seen",
     "severity": { "info": "Info", "warning": "Warning", "critical": "Critical" }
+  },
+  "adminLaunchState": {
+    "title": "Launch state",
+    "summary": "{{passed}} of {{total}} launch settings are at their target.",
+    "loadFailed": "Could not load the launch state.",
+    "loading": "Loading launch state",
+    "pass": "PASS",
+    "fail": "FAIL",
+    "now": "Now",
+    "target": "Target",
+    "note": "Names and states only. Secret values are never shown."
   },
   "adminFeatureFlags": {
     "title": "Feature switches",
