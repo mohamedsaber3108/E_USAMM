@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { dynamicSimulationService, DynamicSimulationSession } from '../services/dynamicSimulationService';
-import DashboardInterface from '../components/simulation/DashboardInterface';
+// P11-S2-T05: these two pull in recharts, so they load only when a task needs them.
+const DashboardInterface = lazy(() => import('../components/simulation/DashboardInterface'));
+const AnalysisInterface = lazy(() => import('../components/simulation/AnalysisInterface'));
 import CommunicationInterface from '../components/simulation/CommunicationInterface';
 import WorkspaceInterface from '../components/simulation/WorkspaceInterface';
-import AnalysisInterface from '../components/simulation/AnalysisInterface';
 import PrioritizationInterface from '../components/simulation/PrioritizationInterface';
 import { Clock, CheckCircle, TrendingUp, ArrowRight, Award, Map } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -325,7 +326,7 @@ export const DynamicSimulationPlayer = () => {
     }));
 
     return (
-      <>
+      <Suspense fallback={<p role="status" className="p-6">…</p>}>
         <DashboardInterface
           sessionId={session.id}
           kpis={session.world_state.kpi_values}
@@ -340,7 +341,7 @@ export const DynamicSimulationPlayer = () => {
         {allTasksComplete && (
           <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
         )}
-      </>
+      </Suspense>
     );
   }
 
@@ -377,7 +378,7 @@ export const DynamicSimulationPlayer = () => {
 
   if (tasksByType.analysis) {
     return (
-      <>
+      <Suspense fallback={<p role="status" className="p-6">…</p>}>
         <AnalysisInterface
           sessionId={session.id}
           tasks={tasksByType.analysis}
@@ -386,7 +387,7 @@ export const DynamicSimulationPlayer = () => {
         {allTasksComplete && (
           <AdvanceButton onAdvance={handleAdvanceTime} onComplete={handleCompleteSimulation} />
         )}
-      </>
+      </Suspense>
     );
   }
 
