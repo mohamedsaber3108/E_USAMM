@@ -1060,6 +1060,44 @@ class SourceChunk(TimeStampedModel):
         return f"chunk {self.order} of doc {self.document_id}"
 
 
+class IngestionRun(TimeStampedModel):
+    """One staff-triggered chunking job (P15 T6). Keyword path only: no embeddings.
+
+    The report holds counts only, never document text. Dry runs are not stored.
+    """
+
+    STATUS_QUEUED = "queued"
+    STATUS_RUNNING = "running"
+    STATUS_DONE = "done"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [
+        (STATUS_QUEUED, "Queued"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_DONE, "Done"),
+        (STATUS_FAILED, "Failed"),
+    ]
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="ingestion_runs",
+        help_text="Empty = every source that may be ingested.",
+    )
+    requested_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_QUEUED)
+    report = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=100, blank=True, default="")
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"ingestion run {self.pk} [{self.status}]"
+
+
 # ============================================================================
 # P15 task 10: certification blueprints (domain names and weights only)
 # ============================================================================

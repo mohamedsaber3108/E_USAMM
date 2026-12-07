@@ -134,7 +134,21 @@
     "retrievalEmpty": "لا يوجد مقطع مطابق.",
     "chunkId": "المقطع",
     "score": "الدرجة",
-    "loadError": "تعذر تحميل هذه اللوحة."
+    "loadError": "تعذر تحميل هذه اللوحة.",
+    "ingestTitle": "تقطيع المستندات المخزنة",
+    "ingestHelp": "يقطع المستندات المخزنة إلى مقاطع للبحث. تُستخدم فقط المصادر التي روجعت حقوقها. لا يُستخدم الذكاء الاصطناعي ولا يُدفع شيء.",
+    "ingestStatus": "المقاطع الجاهزة: {{chunks}}. المستندات في الانتظار: {{pending}}.",
+    "ingestLastRun": "آخر تشغيل: {{status}}",
+    "ingestNoRun": "لا يوجد تشغيل بعد.",
+    "ingestRun": "ابدأ التقطيع",
+    "ingestDry": "تشغيل تجريبي",
+    "ingestQueued": "بدأ التشغيل. راجع سطر الحالة بعد قليل.",
+    "ingestDryResult": "تشغيل تجريبي: سيتم إنشاء {{chunks}} مقطع من {{docs}} مستند. لم يُحفظ شيء.",
+    "ingestFailed": "تعذر بدء التشغيل.",
+    "runStatus_queued": "في الانتظار",
+    "runStatus_running": "قيد التشغيل",
+    "runStatus_done": "تم",
+    "runStatus_failed": "فشل"
   },
   "adminBackup": {
     "title": "النسخ الاحتياطي",
