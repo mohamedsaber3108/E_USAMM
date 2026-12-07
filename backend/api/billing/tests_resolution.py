@@ -617,7 +617,10 @@ class NoRewriteTests(Base):
         self.assertEqual((UserPackage.objects.count(), EntitlementOverride.objects.count()), (0, 0))
 
     # Views that call the seam on purpose (slice 2, behind entitlements.enforce). Add one line per wired view.
-    WIRED_VIEWS = ("api/ai_workspace/views.py",)
+    WIRED_VIEWS = (
+        "api/ai_workspace/views.py",
+        "api/simulations/experience/sim_access.py",  # sim advisor/forecast consult limit (P05)
+    )
 
     def test_resolver_is_not_imported_by_live_code(self):
         import pathlib

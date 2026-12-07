@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import AdvisorsPanel from './AdvisorsPanel';
 import EventInbox from './EventInbox';
 import KpiChart from './KpiChart';
 import LeverPanel from './LeverPanel';
+import WhatIfPanel from './WhatIfPanel';
 import {
   advance, createActionSender, finish, getSeries,
   type SeriesPage, type SessionView,
@@ -117,6 +119,9 @@ export default function OperateStage({ initial, onFinished }: Props) {
               {t('simPlayV2.operate.advance7')}
             </button>
           </div>
+          {!over && (
+            <WhatIfPanel sessionId={view.session_id} levers={view.levers} state={view.state} disabled={busy} />
+          )}
           {over && (
             <div className="mt-4">
               <p role="status">{t('simPlayV2.operate.over')}</p>
@@ -131,6 +136,10 @@ export default function OperateStage({ initial, onFinished }: Props) {
         <div id="sim-panel-inbox" role="tabpanel" aria-labelledby="sim-tab-inbox"
           className={`${show('inbox')} md:col-span-2`}>
           <EventInbox events={view.events} />
+        </div>
+        <div className="md:col-span-2">
+          <AdvisorsPanel sessionId={view.session_id} lang={lang} ticksLeft={remaining} disabled={busy || over}
+            onView={(next) => setView((v) => ({ ...v, ...next }))} />
         </div>
       </div>
     </div>

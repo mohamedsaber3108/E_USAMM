@@ -39,6 +39,56 @@ export const finish = (id: number) => client.post(at(id, 'finish/'), {}).then((r
 export const getSeries = (id: number, name: string) =>
   client.get(at(id, 'series/'), { params: { vars: name } }).then((r) => r.data as SeriesPage);
 
+// P05 T8: advisors. cost is shown before the learner confirms a consult.
+export interface Advisor {
+  key: string;
+  name: string;
+  viewpoint: string;
+  limits: string;
+  cost: { ticks: number };
+}
+export interface ConsultEntry {
+  id: string;
+  advisor: string;
+  tick: number;
+  cost: { ticks: number };
+  source: string;
+  text: string;
+}
+export interface AdvisorsInfo {
+  advisors: Advisor[];
+  used: number;
+  limit: number | null; // null = unlimited
+  remaining: number | null;
+  history: ConsultEntry[];
+}
+export const getAdvisors = (id: number, lang: string) =>
+  client.get(at(id, 'advisors/'), { params: { lang } }).then((r) => r.data as AdvisorsInfo);
+export const consult = (id: number, consultId: string, advisor: string, lang: string) =>
+  client.post(at(id, 'consult/'), { consult_id: consultId, advisor }, { params: { lang } })
+    .then((r) => r.data as SessionView & { consult: ConsultEntry });
+
+// P05 T9: what-if forecast. It never changes the session.
+export interface ForecastPlan {
+  name: string;
+  actions: Record<string, number>;
+}
+export interface Band {
+  median: number;
+  low: number;
+  high: number;
+}
+export interface ForecastResult {
+  from_tick: number;
+  to_tick: number;
+  runs: number;
+  plans: { name: string; final: Record<string, Band> }[];
+  used: number;
+  remaining: number | null; // null = unlimited
+}
+export const forecast = (id: number, plans: ForecastPlan[]) =>
+  client.post(at(id, 'forecast/'), { plans }).then((r) => r.data as ForecastResult);
+
 // Action ids must match 1 to 64 letters, digits, - or _.
 export function newActionId(): string {
   const c = globalThis.crypto as Crypto | undefined;
