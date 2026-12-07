@@ -237,7 +237,21 @@
     "retrievalEmpty": "No chunk matches.",
     "chunkId": "Chunk",
     "score": "Score",
-    "loadError": "Could not load this panel."
+    "loadError": "Could not load this panel.",
+    "ingestTitle": "Chunk stored documents",
+    "ingestHelp": "Cuts stored documents into chunks for search. Only sources with reviewed rights are used. No AI is used and nothing is paid.",
+    "ingestStatus": "Chunks ready: {{chunks}}. Documents waiting: {{pending}}.",
+    "ingestLastRun": "Last run: {{status}}",
+    "ingestNoRun": "No run yet.",
+    "ingestRun": "Run chunking",
+    "ingestDry": "Dry run",
+    "ingestQueued": "Started. Check the status line in a moment.",
+    "ingestDryResult": "Dry run: {{docs}} documents, {{chunks}} chunks would be made. Nothing was saved.",
+    "ingestFailed": "Could not start the run.",
+    "runStatus_queued": "waiting",
+    "runStatus_running": "running",
+    "runStatus_done": "done",
+    "runStatus_failed": "failed"
   },
   "adminBackup": {
     "title": "Backups",
@@ -1196,6 +1210,19 @@
       "choose": "Choose a match",
       "chooseFor": "Match for {{item}}",
       "clear": "Remove the match for {{item}}"
+    },
+    "experience": {
+      "region": "Step-by-step scene",
+      "beatOf": "Step {{n}} of {{total}}",
+      "back": "Back",
+      "next": "Next",
+      "replay": "Replay",
+      "dots": "Steps",
+      "goTo": "Go to step {{n}}",
+      "language": "Scene language",
+      "lang_en": "English",
+      "lang_ar": "العربية",
+      "saveFailed": "We could not save your progress on this scene."
     }
   },
   "player": {

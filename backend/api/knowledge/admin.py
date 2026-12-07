@@ -17,7 +17,17 @@ from .models import (
     RightsError,
     CertificationBlueprint,
     BlueprintMapping,
+    Term,
 )
+
+
+@admin.register(Term)
+class TermAdmin(ModelAdmin):
+    """P17 T9 termbase. No data is seeded."""
+
+    list_display = ("en", "ar", "domain", "keep_english_in_parentheses")
+    list_filter = ("domain", "keep_english_in_parentheses")
+    search_fields = ("en", "ar", "ar_variants")
 
 
 class _ReadOnlyAdmin(ModelAdmin):
