@@ -67,7 +67,7 @@ class ConsultTests(V2Base):
         self.assertEqual(SimulationSession.objects.get(pk=sid).decision_history, before)
         self.assertEqual(r.data['state']['spend'], 1500)
 
-    def test_limit_denies_by_default(self):
+    def test_limit_zero_setting_denies(self):
         sid = self.create()
         with override_settings(SIM_V2_ADVISOR_LIMIT=0):
             self.assertEqual(self.post(sid, consult()).status_code, 403)
@@ -126,3 +126,50 @@ class ConsultTests(V2Base):
         AdvisorProfile.objects.filter(key='cfo').update(consult_cost={'ticks': 99})
         sid = self.create()
         self.assertEqual(self.post(sid, consult()).status_code, 400)
+
+
+class DefaultLimitTests(V2Base):
+    """No setting override: the built-in allowance of 3 consults per session applies."""
+
+    def setUp(self):
+        super().setUp()
+        AdvisorProfile.objects.create(
+            scenario='marketing_budget_v2', key='cfo', name_en='The CFO', name_ar='م',
+            consult_cost={'ticks': 1})
+
+    def go(self, sid, n):
+        return self.c.post(self.url(sid, 'consult/'), {'consult_id': f'c{n}', 'advisor': 'cfo'}, format='json')
+
+    def test_default_allows_three_then_denies(self):
+        sid = self.create()
+        self.assertEqual([self.go(sid, n).status_code for n in range(4)], [201, 201, 201, 403])
+
+    def test_limit_is_per_session(self):
+        a, b = self.create(), self.create(seed=8)
+        for n in range(3):
+            self.go(a, n)
+        self.assertEqual(self.go(a, 9).status_code, 403)
+        self.assertEqual(self.go(b, 0).status_code, 201)
+
+    @override_settings(SIM_V2_ADVISOR_LIMIT=5)
+    def test_setting_overrides_default(self):
+        sid = self.create()
+        self.assertEqual([self.go(sid, n).status_code for n in range(5)], [201] * 5)
+        self.assertEqual(self.go(sid, 5).status_code, 403)
+
+    def test_entitlement_overrides_setting(self):
+        sid = self.create()
+        with mock.patch('services.entitlements.value', return_value=1):
+            self.assertEqual([self.go(sid, n).status_code for n in range(2)], [201, 403])
+
+    def test_entitlement_zero_denies_and_unlimited_allows(self):
+        sid = self.create()
+        with mock.patch('services.entitlements.value', return_value=0):
+            self.assertEqual(self.go(sid, 0).status_code, 403)
+        with mock.patch('services.entitlements.value', return_value=float('inf')):
+            self.assertEqual([self.go(sid, n).status_code for n in range(1, 6)], [201] * 5)
+
+    def test_unknown_entitlement_falls_back_to_default(self):
+        sid = self.create()
+        with mock.patch('services.entitlements.value', return_value=None):
+            self.assertEqual(self.go(sid, 0).status_code, 201)

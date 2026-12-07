@@ -1547,6 +1547,7 @@
     "startTourDesc": "Take a guided tour to learn how to use E-USAM"
   },
   "sim": {
+    "viewHistory": "View My History",
     "title": "Digital Simulations",
     "subtitle": "Practice real-world decision-making in immersive scenarios. Learn by doing, not just watching",
     "filter": {
@@ -1796,6 +1797,12 @@
       "over": "The simulation has reached its last step.",
       "finish": "Finish and continue",
       "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" }
+    },
+    "list": {
+      "title": "New interactive simulations",
+      "subtitle": "Run a business for a few steps, ask advisors, and get a full debrief.",
+      "steps": "Steps",
+      "play": "Play"
     },
     "debrief": {
       "title": "Your debrief",
