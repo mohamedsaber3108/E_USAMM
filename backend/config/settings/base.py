@@ -212,6 +212,12 @@ ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true
 RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Promo engine v2 (ADR-P07-001): off = the bundles.BundlePromotion path only.
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Staff promo batch generation and impact preview (P07-S2-T11): off = both routes answer 404.
+PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
+PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
+RECEIPT_PDF_ENABLED = os.getenv("RECEIPT_PDF_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Order expiry (P07 T11): off = the expiry job does nothing and no price lock is set.
 ORDER_EXPIRY_ENABLED = os.getenv("ORDER_EXPIRY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a pending order stays open (and its price stays locked).
@@ -273,6 +279,13 @@ if PUBLISH_FLOOR_MODE not in ("warn", "block"):
 
 # P15: public knowledge library (kb.public_library). Off by default; staff always see it.
 KB_PUBLIC_LIBRARY_ENABLED = os.getenv("KB_PUBLIC_LIBRARY_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
+# P15-S2-T04: learner sources panel on cards and course page. Default ON (the panel
+# already existed); set KB_SOURCES_PANEL_ENABLED=0 to switch it off without a deploy of code.
+KB_SOURCES_PANEL_ENABLED = os.getenv("KB_SOURCES_PANEL_ENABLED", "1").strip().lower() in ("1", "true", "yes", "on")
+
+# P15-S2-T05: staff chunk text preview. Default ON; 0 shows chunk metadata only.
+KB_CHUNK_TEXT_PREVIEW_ENABLED = os.getenv("KB_CHUNK_TEXT_PREVIEW_ENABLED", "1").strip().lower() in ("1", "true", "yes", "on")
 
 # P15 task 8: ground course generation in retrieved KB chunks. Off by default.
 KB_GROUNDING_ENABLED = os.getenv("KB_GROUNDING_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")

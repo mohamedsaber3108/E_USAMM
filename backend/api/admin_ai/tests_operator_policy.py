@@ -8,6 +8,7 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from api.admin_ai.operator_policy import operator_enabled
+from api.access.models import Grant
 from api.core.models import AdminAuditLog
 from api.courses.models import Course, CourseBundle
 from services import ai_budget
@@ -22,6 +23,7 @@ VIEW = "api.admin_ai.views.AdminAIChatView"
 class OperatorPolicyTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user(email="staff@t.com", password=PASSWORD, is_staff=True)
+        Grant.objects.create(user=self.staff, code="ai_agent.use")  # P08 T3: the chat needs this code
         self.client = APIClient()
         self.client.force_authenticate(self.staff)
 

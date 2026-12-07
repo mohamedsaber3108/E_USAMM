@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import adminApi from '@/api/admin';
 import { formatMoney } from '@/lib/money';
+import PaymentFunnelPanel from '@/components/admin/PaymentFunnelPanel';
 
 /**
  * Admin Finance Control Center. Real aggregates from
@@ -147,6 +148,8 @@ export default function AdminFinance() {
                 ))}
               </Panel>
             </div>
+
+            <PaymentFunnelPanel />
           </div>
         ) : tab === 'transactions' ? (
           <Table

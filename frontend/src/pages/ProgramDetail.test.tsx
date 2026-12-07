@@ -160,6 +160,30 @@ describe('ProgramDetail', () => {
     expect(screen.queryByTestId('program-certificate')).toBeNull();
   });
 
+  it('marks the capstone item and shows the note until it is done (EN and AR)', async () => {
+    const items = [base.items[0], { ...base.items[1], locked: false, capstone: true }];
+    detail.mockResolvedValue({ data: { ...base, items } });
+    show();
+    expect((await screen.findByTestId('program-capstone')).textContent).toContain(en.programs.capstone);
+    expect(screen.getByTestId('program-capstone-note').textContent).toBe(en.programs.capstoneNote);
+  });
+
+  it('capstone label is Arabic in Arabic', async () => {
+    lang = 'ar';
+    const items = [base.items[0], { ...base.items[1], locked: false, capstone: true }];
+    detail.mockResolvedValue({ data: { ...base, items } });
+    show();
+    expect((await screen.findByTestId('program-capstone')).textContent).toContain(ar.programs.capstone);
+  });
+
+  it('no capstone note once the capstone is completed', async () => {
+    const items = [base.items[0], { ...base.items[1], locked: false, capstone: true, status: 'completed' }];
+    detail.mockResolvedValue({ data: { ...base, items } });
+    show();
+    await screen.findByTestId('program-capstone');
+    expect(screen.queryByTestId('program-capstone-note')).toBeNull();
+  });
+
   it('a 404 (flag off) shows the not-available page', async () => {
     detail.mockRejectedValue({ response: { status: 404 } });
     show();

@@ -61,6 +61,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'finance', path: '/admin/finance', icon: 'finance' },
       { labelKey: 'pricing', path: '/admin/pricing', icon: 'pricing' },
       { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
+      { labelKey: 'promoBatch', path: '/admin/promo-codes', icon: 'pricing' },
     ],
   },
   {

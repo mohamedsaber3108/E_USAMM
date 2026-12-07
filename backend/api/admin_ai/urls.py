@@ -18,6 +18,7 @@ from .views_ai_control import (
     CredentialTestView,
 )
 from .admin_notifications import AdminInboxAckView, AdminInboxView, AdminModulesView
+from .views_agent_caps import AgentCapsView
 from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
@@ -76,6 +77,7 @@ urlpatterns = [
     path('ai-control/credentials/<int:pk>/test/', CredentialTestView.as_view(), name='ai-credentials-test'),
     path('ai-control/credentials/<int:pk>/discover/', CredentialDiscoverView.as_view(),
          name='ai-credentials-discover'),
+    path('ai-control/agent-caps/', AgentCapsView.as_view(), name='ai-agent-caps'),
     path('ai-control/routes/', TaskRouteSaveView.as_view(), name='ai-routes'),
     path('ai-control/routes/reset/', TaskRouteResetView.as_view(), name='ai-routes-reset'),
     path('ai-control/switches/', AISwitchesView.as_view(), name='ai-switches'),

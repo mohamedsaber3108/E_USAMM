@@ -8,6 +8,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
+from .sessions import validate_http_url as _http_url, validate_link_list
+
 
 class Program(models.Model):
     KIND_DIPLOMA = "diploma"
@@ -88,10 +90,22 @@ class ProgramItem(models.Model):
     )
     required = models.BooleanField(default=True)
     unlock_rule = models.CharField(max_length=32, blank=True, default="")
+    # P10-S2-T01: the capstone is a required simulation. The program cannot
+    # complete until it is done, whatever min_required_items says.
+    is_capstone = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["program_id", "order", "id"]
         constraints = [
+            models.UniqueConstraint(
+                fields=["program"],
+                condition=Q(is_capstone=True),
+                name="programs_item_one_capstone",
+            ),
+            models.CheckConstraint(
+                name="programs_item_capstone_sim_required",
+                check=Q(is_capstone=False) | Q(item_type="simulation", required=True),
+            ),
             models.UniqueConstraint(fields=["program", "order"], name="programs_item_order_uniq"),
             models.CheckConstraint(
                 name="programs_item_exactly_one_ref",
@@ -114,6 +128,8 @@ class ProgramItem(models.Model):
             ok = False
         if not ok:
             raise ValidationError("Set exactly one reference that matches the item type.")
+        if self.is_capstone and (self.item_type != self.TYPE_SIMULATION or not self.required):
+            raise ValidationError("A capstone must be a required simulation.")
 
 
 class ProgramEnrollment(models.Model):
@@ -173,6 +189,48 @@ class ProgramItemProgress(models.Model):
 
     def __str__(self):
         return f"{self.enrollment_id}/{self.item_id} {self.status}"
+
+
+class ProgramSession(models.Model):
+    """P10-S2-T06: one live or scheduled session of a program, with pre-work and materials.
+
+    Only published sessions of a published program reach learners, and the
+    links only reach enrolled learners.
+    """
+
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="sessions")
+    order = models.PositiveIntegerField(default=0)
+    title_en = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True, default="")
+    description_en = models.TextField(blank=True, default="")
+    description_ar = models.TextField(blank=True, default="")
+    starts_at = models.DateTimeField(null=True, blank=True)
+    duration_minutes = models.PositiveIntegerField(default=60)
+    join_url = models.URLField(max_length=500, blank=True, default="", validators=[_http_url])
+    prework_links = models.JSONField(default=list, blank=True, validators=[validate_link_list])
+    materials = models.JSONField(default=list, blank=True, validators=[validate_link_list])
+    is_published = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["program_id", "order", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["program", "order"], name="programs_session_order_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.program_id}#{self.order} {self.title_en}"
+
+    def title_for(self, lang):
+        if (lang or "").lower().startswith("ar") and self.title_ar:
+            return self.title_ar
+        return self.title_en
+
+    def description_for(self, lang):
+        if (lang or "").lower().startswith("ar") and self.description_ar:
+            return self.description_ar
+        return self.description_en
 
 
 def _new_verification_code():
