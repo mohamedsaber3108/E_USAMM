@@ -9,6 +9,7 @@ import { getCardRenderer } from '@/components/cards/registry';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
 import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
+import ReviewGrid from '@/features/journey/ReviewGrid';
 import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
@@ -26,6 +27,7 @@ export default function LearnPlayer() {
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [structured, setStructured] = useState<unknown>(null);
+  const [review, setReview] = useState(false); // P01-S2-T02: flip-grid of completed lessons
 
   const load = useCallback(async () => {
     dispatch({ type: 'load' });
@@ -151,9 +153,13 @@ export default function LearnPlayer() {
       <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
-        {offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
-        {!card && <p>{t('learn.allDone')}</p>}
-        {card && (
+        <Button type="button" variant="outline" className="min-h-11" aria-pressed={review} onClick={() => setReview(r => !r)}>
+          {review ? t('learn.flow.reviewOff') : t('learn.flow.reviewOn')}
+        </Button>
+        {review && <ReviewGrid tree={tree} />}
+        {!review && offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
+        {!review && !card && <p>{t('learn.allDone')}</p>}
+        {!review && card && (
           <section aria-labelledby="learn-card-title" className="space-y-4">
             {lesson && isFirstCard && !result && <LessonStart lesson={lesson} />}
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
