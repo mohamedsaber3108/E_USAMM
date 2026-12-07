@@ -165,6 +165,39 @@ class ItemTemplate(TimeStampedModel):
         verbose_name = "Item Template"
         verbose_name_plural = "Item Templates"
 
+    def _check_publish_gate(self):
+        """Publishing needs a passing validation_report for this content (P14 T7).
+
+        Applies when the row is new as published, or its stored status is not
+        published yet. A row that is already published is not re-checked here.
+        shortcut: QuerySet.update() and raw SQL skip this guard; the admin and
+        every service go through save(). Upgrade to a DB trigger if bulk
+        publish paths appear.
+        """
+        from django.core.exceptions import ValidationError
+
+        from services.practice_validator import report_allows_publish
+
+        if self.status != "published":
+            return
+        if not self._state.adding:
+            before = type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
+            if before == "published":
+                return
+        if not report_allows_publish(self):
+            raise ValidationError(
+                {"status": "Cannot publish: run validate_practice_templates first. "
+                           "The validation_report must pass for the current content."}
+            )
+
+    def clean(self):
+        super().clean()
+        self._check_publish_gate()
+
+    def save(self, *args, **kwargs):
+        self._check_publish_gate()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.code} v{self.version} ({self.status})"
 
@@ -217,6 +250,93 @@ class ItemInstance(TimeStampedModel):
 
     def __str__(self):
         return f"{self.template_id} #{self.attempt_no} (seed {self.seed})"
+
+
+class PracticeAttemptV2(TimeStampedModel):
+    """One graded try at an ItemInstance (ADR-P14-003). Server-graded, never AI.
+
+    ``idempotency_key`` is unique per user, so a replay returns the stored row.
+    Rows whose key starts with ``state:`` are the per-instance state row (hints
+    used, solution revealed); they hold no answer. History code must skip them.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="practice_attempts_v2",
+    )
+    instance = models.ForeignKey(ItemInstance, on_delete=models.CASCADE, related_name="attempts")
+    submission = models.JSONField(default=dict, blank=True)
+    results = models.JSONField(default=dict, blank=True)
+    score = models.PositiveSmallIntegerField(default=0, help_text="0-100")
+    correct = models.BooleanField(default=False)
+    hints_used = models.PositiveSmallIntegerField(default=0)
+    time_spent_ms = models.PositiveIntegerField(default=0)
+    confidence = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(4)],
+    )
+    idempotency_key = models.CharField(max_length=80)
+    revealed_solution = models.BooleanField(default=False)
+    xp_awarded = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Practice Attempt (v2)"
+        verbose_name_plural = "Practice Attempts (v2)"
+        indexes = [models.Index(fields=["user", "-created_at"], name="practice_pa2_user_created")]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "idempotency_key"], name="uniq_practice_attempt_v2_user_key"),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} -> instance {self.instance_id} ({self.score}/100)"
+
+
+class LearnerSkillRating(TimeStampedModel):
+    """Elo rating of one learner on one concept (ADR-P14-004, plan T13). P14's own data.
+
+    Mastery is not stored here: that belongs to the P02 service.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="practice_skill_ratings",
+    )
+    concept = models.ForeignKey("knowledge.Concept", on_delete=models.CASCADE, related_name="practice_skill_ratings")
+    rating = models.FloatField(default=1000.0)
+    attempts = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Learner Skill Rating"
+        verbose_name_plural = "Learner Skill Ratings"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "concept"], name="uniq_learner_skill_rating_user_concept"),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id}/{self.concept_id}: {self.rating:.0f} ({self.attempts})"
+
+
+class ItemStats(TimeStampedModel):
+    """Per-template numbers: Elo rating of the item and calibration stats (ADR-P14-004, plan T13).
+
+    ``rating`` moves with each first attempt (Elo). The other numbers are recomputed from
+    attempt rows by ``calibrate_practice_items``. ``needs_review`` only flags: staff decides.
+    """
+
+    template = models.OneToOneField(ItemTemplate, on_delete=models.CASCADE, related_name="stats")
+    rating = models.FloatField(default=1000.0)
+    rating_attempts = models.PositiveIntegerField(default=0)
+    attempts = models.PositiveIntegerField(default=0)
+    p_correct = models.FloatField(default=0.0)
+    avg_time_ms = models.PositiveIntegerField(default=0)
+    hint_rate = models.FloatField(default=0.0)
+    needs_review = models.BooleanField(default=False)
+    last_calibrated = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Item Stats"
+        verbose_name_plural = "Item Stats"
+
+    def __str__(self):
+        return f"{self.template_id}: {self.rating:.0f} p={self.p_correct:.2f}"
 
 
 class PracticeAttempt(TimeStampedModel):

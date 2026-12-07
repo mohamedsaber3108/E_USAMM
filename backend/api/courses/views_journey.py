@@ -21,9 +21,9 @@ from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
 from services import card_grading, card_variants, concept_mastery, journey_service, learning_events
-from services.card_public import public_card
+from services.card_public import active_experience, public_card
 
-from .models import Card, CardAttempt, CardProgress, Course, CourseEnrollment
+from .models import Card, CardAttempt, CardBeatProgress, CardProgress, Course, CourseEnrollment
 
 logger = logging.getLogger(__name__)
 
@@ -128,6 +128,78 @@ class JourneyCardView(JourneyBaseView):
         return response
 
 
+def _beat_count(experience):
+    beats = experience.spec.get("beats") if isinstance(experience.spec, dict) else None
+    return len(beats) if isinstance(beats, list) else 0
+
+
+class JourneyBeatCompleteView(JourneyBaseView):
+    """P17 T7: mark one beat of a scene card done. Same check order as the attempt view.
+
+    Extra step: EXPERIENCE_ENGINE_ENABLED off is a 404 (after auth). Idempotent: a repeat call keeps the
+    first row. It never completes the card: only the attempt view does that.
+    """
+
+    MAX_BODY_BYTES = CardBeatProgress.MAX_INTERACTIONS_BYTES
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not getattr(settings, "EXPERIENCE_ENGINE_ENABLED", False):
+            raise Http404
+
+    def post(self, request, slug, card_id, beat_index):
+        try:
+            length = int(request.META.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            length = 0
+        if length > self.MAX_BODY_BYTES:
+            return Response({"detail": "Request body is too large."}, status=413)
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        card = get_object_or_404(Card, id=card_id, course=course, is_active=True)
+        allowed, reason = journey_service.can_access(request.user, card)
+        if reason == "inactive":
+            raise Http404
+        if not allowed:
+            return self.locked(reason)
+        experience = active_experience(card)
+        if experience is None:
+            raise Http404
+        total = _beat_count(experience)
+        if not 0 <= beat_index < total:
+            return Response({"detail": f"beat must be 0 to {total - 1}."}, status=400)
+        try:
+            data = request.data
+        except RecursionError:
+            return Response({"detail": "Body is nested too deeply."}, status=400)
+        if not isinstance(data, dict):
+            return Response({"detail": "Body must be a JSON object."}, status=400)
+        interactions = data.get("interactions", {})
+        if not isinstance(interactions, dict) or _too_deep(interactions):
+            return Response({"detail": "interactions must be a small JSON object."}, status=400)
+        try:
+            size = len(json.dumps(interactions).encode("utf-8"))
+        except (TypeError, ValueError, RecursionError):
+            return Response({"detail": "interactions must be JSON."}, status=400)
+        if size > CardBeatProgress.MAX_INTERACTIONS_BYTES:
+            return Response({"detail": "interactions is too large (limit 4 KB)."}, status=400)
+        CardBeatProgress.objects.get_or_create(
+            enrollment=enrollment, card=card, beat_index=beat_index, defaults={"interactions": interactions}
+        )
+        done = sorted(
+            CardBeatProgress.objects.filter(enrollment=enrollment, card=card, beat_index__lt=total)
+            .values_list("beat_index", flat=True)
+        )
+        return Response({
+            "card_id": card.id,
+            "beat_index": beat_index,
+            "completed_beats": done,
+            "total_beats": total,
+            "all_beats_done": len(done) == total,
+        })
+
+
 class JourneyAttemptView(JourneyBaseView):
     throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, JourneyAttemptThrottle]
 
@@ -177,6 +249,17 @@ class JourneyAttemptView(JourneyBaseView):
             raise Http404
         if not allowed:
             return self.locked(reason)
+        # P17 T7: a card with a published scene is answered only after every beat is done.
+        experience = active_experience(card)
+        if experience is not None:
+            total = _beat_count(experience)
+            done_beats = CardBeatProgress.objects.filter(
+                enrollment=enrollment, card=card, beat_index__lt=total
+            ).count()
+            if done_beats < total:
+                return Response(
+                    {"detail": "Finish the scene before answering.", "code": "beats_incomplete"}, status=400
+                )
 
         try:
             data = request.data
