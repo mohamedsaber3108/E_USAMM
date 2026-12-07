@@ -18,14 +18,6 @@ export interface AdminNavGroup {
   items: AdminNavItem[];
 }
 
-// Server-rendered Django admin. Not a SPA route, so it stays out of ADMIN_NAV_GROUPS.
-// Superusers only; the server enforces it (config/urls.py).
-export const LEGACY_DJANGO_ADMIN = {
-  labelKey: 'legacyDjangoAdmin',
-  href: '/django-admin/',
-  icon: 'backup' as AdminIconName,
-};
-
 // ONE list drives the sidebar and the command palette. Add a new /admin route here and in App.tsx.
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   { key: 'overview', items: [{ labelKey: 'dashboard', path: '/admin', icon: 'dashboard' }] },

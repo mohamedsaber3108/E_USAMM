@@ -20,12 +20,20 @@ DEBUG = False
 
 # Allowed hosts - must be explicitly set in production
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "edu.usamif.com,eusam.com,www.eusam.com").split(",")
+# Emergency superuser path: SSH tunnel to 127.0.0.1:8002, browser opens
+# http://localhost:8002/django-admin/. nginx always sends the public Host, and
+# HideDjangoAdminMiddleware answers 404 unless the request is direct loopback
+# with no X-Forwarded-For, so these hosts do not open anything to the public.
+ALLOWED_HOSTS = ALLOWED_HOSTS + [h for h in ("localhost", "127.0.0.1") if h not in ALLOWED_HOSTS]
 
 # HTTPS/SSL Settings
 # ==================
 if os.environ.get("SECURE_SSL_REDIRECT", "True") == "True":
     SECURE_SSL_REDIRECT = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# The tunnel is plain http, so the hidden admin path is exempt from the redirect.
+# Public requests never reach it (nginx and the middleware return 404 there).
+SECURE_REDIRECT_EXEMPT = [r"^django-admin(/|$)"]
 
 # HSTS Settings (HTTP Strict Transport Security)
 # ===============================================
@@ -74,6 +82,10 @@ CORS_ALLOWED_ORIGINS = os.environ.get(
 CSRF_TRUSTED_ORIGINS = os.environ.get(
     "CSRF_TRUSTED_ORIGINS", "https://edu.usamif.com,https://eusam.com,https://www.eusam.com"
 ).split(",")
+# Origins for the SSH tunnel path (see ALLOWED_HOSTS note above).
+CSRF_TRUSTED_ORIGINS += [
+    o for o in ("http://localhost:8002", "http://127.0.0.1:8002") if o not in CSRF_TRUSTED_ORIGINS
+]
 
 # Security Headers
 # ================

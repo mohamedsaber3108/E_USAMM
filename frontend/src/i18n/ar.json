@@ -181,8 +181,7 @@
       "xpRules": "قواعد نقاط الخبرة",
       "backup": "النسخ الاحتياطي",
       "inbox": "صندوق الإدارة",
-      "discussionsModeration": "بلاغات النقاش",
-      "legacyDjangoAdmin": "لوحة Django القديمة"
+      "discussionsModeration": "بلاغات النقاش"
     }
   },
   "discussions": {

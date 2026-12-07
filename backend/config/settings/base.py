@@ -449,6 +449,8 @@ AUTHENTICATION_BACKENDS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "middleware.request_id.RequestIDMiddleware",
+    # Early on purpose: a public /django-admin must get 404, not CommonMiddleware's slash redirect.
+    "middleware.hide_django_admin.HideDjangoAdminMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.locale.LocaleMiddleware",

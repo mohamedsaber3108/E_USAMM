@@ -142,13 +142,14 @@ class DjangoAdminUserLimits(AdminEscalationBase):
             self.assertIn(name, fields)
 
     def test_promote_actions_hidden_for_staff_visible_for_superuser(self):
+        # Staff cannot reach the page at all now (404). The ModelAdmin still hides the actions.
         self.login(self.staff)
-        resp = self.client.get("/django-admin/users/user/")
-        self.assertEqual(resp.status_code, 200)
-        actions = resp.context["action_form"].fields["action"].choices
-        names = {a for a, _ in actions}
+        self.assertEqual(self.client.get("/django-admin/users/user/").status_code, 302)
+        req = RequestFactory().get("/")
+        req.user = User.objects.get(pk=self.staff.pk)
+        staff_actions = set(admin.site._registry[User].get_actions(req))
         for name in ("make_instructor", "make_content_manager", "activate_users"):
-            self.assertNotIn(name, names)
+            self.assertNotIn(name, staff_actions)
         self.login(self.superuser)
         resp = self.client.get("/django-admin/users/user/")
         names = {a for a, _ in resp.context["action_form"].fields["action"].choices}
@@ -175,19 +176,20 @@ class DjangoAdminUserLimits(AdminEscalationBase):
     def test_staff_cannot_open_or_change_a_superuser_row(self):
         self.login(self.staff)
         url = f"/django-admin/users/user/{self.other_super.pk}/change/"
-        self.assertEqual(self.client.post(url, {"email": "evil@test.local"}).status_code, 403)
+        self.assertEqual(self.client.post(url, {"email": "evil@test.local"}).status_code, 302)
         self.other_super.refresh_from_db()
         self.assertEqual(self.other_super.email, "root2@test.local")
 
-    def test_staff_can_open_a_normal_user_row(self):
+    def test_staff_cannot_open_a_normal_user_row(self):
+        # Old rule: staff with change_user could open it. New rule: staff are sent to the login page.
         self.login(self.staff)
         resp = self.client.get(f"/django-admin/users/user/{self.learner.pk}/change/")
-        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.status_code, 302)
 
     def test_staff_cannot_delete_a_superuser_row_single(self):
         self.login(self.staff)
         resp = self.client.post(f"/django-admin/users/user/{self.other_super.pk}/delete/", {"post": "yes"})
-        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.status_code, 302)
         self.assertTrue(User.objects.filter(pk=self.other_super.pk).exists())
 
     def test_staff_cannot_bulk_delete_a_superuser_row(self):
@@ -196,12 +198,12 @@ class DjangoAdminUserLimits(AdminEscalationBase):
             "action": "delete_selected", "_selected_action": [self.other_super.pk], "post": "yes"})
         self.assertTrue(User.objects.filter(pk=self.other_super.pk).exists())
 
-    def test_staff_can_still_bulk_delete_a_normal_user(self):
-        # Guards against the check above passing only because bulk delete is broken.
+    def test_staff_cannot_bulk_delete_a_normal_user(self):
+        # Staff are blocked at the door now, so even a normal user row stays.
         self.login(self.staff)
         self.client.post("/django-admin/users/user/", {
             "action": "delete_selected", "_selected_action": [self.learner.pk], "post": "yes"})
-        self.assertFalse(User.objects.filter(pk=self.learner.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.learner.pk).exists())
 
     def test_staff_password_change_page_for_a_superuser_is_refused(self):
         # This project's UserAdmin has no password page, so there is nothing to
@@ -233,15 +235,15 @@ class DjangoAdminGroupLimits(AdminEscalationBase):
         self.login(self.group_staff)
         url = f"/django-admin/auth/group/{self.group.pk}/change/"
         resp = self.client.post(url, {"name": self.group.name, "permissions": [_perm("delete_user").pk]})
-        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.status_code, 302)
         self.assertEqual(self.group.permissions.count(), 0)
 
     def test_staff_cannot_see_add_or_delete_groups(self):
         self.login(self.group_staff)
-        self.assertEqual(self.client.get("/django-admin/auth/group/").status_code, 403)
-        self.assertEqual(self.client.get("/django-admin/auth/group/add/").status_code, 403)
+        self.assertEqual(self.client.get("/django-admin/auth/group/").status_code, 302)
+        self.assertEqual(self.client.get("/django-admin/auth/group/add/").status_code, 302)
         resp = self.client.post(f"/django-admin/auth/group/{self.group.pk}/delete/", {"post": "yes"})
-        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.status_code, 302)
         self.assertTrue(Group.objects.filter(pk=self.group.pk).exists())
 
     def test_superuser_can_add_a_permission_to_a_group(self):

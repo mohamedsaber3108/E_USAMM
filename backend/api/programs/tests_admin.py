@@ -20,10 +20,11 @@ class AdminAddTests(Base):
         for name in ("title_en", "title_ar", "description_en", "description_ar", "status", "items-TOTAL_FORMS"):
             self.assertIn(name, html)
 
-    def test_anonymous_gets_redirect(self):
+    def test_anonymous_gets_404(self):
         self.client.logout()
-        r = self.client.get("/django-admin/programs/program/add/")
-        self.assertEqual(r.status_code, 302)
+        # Public request: nginx adds X-Forwarded-For, so it must not reach the admin.
+        r = self.client.get("/django-admin/programs/program/add/", HTTP_X_FORWARDED_FOR="203.0.113.9")
+        self.assertEqual(r.status_code, 404)
 
     def test_staff_creates_program_with_inline_item(self):
         data = {

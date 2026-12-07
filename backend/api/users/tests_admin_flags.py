@@ -45,22 +45,57 @@ class AuthUserStaffFlagsTests(TestCase):
         self.assertEqual(u.first_name, "Z")
 
 
+PROXIED = {"HTTP_X_FORWARDED_FOR": "203.0.113.9"}  # what nginx adds
+
+
 class DjangoAdminMountTests(TestCase):
-    def test_anonymous_redirects_to_django_admin_login(self):
-        r = self.client.get("/django-admin/")
-        self.assertEqual(r.status_code, 302)
-        self.assertTrue(r["Location"].startswith("/django-admin/login/"))
+    def test_through_nginx_everything_is_404(self):
+        su = User.objects.create_superuser(email="s5@t.local", password="pw12345!x")
+        self.client.force_login(su)
+        for path in ("/django-admin/", "/django-admin/login/", "/django-admin/users/user/"):
+            self.assertEqual(self.client.get(path, **PROXIED).status_code, 404, path)
+
+    def test_through_nginx_anonymous_login_page_is_404(self):
+        self.assertEqual(self.client.get("/django-admin/login/", **PROXIED).status_code, 404)
+
+    def test_non_loopback_address_is_404(self):
+        self.assertEqual(
+            self.client.get("/django-admin/login/", REMOTE_ADDR="203.0.113.9").status_code, 404)
+
+    def test_direct_localhost_login_page_is_200(self):
+        self.assertEqual(self.client.get("/django-admin/login/").status_code, 200)
+        self.assertEqual(self.client.get("/django-admin/login/", REMOTE_ADDR="::1").status_code, 200)
+
+    def test_direct_localhost_non_superuser_is_denied_after_login(self):
+        u = User.objects.create_user(email="s2@t.local", password="pw12345!x", is_staff=True)
+        self.client.force_login(u)
+        resp = self.client.get("/django-admin/")
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("/django-admin/login/", resp["Location"])
+        self.assertEqual(self.client.get("/django-admin/users/user/").status_code, 302)
+
+    def test_direct_localhost_learner_is_denied(self):
+        u = User.objects.create_user(email="l@t.local", password="pw12345!x")
+        self.client.force_login(u)
+        self.assertEqual(self.client.get("/django-admin/").status_code, 302)
+
+    def test_direct_localhost_inactive_superuser_is_denied(self):
+        u = User.objects.create_superuser(email="s4@t.local", password="pw12345!x")
+        self.client.force_login(u)
+        User.objects.filter(pk=u.pk).update(is_active=False)
+        self.assertNotEqual(self.client.get("/django-admin/").status_code, 200)
 
     def test_old_admin_path_is_not_a_django_route(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
 
-    def test_staff_without_model_permissions_gets_nothing(self):
-        # Access stays permission-based (see tests_admin_escalation): plain staff hold no model rights.
-        u = User.objects.create_user(email="s2@t.local", password="pw12345!x", is_staff=True)
-        self.client.force_login(u)
-        self.assertEqual(self.client.get("/django-admin/users/user/").status_code, 403)
-
-    def test_superuser_enters(self):
+    def test_direct_localhost_superuser_enters(self):
         u = User.objects.create_superuser(email="s3@t.local", password="pw12345!x")
         self.client.force_login(u)
+        self.assertEqual(self.client.get("/django-admin/").status_code, 200)
+
+    def test_superuser_can_sign_in_on_the_login_form(self):
+        User.objects.create_superuser(email="s6@t.local", password="pw12345!x")
+        resp = self.client.post("/django-admin/login/", {
+            "username": "s6@t.local", "password": "pw12345!x", "next": "/django-admin/"})
+        self.assertEqual(resp.status_code, 302)
         self.assertEqual(self.client.get("/django-admin/").status_code, 200)

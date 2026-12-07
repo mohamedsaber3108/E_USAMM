@@ -181,8 +181,7 @@
       "xpRules": "XP rules",
       "backup": "Backup",
       "inbox": "Admin inbox",
-      "discussionsModeration": "Discussion reports",
-      "legacyDjangoAdmin": "Django admin (legacy)"
+      "discussionsModeration": "Discussion reports"
     }
   },
   "discussions": {
