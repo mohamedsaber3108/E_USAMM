@@ -123,6 +123,25 @@ describe('SimulationPlayV2', () => {
       '/simulations/sim/v2/sessions/', { scenario: 'marketing_budget_v2' }]);
   });
 
+  it('finishing the last step opens the debrief stage and loads it', async () => {
+    vi.mocked(client.get).mockImplementation((url: string) => Promise.resolve({
+      data: url.includes('/debrief/')
+        ? { session_id: 9, scenario: 'marketing_budget_v2', ticks_played: 30, timeline: [], events: [],
+            kpis: { start: { customers: 100 }, end: { customers: 150 } }, evidence: [], competencies: {},
+            radar: { available: false }, expert: { available: false }, attempts: [], reflection: null }
+        : url.includes('/series/')
+          ? { vars: ['customers'], ticks: [0], series: { customers: [100] }, next_start: null }
+          : briefing,
+    }));
+    vi.mocked(client.post).mockResolvedValue({ data: { ...sessionView, tick: 30 } });
+    renderAt('/simulations/marketing-budget-v2/play');
+    fireEvent.click(await screen.findByText(en.simPlayV2.start));
+    fireEvent.click(await screen.findByText(en.simPlayV2.operate.finish));
+    expect(await screen.findByText(en.simPlayV2.debrief.title)).toBeTruthy();
+    expect(screen.getByText(en.simPlayV2.stage.debrief)).toBeTruthy();
+    expect(client.get).toHaveBeenCalledWith('/simulations/sim/v2/sessions/9/debrief/');
+  });
+
   it('stays on the briefing with a message when the session cannot be created', async () => {
     vi.mocked(client.get).mockResolvedValue({ data: briefing });
     vi.mocked(client.post).mockRejectedValue({ response: { status: 500 } });

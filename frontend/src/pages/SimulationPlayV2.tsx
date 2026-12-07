@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMachine } from '@xstate/react';
 import client from '@/api/client';
 import { briefingPath, scenarioOfSlug, simPlayMachine } from '@/features/simplay/machine';
+import DebriefStage from '@/features/simplay/DebriefStage';
 import OperateStage from '@/features/simplay/OperateStage';
 import { createSession, type SessionView } from '@/features/simplay/operateApi';
 import BriefingStage, { type BriefingData } from '@/features/simplay/BriefingStage';
@@ -65,14 +66,14 @@ export default function SimulationPlayV2() {
         </>
       ) : stage === 'operate' && session ? (
         <OperateStage initial={session} onFinished={() => send({ type: 'NEXT' })} />
+      ) : stage === 'debrief' && session ? (
+        <DebriefStage sessionId={session.session_id} />
       ) : (
         <div>
           <p role="status" className="mt-4">{t('simPlayV2.comingNext')}</p>
-          {stage !== 'debrief' && (
-            <button type="button" className="mt-4 rounded border px-4 py-2" onClick={() => send({ type: 'NEXT' })}>
-              {t('simPlayV2.continue')}
-            </button>
-          )}
+          <button type="button" className="mt-4 rounded border px-4 py-2" onClick={() => send({ type: 'NEXT' })}>
+            {t('simPlayV2.continue')}
+          </button>
         </div>
       )}
     </main>
