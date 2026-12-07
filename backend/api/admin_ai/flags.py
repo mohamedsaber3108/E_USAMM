@@ -35,6 +35,10 @@ MODULES = (
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
 
+# Modules that code reads through is_enabled(). Every other module is only recorded.
+# Add a key here in the same PR that adds the reader.
+WIRED = frozenset({"learning_events"})  # services/learning_events.py
+
 
 def _bucket(key, user):
     """Stable 0-99 bucket for (flag key, user id)."""
@@ -109,5 +113,6 @@ def build_status():
             "reason": row.reason if row else "",
             "updated_at": row.updated_at.isoformat() if row else None,
             "enforced": False,
+            "wired": key in WIRED,
         })
     return out
