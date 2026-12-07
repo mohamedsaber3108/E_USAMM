@@ -56,6 +56,11 @@ class Program(models.Model):
     def __str__(self):
         return self.title_en
 
+    def clean(self):
+        from .rules import validate_completion_rules
+
+        validate_completion_rules(self.completion_rules)
+
     def title_for(self, lang):
         """Arabic title when asked and present, else English."""
         if (lang or "").lower().startswith("ar") and self.title_ar:
@@ -140,3 +145,31 @@ class ProgramEnrollment(models.Model):
 
     def __str__(self):
         return f"{self.user_id} in {self.program_id} ({self.status})"
+
+
+class ProgramItemProgress(models.Model):
+    """One row per enrollment and item. Rebuilt by services.recompute()."""
+
+    STATUS_NOT_STARTED = "not_started"
+    STATUS_IN_PROGRESS = "in_progress"
+    STATUS_COMPLETED = "completed"
+    STATUS_CHOICES = [
+        (STATUS_NOT_STARTED, "Not started"),
+        (STATUS_IN_PROGRESS, "In progress"),
+        (STATUS_COMPLETED, "Completed"),
+    ]
+
+    enrollment = models.ForeignKey(ProgramEnrollment, on_delete=models.CASCADE, related_name="item_progress")
+    item = models.ForeignKey(ProgramItem, on_delete=models.CASCADE, related_name="progress_rows")
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_NOT_STARTED)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["enrollment_id", "item__order"]
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "item"], name="programs_itemprogress_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.enrollment_id}/{self.item_id} {self.status}"

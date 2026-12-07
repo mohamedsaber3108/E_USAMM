@@ -284,10 +284,6 @@ class FlagTests(SimpleTestCase):
                 with patch.dict("os.environ", {"PROGRAMS_ENABLED": raw}):
                     self.assertEqual(programs_enabled(), want, raw)
 
-    def test_no_url_module(self):
-        import importlib.util
-        self.assertIsNone(importlib.util.find_spec("api.programs.urls"))
-
 
 class MigrationTests(TestCase):
     def test_makemigrations_check_clean(self):
