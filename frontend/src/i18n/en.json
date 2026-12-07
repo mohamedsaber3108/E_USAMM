@@ -2404,7 +2404,14 @@
     "reasonRequired": "Write a reason first.",
     "confirmOn": "Confirm: turn on",
     "confirmOff": "Confirm: turn off",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "killActive": "Kill switch is on",
+    "killOn": "Kill switch",
+    "killRelease": "Release kill switch",
+    "killOnKey": "Turn on kill switch for {{key}}",
+    "killReleaseKey": "Release kill switch for {{key}}",
+    "confirmKillOn": "Confirm: kill switch on",
+    "confirmKillRelease": "Confirm: release"
   },
   "adminUserPackages": {
     "title": "Package and feature values",

@@ -28,6 +28,7 @@ export default function AdminFeatureFlags() {
   const canEdit = !!user?.is_superuser && !forbidden;
 
   const [editing, setEditing] = useState<string | null>(null);
+  const [killMode, setKillMode] = useState(false);
   const [reason, setReason] = useState('');
   const [reasonMissing, setReasonMissing] = useState(false);
   const [errorText, setErrorText] = useState('');
@@ -47,7 +48,8 @@ export default function AdminFeatureFlags() {
   });
 
   const save = useMutation({
-    mutationFn: (v: { key: string; enabled: boolean; reason: string }) => adminApi.featureFlags.set(v),
+    mutationFn: (v: { key: string; enabled?: boolean; kill_switch?: boolean; reason: string }) =>
+      adminApi.featureFlags.set(v),
     onMutate: () => {
       setErrorText('');
       setSavedKey(null);
@@ -89,7 +91,8 @@ export default function AdminFeatureFlags() {
   const inputClass =
     'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-start';
 
-  const startEdit = (key: string) => {
+  const startEdit = (key: string, kill = false) => {
+    setKillMode(kill);
     setEditing(key);
     setReason('');
     setReasonMissing(false);
@@ -104,7 +107,8 @@ export default function AdminFeatureFlags() {
       return;
     }
     setReasonMissing(false);
-    save.mutate({ key: row.key, enabled: !row.enabled, reason: text });
+    if (killMode) save.mutate({ key: row.key, kill_switch: !row.kill_switch, reason: text });
+    else save.mutate({ key: row.key, enabled: !row.enabled, reason: text });
   };
 
   return (
@@ -225,7 +229,17 @@ export default function AdminFeatureFlags() {
                             </Badge>
                           )}
 
+                          {row.kill_switch && (
+                            <Badge
+                              data-testid={`kill-active-${row.key}`}
+                              className="bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-200"
+                            >
+                              {t('adminFeatureFlags.killActive')}
+                            </Badge>
+                          )}
+
                           {!isEditing ? (
+                            <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
                               id={`ff-toggle-${row.key}`}
@@ -237,6 +251,17 @@ export default function AdminFeatureFlags() {
                             >
                               {row.enabled ? t('adminFeatureFlags.turnOff') : t('adminFeatureFlags.turnOn')}
                             </button>
+                            <button
+                              type="button"
+                              data-testid={`kill-${row.key}`}
+                              aria-label={t(row.kill_switch ? 'adminFeatureFlags.killReleaseKey' : 'adminFeatureFlags.killOnKey', { key: row.key })}
+                              disabled={!canEdit || save.isPending || editing !== null}
+                              onClick={() => startEdit(row.key, true)}
+                              className="px-3 py-1.5 text-sm rounded-md bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/50 disabled:opacity-50"
+                            >
+                              {row.kill_switch ? t('adminFeatureFlags.killRelease') : t('adminFeatureFlags.killOn')}
+                            </button>
+                            </div>
                           ) : (
                             <form
                               className="space-y-2"
@@ -278,7 +303,9 @@ export default function AdminFeatureFlags() {
                                   className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50 flex items-center gap-2"
                                 >
                                   {save.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                                  {row.enabled ? t('adminFeatureFlags.confirmOff') : t('adminFeatureFlags.confirmOn')}
+                                  {killMode
+                                    ? row.kill_switch ? t('adminFeatureFlags.confirmKillRelease') : t('adminFeatureFlags.confirmKillOn')
+                                    : row.enabled ? t('adminFeatureFlags.confirmOff') : t('adminFeatureFlags.confirmOn')}
                                 </button>
                                 <button
                                   type="button"

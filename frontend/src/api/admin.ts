@@ -132,6 +132,7 @@ export interface FeatureFlagModule {
   enforced: boolean;
   /** true when some code reads this switch; false means it is only recorded */
   wired: boolean;
+  kill_switch?: boolean;
 }
 
 export interface ApprovalRow {
@@ -314,7 +315,7 @@ export const adminApi = {
   integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
-    set: (data: { key: string; enabled: boolean; reason: string }) =>
+    set: (data: { key: string; enabled?: boolean; kill_switch?: boolean; reason: string }) =>
       client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
   },
 

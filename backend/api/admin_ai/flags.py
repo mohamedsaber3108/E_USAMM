@@ -114,5 +114,6 @@ def build_status():
             "updated_at": row.updated_at.isoformat() if row else None,
             "enforced": False,
             "wired": key in WIRED,
+            "kill_switch": row.kill_switch if row else False,
         })
     return out
