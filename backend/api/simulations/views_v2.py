@@ -292,6 +292,31 @@ class ReflectionView(V2Base):
         return Response({'session_id': session.pk, 'reflection': saved})
 
 
+class AdvisorsView(V2Base):
+    """GET sessions/<id>/advisors/[?lang=]: advisors with cost first, consults left, past advice (P05 T8)."""
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        lang = pick_language(request)
+        log = [e for e in session.active_events if e.get('kind') == 'consult']
+        limit = sim_access.limit_for(request.user)
+        rows = []
+        for p in AdvisorProfile.objects.filter(scenario=_scenario_of(session)).order_by('key'):
+            try:
+                cost = advisors.cost_ticks(p)
+            except ActionError:
+                continue  # a bad profile is not offered
+            rows.append({'key': p.key, 'name': advisors._pick(p, 'name', lang),
+                         'viewpoint': advisors._pick(p, 'viewpoint', lang),
+                         'limits': advisors._pick(p, 'limits', lang), 'cost': {'ticks': cost}})
+        return Response({
+            'session_id': session.pk, 'status': session.status, 'advisors': rows,
+            'used': len(log), 'limit': None if limit == float('inf') else limit,  # None = unlimited
+            'remaining': None if limit == float('inf') else max(0, int(limit) - len(log)),
+            'history': log,
+        })
+
+
 class ConsultView(V2Base):
     """POST sessions/<id>/consult/ {consult_id, advisor} (P05 T7).
 

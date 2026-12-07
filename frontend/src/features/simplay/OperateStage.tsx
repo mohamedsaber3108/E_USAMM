@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import AdvisorsPanel from './AdvisorsPanel';
 import EventInbox from './EventInbox';
 import KpiChart from './KpiChart';
 import LeverPanel from './LeverPanel';
@@ -131,6 +132,10 @@ export default function OperateStage({ initial, onFinished }: Props) {
         <div id="sim-panel-inbox" role="tabpanel" aria-labelledby="sim-tab-inbox"
           className={`${show('inbox')} md:col-span-2`}>
           <EventInbox events={view.events} />
+        </div>
+        <div className="md:col-span-2">
+          <AdvisorsPanel sessionId={view.session_id} lang={lang} ticksLeft={remaining} disabled={busy || over}
+            onView={(next) => setView((v) => ({ ...v, ...next }))} />
         </div>
       </div>
     </div>

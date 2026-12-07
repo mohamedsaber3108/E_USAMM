@@ -1798,6 +1798,24 @@
       "finish": "Finish and continue",
       "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" }
     },
+    "advisors": {
+      "title": "Advisors",
+      "remaining": "Questions left",
+      "unlimited": "You can ask as many questions as you like.",
+      "noneLeft": "You have used all your questions for this run.",
+      "limits": "What they cannot see",
+      "cost": "Cost",
+      "steps": "steps of time",
+      "ask": "Ask for advice",
+      "confirmText": "Asking uses time. Ask now?",
+      "confirm": "Yes, ask",
+      "cancel": "Cancel",
+      "notEnoughSteps": "There are not enough steps left to ask this advisor.",
+      "denied": "You cannot ask more questions in this run.",
+      "error": "That did not work. Press the same button again. It is safe to retry.",
+      "history": "Advice you got",
+      "historyEmpty": "You have not asked anyone yet."
+    },
     "list": {
       "title": "New interactive simulations",
       "subtitle": "Run a business for a few steps, ask advisors, and get a full debrief.",

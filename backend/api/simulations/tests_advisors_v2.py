@@ -128,6 +128,51 @@ class ConsultTests(V2Base):
         self.assertEqual(self.post(sid, consult()).status_code, 400)
 
 
+class AdvisorListTests(V2Base):
+    def setUp(self):
+        super().setUp()
+        AdvisorProfile.objects.create(
+            scenario='marketing_budget_v2', key='cfo', name_en='The CFO', name_ar='المدير المالي',
+            viewpoint_en='Watch the cash.', limits_en='Money only.', consult_cost={'ticks': 2})
+        AdvisorProfile.objects.create(
+            scenario='marketing_budget_v2', key='bad', name_en='Bad', name_ar='س', consult_cost={'ticks': 99})
+        AdvisorProfile.objects.create(
+            scenario='other_scenario', key='x', name_en='X', name_ar='X')
+
+    def get(self, sid, q='', client=None):
+        return (client or self.c).get(self.url(sid, 'advisors/' + q))
+
+    def test_lists_this_scenario_with_cost_and_default_remaining(self):
+        sid = self.create()
+        r = self.get(sid)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([a['key'] for a in r.data['advisors']], ['cfo'])  # bad cost and other scenario hidden
+        self.assertEqual(r.data['advisors'][0]['cost'], {'ticks': 2})
+        self.assertEqual((r.data['limit'], r.data['used'], r.data['remaining']), (3, 0, 3))
+        self.assertEqual(r.data['history'], [])
+
+    def test_arabic_name(self):
+        sid = self.create()
+        self.assertEqual(self.get(sid, '?lang=ar').data['advisors'][0]['name'], 'المدير المالي')
+
+    def test_remaining_drops_after_consult_and_history_keeps_advice(self):
+        sid = self.create()
+        self.c.post(self.url(sid, 'consult/'), {'consult_id': 'c1', 'advisor': 'cfo'}, format='json')
+        r = self.get(sid)
+        self.assertEqual((r.data['used'], r.data['remaining']), (1, 2))
+        self.assertIn('Watch the cash.', r.data['history'][0]['text'])
+
+    def test_unlimited_entitlement_gives_null(self):
+        sid = self.create()
+        with mock.patch('services.entitlements.value', return_value=float('inf')):
+            r = self.get(sid)
+        self.assertEqual((r.data['limit'], r.data['remaining']), (None, None))
+
+    def test_owner_only(self):
+        sid = self.create()
+        self.assertEqual(self.get(sid, client=self.oc).status_code, 404)
+
+
 class DefaultLimitTests(V2Base):
     """No setting override: the built-in allowance of 3 consults per session applies."""
 

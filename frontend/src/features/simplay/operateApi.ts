@@ -39,6 +39,35 @@ export const finish = (id: number) => client.post(at(id, 'finish/'), {}).then((r
 export const getSeries = (id: number, name: string) =>
   client.get(at(id, 'series/'), { params: { vars: name } }).then((r) => r.data as SeriesPage);
 
+// P05 T8: advisors. cost is shown before the learner confirms a consult.
+export interface Advisor {
+  key: string;
+  name: string;
+  viewpoint: string;
+  limits: string;
+  cost: { ticks: number };
+}
+export interface ConsultEntry {
+  id: string;
+  advisor: string;
+  tick: number;
+  cost: { ticks: number };
+  source: string;
+  text: string;
+}
+export interface AdvisorsInfo {
+  advisors: Advisor[];
+  used: number;
+  limit: number | null; // null = unlimited
+  remaining: number | null;
+  history: ConsultEntry[];
+}
+export const getAdvisors = (id: number, lang: string) =>
+  client.get(at(id, 'advisors/'), { params: { lang } }).then((r) => r.data as AdvisorsInfo);
+export const consult = (id: number, consultId: string, advisor: string, lang: string) =>
+  client.post(at(id, 'consult/'), { consult_id: consultId, advisor }, { params: { lang } })
+    .then((r) => r.data as SessionView & { consult: ConsultEntry });
+
 // Action ids must match 1 to 64 letters, digits, - or _.
 export function newActionId(): string {
   const c = globalThis.crypto as Crypto | undefined;

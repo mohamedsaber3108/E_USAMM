@@ -3,6 +3,7 @@ from django.urls import path
 from .views_v2 import (
     ActionView, AdvanceView, BriefingView, ConsultView, DebriefView, FinishView, ReflectionView,
     ScenarioListView, SeriesView, SessionCreateView, SessionStateView,
+    AdvisorsView,
 )
 
 # Mounted at simulations/sim/v2/ by the app urls.py.
@@ -13,6 +14,7 @@ urlpatterns = [
     path('sessions/<int:pk>/', SessionStateView.as_view(), name='sim-v2-state'),
     path('sessions/<int:pk>/actions/', ActionView.as_view(), name='sim-v2-actions'),
     path('sessions/<int:pk>/series/', SeriesView.as_view(), name='sim-v2-series'),
+    path('sessions/<int:pk>/advisors/', AdvisorsView.as_view(), name='sim-v2-advisors'),
     path('sessions/<int:pk>/consult/', ConsultView.as_view(), name='sim-v2-consult'),
     path('sessions/<int:pk>/debrief/', DebriefView.as_view(), name='sim-v2-debrief'),
     path('sessions/<int:pk>/reflection/', ReflectionView.as_view(), name='sim-v2-reflection'),
