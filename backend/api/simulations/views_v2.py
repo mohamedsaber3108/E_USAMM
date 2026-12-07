@@ -35,6 +35,7 @@ from .engine.assessment import assess
 import re
 
 from .experience import advisors, debrief, sim_access
+from .experience import forecast as forecast_mod
 from .experience.briefing import build_briefing, pick_language
 from .experience.series import build_series
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
@@ -315,6 +316,38 @@ class AdvisorsView(V2Base):
             'remaining': None if limit == float('inf') else max(0, int(limit) - len(log)),
             'history': log,
         })
+
+
+class ForecastView(V2Base):
+    """POST sessions/<id>/forecast/ {plans: [{name?, actions: {lever: value}}], runs?} (P05 T9).
+
+    Seeded what-if runs from the current state. Nothing is written to the decision log and
+    the world does not change. Each forecast is counted per session
+    (resources_state['forecast_uses']); over the limit is 403.
+    """
+
+    def post(self, request, pk):
+        body = _body(request)
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            if session.status != 'in_progress':
+                return Response({'detail': 'session is finished'}, status=status.HTTP_409_CONFLICT)
+            spec, world, _ = self.world_of(session)
+            plans = forecast_mod.parse_plans(spec['definition'], body.get('plans'))
+            runs = forecast_mod.parse_runs(body.get('runs'))
+            state = dict(session.resources_state or {})
+            used = state.get('forecast_uses', 0)
+            if not sim_access.consume_forecast(request.user, session, used):
+                return Response({'detail': 'forecasts are not available'}, status=status.HTTP_403_FORBIDDEN)
+            result = forecast_mod.forecast(spec, session.seed, session.pk, session.decision_history,
+                                           world, plans, runs)
+            state['forecast_uses'] = used + 1
+            session.resources_state = state
+            session.save(update_fields=['resources_state', 'last_activity_at'])
+        limit = sim_access.forecast_limit_for(request.user)
+        result['used'] = used + 1
+        result['remaining'] = None if limit == float('inf') else max(0, int(limit) - used - 1)
+        return Response(result)
 
 
 class ConsultView(V2Base):
