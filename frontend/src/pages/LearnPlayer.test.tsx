@@ -94,12 +94,19 @@ describe('LearnPlayer', () => {
     expect(screen.getByText(en.learn.lockedReason.previous_lesson_not_mastered)).toBeTruthy();
   });
 
-  it('on 404 shows the message and a link to the classic player', async () => {
+  it('on 404 redirects to the classic player with no error page', async () => {
     api.journeyApi.outline.mockRejectedValue({ response: { status: 404 } });
-    renderPage();
-    expect(await screen.findByText(en.learn.notAvailable)).toBeTruthy();
-    const link = screen.getByRole('link', { name: en.learn.openClassic });
-    expect(link.getAttribute('href')).toBe('/player/js');
+    render(
+      <MemoryRouter initialEntries={['/learn/js']}>
+        <Routes>
+          <Route path="/learn/:slug" element={<LearnPlayer />} />
+          <Route path="/player/:slug" element={<p>classic player</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('classic player')).toBeTruthy();
+    expect(screen.queryByText(en.learn.notAvailable)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it.each([404, 423, undefined])('shows an error with retry when the card call fails (%s)', async (status) => {

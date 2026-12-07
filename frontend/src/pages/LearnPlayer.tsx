@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -103,16 +103,15 @@ export default function LearnPlayer() {
     return <div className="p-8" role="status">{t('learn.loading')}</div>;
   }
 
+  // Flag off or a v1 course: the journey API answers 404, so use the classic player, no error page.
+  if (state.phase === 'failed' && state.failure === 'notAvailable') {
+    return <Navigate to={`/player/${slug}`} replace />;
+  }
+
   if (state.phase === 'failed') {
     return (
       <main className="max-w-xl mx-auto p-8 space-y-4">
         <SEO title={t('learn.sidebar')} />
-        {state.failure === 'notAvailable' && (
-          <>
-            <p role="alert">{t('learn.notAvailable')}</p>
-            <Link className="underline text-teal-700 min-h-11 inline-block" to={`/player/${slug}`}>{t('learn.openClassic')}</Link>
-          </>
-        )}
         {state.failure === 'notEnrolled' && (
           <>
             <p role="alert">{t('learn.notEnrolled')}</p>

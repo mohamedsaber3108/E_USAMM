@@ -192,6 +192,7 @@
     "contact": "اتصل بنا",
     "dashboard": "لوحة التحكم",
     "myLearning": "تعلّمي",
+    "myPath": "مساري",
     "simulations": "المحاكاة",
     "masar": "مسار",
     "aiCoach": "مسار",
@@ -627,6 +628,7 @@
       "default": "هذا الدرس مقفل."
     },
     "lockedTitle": "الدرس مقفل",
+    "entry": { "start": "ابدأ المسار الموجَّه", "continue": "تابع المسار الموجَّه" },
     "explore": {
       "title": "استكشف",
       "state": { "done": "تم", "current": "أنت هنا", "next": "التالي في مسارك", "open": "مفتوح", "locked": "مقفل" },

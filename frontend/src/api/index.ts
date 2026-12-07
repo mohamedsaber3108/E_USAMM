@@ -56,6 +56,8 @@ export interface CourseListItem {
     status: string;
   } | null;
   learning_outcomes: string[];
+  /** 2 = the guided path (/learn/) can exist for this course. */
+  structure_version?: number;
 }
 
 export interface CourseDetail extends Omit<CourseListItem, 'category'> {
@@ -115,6 +117,7 @@ export interface Enrollment {
   course_category: string;
   course_total_cards: number;
   course_total_points: number;
+  course_structure_version?: number;
   status: string;
   progress_percentage: number;
   cards_revealed: number;

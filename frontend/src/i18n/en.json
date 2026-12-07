@@ -184,6 +184,7 @@
     "contact": "Contact",
     "dashboard": "Dashboard",
     "myLearning": "My Learning",
+    "myPath": "My Path",
     "simulations": "Simulations",
     "masar": "Masar",
     "aiCoach": "Masar",
@@ -1009,6 +1010,7 @@
       "default": "This lesson is locked."
     },
     "lockedTitle": "Lesson locked",
+    "entry": { "start": "Start guided path", "continue": "Continue guided path" },
     "explore": {
       "title": "Explore",
       "state": { "done": "Done", "current": "You are here", "next": "Next on your path", "open": "Open", "locked": "Locked" },
