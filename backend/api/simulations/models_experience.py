@@ -66,3 +66,19 @@ class AdvisorProfile(models.Model):
 
     def __str__(self):
         return f'{self.scenario}/{self.key}'
+
+
+class DebriefMessage(models.Model):
+    """P05 T13: one message of the grounded debrief chat. Owner is the session's user."""
+    ROLE_CHOICES = [('user', 'Learner'), ('assistant', 'Coach')]
+
+    session = models.ForeignKey(
+        'simulations.SimulationSession', on_delete=models.CASCADE, related_name='debrief_messages')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES)
+    text = models.TextField()
+    cited_ticks = models.JSONField(default=list, blank=True)
+    source = models.CharField(max_length=10, blank=True, default='')  # 'ai' or 'template' for the coach
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['session_id', 'id']

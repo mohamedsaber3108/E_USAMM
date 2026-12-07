@@ -2,16 +2,21 @@
 
 POST sessions/<id>/rewind/        {tick}     (T10)
 GET  sessions/<id>/attempts/                 (T10)
+GET  sessions/<id>/debrief/chat/             (T13) saved messages
+POST sessions/<id>/debrief/chat/  {message}  (T13)
 """
 from django.db import transaction
 from django.http import Http404
 from rest_framework import status
 from rest_framework.response import Response
 
+from rest_framework.throttling import SimpleRateThrottle
+
 from . import flags
-from .experience import rewind
-from .models import SimulationSession
-from .views_v2 import MAX_OPEN_SESSIONS, V2Base
+from .experience import debrief, debrief_chat, rewind
+from .experience.briefing import pick_language
+from .models import SimulationAssessment, SimulationSession
+from .views_v2 import MAX_OPEN_SESSIONS, SimV2Throttle, V2Base, _scenario_of, load_spec
 
 
 class Gated(V2Base):
@@ -52,3 +57,48 @@ class AttemptsView(Gated):
 
     def get(self, request, pk):
         return Response(rewind.attempts_of(self.session_for(request, pk)))
+
+
+class ChatThrottle(SimpleRateThrottle):
+    """Per-user limit on chat questions (POST only). Rate: settings.SIM_V2_CHAT_THROTTLE_RATE."""
+    scope = 'sim_v2_chat'
+
+    def get_rate(self):
+        from django.conf import settings
+        return getattr(settings, 'SIM_V2_CHAT_THROTTLE_RATE', '10/min')
+
+    def allow_request(self, request, view):
+        if request.method != 'POST':
+            return True
+        return super().allow_request(request, view)
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {'scope': self.scope, 'ident': request.user.pk}
+
+
+class DebriefChatView(Gated):
+    flag = staticmethod(flags.debrief_chat_enabled)
+    throttle_classes = [SimV2Throttle, ChatThrottle]
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        return Response({'session_id': session.pk, 'messages': debrief_chat.history(session),
+                         'max_messages': debrief_chat.MAX_USER_MESSAGES})
+
+    def post(self, request, pk):
+        body = request.data if isinstance(request.data, dict) else {}
+        text = debrief_chat.clean_message(body.get('message'))
+        lang = pick_language(request)
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            if session.status != 'completed':
+                return Response({'detail': 'the session is not finished'}, status=status.HTTP_409_CONFLICT)
+            assessment = SimulationAssessment.objects.filter(session=session).first()
+            if assessment is None:
+                return Response({'detail': 'no assessment for this session'}, status=status.HTTP_409_CONFLICT)
+            if debrief_chat.user_count(session) >= debrief_chat.MAX_USER_MESSAGES:
+                return Response({'detail': 'chat limit reached for this session'},
+                                status=status.HTTP_429_TOO_MANY_REQUESTS)
+            context = debrief.build_debrief(session, load_spec(_scenario_of(session)), assessment)
+            reply = debrief_chat.answer(session, context, text, lang, request.user.pk)
+        return Response(reply, status=status.HTTP_201_CREATED)

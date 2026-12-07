@@ -2004,6 +2004,17 @@
       "full": "You made as many new runs as you can from this one.",
       "error": "That did not work. Check the step and try again."
     },
+    "chat": {
+      "title": "Ask about your run",
+      "help": "Ask why something happened. Answers use only your own log and name the step.",
+      "label": "Your question",
+      "send": "Ask",
+      "you": "You",
+      "coach": "Coach",
+      "full": "You asked all the questions you can for this run.",
+      "limit": "You are asking too fast. Wait a minute and try again.",
+      "error": "That did not work. Press the same button again."
+    },
     "advisors": {
       "title": "Advisors",
       "remaining": "Questions left",
