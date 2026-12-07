@@ -1249,7 +1249,8 @@
       "language": "Scene language",
       "lang_en": "English",
       "lang_ar": "العربية",
-      "saveFailed": "We could not save your progress on this scene."
+      "saveFailed": "We could not save your progress on this scene.",
+      "code": { "label": "Code" }
     }
   },
   "player": {

@@ -827,7 +827,8 @@
       "language": "لغة المشهد",
       "lang_en": "English",
       "lang_ar": "العربية",
-      "saveFailed": "تعذّر حفظ تقدمك في هذا المشهد."
+      "saveFailed": "تعذّر حفظ تقدمك في هذا المشهد.",
+      "code": { "label": "الشيفرة" }
     }
   },
   "player": {
