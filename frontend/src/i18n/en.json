@@ -1994,6 +1994,16 @@
       "denied": "You cannot run more forecasts in this run.",
       "error": "That did not work. Press the same button again."
     },
+    "rewind": {
+      "title": "Go back and try again",
+      "help": "Pick an earlier step. You start a new run from there. Your old run stays saved.",
+      "step": "Step to go back to",
+      "go": "Start a new run from this step",
+      "branches": "New runs made from this one",
+      "of": "of",
+      "full": "You made as many new runs as you can from this one.",
+      "error": "That did not work. Check the step and try again."
+    },
     "advisors": {
       "title": "Advisors",
       "remaining": "Questions left",

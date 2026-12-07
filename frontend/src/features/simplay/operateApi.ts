@@ -89,6 +89,17 @@ export interface ForecastResult {
 export const forecast = (id: number, plans: ForecastPlan[]) =>
   client.post(at(id, 'forecast/'), { plans }).then((r) => r.data as ForecastResult);
 
+// P05 T10: rewind. Both routes answer 404 while the switch is off.
+export interface Attempts {
+  parent: { session_id: number } | null;
+  branches: { session_id: number; branch_point_tick: number | null }[];
+  max_branches: number;
+}
+export const getAttempts = (id: number) =>
+  client.get(at(id, 'attempts/')).then((r) => r.data as Attempts);
+export const rewind = (id: number, tick: number) =>
+  client.post(at(id, 'rewind/'), { tick }).then((r) => r.data as SessionView);
+
 // Action ids must match 1 to 64 letters, digits, - or _.
 export function newActionId(): string {
   const c = globalThis.crypto as Crypto | undefined;

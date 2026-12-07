@@ -4,6 +4,7 @@ import AdvisorsPanel from './AdvisorsPanel';
 import EventInbox from './EventInbox';
 import KpiChart from './KpiChart';
 import LeverPanel from './LeverPanel';
+import RewindPanel from './RewindPanel';
 import WhatIfPanel from './WhatIfPanel';
 import {
   advance, createActionSender, finish, getSeries,
@@ -29,7 +30,8 @@ export default function OperateStage({ initial, onFinished }: Props) {
   const names = useMemo(() => Object.keys(view.state).sort(), [view.state]);
   const [name, setName] = useState(names.includes('customers') ? 'customers' : names[0] ?? '');
   const [page, setPage] = useState<SeriesPage | null>(null);
-  const sender = useRef(createActionSender(initial.session_id));
+  // A rewind switches to a new session, so the sender (and its retry id) is per session.
+  const sender = useMemo(() => ({ current: createActionSender(view.session_id) }), [view.session_id]);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -138,6 +140,8 @@ export default function OperateStage({ initial, onFinished }: Props) {
           <EventInbox events={view.events} />
         </div>
         <div className="md:col-span-2">
+          <RewindPanel sessionId={view.session_id} tick={view.tick} disabled={busy}
+            onView={(next) => { setError(false); setView(next); }} />
           <AdvisorsPanel sessionId={view.session_id} lang={lang} ticksLeft={remaining} disabled={busy || over}
             onView={(next) => setView((v) => ({ ...v, ...next }))} />
         </div>

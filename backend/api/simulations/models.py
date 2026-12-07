@@ -472,6 +472,10 @@ class SimulationSession(models.Model):
     # P04: engine pin and RNG seed (null/1 for every legacy session)
     engine_version = models.PositiveSmallIntegerField(default=1)
     seed = models.BigIntegerField(null=True, blank=True)
+    # P05 T10: a branch made by rewinding another session of the same user.
+    parent_session = models.ForeignKey(
+        'self', null=True, blank=True, on_delete=models.SET_NULL, related_name='branches')
+    branch_point_tick = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ['-started_at']
