@@ -10,6 +10,11 @@ AGE_GATE_RESET="${AGE_GATE_RESET:-no}"    # yes = replace an existing AGE_GATE_E
 AGE_ENV=/etc/eusam/age-gate.env
 AGE_DROPIN_DIR=/etc/systemd/system/eusam-backend.service.d
 AGE_AT=""
+# Health reads the commit from env GIT_SHA first (backend/api/core/views.py). The release env file carries it.
+REL_ENV=/etc/eusam/release.env
+FLAGS_ENV=/etc/eusam/flags.env
+FLAGS_ON="${FLAGS_ON:-JOURNEY_V2_ENABLED SIM_ENGINE_V2_ENABLED}"   # turned on one at a time in stage 11, only after RESULT=PASS
+FLAGS_ON_DONE=""; FLAGS_FAILED=""; UGRP=""
 DOCKER_PRUNE="${DOCKER_PRUNE:-no}"        # yes = also run docker image and builder prune (dangling only)
 # admin_ai mounts at /api/v1/admin/ (config/urls.py line 51). This route needs login.
 ADMIN_P="${ADMIN_P:-/api/v1/admin/dashboard/}"
@@ -109,6 +114,71 @@ seed_cmd() {
     echo "$c does not exist at $TAG: skipped"; res SKIP "$c not present at this tag"
   fi
 }
+# set_release_sha SHA : replace the GIT_SHA line in the release env file (never duplicate it). Health reads env GIT_SHA first.
+set_release_sha() {
+  local v="$1" tmp
+  tmp=$(mktemp) || return 1
+  if sudo test -f "$REL_ENV"; then sudo grep -v '^GIT_SHA=' "$REL_ENV" > "$tmp"; fi
+  printf 'GIT_SHA=%s\n' "$v" >> "$tmp"
+  sudo install -m 0640 -o root -g "$UGRP" "$tmp" "$REL_ENV" || { rm -f "$tmp"; return 1; }
+  rm -f "$tmp"
+  if [ "$(sudo grep -c '^GIT_SHA=' "$REL_ENV")" != "1" ]; then return 1; fi
+}
+# set_flag NAME VALUE : replace the NAME line in the flags file, never duplicate it.
+set_flag() {
+  local n="$1" v="$2" tmp
+  tmp=$(mktemp) || return 1
+  if sudo test -f "$FLAGS_ENV"; then sudo grep -v "^${n}=" "$FLAGS_ENV" > "$tmp"; fi
+  printf '%s=%s\n' "$n" "$v" >> "$tmp"
+  sudo install -m 0640 -o root -g "$UGRP" "$tmp" "$FLAGS_ENV" || { rm -f "$tmp"; return 1; }
+  rm -f "$tmp"
+  if [ "$(sudo grep -c "^${n}=" "$FLAGS_ENV")" != "1" ]; then return 1; fi
+  sudo systemctl daemon-reload
+}
+# mgf is mg with the flags file loaded first (only flag lines live in that file).
+mgf() { ( set -a; if sudo test -f "$FLAGS_ENV"; then . <(sudo cat "$FLAGS_ENV"); fi; set +a; cd "$BE" && DJANGO_SETTINGS_MODULE=config.settings.production "$PY" manage.py "$@" ); }
+# flag_is_on NAME : prints True or False from Django settings with the flags file loaded.
+flag_is_on() {
+  mgf shell -c "from django.conf import settings
+print('FLAGVAL|' + str(bool(getattr(settings, '$1', False))))" 2>/dev/null </dev/null | grep '^FLAGVAL|' | cut -d'|' -f2
+}
+# health_ok : health 200 and database connected (retries for a slow start).
+health_ok() {
+  local i c b
+  for i in 1 2 3 4 5 6; do
+    c=$(code "$DOM/api/v1/health/")
+    if [ "$c" = "200" ]; then
+      b=$(curl -s --max-time 15 "$DOM/api/v1/health/")
+      if printf '%s' "$b" | grep -Eq '"database": *"connected"'; then return 0; fi
+    fi
+    sleep 5
+  done
+  return 1
+}
+# flag_url NAME : prints "URLPATH EXPECTED_CODE_WHEN_ON" for flags with a known anonymous URL check, else nothing.
+flag_url() {
+  case "$1" in
+    JOURNEY_V2_ENABLED) echo "/api/v1/courses/health-check-no-such-course/journey/outline/ 401" ;;
+    SIM_ENGINE_V2_ENABLED) echo "/api/v1/simulations/sim/v2/sessions/1/ 401" ;;
+  esac
+}
+# flag_recheck NAME : unit active, health 200 with database connected, flags file listed, setting True, own URL check.
+flag_recheck() {
+  local n="$1" spec p want c
+  if ! unit_wait; then res FAIL "$n: $UNIT not active"; return 1; fi
+  if ! health_ok; then res FAIL "$n: health is not 200 with database connected"; return 1; fi
+  if ! sudo systemctl show $UNIT -p EnvironmentFiles | grep -qF "$FLAGS_ENV"; then res FAIL "$n: $UNIT does not list $FLAGS_ENV"; return 1; fi
+  if [ "$(flag_is_on "$n")" != "True" ]; then res FAIL "$n: settings do not read True with the flags file"; return 1; fi
+  spec=$(flag_url "$n")
+  if [ -n "$spec" ]; then
+    p="${spec% *}"; want="${spec##* }"; c=$(code "$DOM$p")
+    if [ "$c" != "$want" ]; then res FAIL "$n: $p gave $c, expected $want"; return 1; fi
+    echo "$n: unit active, health 200, database connected, $p = $c"
+  else
+    echo "$n: unit active, health 200, database connected, setting True (no URL check defined for this flag)"
+  fi
+  return 0
+}
 print_restore() {
 cat <<EOS
 # ---- DB RESTORE: NOT RUN. Data written after $DUMP is lost. Paste only if the Lead agrees. ----
@@ -131,6 +201,8 @@ rollback() {
   elif [ -s "$BK/freeze-$TAG.txt" ]; then
     "$PY" -m pip install -r "$BK/freeze-$TAG.txt" || echo "WARN: pip reinstall from the saved freeze failed"
   fi
+  # health must show the old commit again: put the old sha in the release env before the restart (only if stage 6d got that far)
+  if [ -n "$UGRP" ] && sudo test -f "$REL_ENV"; then set_release_sha "$OLD_SHA" || echo "WARN: could not reset GIT_SHA in $REL_ENV"; fi
   restart_units
   if [ -n "$WEB" ] && [ -d "$WEB.rollback-$TAG" ]; then sudo rsync -a --delete "$WEB.rollback-$TAG/" "$WEB/"; fi
   if unit_wait; then RB_ST="active"; else RB_ST="not active"; fi
@@ -351,6 +423,7 @@ if [ "$OK" = 1 ]; then
   echo "=== 6b. SEED COMMANDS ==="
   seed_cmd seed_approval_policies
   seed_cmd seed_access_roles
+  seed_cmd seed_xp_rules
 fi
 
 # ---------- stage 6c: age-gate cutoff (after migrate, BEFORE the restart) ----------
@@ -395,6 +468,28 @@ fi
 if [ "$OK" = 1 ]; then
   echo "final line: $(sudo grep -E '^AGE_GATE_EFFECTIVE_AT=' "$AGE_ENV")"
   if [ "$(sudo grep -c -E '^AGE_GATE_EFFECTIVE_AT=' "$AGE_ENV")" = "1" ]; then res PASS "age gate env written: AGE_GATE_EFFECTIVE_AT=$AGE_AT (restart below picks it up)"; else stop "$AGE_ENV does not hold exactly one AGE_GATE_EFFECTIVE_AT line"; fi
+fi
+
+# ---------- stage 6d: deployed commit for health (BEFORE the restart) ----------
+# views.py reads env GIT_SHA once at process start, so the file must be in place before the restart.
+if [ "$OK" = 1 ]; then
+  echo "=== 6d. RELEASE ENV (GIT_SHA for health) ==="
+  sudo mkdir -p /etc/eusam "$AGE_DROPIN_DIR" || stop "cannot create /etc/eusam or $AGE_DROPIN_DIR"
+fi
+if [ "$OK" = 1 ]; then
+  set_release_sha "$NEW_SHA" || stop "cannot write exactly one GIT_SHA line in $REL_ENV"
+fi
+if [ "$OK" = 1 ]; then
+  printf '[Service]\nEnvironmentFile=%s\n' "$REL_ENV" | sudo tee "$AGE_DROPIN_DIR/release.conf" > /dev/null || stop "cannot write the release drop-in"
+  sudo systemctl daemon-reload || stop "daemon-reload failed"
+fi
+if [ "$OK" = 1 ]; then
+  if sudo systemctl show $UNIT -p EnvironmentFiles | grep -qF "$REL_ENV"; then res PASS "$UNIT lists $REL_ENV in EnvironmentFiles"
+  else stop "$UNIT does not list $REL_ENV in EnvironmentFiles. Not restarting. Tell the Lead."; fi
+fi
+if [ "$OK" = 1 ]; then
+  echo "final line: $(sudo grep -E '^GIT_SHA=' "$REL_ENV")"
+  res PASS "release env written: GIT_SHA=$NEW_SHA (restart below picks it up)"
 fi
 
 # ---------- stage 7: collectstatic, frontend, restart ----------
@@ -471,8 +566,9 @@ if [ "$OK" = 1 ]; then
   if [ -z "$CACHE_ST" ]; then CACHE_ST="unknown"; fi
   echo "cache status from health: $CACHE_ST (informational)"
   HCOM=$(printf '%s' "$HB" | grep -oE '"commit": *"[^"]*"' | head -1 | sed -E 's/.*: *"([^"]*)"/\1/')
-  if [ -z "$HCOM" ]; then res WARN "health does not report a commit at this tag"
-  else case "$NEW_SHA" in "$HCOM"*) res PASS "health commit matches $NEW_SHA" ;; *) res WARN "health commit is $HCOM, not the tag (GIT_SHA is not set on this host; PR 206 fixes it)" ;; esac; fi
+  # health must show the real commit: a missing or different commit is a FAIL, so the rollback runs
+  if [ -z "$HCOM" ]; then res FAIL "health does not report a commit"; VFAIL=1
+  else case "$NEW_SHA" in "$HCOM"*) res PASS "health commit matches $NEW_SHA" ;; *) res FAIL "health commit is $HCOM, expected the tag sha $NEW_SHA"; VFAIL=1 ;; esac; fi
   GIT_NOW=$(git -C "$R" rev-parse HEAD 2>/dev/null)
   if [ -n "$GIT_NOW" ] && [ "$GIT_NOW" = "$NEW_SHA" ]; then GIT_CMP=PASS; res PASS "git HEAD $GIT_NOW equals the tag sha"
   else GIT_CMP=FAIL; res FAIL "git HEAD (${GIT_NOW:-none}) differs from the tag sha $NEW_SHA"; VFAIL=1; fi
@@ -485,12 +581,42 @@ if [ "$OK" = 1 ]; then
   fi
 fi
 
-# ---------- stage 11: rollback (code, deps, web root). The DB is NOT touched. ----------
+# ---------- stage 10b: rollback (code, deps, web root). The DB is NOT touched. ----------
 if [ "$CODE_MOVED" = 1 ] && { [ "$VFAIL" = 1 ] || [ "$OK" = 0 ]; }; then
-  echo "=== 11. FAILURE: rolling back code, deps, units and web root ==="
+  echo "=== 10b. FAILURE: rolling back code, deps, units and web root ==="
   # The age-gate drop-in and $AGE_ENV are left in place on purpose: the -4 code ignores AGE_GATE_EFFECTIVE_AT, so they are harmless.
   rollback
   print_restore
+fi
+
+# ---------- stage 11: flags ON, only when the result is PASS (method of flags_on_v1.sh) ----------
+# One flag at a time: replace its line in $FLAGS_ENV, restart, re-check health and the flag's own URL.
+# A failed flag is set back to false, restarted, printed as FLAG_FAIL|name, and the next flag goes on.
+# Nothing from the env files is printed except the flag line.
+if [ "$OK" = 1 ] && [ "$VFAIL" = 0 ]; then
+  echo "=== 11. FLAGS ON: $FLAGS_ON ==="
+  sudo mkdir -p /etc/eusam "$AGE_DROPIN_DIR" || echo "WARN: cannot create /etc/eusam or $AGE_DROPIN_DIR"
+  if ! sudo test -f "$FLAGS_ENV"; then sudo install -m 0640 -o root -g "$UGRP" /dev/null "$FLAGS_ENV" || echo "WARN: cannot create $FLAGS_ENV"; fi
+  sudo chown root:"$UGRP" "$FLAGS_ENV" && sudo chmod 640 "$FLAGS_ENV" || echo "WARN: cannot set owner or mode on $FLAGS_ENV"
+  printf '[Service]\nEnvironmentFile=%s\n' "$FLAGS_ENV" | sudo tee "$AGE_DROPIN_DIR/flags.conf" > /dev/null || echo "WARN: cannot write the flags drop-in"
+  sudo systemctl daemon-reload || echo "WARN: daemon-reload failed"
+  for FN in $FLAGS_ON; do
+    echo "--- $FN ON"
+    if [ "$(flag_is_on "$FN")" = "True" ]; then
+      FLAGS_ON_DONE="$FLAGS_ON_DONE $FN"; res SKIP "$FN already on, nothing changed"; continue
+    fi
+    if set_flag "$FN" true; then
+      echo "flag line now: $FN=true"
+      restart_units
+      if flag_recheck "$FN"; then FLAGS_ON_DONE="$FLAGS_ON_DONE $FN"; res PASS "$FN ON"; continue; fi
+    else
+      res FAIL "$FN: could not write $FLAGS_ENV"
+    fi
+    echo "FLAG_FAIL|$FN"
+    set_flag "$FN" false && restart_units
+    FLAGS_FAILED="$FLAGS_FAILED $FN"
+    if unit_wait && health_ok; then res FAIL "$FN set back to false, health is 200 again"; else res FAIL "$FN set back to false but health is NOT ok: tell the Lead now"; fi
+  done
 fi
 
 # ---------- stage 12: summary ----------
@@ -509,6 +635,8 @@ echo "SUMMARY|migrations_applied=$MIG_N"
 echo "SUMMARY|migrations_release=$REL_N"
 echo "SUMMARY|flags_allowed_on_list=$ALLOWED_ON"
 echo "SUMMARY|flags_allowed_on_seen=${FLAG_ALLOWED:-none}"
+echo "SUMMARY|flags_on=${FLAGS_ON_DONE# }"
+echo "SUMMARY|flags_failed=${FLAGS_FAILED# }"
 echo "SUMMARY|flags_pre=$PRE_PASS/$PRE_TOTAL fail_names=${PRE_FAILS:-none}"
 echo "SUMMARY|flags=$FLAG_PASS/$FLAG_TOTAL fail_names=${FLAG_FAILS:-none}"
 for L in "${RES[@]}"; do echo "SUMMARY|$L"; done
