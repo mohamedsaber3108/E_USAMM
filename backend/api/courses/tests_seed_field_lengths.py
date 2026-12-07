@@ -47,7 +47,10 @@ STRAY_NOTE = re.compile(
 
 
 def seed_command_names():
-    names = sorted(p.stem for p in COMMANDS_DIR.glob("seed_*.py"))
+    # seed_pilot_scenes needs --slugs, so it cannot run with no arguments.
+    names = sorted(
+        p.stem for p in COMMANDS_DIR.glob("seed_*.py") if p.stem != "seed_pilot_scenes"
+    )
     return names
 
 
