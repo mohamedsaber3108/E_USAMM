@@ -121,7 +121,17 @@ export default function SimulationDetail() {
         setTemplate(templateData);
         setHistory(historyData);
       } catch (err: any) {
-        setError(err?.message || 'Failed to load simulation details');
+        // A v2 scenario has no legacy template (404). If its briefing answers, open the v2 play page.
+        if (err?.response?.status === 404) {
+          try {
+            await client.get(briefingPath(slug));
+            navigate(`/simulations/${slug}/play`, { replace: true });
+            return;
+          } catch {
+            /* not a v2 scenario either: show the error below */
+          }
+        }
+        setError(err?.message || t('simulationDetail.loadFailed'));
       } finally {
         setLoading(false);
       }
