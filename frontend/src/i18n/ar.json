@@ -1,5 +1,5 @@
 {
-  "dashboard": { "continue": { "title": "تابع من حيث توقفت", "progress": "تم إنجاز {{pct}} بالمئة", "button": "متابعة" } },
+  "dashboard": { "continue": { "title": "تابع من حيث توقفت", "progress": "تم إنجاز {{pct}} بالمئة", "button": "متابعة", "empty": "ليس لديك دورة قيد التقدم.", "browse": "تصفح الدورات" } },
   "knowledgeLibrary": { "unavailableTitle": "مكتبة المعرفة غير متاحة بعد", "unavailableBody": "عد إلينا قريبًا." },
   "programs": {
     "nav": "البرامج",

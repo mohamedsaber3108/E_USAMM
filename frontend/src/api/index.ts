@@ -115,6 +115,7 @@ export interface Enrollment {
   course_category: string;
   course_total_cards: number;
   course_total_points: number;
+  course_structure_version?: number;
   status: string;
   progress_percentage: number;
   cards_revealed: number;
