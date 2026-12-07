@@ -39,12 +39,40 @@ class FeatureDefinition(TimeStampedModel):
     period = models.CharField(max_length=10, choices=PERIODS, default="none")
     combine = models.CharField(max_length=10, choices=COMBINE, default="max")
     default_value = models.JSONField(default=bool, blank=True)
+    # P13C T1: display and catalogue fields. Defaults keep old rows valid.
+    name_ar = models.CharField(max_length=160, blank=True, default="")
+    description_ar = models.TextField(blank=True, default="")
+    # Private until the owner publishes it on the public pricing page.
+    is_public = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    # Read only in the UI: names of the code places that enforce this feature.
+    where_enforced = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["key"]
 
     def __str__(self):
         return self.key
+
+    @classmethod
+    def public_features(cls):
+        """Features the public pricing page may show: public and active only."""
+        return cls.objects.filter(is_public=True, is_active=True)
+
+    def _refuse_key_change_if_used(self):
+        if not self.pk:
+            return
+        old_key = type(self).objects.filter(pk=self.pk).values_list("key", flat=True).first()
+        if old_key is not None and old_key != self.key and self.package_values.exists():
+            raise ValidationError("The key cannot change once a package uses this feature.")
+
+    def clean(self):
+        super().clean()
+        self._refuse_key_change_if_used()
+
+    def save(self, *args, **kwargs):
+        self._refuse_key_change_if_used()
+        super().save(*args, **kwargs)
 
 
 class Package(TimeStampedModel):
@@ -65,6 +93,18 @@ class Package(TimeStampedModel):
         on_delete=models.SET_NULL,
         related_name="+",
     )
+    # P13C T1: display fields. Defaults keep old rows valid.
+    KINDS = [
+        ("plan", "Plan"),
+        ("addon", "Add-on"),
+        ("free", "Free"),
+    ]
+    name_ar = models.CharField(max_length=160, blank=True, default="")
+    description = models.TextField(blank=True, default="")
+    description_ar = models.TextField(blank=True, default="")
+    kind = models.CharField(max_length=10, choices=KINDS, default="plan")
+    badge = models.CharField(max_length=40, blank=True, default="")
+    sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["code", "-version"]
@@ -83,6 +123,12 @@ class Package(TimeStampedModel):
             code=self.code,
             version=latest.version + 1,
             name=self.name,
+            name_ar=self.name_ar,
+            description=self.description,
+            description_ar=self.description_ar,
+            kind=self.kind,
+            badge=self.badge,
+            sort_order=self.sort_order,
             status="draft",
             legacy_plan=self.legacy_plan,
         )
@@ -127,6 +173,76 @@ class PackageFeature(TimeStampedModel):
 
     def delete(self, *args, **kwargs):
         self._refuse_if_package_active()
+        return super().delete(*args, **kwargs)
+
+
+class PackagePrice(TimeStampedModel):
+    """P13C T2: price of one package version for one interval, in EGP minor units (piastres).
+
+    No float. Frozen once the package is active. A later `valid_from` schedules a change.
+    No prices are seeded: values are the owner's decision.
+    """
+
+    INTERVALS = [
+        ("monthly", "Monthly"),
+        ("quarterly", "Quarterly"),
+        ("annual", "Annual"),
+        ("one_time", "One time"),
+    ]
+
+    package = models.ForeignKey(Package, on_delete=models.CASCADE, related_name="prices")
+    interval = models.CharField(max_length=10, choices=INTERVALS)
+    amount_minor = models.PositiveIntegerField()
+    student_amount_minor = models.PositiveIntegerField(null=True, blank=True)
+    valid_from = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["package_id", "interval", "-valid_from"]
+        constraints = [
+            models.UniqueConstraint(fields=["package", "interval", "valid_from"], name="billing_packageprice_uniq"),
+            models.CheckConstraint(
+                condition=models.Q(student_amount_minor__isnull=True)
+                | models.Q(student_amount_minor__lte=models.F("amount_minor")),
+                name="billing_packageprice_student_lte_amount",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.package} {self.interval} {self.amount_minor} from {self.valid_from:%Y-%m-%d}"
+
+    def _check_package_and_amounts(self):
+        package = Package.objects.filter(pk=self.package_id).values("status", "kind").first()
+        if package is None:
+            return
+        # Check the stored package status, not an in-memory copy.
+        if package["status"] == "active":
+            raise ValidationError("This package is active. Create a new version and edit that instead.")
+        is_free = package["kind"] == "free"
+        for name in ("amount_minor", "student_amount_minor"):
+            value = getattr(self, name)
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValidationError({name: "Use a whole number of minor units."})
+            if value < 0 or (value == 0 and not is_free):
+                raise ValidationError({name: "The price must be above zero, unless the package is free."})
+        if self.student_amount_minor is not None and self.amount_minor is not None:
+            if self.student_amount_minor > self.amount_minor:
+                raise ValidationError({"student_amount_minor": "The student price cannot be above the normal price."})
+
+    def clean(self):
+        super().clean()
+        self._check_package_and_amounts()
+
+    # shortcut: queryset update() and bulk_create() skip save(); upgrade with a DB trigger if a caller needs them.
+    def save(self, *args, **kwargs):
+        self._check_package_and_amounts()
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        package_status = Package.objects.filter(pk=self.package_id).values_list("status", flat=True).first()
+        if package_status == "active":
+            raise ValidationError("This package is active. Create a new version and edit that instead.")
         return super().delete(*args, **kwargs)
 
 
