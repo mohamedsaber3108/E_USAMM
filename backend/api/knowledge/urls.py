@@ -17,6 +17,7 @@ from .views_manager import (
     TestRetrievalView,
     UpdateAlertListView,
     UpdateAlertStatusView,
+    IngestionView,
 )
 
 router = DefaultRouter()
@@ -33,6 +34,7 @@ urlpatterns = [
     path("kb-manager/rights-queue/", RightsQueueView.as_view(), name="kb-rights-queue"),
     path("kb-manager/chunks/", ChunkPreviewView.as_view(), name="kb-chunk-preview"),
     path("kb-manager/test-retrieval/", TestRetrievalView.as_view(), name="kb-test-retrieval"),
+    path("kb-manager/ingest/", IngestionView.as_view(), name="kb-ingest"),
     path("kb-manager/alerts/", UpdateAlertListView.as_view(), name="kb-alerts"),
     path("kb-manager/alerts/<int:pk>/status/", UpdateAlertStatusView.as_view(), name="kb-alert-status"),
     path("", include(router.urls)),

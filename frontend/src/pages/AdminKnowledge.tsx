@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import client from '@/api/client';
 import { useTranslation } from 'react-i18next';
 import KnowledgeManagerPanels from '@/components/admin/KnowledgeManagerPanels';
+import KnowledgeIngestionPanel from '@/components/admin/KnowledgeIngestionPanel';
 import {
   BookOpen,
   Library,
@@ -237,7 +238,10 @@ export default function AdminKnowledge() {
             </TabsList>
 
             <TabsContent value="manager">
-              <KnowledgeManagerPanels />
+              <div className="space-y-4">
+                <KnowledgeIngestionPanel />
+                <KnowledgeManagerPanels />
+              </div>
             </TabsContent>
 
             {/* Sources Tab */}
