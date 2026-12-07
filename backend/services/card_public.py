@@ -71,8 +71,49 @@ def _details(card, details):
     return public_details(card.card_type, details)
 
 
+def active_experience(card):
+    """The published CardExperience row of a card, or None.
+
+    None when the flag EXPERIENCE_ENGINE_ENABLED is off, the card has no row, or the row is a draft.
+    """
+    from django.conf import settings
+    from django.core.exceptions import ObjectDoesNotExist
+
+    if not getattr(settings, "EXPERIENCE_ENGINE_ENABLED", False):
+        return None
+    try:
+        exp = card.experience
+    except ObjectDoesNotExist:
+        return None
+    return exp if exp.status == "published" else None
+
+
+def public_experience(card):
+    """P17 T6: the learner view of a published scene, or None (see active_experience).
+
+    The scene comes from scene_spec.learner_view: server-only blocks and answer-like keys are removed.
+    """
+    exp = active_experience(card)
+    if exp is None:
+        return None
+    from services.scene_spec import learner_view
+
+    return {"version": exp.version, "spec": learner_view(exp.spec)}
+
+
 def public_card(card):
-    """Card fields a learner may see. details and details_ar are stripped."""
+    """Card fields a learner may see. details and details_ar are stripped.
+
+    A published scene adds one key, "experience", only when the flag is on. Otherwise the response is unchanged.
+    """
+    data = _public_card_base(card)
+    experience = public_experience(card)
+    if experience is not None:
+        data["experience"] = experience
+    return data
+
+
+def _public_card_base(card):
     return {
         "id": card.id,
         "card_id": card.card_id,

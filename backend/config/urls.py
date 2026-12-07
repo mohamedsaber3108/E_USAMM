@@ -29,7 +29,10 @@ urlpatterns = [
     path("api/v1/auth/register/", include("dj_rest_auth.registration.urls")),
     # course endpoints
     path("api/v1/", include("api.courses.urls")),
+    # P13C T8: packages and features admin read API (no overlap with the course pricing paths above)
+    path("api/v1/pricing/admin/", include("api.billing.urls")),
     # new app endpoints - Phase 1
+    path("api/v1/programs/", include("api.programs.urls")),
     path("api/v1/careers/", include("api.careers.urls")),
     path("api/v1/gamification/", include("api.gamification.urls")),
     path("api/v1/ai-coach/", include("api.ai_coach.urls")),
@@ -47,6 +50,8 @@ urlpatterns = [
      path("api/v1/legal/", include("api.legal.urls")),
      # Knowledge & Sources
     path("api/v1/knowledge/", include("api.knowledge.urls")),
+    path("api/v1/admin/approvals/", include("api.ops.urls")),
+    path("api/v1/admin/xp-rules/", include("api.gamification.urls_admin")),
      # Admin AI Chat
     path("api/v1/admin/", include("api.admin_ai.urls")),
 ]

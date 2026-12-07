@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import client from '@/api/client';
+import { useTranslation } from 'react-i18next';
+import KnowledgeManagerPanels from '@/components/admin/KnowledgeManagerPanels';
+import KnowledgeIngestionPanel from '@/components/admin/KnowledgeIngestionPanel';
 import {
   BookOpen,
   Library,
@@ -70,6 +73,7 @@ interface GenerationAudit {
 }
 
 export default function AdminKnowledge() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -230,7 +234,15 @@ export default function AdminKnowledge() {
                 )}
               </TabsTrigger>
               <TabsTrigger value="audits">All Audits</TabsTrigger>
+              <TabsTrigger value="manager">{t('adminKnowledge.tabManager')}</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="manager">
+              <div className="space-y-4">
+                <KnowledgeIngestionPanel />
+                <KnowledgeManagerPanels />
+              </div>
+            </TabsContent>
 
             {/* Sources Tab */}
             <TabsContent value="sources">

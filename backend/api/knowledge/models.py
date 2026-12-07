@@ -11,7 +11,7 @@ Provides the foundation for evidence-based content:
 - PromptVersion: Versioned prompts for reproducibility
 """
 
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -817,6 +817,55 @@ class Concept(TimeStampedModel):
         return f"{base_uri}{self.pk}"
 
 
+class Term(TimeStampedModel):
+    """P17 T9 (ADR-P17-004): one controlled bilingual term for scene parity and generators.
+
+    A term with no domain is global. No seed data. The terminology resolver does not read this yet.
+    """
+
+    MAX_VARIANTS = 20
+
+    en = models.CharField(max_length=200)
+    ar = models.CharField(max_length=200)
+    ar_variants = models.JSONField(default=list, blank=True, help_text="Other accepted Arabic forms, a list of text.")
+    definition_en = models.TextField(blank=True)
+    definition_ar = models.TextField(blank=True)
+    keep_english_in_parentheses = models.BooleanField(
+        default=False, help_text="Arabic text shows the English term in parentheses after the Arabic term."
+    )
+    domain = models.ForeignKey(
+        "courses.Domain", on_delete=models.CASCADE, related_name="terms", null=True, blank=True
+    )
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["en"]
+        constraints = [
+            models.UniqueConstraint(fields=["en", "domain"], name="uniq_term_en_domain"),
+            models.UniqueConstraint(
+                fields=["en"], condition=models.Q(domain__isnull=True), name="uniq_term_en_global"
+            ),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        v = self.ar_variants
+        if not isinstance(v, list) or len(v) > self.MAX_VARIANTS or not all(
+            isinstance(x, str) and x.strip() and len(x) <= 200 for x in v
+        ):
+            raise ValidationError(
+                {"ar_variants": f"must be a list of up to {self.MAX_VARIANTS} non-empty texts"}
+            )
+
+    def forms_ar(self):
+        """Every accepted Arabic form: the main term first, then the variants."""
+        return [self.ar, *self.ar_variants] if isinstance(self.ar_variants, list) else [self.ar]
+
+    def __str__(self):
+        return f"{self.en} / {self.ar}"
+
+
 class ConceptRelationship(TimeStampedModel):
     """
     A directed edge between two Concepts: prerequisite / related / part_of.
@@ -946,7 +995,89 @@ class SourceDocument(TimeStampedModel):
                 "Source is metadata_only, unreviewed or revoked: document not saved."
             )
         self.title = (self.title or "")[:TITLE_MAX]
-        super().save(*args, **kwargs)
+        adding = self._state.adding
+        # Save and alert succeed or fail together.
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if adding:
+                # A different text for the same source means it changed.
+                # Same content_hash as an existing document is not a change.
+                others = SourceDocument.objects.filter(
+                    source_id=self.source_id
+                ).exclude(pk=self.pk)
+                if others.exists() and not others.filter(
+                    content_hash=self.content_hash
+                ).exists():
+                    KnowledgeUpdateAlert.objects.create(
+                        source_id=self.source_id,
+                        kind=KnowledgeUpdateAlert.KIND_CONTENT_CHANGED,
+                        detail=f"New content hash {self.content_hash[:12]} (document {self.pk}).",
+                    )
+
+
+class KnowledgeUpdateAlert(TimeStampedModel):
+    """A source changed and staff should look at it (P15 task 11).
+
+    Open -> acknowledged -> resolved. Moving back is not allowed.
+    """
+
+    KIND_CONTENT_CHANGED = "content_changed"
+    KIND_DOC_VERSION_CHANGED = "doc_version_changed"
+    KIND_OTHER = "other"
+    KIND_CHOICES = [
+        (KIND_CONTENT_CHANGED, "Content changed"),
+        (KIND_DOC_VERSION_CHANGED, "Document version changed"),
+        (KIND_OTHER, "Other"),
+    ]
+    STATUS_OPEN = "open"
+    STATUS_ACKNOWLEDGED = "acknowledged"
+    STATUS_RESOLVED = "resolved"
+    STATUS_CHOICES = [
+        (STATUS_OPEN, "Open"),
+        (STATUS_ACKNOWLEDGED, "Acknowledged"),
+        (STATUS_RESOLVED, "Resolved"),
+    ]
+    # allowed moves: from -> to
+    MOVES = {
+        STATUS_OPEN: {STATUS_ACKNOWLEDGED, STATUS_RESOLVED},
+        STATUS_ACKNOWLEDGED: {STATUS_RESOLVED},
+        STATUS_RESOLVED: set(),
+    }
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.CASCADE, related_name="update_alerts"
+    )
+    kind = models.CharField(max_length=30, choices=KIND_CHOICES, default=KIND_OTHER)
+    detail = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_OPEN)
+    resolved_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    acknowledged_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["status", "-created_at"])]
+
+    def __str__(self):
+        return f"alert {self.pk} [{self.status}] source {self.source_id}"
+
+    def move_to(self, new_status, user=None):
+        """Change status along MOVES. Raises ValueError on an illegal move."""
+        if new_status not in self.MOVES.get(self.status, set()):
+            raise ValueError(f"Cannot move alert from {self.status} to {new_status}.")
+        self.status = new_status
+        if new_status == self.STATUS_ACKNOWLEDGED:
+            self.acknowledged_by = user
+        if new_status == self.STATUS_RESOLVED:
+            self.resolved_by = user
+            self.resolved_at = timezone.now()
+        self.save(update_fields=[
+            "status", "acknowledged_by", "resolved_by", "resolved_at", "updated_at",
+        ])
 
 
 class SourceChunk(TimeStampedModel):
@@ -976,6 +1107,44 @@ class SourceChunk(TimeStampedModel):
 
     def __str__(self):
         return f"chunk {self.order} of doc {self.document_id}"
+
+
+class IngestionRun(TimeStampedModel):
+    """One staff-triggered chunking job (P15 T6). Keyword path only: no embeddings.
+
+    The report holds counts only, never document text. Dry runs are not stored.
+    """
+
+    STATUS_QUEUED = "queued"
+    STATUS_RUNNING = "running"
+    STATUS_DONE = "done"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [
+        (STATUS_QUEUED, "Queued"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_DONE, "Done"),
+        (STATUS_FAILED, "Failed"),
+    ]
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="ingestion_runs",
+        help_text="Empty = every source that may be ingested.",
+    )
+    requested_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_QUEUED)
+    report = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=100, blank=True, default="")
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"ingestion run {self.pk} [{self.status}]"
 
 
 # ============================================================================

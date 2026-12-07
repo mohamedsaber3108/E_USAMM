@@ -1,0 +1,183 @@
+"""Learner API for programs. Everything answers 404 while the flag is off."""
+from django.db import IntegrityError, transaction
+from django.db.models import Count
+from django.http import Http404
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.settings import api_settings
+from rest_framework.views import APIView
+
+from api.core.throttles import ProgramEnrollThrottle
+
+from . import services
+from .flags import programs_enabled
+from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
+from .serializers import (
+    _lang,
+    certificate_payload,
+    EnrollmentSerializer,
+    MyProgramSerializer,
+    ProgramListSerializer,
+    item_payload,
+)
+
+
+class FlagGatedView(APIView):
+    def initial(self, request, *args, **kwargs):
+        # Auth and permissions first, so anonymous writes get 401 and a method the
+        # view does not have gets 405, whatever the flag says.
+        super().initial(request, *args, **kwargs)
+        if hasattr(self, request.method.lower()) and not programs_enabled():
+            raise Http404
+
+
+def _published():
+    return Program.objects.filter(status=Program.STATUS_PUBLISHED)
+
+
+class ProgramListView(FlagGatedView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        qs = _published().annotate(item_count=Count("items")).order_by("title_en")
+        data = ProgramListSerializer(qs, many=True, context={"request": request}).data
+        return Response({"results": data})
+
+
+class ProgramDetailView(FlagGatedView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        try:
+            program = _published().get(slug=slug)
+        except Program.DoesNotExist:
+            raise Http404
+        enrollment = None
+        if request.user.is_authenticated:
+            enrollment = ProgramEnrollment.objects.filter(user=request.user, program=program).first()
+            if enrollment and enrollment.status != ProgramEnrollment.STATUS_DROPPED:
+                services.recompute(enrollment)  # ADR-P10-003: fresh state on read
+        items = list(
+            ProgramItem.objects.filter(program=program)
+            .select_related("program", "course", "simulation_template")
+            .order_by("order", "id")
+        )
+        rows = services.item_states(enrollment, items)
+        program.item_count = len(items)
+        body = ProgramListSerializer(program, context={"request": request}).data
+        body["items"] = [item_payload(r) for r in rows]
+        body["enrollment"] = EnrollmentSerializer(enrollment).data if enrollment else None
+        return Response(body)
+
+
+class ProgramEnrollView(FlagGatedView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, ProgramEnrollThrottle]
+
+    def post(self, request, slug):
+        try:
+            program = _published().get(slug=slug)
+        except Program.DoesNotExist:
+            raise Http404
+        if program.access_mode != Program.ACCESS_FREE:
+            # ADR-P10-006: nothing is sold in slice 1.
+            return Response(
+                {"code": "purchase_required", "detail": "This program must be purchased."},
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
+        created = False
+        try:
+            with transaction.atomic():
+                enrollment, created = ProgramEnrollment.objects.get_or_create(user=request.user, program=program)
+        except IntegrityError:
+            enrollment = ProgramEnrollment.objects.get(user=request.user, program=program)
+        if enrollment.status == ProgramEnrollment.STATUS_DROPPED:
+            enrollment.status = ProgramEnrollment.STATUS_ACTIVE
+            enrollment.save(update_fields=["status"])
+        services.recompute(enrollment)
+        return Response(
+            EnrollmentSerializer(enrollment).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class MyProgramsView(FlagGatedView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        enrollments = list(
+            ProgramEnrollment.objects.filter(user=request.user)
+            .exclude(status=ProgramEnrollment.STATUS_DROPPED)
+            .select_related("program")
+            .annotate(item_count=Count("program__items"))
+        )
+        for e in enrollments:
+            services.recompute(e)  # issues the certificate once, when complete
+            e.program.item_count = e.item_count
+        # One query for all certificates (after recompute, so new ones are included).
+        certs = {
+            c.program_id: c
+            for c in ProgramCertificate.objects.filter(user=request.user, program_id__in=[e.program_id for e in enrollments])
+        }
+        for e in enrollments:
+            e._certificate = certs.get(e.program_id)
+        data = MyProgramSerializer(enrollments, many=True, context={"request": request}).data
+        return Response({"results": data})
+
+
+class MyCertificatesView(FlagGatedView):
+    """The learner's own program certificates (valid ones), for the /certificates page."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        rows = (
+            ProgramCertificate.objects.filter(user=request.user, is_revoked=False)
+            .select_related("program")
+            .order_by("-issued_at")
+        )
+        lang = _lang(request)
+        results = [
+            {
+                "program_slug": c.program.slug,
+                "program_title": c.program.title_for(lang),
+                **certificate_payload(c),
+            }
+            for c in rows
+        ]
+        return Response({"results": results})
+
+
+class CertificateVerifyView(FlagGatedView):
+    """Public check of a program certificate by its code. Shows the name and program only."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, code):
+        cert = (
+            ProgramCertificate.objects.filter(verification_code=code)
+            .select_related("program", "user")
+            .first()
+        )
+        if cert is None:
+            return Response(
+                {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        full_name = f"{cert.user.first_name} {cert.user.last_name}".strip()
+        return Response(
+            {
+                "valid": cert.is_valid,
+                "verified": cert.is_valid,
+                "message": "Certificate is valid" if cert.is_valid else "Certificate has been revoked",
+                "certificate": {
+                    "kind": "program",
+                    "program_title": cert.program.title_for(_lang(request)),
+                    "program_kind": cert.program.kind,
+                    "recipient_name": full_name,
+                    "issued_at": cert.issued_at,
+                    "verification_code": cert.verification_code,
+                },
+            }
+        )
