@@ -41,6 +41,7 @@ const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Checkout = lazy(() => import("./pages/Checkout"));
+const PaymentResult = lazy(() => import("./pages/PaymentResult"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -99,6 +100,7 @@ const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const Programs = lazy(() => import("./pages/Programs"));
+const SkillTree = lazy(() => import("./pages/SkillTree"));
 const ProgramDetail = lazy(() => import("./pages/ProgramDetail"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
@@ -178,6 +180,7 @@ function AnimatedRoutes() {
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/checkout/result/:orderId" element={<ProtectedRoute><PaymentResult /></ProtectedRoute>} />
             <Route path="/checkout/:slug" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/about" element={<About />} />
@@ -197,6 +200,7 @@ function AnimatedRoutes() {
             <Route path="/knowledge" element={<KnowledgeLibrary />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/programs/:slug" element={<ProgramDetail />} />
+            <Route path="/skill-tree" element={<ProtectedRoute><SkillTree /></ProtectedRoute>} />
             <Route path="/simulations" element={<Simulations />} />
             <Route path="/simulations/history" element={<SimulationHistory />} />
             <Route path="/simulations/result/:sessionId" element={<SimulationResultPage />} />

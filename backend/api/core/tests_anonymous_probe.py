@@ -41,7 +41,7 @@ PAGE_PUBLIC_WRITES = {
 # Routes no request can reach: an earlier pattern matches their URL first, so the winning view
 # is what answers (and is probed). Listed so a newly shadowed route fails the test and is looked at.
 KNOWN_SHADOWED = {
-    "admin/django_rq/dashboard/",
+    "django-admin/django_rq/dashboard/",
     "api/v1/domains/with-categories/",
     "api/v1/courses/feed/",
     "api/v1/courses/generate-ai/",
@@ -51,7 +51,7 @@ KNOWN_SHADOWED = {
 # Mounted by config/urls.py only when DEBUG is on and silk is installed; never in production.
 DEBUG_ONLY_NAMESPACES = {"silk"}
 # A redirect counts as closed only when it goes to one of these sign-in pages (exact path).
-LOGIN_PATHS = {"/admin/login/", "/accounts/login/"}
+LOGIN_PATHS = {"/django-admin/login/", "/accounts/login/"}
 CONVERTERS = {"int": "1", "slug": "x", "str": "x", "uuid": "00000000-0000-0000-0000-000000000000", "path": "x"}
 GROUP = re.compile(r"\(\?P<\w+>((?:[^()]|\([^()]*\))*)\)\??")
 
@@ -312,7 +312,7 @@ class SamplePathBuilder(TestCase):
         self.assertIs(sample_path("api/v1/^x/(?P<pk>[^/.]+)\\\\.(?P<format>[a-z0-9]+)/?$"), FORMAT_SUFFIX)
 
     def test_an_alternation_group_takes_its_first_word(self):
-        self.assertEqual(sample_path("admin/^(?P<app_label>auth|users)/$"), "/admin/auth/")
+        self.assertEqual(sample_path("django-admin/^(?P<app_label>auth|users)/$"), "/django-admin/auth/")
 
     def test_a_route_its_sample_cannot_reach_is_reported(self):
         from unittest import mock
@@ -333,4 +333,4 @@ class SamplePathBuilder(TestCase):
     def test_the_probe_covers_detail_routes(self):
         probed = plan_probe()[0]
         self.assertTrue(any(r["path"].startswith("/api/v1/") and "/1/" in r["path"] for r in probed))
-        self.assertTrue(any(r["path"].startswith("/admin/") for r in probed))
+        self.assertTrue(any(r["path"].startswith("/django-admin/") for r in probed))

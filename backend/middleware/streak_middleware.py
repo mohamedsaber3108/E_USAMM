@@ -69,7 +69,7 @@ class ActivityTrackingMiddleware:
     EXCLUDED_PATHS = [
         "/static/",
         "/media/",
-        "/admin/jsi18n/",
+        "/django-admin/jsi18n/",
         "/__debug__/",
         "/health/",
         "/favicon.ico",

@@ -112,6 +112,11 @@ PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
 
 # P04: simulation engine v2 (deterministic core). Off by default.
 SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", "true", "yes")
+# P05 slice 2 (all off by default, see api/simulations/flags.py)
+SIM_REWIND_ENABLED = os.getenv("SIM_REWIND_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DEBRIEF_CHAT_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P17 card experience engine (beat scenes on cards). Off by default: the learner read omits the scene.
@@ -203,6 +208,10 @@ ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true
 RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Promo engine v2 (ADR-P07-001): off = the bundles.BundlePromotion path only.
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Order expiry (P07 T11): off = the expiry job does nothing and no price lock is set.
+ORDER_EXPIRY_ENABLED = os.getenv("ORDER_EXPIRY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Minutes a pending order stays open (and its price stays locked).
+ORDER_EXPIRY_MINUTES = int(os.getenv("ORDER_EXPIRY_MINUTES", "30"))
 # Orders for bundles.Bundle (ADR-P07-003, item_type bundle_v2): off = checkout refuses them.
 ORDER_BUNDLE_V2_ENABLED = os.getenv("ORDER_BUNDLE_V2_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a promo hold (pending use) lasts before it stops counting for the per-user limit.
@@ -231,6 +240,16 @@ SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
 from api.practice.flags import practice_v2_flag  # noqa: E402
 
 PRACTICE_V2_ENABLED = practice_v2_flag(os.getenv("PRACTICE_V2_ENABLED"))  # off unless explicit on
+# Adaptive daily drill (ADR-P14-004). Default taken, owner may change. Bad values fall back in the view.
+PRACTICE_DAILY_DRILL_SIZE = os.getenv("PRACTICE_DAILY_DRILL_SIZE", "5")  # read with int() in the view
+PRACTICE_NO_REPEAT_WINDOW = os.getenv("PRACTICE_NO_REPEAT_WINDOW", "5")
+# Elo ratings (ADR-P14-004, plan T13). Default taken, owner may change. "0" turns rating writes and use off.
+PRACTICE_ADAPTIVE = os.getenv("PRACTICE_ADAPTIVE", "1")
+PRACTICE_ELO_START = os.getenv("PRACTICE_ELO_START", "1000")
+PRACTICE_ELO_K = os.getenv("PRACTICE_ELO_K", "32")
+PRACTICE_ELO_K_LATE = os.getenv("PRACTICE_ELO_K_LATE", "16")
+PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
+PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.

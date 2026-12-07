@@ -56,6 +56,8 @@ export interface CourseListItem {
     status: string;
   } | null;
   learning_outcomes: string[];
+  /** 2 = the guided path (/learn/) can exist for this course. */
+  structure_version?: number;
 }
 
 export interface CourseDetail extends Omit<CourseListItem, 'category'> {
@@ -116,6 +118,7 @@ export interface Enrollment {
   course_category: string;
   course_total_cards: number;
   course_total_points: number;
+  course_structure_version?: number;
   status: string;
   progress_percentage: number;
   cards_revealed: number;
@@ -301,7 +304,56 @@ export interface AIRouteSaved {
   warning: string | null;
 }
 
+export interface AIRouteRow {
+  task: string;
+  source: 'default' | 'override';
+  provider: string;
+  model_id: string;
+  fallback: string[];
+  enabled: boolean;
+  default_chain: string[];
+}
+
+export interface AISwitches {
+  enabled: boolean;
+  disabled_tasks: string[];
+  tasks: string[];
+}
+
+export interface AIBudgetRow {
+  id: number;
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  used: { calls: number; tokens: number; usd: number };
+  pct: { calls?: number; tokens?: number; usd?: number };
+  state: 'ok' | 'alert' | 'breached' | 'off';
+}
+
+export interface AIBudgets {
+  results: AIBudgetRow[];
+  alerts: { scope: string; period: string; state: string }[];
+  scopes: string[];
+}
+
+export interface AIBudgetInput {
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  reason: string;
+}
+
 export const aiControlApi = {
+  budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
+  saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
   credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
   createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
     client.post<AICredential>('/admin/ai-control/credentials/', d),
@@ -312,7 +364,12 @@ export const aiControlApi = {
       `/admin/ai-control/credentials/${id}/test/`,
       { reason },
     ),
-  // The backend has no GET for routes yet: only this save (create or update by task).
+  routes: () => client.get<{ results: AIRouteRow[] }>('/admin/ai-control/routes/'),
+  resetRoute: (task: string, reason: string) =>
+    client.post<{ task: string; reset: boolean }>('/admin/ai-control/routes/reset/', { task, reason }),
+  switches: () => client.get<AISwitches>('/admin/ai-control/switches/'),
+  setSwitch: (d: { scope: string; enabled: boolean; reason: string }) =>
+    client.post<AISwitches>('/admin/ai-control/switches/', d),
   saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
     client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
 };
@@ -394,7 +451,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
+    client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {
@@ -415,6 +472,10 @@ export const authApi = {
   revokeAllSessions: () => client.post<{ detail: string; revoked: number }>('/auth/sessions/revoke/'),
 
   getUser: () => client.get('/auth/user/'),
+
+  /** P03 T18: hide (true) or show (false) the signed-in learner on every leaderboard. */
+  setLeaderboardOptOut: (optOut: boolean) =>
+    client.patch('/auth/user/', { profile: { leaderboard_opt_out: optOut } }),
 
   refreshToken: () => client.post('/auth/token/refresh/'),
 
@@ -973,6 +1034,25 @@ export const programsApi = {
     client.get<ProgramCertificateVerification>(`/programs/certificates/verify/${encodeURIComponent(code)}/`),
 };
 
+export interface SkillTreeNode {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  domain: string | null;
+  level: number;
+}
+export interface SkillTreeData {
+  max_level: number;
+  nodes: SkillTreeNode[];
+  edges: { source: number; target: number; type: string }[];
+}
+
+// Answers 404 while the skill tree flag is off.
+export const skillTreeApi = {
+  get: (domain?: string) =>
+    client.get<SkillTreeData>('/knowledge/skill-tree/', { params: domain ? { domain } : undefined }),
+};
+
 export const courseRequestsApi = {
   create: (data: { topic: string; description: string }) =>
     client.post<CourseRequest>('/courses/requests/', data),
@@ -1122,9 +1202,29 @@ export interface Certificate {
   created_at: string;
 }
 
+/** What CertificateVerificationSerializer sends (flat). The page also accepts the old nested shape. */
+export interface CertificateVerifyPayload {
+  certificate_id?: string;
+  user_name?: string;
+  course_title?: string;
+  issued_date?: string;
+  completion_date: string;
+  final_score?: number | null;
+  is_valid?: boolean;
+  is_revoked?: boolean;
+  // Old nested shape, kept so an older response still renders.
+  user?: { first_name: string; last_name: string; email: string };
+  course?: { title: string; slug: string };
+  time_spent_minutes?: number;
+  total_xp_earned?: number;
+  verification_code?: string;
+}
+
 export interface CertificateVerification {
-  valid: boolean;
-  certificate?: Certificate;
+  /** The API sends `verified`. `valid` is the old name. */
+  verified?: boolean;
+  valid?: boolean;
+  certificate?: CertificateVerifyPayload;
   message?: string;
 }
 
@@ -1208,7 +1308,10 @@ export interface PaymentOrder {
   amount: string;
   currency: string;
   provider: string;
-  status: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
+  status:
+    | 'created' | 'pending' | 'authorized' | 'requires_action' | 'processing' | 'paid'
+    | 'failed' | 'cancelled' | 'expired' | 'partially_refunded' | 'refunded' | 'disputed';
+  reference?: string;
   provider_reference: string;
   paid_at: string | null;
   entitlement_granted: boolean;
@@ -1382,7 +1485,29 @@ export const practiceApi = {
 // Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
 // sends an answer key; these types carry none.
 
-export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc';
+export type DrillFamily =
+  | 'mcq_param'
+  | 'multi_select'
+  | 'numeric_calc'
+  | 'code_trace'
+  | 'chart_read'
+  | 'diagnosis_logs'
+  | 'design_critique';
+
+export interface DrillChart {
+  kind: 'bar' | 'line';
+  labels: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface DrillRegion {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface DrillTemplate {
   code: string;
@@ -1393,9 +1518,11 @@ export interface DrillTemplate {
 }
 
 export type DrillInputs =
-  | { type: 'single_choice'; options: { id: string; text: string }[] }
+  | { type: 'single_choice'; options: { id: string; text: string }[]; log?: string }
   | { type: 'multi_choice'; options: { id: string; text: string }[] }
-  | { type: 'number'; has_unit: boolean }
+  | { type: 'hotspots'; regions: DrillRegion[] }
+  | { type: 'number'; has_unit: boolean; chart?: DrillChart }
+  | { type: 'text_output' }
   | { type: 'unsupported' };
 
 export interface DrillInstance {
@@ -1412,7 +1539,26 @@ export interface DrillInstance {
 export type DrillSubmission =
   | { choice: string }
   | { selected: string[] }
-  | { value: string; unit?: string };
+  | { value: string; unit?: string }
+  | { output: string };
+
+export type DailyReason = 'new' | 'in_band' | 'needs_practice' | 'stretch';
+
+export interface DailyDrillItem {
+  code: string;
+  family: DrillFamily;
+  title: string;
+  estimated_seconds?: number;
+  reason: DailyReason;
+  done: boolean;
+}
+
+export interface DailyDrill {
+  date: string;
+  size: number;
+  completed: number;
+  items: DailyDrillItem[];
+}
 
 export interface DrillResult {
   correct: boolean;
@@ -1429,6 +1575,8 @@ export interface DrillResult {
 
 export const drillApi = {
   templates: () => client.get<DrillTemplate[]>('/practice/v2/templates/'),
+
+  daily: () => client.get<DailyDrill>('/practice/v2/daily/'),
 
   next: (template: string) => client.post<DrillInstance>('/practice/v2/next/', { template }),
 

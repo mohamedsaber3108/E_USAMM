@@ -8,9 +8,15 @@ Lists are not paginated: the catalogue is small (tens of rows). Upgrade to the p
 paginator if it grows past a few hundred.
 """
 
+import math
+import uuid
+
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
-from rest_framework import status
+from django.db.models import Q
+from django.utils import timezone
+from rest_framework import serializers, status
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -23,7 +29,7 @@ from api.ops import services as ops_services
 from api.ops.models import ApprovalRequest
 
 from . import publish
-from .models import FeatureDefinition, Package, PackageFeature, PackagePrice
+from .models import EntitlementOverride, FeatureDefinition, Package, PackageFeature, PackagePrice, UserPackage
 from .serializers import (
     FeatureSerializer,
     FeatureWriteSerializer,
@@ -430,3 +436,206 @@ class AdminPackageCompareView(PricingReadView):
         a = PackageVersionSerializer(found[va]).data
         b = PackageVersionSerializer(found[vb]).data
         return Response({"code": code, "a": va, "b": vb, **diff_versions(a, b)})
+
+
+# ---- one user's package and overrides (owner order 2026-12-07) -------------------------------
+# Every method needs pricing.override.grant (staff only). Each write needs a reason and makes one
+# AdminAuditLog row in the same transaction. Nothing is deleted except an override row; a package
+# grant is ended (status cancelled), never removed, so the history stays.
+
+CanGrantOverride = HasPermission.for_code("pricing.override.grant")
+REASON_MAX = 255
+
+
+class UserAccessView(APIView):
+    permission_classes = [CanGrantOverride]
+
+    def target(self, user_id):
+        user = get_user_model().objects.filter(pk=user_id).first()
+        if user is None:
+            raise NotFound("User not found.")
+        return user
+
+
+def _grant_snapshot(g):
+    return {
+        "id": g.pk, "package": g.package.code, "package_version": g.package_version, "status": g.status,
+        "source": g.source, "starts_at": g.starts_at.isoformat(),
+        "ends_at": g.ends_at.isoformat() if g.ends_at else None,
+    }
+
+
+def _override_snapshot(o):
+    return {
+        "id": o.pk, "feature": o.feature.key, "value": o.value, "reason": o.reason,
+        "starts_at": o.starts_at.isoformat() if o.starts_at else None,
+        "ends_at": o.ends_at.isoformat() if o.ends_at else None,
+    }
+
+
+def _reason(data):
+    reason = data.get("reason") if hasattr(data, "get") else None
+    if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > REASON_MAX:
+        raise ValidationError({"reason": f"A reason is required, {REASON_MAX} characters or fewer."})
+    return reason.strip()
+
+
+class _WindowSerializer(serializers.Serializer):
+    starts_at = serializers.DateTimeField(required=False, allow_null=True)
+    ends_at = serializers.DateTimeField(required=False, allow_null=True)
+
+    def validate(self, attrs):
+        start, end = attrs.get("starts_at"), attrs.get("ends_at")
+        if start and end and end <= start:
+            raise serializers.ValidationError({"ends_at": "The end must be after the start."})
+        return attrs
+
+
+class _GrantSerializer(_WindowSerializer):
+    package_code = serializers.SlugField(max_length=80)
+
+
+class _OverrideSerializer(_WindowSerializer):
+    feature_key = serializers.CharField(max_length=100)
+    value = serializers.JSONField()
+
+
+class AdminUserEntitlementsView(UserAccessView):
+    """GET: the user's package grants, overrides and the resolved value of every active feature."""
+
+    def get(self, request, user_id):
+        from services import entitlements
+
+        user = self.target(user_id)
+        now = timezone.now()
+        features = list(FeatureDefinition.objects.filter(is_active=True).order_by("key"))
+        resolved = entitlements.resolve_many(user, [f.key for f in features])
+        live = set(
+            EntitlementOverride.objects.filter(user=user)
+            .filter(Q(starts_at__isnull=True) | Q(starts_at__lte=now))
+            .filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+            .values_list("feature_id", flat=True)
+        )
+        grants = UserPackage.objects.filter(user=user).select_related("package")
+        overrides = EntitlementOverride.objects.filter(user=user).select_related("feature")
+        packages = {}
+        for p in Package.objects.filter(status="active").order_by("code", "-version"):
+            packages.setdefault(p.code, {"code": p.code, "name": p.name, "name_ar": p.name_ar, "version": p.version})
+        return Response({
+            "user": {"id": user.pk, "email": user.email},
+            "grants": [
+                {**_grant_snapshot(g), "name": g.package.name, "name_ar": g.package.name_ar,
+                 "current": g.status in ("active", "grace") and g.starts_at <= now and (g.ends_at is None or g.ends_at > now)}
+                for g in grants
+            ],
+            "overrides": [{**_override_snapshot(o), "current": o.feature_id in live} for o in overrides],
+            "features": [
+                {
+                    "key": f.key, "name": f.name, "name_ar": f.name_ar, "value_type": f.value_type,
+                    # math.inf (unlimited) is sent as -1, the stored form; null means denied.
+                    "value": -1 if resolved.get(f.key) == math.inf else resolved.get(f.key),
+                    "overridden": f.pk in live,
+                }
+                for f in features
+            ],
+            "available_packages": list(packages.values()),
+        })
+
+
+class AdminUserGrantView(UserAccessView):
+    """POST: give the user the newest active version of a package for a window."""
+
+    def post(self, request, user_id):
+        user = self.target(user_id)
+        reason = _reason(request.data)
+        ser = _GrantSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        data = ser.validated_data
+        pkg = Package.objects.filter(code=data["package_code"], status="active").order_by("-version").first()
+        if pkg is None:
+            raise ValidationError({"package_code": "No active package with this code."})
+        with transaction.atomic():
+            grant = UserPackage.objects.create(
+                user=user, package=pkg, package_version=pkg.version, status="active", source="manual",
+                source_id=f"admin:{uuid.uuid4().hex[:16]}",
+                starts_at=data.get("starts_at") or timezone.now(), ends_at=data.get("ends_at"),
+            )
+            audit.record(
+                request.user, "create", "UserPackage", object_id=grant.pk, object_repr=str(grant)[:200],
+                changes={"before": None, "after": _grant_snapshot(grant), "user": user.pk},
+                request=request, reason=reason,
+            )
+        return Response(_grant_snapshot(grant), status=status.HTTP_201_CREATED)
+
+
+class AdminUserGrantCancelView(UserAccessView):
+    """POST: end a package grant now. The row stays."""
+
+    def post(self, request, user_id, pk):
+        user = self.target(user_id)
+        reason = _reason(request.data)
+        with transaction.atomic():
+            grant = UserPackage.objects.select_for_update().select_related("package").filter(pk=pk, user=user).first()
+            if grant is None:
+                raise NotFound("Package grant not found.")
+            if grant.status in ("cancelled", "expired"):
+                raise Conflict({"detail": f"This grant is already {grant.status}."})
+            before = _grant_snapshot(grant)
+            grant.status = "cancelled"
+            grant.ends_at = timezone.now()
+            grant.save(update_fields=["status", "ends_at", "updated_at"])
+            audit.record(
+                request.user, "update", "UserPackage", object_id=grant.pk, object_repr=str(grant)[:200],
+                changes={"before": before, "after": _grant_snapshot(grant), "user": user.pk},
+                request=request, reason=reason,
+            )
+        return Response(_grant_snapshot(grant))
+
+
+class AdminUserOverrideView(UserAccessView):
+    """POST: add a per-feature override. The newest live override for a feature wins."""
+
+    def post(self, request, user_id):
+        user = self.target(user_id)
+        reason = _reason(request.data)
+        ser = _OverrideSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        data = ser.validated_data
+        feature = FeatureDefinition.objects.filter(key=data["feature_key"], is_active=True).first()
+        if feature is None:
+            raise ValidationError({"feature_key": "Unknown or inactive feature."})
+        try:
+            check_feature_value(feature.value_type, data["value"])
+        except serializers.ValidationError as exc:
+            raise ValidationError({"value": exc.detail})
+        with transaction.atomic():
+            row = EntitlementOverride.objects.create(
+                user=user, feature=feature, value=data["value"], reason=reason,
+                starts_at=data.get("starts_at"), ends_at=data.get("ends_at"),
+            )
+            audit.record(
+                request.user, "create", "EntitlementOverride", object_id=row.pk, object_repr=str(row)[:200],
+                changes={"before": None, "after": _override_snapshot(row), "user": user.pk},
+                request=request, reason=reason,
+            )
+        return Response(_override_snapshot(row), status=status.HTTP_201_CREATED)
+
+
+class AdminUserOverrideDetailView(UserAccessView):
+    """DELETE {reason}: remove one override row. The audit row keeps what it held."""
+
+    def delete(self, request, user_id, pk):
+        user = self.target(user_id)
+        reason = _reason(request.data)
+        with transaction.atomic():
+            row = EntitlementOverride.objects.select_for_update().select_related("feature").filter(pk=pk, user=user).first()
+            if row is None:
+                raise NotFound("Override not found.")
+            before = _override_snapshot(row)
+            label = str(row)[:200]
+            row.delete()
+            audit.record(
+                request.user, "delete", "EntitlementOverride", object_id=pk, object_repr=label,
+                changes={"before": before, "after": None, "user": user.pk}, request=request, reason=reason,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
