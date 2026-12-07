@@ -19,6 +19,8 @@ from .admin_views import (
     FinanceReconciliationView,
 )
 
+from .admin_views_promo import PromoBatchView, PromoImpactView
+
 router = DefaultRouter()
 router.register(r"orders", OrderViewSet, basename="order")
 router.register(r"refunds", RefundViewSet, basename="refund")
@@ -37,6 +39,8 @@ urlpatterns = [
     path("admin/finance/transactions/", FinanceTransactionsView.as_view(), name="finance-transactions"),
     path("admin/finance/refunds/", FinanceRefundsView.as_view(), name="finance-refunds"),
     path("admin/finance/reconciliation/", FinanceReconciliationView.as_view(), name="finance-reconciliation"),
+    path("admin/promo/batch/", PromoBatchView.as_view(), name="promo-batch"),
+    path("admin/promo/impact/", PromoImpactView.as_view(), name="promo-impact"),
 ]
 
 urlpatterns += router.urls
