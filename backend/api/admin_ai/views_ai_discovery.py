@@ -47,12 +47,62 @@ class CredentialDiscoverView(_Base):
         )
 
 
-class TaskRouteSaveView(_Base):
-    """Create or update the route for one task. The model ids are checked against discovery.
+def _route_row(task_type, route):
+    """One line of the routes list: the staff override if one exists, else the code default."""
+    from services.ai_service import ModelRouter
 
+    default = [c.model_id for c in ModelRouter.FALLBACK_CHAINS.get(task_type) or [ModelRouter.DEFAULT_MODEL]]
+    row = {"task": task_type.value, "default_chain": default}
+    if route is None:
+        return {**row, "source": "default", "provider": "bedrock", "model_id": default[0], "fallback": default[1:], "enabled": True}
+    return {
+        **row,
+        "source": "override",
+        "provider": route.provider,
+        "model_id": route.model_id,
+        "fallback": route.fallback,
+        "enabled": route.enabled,
+    }
+
+
+class TaskRouteResetView(_Base):
+    """POST /ai-control/routes/reset/ {task, reason}: remove the staff override so the code default applies."""
+
+    def post(self, request):
+        from services.ai_service import TaskType
+
+        bad, reason = self._guard(request)
+        if bad:
+            return bad
+        task = request.data.get("task")
+        if not isinstance(task, str) or task not in {t.value for t in TaskType}:
+            return _err("task is not known.")
+        with transaction.atomic():
+            route = AITaskRoute.objects.select_for_update().filter(task=task).first()
+            if route is not None:
+                audit.record(
+                    request.user, "delete", "AITaskRoute", object_id=route.pk, object_repr=repr(route),
+                    changes={"task": task, "op": "reset", "model_id": route.model_id, "fallback": route.fallback,
+                             "enabled": route.enabled},
+                    request=request, reason=reason,
+                )
+                route.delete()
+        return Response({"task": task, "reset": route is not None})
+
+
+class TaskRouteSaveView(_Base):
+    """GET lists the route of every task. POST creates or updates the route for one task.
+
+    The model ids are checked against discovery on POST.
     Refused (422) when discovery worked and an id is not listed. Saved with a warning when
     discovery could not give a list (failed, no key, no list API, empty).
     """
+
+    def get(self, request):
+        from services.ai_service import TaskType
+
+        routes = {r.task: r for r in AITaskRoute.objects.all()}
+        return Response({"results": [_route_row(t, routes.get(t.value)) for t in TaskType]})
 
     def post(self, request):
         from services.ai_service import TaskType

@@ -9,6 +9,7 @@ import os
 import json
 import logging
 import threading
+import time
 from enum import Enum
 from typing import Optional, Dict, Any, List
 from dataclasses import dataclass
@@ -202,6 +203,10 @@ class ModelRouter:
     Phase 4.2: Routes per research §12 (frontier/standard/cheap/embedding).
     Phase 4.3: Shadow-model comparison for Karnak pilot evaluation.
     """
+
+    ROUTE_CACHE_SECONDS = 60
+    _route_cache: Dict[str, tuple] = {}  # task value -> (expires_at, [ModelConfig])
+    _route_clock = staticmethod(time.monotonic)
 
     # Fallback chains per task type (ordered: try primary first, then fallbacks)
     FALLBACK_CHAINS: Dict[TaskType, list] = {
@@ -449,29 +454,42 @@ class ModelRouter:
         """Configs from the enabled AITaskRoute row for this task, or [] (never raises).
 
         Only Bedrock routes apply: BedrockClient is the only runtime caller today.
-        shortcut: one small DB read per call; add a short TTL cache if it shows in profiles.
+        Cached for ROUTE_CACHE_SECONDS per task (T11). Saving, deleting or resetting a route
+        clears the cache in this process; other processes see a change within 60 seconds.
+        An error is never cached.
         """
+        now = cls._route_clock()
+        hit = cls._route_cache.get(task_type.value)
+        if hit is not None and hit[0] > now:
+            return list(hit[1])
         try:
             from api.admin_ai.models import AITaskRoute
 
             row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, provider="bedrock").first()
             if row is None:
-                return []
-            known = {c.model_id: c for c in cls.FALLBACK_CHAINS.get(task_type) or []}
-            ids = [row.model_id, *[m for m in (row.fallback or []) if isinstance(m, str)]]
-            return [
-                known.get(m)
-                or ModelConfig(
-                    model_id=m,
-                    provider="bedrock",
-                    max_tokens=cls.DEFAULT_MODEL.max_tokens,
-                    temperature=cls.DEFAULT_MODEL.temperature,
-                )
-                for m in ids
-                if m
-            ]
+                configs = []
+            else:
+                known = {c.model_id: c for c in cls.FALLBACK_CHAINS.get(task_type) or []}
+                ids = [row.model_id, *[m for m in (row.fallback or []) if isinstance(m, str)]]
+                configs = [
+                    known.get(m)
+                    or ModelConfig(
+                        model_id=m,
+                        provider="bedrock",
+                        max_tokens=cls.DEFAULT_MODEL.max_tokens,
+                        temperature=cls.DEFAULT_MODEL.temperature,
+                    )
+                    for m in ids
+                    if m
+                ]
         except Exception:  # DB down, no table, DB blocked in a unit test: use the code chain
             return []
+        cls._route_cache[task_type.value] = (now + cls.ROUTE_CACHE_SECONDS, configs)
+        return list(configs)
+
+    @classmethod
+    def invalidate_route_cache(cls):
+        cls._route_cache.clear()
 
     @classmethod
     def get_budget(cls, task_type: TaskType) -> TaskBudget:
@@ -599,6 +617,11 @@ class BedrockClient:
         Returns:
             The generated text response
         """
+        from services import ai_switches
+
+        if ai_switches.is_off(feature or None):  # P18 T13: staff switched AI off, no model call
+            return ""
+
         if not self.client:
             logger.warning("Bedrock client not available")
             return ""
@@ -722,6 +745,11 @@ class AIService:
         Returns:
             The generated text response
         """
+        from services import ai_switches
+
+        if ai_switches.is_off(task_type.value):  # P18 T13: friendly EN and AR text, no model call
+            return ai_switches.SWITCHED_OFF_TEXT
+
         # Get model configuration for this task
         model_config = ModelRouter.get_model_for_task(task_type)
 
@@ -753,6 +781,11 @@ class AIService:
         one succeeds. Never leaves the caller with an empty response if a
         fallback is available.
         """
+        from services import ai_switches
+
+        if ai_switches.is_off(task_type.value):  # P18 T13: friendly EN and AR text, no model call
+            return ai_switches.SWITCHED_OFF_TEXT
+
         chain = ModelRouter.get_fallback_chain(task_type)
 
         for i, model_config in enumerate(chain):
