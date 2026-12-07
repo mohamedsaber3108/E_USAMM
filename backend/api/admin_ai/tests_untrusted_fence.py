@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
+from api.access.models import Grant
 from api.core.models import AdminAuditLog
 from api.courses.models import Course, CourseBundle, CourseCategory, Domain
 from services.agent_tools.untrusted import (
@@ -96,6 +97,7 @@ class WrapUntrustedTests(SimpleTestCase):
 class InjectionCorpusThroughChatTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user(email="staff@t.com", password="Str0ng-Test-Pass!42", is_staff=True)
+        Grant.objects.create(user=self.staff, code="ai_agent.use")  # P08 T3: the chat needs this code
         self.client = APIClient()
         self.client.force_authenticate(self.staff)
         # No Redis in tests: Course post_save signals enqueue jobs via django_rq.

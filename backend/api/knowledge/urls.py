@@ -18,6 +18,7 @@ from .views_manager import (
     UpdateAlertListView,
     UpdateAlertStatusView,
     IngestionView,
+    ActivationCheckView,
     KnowledgeAssetListView,
     KnowledgeAssetStatusView,
 )
@@ -39,6 +40,7 @@ urlpatterns = [
     path("kb-manager/rights-queue/", RightsQueueView.as_view(), name="kb-rights-queue"),
     path("kb-manager/chunks/", ChunkPreviewView.as_view(), name="kb-chunk-preview"),
     path("kb-manager/test-retrieval/", TestRetrievalView.as_view(), name="kb-test-retrieval"),
+    path("kb-manager/activation-check/", ActivationCheckView.as_view(), name="kb-activation-check"),
     path("kb-manager/ingest/", IngestionView.as_view(), name="kb-ingest"),
     path("kb-manager/assets/", KnowledgeAssetListView.as_view(), name="kb-assets"),
     path("kb-manager/assets/<int:pk>/status/", KnowledgeAssetStatusView.as_view(), name="kb-asset-status"),

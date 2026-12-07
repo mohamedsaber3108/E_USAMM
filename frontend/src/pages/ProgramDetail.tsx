@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { programsApi, type ProgramItemRow } from '@/api';
 import { httpStatus } from '@/hooks/useProgramsEnabled';
 import { programTitle } from './Programs';
+import ProgramSessions from '@/components/ProgramSessions';
 
 const STATUS_KEY: Record<string, string> = {
   not_started: 'programs.stateNotStarted',
@@ -132,6 +133,12 @@ export default function ProgramDetail() {
                   {t(it.type === 'course' ? 'programs.typeCourse' : 'programs.typeSimulation')}
                   {' · '}
                   {t(it.required ? 'programs.required' : 'programs.optional')}
+                  {it.capstone && (
+                    <span data-testid="program-capstone" className="ms-1 font-semibold text-primary">
+                      {' · '}
+                      {t('programs.capstone')}
+                    </span>
+                  )}
                 </p>
               </div>
               <span className="text-xs shrink-0 rounded-full bg-muted px-2.5 py-1">
@@ -140,7 +147,14 @@ export default function ProgramDetail() {
             </li>
           ))}
         </ol>
+        {program.items.some((it) => it.capstone && it.status !== 'completed') && (
+          <p className="mt-2 text-sm text-muted-foreground" data-testid="program-capstone-note">
+            {t('programs.capstoneNote')}
+          </p>
+        )}
       </section>
+
+      <ProgramSessions slug={slug} />
 
       {enrolled && certificate && (
         <div

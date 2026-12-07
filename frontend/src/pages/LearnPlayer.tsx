@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
+import SourcesPanel from '@/components/SourcesPanel';
 import { journeyApi, type JourneyCardPublic, type JourneyNextCard } from '@/api';
 import { getCardRenderer } from '@/components/cards/registry';
 import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
@@ -191,6 +192,7 @@ export default function LearnPlayer() {
             {lesson && isFirstCard && !result && <LessonStart lesson={lesson} />}
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{card.title}</h2>
+            {!blocked && <SourcesPanel contentType="card" objectId={card.id} />}
             {skippable && !blocked && (
               <div role="note" className="border border-teal-300 bg-teal-50 dark:bg-teal-900/30 rounded-lg p-3 text-sm space-y-2">
                 <strong>{t('learn.optional.title')}</strong>
