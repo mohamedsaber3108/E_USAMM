@@ -129,6 +129,35 @@ class ExpiryJobTest(TestCase):
         o = Order.objects.get(pk=o.pk)
         self.assertIsNone(requote(o))
 
+    def test_requote_rounds_with_money_helper(self):
+        Course.objects.filter(pk=self.course.pk).update(price=Decimal("199.995"))
+        o = Order.objects.get(pk=self._order(60).pk)
+        self.assertEqual(requote(o), Decimal("200.00"))  # HALF_UP to 2 places
+
+    def test_payment_on_expired_order_grants_nothing_and_queues_refund(self):
+        from api.core.models import AdminAuditLog
+        from api.payments.models import Refund
+        o = self._order(60, status="expired")
+        o.mark_paid(provider_reference="prov-1")
+        o.refresh_from_db()
+        self.assertEqual(o.status, "expired")
+        self.assertFalse(o.entitlement_granted)
+        self.assertIn("paid_after_expiry", o.metadata)
+        refund = Refund.objects.get(order=o)
+        self.assertEqual(refund.reason, "paid_after_expiry")
+        self.assertEqual(refund.status, "requested")
+        self.assertEqual(refund.amount_minor, o.amount_minor)
+        self.assertEqual(AdminAuditLog.objects.filter(
+            action="paid_after_expiry", object_id=str(o.pk)).count(), 1)
+        # Second delivery: nothing new.
+        o.mark_paid(provider_reference="prov-1")
+        self.assertEqual(Refund.objects.filter(order=o).count(), 1)
+        self.assertEqual(AdminAuditLog.objects.filter(action="paid_after_expiry").count(), 1)
+
+    def test_expired_status_is_a_model_choice(self):
+        from api.payments.models import ORDER_STATUS_CHOICES
+        self.assertIn("expired", dict(ORDER_STATUS_CHOICES))
+
     def test_requote_item_gone(self):
         o = self._order(60)
         Order.objects.filter(pk=o.pk).update(course=None)

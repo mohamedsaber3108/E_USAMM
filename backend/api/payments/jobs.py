@@ -15,6 +15,7 @@ from django.utils import timezone
 from django_rq import job
 
 from .models import Order
+from .money import from_minor, to_minor
 
 logger = logging.getLogger(__name__)
 
@@ -47,13 +48,14 @@ def requote(order):
         view = get_bundle(SOURCE_BUNDLE, order.bundle_v2_id)
         if view is None or not view.is_purchasable:
             return None
-        return Decimal(view.price_minor) / 100
+        return from_minor(view.price_minor, view.currency)
     item = order.course if order.item_type == "course" else order.bundle
     if item is None:
         return None
     if order.item_type == "course" and getattr(item, "status", "") != "published":
         return None
-    return Decimal(item.price or 0)
+    # Shared money helper: HALF_UP rounding to the currency's minor units.
+    return from_minor(to_minor(Decimal(item.price or 0), order.currency), order.currency)
 
 
 @job("default")
