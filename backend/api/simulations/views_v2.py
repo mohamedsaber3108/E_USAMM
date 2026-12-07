@@ -32,15 +32,20 @@ from .engine.core.world import WorldConfigError
 from .engine.schema.definition_v2 import DEFAULT_TICKS, MAX_TICKS
 from .engine.snapshots import SnapshotError, save_snapshot
 from .engine.assessment import assess
+import re
+
+from .experience import advisors, sim_access
 from .experience.briefing import build_briefing, pick_language
 from .experience.series import build_series
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
+from .models_experience import AdvisorProfile
 
 FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
 SCENARIOS = {'marketing_budget_v2'}  # allow-list: a request can never name a path
 MAX_OPEN_SESSIONS = 20
 MAX_SEED = 2 ** 63 - 1
 _spec_cache = {}
+_CONSULT_ID = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 
 
 class SimV2Throttle(SimpleRateThrottle):
@@ -236,15 +241,71 @@ class AdvanceView(V2Base):
             remaining = _total_ticks(spec) - world.tick
             if n > remaining:
                 raise ActionError(f'only {remaining} ticks are left')
-            definition = spec['definition']
-            for _ in range(n):
-                t = world.tick
-                before = len(world.event_log)
-                world.step(decisions.pending_for_tick(session.decision_history, definition, t))
-                save_snapshot(session, world.tick, world.state, world.event_log[before:])
-            session.environment_state = {'tick': world.tick}
+            run_ticks(session, spec, world, n)
             session.save(update_fields=['environment_state', 'last_activity_at'])
         return self.view_of(session, world, advanced=n)
+
+
+def run_ticks(session, spec, world, n):
+    """Step the world n ticks, save one snapshot per tick, set the session tick (caller saves)."""
+    definition = spec['definition']
+    for _ in range(n):
+        t = world.tick
+        before = len(world.event_log)
+        world.step(decisions.pending_for_tick(session.decision_history, definition, t))
+        save_snapshot(session, world.tick, world.state, world.event_log[before:])
+    session.environment_state = {'tick': world.tick}
+
+
+class ConsultView(V2Base):
+    """POST sessions/<id>/consult/ {consult_id, advisor} (P05 T7).
+
+    Cost is the advisor's fixed tick cost, charged once per consult_id. The advice is stored
+    in session.active_events. It never changes a lever. Limit denied gives 403.
+    """
+
+    def post(self, request, pk):
+        body = _body(request)
+        cid, key = body.get('consult_id'), body.get('advisor')
+        if not isinstance(cid, str) or not _CONSULT_ID.match(cid):
+            raise ActionError('consult_id must be 1 to 64 letters, digits, - or _')
+        if not isinstance(key, str) or not key:
+            raise ActionError('advisor is required')
+        lang = pick_language(request)
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            log = list(session.active_events)
+            for e in log:
+                if e.get('kind') == 'consult' and e.get('id') == cid:
+                    if e['advisor'] != key:
+                        return Response({'detail': 'consult_id was already used for another advisor'},
+                                        status=status.HTTP_409_CONFLICT)
+                    spec, world, _ = self.world_of(session)
+                    return self.view_of(session, world, consult=e, replayed=True)
+            if session.status != 'in_progress':
+                return Response({'detail': 'session is finished'}, status=status.HTTP_409_CONFLICT)
+            profile = AdvisorProfile.objects.filter(scenario=_scenario_of(session), key=key).first()
+            if profile is None:
+                raise Http404
+            used = sum(1 for e in log if e.get('kind') == 'consult')
+            if not sim_access.consume(request.user, session, used):
+                return Response({'detail': 'advisor consults are not available'},
+                                status=status.HTTP_403_FORBIDDEN)
+            cost = advisors.cost_ticks(profile)
+            spec, world, _ = self.world_of(session)
+            remaining = _total_ticks(spec) - world.tick
+            if cost > remaining:
+                raise ActionError(f'only {remaining} ticks are left')
+            text, source = advisors.advise(profile, lang, world.tick, world.state, request.user.pk)
+            entry = {'kind': 'consult', 'id': cid, 'advisor': key, 'tick': world.tick,
+                     'cost': {'ticks': cost}, 'lang': lang, 'source': source, 'text': text}
+            log.append(entry)
+            session.active_events = log
+            run_ticks(session, spec, world, cost)
+            session.save(update_fields=['active_events', 'environment_state', 'last_activity_at'])
+        resp = self.view_of(session, world, consult=entry, replayed=False)
+        resp.status_code = status.HTTP_201_CREATED
+        return resp
 
 
 class FinishView(V2Base):
