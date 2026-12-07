@@ -25,6 +25,7 @@ import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import client from "@/api/client";
+import { isV2PlayRoute } from "@/features/simplay/machine";
 import "@/lib/onboarding/resetTour"; // Makes window.resetTour() available
 
 // Lazy load pages and heavy components for better performance
@@ -70,6 +71,7 @@ const Simulations = lazy(() => import("./pages/Simulations"));
 const SimulationDetail = lazy(() => import("./pages/SimulationDetail"));
 const SimulationHistory = lazy(() => import("./pages/SimulationHistory"));
 const SimulationResultPage = lazy(() => import("./pages/SimulationResultPage"));
+const SimulationPlayV2 = lazy(() => import("./pages/SimulationPlayV2"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
 const CareerJourney = lazy(() => import("./pages/CareerJourney"));
@@ -84,6 +86,7 @@ const AdminNotifications = lazy(() => import("./pages/AdminNotifications"));
 const AdminLearningPaths = lazy(() => import("./pages/AdminLearningPaths"));
 const AdminRoadmaps = lazy(() => import("./pages/AdminRoadmaps"));
 const AdminContentStandards = lazy(() => import("./pages/AdminContentStandards"));
+const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates"));
 const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminBackup = lazy(() => import("./pages/AdminBackup"));
 const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
@@ -92,6 +95,8 @@ const AdminAIControl = lazy(() => import("./pages/AdminAIControl"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
+const Programs = lazy(() => import("./pages/Programs"));
+const ProgramDetail = lazy(() => import("./pages/ProgramDetail"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
 const Practice = lazy(() => import("./pages/Practice"));
@@ -100,6 +105,7 @@ const LegalCenter = lazy(() => import("./pages/LegalCenter"));
 const PrivacyCenter = lazy(() => import("./pages/PrivacyCenter"));
 const AdminFinance = lazy(() => import("./pages/AdminFinance"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
+const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -186,10 +192,13 @@ function AnimatedRoutes() {
             <Route path="/bundles" element={<Bundles />} />
             <Route path="/bundles/:id" element={<BundleDetail />} />
             <Route path="/knowledge" element={<KnowledgeLibrary />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/:slug" element={<ProgramDetail />} />
             <Route path="/simulations" element={<Simulations />} />
             <Route path="/simulations/history" element={<SimulationHistory />} />
             <Route path="/simulations/result/:sessionId" element={<SimulationResultPage />} />
             <Route path="/simulations/:slug" element={<SimulationDetail />} />
+            <Route path="/simulations/:slug/play" element={<SimulationPlayV2 />} />
             <Route path="/simulations/play/:slug" element={<SimulationPlayer />} />
             <Route path="/simulations/dynamic/:sessionId" element={<DynamicSimulationPlayer />} />
             <Route path="/career-journey/:sequenceId" element={<CareerJourney />} />
@@ -211,6 +220,7 @@ function AnimatedRoutes() {
             <Route path="/admin/learning-paths" element={<AdminRoute><AdminLearningPaths /></AdminRoute>} />
             <Route path="/admin/roadmaps" element={<AdminRoute><AdminRoadmaps /></AdminRoute>} />
             <Route path="/admin/content-standards" element={<AdminRoute><AdminContentStandards /></AdminRoute>} />
+            <Route path="/admin/practice-templates" element={<AdminRoute><AdminPracticeTemplates /></AdminRoute>} />
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />
             <Route path="/admin/integrations" element={<AdminRoute><AdminIntegrations /></AdminRoute>} />
@@ -220,6 +230,7 @@ function AnimatedRoutes() {
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/admin/finance" element={<AdminRoute><AdminFinance /></AdminRoute>} />
             <Route path="/admin/pricing" element={<AdminRoute><AdminPricing /></AdminRoute>} />
+            <Route path="/admin/packages" element={<AdminRoute><AdminPackages /></AdminRoute>} />
             </Route>
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
@@ -247,6 +258,7 @@ function AnimatedRoutes() {
 
 const FULL_SCREEN_ROUTES = ['/ai-coach', '/simulations/play', '/simulations/dynamic'];
 
+
 function AppContent() {
   const { i18n } = useTranslation();
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -255,7 +267,7 @@ function AppContent() {
   const mainRef = useRef<HTMLElement>(null);
   useRouteFocus(location.pathname, mainRef);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
-  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || location.pathname.startsWith('/player/') || location.pathname.startsWith('/learn/');
+  const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || isV2PlayRoute(location.pathname) || location.pathname.startsWith('/player/') || location.pathname.startsWith('/learn/');
 
 
   // RTL/LTR direction is handled by i18n/index.ts (applyDirection on languageChanged)

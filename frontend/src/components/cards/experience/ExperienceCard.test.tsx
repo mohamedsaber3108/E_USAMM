@@ -188,6 +188,39 @@ describe('ExperienceCard', () => {
     await vi.waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 
+  it('card A then card B posts the beats of B', async () => {
+    const two = {
+      ...detail, id: 2, card_id: 'k2',
+      experience: { version: 1, spec: { elements: experience.spec.elements, beats: [beat('c0', 'B first', 'ب'), beat('c1', 'B second', 'ج')] } },
+    };
+    const Renderer = getCardRenderer('knowledge', '', true);
+    const { rerender } = render(<Renderer {...props({ ...detail, experience })} />);
+    await screen.findByText('First beat');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Second beat');
+    rerender(<Renderer {...props(two)} />);
+    await screen.findByText('B first');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('B second');
+    expect(api.journeyApi.completeBeat.mock.calls).toEqual([['s', 1, 0], ['s', 1, 1], ['s', 2, 0], ['s', 2, 1]]);
+  });
+
+  it('a 3-beat card then a 1-beat card: no crash, beat state starts at 0', async () => {
+    const one = {
+      ...detail, id: 2, card_id: 'k2',
+      experience: { version: 1, spec: { elements: experience.spec.elements, beats: [beat('c0', 'Only beat', 'الخطوة الوحيدة')] } },
+    };
+    const Renderer = getCardRenderer('knowledge', '', true);
+    const { rerender } = render(<Renderer {...props({ ...detail, experience })} />);
+    await screen.findByText('First beat');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Third beat');
+    rerender(<Renderer {...props(one)} />);
+    expect(await screen.findByText('Only beat')).toBeTruthy();
+    expect(screen.getByTestId('beat-status').textContent).toBe('Step 1 of 1');
+  });
+
   it('shows the element labels the beat touches', async () => {
     show();
     expect(await screen.findByText('Cache')).toBeTruthy();

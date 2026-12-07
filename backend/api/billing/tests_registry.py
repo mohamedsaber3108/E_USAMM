@@ -82,5 +82,6 @@ class RegistrySeedTests(TestCase):
         self.assertFalse(PackageFeature.objects.filter(feature__key="courses.free").exists())
 
     def test_no_price_fields(self):
-        names = {f.name for f in Package._meta.get_fields()} | {f.name for f in FeatureDefinition._meta.get_fields()}
+        # Concrete fields only: prices live in PackagePrice (P13C T2), reached by the reverse name.
+        names = {f.name for f in Package._meta.concrete_fields} | {f.name for f in FeatureDefinition._meta.concrete_fields}
         self.assertFalse({n for n in names if "price" in n or "amount" in n})

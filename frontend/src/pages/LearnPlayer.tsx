@@ -158,6 +158,7 @@ export default function LearnPlayer() {
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" className="text-lg font-semibold">{card.title}</h2>
             <Renderer
+              key={card.id}
               slug={slug}
               title={card.title}
               cardType={card.card_type}
