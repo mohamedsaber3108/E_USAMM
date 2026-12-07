@@ -92,6 +92,8 @@ const AdminAIControl = lazy(() => import("./pages/AdminAIControl"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
+const Programs = lazy(() => import("./pages/Programs"));
+const ProgramDetail = lazy(() => import("./pages/ProgramDetail"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
 const Practice = lazy(() => import("./pages/Practice"));
@@ -186,6 +188,8 @@ function AnimatedRoutes() {
             <Route path="/bundles" element={<Bundles />} />
             <Route path="/bundles/:id" element={<BundleDetail />} />
             <Route path="/knowledge" element={<KnowledgeLibrary />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/:slug" element={<ProgramDetail />} />
             <Route path="/simulations" element={<Simulations />} />
             <Route path="/simulations/history" element={<SimulationHistory />} />
             <Route path="/simulations/result/:sessionId" element={<SimulationResultPage />} />

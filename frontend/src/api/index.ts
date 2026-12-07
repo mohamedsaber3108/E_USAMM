@@ -868,6 +868,52 @@ export const bundlesApi = {
     client.post(`/bundles/${id}/enroll/`),
 };
 
+export type ProgramItemState = 'not_started' | 'in_progress' | 'completed' | string;
+
+export interface ProgramSummary {
+  slug: string;
+  kind: 'diploma' | 'training' | string;
+  title: string;
+  title_en: string;
+  title_ar: string;
+  description: string;
+  outcomes: string[];
+  level: string;
+  duration_hours: number | null;
+  access_mode: 'free' | 'paid' | string;
+  item_count: number;
+}
+
+export interface ProgramItemRow {
+  order: number;
+  required: boolean;
+  status: ProgramItemState;
+  locked: boolean;
+  type: 'course' | 'simulation';
+  slug: string;
+  title: string;
+}
+
+export interface ProgramEnrollmentState {
+  status: string;
+  progress_percentage: number | string;
+  enrolled_at: string;
+  completed_at: string | null;
+}
+
+export interface ProgramDetail extends ProgramSummary {
+  items: ProgramItemRow[];
+  enrollment: ProgramEnrollmentState | null;
+}
+
+// Every call answers 404 while the programs flag is off.
+export const programsApi = {
+  list: () => client.get<{ results: ProgramSummary[] }>('/programs/'),
+  detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
+  enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
+  mine: () => client.get<{ results: { program: ProgramSummary }[] }>('/programs/me/'),
+};
+
 export const courseRequestsApi = {
   create: (data: { topic: string; description: string }) =>
     client.post<CourseRequest>('/courses/requests/', data),
