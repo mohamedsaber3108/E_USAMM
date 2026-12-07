@@ -25,7 +25,7 @@
     "auth.verifyEmailSubtitle", "auth.verifying",
     "bundles.card.simulations", "bundles.completed", "bundles.completedBadge", "bundles.simulations",
     "bundles.startSimulation",
-    "common.accessDenied", "common.accessDeniedBody", "common.backToDashboard", "common.close",
+    "common.close",
     "courseDetail.sources", "myLearning.pageDescription", "myLearning.pageTitle",
     "nav.challenges", "nav.knowledge", "nav.learningPaths", "player.playingCourse", "sim.continue",
     "simDetail.starting", "simHistory.decisions", "simHistory.emptyDescription", "simHistory.hints"
@@ -55,7 +55,7 @@
     "auth.verifyEmailSubtitle", "auth.verifying",
     "bundles.card.simulations", "bundles.completed", "bundles.completedBadge", "bundles.simulations",
     "bundles.startSimulation",
-    "common.accessDenied", "common.accessDeniedBody", "common.backToDashboard", "common.close",
+    "common.close",
     "courseDetail.sources", "myLearning.pageDescription", "myLearning.pageTitle",
     "nav.challenges", "nav.knowledge", "nav.learningPaths", "player.playingCourse", "sim.continue",
     "simDetail.starting", "simHistory.decisions", "simHistory.emptyDescription", "simHistory.hints"
