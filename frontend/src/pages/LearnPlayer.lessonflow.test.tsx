@@ -19,6 +19,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
+vi.mock('@/components/SourcesPanel', () => ({ default: () => null }));
 
 const api = vi.hoisted(() => ({
   journeyApi: { outline: vi.fn(), next: vi.fn(), attempt: vi.fn(), card: vi.fn() },

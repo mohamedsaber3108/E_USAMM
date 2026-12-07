@@ -26,7 +26,7 @@
     "bundles.card.simulations", "bundles.completed", "bundles.completedBadge", "bundles.simulations",
     "bundles.startSimulation",
     "common.close",
-    "courseDetail.sources", "myLearning.pageDescription", "myLearning.pageTitle",
+    "myLearning.pageDescription", "myLearning.pageTitle",
     "nav.challenges", "nav.knowledge", "nav.learningPaths", "player.playingCourse", "sim.continue",
     "simDetail.starting", "simHistory.decisions", "simHistory.emptyDescription", "simHistory.hints"
   ],
@@ -56,7 +56,7 @@
     "bundles.card.simulations", "bundles.completed", "bundles.completedBadge", "bundles.simulations",
     "bundles.startSimulation",
     "common.close",
-    "courseDetail.sources", "myLearning.pageDescription", "myLearning.pageTitle",
+    "myLearning.pageDescription", "myLearning.pageTitle",
     "nav.challenges", "nav.knowledge", "nav.learningPaths", "player.playingCourse", "sim.continue",
     "simDetail.starting", "simHistory.decisions", "simHistory.emptyDescription", "simHistory.hints"
   ]
