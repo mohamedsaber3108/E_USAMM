@@ -17,6 +17,7 @@ from .views_ai_control import (
     CredentialRotateView,
     CredentialTestView,
 )
+from .admin_notifications import AdminInboxAckView, AdminInboxView
 from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
@@ -62,6 +63,8 @@ urlpatterns = [
     path('backup-status/', AdminBackupStatusView.as_view(), name='admin-backup-status'),
     path('integrations/', AdminIntegrationsView.as_view(), name='admin-integrations'),
     path('server-errors/', AdminServerErrorListView.as_view(), name='admin-server-errors'),
+    path('inbox/', AdminInboxView.as_view(), name='admin-inbox'),
+    path('inbox/<int:pk>/ack/', AdminInboxAckView.as_view(), name='admin-inbox-ack'),
     path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
     path('ai-control/credentials/', CredentialListCreateView.as_view(), name='ai-credentials'),
     path('ai-control/credentials/<int:pk>/rotate/', CredentialRotateView.as_view(), name='ai-credentials-rotate'),

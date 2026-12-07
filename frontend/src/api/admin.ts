@@ -207,6 +207,19 @@ export interface UserEntitlements {
   available_packages: { code: string; name: string; name_ar: string; version: number }[];
 }
 
+export interface AdminInboxRow {
+  id: number;
+  severity: 'info' | 'warning' | 'critical';
+  category: string;
+  title: string;
+  body: string;
+  status: 'open' | 'acked';
+  count: number;
+  created_at: string;
+  last_seen_at: string;
+  acked_at: string | null;
+}
+
 export interface FeatureFlagsResponse {
   modules: FeatureFlagModule[];
   note: string;
@@ -303,6 +316,13 @@ export const adminApi = {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
     set: (data: { key: string; enabled: boolean; reason: string }) =>
       client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
+  },
+
+  // ── Admin inbox (P06 S2 T04) ──────────────────────────────────────────
+  inbox: {
+    list: (status: 'open' | 'acked') =>
+      client.get<{ results: AdminInboxRow[]; open_count: number }>('/admin/inbox/', { params: { status } }),
+    ack: (id: number) => client.post<AdminInboxRow>(`/admin/inbox/${id}/ack/`),
   },
 
   // ── Approvals (api/ops) ───────────────────────────────────────────────

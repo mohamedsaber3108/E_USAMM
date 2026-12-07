@@ -98,6 +98,7 @@
       "approvals": "Approvals",
       "xpRules": "XP rules",
       "backup": "Backup",
+      "inbox": "Admin inbox",
       "legacyDjangoAdmin": "Django admin (legacy)"
     }
   },
@@ -2350,6 +2351,23 @@
     "routeSaved": "Route saved for {{task}}.",
     "routeRequired": "Model id and reason are required.",
     "statusNote": "The server does not show if AI_VAULT_ENABLED is on. Ask the owner to check it on the server."
+  },
+  "adminInbox": {
+    "title": "Admin inbox",
+    "subtitle": "Alerts for staff. Repeated alerts are grouped into one line.",
+    "refresh": "Refresh",
+    "viewLabel": "Which alerts to show",
+    "open": "Open",
+    "acked": "Acknowledged",
+    "loading": "Loading the alerts",
+    "loadFailed": "Could not load the alerts.",
+    "empty": "No alerts here.",
+    "ack": "Acknowledge",
+    "ackKey": "Acknowledge: {{title}}",
+    "ackFailed": "Could not acknowledge the alert.",
+    "repeated": "Seen {{count}} times",
+    "lastSeen": "Last seen",
+    "severity": { "info": "Info", "warning": "Warning", "critical": "Critical" }
   },
   "adminFeatureFlags": {
     "title": "Feature switches",
