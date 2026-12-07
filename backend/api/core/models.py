@@ -151,6 +151,11 @@ class PlatformSettings(TimeStampedModel):
     ai_max_tokens = models.IntegerField(default=2000, help_text="Default max tokens per response")
     ai_daily_token_budget = models.IntegerField(default=1000000, help_text="Max tokens/day (0=unlimited)")
     ai_rate_limit_rpm = models.IntegerField(default=60, help_text="Requests per minute limit")
+    # P18 T13 kill switches. On by default, so nothing changes until staff switch something off.
+    ai_enabled = models.BooleanField(default=True, help_text="Global AI switch. Off: no AI model call is made")
+    ai_disabled_tasks = models.JSONField(
+        default=list, blank=True, help_text="AI task keys switched off (TaskType values)"
+    )
 
     # Translation Settings
     translation_auto_enabled = models.BooleanField(default=True, help_text="Auto-translate on save")

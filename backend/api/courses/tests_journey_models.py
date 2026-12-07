@@ -37,7 +37,7 @@ class LessonModuleFieldsTests(JourneyModelsBase):
         admin_user = User.objects.create_superuser(email="a@t.com", password="Str0ng-Test-Pass!42")
         self.client.force_login(admin_user)
         for name in ("card", "course"):
-            r = self.client.get(f"/admin/courses/{name}/")
+            r = self.client.get(f"/django-admin/courses/{name}/")
             self.assertEqual(r.status_code, 200, name)
 
 

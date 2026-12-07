@@ -34,7 +34,9 @@ export default function CertificateVerify() {
   });
 
   // Not a course certificate: ask the programs API (404 while that flag is off).
-  const courseFailed = !courseLoading && (!!error || !verification?.valid);
+  // The API sends `verified` (false for a revoked certificate). `valid` is the old name.
+  const isVerified = (verification?.verified ?? verification?.valid) === true;
+  const courseFailed = !courseLoading && (!!error || !isVerified);
   const programQuery = useQuery({
     queryKey: ['program-certificate-verify', certificate_id],
     queryFn: async () => (await programsApi.verifyCertificate(certificate_id!)).data,
@@ -99,7 +101,7 @@ export default function CertificateVerify() {
     );
   }
 
-  if (error || !verification?.valid) {
+  if (error || !verification || !isVerified || !verification.certificate) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background to-muted/30 p-4">
         <Helmet>
@@ -130,12 +132,19 @@ export default function CertificateVerify() {
     );
   }
 
-  const cert = verification.certificate!;
+  const cert = verification.certificate;
+  // Flat fields from the API first, then the old nested ones.
+  const recipient = cert.user_name || `${cert.user?.first_name ?? ''} ${cert.user?.last_name ?? ''}`.trim();
+  const courseTitle = cert.course_title ?? cert.course?.title ?? '';
+  const code = cert.verification_code ?? certificate_id ?? '';
+  const hasScore = cert.final_score !== null && cert.final_score !== undefined;
+  const hasTime = typeof cert.time_spent_minutes === 'number';
+  const hasXp = typeof cert.total_xp_earned === 'number';
 
   return (
     <>
       <Helmet>
-        <title>{t('certificates.verifyTitle')} - {cert.course.title} | E-USAM</title>
+        <title>{t('certificates.verifyTitle')} - {courseTitle} | E-USAM</title>
       </Helmet>
 
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8 px-4">
@@ -176,14 +185,14 @@ export default function CertificateVerify() {
                 <div className="text-center mb-8">
                   <p className="text-sm text-muted-foreground mb-2">{t('certificates.recipient')}</p>
                   <h2 className="text-3xl font-bold text-primary">
-                    {cert.user.first_name} {cert.user.last_name}
+                    {recipient}
                   </h2>
                 </div>
 
                 {/* Course Info */}
                 <div className="text-center mb-8">
                   <p className="text-sm text-muted-foreground mb-2">{t('certificates.hasCompleted')}</p>
-                  <h3 className="text-xl font-semibold">{cert.course.title}</h3>
+                  <h3 className="text-xl font-semibold">{courseTitle}</h3>
                 </div>
 
                 {/* Stats Grid */}
@@ -193,25 +202,29 @@ export default function CertificateVerify() {
                     <p className="text-xs text-muted-foreground mb-1">{t('certificates.issuedDate')}</p>
                     <p className="font-semibold text-sm">{formatDate(cert.completion_date)}</p>
                   </div>
-                  {cert.final_score !== null && (
+                  {hasScore && (
                     <div className="text-center p-4 rounded-lg bg-muted/50">
                       <Star className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
                       <p className="text-xs text-muted-foreground mb-1">{t('certificates.score')}</p>
                       <p className="font-semibold text-sm">{cert.final_score}%</p>
                     </div>
                   )}
-                  <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Clock className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground mb-1">{t('certificates.timeSpent')}</p>
-                    <p className="font-semibold text-sm">
-                      {Math.floor(cert.time_spent_minutes / 60)}h {cert.time_spent_minutes % 60}m
-                    </p>
-                  </div>
-                  <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Award className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground mb-1">{t('certificates.xpEarned')}</p>
-                    <p className="font-semibold text-sm">{cert.total_xp_earned} XP</p>
-                  </div>
+                  {hasTime && (
+                    <div className="text-center p-4 rounded-lg bg-muted/50">
+                      <Clock className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground mb-1">{t('certificates.timeSpent')}</p>
+                      <p className="font-semibold text-sm">
+                        {Math.floor(cert.time_spent_minutes! / 60)}h {cert.time_spent_minutes! % 60}m
+                      </p>
+                    </div>
+                  )}
+                  {hasXp && (
+                    <div className="text-center p-4 rounded-lg bg-muted/50">
+                      <Award className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground mb-1">{t('certificates.xpEarned')}</p>
+                      <p className="font-semibold text-sm">{cert.total_xp_earned} XP</p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Verification Info */}
@@ -224,7 +237,7 @@ export default function CertificateVerify() {
                       </span>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      <span className="font-mono">{cert.verification_code}</span>
+                      <span className="font-mono" dir="ltr">{code}</span>
                     </div>
                   </div>
                 </div>
@@ -240,14 +253,18 @@ export default function CertificateVerify() {
             className="mt-6 text-center text-sm text-muted-foreground"
           >
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <div className="flex items-center gap-1">
-                <User className="h-4 w-4" />
-                <span>{t('certificates.issuedTo')}: {cert.user.email}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <BookOpen className="h-4 w-4" />
-                <span>{t('certificates.courseId')}: {cert.course.slug}</span>
-              </div>
+              {cert.user?.email && (
+                <div className="flex items-center gap-1">
+                  <User className="h-4 w-4" />
+                  <span>{t('certificates.issuedTo')}: {cert.user.email}</span>
+                </div>
+              )}
+              {cert.course?.slug && (
+                <div className="flex items-center gap-1">
+                  <BookOpen className="h-4 w-4" />
+                  <span>{t('certificates.courseId')}: {cert.course.slug}</span>
+                </div>
+              )}
             </div>
           </motion.div>
         </div>

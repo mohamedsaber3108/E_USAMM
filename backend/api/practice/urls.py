@@ -17,6 +17,7 @@ from .views_admin import (
 )
 from .views_v2 import (
     AttemptView,
+    DailyDrillView,
     HintView,
     HistoryView,
     InstanceDetailView,
@@ -38,6 +39,7 @@ urlpatterns = [
     path("v2/instances/<int:pk>/hint/", HintView.as_view(), name="practice-v2-hint"),
     path("v2/instances/<int:pk>/reveal/", RevealView.as_view(), name="practice-v2-reveal"),
     path("v2/history/", HistoryView.as_view(), name="practice-v2-history"),
+    path("v2/daily/", DailyDrillView.as_view(), name="practice-v2-daily"),
     # P14 T8: staff API. Staff only; not behind PRACTICE_V2_ENABLED (staff review drafts while it is off).
     path("admin/templates/", TemplateListCreateView.as_view(), name="practice-admin-templates"),
     path("admin/templates/<int:pk>/", TemplateDetailView.as_view(), name="practice-admin-template"),

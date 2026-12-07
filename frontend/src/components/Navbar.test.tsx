@@ -14,6 +14,8 @@ vi.mock('react-i18next', () => ({
 }));
 let programsOn = false;
 vi.mock('@/hooks/useProgramsEnabled', () => ({ useProgramsEnabled: () => programsOn }));
+let skillTreeOn = false;
+vi.mock('@/hooks/useSkillTree', () => ({ useSkillTreeEnabled: () => skillTreeOn }));
 vi.mock('@/components/GlobalSearch', () => ({ default: () => null }));
 vi.mock('@/components/CurrencySelector', () => ({ default: () => null }));
 vi.mock('@/components/MasarIcon', () => ({ MasarIconCompact: () => null }));
@@ -51,6 +53,18 @@ describe('Navbar', () => {
     renderNav();
     expect(within(screen.getByRole('menubar')).getByText('programs.nav').closest('a')).toHaveAttribute('href', '/programs');
     programsOn = false;
+  });
+
+  it('signed in: /skill-tree link only when the skill tree flag is on', async () => {
+    authed = true;
+    skillTreeOn = false;
+    const { unmount } = renderNav();
+    expect(within(screen.getByRole('menubar')).queryByText('skillTree.nav')).toBeNull();
+    unmount();
+    skillTreeOn = true;
+    renderNav();
+    expect(within(screen.getByRole('menubar')).getByText('skillTree.nav').closest('a')).toHaveAttribute('href', '/skill-tree');
+    skillTreeOn = false;
   });
 
   it('signed out: Pricing is in the main bar', async () => {

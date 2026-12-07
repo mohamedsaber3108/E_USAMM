@@ -61,6 +61,8 @@ def build_inputs(instance):
         }
     if family == "numeric_calc":
         return {"type": "number", "has_unit": bool(key.get("unit"))}
+    if family == "code_trace":
+        return {"type": "text_output"}  # always a text area: its size must not hint at the answer
     return {"type": "unsupported"}
 
 

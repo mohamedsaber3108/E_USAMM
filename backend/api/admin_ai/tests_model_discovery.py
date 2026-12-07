@@ -34,6 +34,8 @@ class Base(TestCase):
         cls.staff = User.objects.create_user(email="staff@t.local", password="pw12345!", is_staff=True)
 
     def setUp(self):
+        ModelRouter.invalidate_route_cache()  # T11: the route cache must not leak between tests
+        self.addCleanup(ModelRouter.invalidate_route_cache)
         p = override_settings(CACHES=LOCMEM)
         p.enable()
         self.addCleanup(p.disable)
