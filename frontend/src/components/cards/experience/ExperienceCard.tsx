@@ -1,4 +1,4 @@
-import { Suspense, useReducer, useState } from 'react';
+import { Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from 'framer-motion';
@@ -26,6 +26,28 @@ function ExperienceBody(props: CardRendererProps & { Base: CardRenderer }) {
   const total = exp?.spec.beats.length ?? 0;
   const [state, dispatch] = useReducer(experienceReducer, total, initialExperienceState);
   const [lang, setLang] = useState<Lang>(i18n.language === 'ar' ? 'ar' : 'en');
+
+  // Tell the server each beat the learner has seen (T7). The server will not take the answer before all beats are done.
+  const sent = useRef(new Set<number>());
+  const [saveFailed, setSaveFailed] = useState(false);
+  const cardId = detail?.id;
+  const slug = props.slug;
+  const send = useCallback((i: number) => {
+    if (cardId == null || sent.current.has(i)) return;
+    sent.current.add(i);
+    // Loaded on use: the API client pulls in i18n, and the registry imports this file for every card type.
+    import('@/api')
+      .then(m => m.journeyApi.completeBeat(slug, cardId, i))
+      .then(
+        () => setSaveFailed(false),
+        () => { sent.current.delete(i); setSaveFailed(true); },
+      );
+  }, [slug, cardId]);
+  const hasScene = !!exp;
+  useEffect(() => {
+    if (hasScene) send(state.index);
+  }, [hasScene, state.index, send]);
+  const retry = () => { for (let i = 0; i <= state.furthest; i++) send(i); };
 
   if (!exp) return <Base {...props} />;
   const rtl = lang === 'ar';
@@ -113,6 +135,12 @@ function ExperienceBody(props: CardRendererProps & { Base: CardRenderer }) {
             </button>
           )}
         </div>
+        {saveFailed && (
+          <div role="alert" className="text-sm flex items-center gap-2">
+            <span>{t('learn.experience.saveFailed')}</span>
+            <button type="button" className={btn} onClick={retry}>{t('learn.retry')}</button>
+          </div>
+        )}
       </section>
       {(cardType === 'quiz' || cardType === 'action') && <Base {...props} />}
     </div>

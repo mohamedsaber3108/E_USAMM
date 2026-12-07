@@ -20,12 +20,19 @@ vi.mock('react-i18next', () => ({
     i18n: { language: env.lang },
   }),
 }));
+const api = vi.hoisted(() => ({ journeyApi: { completeBeat: vi.fn() } }));
+vi.mock('@/api', () => api);
 vi.mock('framer-motion', async importOriginal => ({
   ...(await importOriginal<typeof import('framer-motion')>()),
   useReducedMotion: () => env.reduced,
 }));
 
-beforeEach(() => { env.lang = 'en'; env.reduced = false; });
+beforeEach(() => {
+  env.lang = 'en';
+  env.reduced = false;
+  api.journeyApi.completeBeat.mockReset();
+  api.journeyApi.completeBeat.mockResolvedValue({ data: {} });
+});
 
 const el = (id: string, x: number, en: string, ar: string) => ({ id, kind: 'box', x, y: 0, style: 'primary', label: { en, ar } });
 const beat = (id: string, en: string, arText: string, extra = {}) => ({
@@ -157,6 +164,28 @@ describe('ExperienceCard', () => {
   it('a broken scene falls back to the plain card', () => {
     show({ ...detail, experience: { version: 1, spec: { elements: [], beats: [] } } });
     expect(screen.getByText('Plain card body')).toBeTruthy();
+  });
+
+  it('tells the server about each beat once, and not again on Back', async () => {
+    show();
+    await screen.findByText('First beat');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Second beat');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await screen.findByText('First beat');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Second beat');
+    expect(api.journeyApi.completeBeat.mock.calls).toEqual([['s', 1, 0], ['s', 1, 1]]);
+  });
+
+  it('shows a retry when saving fails, and sends the beat again on retry', async () => {
+    api.journeyApi.completeBeat.mockRejectedValueOnce(new Error('network'));
+    show();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(en.learn.experience.saveFailed);
+    fireEvent.click(screen.getByRole('button', { name: en.learn.retry }));
+    await vi.waitFor(() => expect(api.journeyApi.completeBeat).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 
   it('shows the element labels the beat touches', async () => {

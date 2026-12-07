@@ -1060,7 +1060,8 @@
       "goTo": "Go to step {{n}}",
       "language": "Scene language",
       "lang_en": "English",
-      "lang_ar": "العربية"
+      "lang_ar": "العربية",
+      "saveFailed": "We could not save your progress on this scene."
     }
   },
   "player": {
