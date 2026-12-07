@@ -1,6 +1,18 @@
 {
   "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
   "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
+  "skillTree": {
+    "nav": "Skill tree",
+    "title": "Your skill tree",
+    "subtitle": "See what you know and what to learn next. Darker means stronger.",
+    "level": "level {{level}}",
+    "domain": "Domain",
+    "allDomains": "All domains",
+    "empty": "No skills to show yet.",
+    "loadError": "Could not load your skill tree. Try again later.",
+    "unavailableTitle": "The skill tree is not open yet",
+    "unavailableBody": "Please check back soon."
+  },
   "programs": {
     "nav": "Programs",
     "title": "Programs and diplomas",

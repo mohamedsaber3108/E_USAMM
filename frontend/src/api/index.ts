@@ -1033,6 +1033,25 @@ export const programsApi = {
     client.get<ProgramCertificateVerification>(`/programs/certificates/verify/${encodeURIComponent(code)}/`),
 };
 
+export interface SkillTreeNode {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  domain: string | null;
+  level: number;
+}
+export interface SkillTreeData {
+  max_level: number;
+  nodes: SkillTreeNode[];
+  edges: { source: number; target: number; type: string }[];
+}
+
+// Answers 404 while the skill tree flag is off.
+export const skillTreeApi = {
+  get: (domain?: string) =>
+    client.get<SkillTreeData>('/knowledge/skill-tree/', { params: domain ? { domain } : undefined }),
+};
+
 export const courseRequestsApi = {
   create: (data: { topic: string; description: string }) =>
     client.post<CourseRequest>('/courses/requests/', data),
