@@ -65,9 +65,20 @@ fi
 ar_status=$(code "$DOMAIN/?lang=ar")
 if [ "$ar_status" = "200" ]; then ok "Arabic homepage returns 200"; else bad "Arabic homepage failed ($ar_status)"; fi
 
-# 7. Admin route serves the SPA
-admin_status=$(code "$DOMAIN/admin/")
-if [ "$admin_status" = "200" ]; then ok "Admin route returns 200"; else bad "Admin route failed ($admin_status)"; fi
+# 7. Admin route: 200, or 302 to /admin/login on the same host (no redirect following)
+admin_out=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 "$DOMAIN/admin/")
+admin_status="${admin_out%% *}"
+admin_loc="${admin_out#* }"
+if [ "$admin_status" = "200" ]; then
+    ok "Admin route returns 200"
+elif [ "$admin_status" = "302" ]; then
+    case "$admin_loc" in
+        "$DOMAIN"/admin/login|"$DOMAIN"/admin/login/*) ok "Admin route returns 302 to ${admin_loc#"$DOMAIN"}" ;;
+        *) bad "Admin route 302 goes elsewhere ($admin_loc)" ;;
+    esac
+else
+    bad "Admin route failed ($admin_status)"
+fi
 
 # 8. Built asset: first /assets/*.js named in the homepage (Vite build output)
 asset=$(grep -oE '/assets/[^"]+\.js' "$home_file" | head -1)
