@@ -18,7 +18,13 @@ function lockedText(t: (k: string) => string, reason: string | null | undefined)
   return text && text !== key ? text : t('learn.lockedReason.default');
 }
 
-function Sidebar({ lessons, currentLessonId }: { lessons: { module: string; lesson: JourneyLesson }[]; currentLessonId: number | null | undefined }) {
+function Sidebar({ lessons, currentLessonId, checks = [], slug = '' }: {
+  lessons: { module: string; lesson: JourneyLesson }[];
+  currentLessonId: number | null | undefined;
+  /** P02: modules whose lessons are all done and whose check is switched on. */
+  checks?: { id: number; title: string }[];
+  slug?: string;
+}) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t('learn.sidebar')} className="w-full md:w-72 shrink-0 border-b md:border-b-0 md:border-e p-4 space-y-2">
@@ -46,6 +52,17 @@ function Sidebar({ lessons, currentLessonId }: { lessons: { module: string; less
           );
         })}
       </ul>
+      {checks.length > 0 && (
+        <ul className="space-y-1 pt-2 border-t">
+          {checks.map((c) => (
+            <li key={c.id} className="text-sm">
+              <Link className="underline text-teal-700 min-h-11 inline-flex items-center" to={`/learn/${slug}/check/${c.id}`}>
+                {t('masteryCheck.link')}: {c.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </nav>
   );
 }
@@ -140,6 +157,9 @@ export default function LearnPlayer() {
   }
 
   const lessons = (state.outline?.modules ?? []).flatMap(m => m.lessons.map(lesson => ({ module: m.title, lesson })));
+  const checks = state.outline?.mastery_check_enabled
+    ? (state.outline.modules ?? []).filter(m => m.status === 'completed' || m.status === 'mastered').map(m => ({ id: m.id, title: m.title }))
+    : [];
   const card = state.card;
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
@@ -149,7 +169,7 @@ export default function LearnPlayer() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <SEO title={state.outline?.course.title ?? t('learn.sidebar')} />
-      <Sidebar lessons={lessons} currentLessonId={card?.lesson_id} />
+      <Sidebar lessons={lessons} currentLessonId={card?.lesson_id} checks={checks} slug={slug} />
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
         {!card && <p>{t('learn.allDone')}</p>}

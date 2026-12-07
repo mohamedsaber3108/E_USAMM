@@ -117,6 +117,8 @@ JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "
 EXPERIENCE_ENGINE_ENABLED = os.getenv("EXPERIENCE_ENGINE_ENABLED", "false").lower() in ("1", "true", "yes")
 # P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
 ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1", "true", "yes")
+# P02 Module Mastery Check (needs JOURNEY_V2_ENABLED too). Off by default: the endpoints answer 404.
+MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies

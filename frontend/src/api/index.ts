@@ -234,8 +234,52 @@ export interface JourneyOutline {
   course: { id: number; slug: string; title: string };
   unlock_policy: string;
   mastery_threshold: number;
+  /** P02: true when the server flag MASTERY_CHECK_ENABLED is on. Absent on older servers. */
+  mastery_check_enabled?: boolean;
   next_card_id: number | null;
   modules: { id: number; title: string; position: number; status: string; mastery: number; lessons: JourneyLesson[] }[];
+}
+
+export interface MasteryCheckCardRef {
+  id: number;
+  title: string;
+  title_ar: string;
+  type: string;
+}
+
+export interface MasteryCheckRemediation {
+  weakest: { type: 'concept' | 'lesson'; id: number };
+  explanation: MasteryCheckCardRef | null;
+  worked_example: MasteryCheckCardRef | null;
+  variants: MasteryCheckCardRef[];
+}
+
+export interface MasteryCheckSummary {
+  check_id: number;
+  module_id: number;
+  status: 'open' | 'passed' | 'failed';
+  score: number | null;
+  threshold: number;
+  passed: boolean;
+  remediation: MasteryCheckRemediation | null;
+}
+
+export interface MasteryCheckStart extends MasteryCheckSummary {
+  attempt_no: number;
+  items: (JourneyCardPublic & { is_scenario: boolean })[];
+}
+
+export interface MasteryCheckResult extends MasteryCheckSummary {
+  items: { card_id: number; correct: boolean; score: number; explanation: string | null }[];
+}
+
+export interface MasteryCheckStatus {
+  module_id: number;
+  threshold: number;
+  attempts: number;
+  passed: boolean;
+  open_check_id: number | null;
+  last: MasteryCheckSummary | null;
 }
 
 export interface JourneyNextCard extends JourneyCardRef {
@@ -334,6 +378,18 @@ export const journeyApi = {
 
   attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
     client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
+
+  /** P02 Module Mastery Check. 404 while the server flag is off. */
+  masteryStatus: (slug: string, moduleId: number) =>
+    client.get<MasteryCheckStatus>(`/courses/${slug}/journey/modules/${moduleId}/mastery-check/`),
+
+  masteryStart: (slug: string, moduleId: number) =>
+    client.post<MasteryCheckStart>(`/courses/${slug}/journey/modules/${moduleId}/mastery-check/start/`, {}),
+
+  masterySubmit: (slug: string, moduleId: number, checkId: number, answers: Record<string, unknown>) =>
+    client.post<MasteryCheckResult>(
+      `/courses/${slug}/journey/modules/${moduleId}/mastery-check/${checkId}/submit/`, { answers },
+    ),
 };
 
 export const enrollmentsApi = {
