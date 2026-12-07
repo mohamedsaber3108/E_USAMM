@@ -212,6 +212,12 @@ ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true
 RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Promo engine v2 (ADR-P07-001): off = the bundles.BundlePromotion path only.
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
+# Staff promo batch generation and impact preview (P07-S2-T11): off = both routes answer 404.
+PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
+PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
+RECEIPT_PDF_ENABLED = os.getenv("RECEIPT_PDF_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Order expiry (P07 T11): off = the expiry job does nothing and no price lock is set.
 ORDER_EXPIRY_ENABLED = os.getenv("ORDER_EXPIRY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a pending order stays open (and its price stays locked).
