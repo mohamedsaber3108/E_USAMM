@@ -10,6 +10,31 @@ from .models import (
     SimulationWorld,
     SimulationTask
 )
+from .models_experience import AdvisorProfile, ScenarioPresentation
+
+
+class _ReadOnlyAdmin(ModelAdmin):
+    """P05 T2: content is loaded by a command and reviewed, not edited here."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ScenarioPresentation)
+class ScenarioPresentationAdmin(_ReadOnlyAdmin):
+    list_display = ('scenario', 'locale', 'status', 'is_tutorial', 'updated_at')
+    list_filter = ('status', 'locale', 'is_tutorial')
+
+
+@admin.register(AdvisorProfile)
+class AdvisorProfileAdmin(_ReadOnlyAdmin):
+    list_display = ('scenario', 'key', 'name_en', 'name_ar')
 
 
 @admin.register(SimulationAIConfig)
