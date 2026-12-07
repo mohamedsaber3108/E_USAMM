@@ -29,7 +29,7 @@ LANGS = ("en", "ar")
 
 ELEMENT_KINDS = frozenset({"box", "circle", "icon", "text", "arrow", "token", "group"})
 STYLE_TOKENS = frozenset({"default", "primary", "accent", "success", "warning", "danger", "muted"})
-BLOCKS = frozenset({"explainer_canvas", "step_diagram", "predict_reveal", "micro_check", "code_walkthrough"})
+BLOCKS = frozenset({"explainer_canvas", "step_diagram", "predict_reveal", "micro_check", "code_walkthrough", "math_plot"})
 OPS = frozenset({"add", "remove", "move", "highlight", "pulse", "label", "connect", "emitTokens"})
 REVEAL_RULES = frozenset({"auto", "click", "after_check"})
 CHECK_TYPES = frozenset({"predict", "mcq"})
