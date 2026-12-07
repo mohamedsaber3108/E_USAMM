@@ -1103,7 +1103,10 @@ export interface PaymentOrder {
   amount: string;
   currency: string;
   provider: string;
-  status: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
+  status:
+    | 'created' | 'pending' | 'authorized' | 'requires_action' | 'processing' | 'paid'
+    | 'failed' | 'cancelled' | 'expired' | 'partially_refunded' | 'refunded' | 'disputed';
+  reference?: string;
   provider_reference: string;
   paid_at: string | null;
   entitlement_granted: boolean;
