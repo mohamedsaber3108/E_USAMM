@@ -54,6 +54,7 @@ from .views_assessment import (
 from .views_journey import (
     JourneyOutlineView, JourneyNextView, JourneyAttemptView, JourneyCardView, JourneyBeatCompleteView,
 )
+from .views_mastery_check import MasteryCheckView, MasteryCheckStartView, MasteryCheckSubmitView
 from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
 
 router = DefaultRouter()
@@ -142,6 +143,9 @@ urlpatterns += [
     path("courses/<slug:slug>/journey/outline/", JourneyOutlineView.as_view(), name="journey-outline"),
     path("courses/<slug:slug>/journey/next/", JourneyNextView.as_view(), name="journey-next"),
     path("courses/<slug:slug>/journey/card/<int:card_id>/", JourneyCardView.as_view(), name="journey-card"),
+    path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/", MasteryCheckView.as_view(), name="mastery-check"),
+    path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/start/", MasteryCheckStartView.as_view(), name="mastery-check-start"),
+    path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/<int:check_id>/submit/", MasteryCheckSubmitView.as_view(), name="mastery-check-submit"),
     path("courses/<slug:slug>/journey/card/<int:card_id>/attempt/", JourneyAttemptView.as_view(), name="journey-attempt"),
     path(
         "courses/<slug:slug>/journey/card/<int:card_id>/beats/<int:beat_index>/complete/",

@@ -533,3 +533,32 @@ class XPRule(models.Model):
         return cls.objects.filter(
             verb=verb, conditions_hash=conditions_hash(conditions), active=True
         ).first()
+
+
+class LeagueResult(models.Model):
+    """One learner's finished league week (P03 slice 2). Written by roll_leagues."""
+
+    OUTCOMES = [("promoted", "promoted"), ("stayed", "stayed"), ("demoted", "demoted")]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="league_results"
+    )
+    week_start = models.DateField(db_index=True, help_text="Monday of the week (UTC)")
+    tier = models.PositiveSmallIntegerField(help_text="Tier played in")
+    xp = models.PositiveIntegerField()
+    rank = models.PositiveIntegerField()
+    cohort_size = models.PositiveIntegerField()
+    outcome = models.CharField(max_length=10, choices=OUTCOMES)
+    new_tier = models.PositiveSmallIntegerField(help_text="Tier for the next week")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-week_start", "tier", "rank"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "week_start"], name="unique_league_result_per_week"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.week_start} tier {self.tier} rank {self.rank} ({self.outcome})"

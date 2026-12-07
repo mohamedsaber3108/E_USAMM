@@ -1,3 +1,4 @@
+import sys
 from datetime import timedelta, timezone as dt_timezone
 
 from django.core.management.base import BaseCommand, CommandError
@@ -11,6 +12,10 @@ try:
 except ImportError:  # pragma: no cover
     class RedisError(Exception):
         pass
+
+
+DEFAULT_MAX_FAILED_JOBS = 5
+DEFAULT_MAX_SYNTHETIC_FAILURES = 3
 
 
 def failed_rq_jobs(since):
@@ -44,11 +49,16 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--hours", type=int, default=24)
+        # Thresholds (P12-S2-T10). A count above the limit is a breach. Defaults are owner-changeable.
+        parser.add_argument("--max-failed-jobs", type=int, default=DEFAULT_MAX_FAILED_JOBS)
+        parser.add_argument("--max-synthetic-failures", type=int, default=DEFAULT_MAX_SYNTHETIC_FAILURES)
 
     def handle(self, *args, **options):
         hours = options["hours"]
         if hours < 1:
             raise CommandError("--hours must be 1 or more")
+        if options["max_failed_jobs"] < 0 or options["max_synthetic_failures"] < 0:
+            raise CommandError("thresholds must be 0 or more")
         since = timezone.now() - timedelta(hours=hours)
         self.stdout.write(f"release_watch window_hours={hours}")
 
@@ -66,3 +76,15 @@ class Command(BaseCommand):
             total += row["n"]
             self.stdout.write(f"synthetic_failures check={row['check_name']} count={row['n']}")
         self.stdout.write(f"synthetic_failures_total={total}")
+
+        # Unavailable redis is not a breach here: it is already printed as unavailable.
+        breaches = []
+        if jobs is not None and jobs > options["max_failed_jobs"]:
+            breaches.append(f"failed_rq_jobs {jobs} > {options['max_failed_jobs']}")
+        if total > options["max_synthetic_failures"]:
+            breaches.append(f"synthetic_failures_total {total} > {options['max_synthetic_failures']}")
+        for line in breaches:
+            self.stdout.write(f"ALERT {line}")
+        self.stdout.write("watch_result=BREACH" if breaches else "watch_result=OK")
+        if breaches:
+            sys.exit(2)
