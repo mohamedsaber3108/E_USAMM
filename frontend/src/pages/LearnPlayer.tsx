@@ -10,6 +10,7 @@ import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
 import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
 import ReviewGrid from '@/features/journey/ReviewGrid';
+import MapSheet from '@/features/journey/MapSheet';
 import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
@@ -150,7 +151,9 @@ export default function LearnPlayer() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <SEO title={state.outline?.course.title ?? t('learn.sidebar')} />
-      <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
+      <MapSheet>
+        {close => <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={id => { openCard(id); close(); }} />}
+      </MapSheet>
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
         <Button type="button" variant="outline" className="min-h-11" aria-pressed={review} onClick={() => setReview(r => !r)}>
