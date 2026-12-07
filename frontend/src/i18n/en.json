@@ -992,6 +992,21 @@
     "ladderNote": "Display-only estimates. Customers are always charged in EGP."
   },
   "adminFinance": {
+    "funnel": {
+      "title": "Purchase funnel",
+      "period": "Period",
+      "lastDays": "Last {{count}} days",
+      "step": "Step",
+      "people": "People",
+      "share": "Of the step before",
+      "stages": {
+        "pricing_viewed": "Saw the price",
+        "checkout_started": "Started checkout",
+        "promo_applied": "Used a promo code",
+        "order_paid": "Paid",
+        "receipt_issued": "Got a receipt"
+      }
+    },
     "title": "Finance Control Center",
     "subtitle": "Real revenue, transactions, refunds, ledger, and reconciliation.",
     "forbidden": "You do not have permission to view the Finance Control Center.",

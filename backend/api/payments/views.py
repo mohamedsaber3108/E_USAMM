@@ -349,6 +349,11 @@ class CheckoutView(APIView):
             metadata=order_metadata,
         )
 
+        from .funnel import record as funnel_record
+        funnel_record("checkout_started", request.user, order=order, item_id=item_id)
+        if order_metadata.get("promo_code_id") or order_metadata.get("promotion_id"):
+            funnel_record("promo_applied", request.user, order=order, item_id=item_id)
+
         try:
             session = gateway.create_checkout(order)
         except NotImplementedError as e:

@@ -59,6 +59,10 @@ export default function Checkout() {
         if (cancelled) return;
         if (courseRes?.data) {
           setItem(courseRes.data as unknown as CheckoutItem);
+          // Funnel step "price shown" (P07-S2-T14). The server drops it while its flag is off.
+          try {
+            void paymentsApi.reportPricingViewed('course', (courseRes.data as unknown as CheckoutItem).id).catch(() => {});
+          } catch { /* reporting must never break the page */ }
         }
         setProviders(providersRes?.data?.providers || []);
         setPromoEnabled(providersRes?.data?.promo_enabled === true);

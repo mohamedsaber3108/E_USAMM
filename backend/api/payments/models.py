@@ -239,6 +239,9 @@ class Order(TimeStampedModel):
                 self._queue_refund_for_refused_order(str(exc))
             raise
 
+        from .funnel import record as funnel_record
+        funnel_record("order_paid", self.user, order=self)  # no-op while PAYMENT_FUNNEL_ENABLED is off
+
         # Post the double-entry ledger lines (idempotent by order reference).
         try:
             from .ledger import LedgerService
@@ -618,6 +621,47 @@ class Refund(TimeStampedModel):
 
 
 # ── Receipts and credit notes (ADR-P07-006) ──────────────────────────────────
+
+class PaymentFunnelEvent(models.Model):
+    """
+    One step of the purchase path (P07-S2-T14), written only while PAYMENT_FUNNEL_ENABLED
+    is on. Ids and money numbers only, no free text. Order stages are unique per order,
+    so a repeated webhook or retry cannot count a step twice.
+    """
+
+    STAGES = [
+        ("pricing_viewed", "Pricing viewed"),
+        ("checkout_started", "Checkout started"),
+        ("promo_applied", "Promo applied"),
+        ("order_paid", "Order paid"),
+        ("receipt_issued", "Receipt issued"),
+    ]
+
+    stage = models.CharField(max_length=20, choices=STAGES)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payment_funnel_events")
+    order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True, related_name="funnel_events")
+    item_type = models.CharField(max_length=10, blank=True)
+    item_id = models.CharField(max_length=20, blank=True)
+    amount_minor = models.BigIntegerField(default=0)
+    currency = models.CharField(max_length=3, default="EGP")
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["stage", "created_at"], name="pfe_stage_created_idx")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order", "stage"], condition=models.Q(order__isnull=False),
+                name="payments_funnel_one_stage_per_order"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValueError("A funnel event cannot be changed.")
+        super().save(*args, **kwargs)
+
 
 class ReceiptCounter(models.Model):
     """Last number used for one (kind, year). Only ever goes up, so a number is never reused."""

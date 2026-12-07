@@ -20,6 +20,7 @@ from .admin_views import (
 )
 
 from .admin_views_promo import PromoBatchView, PromoImpactView
+from .funnel_views import FunnelEventView, FunnelReportView
 
 router = DefaultRouter()
 router.register(r"orders", OrderViewSet, basename="order")
@@ -39,6 +40,8 @@ urlpatterns = [
     path("admin/finance/transactions/", FinanceTransactionsView.as_view(), name="finance-transactions"),
     path("admin/finance/refunds/", FinanceRefundsView.as_view(), name="finance-refunds"),
     path("admin/finance/reconciliation/", FinanceReconciliationView.as_view(), name="finance-reconciliation"),
+    path("funnel/", FunnelEventView.as_view(), name="payments-funnel-event"),
+    path("admin/finance/funnel/", FunnelReportView.as_view(), name="finance-funnel"),
     path("admin/promo/batch/", PromoBatchView.as_view(), name="promo-batch"),
     path("admin/promo/impact/", PromoImpactView.as_view(), name="promo-impact"),
 ]

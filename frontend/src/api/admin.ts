@@ -356,6 +356,8 @@ export const adminApi = {
       client.post(`/payments/refunds/${id}/approve/`, { notes }),
     rejectRefund: (id: number, notes?: string) =>
       client.post(`/payments/refunds/${id}/reject/`, { notes }),
+    funnel: <T = unknown>(params?: Params) =>
+      client.get<T>('/payments/admin/finance/funnel/', { params }),
   },
 
   // ── Promo batch tools (P07-S2-T11; 404 while PROMO_BATCH_TOOLS_ENABLED is off) ──

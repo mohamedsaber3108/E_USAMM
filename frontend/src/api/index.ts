@@ -1319,6 +1319,10 @@ export const paymentsApi = {
   checkout: (params: { item_type: 'course' | 'bundle'; item_id: number; provider?: string; promo_code?: string }) =>
     client.post<CheckoutResponse>('/payments/checkout/', params),
 
+  /** Funnel step "price shown" (P07-S2-T14). 404 while the server flag is off; callers ignore errors. */
+  reportPricingViewed: (item_type: 'course' | 'bundle' | 'bundle_v2', item_id: number) =>
+    client.post('/payments/funnel/', { stage: 'pricing_viewed', item_type, item_id }),
+
   /** The current user's order history. */
   getOrders: () => client.get<PaginatedResponse<PaymentOrder>>('/payments/orders/'),
 
