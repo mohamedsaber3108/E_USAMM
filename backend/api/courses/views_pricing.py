@@ -7,12 +7,14 @@ through `pricing_ops.apply_course_pricing` (atomic, audited, cache-invalidating)
 The richer admin-dashboard API lives in `views_pricing_admin.py`.
 """
 
+from django.db import transaction
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser, IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 
+from api.core import audit
 from api.payments.permissions import CanEditPricing
 from api.payments.pricing import PricingError, invalidate_price_caches
 from .models import Course, CourseBundle
@@ -24,6 +26,25 @@ from .serializers_pricing import (
     CoursePricingUpdateSerializer,
     BulkPricingUpdateSerializer,
 )
+
+
+def _bundle_price_snapshot(bundle):
+    return {
+        'pricing_type': bundle.pricing_type,
+        'price': None if bundle.price is None else str(bundle.price),
+        'currency': bundle.currency,
+    }
+
+
+def _audit_bundle_price(request, bundle, before, source='update_pricing'):
+    """P13C T4: one AdminAuditLog row per bundle whose price fields changed. Same transaction as the write."""
+    after = _bundle_price_snapshot(bundle)
+    if after == before:
+        return
+    audit.record(
+        request.user, 'update', 'CourseBundle', object_id=bundle.pk, object_repr=str(bundle),
+        changes={'source': source, 'before': before, 'after': after}, request=request,
+    )
 
 
 class CoursePricingViewSet(viewsets.ReadOnlyModelViewSet):
@@ -85,9 +106,12 @@ class BundlePricingViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = PricingUpdateSerializer(data=request.data)
 
         if serializer.is_valid():
-            for key, value in serializer.validated_data.items():
-                setattr(bundle, key, value)
-            bundle.save()
+            with transaction.atomic():
+                before = _bundle_price_snapshot(bundle)
+                for key, value in serializer.validated_data.items():
+                    setattr(bundle, key, value)
+                bundle.save()
+                _audit_bundle_price(request, bundle, before)
             invalidate_price_caches()
             return Response(BundlePricingSerializer(bundle).data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -139,7 +163,12 @@ class BulkPricingUpdateView(APIView):
         if 'currency' in data:
             update_fields['currency'] = data['currency']
 
-        updated_count = items.update(**update_fields)
+        with transaction.atomic():
+            before = {b.pk: (b, _bundle_price_snapshot(b)) for b in items}
+            updated_count = items.update(**update_fields)
+            for bundle, snap in before.values():
+                bundle.refresh_from_db()
+                _audit_bundle_price(request, bundle, snap, source='bulk_update')
         invalidate_price_caches()
         return Response({
             'success': True,
