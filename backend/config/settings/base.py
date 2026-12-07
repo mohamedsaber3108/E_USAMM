@@ -114,6 +114,8 @@ SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", 
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
 ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1", "true", "yes")
+# P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
+LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).
 PLATFORM_BASE_CURRENCY = os.getenv("PLATFORM_BASE_CURRENCY", "EGP")
@@ -302,6 +304,7 @@ REST_FRAMEWORK = {
         "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
         "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
+        "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",

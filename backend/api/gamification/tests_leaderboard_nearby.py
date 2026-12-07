@@ -1,9 +1,11 @@
 """P03 T9: GET /gamification/leaderboard/nearby/ (5 above, 5 below the caller)."""
 
 import json
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.test import override_settings
 from rest_framework.test import APIClient, APITestCase
 
 from api.gamification.models import XPTransaction
@@ -24,7 +26,37 @@ def make_user(n, xp, first_name=None):
     return user
 
 
+@override_settings(LEADERBOARD_NEARBY_ENABLED=True)
 class NearbyLeaderboardTests(APITestCase):
+    def test_flag_off_gives_404(self):
+        user = make_user(1, 10)
+        with override_settings(LEADERBOARD_NEARBY_ENABLED=False):
+            self.assertEqual(self.get(user).status_code, 404)
+
+    def test_invalid_period_gives_400(self):
+        user = make_user(1, 10)
+        self.assertEqual(self.get(user, period="<script>").status_code, 400)
+        for ok in ("all_time", "daily", "weekly", "monthly"):
+            self.assertEqual(self.get(user, period=ok).status_code, 200)
+
+    def test_opted_out_caller_gets_hidden_true(self):
+        user = make_user(1, 10)
+        user.profile.leaderboard_opt_out = True
+        user.profile.save()
+        self.assertTrue(self.get(user).json()["hidden"])
+        other = make_user(2, 5)
+        self.assertNotIn("hidden", self.get(other).json())
+
+    def test_throttle_scope_limits_calls(self):
+        from api.gamification.leaderboard_view import NearbyLeaderboardView
+        from api.core.throttles import LeaderboardNearbyThrottle
+
+        self.assertEqual(NearbyLeaderboardView.throttle_classes, [LeaderboardNearbyThrottle])
+        user = make_user(1, 10)
+        with patch.object(LeaderboardNearbyThrottle, "get_rate", return_value="2/min"):
+            codes = [self.get(user).status_code for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+
     def setUp(self):
         cache.clear()
 
@@ -77,14 +109,22 @@ class NearbyLeaderboardTests(APITestCase):
         self.assertEqual([r["rank"] for r in resp.json()["leaderboard"]], [1, 2, 3, 4])
         self.assertEqual(resp.json()["user_rank"]["rank"], 4)
 
-    def test_ties_are_stable_by_user_id(self):
-        users = [make_user(i, 500) for i in range(6)]
-        first = self.get(users[3]).json()["leaderboard"]
-        second = self.get(users[3]).json()["leaderboard"]
-        self.assertEqual(first, second)
-        self.assertEqual([r["user"]["display_name"] for r in first], [f"U{i}" for i in range(6)])
-        self.assertEqual([r["rank"] for r in first], [1, 2, 3, 4, 5, 6])
-        self.assertEqual(self.get(users[3]).json()["user_rank"]["rank"], 4)
+    def test_equal_xp_shares_a_rank_like_the_main_board(self):
+        top = make_user(10, 900)
+        users = [make_user(i, 500) for i in range(3)]
+        last = make_user(20, 100)
+        resp = self.get(users[1]).json()
+        # order is stable (user id), rank is shared: 1 + learners with more XP
+        self.assertEqual([r["user"]["display_name"] for r in resp["leaderboard"]], ["U10", "U0", "U1", "U2", "U20"])
+        self.assertEqual([r["rank"] for r in resp["leaderboard"]], [1, 2, 2, 2, 5])
+        self.assertEqual(resp["user_rank"]["rank"], 2)
+        main = self.get_main(users[1])
+        self.assertEqual(main["user_rank"]["rank"], resp["user_rank"]["rank"])
+
+    def get_main(self, user):
+        client = APIClient()
+        client.force_authenticate(user)
+        return client.get("/api/v1/gamification/leaderboard/").json()
 
     def test_opted_out_users_are_excluded(self):
         users = self.ladder(5)

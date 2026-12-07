@@ -68,6 +68,16 @@ class WorkspaceHintThrottle(UserRateThrottle):
         return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
 
 
+class LeaderboardNearbyThrottle(UserRateThrottle):
+    """Per-user limit on the nearby leaderboard (each call scans all XP totals)."""
+
+    scope = "leaderboard_nearby"
+    fallback_rate = "30/min"
+
+    def get_rate(self):
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
+
+
 class ContactFormThrottle(ClientIPScopedThrottle):
     """Per-client-IP limit for the public contact form."""
 
