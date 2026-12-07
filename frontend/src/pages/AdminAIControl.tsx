@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import { aiControlApi, type AIBudgetInput, type AIBudgetRow, type AICredential, type AIRouteSaved } from '@/api';
@@ -639,6 +639,11 @@ export default function AdminAIControl() {
         title={t('adminAIControl.title')}
         subtitle={t('adminAIControl.subtitle')}
       />
+      <p className="mb-4 text-sm text-start">
+        <Link to="/admin/feature-flags" data-testid="aic-launch-link" className="text-teal-700 underline dark:text-teal-300">
+          {t('adminAIControl.launchStateLink')}
+        </Link>
+      </p>
       <div role="tablist" aria-label={t('adminAIControl.title')} className="mb-6 flex gap-2">
         {TABS.map((id) => (
           <button

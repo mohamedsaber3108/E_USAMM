@@ -452,10 +452,32 @@ class CardExperienceAdmin(ModelAdmin):
     list_filter = ("status",)
     raw_id_fields = ("card",)
     readonly_fields = ("updated_by", "created_at", "updated_at")
+    actions = ["publish_selected"]
 
     def save_model(self, request, obj, form, change):
         obj.updated_by = request.user
         super().save_model(request, obj, form, change)
+
+    # Superusers only. Each spec is validated again before it goes live.
+    @admin.action(description="Publish selected card experiences")
+    def publish_selected(self, request, queryset):
+        from django.contrib import messages
+        from services.scene_spec import validate_scene_spec
+
+        if not request.user.is_superuser:
+            self.message_user(request, "Only a super admin can publish.", level=messages.ERROR)
+            return
+        done = 0
+        for exp in queryset.exclude(status=CardExperience.STATUS_PUBLISHED):
+            errors = validate_scene_spec(exp.spec)
+            if errors:
+                self.message_user(request, f"{exp}: not published, {errors[0]}", level=messages.ERROR)
+                continue
+            exp.status = CardExperience.STATUS_PUBLISHED
+            exp.updated_by = request.user
+            exp.save(update_fields=["status", "updated_by", "updated_at"])
+            done += 1
+        self.message_user(request, f"{done} published.")
 
 
 @admin.register(CourseEnrollment)

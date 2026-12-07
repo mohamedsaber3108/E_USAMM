@@ -87,6 +87,7 @@ INSTALLED_APPS = [
      "api.simulations",
      "api.bundles",
      "api.programs",
+     "api.discussions",
      "api.knowledge",
      "api.access",
      "api.ops",
@@ -354,6 +355,7 @@ REST_FRAMEWORK = {
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
         "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
+        "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",

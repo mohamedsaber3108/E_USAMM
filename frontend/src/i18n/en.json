@@ -134,7 +134,50 @@
       "xpRules": "XP rules",
       "backup": "Backup",
       "inbox": "Admin inbox",
+      "discussionsModeration": "Discussion reports",
       "legacyDjangoAdmin": "Django admin (legacy)"
+    }
+  },
+  "discussions": {
+    "panelTitle": "Discussion",
+    "empty": "No threads yet. Start one.",
+    "newThread": "Start a thread",
+    "titleLabel": "Title",
+    "bodyLabel": "Details (optional)",
+    "typeQuestion": "Question",
+    "typeDiscussion": "Discussion",
+    "create": "Post thread",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply",
+    "send": "Send",
+    "back": "Back to threads",
+    "posts": "{{count}} replies",
+    "shareSolution": "Share your solution",
+    "solutionBadge": "Shared solution",
+    "solutionHint": "Finish your own answer first to share it here.",
+    "accept": "Accept answer",
+    "accepted": "Accepted",
+    "like": "Like",
+    "helpful": "Helpful",
+    "report": "Report",
+    "reported": "Thanks. A moderator will look at it.",
+    "you": "You",
+    "locked": "This thread is closed.",
+    "error": "Something went wrong. Try again.",
+    "tooFast": "Too many posts. Wait a minute.",
+    "mod": {
+      "title": "Discussion reports",
+      "subtitle": "Reported threads and replies. Hide or dismiss each one.",
+      "open": "Open",
+      "actioned": "Hidden",
+      "dismissed": "Dismissed",
+      "hide": "Hide",
+      "dismiss": "Dismiss",
+      "empty": "No reports here.",
+      "thread": "Thread",
+      "post": "Reply",
+      "reason": { "spam": "Spam", "abuse": "Abuse", "off_topic": "Off topic", "other": "Other" },
+      "error": "Could not load or update reports."
     }
   },
   "adminApprovals": {
@@ -1374,7 +1417,10 @@
       "language": "Scene language",
       "lang_en": "English",
       "lang_ar": "العربية",
-      "saveFailed": "We could not save your progress on this scene."
+      "saveFailed": "We could not save your progress on this scene.",
+      "code": { "label": "Code" },
+      "plot": { "label": "Plot" },
+      "story": { "label": "Data story" }
     }
   },
   "player": {
@@ -2370,6 +2416,7 @@
   "adminAIControl": {
     "title": "AI control",
     "subtitle": "AI provider keys and model routes",
+    "launchStateLink": "Launch state (super admin)",
     "tabs": { "credentials": "Credentials", "routes": "Routes", "switches": "Switches", "budgets": "Budgets & usage", "status": "Status" },
     "budgetsNote": "No budget means no limit. Setting a budget spends nothing. When a budget is used up, AI answers show a short limit message in English and Arabic. Spend is counted from the usage log. USD is tokens times the model price. A model with no known price counts as 0 USD.",
     "budgetsLoadFailed": "Could not load the budgets.",
@@ -2472,6 +2519,17 @@
     "repeated": "Seen {{count}} times",
     "lastSeen": "Last seen",
     "severity": { "info": "Info", "warning": "Warning", "critical": "Critical" }
+  },
+  "adminLaunchState": {
+    "title": "Launch state",
+    "summary": "{{passed}} of {{total}} launch settings are at their target.",
+    "loadFailed": "Could not load the launch state.",
+    "loading": "Loading launch state",
+    "pass": "PASS",
+    "fail": "FAIL",
+    "now": "Now",
+    "target": "Target",
+    "note": "Names and states only. Secret values are never shown."
   },
   "adminFeatureFlags": {
     "title": "Feature switches",
