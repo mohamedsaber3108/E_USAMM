@@ -1196,6 +1196,31 @@
       "incorrect": "Not quite.",
       "reviewCard": "Review the card that taught this"
     },
+    "feedback": {
+      "nextStep": "Next step",
+      "reviewLink": "Review the card that taught this",
+      "masteryUp": "Your grasp of this idea went up by {{pct}} points.",
+      "masteryDown": "Your grasp of this idea went down by {{pct}} points.",
+      "masterySame": "Your grasp of this idea did not change.",
+      "mastered": "You have mastered this idea.",
+      "misconception": "This looks like a common mix-up. Review the teaching card before you go on."
+    },
+    "confidence": {
+      "label": "How sure are you? (optional)",
+      "c1": "Guessing",
+      "c2": "Not sure",
+      "c3": "Fairly sure",
+      "c4": "Certain"
+    },
+    "optional": {
+      "title": "You already know this idea.",
+      "body": "This worked example is optional for you.",
+      "skip": "Skip it"
+    },
+    "review": {
+      "title": "Review",
+      "back": "Back to where you were"
+    },
     "dnd": {
       "orderHelp": "Put the steps in order. Drag a step, or use the arrow buttons.",
       "matchHelp": "Match each item. Drag a choice onto a row, or use the list on the row.",

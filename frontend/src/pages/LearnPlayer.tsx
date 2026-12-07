@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Lock, CheckCircle2, Circle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
 import { journeyApi, type JourneyCardPublic, type JourneyLesson } from '@/api';
 import { getCardRenderer } from '@/components/cards/registry';
+import FeedbackPanel from '@/components/learn/FeedbackPanel';
+import LearnReview from '@/components/learn/LearnReview';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
 function httpStatus(err: unknown): number | undefined {
@@ -50,7 +52,16 @@ function Sidebar({ lessons, currentLessonId }: { lessons: { module: string; less
   );
 }
 
+/** /learn/<slug>?card=<id> opens a read-only review of that card (P02 S2 T06); otherwise the guided player. */
 export default function LearnPlayer() {
+  const { slug = '' } = useParams<{ slug: string }>();
+  const [params] = useSearchParams();
+  const raw = params.get('card') ?? '';
+  const reviewId = /^\d{1,9}$/.test(raw) ? Number(raw) : null;
+  return reviewId ? <LearnReview slug={slug} cardId={reviewId} /> : <GuidedPlayer />;
+}
+
+function GuidedPlayer() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(learnReducer, initialLearnState);
@@ -144,6 +155,8 @@ export default function LearnPlayer() {
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
+  const masteryUx = state.outline?.mastery_ux === true; // server flag LEARN_MASTERY_UX_ENABLED
+  const isMcq = card?.card_type === 'quiz' && (!state.detail?.variant || state.detail.variant === 'mcq');
   const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
   return (
@@ -183,6 +196,7 @@ export default function LearnPlayer() {
               <div role="status" className="rounded-lg border p-3 text-sm">
                 {result.is_correct !== null && <strong>{result.is_correct ? t('learn.correct') : t('learn.incorrect')}</strong>}
                 {result.feedback && <p>{result.feedback}</p>}
+                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} />}
               </div>
             )}
             {result ? (

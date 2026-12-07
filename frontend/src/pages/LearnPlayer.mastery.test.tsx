@@ -1,0 +1,112 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import en from '@/i18n/en.json';
+
+vi.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: () => {} },
+  useTranslation: () => ({
+    t: (key: string, o?: Record<string, unknown>) => {
+      const v = key.split('.').reduce<unknown>((x, k) => (x as Record<string, unknown>)?.[k], en);
+      return typeof v === 'string' ? v.replace('{{pct}}', String(o?.pct ?? '')) : key;
+    },
+    i18n: { language: 'en' },
+  }),
+}));
+vi.mock('@/components/SEO', () => ({ default: () => null }));
+
+const api = vi.hoisted(() => ({
+  journeyApi: { outline: vi.fn(), next: vi.fn(), attempt: vi.fn(), card: vi.fn() },
+  coursesApi: { fetchContent: vi.fn() },
+}));
+vi.mock('@/api', () => api);
+
+import LearnPlayer from './LearnPlayer';
+
+const baseOutline = {
+  course: { id: 1, slug: 'js', title: 'JS' }, unlock_policy: 'sequential', mastery_threshold: 0.8, next_card_id: 11,
+  modules: [{ id: 1, title: 'M', position: 1, status: 'in_progress', mastery: 0, lessons: [
+    { id: 1, title: 'Variables', position: 1, status: 'in_progress', mastery: 0, locked_reason: null, cards: [] },
+  ] }],
+};
+const quiz = { card: { id: 11, card_id: 'q1', title: 'Pick one', card_type: 'quiz', phase: null, lesson_id: 1 } };
+const quizBody = {
+  id: 11, card_id: 'q1', title: 'Pick one', title_ar: '', type: 'quiz', variant: '', phase: null,
+  content: 'What is let?', content_ar: '', details: { options: ['A keyword', 'A fruit'] }, details_ar: {},
+};
+const wrong = {
+  card_id: 11, is_correct: false, score: 0, feedback: 'because', attempts: 1, lesson: null, next_card_id: null,
+  review_card_id: 7, next_step: { type: 'retry', target_id: 7, hint: 'Read it again.' },
+  mastery_delta: { concept_id: 1, p_before: 0.5, p_after: 0.3, delta: -0.2, mastered: false, misconception: true, attempts: 2 },
+};
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes><Route path="/learn/:slug" element={<LearnPlayer />} /></Routes>
+    </MemoryRouter>,
+  );
+}
+
+async function answerWrong() {
+  fireEvent.click(await screen.findByRole('radio', { name: 'A fruit' }));
+  fireEvent.click(screen.getByRole('button', { name: en.learn.submit }));
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  api.journeyApi.outline.mockResolvedValue({ data: { ...baseOutline, mastery_ux: true, optional_card_ids: [] } });
+  api.journeyApi.next.mockResolvedValue({ data: quiz });
+  api.journeyApi.card.mockResolvedValue({ data: quizBody });
+  api.journeyApi.attempt.mockResolvedValue({ data: wrong });
+});
+
+describe('T06 feedback panel', () => {
+  it('flag on: shows the next step, mastery change and the review link', async () => {
+    renderAt('/learn/js');
+    await answerWrong();
+    const panel = await screen.findByTestId('feedback-panel');
+    expect(panel.textContent).toContain('Read it again.');
+    expect(panel.textContent).toContain('went down by 20 points');
+    expect(panel.textContent).toContain(en.learn.feedback.misconception);
+  });
+
+  it('flag on: a multiple-choice card has one review link, not two', async () => {
+    renderAt('/learn/js');
+    await answerWrong();
+    await screen.findByTestId('feedback-panel');
+    const links = screen.getAllByRole('link', { name: /Review the card that taught this/ });
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/learn/js?card=7');
+  });
+
+  it('flag off: no panel, the page is as before', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: baseOutline });
+    renderAt('/learn/js');
+    await answerWrong();
+    expect(await screen.findByText(en.learn.incorrect)).toBeTruthy();
+    expect(screen.queryByTestId('feedback-panel')).toBeNull();
+  });
+
+  it('?card=7 opens the teaching card read-only with a way back', async () => {
+    api.journeyApi.card.mockResolvedValue({ data: { ...quizBody, id: 7, title: 'Teach it', type: 'knowledge', content: 'Lesson text' } });
+    renderAt('/learn/js?card=7');
+    expect(await screen.findByText('Teach it')).toBeTruthy();
+    expect(api.journeyApi.card).toHaveBeenCalledWith('js', 7);
+    expect(api.journeyApi.outline).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: en.learn.review.back }).getAttribute('href')).toBe('/learn/js');
+  });
+
+  it('?card=7 that the server refuses shows the error and the way back', async () => {
+    api.journeyApi.card.mockRejectedValue({ response: { status: 423 } });
+    renderAt('/learn/js?card=7');
+    expect(await screen.findByText(en.learn.failed)).toBeTruthy();
+    expect(screen.getByRole('link', { name: en.learn.review.back })).toBeTruthy();
+  });
+
+  it('a bad ?card value falls back to the guided player', async () => {
+    renderAt('/learn/js?card=abc');
+    expect(await screen.findByText('What is let?')).toBeTruthy();
+    await waitFor(() => expect(api.journeyApi.outline).toHaveBeenCalled());
+  });
+});
