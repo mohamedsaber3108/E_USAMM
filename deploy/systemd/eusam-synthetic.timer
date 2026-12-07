@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the E-USAM synthetic checks every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=eusam-synthetic.service
+
+[Install]
+WantedBy=timers.target
