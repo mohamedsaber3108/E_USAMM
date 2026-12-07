@@ -22,7 +22,8 @@ class AdminAddTests(Base):
 
     def test_anonymous_gets_404(self):
         self.client.logout()
-        r = self.client.get("/django-admin/programs/program/add/")
+        # Public request: nginx adds X-Forwarded-For, so it must not reach the admin.
+        r = self.client.get("/django-admin/programs/program/add/", HTTP_X_FORWARDED_FOR="203.0.113.9")
         self.assertEqual(r.status_code, 404)
 
     def test_staff_creates_program_with_inline_item(self):
