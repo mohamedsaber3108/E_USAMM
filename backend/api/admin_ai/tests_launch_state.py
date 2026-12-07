@@ -2,6 +2,7 @@
 
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -57,6 +58,41 @@ class LaunchStateTests(TestCase):
         self.assertNotIn(KEY_VALUE, resp.content.decode())
         with mock.patch.dict("os.environ", {"AI_CREDENTIALS_MASTER_KEY": ""}):
             self.assertEqual(rows(self.get(self.root))["AI_CREDENTIALS_MASTER_KEY"]["state"], "missing")
+
+    def test_every_listed_name_exists_in_code(self):
+        from pathlib import Path
+
+        from api.admin_ai.flags import DEFAULTS
+        from api.admin_ai.launch_state import LAUNCH_FLAGS
+
+        backend = Path(__file__).resolve().parents[2]
+        base = (backend / "config" / "settings" / "base.py").read_text()
+        secret_box = (backend / "services" / "secret_box.py").read_text()
+        for name, kind, _target in LAUNCH_FLAGS:
+            if kind == "flag":
+                self.assertIn(name, DEFAULTS, name)
+            elif kind == "key":
+                self.assertIn(name, secret_box, name)
+            else:
+                self.assertRegex(base, r"(?m)^%s\s*=" % name, name)
+
+    def test_entitlements_row_follows_db_flag(self):
+        from api.admin_ai.models import FeatureFlag
+
+        self.assertEqual(rows(self.get(self.root))["entitlements.enforce"]["state"], "off")
+        FeatureFlag.objects.create(key="entitlements.enforce", enabled=True, rollout_pct=100)
+        row = rows(self.get(self.root))["entitlements.enforce"]
+        self.assertEqual(row["state"], "on")
+        self.assertTrue(row["ok"])
+
+    def test_missing_setting_shows_unset_not_off(self):
+        from django.test.utils import override_settings as ovr
+
+        with ovr():
+            del settings.JOURNEY_V2_ENABLED
+            row = rows(self.get(self.root))["JOURNEY_V2_ENABLED"]
+        self.assertEqual(row["state"], "unset")
+        self.assertFalse(row["ok"])
 
     def test_counts_match_rows(self):
         data = self.get(self.root).json()
