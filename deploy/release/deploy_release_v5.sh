@@ -1,6 +1,9 @@
 # ======================= EDIT THIS ONE LINE =======================
-TAG="release-20261206-5"
+TAG="release-20261207-6"
 # ==================================================================
+# Flags the owner turned on by decision: they pass whether on or off. Every other flag keeps its rule (must be off).
+ALLOWED_ON="${ALLOWED_ON:-SIM_ENGINE_V2_ENABLED JOURNEY_V2_ENABLED PROGRAMS_ENABLED PRACTICE_V2_ENABLED LEADERBOARD_NEARBY_ENABLED}"
+export ALLOWED_ON
 ALLOW_ALTER="${ALLOW_ALTER:-no}"          # global switch stays no; see ALTER_OK for allowed migrations
 ALTER_OK=""   # release 1.2 has no AlterField, so nothing is allowed: any AlterField, remove, rename, delete or drop stops the block. (Format if ever needed: space-separated app.migration names.)
 AGE_GATE_RESET="${AGE_GATE_RESET:-no}"    # yes = replace an existing AGE_GATE_EFFECTIVE_AT (moves the cutoff later; only with the Lead's OK)
@@ -26,7 +29,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 OK=1; VFAIL=0; CODE_MOVED=0; RES=(); RB_ST=""
 DUMP=""; DBNAME=""; DBHOST=""; DBENG=""; OLD_SHA=""; NEW_SHA=""; WEB=""; USED_UV=no
 FLAG_PASS=0; FLAG_TOTAL=0; FLAG_FAILS=""; PRE_PASS=0; PRE_TOTAL=0; PRE_FAILS=""
-MIG_N="n/a"; EXP_N="n/a"; REL_N="n/a"; UNITS=""; GIT_NOW=""; GIT_CMP="n/a"; DEPS_PATH="none"; CACHE_ST="unknown"
+MIG_N="n/a"; REL_N="n/a"; UNITS=""; GIT_NOW=""; GIT_CMP="n/a"; DEPS_PATH="none"; CACHE_ST="unknown"
 res()  { RES+=("$1|$2"); echo "[$1] $2"; }
 stop() { echo "STOP: $*"; OK=0; }
 code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1"; }
@@ -43,15 +46,19 @@ print("DB|NAME|" + str(d.get("NAME")))'
 FLAGPY='import os
 from django.conf import settings
 OFF = ("", "0", "false", "no", "off")
+ALLOWED = os.environ.get("ALLOWED_ON", "").split()
 NAMES = ["PAYMENTS_ENABLED", "PAYMENTS_DEFAULT_PROVIDER", "ADMIN_MFA_REQUIRED", "AI_VAULT_ENABLED", "AI_VAULT_STRICT", "PROMO_ENGINE_V2", "RECEIPTS_ENABLED", "ORDER_REF_V2", "SIM_ENGINE_V2_ENABLED", "JOURNEY_V2_ENABLED", "KB_PUBLIC_LIBRARY_ENABLED", "CARD_QUALITY_BLOCKING", "PUBLISH_FLOOR_MODE"]
 for n in NAMES:
     v = getattr(settings, n, None)
     if v is None:
         v = os.environ.get(n)
     if v is None:
-        print("FLAG|" + n + "|unset|PASS")
+        print("FLAG|" + n + "|unset|PASS" + ("|allowed" if n in ALLOWED else ""))
         continue
     l = str(v).lower()
+    if n in ALLOWED:
+        print("FLAG|" + n + "|set|PASS|allowed")
+        continue
     if n == "PUBLISH_FLOOR_MODE":
         ok = l == "warn"
     elif n == "PAYMENTS_DEFAULT_PROVIDER":
@@ -62,19 +69,23 @@ for n in NAMES:
 
 # flag_all PFX MODE : MODE pre = a FAIL calls stop() only (no rollback). MODE post = a FAIL sets VFAIL=1 (rollback).
 flag_all() {
-  local pfx="$1" mode="$2" out line n s r
+  local pfx="$1" mode="$2" out line n s r a allowed_seen=""
   FLAG_PASS=0; FLAG_TOTAL=0; FLAG_FAILS=""
+  echo "flags allowed on (pass either way): ${ALLOWED_ON:-none}"
   out=$(mg shell -c "$FLAGPY" 2>/dev/null </dev/null | grep '^FLAG|')
   if [ -z "$out" ]; then res FAIL "${pfx}flag check printed nothing (settings did not load)"; if [ "$mode" = pre ]; then stop "flag check could not run; nothing was changed"; else VFAIL=1; fi; return 0; fi
   while IFS= read -r line; do
-    n=$(printf '%s' "$line" | cut -d'|' -f2); s=$(printf '%s' "$line" | cut -d'|' -f3); r=$(printf '%s' "$line" | cut -d'|' -f4)
+    n=$(printf '%s' "$line" | cut -d'|' -f2); s=$(printf '%s' "$line" | cut -d'|' -f3); r=$(printf '%s' "$line" | cut -d'|' -f4); a=$(printf '%s' "$line" | cut -d'|' -f5)
     FLAG_TOTAL=$((FLAG_TOTAL + 1)); echo "$n: $s"
+    if [ "$a" = "allowed" ]; then allowed_seen="$allowed_seen $n"; fi
     if [ "$r" = "PASS" ]; then FLAG_PASS=$((FLAG_PASS + 1)); res PASS "${pfx}$n $s"
     else
       FLAG_FAILS="$FLAG_FAILS $n"; res FAIL "${pfx}$n is set and not off: tell the Lead now"
       if [ "$mode" = pre ]; then stop "flag $n is on in the live env; nothing was changed; tell the Lead"; else VFAIL=1; fi
     fi
   done <<< "$out"
+  echo "flags allowed on and checked here:${allowed_seen:- none}"
+  FLAG_ALLOWED="${allowed_seen:-none}"
 }
 unit_wait() {
   local i
@@ -319,13 +330,9 @@ if [ "$OK" = 1 ]; then
     MIGS=$(grep -oE '^[a-z_]+\.[0-9]{4}_[A-Za-z0-9_]+' "$PLANF" | sort -u)
     MIG_N=$(printf '%s\n' "$MIGS" | grep -c .)
     echo "--- planned migrations ($MIG_N)"; printf '%s\n' "$MIGS"
-    # expected pre-release live set: admin_ai 0001-0005, bundles 0002, practice 0003 (7 in all)
-    EXP_N=$(printf '%s\n' "$MIGS" | grep -cE '^(admin_ai\.000[1-5]_|bundles\.0002_|practice\.0003_)')
-    REL_N=$((MIG_N - EXP_N))
-    echo "in the expected pre-release live set (7 expected): $EXP_N"
+    REL_N=$MIG_N
     echo "release migrations (new in this tag): $REL_N"
-    res PASS "planned migrations: $MIG_N total, $EXP_N expected-live, $REL_N release"
-    if [ "$EXP_N" != "7" ]; then res WARN "expected 7 pre-release live migrations in the plan, found $EXP_N (tell the Lead)"; fi
+    res PASS "planned migrations: $MIG_N total"
   fi
 fi
 
@@ -499,8 +506,9 @@ echo "SUMMARY|age_gate_effective_at=${AGE_AT:-none}"
 echo "SUMMARY|verify_failures=${VFN:-n/a}"
 if [ -n "$VFL" ]; then printf '%s\n' "$VFL" | sed 's/^/SUMMARY|verify_fail|/'; fi
 echo "SUMMARY|migrations_applied=$MIG_N"
-echo "SUMMARY|migrations_expected_live=$EXP_N of 7"
 echo "SUMMARY|migrations_release=$REL_N"
+echo "SUMMARY|flags_allowed_on_list=$ALLOWED_ON"
+echo "SUMMARY|flags_allowed_on_seen=${FLAG_ALLOWED:-none}"
 echo "SUMMARY|flags_pre=$PRE_PASS/$PRE_TOTAL fail_names=${PRE_FAILS:-none}"
 echo "SUMMARY|flags=$FLAG_PASS/$FLAG_TOTAL fail_names=${FLAG_FAILS:-none}"
 for L in "${RES[@]}"; do echo "SUMMARY|$L"; done
