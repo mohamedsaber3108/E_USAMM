@@ -28,6 +28,7 @@ from .views_ops import (
     AdminMonthlyReportView,
     AdminSystemHealthView,
 )
+from .views_synthetic import AdminSyntheticView
 from .views_users import (
     AdminUserAccessView,
     AdminUserGrantRevokeView,
@@ -53,6 +54,7 @@ urlpatterns = [
     path('users/<int:user_id>/access/', AdminUserAccessView.as_view(), name='admin-user-access'),
     path('audit-log/', AdminAuditLogListView.as_view(), name='admin-audit-log'),
     path('health/', AdminSystemHealthView.as_view(), name='admin-health'),
+    path('synthetic/', AdminSyntheticView.as_view(), name='admin-synthetic'),
     path('leaderboard-analytics/', AdminLeaderboardAnalyticsView.as_view(), name='admin-leaderboard-analytics'),
     path('monthly-report/', AdminMonthlyReportView.as_view(), name='admin-monthly-report'),
     path('backup-status/', AdminBackupStatusView.as_view(), name='admin-backup-status'),

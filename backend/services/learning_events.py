@@ -110,15 +110,30 @@ def _enabled():
     return is_enabled("learning_events")
 
 
+def emit_many(actor, events):
+    """Record several events with ONE flag check (one query while the flag is off).
+
+    events is a list of dicts holding the emit() arguments after actor. Never raises.
+    """
+    try:
+        if not events or not _enabled():
+            return []
+        return [emit(actor, flag_checked=True, **e) for e in events]
+    except Exception as exc:  # noqa: BLE001 - never break the caller
+        logger.warning("learning events not stored: reason=%s", type(exc).__name__)
+        return []
+
+
 def emit(actor, verb, object_type, object_id, context=None, result=None,
-         dedupe_key=None, timestamp=None):
+         dedupe_key=None, timestamp=None, flag_checked=False):
     """Record one event. Returns the LearningEvent, or None if nothing was written.
 
     None means: flag off, bad input, duplicate dedupe_key, or a storage error.
     Never raises. A failure is logged with the verb and object type only.
+    flag_checked=True skips the flag lookup (used by emit_many).
     """
     try:
-        if not _enabled():
+        if not flag_checked and not _enabled():
             return None
         from api.analytics.models import LearningEvent
 

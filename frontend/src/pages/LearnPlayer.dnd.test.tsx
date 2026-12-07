@@ -62,7 +62,8 @@ describe('LearnPlayer with order_steps and match', () => {
     const before = shown();
     fireEvent.click(screen.getByRole('button', { name: `Move ${Object.keys(ids).find(k => ids[k] === before[0])} down` }));
     const expected = [before[1], before[0], before[2]];
-    expect(shown()).toEqual(expected);
+    // shortcut: wait for the move to show; on a slow CI runner the update lands after the click returns.
+    await waitFor(() => expect(shown()).toEqual(expected));
     fireEvent.click(screen.getByRole('button', { name: en.learn.submit }));
     await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 11, { answer: expected }));
     expect(await screen.findByText(en.learn.dnd.notInPlace)).toBeTruthy();
