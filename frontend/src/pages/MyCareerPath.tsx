@@ -56,6 +56,7 @@ function MilestoneCard({
   status: MilestoneStatus;
   completedAt?: string;
 }) {
+  const { t } = useTranslation();
   const statusStyles = {
     completed: 'bg-success/10 border-success/30',
     current: 'bg-info/10 border-info/30 ring-2 ring-info/40',
@@ -84,7 +85,7 @@ function MilestoneCard({
         )}
         {completedAt && (
           <p className="text-xs text-success mt-1">
-            Completed: {new Date(completedAt).toLocaleDateString()}
+            {t('myCareerPath.completedOn', { date: new Date(completedAt).toLocaleDateString() })}
           </p>
         )}
       </div>
@@ -111,6 +112,7 @@ function StageCard({
   completedMilestones: number[];
   nextMilestoneId: number | null;
 }) {
+  const { t } = useTranslation();
   // Calculate stage progress
   const completedInStage = stage.milestones.filter(m => completedMilestones.includes(m.id)).length;
   const totalInStage = stage.milestones.length;
@@ -146,11 +148,11 @@ function StageCard({
               <h3 className="font-semibold text-foreground">{stage.title}</h3>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground bg-card px-2 py-1 rounded border border-border">
-                  {stage.estimated_weeks} weeks
+                  {t('myCareerPath.weeks', { count: stage.estimated_weeks })}
                 </span>
                 {isStageComplete && (
                   <Badge className="bg-success/15 text-success border-success/30">
-                    Complete
+                    {t('myCareerPath.complete')}
                   </Badge>
                 )}
               </div>
@@ -160,7 +162,7 @@ function StageCard({
             {/* Stage progress bar */}
             <div className="mt-2">
               <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                <span>{completedInStage}/{totalInStage} milestones</span>
+                <span>{t('myCareerPath.milestonesCount', { done: completedInStage, total: totalInStage })}</span>
                 <span>{Math.round(stageProgress)}%</span>
               </div>
               <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -194,19 +196,20 @@ function StageCard({
 
 // Empty state component
 function EmptyState() {
+  const { t } = useTranslation();
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-md mx-auto text-center">
         <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center mx-auto mb-6">
           <span className="text-4xl">🗺️</span>
         </div>
-        <h2 className="heading-sm text-foreground mb-2">No Career Path Selected</h2>
+        <h2 className="heading-sm text-foreground mb-2">{t('myCareerPath.emptyTitle')}</h2>
         <p className="text-muted-foreground mb-6">
-          You haven't selected a career path yet. Explore our career paths to find the perfect learning journey for you.
+          {t('myCareerPath.emptyBody')}
         </p>
         <Link to="/careers">
           <Button size="lg" className="px-8">
-            Explore Career Paths
+            {t('myCareerPath.explore')}
           </Button>
         </Link>
       </div>
@@ -237,7 +240,7 @@ function LoadingSkeleton() {
 }
 
 export default function MyCareerPath() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const { data, isLoading, error } = useQuery({
     queryKey: ['my-career-path'],
@@ -268,7 +271,7 @@ export default function MyCareerPath() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="heading-md text-foreground">My Career Path</h1>
+        <h1 className="heading-md text-foreground">{t('myCareerPath.title')}</h1>
         
         {/* Career Goal Header Card — brand-colored tint from the career's own color */}
         <div 
@@ -289,7 +292,7 @@ export default function MyCareerPath() {
                   {career_goal.title}
                 </h2>
                 <p className="text-muted-foreground text-sm mt-1">
-                  Started {daysSinceStart} day{daysSinceStart !== 1 ? 's' : ''} ago
+                  {t('myCareerPath.startedAgo', { count: daysSinceStart })}
                 </p>
               </div>
             </div>
@@ -297,7 +300,7 @@ export default function MyCareerPath() {
             {/* Progress Bar */}
             <div className="flex-1 md:ms-8">
               <div className="flex justify-between text-sm mb-2">
-                <span className="font-medium text-foreground">Overall Progress</span>
+                <span className="font-medium text-foreground">{t('myCareerPath.overallProgress')}</span>
                 <span className="font-bold" style={{ color: career_goal.color_hex }}>
                   {progress_percentage.toFixed(1)}%
                 </span>
@@ -324,21 +327,21 @@ export default function MyCareerPath() {
               {completed_milestones.length}
             </div>
             <div className="text-sm text-muted-foreground mt-1">
-              of {totalMilestones} Milestones
+              {t('myCareerPath.ofMilestones', { total: totalMilestones })}
             </div>
-            <div className="text-xs text-muted-foreground/70 mt-1">Completed</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">{t('myCareerPath.completedLabel')}</div>
           </CardContent>
         </Card>
         
         <Card>
           <CardContent className="pt-6 text-center">
             <div className="text-3xl font-bold" style={{ color: career_goal.color_hex }}>
-              {current_stage ? `Stage ${current_stage.position}` : '—'}
+              {current_stage ? t('myCareerPath.stageN', { n: current_stage.position }) : '—'}
             </div>
             <div className="text-sm text-muted-foreground mt-1">
-              {current_stage?.title || 'Not Started'}
+              {current_stage?.title || t('myCareerPath.notStarted')}
             </div>
-            <div className="text-xs text-muted-foreground/70 mt-1">Current Stage</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">{t('myCareerPath.currentStage')}</div>
           </CardContent>
         </Card>
         
@@ -347,8 +350,8 @@ export default function MyCareerPath() {
             <div className="text-3xl font-bold text-warning">
               {xp_earned.toLocaleString()}
             </div>
-            <div className="text-sm text-muted-foreground mt-1">XP Earned</div>
-            <div className="text-xs text-muted-foreground/70 mt-1">From This Path</div>
+            <div className="text-sm text-muted-foreground mt-1">{t('myCareerPath.xpEarned')}</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">{t('myCareerPath.fromThisPath')}</div>
           </CardContent>
         </Card>
         
@@ -358,9 +361,9 @@ export default function MyCareerPath() {
               {estimated_days_remaining > 0 ? estimated_days_remaining : '—'}
             </div>
             <div className="text-sm text-muted-foreground mt-1">
-              {estimated_days_remaining > 0 ? 'Days Remaining' : 'Complete!'}
+              {estimated_days_remaining > 0 ? t('myCareerPath.daysRemaining') : t('myCareerPath.completeBang')}
             </div>
-            <div className="text-xs text-muted-foreground/70 mt-1">Estimated</div>
+            <div className="text-xs text-muted-foreground/70 mt-1">{t('myCareerPath.estimated')}</div>
           </CardContent>
         </Card>
       </div>
@@ -370,7 +373,7 @@ export default function MyCareerPath() {
         <Card className="mb-8 border-info/30 bg-info/10">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
-              <span>🎯</span> Next Step
+              <span>🎯</span> {t('myCareerPath.nextStep')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -379,7 +382,7 @@ export default function MyCareerPath() {
                 <h3 className="font-semibold text-foreground">{next_milestone.title}</h3>
                 {next_milestone.course && (
                   <p className="text-sm text-muted-foreground mt-1">
-                    Course: {next_milestone.course.title}
+                    {t('myCareerPath.course', { title: next_milestone.course.title })}
                   </p>
                 )}
               </div>
@@ -387,13 +390,13 @@ export default function MyCareerPath() {
                 {next_milestone.course && (
                   <Link to={`/courses/${next_milestone.course.slug}`}>
                     <Button>
-                      Continue Learning
+                      {t('myCareerPath.continueLearning')}
                     </Button>
                   </Link>
                 )}
                 <Link to={`/careers/${career_goal.slug}`}>
                   <Button variant="outline">
-                    View Full Roadmap
+                    {t('myCareerPath.viewRoadmap')}
                   </Button>
                 </Link>
               </div>
@@ -404,7 +407,7 @@ export default function MyCareerPath() {
 
       {/* Roadmap Progress Timeline */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-foreground mb-6">Learning Roadmap</h2>
+        <h2 className="text-xl font-semibold text-foreground mb-6">{t('myCareerPath.learningRoadmap')}</h2>
         <div className="space-y-6">
           {roadmap.stages.map((stage, index) => (
             <StageCard 
@@ -425,14 +428,14 @@ export default function MyCareerPath() {
           <CardContent className="pt-6 text-center">
             <div className="text-5xl mb-4">🎉</div>
             <h3 className="text-xl font-bold text-success mb-2">
-              Congratulations! Career Path Complete!
+              {t('myCareerPath.congratsTitle')}
             </h3>
             <p className="text-success/90 mb-4">
-              You've successfully completed all milestones in your {career_goal.title} career path!
+              {t('myCareerPath.congratsBody', { title: career_goal.title })}
             </p>
             <Link to="/careers">
               <Button>
-                Explore New Career Paths
+                {t('myCareerPath.exploreNew')}
               </Button>
             </Link>
           </CardContent>

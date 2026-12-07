@@ -93,7 +93,13 @@ export default function CareerPaths() {
     queryFn: () => careersApi.fetchGoals(),
   });
 
-  const goals = data?.data || [];
+  // The API may return a plain array or a paginated {results: []} object.
+  const raw: unknown = data?.data;
+  const goals: CareerGoal[] = Array.isArray(raw)
+    ? raw
+    : Array.isArray((raw as { results?: unknown } | undefined)?.results)
+      ? (raw as { results: CareerGoal[] }).results
+      : [];
 
   const filteredGoals = difficulty 
     ? goals.filter(g => g.difficulty_level === difficulty)
