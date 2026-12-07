@@ -440,3 +440,22 @@ class AIBudget(models.Model):
 
     def __str__(self):
         return f"{self.scope} {self.period}"
+
+
+class SearchQueryDay(models.Model):
+    """P08-S2-T11: how often one cleaned search text was used on one UTC day.
+
+    No user id, no IP, no session. Only written when settings.SEARCH_QUERY_LOG is on.
+    """
+
+    day = models.DateField()
+    query = models.CharField(max_length=80)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-day", "-count"]
+        constraints = [models.UniqueConstraint(fields=["day", "query"], name="search_query_day_uniq")]
+
+    def __str__(self):
+        return f"{self.day} {self.query} x{self.count}"

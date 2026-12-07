@@ -21,6 +21,7 @@ from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, Task
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
 from .views_errors import AdminServerErrorListView
+from .views_insights import SearchQueriesView
 from .views_ops import (
     AdminAuditLogListView,
     AdminBackupStatusView,
@@ -63,6 +64,7 @@ urlpatterns = [
     path('integrations/', AdminIntegrationsView.as_view(), name='admin-integrations'),
     path('server-errors/', AdminServerErrorListView.as_view(), name='admin-server-errors'),
     path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
+    path('ai-control/search-queries/', SearchQueriesView.as_view(), name='ai-search-queries'),
     path('ai-control/credentials/', CredentialListCreateView.as_view(), name='ai-credentials'),
     path('ai-control/credentials/<int:pk>/rotate/', CredentialRotateView.as_view(), name='ai-credentials-rotate'),
     path('ai-control/credentials/<int:pk>/deactivate/', CredentialDeactivateView.as_view(),

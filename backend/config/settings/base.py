@@ -321,6 +321,12 @@ AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "tru
 # P08 T5: also write admin agent plans to the database. Off = old cache path only.
 AGENT_PLANS_DB = os.getenv("AGENT_PLANS_DB", "").strip().lower() in ("1", "true", "yes", "on")
 
+# P08-S2-T11: count course-search texts per day (no user identity). Off = nothing is stored.
+SEARCH_QUERY_LOG = os.getenv("SEARCH_QUERY_LOG", "").strip().lower() in ("1", "true", "yes", "on")
+
+# P08-S2-T13: the course health job writes report rows only when this is on.
+COURSE_HEALTH_JOB = os.getenv("COURSE_HEALTH_JOB", "").strip().lower() in ("1", "true", "yes", "on")
+
 # Auth
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
