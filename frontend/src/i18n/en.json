@@ -1697,6 +1697,28 @@
     "estimate": "est.",
     "displayEstimateNote": "Amounts shown in {{currency}} are display estimates only. Payment is charged in EGP."
   },
+  "paymentResult": {
+    "loading": "Loading your order…",
+    "loadError": "We could not load this order. Please check your orders later or contact support.",
+    "orderRef": "Order",
+    "item": "Item",
+    "amount": "Amount",
+    "status": "Status",
+    "successTitle": "Payment received",
+    "successBody": "Your order is paid. You now have access.",
+    "successNoAccess": "Your order is paid. Access is being set up and will appear shortly.",
+    "pendingTitle": "Order received, payment not finished",
+    "pendingManualBody": "Your order was recorded. Our team will contact you to arrange payment. Access starts after payment is confirmed. You do not need to pay again.",
+    "pendingOnlineBody": "We are waiting for the payment provider to confirm your payment. This can take a few minutes. Refresh this page to check.",
+    "pendingRefresh": "Check again",
+    "failedTitle": "Payment did not go through",
+    "failedBody": "No access was granted. You can try again from the course page.",
+    "failedCancelled": "This order was cancelled. No access was granted.",
+    "failedExpired": "This order expired before payment. No access was granted.",
+    "tryAgain": "Try again",
+    "toCourse": "Go to the course",
+    "toDashboard": "Back to dashboard"
+  },
   "checkout": {
     "title": "Checkout",
     "item": "Item",

@@ -41,6 +41,7 @@ const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Checkout = lazy(() => import("./pages/Checkout"));
+const PaymentResult = lazy(() => import("./pages/PaymentResult"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -177,6 +178,7 @@ function AnimatedRoutes() {
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/checkout/result/:orderId" element={<ProtectedRoute><PaymentResult /></ProtectedRoute>} />
             <Route path="/checkout/:slug" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/about" element={<About />} />
