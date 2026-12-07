@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import EntitlementOverride, FeatureDefinition, Package, PackageFeature, UserPackage
+from .models import EntitlementOverride, FeatureDefinition, Package, PackageFeature, PackagePrice, UserPackage
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
@@ -18,15 +18,16 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
 @admin.register(FeatureDefinition)
 class FeatureDefinitionAdmin(ReadOnlyAdmin):
-    list_display = ("key", "value_type", "period", "combine")
-    search_fields = ("key", "name")
+    list_display = ("key", "value_type", "period", "combine", "is_public", "is_active")
+    list_filter = ("is_public", "is_active")
+    search_fields = ("key", "name", "name_ar")
 
 
 @admin.register(Package)
 class PackageAdmin(ReadOnlyAdmin):
-    list_display = ("code", "version", "name", "status")
-    list_filter = ("status",)
-    search_fields = ("code", "name")
+    list_display = ("code", "version", "name", "kind", "badge", "sort_order", "status")
+    list_filter = ("status", "kind")
+    search_fields = ("code", "name", "name_ar")
 
 
 @admin.register(UserPackage)
@@ -40,6 +41,13 @@ class UserPackageAdmin(ReadOnlyAdmin):
 class EntitlementOverrideAdmin(ReadOnlyAdmin):
     list_display = ("user", "segment", "feature", "value", "starts_at", "ends_at")
     raw_id_fields = ("user",)
+
+
+@admin.register(PackagePrice)
+class PackagePriceAdmin(ReadOnlyAdmin):
+    list_display = ("package", "interval", "amount_minor", "student_amount_minor", "valid_from")
+    list_filter = ("interval",)
+    list_select_related = ("package",)
 
 
 @admin.register(PackageFeature)

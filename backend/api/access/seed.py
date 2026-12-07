@@ -6,13 +6,15 @@ areas have no catalogue codes yet are created empty; codes arrive with later sli
 
 from api.core.permission_catalogue import CATALOGUE
 
-_FINANCE = [c for c in CATALOGUE if c.startswith(("finance.", "pricing."))]
+# Finance Operator keeps the finance codes and the old price edit code, and gets view only
+# for the P13C editor (no package edit, publish or override).
+_FINANCE = [c for c in CATALOGUE if c.startswith("finance.")] + ["pricing.price.edit", "pricing.view"]
 _LEGAL = [c for c in CATALOGUE if c.startswith("legal.")]
 
 # code: (name, name_ar, catalogue codes)
 STARTER_ROLES = {
     "super_admin": ("Super Admin", "مدير النظام", list(CATALOGUE)),
-    "content_manager": ("Content Manager", "مدير المحتوى", []),
+    "content_manager": ("Content Manager", "مدير المحتوى", ["pricing.view"]),
     "simulation_designer": ("Simulation Designer", "مصمم المحاكاة", []),
     "finance_operator": ("Finance Operator", "مشغل المالية", _FINANCE),
     "analyst": ("Analyst", "محلل", ["finance.payment.view"]),

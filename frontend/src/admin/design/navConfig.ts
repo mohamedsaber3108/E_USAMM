@@ -32,6 +32,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'xpRules', path: '/admin/xp-rules', icon: 'xp' },
       { labelKey: 'certificates', path: '/admin/certificates', icon: 'certificates' },
       { labelKey: 'contentStandards', path: '/admin/content-standards', icon: 'standards' },
+      { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
     ],
   },
   {
@@ -48,6 +49,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'bundles', path: '/admin/bundles', icon: 'bundles' },
       { labelKey: 'finance', path: '/admin/finance', icon: 'finance' },
       { labelKey: 'pricing', path: '/admin/pricing', icon: 'pricing' },
+      { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
     ],
   },
   { key: 'ai', items: [{ labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' }] },
