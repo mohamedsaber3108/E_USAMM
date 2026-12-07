@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from api.core import audit
 
 from . import promo_batch
+from .models import PromoCode
 from .permissions import CanEditPricing
 
 
@@ -18,16 +19,21 @@ def _off():
 def _int(value, default):
     if value in (None, ""):
         return default
+    if isinstance(value, bool):
+        raise promo_batch.BatchError("Whole numbers only.")
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise promo_batch.BatchError("Whole numbers only.")
 
 
 def _dt(value):
     if not value:
         return None
-    parsed = parse_datetime(str(value))
+    try:
+        parsed = parse_datetime(str(value))
+    except ValueError:
+        parsed = None
     if parsed is None:
         raise promo_batch.BatchError("Dates must be ISO 8601.")
     return parsed
@@ -65,14 +71,16 @@ class PromoBatchView(APIView):
                     starts_at=_dt(d.get("starts_at")),
                     expires_at=_dt(d.get("expires_at")),
                 )
+                first = PromoCode.objects.get(code=codes[0])
                 audit.record(
                     request.user, "promo_batch_create", "PromoCode",
                     object_repr=f"{len(codes)} codes",
+                    # Validated values read back from the saved row, never the raw request.
                     changes={
-                        "count": len(codes), "prefix": str(d.get("prefix", ""))[:20],
-                        "discount_type": d.get("discount_type"),
-                        "discount_value": str(d.get("discount_value")),
-                        "max_uses": d.get("max_uses"), "per_user_limit": d.get("per_user_limit"),
+                        "count": len(codes), "prefix": promo_batch._clean_prefix(d.get("prefix", "")),
+                        "discount_type": first.discount_type,
+                        "discount_value": str(first.discount_value),
+                        "max_uses": first.max_uses, "per_user_limit": first.per_user_limit,
                     },
                     request=request,
                 )

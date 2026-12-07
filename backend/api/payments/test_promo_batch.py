@@ -66,6 +66,49 @@ class BatchOnTest(_Base):
             self.assertEqual(self.client.post(BATCH, bad, format="json").status_code, 400, bad)
         self.assertEqual(PromoCode.objects.count(), 0)
 
+    def test_non_finite_huge_negative_precise_values_are_400(self):
+        cases = [
+            {"discount_value": "NaN"}, {"discount_value": "Infinity"}, {"discount_value": "-Infinity"},
+            {"discount_value": "sNaN"}, {"discount_value": "1e500"}, {"discount_value": "-5"},
+            {"discount_value": "10.123"}, {"discount_value": None}, {"discount_value": [1]},
+            {"discount_value": True},
+            {"discount_type": "fixed", "discount_value": "1000000"},
+            {"min_order_amount": "NaN"}, {"min_order_amount": "Infinity"},
+            {"min_order_amount": "-1"}, {"min_order_amount": "1e12"}, {"min_order_amount": "5.001"},
+            {"max_uses": 2147483648}, {"per_user_limit": 2147483648}, {"max_uses": True},
+            {"count": True}, {"count": "1e999"},
+            {"expires_at": "2026-02-30T00:00:00Z"},
+            {"starts_at": "2026-01-01T00:00:00Z", "expires_at": "2026-02-01T00:00:00"},
+        ]
+        for extra in cases:
+            res = self.client.post(BATCH, {**GOOD, **extra}, format="json")
+            self.assertEqual(res.status_code, 400, extra)
+            self.assertIn("detail", res.json())
+        self.assertEqual(PromoCode.objects.count(), 0)
+
+    def test_non_string_prefix_is_400(self):
+        for bad in (None, 5, ["a"], {"a": 1}, True):
+            res = self.client.post(BATCH, {**GOOD, "prefix": bad}, format="json")
+            self.assertEqual(res.status_code, 400, bad)
+        self.assertEqual(PromoCode.objects.count(), 0)
+
+    def test_impact_bad_numbers_are_400(self):
+        for extra in ({"discount_value": "NaN"}, {"discount_value": "Infinity"},
+                      {"discount_value": "1e500"}, {"discount_value": "10.123"},
+                      {"min_order_amount": "NaN"}, {"min_order_amount": "Infinity"},
+                      {"min_order_amount": "1e12"}, {"min_order_amount": "-1"}):
+            res = self.client.get(IMPACT, {"discount_type": "percent", "discount_value": "10", **extra})
+            self.assertEqual(res.status_code, 400, extra)
+
+    def test_audit_stores_normalised_values(self):
+        self.client.post(BATCH, {
+            **GOOD, "prefix": " spring ", "discount_value": " 10.500 ", "max_uses": "3",
+            "per_user_limit": "2"}, format="json")
+        ch = AdminAuditLog.objects.get(action="promo_batch_create").changes
+        self.assertEqual(ch["prefix"], "SPRING")
+        self.assertEqual(ch["discount_value"], "10.50")
+        self.assertEqual((ch["max_uses"], ch["per_user_limit"]), (3, 2))
+
     def test_many_codes_do_not_collide(self):
         codes = promo_batch.generate_batch(
             count=500, discount_type="fixed", discount_value="25")

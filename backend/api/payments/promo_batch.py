@@ -41,7 +41,29 @@ def enabled() -> bool:
     return bool(getattr(settings, "PROMO_BATCH_TOOLS_ENABLED", False))
 
 
+INT_MAX = 2147483647  # PositiveIntegerField ceiling
+
+
+def _money_decimal(value, name, max_digits):
+    """Finite Decimal, at most 2 decimals, inside the DecimalField(max_digits, 2) range."""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
+        raise BatchError(f"{name} must be a number.")
+    try:
+        number = Decimal(str(value).strip())
+    except Exception:
+        raise BatchError(f"{name} must be a number.")
+    if not number.is_finite():
+        raise BatchError(f"{name} must be a finite number.")
+    if abs(number) >= Decimal(10) ** (max_digits - 2):
+        raise BatchError(f"{name} is too large.")
+    if number.as_tuple().exponent < -2 and number != number.quantize(Decimal("0.01")):
+        raise BatchError(f"{name} can have at most 2 decimal places.")
+    return number
+
+
 def _clean_prefix(prefix) -> str:
+    if not isinstance(prefix, str):
+        raise BatchError("The prefix must be text.")
     prefix = PromoCode.normalize(prefix)
     if len(prefix) > PREFIX_MAX or not all(c.isalnum() or c == "-" for c in prefix):
         raise BatchError("The prefix may hold letters, digits and dashes, up to 20 characters.")
@@ -51,15 +73,19 @@ def _clean_prefix(prefix) -> str:
 def _check_discount(discount_type, value):
     if discount_type not in ("percent", "fixed"):
         raise BatchError("discount_type must be percent or fixed.")
-    try:
-        value = Decimal(str(value))
-    except Exception:
-        raise BatchError("discount_value must be a number.")
+    value = _money_decimal(value, "discount_value", 8)
     if discount_type == "percent" and not (0 < value <= 100):
         raise BatchError("A percent discount must be above 0 and at most 100.")
     if discount_type == "fixed" and value <= 0:
         raise BatchError("A fixed discount must be above 0.")
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def _min_order(value):
+    number = _money_decimal(value or 0, "min_order_amount", 10)
+    if number < 0:
+        raise BatchError("min_order_amount cannot be negative.")
+    return number
 
 
 def _random_code(prefix):
@@ -71,21 +97,24 @@ def generate_batch(*, count, prefix="", discount_type, discount_value, currency=
                    min_order_amount=0, max_uses=1, per_user_limit=1,
                    starts_at=None, expires_at=None):
     """Create `count` codes. All or none. Returns the list of code strings."""
-    if not isinstance(count, int) or not (1 <= count <= MAX_BATCH):
+    if isinstance(count, bool) or not isinstance(count, int) or not (1 <= count <= MAX_BATCH):
         raise BatchError(f"count must be a whole number from 1 to {MAX_BATCH}.")
     prefix = _clean_prefix(prefix)
     value = _check_discount(discount_type, discount_value)
     if currency != "EGP":
         raise BatchError("Only EGP codes are supported.")  # same rule as promo._discounted
-    if max_uses is not None and (not isinstance(max_uses, int) or max_uses < 1):
-        raise BatchError("max_uses must be 1 or more.")
-    if not isinstance(per_user_limit, int) or per_user_limit < 1:
-        raise BatchError("per_user_limit must be 1 or more.")
-    min_order = Decimal(str(min_order_amount or 0))
-    if min_order < 0:
-        raise BatchError("min_order_amount cannot be negative.")
-    if starts_at and expires_at and expires_at <= starts_at:
-        raise BatchError("expires_at must be after starts_at.")
+    if max_uses is not None and (
+            isinstance(max_uses, bool) or not isinstance(max_uses, int) or not (1 <= max_uses <= INT_MAX)):
+        raise BatchError("max_uses must be a whole number from 1 to 2147483647.")
+    if isinstance(per_user_limit, bool) or not isinstance(per_user_limit, int) \
+            or not (1 <= per_user_limit <= INT_MAX):
+        raise BatchError("per_user_limit must be a whole number from 1 to 2147483647.")
+    min_order = _min_order(min_order_amount)
+    try:
+        if starts_at and expires_at and expires_at <= starts_at:
+            raise BatchError("expires_at must be after starts_at.")
+    except TypeError:
+        raise BatchError("starts_at and expires_at must both have a time zone, or both none.")
 
     with transaction.atomic():
         codes = set()
@@ -129,7 +158,7 @@ def impact_preview(*, discount_type, discount_value, min_order_amount=0, days=30
     value = _check_discount(discount_type, discount_value)
     if not isinstance(days, int) or not (1 <= days <= 365):
         raise BatchError("days must be a whole number from 1 to 365.")
-    floor_minor = to_minor(Decimal(str(min_order_amount or 0)), "EGP")
+    floor_minor = to_minor(_min_order(min_order_amount), "EGP")
     since = timezone.now() - timedelta(days=days)
     qs = Order.objects.filter(
         status__in=["paid", "partially_refunded", "refunded"], currency="EGP",
