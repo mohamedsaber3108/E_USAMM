@@ -1086,6 +1086,78 @@ class CardAttempt(models.Model):
         return f"Attempt {self.pk} card={self.card_id}"
 
 
+class CardExperience(TimeStampedModel):
+    """P17 T4: the beat scene of a card (ADR-P17-001). A card with no row renders as it does today.
+
+    spec is checked by services.scene_spec.validate_scene_spec in clean() (admin forms and full_clean).
+    save() does not validate, so code that writes a spec must call full_clean() first.
+    """
+
+    STATUS_DRAFT = "draft"
+    STATUS_PUBLISHED = "published"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_PUBLISHED, "Published")]
+
+    card = models.OneToOneField(Card, on_delete=models.CASCADE, related_name="experience")
+    spec = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_DRAFT)
+    updated_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "card experience"
+        verbose_name_plural = "card experiences"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from services.scene_spec import validate_scene_spec
+
+        errors = validate_scene_spec(self.spec)
+        if errors:
+            raise ValidationError({"spec": errors})
+
+    def __str__(self):
+        return f"Experience card={self.card_id} v{self.version} {self.status}"
+
+
+class CardBeatProgress(models.Model):
+    """P17 T5: one row per beat a learner finished on a scene card (CardProgress stays one row per card)."""
+
+    MAX_INTERACTIONS_BYTES = 4 * 1024
+
+    enrollment = models.ForeignKey(
+        CourseEnrollment, on_delete=models.CASCADE, related_name="beat_progress"
+    )
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="beat_progress")
+    beat_index = models.PositiveIntegerField()
+    completed_at = models.DateTimeField(default=timezone.now)
+    interactions = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["enrollment", "card", "beat_index"], name="uniq_beat_progress"
+            )
+        ]
+        indexes = [models.Index(fields=["card", "beat_index"], name="courses_beat_card_idx")]
+
+    def clean(self):
+        import json
+
+        from django.core.exceptions import ValidationError
+
+        try:
+            size = len(json.dumps(self.interactions).encode("utf-8"))
+        except (TypeError, ValueError):
+            raise ValidationError({"interactions": "must be JSON"})
+        if size > self.MAX_INTERACTIONS_BYTES:
+            raise ValidationError({"interactions": f"larger than {self.MAX_INTERACTIONS_BYTES} bytes"})
+
+    def __str__(self):
+        return f"Beat {self.beat_index} card={self.card_id} enrollment={self.enrollment_id}"
+
+
 # ============================================================================
 # REVIEW & RATING MODELS
 # ============================================================================

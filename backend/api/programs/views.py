@@ -12,8 +12,10 @@ from api.core.throttles import ProgramEnrollThrottle
 
 from . import services
 from .flags import programs_enabled
-from .models import Program, ProgramEnrollment, ProgramItem
+from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
 from .serializers import (
+    _lang,
+    certificate_payload,
     EnrollmentSerializer,
     MyProgramSerializer,
     ProgramListSerializer,
@@ -111,7 +113,71 @@ class MyProgramsView(FlagGatedView):
             .annotate(item_count=Count("program__items"))
         )
         for e in enrollments:
-            services.recompute(e)
+            services.recompute(e)  # issues the certificate once, when complete
             e.program.item_count = e.item_count
+        # One query for all certificates (after recompute, so new ones are included).
+        certs = {
+            c.program_id: c
+            for c in ProgramCertificate.objects.filter(user=request.user, program_id__in=[e.program_id for e in enrollments])
+        }
+        for e in enrollments:
+            e._certificate = certs.get(e.program_id)
         data = MyProgramSerializer(enrollments, many=True, context={"request": request}).data
         return Response({"results": data})
+
+
+class MyCertificatesView(FlagGatedView):
+    """The learner's own program certificates (valid ones), for the /certificates page."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        rows = (
+            ProgramCertificate.objects.filter(user=request.user, is_revoked=False)
+            .select_related("program")
+            .order_by("-issued_at")
+        )
+        lang = _lang(request)
+        results = [
+            {
+                "program_slug": c.program.slug,
+                "program_title": c.program.title_for(lang),
+                **certificate_payload(c),
+            }
+            for c in rows
+        ]
+        return Response({"results": results})
+
+
+class CertificateVerifyView(FlagGatedView):
+    """Public check of a program certificate by its code. Shows the name and program only."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, code):
+        cert = (
+            ProgramCertificate.objects.filter(verification_code=code)
+            .select_related("program", "user")
+            .first()
+        )
+        if cert is None:
+            return Response(
+                {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        full_name = f"{cert.user.first_name} {cert.user.last_name}".strip()
+        return Response(
+            {
+                "valid": cert.is_valid,
+                "verified": cert.is_valid,
+                "message": "Certificate is valid" if cert.is_valid else "Certificate has been revoked",
+                "certificate": {
+                    "kind": "program",
+                    "program_title": cert.program.title_for(_lang(request)),
+                    "program_kind": cert.program.kind,
+                    "recipient_name": full_name,
+                    "issued_at": cert.issued_at,
+                    "verification_code": cert.verification_code,
+                },
+            }
+        )

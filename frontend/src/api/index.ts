@@ -56,6 +56,8 @@ export interface CourseListItem {
     status: string;
   } | null;
   learning_outcomes: string[];
+  /** 2 = the guided path (/learn/) can exist for this course. */
+  structure_version?: number;
 }
 
 export interface CourseDetail extends Omit<CourseListItem, 'category'> {
@@ -115,6 +117,7 @@ export interface Enrollment {
   course_category: string;
   course_total_cards: number;
   course_total_points: number;
+  course_structure_version?: number;
   status: string;
   progress_percentage: number;
   cards_revealed: number;
@@ -273,6 +276,8 @@ export interface JourneyCardPublic {
   content_ar: string;
   details: Record<string, unknown>;
   details_ar: Record<string, unknown>;
+  /** P17: a published beat scene. Present only when the server flag is on and the card has one. */
+  experience?: { version: number; spec: { elements: unknown[]; beats: unknown[] } };
 }
 
 // P18 AI Control (staff only). The API never returns a secret: only a fingerprint.
@@ -298,7 +303,56 @@ export interface AIRouteSaved {
   warning: string | null;
 }
 
+export interface AIRouteRow {
+  task: string;
+  source: 'default' | 'override';
+  provider: string;
+  model_id: string;
+  fallback: string[];
+  enabled: boolean;
+  default_chain: string[];
+}
+
+export interface AISwitches {
+  enabled: boolean;
+  disabled_tasks: string[];
+  tasks: string[];
+}
+
+export interface AIBudgetRow {
+  id: number;
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  used: { calls: number; tokens: number; usd: number };
+  pct: { calls?: number; tokens?: number; usd?: number };
+  state: 'ok' | 'alert' | 'breached' | 'off';
+}
+
+export interface AIBudgets {
+  results: AIBudgetRow[];
+  alerts: { scope: string; period: string; state: string }[];
+  scopes: string[];
+}
+
+export interface AIBudgetInput {
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  reason: string;
+}
+
 export const aiControlApi = {
+  budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
+  saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
   credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
   createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
     client.post<AICredential>('/admin/ai-control/credentials/', d),
@@ -309,7 +363,12 @@ export const aiControlApi = {
       `/admin/ai-control/credentials/${id}/test/`,
       { reason },
     ),
-  // The backend has no GET for routes yet: only this save (create or update by task).
+  routes: () => client.get<{ results: AIRouteRow[] }>('/admin/ai-control/routes/'),
+  resetRoute: (task: string, reason: string) =>
+    client.post<{ task: string; reset: boolean }>('/admin/ai-control/routes/reset/', { task, reason }),
+  switches: () => client.get<AISwitches>('/admin/ai-control/switches/'),
+  setSwitch: (d: { scope: string; enabled: boolean; reason: string }) =>
+    client.post<AISwitches>('/admin/ai-control/switches/', d),
   saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
     client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
 };
@@ -323,6 +382,12 @@ export const journeyApi = {
 
   next: (slug: string) =>
     client.get<{ card: JourneyNextCard | null }>(`/courses/${slug}/journey/next/`),
+
+  /** P17 T7: mark one beat of a scene card done. Safe to repeat. */
+  completeBeat: (slug: string, cardId: number, beatIndex: number) =>
+    client.post<{ completed_beats: number[]; total_beats: number; all_beats_done: boolean }>(
+      `/courses/${slug}/journey/card/${cardId}/beats/${beatIndex}/complete/`, {},
+    ),
 
   attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
     client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
@@ -385,7 +450,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
+    client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {
@@ -406,6 +471,10 @@ export const authApi = {
   revokeAllSessions: () => client.post<{ detail: string; revoked: number }>('/auth/sessions/revoke/'),
 
   getUser: () => client.get('/auth/user/'),
+
+  /** P03 T18: hide (true) or show (false) the signed-in learner on every leaderboard. */
+  setLeaderboardOptOut: (optOut: boolean) =>
+    client.patch('/auth/user/', { profile: { leaderboard_opt_out: optOut } }),
 
   refreshToken: () => client.post('/auth/token/refresh/'),
 
@@ -605,7 +674,29 @@ export interface WeeklyGoal {
   updated_at: string;
 }
 
+/** One row of GET /gamification/leaderboard/nearby/. Display name only, no ids. */
+export interface NearbyLeaderboardEntry {
+  rank: number;
+  user: { display_name?: string; username?: string };
+  total_xp: number;
+  current_level: number;
+  level_title: string;
+  is_self?: boolean;
+}
+
+export interface NearbyLeaderboardResponse {
+  leaderboard: NearbyLeaderboardEntry[];
+  user_rank?: { rank: number; total_xp: number; current_level: number; level_title?: string };
+  period: string;
+  /** True when the caller opted out: the window is empty. */
+  hidden?: boolean;
+}
+
 export const gamificationApi = {
+  /** 404 while LEADERBOARD_NEARBY_ENABLED is off. */
+  fetchLeaderboardNearby: (period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') =>
+    client.get<NearbyLeaderboardResponse>('/gamification/leaderboard/nearby/', { params: { period } }),
+
   fetchLeaderboard: (domainId?: number, limit = 100, period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') => {
     const params: Record<string, string> = { limit: limit.toString(), period };
     if (domainId) params.domain = domainId.toString();
@@ -894,11 +985,36 @@ export interface ProgramItemRow {
   title: string;
 }
 
+export interface ProgramCertificateRef {
+  verification_code: string;
+  issued_at: string;
+  verify_path: string;
+}
+
+export interface ProgramCertificateRow extends ProgramCertificateRef {
+  program_slug: string;
+  program_title: string;
+}
+
+export interface ProgramCertificateVerification {
+  valid: boolean;
+  message?: string;
+  certificate?: {
+    kind: 'program';
+    program_title: string;
+    program_kind: string;
+    recipient_name: string;
+    issued_at: string;
+    verification_code: string;
+  };
+}
+
 export interface ProgramEnrollmentState {
   status: string;
   progress_percentage: number | string;
   enrolled_at: string;
   completed_at: string | null;
+  certificate?: ProgramCertificateRef | null;
 }
 
 export interface ProgramDetail extends ProgramSummary {
@@ -912,6 +1028,28 @@ export const programsApi = {
   detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
   enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
   mine: () => client.get<{ results: { program: ProgramSummary }[] }>('/programs/me/'),
+  myCertificates: () => client.get<{ results: ProgramCertificateRow[] }>('/programs/me/certificates/'),
+  verifyCertificate: (code: string) =>
+    client.get<ProgramCertificateVerification>(`/programs/certificates/verify/${encodeURIComponent(code)}/`),
+};
+
+export interface SkillTreeNode {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  domain: string | null;
+  level: number;
+}
+export interface SkillTreeData {
+  max_level: number;
+  nodes: SkillTreeNode[];
+  edges: { source: number; target: number; type: string }[];
+}
+
+// Answers 404 while the skill tree flag is off.
+export const skillTreeApi = {
+  get: (domain?: string) =>
+    client.get<SkillTreeData>('/knowledge/skill-tree/', { params: domain ? { domain } : undefined }),
 };
 
 export const courseRequestsApi = {
@@ -1063,9 +1201,29 @@ export interface Certificate {
   created_at: string;
 }
 
+/** What CertificateVerificationSerializer sends (flat). The page also accepts the old nested shape. */
+export interface CertificateVerifyPayload {
+  certificate_id?: string;
+  user_name?: string;
+  course_title?: string;
+  issued_date?: string;
+  completion_date: string;
+  final_score?: number | null;
+  is_valid?: boolean;
+  is_revoked?: boolean;
+  // Old nested shape, kept so an older response still renders.
+  user?: { first_name: string; last_name: string; email: string };
+  course?: { title: string; slug: string };
+  time_spent_minutes?: number;
+  total_xp_earned?: number;
+  verification_code?: string;
+}
+
 export interface CertificateVerification {
-  valid: boolean;
-  certificate?: Certificate;
+  /** The API sends `verified`. `valid` is the old name. */
+  verified?: boolean;
+  valid?: boolean;
+  certificate?: CertificateVerifyPayload;
   message?: string;
 }
 
@@ -1149,7 +1307,10 @@ export interface PaymentOrder {
   amount: string;
   currency: string;
   provider: string;
-  status: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
+  status:
+    | 'created' | 'pending' | 'authorized' | 'requires_action' | 'processing' | 'paid'
+    | 'failed' | 'cancelled' | 'expired' | 'partially_refunded' | 'refunded' | 'disputed';
+  reference?: string;
   provider_reference: string;
   paid_at: string | null;
   entitlement_granted: boolean;
@@ -1319,6 +1480,122 @@ export const practiceApi = {
     client.get<PaginatedResponse<PracticeAttempt> | PracticeAttempt[]>('/practice/history/'),
 };
 
+// ── Practice v2 (drill) ───────────────────────────────────────────────────
+// Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
+// sends an answer key; these types carry none.
+
+export type DrillFamily =
+  | 'mcq_param'
+  | 'multi_select'
+  | 'numeric_calc'
+  | 'code_trace'
+  | 'chart_read'
+  | 'diagnosis_logs'
+  | 'design_critique';
+
+export interface DrillChart {
+  kind: 'bar' | 'line';
+  labels: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface DrillRegion {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface DrillTemplate {
+  code: string;
+  family: DrillFamily;
+  title: string;
+  bloom?: string;
+  estimated_seconds?: number;
+}
+
+export type DrillInputs =
+  | { type: 'single_choice'; options: { id: string; text: string }[]; log?: string }
+  | { type: 'multi_choice'; options: { id: string; text: string }[] }
+  | { type: 'hotspots'; regions: DrillRegion[] }
+  | { type: 'number'; has_unit: boolean; chart?: DrillChart }
+  | { type: 'text_output' }
+  | { type: 'unsupported' };
+
+export interface DrillInstance {
+  id: number;
+  template: string;
+  family: DrillFamily;
+  title: string;
+  stem: string;
+  inputs: DrillInputs;
+  attempt_no: number;
+  hints_total: number;
+}
+
+export type DrillSubmission =
+  | { choice: string }
+  | { selected: string[] }
+  | { value: string; unit?: string }
+  | { output: string };
+
+export type DailyReason = 'new' | 'in_band' | 'needs_practice' | 'stretch';
+
+export interface DailyDrillItem {
+  code: string;
+  family: DrillFamily;
+  title: string;
+  estimated_seconds?: number;
+  reason: DailyReason;
+  done: boolean;
+}
+
+export interface DailyDrill {
+  date: string;
+  size: number;
+  completed: number;
+  items: DailyDrillItem[];
+}
+
+export interface DrillResult {
+  correct: boolean;
+  score: number;
+  per_part?: Record<string, unknown>;
+  feedback_key: string;
+  message: string;
+  hints_used: number;
+  revealed: boolean;
+  xp_awarded: number;
+  worked_solution?: string;
+  attempt_id?: number;
+}
+
+export const drillApi = {
+  templates: () => client.get<DrillTemplate[]>('/practice/v2/templates/'),
+
+  daily: () => client.get<DailyDrill>('/practice/v2/daily/'),
+
+  next: (template: string) => client.post<DrillInstance>('/practice/v2/next/', { template }),
+
+  /** The Idempotency-Key makes a retry return the stored result and pay no second XP. */
+  attempt: (
+    id: number,
+    body: { submission: DrillSubmission; time_spent_ms?: number },
+    idempotencyKey: string,
+  ) =>
+    client.post<DrillResult>(`/practice/v2/instances/${id}/attempt/`, body, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+
+  hint: (id: number) =>
+    client.post<{ hint: string; hint_no: number; hints_left: number }>(`/practice/v2/instances/${id}/hint/`),
+
+  reveal: (id: number) =>
+    client.post<{ revealed: boolean; worked_solution: string }>(`/practice/v2/instances/${id}/reveal/`),
+};
+
 // ── Legal / Privacy / Consent ─────────────────────────────────────────────
 
 export interface PolicyVersionDTO {
@@ -1404,4 +1681,115 @@ export const legalApi = {
   getPrivacyRequest: (id: number) => client.get<PrivacyRequestDTO>(`/legal/privacy-requests/${id}/`),
 
   getProcessors: () => client.get('/legal/processors/'),
+};
+
+// ── Admin packages and pricing (P13C T8/T9). Staff only: pricing.view and pricing.package.edit ──
+export type FeatureValue = boolean | number | string;
+
+export interface PricingFeatureDef {
+  id: number;
+  key: string;
+  name: string;
+  name_ar: string;
+  value_type: 'bool' | 'int' | 'enum';
+  default_value: FeatureValue | null;
+  is_active: boolean;
+}
+
+export interface PricingPackageRow {
+  code: string;
+  name: string;
+  name_ar: string;
+  kind: string;
+  badge: string;
+  sort_order: number;
+  latest_version: number;
+  latest_status: PackageVersionStatus;
+  active_version: number | null;
+  versions: number;
+}
+
+export type PackageVersionStatus = 'draft' | 'active' | 'archived';
+export type PriceInterval = 'monthly' | 'quarterly' | 'annual' | 'one_time';
+
+export interface PricingPrice {
+  id?: number;
+  interval: PriceInterval;
+  amount_minor: number;
+  student_amount_minor: number | null;
+  valid_from?: string;
+}
+
+export interface PricingVersion {
+  id: number;
+  code: string;
+  version: number;
+  status: PackageVersionStatus;
+  name: string;
+  name_ar: string;
+  kind: string;
+  badge: string;
+  features: { key: string; value: FeatureValue }[];
+  prices: PricingPrice[];
+  // The open publish approval of a draft, or null.
+  publish_request?: { id: number; status: 'pending' | 'approved'; requested_by: number } | null;
+}
+
+export interface PricingCompare {
+  code: string;
+  a: number;
+  b: number;
+  features: {
+    added: { key: string; value: FeatureValue }[];
+    removed: { key: string; value: FeatureValue }[];
+    changed: { key: string; from: FeatureValue; to: FeatureValue }[];
+  };
+  prices: {
+    added: PricingPrice[];
+    removed: PricingPrice[];
+    changed: {
+      interval: PriceInterval;
+      from: { amount_minor: number; student_amount_minor: number | null };
+      to: { amount_minor: number; student_amount_minor: number | null };
+    }[];
+  };
+}
+
+export interface PricingPackageCreate {
+  code: string;
+  name: string;
+  name_ar?: string;
+  kind?: string;
+}
+
+const PRICING_ADMIN = '/pricing/admin';
+
+export const pricingAdminApi = {
+  features: () => client.get<PricingFeatureDef[]>(`${PRICING_ADMIN}/features/`),
+  packages: () => client.get<PricingPackageRow[]>(`${PRICING_ADMIN}/packages/`),
+  versions: (code: string) => client.get<PricingVersion[]>(`${PRICING_ADMIN}/packages/${code}/versions/`),
+  compare: (code: string, a: number, b: number) =>
+    client.get<PricingCompare>(`${PRICING_ADMIN}/packages/${code}/compare/`, { params: { a, b } }),
+  createPackage: (data: PricingPackageCreate) =>
+    client.post<PricingVersion>(`${PRICING_ADMIN}/packages/`, data),
+  clone: (code: string, from_version?: number) =>
+    client.post<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/clone/`, from_version ? { from_version } : {}),
+  // A null value removes the row. Draft versions only.
+  saveMatrix: (code: string, version: number, values: Record<string, FeatureValue | null>) =>
+    client.put<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/versions/${version}/features/`, { values }),
+  // Replaces the whole price list. Amounts are whole minor units (piastres).
+  savePrices: (code: string, version: number, prices: PricingPrice[]) =>
+    client.put<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/versions/${version}/prices/`, { prices }),
+  // Asks for approval (202). The version stays a draft until a super admin approves.
+  publish: (code: string, version: number, reason: string) =>
+    client.post<{ approval_id: number; status: string }>(
+      `${PRICING_ADMIN}/packages/${code}/versions/${version}/publish/`,
+      { reason },
+    ),
+  // Super admin only. Approve also activates the version.
+  decide: (approvalId: number, approve: boolean, note = '') =>
+    client.post<{ approval_id: number; status: string }>(`${PRICING_ADMIN}/approvals/${approvalId}/decide/`, {
+      approve,
+      note,
+    }),
 };

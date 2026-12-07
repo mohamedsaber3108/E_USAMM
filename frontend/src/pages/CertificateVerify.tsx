@@ -2,7 +2,7 @@ import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
-import { certificatesApi } from '@/api';
+import { certificatesApi, programsApi } from '@/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -23,14 +23,28 @@ export default function CertificateVerify() {
   const { certificate_id } = useParams<{ certificate_id: string }>();
   const { t } = useTranslation();
 
-  const { data: verification, isLoading, error } = useQuery({
+  const { data: verification, isLoading: courseLoading, error } = useQuery({
     queryKey: ['certificate-verify', certificate_id],
     queryFn: async () => {
       const response = await certificatesApi.verify(certificate_id!);
       return response.data;
     },
     enabled: !!certificate_id,
+    retry: false,
   });
+
+  // Not a course certificate: ask the programs API (404 while that flag is off).
+  // The API sends `verified` (false for a revoked certificate). `valid` is the old name.
+  const isVerified = (verification?.verified ?? verification?.valid) === true;
+  const courseFailed = !courseLoading && (!!error || !isVerified);
+  const programQuery = useQuery({
+    queryKey: ['program-certificate-verify', certificate_id],
+    queryFn: async () => (await programsApi.verifyCertificate(certificate_id!)).data,
+    enabled: !!certificate_id && courseFailed,
+    retry: false,
+  });
+  const isLoading = courseLoading || (courseFailed && programQuery.isPending);
+  const programCert = programQuery.data?.valid ? programQuery.data.certificate : undefined;
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString(undefined, {
@@ -51,7 +65,43 @@ export default function CertificateVerify() {
     );
   }
 
-  if (error || !verification?.valid) {
+  if (programCert) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8 px-4" data-testid="program-verify">
+        <Helmet>
+          <title>{t('certificates.verifyTitle')} - {programCert.program_title} | E-USAM</title>
+        </Helmet>
+        <div className="container mx-auto max-w-2xl">
+          <div className="flex justify-center mb-6">
+            <Badge className="bg-green-500/10 text-green-600 border-green-500/20 px-4 py-2 text-sm">
+              <CheckCircle className="h-4 w-4 me-2" />
+              {t('certificates.validCertificate')}
+            </Badge>
+          </div>
+          <Card className="overflow-hidden shadow-xl">
+            <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8 text-center">
+              <Award className="h-8 w-8 mx-auto mb-3" />
+              <h1 className="text-3xl font-bold">{t('certificates.programVerifyTitle')}</h1>
+            </div>
+            <CardContent className="p-8 text-center">
+              <p className="text-sm text-muted-foreground mb-2">{t('certificates.recipient')}</p>
+              <h2 className="text-2xl font-bold text-primary mb-6">{programCert.recipient_name}</h2>
+              <p className="text-sm text-muted-foreground mb-2">{t('certificates.programCertifies')}</p>
+              <h3 className="text-xl font-semibold mb-6">{programCert.program_title}</h3>
+              <p className="text-sm text-muted-foreground">
+                {t('certificates.issuedDate')}: {formatDate(programCert.issued_at)}
+              </p>
+              <p className="mt-4 text-sm text-muted-foreground font-mono break-all" dir="ltr">
+                {programCert.verification_code}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !verification || !isVerified || !verification.certificate) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background to-muted/30 p-4">
         <Helmet>
@@ -82,12 +132,19 @@ export default function CertificateVerify() {
     );
   }
 
-  const cert = verification.certificate!;
+  const cert = verification.certificate;
+  // Flat fields from the API first, then the old nested ones.
+  const recipient = cert.user_name || `${cert.user?.first_name ?? ''} ${cert.user?.last_name ?? ''}`.trim();
+  const courseTitle = cert.course_title ?? cert.course?.title ?? '';
+  const code = cert.verification_code ?? certificate_id ?? '';
+  const hasScore = cert.final_score !== null && cert.final_score !== undefined;
+  const hasTime = typeof cert.time_spent_minutes === 'number';
+  const hasXp = typeof cert.total_xp_earned === 'number';
 
   return (
     <>
       <Helmet>
-        <title>{t('certificates.verifyTitle')} - {cert.course.title} | E-USAM</title>
+        <title>{t('certificates.verifyTitle')} - {courseTitle} | E-USAM</title>
       </Helmet>
 
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8 px-4">
@@ -128,14 +185,14 @@ export default function CertificateVerify() {
                 <div className="text-center mb-8">
                   <p className="text-sm text-muted-foreground mb-2">{t('certificates.recipient')}</p>
                   <h2 className="text-3xl font-bold text-primary">
-                    {cert.user.first_name} {cert.user.last_name}
+                    {recipient}
                   </h2>
                 </div>
 
                 {/* Course Info */}
                 <div className="text-center mb-8">
                   <p className="text-sm text-muted-foreground mb-2">{t('certificates.hasCompleted')}</p>
-                  <h3 className="text-xl font-semibold">{cert.course.title}</h3>
+                  <h3 className="text-xl font-semibold">{courseTitle}</h3>
                 </div>
 
                 {/* Stats Grid */}
@@ -145,25 +202,29 @@ export default function CertificateVerify() {
                     <p className="text-xs text-muted-foreground mb-1">{t('certificates.issuedDate')}</p>
                     <p className="font-semibold text-sm">{formatDate(cert.completion_date)}</p>
                   </div>
-                  {cert.final_score !== null && (
+                  {hasScore && (
                     <div className="text-center p-4 rounded-lg bg-muted/50">
                       <Star className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
                       <p className="text-xs text-muted-foreground mb-1">{t('certificates.score')}</p>
                       <p className="font-semibold text-sm">{cert.final_score}%</p>
                     </div>
                   )}
-                  <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Clock className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground mb-1">{t('certificates.timeSpent')}</p>
-                    <p className="font-semibold text-sm">
-                      {Math.floor(cert.time_spent_minutes / 60)}h {cert.time_spent_minutes % 60}m
-                    </p>
-                  </div>
-                  <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Award className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground mb-1">{t('certificates.xpEarned')}</p>
-                    <p className="font-semibold text-sm">{cert.total_xp_earned} XP</p>
-                  </div>
+                  {hasTime && (
+                    <div className="text-center p-4 rounded-lg bg-muted/50">
+                      <Clock className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground mb-1">{t('certificates.timeSpent')}</p>
+                      <p className="font-semibold text-sm">
+                        {Math.floor(cert.time_spent_minutes! / 60)}h {cert.time_spent_minutes! % 60}m
+                      </p>
+                    </div>
+                  )}
+                  {hasXp && (
+                    <div className="text-center p-4 rounded-lg bg-muted/50">
+                      <Award className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground mb-1">{t('certificates.xpEarned')}</p>
+                      <p className="font-semibold text-sm">{cert.total_xp_earned} XP</p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Verification Info */}
@@ -176,7 +237,7 @@ export default function CertificateVerify() {
                       </span>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      <span className="font-mono">{cert.verification_code}</span>
+                      <span className="font-mono" dir="ltr">{code}</span>
                     </div>
                   </div>
                 </div>
@@ -192,14 +253,18 @@ export default function CertificateVerify() {
             className="mt-6 text-center text-sm text-muted-foreground"
           >
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <div className="flex items-center gap-1">
-                <User className="h-4 w-4" />
-                <span>{t('certificates.issuedTo')}: {cert.user.email}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <BookOpen className="h-4 w-4" />
-                <span>{t('certificates.courseId')}: {cert.course.slug}</span>
-              </div>
+              {cert.user?.email && (
+                <div className="flex items-center gap-1">
+                  <User className="h-4 w-4" />
+                  <span>{t('certificates.issuedTo')}: {cert.user.email}</span>
+                </div>
+              )}
+              {cert.course?.slug && (
+                <div className="flex items-center gap-1">
+                  <BookOpen className="h-4 w-4" />
+                  <span>{t('certificates.courseId')}: {cert.course.slug}</span>
+                </div>
+              )}
             </div>
           </motion.div>
         </div>

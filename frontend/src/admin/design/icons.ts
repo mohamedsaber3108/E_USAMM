@@ -1,5 +1,5 @@
 import {
-  Activity, Award, BarChart3, Bell, BookOpen, Compass, DatabaseBackup, Flag, Library, Map as MapIcon,
+  Activity, Award, BarChart3, Bell, BookOpen, CheckCircle2, Compass, Zap, DatabaseBackup, Flag, Library, Map as MapIcon,
   LayoutDashboard, Package, Plug, ScrollText, ShieldCheck, Sparkles, Tag, Trophy, Users, Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -27,4 +27,6 @@ export const ADMIN_ICONS: Record<AdminIconName, LucideIcon> = {
   integrations: Plug,
   flags: Flag,
   backup: DatabaseBackup,
+  approvals: CheckCircle2,
+  xp: Zap,
 };

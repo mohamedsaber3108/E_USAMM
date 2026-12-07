@@ -4,15 +4,20 @@ Same permission as the other admin knowledge views (IsAdminUser).
 No AI call is made anywhere in this file.
 """
 
+from django.db import transaction
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.core import audit
+from services.kb_chunker import ChunkInputError, chunk_for_source
+from services.kb_ingest import add_text, ingest_pending
 from services.kb_retrieval import MAX_LIMIT, MAX_QUERY_CHARS, retrieve
+from tasks.kb_ingest_tasks import enqueue_ingestion_job
 
 from .models import (
-    ALLOWED_USE_METADATA_ONLY, KnowledgeSource, KnowledgeUpdateAlert,
-    SourceChunk, SourceDocument, ingestion_allowed,
+    ALLOWED_USE_METADATA_ONLY, IngestionRun, KnowledgeSource, KnowledgeUpdateAlert,
+    RightsError, SourceChunk, SourceDocument, ingestion_allowed,
 )
 
 PAGE_SIZE_DEFAULT = 20
@@ -124,6 +129,91 @@ class TestRetrievalView(APIView):
                 for h in hits
             ],
         })
+
+
+def _run_json(r):
+    return {
+        "id": r.id,
+        "source": r.source_id,
+        "status": r.status,
+        "report": r.report,
+        "error": r.error,
+        "requested_by": r.requested_by_id,
+        "created_at": r.created_at,
+        "started_at": r.started_at,
+        "finished_at": r.finished_at,
+    }
+
+
+class IngestionView(APIView):
+    """Staff: status line (GET) and trigger (POST) for the chunking job (P15 T6).
+
+    No embeddings and no AI call. POST body (all optional):
+      source   knowledge source id; empty = every source that may be ingested
+      text     pasted document text (needs source); saved, then chunked by the job
+      title    title for pasted text
+      dry_run  true = count only, write nothing, answer at once
+    """
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        runs = IngestionRun.objects.order_by("-created_at", "-id")[:5]
+        return Response({
+            "chunks_active": SourceChunk.objects.active().count(),
+            "documents_pending": SourceDocument.objects.filter(chunks__isnull=True).count(),
+            "runs": [_run_json(r) for r in runs],
+        })
+
+    def post(self, request):
+        data = request.data if hasattr(request.data, "get") else {}
+        raw_source, text, title = data.get("source"), data.get("text"), data.get("title", "")
+        dry_run = data.get("dry_run") in (True, "true", "True", "1", 1)
+        if isinstance(raw_source, bool) or (
+            raw_source not in (None, "") and not isinstance(raw_source, (int, str))
+        ):
+            return Response({"detail": "source must be an id"}, status=400)
+        source = None
+        if raw_source not in (None, ""):
+            try:
+                source = KnowledgeSource.objects.filter(pk=int(raw_source)).first()
+            except (TypeError, ValueError):
+                return Response({"detail": "source must be an id"}, status=400)
+            if source is None:
+                return Response({"detail": "source not found"}, status=404)
+        if text is not None:
+            if not isinstance(text, str) or not isinstance(title, str):
+                return Response({"detail": "text and title must be strings"}, status=400)
+            if source is None:
+                return Response({"detail": "source is required with text"}, status=400)
+            try:
+                if dry_run:
+                    n = len(chunk_for_source(source, text))
+                    return Response({"dry_run": True, "report": {
+                        "documents_chunked": 1, "chunks_created": n}})
+                add_text(source, text, title)
+            except RightsError as exc:
+                return Response({"detail": str(exc)}, status=400)
+            except ChunkInputError as exc:
+                return Response({"detail": str(exc)}, status=400)
+        if dry_run:
+            report = ingest_pending(source_id=source.pk if source else None, dry_run=True)
+            return Response({"dry_run": True, "report": report})
+        with transaction.atomic():
+            run = IngestionRun.objects.create(source=source, requested_by=request.user)
+            audit.record(
+                request.user, "ingest", "IngestionRun", object_id=run.pk,
+                object_repr=f"source {source.pk}" if source else "all sources",
+                changes={"source": source.pk if source else None, "pasted_text": text is not None},
+                request=request,
+            )
+        try:
+            enqueue_ingestion_job(run.pk)
+        except Exception as exc:  # queue down: say so, keep the row
+            run.status, run.error = IngestionRun.STATUS_FAILED, type(exc).__name__
+            run.save(update_fields=["status", "error", "updated_at"])
+            return Response(_run_json(run), status=503)
+        return Response(_run_json(run), status=202)
 
 
 def _alert_json(a):

@@ -170,6 +170,114 @@ def agent_usage_today():
     return {"day": day.isoformat(), "caps": caps, "alert_pct": pct, "admins": admins, "tools": tools}
 
 
+# ---- P18 T12: staff budgets (USD, tokens, calls) per scope and period ----------------------------
+#
+# Rows are AIBudget. scope is "global" or a task key (TaskType value). A null limit is no limit,
+# and no row means unlimited, as before. Spend is counted from AIUsageLog (PR 218) since the start
+# of the UTC day or month. USD = tokens x the per-1K price in services.ai_service model tables; a
+# model with no listed price counts as 0 USD (its tokens and calls still count).
+# Fail open: if the budget rows or counts cannot be read, the call goes ahead and the error is
+# logged. The daily call cap above stays fail closed and is checked separately.
+
+GLOBAL_SCOPE = "global"
+
+# Shown instead of an answer when a budget is used up. English first, then Arabic.
+BUDGET_REACHED_TEXT = (
+    "The AI assistant has reached its usage limit for now. Please try again later. "
+    "وصل المساعد الذكي إلى حد الاستخدام مؤقتا. يرجى المحاولة مرة أخرى لاحقا."
+)
+
+
+def _period_start(period, now=None):
+    now = now or timezone.now()
+    if period == "monthly":
+        return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def _prices():
+    from services import ai_service as svc
+
+    out = {}
+    for table in (svc.FRONTIER_MODELS, svc.STANDARD_MODELS, svc.CHEAP_MODELS, svc.EMBEDDING_MODELS):
+        for cfg in table.values():
+            out[cfg.model_id] = (cfg.cost_per_1k_input, cfg.cost_per_1k_output)
+    return out
+
+
+def spend(scope, period, now=None):
+    """{'calls', 'tokens', 'usd'} from AIUsageLog for one scope since the period start."""
+    from django.db.models import Count, Sum
+
+    from api.core.models import AIUsageLog
+
+    rows = AIUsageLog.objects.filter(created_at__gte=_period_start(period, now))
+    if scope != GLOBAL_SCOPE:
+        rows = rows.filter(feature=scope)
+    calls = tokens = 0
+    usd = 0.0
+    prices = _prices()
+    for r in rows.values("model_id").annotate(
+        n=Count("id"), tin=Sum("input_tokens"), tout=Sum("output_tokens"), tot=Sum("total_tokens")
+    ):
+        calls += r["n"]
+        tokens += r["tot"] or 0
+        p_in, p_out = prices.get(r["model_id"], (0.0, 0.0))
+        usd += (r["tin"] or 0) / 1000 * p_in + (r["tout"] or 0) / 1000 * p_out
+    return {"calls": calls, "tokens": tokens, "usd": round(usd, 6)}
+
+
+def _status(budget, used):
+    """Per limit: pct used. State: ok, alert (at or past alert_pct) or breached (at or past 100)."""
+    pcts = {}
+    for key, limit in (("calls", budget.max_calls), ("tokens", budget.max_tokens), ("usd", budget.max_usd)):
+        if limit is not None and float(limit) > 0:
+            pcts[key] = round(used[key] / float(limit) * 100, 1)
+        elif limit is not None:  # a limit of 0 blocks everything
+            pcts[key] = 100.0
+    top = max(pcts.values(), default=0.0)
+    state = "breached" if top >= 100 else "alert" if top >= budget.alert_pct else "ok"
+    return {"pct": pcts, "state": state}
+
+
+def report(now=None):
+    """One entry per enabled or disabled budget, with spend and state, for the staff page."""
+    from api.admin_ai.models import AIBudget
+
+    out = []
+    for b in AIBudget.objects.all():
+        used = spend(b.scope, b.period, now)
+        out.append(
+            {
+                "id": b.pk,
+                "scope": b.scope,
+                "period": b.period,
+                "max_calls": b.max_calls,
+                "max_tokens": b.max_tokens,
+                "max_usd": str(b.max_usd) if b.max_usd is not None else None,
+                "alert_pct": b.alert_pct,
+                "enabled": b.enabled,
+                "used": used,
+                **(_status(b, used) if b.enabled else {"pct": {}, "state": "off"}),
+            }
+        )
+    return out
+
+
+def breach(task=None, now=None):
+    """The first enabled budget that is used up for this call (global, or this task), else None."""
+    try:
+        from api.admin_ai.models import AIBudget
+
+        scopes = [GLOBAL_SCOPE] + ([task] if task else [])
+        for b in AIBudget.objects.filter(enabled=True, scope__in=scopes):
+            if _status(b, spend(b.scope, b.period, now))["state"] == "breached":
+                return {"scope": b.scope, "period": b.period}
+    except Exception:
+        logger.exception("ai_budget: cannot read the staff budgets, call goes ahead")
+    return None
+
+
 def usage_today():
     """For staff: today's count, the caps, and the 5 busiest users."""
     from api.admin_ai.models import AIUsageDay

@@ -23,7 +23,8 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("seo/courses/<slug:slug>/", course_seo_page, name="seo-course"),
     path("i18n/", include("django.conf.urls.i18n")),
-    path("admin/", admin.site.urls),
+    # Legacy Django admin lives here so /admin/ belongs to the React admin SPA.
+    path("django-admin/", admin.site.urls),
     # auth and user endpoints
     path("api/v1/auth/", include("api.users.urls")),
     path("api/v1/auth/register/", include("dj_rest_auth.registration.urls")),
@@ -50,6 +51,8 @@ urlpatterns = [
      path("api/v1/legal/", include("api.legal.urls")),
      # Knowledge & Sources
     path("api/v1/knowledge/", include("api.knowledge.urls")),
+    path("api/v1/admin/approvals/", include("api.ops.urls")),
+    path("api/v1/admin/xp-rules/", include("api.gamification.urls_admin")),
      # Admin AI Chat
     path("api/v1/admin/", include("api.admin_ai.urls")),
 ]

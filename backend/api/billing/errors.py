@@ -3,7 +3,7 @@
 Body shape is the pack contract:
   {code: "feature_locked" | "entitlement_exceeded", feature, limit, used, resets_at, upsell: []}
 `resets_at` is an ISO UTC string, or None when the feature never resets.
-`upsell` stays empty in slice 1 because packages have no price rows yet.
+`upsell` lists active packages that grant the feature (upsell_for in the entitlements service), no prices.
 """
 
 from rest_framework.exceptions import APIException

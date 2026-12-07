@@ -244,7 +244,7 @@ class AdminLockTests(TestCase):
 
     def test_no_add_for_documents_and_chunks(self):
         for model in ("sourcedocument", "sourcechunk"):
-            r = self.client.get(f"/admin/knowledge/{model}/add/")
+            r = self.client.get(f"/django-admin/knowledge/{model}/add/")
             self.assertEqual(r.status_code, 403, model)
 
     def test_stamp_fields_are_read_only(self):
@@ -258,7 +258,7 @@ class AdminLockTests(TestCase):
     def test_admin_action_stamps_request_user(self):
         s = KnowledgeSource.objects.create(title="A", allowed_use="grounding_only")
         r = self.client.post(
-            "/admin/knowledge/knowledgesource/",
+            "/django-admin/knowledge/knowledgesource/",
             {"action": "mark_rights_reviewed", "_selected_action": [s.pk]},
         )
         self.assertIn(r.status_code, (200, 302))
@@ -306,13 +306,14 @@ class AdminAccessTests(TestCase):
         learner = User.objects.create_user(email="l@example.com", password="x-Pass-12345")
         staff = User.objects.create_superuser(email="s@example.com", password="x-Pass-12345")
         self.client.force_login(learner)
-        r = self.client.get("/admin/knowledge/sourcechunk/")
+        r = self.client.get("/django-admin/knowledge/sourcechunk/")
         self.assertIn(r.status_code, (302, 403, 404))
         self.client.force_login(staff)
-        r = self.client.get("/admin/knowledge/sourcechunk/")
+        r = self.client.get("/django-admin/knowledge/sourcechunk/")
         self.assertEqual(r.status_code, 200)
 
-    def test_api_does_not_expose_rights_fields_or_chunks(self):
+    def test_api_does_not_expose_chunks_to_staff(self):
+        # P15 T2: staff now see rights fields (tests_rights_api); chunk text stays hidden.
         from rest_framework.test import APIClient
         User = get_user_model()
         staff = User.objects.create_user(
@@ -326,4 +327,3 @@ class AdminAccessTests(TestCase):
         self.assertEqual(r.status_code, 200)
         body = r.content.decode()
         self.assertNotIn("Sentence number", body)
-        self.assertNotIn("rights_note", body)

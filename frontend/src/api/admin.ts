@@ -130,6 +130,81 @@ export interface FeatureFlagModule {
   reason: string;
   updated_at: string | null;
   enforced: boolean;
+  /** true when some code reads this switch; false means it is only recorded */
+  wired: boolean;
+}
+
+export interface ApprovalRow {
+  id: number;
+  kind: string;
+  status: string;
+  reason: string;
+  payload: Record<string, unknown>;
+  requested_by: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string;
+  expires_at: string;
+  created_at: string;
+  superuser_only: boolean;
+  can_decide: boolean;
+}
+
+export interface XpRule {
+  id: number;
+  verb: string;
+  conditions: Record<string, unknown>;
+  xp: number;
+  active: boolean;
+  order: number;
+  updated_at: string;
+}
+
+export interface XpRulesResponse {
+  results: XpRule[];
+  min: number;
+  max: number;
+}
+
+export interface UserGrantRow {
+  id: number;
+  package: string;
+  package_version: number;
+  status: string;
+  source: string;
+  starts_at: string;
+  ends_at: string | null;
+  name?: string;
+  name_ar?: string;
+  current?: boolean;
+}
+
+export interface UserOverrideRow {
+  id: number;
+  feature: string;
+  value: boolean | number | string;
+  reason: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  current?: boolean;
+}
+
+export interface UserEntitlementFeature {
+  key: string;
+  name: string;
+  name_ar: string;
+  value_type: 'bool' | 'int' | 'enum';
+  /** -1 = unlimited, null = denied */
+  value: boolean | number | string | null;
+  overridden: boolean;
+}
+
+export interface UserEntitlements {
+  user: { id: number; email: string };
+  grants: UserGrantRow[];
+  overrides: UserOverrideRow[];
+  features: UserEntitlementFeature[];
+  available_packages: { code: string; name: string; name_ar: string; version: number }[];
 }
 
 export interface FeatureFlagsResponse {
@@ -230,6 +305,21 @@ export const adminApi = {
       client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
   },
 
+  // ── Approvals (api/ops) ───────────────────────────────────────────────
+  approvals: {
+    list: (status: 'pending' | 'decided' | 'all') =>
+      client.get<{ results: ApprovalRow[] }>('/admin/approvals/', { params: { status } }),
+    decide: (id: number, data: { approve: boolean; note: string }) =>
+      client.post<ApprovalRow>(`/admin/approvals/${id}/decide/`, data),
+  },
+
+  // ── XP rules (api/gamification) ───────────────────────────────────────
+  xpRules: {
+    list: () => client.get<XpRulesResponse>('/admin/xp-rules/'),
+    update: (id: number, data: { xp?: number; active?: boolean; reason: string }) =>
+      client.patch<XpRule>(`/admin/xp-rules/${id}/`, data),
+  },
+
   // ── Course bundles (api/courses admin) ────────────────────────────────
   courseBundles: {
     setActive: (id: number, isActive: boolean) =>
@@ -286,6 +376,21 @@ export const adminApi = {
     /** Set the fixed USD surcharge (needs `pricing_edit`). */
     setSurcharge: (usdSurcharge: string) =>
       client.put<AdminPricingRates>('/pricing/admin/settings/', { usd_surcharge: usdSurcharge }),
+  },
+
+  // ── One user's package and feature overrides (api/billing; needs pricing.override.grant) ──
+  userPackages: {
+    get: (userId: number) => client.get<UserEntitlements>(`/pricing/admin/users/${userId}/entitlements/`),
+    assign: (userId: number, data: { package_code: string; starts_at?: string; ends_at?: string; reason: string }) =>
+      client.post<UserGrantRow>(`/pricing/admin/users/${userId}/packages/`, data),
+    cancel: (userId: number, grantId: number, reason: string) =>
+      client.post<UserGrantRow>(`/pricing/admin/users/${userId}/packages/${grantId}/cancel/`, { reason }),
+    addOverride: (
+      userId: number,
+      data: { feature_key: string; value: boolean | number | string; ends_at?: string; reason: string },
+    ) => client.post<UserOverrideRow>(`/pricing/admin/users/${userId}/overrides/`, data),
+    removeOverride: (userId: number, overrideId: number, reason: string) =>
+      client.delete(`/pricing/admin/users/${userId}/overrides/${overrideId}/`, { data: { reason } }),
   },
 
   // ── Finance Control Center (api/payments admin; finance permissions) ──
