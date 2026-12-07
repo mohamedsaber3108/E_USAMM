@@ -208,6 +208,10 @@ PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").stri
 PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
 RECEIPT_PDF_ENABLED = os.getenv("RECEIPT_PDF_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Order expiry (P07 T11): off = the expiry job does nothing and no price lock is set.
+ORDER_EXPIRY_ENABLED = os.getenv("ORDER_EXPIRY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Minutes a pending order stays open (and its price stays locked).
+ORDER_EXPIRY_MINUTES = int(os.getenv("ORDER_EXPIRY_MINUTES", "30"))
 # Orders for bundles.Bundle (ADR-P07-003, item_type bundle_v2): off = checkout refuses them.
 ORDER_BUNDLE_V2_ENABLED = os.getenv("ORDER_BUNDLE_V2_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a promo hold (pending use) lasts before it stops counting for the per-user limit.

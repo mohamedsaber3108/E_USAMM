@@ -128,6 +128,8 @@ class Order(TimeStampedModel):
     idempotency_key = models.CharField(max_length=80, blank=True, db_index=True)
 
     paid_at = models.DateTimeField(null=True, blank=True)
+    # P07 T11: set only while ORDER_EXPIRY_ENABLED; the price is held until then.
+    price_locked_until = models.DateTimeField(null=True, blank=True)
     entitlement_granted = models.BooleanField(default=False)
 
     metadata = models.JSONField(default=dict, blank=True)
@@ -213,6 +215,12 @@ class Order(TimeStampedModel):
         if self.status == "paid" and self.entitlement_granted:
             return  # already settled — no double grant
 
+        if self.status == "expired":
+            # Money arrived after the price lock ended. No silent access and no lost
+            # payment: the order stays expired, one pending Refund queues it for staff.
+            self._flag_paid_after_expiry(provider_reference)
+            return
+
         # The paid state and the promotion count change in ONE transaction. The
         # order row is locked first so two deliveries of the same event cannot
         # both count. If the promo code is used up, nothing is saved as paid.
@@ -256,6 +264,53 @@ class Order(TimeStampedModel):
             logging.getLogger(__name__).error("receipt not issued for order %s", self.pk, exc_info=True)
 
         self.grant_entitlement()
+
+    def _flag_paid_after_expiry(self, provider_reference: str = ""):
+        """
+        A payment landed on an expired order. Grants nothing. Records the event on the
+        order, queues one pending Refund (reason paid_after_expiry) for staff review
+        and writes one audit row. Idempotent: repeats change nothing.
+        shortcut: staff refund or re-open by hand; no auto-fulfil at the new price.
+        """
+        from django.db import transaction
+
+        with transaction.atomic():
+            locked = Order.objects.select_for_update().get(pk=self.pk)
+            if locked.status != "expired":
+                return
+            refund, created = Refund.objects.get_or_create(
+                order=locked,
+                reason="paid_after_expiry",
+                defaults={
+                    "amount_minor": locked.amount_minor,
+                    "currency": locked.currency,
+                    "status": "requested",
+                    "admin_notes": "Payment arrived after the order expired. No access was granted.",
+                },
+            )
+            if not created:
+                return
+            meta = dict(locked.metadata or {})
+            meta["paid_after_expiry"] = {"provider_reference": provider_reference or locked.provider_reference}
+            locked.metadata = meta
+            locked.save(update_fields=["metadata", "updated_at"])
+            self.metadata = meta
+            from api.core.models import AdminAuditLog
+            AdminAuditLog.objects.create(
+                user=None,
+                action="paid_after_expiry",
+                model_name="Order",
+                object_id=str(locked.pk),
+                object_repr=f"Order {locked.pk}",
+                changes={"refund_id": refund.pk, "amount_minor": locked.amount_minor,
+                         "currency": locked.currency},
+                reason="Provider payment arrived for an expired order; refund queued for staff.",
+            )
+        logging.getLogger(__name__).error(
+            "Payment on expired order: order_id=%s refund_id=%s amount_minor=%s currency=%s. "
+            "No access granted; staff must review the pending refund.",
+            self.pk, refund.pk, locked.amount_minor, locked.currency,
+        )
 
     def _queue_refund_for_refused_order(self, reason: str):
         """

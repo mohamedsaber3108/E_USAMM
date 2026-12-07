@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
     """Additive: one new table, no change to existing ones (P07-S2-T14)."""
 
     dependencies = [
-        ("payments", "0012_order_bundle_v2"),
+        ("payments", "0013_order_price_locked_until"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

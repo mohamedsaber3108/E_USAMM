@@ -19,7 +19,7 @@ export interface LearnState {
 
 export type LearnAction =
   | { type: 'load' }
-  | { type: 'loaded'; outline: JourneyOutline; card: JourneyNextCard | null; detail: JourneyCardPublic | null }
+  | { type: 'loaded'; outline: JourneyOutline; card: JourneyNextCard | null; detail: JourneyCardPublic | null; lockedReason?: string | null }
   | { type: 'failed'; failure: LearnFailure }
   | { type: 'submit' }
   | { type: 'submitted'; result: JourneyAttemptResult }
@@ -49,6 +49,7 @@ export function learnReducer(state: LearnState, action: LearnAction): LearnState
         outline: action.outline,
         card: action.card,
         detail: action.detail,
+        lockedReason: action.lockedReason,
       };
     case 'failed':
       return { ...state, phase: 'failed', failure: action.failure, submitting: false };
