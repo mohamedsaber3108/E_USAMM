@@ -82,6 +82,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'integrations', path: '/admin/integrations', icon: 'integrations' },
       { labelKey: 'featureFlags', path: '/admin/feature-flags', icon: 'flags' },
       { labelKey: 'aiControl', path: '/admin/ai-control', icon: 'integrations' },
+      { labelKey: 'aiInsights', path: '/admin/ai-control/insights', icon: 'analytics' },
       { labelKey: 'backup', path: '/admin/backup', icon: 'backup' },
     ],
   },
