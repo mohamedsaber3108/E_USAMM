@@ -73,6 +73,26 @@ class SelectTests(SimpleTestCase):
         self.assertEqual(picks, ["never", "old", "new"][:1] + picks[1:])
         self.assertLess(picks.index("old"), picks.index("new"))
 
+    def test_rating_prediction_wins_over_history_for_the_codes_it_covers(self):
+        cs = [cand("a"), cand("b")]
+        res = {"a": [1] * 5, "b": [1] * 5}  # history says both are easy
+        self.assertEqual(codes(select(cs, res, {}, [], 1, "k", predicted={"b": 0.78}))[0], "b")
+        self.assertEqual(codes(select(cs, res, {}, [], 1, "k", predicted={"a": 0.78}))[0], "a")
+
+    def test_codes_without_a_rating_use_the_fallback_next_to_rated_ones(self):
+        cs = [cand("rated"), cand("plain")]
+        res = {"plain": [0] * 5}  # fallback says plain is far too hard
+        picks = select(cs, res, {}, [], 2, "k", predicted={"rated": 0.5})
+        self.assertEqual(codes(picks), ["rated", "plain"])
+        self.assertEqual({p["code"]: p["reason"] for p in picks}["plain"], "needs_practice")
+
+    def test_empty_or_missing_ratings_change_nothing(self):
+        cs = [cand("t%d" % i) for i in range(6)]
+        res = {"t0": [1, 0, 1], "t3": [0, 0]}
+        base = select(cs, res, {}, [], 4, "k")
+        self.assertEqual(select(cs, res, {}, [], 4, "k", predicted=None), base)
+        self.assertEqual(select(cs, res, {}, [], 4, "k", predicted={}), base)
+
     def test_same_input_same_list(self):
         cs = [cand("t%d" % i, family=("mcq_param" if i % 2 else "numeric_calc")) for i in range(8)]
         self.assertEqual(select(cs, {}, {}, [], 5, "u|d"), select(cs, {}, {}, [], 5, "u|d"))

@@ -228,6 +228,13 @@ PRACTICE_V2_ENABLED = practice_v2_flag(os.getenv("PRACTICE_V2_ENABLED"))  # off 
 # Adaptive daily drill (ADR-P14-004). Default taken, owner may change. Bad values fall back in the view.
 PRACTICE_DAILY_DRILL_SIZE = os.getenv("PRACTICE_DAILY_DRILL_SIZE", "5")  # read with int() in the view
 PRACTICE_NO_REPEAT_WINDOW = os.getenv("PRACTICE_NO_REPEAT_WINDOW", "5")
+# Elo ratings (ADR-P14-004, plan T13). Default taken, owner may change. "0" turns rating writes and use off.
+PRACTICE_ADAPTIVE = os.getenv("PRACTICE_ADAPTIVE", "1")
+PRACTICE_ELO_START = os.getenv("PRACTICE_ELO_START", "1000")
+PRACTICE_ELO_K = os.getenv("PRACTICE_ELO_K", "32")
+PRACTICE_ELO_K_LATE = os.getenv("PRACTICE_ELO_K_LATE", "16")
+PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
+PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.

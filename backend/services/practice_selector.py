@@ -4,9 +4,11 @@ Pure Python: no Django, no database. The caller passes plain data.
 
 The ADR wants a rating per learner and concept and a nearest-to-0.78 pick inside
 the 0.70 to 0.85 band, with no repeat inside the last N items and an interleave
-of related material. The rating tables (plan T13) do not exist yet, so this
-module estimates the chance of success from the learner's own recent attempts
-and applies the same selection rule:
+of related material. The Elo ratings (plan T13, ``services/practice_rating.py``) give the chance of
+success when the learner has a rating on the template's concepts; ``select``
+takes them as ``predicted``. Without a rating (no concept, or no attempts yet)
+this module estimates it from the learner's own recent attempts, and applies
+the same selection rule:
 
 * ``predict``: recent success on the template, shrunk toward the learner's
   recent success on the same family, shrunk toward the target (0.78) when
@@ -19,8 +21,7 @@ and applies the same selection rule:
   then the one seen longest ago (``last_seen`` is a number, e.g. epoch seconds),
   then a stable hash of ``seed_key``, so one learner and day give one list.
 
-shortcut: no per-concept rating and no FSRS due items (plan T13 and P03). When
-those exist, replace ``predict`` with the rating and keep ``select``.
+shortcut: no FSRS due items yet (P03). They join ``select`` when the scheduler ships.
 """
 
 from __future__ import annotations
@@ -64,8 +65,11 @@ def _tie(seed_key, code):
     return hashlib.sha256(("%s|%s" % (seed_key, code)).encode("utf-8")).hexdigest()
 
 
-def select(candidates, template_results, family_results, recent_codes, size, seed_key):
+def select(candidates, template_results, family_results, recent_codes, size, seed_key, predicted=None):
     """Return up to ``size`` picks: ``[{"code", "reason", "p"}]``.
+
+    ``predicted``: ``{code: p}`` from Elo ratings (plan T13). A code in it uses that
+    chance of success; any other code uses the recent-attempts estimate (fallback).
 
     ``candidates``: ``[{"code", "family", "concepts": set, "last_seen": sortable or None}]``.
     ``template_results``: ``{code: [1/0 newest first]}``.
@@ -81,6 +85,8 @@ def select(candidates, template_results, family_results, recent_codes, size, see
         best = None
         for c in fresh:
             p, known = predict(template_results.get(c["code"], []), family_results.get(c["family"], []))
+            if predicted and c["code"] in predicted:
+                p = predicted[c["code"]]
             cost = abs(p - TARGET)
             if prev is not None:
                 if prev["family"] == c["family"]:
