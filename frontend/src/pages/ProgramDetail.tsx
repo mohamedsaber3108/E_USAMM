@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { programsApi, type ProgramItemRow } from '@/api';
 import { httpStatus } from '@/hooks/useProgramsEnabled';
 import { programTitle } from './Programs';
+import ProgramSessions from '@/components/ProgramSessions';
 
 const STATUS_KEY: Record<string, string> = {
   not_started: 'programs.stateNotStarted',
@@ -152,6 +153,8 @@ export default function ProgramDetail() {
           </p>
         )}
       </section>
+
+      <ProgramSessions slug={slug} />
 
       {enrolled && certificate && (
         <div

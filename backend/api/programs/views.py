@@ -13,6 +13,7 @@ from api.core.throttles import ProgramEnrollThrottle
 from . import services
 from .flags import programs_enabled
 from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
+from .sessions import link_payload
 from .serializers import (
     _lang,
     certificate_payload,
@@ -100,6 +101,41 @@ class ProgramEnrollView(FlagGatedView):
             EnrollmentSerializer(enrollment).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+class ProgramSessionsView(FlagGatedView):
+    """Published sessions of a published program. Links and join URL go to enrolled learners only."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        try:
+            program = _published().get(slug=slug)
+        except Program.DoesNotExist:
+            raise Http404
+        enrolled = (
+            request.user.is_authenticated
+            and ProgramEnrollment.objects.filter(user=request.user, program=program)
+            .exclude(status=ProgramEnrollment.STATUS_DROPPED)
+            .exists()
+        )
+        lang = _lang(request)
+        results = []
+        for s in program.sessions.filter(is_published=True):
+            row = {
+                "order": s.order,
+                "title": s.title_for(lang),
+                "description": s.description_for(lang),
+                "starts_at": s.starts_at,
+                "duration_minutes": s.duration_minutes,
+                "links_visible": bool(enrolled),
+            }
+            if enrolled:
+                row["join_url"] = s.join_url
+                row["prework"] = link_payload(s.prework_links, lang)
+                row["materials"] = link_payload(s.materials, lang)
+            results.append(row)
+        return Response({"results": results})
 
 
 class MyProgramsView(FlagGatedView):
