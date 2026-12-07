@@ -622,6 +622,12 @@ class BedrockClient:
         if ai_switches.is_off(feature or None):  # P18 T13: staff switched AI off, no model call
             return ""
 
+        from services import ai_budget as _budget
+
+        if _budget.breach(feature or None):  # P18 T12: a staff budget is used up, no model call
+            logger.warning("AI budget used up; no model call made")
+            return ""
+
         if not self.client:
             logger.warning("Bedrock client not available")
             return ""
@@ -750,6 +756,11 @@ class AIService:
         if ai_switches.is_off(task_type.value):  # P18 T13: friendly EN and AR text, no model call
             return ai_switches.SWITCHED_OFF_TEXT
 
+        from services import ai_budget as _budget
+
+        if _budget.breach(task_type.value):  # P18 T12: refuse with the EN and AR text, no model call
+            return _budget.BUDGET_REACHED_TEXT
+
         # Get model configuration for this task
         model_config = ModelRouter.get_model_for_task(task_type)
 
@@ -785,6 +796,11 @@ class AIService:
 
         if ai_switches.is_off(task_type.value):  # P18 T13: friendly EN and AR text, no model call
             return ai_switches.SWITCHED_OFF_TEXT
+
+        from services import ai_budget as _budget
+
+        if _budget.breach(task_type.value):  # P18 T12: refuse with the EN and AR text, no model call
+            return _budget.BUDGET_REACHED_TEXT
 
         chain = ModelRouter.get_fallback_chain(task_type)
 
