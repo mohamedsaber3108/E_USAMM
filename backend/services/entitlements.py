@@ -244,10 +244,63 @@ def next_reset(period, now=None):
     return datetime.combine(target, time.min, tzinfo=CAIRO).astimezone(dt_timezone.utc)
 
 
+def upsell_for(key):
+    """Packages that would grant feature `key`: [{package, name, version, value}], from the registry.
+
+    Newest active version per package code. No prices: price rows do not exist yet (ADR-P13B-003).
+    Never raises; an error gives [].
+    """
+    from api.billing.models import PackageFeature
+
+    try:
+        rows = PackageFeature.objects.filter(feature__key=key, package__status="active").select_related(
+            "package", "feature"
+        ).order_by("package__code", "-package__version")
+        out, seen = [], set()
+        for pf in rows:
+            if pf.package.code in seen:
+                continue
+            seen.add(pf.package.code)
+            ok, v = _clean(pf.feature.value_type, pf.value)
+            if not ok or v is False or v == 0:
+                continue
+            out.append({"package": pf.package.code, "name": pf.package.name, "version": pf.package.version, "value": pf.value})
+        return out
+    except Exception:
+        logger.exception("upsell lookup failed for %r", key)
+        return []
+
+
 def _denied(code, key, limit, used, reset):
     from api.billing.errors import EntitlementDenied
 
-    return EntitlementDenied(code, key, limit, used, reset)
+    return EntitlementDenied(code, key, limit, used, reset, upsell_for(key))
+
+
+def enforcing(user):
+    """True when the flag entitlements.enforce is on for this user. Off by default; an error means off (today's behaviour)."""
+    from api.admin_ai.flags import is_enabled
+
+    try:
+        return is_enabled("entitlements.enforce", user)
+    except Exception:
+        logger.exception("entitlements.enforce flag read failed; not enforcing")
+        return False
+
+
+def enforce(user, key, *, units=None, idempotency_key=None):
+    """The one call views make. Flag off: does nothing, returns None.
+
+    Flag on: raises EntitlementDenied (HTTP 402 with code, feature, limit, used, resets_at, upsell)
+    when `key` is not granted. With `units` it also counts them through consume() and returns the used total.
+    """
+    if not enforcing(user):
+        return None
+    if units is not None:
+        return consume(user, key, units, idempotency_key=idempotency_key)
+    if not has(user, key):
+        raise _denied("feature_locked", key, 0, 0, None)
+    return None
 
 
 def consume(user, key, n=1, *, idempotency_key):
