@@ -46,6 +46,13 @@ find_live() {
 
 # One check: NAME PATH. 200 and the SPA shell marker.
 spa_check() {
+    spa_once "$1" && return 0
+    say "retry $1 in 3 seconds"
+    sleep 3
+    spa_once "$1"
+}
+
+spa_once() {
     local p="$1" f st
     f="$WORK/spa.html"
     st=$(curl -s -o "$f" -w "%{http_code}" --max-time 15 "$DOMAIN$p")
@@ -62,14 +69,19 @@ verify_all() {
     for p in /admin /admin/practice-templates /admin/ai-control /admin/packages /admin/feature-flags; do
         spa_check "$p" || bad=1
     done
-    out=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 "$DOMAIN/django-admin/")
-    st="${out%% *}"
-    loc="${out#* }"
-    case "$loc" in
-        "$DOMAIN"/django-admin/login/*) loc_ok=1 ;;
-        /django-admin/login/*) loc_ok=1 ;;
-        *) loc_ok=0 ;;
-    esac
+    local try loc_ok=0
+    for try in 1 2; do
+        out=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 "$DOMAIN/django-admin/")
+        st="${out%% *}"
+        loc="${out#* }"
+        case "$loc" in
+            "$DOMAIN"/django-admin/login/*) loc_ok=1 ;;
+            /django-admin/login/*) loc_ok=1 ;;
+            *) loc_ok=0 ;;
+        esac
+        if [ "$st" = "302" ] && [ "$loc_ok" = "1" ]; then break; fi
+        [ "$try" = "1" ] && sleep 3
+    done
     if [ "$st" = "302" ] && [ "$loc_ok" = "1" ]; then
         say "OK   /django-admin/ 302 to $loc"
     else
@@ -77,6 +89,10 @@ verify_all() {
         bad=1
     fi
     st=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$DOMAIN/api/v1/courses/")
+    if [ "$st" != "200" ]; then
+        sleep 3
+        st=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$DOMAIN/api/v1/courses/")
+    fi
     if [ "$st" = "200" ]; then say "OK   /api/v1/courses/ 200"; else say "FAIL /api/v1/courses/ got $st"; bad=1; fi
     return $bad
 }
@@ -134,7 +150,7 @@ run() {
     fi
 
     say "step 2: backend must already serve /django-admin/ (code release first)"
-    rc=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$BACKEND/django-admin/")
+    rc=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Host: edu.usamif.com" -H "X-Forwarded-Proto: https" "$BACKEND/django-admin/")
     if [ "$rc" = "404" ] || [ "$rc" = "000" ]; then
         say "STOP: backend $BACKEND/django-admin/ answered $rc. deploy the code release first"
         return 1
@@ -181,7 +197,8 @@ run() {
 
     say "step 6: reload"
     if sudo systemctl reload nginx; then
-        say "nginx reloaded"
+        say "nginx reloaded, waiting 5 seconds for old workers to finish"
+        sleep 5
     else
         say "STOP: reload failed"
         restore
