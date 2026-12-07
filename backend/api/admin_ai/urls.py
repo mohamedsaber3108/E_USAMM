@@ -17,9 +17,11 @@ from .views_ai_control import (
     CredentialRotateView,
     CredentialTestView,
 )
+from .views_agent_caps import AgentCapsView
 from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
+from .views_launch_state import AdminLaunchStateView
 from .views_errors import AdminServerErrorListView
 from .views_ops import (
     AdminAuditLogListView,
@@ -63,6 +65,7 @@ urlpatterns = [
     path('integrations/', AdminIntegrationsView.as_view(), name='admin-integrations'),
     path('server-errors/', AdminServerErrorListView.as_view(), name='admin-server-errors'),
     path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
+    path('launch-state/', AdminLaunchStateView.as_view(), name='admin-launch-state'),
     path('ai-control/credentials/', CredentialListCreateView.as_view(), name='ai-credentials'),
     path('ai-control/credentials/<int:pk>/rotate/', CredentialRotateView.as_view(), name='ai-credentials-rotate'),
     path('ai-control/credentials/<int:pk>/deactivate/', CredentialDeactivateView.as_view(),
@@ -70,6 +73,7 @@ urlpatterns = [
     path('ai-control/credentials/<int:pk>/test/', CredentialTestView.as_view(), name='ai-credentials-test'),
     path('ai-control/credentials/<int:pk>/discover/', CredentialDiscoverView.as_view(),
          name='ai-credentials-discover'),
+    path('ai-control/agent-caps/', AgentCapsView.as_view(), name='ai-agent-caps'),
     path('ai-control/routes/', TaskRouteSaveView.as_view(), name='ai-routes'),
     path('ai-control/routes/reset/', TaskRouteResetView.as_view(), name='ai-routes-reset'),
     path('ai-control/switches/', AISwitchesView.as_view(), name='ai-switches'),

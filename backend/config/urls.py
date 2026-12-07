@@ -15,7 +15,7 @@ from sitemaps import sitemaps
 from api.courses.views_seo import course_seo_page
 
 
-# Django admin is superuser-only. The middleware hides it with a 404 for everyone else.
+# Django admin is superuser-only. The middleware hides it with a 404 unless the request is direct from localhost.
 admin.site.has_permission = lambda request: bool(
     request.user.is_active and request.user.is_superuser
 )
@@ -41,6 +41,7 @@ urlpatterns = [
     path("api/v1/pricing/packages/", include("api.billing.urls_public")),
     # new app endpoints - Phase 1
     path("api/v1/programs/", include("api.programs.urls")),
+    path("api/v1/discussions/", include("api.discussions.urls")),
     path("api/v1/careers/", include("api.careers.urls")),
     path("api/v1/gamification/", include("api.gamification.urls")),
     path("api/v1/ai-coach/", include("api.ai_coach.urls")),

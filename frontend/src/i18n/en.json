@@ -1,6 +1,16 @@
 {
   "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
   "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
+  "learnerInsights": {
+    "title": "Your progress at a glance",
+    "mastered": "{{done}} of {{total}} concepts mastered",
+    "noConcepts": "No concepts tracked yet. Answer some practice questions.",
+    "average": "Average mastery: {{pct}} percent",
+    "misconceptions": "Concepts to fix: {{count}}",
+    "weakest": "Weakest concepts",
+    "time": "Study time, last {{days}} days: {{minutes}} minutes",
+    "review": "Review days, last {{days}} days: {{count}}"
+  },
   "masteryCheck": {
     "link": "Take the module check",
     "title": "Module check",
@@ -68,6 +78,14 @@
     "typeSimulation": "Simulation",
     "required": "Required",
     "optional": "Optional",
+    "sessions": "Sessions",
+    "sessionMinutes": "{{count}} min",
+    "sessionJoin": "Join the session",
+    "sessionPrework": "Before the session",
+    "sessionMaterials": "Materials",
+    "sessionEnrolToSee": "Enrol to see the links and materials.",
+    "capstone": "Capstone",
+    "capstoneNote": "Finish the capstone to complete this program.",
     "stateNotStarted": "Not started",
     "stateInProgress": "In progress",
     "stateCompleted": "Done",
@@ -82,6 +100,34 @@
   },
   "adminPalette": { "button": "Search admin", "label": "Search admin pages", "placeholder": "Go to an admin page...", "empty": "No admin page found." },
   "adminAudit": { "title": "Audit log", "subtitle": "Every admin action on the platform. Entries cannot be edited or deleted.", "seoDescription": "Admin activity audit log", "filters": "Filters", "actor": "Person", "actorHint": "Email or user number", "action": "Action", "model": "Model", "from": "From date", "to": "To date", "search": "Search description", "clear": "Clear filters", "tableTitle": "Activity", "total": "{{total}} entries", "empty": "No audit entries found.", "error": "Could not load the audit log.", "badFilter": "The filters are not valid. Check the dates.", "retry": "Try again", "pageOf": "Page {{page}} of {{pages}}", "prev": "Previous page", "next": "Next page", "actions": { "create": "Create", "update": "Update", "delete": "Delete", "bulk_action": "Bulk action" }, "columns": { "time": "Time", "user": "User", "action": "Action", "model": "Model", "object": "Object", "ip": "IP" } },
+  "promoBatch": {
+    "title": "Promo codes",
+    "intro": "Make many one-use codes at once and see what a discount would have cost.",
+    "off": "Promo tools are switched off on this server.",
+    "forbidden": "You need the pricing permission to use this page.",
+    "rule": "One code per order. Discounts never stack.",
+    "prefix": "Prefix",
+    "count": "How many codes",
+    "type": "Discount type",
+    "percent": "Percent",
+    "fixed": "Fixed amount (EGP)",
+    "value": "Discount value",
+    "minOrder": "Minimum order (EGP)",
+    "maxUses": "Uses per code",
+    "perUser": "Uses per person",
+    "days": "Look back (days)",
+    "preview": "Preview cost",
+    "generate": "Make codes",
+    "orders": "Orders it would apply to",
+    "revenue": "Revenue in that time",
+    "discount": "Discount given",
+    "after": "Revenue after discount",
+    "estimate": "This is an estimate from past paid orders.",
+    "created": "{{count}} codes made",
+    "copy": "Copy all",
+    "copied": "Copied",
+    "failed": "Something went wrong. Check the numbers and try again."
+  },
   "adminNav": {
     "label": "Admin menu",
     "menu": "Menu",
@@ -118,6 +164,7 @@
       "finance": "Finance",
       "pricing": "Pricing",
       "packages": "Packages and prices",
+      "promoBatch": "Promo codes",
       "simulationGenerator": "Simulation generator",
       "contentStandards": "Content standards",
       "practiceTemplates": "Practice templates",
@@ -131,7 +178,50 @@
       "aiControl": "AI control",
       "approvals": "Approvals",
       "xpRules": "XP rules",
-      "backup": "Backup"
+      "backup": "Backup",
+      "discussionsModeration": "Discussion reports"
+    }
+  },
+  "discussions": {
+    "panelTitle": "Discussion",
+    "empty": "No threads yet. Start one.",
+    "newThread": "Start a thread",
+    "titleLabel": "Title",
+    "bodyLabel": "Details (optional)",
+    "typeQuestion": "Question",
+    "typeDiscussion": "Discussion",
+    "create": "Post thread",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply",
+    "send": "Send",
+    "back": "Back to threads",
+    "posts": "{{count}} replies",
+    "shareSolution": "Share your solution",
+    "solutionBadge": "Shared solution",
+    "solutionHint": "Finish your own answer first to share it here.",
+    "accept": "Accept answer",
+    "accepted": "Accepted",
+    "like": "Like",
+    "helpful": "Helpful",
+    "report": "Report",
+    "reported": "Thanks. A moderator will look at it.",
+    "you": "You",
+    "locked": "This thread is closed.",
+    "error": "Something went wrong. Try again.",
+    "tooFast": "Too many posts. Wait a minute.",
+    "mod": {
+      "title": "Discussion reports",
+      "subtitle": "Reported threads and replies. Hide or dismiss each one.",
+      "open": "Open",
+      "actioned": "Hidden",
+      "dismissed": "Dismissed",
+      "hide": "Hide",
+      "dismiss": "Dismiss",
+      "empty": "No reports here.",
+      "thread": "Thread",
+      "post": "Reply",
+      "reason": { "spam": "Spam", "abuse": "Abuse", "off_topic": "Off topic", "other": "Other" },
+      "error": "Could not load or update reports."
     }
   },
   "adminApprovals": {
@@ -286,6 +376,19 @@
   },
   "adminKnowledge": {
     "tabManager": "KB manager",
+    "activationTitle": "Public library check",
+    "activationHelp": "Read-only list to pass before the owner turns the public library on. This page never turns it on.",
+    "activationFlagOn": "Public library is ON.",
+    "activationFlagOff": "Public library is OFF.",
+    "activationReady": "All checks pass.",
+    "activationNotReady": "Some checks fail. Keep the library off.",
+    "activationPass": "Pass",
+    "activationFail": "Fail",
+    "activationCheck_has_citable_sources": "At least one citable or public source",
+    "activationCheck_internal_sources_would_list": "No active source left as internal",
+    "activationCheck_rights_unreviewed": "Every shown source has a rights review",
+    "activationCheck_revoked": "No shown source is revoked",
+    "activationCheck_missing_license": "Every shown source has a license",
     "assetsTitle": "Knowledge assets",
     "assetsHelp": "Teaching assets for each concept. New assets stay draft until a person approves them.",
     "assetsOff": "Knowledge assets are switched off.",
@@ -1050,6 +1153,21 @@
     "ladderNote": "Display-only estimates. Customers are always charged in EGP."
   },
   "adminFinance": {
+    "funnel": {
+      "title": "Purchase funnel",
+      "period": "Period",
+      "lastDays": "Last {{count}} days",
+      "step": "Step",
+      "people": "People",
+      "share": "Of the step before",
+      "stages": {
+        "pricing_viewed": "Saw the price",
+        "checkout_started": "Started checkout",
+        "promo_applied": "Used a promo code",
+        "order_paid": "Paid",
+        "receipt_issued": "Got a receipt"
+      }
+    },
     "title": "Finance Control Center",
     "subtitle": "Real revenue, transactions, refunds, ledger, and reconciliation.",
     "forbidden": "You do not have permission to view the Finance Control Center.",
@@ -1276,6 +1394,8 @@
   },
   "learn": {
     "loading": "Loading your lessons...",
+    "sourcesTitle": "Sources and references",
+    "sourcesOpen": "Open source",
     "sidebar": "Lessons",
     "lessonStatus": { "locked": "Locked", "in_progress": "In progress", "completed": "Completed", "mastered": "Mastered", "available": "Open" },
     "lockedReason": {
@@ -1371,7 +1491,10 @@
       "language": "Scene language",
       "lang_en": "English",
       "lang_ar": "العربية",
-      "saveFailed": "We could not save your progress on this scene."
+      "saveFailed": "We could not save your progress on this scene.",
+      "code": { "label": "Code" },
+      "plot": { "label": "Plot" },
+      "story": { "label": "Data story" }
     }
   },
   "player": {
@@ -1484,9 +1607,7 @@
     "emailNotificationsDesc": "Receive updates about your progress",
     "preferencesSaved": "Preferences saved",
     "preferencesError": "Failed to save preferences",
-    "verified": "Verified",
-    "oauthComingSoon": "Google OAuth coming soon",
-    "comingSoon": "Coming soon"
+    "verified": "Verified"
   },
   "streak": {
     "days": "days",
@@ -1532,6 +1653,11 @@
     "programView": "View and verify",
     "programVerifyTitle": "Program certificate",
     "programCertifies": "has completed the program",
+    "simulationSection": "Program and simulation certificates",
+    "kindProgram": "Program",
+    "kindSimulation": "Simulation verified",
+    "simulationVerifyTitle": "Simulation-verified certificate",
+    "simulationCertifies": "has shown the skills of",
     "pageTitle": "My Certificates",
     "title": "Certificates",
     "subtitle": "Your earned certificates and achievements",
@@ -2256,7 +2382,8 @@
       "saved": "Saved.",
       "saveError": "The note could not be saved. Please try again."
     },
-    "comingNext": "This step is coming next. It is not ready yet.",
+    "noSession": "This step needs a started session. Go back to the simulation and press start.",
+    "backToSim": "Back to the simulation",
     "stage": {
       "briefing": "Step 1 of 4: Briefing",
       "planning": "Step 2 of 4: Planning",
@@ -2347,6 +2474,7 @@
   "adminAIControl": {
     "title": "AI control",
     "subtitle": "AI provider keys and model routes",
+    "launchStateLink": "Launch state (super admin)",
     "tabs": { "credentials": "Credentials", "routes": "Routes", "switches": "Switches", "budgets": "Budgets & usage", "status": "Status" },
     "budgetsNote": "No budget means no limit. Setting a budget spends nothing. When a budget is used up, AI answers show a short limit message in English and Arabic. Spend is counted from the usage log. USD is tokens times the model price. A model with no known price counts as 0 USD.",
     "budgetsLoadFailed": "Could not load the budgets.",
@@ -2432,6 +2560,17 @@
     "routeSaved": "Route saved for {{task}}.",
     "routeRequired": "Model id and reason are required.",
     "statusNote": "The server does not show if AI_VAULT_ENABLED is on. Ask the owner to check it on the server."
+  },
+  "adminLaunchState": {
+    "title": "Launch state",
+    "summary": "{{passed}} of {{total}} launch settings are at their target.",
+    "loadFailed": "Could not load the launch state.",
+    "loading": "Loading launch state",
+    "pass": "PASS",
+    "fail": "FAIL",
+    "now": "Now",
+    "target": "Target",
+    "note": "Names and states only. Secret values are never shown."
   },
   "adminFeatureFlags": {
     "title": "Feature switches",

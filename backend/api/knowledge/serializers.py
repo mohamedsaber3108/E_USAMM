@@ -196,6 +196,38 @@ class ContentCitationSerializer(serializers.ModelSerializer):
         ]
 
 
+QUOTE_SHOWN_USES = ("quote_with_attribution", "redistributable")
+
+
+class ContentCitationPublicSerializer(serializers.ModelSerializer):
+    """P15-S2-T04: learner view of a citation. Stored text (quote) is shown only
+    when the source rights allow quoting and the grant is not revoked. A
+    metadata_only source shows its title and type, never any text. The link
+    shows only for citable or public sources."""
+
+    source_title = serializers.CharField(source="source.title", read_only=True)
+    source_title_ar = serializers.CharField(source="source.title_ar", read_only=True)
+    source_type = serializers.CharField(source="source.source_type", read_only=True)
+    source_url = serializers.SerializerMethodField()
+    quote = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ContentCitation
+        fields = [
+            "id", "source", "source_title", "source_title_ar", "source_type",
+            "source_url", "page_or_section", "quote", "citation_context",
+        ]
+
+    def get_source_url(self, obj):
+        return obj.source.url if obj.source.visibility in ("citable", "public") else ""
+
+    def get_quote(self, obj):
+        src = obj.source
+        if src.allowed_use in QUOTE_SHOWN_USES and src.ingestion_revoked_at is None:
+            return obj.quote
+        return ""
+
+
 class QualityStandardSerializer(serializers.ModelSerializer):
     domain_name = serializers.CharField(source="domain.name", read_only=True)
 

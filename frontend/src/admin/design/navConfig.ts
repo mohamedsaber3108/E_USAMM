@@ -42,6 +42,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'users', path: '/admin/users', icon: 'users' },
       { labelKey: 'notifications', path: '/admin/notifications', icon: 'notifications' },
       { labelKey: 'approvals', path: '/admin/approvals', icon: 'approvals' },
+      { labelKey: 'discussionsModeration', path: '/admin/discussions', icon: 'notifications' },
     ],
   },
   {
@@ -51,6 +52,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'finance', path: '/admin/finance', icon: 'finance' },
       { labelKey: 'pricing', path: '/admin/pricing', icon: 'pricing' },
       { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
+      { labelKey: 'promoBatch', path: '/admin/promo-codes', icon: 'pricing' },
     ],
   },
   {
