@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
 
@@ -70,7 +70,7 @@ describe('LearnPlayer with a card scene', () => {
     renderPage();
     expect(await screen.findByText('Scene one')).toBeTruthy();
     expect(screen.queryByText('Plain body')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: en.learn.experience.next }));
+    fireEvent.click(within(screen.getByTestId('experience-card')).getByRole('button', { name: en.learn.experience.next }));
     expect(await screen.findByText('Scene two')).toBeTruthy();
   });
 });
