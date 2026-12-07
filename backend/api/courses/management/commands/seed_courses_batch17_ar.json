@@ -47,7 +47,7 @@
         "details_ar": {
           "timeLimit": "مدة العملية: 30 دقيقة",
           "expectedOutput": "ملف Dockerfile في جذر مشروعك.\nالناتج الناجح لأمر: docker build -t my-app.\nالناتج الناجح لأمر: docker run -p 3000:3000 my-app\ncurl localhost:3000 (أو المتصفح) يعيد استجابة.\n\nمكافأة: أضف ملف.dockerignore يستبعد node_modules و .env",
-          "instructorTip": "```arabic\nسياق: action instructorTip\n\nالإنجليزية: خادم Node.js بسيط للاختبار:\n```javascript\nconst http = require('http')\nhttp.createServer((req, res) => {\n  res.end('Hello from Docker!')\n}).listen(3000)\n```\nدائمًا أضف `.dockerignore` مع: `node_modules`, `.env`, `.git`\nإلاّ سيقوم Docker بنسخ `node_modules` التي تزن 300MB إلى الصورة.\n```"
+          "instructorTip": "خادم Node.js بسيط للاختبار:\n```javascript\nconst http = require('http')\nhttp.createServer((req, res) => {\n  res.end('Hello from Docker!')\n}).listen(3000)\n```\nدائمًا أضف `.dockerignore` مع: `node_modules`, `.env`, `.git`\nإلاّ سيقوم Docker بنسخ `node_modules` التي تزن 300MB إلى الصورة."
         }
       },
       "q1": {
