@@ -81,12 +81,16 @@ export default function CertificateVerify() {
           <Card className="overflow-hidden shadow-xl">
             <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8 text-center">
               <Award className="h-8 w-8 mx-auto mb-3" />
-              <h1 className="text-3xl font-bold">{t('certificates.programVerifyTitle')}</h1>
+              <h1 className="text-3xl font-bold">
+                {t(programCert.kind === 'simulation' ? 'certificates.simulationVerifyTitle' : 'certificates.programVerifyTitle')}
+              </h1>
             </div>
             <CardContent className="p-8 text-center">
               <p className="text-sm text-muted-foreground mb-2">{t('certificates.recipient')}</p>
               <h2 className="text-2xl font-bold text-primary mb-6">{programCert.recipient_name}</h2>
-              <p className="text-sm text-muted-foreground mb-2">{t('certificates.programCertifies')}</p>
+              <p className="text-sm text-muted-foreground mb-2">
+                {t(programCert.kind === 'simulation' ? 'certificates.simulationCertifies' : 'certificates.programCertifies')}
+              </p>
               <h3 className="text-xl font-semibold mb-6">{programCert.program_title}</h3>
               <p className="text-sm text-muted-foreground">
                 {t('certificates.issuedDate')}: {formatDate(programCert.issued_at)}

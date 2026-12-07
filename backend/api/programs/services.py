@@ -85,6 +85,8 @@ def recompute(enrollment):
                 row.save(update_fields=["status", "completed_at", "updated_at"])
 
         required = [it for it in items if it.required]
+        # P10-S2-T01: a capstone must be done, whatever min_required_items says.
+        capstone_open = any(it.is_capstone and states[it.id][0] != DONE for it in items)
         if ordered:
             # Only an unbroken run from the first required item counts.
             done = 0
@@ -95,8 +97,8 @@ def recompute(enrollment):
         else:
             done = sum(1 for it in required if states[it.id][0] == DONE)
         target = required_target(rules, len(required))
-        complete = bool(required) and done >= target
-        pct = 100 if complete else (int(done * 100 / target) if target else 0)
+        complete = bool(required) and done >= target and not capstone_open
+        pct = 100 if complete else min(int(done * 100 / target) if target else 0, 99)
 
         enrollment.progress_percentage = min(pct, 100)
         if complete:

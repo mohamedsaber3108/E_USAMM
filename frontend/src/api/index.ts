@@ -1060,6 +1060,7 @@ export interface ProgramSummary {
 export interface ProgramItemRow {
   order: number;
   required: boolean;
+  capstone?: boolean;
   status: ProgramItemState;
   locked: boolean;
   type: 'course' | 'simulation';
@@ -1074,7 +1075,8 @@ export interface ProgramCertificateRef {
 }
 
 export interface ProgramCertificateRow extends ProgramCertificateRef {
-  program_slug: string;
+  kind?: 'program' | 'simulation';
+  program_slug: string | null;
   program_title: string;
 }
 
@@ -1082,7 +1084,7 @@ export interface ProgramCertificateVerification {
   valid: boolean;
   message?: string;
   certificate?: {
-    kind: 'program';
+    kind: 'program' | 'simulation';
     program_title: string;
     program_kind: string;
     recipient_name: string;
@@ -1104,8 +1106,26 @@ export interface ProgramDetail extends ProgramSummary {
   enrollment: ProgramEnrollmentState | null;
 }
 
+export interface ProgramLink {
+  title: string;
+  url: string;
+}
+
+export interface ProgramSessionRow {
+  order: number;
+  title: string;
+  description: string;
+  starts_at: string | null;
+  duration_minutes: number;
+  links_visible: boolean;
+  join_url?: string;
+  prework?: ProgramLink[];
+  materials?: ProgramLink[];
+}
+
 // Every call answers 404 while the programs flag is off.
 export const programsApi = {
+  sessions: (slug: string) => client.get<{ results: ProgramSessionRow[] }>(`/programs/${slug}/sessions/`),
   list: () => client.get<{ results: ProgramSummary[] }>('/programs/'),
   detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
   enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
