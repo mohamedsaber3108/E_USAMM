@@ -635,7 +635,8 @@
       "family": {
         "mcq_param": "Choose one",
         "multi_select": "Choose all that apply",
-        "numeric_calc": "Calculate"
+        "numeric_calc": "Calculate",
+        "code_trace": "Trace the code"
       },
       "minutes_one": "About {{count}} minute",
       "minutes_other": "About {{count}} minutes",
@@ -652,7 +653,19 @@
       "next": "Next",
       "back": "Back to drills",
       "error": "Something went wrong. Please try again.",
-      "unsupported": "This drill type is not available yet."
+      "unsupported": "This drill type is not available yet.",
+      "today": "Today's drill",
+      "todayProgress": "{{done}} of {{total}} done",
+      "todayIntro": "Picked for you from your recent results. Same list all day.",
+      "doneToday": "Done",
+      "reason": {
+        "new": "New for you",
+        "in_band": "Right level",
+        "needs_practice": "Needs practice",
+        "stretch": "A stretch"
+      },
+      "output": "What does it print?",
+      "outputHelp": "Type the output exactly. Spaces at the end of a line and blank lines at the ends do not count."
     },
     "filters": {
       "all": "All",

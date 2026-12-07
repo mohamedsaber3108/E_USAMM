@@ -1385,7 +1385,7 @@ export const practiceApi = {
 // Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
 // sends an answer key; these types carry none.
 
-export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc';
+export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc' | 'code_trace';
 
 export interface DrillTemplate {
   code: string;
@@ -1399,6 +1399,7 @@ export type DrillInputs =
   | { type: 'single_choice'; options: { id: string; text: string }[] }
   | { type: 'multi_choice'; options: { id: string; text: string }[] }
   | { type: 'number'; has_unit: boolean }
+  | { type: 'text_output' }
   | { type: 'unsupported' };
 
 export interface DrillInstance {
@@ -1415,7 +1416,26 @@ export interface DrillInstance {
 export type DrillSubmission =
   | { choice: string }
   | { selected: string[] }
-  | { value: string; unit?: string };
+  | { value: string; unit?: string }
+  | { output: string };
+
+export type DailyReason = 'new' | 'in_band' | 'needs_practice' | 'stretch';
+
+export interface DailyDrillItem {
+  code: string;
+  family: DrillFamily;
+  title: string;
+  estimated_seconds?: number;
+  reason: DailyReason;
+  done: boolean;
+}
+
+export interface DailyDrill {
+  date: string;
+  size: number;
+  completed: number;
+  items: DailyDrillItem[];
+}
 
 export interface DrillResult {
   correct: boolean;
@@ -1432,6 +1452,8 @@ export interface DrillResult {
 
 export const drillApi = {
   templates: () => client.get<DrillTemplate[]>('/practice/v2/templates/'),
+
+  daily: () => client.get<DailyDrill>('/practice/v2/daily/'),
 
   next: (template: string) => client.post<DrillInstance>('/practice/v2/next/', { template }),
 
