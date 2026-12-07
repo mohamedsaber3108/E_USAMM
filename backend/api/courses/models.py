@@ -1086,6 +1086,41 @@ class CardAttempt(models.Model):
         return f"Attempt {self.pk} card={self.card_id}"
 
 
+class CardExperience(TimeStampedModel):
+    """P17 T4: the beat scene of a card (ADR-P17-001). A card with no row renders as it does today.
+
+    spec is checked by services.scene_spec.validate_scene_spec in clean() (admin forms and full_clean).
+    save() does not validate, so code that writes a spec must call full_clean() first.
+    """
+
+    STATUS_DRAFT = "draft"
+    STATUS_PUBLISHED = "published"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_PUBLISHED, "Published")]
+
+    card = models.OneToOneField(Card, on_delete=models.CASCADE, related_name="experience")
+    spec = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_DRAFT)
+    updated_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "card experience"
+        verbose_name_plural = "card experiences"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from services.scene_spec import validate_scene_spec
+
+        errors = validate_scene_spec(self.spec)
+        if errors:
+            raise ValidationError({"spec": errors})
+
+    def __str__(self):
+        return f"Experience card={self.card_id} v{self.version} {self.status}"
+
+
 # ============================================================================
 # REVIEW & RATING MODELS
 # ============================================================================
