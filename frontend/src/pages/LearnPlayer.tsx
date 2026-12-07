@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
 import { journeyApi, type JourneyCardPublic, type JourneyNextCard } from '@/api';
 import { getCardRenderer } from '@/components/cards/registry';
+import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
+import FeedbackPanel from '@/components/learn/FeedbackPanel';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
 import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
@@ -25,12 +27,14 @@ export default function LearnPlayer() {
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [structured, setStructured] = useState<unknown>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     dispatch({ type: 'load' });
     setQuizAnswer(null);
     setText('');
     setStructured(null);
+    setConfidence(null);
     try {
       const [outline, next] = await Promise.all([journeyApi.outline(slug), journeyApi.next(slug)]);
       // An explicit ?card=<id> that is in the outline wins; anything else follows the guided next card.
@@ -82,7 +86,8 @@ export default function LearnPlayer() {
     const answer = card.card_type === 'quiz' ? (structured ?? quizAnswer) : card.card_type === 'action' ? text.trim() : 'completed';
     dispatch({ type: 'submit' });
     try {
-      const res = await journeyApi.attempt(slug, card.id, { answer });
+      const tapped = masteryUx && card.card_type === 'quiz' && confidence !== null;
+      const res = await journeyApi.attempt(slug, card.id, tapped ? { answer, confidence } : { answer });
       dispatch({ type: 'submitted', result: res.data });
     } catch (err) {
       const status = httpStatus(err);
@@ -128,6 +133,10 @@ export default function LearnPlayer() {
     );
   }
 
+  // P02: modules whose lessons are all done and whose check is switched on.
+  const checks = state.outline?.mastery_check_enabled
+    ? (state.outline.modules ?? []).filter(m => m.status === 'completed' || m.status === 'mastered').map(m => ({ id: m.id, title: m.title }))
+    : [];
   const card = state.card;
   const tree = state.outline ? buildExploreTree(state.outline, card?.id) : [];
   const { prev, next: following } = neighbours(tree, card?.id);
@@ -137,12 +146,29 @@ export default function LearnPlayer() {
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
+  const masteryUx = state.outline?.mastery_ux === true; // server flag LEARN_MASTERY_UX_ENABLED
+  // P02 S2 T08: a worked example for a concept the learner already knows is optional (skip = mark it done).
+  const skippable = masteryUx && !result && card?.card_type === 'knowledge' && !!card && (state.outline?.optional_card_ids ?? []).includes(card.id);
+  const isMcq = card?.card_type === 'quiz' && (!state.detail?.variant || state.detail.variant === 'mcq');
   const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <SEO title={state.outline?.course.title ?? t('learn.sidebar')} />
-      <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
+      <div className="w-full md:w-72 shrink-0">
+        <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
+        {checks.length > 0 && (
+          <ul className="space-y-1 p-4 border-t">
+            {checks.map((c) => (
+              <li key={c.id} className="text-sm">
+                <Link className="underline text-teal-700 min-h-11 inline-flex items-center" to={`/learn/${slug}/check/${c.id}`}>
+                  {t('masteryCheck.link')}: {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
         {offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
@@ -151,6 +177,15 @@ export default function LearnPlayer() {
           <section aria-labelledby="learn-card-title" className="space-y-4">
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{card.title}</h2>
+            {skippable && !blocked && (
+              <div role="note" className="border border-teal-300 bg-teal-50 dark:bg-teal-900/30 rounded-lg p-3 text-sm space-y-2">
+                <strong>{t('learn.optional.title')}</strong>
+                <p>{t('learn.optional.body')}</p>
+                <Button variant="outline" className="min-h-11" disabled={state.submitting} onClick={() => void submit()}>
+                  {t('learn.optional.skip')}
+                </Button>
+              </div>
+            )}
             {!blocked && <Renderer
               key={card.id}
               slug={slug}
@@ -166,6 +201,9 @@ export default function LearnPlayer() {
               disabled={!!result || state.submitting}
               result={result}
             />}
+            {!blocked && masteryUx && card.card_type === 'quiz' && !result && !needsAnswer && (
+              <ConfidenceTaps value={confidence} onChange={setConfidence} disabled={state.submitting} />
+            )}
             {locked && (
               <div role="alert" className="border border-amber-300 bg-amber-50 text-amber-900 rounded-lg p-3 text-sm">
                 <strong>{t('learn.lockedTitle')}</strong>
@@ -177,6 +215,7 @@ export default function LearnPlayer() {
               <div role="status" className="rounded-lg border p-3 text-sm">
                 {result.is_correct !== null && <strong>{result.is_correct ? t('learn.correct') : t('learn.incorrect')}</strong>}
                 {result.feedback && <p>{result.feedback}</p>}
+                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} />}
               </div>
             )}
             {result ? (

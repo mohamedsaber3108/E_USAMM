@@ -22,6 +22,8 @@ from django.conf import settings
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework import status
 
+from services import entitlements
+
 
 class SandboxAccess(BasePermission):
     """Signed-in users; staff or superusers only while SANDBOX_STAFF_ONLY is on."""
@@ -79,6 +81,9 @@ class ExecuteCodeView(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        # P13B-S2-T05: labs.code is a yes/no grant. Flag entitlements.enforce off (default) does nothing; on, 402 when not granted.
+        entitlements.enforce(request.user, "labs.code")
 
         lang_config = SUPPORTED_LANGUAGES[language]
         filepath = None

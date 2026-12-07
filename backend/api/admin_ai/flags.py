@@ -31,6 +31,7 @@ MODULES = (
     ("knowledge_library", "discover", True),
     ("entitlements.enforce", "billing", False),
     ("learning_events", "progress", False),
+    ("pricing.packages_public", "billing", False),
     ("reminder_policy", "progress", False),
     ("achievement_rules", "progress", False),
     ("learner_insights", "progress", False),

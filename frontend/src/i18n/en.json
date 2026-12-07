@@ -11,6 +11,40 @@
     "time": "Study time, last {{days}} days: {{minutes}} minutes",
     "review": "Review days, last {{days}} days: {{count}}"
   },
+  "masteryCheck": {
+    "link": "Take the module check",
+    "title": "Module check",
+    "intro": "Answer every question to show you know this module. You need {{pct}} percent to pass.",
+    "scenario": "Scenario",
+    "start": "Start the check",
+    "starting": "Preparing your check...",
+    "submit": "Send my answers",
+    "submitting": "Checking...",
+    "attempt": "Try number {{n}}",
+    "itemOf": "Question {{n}} of {{total}}",
+    "loadFailed": "We could not load the check. Please try again.",
+    "submitFailed": "We could not send your answers. Please try again.",
+    "badAnswer": "One answer is not in the right form. Check each question.",
+    "notAvailable": "The module check is not open for this course.",
+    "notEnoughItems": "This module does not have enough questions for a check yet.",
+    "noScenario": "This module needs a scenario question before the check can start.",
+    "locked": "Finish the lessons of this module first.",
+    "retry": "Try again",
+    "passedTitle": "You passed",
+    "failedTitle": "Not yet",
+    "score": "Your score: {{pct}} percent",
+    "needed": "Needed: {{pct}} percent",
+    "right": "Right",
+    "wrong": "Not right",
+    "remediationTitle": "Your plan to get there",
+    "remediationIntro": "These cards cover the topic you missed most.",
+    "explanation": "Another way to see it",
+    "workedExample": "Worked example",
+    "variants": "Three new practice questions",
+    "openCard": "Open",
+    "tryAgain": "Take the check again",
+    "backToLessons": "Back to lessons"
+  },
   "skillTree": {
     "nav": "Skill tree",
     "title": "Your skill tree",
@@ -1086,6 +1120,30 @@
     "courseFinder": "Browse the course catalogue",
     "chatLog": "Chat messages"
   },
+  "leagues": {
+    "nav": "Leagues",
+    "title": "Weekly league",
+    "subtitle": "Earn XP this week. The top learners in your league move up.",
+    "tier": "Your league",
+    "tier_1": "Bronze",
+    "tier_2": "Silver",
+    "tier_3": "Gold",
+    "tier_4": "Platinum",
+    "tier_5": "Diamond",
+    "weekEnds": "This week ends {{date}}",
+    "rank": "Rank",
+    "learner": "Learner",
+    "xp": "XP",
+    "you": "You",
+    "empty": "No one has earned XP in your league yet this week.",
+    "hidden": "You are hidden from leagues. Turn on \"Show me on the leaderboard\" in your profile to join.",
+    "lastWeek": "Last week: rank {{rank}}, {{outcome}}",
+    "promoted": "moved up",
+    "stayed": "stayed",
+    "demoted": "moved down",
+    "unavailable": "Leagues are not available right now.",
+    "failed": "We could not load your league. Try again soon."
+  },
   "leaderboard": {
     "title": "Leaderboard",
     "heading": "🏆 Leaderboard",
@@ -1270,6 +1328,31 @@
       "correct": "Correct.",
       "incorrect": "Not quite.",
       "reviewCard": "Review the card that taught this"
+    },
+    "feedback": {
+      "nextStep": "Next step",
+      "reviewLink": "Review the card that taught this",
+      "masteryUp": "Your grasp of this idea went up by {{pct}} points.",
+      "masteryDown": "Your grasp of this idea went down by {{pct}} points.",
+      "masterySame": "Your grasp of this idea did not change.",
+      "mastered": "You have mastered this idea.",
+      "misconception": "This looks like a common mix-up. Review the teaching card before you go on."
+    },
+    "confidence": {
+      "label": "How sure are you? (optional)",
+      "c1": "Guessing",
+      "c2": "Not sure",
+      "c3": "Fairly sure",
+      "c4": "Certain"
+    },
+    "optional": {
+      "title": "You already know this idea.",
+      "body": "This worked example is optional for you.",
+      "skip": "Skip it"
+    },
+    "review": {
+      "title": "Review",
+      "back": "Back to where you were"
     },
     "dnd": {
       "orderHelp": "Put the steps in order. Drag a step, or use the arrow buttons.",

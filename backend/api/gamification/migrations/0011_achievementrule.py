@@ -4,9 +4,8 @@ import django.db.models.deletion
 
 class Migration(migrations.Migration):
 
-    # 0010 (leagueresult) is in PR 285. When it lands, change this to 0010.
     dependencies = [
-        ('gamification', '0009_xprule'),
+        ('gamification', '0010_leagueresult'),
     ]
 
     operations = [
