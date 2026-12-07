@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
+import { listData } from '@/lib/listData';
 import { adminApi } from '@/api/admin';
 import { formatPriceDecimal } from '@/lib/money';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -180,8 +181,8 @@ export default function AdminBundles() {
   const { data: marketplaceBundles = [], isLoading: mpLoading } = useQuery({
     queryKey: ['admin-marketplace-bundles'],
     queryFn: async () => {
-      const res = await client.get<MarketplaceBundle[]>('/bundles/admin/bundles/');
-      return res.data;
+      const res = await client.get<unknown>('/bundles/admin/bundles/');
+      return listData<MarketplaceBundle>(res.data);
     },
     enabled: !!isAdmin,
   });
@@ -189,8 +190,8 @@ export default function AdminBundles() {
   const { data: courseBundles = [], isLoading: cbLoading } = useQuery({
     queryKey: ['admin-course-bundles'],
     queryFn: async () => {
-      const res = await client.get<CourseBundle[]>('/admin/course-bundles/');
-      return res.data;
+      const res = await client.get<unknown>('/admin/course-bundles/');
+      return listData<CourseBundle>(res.data);
     },
     enabled: !!isAdmin,
   });

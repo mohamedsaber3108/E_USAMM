@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
+import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -159,7 +160,7 @@ export default function AdminContentStandards() {
   // Quality Standards
   const { data: standards = [], isLoading: stdLoading } = useQuery<QualityStandard[]>({
     queryKey: ['admin-quality-standards'],
-    queryFn: async () => { const r = await client.get('/knowledge/standards/'); return r.data; },
+    queryFn: async () => { const r = await client.get('/knowledge/standards/'); return listData<QualityStandard>(r.data); },
     enabled: !!isAdmin,
   });
 
@@ -170,7 +171,7 @@ export default function AdminContentStandards() {
       const params: Record<string, string> = {};
       if (glossarySearch) params.search = glossarySearch;
       const r = await client.get('/translation/glossary/', { params });
-      return r.data;
+      return listData<GlossaryTerm>(r.data);
     },
     enabled: !!isAdmin,
   });
@@ -182,7 +183,7 @@ export default function AdminContentStandards() {
       const params: Record<string, string> = {};
       if (conceptSearch) params.search = conceptSearch;
       const r = await client.get('/knowledge/concepts/', { params });
-      return r.data;
+      return listData<ConceptItem>(r.data);
     },
     enabled: !!isAdmin,
   });
@@ -190,7 +191,7 @@ export default function AdminContentStandards() {
   // Concept Relationships
   const { data: relations = [] } = useQuery<ConceptRelation[]>({
     queryKey: ['admin-concept-relations'],
-    queryFn: async () => { const r = await client.get('/knowledge/concept-relationships/'); return r.data; },
+    queryFn: async () => { const r = await client.get('/knowledge/concept-relationships/'); return listData<ConceptRelation>(r.data); },
     enabled: !!isAdmin,
   });
 

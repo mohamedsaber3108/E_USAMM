@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { adminApi } from '@/api/admin';
+import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -143,8 +144,8 @@ export default function AdminRoadmaps() {
   const { data: goals = [], isLoading: goalsLoading } = useQuery<CareerGoal[]>({
     queryKey: ['admin-career-goals', goalSearch],
     queryFn: async () => {
-      const res = await adminApi.careers.goals<CareerGoal[]>({ search: goalSearch || undefined });
-      return res.data;
+      const res = await adminApi.careers.goals<unknown>({ search: goalSearch || undefined });
+      return listData<CareerGoal>(res.data);
     },
     enabled: !!isAdmin,
   });
@@ -153,8 +154,8 @@ export default function AdminRoadmaps() {
   const { data: roadmaps = [], isLoading: roadmapsLoading } = useQuery<RoadmapItem[]>({
     queryKey: ['admin-roadmaps'],
     queryFn: async () => {
-      const res = await adminApi.careers.roadmaps<RoadmapItem[]>();
-      return res.data;
+      const res = await adminApi.careers.roadmaps<unknown>();
+      return listData<RoadmapItem>(res.data);
     },
     enabled: !!isAdmin,
   });
@@ -163,8 +164,8 @@ export default function AdminRoadmaps() {
   const { data: stages = [] } = useQuery<RoadmapStage[]>({
     queryKey: ['admin-roadmap-stages', selectedRoadmap],
     queryFn: async () => {
-      const res = await adminApi.careers.stages<RoadmapStage[]>(selectedRoadmap!);
-      return res.data;
+      const res = await adminApi.careers.stages<unknown>(selectedRoadmap!);
+      return listData<RoadmapStage>(res.data);
     },
     enabled: !!isAdmin && selectedRoadmap !== null,
   });
