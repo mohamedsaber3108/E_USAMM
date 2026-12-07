@@ -27,7 +27,7 @@ vi.mock('@/api/admin', () => ({
   adminApi: { featureFlags: { list: vi.fn(), set: vi.fn() } },
 }));
 
-const mod = (key: string, group: string, enabled = true) => ({
+const mod = (key: string, group: string, enabled = true, wired = false) => ({
   key,
   group,
   enabled,
@@ -35,6 +35,7 @@ const mod = (key: string, group: string, enabled = true) => ({
   reason: '',
   updated_at: null,
   enforced: false,
+  wired,
 });
 
 const payload = {
@@ -140,6 +141,16 @@ describe('AdminFeatureFlags', () => {
     expect(screen.getByRole('note').textContent).toContain('recorded only, not enforced yet');
     expect(screen.getByRole('note').textContent).toContain('adminFeatureFlags.notEnforced');
     expect(screen.getByTestId('off-count').textContent).toBe('adminFeatureFlags.offCount:1');
+  });
+
+  it('badges only the modules that nothing reads', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue({
+      data: { ...payload.data, modules: [...payload.data.modules, mod('learning_events', 'progress', false, true)] },
+    } as never);
+    renderPage();
+    await screen.findByTestId('flag-learning_events');
+    expect(screen.getByTestId('not-wired-courses').textContent).toBe('adminFeatureFlags.notWired');
+    expect(screen.queryByTestId('not-wired-learning_events')).toBeNull();
   });
 
   it('requires a reason before it calls the api', async () => {
