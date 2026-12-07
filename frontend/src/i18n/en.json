@@ -95,6 +95,8 @@
       "simulationGenerator": "Simulation generator",
       "contentStandards": "Content standards",
       "practiceTemplates": "Practice templates",
+      "programs": "Programs",
+      "simulationScenarios": "Simulation scenarios",
       "leaderboardAnalytics": "Leaderboard analytics",
       "systemHealth": "System health",
       "auditLog": "Audit log",
@@ -103,7 +105,8 @@
       "aiControl": "AI control",
       "approvals": "Approvals",
       "xpRules": "XP rules",
-      "backup": "Backup"
+      "backup": "Backup",
+      "legacyDjangoAdmin": "Django admin (legacy)"
     }
   },
   "adminApprovals": {
@@ -233,11 +236,43 @@
       "connected": "connected",
       "ok": "ok",
       "error": "error",
-      "never_run": "never run"
+      "never_run": "never run",
+      "not_checked": "not checked",
+      "disabled": "switched off",
+      "enabled": "on"
+    },
+    "host": {
+      "title": "Server checks",
+      "info": "For information only. It does not change the overall status.",
+      "disabledText": "Server checks are switched off (HOST_HEALTH_ENABLED).",
+      "cpu": "CPU load",
+      "cpuValue": "{{load}} on {{cores}} cores",
+      "disk": "Disk",
+      "diskValue": "{{used}}% used, {{free}} GB free",
+      "slowQueries": "Slow queries",
+      "slowQueriesValue": "{{count}} running over {{seconds}} s",
+      "tls": "TLS certificate",
+      "tlsValue": "{{days}} days left",
+      "cron": "Scheduled jobs",
+      "cronValue": "last run {{minutes}} min ago",
+      "backupAge": "Backup age",
+      "backupAgeValue": "last good backup {{days}} days ago"
     }
   },
   "adminKnowledge": {
     "tabManager": "KB manager",
+    "assetsTitle": "Knowledge assets",
+    "assetsHelp": "Teaching assets for each concept. New assets stay draft until a person approves them.",
+    "assetsOff": "Knowledge assets are switched off.",
+    "assetsEmpty": "No assets yet.",
+    "assetApprove": "Approve",
+    "assetRetire": "Retire",
+    "assetChangeError": "Could not change this asset.",
+    "assetStatusDraft": "Draft",
+    "assetStatusApproved": "Approved",
+    "assetStatusRetired": "Retired",
+    "quotaTitle": "Concepts with fewer than {{need}} approved misconception assets",
+    "quotaOk": "Every concept meets the quota.",
     "rightsTitle": "Rights queue",
     "rightsHelp": "Sources whose rights are not reviewed yet.",
     "rightsEmpty": "No sources are waiting for a rights review.",
@@ -657,7 +692,10 @@
         "mcq_param": "Choose one",
         "multi_select": "Choose all that apply",
         "numeric_calc": "Calculate",
-        "code_trace": "Trace the code"
+        "code_trace": "Trace the code",
+        "chart_read": "Read the chart",
+        "diagnosis_logs": "Diagnose from logs",
+        "design_critique": "Critique the design"
       },
       "minutes_one": "About {{count}} minute",
       "minutes_other": "About {{count}} minutes",
@@ -675,6 +713,9 @@
       "back": "Back to drills",
       "error": "Something went wrong. Please try again.",
       "unsupported": "This drill type is not available yet.",
+      "chart": "Chart",
+      "log": "Log",
+      "markFlaws": "Mark every part that has a flaw.",
       "today": "Today's drill",
       "todayProgress": "{{done}} of {{total}} done",
       "todayIntro": "Picked for you from your recent results. Same list all day.",
@@ -1475,6 +1516,9 @@
     "dismiss": "Not now"
   },
   "common": {
+    "accessDenied": "Access denied",
+    "accessDeniedBody": "You do not have permission to view this page. This area is only for administrators.",
+    "backToDashboard": "Back to dashboard",
     "skipToContent": "Skip to main content",
     "mainContent": "Main content",
     "sandboxOff": "Code running is turned off for now.",
@@ -2051,6 +2095,41 @@
       "number": "Number",
       "band": "Each cell shows the middle value, then the range most runs fall in.",
       "denied": "You cannot run more forecasts in this run.",
+      "error": "That did not work. Press the same button again."
+    },
+    "rewind": {
+      "title": "Go back and try again",
+      "help": "Pick an earlier step. You start a new run from there. Your old run stays saved.",
+      "step": "Step to go back to",
+      "go": "Start a new run from this step",
+      "branches": "New runs made from this one",
+      "of": "of",
+      "full": "You made as many new runs as you can from this one.",
+      "error": "That did not work. Check the step and try again."
+    },
+    "chat": {
+      "title": "Ask about your run",
+      "help": "Ask why something happened. Answers use only your own log and name the step.",
+      "label": "Your question",
+      "send": "Ask",
+      "you": "You",
+      "coach": "Coach",
+      "full": "You asked all the questions you can for this run.",
+      "limit": "You are asking too fast. Wait a minute and try again.",
+      "error": "That did not work. Press the same button again."
+    },
+    "daily": {
+      "title": "Daily Challenge",
+      "help": "Everyone plays the same game today. Compare your score with others on the same game.",
+      "best": "Your best score today",
+      "none": "not played yet",
+      "play": "Play today's challenge",
+      "board": "Show the leaderboard",
+      "rank": "Place",
+      "name": "Name",
+      "score": "Score",
+      "you": "you",
+      "empty": "Nobody has finished today's challenge yet.",
       "error": "That did not work. Press the same button again."
     },
     "advisors": {

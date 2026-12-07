@@ -450,7 +450,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
+    client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {
@@ -1504,7 +1504,29 @@ export const practiceApi = {
 // Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
 // sends an answer key; these types carry none.
 
-export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc' | 'code_trace';
+export type DrillFamily =
+  | 'mcq_param'
+  | 'multi_select'
+  | 'numeric_calc'
+  | 'code_trace'
+  | 'chart_read'
+  | 'diagnosis_logs'
+  | 'design_critique';
+
+export interface DrillChart {
+  kind: 'bar' | 'line';
+  labels: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface DrillRegion {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface DrillTemplate {
   code: string;
@@ -1515,9 +1537,10 @@ export interface DrillTemplate {
 }
 
 export type DrillInputs =
-  | { type: 'single_choice'; options: { id: string; text: string }[] }
+  | { type: 'single_choice'; options: { id: string; text: string }[]; log?: string }
   | { type: 'multi_choice'; options: { id: string; text: string }[] }
-  | { type: 'number'; has_unit: boolean }
+  | { type: 'hotspots'; regions: DrillRegion[] }
+  | { type: 'number'; has_unit: boolean; chart?: DrillChart }
   | { type: 'text_output' }
   | { type: 'unsupported' };
 

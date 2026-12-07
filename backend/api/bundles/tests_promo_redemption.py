@@ -313,7 +313,7 @@ class PromoRedemptionTests(TestCase):
         first = self._order(self._user(1), self.promo)
         second = self._order(self._user(2), self.promo)
         first.mark_paid()
-        request = RequestFactory().post("/admin/")
+        request = RequestFactory().post("/django-admin/")
         request.session = {}
         request._messages = FallbackStorage(request)
         model_admin = site._registry[Order]

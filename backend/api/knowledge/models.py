@@ -1258,3 +1258,82 @@ class BlueprintMapping(TimeStampedModel):
         if (ct.app_label, ct.model) not in BLUEPRINT_MAPPABLE:
             raise ValidationError("Only a course, lesson or card can be mapped.")
         super().save(*args, **kwargs)
+
+
+class KnowledgeAsset(TimeStampedModel):
+    """P16 slice 2 T1 (ADR-P16-005): one reusable teaching asset for a concept.
+
+    New rows are always draft. Only a staff reviewer moves a draft to approved
+    (set_status), and then reviewed_by is filled. Nothing here publishes a
+    course. Citations point to rights-checked chunks.
+    """
+
+    KIND_CHOICES = [
+        ("definition", "Definition"),
+        ("misconception", "Misconception"),
+        ("worked_example", "Worked example"),
+        ("faded_example", "Faded example"),
+        ("analogy", "Analogy"),
+        ("local_case", "Local case"),
+        ("expert_heuristic", "Expert heuristic"),
+        ("prerequisite_check", "Prerequisite check"),
+        ("transfer_task", "Transfer task"),
+    ]
+    STATUS_DRAFT, STATUS_APPROVED, STATUS_RETIRED = "draft", "approved", "retired"
+    STATUS_CHOICES = [
+        (STATUS_DRAFT, "Draft"),
+        (STATUS_APPROVED, "Approved"),
+        (STATUS_RETIRED, "Retired"),
+    ]
+    # draft -> approved or retired; approved -> retired; retired is final.
+    TRANSITIONS = {
+        STATUS_DRAFT: (STATUS_APPROVED, STATUS_RETIRED),
+        STATUS_APPROVED: (STATUS_RETIRED,),
+        STATUS_RETIRED: (),
+    }
+
+    kind = models.CharField(max_length=30, choices=KIND_CHOICES)
+    concept = models.ForeignKey(Concept, on_delete=models.CASCADE, related_name="assets")
+    language = models.CharField(max_length=5, default="en")
+    text = models.TextField(blank=True, default="")
+    text_ar = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
+    citations = models.ManyToManyField(SourceChunk, blank=True, related_name="assets")
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="knowledge_assets_created"
+    )
+    reviewed_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="knowledge_assets_reviewed"
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["concept_id", "kind", "id"]
+        indexes = [models.Index(fields=["concept", "kind", "status"])]
+
+    def __str__(self):
+        return f"{self.kind} for concept {self.concept_id} [{self.status}]"
+
+    def save(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+
+        if self._state.adding and self.status != self.STATUS_DRAFT:
+            raise ValidationError("A new asset must start as draft.")
+        super().save(*args, **kwargs)
+
+    def set_status(self, new_status, reviewer):
+        """Move along TRANSITIONS. Approving needs a reviewer and at least some text."""
+        from django.core.exceptions import ValidationError
+
+        if new_status not in self.TRANSITIONS.get(self.status, ()):
+            raise ValidationError(f"Cannot go from {self.status} to {new_status}.")
+        if new_status == self.STATUS_APPROVED:
+            if reviewer is None or not getattr(reviewer, "is_staff", False):
+                raise ValidationError("Only staff can approve an asset.")
+            if not (self.text.strip() or self.text_ar.strip()):
+                raise ValidationError("An asset with no text cannot be approved.")
+        self.status = new_status
+        if reviewer is not None:
+            self.reviewed_by = reviewer
+            self.reviewed_at = timezone.now()
+        self.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
