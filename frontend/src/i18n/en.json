@@ -1251,7 +1251,8 @@
       "lang_ar": "العربية",
       "saveFailed": "We could not save your progress on this scene.",
       "code": { "label": "Code" },
-      "plot": { "label": "Plot" }
+      "plot": { "label": "Plot" },
+      "story": { "label": "Data story" }
     }
   },
   "player": {

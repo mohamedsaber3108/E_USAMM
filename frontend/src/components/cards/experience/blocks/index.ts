@@ -14,6 +14,7 @@ const blocks: Record<string, BlockComponent> = {
   micro_check: scene,
   code_walkthrough: lazy(() => import('./CodeWalkthroughBlock')),
   math_plot: lazy(() => import('./MathPlotBlock')),
+  data_story: lazy(() => import('./DataStoryBlock')),
 };
 
 /** An unknown block name falls back to the plain block, so a new server name never blanks the card. */
