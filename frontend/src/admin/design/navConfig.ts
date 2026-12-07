@@ -31,6 +31,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'challenges', path: '/admin/challenges', icon: 'challenges' },
       { labelKey: 'certificates', path: '/admin/certificates', icon: 'certificates' },
       { labelKey: 'contentStandards', path: '/admin/content-standards', icon: 'standards' },
+      { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
     ],
   },
   {

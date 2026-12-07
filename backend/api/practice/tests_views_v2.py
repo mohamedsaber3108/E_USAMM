@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 
 from api.gamification.models import XPTransaction
 from api.practice.models import ItemInstance, ItemTemplate, PracticeAttemptV2
+from api.practice.tests_helpers import create_published
 from services.practice_graders import build_mcq_options
 
 BASE = "/api/v1/practice/v2/"
@@ -85,7 +86,7 @@ class PracticeV2ApiTests(TestCase):
         self.user = User.objects.create_user(email="v2a@example.com", password="pw-not-real-123")
         self.other = User.objects.create_user(email="v2b@example.com", password="pw-not-real-123")
         for family, kw in TEMPLATES.items():
-            ItemTemplate.objects.create(code="t-" + family.replace("_", "-"), family=family, status="published", **kw)
+            create_published(code="t-" + family.replace("_", "-"), family=family, **kw)
         ItemTemplate.objects.create(code="t-draft", family="numeric_calc", status="draft", title="D", stem="x")
         self.c = APIClient()
         self.c.force_authenticate(self.user)
@@ -250,7 +251,7 @@ class PracticeV2ApiTests(TestCase):
 class PracticeV2FlagOffTests(TestCase):
     def test_flag_off_is_404_for_everyone(self):
         user = get_user_model().objects.create_user(email="off@example.com", password="pw-not-real-123")
-        tpl = ItemTemplate.objects.create(code="off", family="numeric_calc", status="published", title="T", stem="s")
+        tpl = create_published(code="off", family="numeric_calc", title="T", stem="s")
         inst = ItemInstance.objects.create(template=tpl, user=user)
         signed, anon = APIClient(), APIClient()
         signed.force_authenticate(user)

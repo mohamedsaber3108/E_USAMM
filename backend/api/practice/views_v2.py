@@ -151,6 +151,48 @@ class NextView(V2View):
         return Response(data, status=status.HTTP_201_CREATED)
 
 
+HISTORY_LIMIT = 50
+
+
+class HistoryView(V2View):
+    """GET /api/v1/practice/v2/history/: own legacy and v2 attempts, newest first (P14 T12).
+
+    One list shape with a ``source`` field ("legacy" or "v2"). The legacy
+    /practice/history/ URL is unchanged. State rows (key ``state:``) hold no
+    answer and are skipped. No answer key, solution or AI text is returned.
+    """
+
+    def get(self, request):
+        from .models import PracticeAttempt
+
+        ar = get_lang({"request": request}) == "ar"
+        rows = []
+        legacy = PracticeAttempt.objects.filter(user=request.user).select_related("problem")[:HISTORY_LIMIT]
+        for a in legacy:
+            p = a.problem
+            rows.append({
+                "source": "legacy", "id": a.pk, "created_at": a.created_at,
+                "title": (p.title_ar if ar and p.title_ar else p.title), "ref_id": p.pk,
+                "score": a.score, "correct": bool(a.passed), "xp_awarded": a.xp_awarded,
+            })
+        v2 = (
+            PracticeAttemptV2.objects.filter(user=request.user)
+            .exclude(idempotency_key__startswith=STATE_PREFIX)
+            .select_related("instance__template")[:HISTORY_LIMIT]
+        )
+        for a in v2:
+            t = a.instance.template
+            rows.append({
+                "source": "v2", "id": a.pk, "created_at": a.created_at,
+                "title": (t.title_ar if ar and t.title_ar else t.title), "ref_id": a.instance_id,
+                "score": a.score, "correct": a.correct, "xp_awarded": a.xp_awarded,
+            })
+        rows.sort(key=lambda r: (r["created_at"], r["id"]), reverse=True)
+        for r in rows:
+            r["created_at"] = r["created_at"].isoformat()
+        return Response(rows[:HISTORY_LIMIT])
+
+
 class InstanceDetailView(V2View):
     """GET /api/v1/practice/v2/instances/<id>/: own instance only."""
 
