@@ -11,6 +11,9 @@ import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
 import FeedbackPanel from '@/components/learn/FeedbackPanel';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
+import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
+import ReviewGrid from '@/features/journey/ReviewGrid';
+import MapSheet from '@/features/journey/MapSheet';
 import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
@@ -28,6 +31,7 @@ export default function LearnPlayer() {
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [structured, setStructured] = useState<unknown>(null);
+  const [review, setReview] = useState(false); // P01-S2-T02: flip-grid of completed lessons
   const [confidence, setConfidence] = useState<number | null>(null);
 
   const load = useCallback(async () => {
@@ -147,6 +151,11 @@ export default function LearnPlayer() {
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
+  const lessons = tree.flatMap(m => m.lessons);
+  const lessonIdx = lessons.findIndex(l => l.id === card?.lesson_id);
+  const lesson = lessonIdx >= 0 ? lessons[lessonIdx] : null;
+  const isFirstCard = !!lesson && lesson.cards[0]?.id === card?.id;
+  const isLastCard = !!lesson && lesson.cards[lesson.cards.length - 1]?.id === card?.id;
   const masteryUx = state.outline?.mastery_ux === true; // server flag LEARN_MASTERY_UX_ENABLED
   // P02 S2 T08: a worked example for a concept the learner already knows is optional (skip = mark it done).
   const skippable = masteryUx && !result && card?.card_type === 'knowledge' && !!card && (state.outline?.optional_card_ids ?? []).includes(card.id);
@@ -156,26 +165,31 @@ export default function LearnPlayer() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <SEO title={state.outline?.course.title ?? t('learn.sidebar')} />
-      <div className="w-full md:w-72 shrink-0">
-        <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
-        {checks.length > 0 && (
-          <ul className="space-y-1 p-4 border-t">
-            {checks.map((c) => (
-              <li key={c.id} className="text-sm">
-                <Link className="underline text-teal-700 min-h-11 inline-flex items-center" to={`/learn/${slug}/check/${c.id}`}>
-                  {t('masteryCheck.link')}: {c.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <MapSheet>
+        {close => <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={id => { openCard(id); close(); }} />}
+      </MapSheet>
+      {checks.length > 0 && (
+        <ul className="space-y-1 p-4 border-t md:w-72 shrink-0">
+          {checks.map((c) => (
+            <li key={c.id} className="text-sm">
+              <Link className="underline text-teal-700 min-h-11 inline-flex items-center" to={`/learn/${slug}/check/${c.id}`}>
+                {t('masteryCheck.link')}: {c.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
-        {offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
-        {!card && <p>{t('learn.allDone')}</p>}
-        {card && (
+        <Button type="button" variant="outline" className="min-h-11" aria-pressed={review} onClick={() => setReview(r => !r)}>
+          {review ? t('learn.flow.reviewOff') : t('learn.flow.reviewOn')}
+        </Button>
+        {review && <ReviewGrid tree={tree} />}
+        {!review && offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
+        {!review && !card && <p>{t('learn.allDone')}</p>}
+        {!review && card && (
           <section aria-labelledby="learn-card-title" className="space-y-4">
+            {lesson && isFirstCard && !result && <LessonStart lesson={lesson} />}
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{card.title}</h2>
             {!blocked && <SourcesPanel contentType="card" objectId={card.id} />}
@@ -219,6 +233,9 @@ export default function LearnPlayer() {
                 {result.feedback && <p>{result.feedback}</p>}
                 {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} />}
               </div>
+            )}
+            {lesson && isLastCard && result && (
+              <LessonEnd lesson={lesson} mastery={result.lesson?.mastery ?? lesson.mastery} nextLesson={lessons[lessonIdx + 1] ?? null} />
             )}
             {result ? (
               <Button className="bg-teal-700 hover:bg-teal-800 min-h-11" onClick={returnToPath}>{t('learn.continue')}</Button>

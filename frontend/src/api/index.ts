@@ -231,6 +231,11 @@ export interface JourneyLesson {
   status: 'locked' | 'in_progress' | 'completed' | 'mastered' | string;
   mastery: number;
   locked_reason: string | null;
+  /** P01-S2-T01: optional so older servers still type-check. */
+  estimated_min?: number;
+  summary?: string;
+  summary_ar?: string;
+  objectives?: { text: string; text_ar: string; bloom_level: string }[];
   cards: JourneyCardRef[];
 }
 
