@@ -275,6 +275,45 @@ export interface JourneyCardPublic {
   details_ar: Record<string, unknown>;
 }
 
+// P18 AI Control (staff only). The API never returns a secret: only a fingerprint.
+export interface AICredential {
+  id: number;
+  provider: string;
+  label: string;
+  region: string;
+  fingerprint: string;
+  version: number;
+  is_active: boolean;
+  last_tested_at: string | null;
+  last_test_ok: boolean | null;
+}
+
+export interface AIRouteSaved {
+  id: number;
+  task: string;
+  provider: string;
+  model_id: string;
+  fallback: string[];
+  enabled: boolean;
+  warning: string | null;
+}
+
+export const aiControlApi = {
+  credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
+  createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
+    client.post<AICredential>('/admin/ai-control/credentials/', d),
+  rotateCredential: (id: number, d: { secret: string; reason: string }) =>
+    client.post<AICredential>(`/admin/ai-control/credentials/${id}/rotate/`, d),
+  testCredential: (id: number, reason: string) =>
+    client.post<{ validated: boolean; message: string; credential: AICredential }>(
+      `/admin/ai-control/credentials/${id}/test/`,
+      { reason },
+    ),
+  // The backend has no GET for routes yet: only this save (create or update by task).
+  saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
+    client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
+};
+
 export const journeyApi = {
   card: (slug: string, cardId: number) =>
     client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),

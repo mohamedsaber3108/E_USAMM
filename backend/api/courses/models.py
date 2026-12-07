@@ -1234,6 +1234,21 @@ class CertificateTemplate(models.Model):
     is_active = models.BooleanField(default=True)
     is_default = models.BooleanField(default=False)
 
+    STATUS_DRAFT = "draft"
+    STATUS_APPROVED = "approved"
+    STATUS_RETIRED = "retired"
+    STATUS_CHOICES = [
+        (STATUS_DRAFT, "Draft"),
+        (STATUS_APPROVED, "Approved"),
+        (STATUS_RETIRED, "Retired"),
+    ]
+    status = models.CharField(
+        max_length=10, choices=STATUS_CHOICES, default=STATUS_APPROVED
+    )
+    version = models.PositiveIntegerField(default=1)
+    title_ar = models.CharField(max_length=200, blank=True)
+    message_ar = models.TextField(blank=True)
+
     # Design Settings
     orientation = models.CharField(
         max_length=20, choices=ORIENTATION_CHOICES, default="landscape"
@@ -1316,6 +1331,10 @@ class CertificateTemplate(models.Model):
         return f"{self.name}{default_tag}{active_tag}"
 
     def save(self, *args, **kwargs):
+        # A draft can never be live or the default
+        if self.status == self.STATUS_DRAFT:
+            self.is_active = False
+            self.is_default = False
         # Only one default template
         if self.is_default:
             CertificateTemplate.objects.filter(is_default=True).update(is_default=False)
@@ -1323,10 +1342,11 @@ class CertificateTemplate(models.Model):
 
     @classmethod
     def get_default(cls):
-        """Get default template"""
+        """Get default template (approved rows only)"""
+        approved = cls.objects.filter(status=cls.STATUS_APPROVED)
         return (
-            cls.objects.filter(is_default=True, is_active=True).first()
-            or cls.objects.filter(is_active=True).first()
+            approved.filter(is_default=True, is_active=True).first()
+            or approved.filter(is_active=True).first()
         )
 
 

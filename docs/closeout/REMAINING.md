@@ -148,6 +148,7 @@ Size: S under 1 h, M about a day, L several days.
 | O19-14c live verification | blocked | P1 | S | Needs the owner deploy and live checks (see Not deployed). |
 | Runtime bumps (node, next, wrangler, workerd) | owner decision | P3 | S | None planned. Tell the owner first if any PR needs one. |
 | Tutor free-text can state the answer (PR 126) | known limit | P3 | M | The prompts hide answer keys and tell the model not to state the correct option, but the model's free-text feedback could still say it. Needs an output check. |
+| SyntheticCheckRun retention (P12 T11, PR 231): rows are written every 5 minutes and never pruned | not built | P2 | S | Follow-up PR: prune rows older than N days with a job, and test it. |
 | LearningEvent retention (P03 T1, PR 215) | owner decision | P2 | S | Default period 400 days. No purge job exists yet; a later job will purge, owner to confirm the period and the job. Rows go when the user is deleted (actor FK is CASCADE). |
 
 ## Count
