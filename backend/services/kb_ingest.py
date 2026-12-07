@@ -2,8 +2,73 @@
 
 from django.db import transaction
 
-from api.knowledge.models import TITLE_MAX, SourceChunk, SourceDocument
-from services.kb_chunker import checksum, chunk_for_source
+from api.knowledge.models import TITLE_MAX, RightsError, SourceChunk, SourceDocument
+from services.kb_chunker import ChunkInputError, checksum, chunk_for_source
+
+
+def add_text(source, text, title=""):
+    """Save pasted text as a document with no chunks yet (the ingestion job chunks it).
+
+    Same checks as store_document (rights, size), same idempotency by content hash.
+    No network, no AI call. Returns (document, created).
+    """
+    chunk_for_source(source, text)  # rights and size check only; result unused
+    with transaction.atomic():
+        return SourceDocument.objects.get_or_create(
+            source=source, content_hash=checksum(text),
+            defaults={"title": (title or "")[:TITLE_MAX], "text": text},
+        )
+
+
+def ingest_pending(source_id=None, dry_run=False):
+    """Chunk every stored document that has no chunks, for sources that may be ingested.
+
+    Keyword path only: no embeddings and no AI or paid call is made here.
+    Safe to run again: a document that already has chunks is never touched.
+    dry_run=True counts what would happen and writes nothing.
+    Returns counts only (no document text).
+    """
+    report = {
+        "dry_run": bool(dry_run), "documents_seen": 0, "documents_chunked": 0,
+        "documents_skipped_rights": 0, "documents_skipped_inactive": 0,
+        "documents_failed": 0, "chunks_created": 0,
+    }
+    qs = SourceDocument.objects.filter(chunks__isnull=True).select_related("source")
+    if source_id is not None:
+        qs = qs.filter(source_id=source_id)
+    for doc_id in list(qs.order_by("id").values_list("pk", flat=True)):
+        report["documents_seen"] += 1
+        with transaction.atomic():
+            doc = (
+                SourceDocument.objects.select_for_update()
+                .select_related("source").get(pk=doc_id)
+            )
+            if doc.chunks.exists():  # another run got here first
+                report["documents_seen"] -= 1
+                continue
+            if not doc.is_active or not doc.source.is_active:
+                report["documents_skipped_inactive"] += 1
+                continue
+            try:
+                chunks = chunk_for_source(doc.source, doc.text)  # rights check first
+            except RightsError:
+                report["documents_skipped_rights"] += 1
+                continue
+            except ChunkInputError:
+                report["documents_failed"] += 1
+                continue
+            report["documents_chunked"] += 1
+            report["chunks_created"] += len(chunks)
+            if dry_run:
+                continue
+            SourceChunk.objects.bulk_create(
+                SourceChunk(
+                    document=doc, order=c.order, text=c.text,
+                    heading_path=c.heading_path, tokens=c.tokens, checksum=c.checksum,
+                )
+                for c in chunks
+            )
+    return report
 
 
 def store_document(source, text, title=""):

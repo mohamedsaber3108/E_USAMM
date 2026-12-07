@@ -144,7 +144,7 @@ export default function LearnPlayer() {
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
-  const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant);
+  const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
@@ -158,6 +158,7 @@ export default function LearnPlayer() {
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" className="text-lg font-semibold">{card.title}</h2>
             <Renderer
+              key={card.id}
               slug={slug}
               title={card.title}
               cardType={card.card_type}
