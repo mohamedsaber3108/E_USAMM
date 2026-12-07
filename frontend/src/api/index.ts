@@ -1476,3 +1476,114 @@ export const legalApi = {
 
   getProcessors: () => client.get('/legal/processors/'),
 };
+
+// ── Admin packages and pricing (P13C T8/T9). Staff only: pricing.view and pricing.package.edit ──
+export type FeatureValue = boolean | number | string;
+
+export interface PricingFeatureDef {
+  id: number;
+  key: string;
+  name: string;
+  name_ar: string;
+  value_type: 'bool' | 'int' | 'enum';
+  default_value: FeatureValue | null;
+  is_active: boolean;
+}
+
+export interface PricingPackageRow {
+  code: string;
+  name: string;
+  name_ar: string;
+  kind: string;
+  badge: string;
+  sort_order: number;
+  latest_version: number;
+  latest_status: PackageVersionStatus;
+  active_version: number | null;
+  versions: number;
+}
+
+export type PackageVersionStatus = 'draft' | 'active' | 'archived';
+export type PriceInterval = 'monthly' | 'quarterly' | 'annual' | 'one_time';
+
+export interface PricingPrice {
+  id?: number;
+  interval: PriceInterval;
+  amount_minor: number;
+  student_amount_minor: number | null;
+  valid_from?: string;
+}
+
+export interface PricingVersion {
+  id: number;
+  code: string;
+  version: number;
+  status: PackageVersionStatus;
+  name: string;
+  name_ar: string;
+  kind: string;
+  badge: string;
+  features: { key: string; value: FeatureValue }[];
+  prices: PricingPrice[];
+  // The open publish approval of a draft, or null.
+  publish_request?: { id: number; status: 'pending' | 'approved'; requested_by: number } | null;
+}
+
+export interface PricingCompare {
+  code: string;
+  a: number;
+  b: number;
+  features: {
+    added: { key: string; value: FeatureValue }[];
+    removed: { key: string; value: FeatureValue }[];
+    changed: { key: string; from: FeatureValue; to: FeatureValue }[];
+  };
+  prices: {
+    added: PricingPrice[];
+    removed: PricingPrice[];
+    changed: {
+      interval: PriceInterval;
+      from: { amount_minor: number; student_amount_minor: number | null };
+      to: { amount_minor: number; student_amount_minor: number | null };
+    }[];
+  };
+}
+
+export interface PricingPackageCreate {
+  code: string;
+  name: string;
+  name_ar?: string;
+  kind?: string;
+}
+
+const PRICING_ADMIN = '/pricing/admin';
+
+export const pricingAdminApi = {
+  features: () => client.get<PricingFeatureDef[]>(`${PRICING_ADMIN}/features/`),
+  packages: () => client.get<PricingPackageRow[]>(`${PRICING_ADMIN}/packages/`),
+  versions: (code: string) => client.get<PricingVersion[]>(`${PRICING_ADMIN}/packages/${code}/versions/`),
+  compare: (code: string, a: number, b: number) =>
+    client.get<PricingCompare>(`${PRICING_ADMIN}/packages/${code}/compare/`, { params: { a, b } }),
+  createPackage: (data: PricingPackageCreate) =>
+    client.post<PricingVersion>(`${PRICING_ADMIN}/packages/`, data),
+  clone: (code: string, from_version?: number) =>
+    client.post<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/clone/`, from_version ? { from_version } : {}),
+  // A null value removes the row. Draft versions only.
+  saveMatrix: (code: string, version: number, values: Record<string, FeatureValue | null>) =>
+    client.put<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/versions/${version}/features/`, { values }),
+  // Replaces the whole price list. Amounts are whole minor units (piastres).
+  savePrices: (code: string, version: number, prices: PricingPrice[]) =>
+    client.put<PricingVersion>(`${PRICING_ADMIN}/packages/${code}/versions/${version}/prices/`, { prices }),
+  // Asks for approval (202). The version stays a draft until a super admin approves.
+  publish: (code: string, version: number, reason: string) =>
+    client.post<{ approval_id: number; status: string }>(
+      `${PRICING_ADMIN}/packages/${code}/versions/${version}/publish/`,
+      { reason },
+    ),
+  // Super admin only. Approve also activates the version.
+  decide: (approvalId: number, approve: boolean, note = '') =>
+    client.post<{ approval_id: number; status: string }>(`${PRICING_ADMIN}/approvals/${approvalId}/decide/`, {
+      approve,
+      note,
+    }),
+};

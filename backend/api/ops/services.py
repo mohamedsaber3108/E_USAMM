@@ -14,7 +14,7 @@ from api.ops.models import ApprovalPolicy, ApprovalRequest
 DEFAULT_TTL = timedelta(days=7)
 
 # Owner decision 2026-12-05: these kinds are decided by a super admin only.
-SUPERUSER_KINDS = {"refund", "export"}
+SUPERUSER_KINDS = {"refund", "export", "pricing"}
 
 # Catalogue code that lets someone decide each kind. A kind not listed has no
 # catalogue code yet, so only a superuser may decide it (see ADR-P06-007).
@@ -82,7 +82,26 @@ def requires_approval(kind, context=None):
         return _amount_over(policy.threshold, context)
     if kind == "export":
         return context.get("contains_pii") is not False
+    if kind == "pricing":
+        return _pricing_needs_approval(policy.threshold, context)
     return True
+
+
+def _pricing_needs_approval(threshold, context):
+    """percent_gt null (owner has not given X) or unreadable means approval is required."""
+    limit = threshold.get("percent_gt")
+    if limit is None:
+        return True
+    if threshold.get("feature_removal", True) and context.get("feature_removal") is not False:
+        return True
+    try:
+        limit = Decimal(str(limit))
+        percent = Decimal(str(context["percent"]))
+        if not limit.is_finite() or not percent.is_finite():
+            return True
+        return percent > limit
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        return True
 
 
 def mark_executed(req, user):
