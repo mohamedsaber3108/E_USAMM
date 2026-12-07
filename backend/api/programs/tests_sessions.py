@@ -146,20 +146,20 @@ class SessionAdminTests(Base):
         staff = User.objects.create_user(email="s@t.com", password="Str0ng-Test-Pass!42", is_staff=True, is_superuser=True)
         self.client.force_login(staff)
         s = ProgramSession.objects.create(program=self.program, order=1, title_en="K")
-        for url in ("/admin/programs/programsession/", "/admin/programs/programsession/add/",
-                    f"/admin/programs/programsession/{s.pk}/change/"):
+        for url in ("/django-admin/programs/programsession/", "/django-admin/programs/programsession/add/",
+                    f"/django-admin/programs/programsession/{s.pk}/change/"):
             self.assertEqual(self.client.get(url, follow=True).status_code, 200, url)
         res = self.client.post(
-            "/admin/programs/programsession/add/",
+            "/django-admin/programs/programsession/add/",
             {"program": self.program.pk, "order": 2, "title_en": "Second", "title_ar": "الثانية",
              "description_en": "", "description_ar": "", "duration_minutes": 45, "join_url": "",
              "prework_links": "[]", "materials": "[]", "is_published": "on"},
         )
         self.assertEqual(res.status_code, 302)
         self.assertEqual(ProgramSession.objects.get(order=2).title_ar, "الثانية")
-        self.client.post(f"/admin/programs/programsession/{s.pk}/delete/", {"post": "yes"})
+        self.client.post(f"/django-admin/programs/programsession/{s.pk}/delete/", {"post": "yes"})
         self.assertFalse(ProgramSession.objects.filter(pk=s.pk).exists())
 
     def test_learner_cannot_open_session_admin(self):
         self.client.force_login(self.user)
-        self.assertNotEqual(self.client.get("/admin/programs/programsession/").status_code, 200)
+        self.assertNotEqual(self.client.get("/django-admin/programs/programsession/").status_code, 200)
