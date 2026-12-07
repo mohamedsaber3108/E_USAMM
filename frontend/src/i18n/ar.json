@@ -1,6 +1,16 @@
 {
   "dashboard": { "continue": { "title": "تابع من حيث توقفت", "progress": "تم إنجاز {{pct}} بالمئة", "button": "متابعة", "empty": "ليس لديك دورة قيد التقدم.", "browse": "تصفح الدورات" } },
   "knowledgeLibrary": { "unavailableTitle": "مكتبة المعرفة غير متاحة بعد", "unavailableBody": "عد إلينا قريبًا." },
+  "learnerInsights": {
+    "title": "تقدمك في لمحة",
+    "mastered": "أتقنت {{done}} من {{total}} مفهومًا",
+    "noConcepts": "لا توجد مفاهيم مرصودة بعد. أجب عن بعض أسئلة التدريب.",
+    "average": "متوسط الإتقان: {{pct}} بالمئة",
+    "misconceptions": "مفاهيم تحتاج تصحيحًا: {{count}}",
+    "weakest": "أضعف المفاهيم",
+    "time": "وقت الدراسة في آخر {{days}} يومًا: {{minutes}} دقيقة",
+    "review": "أيام المراجعة في آخر {{days}} يومًا: {{count}}"
+  },
   "masteryCheck": {
     "link": "ابدأ اختبار الوحدة",
     "title": "اختبار الوحدة",

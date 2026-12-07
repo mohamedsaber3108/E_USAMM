@@ -164,9 +164,14 @@ def emit(actor, verb, object_type, object_id, context=None, result=None,
                 return None
         try:
             with transaction.atomic():  # savepoint: a clash must not poison the caller's transaction
-                return LearningEvent.objects.create(**fields)
+                event = LearningEvent.objects.create(**fields)
         except IntegrityError:
             return None  # lost a race on dedupe_key
+        # P03-S2-T03: badge rules read the stored events. No-op while its flag is off.
+        from services import achievement_rules
+
+        achievement_rules.evaluate(actor, verb)
+        return event
     except Exception as exc:  # noqa: BLE001 - emit must never break the caller
         logger.warning(
             "learning event not stored: verb=%s object_type=%s reason=%s",
