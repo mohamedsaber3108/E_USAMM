@@ -34,7 +34,7 @@ from .engine.snapshots import SnapshotError, save_snapshot
 from .engine.assessment import assess
 import re
 
-from .experience import advisors, sim_access
+from .experience import advisors, debrief, sim_access
 from .experience.briefing import build_briefing, pick_language
 from .experience.series import build_series
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
@@ -255,6 +255,35 @@ def run_ticks(session, spec, world, n):
         world.step(decisions.pending_for_tick(session.decision_history, definition, t))
         save_snapshot(session, world.tick, world.state, world.event_log[before:])
     session.environment_state = {'tick': world.tick}
+
+
+class DebriefView(V2Base):
+    """GET sessions/<id>/debrief/ (P05 T11). Finished sessions only, owner only."""
+
+    def get(self, request, pk):
+        session = self.session_for(request, pk)
+        if session.status != 'completed':
+            return Response({'detail': 'the session is not finished'}, status=status.HTTP_409_CONFLICT)
+        assessment = SimulationAssessment.objects.filter(session=session).first()
+        if assessment is None:
+            return Response({'detail': 'no assessment for this session'}, status=status.HTTP_409_CONFLICT)
+        return Response(debrief.build_debrief(session, load_spec(_scenario_of(session)), assessment))
+
+
+class ReflectionView(V2Base):
+    """POST sessions/<id>/reflection/ {text}: the learner's saved note (P05 T12). Not graded."""
+
+    def post(self, request, pk):
+        text = _body(request).get('text')
+        if not isinstance(text, str) or not text.strip() or len(text) > debrief.MAX_REFLECTION:
+            raise ActionError(f'text must be 1 to {debrief.MAX_REFLECTION} characters')
+        with transaction.atomic():
+            session = self.session_for(request, pk, lock=True)
+            if session.status != 'completed':
+                return Response({'detail': 'the session is not finished'}, status=status.HTTP_409_CONFLICT)
+            saved = debrief.save_reflection(session, text.strip(), timezone.now())
+            session.save(update_fields=['resources_state', 'last_activity_at'])
+        return Response({'session_id': session.pk, 'reflection': saved})
 
 
 class ConsultView(V2Base):
