@@ -1276,7 +1276,25 @@ export const analyticsApi = {
 
   getMyStats: () =>
     client.get<UserLearningStats>('/analytics/my-stats/'),
+
+  getMyInsights: () =>
+    client.get<LearnerInsights>('/analytics/my-insights/'),
 };
+
+export type LearnerInsights =
+  | { enabled: false }
+  | {
+      enabled: true;
+      mastery: {
+        concepts_tracked: number;
+        concepts_mastered: number;
+        average_mastery: number;
+        misconceptions: number;
+        weakest: { name_en: string; name_ar: string; p_mastery: number }[];
+      };
+      time: { days: number; minutes: number };
+      review: { window_days: number; days_reviewed: number };
+    };
 
 // Certificate types
 export interface Certificate {

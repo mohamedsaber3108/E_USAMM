@@ -1,6 +1,16 @@
 {
   "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
   "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
+  "learnerInsights": {
+    "title": "Your progress at a glance",
+    "mastered": "{{done}} of {{total}} concepts mastered",
+    "noConcepts": "No concepts tracked yet. Answer some practice questions.",
+    "average": "Average mastery: {{pct}} percent",
+    "misconceptions": "Concepts to fix: {{count}}",
+    "weakest": "Weakest concepts",
+    "time": "Study time, last {{days}} days: {{minutes}} minutes",
+    "review": "Review days, last {{days}} days: {{count}}"
+  },
   "masteryCheck": {
     "link": "Take the module check",
     "title": "Module check",
