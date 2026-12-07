@@ -4,7 +4,7 @@ export type AdminIconName =
   | 'dashboard' | 'courses' | 'bundles' | 'learningPaths' | 'roadmaps' | 'knowledge'
   | 'challenges' | 'certificates' | 'standards' | 'users' | 'notifications' | 'finance'
   | 'pricing' | 'generator' | 'analytics' | 'health' | 'audit' | 'integrations'
-  | 'flags' | 'backup';
+  | 'flags' | 'backup' | 'approvals' | 'xp';
 
 export interface AdminNavItem {
   labelKey: string; // adminNav.items.<labelKey>
@@ -29,6 +29,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'roadmaps', path: '/admin/roadmaps', icon: 'roadmaps' },
       { labelKey: 'knowledge', path: '/admin/knowledge', icon: 'knowledge' },
       { labelKey: 'challenges', path: '/admin/challenges', icon: 'challenges' },
+      { labelKey: 'xpRules', path: '/admin/xp-rules', icon: 'xp' },
       { labelKey: 'certificates', path: '/admin/certificates', icon: 'certificates' },
       { labelKey: 'contentStandards', path: '/admin/content-standards', icon: 'standards' },
       { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
@@ -39,6 +40,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { labelKey: 'users', path: '/admin/users', icon: 'users' },
       { labelKey: 'notifications', path: '/admin/notifications', icon: 'notifications' },
+      { labelKey: 'approvals', path: '/admin/approvals', icon: 'approvals' },
     ],
   },
   {
@@ -47,6 +49,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'bundles', path: '/admin/bundles', icon: 'bundles' },
       { labelKey: 'finance', path: '/admin/finance', icon: 'finance' },
       { labelKey: 'pricing', path: '/admin/pricing', icon: 'pricing' },
+      { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
     ],
   },
   { key: 'ai', items: [{ labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' }] },
@@ -63,6 +66,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { labelKey: 'integrations', path: '/admin/integrations', icon: 'integrations' },
       { labelKey: 'featureFlags', path: '/admin/feature-flags', icon: 'flags' },
+      { labelKey: 'aiControl', path: '/admin/ai-control', icon: 'integrations' },
       { labelKey: 'backup', path: '/admin/backup', icon: 'backup' },
     ],
   },

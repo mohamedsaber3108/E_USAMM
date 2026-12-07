@@ -204,8 +204,11 @@ def can_access(user, card):
 
 
 @transaction.atomic
-def recompute(user, lesson):
+def recompute(user, lesson, newly_completed=None):
     """Write LessonProgress and ModuleProgress for the whole course. Safe to repeat.
+
+    If newly_completed is a list, ("lesson"|"module", id) is appended for each row
+    whose completed_at was set by this call.
 
     Rows are saved only when a value changes, so a second call with no new
     answers writes nothing (timestamps stay put).
@@ -230,6 +233,8 @@ def recompute(user, lesson):
             changes["started_at"] = now
         if done and row.completed_at is None:
             changes["completed_at"] = now
+            if newly_completed is not None:
+                newly_completed.append((key, obj.pk))
         if not done and row.completed_at is not None:
             changes["completed_at"] = None
         if changes:

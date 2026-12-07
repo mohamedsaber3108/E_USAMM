@@ -1,6 +1,14 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
-from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, GlobalChallenge, ChallengeParticipant
+from .models import Badge, UserBadge, XPTransaction, Challenge, UserChallenge, DailyStreak, GlobalChallenge, ChallengeParticipant, XPRule
+
+
+@admin.register(XPRule)
+class XPRuleAdmin(ModelAdmin):
+    list_display = ["verb", "conditions", "xp", "active", "order"]
+    list_filter = ["active"]
+    search_fields = ["verb"]
+    ordering = ["order", "id"]
 
 
 @admin.register(Badge)
