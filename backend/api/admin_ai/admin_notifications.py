@@ -63,6 +63,17 @@ class AdminInboxView(APIView):
         return Response({"results": [_row(n) for n in qs[:200]], "open_count": open_count})
 
 
+class AdminModulesView(APIView):
+    """GET /api/v1/admin/modules/  (staff). Which sidebar items to show. Read only."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from .modules import module_status
+
+        return Response({"modules": module_status(request.user)})
+
+
 class AdminInboxAckView(APIView):
     """POST /api/v1/admin/inbox/<id>/ack/  (staff). Audited."""
 

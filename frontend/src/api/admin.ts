@@ -319,6 +319,10 @@ export const adminApi = {
       client.post<FeatureFlagsResponse>('/admin/feature-flags/', data),
   },
 
+  // ── Sidebar module registry (P06 S2 T08) ──────────────────────────────
+  modules: () =>
+    client.get<{ modules: { key: string; visible: boolean; reason: string }[] }>('/admin/modules/'),
+
   // ── Admin inbox (P06 S2 T04) ──────────────────────────────────────────
   inbox: {
     list: (status: 'open' | 'acked') =>
