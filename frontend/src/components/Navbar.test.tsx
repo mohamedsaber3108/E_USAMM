@@ -12,7 +12,8 @@ vi.mock('@/contexts/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', t
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, d?: string) => d ?? k, i18n: { language: 'en', changeLanguage: vi.fn() } }),
 }));
-vi.mock('@/hooks/useProgramsEnabled', () => ({ useProgramsEnabled: () => false }));
+let programsOn = false;
+vi.mock('@/hooks/useProgramsEnabled', () => ({ useProgramsEnabled: () => programsOn }));
 vi.mock('@/components/GlobalSearch', () => ({ default: () => null }));
 vi.mock('@/components/CurrencySelector', () => ({ default: () => null }));
 vi.mock('@/components/MasarIcon', () => ({ MasarIconCompact: () => null }));
@@ -36,6 +37,26 @@ describe('Navbar', () => {
     expect(current[0]).toHaveAttribute('href', '/simulations');
     expect(within(bar).getByText('nav.practice').closest('a')).toHaveAttribute('href', '/practice');
     expect(within(bar).getByText('nav.myLearning').closest('a')).toHaveAttribute('href', '/my-learning');
+  });
+
+  it('signed in: has links to /certificates and /pricing, and /programs only when the API answers', async () => {
+    authed = true;
+    programsOn = false;
+    const { unmount } = renderNav();
+    expect(screen.getByRole('link', { name: 'nav.certificates' })).toHaveAttribute('href', '/certificates');
+    expect(screen.getByRole('link', { name: 'nav.pricing' })).toHaveAttribute('href', '/pricing');
+    expect(within(screen.getByRole('menubar')).queryByText('programs.nav')).toBeNull();
+    unmount();
+    programsOn = true;
+    renderNav();
+    expect(within(screen.getByRole('menubar')).getByText('programs.nav').closest('a')).toHaveAttribute('href', '/programs');
+    programsOn = false;
+  });
+
+  it('signed out: Pricing is in the main bar', async () => {
+    authed = false;
+    renderNav();
+    expect(within(screen.getByRole('menubar')).getByText('nav.pricing').closest('a')).toHaveAttribute('href', '/pricing');
   });
 
   // jsdom has no layout, so this guards the stacking classes only; it cannot show a real overlap.

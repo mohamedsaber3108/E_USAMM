@@ -117,6 +117,49 @@ describe('ProgramDetail', () => {
     expect(await screen.findByText(en.programs.purchaseRequired)).toBeTruthy();
   });
 
+  it('shows "Certificate earned" with a verify link when the enrollment has a certificate', async () => {
+    const code = 'a'.repeat(64);
+    detail.mockResolvedValue({
+      data: {
+        ...base,
+        enrollment: {
+          status: 'completed', progress_percentage: 100, enrolled_at: 'x', completed_at: 'y',
+          certificate: { verification_code: code, issued_at: 'z', verify_path: `/certificates/verify/${code}` },
+        },
+      },
+    });
+    show();
+    const badge = await screen.findByTestId('program-certificate');
+    expect(badge.textContent).toContain(en.programs.certificateEarned);
+    expect(screen.getByRole('link', { name: en.programs.certificateView })).toHaveAttribute(
+      'href', `/certificates/verify/${code}`,
+    );
+  });
+
+  it('shows the earned text in Arabic', async () => {
+    lang = 'ar';
+    detail.mockResolvedValue({
+      data: {
+        ...base,
+        enrollment: {
+          status: 'completed', progress_percentage: 100, enrolled_at: 'x', completed_at: 'y',
+          certificate: { verification_code: 'c', issued_at: 'z', verify_path: '/certificates/verify/c' },
+        },
+      },
+    });
+    show();
+    expect(await screen.findByText(ar.programs.certificateEarned)).toBeTruthy();
+  });
+
+  it('shows no certificate badge while the program is not finished', async () => {
+    detail.mockResolvedValue({
+      data: { ...base, enrollment: { status: 'active', progress_percentage: 50, enrolled_at: 'x', completed_at: null, certificate: null } },
+    });
+    show();
+    await screen.findByText(en.programs.enrolled, { exact: false });
+    expect(screen.queryByTestId('program-certificate')).toBeNull();
+  });
+
   it('a 404 (flag off) shows the not-available page', async () => {
     detail.mockRejectedValue({ response: { status: 404 } });
     show();
