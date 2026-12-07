@@ -30,8 +30,8 @@ export default function MathPlotBlock({ spec, beatIndex, lang, reducedMotion }: 
   return (
     <div data-testid="math-plot" data-block={beat.block} data-reduced-motion={reducedMotion ? 'true' : 'false'} className="space-y-3">
       <p className="text-base leading-relaxed">{beat.text[lang]}</p>
+      <div dir="ltr" data-testid="plot-frame">
       <svg
-        dir="ltr"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`${t('learn.experience.plot.label')}: ${beat.text[lang]}`}
@@ -61,6 +61,7 @@ export default function MathPlotBlock({ spec, beatIndex, lang, reducedMotion }: 
           );
         })}
       </svg>
+      </div>
     </div>
   );
 }

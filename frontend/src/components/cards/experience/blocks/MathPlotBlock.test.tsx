@@ -55,7 +55,7 @@ describe('MathPlotBlock', () => {
     env.lang = 'ar';
     render(<MathPlotBlock spec={spec} beatIndex={0} lang="ar" reducedMotion={false} />);
     expect(screen.getByText('أ')).toBeTruthy();
-    expect(screen.getByRole('img').getAttribute('dir')).toBe('ltr');
+    expect(screen.getByTestId('plot-frame').getAttribute('dir')).toBe('ltr');
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('رسم بياني: خطوة b0');
   });
 
