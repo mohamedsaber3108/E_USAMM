@@ -71,11 +71,10 @@ def _details(card, details):
     return public_details(card.card_type, details)
 
 
-def public_experience(card):
-    """P17 T6: the learner view of a published scene, or None.
+def active_experience(card):
+    """The published CardExperience row of a card, or None.
 
     None when the flag EXPERIENCE_ENGINE_ENABLED is off, the card has no row, or the row is a draft.
-    The scene comes from scene_spec.learner_view: server-only blocks and answer-like keys are removed.
     """
     from django.conf import settings
     from django.core.exceptions import ObjectDoesNotExist
@@ -86,7 +85,16 @@ def public_experience(card):
         exp = card.experience
     except ObjectDoesNotExist:
         return None
-    if exp.status != "published":
+    return exp if exp.status == "published" else None
+
+
+def public_experience(card):
+    """P17 T6: the learner view of a published scene, or None (see active_experience).
+
+    The scene comes from scene_spec.learner_view: server-only blocks and answer-like keys are removed.
+    """
+    exp = active_experience(card)
+    if exp is None:
         return None
     from services.scene_spec import learner_view
 

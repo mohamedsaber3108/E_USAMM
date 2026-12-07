@@ -904,10 +904,14 @@ class QualityAssuranceService:
             logger.exception("Card quality rules failed for course id=%s", getattr(course, "id", None))
 
         # P17 T2: Card Grammar on published scenes. Warn mode only; a missing module is skipped.
+        # P17 T9: the glossary rule reads the termbase (global terms plus the course's domain).
         try:
             from services.card_grammar import check_course_cards
+            from services.scene_parity import termbase_glossary
 
-            for f in check_course_cards(course.cards.filter(is_active=True).order_by("order")):
+            domain = getattr(getattr(course, "category", None), "domain", None)
+            glossary = termbase_glossary(domain) or None
+            for f in check_course_cards(course.cards.filter(is_active=True).order_by("order"), glossary):
                 warnings.append(f"Card grammar [{f['rule']}] card {f['card_id']}: {f['message']}")
         except ImportError:
             pass

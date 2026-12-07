@@ -326,6 +326,12 @@ export const journeyApi = {
   next: (slug: string) =>
     client.get<{ card: JourneyNextCard | null }>(`/courses/${slug}/journey/next/`),
 
+  /** P17 T7: mark one beat of a scene card done. Safe to repeat. */
+  completeBeat: (slug: string, cardId: number, beatIndex: number) =>
+    client.post<{ completed_beats: number[]; total_beats: number; all_beats_done: boolean }>(
+      `/courses/${slug}/journey/card/${cardId}/beats/${beatIndex}/complete/`, {},
+    ),
+
   attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
     client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
 };

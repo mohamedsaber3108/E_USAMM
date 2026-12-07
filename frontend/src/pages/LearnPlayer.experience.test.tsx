@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
 const api = vi.hoisted(() => ({
-  journeyApi: { outline: vi.fn(), next: vi.fn(), attempt: vi.fn(), card: vi.fn() },
+  journeyApi: { outline: vi.fn(), next: vi.fn(), attempt: vi.fn(), card: vi.fn(), completeBeat: vi.fn() },
   coursesApi: { fetchContent: vi.fn() },
 }));
 vi.mock('@/api', () => api);
@@ -54,6 +54,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.journeyApi.outline.mockResolvedValue({ data: outline });
   api.journeyApi.next.mockResolvedValue({ data: next });
+  api.journeyApi.completeBeat.mockResolvedValue({ data: {} });
 });
 
 describe('LearnPlayer with a card scene', () => {

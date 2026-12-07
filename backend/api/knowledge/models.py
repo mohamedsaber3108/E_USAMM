@@ -817,6 +817,55 @@ class Concept(TimeStampedModel):
         return f"{base_uri}{self.pk}"
 
 
+class Term(TimeStampedModel):
+    """P17 T9 (ADR-P17-004): one controlled bilingual term for scene parity and generators.
+
+    A term with no domain is global. No seed data. The terminology resolver does not read this yet.
+    """
+
+    MAX_VARIANTS = 20
+
+    en = models.CharField(max_length=200)
+    ar = models.CharField(max_length=200)
+    ar_variants = models.JSONField(default=list, blank=True, help_text="Other accepted Arabic forms, a list of text.")
+    definition_en = models.TextField(blank=True)
+    definition_ar = models.TextField(blank=True)
+    keep_english_in_parentheses = models.BooleanField(
+        default=False, help_text="Arabic text shows the English term in parentheses after the Arabic term."
+    )
+    domain = models.ForeignKey(
+        "courses.Domain", on_delete=models.CASCADE, related_name="terms", null=True, blank=True
+    )
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["en"]
+        constraints = [
+            models.UniqueConstraint(fields=["en", "domain"], name="uniq_term_en_domain"),
+            models.UniqueConstraint(
+                fields=["en"], condition=models.Q(domain__isnull=True), name="uniq_term_en_global"
+            ),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        v = self.ar_variants
+        if not isinstance(v, list) or len(v) > self.MAX_VARIANTS or not all(
+            isinstance(x, str) and x.strip() and len(x) <= 200 for x in v
+        ):
+            raise ValidationError(
+                {"ar_variants": f"must be a list of up to {self.MAX_VARIANTS} non-empty texts"}
+            )
+
+    def forms_ar(self):
+        """Every accepted Arabic form: the main term first, then the variants."""
+        return [self.ar, *self.ar_variants] if isinstance(self.ar_variants, list) else [self.ar]
+
+    def __str__(self):
+        return f"{self.en} / {self.ar}"
+
+
 class ConceptRelationship(TimeStampedModel):
     """
     A directed edge between two Concepts: prerequisite / related / part_of.
@@ -1058,6 +1107,44 @@ class SourceChunk(TimeStampedModel):
 
     def __str__(self):
         return f"chunk {self.order} of doc {self.document_id}"
+
+
+class IngestionRun(TimeStampedModel):
+    """One staff-triggered chunking job (P15 T6). Keyword path only: no embeddings.
+
+    The report holds counts only, never document text. Dry runs are not stored.
+    """
+
+    STATUS_QUEUED = "queued"
+    STATUS_RUNNING = "running"
+    STATUS_DONE = "done"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [
+        (STATUS_QUEUED, "Queued"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_DONE, "Done"),
+        (STATUS_FAILED, "Failed"),
+    ]
+
+    source = models.ForeignKey(
+        KnowledgeSource, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="ingestion_runs",
+        help_text="Empty = every source that may be ingested.",
+    )
+    requested_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_QUEUED)
+    report = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=100, blank=True, default="")
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"ingestion run {self.pk} [{self.status}]"
 
 
 # ============================================================================

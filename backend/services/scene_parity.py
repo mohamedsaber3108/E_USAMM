@@ -112,11 +112,42 @@ def check_parity(spec, glossary=None):
                 if not en_term or not re.search(r"(?<!\w)" + re.escape(en_term) + r"(?!\w)", str(text.get("en") or ""), re.I):
                     continue
                 forms = [f for f in [term.get("ar"), *(term.get("ar_variants") or [])] if isinstance(f, str) and f]
-                ok = any(f in str(text.get("ar") or "") for f in forms)
-                results.append(_result("glossary", "pass" if ok else "fail", f"beats[{i}].text.ar", f"term '{en_term}'"))
+                ar_text = str(text.get("ar") or "")
+                ok = any(f in ar_text for f in forms)
+                detail = f"term '{en_term}'"
+                if ok and term.get("keep_english_in_parentheses") and f"({en_term})".lower() not in ar_text.lower():
+                    ok, detail = False, f"term '{en_term}' must be followed by ({en_term})"
+                results.append(_result("glossary", "pass" if ok else "fail", f"beats[{i}].text.ar", detail))
 
     results.append(_result("meaning", "not_run", "spec", "no meaning judge yet (slice 2)"))
     return results
+
+
+def termbase_glossary(domain=None):
+    """Glossary list from the knowledge.Term table (P17 T9): global terms plus the domain's own.
+
+    A domain term replaces a global term with the same English text. Reads the database.
+    """
+    from django.db.models import Q
+
+    from api.knowledge.models import Term
+
+    q = Q(domain__isnull=True) | Q(domain=domain) if domain is not None else Q(domain__isnull=True)
+    chosen = {}
+    for t in Term.objects.filter(q).order_by("en"):
+        key = t.en.lower()
+        if key not in chosen or t.domain_id is not None:
+            chosen[key] = t
+    return [
+        {"en": t.en, "ar": t.ar, "ar_variants": list(t.ar_variants or []),
+         "keep_english_in_parentheses": t.keep_english_in_parentheses}
+        for t in chosen.values()
+    ]
+
+
+def check_parity_with_termbase(spec, domain=None):
+    """check_parity with the glossary read from the termbase. An empty termbase gives glossary not_run."""
+    return check_parity(spec, glossary=termbase_glossary(domain) or None)
 
 
 def summarize(results):
