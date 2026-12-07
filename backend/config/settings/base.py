@@ -86,6 +86,7 @@ INSTALLED_APPS = [
     "api.marketing",
      "api.simulations",
      "api.bundles",
+     "api.programs",
      "api.knowledge",
      "api.access",
      "api.ops",
