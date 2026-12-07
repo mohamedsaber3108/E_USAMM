@@ -111,6 +111,39 @@ describe('T06 feedback panel', () => {
   });
 });
 
+describe('T08 skip if known', () => {
+  const worked = { card: { id: 12, card_id: 'k2', title: 'Worked one', card_type: 'knowledge', phase: 'worked_example', lesson_id: 1 } };
+  const workedBody = { ...quizBody, id: 12, title: 'Worked one', type: 'knowledge', content: 'Step by step', details: {} };
+
+  beforeEach(() => {
+    api.journeyApi.next.mockResolvedValue({ data: worked });
+    api.journeyApi.card.mockResolvedValue({ data: workedBody });
+    api.journeyApi.attempt.mockResolvedValue({ data: { card_id: 12, is_correct: null, feedback: null, attempts: 1, lesson: null, next_card_id: null } });
+  });
+
+  it('flag on and concept known: shows the optional note, Skip marks the card done', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: { ...baseOutline, mastery_ux: true, optional_card_ids: [12] } });
+    renderAt('/learn/js');
+    expect(await screen.findByText(en.learn.optional.title)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: en.learn.optional.skip }));
+    await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 12, { answer: 'completed' }));
+  });
+
+  it('flag on but concept not known: no note', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: { ...baseOutline, mastery_ux: true, optional_card_ids: [] } });
+    renderAt('/learn/js');
+    expect(await screen.findByText('Step by step')).toBeTruthy();
+    expect(screen.queryByText(en.learn.optional.title)).toBeNull();
+  });
+
+  it('flag off: no note even if ids are listed', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: { ...baseOutline, mastery_ux: false, optional_card_ids: [12] } });
+    renderAt('/learn/js');
+    expect(await screen.findByText('Step by step')).toBeTruthy();
+    expect(screen.queryByText(en.learn.optional.title)).toBeNull();
+  });
+});
+
 describe('T07 confidence taps', () => {
   const sure = () => screen.getByRole('button', { name: en.learn.confidence.c4 });
 

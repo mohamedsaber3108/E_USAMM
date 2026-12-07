@@ -160,6 +160,8 @@ function GuidedPlayer() {
   const result = state.result;
   const locked = state.lockedReason !== undefined;
   const masteryUx = state.outline?.mastery_ux === true; // server flag LEARN_MASTERY_UX_ENABLED
+  // P02 S2 T08: a worked example for a concept the learner already knows is optional (skip = mark it done).
+  const skippable = masteryUx && !result && card?.card_type === 'knowledge' && !!card && (state.outline?.optional_card_ids ?? []).includes(card.id);
   const isMcq = card?.card_type === 'quiz' && (!state.detail?.variant || state.detail.variant === 'mcq');
   const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
@@ -174,6 +176,15 @@ function GuidedPlayer() {
           <section aria-labelledby="learn-card-title" className="space-y-4">
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" className="text-lg font-semibold">{card.title}</h2>
+            {skippable && (
+              <div role="note" className="border border-teal-300 bg-teal-50 dark:bg-teal-900/30 rounded-lg p-3 text-sm space-y-2">
+                <strong>{t('learn.optional.title')}</strong>
+                <p>{t('learn.optional.body')}</p>
+                <Button variant="outline" className="min-h-11" disabled={state.submitting} onClick={() => void submit()}>
+                  {t('learn.optional.skip')}
+                </Button>
+              </div>
+            )}
             <Renderer
               key={card.id}
               slug={slug}
