@@ -129,7 +129,8 @@ export function withExperience(Base: CardRenderer): CardRenderer {
   let wrapped = cache.get(Base);
   if (!wrapped) {
     wrapped = function ExperienceCard(props: CardRendererProps) {
-      return <ExperienceBody {...props} Base={Base} />;
+      // key: a new card gets fresh beat state (index, furthest, replays, and any per-card refs).
+      return <ExperienceBody key={props.detail?.id ?? 'none'} {...props} Base={Base} />;
     };
     cache.set(Base, wrapped);
   }

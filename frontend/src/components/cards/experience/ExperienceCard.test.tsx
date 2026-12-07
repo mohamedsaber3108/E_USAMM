@@ -159,6 +159,22 @@ describe('ExperienceCard', () => {
     expect(screen.getByText('Plain card body')).toBeTruthy();
   });
 
+  it('a 3-beat card then a 1-beat card: no crash, beat state starts at 0', async () => {
+    const one = {
+      ...detail, id: 2, card_id: 'k2',
+      experience: { version: 1, spec: { elements: experience.spec.elements, beats: [beat('c0', 'Only beat', 'الخطوة الوحيدة')] } },
+    };
+    const Renderer = getCardRenderer('knowledge', '', true);
+    const { rerender } = render(<Renderer {...props({ ...detail, experience })} />);
+    await screen.findByText('First beat');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByText('Third beat');
+    rerender(<Renderer {...props(one)} />);
+    expect(await screen.findByText('Only beat')).toBeTruthy();
+    expect(screen.getByTestId('beat-status').textContent).toBe('Step 1 of 1');
+  });
+
   it('shows the element labels the beat touches', async () => {
     show();
     expect(await screen.findByText('Cache')).toBeTruthy();
