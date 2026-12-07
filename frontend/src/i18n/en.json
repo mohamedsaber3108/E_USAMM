@@ -1337,9 +1337,7 @@
     "emailNotificationsDesc": "Receive updates about your progress",
     "preferencesSaved": "Preferences saved",
     "preferencesError": "Failed to save preferences",
-    "verified": "Verified",
-    "oauthComingSoon": "Google OAuth coming soon",
-    "comingSoon": "Coming soon"
+    "verified": "Verified"
   },
   "streak": {
     "days": "days",
@@ -2049,7 +2047,8 @@
       "saved": "Saved.",
       "saveError": "The note could not be saved. Please try again."
     },
-    "comingNext": "This step is coming next. It is not ready yet.",
+    "noSession": "This step needs a started session. Go back to the simulation and press start.",
+    "backToSim": "Back to the simulation",
     "stage": {
       "briefing": "Step 1 of 4: Briefing",
       "planning": "Step 2 of 4: Planning",

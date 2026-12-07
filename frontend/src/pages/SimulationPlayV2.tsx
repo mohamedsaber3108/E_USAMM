@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMachine } from '@xstate/react';
 import client from '@/api/client';
@@ -70,10 +70,10 @@ export default function SimulationPlayV2() {
         <DebriefStage sessionId={session.session_id} />
       ) : (
         <div>
-          <p role="status" className="mt-4">{t('simPlayV2.comingNext')}</p>
-          <button type="button" className="mt-4 rounded border px-4 py-2" onClick={() => send({ type: 'NEXT' })}>
-            {t('simPlayV2.continue')}
-          </button>
+          <p role="status" className="mt-4">{t('simPlayV2.noSession')}</p>
+          <Link to={`/simulations/${slug}`} className="mt-4 inline-block rounded border px-4 py-2">
+            {t('simPlayV2.backToSim')}
+          </Link>
         </div>
       )}
     </main>
