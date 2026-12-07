@@ -1,6 +1,61 @@
+import logging
+import os
+from datetime import timedelta
+
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives
+from django.utils import timezone
 from django_rq import job
+
+logger = logging.getLogger(__name__)
+
+SYNTHETIC_LOCK_KEY = "synthetic_job_lock"
+SYNTHETIC_LOCK_SECONDS = 4 * 60  # minimum gap between two runs
+SYNTHETIC_RETENTION_DEFAULT_DAYS = 30
+
+
+def _retention_days():
+    try:
+        days = int(os.environ.get("SYNTHETIC_RETENTION_DAYS", SYNTHETIC_RETENTION_DEFAULT_DAYS))
+    except ValueError:
+        return SYNTHETIC_RETENTION_DEFAULT_DAYS
+    return days if days >= 1 else SYNTHETIC_RETENTION_DEFAULT_DAYS
+
+
+def prune_synthetic_runs(days=None):
+    """Delete SyntheticCheckRun rows older than `days` (default 30). Returns the count deleted."""
+    from .models import SyntheticCheckRun
+
+    cutoff = timezone.now() - timedelta(days=days or _retention_days())
+    deleted, _ = SyntheticCheckRun.objects.filter(created_at__lt=cutoff).delete()
+    return deleted
+
+
+@job("default")
+def run_synthetic_job():
+    """Run the synthetic checks, then prune old rows.
+
+    A cache lock with a 4 minute TTL stops two runs from overlapping and is also the
+    minimum gap between runs. If the lock is held, the run is skipped.
+    """
+    from .synthetic import run_checks
+
+    if not cache.add(SYNTHETIC_LOCK_KEY, "1", SYNTHETIC_LOCK_SECONDS):
+        logger.info("synthetic job skipped: another run holds the lock")
+        return {"status": "skipped", "reason": "locked"}
+    try:
+        rows = run_checks()
+    except Exception:
+        cache.delete(SYNTHETIC_LOCK_KEY)  # a failed start must not block the next try
+        raise
+    pruned = prune_synthetic_runs()
+    return {
+        "status": "ok",
+        "checks": len(rows),
+        "failed": [r.check_name for r in rows if not r.ok],
+        "pruned": pruned,
+    }
 
 
 @job("default")
