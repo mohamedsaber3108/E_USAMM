@@ -298,6 +298,22 @@ export interface AIRouteSaved {
   warning: string | null;
 }
 
+export interface AIRouteRow {
+  task: string;
+  source: 'default' | 'override';
+  provider: string;
+  model_id: string;
+  fallback: string[];
+  enabled: boolean;
+  default_chain: string[];
+}
+
+export interface AISwitches {
+  enabled: boolean;
+  disabled_tasks: string[];
+  tasks: string[];
+}
+
 export const aiControlApi = {
   credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
   createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
@@ -309,7 +325,12 @@ export const aiControlApi = {
       `/admin/ai-control/credentials/${id}/test/`,
       { reason },
     ),
-  // The backend has no GET for routes yet: only this save (create or update by task).
+  routes: () => client.get<{ results: AIRouteRow[] }>('/admin/ai-control/routes/'),
+  resetRoute: (task: string, reason: string) =>
+    client.post<{ task: string; reset: boolean }>('/admin/ai-control/routes/reset/', { task, reason }),
+  switches: () => client.get<AISwitches>('/admin/ai-control/switches/'),
+  setSwitch: (d: { scope: string; enabled: boolean; reason: string }) =>
+    client.post<AISwitches>('/admin/ai-control/switches/', d),
   saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
     client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
 };

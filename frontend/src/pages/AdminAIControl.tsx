@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, KeyRound } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
-const TABS = ['credentials', 'routes', 'status'] as const;
+const TABS = ['credentials', 'routes', 'switches', 'status'] as const;
 type Tab = (typeof TABS)[number];
 const PROVIDERS = ['bedrock', 'openai', 'anthropic', 'google_gemini', 'azure_openai', 'openai_compatible'];
 // Same values as services.ai_service.TaskType.
@@ -248,6 +248,14 @@ function RoutesTab() {
   });
   const [saved, setSaved] = useState<AIRouteSaved | null>(null);
   const [err, setErr] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
+  const qc = useQueryClient();
+
+  const routes = useQuery({
+    queryKey: ['ai-control-routes'],
+    queryFn: async () => (await aiControlApi.routes()).data.results,
+  });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['ai-control-routes'] });
 
   const save = useMutation({
     mutationFn: () =>
@@ -259,13 +267,71 @@ function RoutesTab() {
         enabled: form.enabled,
         reason: form.reason.trim(),
       }),
-    onSuccess: (r) => { setSaved(r.data); setErr(''); },
+    onSuccess: (r) => { setSaved(r.data); setErr(''); setResetMsg(''); refresh(); },
     onError: (e) => { setSaved(null); setErr(errorText(e, t('adminAIControl.saveError'))); },
   });
+  const reset = useMutation({
+    mutationFn: (task: string) => aiControlApi.resetRoute(task, form.reason.trim()),
+    onSuccess: (_r, task) => { setResetMsg(t('adminAIControl.routeResetDone', { task })); setErr(''); setSaved(null); refresh(); },
+    onError: (e) => { setResetMsg(''); setErr(errorText(e, t('adminAIControl.saveError'))); },
+  });
+  const askReset = (task: string) => {
+    if (!form.reason.trim()) {
+      setResetMsg('');
+      setErr(t('adminAIControl.routeResetNeedsReason'));
+      return;
+    }
+    reset.mutate(task);
+  };
 
   return (
     <div className="space-y-4">
       <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.routesNoList')}</p>
+      {routes.isLoading ? (
+        <div className="flex justify-center py-6" role="status" aria-label={t('adminAIControl.loading')}>
+          <Loader2 className="w-6 h-6 animate-spin text-gray-400" aria-hidden="true" />
+        </div>
+      ) : routes.isError ? (
+        <p role="alert" className="text-sm text-red-600 text-start">{t('adminAIControl.routesLoadFailed')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-start" data-testid="aic-routes">
+            <thead>
+              <tr className="text-start">
+                <th className="px-2 py-1 text-start">{t('adminAIControl.task')}</th>
+                <th className="px-2 py-1 text-start">{t('adminAIControl.modelId')}</th>
+                <th className="px-2 py-1 text-start">{t('adminAIControl.fallback')}</th>
+                <th className="px-2 py-1" />
+              </tr>
+            </thead>
+            <tbody>
+              {(routes.data ?? []).map((r) => (
+                <tr key={r.task} data-testid={`route-${r.task}`} className="border-t border-gray-200 dark:border-gray-700">
+                  <td className="px-2 py-1"><bdi dir="ltr">{r.task}</bdi></td>
+                  <td className="px-2 py-1">
+                    <bdi dir="ltr" className="font-mono">{r.model_id}</bdi>{' '}
+                    <Badge>
+                      {r.source === 'override' ? t('adminAIControl.routeSourceOverride') : t('adminAIControl.routeSourceDefault')}
+                    </Badge>
+                    {r.source === 'override' && !r.enabled && (
+                      <span className="text-amber-700 dark:text-amber-300"> {t('adminAIControl.routeOff')}</span>
+                    )}
+                  </td>
+                  <td className="px-2 py-1"><bdi dir="ltr" className="font-mono">{r.fallback.join(', ')}</bdi></td>
+                  <td className="px-2 py-1">
+                    {r.source === 'override' && (
+                      <button type="button" className={btnClass} disabled={reset.isPending} onClick={() => askReset(r.task)}>
+                        {t('adminAIControl.routeReset')}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {resetMsg && <p role="status" className="text-sm text-green-700 dark:text-green-300 text-start">{resetMsg}</p>}
       {saved && (
         <div role="status" className="text-sm text-green-700 dark:text-green-300 text-start">
           <p>{t('adminAIControl.routeSaved', { task: saved.task })}</p>
@@ -317,6 +383,80 @@ function RoutesTab() {
   );
 }
 
+function SwitchesTab() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [reason, setReason] = useState('');
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['ai-control-switches'],
+    queryFn: async () => (await aiControlApi.switches()).data,
+  });
+  const toggle = useMutation({
+    mutationFn: (d: { scope: string; enabled: boolean }) => aiControlApi.setSwitch({ ...d, reason: reason.trim() }),
+    onSuccess: (r) => {
+      setMsg(t('adminAIControl.switchSaved'));
+      setErr('');
+      qc.setQueryData(['ai-control-switches'], r.data);
+    },
+    onError: (e) => { setMsg(''); setErr(errorText(e, t('adminAIControl.saveError'))); },
+  });
+  const flip = (scope: string, enabled: boolean) => {
+    if (!reason.trim()) {
+      setMsg('');
+      setErr(t('adminAIControl.reasonRequired'));
+      return;
+    }
+    toggle.mutate({ scope, enabled });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-10" role="status" aria-label={t('adminAIControl.loading')}>
+        <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return <p role="alert" className="text-sm text-red-600 text-start">{t('adminAIControl.switchesLoadFailed')}</p>;
+  }
+
+  const rows = [
+    { scope: 'global', label: t('adminAIControl.switchGlobal'), on: data.enabled },
+    ...data.tasks.map((x) => ({ scope: x, label: x, on: !data.disabled_tasks.includes(x) })),
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.switchesNote')}</p>
+      <div>
+        <label htmlFor="aic-sreason" className="block text-sm font-medium text-start">
+          {t('adminAIControl.switchReasonLabel')}
+        </label>
+        <input id="aic-sreason" type="text" maxLength={500} autoComplete="off" className={inputClass} value={reason}
+          onChange={(e) => setReason(e.target.value)} />
+      </div>
+      {msg && <p role="status" className="text-sm text-green-700 dark:text-green-300 text-start">{msg}</p>}
+      {err && <p role="alert" className="text-sm text-red-600 text-start">{err}</p>}
+      <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+        {rows.map((r) => (
+          <li key={r.scope} data-testid={`switch-${r.scope}`} className="flex items-center justify-between gap-2 py-2 text-sm">
+            <span className={r.scope === 'global' ? 'font-semibold' : ''}><bdi dir="ltr">{r.label}</bdi></span>
+            <span className="flex items-center gap-2">
+              <Badge>{r.on ? t('adminAIControl.switchOn') : t('adminAIControl.switchOff')}</Badge>
+              <button type="button" className={btnClass} disabled={toggle.isPending} onClick={() => flip(r.scope, !r.on)}>
+                {r.on ? t('adminAIControl.switchTurnOff') : t('adminAIControl.switchTurnOn')}
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function AdminAIControl() {
   const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
@@ -355,6 +495,7 @@ export default function AdminAIControl() {
       <div role="tabpanel" id={`aic-panel-${tab}`} aria-labelledby={`aic-tab-${tab}`}>
         {tab === 'credentials' && <CredentialsTab />}
         {tab === 'routes' && <RoutesTab />}
+        {tab === 'switches' && <SwitchesTab />}
         {tab === 'status' && (
           <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">
             {t('adminAIControl.statusNote')}

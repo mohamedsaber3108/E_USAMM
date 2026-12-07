@@ -30,8 +30,18 @@ vi.mock('@/api', () => ({
     rotateCredential: vi.fn(),
     testCredential: vi.fn(),
     saveRoute: vi.fn(),
+    routes: vi.fn(),
+    resetRoute: vi.fn(),
+    switches: vi.fn(),
+    setSwitch: vi.fn(),
   },
 }));
+
+const routeRows = [
+  { task: 'course_generation', source: 'default', provider: 'bedrock', model_id: 'nova-pro', fallback: ['llama'], enabled: true, default_chain: ['nova-pro', 'llama'] },
+  { task: 'learning_coach', source: 'override', provider: 'bedrock', model_id: 'route-1', fallback: [], enabled: true, default_chain: ['nova-lite'] },
+];
+const switchState = { enabled: true, disabled_tasks: ['evaluation'], tasks: ['course_generation', 'evaluation'] };
 
 const cred = {
   id: 7,
@@ -131,8 +141,69 @@ describe('AdminAIControl', () => {
     expect(aiControlApi.testCredential).not.toHaveBeenCalled();
   });
 
+  it('lists the real routes and resets an override with a reason', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.routes).mockResolvedValue({ data: { results: routeRows } } as never);
+    vi.mocked(aiControlApi.resetRoute).mockResolvedValue({ data: { task: 'learning_coach', reset: true } } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.routes' }));
+    const def = await screen.findByTestId('route-course_generation');
+    expect(def.textContent).toContain('nova-pro');
+    expect(def.textContent).toContain('adminAIControl.routeSourceDefault');
+    expect(def.textContent).not.toContain('adminAIControl.routeReset');
+    const over = screen.getByTestId('route-learning_coach');
+    expect(over.textContent).toContain('route-1');
+    fireEvent.click(screen.getByText('adminAIControl.routeReset'));
+    expect(screen.getByText('adminAIControl.routeResetNeedsReason')).toBeDefined();
+    expect(aiControlApi.resetRoute).not.toHaveBeenCalled();
+    fireEvent.change(screen.getAllByLabelText('adminAIControl.reasonLabel')[0], { target: { value: 'back' } });
+    fireEvent.click(screen.getByText('adminAIControl.routeReset'));
+    await waitFor(() => expect(aiControlApi.resetRoute).toHaveBeenCalledWith('learning_coach', 'back'));
+    expect(await screen.findByText('adminAIControl.routeResetDone')).toBeDefined();
+  });
+
+  it('shows the switches, needs a reason, and flips one', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.switches).mockResolvedValue({ data: switchState } as never);
+    vi.mocked(aiControlApi.setSwitch).mockResolvedValue({
+      data: { ...switchState, enabled: false },
+    } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.switches' }));
+    const global = await screen.findByTestId('switch-global');
+    expect(global.textContent).toContain('adminAIControl.switchOn');
+    expect(screen.getByTestId('switch-evaluation').textContent).toContain('adminAIControl.switchOff');
+    expect(screen.getByTestId('switch-course_generation').textContent).toContain('adminAIControl.switchOn');
+
+    fireEvent.click(screen.getByText('adminAIControl.switchTurnOff', { selector: '[data-testid="switch-global"] button' }));
+    expect(screen.getByText('adminAIControl.reasonRequired')).toBeDefined();
+    expect(aiControlApi.setSwitch).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('adminAIControl.switchReasonLabel'), { target: { value: 'maintenance' } });
+    fireEvent.click(screen.getByText('adminAIControl.switchTurnOff', { selector: '[data-testid="switch-global"] button' }));
+    await waitFor(() =>
+      expect(aiControlApi.setSwitch).toHaveBeenCalledWith({ scope: 'global', enabled: false, reason: 'maintenance' }),
+    );
+    expect(await screen.findByText('adminAIControl.switchSaved')).toBeDefined();
+  });
+
+  it('shows the API error when a switch change is refused', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.switches).mockResolvedValue({ data: switchState } as never);
+    vi.mocked(aiControlApi.setSwitch).mockRejectedValue({
+      response: { status: 403, data: { detail: 'Recent MFA check required.' } },
+    });
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.switches' }));
+    await screen.findByTestId('switch-global');
+    fireEvent.change(screen.getByLabelText('adminAIControl.switchReasonLabel'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByText('adminAIControl.switchTurnOn', { selector: '[data-testid="switch-evaluation"] button' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Recent MFA check required.');
+  });
+
   it('saves a route from the routes tab and shows the warning', async () => {
     vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.routes).mockResolvedValue({ data: { results: [] } } as never);
     vi.mocked(aiControlApi.saveRoute).mockResolvedValue({
       data: { id: 1, task: 'course_generation', provider: 'bedrock', model_id: 'm1', fallback: [], enabled: true, warning: 'not checked' },
     } as never);
