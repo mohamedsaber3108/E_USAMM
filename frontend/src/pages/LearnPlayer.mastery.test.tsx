@@ -110,3 +110,40 @@ describe('T06 feedback panel', () => {
     await waitFor(() => expect(api.journeyApi.outline).toHaveBeenCalled());
   });
 });
+
+describe('T07 confidence taps', () => {
+  const sure = () => screen.getByRole('button', { name: en.learn.confidence.c4 });
+
+  it('flag on: taps show after an answer is chosen and the number is sent', async () => {
+    renderAt('/learn/js');
+    expect(screen.queryByRole('button', { name: en.learn.confidence.c4 })).toBeNull();
+    fireEvent.click(await screen.findByRole('radio', { name: 'A fruit' }));
+    fireEvent.click(sure());
+    fireEvent.click(screen.getByRole('button', { name: en.learn.submit }));
+    await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 11, { answer: 1, confidence: 4 }));
+  });
+
+  it('flag on: no tap needed, submit sends no confidence', async () => {
+    renderAt('/learn/js');
+    await answerWrong();
+    await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 11, { answer: 1 }));
+  });
+
+  it('a second tap on the same level clears it', async () => {
+    renderAt('/learn/js');
+    fireEvent.click(await screen.findByRole('radio', { name: 'A fruit' }));
+    fireEvent.click(sure());
+    fireEvent.click(sure());
+    fireEvent.click(screen.getByRole('button', { name: en.learn.submit }));
+    await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 11, { answer: 1 }));
+  });
+
+  it('flag off: no taps and no confidence sent', async () => {
+    api.journeyApi.outline.mockResolvedValue({ data: baseOutline });
+    renderAt('/learn/js');
+    fireEvent.click(await screen.findByRole('radio', { name: 'A fruit' }));
+    expect(screen.queryByRole('button', { name: en.learn.confidence.c4 })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: en.learn.submit }));
+    await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 11, { answer: 1 }));
+  });
+});

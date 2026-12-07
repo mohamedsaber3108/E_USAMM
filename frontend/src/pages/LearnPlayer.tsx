@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
 import { journeyApi, type JourneyCardPublic, type JourneyLesson } from '@/api';
 import { getCardRenderer } from '@/components/cards/registry';
+import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
 import FeedbackPanel from '@/components/learn/FeedbackPanel';
 import LearnReview from '@/components/learn/LearnReview';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
@@ -68,12 +69,14 @@ function GuidedPlayer() {
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [structured, setStructured] = useState<unknown>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     dispatch({ type: 'load' });
     setQuizAnswer(null);
     setText('');
     setStructured(null);
+    setConfidence(null);
     try {
       const [outline, next] = await Promise.all([journeyApi.outline(slug), journeyApi.next(slug)]);
       const card = next.data.card;
@@ -103,7 +106,8 @@ function GuidedPlayer() {
     const answer = card.card_type === 'quiz' ? (structured ?? quizAnswer) : card.card_type === 'action' ? text.trim() : 'completed';
     dispatch({ type: 'submit' });
     try {
-      const res = await journeyApi.attempt(slug, card.id, { answer });
+      const tapped = masteryUx && card.card_type === 'quiz' && confidence !== null;
+      const res = await journeyApi.attempt(slug, card.id, tapped ? { answer, confidence } : { answer });
       dispatch({ type: 'submitted', result: res.data });
     } catch (err) {
       const status = httpStatus(err);
@@ -185,6 +189,9 @@ function GuidedPlayer() {
               disabled={!!result || state.submitting}
               result={result}
             />
+            {masteryUx && card.card_type === 'quiz' && !result && !needsAnswer && (
+              <ConfidenceTaps value={confidence} onChange={setConfidence} disabled={state.submitting} />
+            )}
             {locked && (
               <div role="alert" className="border border-amber-300 bg-amber-50 text-amber-900 rounded-lg p-3 text-sm">
                 <strong>{t('learn.lockedTitle')}</strong>
