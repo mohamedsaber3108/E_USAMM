@@ -4,6 +4,53 @@ Owner order 2026-12-06: this file is the only tracker. It replaces `docs/EXECUTI
 
 Updated 2026-12-06 14:10 UTC (round 4, second update) from: `docs/decisions/*-SLICE1-PLAN.md`, `docs/kiro-pack/07_CONSISTENCY_AND_OWNERSHIP.md`, `docs/closeout/REMAINING.md`, the owner visibility report of 2026-12-06 (files checked in tag `release-20261206-3`), and the Lead's facts of 14:10 UTC (releases, tags, open PR list). Main is `090ae91`. PR state was not re-read from GitHub for this file. PR link form: `https://github.com/mohamedsaber3108/E_USAMM/pull/<number>`.
 
+## TRUE PROGRESS AFTER RELEASE -6 (2026-12-07)
+
+Two numbers. Same method for both: live = code present at tag `release-20261207-6` (`613e0b3`) AND its flag on live (or no flag: staff page, data model, script, doc, test). Flags ON live: `JOURNEY_V2_ENABLED`, `SIM_ENGINE_V2_ENABLED`, `PRACTICE_V2_ENABLED`, `PROGRAMS_ENABLED`. Payments OFF. `KB_PUBLIC_LIBRARY_ENABLED` OFF. One task = one count. Main is `9508352`.
+
+| Number | Live | Of | Percent |
+|---|---|---|---|
+| Slice 1 (the 254 tasks of the slice-1 plans) | 122 | 254 | 48.0% |
+| Whole pack (slice 1 plus 362 tasks of slice 2 and later) | 124 | 616 | 20.1% |
+
+The whole-pack list is `docs/decisions/ALL-SLICES-PLAN.md` (every task has an id, done-condition, dependency and size). The earlier 34% (86 of 254 at tag -5) counted slice 1 only and is retired. Older boards below stay as history.
+
+### Per phase, whole pack (all slices)
+"Flag off" = code is at tag -6, the flag that makes it act is off. It is not live.
+
+| Phase | Total | Live | Flag off | Merged, not deployed | Open PR | Not started |
+|---|---|---|---|---|---|---|
+| P00 | 6 | 4 | 0 | 0 | 0 | 2 |
+| P01 | 18 | 11 | 0 | 0 | 1 | 6 |
+| P02 | 27 | 10 | 0 | 0 | 0 | 17 |
+| P03 | 37 | 2 | 2 | 3 | 1 | 29 |
+| P04 | 25 | 9 | 0 | 0 | 0 | 16 |
+| P05 | 42 | 6 | 0 | 6 | 0 | 30 |
+| P06 | 29 | 8 | 1 | 0 | 0 | 20 |
+| P07 | 46 | 2 | 5 | 0 | 2 | 37 |
+| P08 | 35 | 2 | 3 | 0 | 2 | 28 |
+| P09 | 27 | 7 | 0 | 0 | 0 | 20 |
+| P10 | 21 | 5 | 0 | 0 | 0 | 16 |
+| P11 | 14 | 1 | 0 | 0 | 0 | 13 |
+| P12 | 23 | 10 | 2 | 0 | 0 | 11 |
+| P13A | 22 | 1 | 0 | 0 | 0 | 21 |
+| P13B | 25 | 2 | 3 | 1 | 0 | 19 |
+| P13C | 36 | 11 | 0 | 0 | 3 | 22 |
+| P14 | 36 | 11 | 0 | 0 | 3 | 22 |
+| P15 | 17 | 7 | 2 | 1 | 0 | 7 |
+| P16 | 23 | 7 | 0 | 0 | 0 | 16 |
+| P17 | 38 | 0 | 4 | 5 | 2 | 27 |
+| P18 | 69 | 8 | 4 | 0 | 5 | 52 |
+| Total | 616 | 124 | 26 | 16 | 19 | 431 |
+
+Check: 124 + 26 + 16 + 19 + 431 = 616. Slice 1 alone: 122 live, 25 flag off, 15 merged not deployed, 17 open PR, 75 not started = 254.
+
+How it was counted: merge history `e33d772..613e0b3`, files added in that range, `git grep` at `613e0b3`, and unmerged branches on origin (open PRs 239 259 263 267 268 270 271 273 274 275 277 278 258; mapped to tasks by branch name, numbers not re-read from GitHub). Not run: tests, build, server. The live-versus-flag-off split is a judgement; see section 2 of the plan file.
+
+Main-only (merged, not in -6): PR 236 (leaderboard nearby), PR 265 (admin approvals and XP rules pages), PR 269 (P05 advisors, what-if, debrief), PR 272 and PR 276 (P17 beat player, beat progress, termbase; P15 ingestion job).
+
+Finish estimate: see `/home/ec2-user/projects/usam-ops-status/outputs/eusam/reports/ALL-SLICES-NUMBERS.md`.
+
 ## Rule for "live" (board legend)
 
 - Method, stated once: real % = tasks whose code is in the live tag `release-20261206-3` (`e33d772`) divided by the tasks in the phase slice-1 plan. Every task counts as one, whatever its size. It does not measure quality, and it does not mean a visitor can see the feature. Most new code is behind flags that are off.

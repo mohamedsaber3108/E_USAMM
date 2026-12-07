@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { useAdminGuard } from '@/components/admin/AdminShared';
-import { ADMIN_NAV_GROUPS } from '@/admin/design/navConfig';
+import { ADMIN_NAV_GROUPS, LEGACY_DJANGO_ADMIN } from '@/admin/design/navConfig';
 import { ADMIN_ICONS } from '@/admin/design/icons';
 import { useCollapsedGroups } from '@/admin/design/useCollapsedGroups';
 
@@ -19,6 +19,7 @@ export default function AdminNav() {
   const { user } = useAdminGuard();
   const { collapsed, toggle } = useCollapsedGroups();
   const isSuper = Boolean(user?.is_superuser);
+  const LegacyIcon = ADMIN_ICONS[LEGACY_DJANGO_ADMIN.icon];
 
   return (
     <nav aria-label={t('adminNav.label')}>
@@ -68,6 +69,17 @@ export default function AdminNav() {
           </div>
         );
       })}
+      {isSuper && (
+        <div className="mb-3 border-t border-gray-200 pt-3 dark:border-gray-700">
+          <a
+            href={LEGACY_DJANGO_ADMIN.href}
+            className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm text-start text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 ${FOCUS}`}
+          >
+            <LegacyIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t(`adminNav.items.${LEGACY_DJANGO_ADMIN.labelKey}`)}
+          </a>
+        </div>
+      )}
     </nav>
   );
 }

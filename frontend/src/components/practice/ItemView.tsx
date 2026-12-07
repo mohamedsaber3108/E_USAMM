@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Lightbulb, XCircle } from 'lucide-react';
 import { drillApi, type DrillInstance, type DrillResult, type DrillSubmission } from '@/api';
 import { Button } from '@/components/ui/button';
+import ChartView from './ChartView';
+import HotspotInput from './HotspotInput';
 import McqInput from './McqInput';
 import MultiSelectInput from './MultiSelectInput';
 import NumericInput from './NumericInput';
+import TextOutputInput from './TextOutputInput';
 
 function newKey(): string {
   const c = globalThis.crypto;
@@ -24,6 +27,7 @@ export default function ItemView({ instance, onNext }: Props) {
   const [selected, setSelected] = useState<string[]>([]);
   const [num, setNum] = useState('');
   const [unit, setUnit] = useState('');
+  const [output, setOutput] = useState('');
   const [hints, setHints] = useState<string[]>([]);
   const [hintsLeft, setHintsLeft] = useState(instance.hints_total);
   const [worked, setWorked] = useState<string | null>(null);
@@ -40,11 +44,12 @@ export default function ItemView({ instance, onNext }: Props) {
 
   const submission = (): DrillSubmission | null => {
     if (inputs.type === 'single_choice') return choice ? { choice } : null;
-    if (inputs.type === 'multi_choice') return selected.length ? { selected } : null;
+    if (inputs.type === 'multi_choice' || inputs.type === 'hotspots') return selected.length ? { selected } : null;
     if (inputs.type === 'number') {
       if (!num.trim()) return null;
       return inputs.has_unit ? { value: num, unit } : { value: num };
     }
+    if (inputs.type === 'text_output') return output.trim() ? { output } : null;
     return null;
   };
   const sub = submission();
@@ -103,6 +108,21 @@ export default function ItemView({ instance, onNext }: Props) {
         </p>
       </div>
 
+      {inputs.type === 'number' && inputs.chart && <ChartView chart={inputs.chart} />}
+      {inputs.type === 'single_choice' && inputs.log && (
+        <pre
+          dir="ltr"
+          tabIndex={0}
+          aria-label={t('practice.drill.log')}
+          data-testid="drill-log"
+          className="max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-muted/40 p-3 text-xs"
+        >
+          {inputs.log}
+        </pre>
+      )}
+      {inputs.type === 'hotspots' && (
+        <HotspotInput regions={inputs.regions} value={selected} onChange={setSelected} disabled={locked} />
+      )}
       {inputs.type === 'single_choice' && (
         <McqInput options={inputs.options} value={choice} onChange={setChoice} disabled={locked} />
       )}
@@ -121,6 +141,7 @@ export default function ItemView({ instance, onNext }: Props) {
           disabled={locked}
         />
       )}
+      {inputs.type === 'text_output' && <TextOutputInput value={output} onChange={setOutput} disabled={locked} />}
       {inputs.type === 'unsupported' && <p className="text-sm text-warning">{t('practice.drill.unsupported')}</p>}
 
       {hints.length > 0 && (

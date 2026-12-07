@@ -1,7 +1,7 @@
 """P14 T4: deterministic practice graders (ADR-P14-003).
 
-Pure Python: no LLM, no network, no Django models. Three families:
-``mcq_param``, ``multi_select`` and ``numeric_calc``.
+Pure Python: no LLM, no network, no Django models. Four families:
+``mcq_param``, ``multi_select``, ``numeric_calc`` and ``code_trace`` (T15).
 
 Every grader returns ``{correct, score, per_part, feedback_key}``. It never
 returns the key: no expected value, no correct option, no tolerance, no
@@ -302,3 +302,63 @@ def grade_numeric_calc(spec, params, submission) -> dict:
     if value_ok:
         return _result(False, 50, per_part, "unit_wrong")
     return _result(False, 0, per_part, "incorrect")
+
+
+# ---------------------------------------------------------------- code_trace (P14 T15)
+
+MAX_TRACE_CHARS = 2000
+
+
+def normalize_trace(text, mode="lines") -> str:
+    """Whitespace rules for a typed program output (ADR-P14-001, plan T15).
+
+    ``lines`` (default): line endings become ``\\n``; trailing spaces and tabs on
+    each line are dropped; blank lines at the start and end are dropped. Spaces
+    inside a line, leading indentation, blank lines in the middle, and letter
+    case all stay significant.
+    ``collapse``: every run of whitespace becomes one space and the ends are
+    trimmed, for answers where only the words matter.
+    """
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if mode == "collapse":
+        return " ".join(text.split())
+    return "\n".join(line.rstrip(" \t") for line in text.split("\n")).strip("\n")
+
+
+def grade_code_trace(spec, params, submission) -> dict:
+    """``spec``: ``{"expected": text with {slots}, "whitespace": "lines" | "collapse"}``.
+
+    ``submission``: ``{"output": text}``. Exact match after ``normalize_trace``.
+    The expected text is never returned. No code is run: the learner types what
+    the program prints, and the server compares text.
+
+    shortcut: the expected output can fill ``{slots}`` from the params but cannot
+    compute values. Add an expression list when a pilot needs a computed trace.
+    """
+    if not isinstance(spec, dict) or not isinstance(params, dict):
+        raise GraderSpecError("spec and params must be objects")
+    mode = spec.get("whitespace", "lines")
+    if mode not in ("lines", "collapse"):
+        raise GraderSpecError("whitespace must be lines or collapse")
+    raw = spec.get("expected")
+    if not isinstance(raw, str) or not raw.strip():
+        raise GraderSpecError("expected must be non-empty text")
+    try:
+        expected = render_stem(raw, {k: str(v) for k, v in params.items()}, "expected")
+    except SchemaError as exc:
+        raise GraderSpecError(str(exc)) from None
+    if len(expected) > MAX_TRACE_CHARS:
+        raise GraderSpecError("expected output too long")
+    if not isinstance(submission, dict):
+        return _bad()
+    out = submission.get("output")
+    if out is None:
+        return _bad()
+    if not isinstance(out, str):
+        return _bad()
+    if len(out) > MAX_TRACE_CHARS:
+        return _bad("too_large")
+    if not out.strip():
+        return _bad("empty")
+    ok = normalize_trace(out, mode) == normalize_trace(expected, mode)
+    return _result(ok, 100 if ok else 0, {"output": ok}, "correct" if ok else "incorrect")

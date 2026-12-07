@@ -21,7 +21,10 @@ _FERNET = re.compile(r"\bgAAAAA[A-Za-z0-9_-]{20,}={0,2}")
 _SK_TOKEN = re.compile(r"\bsk-[A-Za-z0-9_-]{16,}")
 _BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
 # Value of 6+ chars after password/passwd/secret/token, up to a space, quote or &.
-_SHORT_NAMED = re.compile(r"""(?i)(\b(?:password|passwd|secret|token)["']?\s*[=:]\s*["']?)[^\s"'&]{6,}""")
+_SHORT_NAMED = re.compile(
+    r"""(?i)(\b(?:password|passwd|secret|token|api[_-]?key|(?:secret|client)[_-]?(?:access[_-]?)?(?:key|secret))["']?\s*[=:]\s*["']?)[^\s"'&,}]{6,}"""
+)
+_GOOGLE_KEY = re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")  # P18-S2-T07
 
 
 def scrub(text: str) -> str:
@@ -30,6 +33,7 @@ def scrub(text: str) -> str:
     text = _SHORT_NAMED.sub(lambda m: m.group(1) + MASK, text)
     text = _BEARER.sub("Bearer " + MASK, text)
     text = _SK_TOKEN.sub(MASK, text)
+    text = _GOOGLE_KEY.sub(MASK, text)
     return _FERNET.sub(MASK, text)
 
 

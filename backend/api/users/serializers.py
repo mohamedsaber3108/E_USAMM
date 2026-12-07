@@ -100,8 +100,11 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "email", "first_name", "last_name", "profile")
-        read_only_fields = ("email",)
+        fields = (
+            "id", "email", "first_name", "last_name", "profile",
+            "is_staff", "is_superuser",
+        )
+        read_only_fields = ("email", "is_staff", "is_superuser")
 
     def update(self, instance, validated_data):
         """Update user and nested profile"""

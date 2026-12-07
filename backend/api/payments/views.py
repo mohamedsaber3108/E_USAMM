@@ -25,6 +25,7 @@ from api.courses.views_bundle import visible_bundles
 from api.bundles.adapter import SOURCE_BUNDLE, get_bundle
 from api.bundles.models import Bundle
 from .models import Order, Transaction, Refund
+from .jobs import lock_until
 from .serializers import (
     OrderSerializer, CheckoutRequestSerializer,
     RefundSerializer, RefundRequestSerializer,
@@ -162,7 +163,7 @@ class CheckoutView(APIView):
         if idempotency_key:
             existing = Order.objects.filter(
                 user=request.user, idempotency_key=idempotency_key
-            ).order_by("-created_at").first()
+            ).exclude(status="expired").order_by("-created_at").first()  # expired: re-quote as a new order
             if existing:
                 return Response(
                     {"order": OrderSerializer(existing).data, "idempotent_replay": True},
@@ -278,7 +279,8 @@ class CheckoutView(APIView):
             except PromotionRefused as e:
                 return _promo_generic_refusal()
             price = promo_result.price
-            order_metadata = {**snapshot, **promo_result.metadata}
+            # Snapshot last: a promo key can never overwrite bundle_v2_course_ids.
+            order_metadata = {**promo_result.metadata, **snapshot}
             if price <= 0:
                 # 100% discount: a free order, no gateway call.
                 order = Order.objects.create(
@@ -347,6 +349,7 @@ class CheckoutView(APIView):
             status="pending",
             idempotency_key=idempotency_key,
             metadata=order_metadata,
+            price_locked_until=lock_until(),
         )
 
         try:

@@ -1144,7 +1144,7 @@ class AdminSimulationGeneratorViewSet(viewsets.ViewSet):
                 'title': template.title,
                 'slug': template.slug,
                 'phases_count': len(phases_data),
-                'url': f'/admin/simulations/template/{template.id}/',
+                'url': f'/django-admin/simulations/template/{template.id}/',
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:

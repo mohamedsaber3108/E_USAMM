@@ -452,7 +452,7 @@ class RateLimitMiddleware:
 
         # Skip for admin (staff members)
         if (
-            request.path.startswith("/admin/")
+            request.path.startswith("/django-admin/")
             and hasattr(request, "user")
             and request.user.is_staff
         ):

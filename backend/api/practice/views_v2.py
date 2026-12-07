@@ -23,12 +23,15 @@ from rest_framework.views import APIView
 from api.courses.serializers import get_lang
 from services.gamification_service import get_gamification_service
 from services.practice_generator import GeneratorError, generate_instance
+from services.practice_rating import record_attempt as record_rating
 from services.practice_graders import (
     GraderSpecError,
+    grade_code_trace,
     grade_mcq_param,
     grade_multi_select,
     grade_numeric_calc,
 )
+from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
 from .models import ItemInstance, ItemTemplate, PracticeAttemptV2
@@ -151,6 +154,137 @@ class NextView(V2View):
         return Response(data, status=status.HTTP_201_CREATED)
 
 
+DAILY_HISTORY_ROWS = 300
+
+
+def _daily_size():
+    try:
+        return max(1, min(int(getattr(settings, "PRACTICE_DAILY_DRILL_SIZE", 5)), 20))
+    except (TypeError, ValueError):
+        return 5
+
+
+def _window():
+    try:
+        return max(0, min(int(getattr(settings, "PRACTICE_NO_REPEAT_WINDOW", 5)), 50))
+    except (TypeError, ValueError):
+        return 5
+
+
+class DailyDrillView(V2View):
+    """GET /api/v1/practice/v2/daily/: today's adaptive drill (ADR-P14-004, no new table).
+
+    The list is picked from results BEFORE today (UTC), so it does not change
+    while the learner works through it. ``done`` marks templates answered
+    correctly today. Size: setting PRACTICE_DAILY_DRILL_SIZE (default 5).
+    """
+
+    @staticmethod
+    def rating_predictions(user, templates):
+        """{code: chance of success} from Elo ratings. Empty when off or the learner has none."""
+        from services.practice_rating import (
+            adaptive_enabled, learner_rating_for, predicted_success, start_rating,
+        )
+
+        from .models import ItemStats, LearnerSkillRating
+
+        if not adaptive_enabled():
+            return {}
+        mine = dict(LearnerSkillRating.objects.filter(user=user).values_list("concept_id", "rating"))
+        if not mine:
+            return {}
+        items = dict(ItemStats.objects.filter(template__in=templates).values_list("template_id", "rating"))
+        out = {}
+        for t in templates:
+            lr = learner_rating_for(mine, [c.pk for c in t.concepts.all()])
+            if lr is not None:
+                out[t.code] = predicted_success(lr, items.get(t.pk, start_rating()))
+        return out
+
+    @staticmethod
+    def reason_of(template, by_template, by_family, predicted):
+        from services.practice_selector import predict, reason_for
+
+        p, known = predict(by_template.get(template.code, []), by_family.get(template.family, []))
+        return reason_for(predicted.get(template.code, p), known)
+
+    def get(self, request):
+        from datetime import datetime, time, timezone as dt_tz
+
+        from django.utils import timezone
+
+        from services.practice_selector import select
+
+        user = request.user
+        now = timezone.now().astimezone(dt_tz.utc)
+        start = datetime.combine(now.date(), time.min, tzinfo=dt_tz.utc)
+
+        past = list(
+            PracticeAttemptV2.objects.filter(user=user, created_at__lt=start)
+            .order_by("-created_at")
+            .values("instance_id", "instance__template__code", "instance__template__family", "correct",
+                    "revealed_solution", "idempotency_key", "created_at")[:DAILY_HISTORY_ROWS]
+        )
+        attempted = {r["instance_id"] for r in past if not r["idempotency_key"].startswith(STATE_PREFIX)}
+        by_template, by_family, last_seen, order = {}, {}, {}, []
+        for r in past:  # newest first
+            if r["idempotency_key"].startswith(STATE_PREFIX):
+                if not r["revealed_solution"] or r["instance_id"] in attempted:
+                    continue  # no reveal, or the attempt rows already say it
+                hit = 0
+            else:
+                hit = 1 if (r["correct"] and not r["revealed_solution"]) else 0
+            code, fam = r["instance__template__code"], r["instance__template__family"]
+            by_template.setdefault(code, []).append(hit)
+            by_family.setdefault(fam, []).append(hit)
+            last_seen.setdefault(code, r["created_at"].timestamp())
+            if code not in order:
+                order.append(code)
+
+        templates = list(ItemTemplate.objects.filter(status="published").prefetch_related("concepts").order_by("code"))
+        candidates = [{
+            "code": t.code, "family": t.family, "concepts": {c.pk for c in t.concepts.all()},
+            "last_seen": last_seen.get(t.code),
+        } for t in templates]
+        predicted = self.rating_predictions(user, templates)
+        size = _daily_size()
+
+        # Templates answered correctly today stay in the list (first), so the list does not
+        # shuffle under the learner while ratings move. The rest is picked for the open slots.
+        info = {t.code: t for t in templates}
+        done_codes = []
+        for code in (
+            PracticeAttemptV2.objects.filter(user=user, created_at__gte=start, correct=True)
+            .order_by("created_at").values_list("instance__template__code", flat=True)
+        ):
+            if code in info and code not in done_codes:
+                done_codes.append(code)
+        done_codes = done_codes[:size]
+        done_set = set(done_codes)
+        base = select(
+            candidates, by_template, by_family, order[:_window()], size, "%s|%s" % (user.pk, now.date()),
+            predicted=predicted,
+        )
+        reasons = {p["code"]: p["reason"] for p in base}
+        picks = [
+            {"code": c, "reason": reasons.get(c) or self.reason_of(info[c], by_template, by_family, predicted)}
+            for c in done_codes
+        ]
+        picks += [p for p in base if p["code"] not in done_set][: size - len(done_codes)]
+        items = []
+        for p in picks:
+            t = info[p["code"]]
+            items.append({
+                "code": t.code, "family": t.family, "estimated_seconds": t.estimated_seconds,
+                "title": (t.title_ar if get_lang(self.ctx()) == "ar" and t.title_ar else t.title),
+                "reason": p["reason"], "done": t.code in done_set,
+            })
+        return Response({
+            "date": now.date().isoformat(), "size": size,
+            "completed": sum(1 for i in items if i["done"]), "items": items,
+        })
+
+
 HISTORY_LIMIT = 50
 
 
@@ -238,12 +372,16 @@ class AttemptView(V2View):
         family = inst.template.family
         spec = inst.answer_key or {}
         try:
-            if family == "mcq_param":
+            if family in ("mcq_param", "diagnosis_logs"):
                 res = grade_mcq_param(spec, inst.params, inst.seed, submission)
             elif family == "multi_select":
                 res = grade_multi_select(spec, submission)
-            elif family == "numeric_calc":
+            elif family in ("numeric_calc", "chart_read"):
                 res = grade_numeric_calc(spec, inst.params, submission)
+            elif family == "design_critique":
+                res = grade_design_critique(spec, submission)
+            elif family == "code_trace":
+                res = grade_code_trace(spec, inst.params, submission)
             else:
                 return Response({"code": "unsupported_family"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
         except GraderSpecError:
@@ -278,6 +416,16 @@ class AttemptView(V2View):
                     confidence=confidence, idempotency_key=key, revealed_solution=state.revealed_solution,
                     xp_awarded=xp,
                 )
+                # Elo (plan T13): the first attempt of an instance only. The state row is locked above,
+                # so two attempts at once cannot both see themselves as the first.
+                if not PracticeAttemptV2.objects.filter(user=user, instance=inst).exclude(
+                    idempotency_key__startswith=STATE_PREFIX,
+                ).exclude(pk=attempt.pk).exists():
+                    try:
+                        with transaction.atomic():
+                            record_rating(user, inst.template, bool(res["correct"] and not state.revealed_solution))
+                    except Exception:  # a rating fault must never break grading
+                        logger.exception("practice v2: rating update failed")
         except IntegrityError:  # same key sent twice at once: the other request won
             existing = PracticeAttemptV2.objects.filter(user=user, idempotency_key=key).first()
             if existing is None:

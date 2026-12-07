@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect, Fragment } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, GraduationCap, Award, Tag } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, Milestone, GraduationCap, Award, Tag } from 'lucide-react';
 import { useProgramsEnabled } from '@/hooks/useProgramsEnabled';
+import { useSkillTreeEnabled } from '@/hooks/useSkillTree';
+import { Network } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
@@ -22,6 +24,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const programsEnabled = useProgramsEnabled();
+  const skillTreeEnabled = useSkillTreeEnabled(isAuthenticated);
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'ar' ? 'en' : 'ar';
@@ -80,6 +83,7 @@ export function Navbar() {
   const authenticatedLinks = [
     { to: '/dashboard', label: t('nav.dashboard'), show: true, icon: LayoutDashboard },
     { to: '/my-learning', label: t('nav.myLearning'), show: true, icon: BookOpen },
+    { to: '/my-path', label: t('nav.myPath'), show: true, icon: Milestone },
     { to: '/simulations', label: t('nav.simulations'), show: true, icon: Gamepad2 },
     { to: '/practice', label: t('nav.practice'), show: true, icon: Dumbbell },
     { to: '/categories', label: t('nav.categories'), show: true, icon: Layers },
@@ -91,9 +95,14 @@ export function Navbar() {
   const baseLinks = isAuthenticated ? authenticatedLinks : publicLinks;
   // The programs link shows only when the API answers (flag on). A 404 hides it.
   const programsLink = { to: '/programs', label: t('programs.nav'), show: true, icon: GraduationCap };
-  const navLinks = programsEnabled
+  const withPrograms = programsEnabled
     ? baseLinks.flatMap(l => (l.to === '/bundles' ? [l, programsLink] : [l]))
     : baseLinks;
+  // The skill tree link shows only for signed-in learners when the API answers (flag on).
+  const skillTreeLink = { to: '/skill-tree', label: t('skillTree.nav'), show: true, icon: Network };
+  const navLinks = skillTreeEnabled
+    ? withPrograms.flatMap(l => (l.to === '/leaderboard' ? [l, skillTreeLink] : [l]))
+    : withPrograms;
 
   const isActive = (path: string) => location.pathname === path;
 

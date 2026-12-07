@@ -399,6 +399,17 @@ class AITaskRoute(models.Model):
         return f"{self.task} -> {self.model_id}"
 
 
+def _clear_route_cache(sender, **kwargs):
+    # T11: a saved, changed or deleted route takes effect now in this process.
+    from services.ai_service import ModelRouter
+
+    ModelRouter.invalidate_route_cache()
+
+
+models.signals.post_save.connect(_clear_route_cache, sender=AITaskRoute, dispatch_uid="aitaskroute_cache_save")
+models.signals.post_delete.connect(_clear_route_cache, sender=AITaskRoute, dispatch_uid="aitaskroute_cache_delete")
+
+
 class AIBudget(models.Model):
     """P18: a spending or usage cap for one scope and period. Null limit = no limit. Not wired yet."""
 

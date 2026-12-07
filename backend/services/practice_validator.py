@@ -16,8 +16,13 @@ publish guard in ``ItemTemplate`` reads ``report_allows_publish``.
 
 Takes any object with the template fields (a model row or a stub). No DB access.
 
-shortcut: families other than mcq_param and numeric_calc (multi_select) get only
-the render checks; add their mutants when a pilot needs them.
+Mutation check (P14 S2 T08): every family sends wrong answers to the real grader
+(multi_select and design_critique: dropped, added, swapped and all-wrong picks).
+A wrong answer that grades correct fails the template. The report carries
+``mutation: {tried, killed}`` and the ``mutation_ran`` check needs tried > 0.
+
+shortcut: the mutants are fixed rules (one wrong thing at a time). Add
+author-written wrong solutions when code runs on the server (P14-S2-T01).
 """
 
 from __future__ import annotations
@@ -37,9 +42,18 @@ from services.practice_generator import (
 from services.practice_graders import (
     GraderSpecError,
     build_mcq_options,
+    grade_code_trace,
     grade_mcq_param,
+    grade_multi_select,
     grade_numeric_calc,
+    normalize_trace,
     parse_number,
+)
+from services.practice_visuals import build_chart, build_log, build_regions, grade_design_critique
+
+FAMILIES = (
+    "mcq_param", "numeric_calc", "multi_select", "code_trace",
+    "chart_read", "diagnosis_logs", "design_critique",
 )
 
 SEEDS = 50
@@ -81,8 +95,13 @@ class _Run:
     def __init__(self):
         self.checks = {}
         self.failures = []
+        self.tried = 0  # wrong answers sent to the grader (mutants)
+        self.killed = 0  # of those, how many the grader refused
 
     def check(self, name, ok, detail=""):
+        if name.startswith("mutant"):
+            self.tried += 1
+            self.killed += 1 if ok else 0
         slot = self.checks.setdefault(name, {"passed": True, "detail": ""})
         if not ok:
             slot["passed"] = False
@@ -155,6 +174,68 @@ def _check_numeric(run, spec, inst):
         run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
 
 
+def _check_multi(run, options, right, grade, seed):
+    """Mutants for a pick-many item: every wrong set of picks must grade not correct."""
+    options, right = [str(o) for o in options], [str(r) for r in right]
+    wrong = [o for o in options if o not in right]
+    run.check("reference_correct", grade(right) is True, "seed %s: reference picks grade wrong" % seed)
+    mutants = {}
+    if len(right) > 1:
+        mutants["drop_one"] = right[:-1]
+    if wrong:
+        mutants["add_wrong"] = right + wrong[:1]
+        mutants["swap_one"] = right[1:] + wrong[:1]
+        mutants["only_wrong"] = wrong
+    for name, picks in mutants.items():
+        run.check("mutant_" + name, not grade(picks), "seed %s: wrong picks (%s) grade correct" % (seed, name))
+
+
+def _check_visual(run, family, spec, inst):
+    """The visual part must build for this seed, and the key checks run on the real graders."""
+    params, seed = inst["params"], inst["seed"]
+    try:
+        if family == "chart_read":
+            build_chart(spec, params)
+            _check_numeric(run, spec, inst)
+        elif family == "diagnosis_logs":
+            build_log(spec, params)
+            _check_mcq(run, spec, inst)
+        else:  # design_critique
+            ids = [r["id"] for r in build_regions(spec)]
+            _check_multi(
+                run, ids, spec["flawed"],
+                lambda picks: grade_design_critique(spec, {"selected": list(picks)})["correct"], seed,
+            )
+    except (GraderSpecError, GeneratorError) as exc:
+        run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
+
+
+def _check_trace(run, spec, inst):
+    params, seed = inst["params"], inst["seed"]
+    mode = spec.get("whitespace", "lines")
+    try:
+        want = normalize_trace(render_stem(spec.get("expected"), {k: str(v) for k, v in params.items()}, "expected"), mode)
+        if not want:
+            run.check("answer_spec", False, "seed %s: expected output is empty" % seed)
+            return
+
+        def grade(text):
+            return grade_code_trace(spec, params, {"output": text})["correct"]
+
+        run.check("reference_correct", grade(want) is True, "seed %s: reference output grades wrong" % seed)
+        mutants = {"extra_char": want + "x", "missing_char": want[:-1], "indent": "  " + want}
+        if want.swapcase() != want:
+            mutants["case"] = want.swapcase()
+        if mode == "lines" and " " in want:
+            mutants["inner_space"] = want.replace(" ", "  ", 1)
+        for name, text in mutants.items():
+            if normalize_trace(text, mode) == want:
+                continue  # the whitespace rule makes this one equal on purpose
+            run.check("mutant_" + name, not grade(text), "seed %s: wrong output (%s) grades correct" % (seed, name))
+    except (GraderSpecError, GeneratorError) as exc:
+        run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
+
+
 def validate_template(tpl, seeds: int = SEEDS) -> dict:
     """Run every check. Never raises for a bad template: failures go in the report."""
     run = _Run()
@@ -163,7 +244,7 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
     spec = getattr(tpl, "answer_spec", None)
     tpl_id = getattr(tpl, "pk", None) or getattr(tpl, "code", "t")
 
-    run.check("family", family in ("mcq_param", "numeric_calc", "multi_select"), "unsupported family %r" % (family,))
+    run.check("family", family in FAMILIES, "unsupported family %r" % (family,))
     run.check("answer_spec", isinstance(spec, dict) and bool(spec), "answer_spec must be a non-empty object")
     run.check("arabic_present", bool((getattr(tpl, "stem_ar", "") or "").strip()), "stem_ar is empty")
     run.check("arabic_present", bool((getattr(tpl, "title_ar", "") or "").strip()), "title_ar is empty")
@@ -191,6 +272,18 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
                 _check_mcq(run, spec, inst)
             elif family == "numeric_calc":
                 _check_numeric(run, spec, inst)
+            elif family == "code_trace":
+                _check_trace(run, spec, inst)
+            elif family == "multi_select":
+                try:
+                    _check_multi(
+                        run, spec.get("options") or [], spec.get("correct") or [],
+                        lambda picks: grade_multi_select(spec, {"selected": list(picks)})["correct"], inst["seed"],
+                    )
+                except GraderSpecError as exc:
+                    run.check("answer_spec", False, "seed %s: %s" % (inst["seed"], exc))
+            else:
+                _check_visual(run, family, spec, inst)
 
     if stems:
         dup_ratio = 1 - len(set(stems)) / len(stems)
@@ -198,8 +291,10 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
             "duplicate_stems", dup_ratio <= MAX_DUPLICATE_RATIO,
             "%.0f%% of %d stems repeat (limit %.0f%%)" % (dup_ratio * 100, len(stems), MAX_DUPLICATE_RATIO * 100),
         )
-    if family in ("mcq_param", "numeric_calc") and stems:
+    if stems:
         run.check("reference_correct", "reference_correct" in run.checks, "reference answer was never graded")
+        # P14 S2 T08: a template that sent no wrong answer to the grader proves nothing.
+        run.check("mutation_ran", run.tried > 0, "no wrong answer was tried against the grader")
     passed = all(c["passed"] for c in run.checks.values()) and len(stems) == seeds
     if not passed and not run.failures:
         run.failures.append("render: fewer than %d seeds rendered" % seeds)
@@ -209,6 +304,7 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
         "version": getattr(tpl, "version", None),
         "content_hash": content_hash(tpl),
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "mutation": {"tried": run.tried, "killed": run.killed},
         "checks": run.checks,
         "failures": run.failures,
     }

@@ -18,6 +18,14 @@ export interface AdminNavGroup {
   items: AdminNavItem[];
 }
 
+// Server-rendered Django admin. Not a SPA route, so it stays out of ADMIN_NAV_GROUPS.
+// Superusers only; the server enforces it (config/urls.py).
+export const LEGACY_DJANGO_ADMIN = {
+  labelKey: 'legacyDjangoAdmin',
+  href: '/django-admin/',
+  icon: 'backup' as AdminIconName,
+};
+
 // ONE list drives the sidebar and the command palette. Add a new /admin route here and in App.tsx.
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   { key: 'overview', items: [{ labelKey: 'dashboard', path: '/admin', icon: 'dashboard' }] },
@@ -33,6 +41,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'certificates', path: '/admin/certificates', icon: 'certificates' },
       { labelKey: 'contentStandards', path: '/admin/content-standards', icon: 'standards' },
       { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
+      { labelKey: 'programs', path: '/admin/programs', icon: 'learningPaths' },
     ],
   },
   {
@@ -52,7 +61,13 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
     ],
   },
-  { key: 'ai', items: [{ labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' }] },
+  {
+    key: 'ai',
+    items: [
+      { labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' },
+      { labelKey: 'simulationScenarios', path: '/admin/simulations/scenarios', icon: 'generator' },
+    ],
+  },
   {
     key: 'operations',
     items: [

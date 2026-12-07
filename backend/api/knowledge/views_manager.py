@@ -16,7 +16,7 @@ from services.kb_retrieval import MAX_LIMIT, MAX_QUERY_CHARS, retrieve
 from tasks.kb_ingest_tasks import enqueue_ingestion_job
 
 from .models import (
-    ALLOWED_USE_METADATA_ONLY, IngestionRun, KnowledgeSource, KnowledgeUpdateAlert,
+    ALLOWED_USE_METADATA_ONLY, IngestionRun, KnowledgeAsset, KnowledgeSource, KnowledgeUpdateAlert,
     RightsError, SourceChunk, SourceDocument, ingestion_allowed,
 )
 
@@ -260,3 +260,82 @@ class UpdateAlertStatusView(APIView):
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=400)
         return Response(_alert_json(alert))
+
+
+def _assets_enabled():
+    from django.conf import settings
+
+    return bool(getattr(settings, "KB_ASSETS_ENABLED", False))
+
+
+def _asset_json(a):
+    return {
+        "id": a.id,
+        "kind": a.kind,
+        "concept": a.concept_id,
+        "concept_name": a.concept.name_en,
+        "concept_name_ar": a.concept.name_ar,
+        "language": a.language,
+        "text": a.text[:500],
+        "text_ar": a.text_ar[:500],
+        "status": a.status,
+        "citation_count": a.citations.count(),
+        "reviewed_by": a.reviewed_by_id,
+    }
+
+
+class KnowledgeAssetListView(APIView):
+    """Staff: list assets (P16 S2 T1). ?status= and ?kind= filter. Off by KB_ASSETS_ENABLED."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        if not _assets_enabled():
+            return Response({"enabled": False, "count": 0, "page": 1, "page_size": 0,
+                             "num_pages": 1, "results": []})
+        qs = KnowledgeAsset.objects.select_related("concept").order_by("-updated_at", "-id")
+        status = request.query_params.get("status")
+        if status in dict(KnowledgeAsset.STATUS_CHOICES):
+            qs = qs.filter(status=status)
+        kind = request.query_params.get("kind")
+        if kind in dict(KnowledgeAsset.KIND_CHOICES):
+            qs = qs.filter(kind=kind)
+        rows, meta = _page(request, qs)
+        body = {"enabled": True, **meta, "results": [_asset_json(a) for a in rows]}
+        from services import kb_asset_quota
+
+        if kb_asset_quota.quota_enabled():
+            body["quota"] = {"need": kb_asset_quota.quota_min(),
+                             "shortfalls": kb_asset_quota.concept_shortfalls(limit=20)}
+        return Response(body)
+
+
+class KnowledgeAssetStatusView(APIView):
+    """Staff: approve or retire one asset. A person decides, never the AI."""
+
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        from django.core.exceptions import ValidationError
+
+        if not _assets_enabled():
+            return Response({"detail": "assets are switched off"}, status=404)
+        asset = KnowledgeAsset.objects.select_related("concept").filter(pk=pk).first()
+        if asset is None:
+            return Response({"detail": "not found"}, status=404)
+        data = request.data
+        new_status = data.get("status") if hasattr(data, "get") else None
+        if not isinstance(new_status, str) or new_status not in dict(KnowledgeAsset.STATUS_CHOICES):
+            return Response({"detail": "status must be a known status string"}, status=400)
+        old = asset.status
+        try:
+            with transaction.atomic():
+                asset.set_status(new_status, request.user)
+                audit.record(
+                    request.user, "update", "KnowledgeAsset", object_id=asset.pk,
+                    object_repr=f"{asset.kind} {old} -> {new_status}",
+                    changes={"status": [old, new_status]}, request=request,
+                )
+        except ValidationError as exc:
+            return Response({"detail": "; ".join(exc.messages)}, status=400)
+        return Response(_asset_json(asset))
