@@ -541,6 +541,33 @@
     "seoDesc": "Sharpen your skills with hands-on practice problems, evaluated by AI with instant, constructive feedback.",
     "title": "Practice",
     "subtitle": "Deliberate practice with instant AI feedback. Pick a problem, solve it, and learn from every attempt.",
+    "drill": {
+      "tab": "Drill",
+      "library": "Library",
+      "intro": "Short drills with new numbers every time. Answers are checked at once.",
+      "empty": "No drills are ready yet.",
+      "family": {
+        "mcq_param": "Choose one",
+        "multi_select": "Choose all that apply",
+        "numeric_calc": "Calculate"
+      },
+      "minutes_one": "About {{count}} minute",
+      "minutes_other": "About {{count}} minutes",
+      "value": "Your answer",
+      "unit": "Unit",
+      "pickOne": "Pick one answer",
+      "pickMany": "Pick every answer that applies",
+      "submit": "Submit",
+      "checking": "Checking...",
+      "hint": "Hint",
+      "hints": "Hints",
+      "reveal": "Show solution",
+      "worked": "Worked solution",
+      "next": "Next",
+      "back": "Back to drills",
+      "error": "Something went wrong. Please try again.",
+      "unsupported": "This drill type is not available yet."
+    },
     "filters": {
       "all": "All",
       "difficulty": "Difficulty",
