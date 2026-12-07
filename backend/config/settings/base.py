@@ -111,6 +111,11 @@ PLATFORM_CODE = os.getenv("PLATFORM_CODE", "E")
 
 # P04: simulation engine v2 (deterministic core). Off by default.
 SIM_ENGINE_V2_ENABLED = os.getenv("SIM_ENGINE_V2_ENABLED", "").lower() in ("1", "true", "yes")
+# P05 slice 2 (all off by default, see api/simulations/flags.py)
+SIM_REWIND_ENABLED = os.getenv("SIM_REWIND_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DEBRIEF_CHAT_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P17 card experience engine (beat scenes on cards). Off by default: the learner read omits the scene.

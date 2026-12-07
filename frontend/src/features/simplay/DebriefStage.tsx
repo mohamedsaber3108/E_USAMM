@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import DebriefChat from './DebriefChat';
 import DecisionTimeline from './DecisionTimeline';
 import ProfileChart from './ProfileChart';
 import { getDebrief, saveReflection, type Debrief } from './debriefApi';
@@ -97,6 +98,8 @@ export default function DebriefStage({ sessionId }: { sessionId: number }) {
       <ProfileChart competencies={data.competencies} radar={data.radar.available} attempts={data.attempts} />
 
       {!data.expert.available && <p role="note">{t('simPlayV2.debrief.expertNone')}</p>}
+
+      <DebriefChat sessionId={sessionId} />
 
       <section aria-labelledby="debrief-reflection">
         <h2 id="debrief-reflection" className="text-lg font-bold">{t('simPlayV2.debrief.reflection')}</h2>

@@ -2050,6 +2050,41 @@
       "denied": "You cannot run more forecasts in this run.",
       "error": "That did not work. Press the same button again."
     },
+    "rewind": {
+      "title": "Go back and try again",
+      "help": "Pick an earlier step. You start a new run from there. Your old run stays saved.",
+      "step": "Step to go back to",
+      "go": "Start a new run from this step",
+      "branches": "New runs made from this one",
+      "of": "of",
+      "full": "You made as many new runs as you can from this one.",
+      "error": "That did not work. Check the step and try again."
+    },
+    "chat": {
+      "title": "Ask about your run",
+      "help": "Ask why something happened. Answers use only your own log and name the step.",
+      "label": "Your question",
+      "send": "Ask",
+      "you": "You",
+      "coach": "Coach",
+      "full": "You asked all the questions you can for this run.",
+      "limit": "You are asking too fast. Wait a minute and try again.",
+      "error": "That did not work. Press the same button again."
+    },
+    "daily": {
+      "title": "Daily Challenge",
+      "help": "Everyone plays the same game today. Compare your score with others on the same game.",
+      "best": "Your best score today",
+      "none": "not played yet",
+      "play": "Play today's challenge",
+      "board": "Show the leaderboard",
+      "rank": "Place",
+      "name": "Name",
+      "score": "Score",
+      "you": "you",
+      "empty": "Nobody has finished today's challenge yet.",
+      "error": "That did not work. Press the same button again."
+    },
     "advisors": {
       "title": "Advisors",
       "remaining": "Questions left",

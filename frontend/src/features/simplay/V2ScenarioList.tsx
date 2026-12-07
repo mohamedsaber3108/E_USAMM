@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
+import DailyCard from './DailyCard';
 
 export interface V2Scenario {
   id: string;
@@ -36,6 +37,7 @@ export default function V2ScenarioList() {
     <section aria-labelledby="sim-v2-list" className="mb-10" data-testid="v2-scenarios">
       <h2 id="sim-v2-list" className="text-xl font-bold mb-1">{t('simPlayV2.list.title')}</h2>
       <p className="text-muted-foreground mb-4">{t('simPlayV2.list.subtitle')}</p>
+      <DailyCard />
       <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((s) => (
           <li key={s.id} className="rounded-2xl border border-border/60 bg-card p-5">
