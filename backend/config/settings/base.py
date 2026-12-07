@@ -86,6 +86,7 @@ INSTALLED_APPS = [
     "api.marketing",
      "api.simulations",
      "api.bundles",
+     "api.programs",
      "api.knowledge",
      "api.access",
      "api.ops",
@@ -280,6 +281,9 @@ except ValueError:
 AI_VAULT_ENABLED = os.getenv("AI_VAULT_ENABLED", "").strip().lower() in ("1", "true", "yes")
 # Intended production default once the vault holds keys: no fall-through to env when the vault fails.
 AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "true", "yes")
+
+# P08 T5: also write admin agent plans to the database. Off = old cache path only.
+AGENT_PLANS_DB = os.getenv("AGENT_PLANS_DB", "").strip().lower() in ("1", "true", "yes", "on")
 
 # Auth
 REST_FRAMEWORK = {

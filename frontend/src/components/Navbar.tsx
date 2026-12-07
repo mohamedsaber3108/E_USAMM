@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect, Fragment } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles } from 'lucide-react';
+import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, GraduationCap } from 'lucide-react';
+import { useProgramsEnabled } from '@/hooks/useProgramsEnabled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
@@ -20,6 +21,7 @@ export function Navbar() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const programsEnabled = useProgramsEnabled();
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'ar' ? 'en' : 'ar';
@@ -85,7 +87,12 @@ export function Navbar() {
     { to: '/leaderboard', label: t('nav.leaderboard', 'Leaderboard'), show: true, icon: Trophy },
   ];
 
-  const navLinks = isAuthenticated ? authenticatedLinks : publicLinks;
+  const baseLinks = isAuthenticated ? authenticatedLinks : publicLinks;
+  // The programs link shows only when the API answers (flag on). A 404 hides it.
+  const programsLink = { to: '/programs', label: t('programs.nav'), show: true, icon: GraduationCap };
+  const navLinks = programsEnabled
+    ? baseLinks.flatMap(l => (l.to === '/bundles' ? [l, programsLink] : [l]))
+    : baseLinks;
 
   const isActive = (path: string) => location.pathname === path;
 

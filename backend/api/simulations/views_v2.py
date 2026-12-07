@@ -131,6 +131,12 @@ class V2Base(APIView):
         return spec, world, by_tick
 
 
+class ScenarioListView(V2Base):
+    def get(self, request):
+        from .experience.scenarios import list_v2_scenarios
+        return Response({'scenarios': list_v2_scenarios()})
+
+
 class SessionCreateView(V2Base):
     def post(self, request):
         body = _body(request)

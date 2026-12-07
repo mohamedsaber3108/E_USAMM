@@ -275,6 +275,45 @@ export interface JourneyCardPublic {
   details_ar: Record<string, unknown>;
 }
 
+// P18 AI Control (staff only). The API never returns a secret: only a fingerprint.
+export interface AICredential {
+  id: number;
+  provider: string;
+  label: string;
+  region: string;
+  fingerprint: string;
+  version: number;
+  is_active: boolean;
+  last_tested_at: string | null;
+  last_test_ok: boolean | null;
+}
+
+export interface AIRouteSaved {
+  id: number;
+  task: string;
+  provider: string;
+  model_id: string;
+  fallback: string[];
+  enabled: boolean;
+  warning: string | null;
+}
+
+export const aiControlApi = {
+  credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
+  createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
+    client.post<AICredential>('/admin/ai-control/credentials/', d),
+  rotateCredential: (id: number, d: { secret: string; reason: string }) =>
+    client.post<AICredential>(`/admin/ai-control/credentials/${id}/rotate/`, d),
+  testCredential: (id: number, reason: string) =>
+    client.post<{ validated: boolean; message: string; credential: AICredential }>(
+      `/admin/ai-control/credentials/${id}/test/`,
+      { reason },
+    ),
+  // The backend has no GET for routes yet: only this save (create or update by task).
+  saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
+    client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
+};
+
 export const journeyApi = {
   card: (slug: string, cardId: number) =>
     client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),
@@ -827,6 +866,52 @@ export const bundlesApi = {
 
   enroll: (id: number | string) =>
     client.post(`/bundles/${id}/enroll/`),
+};
+
+export type ProgramItemState = 'not_started' | 'in_progress' | 'completed' | string;
+
+export interface ProgramSummary {
+  slug: string;
+  kind: 'diploma' | 'training' | string;
+  title: string;
+  title_en: string;
+  title_ar: string;
+  description: string;
+  outcomes: string[];
+  level: string;
+  duration_hours: number | null;
+  access_mode: 'free' | 'paid' | string;
+  item_count: number;
+}
+
+export interface ProgramItemRow {
+  order: number;
+  required: boolean;
+  status: ProgramItemState;
+  locked: boolean;
+  type: 'course' | 'simulation';
+  slug: string;
+  title: string;
+}
+
+export interface ProgramEnrollmentState {
+  status: string;
+  progress_percentage: number | string;
+  enrolled_at: string;
+  completed_at: string | null;
+}
+
+export interface ProgramDetail extends ProgramSummary {
+  items: ProgramItemRow[];
+  enrollment: ProgramEnrollmentState | null;
+}
+
+// Every call answers 404 while the programs flag is off.
+export const programsApi = {
+  list: () => client.get<{ results: ProgramSummary[] }>('/programs/'),
+  detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
+  enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
+  mine: () => client.get<{ results: { program: ProgramSummary }[] }>('/programs/me/'),
 };
 
 export const courseRequestsApi = {
