@@ -74,7 +74,7 @@ class ForecastTests(V2Base):
         sid = self.create()
         self.assertEqual(self.post(sid, {**plans(10), 'runs': 1}).data['remaining'], 0)
         self.assertEqual(self.post(sid, {**plans(10), 'runs': 1}).status_code, 403)
-        with mock.patch('services.entitlements.value', return_value=float('inf')):
+        with mock.patch('api.simulations.experience.sim_access._entitled', return_value=float('inf')):
             r = self.post(sid, {**plans(10), 'runs': 1})
         self.assertEqual((r.status_code, r.data['remaining']), (200, None))
 

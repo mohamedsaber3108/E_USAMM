@@ -164,7 +164,7 @@ class AdvisorListTests(V2Base):
 
     def test_unlimited_entitlement_gives_null(self):
         sid = self.create()
-        with mock.patch('services.entitlements.value', return_value=float('inf')):
+        with mock.patch('api.simulations.experience.sim_access._entitled', return_value=float('inf')):
             r = self.get(sid)
         self.assertEqual((r.data['limit'], r.data['remaining']), (None, None))
 
@@ -204,17 +204,17 @@ class DefaultLimitTests(V2Base):
 
     def test_entitlement_overrides_setting(self):
         sid = self.create()
-        with mock.patch('services.entitlements.value', return_value=1):
+        with mock.patch('api.simulations.experience.sim_access._entitled', return_value=1):
             self.assertEqual([self.go(sid, n).status_code for n in range(2)], [201, 403])
 
     def test_entitlement_zero_denies_and_unlimited_allows(self):
         sid = self.create()
-        with mock.patch('services.entitlements.value', return_value=0):
+        with mock.patch('api.simulations.experience.sim_access._entitled', return_value=0):
             self.assertEqual(self.go(sid, 0).status_code, 403)
-        with mock.patch('services.entitlements.value', return_value=float('inf')):
+        with mock.patch('api.simulations.experience.sim_access._entitled', return_value=float('inf')):
             self.assertEqual([self.go(sid, n).status_code for n in range(1, 6)], [201] * 5)
 
     def test_unknown_entitlement_falls_back_to_default(self):
         sid = self.create()
-        with mock.patch('services.entitlements.value', return_value=None):
+        with mock.patch('api.simulations.experience.sim_access._entitled', return_value=None):
             self.assertEqual(self.go(sid, 0).status_code, 201)
