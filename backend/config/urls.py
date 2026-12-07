@@ -47,6 +47,8 @@ urlpatterns = [
      path("api/v1/legal/", include("api.legal.urls")),
      # Knowledge & Sources
     path("api/v1/knowledge/", include("api.knowledge.urls")),
+    path("api/v1/admin/approvals/", include("api.ops.urls")),
+    path("api/v1/admin/xp-rules/", include("api.gamification.urls_admin")),
      # Admin AI Chat
     path("api/v1/admin/", include("api.admin_ai.urls")),
 ]
