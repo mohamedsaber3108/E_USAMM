@@ -993,7 +993,8 @@ export interface ProgramCertificateRef {
 }
 
 export interface ProgramCertificateRow extends ProgramCertificateRef {
-  program_slug: string;
+  kind?: 'program' | 'simulation';
+  program_slug: string | null;
   program_title: string;
 }
 
@@ -1001,7 +1002,7 @@ export interface ProgramCertificateVerification {
   valid: boolean;
   message?: string;
   certificate?: {
-    kind: 'program';
+    kind: 'program' | 'simulation';
     program_title: string;
     program_kind: string;
     recipient_name: string;
