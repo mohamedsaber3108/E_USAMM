@@ -300,7 +300,56 @@ export interface AIRouteSaved {
   warning: string | null;
 }
 
+export interface AIRouteRow {
+  task: string;
+  source: 'default' | 'override';
+  provider: string;
+  model_id: string;
+  fallback: string[];
+  enabled: boolean;
+  default_chain: string[];
+}
+
+export interface AISwitches {
+  enabled: boolean;
+  disabled_tasks: string[];
+  tasks: string[];
+}
+
+export interface AIBudgetRow {
+  id: number;
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  used: { calls: number; tokens: number; usd: number };
+  pct: { calls?: number; tokens?: number; usd?: number };
+  state: 'ok' | 'alert' | 'breached' | 'off';
+}
+
+export interface AIBudgets {
+  results: AIBudgetRow[];
+  alerts: { scope: string; period: string; state: string }[];
+  scopes: string[];
+}
+
+export interface AIBudgetInput {
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  reason: string;
+}
+
 export const aiControlApi = {
+  budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
+  saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
   credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
   createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
     client.post<AICredential>('/admin/ai-control/credentials/', d),
@@ -311,7 +360,12 @@ export const aiControlApi = {
       `/admin/ai-control/credentials/${id}/test/`,
       { reason },
     ),
-  // The backend has no GET for routes yet: only this save (create or update by task).
+  routes: () => client.get<{ results: AIRouteRow[] }>('/admin/ai-control/routes/'),
+  resetRoute: (task: string, reason: string) =>
+    client.post<{ task: string; reset: boolean }>('/admin/ai-control/routes/reset/', { task, reason }),
+  switches: () => client.get<AISwitches>('/admin/ai-control/switches/'),
+  setSwitch: (d: { scope: string; enabled: boolean; reason: string }) =>
+    client.post<AISwitches>('/admin/ai-control/switches/', d),
   saveRoute: (d: { task: string; provider: string; model_id: string; fallback: string[]; enabled: boolean; reason: string }) =>
     client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
 };
