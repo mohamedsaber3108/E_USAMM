@@ -30,6 +30,8 @@ class Badge(models.Model):
         ("simulations_completed", "Simulations Completed"),
         ("simulation_grade_a", "Simulation A Grades"),
         ("simulation_domains", "Domains Practiced"),
+        # P03-S2-T03: awarded by an AchievementRule, never by criteria_value
+        ("evidence_rule", "Evidence rule"),
     ]
 
     RARITY_CHOICES = [
@@ -533,3 +535,28 @@ class XPRule(models.Model):
         return cls.objects.filter(
             verb=verb, conditions_hash=conditions_hash(conditions), active=True
         ).first()
+
+
+class AchievementRule(models.Model):
+    """Awards one badge when a learner has enough matching LearningEvents (P03-S2-T03).
+
+    Counts distinct objects (object_id), so repeating one card does not count twice.
+    The badge is awarded once (UserBadge is unique per user and badge).
+    Evaluated by services.achievement_rules while the `achievement_rules` flag is on.
+    """
+
+    badge = models.ForeignKey(Badge, on_delete=models.CASCADE, related_name="rules")
+    verb = models.CharField(max_length=20)
+    object_type = models.CharField(max_length=40, blank=True, help_text="Empty = any")
+    success_only = models.BooleanField(
+        default=False, help_text="Count only events whose result.success is true"
+    )
+    min_count = models.PositiveIntegerField(default=1, help_text="Distinct objects needed")
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.badge_id}: {self.verb} x{self.min_count}"
