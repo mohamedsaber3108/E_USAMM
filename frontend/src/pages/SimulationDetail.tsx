@@ -131,7 +131,11 @@ export default function SimulationDetail() {
             /* not a v2 scenario either: show the error below */
           }
         }
-        setError(err?.message || t('simulationDetail.loadFailed'));
+        setError(
+          err?.response?.status === 404
+            ? t('simulationDetail.notAvailable')
+            : t('simulationDetail.loadFailed'),
+        );
       } finally {
         setLoading(false);
       }

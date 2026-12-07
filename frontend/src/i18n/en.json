@@ -2267,7 +2267,8 @@
     "startFailed": "Failed to start simulation. Please try again."
   },
   "simulationDetail": {
-    "loadFailed": "Failed to load simulation details"
+    "loadFailed": "Failed to load simulation details",
+    "notAvailable": "This simulation is not available yet."
   },
   "myCareerPath": {
     "title": "My Career Path",

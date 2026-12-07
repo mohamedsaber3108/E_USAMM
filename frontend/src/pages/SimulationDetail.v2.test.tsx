@@ -44,6 +44,15 @@ describe('SimulationDetail with a v2 scenario', () => {
     vi.mocked(client.get).mockRejectedValue({ response: { status: 404 } });
     renderAt('nope');
     await waitFor(() => expect(screen.queryByText('PLAY PAGE')).toBeNull());
-    expect(await screen.findByText(/404/)).toBeTruthy();
+    expect(await screen.findByText('simulationDetail.notAvailable')).toBeTruthy();
+    expect(screen.queryByText(/Request failed with status code 404/)).toBeNull();
+  });
+
+  it('shows the translated load-failed text, not the raw message, for other errors', async () => {
+    vi.mocked(simulationService.getTemplate).mockRejectedValue({ response: { status: 500 }, message: 'Request failed with status code 500' });
+    vi.mocked(client.get).mockRejectedValue({ response: { status: 404 } });
+    renderAt('broken');
+    expect(await screen.findByText('simulationDetail.loadFailed')).toBeTruthy();
+    expect(screen.queryByText(/Request failed/)).toBeNull();
   });
 });
