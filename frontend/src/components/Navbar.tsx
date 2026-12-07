@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon, Home, Info, Layers, HelpCircle, Mail, LayoutDashboard, BookOpen, Compass, Package, Gamepad2, Trophy, Dumbbell, Sparkles, GraduationCap, Award, Tag } from 'lucide-react';
 import { useProgramsEnabled } from '@/hooks/useProgramsEnabled';
+import { useLeaguesEnabled } from '@/hooks/useLeague';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MasarIconCompact } from '@/components/MasarIcon';
 import GlobalSearch from '@/components/GlobalSearch';
@@ -22,6 +23,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const programsEnabled = useProgramsEnabled();
+  const leaguesEnabled = useLeaguesEnabled(isAuthenticated);
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'ar' ? 'en' : 'ar';
@@ -91,9 +93,14 @@ export function Navbar() {
   const baseLinks = isAuthenticated ? authenticatedLinks : publicLinks;
   // The programs link shows only when the API answers (flag on). A 404 hides it.
   const programsLink = { to: '/programs', label: t('programs.nav'), show: true, icon: GraduationCap };
-  const navLinks = programsEnabled
+  const withPrograms = programsEnabled
     ? baseLinks.flatMap(l => (l.to === '/bundles' ? [l, programsLink] : [l]))
     : baseLinks;
+  // The leagues link shows only when the API answers (LEAGUES_ENABLED on). A 404 hides it.
+  const leaguesLink = { to: '/leagues', label: t('leagues.nav'), show: true, icon: Trophy };
+  const navLinks = leaguesEnabled
+    ? withPrograms.flatMap(l => (l.to === '/leaderboard' ? [l, leaguesLink] : [l]))
+    : withPrograms;
 
   const isActive = (path: string) => location.pathname === path;
 

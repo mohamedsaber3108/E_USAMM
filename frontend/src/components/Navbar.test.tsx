@@ -14,6 +14,7 @@ vi.mock('react-i18next', () => ({
 }));
 let programsOn = false;
 vi.mock('@/hooks/useProgramsEnabled', () => ({ useProgramsEnabled: () => programsOn }));
+vi.mock('@/hooks/useLeague', () => ({ useLeaguesEnabled: () => false }));
 vi.mock('@/components/GlobalSearch', () => ({ default: () => null }));
 vi.mock('@/components/CurrencySelector', () => ({ default: () => null }));
 vi.mock('@/components/MasarIcon', () => ({ MasarIconCompact: () => null }));
