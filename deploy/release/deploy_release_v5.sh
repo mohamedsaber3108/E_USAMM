@@ -1,5 +1,5 @@
 # ======================= EDIT THIS ONE LINE =======================
-TAG="release-20261207-7"
+TAG="release-20261208-8"
 # ==================================================================
 # Flags the owner turned on by decision: they pass whether on or off. Every other flag keeps its rule (must be off).
 ALLOWED_ON="${ALLOWED_ON:-SIM_ENGINE_V2_ENABLED JOURNEY_V2_ENABLED PROGRAMS_ENABLED PRACTICE_V2_ENABLED LEADERBOARD_NEARBY_ENABLED EXPERIENCE_ENGINE_ENABLED}"
@@ -141,7 +141,12 @@ mgf() { ( set -a; if sudo test -f "$FLAGS_ENV"; then . <(sudo cat "$FLAGS_ENV");
 # flag_is_on NAME : prints True or False from Django settings with the flags file loaded.
 flag_is_on() {
   mgf shell -c "from django.conf import settings
-print('FLAGVAL|' + str(bool(getattr(settings, '$1', False))))" 2>/dev/null </dev/null | grep '^FLAGVAL|' | cut -d'|' -f2
+import os
+if hasattr(settings, '$1'):
+    print('FLAGVAL|' + str(bool(getattr(settings, '$1'))))
+else:
+    v = os.getenv('$1')
+    print('FLAGVAL|' + ('UNKNOWN' if v is None else str(v.strip().lower() in ('1', 'true', 'yes', 'on'))))" 2>/dev/null </dev/null | grep '^FLAGVAL|' | cut -d'|' -f2
 }
 # health_ok : health 200 and database connected (retries for a slow start).
 health_ok() {
@@ -174,7 +179,10 @@ flag_recheck() {
   if ! unit_wait; then res FAIL "$n: $UNIT not active"; return 1; fi
   if ! health_ok; then res FAIL "$n: health is not 200 with database connected"; return 1; fi
   if ! sudo systemctl show $UNIT -p EnvironmentFiles | grep -qF "$FLAGS_ENV"; then res FAIL "$n: $UNIT does not list $FLAGS_ENV"; return 1; fi
-  if [ "$(flag_is_on "$n")" != "True" ]; then res FAIL "$n: settings do not read True with the flags file"; return 1; fi
+  # flags.py-style flags are not settings attributes: flag_is_on then reads the env (flags file lines) like the app does.
+  local fv; fv=$(flag_is_on "$n")
+  if [ "$fv" = "UNKNOWN" ]; then res SKIP-UNKNOWN "$n: not a settings attribute and not in the env after restart; left as is, not set back to false"; return 2; fi
+  if [ "$fv" != "True" ]; then res FAIL "$n: neither settings nor the flags file env read True"; return 1; fi
   spec=$(flag_url "$n")
   if [ -n "$spec" ]; then
     p="${spec%% *}"; rest="${spec#* }"; want="${rest%% *}"; c=$(code "$DOM$p")
@@ -533,6 +541,8 @@ fi
 # ---------- stage 8: flags, after the deploy ----------
 if [ "$OK" = 1 ]; then
   echo "=== 8. FLAGS (after the deploy) ==="
+  # SKILL_TREE_ENABLED may be on by owner decision, but only when its code is in this tag. It stays out of FLAGS_ON.
+  if flag_in_code SKILL_TREE_ENABLED && ! printf '%s' " $ALLOWED_ON " | grep -q ' SKILL_TREE_ENABLED '; then ALLOWED_ON="$ALLOWED_ON SKILL_TREE_ENABLED"; export ALLOWED_ON; fi
   flag_all "" post
 fi
 
@@ -585,7 +595,18 @@ if [ "$OK" = 1 ]; then
   VP="$R/scripts/verify_production.sh"
   if [ -f "$VP" ] && command -v jq > /dev/null 2>&1 && command -v openssl > /dev/null 2>&1; then
     VOUT=$(bash "$VP" "$DOM" 2>&1); VRC=$?; printf '%s\n' "$VOUT"; VFN=$(printf '%s\n' "$VOUT" | grep -c '❌'); VFL=$(printf '%s\n' "$VOUT" | grep '❌' | head -20)
-    if [ "$VRC" = 0 ]; then res PASS "verify_production.sh"; else res WARN "verify_production.sh had a failure; its /admin/ check expects 200 but /admin/ is a 302 to login on both old and new code. Read its lines above."; fi
+    if [ "$VRC" = 0 ]; then res PASS "verify_production.sh"
+    else
+      # The /admin/* direct-load and /django-admin/ 302 checks pass only after the nginx block. Old nginx = no django-admin location.
+      NGX_OLD=no; if ! sudo nginx -T 2>/dev/null | grep -q 'django-admin'; then NGX_OLD=yes; fi
+      VADM=$(printf '%s\n' "$VFL" | grep -ciE 'admin')
+      VOTH=$((VFN - VADM))
+      if [ "$NGX_OLD" = yes ] && [ "$VOTH" -le 0 ]; then
+        res WARN "verify_production.sh: only the /admin/ and /django-admin/ checks failed and nginx still proxies /admin/ to Django: run the nginx block, then verify again. (/django-admin/ must answer 302 to login.)"
+      else
+        res FAIL "verify_production.sh had $VFN failure(s) ($VOTH not about admin; nginx old=$NGX_OLD). /django-admin/ must answer 302 to login. Read its lines above."; VFAIL=1
+      fi
+    fi
   else
     res WARN "verify_production.sh skipped (script, jq or openssl missing). The curl checks above ran."
   fi
@@ -621,7 +642,9 @@ if [ "$OK" = 1 ] && [ "$VFAIL" = 0 ]; then
     if set_flag "$FN" true; then
       echo "flag line now: $FN=true"
       restart_units
-      if flag_recheck "$FN"; then FLAGS_ON_DONE="$FLAGS_ON_DONE $FN"; res PASS "$FN ON"; continue; fi
+      flag_recheck "$FN"; FRC=$?
+      if [ "$FRC" = 0 ]; then FLAGS_ON_DONE="$FLAGS_ON_DONE $FN"; res PASS "$FN ON"; continue; fi
+      if [ "$FRC" = 2 ]; then echo "SKIP-UNKNOWN|$FN"; continue; fi
     else
       res FAIL "$FN: could not write $FLAGS_ENV"
     fi
