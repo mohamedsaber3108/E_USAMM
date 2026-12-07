@@ -2394,6 +2394,7 @@
   "adminAIControl": {
     "title": "AI control",
     "subtitle": "AI provider keys and model routes",
+    "launchStateLink": "Launch state (super admin)",
     "tabs": { "credentials": "Credentials", "routes": "Routes", "switches": "Switches", "budgets": "Budgets & usage", "status": "Status" },
     "budgetsNote": "No budget means no limit. Setting a budget spends nothing. When a budget is used up, AI answers show a short limit message in English and Arabic. Spend is counted from the usage log. USD is tokens times the model price. A model with no known price counts as 0 USD.",
     "budgetsLoadFailed": "Could not load the budgets.",
@@ -2479,6 +2480,17 @@
     "routeSaved": "Route saved for {{task}}.",
     "routeRequired": "Model id and reason are required.",
     "statusNote": "The server does not show if AI_VAULT_ENABLED is on. Ask the owner to check it on the server."
+  },
+  "adminLaunchState": {
+    "title": "Launch state",
+    "summary": "{{passed}} of {{total}} launch settings are at their target.",
+    "loadFailed": "Could not load the launch state.",
+    "loading": "Loading launch state",
+    "pass": "PASS",
+    "fail": "FAIL",
+    "now": "Now",
+    "target": "Target",
+    "note": "Names and states only. Secret values are never shown."
   },
   "adminFeatureFlags": {
     "title": "Feature switches",
