@@ -1,11 +1,11 @@
 # ======================= EDIT THIS ONE LINE =======================
-TAG="release-20261207-6"
+TAG="release-20261207-7"
 # ==================================================================
 # Flags the owner turned on by decision: they pass whether on or off. Every other flag keeps its rule (must be off).
 ALLOWED_ON="${ALLOWED_ON:-SIM_ENGINE_V2_ENABLED JOURNEY_V2_ENABLED PROGRAMS_ENABLED PRACTICE_V2_ENABLED LEADERBOARD_NEARBY_ENABLED EXPERIENCE_ENGINE_ENABLED}"
 export ALLOWED_ON
 ALLOW_ALTER="${ALLOW_ALTER:-no}"          # global switch stays no; see ALTER_OK for allowed migrations
-ALTER_OK=""   # release 1.2 has no AlterField, so nothing is allowed: any AlterField, remove, rename, delete or drop stops the block. (Format if ever needed: space-separated app.migration names.)
+ALTER_OK="ops.0002_pricing_approval_kind"   # choices-only AlterField, already applied live. Allowed by exact name only: any other AlterField, remove, rename, delete or drop stops the block. (Format: space-separated app.migration names.)
 AGE_GATE_RESET="${AGE_GATE_RESET:-no}"    # yes = replace an existing AGE_GATE_EFFECTIVE_AT (moves the cutoff later; only with the Lead's OK)
 AGE_ENV=/etc/eusam/age-gate.env
 AGE_DROPIN_DIR=/etc/systemd/system/eusam-backend.service.d
@@ -166,8 +166,8 @@ flag_url() {
     LEADERBOARD_NEARBY_ENABLED) echo "/api/v1/gamification/leaderboard/nearby/ 401 404" ;;
   esac   # EXPERIENCE_ENGINE_ENABLED: settings read only (no URL)
 }
-# flag_in_code NAME : the setting must exist in the checked-out base.py, else the flag is skipped.
-flag_in_code() { grep -qE "^${1}\b" "$BE/config/settings/base.py" 2>/dev/null; }
+# flag_in_code NAME : the flag must be in base.py, or in an app flags.py, or in backend/services/*.py, else it is skipped.
+flag_in_code() { grep -qE "^${1}\b" "$BE/config/settings/base.py" 2>/dev/null || grep -rqs -w "$1" --include=flags.py "$BE"/api/*/ 2>/dev/null || grep -qs -w "$1" "$BE"/services/*.py 2>/dev/null; }
 # flag_recheck NAME : unit active, health 200 with database connected, flags file listed, setting True, own URL check.
 flag_recheck() {
   local n="$1" spec p want c rest
