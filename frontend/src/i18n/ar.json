@@ -83,7 +83,8 @@
       "aiControl": "التحكم في الذكاء الاصطناعي",
       "approvals": "طلبات الموافقة",
       "xpRules": "قواعد نقاط الخبرة",
-      "backup": "النسخ الاحتياطي"
+      "backup": "النسخ الاحتياطي",
+      "legacyDjangoAdmin": "لوحة Django القديمة"
     }
   },
   "adminApprovals": {
@@ -873,6 +874,9 @@
     "generationFailed": "فشل إنشاء المسار"
   },
   "common": {
+    "accessDenied": "الوصول مرفوض",
+    "accessDeniedBody": "ليس لديك إذن لعرض هذه الصفحة. هذا القسم للمشرفين فقط.",
+    "backToDashboard": "العودة إلى لوحة التحكم",
     "skipToContent": "انتقل إلى المحتوى الرئيسي",
     "mainContent": "المحتوى الرئيسي",
     "sandboxOff": "تشغيل الكود متوقف حالياً.",

@@ -448,7 +448,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
+    client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {

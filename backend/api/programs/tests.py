@@ -249,17 +249,17 @@ class AdminTests(Base):
         ProgramItem.objects.create(program=self.program, order=1, item_type="course", course=self.courses[0])
         ProgramEnrollment.objects.create(user=self.user, program=self.program)
         for url in (
-            "/admin/programs/program/",
-            f"/admin/programs/program/{self.program.pk}/change/",
-            "/admin/programs/program/add/",
-            "/admin/programs/programenrollment/",
+            "/django-admin/programs/program/",
+            f"/django-admin/programs/program/{self.program.pk}/change/",
+            "/django-admin/programs/program/add/",
+            "/django-admin/programs/programenrollment/",
         ):
             resp = self.client.get(url, follow=True)
             self.assertEqual(resp.status_code, 200, url)
 
     def test_learner_cannot_open_admin(self):
         self.client.force_login(self.user)
-        resp = self.client.get("/admin/programs/program/")
+        resp = self.client.get("/django-admin/programs/program/")
         self.assertNotEqual(resp.status_code, 200)
 
 

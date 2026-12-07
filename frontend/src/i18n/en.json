@@ -83,7 +83,8 @@
       "aiControl": "AI control",
       "approvals": "Approvals",
       "xpRules": "XP rules",
-      "backup": "Backup"
+      "backup": "Backup",
+      "legacyDjangoAdmin": "Django admin (legacy)"
     }
   },
   "adminApprovals": {
@@ -1438,6 +1439,9 @@
     "dismiss": "Not now"
   },
   "common": {
+    "accessDenied": "Access denied",
+    "accessDeniedBody": "You do not have permission to view this page. This area is only for administrators.",
+    "backToDashboard": "Back to dashboard",
     "skipToContent": "Skip to main content",
     "mainContent": "Main content",
     "sandboxOff": "Code running is turned off for now.",
