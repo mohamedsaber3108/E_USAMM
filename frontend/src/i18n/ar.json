@@ -775,6 +775,18 @@
       "choose": "اختر المطابقة",
       "chooseFor": "المطابقة لـ {{item}}",
       "clear": "أزل المطابقة لـ {{item}}"
+    },
+    "experience": {
+      "region": "مشهد خطوة بخطوة",
+      "beatOf": "الخطوة {{n}} من {{total}}",
+      "back": "السابق",
+      "next": "التالي",
+      "replay": "أعد التشغيل",
+      "dots": "الخطوات",
+      "goTo": "اذهب إلى الخطوة {{n}}",
+      "language": "لغة المشهد",
+      "lang_en": "English",
+      "lang_ar": "العربية"
     }
   },
   "player": {
