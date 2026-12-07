@@ -1,0 +1,116 @@
+import client from '@/api/client';
+
+// P05 T6: calls for the operate stage. Paths follow the app mount (simulations/sim/v2/).
+export interface Lever {
+  var: string;
+  min: number;
+  max: number;
+}
+export interface SimEvent {
+  id: string;
+  tick: number;
+  message: string;
+}
+export interface SessionView {
+  session_id: number;
+  status: string;
+  tick: number;
+  ticks_total: number;
+  state: Record<string, number>;
+  events: SimEvent[];
+  levers: Record<string, Lever>;
+  pending: Record<string, number>;
+}
+export interface SeriesPage {
+  vars: string[];
+  ticks: number[];
+  series: Record<string, (number | null)[]>;
+  next_start: number | null;
+}
+
+export const sessionsPath = '/simulations/sim/v2/sessions/';
+const at = (id: number, tail = '') => `${sessionsPath}${id}/${tail}`;
+
+export const createSession = (scenario: string) =>
+  client.post(sessionsPath, { scenario }).then((r) => r.data as SessionView);
+export const advance = (id: number, ticks: number) =>
+  client.post(at(id, 'advance/'), { ticks }).then((r) => r.data as SessionView);
+export const finish = (id: number) => client.post(at(id, 'finish/'), {}).then((r) => r.data);
+export const getSeries = (id: number, name: string) =>
+  client.get(at(id, 'series/'), { params: { vars: name } }).then((r) => r.data as SeriesPage);
+
+// P05 T8: advisors. cost is shown before the learner confirms a consult.
+export interface Advisor {
+  key: string;
+  name: string;
+  viewpoint: string;
+  limits: string;
+  cost: { ticks: number };
+}
+export interface ConsultEntry {
+  id: string;
+  advisor: string;
+  tick: number;
+  cost: { ticks: number };
+  source: string;
+  text: string;
+}
+export interface AdvisorsInfo {
+  advisors: Advisor[];
+  used: number;
+  limit: number | null; // null = unlimited
+  remaining: number | null;
+  history: ConsultEntry[];
+}
+export const getAdvisors = (id: number, lang: string) =>
+  client.get(at(id, 'advisors/'), { params: { lang } }).then((r) => r.data as AdvisorsInfo);
+export const consult = (id: number, consultId: string, advisor: string, lang: string) =>
+  client.post(at(id, 'consult/'), { consult_id: consultId, advisor }, { params: { lang } })
+    .then((r) => r.data as SessionView & { consult: ConsultEntry });
+
+// P05 T9: what-if forecast. It never changes the session.
+export interface ForecastPlan {
+  name: string;
+  actions: Record<string, number>;
+}
+export interface Band {
+  median: number;
+  low: number;
+  high: number;
+}
+export interface ForecastResult {
+  from_tick: number;
+  to_tick: number;
+  runs: number;
+  plans: { name: string; final: Record<string, Band> }[];
+  used: number;
+  remaining: number | null; // null = unlimited
+}
+export const forecast = (id: number, plans: ForecastPlan[]) =>
+  client.post(at(id, 'forecast/'), { plans }).then((r) => r.data as ForecastResult);
+
+// Action ids must match 1 to 64 letters, digits, - or _.
+export function newActionId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c?.randomUUID) return c.randomUUID();
+  return `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Sends lever changes. A send that failed is retried with the SAME action id
+ * (same lever and value), so the server counts it once. A new value gets a new id.
+ */
+export function createActionSender(sessionId: number) {
+  let pending: { key: string; id: string } | null = null;
+  return async (lever: string, value: number): Promise<SessionView> => {
+    const key = `${lever}:${value}`;
+    const id = pending && pending.key === key ? pending.id : newActionId();
+    pending = { key, id };
+    const r = await client.post(at(sessionId, 'actions/'), { action_id: id, action: lever, value });
+    pending = null;
+    return r.data as SessionView;
+  };
+}
+
+export const clampToBounds = (value: number, lever: Lever) =>
+  Math.min(lever.max, Math.max(lever.min, Number.isFinite(value) ? value : lever.min));

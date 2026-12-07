@@ -73,6 +73,7 @@ export default function ProgramDetail() {
     httpStatus(enroll.error) === 402 ||
     (program.access_mode === 'paid' && !enrolled);
   const progress = Number(program.enrollment?.progress_percentage ?? 0);
+  const certificate = program.enrollment?.certificate ?? null;
 
   const onEnroll = () => {
     if (!isAuthenticated) {
@@ -140,6 +141,19 @@ export default function ProgramDetail() {
           ))}
         </ol>
       </section>
+
+      {enrolled && certificate && (
+        <div
+          role="status"
+          data-testid="program-certificate"
+          className="mt-8 rounded-lg border border-green-300 bg-green-50 text-green-900 p-4"
+        >
+          <p className="font-semibold">{t('programs.certificateEarned')}</p>
+          <Link to={certificate.verify_path} className="text-sm underline">
+            {t('programs.certificateView')}
+          </Link>
+        </div>
+      )}
 
       <div className="mt-8">
         {enrolled ? (

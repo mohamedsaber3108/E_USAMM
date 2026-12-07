@@ -4,6 +4,7 @@ AI Workspace Views - Chat, Evaluate, Hint endpoints.
 
 import json
 import logging
+import uuid
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -16,7 +17,7 @@ from .templates import get_template_for_course, build_context_prompt
 from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
 from services.card_public import public_details, strip_server_only
-from services import ai_budget
+from services import ai_budget, entitlements
 from api.core.throttles import WorkspaceHintThrottle
 
 logger = logging.getLogger(__name__)
@@ -68,6 +69,10 @@ class WorkspaceChatView(APIView):
         except Card.DoesNotExist:
             return Response({"error": "Card not found"}, status=status.HTTP_404_NOT_FOUND)
 
+        # P13B: one entitlement call. Flag entitlements.enforce off (default) does nothing; on, a missing grant or a used-up daily limit raises a 402.
+        usage_key = f"ws-chat:{uuid.uuid4().hex}"
+        entitlements.enforce(user, "ai.masar.messages_per_day", units=1, idempotency_key=usage_key)
+
         # Get or create workspace session
         session, created = WorkspaceSession.objects.get_or_create(
             user=user,
@@ -103,6 +108,7 @@ class WorkspaceChatView(APIView):
 
         # No real answer (cap reached, count unknown, or AI down): same typed 503 as the coach.
         if not (response or "").strip():
+            entitlements.refund_usage(usage_key)  # no answer given, give the unit back (no-op when nothing was counted)
             return Response(
                 {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,

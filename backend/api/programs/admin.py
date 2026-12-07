@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Program, ProgramEnrollment, ProgramItem
+from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
+
+
+@admin.register(ProgramCertificate)
+class ProgramCertificateAdmin(admin.ModelAdmin):
+    list_display = ("user", "program", "issued_at", "is_revoked")
+    list_filter = ("is_revoked",)
+    readonly_fields = ("verification_code", "issued_at")
+    raw_id_fields = ("user", "program", "enrollment")
 
 
 class ProgramItemInline(admin.TabularInline):
