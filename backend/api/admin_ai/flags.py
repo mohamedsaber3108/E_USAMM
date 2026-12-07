@@ -30,6 +30,9 @@ MODULES = (
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
     ("entitlements.enforce", "billing", False),
+    # P08 T3: kill switch for the admin AI agent chat. On with no row (the owner rule: on after
+    # verification, so no row is seeded). A row with enabled off, or kill_switch on, turns it off.
+    ("ai.agent", "ai", True),
     ("learning_events", "progress", False),
     ("pricing.packages_public", "billing", False),
 )
