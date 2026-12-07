@@ -757,6 +757,8 @@
   },
   "learn": {
     "loading": "جارٍ تحميل دروسك...",
+    "sourcesTitle": "المصادر والمراجع",
+    "sourcesOpen": "فتح المصدر",
     "sidebar": "الدروس",
     "lessonStatus": { "locked": "مقفل", "in_progress": "قيد التقدم", "completed": "مكتمل", "mastered": "متقَن", "available": "مفتوح" },
     "lockedReason": {

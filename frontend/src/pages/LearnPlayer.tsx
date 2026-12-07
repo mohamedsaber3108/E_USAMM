@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
+import SourcesPanel from '@/components/SourcesPanel';
 import { journeyApi, type JourneyCardPublic, type JourneyNextCard } from '@/api';
 import { getCardRenderer } from '@/components/cards/registry';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
@@ -151,6 +152,7 @@ export default function LearnPlayer() {
           <section aria-labelledby="learn-card-title" className="space-y-4">
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{card.title}</h2>
+            {!blocked && <SourcesPanel contentType="card" objectId={card.id} />}
             {!blocked && <Renderer
               key={card.id}
               slug={slug}
