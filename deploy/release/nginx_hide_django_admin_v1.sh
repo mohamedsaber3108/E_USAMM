@@ -98,14 +98,14 @@ if len(matches) != 1:
     sys.exit(2)
 
 m = matches[0]
-if re.search(r"return\s+404\s*;", m.group(0)) and "proxy_pass" not in m.group(0):
+if re.search(r"location\s+\^~\s+/django-admin\s*\{", m.group(0)) and re.search(r"return\s+404\s*;", m.group(0)) and "proxy_pass" not in m.group(0):
     print("ALREADY: /django-admin/ block already returns 404")
     sys.exit(3)
 
 new_block = (
     "    # Old Django admin is hidden from the public: always 404.\n"
     "    # Superusers reach it only through an SSH tunnel to 127.0.0.1:8002.\n"
-    "    location /django-admin/ {\n"
+    "    location ^~ /django-admin {\n"
     "        return 404;\n"
     "    }\n"
 )
