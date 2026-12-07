@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
+import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -169,7 +170,7 @@ export default function AdminCertificates() {
       if (statusFilter !== 'all') params.status = statusFilter;
       if (searchQuery) params.search = searchQuery;
       const res = await client.get('/courses/admin/certificates/', { params });
-      return res.data;
+      return listData<CertificateItem>(res.data);
     },
     enabled: !!isAdmin,
   });
@@ -179,7 +180,7 @@ export default function AdminCertificates() {
     queryKey: ['admin-certificate-templates'],
     queryFn: async () => {
       const res = await client.get('/courses/admin/certificate-templates/');
-      return res.data;
+      return listData<CertificateTemplate>(res.data);
     },
     enabled: !!isAdmin,
   });

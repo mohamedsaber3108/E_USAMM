@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { adminApi } from '@/api/admin';
+import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -120,11 +121,11 @@ export default function AdminLearningPaths() {
   const { data: paths = [], isLoading } = useQuery<LearningPath[]>({
     queryKey: ['admin-learning-paths', searchQuery, activeFilter],
     queryFn: async () => {
-      const res = await adminApi.learningPaths.list<LearningPath[]>({
+      const res = await adminApi.learningPaths.list<unknown>({
         search: searchQuery || undefined,
         is_active: activeFilter !== 'all' ? activeFilter : undefined,
       });
-      return res.data;
+      return listData<LearningPath>(res.data);
     },
     enabled: !!isAdmin,
   });

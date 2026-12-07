@@ -60,6 +60,43 @@ interface LeaderboardAnalytics {
   xp_by_source: XPSource[];
 }
 
+/**
+ * The API sends `summary`, an `xp_distribution` object ({"1-100": n}) and movers with
+ * `name`/`level`. Map that to what the page draws and default every missing part.
+ */
+export function normalizeAnalytics(raw: unknown): LeaderboardAnalytics {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const s = (r.summary ?? r.engagement ?? {}) as Partial<EngagementSummary>;
+  const dist = r.xp_distribution;
+  const buckets: XPBucket[] = Array.isArray(dist)
+    ? (dist as XPBucket[])
+    : Object.entries((dist ?? {}) as Record<string, number>).map(([range, count]) => ({ range, count: Number(count) || 0 }));
+  const movers = (Array.isArray(r.top_movers) ? r.top_movers : []) as Record<string, unknown>[];
+  return {
+    period: String(r.period ?? ''),
+    xp_distribution: buckets,
+    top_movers: movers.map((m) => ({
+      user_id: Number(m.user_id),
+      email: String(m.email ?? m.username ?? ''),
+      full_name: String(m.full_name ?? m.name ?? ''),
+      xp_gained: Number(m.xp_gained) || 0,
+      current_level: Number(m.current_level ?? m.level) || 1,
+    })),
+    engagement: {
+      total_active_users: s.total_active_users ?? 0,
+      total_xp_awarded: s.total_xp_awarded ?? 0,
+      total_transactions: s.total_transactions ?? 0,
+      total_badges_earned: s.total_badges_earned ?? 0,
+      avg_xp_per_user: s.avg_xp_per_user ?? 0,
+    },
+    xp_by_source: (Array.isArray(r.xp_by_source) ? (r.xp_by_source as XPSource[]) : []).map((x) => ({
+      source: String(x.source ?? ''),
+      total: Number(x.total) || 0,
+      count: Number(x.count) || 0,
+    })),
+  };
+}
+
 export default function AdminLeaderboardAnalytics() {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
@@ -71,8 +108,8 @@ export default function AdminLeaderboardAnalytics() {
   const { data, isLoading } = useQuery<LeaderboardAnalytics>({
     queryKey: ['admin-leaderboard-analytics', period],
     queryFn: async () => {
-      const res = await adminApi.leaderboardAnalytics<LeaderboardAnalytics>(period);
-      return res.data;
+      const res = await adminApi.leaderboardAnalytics<unknown>(period);
+      return normalizeAnalytics(res.data);
     },
     enabled: !!isAdmin,
   });

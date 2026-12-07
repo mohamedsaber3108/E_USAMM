@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import client from '@/api/client';
+import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -132,7 +133,7 @@ export default function AdminChallenges() {
     queryKey: ['admin-challenges'],
     queryFn: async () => {
       const res = await client.get('/gamification/admin/global-challenges/');
-      return res.data as Challenge[];
+      return listData<Challenge>(res.data);
     },
     enabled: !!isAdmin,
   });

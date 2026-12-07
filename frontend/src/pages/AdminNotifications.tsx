@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { adminApi } from '@/api/admin';
+import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -175,11 +176,11 @@ export default function AdminNotifications() {
   const { data: notifications = [], isLoading: notifsLoading } = useQuery<NotificationItem[]>({
     queryKey: ['admin-notifications', typeFilter, searchQuery],
     queryFn: async () => {
-      const res = await adminApi.notifications.list<NotificationItem[]>({
+      const res = await adminApi.notifications.list<unknown>({
         notif_type: typeFilter !== 'all' ? typeFilter : undefined,
         search: searchQuery || undefined,
       });
-      return res.data;
+      return listData<NotificationItem>(res.data);
     },
     enabled: !!isAdmin,
   });
@@ -188,11 +189,11 @@ export default function AdminNotifications() {
   const { data: emailLogs = [], isLoading: logsLoading } = useQuery<EmailLogItem[]>({
     queryKey: ['admin-email-logs', emailStatusFilter, emailSearch],
     queryFn: async () => {
-      const res = await adminApi.notifications.emailLogs<EmailLogItem[]>({
+      const res = await adminApi.notifications.emailLogs<unknown>({
         status: emailStatusFilter !== 'all' ? emailStatusFilter : undefined,
         search: emailSearch || undefined,
       });
-      return res.data;
+      return listData<EmailLogItem>(res.data);
     },
     enabled: !!isAdmin,
   });
