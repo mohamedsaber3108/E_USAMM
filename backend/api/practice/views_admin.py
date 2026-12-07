@@ -28,7 +28,7 @@ from services.practice_validator import validate_template
 
 from .models import ItemTemplate
 
-FAMILIES = ("mcq_param", "numeric_calc", "multi_select")
+FAMILIES = ("mcq_param", "numeric_calc", "multi_select", "code_trace")
 CODE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 TEXT_FIELDS = ("title", "title_ar", "stem", "stem_ar", "worked_solution", "worked_solution_ar", "bloom")
 JSON_FIELDS = {"param_schema": (dict, list), "answer_spec": (dict,), "hints": (list,), "source_citations": (list,)}
@@ -188,6 +188,8 @@ class TemplatePreviewView(StaffView):
             try:
                 if t.family == "numeric_calc":
                     key = {"value": str(evaluate_expression(spec.get("expression"), g["params"])), "unit": spec.get("unit")}
+                elif t.family == "code_trace":
+                    key = {"expected": render_stem(spec.get("expected"), {k: str(v) for k, v in g["params"].items()}, "expected")}
                 elif t.family == "mcq_param":
                     key = {"correct": render_stem(spec.get("correct"), {k: str(v) for k, v in g["params"].items()}, "option")}
             except Exception:  # a bad spec must show as no key, not a 500; the validator reports the cause

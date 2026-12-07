@@ -25,6 +25,7 @@ from services.gamification_service import get_gamification_service
 from services.practice_generator import GeneratorError, generate_instance
 from services.practice_graders import (
     GraderSpecError,
+    grade_code_trace,
     grade_mcq_param,
     grade_multi_select,
     grade_numeric_calc,
@@ -244,6 +245,8 @@ class AttemptView(V2View):
                 res = grade_multi_select(spec, submission)
             elif family == "numeric_calc":
                 res = grade_numeric_calc(spec, inst.params, submission)
+            elif family == "code_trace":
+                res = grade_code_trace(spec, inst.params, submission)
             else:
                 return Response({"code": "unsupported_family"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
         except GraderSpecError:

@@ -37,8 +37,10 @@ from services.practice_generator import (
 from services.practice_graders import (
     GraderSpecError,
     build_mcq_options,
+    grade_code_trace,
     grade_mcq_param,
     grade_numeric_calc,
+    normalize_trace,
     parse_number,
 )
 
@@ -155,6 +157,32 @@ def _check_numeric(run, spec, inst):
         run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
 
 
+def _check_trace(run, spec, inst):
+    params, seed = inst["params"], inst["seed"]
+    mode = spec.get("whitespace", "lines")
+    try:
+        want = normalize_trace(render_stem(spec.get("expected"), {k: str(v) for k, v in params.items()}, "expected"), mode)
+        if not want:
+            run.check("answer_spec", False, "seed %s: expected output is empty" % seed)
+            return
+
+        def grade(text):
+            return grade_code_trace(spec, params, {"output": text})["correct"]
+
+        run.check("reference_correct", grade(want) is True, "seed %s: reference output grades wrong" % seed)
+        mutants = {"extra_char": want + "x", "missing_char": want[:-1], "indent": "  " + want}
+        if want.swapcase() != want:
+            mutants["case"] = want.swapcase()
+        if mode == "lines" and " " in want:
+            mutants["inner_space"] = want.replace(" ", "  ", 1)
+        for name, text in mutants.items():
+            if normalize_trace(text, mode) == want:
+                continue  # the whitespace rule makes this one equal on purpose
+            run.check("mutant_" + name, not grade(text), "seed %s: wrong output (%s) grades correct" % (seed, name))
+    except (GraderSpecError, GeneratorError) as exc:
+        run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
+
+
 def validate_template(tpl, seeds: int = SEEDS) -> dict:
     """Run every check. Never raises for a bad template: failures go in the report."""
     run = _Run()
@@ -163,7 +191,7 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
     spec = getattr(tpl, "answer_spec", None)
     tpl_id = getattr(tpl, "pk", None) or getattr(tpl, "code", "t")
 
-    run.check("family", family in ("mcq_param", "numeric_calc", "multi_select"), "unsupported family %r" % (family,))
+    run.check("family", family in ("mcq_param", "numeric_calc", "multi_select", "code_trace"), "unsupported family %r" % (family,))
     run.check("answer_spec", isinstance(spec, dict) and bool(spec), "answer_spec must be a non-empty object")
     run.check("arabic_present", bool((getattr(tpl, "stem_ar", "") or "").strip()), "stem_ar is empty")
     run.check("arabic_present", bool((getattr(tpl, "title_ar", "") or "").strip()), "title_ar is empty")
@@ -191,6 +219,8 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
                 _check_mcq(run, spec, inst)
             elif family == "numeric_calc":
                 _check_numeric(run, spec, inst)
+            elif family == "code_trace":
+                _check_trace(run, spec, inst)
 
     if stems:
         dup_ratio = 1 - len(set(stems)) / len(stems)
@@ -198,7 +228,7 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
             "duplicate_stems", dup_ratio <= MAX_DUPLICATE_RATIO,
             "%.0f%% of %d stems repeat (limit %.0f%%)" % (dup_ratio * 100, len(stems), MAX_DUPLICATE_RATIO * 100),
         )
-    if family in ("mcq_param", "numeric_calc") and stems:
+    if family in ("mcq_param", "numeric_calc", "code_trace") and stems:
         run.check("reference_correct", "reference_correct" in run.checks, "reference answer was never graded")
     passed = all(c["passed"] for c in run.checks.values()) and len(stems) == seeds
     if not passed and not run.failures:
