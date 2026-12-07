@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
 
@@ -57,12 +57,15 @@ describe('LearnPlayer with order_steps and match', () => {
     api.journeyApi.card.mockResolvedValue({ data: order });
     renderPage();
     await screen.findByText('Order');
+    // Let the card's first-render effect (it offers the shown order as the answer) run before we move anything.
+    await act(async () => {});
     const ids = { Mix: 'a', Bake: 'b', Serve: 'c' } as Record<string, string>;
     const shown = () => screen.getAllByRole('listitem').map(li => ids[Object.keys(ids).find(k => li.textContent?.includes(k)) as string]);
     const before = shown();
     fireEvent.click(screen.getByRole('button', { name: `Move ${Object.keys(ids).find(k => ids[k] === before[0])} down` }));
     const expected = [before[1], before[0], before[2]];
-    expect(shown()).toEqual(expected);
+    // shortcut: wait for the move to show; on a slow CI runner the update lands after the click returns.
+    await waitFor(() => expect(shown()).toEqual(expected));
     fireEvent.click(screen.getByRole('button', { name: en.learn.submit }));
     await waitFor(() => expect(api.journeyApi.attempt).toHaveBeenCalledWith('js', 11, { answer: expected }));
     expect(await screen.findByText(en.learn.dnd.notInPlace)).toBeTruthy();

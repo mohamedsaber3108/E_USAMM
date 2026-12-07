@@ -216,8 +216,13 @@ export default function AdminFeatureFlags() {
                               {row.reason && <> — <span className="break-words">{row.reason}</span></>}
                             </p>
                           )}
-                          {!row.enforced && (
-                            <p className="text-xs text-amber-700 dark:text-amber-300">{t('adminFeatureFlags.rowNotEnforced')}</p>
+                          {!row.wired && (
+                            <Badge
+                              data-testid={`not-wired-${row.key}`}
+                              className="bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-900/30 dark:text-amber-200"
+                            >
+                              {t('adminFeatureFlags.notWired')}
+                            </Badge>
                           )}
 
                           {!isEditing ? (
