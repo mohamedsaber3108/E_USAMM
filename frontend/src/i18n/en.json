@@ -1798,6 +1798,21 @@
       "finish": "Finish and continue",
       "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" }
     },
+    "whatIf": {
+      "button": "What if?",
+      "title": "What if?",
+      "help": "Try two plans. You will see where each one may end up. Your real game does not change.",
+      "plan": "Plan",
+      "run": "Show the forecast",
+      "resultIntro": "Likely numbers at step",
+      "unchanged": "Your game was not changed.",
+      "remaining": "Forecasts left",
+      "unlimited": "You can run as many forecasts as you like.",
+      "number": "Number",
+      "band": "Each cell shows the middle value, then the range most runs fall in.",
+      "denied": "You cannot run more forecasts in this run.",
+      "error": "That did not work. Press the same button again."
+    },
     "advisors": {
       "title": "Advisors",
       "remaining": "Questions left",

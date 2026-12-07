@@ -4,6 +4,7 @@ import AdvisorsPanel from './AdvisorsPanel';
 import EventInbox from './EventInbox';
 import KpiChart from './KpiChart';
 import LeverPanel from './LeverPanel';
+import WhatIfPanel from './WhatIfPanel';
 import {
   advance, createActionSender, finish, getSeries,
   type SeriesPage, type SessionView,
@@ -118,6 +119,9 @@ export default function OperateStage({ initial, onFinished }: Props) {
               {t('simPlayV2.operate.advance7')}
             </button>
           </div>
+          {!over && (
+            <WhatIfPanel sessionId={view.session_id} levers={view.levers} state={view.state} disabled={busy} />
+          )}
           {over && (
             <div className="mt-4">
               <p role="status">{t('simPlayV2.operate.over')}</p>
