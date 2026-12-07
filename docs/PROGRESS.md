@@ -1,5 +1,259 @@
 # PROGRESS (the only tracker)
 
+## LIVE BOARD (2026-12-07)
+
+Source: the Lead's facts of 2026-12-07 and the audit below. PR state was not re-read from GitHub for this board. The older board further down is history.
+
+### Overall
+34% = plan tasks in live code / 254 tasks. Live code = tag `release-20261206-5` = 86 tasks.
+Merged to main but not deployed: 18 PRs today.
+
+### Agents
+| Agent | Package | Branch / PR | Status | Started | ETA |
+|---|---|---|---|---|---|
+| A1 | Docs and release scripts | `eusam/chore-deploy-release-6-script` (cd9f5e0), `eusam/docs-features-launch-state` (PR 258) | Script commit pushed. This board in progress. | 2026-12-07 | Lead sets |
+| A2 | Admin pages: approvals, xp-rules, flag "wired" badge | not opened yet | Working | 2026-12-07 | Lead sets |
+| A3 | AI Control T11 and T13 | not opened yet | Working | 2026-12-07 | Lead sets |
+| A4 | Learn entry button and fallback | PR 259 | Open | 2026-12-07 | Lead sets |
+| A5 | P17 T4 | PR 226 | Open | 2026-12-07 | Lead sets |
+| A6 | Simulation visible to users | PR 262 | Open | 2026-12-07 | Lead sets |
+| A7 | Fix for the PR 246 CI failure | PR 246 | Working | 2026-12-07 | Lead sets |
+| A8 | Payment result pages | new PR | Working | 2026-12-07 | Lead sets |
+| A9 | P15 T2 | not opened yet | Working | 2026-12-07 | Lead sets |
+| A10 | Round 2 review | n/a | Working | 2026-12-07 | Lead sets |
+
+Started and ETA are not recorded in any file. "Lead sets" means the Lead fills the ETA.
+
+### Done today (merged to main, not deployed)
+PRs 218, 220, 224, 225, 227, 228, 229, 231, 232, 233, 234, 235, 238, 240, 241, 242, 243, 244. That is 18.
+
+### Ready queue
+- Merge the AI Control page (`/admin/ai-control` is now on main for staff).
+- The learn entry button (PR 259) and the simulation screens (PR 262).
+- Practice v2 branches in order: T2, T4, T6, T9.
+- P10 programs as one package, then upload `eusam/feat-p10-t4-program-certificate` (it is local only).
+- Links for `/pricing`, `/certificates`, `/my-path`, `/simulations/history`.
+
+### Blocked, and what the owner must do
+| Item | Owner action |
+|---|---|
+| `AI_VAULT_ENABLED` | Set `AI_CREDENTIALS_MASTER_KEY` on the server (name only). Until then the flag stays off. |
+| `PAYMENTS_ENABLED` | Stays off. Needs sandbox end to end and Mastercard inputs first (hard stop). |
+| 400-day event retention (`feat-privacy-retention-400d`) | First-time legal text: the owner must decide. |
+| `ENTITLEMENTS_ENFORCE` | No code reads it yet. No owner action; code first. |
+| Synthetic checks timer (P12) | The owner decides whether to turn the unit on. |
+
+### Last deploy
+`release-20261206-5`, 2026-12-06 15:39 UTC, PASS.
+
+### Next deploy
+`release-20261207-6`, from main after CI is green.
+Merges: 218, 220, 224, 225, 227, 228, 229, 231, 232, 233, 234, 235, 238, 240, 241, 242, 243, 244.
+Flags turned ON in the same run, after the check passes: `JOURNEY_V2_ENABLED`, `SIM_ENGINE_V2_ENABLED`.
+Script: `deploy/release/deploy_release_v5.sh` (cd9f5e0). It writes the real commit for health and turns each flag on one at a time. A flag that fails its check goes back to off.
+
+## Audit: built vs visible (2026-12-07)
+
+Code reading only. No network, no tests, no changes. Sources: main `5588299`, tag `release-20261206-5` = `090ae91`, `origin/eusam/*` branches, this file, `VISIBILITY_2026-12-06.md`. Full original (Arabic): `/home/ec2-user/projects/usam-ops-status/outputs/eusam/reports/AUDIT_BUILT_VS_VISIBLE_2026-12-07.md`.
+
+### Short answer
+| List | Count |
+|---|---|
+| Merged, not deployed | 8 PRs (at the time of the audit) |
+| Deployed but switched off | 14 flags |
+| Works, but no menu link | 7 pages |
+| Reachable but broken (from code) | 3 |
+| Unpushed local work | 1 branch with no copy on origin, and 4 local branches with no correct upstream |
+| `/admin` routes missing from the menu on main | 0 (20 of 20 are there) |
+
+Main finding: nothing links to `/learn/:slug` (the journey player). `CourseDetail.tsx` and `MyLearning.tsx` open `/player/:slug` only. Turning on `JOURNEY_V2_ENABLED` shows nothing to a visitor.
+
+Not checked: PR numbers 237 to 257 (the audit used branch names). The "default" flag value is read from `base.py` on main. The live state is from the Lead's list (all off). "Menu link" means a `to=` or `href=` in `Navbar.tsx`, `Footer`, `Dashboard`, `QuickActions` or `adminConfig/navConfig`. A link inside another component may be missed. "Works end to end" was not tested: it needs a live probe (see the probe results below).
+
+### A. Merged to main
+Dep = deployed in tag -5. "ORPHAN" = no menu link or button on main.
+
+| Feature | PRs | Deployed | Flag (default) | In menu? | URL | Problem and fix |
+|---|---|---|---|---|---|---|
+| Journey service, API and `/learn` player | 95, 99, 103, 106, 108, 111 | yes | `JOURNEY_V2_ENABLED` (off) | ORPHAN | `/learn/:slug`, `/api/v1/courses/<slug>/journey/outline/` | No link to `/learn`. Fix: a "start the journey" button in `CourseDetail.tsx` and `MyLearning.tsx`, shown only when `/api/v1/flags/` returns the flag and `structure_version=2`. Owner A4. The pilot course (P01-T12, branch `feat-p01-t12-pilot-journey`) is not merged. |
+| MCQ card and server grader | 118, 119, 120, 121, 123, 126, 128 | yes | `JOURNEY_V2_ENABLED` | ORPHAN (inside `/learn`) | `/api/v1/courses/<slug>/journey/card/<id>/attempt/` | Same `/learn` problem. A5. |
+| ConceptMastery, card quality rules | 144, 151, 162 | yes | none | no screen | none | No screen. Add a read panel in `/admin/content-standards` (A5). |
+| Drag and order cards (`order_steps`, `match`) | 202 | yes (-4) | `JOURNEY_V2_ENABLED` | ORPHAN (inside `/learn`) | `/learn/:slug` | Same `/learn` problem. A5. |
+| Sim v2 engine and API | 134, 138, 147, 156, 158, 170 | yes | `SIM_ENGINE_V2_ENABLED` (off) | ORPHAN (no React page) | `/api/v1/simulations/sim/v2/sessions/` | No screen on main. Branch `feat-p05-t5-t6-operate` adds `SimulationPlayV2.tsx` and a link. A6. |
+| Sim certificate, balance job, adapter | 197, 207, 208 | yes (-4) | none | no screen | none | No screen, no link to `/admin/certificates`. A6. |
+| Sim v2 scenarios | 229 | no | `SIM_ENGINE_V2_ENABLED` | ORPHAN | `/api/v1/simulations/sim/v2/scenarios/` | No screen. Merge branch `feat-p05-t3-t4-briefing` (A6). |
+| Practice server grading | 198 | yes (-2) | none | yes (`/practice`) | `/practice`, `/api/v1/practice/problems/` | No problem seen. |
+| ItemTemplate and generator | 214, 211 | yes (-4) | `PRACTICE_V2_ENABLED` (off) | no screen | none | `/api/v1/practice/v2/*` is not on main. It comes from branch `feat-p14-t5-t6-practice-v2-api`. A7. |
+| Admin shell and sidebar | 113 | yes | none | yes | `/admin` | None. |
+| Feature flags API and page | 100 | yes | `FeatureFlag` table | yes | `/admin/feature-flags`, `/api/v1/flags/` | Flags have no effect: `flags.py` says no feature reads `is_enabled()`. Fix: wire each module to `is_enabled()` (A2, `backend/api/admin_ai/flags.py`). |
+| Permissions, access, approvals, staff MFA | 96, 98, 107, 110, 140 | yes | `ADMIN_MFA_REQUIRED` | no approvals page | `/mfa-verify` | No page for approval requests (`ops.ApprovalRequest`). A2: add `/admin/approvals`. |
+| Billing: models, seed registry, UserPackage, resolver | 173, 196, 209 | yes | `ENTITLEMENTS_ENFORCE` (off) | ORPHAN | none | No code reads the flag. `entitlements.has()` is called by no view. Fix (A3): call `can_access_course` and the usage counter in `courses/views`. `billing/urls.py` comes with the P13C branch. |
+| Payments: kill switch, order ref v2, promo, receipts, bundle v2 | 141, 149, 155, 165, 168, 171, 199 | yes | `PAYMENTS_ENABLED`, `ORDER_REF_V2`, `PROMO_ENGINE_V2`, `RECEIPTS_ENABLED`, `ORDER_BUNDLE_V2_ENABLED` (all off) | yes (`/checkout/:slug`) | `/checkout/:slug`, `/api/v1/payments/promo/preview/` | `/admin/finance` does not show receipts or the new order list. P07-T3 and T4 are not built. A8. |
+| Knowledge: rights, chunks, retrieve, grounding | 137, 143, 150, 159, 169 | yes | `KB_PUBLIC_LIBRARY_ENABLED`, `KB_GROUNDING_ENABLED` (off) | yes | `/knowledge`, `/api/v1/knowledge/sources/` | The page shows, but the flag blocks anonymous visitors. Grounding has no chunks (P15-T6 not built). A9. |
+| KB manager panel and update alerts | 225 | no | none | yes (inside `/admin/knowledge`) | `/api/v1/knowledge/kb-manager/alerts/` | None. |
+| Quality Bar (gate log) | 227 | no | `PUBLISH_FLOOR_MODE` (warn) | no screen | none | No screen for the result. Show `GenerationAudit` in `/admin/content-standards` (A9, A5). |
+| Gate result storage (GenerationAudit) | 203 | yes (-4) | `PUBLISH_FLOOR_MODE` (warn) | no screen | none | Same as above. |
+| AI vault: credentials, discovery, routes | 101, 102, 104, 109, 116, 135, 148, 157 | yes | `AI_VAULT_ENABLED` (off) | page now on main (`/admin/ai-control`) | `/api/v1/admin/ai-control/credentials/`, `/api/v1/admin/ai-control/routes/` | `AI_CREDENTIALS_MASTER_KEY` is not set on the server (owner). |
+| AIUsageLog writer | 218 | no | none | no screen | none | No usage screen. A3: Usage tab in `/admin/ai-control`. |
+| Agent tool registry and fence | 220 | no | `ai.agent` (not there yet, P08-T3) | no screen | none | Called from no route. A3. |
+| Agent plans | 228 | no | none | no screen | none | Django admin only. A3. |
+| XP rules and seed | 233 | no | none | no screen | none | No screen and no use. A2: page `/admin/xp-rules`. Run `seed_xp_rules` in the deploy script (done in cd9f5e0). |
+| 18+ gate at sign-up | 223 | yes (-5) | `AGE_GATE_EFFECTIVE_AT` (empty) | yes (`/register`) | `/register` | Needs an env step before the restart (done by the deploy script). |
+| `verify_production` admin update | 224 | no | none | none | none | None. |
+| Motion, focus, skip link | 71, 83 | yes | none | yes | all pages | None. |
+| Practice standard and page | 73, 77 | yes | none | yes (`/practice`) | `/practice` | None. |
+| Admin users, courses, health | 74, 76, 79, 81, 136 | yes | none | yes | `/admin/users`, `/admin/courses`, `/admin/system-health` | None. |
+| Learning events, P12 run docs | 215 (?), 213 | yes (-4) | `learning_events` (off) | no screen | none | No screen for events. A2. |
+
+### B. Open (not merged at the time of the audit)
+
+| Feature | PR or branch | Flag | Problem and fix |
+|---|---|---|---|
+| `/admin/ai-control` page | `feat-p18-t15-ai-control-page` | `AI_VAULT_ENABLED` | Now on main (staff). |
+| P10 programs: models | PR 191 | `programs` (off) | A8. |
+| P10 T2 and T3 programs API | `feat-p10-t2-t3-programs-api` | `programs` | Needs 191. |
+| P10 T6 `/programs` pages | `feat-p10-t6-programs-pages` | `programs` | Holds all of P10 T1 to T3 (30 files). Merge as one package. No admin page for programs (A8: `/admin/programs`). |
+| P10 T4 program certificate | `eusam/feat-p10-t4-program-certificate` (local only) | none | Not uploaded. A8: upload it. |
+| P13C packages editor UI | `feat-p13c-packages-editor-ui` | `ENTITLEMENTS_ENFORCE` | Changes `entitlements.py` (258 lines) and `core/permission_catalogue.py`. Needs review first. A3. |
+| P13C T2, T5 to T8, T9, T10 (catalogue, read, write, publish prices) | `feat-p13c-*` | none | Stacked branches. Merge in order T2, T8, T9, T10, then the UI. A3. |
+| P13B T4 usage counter (and T5 enforce) | `feat-p13b-t4-usage-counter` | `ENTITLEMENTS_ENFORCE` | `feat-p13b-t5-enforce` has the same sha. A3. |
+| P07 T11 order expiry | `feat-p07-t11-order-expiry` | none | Migration payments 0013. A8. |
+| P08 T9 certificate template drafts | PR 235 | none | A8. |
+| P05 T1 to T6 sim v2: presentation, briefing, run | `feat-p05-t2-presentation`, `feat-p05-t3-t4-briefing`, `feat-p05-t5-t6-operate` | `SIM_ENGINE_V2_ENABLED` | Adds a link in `SimulationDetail.tsx`. A6. |
+| P14 T2 item instance | `feat-p14-t2-item-instance` | `PRACTICE_V2_ENABLED` | A7. |
+| P14 T4 graders | PR 234 | `PRACTICE_V2_ENABLED` | A7. |
+| P14 T5 and T6 learner UI v2 | `feat-p14-t5-t6-practice-v2-api` | `PRACTICE_V2_ENABLED` | A7. |
+| P14 T7 to T11 validator and 12 draft templates | `feat-p14-t7-t11-validator-pilot` | `PRACTICE_V2_ENABLED` | No screen to review drafts. A7. |
+| P14 T9 Drill tab | `feat-p14-t9-drill-tab` | `PRACTICE_V2_ENABLED` | Needs T6. A7. |
+| P17 T1 scene validator | PR 226 | none | Mostly tests. A5. |
+| P03 T2 event emit | `feat-p03-t2-emit-events` | `learning_events` | A2. |
+| P03 T9 nearby leaderboard | PR 236 | gamification flag | No link in `/leaderboard`. A4. |
+| P12 T7, T8, T11 (synthetic checks, release watch, timer) | `feat-p12-t7-synthetic-job`, PR 232, PR 231 | none | The owner decides whether to turn the unit on. |
+| Event retention 400 days | `feat-privacy-retention-400d` | none | Needs new legal text (owner decision). |
+| P18 full plan | PR 194 | none | Document only. |
+| Deploy scripts -4, -5, -6 and `flags_on_v1.sh` | `chore-deploy-release-*`, `chore-flags-on-v1` | turns flags on | Merge the last branch before running the flags. |
+
+### C. Lists
+
+Merged, not deployed at the time of the audit (8):
+
+| PR | Content | Needs |
+|---|---|---|
+| 218 | AIUsageLog writer | no screen |
+| 220 | Agent tool registry | not called |
+| 224 | verify_production admin 302 | nothing |
+| 225 | KB update alerts (migration knowledge 0009) | migration |
+| 227 | Quality Bar registry | nothing |
+| 228 | Agent plans (migration admin_ai 0010) | migration |
+| 229 | Sim v2 scenarios | nothing |
+| 233 | XP rules (migration gamification 0009, `seed_xp_rules`) | migration and seed |
+
+Also: health showed commit `unknown`. The fix is in deploy script cd9f5e0 (it writes `GIT_SHA` before the restart and checks it after).
+
+Deployed but switched off (14):
+
+| Flag | Default | What it opens | Is turning it on enough? |
+|---|---|---|---|
+| `JOURNEY_V2_ENABLED` | off | `/learn/:slug`, journey API | No. No link, and no course with `structure_version=2`. |
+| `SIM_ENGINE_V2_ENABLED` | off | `/api/v1/simulations/sim/v2/*` | No. No screen on main. |
+| `PRACTICE_V2_ENABLED` | off | nothing on main | No. |
+| `PROMO_ENGINE_V2` | off | coupon preview | Yes, when codes exist. |
+| `ORDER_REF_V2` | off | order number `E-YYYY-...` | Yes. |
+| `RECEIPTS_ENABLED` | off | receipts | No effect until orders are paid. |
+| `ORDER_BUNDLE_V2_ENABLED` | off | bundle order | No screen. |
+| `PAYMENTS_ENABLED` | off | providers other than manual | Hard stop. |
+| `KB_PUBLIC_LIBRARY_ENABLED` | off | `/knowledge` for visitors | Yes. |
+| `KB_GROUNDING_ENABLED` | off | generation with chunks | No chunks yet. |
+| `AI_VAULT_ENABLED` | off | reading the vault | No. `AI_CREDENTIALS_MASTER_KEY` is missing. |
+| `ENTITLEMENTS_ENFORCE` | off | nothing (no code reads it) | No effect. |
+| `learning_events` (FeatureFlag row) | off | nothing | No effect. |
+| `PUBLISH_FLOOR_MODE` | warn | `block` stops publishing under 35 cards | Yes, after checking the courses. |
+
+Works, but no menu link (7):
+
+| Path | State | Fix (owner, file) |
+|---|---|---|
+| `/learn/:slug` | ORPHAN. Only `McqCard` inside it links there. | Button in `CourseDetail.tsx` (A4). |
+| `/pricing` | One link, from `BundleDetail.tsx`. | Add to `Navbar.tsx` (A8). |
+| `/certificates` | No link found. | Add to the user menu in `Navbar.tsx` (A8). |
+| `/notifications` | No text link found. May be the bell. | Check the bell component (A2). |
+| `/my-path` | No link found. | Add to the user menu (A4). |
+| `/simulations/history` | No link found. | Link from `/simulations` (A6). |
+| `/career-journey/:sequenceId` | No link in menus. | Link from `/careers/:slug` (A4). |
+
+`/badges` and `/careers` are reached from `Profile.tsx` and `QuickActions.tsx`. `/analytics` from `Dashboard.tsx`. `/leaderboard` and `/practice` from `Navbar`.
+
+Reachable but broken (from code):
+
+| # | State | Evidence | Fix |
+|---|---|---|---|
+| 1 | Opening `/learn/:slug` directly gives a 404 from the API while the flag is off. | `frontend/src/api/index.ts:213` (comment: every call returns 404 while `JOURNEY_V2_ENABLED` is off) | On 404 show "not available" and send the user to `/player/:slug` (A4, `LearnPlayer.tsx`). |
+| 2 | Flag switches in `/admin/feature-flags` change nothing. | `backend/api/admin_ai/flags.py` lines 7 and 8 | Wire modules to `is_enabled()`, or hide flags with no effect (A2). |
+| 3 | `ENTITLEMENTS_ENFORCE` has no reader. | Only `base.py` and a test mention it. | A3: call `services/entitlements.py` from the views. |
+
+Local or unpushed work:
+
+| Branch | State | Action |
+|---|---|---|
+| `eusam/feat-p10-t4-program-certificate` (`e71b4d3`) | Not on origin. One commit above T3. | Upload it (A8). |
+| `eusam/feat-p05-t7-t12-advisor-debrief` (`0310b22`) | Not on origin by name. Same sha as `feat-p05-t5-t6-operate`. | No work lost. |
+| `eusam/feat-p13b-t5-enforce` (`a863fa4`) | Not on origin by name. Same sha as `feat-p13b-t4-usage-counter`. | No work lost. |
+| `eusam/chore-deploy-release-2-script`, `-3-script` | No upstream, not on origin. | Old. Not needed. |
+| Eight branches whose upstream is `origin/release/1` (old) | Ahead by 1 or 2. | Names exist on origin and the work is merged. Only the upstream is wrong. |
+| Eleven branches ahead of `origin/main` | Each has a same-name branch on origin. | Check the last commit is uploaded (not checked). |
+| `eusam/fix-admin-permission-gaps` | Ahead 2 of `origin/eusam/test-route-permissions`. | The name exists on origin. |
+
+Five branches (`feat-p03-t9-leaderboard-nearby`, `feat-p08-t9-cert-template-drafts`, `feat-p12-t11-synthetic-timer`, `feat-p12-t8-release-watch`, `feat-p14-t4-graders`) carry a "review fixes" commit above the PR head. It is not known if it was uploaded.
+
+### D. Super Admin menu: `App.tsx` against `navConfig.ts`
+
+All 20 `/admin` routes in `App.tsx` are in `ADMIN_NAV_GROUPS` (`frontend/src/admin/design/navConfig.ts`). Missing from the menu: 0.
+
+The 20 routes: `/admin`, `/admin/simulations/generate`, `/admin/challenges`, `/admin/users`, `/admin/knowledge`, `/admin/courses`, `/admin/bundles`, `/admin/certificates`, `/admin/notifications`, `/admin/learning-paths`, `/admin/roadmaps`, `/admin/content-standards`, `/admin/system-health`, `/admin/backup`, `/admin/integrations`, `/admin/feature-flags`, `/admin/audit-log`, `/admin/leaderboard-analytics`, `/admin/finance`, `/admin/pricing`.
+
+Pages that are still missing (an API or model exists, no screen on main):
+
+| Page | State | Owner |
+|---|---|---|
+| `/admin/ai-control` | Now on main (staff). | A3 |
+| `/admin/packages` | In branch `feat-p13c-packages-editor-ui`. | A3 |
+| `/admin/programs` | No page in any branch. | A8 |
+| `/admin/approvals` | No page. | A2 |
+| `/admin/xp-rules` | No page. | A2 |
+| Error report and monthly report (`server-errors`, `monthly-report`) | API in `admin_ai/urls.py`. No page found that calls it (not fully checked). | A2 |
+
+`/admin/pricing` on main edits old course prices. The new packages editor is `/admin/packages`, in a branch.
+
+### E. Fix order
+
+| Order | Fix | Owner | File |
+|---|---|---|---|
+| 1 | Deploy main with the migrations (knowledge 0009, admin_ai 0010, gamification 0009) and `GIT_SHA` | A1, A10 | deploy script |
+| 2 | `/admin/ai-control` on main. Turn on `AI_VAULT_ENABLED` after the master key is set. | A3 | `AdminAIControl.tsx`, `navConfig.ts` |
+| 3 | "Start the journey" button and `structure_version` check | A4 | `CourseDetail.tsx`, `MyLearning.tsx` |
+| 4 | A reader for `ENTITLEMENTS_ENFORCE` and `billing/urls.py` (comes with P13C) | A3 | `services/entitlements.py` |
+| 5 | Links for `/pricing`, `/certificates`, `/my-path`, `/simulations/history` | A8, A4, A6 | `Navbar.tsx` |
+| 6 | Merge P14 branches in order T2, T4, T6, T9, then `PRACTICE_V2_ENABLED` | A7 | `Practice.tsx` |
+| 7 | Merge P05, then `SIM_ENGINE_V2_ENABLED` | A6 | `SimulationPlayV2.tsx` |
+| 8 | Upload `feat-p10-t4-program-certificate`, merge P10 | A8 | `backend/api/programs/` |
+| 9 | Wire `is_enabled()` into modules, or hide flags with no effect | A2 | `admin_ai/flags.py` |
+| 10 | Pages: approvals, xp-rules, programs | A2, A8 | `frontend/src/pages/` |
+
+### F. Live probe by the Lead (anonymous, 2026-12-07)
+
+| Answer | Paths |
+|---|---|
+| 401 (needs login) | `/api/v1/flags/`, the journey outline, `/payments/providers/`, `/knowledge/sources/`, `/admin/ai-control/credentials/` |
+| 404 | `/simulations/sim/v2/sessions/` (flag off), `/api/v1/programs/` (not deployed) |
+| 200 | `/practice/problems/`, `/pricing/courses/`, `/pricing/bundles/`, `/legal/policies/current/`, `/sitemap.xml`, `/courses/` |
+| 302 | `/api/v1/admin/dashboard/` |
+
+Reading: the 401 paths are closed to anonymous visitors, as intended. The 404 paths are off or not deployed. The checks that need a learner or staff login are not done yet.
+
+---
+
+## Older board (2026-12-06, history)
+
 Owner order 2026-12-06: this file is the only tracker. It replaces `docs/EXECUTION_CHECKLIST.md`, which stays as a one-line pointer with its old text under "Archived". Update this file in the same PR as the work.
 
 Written 2026-12-06 (round 4) from: main `0a8638c`, `docs/decisions/*-SLICE1-PLAN.md`, `docs/kiro-pack/07_CONSISTENCY_AND_OWNERSHIP.md`, `docs/closeout/REMAINING.md`, the lead's facts of 2026-12-06, and the files `OPEN_PRS.tsv` and `MERGED_PRS.tsv` (made 2026-12-05, may be stale). PR state was not re-read from GitHub for this file. PR link form: `https://github.com/mohamedsaber3108/E_USAMM/pull/<number>`.
