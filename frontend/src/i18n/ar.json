@@ -1,6 +1,18 @@
 {
   "dashboard": { "continue": { "title": "تابع من حيث توقفت", "progress": "تم إنجاز {{pct}} بالمئة", "button": "متابعة" } },
   "knowledgeLibrary": { "unavailableTitle": "مكتبة المعرفة غير متاحة بعد", "unavailableBody": "عد إلينا قريبًا." },
+  "skillTree": {
+    "nav": "شجرة المهارات",
+    "title": "شجرة مهاراتك",
+    "subtitle": "اعرف ما تتقنه وما تتعلمه بعد ذلك. اللون الأغمق يعني مستوى أقوى.",
+    "level": "المستوى {{level}}",
+    "domain": "المجال",
+    "allDomains": "كل المجالات",
+    "empty": "لا توجد مهارات لعرضها بعد.",
+    "loadError": "تعذر تحميل شجرة مهاراتك. حاول لاحقًا.",
+    "unavailableTitle": "شجرة المهارات غير متاحة بعد",
+    "unavailableBody": "عد إلينا قريبًا."
+  },
   "programs": {
     "nav": "البرامج",
     "title": "البرامج والدبلومات",
