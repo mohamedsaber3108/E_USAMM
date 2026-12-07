@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Dumbbell, Search, Sparkles, Trophy, CheckCircle2, RotateCcw, X } from 'lucide-react';
 import {
   practiceApi,
+  drillApi,
   type PracticeProblemListItem,
   type PracticeProblemDetail,
   type PracticeAttempt,
@@ -19,6 +20,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { isAiUnavailable } from '@/lib/aiUnavailable';
 import PracticeStandardPanel from '@/components/practice/PracticeStandardPanel';
+import DrillTab from '@/components/practice/DrillTab';
 
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
 
@@ -55,6 +57,21 @@ export default function Practice() {
 
   const problems = data ?? [];
 
+  // The Drill tab exists only when the v2 templates route answers. A 404 (flag off) or 401 keeps it hidden.
+  const [tab, setTab] = useState<'library' | 'drill'>('library');
+  const { data: drillTemplates } = useQuery({
+    queryKey: ['drill-templates'],
+    queryFn: async () => (await drillApi.templates()).data,
+    enabled: isAuthenticated,
+    retry: false,
+  });
+  const showDrill = Array.isArray(drillTemplates);
+  const activeTab = showDrill ? tab : 'library';
+  const tabClass = (on: boolean) =>
+    `px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
+      on ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
+    }`;
+
   return (
     <div className="min-h-screen">
       <SEO title={t('practice.seoTitle')} description={t('practice.seoDesc')} url="/practice" />
@@ -74,6 +91,27 @@ export default function Practice() {
         </div>
       </section>
 
+      {showDrill && (
+        <div className="container mx-auto px-6 md:px-8 pt-4">
+          <div role="tablist" aria-label={t('practice.title')} className="flex gap-2 border-b border-border">
+            <button type="button" role="tab" aria-selected={activeTab === 'library'} className={tabClass(activeTab === 'library')} onClick={() => setTab('library')}>
+              {t('practice.drill.library')}
+            </button>
+            <button type="button" role="tab" aria-selected={activeTab === 'drill'} className={tabClass(activeTab === 'drill')} onClick={() => setTab('drill')}>
+              {t('practice.drill.tab')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'drill' && (
+        <section className="container mx-auto px-6 md:px-8 py-8">
+          <DrillTab templates={drillTemplates ?? []} />
+        </section>
+      )}
+
+      {activeTab === 'library' && (
+      <>
       {/* Filters */}
       <section className="container mx-auto px-6 md:px-8 py-6">
         <div className="flex flex-wrap items-center gap-3">
@@ -150,6 +188,8 @@ export default function Practice() {
           </div>
         )}
       </section>
+      </>
+      )}
 
       {activeId !== null && (
         <SolveModal

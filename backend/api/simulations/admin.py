@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from unfold.admin import ModelAdmin
 from .models import (
     SimulationAIConfig,
@@ -30,6 +30,16 @@ class _ReadOnlyAdmin(ModelAdmin):
 class ScenarioPresentationAdmin(_ReadOnlyAdmin):
     list_display = ('scenario', 'locale', 'status', 'is_tutorial', 'updated_at')
     list_filter = ('status', 'locale', 'is_tutorial')
+    actions = ['publish_selected']
+
+    # The form is read-only, so publishing is an action. Superusers only.
+    @admin.action(description='Publish selected presentations')
+    def publish_selected(self, request, queryset):
+        if not request.user.is_superuser:
+            self.message_user(request, 'Only a super admin can publish.', level=messages.ERROR)
+            return
+        n = queryset.update(status=ScenarioPresentation.STATUS_PUBLISHED)
+        self.message_user(request, f'{n} published.')
 
 
 @admin.register(AdvisorProfile)

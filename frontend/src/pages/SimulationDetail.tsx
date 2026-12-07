@@ -14,6 +14,8 @@ import {
   Star,
   Award,
 } from 'lucide-react';
+import client from '@/api/client';
+import { briefingPath } from '@/features/simplay/machine';
 import { simulationService, SimulationSession } from '../services/simulationService';
 import { dynamicSimulationService } from '../services/dynamicSimulationService';
 import { Button } from '@/components/ui/button';
@@ -90,6 +92,20 @@ export default function SimulationDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [hasV2, setHasV2] = useState(false);
+
+  // The new version link shows only when the briefing API answers 200 (flag on, briefing published).
+  useEffect(() => {
+    if (!slug) return;
+    let live = true;
+    client
+      .get(briefingPath(slug))
+      .then(() => live && setHasV2(true))
+      .catch(() => live && setHasV2(false));
+    return () => {
+      live = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     if (!slug) return;
@@ -336,6 +352,11 @@ export default function SimulationDetail() {
                 ? t('simDetail.starting', 'Starting...')
                 : t('simDetail.startSimulation', 'Start Simulation')}
             </Button>
+            {hasV2 && (
+              <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto gap-2">
+                <Link to={`/simulations/${slug}/play`}>{t('simDetail.tryNewVersion', 'Try the new version')}</Link>
+              </Button>
+            )}
             <Button asChild variant="outline" size="lg" className="w-full sm:w-auto gap-2">
               <Link to="/leaderboard">
                 <Trophy size={20} />
