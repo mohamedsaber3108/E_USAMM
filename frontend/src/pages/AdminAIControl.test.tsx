@@ -34,8 +34,20 @@ vi.mock('@/api', () => ({
     resetRoute: vi.fn(),
     switches: vi.fn(),
     setSwitch: vi.fn(),
+    budgets: vi.fn(),
+    saveBudget: vi.fn(),
   },
 }));
+
+const budgetRow = {
+  id: 1, scope: 'global', period: 'daily', max_calls: null, max_tokens: 1000, max_usd: '5.00', alert_pct: 80,
+  enabled: true, used: { calls: 3, tokens: 850, usd: 0.5 }, pct: { tokens: 85 }, state: 'alert',
+};
+const budgetData = {
+  results: [budgetRow],
+  alerts: [{ scope: 'global', period: 'daily', state: 'alert' }],
+  scopes: ['global', 'learning_coach'],
+};
 
 const routeRows = [
   { task: 'course_generation', source: 'default', provider: 'bedrock', model_id: 'nova-pro', fallback: ['llama'], enabled: true, default_chain: ['nova-pro', 'llama'] },
@@ -199,6 +211,75 @@ describe('AdminAIControl', () => {
     fireEvent.change(screen.getByLabelText('adminAIControl.switchReasonLabel'), { target: { value: 'x' } });
     fireEvent.click(screen.getByText('adminAIControl.switchTurnOn', { selector: '[data-testid="switch-evaluation"] button' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Recent MFA check required.');
+  });
+
+  it('shows spend against the budget with the alert, and says no budget means no limit', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.budgets).mockResolvedValue({ data: budgetData } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.budgets' }));
+    const card = await screen.findByTestId('budget-global-daily');
+    expect(card.textContent).toContain('adminAIControl.budgetTokens: 850 / 1000');
+    expect(card.textContent).toContain('adminAIControl.budgetUsd: 0.5 / 5.00');
+    expect(card.textContent).toContain('adminAIControl.budgetCalls: 3 / adminAIControl.budgetNoLimit');
+    expect(card.textContent).toContain('adminAIControl.budgetStateAlert');
+    expect(screen.getByTestId('budget-alerts').textContent).toContain('adminAIControl.budgetAlertText');
+    expect(screen.getByText('adminAIControl.budgetsNote')).toBeDefined();
+  });
+
+  it('shows the empty budgets state as unlimited', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.budgets).mockResolvedValue({
+      data: { results: [], alerts: [], scopes: ['global'] },
+    } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.budgets' }));
+    expect((await screen.findByTestId('budgets-empty')).textContent).toBe('adminAIControl.budgetsEmpty');
+    expect(screen.queryByTestId('budget-alerts')).toBeNull();
+  });
+
+  it('edits a budget: checks input, needs a reason, then sends it', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.budgets).mockResolvedValue({ data: budgetData } as never);
+    vi.mocked(aiControlApi.saveBudget).mockResolvedValue({ data: budgetRow } as never);
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.budgets' }));
+    await screen.findByTestId('budget-global-daily');
+    fireEvent.click(screen.getByText('adminAIControl.budgetEdit'));
+    expect((screen.getByLabelText('adminAIControl.budgetMaxTokens') as HTMLInputElement).value).toBe('1000');
+
+    fireEvent.change(screen.getByLabelText('adminAIControl.budgetMaxTokens'), { target: { value: '12.5' } });
+    fireEvent.click(screen.getByText('adminAIControl.budgetSave'));
+    expect(screen.getByText('adminAIControl.budgetInvalid')).toBeDefined();
+
+    fireEvent.change(screen.getByLabelText('adminAIControl.budgetMaxTokens'), { target: { value: '2000' } });
+    fireEvent.click(screen.getByText('adminAIControl.budgetSave'));
+    expect(screen.getByText('adminAIControl.reasonRequired')).toBeDefined();
+    expect(aiControlApi.saveBudget).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('adminAIControl.budgetReason'), { target: { value: 'raise' } });
+    fireEvent.click(screen.getByText('adminAIControl.budgetSave'));
+    await waitFor(() =>
+      expect(aiControlApi.saveBudget).toHaveBeenCalledWith({
+        scope: 'global', period: 'daily', max_calls: null, max_tokens: 2000, max_usd: '5.00', alert_pct: 80,
+        enabled: true, reason: 'raise',
+      }),
+    );
+    expect(await screen.findByText('adminAIControl.budgetSaved')).toBeDefined();
+  });
+
+  it('shows the API error when a budget save is refused', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    vi.mocked(aiControlApi.budgets).mockResolvedValue({ data: budgetData } as never);
+    vi.mocked(aiControlApi.saveBudget).mockRejectedValue({
+      response: { status: 403, data: { detail: 'Recent MFA check required.' } },
+    });
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'adminAIControl.tabs.budgets' }));
+    await screen.findByTestId('budget-global-daily');
+    fireEvent.change(screen.getByLabelText('adminAIControl.budgetReason'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByText('adminAIControl.budgetSave'));
+    expect(await screen.findByText('Recent MFA check required.')).toBeDefined();
   });
 
   it('saves a route from the routes tab and shows the warning', async () => {

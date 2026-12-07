@@ -314,7 +314,40 @@ export interface AISwitches {
   tasks: string[];
 }
 
+export interface AIBudgetRow {
+  id: number;
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  used: { calls: number; tokens: number; usd: number };
+  pct: { calls?: number; tokens?: number; usd?: number };
+  state: 'ok' | 'alert' | 'breached' | 'off';
+}
+
+export interface AIBudgets {
+  results: AIBudgetRow[];
+  alerts: { scope: string; period: string; state: string }[];
+  scopes: string[];
+}
+
+export interface AIBudgetInput {
+  scope: string;
+  period: 'daily' | 'monthly';
+  max_calls: number | null;
+  max_tokens: number | null;
+  max_usd: string | null;
+  alert_pct: number;
+  enabled: boolean;
+  reason: string;
+}
+
 export const aiControlApi = {
+  budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
+  saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
   credentials: () => client.get<{ results: AICredential[] }>('/admin/ai-control/credentials/'),
   createCredential: (d: { provider: string; label: string; region?: string; secret: string; reason: string }) =>
     client.post<AICredential>('/admin/ai-control/credentials/', d),
