@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import LeaderboardOptOutSwitch from '@/components/LeaderboardOptOutSwitch';
 import { entryDisplayName, isSelfEntry } from '@/lib/leaderboardEntry';
 import { Flame, Target, Clock, Users, Zap } from 'lucide-react';
 
@@ -558,6 +559,11 @@ export default function Leaderboard() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.heading')}</h1>
         <p className="text-gray-600 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>{t('leaderboard.subtitle')}</p>
+      </div>
+
+      {/* Visibility switch: hides the learner from every board (P03 T18) */}
+      <div className="mb-6 max-w-xl rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+        <LeaderboardOptOutSwitch />
       </div>
 
       {/* View: Everyone / Around you (hidden when the nearby endpoint is off) */}
