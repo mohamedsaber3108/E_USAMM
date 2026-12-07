@@ -1049,6 +1049,18 @@
       "choose": "Choose a match",
       "chooseFor": "Match for {{item}}",
       "clear": "Remove the match for {{item}}"
+    },
+    "experience": {
+      "region": "Step-by-step scene",
+      "beatOf": "Step {{n}} of {{total}}",
+      "back": "Back",
+      "next": "Next",
+      "replay": "Replay",
+      "dots": "Steps",
+      "goTo": "Go to step {{n}}",
+      "language": "Scene language",
+      "lang_en": "English",
+      "lang_ar": "العربية"
     }
   },
   "player": {

@@ -144,7 +144,7 @@ export default function LearnPlayer() {
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
-  const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant);
+  const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">

@@ -273,6 +273,8 @@ export interface JourneyCardPublic {
   content_ar: string;
   details: Record<string, unknown>;
   details_ar: Record<string, unknown>;
+  /** P17: a published beat scene. Present only when the server flag is on and the card has one. */
+  experience?: { version: number; spec: { elements: unknown[]; beats: unknown[] } };
 }
 
 // P18 AI Control (staff only). The API never returns a secret: only a fingerprint.
