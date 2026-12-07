@@ -1125,9 +1125,29 @@ export interface Certificate {
   created_at: string;
 }
 
+/** What CertificateVerificationSerializer sends (flat). The page also accepts the old nested shape. */
+export interface CertificateVerifyPayload {
+  certificate_id?: string;
+  user_name?: string;
+  course_title?: string;
+  issued_date?: string;
+  completion_date: string;
+  final_score?: number | null;
+  is_valid?: boolean;
+  is_revoked?: boolean;
+  // Old nested shape, kept so an older response still renders.
+  user?: { first_name: string; last_name: string; email: string };
+  course?: { title: string; slug: string };
+  time_spent_minutes?: number;
+  total_xp_earned?: number;
+  verification_code?: string;
+}
+
 export interface CertificateVerification {
-  valid: boolean;
-  certificate?: Certificate;
+  /** The API sends `verified`. `valid` is the old name. */
+  verified?: boolean;
+  valid?: boolean;
+  certificate?: CertificateVerifyPayload;
   message?: string;
 }
 
