@@ -54,7 +54,7 @@ def _build(course, enrollment):
     """Ordered module/lesson/card state for one learner. Three reads, no writes."""
     modules = list(
         CourseModule.objects.filter(course=course, active=True)
-        .prefetch_related("lessons").order_by("position", "id")
+        .prefetch_related("lessons", "lessons__objectives").order_by("position", "id")
     )
     lessons = [
         lesson for m in modules
@@ -158,6 +158,13 @@ def outline(course, user):
                         "id": s["lesson"].id, "title": s["lesson"].title, "position": s["lesson"].position,
                         "status": s["status"], "mastery": s["mastery"],
                         "locked_reason": s["locked_reason"],
+                        # P01-S2-T01: start and end screen data. Read-only, no new query per lesson.
+                        "estimated_min": s["lesson"].estimated_min,
+                        "summary": s["lesson"].summary, "summary_ar": s["lesson"].summary_ar,
+                        "objectives": [
+                            {"text": o.text, "text_ar": o.text_ar, "bloom_level": o.bloom_level}
+                            for o in sorted(s["lesson"].objectives.all(), key=lambda o: (o.order, o.id))
+                        ],
                         "cards": [
                             {
                                 "id": r["card"].id, "card_id": r["card"].card_id, "title": r["card"].title,

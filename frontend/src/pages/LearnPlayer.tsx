@@ -8,6 +8,7 @@ import { journeyApi, type JourneyCardPublic, type JourneyNextCard } from '@/api'
 import { getCardRenderer } from '@/components/cards/registry';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
+import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
 import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
@@ -137,6 +138,11 @@ export default function LearnPlayer() {
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
+  const lessons = tree.flatMap(m => m.lessons);
+  const lessonIdx = lessons.findIndex(l => l.id === card?.lesson_id);
+  const lesson = lessonIdx >= 0 ? lessons[lessonIdx] : null;
+  const isFirstCard = !!lesson && lesson.cards[0]?.id === card?.id;
+  const isLastCard = !!lesson && lesson.cards[lesson.cards.length - 1]?.id === card?.id;
   const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
   return (
@@ -149,6 +155,7 @@ export default function LearnPlayer() {
         {!card && <p>{t('learn.allDone')}</p>}
         {card && (
           <section aria-labelledby="learn-card-title" className="space-y-4">
+            {lesson && isFirstCard && !result && <LessonStart lesson={lesson} />}
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
             <h2 id="learn-card-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{card.title}</h2>
             {!blocked && <Renderer
@@ -178,6 +185,9 @@ export default function LearnPlayer() {
                 {result.is_correct !== null && <strong>{result.is_correct ? t('learn.correct') : t('learn.incorrect')}</strong>}
                 {result.feedback && <p>{result.feedback}</p>}
               </div>
+            )}
+            {lesson && isLastCard && result && (
+              <LessonEnd lesson={lesson} mastery={result.lesson?.mastery ?? lesson.mastery} nextLesson={lessons[lessonIdx + 1] ?? null} />
             )}
             {result ? (
               <Button className="bg-teal-700 hover:bg-teal-800 min-h-11" onClick={returnToPath}>{t('learn.continue')}</Button>
