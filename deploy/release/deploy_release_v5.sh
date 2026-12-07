@@ -2,7 +2,7 @@
 TAG="release-20261207-6"
 # ==================================================================
 # Flags the owner turned on by decision: they pass whether on or off. Every other flag keeps its rule (must be off).
-ALLOWED_ON="${ALLOWED_ON:-SIM_ENGINE_V2_ENABLED JOURNEY_V2_ENABLED PROGRAMS_ENABLED PRACTICE_V2_ENABLED LEADERBOARD_NEARBY_ENABLED}"
+ALLOWED_ON="${ALLOWED_ON:-SIM_ENGINE_V2_ENABLED JOURNEY_V2_ENABLED PROGRAMS_ENABLED PRACTICE_V2_ENABLED LEADERBOARD_NEARBY_ENABLED EXPERIENCE_ENGINE_ENABLED}"
 export ALLOWED_ON
 ALLOW_ALTER="${ALLOW_ALTER:-no}"          # global switch stays no; see ALTER_OK for allowed migrations
 ALTER_OK=""   # release 1.2 has no AlterField, so nothing is allowed: any AlterField, remove, rename, delete or drop stops the block. (Format if ever needed: space-separated app.migration names.)
@@ -13,7 +13,8 @@ AGE_AT=""
 # Health reads the commit from env GIT_SHA first (backend/api/core/views.py). The release env file carries it.
 REL_ENV=/etc/eusam/release.env
 FLAGS_ENV=/etc/eusam/flags.env
-FLAGS_ON="${FLAGS_ON:-JOURNEY_V2_ENABLED SIM_ENGINE_V2_ENABLED}"   # turned on one at a time in stage 11, only after RESULT=PASS
+SEEDS_RAN=""; SEEDS_SKIPPED=""
+FLAGS_ON="${FLAGS_ON:-JOURNEY_V2_ENABLED SIM_ENGINE_V2_ENABLED PRACTICE_V2_ENABLED PROGRAMS_ENABLED LEADERBOARD_NEARBY_ENABLED EXPERIENCE_ENGINE_ENABLED}"   # turned on one at a time in stage 11, only after RESULT=PASS
 FLAGS_ON_DONE=""; FLAGS_FAILED=""; UGRP=""
 DOCKER_PRUNE="${DOCKER_PRUNE:-no}"        # yes = also run docker image and builder prune (dangling only)
 # admin_ai mounts at /api/v1/admin/ (config/urls.py line 51). This route needs login.
@@ -108,10 +109,10 @@ restart_units() {
 # seed_cmd NAME : run a management command only if manage.py help lists it. A failure is WARN, never a blocker.
 seed_cmd() {
   local c="$1"
-  if mg help 2>/dev/null </dev/null | grep -q "$c"; then
-    if mg "$c" </dev/null; then res PASS "$c ran"; else res WARN "$c failed (not a release blocker, tell the Lead)"; fi
+  if mg help "$c" >/dev/null 2>&1 </dev/null; then
+    if mg "$c" </dev/null; then res PASS "$c ran"; SEEDS_RAN="$SEEDS_RAN $c"; else res WARN "$c failed (not a release blocker, tell the Lead)"; SEEDS_SKIPPED="$SEEDS_SKIPPED $c(failed)"; fi
   else
-    echo "$c does not exist at $TAG: skipped"; res SKIP "$c not present at this tag"
+    echo "SKIP|$c|command not in this release"; res SKIP "$c not present at this tag"; SEEDS_SKIPPED="$SEEDS_SKIPPED $c"
   fi
 }
 # set_release_sha SHA : replace the GIT_SHA line in the release env file (never duplicate it). Health reads env GIT_SHA first.
@@ -158,21 +159,26 @@ health_ok() {
 # flag_url NAME : prints "URLPATH EXPECTED_CODE_WHEN_ON" for flags with a known anonymous URL check, else nothing.
 flag_url() {
   case "$1" in
-    JOURNEY_V2_ENABLED) echo "/api/v1/courses/health-check-no-such-course/journey/outline/ 401" ;;
-    SIM_ENGINE_V2_ENABLED) echo "/api/v1/simulations/sim/v2/sessions/1/ 401" ;;
-  esac
+    JOURNEY_V2_ENABLED) echo "/api/v1/courses/health-check-no-such-course/journey/outline/ 401 401" ;;
+    SIM_ENGINE_V2_ENABLED) echo "/api/v1/simulations/sim/v2/sessions/ 401 404" ;;
+    PRACTICE_V2_ENABLED) echo "/api/v1/practice/v2/templates/ 401,200 404" ;;
+    PROGRAMS_ENABLED) echo "/api/v1/programs/ 200 404" ;;
+    LEADERBOARD_NEARBY_ENABLED) echo "/api/v1/gamification/leaderboard/nearby/ 401 404" ;;
+  esac   # EXPERIENCE_ENGINE_ENABLED: settings read only (no URL)
 }
+# flag_in_code NAME : the setting must exist in the checked-out base.py, else the flag is skipped.
+flag_in_code() { grep -qE "^${1}\b" "$BE/config/settings/base.py" 2>/dev/null; }
 # flag_recheck NAME : unit active, health 200 with database connected, flags file listed, setting True, own URL check.
 flag_recheck() {
-  local n="$1" spec p want c
+  local n="$1" spec p want c rest
   if ! unit_wait; then res FAIL "$n: $UNIT not active"; return 1; fi
   if ! health_ok; then res FAIL "$n: health is not 200 with database connected"; return 1; fi
   if ! sudo systemctl show $UNIT -p EnvironmentFiles | grep -qF "$FLAGS_ENV"; then res FAIL "$n: $UNIT does not list $FLAGS_ENV"; return 1; fi
   if [ "$(flag_is_on "$n")" != "True" ]; then res FAIL "$n: settings do not read True with the flags file"; return 1; fi
   spec=$(flag_url "$n")
   if [ -n "$spec" ]; then
-    p="${spec% *}"; want="${spec##* }"; c=$(code "$DOM$p")
-    if [ "$c" != "$want" ]; then res FAIL "$n: $p gave $c, expected $want"; return 1; fi
+    p="${spec%% *}"; rest="${spec#* }"; want="${rest%% *}"; c=$(code "$DOM$p")
+    case ",$want," in *",$c,"*) : ;; *) res FAIL "$n: $p gave $c, expected $want"; return 1 ;; esac
     echo "$n: unit active, health 200, database connected, $p = $c"
   else
     echo "$n: unit active, health 200, database connected, setting True (no URL check defined for this flag)"
@@ -424,6 +430,10 @@ if [ "$OK" = 1 ]; then
   seed_cmd seed_approval_policies
   seed_cmd seed_access_roles
   seed_cmd seed_xp_rules
+  seed_cmd seed_sim_v2_presentation
+  seed_cmd seed_sim_v2_advisors
+  seed_cmd seed_practice_pilot
+  seed_cmd seed_entitlement_registry
 fi
 
 # ---------- stage 6c: age-gate cutoff (after migrate, BEFORE the restart) ----------
@@ -602,6 +612,9 @@ if [ "$OK" = 1 ] && [ "$VFAIL" = 0 ]; then
   sudo systemctl daemon-reload || echo "WARN: daemon-reload failed"
   for FN in $FLAGS_ON; do
     echo "--- $FN ON"
+    if ! flag_in_code "$FN"; then
+      echo "SKIP|$FN|code not in this release"; res SKIP "$FN code not in this release"; continue
+    fi
     if [ "$(flag_is_on "$FN")" = "True" ]; then
       FLAGS_ON_DONE="$FLAGS_ON_DONE $FN"; res SKIP "$FN already on, nothing changed"; continue
     fi
@@ -633,6 +646,7 @@ echo "SUMMARY|verify_failures=${VFN:-n/a}"
 if [ -n "$VFL" ]; then printf '%s\n' "$VFL" | sed 's/^/SUMMARY|verify_fail|/'; fi
 echo "SUMMARY|migrations_applied=$MIG_N"
 echo "SUMMARY|migrations_release=$REL_N"
+echo "SUMMARY|seeds=${SEEDS_RAN# }|skipped=${SEEDS_SKIPPED# }"
 echo "SUMMARY|flags_allowed_on_list=$ALLOWED_ON"
 echo "SUMMARY|flags_allowed_on_seen=${FLAG_ALLOWED:-none}"
 echo "SUMMARY|flags_on=${FLAGS_ON_DONE# }"
