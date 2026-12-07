@@ -584,6 +584,7 @@ class BedrockClient:
         max_tokens: int = 2000,
         temperature: float = 0.7,
         system_prompt: Optional[str] = None,
+        feature: str = "",
     ) -> str:
         """
         Invoke a Bedrock model with the given prompt.
@@ -621,6 +622,10 @@ class BedrockClient:
             logger.warning("AI daily cap reached or count unknown; no model call made")
             return ""
 
+        import time as _time
+        from services.ai_usage_log import record_call
+
+        started = _time.monotonic()
         try:
             # Use the Converse API for all supported models (Nova, Llama, Meta,
             # DeepSeek, Mistral, etc.) — it's the unified Bedrock interface.
@@ -640,10 +645,13 @@ class BedrockClient:
                 kwargs["system"] = system_list
 
             response = self.client.converse(**kwargs)
-            return response["output"]["message"]["content"][0]["text"]
+            text = response["output"]["message"]["content"][0]["text"]
+            record_call(feature, model_id, response, (_time.monotonic() - started) * 1000, True)
+            return text
 
         except Exception as e:
             logger.error(f"Bedrock API call failed for {model_id}: {mask_pii(str(e))}")
+            record_call(feature, model_id, None, (_time.monotonic() - started) * 1000, False, e)
             return ""
 
 
@@ -729,6 +737,7 @@ class AIService:
             max_tokens=actual_max_tokens,
             temperature=actual_temperature,
             system_prompt=system_prompt,
+            feature=task_type.value,
         )
 
     def _call_api_with_fallback(
@@ -757,6 +766,7 @@ class AIService:
                     max_tokens=actual_max_tokens,
                     temperature=actual_temperature,
                     system_prompt=system_prompt,
+                    feature=task_type.value,
                 )
                 if result:
                     if i > 0:

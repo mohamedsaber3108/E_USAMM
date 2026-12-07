@@ -29,6 +29,8 @@ urlpatterns = [
     path("api/v1/auth/register/", include("dj_rest_auth.registration.urls")),
     # course endpoints
     path("api/v1/", include("api.courses.urls")),
+    # P13C T8: packages and features admin read API (no overlap with the course pricing paths above)
+    path("api/v1/pricing/admin/", include("api.billing.urls")),
     # new app endpoints - Phase 1
     path("api/v1/programs/", include("api.programs.urls")),
     path("api/v1/careers/", include("api.careers.urls")),
