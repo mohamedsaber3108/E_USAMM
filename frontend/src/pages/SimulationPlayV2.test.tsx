@@ -33,7 +33,19 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+
+class RO {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+(globalThis as unknown as { ResizeObserver: typeof RO }).ResizeObserver = RO;
+
+const sessionView = {
+  session_id: 9, status: 'in_progress', tick: 0, ticks_total: 30, state: { customers: 100, spend: 500 },
+  events: [], pending: {}, levers: { set_spend: { var: 'spend', min: 0, max: 5000 } },
+};
 
 const briefing = {
   language: 'en',
@@ -56,6 +68,7 @@ function renderAt(path: string) {
 beforeEach(() => {
   lang = 'en';
   vi.mocked(client.get).mockReset();
+  vi.mocked(client.post).mockReset();
 });
 
 describe('stage machine', () => {
@@ -90,16 +103,33 @@ describe('stage machine', () => {
 });
 
 describe('SimulationPlayV2', () => {
-  it('shows the briefing, then a plain coming-next message', async () => {
-    vi.mocked(client.get).mockResolvedValue({ data: briefing });
+  it('shows the briefing, then creates a session and opens the operate stage', async () => {
+    vi.mocked(client.get).mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.includes('/series/')
+          ? { vars: ['customers'], ticks: [0], series: { customers: [100] }, next_start: null }
+          : briefing,
+      }));
+    vi.mocked(client.post).mockResolvedValue({ data: sessionView });
     renderAt('/simulations/marketing-budget-v2/play');
     expect(await screen.findByText('Marketing lead')).toBeTruthy();
     expect(screen.getByText('Grow sales')).toBeTruthy();
     const call = vi.mocked(client.get).mock.calls[0];
     expect(call[0]).toBe('/simulations/sim/v2/scenarios/marketing_budget_v2/briefing/');
     fireEvent.click(screen.getByText(en.simPlayV2.start));
-    expect(screen.getByText(en.simPlayV2.comingNext)).toBeTruthy();
-    expect(screen.getByText(en.simPlayV2.stage.planning)).toBeTruthy();
+    expect(await screen.findByText(en.simPlayV2.operate.title)).toBeTruthy();
+    expect(screen.getByText(en.simPlayV2.stage.operate)).toBeTruthy();
+    expect(vi.mocked(client.post).mock.calls[0]).toEqual([
+      '/simulations/sim/v2/sessions/', { scenario: 'marketing_budget_v2' }]);
+  });
+
+  it('stays on the briefing with a message when the session cannot be created', async () => {
+    vi.mocked(client.get).mockResolvedValue({ data: briefing });
+    vi.mocked(client.post).mockRejectedValue({ response: { status: 500 } });
+    renderAt('/simulations/marketing-budget-v2/play');
+    fireEvent.click(await screen.findByText(en.simPlayV2.start));
+    expect(await screen.findByText(en.simPlayV2.startError)).toBeTruthy();
+    expect(screen.getByText(en.simPlayV2.stage.briefing)).toBeTruthy();
   });
 
   it('redirects to the detail page on 404 (flag off)', async () => {
@@ -125,6 +155,8 @@ describe('SimulationPlayV2', () => {
   it('has the same keys in Arabic and English', () => {
     expect(Object.keys(ar.simPlayV2)).toEqual(Object.keys(en.simPlayV2));
     expect(Object.keys(ar.simPlayV2.stage)).toEqual(Object.keys(en.simPlayV2.stage));
+    expect(Object.keys(ar.simPlayV2.operate)).toEqual(Object.keys(en.simPlayV2.operate));
+    expect(Object.keys(ar.simPlayV2.operate.tab)).toEqual(Object.keys(en.simPlayV2.operate.tab));
   });
 });
 

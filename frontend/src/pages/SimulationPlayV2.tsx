@@ -3,7 +3,9 @@ import { Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMachine } from '@xstate/react';
 import client from '@/api/client';
-import { briefingPath, simPlayMachine } from '@/features/simplay/machine';
+import { briefingPath, scenarioOfSlug, simPlayMachine } from '@/features/simplay/machine';
+import OperateStage from '@/features/simplay/OperateStage';
+import { createSession, type SessionView } from '@/features/simplay/operateApi';
 import BriefingStage, { type BriefingData } from '@/features/simplay/BriefingStage';
 
 export default function SimulationPlayV2() {
@@ -13,6 +15,23 @@ export default function SimulationPlayV2() {
   const [data, setData] = useState<BriefingData | null>(null);
   const [gone, setGone] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [session, setSession] = useState<SessionView | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
+
+  // The session is created only when the learner starts, not when the briefing loads.
+  const startSession = () => {
+    if (starting) return;
+    setStarting(true);
+    setStartFailed(false);
+    createSession(scenarioOfSlug(slug))
+      .then((s) => {
+        setSession(s);
+        send({ type: 'START' });
+      })
+      .catch(() => setStartFailed(true))
+      .finally(() => setStarting(false));
+  };
 
   useEffect(() => {
     let live = true;
@@ -37,10 +56,15 @@ export default function SimulationPlayV2() {
 
   const stage = String(snapshot.value);
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <main className={`mx-auto p-6 ${stage === 'operate' ? 'max-w-5xl' : 'max-w-3xl'}`}>
       <p className="text-sm">{t(`simPlayV2.stage.${stage}`)}</p>
       {stage === 'briefing' ? (
-        <BriefingStage data={data} onStart={() => send({ type: 'NEXT' })} />
+        <>
+          <BriefingStage data={data} onStart={startSession} />
+          {startFailed && <p role="alert" className="mt-2">{t('simPlayV2.startError')}</p>}
+        </>
+      ) : stage === 'operate' && session ? (
+        <OperateStage initial={session} onFinished={() => send({ type: 'NEXT' })} />
       ) : (
         <div>
           <p role="status" className="mt-4">{t('simPlayV2.comingNext')}</p>
