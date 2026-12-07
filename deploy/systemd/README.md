@@ -33,3 +33,26 @@ Redis must be running first. The unit asks systemd to start it (`Wants=redis.ser
 4. Re-read units: `sudo systemctl daemon-reload`.
 
 The backend unit is not touched by any of these steps.
+
+## Synthetic checks timer
+
+`eusam-synthetic.service` runs `manage.py run_synthetic_checks` once and then ends (`Type=oneshot`).
+`eusam-synthetic.timer` starts it 2 minutes after boot and then every 5 minutes.
+It uses the same user, folder, venv and settings as the worker unit.
+It needs `SYNTHETIC_BASE_URL` or `FRONTEND_URL` in the env file to know which site to check.
+It reads two optional env files: `/etc/eusam/ai-vault.env` and `/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.env` (DB and site variables). Values are never in this repo.
+Before install, check which env file the backend really uses: `systemctl cat eusam-backend`. If it differs from the second path, edit that `EnvironmentFile=` line.
+A run is stopped after 120 seconds (`TimeoutStartSec=120`). `ProtectSystem=full` makes `/usr`, `/boot` and `/etc` read-only for the run.
+
+Install (owner, on the live server):
+
+1. Copy both files from `deploy/systemd/` into `/etc/systemd/system/` (needs sudo).
+2. Re-read units: `sudo systemctl daemon-reload`.
+3. Turn on the timer and start it: `sudo systemctl enable --now eusam-synthetic.timer`. Do not enable the service itself.
+4. Check it: `sudo systemctl list-timers eusam-synthetic.timer` shows the next run. Logs: `sudo journalctl -u eusam-synthetic -n 50`.
+
+Undo:
+
+1. Stop and turn off the timer: `sudo systemctl disable --now eusam-synthetic.timer`.
+2. Remove both files from `/etc/systemd/system/`.
+3. Re-read units: `sudo systemctl daemon-reload`.
