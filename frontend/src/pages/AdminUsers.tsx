@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminApi } from '@/api/admin';
 import AdminUserInsights from '@/components/admin/AdminUserInsights';
+import AdminUserPackages from '@/components/admin/AdminUserPackages';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -315,6 +316,11 @@ function UserDetailDialog({
           {/* EDU-ADM-22 part 2: why access, timeline, notes, grants */}
           <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
             <AdminUserInsights userId={user.id} canGrant={!!currentUser?.is_superuser} />
+          </div>
+
+          {/* Owner order 2026-12-07: package and per-feature values (server checks pricing.override.grant) */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+            <AdminUserPackages userId={user.id} />
           </div>
         </div>
       </DialogContent>

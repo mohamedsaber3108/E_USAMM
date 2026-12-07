@@ -31,8 +31,33 @@ export interface SeriesPage {
 export const sessionsPath = '/simulations/sim/v2/sessions/';
 const at = (id: number, tail = '') => `${sessionsPath}${id}/${tail}`;
 
-export const createSession = (scenario: string) =>
-  client.post(sessionsPath, { scenario }).then((r) => r.data as SessionView);
+// seed and difficulty are sent only for a Daily Challenge run (P05 T14).
+export const createSession = (scenario: string, extra: { seed?: number; difficulty?: string } = {}) =>
+  client.post(sessionsPath, { scenario, ...extra }).then((r) => r.data as SessionView);
+
+// P05 T14: Daily Challenge and the seed leaderboard. Both answer 404 while the switch is off.
+export interface Daily {
+  date: string;
+  scenario: string;
+  seed: number;
+  difficulty: string;
+  best: number | null;
+}
+export interface BoardRow {
+  rank: number;
+  name: string;
+  composite: number;
+  is_self: boolean;
+}
+export interface Board {
+  rows: BoardRow[];
+  me: { composite: number; rank?: number } | null;
+}
+export const getDaily = () => client.get('/simulations/sim/v2/daily/').then((r) => r.data as Daily);
+export const getBoard = (d: Daily) =>
+  client.get('/simulations/sim/v2/leaderboard/', {
+    params: { scenario: d.scenario, seed: d.seed, difficulty: d.difficulty },
+  }).then((r) => r.data as Board);
 export const advance = (id: number, ticks: number) =>
   client.post(at(id, 'advance/'), { ticks }).then((r) => r.data as SessionView);
 export const finish = (id: number) => client.post(at(id, 'finish/'), {}).then((r) => r.data);
@@ -88,6 +113,17 @@ export interface ForecastResult {
 }
 export const forecast = (id: number, plans: ForecastPlan[]) =>
   client.post(at(id, 'forecast/'), { plans }).then((r) => r.data as ForecastResult);
+
+// P05 T10: rewind. Both routes answer 404 while the switch is off.
+export interface Attempts {
+  parent: { session_id: number } | null;
+  branches: { session_id: number; branch_point_tick: number | null }[];
+  max_branches: number;
+}
+export const getAttempts = (id: number) =>
+  client.get(at(id, 'attempts/')).then((r) => r.data as Attempts);
+export const rewind = (id: number, tick: number) =>
+  client.post(at(id, 'rewind/'), { tick }).then((r) => r.data as SessionView);
 
 // Action ids must match 1 to 64 letters, digits, - or _.
 export function newActionId(): string {

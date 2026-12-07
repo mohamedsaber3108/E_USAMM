@@ -248,6 +248,8 @@ class StaffMFAState(models.Model):
     failed_count = models.PositiveSmallIntegerField(default=0)
     failed_window_start = models.DateTimeField(null=True, blank=True)
     locked_until = models.DateTimeField(null=True, blank=True)
+    # P18-S2-T04: TOTP key sealed with services.secret_box. Empty until T05 writes it.
+    encrypted_totp_key = models.TextField(blank=True, default="")
 
 
 class StaffRecoveryCode(models.Model):

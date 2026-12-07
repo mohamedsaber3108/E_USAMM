@@ -4,6 +4,7 @@ Kept apart from the engine schema. The scenario is a string id such as
 'marketing_budget_v2', the same id the v2 views use.
 Anything shown to learners must go through published(); drafts are never served.
 """
+from django.conf import settings
 from django.db import models
 
 
@@ -66,3 +67,53 @@ class AdvisorProfile(models.Model):
 
     def __str__(self):
         return f'{self.scenario}/{self.key}'
+
+
+class DebriefMessage(models.Model):
+    """P05 T13: one message of the grounded debrief chat. Owner is the session's user."""
+    ROLE_CHOICES = [('user', 'Learner'), ('assistant', 'Coach')]
+
+    session = models.ForeignKey(
+        'simulations.SimulationSession', on_delete=models.CASCADE, related_name='debrief_messages')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES)
+    text = models.TextField()
+    cited_ticks = models.JSONField(default=list, blank=True)
+    source = models.CharField(max_length=10, blank=True, default='')  # 'ai' or 'template' for the coach
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['session_id', 'id']
+
+
+class SimulationRunRank(models.Model):
+    """P05 T14: the best finished run per (user, scenario, seed, difficulty, definition version)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sim_run_ranks')
+    scenario = models.CharField(max_length=64)
+    seed = models.BigIntegerField()
+    difficulty = models.CharField(max_length=20)
+    definition_version = models.PositiveIntegerField(default=1)
+    composite = models.FloatField()  # mean of the competency estimates, 0 to 1
+    run = models.ForeignKey('simulations.SimulationSession', null=True, on_delete=models.SET_NULL,
+                            related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'scenario', 'seed', 'difficulty', 'definition_version'],
+                name='sim_run_rank_unique'),
+        ]
+        indexes = [models.Index(fields=['scenario', 'seed', 'difficulty', '-composite'],
+                                name='sim_run_rank_board_idx')]
+
+
+class DailyChallenge(models.Model):
+    """P05 T14: the same scenario and seed for everyone on one date."""
+    date = models.DateField(unique=True)
+    scenario = models.CharField(max_length=64)
+    seed = models.BigIntegerField()
+    difficulty = models.CharField(max_length=20, default='standard')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date']

@@ -450,7 +450,7 @@ export interface DashboardStatsData {
 
 export const dashboardApi = {
   getStats: () =>
-    client.get<DashboardStatsData>('/users/me/dashboard-stats/'),
+    client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
 export const reviewsApi = {
@@ -1033,6 +1033,25 @@ export const programsApi = {
     client.get<ProgramCertificateVerification>(`/programs/certificates/verify/${encodeURIComponent(code)}/`),
 };
 
+export interface SkillTreeNode {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  domain: string | null;
+  level: number;
+}
+export interface SkillTreeData {
+  max_level: number;
+  nodes: SkillTreeNode[];
+  edges: { source: number; target: number; type: string }[];
+}
+
+// Answers 404 while the skill tree flag is off.
+export const skillTreeApi = {
+  get: (domain?: string) =>
+    client.get<SkillTreeData>('/knowledge/skill-tree/', { params: domain ? { domain } : undefined }),
+};
+
 export const courseRequestsApi = {
   create: (data: { topic: string; description: string }) =>
     client.post<CourseRequest>('/courses/requests/', data),
@@ -1288,7 +1307,10 @@ export interface PaymentOrder {
   amount: string;
   currency: string;
   provider: string;
-  status: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
+  status:
+    | 'created' | 'pending' | 'authorized' | 'requires_action' | 'processing' | 'paid'
+    | 'failed' | 'cancelled' | 'expired' | 'partially_refunded' | 'refunded' | 'disputed';
+  reference?: string;
   provider_reference: string;
   paid_at: string | null;
   entitlement_granted: boolean;
@@ -1466,7 +1488,29 @@ export const practiceApi = {
 // Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
 // sends an answer key; these types carry none.
 
-export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc' | 'code_trace';
+export type DrillFamily =
+  | 'mcq_param'
+  | 'multi_select'
+  | 'numeric_calc'
+  | 'code_trace'
+  | 'chart_read'
+  | 'diagnosis_logs'
+  | 'design_critique';
+
+export interface DrillChart {
+  kind: 'bar' | 'line';
+  labels: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface DrillRegion {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface DrillTemplate {
   code: string;
@@ -1477,9 +1521,10 @@ export interface DrillTemplate {
 }
 
 export type DrillInputs =
-  | { type: 'single_choice'; options: { id: string; text: string }[] }
+  | { type: 'single_choice'; options: { id: string; text: string }[]; log?: string }
   | { type: 'multi_choice'; options: { id: string; text: string }[] }
-  | { type: 'number'; has_unit: boolean }
+  | { type: 'hotspots'; regions: DrillRegion[] }
+  | { type: 'number'; has_unit: boolean; chart?: DrillChart }
   | { type: 'text_output' }
   | { type: 'unsupported' };
 

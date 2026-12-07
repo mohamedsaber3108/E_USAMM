@@ -21,13 +21,14 @@ while [ $# -gt 0 ]; do
 done
 code=200; body=""; loc=""
 case "$url" in
+    */django-admin/) code=302; loc="https://edu.example.com/django-admin/login/?next=/django-admin/" ;;
     */admin/) code="$FAKE_ADMIN_CODE"; loc="$FAKE_ADMIN_LOC" ;;
     */api/v1/health/) body='{"status":"healthy","commit":"abc1234","migrations_pending":false}' ;;
     */api/v1/courses/) body='{"results":[]}' ;;
     */api/v1/auth/login/) code=400 ;;
     */api/v1/nonexistent-page-xyz/) body='Not found' ;;
     */assets/*) body='js' ;;
-    *) body='<script src="/assets/app.js"></script>' ;;
+    *) body='<div id="root"></div><script src="/assets/app.js"></script>' ;;
 esac
 if [ -n "$out" ] && [ "$out" != "/dev/null" ]; then printf '%s' "$body" > "$out"; fi
 if [ -n "$fmt" ]; then
