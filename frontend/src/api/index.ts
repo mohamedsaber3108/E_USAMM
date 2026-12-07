@@ -92,6 +92,7 @@ export interface CardType {
   is_completed?: boolean;
   user_answer?: unknown;
   is_correct?: boolean | null;
+  lesson_id?: number | null;
   /** Guided mode (O19-3.2b): true while earlier cards are not completed. */
   locked?: boolean;
 }
