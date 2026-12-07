@@ -24,6 +24,7 @@ from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
 from .views_launch_state import AdminLaunchStateView
 from .views_errors import AdminServerErrorListView
+from .views_insights import CourseHealthView, SearchQueriesView
 from .views_ops import (
     AdminAuditLogListView,
     AdminBackupStatusView,
@@ -69,6 +70,8 @@ urlpatterns = [
     path('inbox/', AdminInboxView.as_view(), name='admin-inbox'),
     path('inbox/<int:pk>/ack/', AdminInboxAckView.as_view(), name='admin-inbox-ack'),
     path('feature-flags/', AdminFeatureFlagsView.as_view(), name='admin-feature-flags'),
+    path('ai-control/search-queries/', SearchQueriesView.as_view(), name='ai-search-queries'),
+    path('ai-control/course-health/', CourseHealthView.as_view(), name='ai-course-health'),
     path('launch-state/', AdminLaunchStateView.as_view(), name='admin-launch-state'),
     path('ai-control/credentials/', CredentialListCreateView.as_view(), name='ai-credentials'),
     path('ai-control/credentials/<int:pk>/rotate/', CredentialRotateView.as_view(), name='ai-credentials-rotate'),

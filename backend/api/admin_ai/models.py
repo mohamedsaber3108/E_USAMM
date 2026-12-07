@@ -442,6 +442,49 @@ class AIBudget(models.Model):
         return f"{self.scope} {self.period}"
 
 
+class SearchQueryDay(models.Model):
+    """P08-S2-T11: how often one cleaned search text was used on one UTC day.
+
+    No user id, no IP, no session. Only written when settings.SEARCH_QUERY_LOG is on.
+    """
+
+    day = models.DateField()
+    query = models.CharField(max_length=80)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-day", "-count"]
+        constraints = [models.UniqueConstraint(fields=["day", "query"], name="search_query_day_uniq")]
+
+    def __str__(self):
+        return f"{self.day} {self.query} x{self.count}"
+
+
+class CourseHealthReport(models.Model):
+    """P08-S2-T13: one health check of one published course on one UTC day.
+
+    A report only describes. Nothing in the course is changed by the job.
+    """
+
+    course = models.ForeignKey("courses.Course", on_delete=models.CASCADE, related_name="health_reports")
+    day = models.DateField()
+    issues = models.JSONField(default=list, blank=True)  # codes: stale, weak_completion, bad_questions
+    stale_days = models.PositiveIntegerField(default=0)
+    enrolled = models.PositiveIntegerField(default=0)
+    completed = models.PositiveIntegerField(default=0)
+    bad_card_ids = models.JSONField(default=list, blank=True)  # at most 20 Card ids
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-day", "course_id"]
+        constraints = [models.UniqueConstraint(fields=["course", "day"], name="course_health_course_day_uniq")]
+
+    def __str__(self):
+        return f"course {self.course_id} {self.day}: {','.join(self.issues) or 'ok'}"
+
+
 class AdminNotification(models.Model):
     """P06 S2 T04: one inbox row for staff. Repeats of an open dedup_key bump `count`."""
 

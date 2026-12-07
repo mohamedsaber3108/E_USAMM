@@ -434,6 +434,28 @@ export const aiControlApi = {
     client.post<AIRouteSaved>('/admin/ai-control/routes/', d),
 };
 
+// P08-S2 T11 + T13: read-only reports under AI control
+export interface SearchQueryReport {
+  enabled: boolean;
+  days: number;
+  results: { query: string; count: number }[];
+}
+export interface CourseHealthRow {
+  course_id: number;
+  title: string;
+  title_ar: string;
+  day: string;
+  issues: ('stale' | 'weak_completion' | 'bad_questions')[];
+  stale_days: number;
+  enrolled: number;
+  completed: number;
+  bad_card_ids: number[];
+}
+export const aiInsightsApi = {
+  searchQueries: () => client.get<SearchQueryReport>('/admin/ai-control/search-queries/'),
+  courseHealth: () => client.get<{ enabled: boolean; results: CourseHealthRow[] }>('/admin/ai-control/course-health/'),
+};
+
 export const journeyApi = {
   card: (slug: string, cardId: number) =>
     client.get<JourneyCardPublic>(`/courses/${slug}/journey/card/${cardId}/`),

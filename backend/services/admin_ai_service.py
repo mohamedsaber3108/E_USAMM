@@ -44,6 +44,13 @@ class AdminAIService:
     def analyze_admin_intent(self, message: str, conversation_history: list = None) -> Dict:
         message_lower = message.lower()
 
+        # P08-S2-T24: Arabic briefs are parsed by rules, so they work with no AI key
+        from services.admin_ai_arabic import parse_arabic_intent
+
+        arabic = parse_arabic_intent(message)
+        if arabic:
+            return arabic
+
         # Confirmation of a pending plan
         confirm_match = re.search(r'confirm\s+(?:plan\s+)?([a-f0-9-]{36})', message_lower)
         if confirm_match:
