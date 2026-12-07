@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import McqInput from './McqInput';
 import MultiSelectInput from './MultiSelectInput';
 import NumericInput from './NumericInput';
+import TextOutputInput from './TextOutputInput';
 
 function newKey(): string {
   const c = globalThis.crypto;
@@ -24,6 +25,7 @@ export default function ItemView({ instance, onNext }: Props) {
   const [selected, setSelected] = useState<string[]>([]);
   const [num, setNum] = useState('');
   const [unit, setUnit] = useState('');
+  const [output, setOutput] = useState('');
   const [hints, setHints] = useState<string[]>([]);
   const [hintsLeft, setHintsLeft] = useState(instance.hints_total);
   const [worked, setWorked] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export default function ItemView({ instance, onNext }: Props) {
       if (!num.trim()) return null;
       return inputs.has_unit ? { value: num, unit } : { value: num };
     }
+    if (inputs.type === 'text_output') return output.trim() ? { output } : null;
     return null;
   };
   const sub = submission();
@@ -121,6 +124,7 @@ export default function ItemView({ instance, onNext }: Props) {
           disabled={locked}
         />
       )}
+      {inputs.type === 'text_output' && <TextOutputInput value={output} onChange={setOutput} disabled={locked} />}
       {inputs.type === 'unsupported' && <p className="text-sm text-warning">{t('practice.drill.unsupported')}</p>}
 
       {hints.length > 0 && (
