@@ -37,6 +37,7 @@ const CourseCatalog = lazy(() => import("./pages/CourseCatalog"));
 const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const LearnPlayer = lazy(() => import("./pages/LearnPlayer"));
+const MasteryCheck = lazy(() => import("./pages/MasteryCheck"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -56,6 +57,7 @@ const LearningPaths = lazy(() => import("./pages/LearningPaths"));
 const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
 const MyCareerPath = lazy(() => import("./pages/MyCareerPath"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Leagues = lazy(() => import("./pages/Leagues"));
 const Challenges = lazy(() => import("./pages/Challenges"));
 const Badges = lazy(() => import("./pages/Badges"));
 const Certificates = lazy(() => import("./pages/Certificates"));
@@ -96,6 +98,7 @@ const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
 const AdminFeatureFlags = lazy(() => import("./pages/AdminFeatureFlags"));
 const AdminAIControl = lazy(() => import("./pages/AdminAIControl"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
+const AdminDiscussions = lazy(() => import("./pages/AdminDiscussions"));
 const AdminXpRules = lazy(() => import("./pages/AdminXpRules"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
@@ -178,6 +181,7 @@ function AnimatedRoutes() {
             <Route path="/courses/:slug" element={<CourseDetail />} />
             <Route path="/player/:slug" element={<CoursePlayer />} />
             <Route path="/learn/:slug" element={<ProtectedRoute><LearnPlayer /></ProtectedRoute>} />
+            <Route path="/learn/:slug/check/:moduleId" element={<ProtectedRoute><MasteryCheck /></ProtectedRoute>} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
@@ -191,6 +195,7 @@ function AnimatedRoutes() {
             <Route path="/my-path" element={<ProtectedRoute><MyCareerPath /></ProtectedRoute>} />
             <Route path="/learning-paths" element={<LearningPaths />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/leagues" element={<Leagues />} />
             <Route path="/challenges" element={<Challenges />} />
             <Route path="/badges" element={<Badges />} />
             <Route path="/certificates" element={<Certificates />} />
@@ -237,6 +242,7 @@ function AnimatedRoutes() {
             <Route path="/admin/feature-flags" element={<AdminRoute><AdminFeatureFlags /></AdminRoute>} />
             <Route path="/admin/ai-control" element={<AdminRoute><AdminAIControl /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+            <Route path="/admin/discussions" element={<AdminRoute><AdminDiscussions /></AdminRoute>} />
             <Route path="/admin/xp-rules" element={<AdminRoute><AdminXpRules /></AdminRoute>} />
             <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />

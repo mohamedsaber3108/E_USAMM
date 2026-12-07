@@ -87,6 +87,7 @@ INSTALLED_APPS = [
      "api.simulations",
      "api.bundles",
      "api.programs",
+     "api.discussions",
      "api.knowledge",
      "api.access",
      "api.ops",
@@ -118,10 +119,14 @@ SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower
 SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
+# P02 slice 2: learner feedback panel, confidence taps and skip-if-known in the guided player. Off by default.
+LEARN_MASTERY_UX_ENABLED = os.getenv("LEARN_MASTERY_UX_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P17 card experience engine (beat scenes on cards). Off by default: the learner read omits the scene.
 EXPERIENCE_ENGINE_ENABLED = os.getenv("EXPERIENCE_ENGINE_ENABLED", "false").lower() in ("1", "true", "yes")
 # P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
 ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1", "true", "yes")
+# P02 Module Mastery Check (needs JOURNEY_V2_ENABLED too). Off by default: the endpoints answer 404.
+MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies
@@ -344,6 +349,7 @@ REST_FRAMEWORK = {
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
         "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
+        "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",

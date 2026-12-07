@@ -31,6 +31,7 @@ MODULES = (
     ("knowledge_library", "discover", True),
     ("entitlements.enforce", "billing", False),
     ("learning_events", "progress", False),
+    ("pricing.packages_public", "billing", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}

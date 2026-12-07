@@ -20,7 +20,11 @@ from .views_admin import (
     AdminUserOverrideView,
 )
 
+from .views_history import AdminHistoryView, AdminVersionRestoreView
+
 urlpatterns = [
+    path("history/", AdminHistoryView.as_view(), name="pricing-admin-history"),
+    path("packages/<slug:code>/versions/<int:version>/restore/", AdminVersionRestoreView.as_view(), name="pricing-admin-restore"),
     path("features/", AdminFeatureListView.as_view(), name="pricing-admin-features"),
     path("features/<str:key>/", AdminFeatureDetailView.as_view(), name="pricing-admin-feature"),
     path("packages/<slug:code>/clone/", AdminPackageCloneView.as_view(), name="pricing-admin-clone"),

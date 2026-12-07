@@ -17,6 +17,7 @@ shortcut: statuses are computed from card rows on every read; LessonProgress and
 ModuleProgress are written by recompute() for reporting, not read back (ADR-P01-003).
 """
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -148,6 +149,7 @@ def outline(course, user):
         "course": {"id": course.id, "slug": course.slug, "title": course.title},
         "unlock_policy": course.unlock_policy,
         "mastery_threshold": course.mastery_threshold,
+        "mastery_check_enabled": bool(getattr(settings, "MASTERY_CHECK_ENABLED", False)),
         "next_card_id": nxt.id if nxt else None,
         "modules": [
             {
