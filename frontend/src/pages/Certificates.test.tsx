@@ -94,6 +94,33 @@ describe('Certificates page', () => {
     expect(await screen.findByText(ar.certificates.programSection)).toBeTruthy();
   });
 
+  it('shows program, simulation and course certificates in one page (EN and AR)', async () => {
+    const simRow = {
+      kind: 'simulation', program_slug: null, program_title: 'Negotiation verified',
+      verification_code: 'SIM-AB12', issued_at: '2026-12-02T10:00:00Z', verify_path: '/certificates/verify/SIM-AB12',
+    };
+    fetchAll.mockResolvedValue({ data: [courseCert] });
+    myCertificates.mockResolvedValue({ data: { results: [simRow, { ...programRow, kind: 'program' }] } });
+    show();
+    await screen.findByTestId('program-certificates');
+    expect(screen.getByText(en.certificates.simulationSection)).toBeTruthy();
+    expect(screen.getByTestId('cert-kind-simulation').textContent).toBe(en.certificates.kindSimulation);
+    expect(screen.getByText('Negotiation verified')).toBeTruthy();
+    expect(screen.getByText('Marketing Diploma')).toBeTruthy();
+    expect(screen.getAllByText('SEO 101').length).toBeGreaterThan(0);
+  });
+
+  it('simulation section title is Arabic in Arabic', async () => {
+    mocks.lang = 'ar';
+    fetchAll.mockResolvedValue({ data: [] });
+    myCertificates.mockResolvedValue({
+      data: { results: [{ ...programRow, kind: 'simulation', program_slug: null }] },
+    });
+    show();
+    expect(await screen.findByText(ar.certificates.simulationSection)).toBeTruthy();
+    expect(screen.getByTestId('cert-kind-simulation').textContent).toBe(ar.certificates.kindSimulation);
+  });
+
   it('has matching en/ar keys for the new text', () => {
     const pick = (o: Record<string, string>) => Object.keys(o).filter((k) => k.startsWith('program')).sort();
     expect(pick(ar.certificates as Record<string, string>)).toEqual(pick(en.certificates as Record<string, string>));

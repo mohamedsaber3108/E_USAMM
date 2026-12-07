@@ -301,6 +301,13 @@ describe('AdminAIControl', () => {
     expect(await screen.findByText('not checked')).toBeDefined();
   });
 
+  it('links to the launch state on the feature switches page', async () => {
+    vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
+    renderPage();
+    const link = screen.getByTestId('aic-launch-link');
+    expect(link.getAttribute('href')).toBe('/admin/feature-flags');
+  });
+
   it('shows the static status note', async () => {
     vi.mocked(aiControlApi.credentials).mockResolvedValue({ data: { results: [] } } as never);
     renderPage();

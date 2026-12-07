@@ -47,6 +47,10 @@ CATALOGUE = {
         # P18: superuser-only for now (empty django_perm: no Django perm to grant, no model).
         CataloguePermission("ai_control.manage", "", "critical", "Manage AI control settings"),
         CataloguePermission("ai_control.view_usage", "", "high", "View AI usage"),
+        # P08 T3: admin AI agent. Role-only: granted through access roles or grants, and to superusers.
+        _role_only("ai_agent.use", "high", "Use the admin AI agent chat"),
+        _role_only("ai_agent.plan", "high", "Create agent plans"),
+        _role_only("ai_agent.approve", "critical", "Approve and run agent plans"),
         # P13C T5: packages and prices editor. Role-only codes.
         _role_only("pricing.view", "medium", "View packages, features and prices"),
         _role_only("pricing.package.edit", "high", "Edit draft packages and prices"),

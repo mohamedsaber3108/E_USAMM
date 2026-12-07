@@ -17,6 +17,12 @@ OK=1; RES=(); DUMP=""; DBNAME=""; DBHOST=""; DBENG=""; APPLIED=""; ROUTE=""
 res()  { RES+=("$1|$2"); echo "[$1] $2"; }
 stop() { echo "STOP: $*"; OK=0; }
 code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1"; }
+# The unit gets its flags from EnvironmentFile lines; this shell does not. Load the same files so
+# manage.py sees what the site sees. Only lines like NAME=true, NAME=false or NAME=123 are used.
+# Values of other shapes are skipped. Nothing is printed.
+for EF in /etc/eusam/flags.env /etc/eusam/age-gate.env /etc/eusam/release.env; do
+  while IFS= read -r EL; do export "$EL"; done < <(sudo cat "$EF" 2>/dev/null </dev/null | grep -E '^[A-Z0-9_]+=(true|false|[0-9]+)$')
+done
 mg()   { ( cd "$BE" && DJANGO_SETTINGS_MODULE=config.settings.production "$PY" manage.py "$@" ); }
 
 DBPY='from django.conf import settings

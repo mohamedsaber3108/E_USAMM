@@ -9,6 +9,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import api from '../api/client';
 import { Calendar, Clock, Trophy, CheckCircle, Lock, Play } from 'lucide-react';
 
@@ -47,6 +48,7 @@ interface CareerJourneyData {
 export default function CareerJourney() {
   const { sequenceId } = useParams<{ sequenceId: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [journey, setJourney] = useState<CareerJourneyData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -67,7 +69,7 @@ export default function CareerJourney() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Loading your career journey...</p>
+          <p className="text-gray-600 dark:text-gray-400">{t('careerJourney.loading')}</p>
         </div>
       </div>
     );
@@ -77,12 +79,12 @@ export default function CareerJourney() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Journey Not Found</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{t('careerJourney.notFound')}</h2>
           <button
             onClick={() => navigate('/simulations')}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            Back to Simulations
+            {t('careerJourney.backToSimulations')}
           </button>
         </div>
       </div>
@@ -121,28 +123,28 @@ export default function CareerJourney() {
               <div className="bg-white/10 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Calendar className="w-5 h-5" />
-                  <span className="text-sm opacity-80">Duration</span>
+                  <span className="text-sm opacity-80">{t('careerJourney.duration')}</span>
                 </div>
-                <div className="text-2xl font-bold">{journey.total_weeks} Weeks</div>
+                <div className="text-2xl font-bold">{t('careerJourney.weeks', { count: journey.total_weeks })}</div>
               </div>
               <div className="bg-white/10 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Clock className="w-5 h-5" />
-                  <span className="text-sm opacity-80">Time Investment</span>
+                  <span className="text-sm opacity-80">{t('careerJourney.timeInvestment')}</span>
                 </div>
-                <div className="text-2xl font-bold">{journey.estimated_hours}h</div>
+                <div className="text-2xl font-bold">{t('careerJourney.hours', { count: journey.estimated_hours })}</div>
               </div>
               <div className="bg-white/10 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Trophy className="w-5 h-5" />
-                  <span className="text-sm opacity-80">Total XP</span>
+                  <span className="text-sm opacity-80">{t('careerJourney.totalXp')}</span>
                 </div>
                 <div className="text-2xl font-bold">{journey.xp_total.toLocaleString()}</div>
               </div>
               <div className="bg-white/10 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle className="w-5 h-5" />
-                  <span className="text-sm opacity-80">Progress</span>
+                  <span className="text-sm opacity-80">{t('careerJourney.progress')}</span>
                 </div>
                 <div className="text-2xl font-bold">
                   {journey.user_progress.completed_count}/{journey.simulations.length}
@@ -197,10 +199,10 @@ export default function CareerJourney() {
                           </div>
                         )}
                         {isLockedWeek && <Lock className="w-6 h-6 text-gray-400" />}
-                        Week {weekNumber}
+                        {t('careerJourney.weekN', { n: weekNumber })}
                       </h3>
                       <div className="text-sm text-gray-600 dark:text-gray-400">
-                        {sims.filter((s) => s.completed).length}/{sims.length} Complete
+                        {t('careerJourney.weekComplete', { done: sims.filter((s) => s.completed).length, total: sims.length })}
                       </div>
                     </div>
                   </div>
@@ -231,11 +233,11 @@ export default function CareerJourney() {
                                 <Lock className="w-5 h-5 text-gray-400" />
                               )}
                               <h4 className="font-semibold text-gray-900 dark:text-white">
-                                Day {sim.day}: {sim.simulation_title}
+                                {t('careerJourney.dayTitle', { day: sim.day, title: sim.simulation_title })}
                               </h4>
                               {sim.required && (
                                 <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">
-                                  Required
+                                  {t('careerJourney.required')}
                                 </span>
                               )}
                             </div>
@@ -244,7 +246,7 @@ export default function CareerJourney() {
                             </p>
                             {sim.completed && sim.score !== undefined && (
                               <div className="mt-2 text-sm text-green-700 dark:text-green-400">
-                                Score: {sim.score}/100
+                                {t('careerJourney.score', { score: sim.score })}
                               </div>
                             )}
                           </div>
@@ -257,7 +259,7 @@ export default function CareerJourney() {
                                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
                               >
                                 <Play className="w-4 h-4" />
-                                Start
+                                {t('careerJourney.start')}
                               </button>
                             )}
                             {sim.completed && (
@@ -267,7 +269,7 @@ export default function CareerJourney() {
                                 }
                                 className="px-4 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg font-medium transition-colors"
                               >
-                                Replay
+                                {t('careerJourney.replay')}
                               </button>
                             )}
                           </div>

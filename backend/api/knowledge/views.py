@@ -33,6 +33,7 @@ from .serializers import (
     KnowledgeSourcePublicListSerializer,
     KnowledgeSourcePublicDetailSerializer,
     ContentCitationSerializer,
+    ContentCitationPublicSerializer,
     QualityStandardSerializer,
     GenerationAuditSerializer,
     ConceptSerializer,
@@ -213,7 +214,11 @@ class ContentCitationViewSet(viewsets.ModelViewSet):
         )
         user = getattr(request, "user", None)
         if not (user and user.is_authenticated and user.is_staff):
-            citations = citations.filter(source__is_active=True)
+            # Kill switch (default ON): KB_SOURCES_PANEL_ENABLED=0 empties the learner panel.
+            if not getattr(settings, "KB_SOURCES_PANEL_ENABLED", True):
+                return Response([])
+            citations = citations.filter(source__is_active=True).select_related("source")
+            return Response(ContentCitationPublicSerializer(citations, many=True).data)
         serializer = self.get_serializer(citations, many=True)
         return Response(serializer.data)
 

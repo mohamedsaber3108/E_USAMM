@@ -64,6 +64,24 @@ describe('CertificateVerify: program certificates', () => {
     expect(programVerify).toHaveBeenCalledWith('abc');
   });
 
+  it('shows a simulation-verified certificate with its own title', async () => {
+    courseVerify.mockRejectedValue({ response: { status: 404 } });
+    programVerify.mockResolvedValue({
+      data: {
+        valid: true,
+        certificate: {
+          kind: 'simulation', program_title: 'Negotiation verified', program_kind: 'simulation',
+          recipient_name: 'Sara Ali', issued_at: '2026-12-01T10:00:00Z', verification_code: 'SIM-AB12',
+        },
+      },
+    });
+    show();
+    await screen.findByTestId('program-verify');
+    expect(screen.getByText(en.certificates.simulationVerifyTitle)).toBeTruthy();
+    expect(screen.getByText(en.certificates.simulationCertifies)).toBeTruthy();
+    expect(screen.getByText('Negotiation verified')).toBeTruthy();
+  });
+
   it('shows the invalid page when neither API knows the code', async () => {
     courseVerify.mockRejectedValue({ response: { status: 404 } });
     programVerify.mockRejectedValue({ response: { status: 404 } });

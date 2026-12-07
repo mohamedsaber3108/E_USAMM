@@ -98,6 +98,7 @@ const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
 const AdminFeatureFlags = lazy(() => import("./pages/AdminFeatureFlags"));
 const AdminAIControl = lazy(() => import("./pages/AdminAIControl"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
+const AdminDiscussions = lazy(() => import("./pages/AdminDiscussions"));
 const AdminXpRules = lazy(() => import("./pages/AdminXpRules"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
@@ -112,6 +113,7 @@ const Features = lazy(() => import("./pages/Features"));
 const LegalCenter = lazy(() => import("./pages/LegalCenter"));
 const PrivacyCenter = lazy(() => import("./pages/PrivacyCenter"));
 const AdminFinance = lazy(() => import("./pages/AdminFinance"));
+const AdminPromoCodes = lazy(() => import("./pages/AdminPromoCodes"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 
@@ -241,12 +243,14 @@ function AnimatedRoutes() {
             <Route path="/admin/feature-flags" element={<AdminRoute><AdminFeatureFlags /></AdminRoute>} />
             <Route path="/admin/ai-control" element={<AdminRoute><AdminAIControl /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+            <Route path="/admin/discussions" element={<AdminRoute><AdminDiscussions /></AdminRoute>} />
             <Route path="/admin/xp-rules" element={<AdminRoute><AdminXpRules /></AdminRoute>} />
             <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />
             <Route path="/admin/leaderboard-analytics" element={<AdminRoute><AdminLeaderboardAnalytics /></AdminRoute>} />
             <Route path="/admin/finance" element={<AdminRoute><AdminFinance /></AdminRoute>} />
             <Route path="/admin/pricing" element={<AdminRoute><AdminPricing /></AdminRoute>} />
             <Route path="/admin/packages" element={<AdminRoute><AdminPackages /></AdminRoute>} />
+            <Route path="/admin/promo-codes" element={<AdminRoute><AdminPromoCodes /></AdminRoute>} />
             </Route>
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />
