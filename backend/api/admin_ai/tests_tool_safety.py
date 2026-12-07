@@ -7,6 +7,7 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from api.admin_ai.operator_policy import ToolArgumentError, validate_params
+from api.access.models import Grant
 from api.core.models import AdminAuditLog
 
 User = get_user_model()
@@ -43,6 +44,7 @@ class ValidateParams(TestCase):
 class PromptInjection(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user(email="st@t.com", password=PASSWORD, is_staff=True)
+        Grant.objects.create(user=self.staff, code="ai_agent.use")  # P08 T3: the chat needs this code
         self.client = APIClient()
         self.client.force_authenticate(self.staff)
 
@@ -84,6 +86,7 @@ class PromptInjection(TestCase):
 class ChatCsrf(TestCase):
     def test_session_cookie_post_without_csrf_token_is_refused(self):
         staff = User.objects.create_user(email="cs@t.com", password=PASSWORD, is_staff=True)
+        Grant.objects.create(user=staff, code="ai_agent.use")
         c = APIClient(enforce_csrf_checks=True)
         c.force_login(staff)  # Django session cookie, like the /admin/ chat page
         r = c.post(URL, {"message": "help"}, format="json")
@@ -95,6 +98,7 @@ class ReviewFindings(TestCase):
 
     def setUp(self):
         self.staff = User.objects.create_user(email="rv@t.com", password=PASSWORD, is_staff=True)
+        Grant.objects.create(user=self.staff, code="ai_agent.use")
 
     def test_bundle_params_from_the_matcher_survive(self):
         params = {"title": "Data", "difficulty": "advanced", "course_count": 3, "title_ar": "بيانات", "domain": "tech"}

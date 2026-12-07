@@ -18,6 +18,7 @@ from .views_ai_control import (
     CredentialTestView,
 )
 from .views_ai_discovery import CredentialDiscoverView, TaskRouteSaveView
+from .views_agent_caps import AgentCapsView
 from .views_errors import AdminServerErrorListView
 from .views_ops import (
     AdminAuditLogListView,
@@ -68,5 +69,6 @@ urlpatterns = [
     path('ai-control/credentials/<int:pk>/test/', CredentialTestView.as_view(), name='ai-credentials-test'),
     path('ai-control/credentials/<int:pk>/discover/', CredentialDiscoverView.as_view(),
          name='ai-credentials-discover'),
+    path('ai-control/agent-caps/', AgentCapsView.as_view(), name='ai-agent-caps'),
     path('ai-control/routes/', TaskRouteSaveView.as_view(), name='ai-routes'),
 ]
