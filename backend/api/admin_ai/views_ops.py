@@ -188,6 +188,7 @@ class AdminSystemHealthView(APIView):
             'ai_usage': self._check_ai_usage(),
             'model_gaps': self._check_model_gaps(),
             'synthetic': self._check_synthetic(),
+            'host': self._check_host(),
         }
         # model_gaps is informational: it is not read for the overall status below.
         overall = 'healthy'
@@ -252,6 +253,15 @@ class AdminSystemHealthView(APIView):
         except Exception:
             logger.warning("health check: synthetic status unavailable", exc_info=True)
             return {'last_run_at': None, 'failing': [], 'detail': 'synthetic status unavailable'}
+
+    def _check_host(self):
+        """CPU, disk, slow queries, TLS, cron, backup age (P09-S2-T11). Informational."""
+        try:
+            from . import host_health
+            return host_health.build()
+        except Exception:
+            logger.warning("health check: host health unavailable", exc_info=True)
+            return {'status': 'error', 'detail': 'host health unavailable'}
 
     def _check_ai_usage(self):
         """Today's real AI call count and caps (T-05c). Informational."""
