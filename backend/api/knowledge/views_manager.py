@@ -16,6 +16,7 @@ from services.kb_ingest import add_text, ingest_pending
 from services.kb_retrieval import MAX_LIMIT, MAX_QUERY_CHARS, retrieve
 from tasks.kb_ingest_tasks import enqueue_ingestion_job
 
+from .activation import run_checks
 from .models import (
     ALLOWED_USE_METADATA_ONLY, IngestionRun, KnowledgeSource, KnowledgeUpdateAlert,
     RightsError, SourceChunk, SourceDocument, ingestion_allowed,
@@ -158,6 +159,15 @@ def _run_json(r):
         "started_at": r.started_at,
         "finished_at": r.finished_at,
     }
+
+
+class ActivationCheckView(APIView):
+    """P15-S2-T06: read-only checklist for turning the public library on."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        return Response(run_checks())
 
 
 class IngestionView(APIView):
