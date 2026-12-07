@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
 
@@ -57,6 +57,8 @@ describe('LearnPlayer with order_steps and match', () => {
     api.journeyApi.card.mockResolvedValue({ data: order });
     renderPage();
     await screen.findByText('Order');
+    // Let the card's first-render effect (it offers the shown order as the answer) run before we move anything.
+    await act(async () => {});
     const ids = { Mix: 'a', Bake: 'b', Serve: 'c' } as Record<string, string>;
     const shown = () => screen.getAllByRole('listitem').map(li => ids[Object.keys(ids).find(k => li.textContent?.includes(k)) as string]);
     const before = shown();
