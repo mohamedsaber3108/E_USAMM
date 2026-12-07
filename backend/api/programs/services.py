@@ -106,6 +106,12 @@ def recompute(enrollment):
             enrollment.status = ProgramEnrollment.STATUS_ACTIVE
             enrollment.completed_at = None
         enrollment.save(update_fields=["status", "progress_percentage", "completed_at"])
+
+    if enrollment.status == ProgramEnrollment.STATUS_COMPLETED:
+        # Lazy import: certificates imports this module. Idempotent (ADR-P10-002).
+        from .certificates import issue_if_earned
+
+        issue_if_earned(enrollment)
     return enrollment
 
 

@@ -894,11 +894,36 @@ export interface ProgramItemRow {
   title: string;
 }
 
+export interface ProgramCertificateRef {
+  verification_code: string;
+  issued_at: string;
+  verify_path: string;
+}
+
+export interface ProgramCertificateRow extends ProgramCertificateRef {
+  program_slug: string;
+  program_title: string;
+}
+
+export interface ProgramCertificateVerification {
+  valid: boolean;
+  message?: string;
+  certificate?: {
+    kind: 'program';
+    program_title: string;
+    program_kind: string;
+    recipient_name: string;
+    issued_at: string;
+    verification_code: string;
+  };
+}
+
 export interface ProgramEnrollmentState {
   status: string;
   progress_percentage: number | string;
   enrolled_at: string;
   completed_at: string | null;
+  certificate?: ProgramCertificateRef | null;
 }
 
 export interface ProgramDetail extends ProgramSummary {
@@ -912,6 +937,9 @@ export const programsApi = {
   detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
   enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
   mine: () => client.get<{ results: { program: ProgramSummary }[] }>('/programs/me/'),
+  myCertificates: () => client.get<{ results: ProgramCertificateRow[] }>('/programs/me/certificates/'),
+  verifyCertificate: (code: string) =>
+    client.get<ProgramCertificateVerification>(`/programs/certificates/verify/${encodeURIComponent(code)}/`),
 };
 
 export const courseRequestsApi = {

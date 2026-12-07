@@ -30,7 +30,9 @@
     "purchaseRequired": "هذا البرنامج يتطلب الشراء. الشراء غير متاح بعد.",
     "enroll": "سجّل في هذا البرنامج",
     "enrolling": "جارٍ التسجيل...",
-    "enrollError": "تعذّر تسجيلك. حاول مرة أخرى."
+    "enrollError": "تعذّر تسجيلك. حاول مرة أخرى.",
+    "certificateEarned": "تم الحصول على الشهادة",
+    "certificateView": "عرض شهادتك والتحقق منها"
   },
   "adminPalette": { "button": "بحث في الإدارة", "label": "البحث في صفحات الإدارة", "placeholder": "اذهب إلى صفحة إدارة...", "empty": "لا توجد صفحة مطابقة." },
   "adminAudit": { "title": "سجل المراجعة", "subtitle": "كل إجراءات الإدارة على المنصة. لا يمكن تعديل الإدخالات أو حذفها.", "seoDescription": "سجل نشاط الإدارة", "filters": "التصفية", "actor": "الشخص", "actorHint": "البريد أو رقم المستخدم", "action": "الإجراء", "model": "النموذج", "from": "من تاريخ", "to": "إلى تاريخ", "search": "بحث في الوصف", "clear": "مسح التصفية", "tableTitle": "النشاط", "total": "{{total}} إدخال", "empty": "لا توجد إدخالات في السجل.", "error": "تعذّر تحميل سجل المراجعة.", "badFilter": "التصفية غير صحيحة. راجع التواريخ.", "retry": "حاول مرة أخرى", "pageOf": "صفحة {{page}} من {{pages}}", "prev": "الصفحة السابقة", "next": "الصفحة التالية", "actions": { "create": "إنشاء", "update": "تعديل", "delete": "حذف", "bulk_action": "إجراء جماعي" }, "columns": { "time": "الوقت", "user": "المستخدم", "action": "الإجراء", "model": "النموذج", "object": "الكائن", "ip": "عنوان IP" } },
@@ -1233,6 +1235,10 @@
     "retakeQuiz": "أعد الاختبار"
   },
   "certificates": {
+    "programSection": "شهادات البرامج",
+    "programView": "عرض والتحقق",
+    "programVerifyTitle": "شهادة برنامج",
+    "programCertifies": "أتم البرنامج",
     "pageTitle": "شهاداتي",
     "title": "الشهادات",
     "subtitle": "شهاداتك وإنجازاتك المكتسبة",

@@ -30,7 +30,9 @@
     "purchaseRequired": "This program must be purchased. Buying is not open yet.",
     "enroll": "Enrol in this program",
     "enrolling": "Enrolling...",
-    "enrollError": "We could not enrol you. Please try again."
+    "enrollError": "We could not enrol you. Please try again.",
+    "certificateEarned": "Certificate earned",
+    "certificateView": "View and verify your certificate"
   },
   "adminPalette": { "button": "Search admin", "label": "Search admin pages", "placeholder": "Go to an admin page...", "empty": "No admin page found." },
   "adminAudit": { "title": "Audit log", "subtitle": "Every admin action on the platform. Entries cannot be edited or deleted.", "seoDescription": "Admin activity audit log", "filters": "Filters", "actor": "Person", "actorHint": "Email or user number", "action": "Action", "model": "Model", "from": "From date", "to": "To date", "search": "Search description", "clear": "Clear filters", "tableTitle": "Activity", "total": "{{total}} entries", "empty": "No audit entries found.", "error": "Could not load the audit log.", "badFilter": "The filters are not valid. Check the dates.", "retry": "Try again", "pageOf": "Page {{page}} of {{pages}}", "prev": "Previous page", "next": "Next page", "actions": { "create": "Create", "update": "Update", "delete": "Delete", "bulk_action": "Bulk action" }, "columns": { "time": "Time", "user": "User", "action": "Action", "model": "Model", "object": "Object", "ip": "IP" } },
@@ -1264,6 +1266,10 @@
     "totalXP": "Total XP"
   },
   "certificates": {
+    "programSection": "Program certificates",
+    "programView": "View and verify",
+    "programVerifyTitle": "Program certificate",
+    "programCertifies": "has completed the program",
     "pageTitle": "My Certificates",
     "title": "Certificates",
     "subtitle": "Your earned certificates and achievements",
