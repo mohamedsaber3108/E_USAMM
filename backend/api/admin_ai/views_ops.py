@@ -498,8 +498,13 @@ class AdminFeatureFlagsView(APIView):
         if not isinstance(key, str) or key not in DEFAULTS:
             return Response({'detail': 'key is not a known module.'}, status=status.HTTP_400_BAD_REQUEST)
         enabled = data.get('enabled')
-        if not isinstance(enabled, bool):
+        kill = data.get('kill_switch')
+        if (enabled is None) == (kill is None):
+            return Response({'detail': 'Send exactly one of enabled or kill_switch.'}, status=status.HTTP_400_BAD_REQUEST)
+        if enabled is not None and not isinstance(enabled, bool):
             return Response({'detail': 'enabled must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+        if kill is not None and not isinstance(kill, bool):
+            return Response({'detail': 'kill_switch must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
         reason = data.get('reason')
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 200:
             return Response({'detail': 'reason is required, 200 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -516,8 +521,12 @@ class AdminFeatureFlagsView(APIView):
             )
             row = FeatureFlag.objects.select_for_update().get(pk=row.pk)
             before = row.enabled
+            before_kill = row.kill_switch
             before_reason = row.reason
-            row.enabled = enabled
+            if enabled is not None:
+                row.enabled = enabled
+            if kill is not None:
+                row.kill_switch = kill
             row.reason = reason.strip()
             row.updated_by = request.user
             row.save()
@@ -528,11 +537,21 @@ class AdminFeatureFlagsView(APIView):
                 object_id=str(row.pk),
                 object_repr=str(row)[:200],
                 changes={
-                    'key': key, 'before': before, 'after': enabled,
+                    'key': key, 'before': before, 'after': row.enabled,
+                    'before_kill_switch': before_kill, 'kill_switch': row.kill_switch,
                     'before_reason': before_reason, 'reason': row.reason,
                 },
                 ip_address=client_ip(request) or None,
             )
+            if kill is not None and kill != before_kill:
+                from .admin_notifications import notify_admins
+
+                notify_admins(
+                    'critical' if kill else 'info', 'kill_switch',
+                    f'Kill switch {"ON" if kill else "released"}: {key}',
+                    f'By {request.user.email or request.user.pk}. Reason: {row.reason}',
+                    dedup_key=f'kill_switch:{key}:{"on" if kill else "off"}',
+                )
         return Response({'modules': build_status(), 'note': FLAGS_NOTE})
 
 

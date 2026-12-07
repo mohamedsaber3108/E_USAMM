@@ -231,6 +231,21 @@ describe('AdminFeatureFlags', () => {
     expect(await screen.findByText('adminFeatureFlags.loadFailed')).toBeDefined();
   });
 
+  it('kill switch needs a reason and posts kill_switch, not enabled', async () => {
+    vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
+    vi.mocked(adminApi.featureFlags.set).mockResolvedValue({ data: payload.data } as never);
+    renderPage();
+    await screen.findByTestId('flag-courses');
+    fireEvent.click(screen.getByTestId('kill-courses'));
+    fireEvent.click(screen.getByText('adminFeatureFlags.confirmKillOn'));
+    expect(adminApi.featureFlags.set).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('adminFeatureFlags.reasonLabel'), { target: { value: 'Bad data' } });
+    fireEvent.click(screen.getByText('adminFeatureFlags.confirmKillOn'));
+    await waitFor(() =>
+      expect(adminApi.featureFlags.set).toHaveBeenCalledWith({ key: 'courses', kill_switch: true, reason: 'Bad data' }),
+    );
+  });
+
   it('shows the launch state card with PASS and FAIL rows to a super admin', async () => {
     vi.mocked(adminApi.featureFlags.list).mockResolvedValue(payload as never);
     vi.mocked(adminApi.launchState.get).mockResolvedValue({

@@ -179,6 +179,7 @@
       "approvals": "Approvals",
       "xpRules": "XP rules",
       "backup": "Backup",
+      "inbox": "Admin inbox",
       "discussionsModeration": "Discussion reports",
       "legacyDjangoAdmin": "Django admin (legacy)"
     }
@@ -2633,6 +2634,23 @@
     "routeRequired": "Model id and reason are required.",
     "statusNote": "The server does not show if AI_VAULT_ENABLED is on. Ask the owner to check it on the server."
   },
+  "adminInbox": {
+    "title": "Admin inbox",
+    "subtitle": "Alerts for staff. Repeated alerts are grouped into one line.",
+    "refresh": "Refresh",
+    "viewLabel": "Which alerts to show",
+    "open": "Open",
+    "acked": "Acknowledged",
+    "loading": "Loading the alerts",
+    "loadFailed": "Could not load the alerts.",
+    "empty": "No alerts here.",
+    "ack": "Acknowledge",
+    "ackKey": "Acknowledge: {{title}}",
+    "ackFailed": "Could not acknowledge the alert.",
+    "repeated": "Seen {{count}} times",
+    "lastSeen": "Last seen",
+    "severity": { "info": "Info", "warning": "Warning", "critical": "Critical" }
+  },
   "adminLaunchState": {
     "title": "Launch state",
     "summary": "{{passed}} of {{total}} launch settings are at their target.",
@@ -2679,7 +2697,14 @@
     "reasonRequired": "Write a reason first.",
     "confirmOn": "Confirm: turn on",
     "confirmOff": "Confirm: turn off",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "killActive": "Kill switch is on",
+    "killOn": "Kill switch",
+    "killRelease": "Release kill switch",
+    "killOnKey": "Turn on kill switch for {{key}}",
+    "killReleaseKey": "Release kill switch for {{key}}",
+    "confirmKillOn": "Confirm: kill switch on",
+    "confirmKillRelease": "Confirm: release"
   },
   "adminUserPackages": {
     "title": "Package and feature values",

@@ -179,6 +179,7 @@
       "approvals": "طلبات الموافقة",
       "xpRules": "قواعد نقاط الخبرة",
       "backup": "النسخ الاحتياطي",
+      "inbox": "صندوق الإدارة",
       "discussionsModeration": "بلاغات النقاش",
       "legacyDjangoAdmin": "لوحة Django القديمة"
     }
@@ -2645,6 +2646,23 @@
     "routeRequired": "معرّف النموذج والسبب مطلوبان.",
     "statusNote": "لا يعرض الخادم إن كان AI_VAULT_ENABLED مفعّلًا. اطلب من المالك التحقق منه على الخادم."
   },
+  "adminInbox": {
+    "title": "صندوق الإدارة",
+    "subtitle": "تنبيهات للفريق. التنبيهات المتكررة تُجمع في سطر واحد.",
+    "refresh": "تحديث",
+    "viewLabel": "أي التنبيهات تعرض",
+    "open": "مفتوحة",
+    "acked": "تم الاطلاع",
+    "loading": "جارٍ تحميل التنبيهات",
+    "loadFailed": "تعذّر تحميل التنبيهات.",
+    "empty": "لا توجد تنبيهات هنا.",
+    "ack": "تم الاطلاع",
+    "ackKey": "تم الاطلاع على: {{title}}",
+    "ackFailed": "تعذّر تسجيل الاطلاع.",
+    "repeated": "تكرر {{count}} مرة",
+    "lastSeen": "آخر ظهور",
+    "severity": { "info": "معلومة", "warning": "تحذير", "critical": "حرج" }
+  },
   "adminLaunchState": {
     "title": "حالة الإطلاق",
     "summary": "{{passed}} من {{total}} إعدادات إطلاق وصلت إلى هدفها.",
@@ -2695,7 +2713,14 @@
     "reasonRequired": "اكتب السبب أولًا.",
     "confirmOn": "تأكيد التشغيل",
     "confirmOff": "تأكيد الإيقاف",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "killActive": "قاطع الطوارئ مفعّل",
+    "killOn": "قاطع الطوارئ",
+    "killRelease": "إلغاء قاطع الطوارئ",
+    "killOnKey": "تفعيل قاطع الطوارئ لـ {{key}}",
+    "killReleaseKey": "إلغاء قاطع الطوارئ لـ {{key}}",
+    "confirmKillOn": "تأكيد قاطع الطوارئ",
+    "confirmKillRelease": "تأكيد الإلغاء"
   },
   "adminUserPackages": {
     "title": "الباقة وقيم الميزات",
