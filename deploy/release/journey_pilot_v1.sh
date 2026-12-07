@@ -1,7 +1,7 @@
 # journey_pilot_v1.sh (P01 T12). Owner-run block. Fetch-only: no code is changed, only pilot course rows.
 # Run AFTER JOURNEY_V2_ENABLED is on (flags_on_v1.sh). Paste the whole block. It never uses exit.
 # EDIT THIS ONE LINE (space-separated slugs). The two below are a suggestion.
-PILOT_SLUGS="${PILOT_SLUGS:-content-marketing-strategy javascript-essentials}"
+PILOT_SLUGS="${PILOT_SLUGS:-content-marketing-strategy javascript-essentials python-for-data-analysis}"
 # ==================================================================
 
 export PATH="/home/ubuntu/.local/bin:$PATH"
@@ -61,7 +61,7 @@ if [ "$OK" = 1 ]; then
 fi
 if [ "$OK" = 1 ]; then
   echo "checkout: $(git -C "$R" rev-parse HEAD 2>/dev/null)"
-  if ! mg help 2>/dev/null </dev/null | grep -q journeyize_courses; then stop "journeyize_courses is not in this checkout. Deploy a release that has it first. Nothing was changed."; fi
+  if ! mg help 2>/dev/null </dev/null | grep -q pilot_journey; then stop "pilot_journey is not in this checkout. Deploy a release that has it first. Nothing was changed."; fi
 fi
 if [ "$OK" = 1 ]; then
   FL=$(mg shell -c "$FLAGPY" 2>/dev/null </dev/null | grep '^JFLAG|' | cut -d'|' -f2)
@@ -97,27 +97,20 @@ if [ "$OK" = 1 ]; then res PASS "database dump $(basename "$DUMP") ($(du -h "$DU
 # ---------- dry run for every slug, nothing is written ----------
 if [ "$OK" = 1 ]; then
   echo "=== 3. DRY RUN ==="
-  for S in $PILOT_SLUGS; do
-    DR=$(mg journeyize_courses --course "$S" 2>&1 </dev/null); DRC=$?
-    printf '%s\n' "$DR"
-    if [ "$DRC" != 0 ]; then stop "dry run failed for $S. Nothing was changed."; break; fi
-    if printf '%s' "$DR" | grep -q "skipped"; then stop "$S is not structure_version=1 (already done or not found). Nothing was changed."; break; fi
-    CARDS=$(printf '%s\n' "$DR" | sed -n "s/^$S: \([0-9]*\) cards -> \([0-9]*\) lessons.*/\1/p" | head -1)
-    LESS=$(printf '%s\n' "$DR" | sed -n "s/^$S: \([0-9]*\) cards -> \([0-9]*\) lessons.*/\2/p" | head -1)
-    echo "COUNTS|$S|cards=${CARDS:-none}|lessons=${LESS:-none}"
-    # each lesson sits in a module (existing or new), so lessons >= 1 means modules >= 1
-    if [ -z "$CARDS" ] || [ -z "$LESS" ] || [ "$CARDS" -lt 1 ] || [ "$LESS" -lt 1 ]; then stop "$S has no card or no lesson to place. Nothing was changed."; break; fi
-    res PASS "dry run $S: $CARDS cards -> $LESS lessons"
-  done
+  DR=$(mg pilot_journey --slugs $PILOT_SLUGS 2>&1 </dev/null); DRC=$?
+  printf '%s\n' "$DR"
+  if [ "$DRC" != 0 ]; then stop "dry run failed. Nothing was changed."
+  elif printf '%s' "$DR" | grep -Eq "MISSING|ERROR"; then stop "a slug is missing or failed. Fix PILOT_SLUGS. Nothing was changed."
+  elif printf '%s' "$DR" | grep -Eq "^SUMMARY\|[a-z0-9-]+\|unchanged"; then stop "a course has no card to place. Nothing was changed."
+  else res PASS "dry run ok for: $PILOT_SLUGS"; fi
 fi
 
 # ---------- apply, one slug at a time ----------
 if [ "$OK" = 1 ]; then
   echo "=== 4. APPLY ==="
-  for S in $PILOT_SLUGS; do
-    if mg journeyize_courses --apply --course "$S" --by "owner-pilot-$STAMP" </dev/null; then APPLIED="$APPLIED $S"; res PASS "applied $S"
-    else stop "apply failed for $S (it is one transaction, so $S is unchanged). Applied so far:${APPLIED:- none}"; break; fi
-  done
+  # one transaction per course; safe to run twice (a converted course is reported as "already")
+  if mg pilot_journey --slugs $PILOT_SLUGS --apply --by "owner-pilot-$STAMP" </dev/null; then APPLIED="$PILOT_SLUGS"; res PASS "applied: $PILOT_SLUGS"
+  else stop "apply failed. Each course is its own transaction, so no course is half done. Re-run the block to retry."; fi
 fi
 if [ -n "$APPLIED" ]; then
   echo "=== 5. CHECK THE ROWS ==="
@@ -139,6 +132,15 @@ if [ "$OK" = 1 ]; then
       *)   res WARN "$S journey/outline/ $ROUTE (expected 401). Tell the Lead." ;;
     esac
   done
+  echo "=== 7. PAGE CHECK (anonymous, what curl can see) ==="
+  # /learn/<slug> is a single-page app route: curl sees the app shell (200), not the cards. Open the URLs below in a browser.
+  for S in $PILOT_SLUGS; do
+    P=$(code "$DOM/learn/$S")
+    if [ "$P" = 200 ]; then res PASS "$DOM/learn/$S answers 200 (app shell)"; else res WARN "$DOM/learn/$S answered $P"; fi
+  done
+  echo "OPEN AFTER (signed in, enrolled):"
+  for S in $PILOT_SLUGS; do echo "  $DOM/learn/$S"; done
+  echo "Scenes: a card plays its scene only if EXPERIENCE_ENGINE_ENABLED is on AND the card has a PUBLISHED scene. See the published_scenes numbers in the SUMMARY lines."
 fi
 
 echo
