@@ -17,7 +17,9 @@ export default function McqCard({ slug, title, detail, choice, onChoice, disable
   const details = localizedDetails(detail, isAr);
   const options = Array.isArray(details.options) ? (details.options as unknown[]).filter((o): o is string => typeof o === 'string') : [];
   const rawFeedback = isAr && Array.isArray(result?.per_option_feedback_ar) ? result.per_option_feedback_ar : result?.per_option_feedback;
-  const feedback = Array.isArray(rawFeedback) ? rawFeedback : [];
+  // The server sends {option, selected, feedback} per option; plain strings are accepted too.
+  const feedback: (string | null)[] = (Array.isArray(rawFeedback) ? rawFeedback : []).map((f: unknown) =>
+    typeof f === 'string' ? f : typeof (f as { feedback?: unknown } | null)?.feedback === 'string' ? (f as { feedback: string }).feedback : null);
   const explanation = (isAr && result?.explanation_ar) || result?.explanation || '';
   const reviewId = result && result.is_correct === false && Number.isInteger(result.review_card_id) ? result.review_card_id : null;
   const verdict = result == null || result.is_correct == null ? '' : t(result.is_correct ? 'learn.mcq.correct' : 'learn.mcq.incorrect');

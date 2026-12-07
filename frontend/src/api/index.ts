@@ -238,6 +238,10 @@ export interface JourneyOutline {
   unlock_policy: string;
   mastery_threshold: number;
   next_card_id: number | null;
+  /** P02 S2: true when the server flag LEARN_MASTERY_UX_ENABLED is on. Absent or false: the player stays as before. */
+  mastery_ux?: boolean;
+  /** P02 S2 T08: worked-example cards the learner already knows (optional for them). */
+  optional_card_ids?: number[];
   modules: { id: number; title: string; position: number; status: string; mastery: number; lessons: JourneyLesson[] }[];
 }
 
@@ -261,6 +265,13 @@ export interface JourneyAttemptResult {
   explanation?: string;
   per_option_feedback_ar?: (string | null)[] | null;
   explanation_ar?: string;
+  /** P02 S2: what to do next. target_id is the teaching card to review after a wrong answer. */
+  next_step?: { type: 'continue' | 'retry'; target_id: number | null; hint: string } | null;
+  /** P02 S2: how this answer moved the learner's mastery of the card's concept. null when not graded or no concept. */
+  mastery_delta?: {
+    concept_id: number; p_before: number; p_after: number; delta: number;
+    mastered: boolean; misconception: boolean; attempts: number;
+  } | null;
 }
 
 /** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
@@ -389,7 +400,7 @@ export const journeyApi = {
       `/courses/${slug}/journey/card/${cardId}/beats/${beatIndex}/complete/`, {},
     ),
 
-  attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
+  attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number; confidence?: number }) =>
     client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
 };
 

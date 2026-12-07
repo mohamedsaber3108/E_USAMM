@@ -118,6 +118,8 @@ SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower
 SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
+# P02 slice 2: learner feedback panel, confidence taps and skip-if-known in the guided player. Off by default.
+LEARN_MASTERY_UX_ENABLED = os.getenv("LEARN_MASTERY_UX_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P17 card experience engine (beat scenes on cards). Off by default: the learner read omits the scene.
 EXPERIENCE_ENGINE_ENABLED = os.getenv("EXPERIENCE_ENGINE_ENABLED", "false").lower() in ("1", "true", "yes")
 # P13B entitlements (flag entitlements.enforce). Off: nothing changes. Nothing reads it yet.
