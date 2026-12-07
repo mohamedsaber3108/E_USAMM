@@ -903,6 +903,17 @@ class QualityAssuranceService:
         except Exception:
             logger.exception("Card quality rules failed for course id=%s", getattr(course, "id", None))
 
+        # P17 T2: Card Grammar on published scenes. Warn mode only; a missing module is skipped.
+        try:
+            from services.card_grammar import check_course_cards
+
+            for f in check_course_cards(course.cards.filter(is_active=True).order_by("order")):
+                warnings.append(f"Card grammar [{f['rule']}] card {f['card_id']}: {f['message']}")
+        except ImportError:
+            pass
+        except Exception:
+            logger.exception("Card grammar failed for course id=%s", getattr(course, "id", None))
+
         # Warnings (non-blocking)
         if not course.title_ar:
             warnings.append("Arabic title is missing")
