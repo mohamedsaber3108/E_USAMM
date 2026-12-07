@@ -280,6 +280,19 @@ def _kb_int(name, default):
         return default
 
 
+# P16 slice 2 batch 1 kill switches. All off by default. They never publish anything.
+# KB_ASSETS_ENABLED: staff asset list and approve/retire endpoints (T1).
+# KB_ASSET_QUOTA_ENABLED: gate 5 also checks the per-concept misconception quota (T3).
+# QUALITY_GATE3_ENABLED: gate 3 (overlap against retrieved chunks) runs instead of not_run (T6).
+_ON = ("1", "true", "yes", "on")
+KB_ASSETS_ENABLED = os.getenv("KB_ASSETS_ENABLED", "").strip().lower() in _ON
+KB_ASSET_QUOTA_ENABLED = os.getenv("KB_ASSET_QUOTA_ENABLED", "").strip().lower() in _ON
+QUALITY_GATE3_ENABLED = os.getenv("QUALITY_GATE3_ENABLED", "").strip().lower() in _ON
+try:
+    KB_ASSET_MISCONCEPTION_MIN = max(1, int(os.getenv("KB_ASSET_MISCONCEPTION_MIN", "2")))
+except ValueError:
+    KB_ASSET_MISCONCEPTION_MIN = 2
+
 KB_PROMPT_CHUNK_MAX_CHARS = _kb_int("KB_PROMPT_CHUNK_MAX_CHARS", 1500)
 KB_PROMPT_TOTAL_MAX_CHARS = _kb_int("KB_PROMPT_TOTAL_MAX_CHARS", 6000)
 KB_QUERY_MAX_CHARS = _kb_int("KB_QUERY_MAX_CHARS", 300)
