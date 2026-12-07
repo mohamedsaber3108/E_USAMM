@@ -34,6 +34,8 @@
     "typeSimulation": "محاكاة",
     "required": "إلزامي",
     "optional": "اختياري",
+    "capstone": "المشروع الختامي",
+    "capstoneNote": "أكمل المشروع الختامي لإنهاء هذا البرنامج.",
     "stateNotStarted": "لم يبدأ",
     "stateInProgress": "قيد التقدم",
     "stateCompleted": "مكتمل",

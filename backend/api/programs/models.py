@@ -88,10 +88,22 @@ class ProgramItem(models.Model):
     )
     required = models.BooleanField(default=True)
     unlock_rule = models.CharField(max_length=32, blank=True, default="")
+    # P10-S2-T01: the capstone is a required simulation. The program cannot
+    # complete until it is done, whatever min_required_items says.
+    is_capstone = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["program_id", "order", "id"]
         constraints = [
+            models.UniqueConstraint(
+                fields=["program"],
+                condition=Q(is_capstone=True),
+                name="programs_item_one_capstone",
+            ),
+            models.CheckConstraint(
+                name="programs_item_capstone_sim_required",
+                check=Q(is_capstone=False) | Q(item_type="simulation", required=True),
+            ),
             models.UniqueConstraint(fields=["program", "order"], name="programs_item_order_uniq"),
             models.CheckConstraint(
                 name="programs_item_exactly_one_ref",
@@ -114,6 +126,8 @@ class ProgramItem(models.Model):
             ok = False
         if not ok:
             raise ValidationError("Set exactly one reference that matches the item type.")
+        if self.is_capstone and (self.item_type != self.TYPE_SIMULATION or not self.required):
+            raise ValidationError("A capstone must be a required simulation.")
 
 
 class ProgramEnrollment(models.Model):

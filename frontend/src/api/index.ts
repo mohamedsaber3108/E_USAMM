@@ -978,6 +978,7 @@ export interface ProgramSummary {
 export interface ProgramItemRow {
   order: number;
   required: boolean;
+  capstone?: boolean;
   status: ProgramItemState;
   locked: boolean;
   type: 'course' | 'simulation';

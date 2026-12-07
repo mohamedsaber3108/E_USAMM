@@ -132,6 +132,12 @@ export default function ProgramDetail() {
                   {t(it.type === 'course' ? 'programs.typeCourse' : 'programs.typeSimulation')}
                   {' · '}
                   {t(it.required ? 'programs.required' : 'programs.optional')}
+                  {it.capstone && (
+                    <span data-testid="program-capstone" className="ms-1 font-semibold text-primary">
+                      {' · '}
+                      {t('programs.capstone')}
+                    </span>
+                  )}
                 </p>
               </div>
               <span className="text-xs shrink-0 rounded-full bg-muted px-2.5 py-1">
@@ -140,6 +146,11 @@ export default function ProgramDetail() {
             </li>
           ))}
         </ol>
+        {program.items.some((it) => it.capstone && it.status !== 'completed') && (
+          <p className="mt-2 text-sm text-muted-foreground" data-testid="program-capstone-note">
+            {t('programs.capstoneNote')}
+          </p>
+        )}
       </section>
 
       {enrolled && certificate && (
