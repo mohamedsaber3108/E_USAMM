@@ -74,6 +74,33 @@ class ReleaseWatchTests(TestCase):
             out = _run()
         self.assertIn("failed_rq_jobs=1", out)
 
+    def test_alert_when_failed_jobs_over_limit(self):
+        with mock.patch("api.core.management.commands.release_watch.failed_rq_jobs", return_value=6):
+            with self.assertRaises(SystemExit) as ctx:
+                out = StringIO()
+                call_command("release_watch", stdout=out)
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_alert_text_and_custom_limits(self):
+        _row("health", False)
+        _row("health", False)
+        out = StringIO()
+        with mock.patch("api.core.management.commands.release_watch.failed_rq_jobs", return_value=0):
+            with self.assertRaises(SystemExit):
+                call_command("release_watch", "--max-synthetic-failures", "1", stdout=out)
+        self.assertIn("ALERT synthetic_failures_total 2 > 1", out.getvalue())
+        self.assertIn("watch_result=BREACH", out.getvalue())
+
+    def test_at_limit_is_ok(self):
+        with mock.patch("api.core.management.commands.release_watch.failed_rq_jobs", return_value=5):
+            out = _run()
+        self.assertIn("watch_result=OK", out)
+
+    def test_redis_unavailable_is_not_a_breach(self):
+        with mock.patch("api.core.management.commands.release_watch.failed_rq_jobs", return_value=None):
+            out = _run()
+        self.assertIn("watch_result=OK", out)
+
     def test_redis_down_prints_unavailable(self):
         _row("health", False)
         with mock.patch("django_rq.get_queue", side_effect=ConnectionError("redis://:pw123@host:6379")):

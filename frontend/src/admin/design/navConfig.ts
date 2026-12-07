@@ -41,6 +41,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'certificates', path: '/admin/certificates', icon: 'certificates' },
       { labelKey: 'contentStandards', path: '/admin/content-standards', icon: 'standards' },
       { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
+      { labelKey: 'programs', path: '/admin/programs', icon: 'learningPaths' },
     ],
   },
   {
@@ -60,7 +61,13 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
     ],
   },
-  { key: 'ai', items: [{ labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' }] },
+  {
+    key: 'ai',
+    items: [
+      { labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' },
+      { labelKey: 'simulationScenarios', path: '/admin/simulations/scenarios', icon: 'generator' },
+    ],
+  },
   {
     key: 'operations',
     items: [

@@ -14,6 +14,7 @@ vi.mock('react-i18next', () => ({
 }));
 let programsOn = false;
 vi.mock('@/hooks/useProgramsEnabled', () => ({ useProgramsEnabled: () => programsOn }));
+vi.mock('@/hooks/useLeague', () => ({ useLeaguesEnabled: () => false }));
 let skillTreeOn = false;
 vi.mock('@/hooks/useSkillTree', () => ({ useSkillTreeEnabled: () => skillTreeOn }));
 vi.mock('@/components/GlobalSearch', () => ({ default: () => null }));

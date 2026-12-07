@@ -10,6 +10,7 @@ import client from '@/api/client';
 import { useTranslation } from 'react-i18next';
 import KnowledgeManagerPanels from '@/components/admin/KnowledgeManagerPanels';
 import KnowledgeActivationPanel from '@/components/admin/KnowledgeActivationPanel';
+import KnowledgeAssetsPanel from '@/components/admin/KnowledgeAssetsPanel';
 import KnowledgeIngestionPanel from '@/components/admin/KnowledgeIngestionPanel';
 import {
   BookOpen,
@@ -241,6 +242,7 @@ export default function AdminKnowledge() {
             <TabsContent value="manager">
               <div className="space-y-4">
                 <KnowledgeIngestionPanel />
+                <KnowledgeAssetsPanel />
                 <KnowledgeManagerPanels />
                 <KnowledgeActivationPanel />
               </div>

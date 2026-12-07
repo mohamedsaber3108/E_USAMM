@@ -237,8 +237,56 @@ export interface JourneyOutline {
   course: { id: number; slug: string; title: string };
   unlock_policy: string;
   mastery_threshold: number;
+  /** P02: true when the server flag MASTERY_CHECK_ENABLED is on. Absent on older servers. */
+  mastery_check_enabled?: boolean;
   next_card_id: number | null;
+  /** P02 S2: true when the server flag LEARN_MASTERY_UX_ENABLED is on. Absent or false: the player stays as before. */
+  mastery_ux?: boolean;
+  /** P02 S2 T08: worked-example cards the learner already knows (optional for them). */
+  optional_card_ids?: number[];
   modules: { id: number; title: string; position: number; status: string; mastery: number; lessons: JourneyLesson[] }[];
+}
+
+export interface MasteryCheckCardRef {
+  id: number;
+  title: string;
+  title_ar: string;
+  type: string;
+}
+
+export interface MasteryCheckRemediation {
+  weakest: { type: 'concept' | 'lesson'; id: number };
+  explanation: MasteryCheckCardRef | null;
+  worked_example: MasteryCheckCardRef | null;
+  variants: MasteryCheckCardRef[];
+}
+
+export interface MasteryCheckSummary {
+  check_id: number;
+  module_id: number;
+  status: 'open' | 'passed' | 'failed';
+  score: number | null;
+  threshold: number;
+  passed: boolean;
+  remediation: MasteryCheckRemediation | null;
+}
+
+export interface MasteryCheckStart extends MasteryCheckSummary {
+  attempt_no: number;
+  items: (JourneyCardPublic & { is_scenario: boolean })[];
+}
+
+export interface MasteryCheckResult extends MasteryCheckSummary {
+  items: { card_id: number; correct: boolean; score: number; explanation: string | null }[];
+}
+
+export interface MasteryCheckStatus {
+  module_id: number;
+  threshold: number;
+  attempts: number;
+  passed: boolean;
+  open_check_id: number | null;
+  last: MasteryCheckSummary | null;
 }
 
 export interface JourneyNextCard extends JourneyCardRef {
@@ -261,6 +309,13 @@ export interface JourneyAttemptResult {
   explanation?: string;
   per_option_feedback_ar?: (string | null)[] | null;
   explanation_ar?: string;
+  /** P02 S2: what to do next. target_id is the teaching card to review after a wrong answer. */
+  next_step?: { type: 'continue' | 'retry'; target_id: number | null; hint: string } | null;
+  /** P02 S2: how this answer moved the learner's mastery of the card's concept. null when not graded or no concept. */
+  mastery_delta?: {
+    concept_id: number; p_before: number; p_after: number; delta: number;
+    mastered: boolean; misconception: boolean; attempts: number;
+  } | null;
 }
 
 /** Learner-safe card body from /journey/card/<id>/. Answer keys are removed by the server. */
@@ -389,8 +444,20 @@ export const journeyApi = {
       `/courses/${slug}/journey/card/${cardId}/beats/${beatIndex}/complete/`, {},
     ),
 
-  attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number }) =>
+  attempt: (slug: string, cardId: number, body: { answer: unknown; time_spent_sec?: number; hint_level_used?: number; confidence?: number }) =>
     client.post<JourneyAttemptResult>(`/courses/${slug}/journey/card/${cardId}/attempt/`, body),
+
+  /** P02 Module Mastery Check. 404 while the server flag is off. */
+  masteryStatus: (slug: string, moduleId: number) =>
+    client.get<MasteryCheckStatus>(`/courses/${slug}/journey/modules/${moduleId}/mastery-check/`),
+
+  masteryStart: (slug: string, moduleId: number) =>
+    client.post<MasteryCheckStart>(`/courses/${slug}/journey/modules/${moduleId}/mastery-check/start/`, {}),
+
+  masterySubmit: (slug: string, moduleId: number, checkId: number, answers: Record<string, unknown>) =>
+    client.post<MasteryCheckResult>(
+      `/courses/${slug}/journey/modules/${moduleId}/mastery-check/${checkId}/submit/`, { answers },
+    ),
 };
 
 export const enrollmentsApi = {
@@ -692,7 +759,21 @@ export interface NearbyLeaderboardResponse {
   hidden?: boolean;
 }
 
+/** GET /gamification/leagues/me/ . Names only, no ids. 404 while LEAGUES_ENABLED is off. */
+export interface MyLeagueResponse {
+  week_start: string;
+  week_end: string;
+  tier: number;
+  tier_name: string;
+  max_tier: number;
+  hidden: boolean;
+  standings: { rank: number; display_name: string; xp: number; is_self: boolean }[];
+  last_result: { week_start: string; rank: number; outcome: 'promoted' | 'stayed' | 'demoted' } | null;
+}
+
 export const gamificationApi = {
+  fetchMyLeague: () => client.get<MyLeagueResponse>('/gamification/leagues/me/'),
+
   /** 404 while LEADERBOARD_NEARBY_ENABLED is off. */
   fetchLeaderboardNearby: (period: 'all_time' | 'daily' | 'weekly' | 'monthly' = 'all_time') =>
     client.get<NearbyLeaderboardResponse>('/gamification/leaderboard/nearby/', { params: { period } }),
@@ -1484,7 +1565,29 @@ export const practiceApi = {
 // Every route answers 404 while PRACTICE_V2_ENABLED is off. The server never
 // sends an answer key; these types carry none.
 
-export type DrillFamily = 'mcq_param' | 'multi_select' | 'numeric_calc' | 'code_trace';
+export type DrillFamily =
+  | 'mcq_param'
+  | 'multi_select'
+  | 'numeric_calc'
+  | 'code_trace'
+  | 'chart_read'
+  | 'diagnosis_logs'
+  | 'design_critique';
+
+export interface DrillChart {
+  kind: 'bar' | 'line';
+  labels: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface DrillRegion {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface DrillTemplate {
   code: string;
@@ -1495,9 +1598,10 @@ export interface DrillTemplate {
 }
 
 export type DrillInputs =
-  | { type: 'single_choice'; options: { id: string; text: string }[] }
+  | { type: 'single_choice'; options: { id: string; text: string }[]; log?: string }
   | { type: 'multi_choice'; options: { id: string; text: string }[] }
-  | { type: 'number'; has_unit: boolean }
+  | { type: 'hotspots'; regions: DrillRegion[] }
+  | { type: 'number'; has_unit: boolean; chart?: DrillChart }
   | { type: 'text_output' }
   | { type: 'unsupported' };
 
