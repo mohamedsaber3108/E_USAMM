@@ -611,12 +611,34 @@ class CertificateTemplateAdmin(ModelAdmin):
         if queryset.count() != 1:
             self.message_user(request, "Select exactly one template.", level="ERROR")
             return
+        # update() skips save(), so enforce the approved-only rule here.
+        if queryset.exclude(status=CertificateTemplate.STATUS_APPROVED).exists():
+            self.message_user(
+                request,
+                "Only approved templates can be the default. Nothing was changed.",
+                level="ERROR",
+            )
+            return
         CertificateTemplate.objects.update(is_default=False)
         queryset.update(is_default=True)
         self.message_user(request, "Default template updated.")
 
+    def save_model(self, request, obj, form, change):
+        # The edit form must not make a retired template live or default either.
+        if obj.status != CertificateTemplate.STATUS_APPROVED:
+            obj.is_active = False
+            obj.is_default = False
+        super().save_model(request, obj, form, change)
+
     @action(description="Activate selected templates")
     def activate_templates(self, request, queryset):
+        if queryset.exclude(status=CertificateTemplate.STATUS_APPROVED).exists():
+            self.message_user(
+                request,
+                "Only approved templates can be activated. Nothing was changed.",
+                level="ERROR",
+            )
+            return
         count = queryset.update(is_active=True)
         self.message_user(request, f"{count} templates activated.")
 

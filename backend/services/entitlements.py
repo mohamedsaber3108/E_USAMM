@@ -1,33 +1,49 @@
-"""P13B slice 1 T3: read-only entitlement resolver.
+"""P13B slice 1 T3 and T4: entitlement resolver and usage counting.
 
 Nothing in the app calls this yet (ADR-P13B-003, flag entitlements.enforce).
 Deny by default: an unknown key, an anonymous user, a malformed stored value
-or any internal error means "not entitled". No cache, no writes.
+or any internal error means "not entitled". No cache.
 
-Resolution order (ADR-P13B-002), first source that has a valid value wins,
-except packages, which are combined by the feature's combine rule:
-  1. EntitlementOverride for the user (newest valid row)
+PRECEDENCE (the one place it is written down; ADR-P13B-002). Highest first:
+  1. EntitlementOverride for the user, newest row inside its window. If that
+     row holds a malformed value, the feature is DENIED (None) and a warning
+     is logged. It never falls through to a package or the default.
   2. segment override: stored, ignored until segments exist
-  3. UserPackage grants (active or grace, inside their window)
+  3. UserPackage grants (active or grace, inside their window), then
   4. legacy payments.Subscription mapped through Package.legacy_plan
+     (newest active version per package code). Rows from 3 and 4 are
+     combined by the feature's rule:
+       bool: any True wins. int: "sum" adds, any other rule takes the highest.
+       enum: the first valid value wins, in this order: user-package rows by
+       PackageFeature id (oldest first), then legacy rows.
+     A malformed package value is skipped.
   5. one-time grants: course access only, see can_access_course
   6. org seat: empty slot
-  7. FeatureDefinition.default_value
+  7. FeatureDefinition.default_value (denied if malformed)
+So for any type: override > package (3, 4) > free default (7).
 
 Value rules: bool is True or False. int is a whole number >= 0, and -1
 means unlimited (value() returns math.inf, remaining() returns None). enum is a non-empty string.
+
+Usage (T4): consume() and refund_usage() count int features in UsageCounter
+rows keyed by period_key in Africa/Cairo time (ADR-P13B-006).
 """
 
 import logging
 import math
 from dataclasses import dataclass, field
+from datetime import datetime, time, timedelta, timezone as dt_timezone
+from zoneinfo import ZoneInfo
 
-from django.db.models import Q
+from django.db import IntegrityError, transaction
+from django.db.models import F, Q
+from django.db.models.functions import Greatest
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
 UNLIMITED = math.inf
+CAIRO = ZoneInfo("Africa/Cairo")
 
 # Feature key that lets a package unlock subscription courses.
 # shortcut: the key is a constant here, the T2 registry seed must create it, upgrade when T2 lands.
@@ -35,7 +51,7 @@ COURSE_PACKAGE_FEATURE = "courses.subscription_access"
 
 
 def _clean(value_type, value):
-    """Return (ok, value). A malformed stored value is not ok and is ignored."""
+    """Return (ok, value). A malformed stored value is not ok."""
     if value_type == "bool":
         return (True, value) if isinstance(value, bool) else (False, None)
     if value_type == "int":
@@ -66,34 +82,37 @@ def _window(prefix_start, prefix_end, now):
     )
 
 
-def _resolve(user, key):
-    """Return the entitled value, or None when denied. Exactly 4 queries for a known key."""
+def _resolve_many(user, keys):
+    """Return {key: value or None} for every valid key. Exactly 4 queries however many keys (1 if none are known)."""
     from api.billing.models import EntitlementOverride, FeatureDefinition, PackageFeature, UserPackage
     from api.payments.models import Subscription
 
     if user is None or not getattr(user, "is_authenticated", False) or not getattr(user, "pk", None):
-        return None
-    if not isinstance(key, str) or not key:
-        return None
-    feature = FeatureDefinition.objects.filter(key=key).first()  # query 1
-    if feature is None:
-        return None
+        return {}
+    keys = {k for k in keys if isinstance(k, str) and k}
+    if not keys:
+        return {}
+    features = {f.id: f for f in FeatureDefinition.objects.filter(key__in=keys)}  # query 1
+    if not features:
+        return {}
     now = timezone.now()
 
-    overrides = list(  # query 2
-        EntitlementOverride.objects.filter(user=user, feature=feature)
+    newest_override = {}
+    for feature_id, raw in (  # query 2
+        EntitlementOverride.objects.filter(user=user, feature_id__in=features)
         .filter(_window("starts_at", "ends_at", now))
         .order_by("-id")
-        .values_list("value", flat=True)
-    )
+        .values_list("feature_id", "value")
+    ):
+        newest_override.setdefault(feature_id, raw)
 
     grants = UserPackage.objects.filter(user=user, status__in=("active", "grace"), starts_at__lte=now).filter(
         Q(ends_at__isnull=True) | Q(ends_at__gt=now)
     ).exclude(package__status="draft")
-    package_values = list(  # query 3
-        PackageFeature.objects.filter(feature=feature, package__user_packages__in=grants)
+    package_rows = list(  # query 3
+        PackageFeature.objects.filter(feature_id__in=features, package__user_packages__in=grants)
         .order_by("id")
-        .values_list("value", flat=True)
+        .values_list("feature_id", "value")
     )
 
     # Same test as Subscription.is_current, as a query. Past the period end only grace counts.
@@ -103,49 +122,63 @@ def _resolve(user, key):
     )
     legacy_rows = list(  # query 4
         PackageFeature.objects.filter(
-            feature=feature, package__status="active", package__legacy_plan__in=current.values("plan_id")
+            feature_id__in=features, package__status="active", package__legacy_plan__in=current.values("plan_id")
         )
         .exclude(package_id__in=grants.values("package_id"))
         .order_by("package__code", "-package__version", "id")
-        .values_list("package__code", "value")
+        .values_list("feature_id", "package__code", "value")
     )
 
-    for raw in overrides:
-        ok, value = _clean(feature.value_type, raw)
+    values = {fid: [] for fid in features}
+    for fid, raw in package_rows:
+        ok, value = _clean(features[fid].value_type, raw)
         if ok:
-            return value
-
-    values = []
-    for raw in package_values:
-        ok, value = _clean(feature.value_type, raw)
-        if ok:
-            values.append(value)
+            values[fid].append(value)
     seen = set()  # newest active version per package code only
-    for code, raw in legacy_rows:
-        if code in seen:
+    for fid, code, raw in legacy_rows:
+        if (fid, code) in seen:
             continue
-        seen.add(code)
-        ok, value = _clean(feature.value_type, raw)
+        seen.add((fid, code))
+        ok, value = _clean(features[fid].value_type, raw)
         if ok:
-            values.append(value)
-    if values:
-        return _combine(feature, values)
+            values[fid].append(value)
 
-    ok, value = _clean(feature.value_type, feature.default_value)
-    return value if ok else None
+    result = {}
+    for fid, feature in features.items():
+        if fid in newest_override:
+            ok, value = _clean(feature.value_type, newest_override[fid])
+            if not ok:  # M2: a bad override denies, it never grants through a package
+                logger.warning("malformed entitlement override for key %r: denied", feature.key)
+            result[feature.key] = value if ok else None
+        elif values[fid]:
+            result[feature.key] = _combine(feature, values[fid])
+        else:
+            ok, value = _clean(feature.value_type, feature.default_value)
+            result[feature.key] = value if ok else None
+    return result
+
+
+def _safe_resolve_many(user, keys):
+    try:
+        found = _resolve_many(user, keys)
+    except Exception:  # deny by default, never fail open
+        logger.exception("entitlement resolve failed for keys %r", keys)
+        found = {}
+    return {k: found.get(k) for k in keys if isinstance(k, str)}
 
 
 def _safe_resolve(user, key):
-    try:
-        return _resolve(user, key)
-    except Exception:  # deny by default, never fail open
-        logger.exception("entitlement resolve failed for key %r", key)
-        return None
+    return _safe_resolve_many(user, [key]).get(key)
 
 
 def value(user, key):
     """The entitled value, math.inf for unlimited, or None when denied or unknown."""
     return _safe_resolve(user, key)
+
+
+def resolve_many(user, keys):
+    """{key: value} for list views, in 4 queries however many keys. Denied or unknown keys map to None."""
+    return _safe_resolve_many(user, list(keys))
 
 
 def has(user, key):
@@ -162,12 +195,135 @@ def has(user, key):
 def remaining(user, key):
     """Units left for an int feature, None for unlimited (pack contract), 0 when denied or not a count.
 
-    shortcut: no usage is subtracted yet, counters arrive in T4.
+    shortcut: usage is not subtracted yet, the read endpoint (T7) will combine this with UsageCounter.
     """
     v = _safe_resolve(user, key)
     if v is None or isinstance(v, (bool, str)):
         return 0
     return None if v == UNLIMITED else v
+
+
+# ---- T4: usage counting -------------------------------------------------
+
+
+def _now():
+    return timezone.now()
+
+
+def period_key(period, now=None):
+    """The counter key for `period` at `now`, in Cairo time. 'none' and 'lifetime' never reset."""
+    local = (now or _now()).astimezone(CAIRO)
+    if period == "day":
+        return local.date().isoformat()
+    if period == "week":
+        iso = local.isocalendar()
+        return f"{iso.year}-W{iso.week:02d}"
+    if period == "month":
+        return f"{local.year}-{local.month:02d}"
+    if period in ("none", "lifetime"):
+        return "all"
+    raise ValueError(f"unknown period {period!r}")
+
+
+def next_reset(period, now=None):
+    """The next boundary as an aware UTC datetime, or None when the period never resets."""
+    local = (now or _now()).astimezone(CAIRO)
+    today = local.date()
+    if period == "day":
+        target = today + timedelta(days=1)
+    elif period == "week":
+        target = today + timedelta(days=7 - today.weekday())  # next Monday
+    elif period == "month":
+        target = today.replace(day=28) + timedelta(days=4)
+        target = target.replace(day=1)
+    elif period in ("none", "lifetime"):
+        return None
+    else:
+        raise ValueError(f"unknown period {period!r}")
+    # A midnight that does not exist (clocks jump at 00:00) maps to the jump instant, which is the right boundary.
+    return datetime.combine(target, time.min, tzinfo=CAIRO).astimezone(dt_timezone.utc)
+
+
+def _denied(code, key, limit, used, reset):
+    from api.billing.errors import EntitlementDenied
+
+    return EntitlementDenied(code, key, limit, used, reset)
+
+
+def consume(user, key, n=1, *, idempotency_key):
+    """Count `n` units of an int feature for the user. Returns the used total after this call.
+
+    The same idempotency_key counts once: a retry returns the first result.
+    Raises EntitlementDenied (402 body) when the feature is not granted or the limit would be passed.
+    A bool or enum feature that is granted is not counted (returns None).
+    Raises ValueError for a bad n or key, or when a key is reused for another user or feature.
+    """
+    from api.billing.models import FeatureDefinition, UsageCounter, UsageEvent
+
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        raise ValueError("n must be a whole number of at least 1")
+    if not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key) <= 200:
+        raise ValueError("idempotency_key must be a string of 1 to 200 characters")
+
+    feature = None
+    limit = None
+    if user is not None and getattr(user, "is_authenticated", False) and getattr(user, "pk", None):
+        feature = FeatureDefinition.objects.filter(key=key).first() if isinstance(key, str) else None
+    if feature is None:
+        raise _denied("feature_locked", key, 0, 0, None)
+
+    first = UsageEvent.objects.filter(idempotency_key=idempotency_key).first()
+    if first is not None:
+        return _replay(first, user, feature)
+
+    limit = _safe_resolve(user, key)
+    reset = next_reset(feature.period)
+    if limit is None or limit is False or limit == 0:
+        raise _denied("feature_locked", key, 0, 0, None)
+    if isinstance(limit, (bool, str)):
+        return None  # granted, but not a count
+
+    with transaction.atomic():
+        counter, _ = UsageCounter.objects.get_or_create(
+            user=user, feature=feature, period_key=period_key(feature.period)
+        )
+        try:
+            with transaction.atomic():
+                event = UsageEvent.objects.create(
+                    user=user, feature=feature, counter=counter, idempotency_key=idempotency_key, units=n
+                )
+        except IntegrityError:  # the same key arrived at the same time and won
+            return _replay(UsageEvent.objects.get(idempotency_key=idempotency_key), user, feature)
+        rows = UsageCounter.objects.filter(pk=counter.pk)
+        if limit != UNLIMITED:
+            rows = rows.filter(used__lte=limit - n)
+        if rows.update(used=F("used") + n) == 0:
+            used = UsageCounter.objects.values_list("used", flat=True).get(pk=counter.pk)
+            raise _denied("entitlement_exceeded", key, limit, used, reset)  # rolls the event back
+        used = UsageCounter.objects.values_list("used", flat=True).get(pk=counter.pk)
+        UsageEvent.objects.filter(pk=event.pk).update(used_after=used)
+        return used
+
+
+def _replay(event, user, feature):
+    if event.user_id != user.pk or event.feature_id != feature.pk:
+        raise ValueError("idempotency_key was already used for another user or feature")
+    return event.used_after
+
+
+def refund_usage(idempotency_key):
+    """Give back the units of one consume call, once. True if refunded now, False if unknown or already refunded."""
+    from api.billing.models import UsageCounter, UsageEvent
+
+    if not isinstance(idempotency_key, str) or not idempotency_key:
+        return False
+    with transaction.atomic():
+        event = UsageEvent.objects.select_for_update().filter(idempotency_key=idempotency_key).first()
+        if event is None or event.refunded_at is not None:
+            return False
+        UsageEvent.objects.filter(pk=event.pk, refunded_at__isnull=True).update(refunded_at=timezone.now())
+        UsageCounter.objects.filter(pk=event.counter_id).update(used=Greatest(F("used") - event.units, 0))
+        return True
 
 
 @dataclass(frozen=True)
