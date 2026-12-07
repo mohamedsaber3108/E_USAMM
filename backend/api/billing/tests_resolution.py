@@ -619,6 +619,9 @@ class NoRewriteTests(Base):
     # Views that call the seam on purpose (slice 2, behind entitlements.enforce). Add one line per wired view.
     WIRED_VIEWS = (
         "api/ai_workspace/views.py",
+        "api/ai_coach/views.py",  # P13B-S2-T02: coach chat, tutor help, tutor message
+        "api/practice/views.py",  # P13B-S2-T04: practice submit (practice.items_per_day)
+        "api/sandbox/views.py",  # P13B-S2-T05: sandbox execute (labs.code)
         "api/simulations/experience/sim_access.py",  # sim advisor/forecast consult limit (P05)
     )
 
@@ -631,6 +634,9 @@ class NoRewriteTests(Base):
         for path in root.rglob("*.py"):
             rel = path.relative_to(root).as_posix()
             if rel.startswith(("services/entitlements", "api/billing/tests", "api/billing/migrations")) or rel in self.WIRED_VIEWS:
+                continue
+            # The staff user drawer only shows what the resolver says. It gates nothing (owner order 2026-12-07).
+            if rel == "api/billing/views_admin.py":
                 continue
             if "/venv" in rel or rel.startswith(("venv", ".venv")):
                 continue

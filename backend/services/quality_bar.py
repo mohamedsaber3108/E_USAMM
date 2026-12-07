@@ -66,6 +66,55 @@ def gate_1_grounding(course) -> Dict[str, Any]:
     return _gate(1, name, PASS, "", details)
 
 
+def gate_3_overlap(course) -> Dict[str, Any]:
+    """P16 S3 T6: copied runs against the chunks the latest generation used (P15 T8 guard).
+
+    Off unless QUALITY_GATE3_ENABLED. Reads the newest GenerationAudit for the
+    course: ``kb_overlap_rejected`` fails at once; otherwise the saved card text
+    is checked again against the stored chunk ids with ``find_overlaps``.
+    No audit, no chunk ids, or chunks no longer readable: not_run, never pass.
+    """
+    from django.conf import settings
+    from django.contrib.contenttypes.models import ContentType
+
+    from api.knowledge.models import GenerationAudit, SourceChunk
+    from services.kb_overlap import DEFAULT_MAX_WORDS, find_overlaps
+
+    name = "originality_rights"
+    if not getattr(settings, "QUALITY_GATE3_ENABLED", False):
+        return _not_run(3, name, "gate 3 is switched off (QUALITY_GATE3_ENABLED)")
+    if getattr(course, "pk", None) is None:
+        return _not_run(3, name, "course is not saved")
+    audit = (
+        GenerationAudit.objects.filter(
+            content_type=ContentType.objects.get_for_model(course), object_id=course.pk
+        )
+        .order_by("-created_at", "-id")
+        .first()
+    )
+    meta = (audit.metadata if audit and isinstance(audit.metadata, dict) else {}) or {}
+    ids = meta.get("kb_chunk_ids")
+    if not meta.get("kb_grounding") or not isinstance(ids, list) or not ids:
+        return _not_run(3, name, "latest generation was not grounded in KB chunks")
+    if meta.get("kb_overlap_rejected"):
+        return _gate(3, name, FAIL, "the overlap guard rejected the generated output",
+                     {"chunk_ids": list(meta.get("kb_overlap_chunk_ids") or [])})
+    clean_ids = [i for i in ids if isinstance(i, int) and not isinstance(i, bool)]
+    chunks = list(SourceChunk.objects.active().filter(pk__in=clean_ids).values_list("pk", "text"))
+    if not chunks:
+        return _not_run(3, name, "the chunks used are gone or no longer readable")
+    texts = []
+    for card in course.cards.filter(is_active=True):
+        texts.extend([card.title, card.content, card.details])
+    limit = int(getattr(settings, "KB_OVERLAP_MAX_WORDS", DEFAULT_MAX_WORDS))
+    copied = find_overlaps(texts, chunks, max_words=limit)
+    details = {"chunks_checked": len(chunks), "max_words": limit}
+    if copied:
+        details["chunk_ids"] = copied
+        return _gate(3, name, FAIL, f"text copies more than {limit} consecutive words from a chunk", details)
+    return _gate(3, name, PASS, "", details)
+
+
 def gate_4_source_tier_and_decay(course) -> Dict[str, Any]:
     """Source tier against the domain minimum, and recency decay on cited sources."""
     name = "source_tier_and_decay"
@@ -104,8 +153,17 @@ def gate_5_pedagogy(course) -> Dict[str, Any]:
             {"rule": v.rule, "location": v.location, "detail": v.detail} for v in violations
         ],
     }
+    quota_failed = False
+    from services import kb_asset_quota
+
+    if kb_asset_quota.quota_enabled():
+        quota = kb_asset_quota.course_quota(course)
+        details["asset_quota"] = quota
+        quota_failed = quota["status"] == FAIL
     if violations:
         return _gate(5, name, FAIL, "methodology rule broken", details)
+    if quota_failed:
+        return _gate(5, name, FAIL, "a concept has too few approved misconception assets", details)
     if rule_warnings:
         return _gate(5, name, WARN, "card quality rules raised warnings", details)
     return _gate(5, name, PASS, "", details)
@@ -152,7 +210,6 @@ def gate_9_human_review(course) -> Dict[str, Any]:
 
 _NOT_BUILT = {
     2: ("faithfulness", "no judge or faithfulness scorer exists"),
-    3: ("originality_rights", "no overlap or rights guard on this code (P15)"),
     6: ("assessment_quality", "no item data (difficulty, discrimination)"),
     8: ("accessibility", "no media accessibility check exists"),
     10: ("learner_outcomes", "no learner outcome data (P09)"),
@@ -160,6 +217,7 @@ _NOT_BUILT = {
 
 _LIVE: Dict[int, Callable[[Any], Dict[str, Any]]] = {
     1: gate_1_grounding,
+    3: gate_3_overlap,
     4: gate_4_source_tier_and_decay,
     5: gate_5_pedagogy,
     7: gate_7_arabic_parity,
@@ -168,6 +226,7 @@ _LIVE: Dict[int, Callable[[Any], Dict[str, Any]]] = {
 
 _LIVE_NAMES = {
     1: "grounding_coverage",
+    3: "originality_rights",
     4: "source_tier_and_decay",
     5: "pedagogy",
     7: "arabic_parity",

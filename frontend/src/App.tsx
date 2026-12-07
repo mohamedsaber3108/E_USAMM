@@ -37,10 +37,12 @@ const CourseCatalog = lazy(() => import("./pages/CourseCatalog"));
 const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const LearnPlayer = lazy(() => import("./pages/LearnPlayer"));
+const MasteryCheck = lazy(() => import("./pages/MasteryCheck"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Checkout = lazy(() => import("./pages/Checkout"));
+const PaymentResult = lazy(() => import("./pages/PaymentResult"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -55,6 +57,7 @@ const LearningPaths = lazy(() => import("./pages/LearningPaths"));
 const RoadmapDetail = lazy(() => import("./pages/RoadmapDetail"));
 const MyCareerPath = lazy(() => import("./pages/MyCareerPath"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Leagues = lazy(() => import("./pages/Leagues"));
 const Challenges = lazy(() => import("./pages/Challenges"));
 const Badges = lazy(() => import("./pages/Badges"));
 const Certificates = lazy(() => import("./pages/Certificates"));
@@ -87,6 +90,8 @@ const AdminLearningPaths = lazy(() => import("./pages/AdminLearningPaths"));
 const AdminRoadmaps = lazy(() => import("./pages/AdminRoadmaps"));
 const AdminContentStandards = lazy(() => import("./pages/AdminContentStandards"));
 const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates"));
+const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
+const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
 const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminBackup = lazy(() => import("./pages/AdminBackup"));
 const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
@@ -98,6 +103,7 @@ const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
 const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAnalytics"));
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const Programs = lazy(() => import("./pages/Programs"));
+const SkillTree = lazy(() => import("./pages/SkillTree"));
 const ProgramDetail = lazy(() => import("./pages/ProgramDetail"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
 const Solutions = lazy(() => import("./pages/Solutions"));
@@ -174,9 +180,11 @@ function AnimatedRoutes() {
             <Route path="/courses/:slug" element={<CourseDetail />} />
             <Route path="/player/:slug" element={<CoursePlayer />} />
             <Route path="/learn/:slug" element={<ProtectedRoute><LearnPlayer /></ProtectedRoute>} />
+            <Route path="/learn/:slug/check/:moduleId" element={<ProtectedRoute><MasteryCheck /></ProtectedRoute>} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/checkout/result/:orderId" element={<ProtectedRoute><PaymentResult /></ProtectedRoute>} />
             <Route path="/checkout/:slug" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/about" element={<About />} />
@@ -186,6 +194,7 @@ function AnimatedRoutes() {
             <Route path="/my-path" element={<ProtectedRoute><MyCareerPath /></ProtectedRoute>} />
             <Route path="/learning-paths" element={<LearningPaths />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/leagues" element={<Leagues />} />
             <Route path="/challenges" element={<Challenges />} />
             <Route path="/badges" element={<Badges />} />
             <Route path="/certificates" element={<Certificates />} />
@@ -196,6 +205,7 @@ function AnimatedRoutes() {
             <Route path="/knowledge" element={<KnowledgeLibrary />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/programs/:slug" element={<ProgramDetail />} />
+            <Route path="/skill-tree" element={<ProtectedRoute><SkillTree /></ProtectedRoute>} />
             <Route path="/simulations" element={<Simulations />} />
             <Route path="/simulations/history" element={<SimulationHistory />} />
             <Route path="/simulations/result/:sessionId" element={<SimulationResultPage />} />
@@ -223,6 +233,8 @@ function AnimatedRoutes() {
             <Route path="/admin/roadmaps" element={<AdminRoute><AdminRoadmaps /></AdminRoute>} />
             <Route path="/admin/content-standards" element={<AdminRoute><AdminContentStandards /></AdminRoute>} />
             <Route path="/admin/practice-templates" element={<AdminRoute><AdminPracticeTemplates /></AdminRoute>} />
+            <Route path="/admin/programs" element={<AdminRoute><AdminPrograms /></AdminRoute>} />
+            <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />
             <Route path="/admin/integrations" element={<AdminRoute><AdminIntegrations /></AdminRoute>} />

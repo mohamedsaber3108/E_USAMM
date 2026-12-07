@@ -20,7 +20,9 @@ from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
-from services import card_grading, card_variants, concept_mastery, journey_service, learning_events
+from services import (
+    card_grading, card_variants, concept_mastery, journey_service, learn_mastery_ux, learning_events,
+)
 from services.card_public import active_experience, public_card
 
 from .models import Card, CardAttempt, CardBeatProgress, CardProgress, Course, CourseEnrollment
@@ -91,7 +93,10 @@ class JourneyOutlineView(JourneyBaseView):
         course, enrollment = self.load(request, slug)
         if enrollment is None:
             return self.not_enrolled()
-        return Response(journey_service.outline(course, request.user))
+        data = journey_service.outline(course, request.user)
+        data["mastery_ux"] = learn_mastery_ux.enabled()  # P02 S2: the player shows the extra UI only when true
+        data["optional_card_ids"] = learn_mastery_ux.optional_card_ids(request.user, course)  # T08
+        return Response(data)
 
 
 class JourneyNextView(JourneyBaseView):
@@ -356,6 +361,12 @@ class JourneyAttemptView(JourneyBaseView):
 
         self._emit_events(request.user, course, card, attempt, score, is_correct, hint, time_spent, done)
         nxt = journey_service.next_card(course, request.user)
+        next_step = None if result is None else dict(result["next_step"])
+        review_id = None
+        if is_correct is False:  # P02 S2 T06: link back to the teaching card (flag off: None)
+            review_id = learn_mastery_ux.review_card_id(card)
+            if next_step is not None and review_id is not None:
+                next_step["target_id"] = review_id
         return Response({
             "card_id": card.id,
             "is_correct": is_correct,
@@ -367,7 +378,8 @@ class JourneyAttemptView(JourneyBaseView):
             },
             "next_card_id": nxt.id if nxt else None,
             "per_option_feedback": None if result is None else result["per_option_feedback"],
-            "next_step": None if result is None else result["next_step"],
+            "next_step": next_step,
+            "review_card_id": review_id,
             "explanation": None if result is None else result["explanation"],
             "per_option_feedback_ar": None if result_ar is None else result_ar["per_option_feedback"],
             "explanation_ar": None if result_ar is None else result_ar["explanation"],

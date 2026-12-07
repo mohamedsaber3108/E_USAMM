@@ -6,6 +6,7 @@ shared gamification service.
 
 import json
 import logging
+import uuid
 
 from django.conf import settings
 from rest_framework.throttling import UserRateThrottle
@@ -17,7 +18,7 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 
 from api.courses.serializers import get_lang
-from services import ai_budget
+from services import ai_budget, entitlements
 from services.ai_service import get_ai_service, TaskType
 from services.gamification_service import get_gamification_service
 
@@ -125,6 +126,11 @@ class PracticeSubmitView(APIView):
             problem = PracticeProblem.objects.get(id=problem_id, is_active=True)
         except PracticeProblem.DoesNotExist:
             return Response({"error": "Problem not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # P13B-S2-T04: one entitlement call. Flag entitlements.enforce off (default) does nothing; on, 402 when not granted or the daily limit is used up.
+        entitlements.enforce(
+            user, "practice.items_per_day", units=1, idempotency_key=f"practice-submit:{uuid.uuid4().hex}"
+        )
 
         is_ar = get_lang(self.context()) == "ar"
         if problem.problem_type == "coding":

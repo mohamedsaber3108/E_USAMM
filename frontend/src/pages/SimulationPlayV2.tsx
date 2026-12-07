@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMachine } from '@xstate/react';
 import client from '@/api/client';
@@ -11,6 +11,14 @@ import BriefingStage, { type BriefingData } from '@/features/simplay/BriefingSta
 
 export default function SimulationPlayV2() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const [query] = useSearchParams();
+  // Daily Challenge link: ?seed=<whole number>&difficulty=easy|standard|hard. Anything else is ignored.
+  const rawSeed = query.get('seed');
+  const rawDifficulty = query.get('difficulty');
+  const dailyParams = {
+    ...(rawSeed && /^\d{1,18}$/.test(rawSeed) ? { seed: Number(rawSeed) } : {}),
+    ...(rawDifficulty && ['easy', 'standard', 'hard'].includes(rawDifficulty) ? { difficulty: rawDifficulty } : {}),
+  };
   const { t, i18n } = useTranslation();
   const [snapshot, send] = useMachine(simPlayMachine);
   const [data, setData] = useState<BriefingData | null>(null);
@@ -25,7 +33,7 @@ export default function SimulationPlayV2() {
     if (starting) return;
     setStarting(true);
     setStartFailed(false);
-    createSession(scenarioOfSlug(slug))
+    createSession(scenarioOfSlug(slug), dailyParams)
       .then((s) => {
         setSession(s);
         send({ type: 'START' });
@@ -65,7 +73,11 @@ export default function SimulationPlayV2() {
           {startFailed && <p role="alert" className="mt-2">{t('simPlayV2.startError')}</p>}
         </>
       ) : stage === 'operate' && session ? (
-        <OperateStage initial={session} onFinished={() => send({ type: 'NEXT' })} />
+        <OperateStage initial={session} onFinished={(id) => {
+          // After a rewind the finished run is a new session, not the one the page started.
+          if (typeof id === 'number') setSession((s) => (s ? { ...s, session_id: id } : s));
+          send({ type: 'NEXT' });
+        }} />
       ) : stage === 'debrief' && session ? (
         <DebriefStage sessionId={session.session_id} />
       ) : (

@@ -11,6 +11,7 @@ import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import SEO, { buildCourseJsonLd } from '@/components/SEO';
 import client from '@/api/client';
 import { CoursePrice } from '@/components/CoursePrice';
+import GuidedPathButton, { useGuidedPath } from '@/features/journey/GuidedPathButton';
 import { isFreeCourse } from '@/lib/pricing';
 
 const cardTypeConfig: Record<string, { color: string; key: string; icon: string }> = {
@@ -124,6 +125,8 @@ export default function CourseDetail() {
     queryFn: () => coursesApi.fetchBySlug(slug!),
     enabled: !!slug,
   });
+
+  const guided = useGuidedPath(slug, data?.data?.structure_version, !!data?.data?.is_enrolled);
 
   const enrollMutation = useMutation({
     mutationFn: () => coursesApi.enroll(slug!),
@@ -263,7 +266,14 @@ export default function CourseDetail() {
                   <CoursePrice course={course} className="text-3xl font-bold text-primary" estimateClassName="text-sm font-normal text-muted-foreground mt-1" />
                 </div>
                 {enrollError && <p className="text-destructive text-sm mb-3">{enrollError}</p>}
-                {isEnrolled ? (
+                {isEnrolled && guided ? (
+                  <GuidedPathButton
+                    slug={course.slug}
+                    started={(course.user_progress?.progress_percentage ?? 0) > 0}
+                    size="lg"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                  />
+                ) : isEnrolled ? (
                   <Button
                     className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                     size="lg"

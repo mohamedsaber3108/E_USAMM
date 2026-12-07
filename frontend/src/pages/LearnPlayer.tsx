@@ -1,77 +1,61 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Lock, CheckCircle2, Circle } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
-import { journeyApi, type JourneyCardPublic, type JourneyLesson } from '@/api';
+import { journeyApi, type JourneyCardPublic, type JourneyNextCard } from '@/api';
 import { getCardRenderer } from '@/components/cards/registry';
+import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
+import FeedbackPanel from '@/components/learn/FeedbackPanel';
+import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
+import ReturnToPath from '@/features/journey/ReturnToPath';
+import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
 function httpStatus(err: unknown): number | undefined {
   return (err as { response?: { status?: number } })?.response?.status;
 }
 
-function lockedText(t: (k: string) => string, reason: string | null | undefined): string {
-  const key = reason ? `learn.lockedReason.${reason}` : '';
-  const text = key ? t(key) : '';
-  return text && text !== key ? text : t('learn.lockedReason.default');
-}
-
-function Sidebar({ lessons, currentLessonId }: { lessons: { module: string; lesson: JourneyLesson }[]; currentLessonId: number | null | undefined }) {
-  const { t } = useTranslation();
-  return (
-    <nav aria-label={t('learn.sidebar')} className="w-full md:w-72 shrink-0 border-b md:border-b-0 md:border-e p-4 space-y-2">
-      <h2 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">{t('learn.sidebar')}</h2>
-      <ul className="space-y-1">
-        {lessons.map(({ module, lesson }) => {
-          const locked = lesson.status === 'locked';
-          const done = lesson.status === 'completed' || lesson.status === 'mastered';
-          const Icon = locked ? Lock : done ? CheckCircle2 : Circle;
-          const label = t(`learn.lessonStatus.${lesson.status}`);
-          return (
-            <li
-              key={lesson.id}
-              aria-current={lesson.id === currentLessonId ? 'step' : undefined}
-              className={`rounded-lg p-2 text-sm ${lesson.id === currentLessonId ? 'bg-teal-50 dark:bg-teal-900/30 font-semibold' : ''} ${locked ? 'opacity-70' : ''}`}
-            >
-              <div className="text-xs text-muted-foreground">{module}</div>
-              <div className="flex items-center gap-2">
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{lesson.title}</span>
-                <span className="ms-auto text-xs">{label}</span>
-              </div>
-              {locked && <p className="text-xs mt-1">{lockedText(t, lesson.locked_reason)}</p>}
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 export default function LearnPlayer() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const [params, setParams] = useSearchParams();
+  const cardParam = Number(params.get('card')) || null; // ?card=<id> also opens the P02 review link
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(learnReducer, initialLearnState);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [structured, setStructured] = useState<unknown>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     dispatch({ type: 'load' });
     setQuizAnswer(null);
     setText('');
     setStructured(null);
+    setConfidence(null);
     try {
       const [outline, next] = await Promise.all([journeyApi.outline(slug), journeyApi.next(slug)]);
-      const card = next.data.card;
+      // An explicit ?card=<id> that is in the outline wins; anything else follows the guided next card.
+      const picked = cardParam
+        ? buildExploreTree(outline.data, null).flatMap(m => m.lessons.flatMap(l => l.cards)).find(c => c.id === cardParam)
+        : undefined;
+      const card: JourneyNextCard | null = picked
+        ? { id: picked.id, card_id: '', title: picked.title, card_type: picked.cardType, phase: null, lesson_id: picked.lessonId }
+        : next.data.card;
       let detail: JourneyCardPublic | null = null;
       if (card) {
         try {
           detail = (await journeyApi.card(slug, card.id)).data;
-        } catch {
-          // 404, 423 or network: show the error state with retry, never a blank quiz
+        } catch (err) {
+          if (picked && httpStatus(err) === 423) {
+            // a picked card can be locked: say why, keep the map and the way back
+            const reason = (err as { response?: { data?: { reason?: string | null } } }).response?.data?.reason ?? null;
+            dispatch({ type: 'loaded', outline: outline.data, card, detail: null, lockedReason: reason });
+            return;
+          }
+          // 404 or network: show the error state with retry, never a blank quiz
           dispatch({ type: 'failed', failure: 'error' });
           return;
         }
@@ -80,11 +64,21 @@ export default function LearnPlayer() {
     } catch (err) {
       dispatch({ type: 'failed', failure: failureFromStatus(httpStatus(err)) });
     }
-  }, [slug]);
+  }, [slug, cardParam]);
+
+  /** Open a card from the map or next/back. Reloads through the effect on the new ?card value. */
+  const openCard = (id: number | null) => setParams(id ? { card: String(id) } : {});
+  /** Back to the guided path: drop ?card, or reload when it is already absent. */
+  const returnToPath = () => (cardParam ? openCard(null) : void load());
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Keyboard and screen reader users land on the new card after next, back or a map pick.
+  useEffect(() => {
+    if (state.phase === 'ready' && cardParam) headingRef.current?.focus();
+  }, [state.phase, state.card?.id, cardParam]);
 
   const submit = async () => {
     const card = state.card;
@@ -92,7 +86,8 @@ export default function LearnPlayer() {
     const answer = card.card_type === 'quiz' ? (structured ?? quizAnswer) : card.card_type === 'action' ? text.trim() : 'completed';
     dispatch({ type: 'submit' });
     try {
-      const res = await journeyApi.attempt(slug, card.id, { answer });
+      const tapped = masteryUx && card.card_type === 'quiz' && confidence !== null;
+      const res = await journeyApi.attempt(slug, card.id, tapped ? { answer, confidence } : { answer });
       dispatch({ type: 'submitted', result: res.data });
     } catch (err) {
       const status = httpStatus(err);
@@ -113,16 +108,15 @@ export default function LearnPlayer() {
     return <div className="p-8" role="status">{t('learn.loading')}</div>;
   }
 
+  // Flag off or a v1 course: the journey API answers 404, so use the classic player, no error page.
+  if (state.phase === 'failed' && state.failure === 'notAvailable') {
+    return <Navigate to={`/player/${slug}`} replace />;
+  }
+
   if (state.phase === 'failed') {
     return (
       <main className="max-w-xl mx-auto p-8 space-y-4">
         <SEO title={t('learn.sidebar')} />
-        {state.failure === 'notAvailable' && (
-          <>
-            <p role="alert">{t('learn.notAvailable')}</p>
-            <Link className="underline text-teal-700 min-h-11 inline-block" to={`/player/${slug}`}>{t('learn.openClassic')}</Link>
-          </>
-        )}
         {state.failure === 'notEnrolled' && (
           <>
             <p role="alert">{t('learn.notEnrolled')}</p>
@@ -139,25 +133,60 @@ export default function LearnPlayer() {
     );
   }
 
-  const lessons = (state.outline?.modules ?? []).flatMap(m => m.lessons.map(lesson => ({ module: m.title, lesson })));
+  // P02: modules whose lessons are all done and whose check is switched on.
+  const checks = state.outline?.mastery_check_enabled
+    ? (state.outline.modules ?? []).filter(m => m.status === 'completed' || m.status === 'mastered').map(m => ({ id: m.id, title: m.title }))
+    : [];
   const card = state.card;
+  const tree = state.outline ? buildExploreTree(state.outline, card?.id) : [];
+  const { prev, next: following } = neighbours(tree, card?.id);
+  const pathCard = flatCards(tree).find(c => c.id === state.outline?.next_card_id);
+  const offPath = isOffPath(state.outline, card?.id);
+  const blocked = state.lockedReason !== undefined && !state.detail; // picked card is locked: no body to show
   const needsAnswer = card?.card_type === 'quiz' ? quizAnswer === null && structured === null : card?.card_type === 'action' ? !text.trim() : false;
   const result = state.result;
   const locked = state.lockedReason !== undefined;
+  const masteryUx = state.outline?.mastery_ux === true; // server flag LEARN_MASTERY_UX_ENABLED
+  // P02 S2 T08: a worked example for a concept the learner already knows is optional (skip = mark it done).
+  const skippable = masteryUx && !result && card?.card_type === 'knowledge' && !!card && (state.outline?.optional_card_ids ?? []).includes(card.id);
+  const isMcq = card?.card_type === 'quiz' && (!state.detail?.variant || state.detail.variant === 'mcq');
   const Renderer = getCardRenderer(card?.card_type ?? '', state.detail?.variant, !!state.detail?.experience);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <SEO title={state.outline?.course.title ?? t('learn.sidebar')} />
-      <Sidebar lessons={lessons} currentLessonId={card?.lesson_id} />
+      <div className="w-full md:w-72 shrink-0">
+        <ExploreMap tree={tree} currentLessonId={card?.lesson_id} onOpen={openCard} />
+        {checks.length > 0 && (
+          <ul className="space-y-1 p-4 border-t">
+            {checks.map((c) => (
+              <li key={c.id} className="text-sm">
+                <Link className="underline text-teal-700 min-h-11 inline-flex items-center" to={`/learn/${slug}/check/${c.id}`}>
+                  {t('masteryCheck.link')}: {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <main className="flex-1 p-6 max-w-2xl space-y-4">
         <h1 className="text-xl font-bold">{state.outline?.course.title}</h1>
+        {offPath && <ReturnToPath nextTitle={pathCard?.title} onReturn={returnToPath} />}
         {!card && <p>{t('learn.allDone')}</p>}
         {card && (
           <section aria-labelledby="learn-card-title" className="space-y-4">
             <span className="text-xs uppercase font-bold tracking-wider">{t(`learn.cardType.${card.card_type}`)}</span>
-            <h2 id="learn-card-title" className="text-lg font-semibold">{card.title}</h2>
-            <Renderer
+            <h2 id="learn-card-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{card.title}</h2>
+            {skippable && !blocked && (
+              <div role="note" className="border border-teal-300 bg-teal-50 dark:bg-teal-900/30 rounded-lg p-3 text-sm space-y-2">
+                <strong>{t('learn.optional.title')}</strong>
+                <p>{t('learn.optional.body')}</p>
+                <Button variant="outline" className="min-h-11" disabled={state.submitting} onClick={() => void submit()}>
+                  {t('learn.optional.skip')}
+                </Button>
+              </div>
+            )}
+            {!blocked && <Renderer
               key={card.id}
               slug={slug}
               title={card.title}
@@ -171,7 +200,10 @@ export default function LearnPlayer() {
               onAnswer={setStructured}
               disabled={!!result || state.submitting}
               result={result}
-            />
+            />}
+            {!blocked && masteryUx && card.card_type === 'quiz' && !result && !needsAnswer && (
+              <ConfidenceTaps value={confidence} onChange={setConfidence} disabled={state.submitting} />
+            )}
             {locked && (
               <div role="alert" className="border border-amber-300 bg-amber-50 text-amber-900 rounded-lg p-3 text-sm">
                 <strong>{t('learn.lockedTitle')}</strong>
@@ -183,15 +215,24 @@ export default function LearnPlayer() {
               <div role="status" className="rounded-lg border p-3 text-sm">
                 {result.is_correct !== null && <strong>{result.is_correct ? t('learn.correct') : t('learn.incorrect')}</strong>}
                 {result.feedback && <p>{result.feedback}</p>}
+                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} />}
               </div>
             )}
             {result ? (
-              <Button className="bg-teal-700 hover:bg-teal-800 min-h-11" onClick={() => void load()}>{t('learn.continue')}</Button>
-            ) : (
+              <Button className="bg-teal-700 hover:bg-teal-800 min-h-11" onClick={returnToPath}>{t('learn.continue')}</Button>
+            ) : !blocked && (
               <Button className="bg-teal-700 hover:bg-teal-800 min-h-11" disabled={state.submitting || needsAnswer} onClick={() => void submit()}>
                 {state.submitting ? t('learn.submitting') : card.card_type === 'knowledge' ? t('learn.gotIt') : t('learn.submit')}
               </Button>
             )}
+            <nav aria-label={t('learn.explore.stepNav')} className="flex justify-between gap-2 pt-2">
+              <Button type="button" variant="outline" className="min-h-11" disabled={!prev} onClick={() => prev && openCard(prev.id)}>
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />{t('learn.explore.back')}
+              </Button>
+              <Button type="button" variant="outline" className="min-h-11" disabled={!following} onClick={() => following && openCard(following.id)}>
+                {t('learn.explore.next')}<ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </Button>
+            </nav>
           </section>
         )}
       </main>

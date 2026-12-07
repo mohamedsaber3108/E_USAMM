@@ -14,20 +14,20 @@ SPEC = Path(__file__).resolve().parents[2] / 'engine' / 'fixtures' / 'marketing_
 BRIEFINGS = {
     'en': {
         'title': 'Marketing budget',
-        'context': 'Goal: grow sales over 30 weeks without running out of cash.',
+        'context': 'Goal: reach 2,400 customers in 30 weeks without running out of cash. You start with 100 customers and 10,000 in cash.',
         'role': 'You are the marketing lead of a small online shop.',
         'objectives': [
-            'Set the weekly marketing spend and watch what it does to sales.',
+            'Set the weekly marketing spend (0 to 5,000) and watch what it does to your customers and sales.',
             'Keep cash above zero in every week.',
             'Adjust your plan when the results surprise you.',
         ],
     },
     'ar': {
         'title': 'ميزانية التسويق',
-        'context': 'الهدف: زيادة المبيعات خلال 30 أسبوعاً دون أن ينفد النقد.',
+        'context': 'الهدف: الوصول إلى 2400 عميل خلال 30 أسبوعًا دون أن ينفد النقد. تبدأ بـ 100 عميل و10000 في النقد.',
         'role': 'أنت مسؤول التسويق في متجر إلكتروني صغير.',
         'objectives': [
-            'حدد الإنفاق التسويقي الأسبوعي وراقب أثره على المبيعات.',
+            'حدد الإنفاق التسويقي الأسبوعي (من 0 إلى 5000) وراقب أثره على عملائك ومبيعاتك.',
             'أبقِ النقد فوق الصفر في كل أسبوع.',
             'عدّل خطتك عندما تفاجئك النتائج.',
         ],

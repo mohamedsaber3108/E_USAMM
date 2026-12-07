@@ -1,17 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import type { Enrollment } from '@/api';
 
-const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
-vi.mock('@/api', () => ({ enrollmentsApi: { fetchMyCourses: mocks.fetch } }));
+const mocks = vi.hoisted(() => ({ fetch: vi.fn(), outline: vi.fn() }));
+const lang = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('@/api', () => ({ enrollmentsApi: { fetchMyCourses: mocks.fetch }, journeyApi: { outline: mocks.outline } }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
-      const v = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], en);
+      const v = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], lang.current === 'ar' ? ar : en);
       return typeof v === 'string' ? v.replace('{{pct}}', String(opts?.pct ?? '')) : key;
     },
   }),
@@ -35,7 +36,12 @@ function renderCard() {
   );
 }
 
-beforeEach(() => mocks.fetch.mockReset());
+beforeEach(() => {
+  mocks.fetch.mockReset();
+  mocks.outline.mockReset();
+  mocks.outline.mockResolvedValue({ data: {} });
+  lang.current = 'en';
+});
 
 describe('pickContinue (FE-23)', () => {
   it('picks the unfinished course touched last', () => {
@@ -77,11 +83,56 @@ describe('ContinueLearningCard', () => {
     expect(mocks.fetch).toHaveBeenCalledWith({ order: 'recent' });
   });
 
-  it('renders nothing for a learner with no open course (no made-up content)', async () => {
+  it('v2 course: the button goes to the guided path once the journey answers', async () => {
+    mocks.fetch.mockResolvedValue({ data: { results: [enr(8, { course_structure_version: 2 })] } });
+    renderCard();
+    await screen.findByText('Course 8');
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: en.dashboard.continue.button }).getAttribute('href')).toBe('/learn/course-8'));
+    expect(mocks.outline).toHaveBeenCalledWith('course-8');
+  });
+
+  it('v2 course whose journey answers 404 (flag off): the button goes to the player', async () => {
+    mocks.outline.mockRejectedValue({ response: { status: 404 } });
+    mocks.fetch.mockResolvedValue({ data: { results: [enr(9, { course_structure_version: 2 })] } });
+    renderCard();
+    await screen.findByText('Course 9');
+    await waitFor(() => expect(mocks.outline).toHaveBeenCalledWith('course-9'));
+    expect(screen.getByRole('link', { name: en.dashboard.continue.button }).getAttribute('href')).toBe('/player/course-9');
+  });
+
+  it('v1 course: the button goes to the player and the journey is never called', async () => {
+    mocks.fetch.mockResolvedValue({ data: { results: [enr(10, { course_structure_version: 1 })] } });
+    renderCard();
+    await screen.findByText('Course 10');
+    expect(screen.getByRole('link', { name: en.dashboard.continue.button }).getAttribute('href')).toBe('/player/course-10');
+    expect(mocks.outline).not.toHaveBeenCalled();
+  });
+
+  it('empty state: a link to /courses, and no card', async () => {
     mocks.fetch.mockResolvedValue({ data: { count: 0, next: null, previous: null, results: [] } });
     renderCard();
-    await new Promise((r) => setTimeout(r, 0));
+    expect(await screen.findByText(en.dashboard.continue.empty)).toBeTruthy();
+    expect(screen.getByRole('link', { name: en.dashboard.continue.browse }).getAttribute('href')).toBe('/courses');
     expect(screen.queryByTestId('continue-learning')).toBeNull();
+  });
+
+  it('shows nothing (no wrong empty state) while the request fails', async () => {
+    mocks.fetch.mockRejectedValue(new Error('network'));
+    renderCard();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId('continue-learning-empty')).toBeNull();
+  });
+
+  it('renders in Arabic with logical (RTL-safe) layout classes', async () => {
+    lang.current = 'ar';
+    mocks.fetch.mockResolvedValue({ data: { results: [enr(11, {})] } });
+    renderCard();
+    const link = await screen.findByRole('link', { name: ar.dashboard.continue.button });
+    expect(link.getAttribute('href')).toBe('/player/course-11');
+    const html = (await screen.findByTestId('continue-learning')).outerHTML;
+    expect(html).toContain('min-w-0'); // layout uses flex gap, no side-specific margins (guarded by rtl-guard.test)
+    expect(html).not.toMatch(/\b[mp][lr]-\d/);
   });
 
   it('has the same strings in Arabic', () => {

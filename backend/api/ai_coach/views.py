@@ -25,7 +25,9 @@ from .serializers import (
     AIInsightSerializer,
     AIInsightListSerializer,
 )
-from services import ai_budget
+import uuid
+
+from services import ai_budget, entitlements
 from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
@@ -275,6 +277,11 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
         user_message = serializer.validated_data["message"]
         card_id = serializer.validated_data.get("card_id")
 
+        # P13B-S2-T02: same seam as chat. Flag off does nothing.
+        entitlements.enforce(
+            request.user, "ai.masar.messages_per_day", units=1, idempotency_key=f"tutor-msg:{uuid.uuid4().hex}"
+        )
+
         # Update card if provided
         if card_id:
             from api.courses.guided import tutor_card
@@ -488,6 +495,10 @@ class CoachChatView(APIView):
             )
         message = message.strip()[:2000]
 
+        # P13B-S2-T02: one entitlement call. Flag entitlements.enforce off (default) does nothing; on, 402 when not granted or used up.
+        usage_key = f"coach-chat:{uuid.uuid4().hex}"
+        entitlements.enforce(request.user, "ai.masar.messages_per_day", units=1, idempotency_key=usage_key)
+
         # History comes from the server only. A "history" sent by the client is ignored.
         chat = self._chat_session(request.user)
         session_history = [
@@ -520,11 +531,13 @@ class CoachChatView(APIView):
         except Exception:
             # Log the type only: no stack trace to the client, no message text in the log.
             logger.warning("coach chat: AI call raised (user_id=%s)", request.user.id, exc_info=False)
+            entitlements.refund_usage(usage_key)  # no answer given, give the unit back
             return self._unavailable()
 
         reply = (result.get("response") or "").strip()
         if not reply or reply.startswith(COACH_FALLBACK_TEXT):
             logger.warning("coach chat: AI returned no answer (user_id=%s)", request.user.id)
+            entitlements.refund_usage(usage_key)
             return self._unavailable()
 
         bundle_created = False
@@ -632,6 +645,11 @@ class TutorHelpView(APIView):
             return Response(
                 {"error": "question required"}, status=status.HTTP_400_BAD_REQUEST
             )
+
+        # P13B-S2-T02: same seam as chat. Flag off does nothing.
+        entitlements.enforce(
+            request.user, "ai.masar.messages_per_day", units=1, idempotency_key=f"tutor-help:{uuid.uuid4().hex}"
+        )
 
         ai_service = get_ai_service()
         result = ai_service.tutor_respond(card_content, question, context)
