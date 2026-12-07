@@ -48,5 +48,23 @@ export interface Debrief {
 
 export const getDebrief = (id: number) =>
   client.get(`${sessionsPath}${id}/debrief/`).then((r) => r.data as Debrief);
+// P05 T13: grounded debrief chat. Both routes answer 404 while the switch is off.
+export interface ChatMessage {
+  id: number;
+  role: 'user' | 'assistant';
+  text: string;
+  cited_ticks: number[];
+  source: string;
+}
+export interface ChatHistory {
+  messages: ChatMessage[];
+  max_messages: number;
+}
+export const getChat = (id: number) =>
+  client.get(`${sessionsPath}${id}/debrief/chat/`).then((r) => r.data as ChatHistory);
+export const askCoach = (id: number, message: string) =>
+  client.post(`${sessionsPath}${id}/debrief/chat/`, { message })
+    .then((r) => r.data as { message: ChatMessage; reply: ChatMessage });
+
 export const saveReflection = (id: number, text: string) =>
   client.post(`${sessionsPath}${id}/reflection/`, { text }).then((r) => r.data.reflection as Reflection);

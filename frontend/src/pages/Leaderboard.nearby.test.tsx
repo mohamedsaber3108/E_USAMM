@@ -24,6 +24,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 const api = vi.hoisted(() => ({
   gamificationApi: { fetchLeaderboard: vi.fn(), fetchLeaderboardNearby: vi.fn(), fetchGlobalChallenges: vi.fn(), joinChallenge: vi.fn() },
+  authApi: { getUser: vi.fn(), setLeaderboardOptOut: vi.fn() },
   domainsApi: { fetchAll: vi.fn() },
 }));
 vi.mock('@/api', () => api);
@@ -60,6 +61,8 @@ beforeEach(() => {
   api.gamificationApi.fetchLeaderboardNearby.mockResolvedValue({ data: nearbyData });
   api.gamificationApi.fetchGlobalChallenges.mockResolvedValue({ data: [] });
   api.domainsApi.fetchAll.mockResolvedValue({ data: [] });
+  api.authApi.getUser.mockResolvedValue({ data: { profile: { leaderboard_opt_out: false } } });
+  api.authApi.setLeaderboardOptOut.mockResolvedValue({ data: {} });
 });
 
 describe('Leaderboard "Around you"', () => {
@@ -78,6 +81,21 @@ describe('Leaderboard "Around you"', () => {
     expect(rows[0].getAttribute('aria-current')).toBeNull();
     expect(screen.queryByText('Top One')).toBeNull();
     expect(api.gamificationApi.fetchLeaderboardNearby).toHaveBeenCalledWith('all_time');
+  });
+
+  it('the visibility switch writes the opt-out and Around you then shows the hidden notice', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: en.leaderboard.viewNearby }));
+    await screen.findByTestId('nearby-board');
+    const sw = await screen.findByRole('switch', { name: en.leaderboard.optOut.label });
+    await waitFor(() => expect(sw.getAttribute('aria-checked')).toBe('true'));
+    // the server now answers hidden for this learner
+    api.gamificationApi.fetchLeaderboardNearby.mockResolvedValue({ data: { leaderboard: [], period: 'all_time', hidden: true } });
+    api.authApi.getUser.mockResolvedValue({ data: { profile: { leaderboard_opt_out: true } } });
+    fireEvent.click(sw);
+    await waitFor(() => expect(api.authApi.setLeaderboardOptOut).toHaveBeenCalledWith(true));
+    expect(await screen.findByText(en.leaderboard.hiddenFromBoard)).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('switch', { name: en.leaderboard.optOut.label }).getAttribute('aria-checked')).toBe('false'));
   });
 
   it('goes back to Everyone', async () => {

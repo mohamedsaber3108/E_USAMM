@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
-import { aiControlApi, type AICredential, type AIRouteSaved } from '@/api';
+import { aiControlApi, type AIBudgetInput, type AIBudgetRow, type AICredential, type AIRouteSaved } from '@/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, KeyRound } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
-const TABS = ['credentials', 'routes', 'status'] as const;
+const TABS = ['credentials', 'routes', 'switches', 'budgets', 'status'] as const;
 type Tab = (typeof TABS)[number];
 const PROVIDERS = ['bedrock', 'openai', 'anthropic', 'google_gemini', 'azure_openai', 'openai_compatible'];
 // Same values as services.ai_service.TaskType.
@@ -248,6 +248,14 @@ function RoutesTab() {
   });
   const [saved, setSaved] = useState<AIRouteSaved | null>(null);
   const [err, setErr] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
+  const qc = useQueryClient();
+
+  const routes = useQuery({
+    queryKey: ['ai-control-routes'],
+    queryFn: async () => (await aiControlApi.routes()).data.results,
+  });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['ai-control-routes'] });
 
   const save = useMutation({
     mutationFn: () =>
@@ -259,13 +267,71 @@ function RoutesTab() {
         enabled: form.enabled,
         reason: form.reason.trim(),
       }),
-    onSuccess: (r) => { setSaved(r.data); setErr(''); },
+    onSuccess: (r) => { setSaved(r.data); setErr(''); setResetMsg(''); refresh(); },
     onError: (e) => { setSaved(null); setErr(errorText(e, t('adminAIControl.saveError'))); },
   });
+  const reset = useMutation({
+    mutationFn: (task: string) => aiControlApi.resetRoute(task, form.reason.trim()),
+    onSuccess: (_r, task) => { setResetMsg(t('adminAIControl.routeResetDone', { task })); setErr(''); setSaved(null); refresh(); },
+    onError: (e) => { setResetMsg(''); setErr(errorText(e, t('adminAIControl.saveError'))); },
+  });
+  const askReset = (task: string) => {
+    if (!form.reason.trim()) {
+      setResetMsg('');
+      setErr(t('adminAIControl.routeResetNeedsReason'));
+      return;
+    }
+    reset.mutate(task);
+  };
 
   return (
     <div className="space-y-4">
       <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.routesNoList')}</p>
+      {routes.isLoading ? (
+        <div className="flex justify-center py-6" role="status" aria-label={t('adminAIControl.loading')}>
+          <Loader2 className="w-6 h-6 animate-spin text-gray-400" aria-hidden="true" />
+        </div>
+      ) : routes.isError ? (
+        <p role="alert" className="text-sm text-red-600 text-start">{t('adminAIControl.routesLoadFailed')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-start" data-testid="aic-routes">
+            <thead>
+              <tr className="text-start">
+                <th className="px-2 py-1 text-start">{t('adminAIControl.task')}</th>
+                <th className="px-2 py-1 text-start">{t('adminAIControl.modelId')}</th>
+                <th className="px-2 py-1 text-start">{t('adminAIControl.fallback')}</th>
+                <th className="px-2 py-1" />
+              </tr>
+            </thead>
+            <tbody>
+              {(routes.data ?? []).map((r) => (
+                <tr key={r.task} data-testid={`route-${r.task}`} className="border-t border-gray-200 dark:border-gray-700">
+                  <td className="px-2 py-1"><bdi dir="ltr">{r.task}</bdi></td>
+                  <td className="px-2 py-1">
+                    <bdi dir="ltr" className="font-mono">{r.model_id}</bdi>{' '}
+                    <Badge>
+                      {r.source === 'override' ? t('adminAIControl.routeSourceOverride') : t('adminAIControl.routeSourceDefault')}
+                    </Badge>
+                    {r.source === 'override' && !r.enabled && (
+                      <span className="text-amber-700 dark:text-amber-300"> {t('adminAIControl.routeOff')}</span>
+                    )}
+                  </td>
+                  <td className="px-2 py-1"><bdi dir="ltr" className="font-mono">{r.fallback.join(', ')}</bdi></td>
+                  <td className="px-2 py-1">
+                    {r.source === 'override' && (
+                      <button type="button" className={btnClass} disabled={reset.isPending} onClick={() => askReset(r.task)}>
+                        {t('adminAIControl.routeReset')}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {resetMsg && <p role="status" className="text-sm text-green-700 dark:text-green-300 text-start">{resetMsg}</p>}
       {saved && (
         <div role="status" className="text-sm text-green-700 dark:text-green-300 text-start">
           <p>{t('adminAIControl.routeSaved', { task: saved.task })}</p>
@@ -317,6 +383,243 @@ function RoutesTab() {
   );
 }
 
+function SwitchesTab() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [reason, setReason] = useState('');
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['ai-control-switches'],
+    queryFn: async () => (await aiControlApi.switches()).data,
+  });
+  const toggle = useMutation({
+    mutationFn: (d: { scope: string; enabled: boolean }) => aiControlApi.setSwitch({ ...d, reason: reason.trim() }),
+    onSuccess: (r) => {
+      setMsg(t('adminAIControl.switchSaved'));
+      setErr('');
+      qc.setQueryData(['ai-control-switches'], r.data);
+    },
+    onError: (e) => { setMsg(''); setErr(errorText(e, t('adminAIControl.saveError'))); },
+  });
+  const flip = (scope: string, enabled: boolean) => {
+    if (!reason.trim()) {
+      setMsg('');
+      setErr(t('adminAIControl.reasonRequired'));
+      return;
+    }
+    toggle.mutate({ scope, enabled });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-10" role="status" aria-label={t('adminAIControl.loading')}>
+        <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return <p role="alert" className="text-sm text-red-600 text-start">{t('adminAIControl.switchesLoadFailed')}</p>;
+  }
+
+  const rows = [
+    { scope: 'global', label: t('adminAIControl.switchGlobal'), on: data.enabled },
+    ...data.tasks.map((x) => ({ scope: x, label: x, on: !data.disabled_tasks.includes(x) })),
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.switchesNote')}</p>
+      <div>
+        <label htmlFor="aic-sreason" className="block text-sm font-medium text-start">
+          {t('adminAIControl.switchReasonLabel')}
+        </label>
+        <input id="aic-sreason" type="text" maxLength={500} autoComplete="off" className={inputClass} value={reason}
+          onChange={(e) => setReason(e.target.value)} />
+      </div>
+      {msg && <p role="status" className="text-sm text-green-700 dark:text-green-300 text-start">{msg}</p>}
+      {err && <p role="alert" className="text-sm text-red-600 text-start">{err}</p>}
+      <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+        {rows.map((r) => (
+          <li key={r.scope} data-testid={`switch-${r.scope}`} className="flex items-center justify-between gap-2 py-2 text-sm">
+            <span className={r.scope === 'global' ? 'font-semibold' : ''}><bdi dir="ltr">{r.label}</bdi></span>
+            <span className="flex items-center gap-2">
+              <Badge>{r.on ? t('adminAIControl.switchOn') : t('adminAIControl.switchOff')}</Badge>
+              <button type="button" className={btnClass} disabled={toggle.isPending} onClick={() => flip(r.scope, !r.on)}>
+                {r.on ? t('adminAIControl.switchTurnOff') : t('adminAIControl.switchTurnOn')}
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const emptyBudget = {
+  scope: 'global', period: 'daily' as 'daily' | 'monthly', max_calls: '', max_tokens: '', max_usd: '',
+  alert_pct: '80', enabled: true, reason: '',
+};
+
+// '' means no limit. Anything else must be a whole number of 0 or more.
+function wholeOrNull(v: string): number | null | undefined {
+  if (v.trim() === '') return null;
+  return /^\d+$/.test(v.trim()) ? Number(v.trim()) : undefined;
+}
+
+function BudgetsTab() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [form, setForm] = useState(emptyBudget);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['ai-control-budgets'],
+    queryFn: async () => (await aiControlApi.budgets()).data,
+  });
+  const save = useMutation({
+    mutationFn: (d: AIBudgetInput) => aiControlApi.saveBudget(d),
+    onSuccess: () => {
+      setMsg(t('adminAIControl.budgetSaved'));
+      setErr('');
+      qc.invalidateQueries({ queryKey: ['ai-control-budgets'] });
+    },
+    onError: (e) => { setMsg(''); setErr(errorText(e, t('adminAIControl.saveError'))); },
+  });
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const max_calls = wholeOrNull(form.max_calls);
+    const max_tokens = wholeOrNull(form.max_tokens);
+    const usd = form.max_usd.trim();
+    const alert_pct = /^\d+$/.test(form.alert_pct.trim()) ? Number(form.alert_pct.trim()) : -1;
+    if (
+      max_calls === undefined || max_tokens === undefined || alert_pct < 0 || alert_pct > 100 ||
+      (usd !== '' && !/^\d+(\.\d{1,2})?$/.test(usd))
+    ) {
+      setMsg('');
+      setErr(t('adminAIControl.budgetInvalid'));
+      return;
+    }
+    if (!form.reason.trim()) {
+      setMsg('');
+      setErr(t('adminAIControl.reasonRequired'));
+      return;
+    }
+    save.mutate({
+      scope: form.scope, period: form.period, max_calls, max_tokens, max_usd: usd === '' ? null : usd,
+      alert_pct, enabled: form.enabled, reason: form.reason.trim(),
+    });
+  };
+
+  const edit = (b: AIBudgetRow) => {
+    setMsg('');
+    setErr('');
+    setForm({
+      scope: b.scope, period: b.period, max_calls: b.max_calls == null ? '' : String(b.max_calls),
+      max_tokens: b.max_tokens == null ? '' : String(b.max_tokens), max_usd: b.max_usd ?? '',
+      alert_pct: String(b.alert_pct), enabled: b.enabled, reason: '',
+    });
+  };
+
+  const scopeLabel = (s: string) => (s === 'global' ? t('adminAIControl.budgetScopeGlobal') : s);
+  const periodLabel = (p: string) => (p === 'daily' ? t('adminAIControl.budgetDaily') : t('adminAIControl.budgetMonthly'));
+  const stateLabel = (s: AIBudgetRow['state']) =>
+    ({ ok: t('adminAIControl.budgetStateOk'), alert: t('adminAIControl.budgetStateAlert'),
+       breached: t('adminAIControl.budgetStateBreached'), off: t('adminAIControl.budgetStateOff') })[s];
+  const line = (label: string, used: number, limit: number | string | null) =>
+    `${label}: ${used} / ${limit == null ? t('adminAIControl.budgetNoLimit') : limit}`;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-10" role="status" aria-label={t('adminAIControl.loading')}>
+        <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return <p role="alert" className="text-sm text-red-600 text-start">{t('adminAIControl.budgetsLoadFailed')}</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">{t('adminAIControl.budgetsNote')}</p>
+      {data.alerts.length > 0 && (
+        <div role="alert" data-testid="budget-alerts" className="rounded-md border border-amber-400 bg-amber-50 dark:bg-amber-950 p-3 text-sm text-start">
+          <p className="font-semibold">{t('adminAIControl.budgetsAlerts')}</p>
+          <ul className="list-disc ps-5">
+            {data.alerts.map((a) => (
+              <li key={`${a.scope}-${a.period}`}>
+                {t(a.state === 'breached' ? 'adminAIControl.budgetBreachedText' : 'adminAIControl.budgetAlertText', {
+                  scope: scopeLabel(a.scope), period: periodLabel(a.period),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data.results.length === 0 ? (
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-start" data-testid="budgets-empty">
+          {t('adminAIControl.budgetsEmpty')}
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {data.results.map((b) => (
+            <Card key={b.id} data-testid={`budget-${b.scope}-${b.period}`}>
+              <CardContent className="space-y-1 pt-4 text-sm text-start">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold"><bdi dir="ltr">{scopeLabel(b.scope)}</bdi> / {periodLabel(b.period)}</span>
+                  <Badge>{stateLabel(b.state)}</Badge>
+                </div>
+                <p>{line(t('adminAIControl.budgetCalls'), b.used.calls, b.max_calls)}</p>
+                <p>{line(t('adminAIControl.budgetTokens'), b.used.tokens, b.max_tokens)}</p>
+                <p>{line(t('adminAIControl.budgetUsd'), b.used.usd, b.max_usd)}</p>
+                <button type="button" className={btnClass} onClick={() => edit(b)}>{t('adminAIControl.budgetEdit')}</button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+      {msg && <p role="status" className="text-sm text-green-700 dark:text-green-300 text-start">{msg}</p>}
+      {err && <p role="alert" className="text-sm text-red-600 text-start">{err}</p>}
+      <form className="space-y-2 max-w-md" onSubmit={submit}>
+        <label htmlFor="aic-bscope" className="block text-sm font-medium">{t('adminAIControl.budgetScope')}</label>
+        <select id="aic-bscope" className={inputClass} value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })}>
+          {data.scopes.map((s) => <option key={s} value={s}>{scopeLabel(s)}</option>)}
+        </select>
+        <label htmlFor="aic-bperiod" className="block text-sm font-medium">{t('adminAIControl.budgetPeriod')}</label>
+        <select id="aic-bperiod" className={inputClass} value={form.period}
+          onChange={(e) => setForm({ ...form, period: e.target.value as 'daily' | 'monthly' })}>
+          <option value="daily">{t('adminAIControl.budgetDaily')}</option>
+          <option value="monthly">{t('adminAIControl.budgetMonthly')}</option>
+        </select>
+        <label htmlFor="aic-bcalls" className="block text-sm font-medium">{t('adminAIControl.budgetMaxCalls')}</label>
+        <input id="aic-bcalls" type="text" inputMode="numeric" dir="ltr" className={inputClass} value={form.max_calls}
+          onChange={(e) => setForm({ ...form, max_calls: e.target.value })} />
+        <label htmlFor="aic-btokens" className="block text-sm font-medium">{t('adminAIControl.budgetMaxTokens')}</label>
+        <input id="aic-btokens" type="text" inputMode="numeric" dir="ltr" className={inputClass} value={form.max_tokens}
+          onChange={(e) => setForm({ ...form, max_tokens: e.target.value })} />
+        <label htmlFor="aic-busd" className="block text-sm font-medium">{t('adminAIControl.budgetMaxUsd')}</label>
+        <input id="aic-busd" type="text" inputMode="decimal" dir="ltr" className={inputClass} value={form.max_usd}
+          onChange={(e) => setForm({ ...form, max_usd: e.target.value })} />
+        <label htmlFor="aic-balert" className="block text-sm font-medium">{t('adminAIControl.budgetAlertPct')}</label>
+        <input id="aic-balert" type="text" inputMode="numeric" dir="ltr" className={inputClass} value={form.alert_pct}
+          onChange={(e) => setForm({ ...form, alert_pct: e.target.value })} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
+          {t('adminAIControl.budgetEnabled')}
+        </label>
+        <label htmlFor="aic-breason" className="block text-sm font-medium">{t('adminAIControl.budgetReason')}</label>
+        <input id="aic-breason" type="text" maxLength={500} autoComplete="off" className={inputClass} value={form.reason}
+          onChange={(e) => setForm({ ...form, reason: e.target.value })} />
+        <button type="submit" className={primaryClass} disabled={save.isPending}>{t('adminAIControl.budgetSave')}</button>
+      </form>
+    </div>
+  );
+}
+
 export default function AdminAIControl() {
   const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
@@ -355,6 +658,8 @@ export default function AdminAIControl() {
       <div role="tabpanel" id={`aic-panel-${tab}`} aria-labelledby={`aic-tab-${tab}`}>
         {tab === 'credentials' && <CredentialsTab />}
         {tab === 'routes' && <RoutesTab />}
+        {tab === 'switches' && <SwitchesTab />}
+        {tab === 'budgets' && <BudgetsTab />}
         {tab === 'status' && (
           <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">
             {t('adminAIControl.statusNote')}

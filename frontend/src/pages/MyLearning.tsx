@@ -13,6 +13,23 @@ import QuickActions from '@/components/QuickActions';
 import SEO from '@/components/SEO';
 import LevelProgress from '@/components/LevelProgress';
 import LearningOnboardingModal from '@/components/LearningOnboardingModal';
+import GuidedPathButton, { useGuidedPath } from '@/features/journey/GuidedPathButton';
+
+/** Guided path button for v2 courses whose journey answers; else the classic player button. */
+function EnrollmentAction({ e }: { e: Enrollment }) {
+  const { t } = useTranslation();
+  const guided = useGuidedPath(e.course_slug, e.course_structure_version);
+  if (guided) {
+    return <GuidedPathButton slug={e.course_slug} started={e.progress_percentage > 0} size="sm" className="bg-teal-700 hover:bg-teal-800" />;
+  }
+  return (
+    <Link to={`/player/${e.course_slug}`}>
+      <Button size="sm" className="bg-teal-700 hover:bg-teal-800">
+        {e.status === 'completed' ? t('myLearning.review') : t('myLearning.continue')}
+      </Button>
+    </Link>
+  );
+}
 
 // Stagger animation variants for enrollment list
 const container = {
@@ -253,11 +270,7 @@ export default function MyLearning() {
                 </div>
 
                 <div className="mt-3">
-                  <Link to={`/player/${e.course_slug}`}>
-                    <Button size="sm" className="bg-teal-700 hover:bg-teal-800">
-                      {e.status === 'completed' ? t('myLearning.review') : t('myLearning.continue')}
-                    </Button>
-                  </Link>
+                  <EnrollmentAction e={e} />
                 </div>
               </div>
             </motion.div>

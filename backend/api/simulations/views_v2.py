@@ -34,7 +34,7 @@ from .engine.snapshots import SnapshotError, save_snapshot
 from .engine.assessment import assess
 import re
 
-from .experience import advisors, debrief, sim_access
+from .experience import advisors, debrief, ranking, sim_access
 from .experience import forecast as forecast_mod
 from .experience.briefing import build_briefing, pick_language
 from .experience.series import build_series
@@ -188,9 +188,13 @@ class SessionCreateView(V2Base):
                           'is_active': False})
             if template.engine_version != 2:
                 raise ActionError('scenario template is not an engine v2 template')
+            difficulty = body.get('difficulty')
+            if difficulty is not None and difficulty not in ranking.DIFFICULTIES:
+                raise ActionError('difficulty must be easy, standard or hard')
             session = SimulationSession.objects.create(
                 user=request.user, template=template, engine_version=2, seed=seed,
-                environment_state={'tick': 0}, decision_history=[])
+                environment_state={'tick': 0}, decision_history=[],
+                resources_state={'difficulty': difficulty} if difficulty else {})
             _, world, _ = self.world_of(session)
             save_snapshot(session, 0, world.state, [])
         resp = self.view_of(session, world, seed=seed)
@@ -422,4 +426,5 @@ class FinishView(V2Base):
                                        tick=e['tick'], positive=e['positive'], weight=e['weight'],
                                        detail=e['detail'][:300])
                     for e in result['evidence'])
+                ranking.record_run(session, spec, assessment, _scenario_of(session))  # no-op while SIM_DAILY_ENABLED is off
         return self.view_of(session, world, replayed=replayed, assessment=profile_of(assessment))
