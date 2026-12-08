@@ -2,8 +2,8 @@
 
 A kind is a module with KIND, a from_spec(spec, seed, session_id=None) class method
 on its world class, and step(actions) / score(). `stocks_flows` (P04) is always
-available. The P25 kinds (queue_ops, stakeholder_roleplay, investigation) are
-behind SIM_V3_KINDS_ENABLED, default off, and fail closed (only an exact True).
+available. The P25 kinds (queue_ops, stakeholder_roleplay, investigation, agent_market,
+supply_chain, competitive_rounds, crisis_timeline, portfolio_project) are behind SIM_V3_KINDS_ENABLED, default off, and fail closed (only an exact True).
 
 Numbers come only from the deterministic models and the seeded RNG streams
 (ADR-P04-001). The LLM may write narrative around the result; nothing here calls it.
@@ -18,6 +18,12 @@ _KINDS = {
     'queue_ops': ('.queue_ops', 'QueueOpsWorld', True),
     'stakeholder_roleplay': ('.stakeholder_roleplay', 'StakeholderWorld', True),
     'investigation': ('.investigation', 'InvestigationWorld', True),
+    'agent_market': ('.agent_market', 'AgentMarketWorld', True),
+    'supply_chain': ('.supply_chain', 'SupplyChainWorld', True),
+    'competitive_rounds': ('.competitive_rounds', 'CompetitiveWorld', True),
+    'crisis_timeline': ('.crisis_timeline', 'CrisisWorld', True),
+    'portfolio_project': ('.portfolio_project', 'PortfolioWorld', True),
+    # `workspace` (learner artefact graded by P14/P20 rubrics) is not built: it needs those graders.
 }
 
 

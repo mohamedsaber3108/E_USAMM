@@ -91,6 +91,7 @@ INSTALLED_APPS = [
      "api.knowledge",
      "api.access",
      "api.ops",
+     "api.people",
      "api.sandbox",
      "api.payments",
      "api.practice",
@@ -217,6 +218,8 @@ RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
 # Staff promo batch generation and impact preview (P07-S2-T11): off = both routes answer 404.
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# People import preview (P24-A1): off = the route answers 404 to everyone.
+PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
 PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
