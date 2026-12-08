@@ -220,13 +220,33 @@ class CredentialsApiTests(TestCase):
                 self.assertEqual(self._create(label=f"o{flag}").status_code, 201)
                 self.assertEqual(self.c.post(f"{URL}{pk}/test/", {"reason": "r"}, format="json").status_code, 200)
 
-    def test_step_up_function_fails_closed(self):
+    def test_step_up_function_is_real_not_a_stub(self):
         from api.admin_ai.views_ai_control import step_up_ok
+        from api.users import staff_mfa
+
+        req = mock.Mock(user=self.root)
+        with self.settings(ADMIN_MFA_REQUIRED=False):
+            self.assertTrue(step_up_ok(req))
+        with self.settings(ADMIN_MFA_REQUIRED=True):
+            self.assertFalse(step_up_ok(req))  # never verified
+            staff_mfa.mark_verified(self.root)
+            self.assertTrue(step_up_ok(req))  # fresh check: stub would say False
+
+    def test_flag_on_fresh_step_up_allows_writes_and_expiry_refuses(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from api.users import staff_mfa
+        from api.users.models import StaffMFAState
 
         with self.settings(ADMIN_MFA_REQUIRED=True):
-            self.assertFalse(step_up_ok(None))
-        with self.settings(ADMIN_MFA_REQUIRED=False):
-            self.assertTrue(step_up_ok(None))
+            self.assertEqual(self._create().status_code, 403)
+            staff_mfa.mark_verified(self.root)
+            self.assertEqual(self._create().status_code, 201)
+            StaffMFAState.objects.filter(user=self.root).update(
+                last_verified_at=timezone.now() - timedelta(minutes=staff_mfa.STEP_UP_MINUTES + 1))
+            self.assertEqual(self._create(label="late").status_code, 403)
 
     # --- test endpoint throttle ---
 

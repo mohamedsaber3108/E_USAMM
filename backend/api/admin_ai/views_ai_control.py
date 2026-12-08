@@ -10,7 +10,6 @@
 
 import logging
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
@@ -22,6 +21,7 @@ from rest_framework.views import APIView
 
 from api.core import audit
 from api.core.permission_classes import HasPermission
+from api.users import staff_mfa
 from services import ai_providers, secret_box
 
 from .models import AIProviderCredential
@@ -36,12 +36,13 @@ MAX_REGION = 40
 def step_up_ok(request):
     """Step-up MFA gate for writes. Fails closed.
 
-    ADMIN_MFA_REQUIRED off: True. On: no recent-MFA check exists on this branch (PR 140 is not
-    merged here), so False and every write is refused. PR 140 puts the real check in this branch.
+    ADMIN_MFA_REQUIRED off: True. On: needs a TOTP or recovery-code check by this user in the last
+    STEP_UP_MINUTES (staff_mfa). Without one the write is refused with 403.
     """
-    if not getattr(settings, "ADMIN_MFA_REQUIRED", False):
-        return True
-    return False
+    try:
+        return staff_mfa.require_recent_mfa(request, minutes=staff_mfa.STEP_UP_MINUTES)
+    except staff_mfa.StepUpRequired:
+        return False
 
 
 class CredentialWriteThrottle(SimpleRateThrottle):

@@ -304,23 +304,70 @@ class ResetCommandNoDeviceTests(StaffMFABase):
             call_command("reset_staff_mfa", email=self.staff.email)
 
 
-class EndpointsOffTests(StaffMFABase):
+class EndpointsAlwaysOnTests(StaffMFABase):
+    """Staff must be able to enrol while the flag is off, or it can never be turned on."""
     URLS = ("enrol", "confirm", "verify", "recovery-codes/regenerate")
 
-    def test_all_404_when_off_and_nothing_created(self):
-        for u in self.URLS:
-            res = self.client.post("/api/v1/auth/staff-mfa/%s/" % u, {"code": "000000"}, format="json")
-            self.assertEqual(res.status_code, 404, u)
-        self.assertFalse(StaffMFAState.objects.exists())
-        self.assertEqual(_actions(), [])
-        if OTP:
-            self.assertIsNone(staff_mfa.get_device(self.staff))
+    def test_not_404_with_flag_off_or_on(self):
+        for flag in (False, True):
+            with override_settings(ADMIN_MFA_REQUIRED=flag):
+                for u in self.URLS:
+                    res = self.client.post("/api/v1/auth/staff-mfa/%s/" % u, {"code": "000000"}, format="json")
+                    self.assertNotEqual(res.status_code, 404, u)
 
-    @override_settings(ADMIN_MFA_REQUIRED=True)
-    def test_not_404_when_on(self):
-        for u in self.URLS:
-            res = self.client.post("/api/v1/auth/staff-mfa/%s/" % u, {"code": "000000"}, format="json")
-            self.assertNotEqual(res.status_code, 404, u)
+    def test_status_endpoint(self):
+        res = self.client.get("/api/v1/auth/staff-mfa/status/")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data["enrolled"], False)
+        self.assertEqual(res.data["verified_recently"], False)
+        self.assertEqual(res.data["required"], False)
+        staff_mfa.mark_verified(self.staff)
+        self.assertTrue(self.client.get("/api/v1/auth/staff-mfa/status/").data["verified_recently"])
+
+    def test_status_denied_to_learner_and_anonymous(self):
+        learner = User.objects.create_user(email="l@test.local", password="pw12345!")
+        c = APIClient()
+        self.assertIn(c.get("/api/v1/auth/staff-mfa/status/").status_code, (401, 403))
+        c.force_authenticate(learner)
+        self.assertEqual(c.get("/api/v1/auth/staff-mfa/status/").status_code, 403)
+
+    def test_step_up_window_is_ten_minutes(self):
+        staff_mfa.mark_verified(self.staff)
+        StaffMFAState.objects.filter(user=self.staff).update(
+            last_verified_at=timezone.now() - timedelta(minutes=9))
+        self.assertTrue(staff_mfa.step_up_fresh(self.staff))
+        StaffMFAState.objects.filter(user=self.staff).update(
+            last_verified_at=timezone.now() - timedelta(minutes=11))
+        self.assertFalse(staff_mfa.step_up_fresh(self.staff))
+
+
+class ReadinessCommandTests(StaffMFABase):
+    def _run(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        out = StringIO()
+        call_command("mfa_readiness", stdout=out)
+        return out.getvalue()
+
+    def test_not_ready_lists_missing_and_changes_nothing(self):
+        before = (StaffMFAState.objects.count(), _actions())
+        text = self._run()
+        self.assertIn("Enrolled: 0", text)
+        self.assertIn("Not enrolled: 1", text)
+        self.assertIn("NOT READY", text)
+        self.assertIn("s@test.local", text)
+        self.assertEqual(before, (StaffMFAState.objects.count(), _actions()))
+
+    @skipUnless(OTP, "django-otp not installed")
+    def test_ready_when_all_enrolled(self):
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+        TOTPDevice.objects.create(user=self.staff, name=staff_mfa.DEVICE_NAME, confirmed=True)
+        User.objects.create_user(email="learner@test.local", password="pw12345!")  # not staff, ignored
+        text = self._run()
+        self.assertIn("Enrolled: 1", text)
+        self.assertIn("READY: 100% enrolled.", text)
+        self.assertNotIn("NOT READY", text)
 
 
 class LockBeforeVerifyTests(StaffMFABase):

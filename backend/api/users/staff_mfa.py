@@ -1,7 +1,8 @@
 """Staff TOTP (django-otp), recovery codes and step-up (P06 task 10).
 
-Nothing here is wired to existing admin actions. With ADMIN_MFA_REQUIRED
-False (default) require_recent_mfa() lets every request through.
+With ADMIN_MFA_REQUIRED False (default) require_recent_mfa() lets every
+request through. Enrolment and verify work with the flag off, so staff can
+enrol before the owner turns it on (see the mfa_readiness command).
 
 shortcut: step-up time is stored per user (StaffMFAState), not per session or
 token. Move it into the token claim if per-device step-up is needed.
@@ -228,6 +229,25 @@ def require_recent_mfa(request, minutes=5, force=False):
     if last is None or timezone.now() - last > timedelta(minutes=minutes):
         raise StepUpRequired()
     return True
+
+
+STEP_UP_MINUTES = 10
+
+
+def step_up_fresh(user, minutes=STEP_UP_MINUTES):
+    """True when the user passed a second factor in the last `minutes`."""
+    state = StaffMFAState.objects.filter(user=user).first()
+    last = state.last_verified_at if state else None
+    return last is not None and timezone.now() - last <= timedelta(minutes=minutes)
+
+
+def mfa_status(user):
+    return {
+        "enrolled": has_confirmed_device(user),
+        "verified_recently": step_up_fresh(user),
+        "window_minutes": STEP_UP_MINUTES,
+        "recovery_codes_left": recovery_codes_left(user),
+    }
 
 
 def requires_step_up(minutes=5):
