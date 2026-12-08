@@ -14,6 +14,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.core.models import AdminAuditLog, GmailAccount
+from api.users import staff_mfa
 from api.users.models import StaffStepUp
 from services import secret_box
 
@@ -50,9 +51,9 @@ class MailboxSecretTests(TestCase):
             os.environ[secret_box.ENV_NAME] = self._old
 
     def _verify_mfa(self, user=None):
-        # Step-up is per sign-in session now; force_authenticate has no token, so key is "".
-        StaffStepUp.objects.update_or_create(
-            user=user or self.root, session_key="", defaults={"verified_at": timezone.now()})
+        # Real step-up record (per session). force_authenticate has no token,
+        # so the session key is "" on both the write and the view's read.
+        staff_mfa.mark_verified(user or self.root)
 
     def _post(self, **over):
         body = {"secret": SECRET, "reason": "new smtp password"}
@@ -132,8 +133,9 @@ class MailboxSecretTests(TestCase):
         self.assertEqual(AdminAuditLog.objects.count(), 0)
 
     def test_stale_step_up_refused(self):
-        StaffStepUp.objects.create(
-            user=self.root, session_key="", verified_at=timezone.now() - timezone.timedelta(minutes=30))
+        self._verify_mfa()
+        StaffStepUp.objects.filter(user=self.root).update(
+            verified_at=timezone.now() - timezone.timedelta(minutes=30))
         self.assertEqual(self._post().status_code, 403)
 
     def test_reason_required(self):
