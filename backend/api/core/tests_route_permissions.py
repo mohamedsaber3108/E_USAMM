@@ -76,7 +76,7 @@ def _tier(path, method):
         if path.startswith("bundles/admin/bundles") and method in ("post", "put", "patch") and "toggle" not in path:
             return "FINANCE"
         return "ADMIN"
-    if re.match(r"^(notifications|careers|gamification|onboarding|simulations)/admin/", path):
+    if re.match(r"^(notifications|careers|gamification|onboarding|simulations|programs)/admin/", path):
         return "ADMIN"
     if path.startswith("pricing/admin/"):
         return "FINANCE" if write else "ADMIN"
@@ -125,7 +125,7 @@ def _methods(callback):
 PREFIXES = (
     "admin/", "payments/", "legal/", "pricing/", "bundles/admin/",
     "notifications/admin/", "careers/admin/", "gamification/admin/",
-    "onboarding/admin/", "simulations/admin/",
+    "onboarding/admin/", "simulations/admin/", "programs/admin/",
 )
 
 

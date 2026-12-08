@@ -34,6 +34,7 @@ UNDO_WINDOW = timedelta(hours=24)
 class ImportAdapter:
     name = ""
     actions = ()
+    actionable = ("new",)  # row statuses the commit counts as work (the people kind adds new people)
 
     def validate(self, batch, action):
         return []
