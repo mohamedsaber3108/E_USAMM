@@ -19,6 +19,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
+from ._common import clean_actions, dump_rng, load_rng
 
 KIND = 'queue_ops'
 _BOUNDS = {
@@ -31,6 +32,7 @@ _DEFAULTS = {
     'queue_cap': 50, 'patience': 8, 'sla_ticks': 3, 'cost_per_server': 10.0, 'max_ticks': 20,
 }
 _COST_PENALTY = 30.0
+_STREAMS = ('arrivals', 'service')
 
 
 def _num(x):
@@ -88,7 +90,7 @@ class QueueOpsWorld:
     def step(self, actions=None):
         if self.done:
             raise WorldConfigError('run is over')
-        want = (actions or {}).get('servers')
+        want = clean_actions(actions).get('servers')
         if _num(want):
             self.servers = int(max(1, min(self.p['max_servers'], round(want))))
         self.tick += 1
@@ -114,10 +116,21 @@ class QueueOpsWorld:
         return self.snapshot_state()
 
     def snapshot_state(self):
-        """Plain JSON of the state. shortcut: no RNG positions, so no restore yet."""
+        """Plain JSON of the state. '_engine' holds what restore_state needs (exact cost, queue, RNG)."""
         return {'tick': self.tick, 'servers': self.servers, 'queue': len(self.queue),
                 'arrived': self.arrived, 'served': self.served, 'on_time': self.on_time,
-                'abandoned': self.abandoned, 'rejected': self.rejected, 'cost': round(self.cost, 2)}
+                'abandoned': self.abandoned, 'rejected': self.rejected, 'cost': round(self.cost, 2),
+                '_engine': {'queue': list(self.queue), 'cost': self.cost,
+                            'rng': dump_rng(self.rng, _STREAMS)}}
+
+    def restore_state(self, snap):
+        """Put a world built from the same spec and seed back to a snapshot_state() result."""
+        for k in ('tick', 'servers', 'arrived', 'served', 'on_time', 'abandoned', 'rejected'):
+            setattr(self, k, snap[k])
+        extra = snap['_engine']
+        self.queue = list(extra['queue'])
+        self.cost = extra['cost']
+        load_rng(self.rng, extra['rng'])
 
     def score(self):
         """Number from 0 to 100. Same seed and same actions give the same number."""
