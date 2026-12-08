@@ -128,6 +128,35 @@ def enforce_price_points() -> bool:
         return True
 
 
+def promo_field_visible_for(item_type=None, item_id=None) -> bool:
+    """
+    Should the checkout show the promo field? A per-item override wins over the
+    global PricingSettings.promo_field_visible. On a DB error: visible (today's
+    behaviour), because this only hides a field and the server checks every code.
+    """
+    try:
+        from .models import PricingSettings, PromoFieldOverride
+        if item_type and item_id:
+            row = PromoFieldOverride.objects.filter(item_type=item_type, item_id=item_id).first()
+            if row is not None:
+                return bool(row.visible)
+        return bool(PricingSettings.load().promo_field_visible)
+    except Exception as exc:
+        logger.warning("promo field switch unavailable (%s); field stays visible.", exc)
+        return True
+
+
+def record_price_change(item_type, item_id, old_price, new_price, *, actor=None, reason="", label=""):
+    """Append one PriceChange row. Call inside the same transaction as the price write."""
+    from .models import PriceChange
+    if getattr(actor, "is_authenticated", False) is not True:
+        actor = None
+    return PriceChange.objects.create(
+        item_type=item_type, item_id=item_id, item_label=(label or "")[:200],
+        old_price=old_price, new_price=new_price, actor=actor, reason=(reason or "")[:255],
+    )
+
+
 def price_point_warnings(value) -> list[dict]:
     """Non-blocking `[{code, message}]` when a whole price is outside the ladder/band."""
     price = normalize_whole_price(value)

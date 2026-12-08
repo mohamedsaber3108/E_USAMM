@@ -7,6 +7,8 @@ through `pricing_ops.apply_course_pricing` (atomic, audited, cache-invalidating)
 The richer admin-dashboard API lives in `views_pricing_admin.py`.
 """
 
+from decimal import Decimal
+
 from django.db import transaction
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
@@ -16,7 +18,7 @@ from rest_framework.views import APIView
 
 from api.core import audit
 from api.payments.permissions import CanEditPricing
-from api.payments.pricing import PricingError, invalidate_price_caches
+from api.payments.pricing import PricingError, invalidate_price_caches, record_price_change
 from .models import Course, CourseBundle
 from .pricing_ops import apply_course_pricing, _UNSET
 from .serializers_pricing import (
@@ -112,6 +114,12 @@ class BundlePricingViewSet(viewsets.ReadOnlyModelViewSet):
                     setattr(bundle, key, value)
                 bundle.save()
                 _audit_bundle_price(request, bundle, before)
+                if _bundle_price_snapshot(bundle)["price"] != before["price"]:
+                    record_price_change(
+                        'bundle', bundle.pk,
+                        None if before['price'] is None else Decimal(before['price']),
+                        bundle.price, actor=request.user, reason='update_pricing', label=str(bundle),
+                    )
             invalidate_price_caches()
             return Response(BundlePricingSerializer(bundle).data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
