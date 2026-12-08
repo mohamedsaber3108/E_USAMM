@@ -124,6 +124,14 @@ class NotificationService:
             logger.info("Email blocked (category=%r): not on the allowlist", category or "")
             return False
 
+        if getattr(settings, "MAILBOX_POOLS_ENABLED", False):  # off by default: old path only
+            from services.mailbox_send import try_pool_send
+
+            sent, box_id = try_pool_send(to_email, subject, html_content, text_content, category)
+            if sent:
+                _record_send(user, subject, to_email, tag, True, via=f"mailbox:{box_id}")
+                return True
+
         email_service = None
         via = "django_mail"
         try:

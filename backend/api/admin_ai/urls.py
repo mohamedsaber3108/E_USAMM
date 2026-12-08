@@ -20,7 +20,7 @@ from .views_ai_control import (
 from .admin_notifications import AdminInboxAckView, AdminInboxView, AdminModulesView
 from .views_agent_caps import AgentCapsView
 from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView
-from api.core.views_mailbox import MailboxCredentialView, MailboxListView
+from api.core.views_mailbox import MailboxCredentialView, MailboxListView, MailboxSendTestView
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
 from .views_launch_state import AdminLaunchStateView
@@ -88,4 +88,5 @@ urlpatterns = [
     path('ai-control/budgets/', AIBudgetsView.as_view(), name='ai-budgets'),
     path('mailboxes/', MailboxListView.as_view(), name='mailboxes'),
     path('mailboxes/<int:pk>/credential/', MailboxCredentialView.as_view(), name='mailbox-credential'),
+    path('mailboxes/<int:pk>/send-test/', MailboxSendTestView.as_view(), name='mailbox-send-test'),
 ]

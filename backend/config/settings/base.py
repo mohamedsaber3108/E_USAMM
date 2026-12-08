@@ -105,6 +105,9 @@ INSTALLED_APPS = [
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "false").strip().lower() in ("1", "true", "yes")
 # P20-A2-T2: mailbox credential API. Off until the mailbox UI ships.
 MAILBOX_ADMIN_API_ENABLED = os.getenv("MAILBOX_ADMIN_API_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+# P20-A2 / P24-A3: send through mailbox pools. Off: the old Gmail then SES path only.
+MAILBOX_POOLS_ENABLED = os.getenv("MAILBOX_POOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+MAILBOX_GLOBAL_PAUSE = os.getenv("MAILBOX_GLOBAL_PAUSE", "false").strip().lower() in ("1", "true", "yes")
 INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
