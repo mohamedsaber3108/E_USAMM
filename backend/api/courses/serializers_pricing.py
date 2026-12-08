@@ -15,6 +15,7 @@ from api.payments.pricing import (
     PricingError,
     approved_price_points,
     course_price_payload,
+    course_pricing_warnings,
     is_free_course,
     normalize_pricing_type,
     validate_course_base_price,
@@ -142,11 +143,18 @@ class PricingUpdateSerializer(serializers.Serializer):
 class _CoursePriceFieldMixin:
     """Shared server-side validation of a course base price + pricing type."""
 
+    @property
+    def price_warnings(self):
+        """Non-blocking guidance warnings for the validated price (enforce OFF only)."""
+        return getattr(self, '_price_warnings', [])
+
     def validate_price(self, value):
         try:
-            return validate_course_base_price(value)
+            price = validate_course_base_price(value)
         except PricingError as exc:
             raise serializers.ValidationError(exc.message, code=exc.code)
+        self._price_warnings = course_pricing_warnings('one_time', price)
+        return price
 
     def validate_pricing_type(self, value):
         try:
@@ -211,6 +219,10 @@ class BulkPricingUpdateSerializer(serializers.Serializer):
     price = serializers.JSONField(required=False)
     currency = serializers.ChoiceField(choices=['EGP', 'USD'], required=False)
 
+    @property
+    def price_warnings(self):
+        return getattr(self, '_price_warnings', [])
+
     def validate(self, data):
         item_type = data['item_type']
         if item_type == 'course':
@@ -220,6 +232,7 @@ class BulkPricingUpdateSerializer(serializers.Serializer):
                         data['price'] = 0
                     else:
                         data['price'] = validate_course_base_price(data['price'])
+                        self._price_warnings = course_pricing_warnings('one_time', data['price'])
                 except PricingError as exc:
                     raise serializers.ValidationError({'price': exc.message})
             if 'pricing_type' in data:
