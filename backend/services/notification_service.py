@@ -38,13 +38,18 @@ LEGACY_TRANSACTIONAL_SUBJECTS = {
 
 
 def marketing_blocked(category):
-    """True when the block setting is on and the category is not on the allowlist."""
-    if not getattr(settings, "EMAIL_REMINDERS_MARKETING_BLOCKED", True):
+    """True when the category is not on the allowlist and the engagement mail is not unlocked.
+
+    Unlocked needs BOTH: the block setting off AND EMAIL_UNSUBSCRIBE_LIVE on.
+    """
+    if category in ALLOWED_CATEGORIES:
         return False
-    return category not in ALLOWED_CATEGORIES
+    return getattr(settings, "EMAIL_REMINDERS_MARKETING_BLOCKED", True) or not getattr(
+        settings, "EMAIL_UNSUBSCRIBE_LIVE", False
+    )
 
 
-def _send_django_mail(to_email, subject, html_content, text_content):
+def _send_django_mail(to_email, subject, html_content, text_content, headers=None):
     """Send through Django mail (the SES backend). Returns True when one message went out."""
     from django.core.mail import EmailMultiAlternatives, get_connection
 
@@ -58,6 +63,7 @@ def _send_django_mail(to_email, subject, html_content, text_content):
         getattr(settings, "DEFAULT_FROM_EMAIL", None),
         [to_email],
         connection=connection,
+        headers=headers or None,
     )
     if html_content:
         msg.attach_alternative(html_content, "text/html")
@@ -98,7 +104,7 @@ class NotificationService:
     @staticmethod
     def send_email_with_retry(
         subject, to_email, html_content, text_content=None, max_retries=3,
-        user=None, tag="", category="",
+        user=None, tag="", category="", from_outbox=False,
     ):
         """
         Send email using Gmail OAuth2 with retry logic and exponential backoff.
@@ -124,6 +130,23 @@ class NotificationService:
             logger.info("Email blocked (category=%r): not on the allowlist", category or "")
             return False
 
+        headers = None
+        from api.notifications import unsubscribe
+
+        if unsubscribe.is_engagement(category):
+            # Engagement mail needs a known user (for the unsubscribe link) who has not opted out.
+            if user is None or not unsubscribe.is_opted_in(user, category):
+                logger.info("Email not sent (category=%r): no user or user opted out", category)
+                return False
+            if not from_outbox:
+                # Every engagement mail goes through the Outbox first (P20-A3). It is
+                # stored by its send mode and sent later by outbox.release.
+                from api.notifications import outbox
+
+                outbox.enqueue(user, category, subject, html_content, text_content or "")
+                return False
+            headers = unsubscribe.mail_headers(user, category)
+
         email_service = None
         via = "django_mail"
         try:
@@ -137,13 +160,17 @@ class NotificationService:
         for attempt in range(max_retries):
             try:
                 if email_service is None:
-                    success = _send_django_mail(to_email, subject, html_content, text_content)
+                    success = _send_django_mail(
+                        to_email, subject, html_content, text_content, headers=headers
+                    )
                 else:
+                    kwargs = {"headers": headers} if headers else {}
                     success = email_service.send_email(
                         to=to_email,
                         subject=subject,
                         body=text_content or html_content,
                         html_body=html_content,
+                        **kwargs,
                     )
 
                 if success:

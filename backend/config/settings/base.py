@@ -963,6 +963,14 @@ EMAIL_FAILURE_MONITOR_ENABLED = os.getenv("EMAIL_FAILURE_MONITOR_ENABLED", "1").
 EMAIL_REMINDERS_MARKETING_BLOCKED = os.getenv("EMAIL_REMINDERS_MARKETING_BLOCKED", "1").strip().lower() not in (
     "0", "false", "no", "off",
 )
+# Second switch (default OFF). Engagement mail is sent only when the block above is off AND
+# this one is on. The owner turns it on after one-click unsubscribe is live (P20-A3).
+EMAIL_UNSUBSCRIBE_LIVE = os.getenv("EMAIL_UNSUBSCRIBE_LIVE", "0").strip().lower() in ("1", "true", "yes", "on")
+# Default send mode of the engagement Outbox: off, draft, approve_each, approve_batch or auto.
+# Unknown values fall back to draft. Money, dispute, complaint, legal and sponsor mail is never auto.
+EMAIL_OUTBOX_DEFAULT_MODE = os.getenv("EMAIL_OUTBOX_DEFAULT_MODE", "draft").strip().lower()
+# Public base URL used in unsubscribe links (the backend host that serves /api/).
+EMAIL_UNSUBSCRIBE_BASE_URL = os.getenv("EMAIL_UNSUBSCRIBE_BASE_URL", os.getenv("FRONTEND_URL", "https://edu.usamif.com"))
 # Owner address(es) for the alert mail, comma separated. Empty: inbox row only.
 EMAIL_FAILURE_ALERT_TO = os.getenv("EMAIL_FAILURE_ALERT_TO", "")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))
