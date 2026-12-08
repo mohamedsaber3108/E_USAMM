@@ -1,5 +1,9 @@
 """People Import Service, part 1 (P24-A1 T2 + T3): parse, map columns, normalize.
 
+Cells are returned as typed. A cell can start with = + - or @, which a
+spreadsheet reads as a formula. The export PR must prefix such cells with a
+quote (') before writing them to csv or xlsx.
+
 Pure functions. No database, no user is created here. One entry point:
 ``preview(...)`` returns normalized rows. Later PRs add commit adapters.
 
@@ -14,11 +18,15 @@ import io
 import re
 import unicodedata
 import zipfile
+import zlib
 from xml.etree import ElementTree as ET
+from xml.parsers import expat
 
 MAX_ROWS = 2000
 MAX_BYTES = 5 * 1024 * 1024  # upload or paste size
-MAX_XML_BYTES = 20 * 1024 * 1024  # one unpacked part of an xlsx (zip bomb guard)
+MAX_XML_BYTES = 8 * 1024 * 1024  # one unpacked part of an xlsx (zip bomb guard)
+MAX_RATIO = 100  # unpacked size / packed size, for parts over 1 MB
+MAX_ENTRIES = 200  # parts in one xlsx
 MAX_COLS = 50
 CELL_MAX = 500  # chars kept per cell
 
@@ -71,7 +79,10 @@ def parse_text(text):
     text = _decode(text)
     if len(text.encode("utf-8")) > MAX_BYTES:
         raise ImportError_("The text is too large.")
-    delimiter = detect_delimiter(text)
+    try:
+        delimiter = detect_delimiter(text)
+    except csv.Error as exc:  # e.g. a cell over the csv field limit
+        raise ImportError_(f"Could not read the table: {exc}")
     if delimiter is None:
         rows = [[_clean_cell(ln)] for ln in text.splitlines() if ln.strip()]
     else:
@@ -91,18 +102,118 @@ _REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 _PKG_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 
 
-def _xml(zf, name):
+_ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, EOFError)
+
+
+def _unsafe(*_args):
+    raise ImportError_("The spreadsheet has unsafe content.")
+
+
+class _Stop(Exception):
+    pass
+
+
+def _qname(name):
+    uri, _, local = name.rpartition(" ")
+    return "{%s}%s" % (uri, local) if uri else local
+
+
+def _parse(stream, on_end=None):
+    """Parse XML from a file object into ElementTree elements and return the root.
+
+    The C ElementTree parser hides its expat object, so expat is used directly. The
+    DTD and entity handlers fire on the decoded document, so a UTF-16 part or a
+    DOCTYPE after a long prolog is refused like any other. ``on_end(element)`` is
+    called as each element closes; it may raise _Stop to end reading early.
+    """
+    parser = expat.ParserCreate(namespace_separator=" ")
+    parser.buffer_text = True
+    parser.StartDoctypeDeclHandler = _unsafe
+    parser.EntityDeclHandler = _unsafe
+    stack, root = [], []
+
+    def start(name, attrs):
+        el = ET.Element(_qname(name), {_qname(k): v for k, v in attrs.items()})
+        if stack:
+            stack[-1].append(el)
+        else:
+            root.append(el)
+        stack.append(el)
+
+    def end(name):
+        el = stack.pop()
+        if on_end:
+            on_end(el)
+
+    def chars(data):
+        el = stack[-1]
+        if len(el):
+            el[-1].tail = (el[-1].tail or "") + data
+        else:
+            el.text = (el.text or "") + data
+
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.CharacterDataHandler = chars
+    try:
+        while True:
+            chunk = stream.read(65536)
+            if not chunk:
+                parser.Parse(b"", True)
+                break
+            parser.Parse(chunk, False)
+    except _Stop:
+        pass
+    except expat.ExpatError:
+        raise ImportError_("The spreadsheet is damaged.")
+    if not root:
+        raise ImportError_("The spreadsheet is damaged.")
+    return root[0]
+
+
+def _open_part(zf, name):
+    """Open one zip part after size and compression-ratio checks. KeyError if it is missing."""
     info = zf.getinfo(name)
     if info.file_size > MAX_XML_BYTES:
         raise ImportError_("The spreadsheet is too large.")
-    raw = zf.read(name)
-    head = raw[:4096].upper()
-    if b"<!DOCTYPE" in head or b"<!ENTITY" in raw[:65536].upper():
-        raise ImportError_("The spreadsheet has unsafe content.")
+    if info.file_size > 1024 * 1024 and info.file_size > info.compress_size * MAX_RATIO:
+        raise ImportError_("The spreadsheet is too large.")
+    if info.flag_bits & 0x1:
+        raise ImportError_("The spreadsheet is password protected.")
+    return zf.open(info)
+
+
+class _Capped:
+    """Read at most MAX_XML_BYTES, even if the zip header lies about the size."""
+
+    def __init__(self, fh):
+        self.fh, self.left = fh, MAX_XML_BYTES + 1
+
+    def read(self, n=-1):
+        n = self.left if n is None or n < 0 else min(n, self.left)
+        chunk = self.fh.read(n)
+        self.left -= len(chunk)
+        if self.left <= 0:
+            raise ImportError_("The spreadsheet is too large.")
+        return chunk
+
+
+def _xml(zf, name):
     try:
-        return ET.fromstring(raw)
-    except ET.ParseError:
+        with _open_part(zf, name) as fh:
+            return _parse(_Capped(fh))
+    except _ZIP_ERRORS:
         raise ImportError_("The spreadsheet is damaged.")
+
+
+def _open_zip(data):
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+    except _ZIP_ERRORS:
+        raise ImportError_("This is not a valid .xlsx file.")
+    if len(zf.infolist()) > MAX_ENTRIES:
+        raise ImportError_("The spreadsheet has too many parts.")
+    return zf
 
 
 def _col_index(ref):
@@ -123,10 +234,10 @@ def _num_text(raw):
 
 def xlsx_sheets(data):
     """Sheet names of a workbook, in order."""
+    zf = _open_zip(data)
     try:
-        zf = zipfile.ZipFile(io.BytesIO(data))
         wb = _xml(zf, "xl/workbook.xml")
-    except (zipfile.BadZipFile, KeyError):
+    except KeyError:
         raise ImportError_("This is not a valid .xlsx file.")
     return [s.get("name") for s in wb.findall("m:sheets/m:sheet", _NS)]
 
@@ -135,11 +246,11 @@ def parse_xlsx(data, sheet=None):
     """Return (rows, sheet_name, sheet_names). ``sheet`` is a name or a 0-based index; default first."""
     if len(data) > MAX_BYTES:
         raise ImportError_("The file is too large.")
+    zf = _open_zip(data)
     try:
-        zf = zipfile.ZipFile(io.BytesIO(data))
         wb = _xml(zf, "xl/workbook.xml")
         rels = _xml(zf, "xl/_rels/workbook.xml.rels")
-    except (zipfile.BadZipFile, KeyError):
+    except KeyError:
         raise ImportError_("This is not a valid .xlsx file.")
     sheets = wb.findall("m:sheets/m:sheet", _NS)
     names = [s.get("name") for s in sheets]
@@ -148,7 +259,9 @@ def parse_xlsx(data, sheet=None):
     chosen = None
     if sheet is None or sheet == "":
         chosen = sheets[0]
-    elif isinstance(sheet, int) or str(sheet).isdigit():
+    elif not isinstance(sheet, (int, str)) or isinstance(sheet, bool):
+        raise ImportError_("That sheet does not exist.")
+    elif isinstance(sheet, int) or (sheet.isascii() and sheet.isdigit() and len(sheet) < 9):
         i = int(sheet)
         if not 0 <= i < len(sheets):
             raise ImportError_("That sheet does not exist.")
@@ -170,36 +283,48 @@ def parse_xlsx(data, sheet=None):
     if "xl/sharedStrings.xml" in zf.namelist():
         for si in _xml(zf, "xl/sharedStrings.xml").findall("m:si", _NS):
             shared.append("".join(t.text or "" for t in si.iter("{%s}t" % _NS["m"])))
+    rows = []
     try:
-        root = _xml(zf, path)
+        with _open_part(zf, path) as fh:
+            # Rows are read one at a time and reading stops after the row cap.
+            def on_end(el):
+                if el.tag != "{%s}row" % _NS["m"]:
+                    return
+                _add_row(rows, el, shared)
+                el.clear()
+                if len(rows) > MAX_ROWS + 1:
+                    raise _Stop
+
+            _parse(_Capped(fh), on_end)
     except KeyError:
         raise ImportError_("The workbook is damaged.")
-    rows = []
-    for row in root.iter("{%s}row" % _NS["m"]):
-        cells = {}
-        for c in row.findall("m:c", _NS):
-            idx = _col_index(c.get("r"))
-            if idx >= MAX_COLS:
-                continue
-            kind = c.get("t")
-            if kind == "inlineStr":
-                val = "".join(t.text or "" for t in c.iter("{%s}t" % _NS["m"]))
-            else:
-                v = c.find("m:v", _NS)
-                val = v.text if v is not None and v.text is not None else ""
-                if kind == "s":
-                    try:
-                        val = shared[int(val)]
-                    except (ValueError, IndexError):
-                        val = ""
-                elif kind in (None, "n"):
-                    val = _num_text(val)
-            cells[idx] = _clean_cell(val)
-        if cells and any(cells.values()):
-            rows.append([cells.get(i, "") for i in range(max(cells) + 1)])
-        if len(rows) > MAX_ROWS + 1:
-            break
+    except _ZIP_ERRORS:
+        raise ImportError_("The spreadsheet is damaged.")
     return rows, chosen.get("name"), names
+
+
+def _add_row(rows, row, shared):
+    cells = {}
+    for c in row.findall("m:c", _NS):
+        idx = _col_index(c.get("r"))
+        if idx >= MAX_COLS:
+            continue
+        kind = c.get("t")
+        if kind == "inlineStr":
+            val = "".join(t.text or "" for t in c.iter("{%s}t" % _NS["m"]))
+        else:
+            v = c.find("m:v", _NS)
+            val = v.text if v is not None and v.text is not None else ""
+            if kind == "s":
+                try:
+                    val = shared[int(val)]
+                except (ValueError, IndexError):
+                    val = ""
+            elif kind in (None, "n"):
+                val = _num_text(val)
+        cells[idx] = _clean_cell(val)
+    if cells and any(cells.values()):
+        rows.append([cells.get(i, "") for i in range(max(cells) + 1)])
 
 
 # ------------------------------------------------------------ column map
@@ -415,7 +540,8 @@ def normalize_rows(rows, mapping, free_text=False):
         if p_err == "invalid_phone":
             errors.append(p_err)
         if raw["first_name"] or raw["last_name"]:
-            first = split_name(raw["first_name"])[0] if raw["first_name"] else ""
+            # Both columns: keep every word of the first-name cell (e.g. "Mary Ann").
+            first = " ".join(p for p in split_name(raw["first_name"]) if p)
             last = raw["last_name"].strip()
             if not raw["last_name"] and raw["first_name"]:
                 first, last = split_name(raw["first_name"])

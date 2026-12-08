@@ -1,5 +1,8 @@
 """POST /api/v1/admin/import/preview/ - parse and normalize. Writes nothing (P24-A1 PR1)."""
+from collections.abc import Mapping
+
 from django.conf import settings
+from django.http import Http404
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAdminUser
@@ -17,9 +20,14 @@ class ImportPreviewView(APIView):
     permission_classes = [IsAdminUser]
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
+    def check_permissions(self, request):
+        if not enabled():  # flag off: the route looks absent to everyone, not only to staff
+            raise Http404
+        super().check_permissions(request)
+
     def post(self, request):
-        if not enabled():
-            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        if not isinstance(request.data, Mapping):  # e.g. a JSON list body
+            return Response({"detail": "Send a file or some text."}, status=status.HTTP_400_BAD_REQUEST)
         upload = request.FILES.get("file")
         sheet = request.data.get("sheet")
         try:
