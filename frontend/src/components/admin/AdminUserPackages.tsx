@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 
 const NS = 'adminUserPackages';
 const REASON_MAX = 255;
+const OVERRIDE_MAX_DAYS = 90; // the server decides (PRICING_OVERRIDE_MAX_DAYS); this is fast feedback
 
 function status(err: unknown): number | undefined {
   return (err as { response?: { status?: number } })?.response?.status;
@@ -120,6 +121,11 @@ export default function AdminUserPackages({ userId }: { userId: number }) {
   const chosen = data.features.find((f) => f.key === featureKey);
   const submitOverride = () => {
     if (!chosen || needReason()) return;
+    const until = toIso(overrideUntil);
+    if (!until) { setFormError(t(`${NS}.expiryRequired`)); return; }
+    const ms = new Date(until).getTime() - Date.now();
+    if (ms <= 0) { setFormError(t(`${NS}.expiryPast`)); return; }
+    if (ms > OVERRIDE_MAX_DAYS * 86_400_000) { setFormError(t(`${NS}.expiryTooLong`)); return; }
     let value: boolean | number | string;
     if (chosen.value_type === 'bool') value = rawValue === 'true';
     else if (chosen.value_type === 'int') {
