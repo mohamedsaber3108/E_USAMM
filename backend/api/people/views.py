@@ -21,7 +21,10 @@ class ImportPreviewView(APIView):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def check_permissions(self, request):
-        if not enabled():  # flag off: the route looks absent to everyone, not only to staff
+        # Anonymous callers get 401/403 first. Flag off: signed-in users get 404, not only staff.
+        if not request.user or not request.user.is_authenticated:
+            self.permission_denied(request)
+        if not enabled():
             raise Http404
         super().check_permissions(request)
 
