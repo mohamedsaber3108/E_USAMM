@@ -110,6 +110,13 @@ class LeaderboardNearbyThrottle(UserRateThrottle):
         return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
 
 
+class CspReportThrottle(ClientIPScopedThrottle):
+    """Per-client-IP limit for the public CSP report endpoint."""
+
+    scope = "csp_report"
+    fallback_rate = "30/min"
+
+
 class ContactFormThrottle(ClientIPScopedThrottle):
     """Per-client-IP limit for the public contact form."""
 
