@@ -9,6 +9,15 @@ from datetime import timedelta
 
 logger = logging.getLogger(__name__)
 
+# Every job that sends email goes on this rq queue (served by eusam-rq-email-worker).
+EMAIL_QUEUE = "email"
+
+
+def email_queue():
+    import django_rq
+
+    return django_rq.get_queue(EMAIL_QUEUE)
+
 
 def send_daily_digest(user_id: int):
     """
@@ -16,7 +25,10 @@ def send_daily_digest(user_id: int):
     """
     from api.users.models import User
     from api.notifications.models import Notification
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("digest"):  # check first, log nothing as sent
+        return {"success": True, "sent": False, "blocked": True}
 
     try:
         user = User.objects.get(id=user_id)
@@ -49,9 +61,11 @@ def send_daily_digest(user_id: int):
             subject="Your Daily E-USAM Summary",
             to_email=user.email,
             html_content=html_content,
+            category="digest",
         )
 
-        logger.info(f"Daily digest sent to user {user_id}")
+        if sent:
+            logger.info(f"Daily digest sent to user {user_id}")
 
         return {"success": True, "sent": sent}
 
@@ -65,7 +79,10 @@ def send_streak_reminder(user_id: int):
     Send streak warning reminder to user
     """
     from api.users.models import User
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("streak_reminder"):  # check first, log nothing as sent
+        return {"success": True, "sent": False, "blocked": True}
 
     try:
         user = User.objects.get(id=user_id)
@@ -87,9 +104,11 @@ def send_streak_reminder(user_id: int):
             subject=f"Keep your {current_streak}-day streak going! 🔥",
             to_email=user.email,
             html_content=html_content,
+            category="streak_reminder",
         )
 
-        logger.info(f"Streak reminder sent to user {user_id}")
+        if sent:
+            logger.info(f"Streak reminder sent to user {user_id}")
 
         return {"success": True, "sent": sent}
 
@@ -105,7 +124,10 @@ def send_reengagement_email(user_id: int, days_inactive: int):
     from api.users.models import User
     from api.courses.models import CourseEnrollment
     from services.ai_service import get_ai_service
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("reengagement"):  # skip the AI call too
+        return {"success": True, "sent": False, "blocked": True}
 
     try:
         user = User.objects.get(id=user_id)
@@ -148,6 +170,7 @@ def send_reengagement_email(user_id: int, days_inactive: int):
             subject=message.get("subject", "We miss you!"),
             to_email=user.email,
             html_content=html_content,
+            category="reengagement",
         )
 
         logger.info(f"Re-engagement email sent to user {user_id}")
@@ -182,9 +205,15 @@ def send_course_completion_email(user_id: int, course_id: int):
             subject=f"🎉 You completed {course.title}!",
             to_email=user.email,
             html_content=html_content,
+            user=user,
+            tag=f"course_completion:{user_id}:{course_id}",
+            category="course_completion",
         )
 
-        logger.info(f"Course completion email sent to user {user_id}")
+        if sent:
+            logger.info(f"Course completion email sent to user {user_id}")
+        else:
+            logger.error(f"Course completion email not sent to user {user_id}")
 
         return {"success": True, "sent": sent}
 
@@ -206,6 +235,11 @@ def scheduled_streak_warnings():
     if not settings.email_automation_enabled:
         logger.info("Email automation disabled, skipping streak warnings")
         return {"sent": 0}
+    from services.notification_service import marketing_blocked
+
+    if marketing_blocked("streak_reminder"):
+        logger.info("Streak warnings skipped: blocked by EMAIL_REMINDERS_MARKETING_BLOCKED")
+        return {"sent": 0, "blocked": True}
 
     hours_threshold = settings.streak_warning_hours_before
     cutoff = timezone.now() - timedelta(hours=24 - hours_threshold)
@@ -221,9 +255,7 @@ def scheduled_streak_warnings():
         prefs = NotificationPreference.objects.filter(user=user).first()
         if prefs and not prefs.email_streak_warnings:
             continue
-        import django_rq
-        queue = django_rq.get_queue("default")
-        queue.enqueue(send_streak_reminder, user.id)
+        email_queue().enqueue(send_streak_reminder, user.id)
         sent_count += 1
 
     logger.info(f"Streak warnings queued: {sent_count}")
@@ -243,6 +275,11 @@ def scheduled_weekly_digest():
     if not settings.email_automation_enabled:
         logger.info("Email automation disabled, skipping weekly digest")
         return {"sent": 0}
+    from services.notification_service import marketing_blocked
+
+    if marketing_blocked("digest"):
+        logger.info("Weekly digest skipped: blocked by EMAIL_REMINDERS_MARKETING_BLOCKED")
+        return {"sent": 0, "blocked": True}
 
     sent_count = 0
     active_users = User.objects.filter(
@@ -254,9 +291,7 @@ def scheduled_weekly_digest():
         prefs = NotificationPreference.objects.filter(user=user).first()
         if prefs and not prefs.digest_enabled:
             continue
-        import django_rq
-        queue = django_rq.get_queue("default")
-        queue.enqueue(send_daily_digest, user.id)
+        email_queue().enqueue(send_daily_digest, user.id)
         sent_count += 1
 
     logger.info(f"Weekly digest queued: {sent_count}")
@@ -276,6 +311,11 @@ def scheduled_reengagement_scan():
     if not settings.email_automation_enabled:
         logger.info("Email automation disabled, skipping re-engagement scan")
         return {"sent": 0}
+    from services.notification_service import marketing_blocked
+
+    if marketing_blocked("reengagement"):
+        logger.info("Re-engagement scan skipped: blocked by EMAIL_REMINDERS_MARKETING_BLOCKED")
+        return {"sent": 0, "blocked": True}
 
     days_threshold = settings.reengagement_days_threshold
     inactive_since = timezone.now() - timedelta(days=days_threshold)
@@ -295,9 +335,7 @@ def scheduled_reengagement_scan():
         if prefs and not prefs.email_promotions:
             continue
         days_inactive = (timezone.now() - user.last_login).days
-        import django_rq
-        queue = django_rq.get_queue("default")
-        queue.enqueue(send_reengagement_email, user.id, days_inactive)
+        email_queue().enqueue(send_reengagement_email, user.id, days_inactive)
         sent_count += 1
 
     logger.info(f"Re-engagement emails queued: {sent_count}")
@@ -312,7 +350,10 @@ def send_new_course_announcement(course_id: int):
     from api.users.models import User
     from api.courses.models import Course, CourseEnrollment
     from api.notifications.models import NotificationPreference
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("new_course_announcement"):
+        return {"success": True, "sent": 0, "blocked": True}
 
     try:
         course = Course.objects.get(id=course_id)
@@ -340,6 +381,7 @@ def send_new_course_announcement(course_id: int):
                 subject=f"New Course: {course.title}",
                 to_email=user.email,
                 html_content=html_content,
+                category="new_course_announcement",
             )
             sent_count += 1
 

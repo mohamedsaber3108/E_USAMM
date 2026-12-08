@@ -921,6 +921,11 @@ RQ_QUEUES = {
         "URL": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
         "DEFAULT_TIMEOUT": int(os.getenv("RQ_DEFAULT_TIMEOUT", "300")),
     },
+    # Every job that sends email. Served only by eusam-rq-email-worker.
+    "email": {
+        "URL": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
+        "DEFAULT_TIMEOUT": int(os.getenv("RQ_EMAIL_TIMEOUT", "120")),
+    },
 }
 
 RQ_SHOW_ADMIN_LINK = True
@@ -942,6 +947,18 @@ RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 # Email Configuration - AWS SES
 EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
+# Failure-rate monitor (manage.py email_failure_monitor). It only alerts, so it is ON by default.
+EMAIL_FAILURE_MONITOR_ENABLED = os.getenv("EMAIL_FAILURE_MONITOR_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+# Hard block (default ON): no streak reminder, digest, re-engagement or new-course
+# announcement email until unsubscribe and consent exist (P20-A3). Course completion,
+# certificate, enrollment and achievement mails are not affected. Set to 0 only after P20-A3.
+EMAIL_REMINDERS_MARKETING_BLOCKED = os.getenv("EMAIL_REMINDERS_MARKETING_BLOCKED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+# Owner address(es) for the alert mail, comma separated. Empty: inbox row only.
+EMAIL_FAILURE_ALERT_TO = os.getenv("EMAIL_FAILURE_ALERT_TO", "")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))
 
 # AWS Cognito Configuration

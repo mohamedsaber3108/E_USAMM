@@ -56,3 +56,28 @@ Undo:
 1. Stop and turn off the timer: `sudo systemctl disable --now eusam-synthetic.timer`.
 2. Remove both files from `/etc/systemd/system/`.
 3. Re-read units: `sudo systemctl daemon-reload`.
+
+## Email failure monitor timer
+
+`eusam-email-monitor.service` runs `manage.py email_failure_monitor` once. `eusam-email-monitor.timer` starts it 5 minutes after boot and every 15 minutes.
+It looks at the last hour of mail sent through the Gmail path. With at least 10 sends and more than 5% failed, it opens one critical row in the admin inbox and emails the owner through Django mail (SES). It alerts at most once an hour.
+Env names (values only on the host): `EMAIL_FAILURE_ALERT_TO` (owner address; empty means inbox row only) and `EMAIL_FAILURE_MONITOR_ENABLED` (default on; `0` turns it off).
+Same env files and user as the synthetic unit. Check the `EnvironmentFile=` paths the same way.
+
+Install (owner, on the live server): copy both files into `/etc/systemd/system/`, run `sudo systemctl daemon-reload`, then `sudo systemctl enable --now eusam-email-monitor.timer`. Check: `sudo systemctl list-timers eusam-email-monitor.timer`; logs: `sudo journalctl -u eusam-email-monitor -n 50`.
+
+Undo: `sudo systemctl disable --now eusam-email-monitor.timer`, remove both files, `sudo systemctl daemon-reload`.
+
+Alternative with cron (the project also uses django-crontab in `CRONJOBS`): run `manage.py email_failure_monitor` every 15 minutes from the same folder and venv.
+The monitor counts mail sent through Django mail (SES) when Gmail is not available, because those sends write the same log rows. It also alerts when there are 3 or more failures and no success in the hour.
+
+## Email queue worker (not enabled by default)
+
+All jobs that send email go on the rq queue `email`. `eusam-rq-worker.service` serves only `default`, so it never runs mail jobs.
+`eusam-rq-email-worker.service` serves only `email`. Same user, folder, venv and env files; smaller memory limits.
+Until the email worker runs, mail jobs wait in Redis and nothing is sent. Start the email worker before or with the deploy of this change.
+
+Install (owner, on the live server): copy `eusam-rq-email-worker.service` into `/etc/systemd/system/`, run `sudo systemctl daemon-reload`, then `sudo systemctl enable --now eusam-rq-email-worker`. Check: `sudo systemctl status eusam-rq-email-worker`; logs: `sudo journalctl -u eusam-rq-email-worker -n 50`.
+Queue check (read-only): `manage.py rq_queue_report` prints queued, failed and scheduled counts per queue and the job function names with counts.
+
+Undo: `sudo systemctl disable --now eusam-rq-email-worker`, remove the file, `sudo systemctl daemon-reload`.
