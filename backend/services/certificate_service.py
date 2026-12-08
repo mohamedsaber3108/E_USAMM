@@ -92,6 +92,13 @@ class CertificateService:
             ...     print(f"Certificate ID: {certificate.certificate_id}")
         """
         from api.courses.models import Certificate, CertificateTemplate
+        from services import entitlements
+
+        # P13B-S2-T06: only a NEW certificate needs the grant (an existing one may still get its PDF).
+        # Flag entitlements.enforce off (default) does nothing. On, a missing grant raises EntitlementDenied (402);
+        # the completion callers catch it, so the course still completes and no certificate is issued.
+        if not Certificate.objects.filter(user=user, course=course).exists():
+            entitlements.enforce(user, "cert.completion")
 
         # Check if certificate already exists
         certificate, created = Certificate.objects.get_or_create(
