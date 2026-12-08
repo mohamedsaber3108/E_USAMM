@@ -47,6 +47,8 @@ CATALOGUE = {
         # P18: superuser-only for now (empty django_perm: no Django perm to grant, no model).
         CataloguePermission("ai_control.manage", "", "critical", "Manage AI control settings"),
         CataloguePermission("ai_control.view_usage", "", "high", "View AI usage"),
+        # P20-A2-T2: mailbox credentials. Superuser-only (empty django_perm, no grants).
+        CataloguePermission("mailbox.manage_credentials", "", "critical", "Set or rotate mailbox credentials"),
         # P08 T3: admin AI agent. Role-only: granted through access roles or grants, and to superusers.
         _role_only("ai_agent.use", "high", "Use the admin AI agent chat"),
         _role_only("ai_agent.plan", "high", "Create agent plans"),

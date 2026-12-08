@@ -9,9 +9,11 @@ from django.db import models
 class ImportBatch(models.Model):
     class Status(models.TextChoices):
         PREVIEW = "preview", "Preview"
+        COMMITTING = "committing", "Committing"
         COMMITTED = "committed", "Committed"
         UNDONE = "undone", "Undone"
         FAILED = "failed", "Failed"
+        EXPIRED = "expired", "Expired"  # left in preview past the TTL; personal data purged
 
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="people_import_batches"
@@ -23,6 +25,18 @@ class ImportBatch(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PREVIEW)
     undo_deadline = models.DateTimeField(null=True, blank=True)
     error_file = models.CharField(max_length=255, blank=True)
+    # PR2 (P24-A1 T4-T11), all additive.
+    adapter = models.CharField(max_length=30, default="people")  # key in adapters.REGISTRY
+    action = models.CharField(max_length=12, blank=True)  # invite / create / contact
+    adults_attested = models.BooleanField(default=False)  # staff said the list is 18+ only
+    approval_id = models.PositiveIntegerField(null=True, blank=True)  # ops.ApprovalRequest id
+    progress = models.JSONField(default=dict, blank=True)  # {"done": n, "total": m}
+    committed_at = models.DateTimeField(null=True, blank=True)
+    # Round 2 (judges): when the commit began (rolling daily cap), last sign of life of the job
+    # (a stuck batch can be resumed or undone), and when raw cells were purged.
+    commit_started_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    heartbeat_at = models.DateTimeField(null=True, blank=True)
+    purged_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ("-created_at",)
@@ -67,6 +81,13 @@ class ImportRow(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     contact = models.ForeignKey(Contact, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    reasons = models.JSONField(default=list, blank=True)  # invalid_email, invalid_phone, no_contact
+    existing = models.JSONField(default=dict, blank=True)  # {"kind": user|contact, "id": n, "by": email|phone}
+    # What the commit did: created_user, invited, created_contact, skipped_existing,
+    # skipped_duplicate, error, then after undo: undone or kept_in_use.
+    outcome = models.CharField(max_length=24, blank=True)
+    error = models.CharField(max_length=40, blank=True)
+    acted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ("batch_id", "row_no")

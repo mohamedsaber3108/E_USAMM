@@ -20,7 +20,7 @@ from .cognito_views import (
     CognitoResetPasswordView,
 )
 from .social_views import GoogleSocialLoginView, GitHubSocialLoginView
-from .staff_mfa_views import StaffMFAEnrolView, StaffMFAConfirmView, StaffMFAVerifyView, StaffMFARegenerateView
+from .staff_mfa_views import StaffMFAEnrolView, StaffMFAConfirmView, StaffMFAVerifyView, StaffMFARegenerateView, StaffMFAStatusView
 from dj_rest_auth.views import UserDetailsView
 from rest_framework.routers import DefaultRouter
 
@@ -43,6 +43,7 @@ urlpatterns = [
     path("cognito/forgot-password/", CognitoForgotPasswordView.as_view(), name="cognito-forgot-password"),
     path("cognito/reset-password/", CognitoResetPasswordView.as_view(), name="cognito-reset-password"),
     # Staff TOTP (P06 task 10)
+    path("staff-mfa/status/", StaffMFAStatusView.as_view(), name="staff-mfa-status"),
     path("staff-mfa/enrol/", StaffMFAEnrolView.as_view(), name="staff-mfa-enrol"),
     path("staff-mfa/confirm/", StaffMFAConfirmView.as_view(), name="staff-mfa-confirm"),
     path("staff-mfa/verify/", StaffMFAVerifyView.as_view(), name="staff-mfa-verify"),

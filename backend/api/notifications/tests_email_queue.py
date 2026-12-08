@@ -68,7 +68,7 @@ class QueueRoutingTests(TestCase):
         ps.save()
         user = User.objects.create_user(email="a@t.com", password=PW)
         User.objects.filter(pk=user.pk).update(last_login=timezone.now())
-        with override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False):
+        with override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
             nt.scheduled_weekly_digest()
         self.assertEqual(self.fake.jobs, {"email": ["send_daily_digest"]})
 

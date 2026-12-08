@@ -123,6 +123,7 @@ class GmailEmailService:
         cc: Optional[List[str]] = None,
         bcc: Optional[List[str]] = None,
         reply_to: Optional[str] = None,
+        headers: Optional[dict] = None,
     ) -> dict:
         """
         Create a MIME message for Gmail API.
@@ -150,6 +151,8 @@ class GmailEmailService:
             message["Bcc"] = ", ".join(bcc)
         if reply_to:
             message["Reply-To"] = reply_to
+        for name, value in (headers or {}).items():
+            message[name] = value
 
         # Attach plain text version
         message.attach(MIMEText(body, "plain"))
@@ -171,6 +174,7 @@ class GmailEmailService:
         cc: Optional[List[str]] = None,
         bcc: Optional[List[str]] = None,
         reply_to: Optional[str] = None,
+        headers: Optional[dict] = None,
     ) -> bool:
         """
         Send an email via Gmail API.
@@ -202,6 +206,7 @@ class GmailEmailService:
                 cc=cc,
                 bcc=bcc,
                 reply_to=reply_to,
+                headers=headers,
             )
 
             # Send the message

@@ -103,6 +103,8 @@ INSTALLED_APPS = [
 # ── Staff MFA (P06 task 10, ADR-P06-002) ─────────────────────────────────────
 # Off by default: no current admin is affected until the owner turns it on.
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "false").strip().lower() in ("1", "true", "yes")
+# P20-A2-T2: mailbox credential API. Off until the mailbox UI ships.
+MAILBOX_ADMIN_API_ENABLED = os.getenv("MAILBOX_ADMIN_API_ENABLED", "false").strip().lower() in ("1", "true", "yes")
 INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
@@ -222,6 +224,10 @@ PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1",
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import preview (P24-A1): off = the route answers 404 to everyone.
 PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# People import commit: a batch with more new rows than this needs a second person's approval,
+# and one staff member may send at most this many invites per hour.
+PEOPLE_IMPORT_APPROVAL_ROWS = int(os.getenv("PEOPLE_IMPORT_APPROVAL_ROWS", "200"))
+PEOPLE_INVITES_PER_HOUR = int(os.getenv("PEOPLE_INVITES_PER_HOUR", "300"))
 # Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
 PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
@@ -965,6 +971,14 @@ EMAIL_FAILURE_MONITOR_ENABLED = os.getenv("EMAIL_FAILURE_MONITOR_ENABLED", "1").
 EMAIL_REMINDERS_MARKETING_BLOCKED = os.getenv("EMAIL_REMINDERS_MARKETING_BLOCKED", "1").strip().lower() not in (
     "0", "false", "no", "off",
 )
+# Second switch (default OFF). Engagement mail is sent only when the block above is off AND
+# this one is on. The owner turns it on after one-click unsubscribe is live (P20-A3).
+EMAIL_UNSUBSCRIBE_LIVE = os.getenv("EMAIL_UNSUBSCRIBE_LIVE", "0").strip().lower() in ("1", "true", "yes", "on")
+# Default send mode of the engagement Outbox: off, draft, approve_each, approve_batch or auto.
+# Unknown values fall back to draft. Money, dispute, complaint, legal and sponsor mail is never auto.
+EMAIL_OUTBOX_DEFAULT_MODE = os.getenv("EMAIL_OUTBOX_DEFAULT_MODE", "draft").strip().lower()
+# Public base URL used in unsubscribe links (the backend host that serves /api/).
+EMAIL_UNSUBSCRIBE_BASE_URL = os.getenv("EMAIL_UNSUBSCRIBE_BASE_URL", os.getenv("FRONTEND_URL", "https://edu.usamif.com"))
 # Owner address(es) for the alert mail, comma separated. Empty: inbox row only.
 EMAIL_FAILURE_ALERT_TO = os.getenv("EMAIL_FAILURE_ALERT_TO", "")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))

@@ -411,6 +411,24 @@ export interface AIBudgetInput {
   reason: string;
 }
 
+export interface StaffMFAStatus {
+  enrolled: boolean;
+  verified_recently: boolean;
+  window_minutes: number;
+  recovery_codes_left: number;
+  required: boolean;
+}
+
+export const staffMfaApi = {
+  status: () => client.get<StaffMFAStatus>('/auth/staff-mfa/status/'),
+  /** Needs the current password; also a device code when one is already set up. */
+  enrol: (password: string, code?: string) =>
+    client.post<{ otpauth_uri: string }>('/auth/staff-mfa/enrol/', { password, ...(code ? { code } : {}) }),
+  confirm: (code: string) => client.post<{ recovery_codes: string[] }>('/auth/staff-mfa/confirm/', { code }),
+  verify: (d: { code?: string; recovery_code?: string }) =>
+    client.post<{ verified: boolean; low_recovery_codes?: boolean }>('/auth/staff-mfa/verify/', d),
+};
+
 export const aiControlApi = {
   budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
   saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
