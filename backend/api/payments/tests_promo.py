@@ -61,6 +61,7 @@ class Base:
 
 
 @override_settings(PROMO_ENGINE_V2=True)
+@mock.patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class PromoServiceTests(Base, TestCase):
     def setUp(self):
         cache.clear()
@@ -330,6 +331,7 @@ class PromoCheckoutTests(Base, TestCase):
         self.assertEqual(order.metadata["promotion_id"], bp.pk)
 
 
+@mock.patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class PromoFlagOffTests(Base, TestCase):
     def setUp(self):
         cache.clear()
