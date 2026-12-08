@@ -276,3 +276,50 @@ class StaffRecoveryCode(models.Model):
     code_hash = models.CharField(max_length=64, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     used_at = models.DateTimeField(null=True, blank=True)
+
+
+class UserTag(models.Model):
+    """P24-A2: a label staff put on learners. Own table so segments can query it later."""
+
+    name = models.CharField(max_length=40)
+    # Lower-cased name: the case-insensitive uniqueness key.
+    name_key = models.CharField(max_length=40, unique=True, editable=False)
+    color = models.CharField(max_length=7, blank=True, default="")
+    created_by = models.ForeignKey(
+        "users.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name_key"]
+
+    def save(self, *args, **kwargs):
+        self.name = (self.name or "").strip()
+        self.name_key = self.name.lower()
+        super().save(*args, **kwargs)
+
+
+class UserTagLink(models.Model):
+    user = models.ForeignKey("users.User", on_delete=models.CASCADE, related_name="tag_links")
+    tag = models.ForeignKey(UserTag, on_delete=models.CASCADE, related_name="links")
+    added_by = models.ForeignKey(
+        "users.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "tag"], name="uniq_user_tag_link")]
+
+
+class BulkRun(models.Model):
+    """One executed bulk action. Counts and ids only (no names, emails or phones).
+
+    Used for the 24 hour approval rule (splitting a big list into small ones does not skip
+    approval) and for the invite caps shared with the people import.
+    """
+
+    actor = models.ForeignKey(
+        "users.User", null=True, on_delete=models.SET_NULL, related_name="+")
+    action = models.CharField(max_length=20)
+    requested = models.PositiveIntegerField(default=0)
+    affected = models.PositiveIntegerField(default=0)
+    approval_id = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
