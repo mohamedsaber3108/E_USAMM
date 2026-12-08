@@ -62,6 +62,23 @@ class AdapterTests(RosterBase):
         with self.assertRaises(ImproperlyConfigured):
             adapters.register(adapters.get_adapter("cohort_roster"))
 
+    def test_enrol_action_goes_through_approval(self):
+        from api.ops import services as approvals
+        from api.ops.models import ApprovalRequest
+
+        boss = User.objects.create_user(email="boss@t.com", password=PW, is_staff=True, is_superuser=True)
+        bid, _ = self.make(sheet("u0@t.com", "u1@t.com"))
+        with mock.patch.object(service, "approval_threshold", return_value=1):
+            r = self.commit(bid, reason="two people")
+            self.assertEqual(r.status_code, 202, r.content)
+            self.assertTrue(r.json()["approval_required"])
+            self.assertEqual(self.enrolled(), 0)
+            approvals.decide(ApprovalRequest.objects.get(pk=r.json()["approval_id"]), boss, True)
+            r = self.commit(bid, reason="go")
+        self.assertEqual(r.json()["status"], "committing", r.content)
+        self.job(bid)
+        self.assertEqual(self.enrolled(), 2)
+
     def test_preview_then_commit_enrols_existing_accounts_only(self):
         bid, data = self.make(sheet("u0@t.com", "u1@t.com", "nobody@t.com", "u0@t.com"))
         self.assertEqual(data["preview"]["would_enrol"], 2)
@@ -226,6 +243,20 @@ class RosterApiTests(RosterBase):
         log = AdminAuditLog.objects.get(action="cohort_member_removed")
         self.assertEqual((log.user_id, log.changes["user_id"]), (self.staff.pk, self.users[0].pk))
         self.assertEqual(self.client.delete(f"{API}{self.cohort.pk}/roster/{self.users[0].pk + 99}/").status_code, 404)
+
+    def test_remove_refused_for_completed_learner(self):
+        ProgramEnrollment.objects.filter(user=self.users[0], cohort=self.cohort).update(status="completed")
+        r = self.client.delete(f"{API}{self.cohort.pk}/roster/{self.users[0].pk}/")
+        self.assertEqual(r.status_code, 409, r.content)
+        self.assertEqual(ProgramEnrollment.objects.get(user=self.users[0], cohort=self.cohort).status, "completed")
+        self.assertTrue(CohortMember.objects.filter(cohort=self.cohort, user=self.users[0]).exists())
+        self.assertFalse(AdminAuditLog.objects.filter(action="cohort_member_removed").exists())
+
+    def test_remove_refused_for_certificated_learner(self):
+        ProgramCertificate.objects.create(user=self.users[0], program=self.program, cohort=self.cohort)
+        r = self.client.delete(f"{API}{self.cohort.pk}/roster/{self.users[0].pk}/")
+        self.assertEqual(r.status_code, 409, r.content)
+        self.assertEqual(ProgramEnrollment.objects.get(user=self.users[0], cohort=self.cohort).status, "active")
 
     def test_remove_instructor_row(self):
         r = self.client.delete(f"{API}{self.cohort.pk}/roster/{self.users[3].pk}/?role=instructor")

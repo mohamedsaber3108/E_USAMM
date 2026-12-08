@@ -207,6 +207,12 @@ def remove_member(actor, cohort_id, user_id, role=CohortMember.ROLE_LEARNER, req
             e = ProgramEnrollment.objects.select_for_update().filter(user_id=user_id, cohort=cohort).first()
             if e is None:
                 raise RosterRefused("not_found", status=404)
+            # A finished or certificated learner keeps their record: never turn it into "dropped".
+            # shortcut: no attendance table exists yet; add its check here when there is one.
+            if e.status == ProgramEnrollment.STATUS_COMPLETED:
+                raise RosterRefused("already_completed", "This learner finished the program and cannot be removed.", 409)
+            if ProgramCertificate.objects.filter(user_id=user_id, program_id=cohort.program_id, cohort=cohort).exists():
+                raise RosterRefused("has_certificate", "A certificate was issued in this cohort.", 409)
             if e.status != ProgramEnrollment.STATUS_DROPPED:
                 e.status = ProgramEnrollment.STATUS_DROPPED
                 e.save(update_fields=["status"])
