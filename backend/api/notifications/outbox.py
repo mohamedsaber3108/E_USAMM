@@ -109,7 +109,7 @@ def release(row_id):
     from services.notification_service import NotificationService, marketing_blocked
 
     with transaction.atomic():
-        row = OutboxEmail.objects.select_for_update().select_related("approval", "user").get(pk=row_id)
+        row = OutboxEmail.objects.select_for_update(of=("self",)).select_related("approval", "user").get(pk=row_id)
         if not _may_send(row):
             return row.status
         if marketing_blocked(row.category):
