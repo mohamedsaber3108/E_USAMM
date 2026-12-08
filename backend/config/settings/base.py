@@ -129,6 +129,8 @@ ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1
 # P02 Module Mastery Check (needs JOURNEY_V2_ENABLED too). Off by default: the endpoints answer 404.
 MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
+# P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
+OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).

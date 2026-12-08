@@ -120,6 +120,35 @@ class LearningEvent(models.Model):
         return f"{self.actor_id} {self.verb} {self.object_type}:{self.object_id}"
 
 
+class LearnerDailyPresence(models.Model):
+    """One row per learner per day: minutes the app was open and visible (P20-A1).
+
+    Written by services.presence.record_heartbeat only when
+    OPS_LIVE_TRACKING_ENABLED is on. Numbers and times only, no content.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="daily_presence",
+    )
+    date = models.DateField()
+    minutes = models.PositiveIntegerField(default=0)
+    first_seen = models.DateTimeField()
+    last_seen = models.DateTimeField()
+    sessions = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "date"], name="ldp_user_date_uniq"),
+        ]
+        indexes = [models.Index(fields=["last_seen"], name="ldp_last_seen_idx")]
+
+    def __str__(self):
+        return f"{self.user_id} {self.date} {self.minutes}m"
+
+
 class CourseAnalytics(models.Model):
     """Aggregated analytics for a course"""
 
