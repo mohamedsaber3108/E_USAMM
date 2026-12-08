@@ -164,6 +164,13 @@ class EngineTests(TestCase):
         ):
             self.assertEqual(automations.run_automation(self.auto, self.now)["skipped"], {"known_minor": 1})
 
+    def test_learner_with_unconfirmed_age_is_not_skipped(self):
+        # Pins today's rule: no birth date is stored, so nobody is a known minor.
+        type(self.user.profile).objects.filter(user=self.user).update(age_confirmed_at=None)
+        EmailAutomation.objects.filter(pk=self.auto.pk).update(enabled=True)
+        self.auto.refresh_from_db()
+        self.assertEqual(automations.run_automation(self.auto, self.now)["stored"], 1)
+
     def test_user_outside_window_is_not_picked(self):
         User.objects.filter(pk=self.user.pk).update(last_login=self.now - timedelta(days=3))
         EmailAutomation.objects.filter(pk=self.auto.pk).update(enabled=True)
