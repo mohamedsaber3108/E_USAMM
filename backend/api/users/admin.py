@@ -185,7 +185,7 @@ class UserAdmin(ModelAdmin):
         import django_rq
         from tasks.notification_tasks import send_reengagement_email
 
-        queue = django_rq.get_queue("default")
+        queue = django_rq.get_queue("email")
         count = 0
         for user in queryset.filter(is_active=True):
             if user.last_login:

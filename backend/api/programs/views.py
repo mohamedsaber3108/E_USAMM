@@ -13,8 +13,9 @@ from api.core.throttles import ProgramEnrollThrottle
 from api.simulations.models import SimulationCertificate
 
 from . import services
-from .flags import programs_enabled
-from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
+from .cohort_scope import joinable_cohort, scope_to_user_cohorts, seats_left, user_cohort_ids
+from .flags import cohorts_enabled, programs_enabled
+from .models import Cohort, CohortMember, Program, ProgramCertificate, ProgramEnrollment, ProgramItem
 from .sessions import link_payload
 from .serializers import (
     _lang,
@@ -89,12 +90,37 @@ class ProgramEnrollView(FlagGatedView):
                 {"code": "purchase_required", "detail": "This program must be purchased."},
                 status=status.HTTP_402_PAYMENT_REQUIRED,
             )
+        # P19-A1-T4: an optional cohort, read only while the cohorts flag is on.
+        cohort = None
+        if cohorts_enabled() and request.data.get("cohort") not in (None, ""):
+            cohort = joinable_cohort(program, request.data.get("cohort"))
+            if cohort is None:
+                return Response(
+                    {"code": "cohort_unavailable", "detail": "This cohort is not open for signup."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         created = False
         try:
             with transaction.atomic():
-                enrollment, created = ProgramEnrollment.objects.get_or_create(user=request.user, program=program)
+                if cohort is not None:
+                    # Lock the cohort row so two learners cannot take the last seat.
+                    cohort = Cohort.objects.select_for_update().get(pk=cohort.pk)
+                    existing = ProgramEnrollment.objects.filter(user=request.user, program=program, cohort=cohort).first()
+                    left = seats_left(cohort)
+                    if (existing is None or existing.status == ProgramEnrollment.STATUS_DROPPED) and left == 0:
+                        return Response(
+                            {"code": "cohort_full", "detail": "This cohort is full."},
+                            status=status.HTTP_409_CONFLICT,
+                        )
+                enrollment, created = ProgramEnrollment.objects.get_or_create(
+                    user=request.user, program=program, cohort=cohort
+                )
+                if cohort is not None:
+                    CohortMember.objects.get_or_create(
+                        cohort=cohort, user=request.user, role=CohortMember.ROLE_LEARNER
+                    )
         except IntegrityError:
-            enrollment = ProgramEnrollment.objects.get(user=request.user, program=program)
+            enrollment = ProgramEnrollment.objects.get(user=request.user, program=program, cohort=cohort)
         if enrollment.status == ProgramEnrollment.STATUS_DROPPED:
             enrollment.status = ProgramEnrollment.STATUS_ACTIVE
             enrollment.save(update_fields=["status"])
@@ -115,7 +141,7 @@ class ProgramSessionsView(FlagGatedView):
             program = _published().get(slug=slug)
         except Program.DoesNotExist:
             raise Http404
-        enrolled = (
+        enrolled_any = (
             request.user.is_authenticated
             and ProgramEnrollment.objects.filter(user=request.user, program=program)
             .exclude(status=ProgramEnrollment.STATUS_DROPPED)
@@ -123,7 +149,13 @@ class ProgramSessionsView(FlagGatedView):
         )
         lang = _lang(request)
         results = []
-        for s in program.sessions.filter(is_published=True):
+        # P19-A1-T4: a learner never sees another cohort's sessions or join links.
+        sessions = scope_to_user_cohorts(program.sessions.filter(is_published=True), request.user, program=program)
+        # Links: shared sessions need any live enrolment. A cohort session needs
+        # an active enrolment in, or a staff role on, THAT cohort only.
+        own_cohorts = user_cohort_ids(request.user, program) if cohorts_enabled() else set()
+        for s in sessions:
+            enrolled = bool(enrolled_any) if s.cohort_id is None else s.cohort_id in own_cohorts
             row = {
                 "order": s.order,
                 "title": s.title_for(lang),
@@ -155,11 +187,11 @@ class MyProgramsView(FlagGatedView):
             e.program.item_count = e.item_count
         # One query for all certificates (after recompute, so new ones are included).
         certs = {
-            c.program_id: c
+            (c.program_id, c.cohort_id): c
             for c in ProgramCertificate.objects.filter(user=request.user, program_id__in=[e.program_id for e in enrollments])
         }
         for e in enrollments:
-            e._certificate = certs.get(e.program_id)
+            e._certificate = certs.get((e.program_id, e.cohort_id))
         data = MyProgramSerializer(enrollments, many=True, context={"request": request}).data
         return Response({"results": data})
 

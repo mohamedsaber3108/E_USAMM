@@ -13,6 +13,8 @@ import {
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useAdminGuard } from '@/components/admin/AdminShared';
 import { ADMIN_NAV_GROUPS } from './adminConfig';
+import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
+import { isNavItemVisible } from '@/admin/design/navConfig';
 
 /**
  * ADM-02: Ctrl+K / Cmd+K palette to jump to any admin page.
@@ -25,6 +27,7 @@ export default function AdminCommandPalette() {
   const navigate = useNavigate();
   const { user } = useAdminGuard();
   const isSuper = Boolean(user?.is_superuser);
+  const { isOn } = useEnabledFlags(Boolean(user?.is_staff));
   const [open, setOpen] = useState(false);
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -98,7 +101,7 @@ export default function AdminCommandPalette() {
         <CommandList>
           <CommandEmpty>{t('adminPalette.empty')}</CommandEmpty>
           {ADMIN_NAV_GROUPS.map((group) => {
-            const items = group.items.filter((i) => !i.superuserOnly || isSuper);
+            const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && isNavItemVisible(i, isOn));
             if (items.length === 0) return null;
             return (
               <CommandGroup key={group.key} heading={t(`adminNav.groups.${group.key}`)}>

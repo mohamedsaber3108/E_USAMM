@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the E-USAM email failure monitor every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=eusam-email-monitor.service
+
+[Install]
+WantedBy=timers.target

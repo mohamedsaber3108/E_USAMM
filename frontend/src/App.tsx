@@ -25,6 +25,7 @@ import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import client from "@/api/client";
+import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { isV2PlayRoute } from "@/features/simplay/machine";
 import "@/lib/onboarding/resetTour"; // Makes window.resetTour() available
 
@@ -291,6 +292,7 @@ function AppContent() {
   const mainRef = useRef<HTMLElement>(null);
   useRouteFocus(location.pathname, mainRef);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
+  useHeartbeat(!isLoading && isAuthenticated); // P20-A1: server 404 while flag off stops it
   const hideFooter = FULL_SCREEN_ROUTES.some(route => location.pathname.startsWith(route)) || isV2PlayRoute(location.pathname) || location.pathname.startsWith('/player/') || location.pathname.startsWith('/learn/');
 
 

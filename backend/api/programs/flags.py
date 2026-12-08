@@ -10,6 +10,16 @@ from django.conf import settings
 _TRUE = ("1", "true", "yes", "on")
 
 
+def cohorts_enabled() -> bool:
+    """P19: cohorts. Off unless PROGRAMS_COHORTS_ENABLED is set. Needs programs on as well."""
+    value = getattr(settings, "PROGRAMS_COHORTS_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_COHORTS_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and programs_enabled()
+
+
 def programs_enabled() -> bool:
     value = getattr(settings, "PROGRAMS_ENABLED", None)
     if value is None:

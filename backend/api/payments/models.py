@@ -1100,6 +1100,13 @@ class PricingSettings(models.Model):
         max_digits=8, decimal_places=2, default=Decimal("0"),
         help_text="Fixed USD amount added to every converted (non-EGP) course price.",
     )
+    enforce_price_points = models.BooleanField(
+        default=False,
+        help_text=(
+            "OFF (default): any whole EGP price is accepted and price points are "
+            "guidance only (warnings). ON: only the approved price points are allowed."
+        ),
+    )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True,
