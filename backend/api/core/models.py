@@ -65,6 +65,34 @@ class GmailAccount(TimeStampedModel):
         help_text="Admin notes for this account"
     )
 
+    # P20-A2-T2: provider-agnostic mailbox. All additive. `email` is the from address.
+    PROVIDER_CHOICES = [
+        ("gmail_oauth", "Gmail OAuth"),
+        ("gmail_service_account", "Gmail service account"),
+        ("smtp", "SMTP"),
+        ("ses", "Amazon SES"),
+    ]
+    provider = models.CharField(max_length=30, choices=PROVIDER_CHOICES, default="gmail_oauth")
+    display_name = models.CharField(max_length=100, blank=True, default="")
+    reply_to = models.EmailField(blank=True, default="")
+    signature_en = models.TextField(blank=True, default="")
+    signature_ar = models.TextField(blank=True, default="")
+    capabilities = models.JSONField(default=dict, blank=True, help_text="e.g. send, read, ai_reply")
+    hourly_send_limit = models.PositiveIntegerField(null=True, blank=True)
+    # Health. Written by later PRs; never holds a secret.
+    health = models.JSONField(default=dict, blank=True)
+    last_error = models.CharField(max_length=300, blank=True, default="")
+    paused_until = models.DateTimeField(null=True, blank=True)
+    # Placeholders for P24-A3 (pool, roles, schedule). No logic reads them yet.
+    pool = models.CharField(max_length=50, blank=True, default="")
+    roles = models.JSONField(default=list, blank=True)
+    scope = models.JSONField(default=dict, blank=True)
+    schedule = models.JSONField(default=dict, blank=True)
+    warmup = models.JSONField(default=dict, blank=True)
+    # Secret: encrypted with services.secret_box. Write-only. Never in any API or log.
+    secret_ciphertext = models.TextField(blank=True, default="")
+    secret_fingerprint = models.CharField(max_length=40, blank=True, default="")
+
     class Meta:
         ordering = ["-is_primary", "-is_active", "name"]
         verbose_name = "Gmail Account"
@@ -74,6 +102,40 @@ class GmailAccount(TimeStampedModel):
         status = "✓" if self.is_active else "✗"
         primary = " (Primary)" if self.is_primary else ""
         return f"{status} {self.name} <{self.email}>{primary}"
+
+    MAX_SECRET_LEN = 20000
+
+    @property
+    def has_secret(self) -> bool:
+        return bool(self.secret_ciphertext)
+
+    def set_secret(self, plain):
+        """Encrypt `plain` into secret_ciphertext and set the fingerprint. Does not save.
+
+        Raises ValidationError for an empty or oversized value, and
+        secret_box.SecretBoxUnavailable when the master key is missing or bad.
+        Encryption runs first, so a failure leaves the fields unchanged.
+        """
+        from django.core.exceptions import ValidationError
+
+        from services import secret_box
+
+        if not isinstance(plain, str) or not plain.strip():
+            raise ValidationError("secret is required.")
+        if len(plain) > self.MAX_SECRET_LEN:
+            raise ValidationError("secret is too long.")
+        token = secret_box.encrypt(plain)
+        fp = secret_box.fingerprint(plain)
+        self.secret_ciphertext = token
+        self.secret_fingerprint = fp
+
+    def get_secret(self):
+        """Plain secret for an adapter, or None when the row has no ciphertext (file-token fallback)."""
+        if not self.secret_ciphertext:
+            return None
+        from services import secret_box
+
+        return secret_box.decrypt(self.secret_ciphertext)
 
     def can_send(self) -> bool:
         if not self.is_active:

@@ -103,6 +103,8 @@ INSTALLED_APPS = [
 # ── Staff MFA (P06 task 10, ADR-P06-002) ─────────────────────────────────────
 # Off by default: no current admin is affected until the owner turns it on.
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "false").strip().lower() in ("1", "true", "yes")
+# P20-A2-T2: mailbox credential API. Off until the mailbox UI ships.
+MAILBOX_ADMIN_API_ENABLED = os.getenv("MAILBOX_ADMIN_API_ENABLED", "false").strip().lower() in ("1", "true", "yes")
 INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
