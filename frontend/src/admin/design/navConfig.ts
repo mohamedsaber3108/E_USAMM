@@ -11,7 +11,13 @@ export interface AdminNavItem {
   path: string; // must match a route in App.tsx
   icon: AdminIconName;
   superuserOnly?: boolean; // menu hint only; the server still decides access
-  flag?: string; // server flag key; the item and its route stay hidden until this flag is on
+  flag?: string; // server flag key; the item stays hidden until this flag is on
+  routeReady?: boolean; // flagged items only: set true by the PR that adds the route; otherwise never rendered
+}
+
+/** A flagged item shows only when its route exists and its flag is on. */
+export function isNavItemVisible(item: AdminNavItem, isOn: (flag: string) => boolean): boolean {
+  return !item.flag || (item.routeReady === true && isOn(item.flag));
 }
 
 export interface AdminNavGroup {
@@ -48,7 +54,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    // P20-A7: later waves add ONE line each here (and one Route in App.tsx) and flip the item flag.
+    // P20-A7: entries without routeReady are not rendered. A later wave adds the Route in App.tsx and sets routeReady: true.
     key: 'learnerOps',
     items: [
       { labelKey: 'opsLive', path: '/admin/ops/live', icon: 'analytics', flag: 'OPS_LIVE_TRACKING_ENABLED' },
@@ -58,7 +64,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'opsAutomations', path: '/admin/ops/automations', icon: 'generator', flag: 'OPS_AUTOMATIONS_ENABLED' },
       { labelKey: 'opsInbox', path: '/admin/ops/inbox', icon: 'notifications', flag: 'OPS_INBOX_ENABLED' },
       // Reuses the existing approvals page; only the menu entry is gated.
-      { labelKey: 'opsApprovals', path: '/admin/approvals', icon: 'approvals', flag: 'OPS_APPROVALS_ENABLED' },
+      { labelKey: 'opsApprovals', path: '/admin/approvals', icon: 'approvals', flag: 'OPS_APPROVALS_ENABLED', routeReady: true },
       { labelKey: 'opsPeopleImport', path: '/admin/ops/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED' },
     ],
   },

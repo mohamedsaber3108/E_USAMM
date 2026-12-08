@@ -14,6 +14,7 @@ import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useAdminGuard } from '@/components/admin/AdminShared';
 import { ADMIN_NAV_GROUPS } from './adminConfig';
 import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
+import { isNavItemVisible } from '@/admin/design/navConfig';
 
 /**
  * ADM-02: Ctrl+K / Cmd+K palette to jump to any admin page.
@@ -100,7 +101,7 @@ export default function AdminCommandPalette() {
         <CommandList>
           <CommandEmpty>{t('adminPalette.empty')}</CommandEmpty>
           {ADMIN_NAV_GROUPS.map((group) => {
-            const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && (!i.flag || isOn(i.flag)));
+            const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && isNavItemVisible(i, isOn));
             if (items.length === 0) return null;
             return (
               <CommandGroup key={group.key} heading={t(`adminNav.groups.${group.key}`)}>

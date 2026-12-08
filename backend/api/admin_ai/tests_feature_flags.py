@@ -40,6 +40,13 @@ class FeatureFlagTests(TestCase):
         # entitlements.enforce (P13B) and learning_events (P03) start off.
         off = ("entitlements.enforce", "learning_events", "pricing.packages_public",
                "reminder_policy", "achievement_rules", "learner_insights")
+        ops = {"ops_live_tracking_enabled", "ops_learner_360_enabled", "ops_segments_enabled",
+               "ops_mailboxes_enabled", "ops_automations_enabled", "ops_inbox_enabled",
+               "ops_approvals_enabled", "people_import_enabled"}
+        # Every Learner Ops nav flag is listed, so it can be switched, and starts off.
+        self.assertEqual({m["key"] for m in mods if m["group"] == "ops"}, ops)
+        self.assertFalse(any(m["enabled"] for m in mods if m["key"] in ops))
+        off += tuple(ops)
         self.assertTrue(all(m["enabled"] for m in mods if m["key"] not in off))
         self.assertFalse(next(m for m in mods if m["key"] == "learning_events")["enabled"])
         self.assertFalse(next(m for m in mods if m["key"] == "entitlements.enforce")["enabled"])

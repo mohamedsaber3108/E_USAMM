@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import AdminCommandPalette from './AdminCommandPalette';
 import { ADMIN_NAV_GROUPS } from './adminConfig';
+import { isNavItemVisible } from '@/admin/design/navConfig';
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: true }, isLoading: false }),
@@ -129,9 +130,10 @@ describe('AdminCommandPalette', () => {
   it('offers every admin page', async () => {
     setup();
     pressCtrlK();
-    await screen.findByText('adminNav.items.opsLive'); // flag-gated entries appear once the flags load
+    await screen.findAllByText('adminNav.items.opsApprovals'); // flag-gated entries appear once the flags load
+    expect(screen.queryByText('adminNav.items.opsLive')).toBeNull(); // flag on, but no route yet
     for (const g of ADMIN_NAV_GROUPS) {
-      for (const i of g.items) {
+      for (const i of g.items.filter((x) => isNavItemVisible(x, () => true))) {
         expect(screen.getByText(`adminNav.items.${i.labelKey}`)).toBeTruthy();
       }
     }

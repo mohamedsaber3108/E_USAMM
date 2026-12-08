@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { useAdminGuard } from '@/components/admin/AdminShared';
-import { ADMIN_NAV_GROUPS } from '@/admin/design/navConfig';
+import { ADMIN_NAV_GROUPS, isNavItemVisible } from '@/admin/design/navConfig';
 import { ADMIN_ICONS } from '@/admin/design/icons';
 import { useCollapsedGroups } from '@/admin/design/useCollapsedGroups';
 import { useHiddenModules } from '@/admin/design/useHiddenModules';
@@ -27,7 +27,7 @@ export default function AdminNav() {
   return (
     <nav aria-label={t('adminNav.label')}>
       {ADMIN_NAV_GROUPS.map((group) => {
-        const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey) && (!i.flag || isOn(i.flag)));
+        const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey) && isNavItemVisible(i, isOn));
         if (items.length === 0) return null;
         const isCollapsed = collapsed.includes(group.key);
         const listId = `admin-nav-list-${group.key}`;

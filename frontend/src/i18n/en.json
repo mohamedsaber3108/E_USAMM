@@ -191,8 +191,7 @@
       "opsInbox": "Inbox",
       "opsApprovals": "Approvals",
       "opsPeopleImport": "People import"
-    },
-    "comingSoon": "This page is coming soon."
+    }
   },
   "discussions": {
     "panelTitle": "Discussion",

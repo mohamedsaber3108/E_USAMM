@@ -118,7 +118,6 @@ const AdminFinance = lazy(() => import("./pages/AdminFinance"));
 const AdminPromoCodes = lazy(() => import("./pages/AdminPromoCodes"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
-const AdminOpsComingSoon = lazy(() => import("./pages/AdminOpsComingSoon"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -256,14 +255,6 @@ function AnimatedRoutes() {
             <Route path="/admin/pricing" element={<AdminRoute><AdminPricing /></AdminRoute>} />
             <Route path="/admin/packages" element={<AdminRoute><AdminPackages /></AdminRoute>} />
             <Route path="/admin/promo-codes" element={<AdminRoute><AdminPromoCodes /></AdminRoute>} />
-            {/* P20-A7 Learner Ops: placeholders, shown only while the flag is on. A later wave swaps in its page. */}
-            <Route path="/admin/ops/live" element={<AdminRoute><AdminOpsComingSoon labelKey="opsLive" flag="OPS_LIVE_TRACKING_ENABLED" /></AdminRoute>} />
-            <Route path="/admin/ops/learner-360" element={<AdminRoute><AdminOpsComingSoon labelKey="opsLearner360" flag="OPS_LEARNER_360_ENABLED" /></AdminRoute>} />
-            <Route path="/admin/ops/segments" element={<AdminRoute><AdminOpsComingSoon labelKey="opsSegments" flag="OPS_SEGMENTS_ENABLED" /></AdminRoute>} />
-            <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminOpsComingSoon labelKey="opsMailboxes" flag="OPS_MAILBOXES_ENABLED" /></AdminRoute>} />
-            <Route path="/admin/ops/automations" element={<AdminRoute><AdminOpsComingSoon labelKey="opsAutomations" flag="OPS_AUTOMATIONS_ENABLED" /></AdminRoute>} />
-            <Route path="/admin/ops/inbox" element={<AdminRoute><AdminOpsComingSoon labelKey="opsInbox" flag="OPS_INBOX_ENABLED" /></AdminRoute>} />
-            <Route path="/admin/ops/people-import" element={<AdminRoute><AdminOpsComingSoon labelKey="opsPeopleImport" flag="PEOPLE_IMPORT_ENABLED" /></AdminRoute>} />
             </Route>
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/solutions/individuals" element={<Solutions audience="individuals" />} />

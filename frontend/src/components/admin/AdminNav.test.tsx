@@ -6,6 +6,7 @@ import ar from '@/i18n/ar.json';
 import AdminNav from './AdminNav';
 import { ADMIN_NAV_GROUPS, resolveAdminEnv } from './adminConfig';
 import appSource from '@/App.tsx?raw';
+import { isNavItemVisible } from '@/admin/design/navConfig';
 
 let mockUser: { is_staff: boolean; is_superuser: boolean } | null = null;
 
@@ -49,8 +50,9 @@ describe('AdminNav', () => {
     mockUser = { is_staff: true, is_superuser: false };
     renderNav();
     expect(superItems).toHaveLength(0);
-    await screen.findByRole('link', { name: 'adminNav.items.opsLive' }); // flag-gated entries appear once flags load
-    for (const i of allItems) {
+    await screen.findByRole('link', { name: 'adminNav.items.opsApprovals' }); // flag-gated entries appear once flags load
+    expect(screen.queryByRole('link', { name: 'adminNav.items.opsLive' })).toBeNull(); // flag on, but no route yet
+    for (const i of allItems.filter((x) => isNavItemVisible(x, () => true))) {
       expect(screen.getByRole('link', { name: `adminNav.items.${i.labelKey}` })).toBeTruthy();
     }
   });
@@ -71,7 +73,7 @@ describe('AdminNav', () => {
 
   it('lists only real routes, with no duplicates', () => {
     expect(APP_ADMIN_ROUTES.length).toBeGreaterThanOrEqual(20);
-    const paths = allItems.map((i) => i.path);
+    const paths = allItems.filter((i) => isNavItemVisible(i, () => true)).map((i) => i.path);
     // Only the Learner Ops approvals entry may share a path (it reuses /admin/approvals).
     expect(paths.length - new Set(paths).size).toBe(1);
     for (const p of paths) expect(APP_ADMIN_ROUTES).toContain(p);

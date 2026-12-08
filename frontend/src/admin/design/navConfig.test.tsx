@@ -5,7 +5,7 @@ import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import appSource from '@/App.tsx?raw';
 import AdminNav from '@/components/admin/AdminNav';
-import { ADMIN_NAV_GROUPS } from './navConfig';
+import { ADMIN_NAV_GROUPS, isNavItemVisible } from './navConfig';
 import { ADMIN_ICONS } from './icons';
 import { NAV_STATE_KEY } from './useCollapsedGroups';
 
@@ -27,7 +27,8 @@ vi.mock('react-i18next', () => ({
 }));
 
 const APP_ADMIN_ROUTES = [...appSource.matchAll(/path="(\/admin[^"]*)"/g)].map((m) => m[1]);
-const paths = ADMIN_NAV_GROUPS.flatMap((g) => g.items.map((i) => i.path));
+// Items that can be rendered (not flag-gated, or flag-gated with a route). The rest wait for a later PR.
+const paths = ADMIN_NAV_GROUPS.flatMap((g) => g.items.filter((i) => isNavItemVisible(i, () => true)).map((i) => i.path));
 
 function renderNav(path = '/admin/courses') {
   return render(
@@ -50,7 +51,7 @@ describe('admin nav config', () => {
     expect(paths.length - new Set(paths).size).toBe(1);
   });
 
-  it('gives every Learner Ops entry its own flag and a gated placeholder route', () => {
+  it('gives every Learner Ops entry its own flag, and only entries with a route are ready', () => {
     const ops = ADMIN_NAV_GROUPS.find((g) => g.key === 'learnerOps')!;
     expect(ops.items.map((i) => i.labelKey)).toEqual([
       'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport',
@@ -58,8 +59,8 @@ describe('admin nav config', () => {
     const flags = ops.items.map((i) => i.flag);
     expect(flags.every(Boolean)).toBe(true);
     expect(new Set(flags).size).toBe(flags.length);
-    for (const i of ops.items.filter((x) => x.path !== '/admin/approvals')) {
-      expect(appSource).toContain(`labelKey="${i.labelKey}" flag="${i.flag}"`);
+    for (const i of ops.items) {
+      expect(Boolean(i.routeReady)).toBe(APP_ADMIN_ROUTES.includes(i.path));
     }
   });
 
@@ -95,11 +96,12 @@ describe('grouped sidebar', () => {
   });
 
   it('shows only the Learner Ops entries whose flag is on', async () => {
-    flagState.on = ['ops_live_tracking_enabled', 'PEOPLE_IMPORT_ENABLED'];
+    flagState.on = ['ops_approvals_enabled', 'OPS_LIVE_TRACKING_ENABLED'];
     renderNav();
     const nav = screen.getByRole('navigation');
-    expect(await within(nav).findByRole('link', { name: 'adminNav.items.opsLive' })).toBeTruthy();
-    expect(within(nav).getByRole('link', { name: 'adminNav.items.opsPeopleImport' })).toBeTruthy();
+    expect(await within(nav).findByRole('link', { name: 'adminNav.items.opsApprovals' })).toBeTruthy();
+    // Flag is on but the page does not exist yet, so the entry is not rendered.
+    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsLive' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull();
   });
 
