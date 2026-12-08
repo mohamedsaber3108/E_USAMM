@@ -56,9 +56,42 @@ class FreeFormPricesOffTest(TestCase):
         with self.assertRaises(PricingError):
             pricing.validate_course_base_price("275.5")
 
-    def test_discount_floor_is_off(self):
+    def test_discount_floor_is_one_egp_when_off(self):
         self.assertEqual(pricing.apply_discount(250, percent=Decimal("99")), 3)
         self.assertEqual(pricing.apply_discount(275, amount=Decimal("100")), 175)
+        # fixed code >= price, and 99.6%+ code: never free
+        self.assertEqual(pricing.apply_discount(275, amount=Decimal("275")), 1)
+        self.assertEqual(pricing.apply_discount(275, amount=Decimal("9999")), 1)
+        self.assertEqual(pricing.apply_discount(100, percent=Decimal("99.6")), 1)
+        self.assertEqual(pricing.apply_discount(250, percent=Decimal("99.9")), 1)
+        # explicit opt-in (100% code) can still reach 0
+        self.assertEqual(pricing.apply_discount(250, percent=100, allow_below_minimum=True), 0)
+        # a free item stays free; a sub-1 base is not raised
+        self.assertEqual(pricing.apply_discount(0, percent=50), 0)
+
+    def test_promo_v2_and_legacy_never_free_when_off(self):
+        from types import SimpleNamespace as NS
+        from api.payments import promo
+        from api.bundles import redemption
+        fixed = NS(discount_type="fixed", discount_value=Decimal("500"), currency="EGP")
+        pct = NS(discount_type="percent", discount_value=Decimal("99.7"), currency="EGP")
+        self.assertEqual(promo._discounted(fixed, Decimal("275"), "EGP"), 1)
+        self.assertEqual(promo._discounted(pct, Decimal("100"), "EGP"), 1)
+        lfixed = NS(promotion_type="fixed", discount_value=Decimal("500"))
+        lpct = NS(promotion_type="percentage", discount_value=Decimal("99.7"))
+        self.assertEqual(redemption._discounted_price(lfixed, Decimal("100"), "EGP"), 1)
+        self.assertEqual(redemption._discounted_price(lpct, Decimal("100"), "EGP"), 1)
+
+    def test_settings_read_error_fails_closed_to_on(self):
+        with patch("api.payments.models.PricingSettings.load", side_effect=RuntimeError("db down")):
+            self.assertTrue(pricing.enforce_price_points())
+
+    def test_admin_row_carries_warnings(self):
+        from api.courses.models import Course
+        from api.courses.views_pricing_admin import course_row
+        c = Course(title="x", pricing_type="one_time", price=275, currency="EGP")
+        row = course_row(c)
+        self.assertEqual([w["code"] for w in row["warnings"]], ["not_approved_price"])
 
     def test_switch_on_restores_old_behaviour(self):
         from api.payments.models import PricingSettings

@@ -124,8 +124,8 @@ def enforce_price_points() -> bool:
         from .models import PricingSettings
         return bool(PricingSettings.load().enforce_price_points)
     except Exception as exc:  # e.g. migration not applied yet
-        logger.warning("PricingSettings unavailable (%s); price points not enforced.", exc)
-        return False
+        logger.warning("PricingSettings unavailable (%s); price points enforced (fail closed).", exc)
+        return True
 
 
 def price_point_warnings(value) -> list[dict]:
@@ -287,10 +287,13 @@ def apply_discount(
             raise PricingError("Discount amount cannot be negative.", "invalid_discount")
         discounted -= amt
     result = max(int(discounted.quantize(Decimal(1), rounding=ROUND_HALF_UP)), 0)
-    if not allow_below_minimum and enforce_price_points():
-        # Floor at the platform minimum, but never above the original price: a
-        # discount must not be able to RAISE a (legacy, sub-minimum) price.
-        result = max(result, min(min_course_price(), base))
+    if not allow_below_minimum and base > 0:
+        # ON: floor at the platform minimum. OFF: price points are guidance, but
+        # a discounted paid item still never drops below 1 EGP (never free by
+        # accident). Never above the original price: a discount must not RAISE
+        # a (legacy, sub-minimum) price.
+        floor = min_course_price() if enforce_price_points() else 1
+        result = max(result, min(floor, base))
     return result
 
 
