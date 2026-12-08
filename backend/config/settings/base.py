@@ -212,6 +212,8 @@ PAYMENTS_DEFAULT_PROVIDER = os.getenv("PAYMENTS_DEFAULT_PROVIDER", "manual")
 # Kill switch (ADR-P07-004). Off by default: checkout refuses every provider
 # except 'manual' with 503 code payments_disabled.
 PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Deployment kind for payments. 'production' refuses the test-only sandbox_fake gateway.
+PAYMENTS_ENV = os.getenv("PAYMENTS_ENV", "").strip().lower()
 # Order reference v2 (ADR-P07-002): new orders get E-YYYY-XXXXXXXX. Off = E-PAY-<pk>.
 ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipts and credit notes (ADR-P07-006): off = no Receipt rows are written.
