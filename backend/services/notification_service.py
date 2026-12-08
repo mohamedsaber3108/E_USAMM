@@ -138,6 +138,11 @@ class NotificationService:
             if user is None or not unsubscribe.is_opted_in(user, category):
                 logger.info("Email not sent (category=%r): no user or user opted out", category)
                 return False
+            from api.notifications import suppression
+
+            if suppression.is_suppressed(to_email):
+                logger.info("Email not sent (category=%r): address suppressed", category)
+                return False
             if not from_outbox:
                 # Every engagement mail goes through the Outbox first (P20-A3). It is
                 # stored by its send mode and sent later by outbox.release.

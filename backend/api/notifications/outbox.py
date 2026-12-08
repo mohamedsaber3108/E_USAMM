@@ -19,6 +19,7 @@ from django.utils import timezone
 
 from api.ops import services as approvals
 
+from . import suppression, unsubscribe
 from .models import OutboxEmail
 
 logger = logging.getLogger(__name__)
@@ -111,6 +112,11 @@ def release(row_id):
     with transaction.atomic():
         row = OutboxEmail.objects.select_for_update(of=("self",)).select_related("approval", "user").get(pk=row_id)
         if not _may_send(row):
+            return row.status
+        if unsubscribe.is_engagement(row.category) and suppression.is_suppressed(row.user.email):
+            row.status = "suppressed"
+            row.error_message = "address suppressed"
+            row.save(update_fields=["status", "error_message", "updated_at"])
             return row.status
         if marketing_blocked(row.category):
             row.status = "blocked"
