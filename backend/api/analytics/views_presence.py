@@ -22,6 +22,10 @@ class HeartbeatThrottle(UserRateThrottle):
 
 class _FlagGated(APIView):
     def initial(self, request, *args, **kwargs):
+        # Anonymous callers get 401/403 first; the flag-off 404 is for signed-in users.
+        self.perform_authentication(request)
+        if not request.user or not request.user.is_authenticated:
+            self.permission_denied(request)
         if not presence.is_enabled():
             raise Http404
         super().initial(request, *args, **kwargs)

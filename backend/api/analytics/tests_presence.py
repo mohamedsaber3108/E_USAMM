@@ -84,6 +84,11 @@ class HeartbeatApiTests(TestCase):
         self.assertEqual(c.get(ON).status_code, 404)
         self.assertEqual(LearnerDailyPresence.objects.count(), 0)
 
+    @override_settings(OPS_LIVE_TRACKING_ENABLED=False)
+    def test_flag_off_anonymous_is_401_before_404(self):
+        self.assertEqual(self.post().status_code, 401)
+        self.assertEqual(APIClient().get(ON).status_code, 401)
+
     @override_settings(OPS_LIVE_TRACKING_ENABLED=True)
     def test_auth_required(self):
         self.assertEqual(self.post().status_code, 401)
