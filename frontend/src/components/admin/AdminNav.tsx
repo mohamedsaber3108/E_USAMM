@@ -6,6 +6,7 @@ import { ADMIN_NAV_GROUPS } from '@/admin/design/navConfig';
 import { ADMIN_ICONS } from '@/admin/design/icons';
 import { useCollapsedGroups } from '@/admin/design/useCollapsedGroups';
 import { useHiddenModules } from '@/admin/design/useHiddenModules';
+import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600';
 
@@ -21,11 +22,12 @@ export default function AdminNav() {
   const { collapsed, toggle } = useCollapsedGroups();
   const isSuper = Boolean(user?.is_superuser);
   const hidden = useHiddenModules(Boolean(user?.is_staff));
+  const { isOn } = useEnabledFlags(Boolean(user?.is_staff));
 
   return (
     <nav aria-label={t('adminNav.label')}>
       {ADMIN_NAV_GROUPS.map((group) => {
-        const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey));
+        const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey) && (!i.flag || isOn(i.flag)));
         if (items.length === 0) return null;
         const isCollapsed = collapsed.includes(group.key);
         const listId = `admin-nav-list-${group.key}`;

@@ -11,6 +11,7 @@ export interface AdminNavItem {
   path: string; // must match a route in App.tsx
   icon: AdminIconName;
   superuserOnly?: boolean; // menu hint only; the server still decides access
+  flag?: string; // server flag key; the item and its route stay hidden until this flag is on
 }
 
 export interface AdminNavGroup {
@@ -44,6 +45,21 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'approvals', path: '/admin/approvals', icon: 'approvals' },
       { labelKey: 'inbox', path: '/admin/inbox', icon: 'notifications' },
       { labelKey: 'discussionsModeration', path: '/admin/discussions', icon: 'notifications' },
+    ],
+  },
+  {
+    // P20-A7: later waves add ONE line each here (and one Route in App.tsx) and flip the item flag.
+    key: 'learnerOps',
+    items: [
+      { labelKey: 'opsLive', path: '/admin/ops/live', icon: 'analytics', flag: 'OPS_LIVE_TRACKING_ENABLED' },
+      { labelKey: 'opsLearner360', path: '/admin/ops/learner-360', icon: 'users', flag: 'OPS_LEARNER_360_ENABLED' },
+      { labelKey: 'opsSegments', path: '/admin/ops/segments', icon: 'users', flag: 'OPS_SEGMENTS_ENABLED' },
+      { labelKey: 'opsMailboxes', path: '/admin/ops/mailboxes', icon: 'notifications', flag: 'OPS_MAILBOXES_ENABLED' },
+      { labelKey: 'opsAutomations', path: '/admin/ops/automations', icon: 'generator', flag: 'OPS_AUTOMATIONS_ENABLED' },
+      { labelKey: 'opsInbox', path: '/admin/ops/inbox', icon: 'notifications', flag: 'OPS_INBOX_ENABLED' },
+      // Reuses the existing approvals page; only the menu entry is gated.
+      { labelKey: 'opsApprovals', path: '/admin/approvals', icon: 'approvals', flag: 'OPS_APPROVALS_ENABLED' },
+      { labelKey: 'opsPeopleImport', path: '/admin/ops/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED' },
     ],
   },
   {

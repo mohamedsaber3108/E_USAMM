@@ -8,6 +8,16 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: true }, isLoading: false }),
 }));
 
+vi.mock('@/api/admin', async () => {
+  const { ADMIN_NAV_GROUPS: groups } = await import('./adminConfig');
+  const keys = groups.flatMap((g) => g.items.map((i) => i.flag)).filter(Boolean);
+  return {
+    adminApi: {
+      featureFlags: { list: () => Promise.resolve({ data: { modules: keys.map((key) => ({ key, enabled: true })) } }) },
+    },
+  };
+});
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
@@ -116,9 +126,10 @@ describe('AdminCommandPalette', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
-  it('offers every admin page', () => {
+  it('offers every admin page', async () => {
     setup();
     pressCtrlK();
+    await screen.findByText('adminNav.items.opsLive'); // flag-gated entries appear once the flags load
     for (const g of ADMIN_NAV_GROUPS) {
       for (const i of g.items) {
         expect(screen.getByText(`adminNav.items.${i.labelKey}`)).toBeTruthy();

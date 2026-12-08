@@ -13,7 +13,16 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, isLoading: false }),
 }));
 
-vi.mock('@/api/admin', () => ({ adminApi: { modules: () => Promise.resolve({ data: { modules: [] } }) } }));
+vi.mock('@/api/admin', async () => {
+  const { ADMIN_NAV_GROUPS: groups } = await import('./adminConfig');
+  const keys = groups.flatMap((g) => g.items.map((i) => i.flag)).filter(Boolean);
+  return {
+    adminApi: {
+      modules: () => Promise.resolve({ data: { modules: [] } }),
+      featureFlags: { list: () => Promise.resolve({ data: { modules: keys.map((key) => ({ key, enabled: true })) } }) },
+    },
+  };
+});
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
@@ -36,10 +45,11 @@ const lookup = (o: unknown, path: string): unknown =>
   path.split('.').reduce<unknown>((acc, k) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[k] : undefined), o);
 
 describe('AdminNav', () => {
-  it('shows every page to staff (no page is superuser-only to read)', () => {
+  it('shows every page to staff (no page is superuser-only to read)', async () => {
     mockUser = { is_staff: true, is_superuser: false };
     renderNav();
     expect(superItems).toHaveLength(0);
+    await screen.findByRole('link', { name: 'adminNav.items.opsLive' }); // flag-gated entries appear once flags load
     for (const i of allItems) {
       expect(screen.getByRole('link', { name: `adminNav.items.${i.labelKey}` })).toBeTruthy();
     }
@@ -62,7 +72,8 @@ describe('AdminNav', () => {
   it('lists only real routes, with no duplicates', () => {
     expect(APP_ADMIN_ROUTES.length).toBeGreaterThanOrEqual(20);
     const paths = allItems.map((i) => i.path);
-    expect(new Set(paths).size).toBe(paths.length);
+    // Only the Learner Ops approvals entry may share a path (it reuses /admin/approvals).
+    expect(paths.length - new Set(paths).size).toBe(1);
     for (const p of paths) expect(APP_ADMIN_ROUTES).toContain(p);
     // and every route is in the menu
     for (const r of APP_ADMIN_ROUTES) expect(paths).toContain(r);

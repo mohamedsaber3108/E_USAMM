@@ -148,6 +148,7 @@
       "commerce": "Commerce",
       "ai": "AI",
       "operations": "Operations",
+      "learnerOps": "Learner Ops",
       "settings": "Settings"
     },
     "items": {
@@ -181,8 +182,17 @@
       "xpRules": "XP rules",
       "backup": "Backup",
       "inbox": "Admin inbox",
-      "discussionsModeration": "Discussion reports"
-    }
+      "discussionsModeration": "Discussion reports",
+      "opsLive": "Live now",
+      "opsLearner360": "Learner 360",
+      "opsSegments": "Segments",
+      "opsMailboxes": "Mailboxes",
+      "opsAutomations": "Automations",
+      "opsInbox": "Inbox",
+      "opsApprovals": "Approvals",
+      "opsPeopleImport": "People import"
+    },
+    "comingSoon": "This page is coming soon."
   },
   "discussions": {
     "panelTitle": "Discussion",

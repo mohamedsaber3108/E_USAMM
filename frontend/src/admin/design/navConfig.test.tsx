@@ -12,7 +12,16 @@ import { NAV_STATE_KEY } from './useCollapsedGroups';
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: false }, isLoading: false }),
 }));
-vi.mock('@/api/admin', () => ({ adminApi: { modules: () => Promise.resolve({ data: { modules: [] } }) } }));
+const flagState = vi.hoisted(() => ({ on: [] as string[] }));
+vi.mock('@/api/admin', () => ({
+  adminApi: {
+    modules: () => Promise.resolve({ data: { modules: [] } }),
+    featureFlags: {
+      list: () =>
+        Promise.resolve({ data: { modules: flagState.on.map((key) => ({ key, enabled: true })), note: '' } }),
+    },
+  },
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
@@ -29,15 +38,29 @@ function renderNav(path = '/admin/courses') {
 }
 
 describe('admin nav config', () => {
-  it('has the seven groups in order', () => {
+  it('has the eight groups in order', () => {
     expect(ADMIN_NAV_GROUPS.map((g) => g.key)).toEqual([
-      'overview', 'learningContent', 'usersAccess', 'commerce', 'ai', 'operations', 'settings',
+      'overview', 'learningContent', 'usersAccess', 'learnerOps', 'commerce', 'ai', 'operations', 'settings',
     ]);
   });
 
-  it('lists every /admin route of App.tsx exactly once', () => {
+  it('lists every /admin route of App.tsx (the Learner Ops approvals entry reuses /admin/approvals)', () => {
     expect(APP_ADMIN_ROUTES.length).toBeGreaterThanOrEqual(20);
-    expect([...paths].sort()).toEqual([...APP_ADMIN_ROUTES].sort());
+    expect([...new Set(paths)].sort()).toEqual([...APP_ADMIN_ROUTES].sort());
+    expect(paths.length - new Set(paths).size).toBe(1);
+  });
+
+  it('gives every Learner Ops entry its own flag and a gated placeholder route', () => {
+    const ops = ADMIN_NAV_GROUPS.find((g) => g.key === 'learnerOps')!;
+    expect(ops.items.map((i) => i.labelKey)).toEqual([
+      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport',
+    ]);
+    const flags = ops.items.map((i) => i.flag);
+    expect(flags.every(Boolean)).toBe(true);
+    expect(new Set(flags).size).toBe(flags.length);
+    for (const i of ops.items.filter((x) => x.path !== '/admin/approvals')) {
+      expect(appSource).toContain(`labelKey="${i.labelKey}" flag="${i.flag}"`);
+    }
   });
 
   it('has an icon for every item', () => {
@@ -57,11 +80,32 @@ describe('admin nav config', () => {
 });
 
 describe('grouped sidebar', () => {
-  beforeEach(() => window.localStorage.clear());
+  beforeEach(() => {
+    window.localStorage.clear();
+    flagState.on = [];
+  });
+
+  it('hides Learner Ops entries while their flags are off', async () => {
+    renderNav();
+    await new Promise((r) => setTimeout(r, 0));
+    const nav = screen.getByRole('navigation');
+    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsLive' })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsPeopleImport' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'adminNav.groups.learnerOps' })).toBeNull();
+  });
+
+  it('shows only the Learner Ops entries whose flag is on', async () => {
+    flagState.on = ['ops_live_tracking_enabled', 'PEOPLE_IMPORT_ENABLED'];
+    renderNav();
+    const nav = screen.getByRole('navigation');
+    expect(await within(nav).findByRole('link', { name: 'adminNav.items.opsLive' })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: 'adminNav.items.opsPeopleImport' })).toBeTruthy();
+    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull();
+  });
 
   it('renders every group and marks the active item', () => {
     renderNav('/admin/courses');
-    for (const g of ADMIN_NAV_GROUPS) {
+    for (const g of ADMIN_NAV_GROUPS.filter((x) => x.key !== 'learnerOps')) {
       expect(screen.getByRole('button', { name: `adminNav.groups.${g.key}` })).toBeTruthy();
     }
     const current = screen.getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');

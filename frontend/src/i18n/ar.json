@@ -148,6 +148,7 @@
       "commerce": "التجارة",
       "ai": "الذكاء الاصطناعي",
       "operations": "العمليات",
+      "learnerOps": "عمليات المتعلمين",
       "settings": "الإعدادات"
     },
     "items": {
@@ -181,8 +182,17 @@
       "xpRules": "قواعد نقاط الخبرة",
       "backup": "النسخ الاحتياطي",
       "inbox": "صندوق الإدارة",
-      "discussionsModeration": "بلاغات النقاش"
-    }
+      "discussionsModeration": "بلاغات النقاش",
+      "opsLive": "المتصلون الآن",
+      "opsLearner360": "ملف المتعلم الشامل",
+      "opsSegments": "الشرائح",
+      "opsMailboxes": "صناديق البريد",
+      "opsAutomations": "الأتمتة",
+      "opsInbox": "الوارد",
+      "opsApprovals": "طلبات الموافقة",
+      "opsPeopleImport": "استيراد الأشخاص"
+    },
+    "comingSoon": "هذه الصفحة قادمة قريبًا."
   },
   "discussions": {
     "panelTitle": "النقاش",
