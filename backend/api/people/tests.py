@@ -309,11 +309,11 @@ class PreviewApiTests(TestCase):
         self.assertEqual(r.status_code, 400)
 
     @override_settings(PEOPLE_IMPORT_ENABLED=False)
-    def test_flag_off_is_404_for_signed_in_and_401_for_anonymous(self):
+    def test_flag_off_is_404_for_staff_only(self):
         self.assertIn(self.client.post(URL, {"text": "a@x.com"}, format="json").status_code, (401, 403))
-        self.client.force_authenticate(self.staff)
-        self.assertEqual(self.client.post(URL, {"text": "a@x.com"}, format="json").status_code, 404)
         self.client.force_authenticate(self.learner)
+        self.assertEqual(self.client.post(URL, {"text": "a@x.com"}, format="json").status_code, 403)
+        self.client.force_authenticate(self.staff)
         self.assertEqual(self.client.post(URL, {"text": "a@x.com"}, format="json").status_code, 404)
 
     def test_json_list_body_is_400(self):
