@@ -14,6 +14,7 @@ Owner order: count the whole pack, not only the 254 slice-1 tasks. Old status do
   - **merged, not deployed** = on main `9508352`, not at `613e0b3`.
   - **open PR** = an unmerged branch exists on origin. The open PR numbers are 239 259 263 267 268 270 271 273 274 275 277 278 258 (262 and 266 are contained in merged PRs). This file maps them to tasks by branch name; the number-to-branch pairing was not re-read from GitHub.
   - **not started** = no branch, no code.
+  - **superseded (X)** = a duplicate of a row that does the same work. It stays in the tables with the id that replaces it and is in no count (added 2026-12-08, round 2 of the plan review). In section 3A the letter `MND` means merged, not deployed.
 - Rule for PART B: a PART B item becomes a task only where an ADR in `docs/decisions` sets it as a slice task. No ADR uses the words "in scope". The ADRs that name a Part B item as a later slice task are ADR-P03-006, ADR-P03-007, ADR-P07-007 (win-back sending, send log, holdout), ADR-P13B-006 (counter benchmark), ADR-P14-004, ADR-P09-001 to 004 (decide, plan), ADR-P11-001 to 003, ADR-P12-005. The other PART B items are listed in section 4 with the reason they are left out.
 
 ## 2. Slice 1 status at tag -6 (254 tasks, ids as in the slice plans)
@@ -103,14 +104,14 @@ St: N = not started (default). L, F, M, O as in section 1. Sources: the "Slice 2
 | P03-S2-T15 | Companion mode selection in free chat | Mode set by server rules | P03 T16 | S | N |
 | P03-S2-T16 | Simulation leaderboards keyed by seed and difficulty (ADR-P03-006) | Boards never mix seeds | P05 T14 | M | N |
 
-### P04 (15)
+### P04 (15 listed, 7 superseded (X), 8 counted)
 | Id | Title | Done when | Depends | Size | St |
 |---|---|---|---|---|---|
-| P04-S2-T01 | Kind `queue_ops` | Equation fixtures and determinism test | P04 T3 | L | N |
-| P04-S2-T02 | Kind `population` | Segment adoption and churn fixtures | P04 T4 | L | N |
-| P04-S2-T03 | Kind `stakeholders` | NPC numeric state fixtures | P04 T4 | L | N |
-| P04-S2-T04 | Kind `investigation` | Hidden cause and clue graph tests | P04 T4 | L | N |
-| P04-S2-T05 | Kind `workspace` | Artifact scored by tests and rubric | P04 T4 | L | N |
+| P04-S2-T01 | superseded by P25-A1-T2 (kind `queue_ops`). Out of the denominator | none | none | none | X |
+| P04-S2-T02 | superseded by P25-A1-T7 (kind `population` is the segment adoption and churn case of `agent_market`; reviewer confirms the mapping). Out of the denominator | none | none | none | X |
+| P04-S2-T03 | superseded by P25-A1-T3 (kind `stakeholders` = `stakeholder_roleplay`). Out of the denominator | none | none | none | X |
+| P04-S2-T04 | superseded by P25-A1-T4 (kind `investigation`). Out of the denominator | none | none | none | X |
+| P04-S2-T05 | superseded by P25-A1-T10 (kind `workspace`). Out of the denominator | none | none | none | X |
 | P04-S2-T06 | `attribution.py` (decision effect by re-run) | Effect per decision on a fixture | P04 T3 | M | N |
 | P04-S2-T07 | `expert.py` expert policies for comparison | Expert wins >= 80% on reference definition | P04 T9 | M | N |
 | P04-S2-T08 | `npc.py` advisor dialogue with knowledge scope | Prompt holds only scoped variables; injection test | P04 T6 | M | N |
@@ -119,27 +120,27 @@ St: N = not started (default). L, F, M, O as in section 1. Sources: the "Slice 2
 | P04-S2-T11 | Expression linter and author spec (ADR-P04-001) | Linter rejects non-whitelisted names | P04 T3 | M | N |
 | P04-S2-T12 | AI rival policy (ADR-P04-006) | Rival never changes state outside rules | P04-S2-T08 | M | N |
 | P04-S2-T13 | Snapshot retention job (ADR-P04-005) | Old snapshots pruned by rule | P04 T2 | S | N |
-| P04-S2-T14 | 1,000-tick benchmark; SimPy only if it fails (ADR-P04-003) | Benchmark result recorded | P04 T3 | S | N |
-| P04-S2-T15 | Definition publish gate: balancing report blocks publish | Publish refused on failing report | P04 T9 | M | N |
+| P04-S2-T14 | superseded by P25-A1-T2 (the 1,000-tick benchmark against SimPy, ADR-P04-003, is part of the `queue_ops` task). Out of the denominator | none | none | none | X |
+| P04-S2-T15 | superseded by P25-A5-T3 (publish gate wired to status change). Out of the denominator | none | none | none | X |
 
-### P05 (25)
+### P05 (25 listed, 1 superseded (X), 24 counted)
 | Id | Title | Done when | Depends | Size | St |
 |---|---|---|---|---|---|
-| P05-S2-T01 | Marketing pack scenarios 2 and 3 | Playable, balanced, EN/AR | P04-S2-T02, T03 | L | N |
+| P05-S2-T01 | Marketing pack scenarios 2 and 3 | Playable, balanced, EN/AR | P25-A1-T7, P25-A1-T3 | L | N |
 | P05-S2-T02 | Pack 2 Startup and Business Ops | 3 scenarios with expert policy and rubric | P04 T4 | L | N |
 | P05-S2-T03 | Pack 3 Finance and Investment | Same gate as pack 2 | P04 T4 | L | N |
-| P05-S3-T04 | Pack 4 Sales and Negotiation | Same gate | P04-S2-T03 | L | N |
-| P05-S3-T05 | Pack 5 Project Management | Same gate | P04-S2-T01 | L | N |
-| P05-S3-T06 | Pack 6 Operations and Support | Same gate | P04-S2-T01 | L | N |
-| P05-S3-T07 | Pack 7 Software Incident Response | Same gate; Gate pack | P04-S2-T04, T05 | L | N |
-| P05-S3-T08 | Pack 8 Data Analysis Case | Same gate | P04-S2-T04, T05 | L | N |
+| P05-S3-T04 | Pack 4 Sales and Negotiation | Same gate | P25-A1-T3 | L | N |
+| P05-S3-T05 | Pack 5 Project Management | Same gate | P25-A1-T2 | L | N |
+| P05-S3-T06 | Pack 6 Operations and Support | Same gate | P25-A1-T2 | L | N |
+| P05-S3-T07 | Pack 7 Software Incident Response | Same gate; Gate pack | P25-A1-T4, P25-A1-T10 | L | N |
+| P05-S3-T08 | Pack 8 Data Analysis Case | Same gate | P25-A1-T4, P25-A1-T10 | L | N |
 | P05-S3-T09 | Pack 9 cross-domain (1, 2, 4 on a shared bus) | Shared bus test | P05-S2-T01, S3-T04 | L | N |
 | P05-S2-T10 | Weekly Challenge with leaderboard | Same seed for all; board by seed and difficulty | P05 T14 | M | N |
 | P05-S2-T11 | Tournaments with brackets (admin set) | Bracket test | P05-S2-T10 | M | N |
 | P05-S2-T12 | Skill trees and career paths for simulations | Level unlock needs verified competency | P03-S2-T01, T02 | M | N |
 | P05-S2-T13 | Studio editor: variables, equations, linter, live chart | Edit and save a draft definition | P04-S2-T11 | L | N |
 | P05-S2-T14 | Studio causal map and playtest mode | Debug overlay shows hidden variables | P05-S2-T13 | L | N |
-| P05-S2-T15 | Studio versioning, diff and per-scenario analytics | Sessions keep pinned version | P05-S2-T13 | M | N |
+| P05-S2-T15 | superseded by P25-A6-T2 (version diff, publish, rollback; sessions keep the pinned version through P25-A0-T2). Out of the denominator | none | none | none | X |
 | P05-S2-T16 | Studio AI generation (ADR-P05-007) | Draft stays draft; balancing runs | P05-S2-T13, P08 T2 | L | N |
 | P05-S2-T17 | Expert-policy comparison in debrief | Same seed comparison shown | P04-S2-T07 | M | N |
 | P05-S2-T18 | Indirect effects in debrief | Uses `attribution.py` | P04-S2-T06 | M | N |
@@ -260,24 +261,24 @@ St: N = not started (default). L, F, M, O as in section 1. Sources: the "Slice 2
 | P09-S2-T17 | Metrics stack decision and first dashboards (ADR-P09-001) | Decision recorded; one dashboard | none | S | N |
 | P09-S2-T18 | CSP report-only then enforced; security headers | Report-only live, enforce after a clean week | none | M | N |
 
-### P10 (15)
+### P10 (15 listed, 2 superseded (X), 13 counted; T01, T06 and T15 are MND, merged in PR 300 after tag -6)
 | Id | Title | Done when | Depends | Size | St |
 |---|---|---|---|---|---|
-| P10-S2-T01 | Capstone item type that points at a simulation template, with the gate | Program completes only after the capstone | P10 T2, P04 T5 | M | N |
+| P10-S2-T01 | Capstone item type that points at a simulation template, with the gate | Program completes only after the capstone | P10 T2, P04 T5 | M | MND |
 | P10-S2-T02 | Diploma sim-verified rule replaces the T4 stub | Rule uses `SimulationCertificate` | P04 T8, P13B T6 | M | N |
 | P10-S2-T03 | Program certificate PDF with Arabic text, verify route, email | PDF renders Arabic; verify page works | owner font decision, P10 T4 | L | N |
 | P10-S2-T04 | Admin program builder (tree, order, preview) | Create and publish a program in the admin shell | P06 T9, P10 T1 | L | N |
 | P10-S2-T05 | Paid programs: `Bundle.program` FK, order, grant on verified payment | Grant only after verified payment | P07 T10, P13B-S2-T09 | L | N |
-| P10-S2-T06 | `ProgramSession` with pre-work links and materials | Session CRUD, EN/AR | P10 T1, P06 T2 | M | N |
-| P10-S2-T07 | Attendance, manual then QR (slice 2 ADR) | Attendance percent feeds completion rules | P10-S2-T06 | M | N |
-| P10-S2-T08 | Assignments with rubric, instructor grading queue, AI pre-grade as suggestion | Grade by instructor only | P10-S2-T06 | L | N |
-| P10-S2-T09 | Instructor view: roster, attendance, grading queue, cohort analytics | Needs instructor permission | P06-S2-T01, P10-S2-T07 | L | N |
+| P10-S2-T06 | `ProgramSession` with pre-work links and materials | Session CRUD, EN/AR | P10 T1, P06 T2 | M | MND |
+| P10-S2-T07 | superseded by P19-A8-T3 (attendance model, manual override, QR check-in). Out of the denominator | none | none | none | X |
+| P10-S2-T08 | superseded by P19-A7-T1, P19-A7-T3 and P19-A7-T4 (assignments with rubric, grading queue, AI suggestion). Out of the denominator | none | none | none | X |
+| P10-S2-T09 | Instructor view: roster, attendance, grading queue, cohort analytics (overlaps P19-A2-T4 and P19-A6-T4; kept as one row, built as those two) | Needs instructor permission | P06-S2-T01, P19-A8-T3 | L | N |
 | P10-S2-T10 | Spaced review items after a session | Items created once per session | P03 T12 | M | N |
 | P10-S2-T11 | Recipe consumer: generation prompt follows `lesson_recipe` | Generated course matches recipe | P10 T5, P02 T13 | M | N |
 | P10-S2-T12 | Recipe in Studio defaults and quality check | New lesson starts from recipe | P07-S2-T01 | M | N |
 | P10-S2-T13 | Cohort leaderboard and team missions (ADR-P10-005 Part B) | Board per cohort | P05-S3-T20 | L | N |
-| P10-S2-T14 | `completion_rules` keys for attendance, assignment, final assessment | Validator allows them once sessions exist | P10-S2-T07 | S | N |
-| P10-S2-T15 | Combined "my certificates" list and public program verify route (ADR-P10-002) | One list for course, sim and program certificates | P10 T4 | M | N |
+| P10-S2-T14 | `completion_rules` keys for attendance, assignment, final assessment | Validator allows them once sessions exist | P19-A8-T3 | S | N |
+| P10-S2-T15 | Combined "my certificates" list and public program verify route (ADR-P10-002) | One list for course, sim and program certificates | P10 T4 | M | MND |
 
 ### P11 (11)
 | Id | Title | Done when | Depends | Size | St |
@@ -506,6 +507,346 @@ Activation steps (owner or Lead runs them; each is a task because the pack gate 
 
 Not a task: S17 `KB_PUBLIC_LIBRARY_ENABLED` stays OFF by design (pack section 5).
 
+## 3A. Next phases P19 to P26 and the Education OS ADR (285 counted tasks)
+
+Added 2026-12-08 on main `dd11b52`. Source: `docs/decisions/NEXT-PHASES-AUDIT-AND-PLAN.md` and its three section files in `docs/decisions/next-audit/` (`AUDIT-P19-P22.md`, `AUDIT-P20-P24-ADR.md`, `AUDIT-P21-P23-P25-P26.md`). Order: `docs/kiro-pack/next/00_SEND_FIRST_OWNER_ORDER.md`. Docs only. No test was run.
+
+- Ids are the ids used in the three audit files. `Pnn-Ann-Tnn` = phase, A-item of the pack file, task. `ADR-Tn` = Education OS ADR. Gate rows (`P19-GATE-S3` to `S7`, `P20-GATE`, `P21-GATE`, `P23-GATE`, `P24-GATE`, `P25-GATE`, `P26-GATE`) and `P23-A8-T1` are tasks too. Round 2 of the plan review (2026-12-08): 276 rows became 285 (3 superseded, 12 added).
+- Wave tag in the Title: `[W1]` to `[W5]` from section 2 of the order. `[W3 prop.]` = wave proposed by the audit, not in the order table.
+- Size S, M, L as in section 1. Status letters as in section 1. Nothing in this section is live: no code of these phases is in tag `release-20261207-6`, so every row is `N`, `O` or `X` (superseded).
+- `O` here means the task is being built on a branch now and has no merged PR yet (W1 start of 2026-12-08). It is not live and not counted live. These ten rows are O: P24-A1-T1, P24-A1-T2, P24-A1-T3, P24-A5-T1, P24-A5-T2, P20-A1-T1, P20-A1-T2, P20-A1-T4, P20-A2-T1, ADR-T1.
+- The audit gave no "Done when" for P19, P20, P22 and P24 rows. The text in that column is written from the task title and the section rules (tests, flag off, leak tests). It is a proposal for the reviewer.
+- Status letter `X` = superseded: one piece of work has one row. The superseded row stays visible with the id that replaces it and is OUT of every denominator. `MND` = merged to main, not in tag -6, not live.
+- Rows superseded (13 in all): P24-A1-T10 by P26-A1-T9; P19-A6-T6 by P10-S2-T14; P19-A8-T6 by P19-A1-T4; P04-S2-T01 by P25-A1-T2, T02 by P25-A1-T7, T03 by P25-A1-T3, T04 by P25-A1-T4, T05 by P25-A1-T10, T14 by P25-A1-T2, T15 by P25-A5-T3; P05-S2-T15 by P25-A6-T2; P10-S2-T07 by P19-A8-T3; P10-S2-T08 by P19-A7-T1, T3 and T4. Build once, under the id that replaces it.
+- Scope split, no row removed: P24-A1-T6 keeps course, bundle, grant, tags and segment; cohort enrolment is P19-A4-T3 only. P24-A1-T9 keeps course page and campaigns; the cohort Roster mount is P19-A4-T7 only. P05-S2-T13, T14 and T16 stay (P25-A6-T1 extends T13). P10-S2-T09 overlaps P19-A2-T4 and P19-A6-T4 and is built as those two. P13C-S2-T01 to T14 were compared with P24-A4, P24-A5 and P19-A10: no whole-row duplicate. Partial overlaps kept with an owner each: P13C-S2-T02 (re-price rules, impact preview, approval) and P24-A5-T6 (sale schedule, early bird); P13C-S2-T03 (unified bundles and programs screen) and P24-A5-T7 (same price controls in each screen); P13C-S2-T04 (offers) and P24-A4 (promo codes).
+- P10 recount: P10-S2-T01, T06 and T15 are on main (PR 300, merge `a7f06b0`) and not in tag -6, so they are MND, not N. P10 is now 19 rows: 5 live, 3 MND, 11 not started.
+- New rows added in this round (12): P24-A1-T11, P26-A0-T1 to T3, P19-GATE-S3 to S7, P20-GATE, P21-GATE, P24-GATE.
+- Gate rows are listed in the order: P19-A13-T2 (slices 1 and 2) and P19-GATE-S3 to S7, P20-GATE, P21-GATE, P23-GATE, P24-GATE, P25-GATE, P26-GATE. P22 has P22-A5-T5. The P19 file gives a gate only for slices 1 and 2; S3 to S7 gates are proposals, default taken, owner may change.
+
+### P19 (69 counted; P19-A6-T6 and P19-A8-T6 are shown as superseded and are not counted)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P19-A1-T1 | [W2] `Cohort`, `CohortMember`, kind choices, nullable cohort FKs on `ProgramEnrollment`, `ProgramSession` and `ProgramCertificate`, and ALL THREE unique-constraint swaps (enrollment, session, certificate) in ONE migration | (1) Migration up, down, up, tested only on a restored production dump in a throwaway container, never on the production Postgres instance and never on a staging database on that instance (ADR-T1 rule). (2) The backup id is recorded in the PR and the deploy log before deploy. (3) Down migration works only before the first cohort row exists; this is a hard-stop-1 check for the Lead: once a cohort row exists the migration is irreversible, and the Lead stops and checks before deploying. (4) `ProgramSession.cohort` FK and its constraint exist only here | main | M | N |
+| P19-A1-T2 | [W2] Object-scope permission class and queryset helper; `programs.cohort.*` catalogue codes; audit on writes | Test: non-member sees no other cohort; Super Admin sees all | P19-A1-T1, P06 | M | N |
+| P19-A1-T3 | [W2] Cohort admin API (create, edit, status, pause, resume) | API tests, audit rows | P19-A1-T1, P19-A1-T2 | M | N |
+| P19-A1-T4 | [W2] `recompute`, enroll view, `MyProgramsView` cohort-aware; legacy = default cohort. Includes the security fix: `ProgramSessionsView` filters by the learner's cohort (folded in from P19-A8-T6) | Old tests stay green plus cohort regression tests; test: a learner never gets a join link of another cohort | P19-A1-T1 | M | N |
+| P19-A1-T5 | [W2] Admin front end `/admin/programs/:id/cohorts/:cid` with 9 tab shells | Vitest EN and AR, nav tests | P19-A1-T3 | M | N |
+| P19-A2-T1 | [W3 prop.] `ProgramMaterial` model, visibility, release rules, admin API | Migration, API tests | P19-A1-T1 | M | N |
+| P19-A2-T2 | [W3 prop.] Learner materials API with release logic | Leak test: no `instructor` or `internal` row in learner payload | P19-A2-T1 | M | N |
+| P19-A2-T3 | [W3 prop.] Learner `/programs/:slug/learn` path on `LessonFlow` and the P17 guided path | Vitest EN and AR | P19-A2-T2, P17 | L | N |
+| P19-A2-T4 | [W4 prop.] Instructor `/teach/:cohort` API and page | Role tests | P19-A2-T1, P19-A1-T2, P21 presenter | L | N |
+| P19-A2-T5 | [W4 prop.] `lecture_deck` kind and FK after P21 merge | Validator accepts the kind | P21-A1-T3 | S | N |
+| P19-A3-T1 | [W4 prop.] `ProgramVersion`, pinning, changelog, offer to running cohort with approval | Items snapshot, no progress row lost | P19-A1-T1 | L | N |
+| P19-A3-T2 | [W4 prop.] Brief form and outline generation with citations (draft) | Output stays draft | P15, P16, P18 | L | N |
+| P19-A3-T3 | [W4 prop.] Per-session generation job (rq) with status endpoint | Job test | P19-A3-T2, P21-A7-T1, P23-A4-T1 | L | N |
+| P19-A3-T4 | [W4 prop.] Wire Quality Bar and richness gate; fix queue with reasons | Failing item listed with reason | P19-A3-T3, P23-A4-T3 | M | N |
+| P19-A3-T5 | [W4 prop.] Price band suggestion, read only | Writes no price | P13A | S | N |
+| P19-A3-T6 | [W4 prop.] `AIUsageLog` scope and cost fields; log each generation per program | Additive migration; old rows unchanged | main | S | N |
+| P19-A3-T7 | [W4 prop.] Builder wizard in the admin | Vitest EN and AR | P19-A3-T2 | L | N |
+| P19-A4-T1 | [W2] Cohort-aware signup: free, application queue, invite-only | Tests per mode | P19-A1-T4 | M | N |
+| P19-A4-T2 | [W2] Paid cohort signup: `item_type=program` order, grant on verified payment, refund hook, price snapshot | Sandbox order test; payments stay off | P10-S2-T05, P24-A5 | L | N |
+| P19-A4-T3 | [W2] Roster adapter registered in the P24 adapter registry (validate, preview, apply, undo): cohort enrolment lives here only | 20-row import then undo | P24-A1-T11, P24-A1-T5, P19-A1-T1 | M | N |
+| P19-A4-T4 | [W2] Invitation and first-login 18+ and privacy acceptance | Invited user sees the 18+ prompt | P19-A4-T3, P20 outbox | M | N |
+| P19-A4-T5 | [W2] Capacity, waitlist, withdrawal | Tests | P19-A1-T4 | M | N |
+| P19-A4-T6 | [W5] `SeatPool` for sponsors, transfer between cohorts | Tests | P19-A9-T2, P19-A4-T5 | L | N |
+| P19-A4-T7 | [W2] Public register button and cohort Roster tab (mounts the shared `PeopleImport` component; P24-A1-T9 no longer covers the cohort mount) | Vitest | P19-A4-T1, P19-A4-T3, P24-A1-T8 | M | N |
+| P19-A5-T1 | [W3 prop.] `Cohort.default_mailbox` and program mailbox selection | Test | P20-A2 | S | N |
+| P19-A5-T2 | [W3 prop.] Program templates EN and AR in the P20 registry | Preview test | P20-A3 | M | N |
+| P19-A5-T3 | [W3 prop.] 11 automations as P20 definitions with cohort filter, toggle, stop on pause | Idempotency test | P20-A3, P19-A1-T3 | L | N |
+| P19-A5-T4 | [W3 prop.] Send-mode rules: never auto for money, disputes, sponsors | Refusal tests | P20-A5 | M | N |
+| P19-A5-T5 | [W3 prop.] `.ics` file for session emails | File opens; ADR if `ics` is added | P19-A8-T1 | S | N |
+| P19-A5-T6 | [W5] Inbox reading link (own flag) | Flag test | P20-A4 | S | N |
+| P19-A6-T1 | [W4] Learner state machine as read model over Learner 360 | State tests | P20-A1, P19-A1-T4 | M | N |
+| P19-A6-T2 | [W4] Join-click tracking redirect for online sessions | Direct URL kept one release | P19-A8-T1 | S | N |
+| P19-A6-T3 | [W4] At-risk rules and coordinator tasks | Rule tests | P19-A6-T1, P20-A5 | M | N |
+| P19-A6-T4 | [W4] Cohort dashboard API and page, CSV and XLSX export | Numbers match fixtures | P19-A6-T1, P19-A6-T3, P19-A8-T3 | L | N |
+| P19-A6-T5 | [W5] Cross-program owner overview and sponsor aggregate report | Minimum group size test | P19-A6-T4, P19-A9-T2 | M | N |
+| P19-A6-T6 | superseded by P10-S2-T14 (same completion-rule keys, added once in `rules.py`). Out of the denominator | none | none | none | X |
+| P19-A7-T1 | [W4] `Assignment`, `Submission`, `Rubric`, `Grade` models, release and late rules | Migration up, down, up | P19-A1-T1, P19-A8-T1 | L | N |
+| P19-A7-T2 | [W4] Submission API (text, link, file, quiz, code), upload limits | Limits decided by owner or coordinator first | P19-A7-T1 | M | N |
+| P19-A7-T3 | [W4] Grader queue API and page | Tests | P19-A7-T1, P19-A1-T2 | L | N |
+| P19-A7-T4 | [W4] AI rubric suggestion with evidence quotes, never auto-release | Test: no release without staff action | P19-A7-T3, P20-A6, P18 | M | N |
+| P19-A7-T5 | [W4] Pre/post assessment and final-exam gate | Tests | P19-A7-T1, P10-S2-T14 | M | N |
+| P19-A7-T6 | [W4] Dispute queue and feedback mail through A5 | Tests | P19-A7-T3, P19-A5-T3 | M | N |
+| P19-A7-T7 | [W5] Integrity: variants, AI-use declaration | Tests | P19-A7-T2 | S | N |
+| P19-A8-T1 | [W2] Session fields: mode, location, recording only (additive). The `ProgramSession.cohort` FK and the session constraint swap are in P19-A1-T1, not here | Additive migration up, down, up; `makemigrations --check` shows no constraint change | P19-A1-T1 | S | N |
+| P19-A8-T2 | [W2] Staff session API with cohort scope and audit, Sessions tab | Tests | P19-A8-T1, P19-A1-T2 | M | N |
+| P19-A8-T3 | [W2] `Attendance`, manual override, rotating signed QR check-in, rate limit | QR replay test | P19-A8-T1 | M | N |
+| P19-A8-T4 | [W2] Post-session survey | Tests | P19-A8-T1 | M | N |
+| P19-A8-T5 | [W2] Instructor pre-session checklist | Test | P19-A8-T2 | S | N |
+| P19-A8-T6 | superseded by P19-A1-T4 (the cohort filter in the learner sessions view is folded into it). Out of the denominator | none | none | none | X |
+| P19-A9-T1 | [W5] Template FK on `ProgramCertificate` (nullable). The cohort FK and the certificate unique-constraint swap are already done in P19-A1-T1; none here | Additive migration up, down, up | P19-A1-T1 | S | N |
+| P19-A9-T2 | [W5] `Sponsor` model, agreement status, logo only when signed | Tests | main | M | N |
+| P19-A9-T3 | [W5] Issue rules, batch preview and approval, revoke with reason | Tests | P10-S2-T14, P19-A7-T5, P20-A5 | L | N |
+| P19-A9-T4 | [W5] Arabic certificate PDF with sponsor logos | Blocked until owner font decision | P10-S2-T03, owner | L | N |
+| P19-A9-T5 | [W5] Public verify page: cohort, dates, issuer, sponsors | Tests | P19-A9-T1, P19-A9-T2 | M | N |
+| P19-A10-T1 | [W5] Survey summary by AI; suggestions into a draft `ProgramVersion` | Draft only | P19-A8-T4, P19-A3-T1 | M | N |
+| P19-A10-T2 | [W5] Manual cost entries and margin dashboard | Read-only on `Order` and `LedgerEntry` | P19-A3-T6, P19-A9-T2 | L | N |
+| P19-A11-T1 | [W5] Sponsor pipeline stages, notes, tasks, documents | Tests | P19-A9-T2 | M | N |
+| P19-A11-T2 | [W5] AI proposal draft from program data | Draft only | P19-A11-T1, P19-A10-T2 | M | N |
+| P19-A11-T3 | [W5] Proposal export, owner downloads | No outbound send | P19-A11-T2 | S | N |
+| P19-A12-T1 | [W2 to W5] Eight feature keys, package values, per-wave additions | `audit_feature_wiring` green | P13B | S | N |
+| P19-A12-T2 | [W2] One kill-switch key per slice in `MODULES`, default off | Test | main | S | N |
+| P19-A12-T3 | [W2, W4] Admin nav group, My Programs, Teaching | `navConfig` and `AdminNav` tests | P19-A1-T5 | M | N |
+| P19-A12-T4 | [each slice] Release note per slice with "WHAT THE OWNER WILL SEE NOW" | Note in `docs/releases/` | slice merged | S | N |
+| P19-A13-T1 | [W2] Isolation fixtures (two cohorts, every role) and a test per endpoint, written first | Test per endpoint | P19-A1-T1 | M | N |
+| P19-A13-T2 | [after W3] Pilot gate script: 20-row import, invitations, 2 QR sessions, guided path, reminders, dashboard | Run output saved | P19-A4, P19-A5, P19-A6, P19-A8 | L | N |
+| P19-A13-T3 | [W4] Playwright for seven roles | Spec green | P19-A1 to P19-A8 | L | N |
+| P19-GATE-S3 | [W4] Slice 3 gate (proposed; the P19 file gives a gate only for slices 1 and 2, default taken, owner may change): from one brief, an outline and one session are generated with citations; the session passes the Quality Bar and the richness gate; the program stays draft; generation cost is logged per program; a failing item shows in the fix queue with a reason | Screenshots, the `AIUsageLog` rows and test output | P19-A3-T1 to T7 | M | N |
+| P19-GATE-S4 | [W4] Slice 4 gate (proposed): one assignment with a rubric is released; a learner submits; the AI rubric suggestion shows evidence quotes and is not released until staff act; a grade dispute reaches the instructor queue; feedback goes through the outbox in approval mode; no answer key reaches a learner payload | Screenshots, leak-test output | P19-A7-T1 to T7, P20-A6 | M | N |
+| P19-GATE-S5 | [W5] Slice 5 gate (proposed): a certificate batch is previewed and approved; certificates carry the cohort, template and signed sponsor logos; the public verify page shows cohort, dates, issuer and sponsors; one certificate is revoked with a reason and the verify page shows it; Arabic PDF renders (owner font decision) | Screenshots, test output | P19-A9-T1 to T5 | M | N |
+| P19-GATE-S6 | [W5] Slice 6 gate (proposed): survey results are summarised by AI into a draft `ProgramVersion` only; manual cost entries produce a margin dashboard that matches fixtures; no write to `Order` or `LedgerEntry` | Screenshots, fixture output | P19-A10-T1, P19-A10-T2 | S | N |
+| P19-GATE-S7 | [W5] Slice 7 gate (proposed): a sponsor moves through the pipeline stages; an AI proposal draft is produced from program data; the owner downloads it; nothing is sent outside; sponsor aggregate report respects the minimum group size | Screenshots, test output | P19-A11-T1 to T3, P19-A6-T5 | S | N |
+
+### P20 (41)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P20-A1-T1 | [W1] Heartbeat endpoint, Redis TTL presence, daily summary job, key `ops.live_tracking`, flag | Fake-clock TTL test, auth, throttle | main | M | O |
+| P20-A1-T2 | [W1] Frontend heartbeat hook (visible tab, 60 s, stops on logout) | Vitest | P20-A1-T1 | S | O |
+| P20-A1-T3 | [W1] `services/segments.py`, `Segment` model, 8 system segments | Segment tests with data | P20-A1-T1 | L | N |
+| P20-A1-T4 | [W1] Admin "Live now" API and page | API test | P20-A1-T1 | M | O |
+| P20-A1-T5 | [W1] Learner 360 API | Tests | P20-A1-T3 | L | N |
+| P20-A1-T6 | [W1] Learner 360 page `/admin/users/:id` (`AdminLearner360.tsx`), route, nav | Vitest EN and AR | P20-A1-T5 | L | N |
+| P20-A1-T7 | [W2] Remaining segments (stuck, payment failed, abandoned checkout, low quiz, missed sessions) | Tests | P20-A1-T3 | L | N |
+| P20-A1-T8 | [W2] Funnels and hour/day heatmap | Tests | P20-A1-T1 | M | N |
+| P20-A1-T9 | [W2 outbound, W5 inbound] Communication timeline entries | Tests | P20-A3-T1, P20-A4 | M | N |
+| P20-A1-T10 | [W3] At-risk score | Tests | P20-A1-T7 | M | N |
+| P20-A1-T11 | [W1] Privacy page text and retention statement | Owner reviews the text (legal text stop) | owner | S | N |
+| P20-A2-T1 | [W1] Fix `html=` vs `html_body` bug in `send_email_with_retry`; test it reaches `send_email`. Fixing the bug makes existing notification jobs start sending for real | Test green, own tiny PR. The PR merges only with `PlatformSettings.email_automation_enabled` confirmed OFF on live, and the PR body records that check. Gmail sending also needs the token file on the server (`core.GmailAccount` holds a path). Streak, digest and re-engagement mails have no unsubscribe, consent or send mode until W2 (P20-A3-T3, P20-A5-T1), so they stay off until then | main | S | O |
+| P20-A2-T2 | [W1] `GmailAccount` fields, migration, secret handling (encrypt, fingerprint, never returned), step-up and audit on writes | Leak grep test; credential writes use the shared step-up helper (`force=True`) | P20-A2-T1, P26-A0-T2 | L | N |
+| P20-A2-T3 | [W1] Adapter interface: Gmail OAuth web flow, SMTP, SES; Send test | Adapter tests | P20-A2-T2 | L | N |
+| P20-A2-T4 | [W1] Service-account JSON upload, delegation adapter, checklist text | Stored encrypted, fingerprint only | P20-A2-T2 | M | N |
+| P20-A2-T5 | [W1] Add-mailbox UI (4 methods), capabilities, signatures EN and AR, limits, rotate | Vitest | P20-A2-T3, P20-A2-T4 | L | N |
+| P20-A2-T6 | [W2] Health: bounces, complaints, auth errors; DNS checker page | Tests | P20-A2-T3 | M | N |
+| P20-A2-T7 | [W2] Feature key `ops.mailboxes_max` via P13B | Seed test | P13B | S | N |
+| P20-A3-T1 | [W2] `Outbox`, worker, retry, idempotency, throttle, `send_via_outbox()`; old senders call it | Double-send test | P20-A2-T3 | L | N |
+| P20-A3-T2 | [W2] Templates, versions, EN and AR, preview, restricted renderer | Renderer escape test | P20-A3-T1 | L | N |
+| P20-A3-T3 | [W2] Unsubscribe endpoint, List-Unsubscribe headers, honoured by outbox | Signed-token test | P20-A3-T1 | M | N |
+| P20-A3-T4 | [W2] Automation engine and 6 seeds | Idempotency test | P20-A3-T2 | L | N |
+| P20-A3-T5 | [W3] Remaining seed automations | Tests | P20-A3-T4, P19 | L | N |
+| P20-A3-T6 | [W2] Manual campaigns: segment, template, mailbox, schedule, approval, report | Tests | P20-A3-T2, P20-A5-T1 | L | N |
+| P20-A3-T7 | [W3] AI template drafting | Output stays draft | P20-A3-T2 | M | N |
+| P20-A3-T8 | [W2] Bounce and complaint processing into `EmailLog` and `Unsubscribe` | Tests | P20-A3-T3 | M | N |
+| P20-A4-T1 | [W5] Fetch (Gmail API, IMAP), dedupe, quote stripping, link to learner | Tests; owner re-consent for `gmail.modify` | P20-A2-T3, owner | L | N |
+| P20-A4-T2 | [W5] Classifier with rule overrides for forbidden categories | Refusal test | P20-A4-T1 | M | N |
+| P20-A4-T3 | [W5] Grounded draft with sources, confidence, FAQ library | Tests | P20-A4-T2 | L | N |
+| P20-A4-T4 | [W5] Inbox UI at `/admin/ops/inbox` | Vitest | P20-A4-T3 | L | N |
+| P20-A4-T5 | [W5] Edit-diff feedback into FAQ | Tests | P20-A4-T4 | M | N |
+| P20-A5-T1 | [W2] Approval kinds and `SendMode` resolver with hard deny list. No self-approval: the requester of an approval can never approve it (reuse the `ops` self-approval tests) | Deny-list test; test: requester approving their own request is refused | P20-A3-T1 | M | N |
+| P20-A5-T2 | [W2] Approval Center UI | Vitest | P20-A5-T1 | L | N |
+| P20-A5-T3 | [W2] Global and per-mailbox pause; daily owner digest | Tests | P20-A5-T1 | M | N |
+| P20-A6-T1 | [W3] Visibility and release fields on assessment items, serializer enforcement | Leak tests | main | L | N |
+| P20-A6-T2 | [W3] Generator from objectives with key, solution, rubric through Quality Bar | Tests | P20-A6-T1, P16 | L | N |
+| P20-A6-T3 | [W3] AI rubric grading with evidence quotes, human releases | Tests | P20-A6-T1 | L | N |
+| P20-A6-T4 | [W3] Feedback send via outbox | Tests | P20-A3-T1, P20-A6-T3 | M | N |
+| P20-A6-T5 | [W3] Admin "Assessments (cross-content)" page | Vitest | P20-A6-T1 | M | N |
+| P20-A7-T1 | [W1] Nav group and route placeholders gated by flags (coordinator lands first) | `navConfig.test.tsx` updated | main | S | N |
+| P20-GATE | [W3 to W5] Owner gate (P20 file): (1) the owner connects 2 mailboxes (OAuth plus JSON, or SMTP); (2) "not activated 48 h" and "inactive 7 d" automations run in approve_each mode for real learners; (3) the Inbox shows AI drafts for incoming questions; (4) "Live now" works; (5) one AI-generated assessment with a hidden key is graded and its feedback is sent | URLs, screenshots and test output for each of the five. Item 1 needs owner OAuth sign-in and Workspace admin; item 3 needs P20-A4 (W5) and the `gmail.modify` re-consent | P20-A1-T4, P20-A2-T5, P20-A3-T4, P20-A4-T4, P20-A5-T2, P20-A6-T4, owner | M | N |
+
+### P21 (30)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P21-A1-T1 | [W3] ADR: container course for deck cards vs snapshot cards | ADR in `docs/decisions/` | none | S | N |
+| P21-A1-T2 | [W3] `Course.is_internal`; exclude from catalogue, search, sitemap, entitlement, bundle queries | Test: internal course never listed | P21-A1-T1 | M | N |
+| P21-A1-T3 | [W3] New app `api/decks`: `LectureDeck`, `DeckCard`, admin, serializers | Migration 0001, model tests | P21-A1-T2 | M | N |
+| P21-A1-T4 | [W3] Program deck settings model and admin form | Defaults per spec | P21-A1-T3 | S | N |
+| P21-A2-T1 | [W3] Deck grammar validator `services/deck_grammar.py` | Unit test per rule | P21-A1-T3 | M | N |
+| P21-A2-T2 | [W3] Hook deck grammar into `quality_bar` | Publish refused on grammar fail | P21-A2-T1 | S | N |
+| P21-A3-T1 | [W4] Live block schema (`live_kind` enum, 11 kinds) through the shared registry | Validator tests with server-only keys | P23-A2-T1 | M | N |
+| P21-A3-T2 | [W4] Frontend live block components (audience input, presenter result) | Vitest EN, AR, RTL | P21-A3-T1 | L | N |
+| P21-A3-T3 | [W4] `public_experience` strips speaker notes and live keys for audience payloads | Leak test | P21-A3-T1 | S | N |
+| P21-A4-T1 | [W3] Presenter view `/present/:deckId` | Vitest keyboard flow | P21-A1-T3 | L | N |
+| P21-A4-T2 | [W3] Presenter console | Vitest | P21-A4-T1 | L | N |
+| P21-A4-T3 | [W4] Audience view `/join/:code` | Vitest, no key in payload | P21-A5-T3 | L | N |
+| P21-A4-T4 | [W3] Self-study view as guided sequence | Notes and instructor-only cards hidden | P21-A1-T3 | M | N |
+| P21-A5-T1 | [W4] ADR: Django Channels with `channels-redis` vs SSE-only first release | ADR with decision and licence check | none | S | N |
+| P21-A5-T2 | [W4] ASGI service, routing, nginx WebSocket proxy, systemd unit, deploy block text | Block reviewed by chat-3; memory test | P21-A5-T1 | L | N |
+| P21-A5-T3 | [W4] `LiveSession`, `LiveParticipant`, `LiveResponse`, server-authoritative state, code rotation | Consumer tests | P21-A5-T2 | L | N |
+| P21-A5-T4 | [W4] Resync, rate limits, moderation queue for open text | Tests | P21-A5-T3 | M | N |
+| P21-A5-T5 | [W4] Fallback 2 s poll endpoint | Test with sockets off | P21-A5-T3 | M | N |
+| P21-A5-T6 | [W4 prop.] Offline presenter bundle | Playwright offline | P21-A4-T1 | M | N |
+| P21-A6-T1 | [W4 prop.] Room points, team points, streak, badges through `XPRule` | Test: no XP outside rules engine | P21-A5-T3 | M | N |
+| P21-A6-T2 | [W5 prop.] Feed attendance, participation, exit ticket into tracking | Rows in Learner 360 | P20-A1, P21-A5-T3 | M | N |
+| P21-A7-T1 | [W3] AI deck builder: outline to deck, grounded by KB, Quality Bar gate | Pilot deck passes grammar and gate | P21-A2-T1, P15 | L | N |
+| P21-A7-T2 | [W3] Instructor tools: simplify, add example, add interaction, rehearsal, run-of-show | Tests | P21-A7-T1 | L | N |
+| P21-A7-T3 | [W4 prop.] PDF handout from static card frames with `reportlab` | Test: no `.pptx` path | P21-A1-T3 | M | N |
+| P21-A8-T1 | [W4 prop.] Admin: deck list, approve, publish, instructor, link to `ProgramSession` | Permission tests | P21-A1-T3 | M | N |
+| P21-A8-T2 | [W5 prop.] Live monitor and post-lecture report | Numbers match fixtures | P21-A5-T3 | L | N |
+| P21-A8-T3 | [W3] Feature keys and kill switch `PROGRAMS_LIVE_DECKS_ENABLED` | `audit_feature_wiring` green | P13B | S | N |
+| P21-A9-T1 | [W4 prop.] Load test: 200 simulated audience clients | Result in `docs/` | P21-A5-T3 | M | N |
+| P21-A9-T2 | [W4 prop.] Playwright: presenter, console, 3 audience devices, RTL | Spec green | P21-A4-T3 | L | N |
+| P21-GATE | [W4 to W5] Owner gate (P21 file): (1) one pilot lecture deck (about 25 cards, about 60 minutes) is generated, edited and published; (2) it is presented live with 10 or more devices joined: polls, quiz, team challenge, exit ticket; (3) the post-lecture report shows the results; (4) the deck appears as self-study in the learners' path | URLs, screenshots and test output for each of the four; load-test result from P21-A9-T1 attached | P21-A1 to P21-A8, P21-A9-T1, P21-A9-T2 | M | N |
+
+### P22 (18)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P22-A1-T1 | [W4] `program_context.py`: cohort-scoped allow-list builder | Canary strings never in context; missing source returns empty block | P19-A1-T4, P19-A2-T2, P19-A6, P20 | M | N |
+| P22-A1-T2 | [W4] Inject into `CoachChatView` for active enrollment when `masar.programs` is on | Test | P22-A1-T1 | M | N |
+| P22-A2-T1 | [W4] Server role router (Guide, Tutor, Coach) | Client cannot choose role | P22-A1-T2 | M | N |
+| P22-A2-T2 | [W4] Tutor hints: levels, release-state output check, no client-supplied card text | Canary tests | P22-A2-T1, P19-A7-T1 | L | N |
+| P22-A2-T3 | [W4] Coach: study plan, absence recovery, messages to the Approval Center | No duplicate nudge | P22-A2-T1, P20-A5 | M | N |
+| P22-A2-T4 | [W4] Staff assistant: lecture results, at-risk list, follow-up drafts, review cards | Members only, drafts only | P22-A2-T1, P19-A6-T3, P21 | L | N |
+| P22-A3-T1 | [W4] Grounded answers with citations; "I don't know" makes a staff inbox item | Citation test | P15 | M | N |
+| P22-A3-T2 | [W4] Escalation classifier and fixed responses | Owner wording first | owner | M | N |
+| P22-A3-T3 | [W4] Log each Masar message to timeline and `AIUsageLog` with cohort scope | Test | P20-A1, P19-A3-T6 | S | N |
+| P22-A4-T1 | [W4] `MasarProgramSettings` model and API with audit | Migration, tests | P19-A1-T1 | M | N |
+| P22-A4-T2 | [W4] Enforce settings and daily cap in chat and staff views | One counter, `entitlements.consume` | P22-A4-T1, P22-A2-T1 | M | N |
+| P22-A4-T3 | [W4] Feature keys `masar.programs`, `masar.staff_assistant`, kill switch | `audit_feature_wiring` green | P19-A12-T1 | S | N |
+| P22-A4-T4 | [W4] Masar controls in the cohort Settings tab | Vitest | P19-A1-T5, P22-A4-T1 | M | N |
+| P22-A5-T1 | [W4] Answer-key leak tests with canary strings | Tests | P22-A2-T2 | M | N |
+| P22-A5-T2 | [W4] Golden set of 20 questions with expected citations | Owner or coordinator approves questions | P22-A3-T1, owner | M | N |
+| P22-A5-T3 | [W4] No-duplicate-nudge test with P20 automations | Test | P22-A2-T3 | M | N |
+| P22-A5-T4 | [W4] Escalation and EN/AR tests | Tests | P22-A3-T2 | S | N |
+| P22-A5-T5 | [W4] Pilot gate run: 20 answered with citations, zero leaks, 5 follow-ups approved | Run output saved | all P22-A1 to A5 | M | N |
+
+### P23 (19)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P23-A1-T1 | [W2] `docs/content/PATTERNS.md`, 24 patterns | 24 entries reviewed | none | L | N |
+| P23-A1-T2 | [W2] `services/card_patterns.py`: registry, validators, `select_pattern` | Unit tests; variety rule | P23-A1-T1 | L | N |
+| P23-A5-T1 | [W2 prop.] Objective classifier and objective-to-pattern table | Test per class | P23-A1-T2 | M | N |
+| P23-A2-T1 | [W2] Block registry refactor: one table for server and frontend | Existing 7 blocks pass unchanged tests | P17 | M | N |
+| P23-A2-T2 | [W2] First element batch, installed libraries only (12 blocks) | Schema, template, EN/AR test, fallback frame per block | P23-A2-T1 | L | N |
+| P23-A2-T3 | [W2] Second batch needing new libraries (7 blocks) | `DEPENDENCIES.md` row and licence per library | P23-A2-T1 | L | N |
+| P23-A2-T4 | [W5] Heavy blocks (code trace, terminal, graph, map, physics, 3D) | Bundle budget test | P23-A2-T1 | L | N |
+| P23-A4-T1 | [W2] Richness scorer, deterministic part | Unit tests | P23-A1-T2 | L | N |
+| P23-A4-T2 | [W2] AI judge with anchored levels, routed through AI Control, cached per card version | Calibration test on exemplars | P23-A4-T1, P18 | L | N |
+| P23-A4-T3 | [W2] Gate 11 in `quality_bar.py` (warn mode); `CardExperience.richness` fields | Import-time assert updated; gate shown in admin | P23-A4-T1 | M | N |
+| P23-A4-T4 | [W2] Lesson rule: average 80 or more, variety, one interactive element | Test | P23-A4-T3 | S | N |
+| P23-A4-T5 | [W2] Generator loop: card below 75 returns with reasons, bounded retries | Stub generator test | P23-A4-T3 | M | N |
+| P23-A3-T1 | [W5] Domain packs as data (11 packs) | Unknown domain falls back | P23-A1-T2 | M | N |
+| P23-A6-T1 | [W5] 30 exemplar cards scoring 90 or more | Scores stored | P23-A4-T2 | L | N |
+| P23-A6-T2 | [W5] Admin `/admin/content/patterns` | Permission test | P23-A1-T2 | L | N |
+| P23-A6-T3 | [W5 prop.] CI regression on exemplar scores | CI job | P23-A6-T1 | M | N |
+| P23-A7-T1 | [W5] Diagram style system and tokens, two looks, Arabic typography | Renderer reads tokens | P23-A2-T1 | L | N |
+| P23-A8-T1 | [W5 prop.] Playwright EN/AR RTL snapshots, reduced motion, lazy-load budget | Specs green | P23-A2-T2 | L | N |
+| P23-GATE | [W5] Three pilot lessons regenerated, cards 75 or more, lessons 80 or more | Release notes with URLs | P23-A4, owner names courses | M | N |
+
+### P24 (36 counted; P24-A1-T10 is shown as superseded and is not counted)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P24-A1-T1 | [W1] Models `ImportBatch`, `ImportRow`, `Contact`, `ConsentRecord`, migration, admin read-only | Model tests | main | M | O |
+| P24-A1-T2 | [W1] Parser: delimiter and header detection, paste, CSV, XLSX, rule-based auto-map | Fixtures: Excel, CSV, messy paste | P24-A1-T1 | M | O |
+| P24-A1-T3 | [W1] Normalizers: email, Egyptian phone to E.164, Arabic and English names, duplicates | Fixtures from the spec | P24-A1-T2 | M | O |
+| P24-A1-T4 | [W1] Preview API with row status and inline fix | Tests | P24-A1-T3 | M | N |
+| P24-A1-T5 | [W1] Commit actions 1: create accounts and invite, create without invite, add as contact | Tests | P24-A1-T4 | L | N |
+| P24-A1-T6 | [W1] Commit actions 2: enrol in a course or bundle, grant package, tags, segment. Program and cohort enrolment is NOT here: it is P19-A4-T3 (one piece of work, one row) | Tests | P24-A1-T5 | M | N |
+| P24-A1-T7 | [W1] Undo within 24 h, audit, error file, raw-file deletion, background job | Undo test | P24-A1-T5 | M | N |
+| P24-A1-T8 | [W1] Frontend `PeopleImport` component mounted in `AdminUsers.tsx` | Vitest EN and AR | P24-A1-T4 | L | N |
+| P24-A1-T9 | [W3] Mount in course page ("Enrol people") and campaigns ("Audience"). The cohort Roster tab mount is P19-A4-T7 (one piece of work, one row) | Vitest | P24-A1-T8 | M | N |
+| P24-A1-T10 | superseded by P26-A1-T9 (copilot import tool). Out of the denominator | none | none | none | X |
+| P24-A1-T11 | [W1, in P24-A1 PR2] Adapter registry and step contract: each import target registers an adapter with four steps (validate, preview, apply, undo). Course and grant adapter registers here; P19 registers the roster adapter | Test: a dummy adapter runs all four steps; a second adapter registers without editing the service; undo calls the adapter's undo | P24-A1-T3 | M | N |
+| P24-A2-T1 | [W1] Tags model, API, filter, bulk add and remove | Tests | main | M | N |
+| P24-A2-T2 | [W1] Bulk invite, deactivate, enrol, grant (audited; approval above threshold) | Tests | P24-A2-T1 | L | N |
+| P24-A2-T3 | [W1] Bulk export CSV and XLSX through approval and audit | Test | P24-A2-T1 | M | N |
+| P24-A2-T4 | [W1 or W2] Filters: status, source, package, tags, last seen, language, consent | Tests | P20-A1-T1 | M | N |
+| P24-A2-T5 | [W1] UI in `AdminUsers.tsx`: selection, bulk bar, source batch | Vitest | P24-A2-T2 | M | N |
+| P24-A3-T1 | [W1] Pool selector `services/mailbox_pool.py` | Pure-function tests | P20-A2-T2 | M | N |
+| P24-A3-T2 | [W1] Schedule evaluator (days, hours, dates, quiet hours Africa/Cairo, pause) | Tests | P20-A2-T2 | M | N |
+| P24-A3-T3 | [W1] Admin page `/admin/ops/mailboxes` | Vitest | P24-A3-T1, P24-A3-T2 | L | N |
+| P24-A3-T4 | [W2] Scheduled one-off send and recurring series; drafts to Approval Center | Tests | P20-A3-T1 | L | N |
+| P24-A3-T5 | [W2] Prospect invitation sequence (+3 d, +7 d, stop), unsubscribe and consent | Tests | P24-A3-T4, P24-A1-T1 | M | N |
+| P24-A3-T6 | [W3] Calendar view of scheduled sends | Vitest | P24-A3-T4 | M | N |
+| P24-A4-T1 | [W1] `promo_field_visible` setting, per-item override, providers response, checkout hides field, admin toggle | Hidden globally, shown for one product | main | M | N |
+| P24-A4-T2 | [W1] Hidden codes, soft delete, duplicate, disable | Tests | P24-A4-T1 | M | N |
+| P24-A4-T3 | [W1] Scope, first-purchase-only, min amount in `promo.quote` | Tests | P24-A4-T1 | M | N |
+| P24-A4-T4 | [W1] Auto-apply link `?promo=CODE` | Server still validates | P24-A4-T1 | S | N |
+| P24-A4-T5 | [W2] Partner attribution field and report by code and partner | Tests | P24-A4-T2 | M | N |
+| P24-A4-T6 | [W3] Stacking rules | Owner decision first | owner | M | N |
+| P24-A5-T1 | [W1] `enforce_price_points` setting (default off); `pricing.py` warnings; discount floor behind switch | 275 EGP accepted off, rejected on; old tests run with switch on | main | M | O |
+| P24-A5-T2 | [W1] Admin pricing API and serializers accept any whole price when off; `warnings` in response | Tests | P24-A5-T1 | M | O |
+| P24-A5-T3 | [W1] Admin UI: warning band, ladder as suggestion, switch | Vitest | P24-A5-T2 | M | N |
+| P24-A5-T4 | [W1] `PriceChange` history, audit, learner preview EN and AR | Tests | P24-A5-T2 | M | N |
+| P24-A5-T5 | [W1] Sandbox buy at 275 EGP (test and runbook), payments stay off | Test provider run if sandbox inputs missing | P24-A5-T2, owner | S | N |
+| P24-A5-T6 | [W2] Sale price schedule, hide-price toggle, early bird for courses | Tests | P24-A5-T2 | M | N |
+| P24-A5-T7 | [W2 to W4] Same controls for bundles, programs, cohort seat, certificate fee, credit packs | Coordinated with P13C and P19 | P24-A5-T6 | L | N |
+| P24-A5-T8 | [W3] Optional second approval above X percent | Default off | P24-A5-T2 | S | N |
+| P24-GATE | [W2 to W4] Owner gate (order section 4): (1) a 50-row paste is imported (invite, enrol, tag), then undone; (2) a mailbox pool with schedules works; (3) a weekly tips series runs in approve-each mode; (4) the promo field is hidden globally and shown for one product; (5) a custom price of 275 EGP is bought in sandbox | URLs, screenshots and test output for each of the five. Items 2 and 3 need P20-A3-T1 outbox (W2). Item 5 needs the Mastercard sandbox inputs, else it runs on the test provider and the report says so. Payments stay off | P24-A1-T1 to T8, P24-A1-T11, P24-A3, P24-A4-T1, P24-A4-T2, P24-A5-T1 to T5, P20-A3-T1, owner | M | N |
+
+### P25 (39)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P25-A0-T1 | [W2] ADR: DB-backed scenario definitions (extend `SimulationVersion` or new model) | ADR and decision | none | S | N |
+| P25-A0-T2 | [W2] Migration 0019 (version fields, template link fields, session pin) | `makemigrations --check` clean | P25-A0-T1 | M | N |
+| P25-A0-T3 | [W2] `load_spec` reads published DB definition first, fixture fallback | `tests_views_v2*` green | P25-A0-T2 | M | N |
+| P25-A1-T1 | [W2] Kind registry in `engine/kinds/__init__.py`; `stocks_flows` registered | `tests_engine_stocks_flows` green | none | M | N |
+| P25-A1-T2 | [W2] Kind `queue_ops`, in-house; 1,000-tick benchmark vs SimPy | Determinism and balance tests; benchmark result recorded (absorbs P04-S2-T01 and T14) | P25-A1-T1 | L | N |
+| P25-A1-T3 | [W2] Kind `stakeholder_roleplay` | LLM cannot change numbers | P25-A1-T1 | L | N |
+| P25-A1-T4 | [W2] Kind `investigation` | Hidden-cause fixture tests | P25-A1-T1 | L | N |
+| P25-A1-T5 | [W4 prop.] Kind `supply_chain` | Bullwhip fixture | P25-A1-T1 | L | N |
+| P25-A1-T6 | [W4 prop.] Kind `competitive_rounds` | Rounds and shared market tests | P25-A1-T1, P25-A2-T5 | L | N |
+| P25-A1-T7 | [W4 prop.] Kind `agent_market`, in-house loop | Seeded determinism; segment adoption and churn fixtures (absorbs P04-S2-T02) | P25-A1-T1 | L | N |
+| P25-A1-T8 | [W4 prop.] Kind `crisis_timeline` | Branch coverage | P25-A1-T1 | L | N |
+| P25-A1-T9 | [W4 prop.] Kind `portfolio_project` | Distribution test | P25-A1-T1 | L | N |
+| P25-A1-T10 | [W4 prop.] Kind `workspace` | Grader fixtures; hidden keys not in payload | P25-A1-T1 | L | N |
+| P25-A2-T1 | [W3] v3 command dashboard | Vitest EN and AR | P25-A0-T3 | L | N |
+| P25-A2-T2 | [W3] Charts and reports via Recharts | Vitest | P25-A2-T1 | L | N |
+| P25-A2-T3 | [W3] Progressive lever unlock | Unlock tests | P25-A2-T1 | M | N |
+| P25-A2-T4 | [W3] Stakeholders panel with trust meters and chat | Injection fence test | P25-A1-T3 | L | N |
+| P25-A2-T5 | [W3] Rounds: practice, scored, report card (`SimulationRound`) | Round tests | P25-A0-T2 | L | N |
+| P25-A2-T6 | [W3] Debrief upgrade | Tests | P25-A2-T1 | L | N |
+| P25-A2-T7 | [W4] P23 element kit in briefing and debrief | Tests | P23-A2-T1 | M | N |
+| P25-A5-T1 | [W3] Bot policies (random, greedy, cautious, expert) | Unit tests | P25-A1-T1 | M | N |
+| P25-A5-T2 | [W3] Playtest checks, report JSON | Report on fixtures | P25-A5-T1 | L | N |
+| P25-A5-T3 | [W3] Publish gate wired to status change; CI job (200 seeds) | Failing report refuses publish | P25-A5-T2 | M | N |
+| P25-A5-T4 | [W4 prop.] Content checks on briefing and debrief | Test | P25-A5-T3, P23-A4-T3 | M | N |
+| P25-A6-T1 | [W4 prop.] Studio per-kind editors (extends P05-S2-T13 to T16) | Draft save and load | P25-A0-T3 | L | N |
+| P25-A6-T2 | [W4 prop.] Playtest report page, version diff, publish, rollback, migration queue | Permission tests | P25-A6-T1, P25-A5-T3 | L | N |
+| P25-A3-T1 | [W4] Instructor-led run (`SimulationRun`), async first | Run test | P25-A2-T5 | L | N |
+| P25-A3-T2 | [W4] Teaching note generator | Educator-only test | P25-A3-T1 | M | N |
+| P25-A3-T3 | [W4] Teams and multiplayer on the P21 real-time layer | Sync test | P21-A5-T3 | L | N |
+| P25-A4-T1 | [W4] Job `simulation_inventory` writes `SIM-V3-MIGRATION-INVENTORY.md` | File made from real DB | P25-A0-T2 | M | N |
+| P25-A4-T2 | [W4] Richer v1 extractor on top of `legacy_v1` | Fixture test on 3 domains | P25-A4-T1 | L | N |
+| P25-A4-T3 | [W4] Archetype classifier with human confirm; merge proposals | Review queue | P25-A4-T2 | L | N |
+| P25-A4-T4 | [W4] Convert pipeline: draft v3 per template, playtest, reviewer approve, publish | End to end on one template | P25-A4-T3, P25-A5-T3 | L | N |
+| P25-A4-T5 | [W4] Migration batches in usage order | First 30 percent (47 of 156) published | P25-A4-T4 | L | N |
+| P25-A4-T6 | [W4] "Upgraded" catalogue flag; v1 fallback for in-progress sessions | Old session resumes on v1 | P25-A0-T2 | M | N |
+| P25-A4-T7 | [W4] `PROGRESS.md` migrated / total per domain | Updated by job | P25-A4-T5 | S | N |
+| P25-A7-T1 | [W4, first three in W2] 22 exemplar scenarios | Each passes playtest | P25-A5-T3 | L | N |
+| P25-A8-T1 | [W4 prop.] Test suite: kinds, determinism, LLM cannot change numbers, sessions and certificates kept | Green | P25-A4-T4 | L | N |
+| P25-GATE | [W4/W5] 10 kinds, 22 exemplars pass, 30 percent migrated, one instructor-led run, pre/post report | Release notes | P25-A1, A3, A4, A7 | L | N |
+
+### P26 (29)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| P26-A0-T1 | [W1] Step-up MFA 1: staff TOTP enrolment. Every staff account with a role above learner enrols (existing `staff_mfa_views`); status list for the owner; no flag change yet | List of staff with enrolled yes or no; owner and every admin enrolled; recovery codes issued | main | M | N |
+| P26-A0-T2 | [W1] Step-up MFA 2: replace the `views_ai_control.step_up_ok()` stub with the one shared `staff_mfa.require_recent_mfa()` helper; every caller moved (AI vault view, plan approval, mailbox credential endpoints with `force=True`) | Tests: vault write passes with recent MFA and is refused without it, with the flag off and on. Reason: with the flag on and the stub in place, `step_up_ok()` returns False always and every vault write is refused | P26-A0-T1 | M | N |
+| P26-A0-T3 | [W1 to W2] Step-up MFA 3: turn `ADMIN_MFA_REQUIRED` ON on live (owner action in a deploy block, after T1 and T2 are live) | Owner screenshot; one staff login and one vault write tested after the switch; undo line in the block. Never before T2 is live | P26-A0-T1, P26-A0-T2 | S | N |
+| P26-A1-T1 | [W3] Registry as single source of the allow-list; add `WRITE` set | `tests_agent_tool_registry` and `tests_tool_safety` green | none | M | N |
+| P26-A1-T2 | [W3] Promote `create_course` to real draft creation | Draft with Quality Bar report | P26-A1-T1 | L | N |
+| P26-A1-T3 | [W3] `revise_course` (new version) | Undo reverts version | P26-A1-T1 | M | N |
+| P26-A1-T4 | [W3 draft, W5 priced] `create_bundle` draft and `set_price` | Approval and MFA test | P26-A2-T3, P26-A0-T3 | L | N |
+| P26-A1-T5 | [W3] `report(query)` read-only tool | Test | P26-A1-T1 | S | N |
+| P26-A1-T6 | [W5] `publish`, `unpublish`, `toggle_flag` | Approval, MFA, Quality Bar test | P26-A2-T3, P26-A0-T3 | L | N |
+| P26-A1-T7 | [W4/W5 prop.] `create_simulation_draft`, `migrate_simulation_to_v3` | Blocked until P25-A6 | P25-A6-T2 | M | N |
+| P26-A1-T8 | [W5 prop.] `create_program`, `create_cohort`, `generate_lecture_decks` | Blocked until P19 and P21-A7 | P19-A1-T3, P21-A7-T1 | M | N |
+| P26-A1-T9 | [W5] `import_people`, preview first | Blocked until P24 Import Service | P24-A1-T5 | M | N |
+| P26-A1-T10 | [W5] `create_promo_codes`, `toggle_promo_field` | Calls P07 promo service | P24-A4 | M | N |
+| P26-A1-T11 | [W5] `create_campaign`, `create_series`, `send_now` | Never auto for money, disputes, legal | P20-A3, P20-A5 | L | N |
+| P26-A2-T1 | [W3] Plan lifecycle on `AgentPlan`, DB-only store | Plan schema test | P26-A1-T1 | L | N |
+| P26-A2-T2 | [W3] Autonomy levels per tool and Copilot tab | Defaults test | P26-A2-T1 | M | N |
+| P26-A2-T3 | [W3] Approval flow with step-up MFA; resolve D1: no self-approval anywhere. The requester can never approve their own plan. Sole-superuser case: second factor plus cooling delay (default taken, owner may change) | Money, publish, import, send, flag refuse without recent MFA. Test: a requester approving their own plan is refused, for AI-proposed and human plans. Sole-superuser path needs a second factor and the cooling delay, and writes an audit row | P26-A2-T1, P26-A0-T3 (`ADMIN_MFA_REQUIRED` on) | L | N |
+| P26-A2-T4 | [W3] Background executor on rq, stop on failure | Failure test | P26-A2-T1 | L | N |
+| P26-A2-T5 | [W3 draft and version, W5 rest] Undo | One undo end to end | P26-A2-T4 | L | N |
+| P26-A2-T6 | [W3] Audit completeness | Every executed step has an audit row | P26-A2-T4 | M | N |
+| P26-A3-T1 | [W3] Quality loop: bounded retries, never publish below gate | Stub test | P26-A1-T2 | M | N |
+| P26-A3-T2 | [W5 prop.] Pricing helper | Test | P13A | S | N |
+| P26-A4-T1 | [W3 prop.] Read tools, each wrapped by the untrusted fence | Fence test per tool | P26-A1-T1 | L | N |
+| P26-A4-T2 | [W3 prop.] Per-admin conversation memory and saved recipes | Test | P26-A2-T1 | M | N |
+| P26-A4-T3 | [W3 prop.] Route copilot models through AI Control; log cost per plan | Test | P18 | S | N |
+| P26-A5-T1 | [W3 prop.] React `/admin/ai` chat, plan cards, timeline | Vitest EN and AR | P26-A2-T1 | L | N |
+| P26-A5-T2 | [W3 prop.] Redirect legacy template chat once new page is live | Test | P26-A5-T1 | S | N |
+| P26-A6-T1 | [W3 start, W5 high-risk set] Blocking security tests | Suite green in CI | P26-A2-T3, P26-A0-T2 | L | N |
+| P26-GATE | [W5] Owner gate: course draft, bundle, simulation draft, import of 20, 50 promo codes, MFA steps, one undo | Screenshots and test output | all P26 | L | N |
+
+### ADR Education OS (4)
+| Id | Title | Done when | Depends | Size | St |
+|---|---|---|---|---|---|
+| ADR-T1 | [W1] Staging: runbook, `deploy/staging.env.example`, staging guard in `deploy.sh`, separate DB name; host waits for owner. Rule: no staging migration on the production Postgres instance, ever | Docs and guard merged; host not created. Runbook and guard state that a staging database must never run on the production instance; until a staging host exists, every constraint swap and every non-additive migration is tested only on a restored dump in a throwaway container (`deploy/backup_restore_drill.sh` pattern) | owner (spend), P12-S2-T01 | M | O |
+| ADR-T2 | [W5] Licence scanning and SBOM in CI | CI job | none | M | N |
+| ADR-T3 | [after W5, optional] Langfuse | Owner decision first | none | M | N |
+| ADR-T4 | [next Redis upgrade] Valkey evaluation | Note in `docs/decisions/` | none | S | N |
+
 ## 4. PART B items left out, with the reason
 
 | Item | Reason |
@@ -527,13 +868,13 @@ Not a task: S17 `KB_PUBLIC_LIBRARY_ENABLED` stays OFF by design (pack section 5)
 | P01 | 18 | 11 | 0 | 0 | 1 | 6 |
 | P02 | 27 | 10 | 0 | 0 | 0 | 17 |
 | P03 | 37 | 2 | 2 | 3 | 1 | 29 |
-| P04 | 25 | 9 | 0 | 0 | 0 | 16 |
-| P05 | 42 | 6 | 0 | 6 | 0 | 30 |
+| P04 | 18 | 9 | 0 | 0 | 0 | 9 |
+| P05 | 41 | 6 | 0 | 6 | 0 | 29 |
 | P06 | 29 | 8 | 1 | 0 | 0 | 20 |
 | P07 | 46 | 2 | 5 | 0 | 2 | 37 |
 | P08 | 35 | 2 | 3 | 0 | 2 | 28 |
 | P09 | 27 | 7 | 0 | 0 | 0 | 20 |
-| P10 | 21 | 5 | 0 | 0 | 0 | 16 |
+| P10 | 19 | 5 | 0 | 3 | 0 | 11 |
 | P11 | 14 | 1 | 0 | 0 | 0 | 13 |
 | P12 | 23 | 10 | 2 | 0 | 0 | 11 |
 | P13A | 22 | 1 | 0 | 0 | 0 | 21 |
@@ -544,11 +885,36 @@ Not a task: S17 `KB_PUBLIC_LIBRARY_ENABLED` stays OFF by design (pack section 5)
 | P16 | 23 | 7 | 0 | 0 | 0 | 16 |
 | P17 | 38 | 0 | 4 | 5 | 2 | 27 |
 | P18 | 69 | 8 | 4 | 0 | 5 | 52 |
-| Total | 616 | 124 | 26 | 16 | 19 | 431 |
+| Total | 606 | 124 | 26 | 19 | 19 | 418 |
 
-Check: 124 + 26 + 16 + 19 + 431 = 616. Slice 1 alone: 254 tasks, 122 live (48.0%). Slice 2 and later: 362 tasks, 2 live (P18 activation of two flags already on). Whole pack: 124 of 616 = 20.1% live.
+Recount of 2026-12-08 (plan review round 2): 10 rows of P04, P05 and P10 are superseded by rows of P25 and P19 and left out (P04 7, P05 1, P10 2); P10-S2-T01, T06 and T15 moved from not started to merged, not deployed (PR 300). Before the recount the table said 616 total, 16 merged not deployed, 431 not started.
 
-Sizes of the 362 new tasks: S 66, M 196, L 100.
+Check: 124 + 26 + 19 + 19 + 418 = 606. Slice 1 alone: 254 tasks, 122 live (48.0%). Slice 2 and later: 352 tasks, 2 live (P18 activation of two flags already on). Whole pack: 124 of 606 = 20.5% live.
+
+Sizes of the 362 original new tasks: S 66, M 196, L 100 (not recomputed after the 10 removals).
+
+### 5A. Counts including P19 to P26 and the ADR (2026-12-08, main `dd11b52`)
+
+Counting rule: live = code at tag `release-20261207-6` (`613e0b3`) AND its flag on live, or no flag. Same rule as section 1. No code of P19 to P26 or the ADR is in that tag, so the live count of the new rows is 0. The ten W1 tasks being built now (status O in section 3A) are not live.
+
+| Phase | Total | Live | Flag off | Merged, not deployed | Open PR or in progress | Not started |
+|---|---|---|---|---|---|---|
+| P19 | 69 | 0 | 0 | 0 | 0 | 69 |
+| P20 | 41 | 0 | 0 | 0 | 4 | 37 |
+| P21 | 30 | 0 | 0 | 0 | 0 | 30 |
+| P22 | 18 | 0 | 0 | 0 | 0 | 18 |
+| P23 | 19 | 0 | 0 | 0 | 0 | 19 |
+| P24 | 36 | 0 | 0 | 0 | 5 | 31 |
+| P25 | 39 | 0 | 0 | 0 | 0 | 39 |
+| P26 | 29 | 0 | 0 | 0 | 0 | 29 |
+| ADR | 4 | 0 | 0 | 0 | 1 | 3 |
+| New rows | 285 | 0 | 0 | 0 | 10 | 275 |
+| P00 to P18 (section 5) | 606 | 124 | 26 | 19 | 19 | 418 |
+| Whole pack | 891 | 124 | 26 | 19 | 29 | 693 |
+
+Check: 124 + 26 + 19 + 29 + 693 = 891. Slice 1 alone is unchanged: 122 of 254 = 48.0%. Whole pack: 124 of 891 = 13.9%. Next phases alone: 0 of 285 = 0.0%.
+
+How 892 became 891: 13 rows are superseded and removed (3 of the 276 new rows, 10 of the 616 old rows) and 12 rows were added (P24-A1-T11, P26-A0-T1 to T3, P19-GATE-S3 to S7, P20-GATE, P21-GATE, P24-GATE). 892 - 13 + 12 = 891. The 3 P10 rows that moved to merged, not deployed do not change the total. Superseded rows stay visible in section 3 and 3A with status X and are in no count.
 
 ## 6. What was not checked
 
@@ -556,3 +922,4 @@ Sizes of the 362 new tasks: S 66, M 196, L 100.
 - Open PR numbers were not re-read from GitHub. Open work is mapped to tasks by branch name.
 - P00, P13A pack Part A and P15 pack Part A were read for scope only through the slice plans and ADRs, not line by line. Items found only in those pack files may be missing from section 3.
 - The slice-1 L/F split is a judgement (see section 2 caveats).
+- The duplicate search of round 2 compared row titles and done-conditions, not code. P13C was compared only with P24-A4, P24-A5 and P19-A10. The mapping of P04-S2-T02 (`population`) to P25-A1-T7 (`agent_market`) is a judgement. Whether PR 300 is deployed was read from `git merge-base --is-ancestor` against the tag commit `613e0b3` (not an ancestor); the tag itself is not in the local clone.
