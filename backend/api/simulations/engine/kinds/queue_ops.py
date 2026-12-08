@@ -19,7 +19,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import clean_actions, dump_rng, load_rng
+from ._common import INT_PARAMS, clean_actions, dump_rng, load_rng
 
 KIND = 'queue_ops'
 _BOUNDS = {
@@ -47,6 +47,8 @@ def validate_params(params):
     for k, (lo, hi) in _BOUNDS.items():
         if k in params and not (_num(params[k]) and lo <= params[k] <= hi):
             errors.append(f'{k} must be a number from {lo} to {hi}')
+        elif k in params and k in INT_PARAMS and params[k] != int(params[k]):
+            errors.append(f'{k} must be a whole number')
     if not errors:
         p = {**_DEFAULTS, **params}
         if p['start_servers'] > p['max_servers']:

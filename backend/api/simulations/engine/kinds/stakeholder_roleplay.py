@@ -43,6 +43,8 @@ def validate_spec(spec):
         params = {}
     if 'max_turns' in params and not (_num(params['max_turns']) and 1 <= params['max_turns'] <= 30):
         errors.append('max_turns must be a number from 1 to 30')
+    elif 'max_turns' in params and params['max_turns'] != int(params['max_turns']):
+        errors.append('max_turns must be a whole number')
     if 'goal' in params and not (_num(params['goal']) and 0 <= params['goal'] <= 100):
         errors.append('goal must be a number from 0 to 100')
     sh = spec.get('stakeholders')
