@@ -13,6 +13,8 @@
 #   DEPLOY_BACKEND_UNIT   default eusam-backend. Only this unit is restarted.
 #   DEPLOY_WORKER_UNIT    default eusam-rq-worker. Restarted after the backend, only if
 #                         `systemctl list-unit-files` shows it. Else: "worker unit not installed, skipped".
+#   DEPLOY_MODE           optional. "staging" turns on the staging guard (see docs/runbooks/staging.md):
+#                         needs DEPLOY_PRODUCTION_HOST, STAGING_DB_NAME, a non-production DEPLOY_BACKEND_UNIT.
 #   DEPLOY_LOG            default $HOME/eusam-deploy.log (the lock file is DEPLOY_LOG + .lock)
 #   HEALTH_URL            default http://127.0.0.1:8002/api/v1/health/
 #   SMOKE_URL             optional. Arabic page URL for the RTL check. Skipped if empty.
@@ -230,6 +232,28 @@ if [ "$CURRENT_HOST" != "$DEPLOY_EXPECTED_HOST" ]; then
 fi
 log "STEP a: host name ok ($CURRENT_HOST)"
 
+# (a2s) staging guard. Only when DEPLOY_MODE=staging. Refuses any production name.
+# Needs: DEPLOY_PRODUCTION_HOST (the production host name), STAGING_DB_NAME (not eusam_db),
+# DEPLOY_BACKEND_UNIT (not eusam-backend). FRONTEND_PUBLISH_DIR must not be /var/www/eusam.
+# The backup-record check (step b) is skipped in staging: its database is a copy.
+STAGING=0
+if [ "${DEPLOY_MODE:-}" = "staging" ]; then
+  STAGING=1
+  [ -n "${DEPLOY_PRODUCTION_HOST:-}" ] || die "staging mode needs DEPLOY_PRODUCTION_HOST (the production host name, to refuse it)"
+  [ "$CURRENT_HOST" != "$DEPLOY_PRODUCTION_HOST" ] || refuse "staging mode on the production host '$CURRENT_HOST'"
+  [ "$DEPLOY_EXPECTED_HOST" != "$DEPLOY_PRODUCTION_HOST" ] || refuse "DEPLOY_EXPECTED_HOST is the production host in staging mode"
+  [ -n "${STAGING_DB_NAME:-}" ] || refuse "staging mode needs STAGING_DB_NAME"
+  case "$STAGING_DB_NAME" in
+    eusam_db|eusam|eusam_prod|eusam_production|"${PRODUCTION_DB_NAME:-eusam_db}")
+      refuse "STAGING_DB_NAME '$STAGING_DB_NAME' is a production database name" ;;
+    *staging*|*stg*) ;;
+    *) refuse "STAGING_DB_NAME '$STAGING_DB_NAME' must contain 'staging' or 'stg'" ;;
+  esac
+  [ "${DEPLOY_BACKEND_UNIT:-eusam-backend}" != "eusam-backend" ] || refuse "staging mode needs DEPLOY_BACKEND_UNIT set to a staging unit, not eusam-backend"
+  [ "${FRONTEND_PUBLISH_DIR:-}" != "/var/www/eusam" ] || refuse "FRONTEND_PUBLISH_DIR is the production web root"
+  log "STEP a2s: staging guard ok (db=$STAGING_DB_NAME unit=$UNIT)"
+fi
+
 # Publish dir check (read-only, runs in dry-run too).
 if ! PUBLISH_MSG="$(check_publish_dir)"; then
   refuse "$PUBLISH_MSG"
@@ -253,7 +277,9 @@ export BACKUP_MAX_AGE_DAYS
 # (b) backup check. Reads BackupRecord (same data as /api/v1/admin/backup-status/).
 # Limit: records are typed by a superuser; this does not prove a backup file exists.
 log "STEP b: backup check (max age ${BACKUP_MAX_AGE_DAYS} days)"
-if [ "$DRY" = 1 ]; then
+if [ "$STAGING" = 1 ]; then
+  log "  skipped in staging mode (database is a copy)"
+elif [ "$DRY" = 1 ]; then
   log "  dry-run, would run manage.py shell and read the newest ok BackupRecord of kind backup"
 else
   if ! (cd "$BACKEND_DIR" && "${MANAGE[@]}" shell -c "$BACKUP_CHECK_PY"); then
