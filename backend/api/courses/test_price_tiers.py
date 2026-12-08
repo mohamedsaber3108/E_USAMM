@@ -91,6 +91,7 @@ class CatalogMixin:
         return {c.slug: c for c in Course.objects.all()}
 
 
+@patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class PlanTest(CatalogMixin, TestCase):
     def setUp(self):
         self.build_catalog()
@@ -179,6 +180,7 @@ class PlanTest(CatalogMixin, TestCase):
 
 
 @override_settings(CACHES=LOCMEM)
+@patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class CommandTest(CatalogMixin, TestCase):
     def setUp(self):
         cache.clear()

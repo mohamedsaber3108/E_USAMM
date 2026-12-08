@@ -903,6 +903,16 @@ class QualityAssuranceService:
         except Exception:
             logger.exception("Card quality rules failed for course id=%s", getattr(course, "id", None))
 
+        # P23 A4: card richness (gate 11). Warnings only unless CARD_RICHNESS_BLOCKING.
+        try:
+            from services import card_richness
+
+            blocking_mode = card_richness.blocking_enabled()
+            for text in card_richness.course_findings(card_richness.score_course(course)):
+                (blocking_issues if blocking_mode else warnings).append(text)
+        except Exception:
+            logger.exception("Card richness failed for course id=%s", getattr(course, "id", None))
+
         # P17 T2: Card Grammar on published scenes. Warn mode only; a missing module is skipped.
         # P17 T9: the glossary rule reads the termbase (global terms plus the course's domain).
         try:

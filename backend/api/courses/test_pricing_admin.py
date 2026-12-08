@@ -85,6 +85,7 @@ class PricingFixtureMixin:
 
 
 @override_settings(CACHES=LOCMEM)
+@patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class AdminPricingApiTest(PricingFixtureMixin, TestCase):
     def setUp(self):
         cache.clear()
@@ -381,6 +382,7 @@ class AdminPricingApiTest(PricingFixtureMixin, TestCase):
         ).status_code, 403)
 
 
+@patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class CourseModelValidationTest(PricingFixtureMixin, TestCase):
     def setUp(self):
         self.build()
