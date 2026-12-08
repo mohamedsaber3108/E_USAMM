@@ -6,7 +6,18 @@ export type BlockComponent = LazyExoticComponent<ComponentType<BlockProps>>;
 
 const scene = lazy(() => import('./SceneBlock'));
 
-/** Block name to lazy component (ADR-P17-003). Names match the server's BLOCKS list in services/scene_spec.py. */
+/** Lazy named export, so each group of element blocks loads only on a card that uses it. */
+const callout = (name: 'ExpertTip' | 'CommonMistake' | 'SourceNote' | 'PersonaCard'): BlockComponent =>
+  lazy(() => import('./CalloutBlocks').then(m => ({ default: m[name] })));
+const dataEl = (name: 'MetricPanel' | 'AnnotatedChart' | 'TradeoffMatrix'): BlockComponent =>
+  lazy(() => import('./DataElementBlocks').then(m => ({ default: m[name] })));
+const interactive = (name: 'ToggleCompare' | 'LayeredZoom' | 'TimelineScrub' | 'ConversationSim' | 'DocumentAnnotate'): BlockComponent =>
+  lazy(() => import('./InteractiveBlocks').then(m => ({ default: m[name] })));
+
+/**
+ * The block registry (ADR-P17-003, RQ-028): block name to lazy component.
+ * Names match the server's BLOCKS in services/scene_spec.py and the list in registry.json (tests check both).
+ */
 const blocks: Record<string, BlockComponent> = {
   explainer_canvas: scene,
   step_diagram: scene,
@@ -15,9 +26,23 @@ const blocks: Record<string, BlockComponent> = {
   code_walkthrough: lazy(() => import('./CodeWalkthroughBlock')),
   math_plot: lazy(() => import('./MathPlotBlock')),
   data_story: lazy(() => import('./DataStoryBlock')),
+  metric_panel: dataEl('MetricPanel'),
+  annotated_chart: dataEl('AnnotatedChart'),
+  tradeoff_matrix: dataEl('TradeoffMatrix'),
+  toggle_compare: interactive('ToggleCompare'),
+  layered_zoom: interactive('LayeredZoom'),
+  timeline_scrub: interactive('TimelineScrub'),
+  conversation_sim: interactive('ConversationSim'),
+  document_annotate: interactive('DocumentAnnotate'),
+  persona_card: callout('PersonaCard'),
+  source_note: callout('SourceNote'),
+  expert_tip: callout('ExpertTip'),
+  common_mistake: callout('CommonMistake'),
 };
+
+export const blockNames: string[] = Object.keys(blocks);
 
 /** An unknown block name falls back to the plain block, so a new server name never blanks the card. */
 export function getBlock(name: string): BlockComponent {
-  return blocks[name] ?? scene;
+  return Object.prototype.hasOwnProperty.call(blocks, name) ? blocks[name] : scene;
 }
