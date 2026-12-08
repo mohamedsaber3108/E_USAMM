@@ -10,18 +10,24 @@ from .flags import cohorts_enabled
 from .models import Cohort, CohortMember, ProgramEnrollment
 
 
+STAFF_ROLES = (CohortMember.ROLE_INSTRUCTOR, CohortMember.ROLE_ASSISTANT)
+
+
 def user_cohort_ids(user, program=None):
     """Ids of cohorts the user belongs to (enrolled or member), optionally within one program."""
     if user is None or not getattr(user, "is_authenticated", False):
         return set()
-    member = CohortMember.objects.filter(user=user)
+    # Learners belong to a cohort only through an ACTIVE enrolment in it. A
+    # leftover learner CohortMember row grants nothing. Instructors and
+    # assistants (CohortMember with a staff role) belong without an enrolment.
+    staff = CohortMember.objects.filter(user=user, role__in=STAFF_ROLES)
     enrolled = ProgramEnrollment.objects.filter(user=user, cohort__isnull=False).exclude(
         status=ProgramEnrollment.STATUS_DROPPED
     )
     if program is not None:
-        member = member.filter(cohort__program=program)
+        staff = staff.filter(cohort__program=program)
         enrolled = enrolled.filter(program=program)
-    return set(member.values_list("cohort_id", flat=True)) | set(enrolled.values_list("cohort_id", flat=True))
+    return set(staff.values_list("cohort_id", flat=True)) | set(enrolled.values_list("cohort_id", flat=True))
 
 
 def scope_to_user_cohorts(qs, user, field="cohort", program=None):

@@ -13,7 +13,7 @@ from api.core.throttles import ProgramEnrollThrottle
 from api.simulations.models import SimulationCertificate
 
 from . import services
-from .cohort_scope import joinable_cohort, scope_to_user_cohorts, seats_left
+from .cohort_scope import joinable_cohort, scope_to_user_cohorts, seats_left, user_cohort_ids
 from .flags import cohorts_enabled, programs_enabled
 from .models import Cohort, CohortMember, Program, ProgramCertificate, ProgramEnrollment, ProgramItem
 from .sessions import link_payload
@@ -141,7 +141,7 @@ class ProgramSessionsView(FlagGatedView):
             program = _published().get(slug=slug)
         except Program.DoesNotExist:
             raise Http404
-        enrolled = (
+        enrolled_any = (
             request.user.is_authenticated
             and ProgramEnrollment.objects.filter(user=request.user, program=program)
             .exclude(status=ProgramEnrollment.STATUS_DROPPED)
@@ -151,7 +151,11 @@ class ProgramSessionsView(FlagGatedView):
         results = []
         # P19-A1-T4: a learner never sees another cohort's sessions or join links.
         sessions = scope_to_user_cohorts(program.sessions.filter(is_published=True), request.user, program=program)
+        # Links: shared sessions need any live enrolment. A cohort session needs
+        # an active enrolment in, or a staff role on, THAT cohort only.
+        own_cohorts = user_cohort_ids(request.user, program) if cohorts_enabled() else set()
         for s in sessions:
+            enrolled = bool(enrolled_any) if s.cohort_id is None else s.cohort_id in own_cohorts
             row = {
                 "order": s.order,
                 "title": s.title_for(lang),

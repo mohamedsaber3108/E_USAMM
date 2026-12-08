@@ -24,6 +24,19 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+def _noop(apps, schema_editor):
+    pass
+
+
+def refuse_reverse_with_cohorts(apps, schema_editor):
+    """Reverse guard: dropping the cohort tables would lose data, so refuse."""
+    if apps.get_model('programs', 'Cohort').objects.exists():
+        raise RuntimeError(
+            "Cannot reverse programs 0006: Cohort rows exist and reversing would delete them. "
+            "Restore the pre-deploy backup instead."
+        )
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -137,4 +150,6 @@ class Migration(migrations.Migration):
             model_name='cohortmember',
             constraint=models.UniqueConstraint(fields=('cohort', 'user', 'role'), name='programs_cohortmember_uniq'),
         ),
+        # Last in the list, so it runs FIRST when reversing, before anything is dropped.
+        migrations.RunPython(_noop, refuse_reverse_with_cohorts),
     ]
