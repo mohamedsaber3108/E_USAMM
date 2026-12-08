@@ -13,6 +13,7 @@ Guarantees under test:
 """
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -24,7 +25,64 @@ from api.payments.pricing import PricingError
 
 LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
+# The strict ladder tests below run with enforce_price_points ON (old behaviour).
+ENFORCE_ON = patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 
+
+class FreeFormPricesOffTest(TestCase):
+    """enforce_price_points OFF (default): any whole EGP price is valid; the ladder only warns."""
+
+    def test_switch_defaults_off(self):
+        from api.payments.models import PricingSettings
+        self.assertFalse(PricingSettings.load().enforce_price_points)
+        self.assertFalse(pricing.enforce_price_points())
+
+    def test_275_is_accepted_with_a_warning(self):
+        self.assertEqual(pricing.validate_course_base_price(275), 275)
+        self.assertEqual(pricing.evaluate_course_pricing("one_time", 275), [])
+        warnings = pricing.course_pricing_warnings("one_time", 275)
+        self.assertEqual([w["code"] for w in warnings], ["not_approved_price"])
+
+    def test_outside_band_warns_but_passes(self):
+        self.assertEqual(pricing.validate_course_base_price(50), 50)
+        self.assertEqual(pricing.validate_course_base_price(900), 900)
+        self.assertEqual(pricing.course_pricing_warnings("both", 50)[0]["code"], "below_minimum")
+        self.assertEqual(pricing.course_pricing_warnings("both", 900)[0]["code"], "above_maximum")
+
+    def test_ladder_price_has_no_warning(self):
+        self.assertEqual(pricing.course_pricing_warnings("one_time", 300), [])
+
+    def test_decimals_still_rejected(self):
+        with self.assertRaises(PricingError):
+            pricing.validate_course_base_price("275.5")
+
+    def test_discount_floor_is_off(self):
+        self.assertEqual(pricing.apply_discount(250, percent=Decimal("99")), 3)
+        self.assertEqual(pricing.apply_discount(275, amount=Decimal("100")), 175)
+
+    def test_switch_on_restores_old_behaviour(self):
+        from api.payments.models import PricingSettings
+        s = PricingSettings.load()
+        s.enforce_price_points = True
+        s.save()
+        with self.assertRaises(PricingError):
+            pricing.validate_course_base_price(275)
+        self.assertEqual(pricing.apply_discount(250, percent=Decimal("99")), 200)
+        self.assertEqual(pricing.course_pricing_warnings("one_time", 275), [])
+
+    def test_serializer_accepts_275_and_carries_warning(self):
+        from api.courses.serializers_pricing import CoursePricingUpdateSerializer
+        ser = CoursePricingUpdateSerializer(data={"pricing_type": "one_time", "price": 275})
+        self.assertTrue(ser.is_valid(), ser.errors)
+        self.assertEqual(ser.validated_data["price"], 275)
+        self.assertEqual(ser.price_warnings[0]["code"], "not_approved_price")
+
+    def test_course_clean_does_not_reject_275(self):
+        from api.courses.models import Course
+        Course(title="x", pricing_type="one_time", price=275, currency="EGP").clean()
+
+
+@ENFORCE_ON
 class ValidationTest(SimpleTestCase):
     def test_default_ladder(self):
         self.assertEqual(pricing.approved_price_points(), (200, 250, 300, 350, 400, 450))
@@ -81,6 +139,7 @@ class ValidationTest(SimpleTestCase):
             pricing.normalize_pricing_type("lifetime")
 
 
+@ENFORCE_ON
 class EvaluateCoursePricingTest(SimpleTestCase):
     def codes(self, *a):
         return {i["code"] for i in pricing.evaluate_course_pricing(*a)}
@@ -104,6 +163,7 @@ class EvaluateCoursePricingTest(SimpleTestCase):
         self.assertIn("invalid_pricing_type", self.codes("lifetime", Decimal("250.00"), "EGP"))
 
 
+@ENFORCE_ON
 class DiscountFloorTest(SimpleTestCase):
     def test_discount_cannot_go_below_minimum(self):
         self.assertEqual(pricing.apply_discount(250, percent=50), 200)   # would be 125
