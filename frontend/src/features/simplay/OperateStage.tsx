@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import AdvisorsPanel from './AdvisorsPanel';
+import CommandDashboard from './CommandDashboard';
+import ReportCharts from './ReportCharts';
+import { newlyUnlocked } from './v3';
 import EventInbox from './EventInbox';
 import KpiChart from './KpiChart';
 import LeverPanel from './LeverPanel';
@@ -45,6 +48,22 @@ export default function OperateStage({ initial, onFinished }: Props) {
     };
   }, [view.session_id, view.tick, name]);
 
+  // P25-A2: sparklines for the dashboard. Only while the server sends v3 data.
+  const v3 = view.v3;
+  const [spark, setSpark] = useState<Record<string, (number | null)[]>>({});
+  useEffect(() => {
+    if (!v3) return;
+    let live = true;
+    Promise.all(names.slice(0, 8).map((n) => getSeries(view.session_id, n).then((p) => [n, p.series[n] ?? []] as const)))
+      .then((rows) => live && setSpark(Object.fromEntries(rows)))
+      .catch(() => live && setSpark({}));
+    return () => {
+      live = false;
+    };
+  }, [!!v3, view.session_id, view.tick, names.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opened = newlyUnlocked(v3?.unlock, view.tick)
+    .map((id) => view.levers[id]?.var).filter(Boolean).join(', ');
+
   const remaining = view.ticks_total - view.tick;
   const over = remaining <= 0;
 
@@ -85,6 +104,14 @@ export default function OperateStage({ initial, onFinished }: Props) {
         <p role="alert" className="mt-2">{t('simPlayV2.operate.error')}</p>
       )}
 
+      {opened && <p role="status" className="mt-2">{t('simPlayV2.operate.dash.unlocked', { name: opened })}</p>}
+      {v3 && (
+        <div className="mt-4">
+          <CommandDashboard state={view.state} series={spark} targets={v3.targets} alerts={v3.alerts} lang={lang} />
+          {v3.reports && <ReportCharts reports={v3.reports} />}
+        </div>
+      )}
+
       <div role="tablist" aria-label={t('simPlayV2.operate.title')} className="mt-3 flex gap-2 md:hidden">
         {TABS.map((id, i) => (
           <button key={id} id={`sim-tab-${id}`} type="button" role="tab" aria-selected={tab === id}
@@ -109,7 +136,7 @@ export default function OperateStage({ initial, onFinished }: Props) {
         </div>
         <div id="sim-panel-levers" role="tabpanel" aria-labelledby="sim-tab-levers" className={show('levers')}>
           <LeverPanel levers={view.levers} state={view.state} pending={view.pending} lang={lang}
-            disabled={busy || over}
+            unlock={v3?.unlock} tick={view.tick} disabled={busy || over}
             onApply={(lever, value) => run(() => sender.current(lever, value))} />
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className="rounded bg-primary px-4 py-2 text-primary-foreground"
