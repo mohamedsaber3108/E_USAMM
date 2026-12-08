@@ -1,6 +1,29 @@
 # Launch state
 
-This file did not exist on this branch (release/1.1 720f559). It was created for the 18+ ruling. Add other launch facts here as they are decided.
+Table of every launch flag. The same list is served at `/api/v1/admin/launch-state/` (super admin only) and checked by `manage.py go_live_preflight`. A test fails when a flag in `api/admin_ai/launch_state.py` is missing here. "Blocked by" is an id from `docs/OWNER_ACTIONS.md`.
+
+| Flag | Where it is read | Target at launch | Owner | Blocked by | Why |
+|---|---|---|---|---|---|
+| `AI_CREDENTIALS_MASTER_KEY` | env, key present only | set | Owner | OA-07 | Encrypts AI vault keys. Value is never shown. |
+| `ADMIN_MFA_REQUIRED` | setting | on | Owner | OA-08 | Turn on after MFA readiness is 100%. |
+| `AI_VAULT_ENABLED` | setting | on | Owner | OA-07 | Needs the master key first. |
+| `AI_VAULT_STRICT` | setting | on | Owner | OA-07 | Turn on after the vault works. |
+| `ORIGIN_CHECK_MODE` | setting | enforce | Release | none | Move from log to enforce after a clean log week. |
+| `entitlements.enforce` | DB feature flag | on | Release | none | Plan limits start to apply. |
+| `JOURNEY_V2_ENABLED` | setting | on | Release | none | Verified READY. |
+| `SIM_ENGINE_V2_ENABLED` | setting | on | Release | none | Verified READY. |
+| `KB_GROUNDING_ENABLED` | setting | on | Release | none | Grounded answers from the knowledge base. |
+| `PUBLISH_FLOOR_MODE` | setting | block | Release | none | Course publish blocks under the card minimum. |
+| `PAYMENTS_ENABLED` | setting | off | Owner | OA-15 | Stays off until sandbox E2E and Mastercard inputs (hard stop). |
+
+`kb.public_library` stays OFF by design.
+
+## Checks
+
+- `manage.py go_live_preflight` lists PASS, FAIL or UNKNOWN per check. It reads only and never prints a secret value.
+- `manage.py go_live_preflight --flag NAME` checks one flag. An unknown name fails.
+- `manage.py go_live_preflight --scan` also runs the static scan (hardcoded model ids, key patterns, prints of env values).
+- SES and AI vault reachability show UNKNOWN because they can not be tested from the command.
 
 ## Rules decided by the owner
 

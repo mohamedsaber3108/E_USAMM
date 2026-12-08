@@ -32,6 +32,16 @@ export default function LaunchStateCard() {
                   <span className="text-xs text-gray-600 dark:text-gray-300">
                     {t('adminLaunchState.now')}: <bdi>{row.state}</bdi> · {t('adminLaunchState.target')}: <bdi>{row.target}</bdi>
                   </span>
+                  {row.owner_action && !row.ok ? (
+                    <span className="text-xs text-amber-700 dark:text-amber-300" data-testid={`launch-oa-${row.name}`}>
+                      {t('adminLaunchState.ownerAction')}: <bdi dir="ltr">{row.owner_action}</bdi>
+                    </span>
+                  ) : null}
+                  {row.last_change ? (
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {t('adminLaunchState.lastChange')}: <bdi dir="ltr">{row.last_change.slice(0, 10)}</bdi>
+                    </span>
+                  ) : null}
                   <Badge
                     className={
                       row.ok
