@@ -921,6 +921,11 @@ RQ_QUEUES = {
         "URL": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
         "DEFAULT_TIMEOUT": int(os.getenv("RQ_DEFAULT_TIMEOUT", "300")),
     },
+    # Every job that sends email. Served only by eusam-rq-email-worker.
+    "email": {
+        "URL": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
+        "DEFAULT_TIMEOUT": int(os.getenv("RQ_EMAIL_TIMEOUT", "120")),
+    },
 }
 
 RQ_SHOW_ADMIN_LINK = True

@@ -34,6 +34,21 @@ def gmail_path_logs(since=None):
     return qs.filter(created_at__gte=since) if since else qs
 
 
+def monitored_logs(since):
+    """Rows the failure monitor counts: Gmail-path sends plus every SES send.
+
+    SES sends are logged by the SES backend (template_id SES_BACKEND_TAG). A Gmail-path
+    row marked via=django_mail is the same send as its SES row, so it is left out.
+    """
+    from django.db.models import Q
+
+    from api.notifications.models import EmailLog
+    from services.ses_email_backend import SES_BACKEND_TAG
+
+    gmail = Q(template_id__startswith=GMAIL_PATH_TAG) & ~Q(error_message__startswith="via=django_mail")
+    return EmailLog.objects.filter(gmail | Q(template_id=SES_BACKEND_TAG), created_at__gte=since)
+
+
 def completions_without_mail(since):
     """Completed enrollments since `since` with no 'sent' EmailLog for the same user and course.
 
@@ -61,9 +76,9 @@ def completions_without_mail(since):
 
 
 def window_stats(now=None):
-    """Return (total, failed) Gmail-path sends in the last hour."""
+    """Return (total, failed) Gmail-path and SES sends in the last hour."""
     now = now or timezone.now()
-    qs = gmail_path_logs(now - WINDOW)
+    qs = monitored_logs(now - WINDOW)
     counts = {r["status"]: r["n"] for r in qs.values("status").annotate(n=Count("id"))}
     total = sum(counts.values())
     return total, counts.get("failed", 0)
@@ -108,7 +123,7 @@ def raise_alert(total, failed, now=None):
     pct = round(100 * failed / total, 1)
     title = f"Email failures: {failed} of {total} sends failed in the last hour"
     body = (
-        f"{pct}% of Gmail-path emails failed in the last hour (limit {int(MAX_RATE * 100)}%, "
+        f"{pct}% of Gmail-path and SES emails failed in the last hour (limit {int(MAX_RATE * 100)}%, "
         f"or {MIN_FAILS_ALL_DOWN}+ failures with no success). "
         "Check the Gmail token file and the rq worker log. "
         "Run: manage.py email_failure_report"

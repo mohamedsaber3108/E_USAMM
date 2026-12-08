@@ -9,6 +9,15 @@ from datetime import timedelta
 
 logger = logging.getLogger(__name__)
 
+# Every job that sends email goes on this rq queue (served by eusam-rq-email-worker).
+EMAIL_QUEUE = "email"
+
+
+def email_queue():
+    import django_rq
+
+    return django_rq.get_queue(EMAIL_QUEUE)
+
 
 def send_daily_digest(user_id: int):
     """
@@ -232,9 +241,7 @@ def scheduled_streak_warnings():
         prefs = NotificationPreference.objects.filter(user=user).first()
         if prefs and not prefs.email_streak_warnings:
             continue
-        import django_rq
-        queue = django_rq.get_queue("default")
-        queue.enqueue(send_streak_reminder, user.id)
+        email_queue().enqueue(send_streak_reminder, user.id)
         sent_count += 1
 
     logger.info(f"Streak warnings queued: {sent_count}")
@@ -265,9 +272,7 @@ def scheduled_weekly_digest():
         prefs = NotificationPreference.objects.filter(user=user).first()
         if prefs and not prefs.digest_enabled:
             continue
-        import django_rq
-        queue = django_rq.get_queue("default")
-        queue.enqueue(send_daily_digest, user.id)
+        email_queue().enqueue(send_daily_digest, user.id)
         sent_count += 1
 
     logger.info(f"Weekly digest queued: {sent_count}")
@@ -306,9 +311,7 @@ def scheduled_reengagement_scan():
         if prefs and not prefs.email_promotions:
             continue
         days_inactive = (timezone.now() - user.last_login).days
-        import django_rq
-        queue = django_rq.get_queue("default")
-        queue.enqueue(send_reengagement_email, user.id, days_inactive)
+        email_queue().enqueue(send_reengagement_email, user.id, days_inactive)
         sent_count += 1
 
     logger.info(f"Re-engagement emails queued: {sent_count}")

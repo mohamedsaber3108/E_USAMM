@@ -5,6 +5,41 @@ from django.core.mail.backends.base import BaseEmailBackend
 
 logger = logging.getLogger(__name__)
 
+# EmailLog.template_id of every row this backend writes. The failure monitor counts them.
+SES_BACKEND_TAG = "ses_backend"
+
+
+def _error_label(exc):
+    """Exception class plus the AWS error code (for example UnrecognizedClientException).
+
+    Never the message: it can hold an address or request details.
+    """
+    code = ""
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict):
+        code = str((response.get("Error") or {}).get("Code") or "")[:80]
+    return f"{type(exc).__name__}" + (f" code={code}" if code else "")
+
+
+def _log_row(msg, ok, label=""):
+    """Write one EmailLog row for one SES send. Never raises."""
+    try:
+        from django.utils import timezone
+
+        from api.notifications.models import EmailLog
+
+        EmailLog.objects.create(
+            email_type="transactional",
+            subject=(msg.subject or "")[:200],
+            recipient_email=(list(msg.to) or [""])[0][:254],
+            template_id=SES_BACKEND_TAG,
+            status="sent" if ok else "failed",
+            sent_at=timezone.now() if ok else None,
+            error_message="" if ok else label[:200],
+        )
+    except Exception as exc:  # a log row must never break a send
+        logger.warning("EmailLog row not written for SES send: %s", type(exc).__name__)
+
 
 class SESEmailBackend(BaseEmailBackend):
     def __init__(self, fail_silently=False, **kwargs):
@@ -33,8 +68,11 @@ class SESEmailBackend(BaseEmailBackend):
                     },
                 )
                 sent += 1
+                _log_row(msg, True)
             except Exception as e:
-                logger.error(f"SES email failed: {e}")
+                label = _error_label(e)
+                logger.error("SES email failed: %s", label)
+                _log_row(msg, False, label)
                 if not self.fail_silently:
                     raise
         return sent

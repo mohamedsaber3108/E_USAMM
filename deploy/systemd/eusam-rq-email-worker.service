@@ -1,0 +1,25 @@
+[Unit]
+Description=E-USAM RQ worker (queue email)
+After=network.target postgresql.service redis.service
+Wants=postgresql.service redis.service
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend
+Environment="DJANGO_SETTINGS_MODULE=config.settings.production"
+Environment="PATH=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.venv/bin:/home/ubuntu/.local/bin:/usr/bin:/bin"
+# Same optional host files as eusam-rq-worker. Contents are never in the repo.
+EnvironmentFile=-/etc/eusam/ai-vault.env
+ExecStart=/home/ubuntu/.openclaw/workspace-architect/E-USAM/backend/.venv/bin/python manage.py rqworker email
+Restart=always
+RestartSec=3
+# Mail jobs are small. Above MemoryHigh the worker is slowed. Above MemoryMax it is killed and restarted.
+MemoryHigh=384M
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Not enabled by default. Copy the file, then enable it by hand (see README).
+[Install]
+WantedBy=multi-user.target

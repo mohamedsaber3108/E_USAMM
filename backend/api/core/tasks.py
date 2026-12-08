@@ -58,7 +58,7 @@ def run_synthetic_job():
     }
 
 
-@job("default")
+@job("email")
 def send_email_in_background(
     subject, html_body, recipient_list, from_email=None, plain_body=None
 ):

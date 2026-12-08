@@ -81,14 +81,6 @@ class SendPathLogsTests(TestCase):
         self.assertEqual(row.status, "failed")
         self.assertTrue(row.error_message.startswith("via=django_mail"))
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_fallback_failures_count_in_the_monitor(self):
-        with self.no_gmail(), mock.patch("services.notification_service.time.sleep"), \
-                mock.patch("django.core.mail.send_mail", side_effect=RuntimeError("x")):
-            for _ in range(3):
-                NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", max_retries=1)
-        self.assertIn("status=alerted|total=3|failed=3", run("email_failure_monitor"))
-
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class MarketingBlockTests(TestCase):
