@@ -114,7 +114,7 @@ def run_automation(automation, now=None):
     now = now or timezone.now()
     cap = max(automation.frequency_cap_days, 1)
     bucket = int(now.timestamp() // (cap * 86400))
-    for user in trigger(now)[:BATCH_LIMIT]:
+    for user in trigger(now).order_by("pk")[:BATCH_LIMIT]:
         reason = skip_reason(user)
         if reason is None and unsubscribe.is_engagement(automation.category):
             if not unsubscribe.is_opted_in(user, automation.category):

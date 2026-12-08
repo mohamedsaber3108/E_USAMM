@@ -65,6 +65,16 @@ class RendererTests(TestCase):
         self.assertNotIn("<script>", out)
         self.assertIn("&lt;script&gt;", out)
 
+    def test_subject_is_plain_text_not_html_escaped_and_has_no_line_breaks(self):
+        tpl = EmailTemplate(key="k", category="reminder", subject_en="Hi {{ first_name }}", subject_ar="x",
+                            body_en="b", body_ar="c")
+        subject, html, _ = mail_templates.render(tpl, "en", {"first_name": "Tom & Jerry"})
+        self.assertEqual(subject, "Hi Tom & Jerry")
+        self.assertIn("Tom &amp; Jerry", mail_templates.render_text("{{ first_name }}", {"first_name": "Tom & Jerry"}))
+        subject, _, _ = mail_templates.render(tpl, "en", {"first_name": "A\r\nBcc: x@evil.test"})
+        self.assertNotIn("\n", subject)
+        self.assertNotIn("\r", subject)
+
     def test_unknown_slot_is_refused(self):
         for bad in ("{{ user.password }}", "{{ __class__ }}", "{{ secret }}"):
             with self.assertRaises(ValidationError):

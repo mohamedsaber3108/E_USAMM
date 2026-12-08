@@ -22,9 +22,10 @@ def check_text(text):
         raise ValidationError(f"Unknown template slot(s): {', '.join(bad)}")
 
 
-def render_text(text, context):
+def render_text(text, context, escape_values=True):
     check_text(text)
-    return SLOT.sub(lambda m: escape(str(context.get(m.group(1), ""))), text or "")
+    fix = escape if escape_values else (lambda v: v)
+    return SLOT.sub(lambda m: fix(str(context.get(m.group(1), ""))), text or "")
 
 
 def validate_template(tpl):
@@ -38,7 +39,8 @@ def validate_template(tpl):
 def render(tpl, lang, context):
     """Return (subject, html, text) for 'en' or 'ar'. Unknown language falls back to en."""
     lang = "ar" if lang == "ar" else "en"
-    subject = strip_tags(render_text(getattr(tpl, f"subject_{lang}"), context))
+    # A subject is a plain-text header: no HTML escaping, but CR/LF are removed (header injection).
+    subject = re.sub(r"[\r\n]+", " ", render_text(getattr(tpl, f"subject_{lang}"), context, escape_values=False))
     html = render_text(getattr(tpl, f"body_{lang}"), context)
     return subject[:200], html, strip_tags(html)
 
