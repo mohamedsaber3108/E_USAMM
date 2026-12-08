@@ -271,6 +271,8 @@ class SimulationSessionViewSet(viewsets.ModelViewSet):
             # Resume existing session
             session = existing
         else:
+            from .experience import sim_access
+            sim_access.enforce_run_start(request.user)  # P13B-S2-T03; flag off does nothing
             # Count attempts
             attempt_number = SimulationSession.objects.filter(
                 user=request.user,

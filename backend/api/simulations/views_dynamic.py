@@ -28,6 +28,7 @@ from .serializers import (
     SimulationSessionSerializer,
     SimulationResultSerializer
 )
+from api.billing.errors import EntitlementDenied
 from services import ai_budget
 from services.simulation_ai_service import get_simulation_ai_service
 from services.gamification_service import get_gamification_service
@@ -61,6 +62,8 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
         logger.info(f"Dynamic simulation start request from user {request.user.id}")
         try:
             return self._start_simulation(request)
+        except EntitlementDenied:
+            raise  # DRF answers 402; must not become the 500 below
         except Exception as e:
             logger.error(f"Unhandled error in start: {traceback.format_exc()}")
             return Response(
@@ -115,6 +118,10 @@ class DynamicSimulationViewSet(viewsets.ViewSet):
                 # Orphaned session without world - delete it and create new one
                 logger.warning(f"Deleting orphaned session {existing.id} without world")
                 existing.delete()
+
+        # P13B-S2-T03: a new run counts; a resumed one (returned above) does not. Flag off does nothing.
+        from .experience import sim_access
+        sim_access.enforce_run_start(request.user)
 
         # Create new session
         attempt_number = SimulationSession.objects.filter(
