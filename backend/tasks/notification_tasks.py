@@ -182,9 +182,14 @@ def send_course_completion_email(user_id: int, course_id: int):
             subject=f"🎉 You completed {course.title}!",
             to_email=user.email,
             html_content=html_content,
+            user=user,
+            tag=f"course_completion:{user_id}:{course_id}",
         )
 
-        logger.info(f"Course completion email sent to user {user_id}")
+        if sent:
+            logger.info(f"Course completion email sent to user {user_id}")
+        else:
+            logger.error(f"Course completion email not sent to user {user_id}")
 
         return {"success": True, "sent": sent}
 

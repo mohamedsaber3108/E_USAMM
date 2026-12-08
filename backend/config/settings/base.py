@@ -942,6 +942,12 @@ RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 # Email Configuration - AWS SES
 EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
+# Failure-rate monitor (manage.py email_failure_monitor). It only alerts, so it is ON by default.
+EMAIL_FAILURE_MONITOR_ENABLED = os.getenv("EMAIL_FAILURE_MONITOR_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+# Owner address(es) for the alert mail, comma separated. Empty: inbox row only.
+EMAIL_FAILURE_ALERT_TO = os.getenv("EMAIL_FAILURE_ALERT_TO", "")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))
 
 # AWS Cognito Configuration

@@ -3,7 +3,7 @@
 import inspect
 from unittest import mock
 
-from django.test import SimpleTestCase
+from django.test import TestCase
 
 from services.email_service import GmailEmailService
 from services.notification_service import NotificationService
@@ -25,7 +25,7 @@ class _Fake:
         return self.result
 
 
-class SendEmailWithRetryTests(SimpleTestCase):
+class SendEmailWithRetryTests(TestCase):
     def test_html_reaches_send_email_as_html_body(self):
         fake = _Fake()
         with mock.patch(
@@ -51,5 +51,6 @@ class SendEmailWithRetryTests(SimpleTestCase):
                 )
         self.assertFalse(ok)
         self.assertEqual(len(fake.calls), 2)
-        self.assertIn("Email failed after 2 attempts for a@example.com", cm.output[0])
+        self.assertIn("Email failed after 2 attempts", cm.output[0])
+        self.assertNotIn("a@example.com", cm.output[0])
         self.assertIn("Email service returned False", cm.output[0])

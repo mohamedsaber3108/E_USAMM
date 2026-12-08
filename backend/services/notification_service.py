@@ -13,6 +13,30 @@ from services.email_service import get_email_service
 
 logger = logging.getLogger(__name__)
 
+# EmailLog.template_id for every row written by send_email_with_retry.
+# The failure monitor and email_failure_report read these rows.
+GMAIL_PATH_TAG = "gmail_path"
+
+
+def _record_send(user, subject, to_email, tag, ok, error=None):
+    """Write one EmailLog row for the final outcome. Never raises, never logs the address."""
+    try:
+        from api.notifications.models import EmailLog
+
+        now = timezone.now()
+        EmailLog.objects.create(
+            user=user,
+            email_type="transactional",
+            subject=(subject or "")[:200],
+            recipient_email=to_email,
+            template_id=(f"{GMAIL_PATH_TAG}:{tag}" if tag else GMAIL_PATH_TAG)[:100],
+            status="sent" if ok else "failed",
+            sent_at=now if ok else None,
+            error_message="" if ok else f"{type(error).__name__}: {str(error)[:150]}",
+        )
+    except Exception as exc:  # the log row must never break a send
+        logger.warning("EmailLog row not written: %s", type(exc).__name__)
+
 
 class NotificationService:
     """
@@ -22,7 +46,8 @@ class NotificationService:
 
     @staticmethod
     def send_email_with_retry(
-        subject, to_email, html_content, text_content=None, max_retries=3
+        subject, to_email, html_content, text_content=None, max_retries=3,
+        user=None, tag="",
     ):
         """
         Send email using Gmail OAuth2 with retry logic and exponential backoff.
@@ -33,14 +58,16 @@ class NotificationService:
             html_content: HTML email content
             text_content: Plain text fallback (optional)
             max_retries: Maximum number of retry attempts (default: 3)
+            user: optional User, stored on the EmailLog row
+            tag: optional label stored in EmailLog.template_id
 
         Returns:
-            bool: True if email sent successfully, False otherwise
+            bool: True if email sent successfully, False otherwise.
+            The final outcome is written to EmailLog (template_id GMAIL_PATH_TAG).
         """
-        email_service = get_email_service()
-
         for attempt in range(max_retries):
             try:
+                email_service = get_email_service()
                 success = email_service.send_email(
                     to=to_email,
                     subject=subject,
@@ -49,7 +76,8 @@ class NotificationService:
                 )
 
                 if success:
-                    logger.info(f"Email sent successfully to {to_email}")
+                    logger.info("Email sent successfully")
+                    _record_send(user, subject, to_email, tag, True)
                     return True
                 else:
                     raise Exception("Email service returned False")
@@ -58,16 +86,17 @@ class NotificationService:
                 if attempt < max_retries - 1:
                     wait_time = 2**attempt
                     logger.warning(
-                        f"Email send attempt {attempt + 1} failed for {to_email}. "
-                        f"Retrying in {wait_time}s. Error: {e}"
+                        f"Email send attempt {attempt + 1} failed. "
+                        f"Retrying in {wait_time}s. Error: {type(e).__name__}"
                     )
                     time.sleep(wait_time)
                     continue
                 else:
                     logger.error(
-                        f"Email failed after {max_retries} attempts for {to_email}. "
-                        f"Error: {e}"
+                        f"Email failed after {max_retries} attempts. "
+                        f"Error: {type(e).__name__}: {str(e)[:150]}"
                     )
+                    _record_send(user, subject, to_email, tag, False, e)
                     return False
         return False
 
@@ -601,10 +630,11 @@ class NotificationService:
 
 # Convenience functions for backward compatibility
 def send_email_with_retry(
-    subject, to_email, html_content, text_content=None, max_retries=3
+    subject, to_email, html_content, text_content=None, max_retries=3,
+    user=None, tag="",
 ):
     return NotificationService.send_email_with_retry(
-        subject, to_email, html_content, text_content, max_retries
+        subject, to_email, html_content, text_content, max_retries, user=user, tag=tag
     )
 
 
