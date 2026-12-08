@@ -1335,3 +1335,4 @@ class SimulationFeedback(models.Model):
 from .models_experience import (  # noqa: E402,F401
     AdvisorProfile, DailyChallenge, DebriefMessage, ScenarioPresentation, SimulationRunRank,
 )
+from .models_specs import ScenarioSpec  # noqa: E402,F401

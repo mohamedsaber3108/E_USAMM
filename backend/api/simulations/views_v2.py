@@ -39,7 +39,9 @@ from .experience import forecast as forecast_mod
 from .experience.briefing import build_briefing, pick_language
 from .experience.series import build_series
 from .models import CompetencyEvidence, SimulationAssessment, SimulationSession, SimulationTemplate
+from .flags import db_specs_enabled
 from .models_experience import AdvisorProfile
+from .models_specs import ScenarioSpec
 
 FIXTURES = Path(__file__).resolve().parent / 'engine' / 'fixtures'
 SCENARIOS = {'marketing_budget_v2'}  # allow-list: a request can never name a path
@@ -60,8 +62,23 @@ class SimV2Throttle(SimpleRateThrottle):
         return self.cache_format % {'scope': self.scope, 'ident': request.user.pk}
 
 
+def _db_spec(scenario):
+    """Newest published ScenarioSpec (ADR-P25-001), or None. Never raises: any DB problem falls back."""
+    try:
+        row = ScenarioSpec.objects.filter(scenario=scenario, status=ScenarioSpec.PUBLISHED).order_by('-version').first()
+    except Exception:  # noqa: BLE001 - table missing or DB down: keep v1/v2 running on the fixture
+        return None
+    return row.spec if row else None
+
+
 def load_spec(scenario):
-    if not isinstance(scenario, str) or scenario not in SCENARIOS:
+    if not isinstance(scenario, str):
+        raise ActionError('unknown scenario')
+    if db_specs_enabled() and _CONSULT_ID.match(scenario):
+        spec = _db_spec(scenario)
+        if spec is not None:
+            return spec
+    if scenario not in SCENARIOS:
         raise ActionError('unknown scenario')
     if scenario not in _spec_cache:
         _spec_cache[scenario] = json.loads((FIXTURES / f'{scenario}.json').read_text())
