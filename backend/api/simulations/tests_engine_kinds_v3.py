@@ -44,7 +44,9 @@ class RegistryTests(SimpleTestCase):
     @override_settings(SIM_V3_KINDS_ENABLED=True)
     def test_flag_on(self):
         self.assertEqual(available_kinds(),
-                         ['investigation', 'queue_ops', 'stakeholder_roleplay', 'stocks_flows'])
+                         ['agent_market', 'competitive_rounds', 'crisis_timeline', 'investigation',
+                          'portfolio_project', 'queue_ops', 'stakeholder_roleplay', 'stocks_flows',
+                          'supply_chain'])
         self.assertIsInstance(build_world(QUEUE, 1), QueueOpsWorld)
         self.assertIsInstance(build_world(STAKE, 1), StakeholderWorld)
         self.assertIsInstance(build_world(INVEST, 1), InvestigationWorld)
