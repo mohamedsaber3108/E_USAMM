@@ -13,6 +13,7 @@ Who may run what: staff run tag, invite, enrol and unenrol. Deactivate, grant an
 superuser only, like the existing is_active switch and the feature grants.
 """
 import csv
+import hashlib
 import io
 import re
 import zipfile
@@ -62,6 +63,25 @@ def max_ids():
 
 def approval_threshold():
     return int(getattr(settings, "USERS_BULK_APPROVAL_ROWS", 50))
+
+
+def approval_ttl():
+    """How long an approved request may be used (hours), counted from the decision."""
+    return timedelta(hours=int(getattr(settings, "USERS_BULK_APPROVAL_TTL_HOURS", 24)))
+
+
+def export_max_rows():
+    return int(getattr(settings, "USERS_EXPORT_MAX_ROWS", 10000))
+
+
+def _check_fresh(req, now):
+    """An approval is used within the TTL, else a new approval is needed."""
+    if req.decided_at is None or now > req.decided_at + approval_ttl():
+        raise BulkRefused("This approval has expired. Ask for a new approval.", 410)
+
+
+def _ids_hash(ids):
+    return hashlib.sha256(",".join(str(i) for i in ids).encode()).hexdigest()
 
 
 # ------------------------------------------------------------------ input checks
@@ -127,7 +147,7 @@ def _recent_affected(actor, now):
     return sum(runs.values_list("requested", flat=True))
 
 
-def _approved_request(actor, approval_id, action):
+def _approved_request(actor, approval_id, action, now):
     """The approved, matching request for this staff member, locked. Raises BulkRefused otherwise."""
     req = ApprovalRequest.objects.select_for_update().filter(pk=approval_id).first()
     p = (req.payload or {}) if req else {}
@@ -138,6 +158,7 @@ def _approved_request(actor, approval_id, action):
         raise BulkRefused(f"This request is {req.status}.", 409)
     if req.decided_by_id is None or req.decided_by_id == actor.pk:
         raise BulkRefused("A different person must approve this.", 409)
+    _check_fresh(req, now)
     return req
 
 
@@ -158,7 +179,7 @@ def run(actor, action, user_ids, params, reason, approval_id=None, request=None,
         get_user_model().objects.select_for_update().filter(pk=actor.pk).first()
         req = None
         if approval_id is not None:
-            req = _approved_request(actor, approval_id, action)
+            req = _approved_request(actor, approval_id, action, now)
             ids, params = req.payload["user_ids"], req.payload["params"]
             reason = req.reason
         elif action not in NO_APPROVAL and (
@@ -394,9 +415,16 @@ def request_export(actor, body, fmt, reason, request=None):
                              if v is not None}
         if not payload["filter"]:
             raise BulkRefused("Send user_ids or at least one filter.")
-    payload["count"] = _export_users(payload).count()
+    qs = _export_users(payload)
+    payload["count"] = qs.count()
     if payload["count"] == 0:
         raise BulkRefused("No users match.")
+    if payload["count"] > export_max_rows():
+        raise BulkRefused(
+            f"{payload['count']} users match. An export may hold at most {export_max_rows()} rows. Narrow the filter.")
+    # Freeze the set now. The approval is small (16 KB), so it keeps the count and a hash of the
+    # ids. The file is built only if the same filter still gives exactly these ids.
+    payload["ids_sha256"] = _ids_hash(list(qs.values_list("pk", flat=True)))
     # Always approval: the file holds personal data (requires_approval is True for contains_pii).
     return approvals.request("export", payload, actor, reason)
 
@@ -487,9 +515,12 @@ def download_export(actor, approval_id, request=None):
             raise BulkRefused(f"This request is {req.status}.", 409)
         if req.decided_by_id is None or req.decided_by_id == actor.pk:
             raise BulkRefused("A different person must approve this.", 409)
+        _check_fresh(req, timezone.now())
+        if p.get("count", 0) > export_max_rows():
+            raise BulkRefused(f"An export may hold at most {export_max_rows()} rows.")
         users = list(_export_users(p))
-        if len(users) > p.get("count", 0):
-            raise BulkRefused("The list grew after approval. Ask again.", 409)
+        if len(users) != p.get("count") or _ids_hash([u.pk for u in users]) != p.get("ids_sha256"):
+            raise BulkRefused("The list changed after it was approved. Ask again.", 409)
         fmt = p["format"]
         data = build_csv(users) if fmt == "csv" else build_xlsx(users)
         record(actor, "bulk_export", "User", object_id="bulk", object_repr=f"{len(users)} users",

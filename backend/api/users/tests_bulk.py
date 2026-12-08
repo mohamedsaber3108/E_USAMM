@@ -2,11 +2,13 @@
 import csv
 import io
 import zipfile
+from datetime import timedelta
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.admin_ai.models import FeatureGrant
@@ -301,6 +303,23 @@ class ApprovalTests(Base):
         self.assertEqual(len(self.mails()), 6)
         self.assertTrue(AdminAuditLog.objects.filter(action="bulk_invite", approval_id=str(aid)).exists())
 
+    def test_approved_request_expires_after_the_ttl(self):
+        aid = self.act("invite", self.people(6)).json()["approval_id"]
+        self.approve(aid)
+        ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=25))
+        self.assertEqual(self.act("invite", [], approval_id=aid).status_code, 410)
+        self.assertEqual(self.mails(), [])
+        self.assertFalse(BulkRun.objects.exists())
+        ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=23))
+        self.assertEqual(self.act("invite", [], approval_id=aid).status_code, 200)
+
+    @override_settings(USERS_BULK_APPROVAL_TTL_HOURS=1)
+    def test_ttl_is_a_setting(self):
+        aid = self.act("invite", self.people(6)).json()["approval_id"]
+        self.approve(aid)
+        ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=2))
+        self.assertEqual(self.act("invite", [], approval_id=aid).status_code, 410)
+
     def test_rejected_request_does_not_run(self):
         r = self.act("invite", self.people(6))
         aid = r.json()["approval_id"]
@@ -402,6 +421,38 @@ class ExportTests(Base):
         self.approve(aid)
         self.people(1, start=50)
         self.assertEqual(self.client.get(f"{BASE}bulk/export/{aid}/").status_code, 409)
+
+    def test_same_size_but_different_users_after_approval_is_refused(self):
+        r = self.client.post(BASE + "bulk/export/", {"filter": {"search": "example.test"}, "format": "csv",
+                                                     "reason": "all example"}, format="json")
+        aid = r.json()["approval_id"]
+        self.assertEqual(len(ApprovalRequest.objects.get(pk=aid).payload["ids_sha256"]), 64)
+        self.approve(aid)
+        User.objects.filter(pk=self.ids[0]).delete()
+        self.people(1, start=60)
+        self.assertEqual(self.client.get(f"{BASE}bulk/export/{aid}/").status_code, 409)
+
+    @override_settings(USERS_EXPORT_MAX_ROWS=2)
+    def test_row_cap_refuses_above_the_limit(self):
+        r = self.request_file()  # 3 users
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("at most 2 rows", r.json()["detail"])
+        self.assertFalse(ApprovalRequest.objects.filter(kind="export").exists())
+        r = self.client.post(BASE + "bulk/export/", {"user_ids": self.ids[:2], "format": "csv",
+                                                     "reason": "two rows"}, format="json")
+        self.assertEqual(r.status_code, 202)
+
+    def test_approved_export_expires_and_runs_once(self):
+        aid = self.request_file().json()["approval_id"]
+        self.approve(aid)
+        ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=25))
+        url = f"{BASE}bulk/export/{aid}/"
+        self.assertEqual(self.client.get(url).status_code, 410)
+        self.assertFalse(AdminAuditLog.objects.filter(action="bulk_export").exists())
+        # inside the TTL it still works, then only once
+        ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=23))
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(self.client.get(url).status_code, 409)
 
     def test_safe_cell(self):
         from api.users.bulk import safe_cell
