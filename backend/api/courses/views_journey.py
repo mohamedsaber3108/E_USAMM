@@ -99,6 +99,20 @@ class JourneyOutlineView(JourneyBaseView):
         return Response(data)
 
 
+class JourneyMapView(JourneyBaseView):
+    """P17 T8: card map for the Explore view. Flags only, never card bodies or answers."""
+
+    http_method_names = ["get", "head", "options"]
+
+    def get(self, request, slug):
+        course, enrollment = self.load(request, slug)
+        if enrollment is None:
+            return self.not_enrolled()
+        response = Response(journey_service.card_map(course, request.user))
+        response["Cache-Control"] = "no-store"
+        return response
+
+
 class JourneyNextView(JourneyBaseView):
     http_method_names = ["get", "head", "options"]
 

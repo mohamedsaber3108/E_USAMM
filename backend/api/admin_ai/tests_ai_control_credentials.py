@@ -121,7 +121,7 @@ class CredentialsApiTests(TestCase):
         self.assertEqual(
             set(item),
             {"id", "provider", "label", "region", "fingerprint", "version", "is_active",
-             "last_tested_at", "last_test_ok"},
+             "last_tested_at", "last_test_ok", "status"},
         )
 
     def test_rotate_bumps_version_and_audits(self):
