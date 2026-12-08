@@ -19,6 +19,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.exceptions import ImproperlyConfigured
+from django.db import transaction
+from django.db.models import ProtectedError, RestrictedError
 from django.utils.encoding import force_bytes
 from django.utils.html import escape
 from django.utils.http import urlsafe_base64_encode
@@ -86,8 +88,21 @@ def user_in_use(user):
     """True when removing the account could lose someone's work: never delete these."""
     if user.is_staff or user.is_superuser or user.last_login is not None or user.has_usable_password():
         return True
+    from api.access.models import Grant, UserRole
+    from api.billing.models import EntitlementOverride
+    from api.courses.models import Certificate, CourseEnrollment
     from api.payments.models import Order
-    return Order.objects.filter(user=user).exists()
+    from api.programs.models import ProgramCertificate, ProgramEnrollment
+    from api.simulations.models import SimulationCertificate
+
+    if Order.objects.filter(user=user).exists():
+        return True
+    # Enrolments, grants / entitlements, roles and certificates: any one means the person has data.
+    return any(
+        m.objects.filter(user=user).exists()
+        for m in (CourseEnrollment, ProgramEnrollment, Certificate, ProgramCertificate,
+                  SimulationCertificate, Grant, UserRole, EntitlementOverride)
+    )
 
 
 class PeopleAdapter(ImportAdapter):
@@ -164,8 +179,12 @@ class PeopleAdapter(ImportAdapter):
             if user is None:
                 return "undone"
             if user.date_joined < batch.created_at or user_in_use(user):
+                return "kept_in_use"  # kept (has data)
+            try:
+                with transaction.atomic():  # a protected link keeps this one account, not the batch
+                    user.delete()
+            except (ProtectedError, RestrictedError):
                 return "kept_in_use"
-            user.delete()
             return "undone"
         if row.outcome == "created_contact":
             Contact.objects.filter(pk=row.contact_id, source_batch=batch).delete()

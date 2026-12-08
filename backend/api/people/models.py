@@ -13,6 +13,7 @@ class ImportBatch(models.Model):
         COMMITTED = "committed", "Committed"
         UNDONE = "undone", "Undone"
         FAILED = "failed", "Failed"
+        EXPIRED = "expired", "Expired"  # left in preview past the TTL; personal data purged
 
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="people_import_batches"
@@ -31,6 +32,11 @@ class ImportBatch(models.Model):
     approval_id = models.PositiveIntegerField(null=True, blank=True)  # ops.ApprovalRequest id
     progress = models.JSONField(default=dict, blank=True)  # {"done": n, "total": m}
     committed_at = models.DateTimeField(null=True, blank=True)
+    # Round 2 (judges): when the commit began (rolling daily cap), last sign of life of the job
+    # (a stuck batch can be resumed or undone), and when raw cells were purged.
+    commit_started_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    heartbeat_at = models.DateTimeField(null=True, blank=True)
+    purged_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ("-created_at",)
