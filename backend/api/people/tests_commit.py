@@ -205,6 +205,16 @@ class CommitTests(Base):
             self.assertEqual(r.status_code, 429, r.content)
             self.assertEqual(self.commit(bid2, action="create").status_code, 202)  # no invites, no limit
 
+    def test_undo_does_not_reset_invite_cap(self):
+        with override_settings(PEOPLE_INVITES_PER_HOUR=10):
+            bid, _ = self.make(paste(6))
+            self.commit(bid, action="invite")
+            self.run_job(bid)
+            self.assertEqual(self.client.post(f"{BASE}batches/{bid}/undo/").status_code, 200)
+            bid2, _ = self.make(paste(6, start=100))
+            r = self.commit(bid2, action="invite")
+            self.assertEqual(r.status_code, 429, r.content)
+
     def test_invite_needs_link_address(self):
         bid, _ = self.make(paste(2))
         with override_settings(FRONTEND_URL="", SITE_URL=""), mock.patch.dict("os.environ", {"FRONTEND_URL": ""}):

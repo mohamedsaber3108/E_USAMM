@@ -64,7 +64,10 @@ def _invite_load(actor, now):
     queued = ImportRow.objects.filter(
         batch__status=ImportBatch.Status.COMMITTING, batch__action="invite", status="new", outcome=""
     )
-    sent = ImportRow.objects.filter(outcome="invited")
+    # Undo must not free the cap: count every invited row, even after it became undone or kept_in_use.
+    sent = ImportRow.objects.filter(
+        batch__action="invite", outcome__in=("invited", "undone", "kept_in_use"), acted_at__isnull=False
+    )
     hour, day = now - timedelta(hours=1), now - timedelta(hours=24)
     mine = {"batch__actor": actor}
     return {
