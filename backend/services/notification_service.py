@@ -146,6 +146,9 @@ class NotificationService:
                 outbox.enqueue(user, category, subject, html_content, text_content or "")
                 return False
             headers = unsubscribe.mail_headers(user, category)
+            html_content, text_content = unsubscribe.add_footer(
+                user, category, html_content, text_content
+            )
 
         email_service = None
         via = "django_mail"
