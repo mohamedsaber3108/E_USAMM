@@ -25,7 +25,10 @@ def send_daily_digest(user_id: int):
     """
     from api.users.models import User
     from api.notifications.models import Notification
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("digest"):  # check first, log nothing as sent
+        return {"success": True, "sent": False, "blocked": True}
 
     try:
         user = User.objects.get(id=user_id)
@@ -61,7 +64,8 @@ def send_daily_digest(user_id: int):
             category="digest",
         )
 
-        logger.info(f"Daily digest sent to user {user_id}")
+        if sent:
+            logger.info(f"Daily digest sent to user {user_id}")
 
         return {"success": True, "sent": sent}
 
@@ -75,7 +79,10 @@ def send_streak_reminder(user_id: int):
     Send streak warning reminder to user
     """
     from api.users.models import User
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("streak_reminder"):  # check first, log nothing as sent
+        return {"success": True, "sent": False, "blocked": True}
 
     try:
         user = User.objects.get(id=user_id)
@@ -100,7 +107,8 @@ def send_streak_reminder(user_id: int):
             category="streak_reminder",
         )
 
-        logger.info(f"Streak reminder sent to user {user_id}")
+        if sent:
+            logger.info(f"Streak reminder sent to user {user_id}")
 
         return {"success": True, "sent": sent}
 
@@ -199,6 +207,7 @@ def send_course_completion_email(user_id: int, course_id: int):
             html_content=html_content,
             user=user,
             tag=f"course_completion:{user_id}:{course_id}",
+            category="course_completion",
         )
 
         if sent:
@@ -226,6 +235,11 @@ def scheduled_streak_warnings():
     if not settings.email_automation_enabled:
         logger.info("Email automation disabled, skipping streak warnings")
         return {"sent": 0}
+    from services.notification_service import marketing_blocked
+
+    if marketing_blocked("streak_reminder"):
+        logger.info("Streak warnings skipped: blocked by EMAIL_REMINDERS_MARKETING_BLOCKED")
+        return {"sent": 0, "blocked": True}
 
     hours_threshold = settings.streak_warning_hours_before
     cutoff = timezone.now() - timedelta(hours=24 - hours_threshold)
@@ -261,6 +275,11 @@ def scheduled_weekly_digest():
     if not settings.email_automation_enabled:
         logger.info("Email automation disabled, skipping weekly digest")
         return {"sent": 0}
+    from services.notification_service import marketing_blocked
+
+    if marketing_blocked("digest"):
+        logger.info("Weekly digest skipped: blocked by EMAIL_REMINDERS_MARKETING_BLOCKED")
+        return {"sent": 0, "blocked": True}
 
     sent_count = 0
     active_users = User.objects.filter(
@@ -292,6 +311,11 @@ def scheduled_reengagement_scan():
     if not settings.email_automation_enabled:
         logger.info("Email automation disabled, skipping re-engagement scan")
         return {"sent": 0}
+    from services.notification_service import marketing_blocked
+
+    if marketing_blocked("reengagement"):
+        logger.info("Re-engagement scan skipped: blocked by EMAIL_REMINDERS_MARKETING_BLOCKED")
+        return {"sent": 0, "blocked": True}
 
     days_threshold = settings.reengagement_days_threshold
     inactive_since = timezone.now() - timedelta(days=days_threshold)

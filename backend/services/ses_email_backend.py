@@ -42,6 +42,9 @@ def _log_row(msg, ok, label=""):
 
 
 class SESEmailBackend(BaseEmailBackend):
+    # False when a caller with its own retry loop writes the one final EmailLog row.
+    write_log_rows = True
+
     def __init__(self, fail_silently=False, **kwargs):
         super().__init__(fail_silently=fail_silently)
         region = getattr(settings, "AWS_SES_REGION", None) or getattr(settings, "AWS_REGION", "us-east-2")
@@ -68,11 +71,13 @@ class SESEmailBackend(BaseEmailBackend):
                     },
                 )
                 sent += 1
-                _log_row(msg, True)
+                if self.write_log_rows:
+                    _log_row(msg, True)
             except Exception as e:
                 label = _error_label(e)
                 logger.error("SES email failed: %s", label)
-                _log_row(msg, False, label)
+                if self.write_log_rows:
+                    _log_row(msg, False, label)
                 if not self.fail_silently:
                     raise
         return sent

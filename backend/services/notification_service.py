@@ -18,34 +18,50 @@ logger = logging.getLogger(__name__)
 GMAIL_PATH_TAG = "gmail_path"
 
 
-# Email categories that stay blocked while settings.EMAIL_REMINDERS_MARKETING_BLOCKED is True
-# (default). They need unsubscribe and consent first (P20-A3). Course completion,
-# certificate, enrollment and achievement mails are transactional and are never blocked.
-BLOCKED_CATEGORIES = frozenset(
-    {"streak_reminder", "digest", "reengagement", "new_course_announcement", "reminder", "promotion"}
+# ALLOWLIST. While settings.EMAIL_REMINDERS_MARKETING_BLOCKED is True (default), a mail
+# sends only if its category is listed here. Empty or unknown category is blocked.
+# Streak, digest, re-engagement, new-course, reminder and promotion mail need
+# unsubscribe and consent first (P20-A3).
+ALLOWED_CATEGORIES = frozenset(
+    {"course_completion", "certificate", "enrollment", "achievement", "transactional"}
 )
-# Notification.notif_type values that map to a blocked category.
-BLOCKED_NOTIF_TYPES = {"streak": "streak_reminder", "reminder": "reminder", "promotion": "promotion"}
+# Notification.notif_type -> category. Any type not listed here is blocked.
+NOTIF_TYPE_CATEGORIES = {"achievement": "achievement", "enrollment": "enrollment"}
+# Old queued api.core.tasks.send_email_in_background jobs have no category. They are
+# allowed only when the subject is one of these known transactional subjects.
+LEGACY_TRANSACTIONAL_SUBJECTS = {
+    "Course Completed!": "course_completion",
+    "Assessment Passed!": "achievement",
+    "Certificate Ready!": "certificate",
+    "Bundle Completed!": "achievement",
+}
 
 
 def marketing_blocked(category):
-    return bool(category) and category in BLOCKED_CATEGORIES and bool(
-        getattr(settings, "EMAIL_REMINDERS_MARKETING_BLOCKED", True)
-    )
+    """True when the block setting is on and the category is not on the allowlist."""
+    if not getattr(settings, "EMAIL_REMINDERS_MARKETING_BLOCKED", True):
+        return False
+    return category not in ALLOWED_CATEGORIES
 
 
 def _send_django_mail(to_email, subject, html_content, text_content):
     """Send through Django mail (the SES backend). Returns True when one message went out."""
-    from django.core.mail import send_mail
+    from django.core.mail import EmailMultiAlternatives, get_connection
 
-    return send_mail(
+    connection = get_connection(fail_silently=False)
+    # The caller writes the one EmailLog row for the final outcome. The SES backend must
+    # not also write a row per attempt, or one failed mail counts 3 or 4 times.
+    connection.write_log_rows = False
+    msg = EmailMultiAlternatives(
         subject,
         text_content or html_content,
         getattr(settings, "DEFAULT_FROM_EMAIL", None),
         [to_email],
-        html_message=html_content,
-        fail_silently=False,
-    ) == 1
+        connection=connection,
+    )
+    if html_content:
+        msg.attach_alternative(html_content, "text/html")
+    return msg.send(fail_silently=False) == 1
 
 
 def _record_send(user, subject, to_email, tag, ok, error=None, via=""):
@@ -105,7 +121,7 @@ class NotificationService:
             The final outcome is written to EmailLog (template_id GMAIL_PATH_TAG).
         """
         if marketing_blocked(category):
-            logger.info("Email category %s is blocked by EMAIL_REMINDERS_MARKETING_BLOCKED", category)
+            logger.info("Email blocked (category=%r): not on the allowlist", category or "")
             return False
 
         email_service = None
@@ -295,7 +311,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=notification.body,
-            category=BLOCKED_NOTIF_TYPES.get(notification.notif_type, ""),
+            category=NOTIF_TYPE_CATEGORIES.get(notification.notif_type, ""),
         )
 
     @staticmethod
@@ -336,6 +352,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"You have been enrolled in {course.title}. Start learning now!",
+            category="enrollment",
         )
 
     @staticmethod
@@ -377,6 +394,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"Congratulations! You've earned the {badge.title} badge!",
+            category="achievement",
         )
 
     @staticmethod
@@ -462,6 +480,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"Congratulations! You've completed {course.title}!",
+            category="course_completion",
         )
 
     @staticmethod
@@ -591,6 +610,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"Congratulations! You've reached Level {new_level}: {level_name}!",
+            category="achievement",
         )
 
     @staticmethod
@@ -670,6 +690,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=text_content,
+            category="certificate",
         )
 
         # Create in-app notification

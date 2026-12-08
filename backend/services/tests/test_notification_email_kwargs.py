@@ -32,7 +32,7 @@ class SendEmailWithRetryTests(TestCase):
             "services.notification_service.get_email_service", return_value=fake
         ):
             ok = NotificationService.send_email_with_retry(
-                "Hi", "a@example.com", "<p>x</p>", "plain"
+                "Hi", "a@example.com", "<p>x</p>", "plain", category="transactional"
             )
         self.assertTrue(ok)
         self.assertEqual(len(fake.calls), 1)
@@ -47,7 +47,7 @@ class SendEmailWithRetryTests(TestCase):
         ), mock.patch("services.notification_service.time.sleep"):
             with self.assertLogs("services.notification_service", "ERROR") as cm:
                 ok = NotificationService.send_email_with_retry(
-                    "Hi", "a@example.com", "<p>x</p>", max_retries=2
+                    "Hi", "a@example.com", "<p>x</p>", max_retries=2, category="transactional"
                 )
         self.assertFalse(ok)
         self.assertEqual(len(fake.calls), 2)
@@ -63,7 +63,7 @@ class SendEmailWithRetryTests(TestCase):
         ), mock.patch("services.notification_service.time.sleep"):
             with self.assertLogs("services.notification_service", "WARNING") as cm:
                 NotificationService.send_email_with_retry(
-                    "Hi", "a@example.com", "<p>x</p>", max_retries=2
+                    "Hi", "a@example.com", "<p>x</p>", max_retries=2, category="transactional"
                 )
         text = "\n".join(cm.output)
         self.assertIn("ValueError", text)

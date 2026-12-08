@@ -45,6 +45,7 @@ class SendPathLogsTests(TestCase):
     def send(self, fake, **kw):
         with mock.patch("services.notification_service.get_email_service", return_value=fake), \
                 mock.patch("services.notification_service.time.sleep"):
+            kw.setdefault("category", "transactional")
             return NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", max_retries=2, **kw)
 
     def test_success_writes_sent_row(self):
@@ -65,7 +66,7 @@ class SendPathLogsTests(TestCase):
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_missing_token_file_falls_back_to_django_mail_and_logs_a_row(self):
         with self.no_gmail(), mock.patch("services.notification_service.time.sleep"):
-            ok = NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", "plain", max_retries=2, tag="t")
+            ok = NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", "plain", max_retries=2, tag="t", category="transactional")
         self.assertTrue(ok)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["a@example.com"])
@@ -74,8 +75,10 @@ class SendPathLogsTests(TestCase):
 
     def test_django_mail_failure_is_a_logged_failure_not_a_crash(self):
         with self.no_gmail(), mock.patch("services.notification_service.time.sleep"), \
-                mock.patch("django.core.mail.send_mail", side_effect=RuntimeError("smtp down")):
-            ok = NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", max_retries=2)
+                mock.patch("django.core.mail.EmailMultiAlternatives.send", side_effect=RuntimeError("smtp down")):
+            ok = NotificationService.send_email_with_retry(
+                "Hi", "a@example.com", "<p>x</p>", max_retries=2, category="transactional"
+            )
         self.assertFalse(ok)
         row = EmailLog.objects.get()
         self.assertEqual(row.status, "failed")
@@ -98,8 +101,15 @@ class MarketingBlockTests(TestCase):
         self.assertEqual(EmailLog.objects.count(), 0)
 
     def test_transactional_categories_still_send(self):
-        for cat in ("course_completion", "certificate", "enrollment", "achievement", ""):
+        for cat in ("course_completion", "certificate", "enrollment", "achievement", "transactional"):
             self.assertTrue(self.send(cat)[0])
+
+    def test_empty_and_unknown_category_are_blocked(self):
+        for cat in ("", None, "system", "whatever"):
+            ok, svc = self.send(cat)
+            self.assertFalse(ok)
+            svc.assert_not_called()
+        self.assertEqual(EmailLog.objects.count(), 0)
 
     @override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False)
     def test_setting_off_unblocks(self):

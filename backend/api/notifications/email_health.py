@@ -37,15 +37,17 @@ def gmail_path_logs(since=None):
 def monitored_logs(since):
     """Rows the failure monitor counts: Gmail-path sends plus every SES send.
 
-    SES sends are logged by the SES backend (template_id SES_BACKEND_TAG). A Gmail-path
-    row marked via=django_mail is the same send as its SES row, so it is left out.
+    Direct SES sends (Django mail) are logged by the SES backend, one row per attempt
+    (template_id SES_BACKEND_TAG). When send_email_with_retry falls back to SES it turns
+    that per-attempt logging off and writes ONE Gmail-path row (via=django_mail) for the
+    final outcome, so one mail is one row whatever the number of attempts.
     """
     from django.db.models import Q
 
     from api.notifications.models import EmailLog
     from services.ses_email_backend import SES_BACKEND_TAG
 
-    gmail = Q(template_id__startswith=GMAIL_PATH_TAG) & ~Q(error_message__startswith="via=django_mail")
+    gmail = Q(template_id__startswith=GMAIL_PATH_TAG)
     return EmailLog.objects.filter(gmail | Q(template_id=SES_BACKEND_TAG), created_at__gte=since)
 
 

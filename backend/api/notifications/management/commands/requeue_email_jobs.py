@@ -14,6 +14,7 @@ from collections import Counter
 
 from django.core.cache import cache
 from django.core.management.base import BaseCommand, CommandError
+from rq.exceptions import NoSuchJobError
 
 EMAIL_JOB_FUNCTIONS = frozenset(
     {
@@ -49,8 +50,13 @@ class Command(BaseCommand):
             target = django_rq.get_queue("email")
             found, kept, moved, failed = Counter(), Counter(), Counter(), 0
             limit = options["limit"]
+            missing = 0
             for job_id in list(source.job_ids):
-                job = Job.fetch(job_id, connection=source.connection)
+                try:
+                    job = Job.fetch(job_id, connection=source.connection)
+                except NoSuchJobError:  # id on the list, job hash gone (expired)
+                    missing += 1
+                    continue
                 if job is None:
                     continue
                 name = job.func_name
@@ -60,23 +66,29 @@ class Command(BaseCommand):
                 found[name] += 1
                 if not confirm or (limit is not None and sum(moved.values()) >= max(limit, 0)):
                     continue
-                source.remove(job)
+                # Enqueue on the email queue FIRST, remove from default AFTER. A crash in
+                # between leaves the job on both queues (it may run twice) but never lost.
                 try:
                     job.origin = target.name
                     job.save()
                     target.enqueue_job(job)
-                    moved[name] += 1
                 except Exception:
                     failed += 1
-                    job.origin = source.name  # put it back where it was
-                    job.save()
-                    source.push_job_id(job.id)
+                    job.origin = source.name  # still on default, nothing removed
+                    try:
+                        job.save()
+                    except Exception:
+                        pass
+                    continue
+                source.remove(job)
+                moved[name] += 1
             for name, n in sorted(found.items()):
                 self.stdout.write(f"EMAIL_JOB|function={name}|count={n}")
             for name, n in sorted(kept.items()):
                 self.stdout.write(f"STAYS_ON_DEFAULT|function={name}|count={n}")
             self.stdout.write(
-                f"RESULT|email_jobs_found={sum(found.values())}|moved={sum(moved.values())}|failed={failed}"
+                f"RESULT|email_jobs_found={sum(found.values())}|moved={sum(moved.values())}"
+                f"|failed={failed}|missing={missing}"
             )
         finally:
             if confirm:

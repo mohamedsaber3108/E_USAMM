@@ -68,7 +68,8 @@ class QueueRoutingTests(TestCase):
         ps.save()
         user = User.objects.create_user(email="a@t.com", password=PW)
         User.objects.filter(pk=user.pk).update(last_login=timezone.now())
-        nt.scheduled_weekly_digest()
+        with override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False):
+            nt.scheduled_weekly_digest()
         self.assertEqual(self.fake.jobs, {"email": ["send_daily_digest"]})
 
     def test_admin_reengagement_action_uses_email_queue(self):
@@ -106,14 +107,14 @@ class RequeueTests(TestCase):
     def test_dry_run_moves_nothing(self):
         text, source, target, _ = self.run_cmd()
         self.assertIn("DRY-RUN", text)
-        self.assertIn("RESULT|email_jobs_found=2|moved=0|failed=0", text)
+        self.assertIn("RESULT|email_jobs_found=2|moved=0|failed=0|missing=0", text)
         self.assertIn("STAYS_ON_DEFAULT|function=tasks.notification_tasks.create_notification|count=1", text)
         source.remove.assert_not_called()
         target.enqueue_job.assert_not_called()
 
     def test_confirm_moves_only_email_jobs(self):
         text, source, target, jobs = self.run_cmd("--confirm")
-        self.assertIn("RESULT|email_jobs_found=2|moved=2|failed=0", text)
+        self.assertIn("RESULT|email_jobs_found=2|moved=2|failed=0|missing=0", text)
         self.assertEqual(source.remove.call_count, 2)
         moved = {c.args[0].id for c in target.enqueue_job.call_args_list}
         self.assertEqual(moved, {"a", "c"})
@@ -149,7 +150,7 @@ class OldQueuedJobTests(TestCase):
 
         user = User.objects.create_user(email="s@t.com", password=PW)
         result = send_streak_reminder(user.id)
-        self.assertEqual(result, {"success": True, "sent": False})
+        self.assertEqual(result, {"success": True, "sent": False, "blocked": True})
         self.assertEqual(len(mail.outbox), 0)
 
 
@@ -202,7 +203,8 @@ class SesBackendTests(TestCase):
                                 status="sent", template_id="gmail_path:t", error_message="via=django_mail")
         EmailLog.objects.create(email_type="transactional", subject="s", recipient_email="x@t.com",
                                 status="sent", template_id="ses_backend")
-        self.assertEqual(email_health.window_stats(), (1, 0))
+        # Fallback mail: one gmail_path row. A direct SES send: one ses_backend row.
+        self.assertEqual(email_health.window_stats(), (2, 0))
 
 
 class QueueReportTests(TestCase):

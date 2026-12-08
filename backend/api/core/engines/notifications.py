@@ -31,6 +31,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'template_ar': 'تهانينا! لقد أكملت {course_title}',
         'type': 'course',
         'send_email': True,
+        'email_category': 'course_completion',
     },
     'assessment.passed': {
         'title': 'Assessment Passed!',
@@ -39,6 +40,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'template_ar': 'لقد نجحت في تقييم {course_title} بنسبة {score}%',
         'type': 'achievement',
         'send_email': True,
+        'email_category': 'achievement',
     },
     'certificate.generated': {
         'title': 'Certificate Ready!',
@@ -47,6 +49,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'template_ar': 'شهادتك لدورة {course_title} جاهزة للتحميل',
         'type': 'achievement',
         'send_email': True,
+        'email_category': 'certificate',
     },
     'badge.earned': {
         'title': 'New Badge Earned!',
@@ -79,6 +82,7 @@ DEFAULT_NOTIFICATION_RULES = {
         'template_ar': 'تهانينا! لقد أكملت حزمة {bundle_title}',
         'type': 'achievement',
         'send_email': True,
+        'email_category': 'achievement',
     },
 }
 
@@ -122,14 +126,14 @@ class NotificationEngine(BaseEngine):
             )
 
             if rule.get('send_email'):
-                self._send_email(user, rule['title'], body)
+                self._send_email(user, rule['title'], body, rule.get('email_category', ''))
 
         except ImportError:
             logger.warning("Notification model not available")
         except Exception as e:
             logger.error(f"Notification creation failed: {e}")
 
-    def _send_email(self, user, subject, message):
+    def _send_email(self, user, subject, message, category=""):
         """Queue email via existing background task."""
         try:
             from api.core.tasks import send_email_in_background
@@ -137,6 +141,7 @@ class NotificationEngine(BaseEngine):
                 subject=subject,
                 html_body=message,
                 recipient_list=[user.email],
+                category=category,
             )
         except Exception as e:
             logger.error(f"Email queue failed: {e}")
