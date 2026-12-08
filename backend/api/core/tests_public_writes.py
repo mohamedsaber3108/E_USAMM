@@ -11,6 +11,7 @@ from rest_framework.test import APIClient
 
 # view name -> why it must be public. Each one is throttled (class, decorator or global anon rate).
 PUBLIC_WRITES = {
+    "UnsubscribeView": "one-click email unsubscribe (RFC 8058); signed 180-day token is the credential; only writes the owner's own opt-out",
     "contact_form": "public contact form; ContactFormThrottle 5/hour per IP, length and email checks",
     "RateLimitedLoginView": "sign in",
     "CognitoRegisterView": "sign up",
