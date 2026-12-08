@@ -402,6 +402,14 @@ class Course(TimeStampedModel):
         blank=True,
         help_text="List of identified quality issues from audit"
     )
+    # RQ-040 (P21-A1-T2): internal courses (for example lecture-deck containers)
+    # are hidden from the catalog, search, recommendations, feeds and sitemap.
+    is_internal = models.BooleanField(
+        _("Internal"),
+        default=False,
+        db_index=True,
+        help_text="Hidden from catalog, search and sitemap. Used for decks and other internal content.",
+    )
 
     class Meta:
         verbose_name = _("Course")

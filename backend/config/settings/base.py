@@ -87,6 +87,7 @@ INSTALLED_APPS = [
      "api.simulations",
      "api.bundles",
      "api.programs",
+     "api.decks",
      "api.discussions",
      "api.knowledge",
      "api.access",
