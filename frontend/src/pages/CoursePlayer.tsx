@@ -43,6 +43,8 @@ export default function CoursePlayer() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
+  // The plan does not include the certificate yet. The server keeps it and issues it later.
+  const [certificatePending, setCertificatePending] = useState<{ en: string; ar: string } | null>(null);
   const [assessmentRequired, setAssessmentRequired] = useState(false);
 
   const { data, isPending, error } = useQuery({
@@ -223,6 +225,17 @@ export default function CoursePlayer() {
               }
             };
             fetchCert();
+          } else if (res.data.course_completed && res.data.certificate?.pending_plan) {
+            setCertificatePending({
+              en: res.data.certificate.message_en,
+              ar: res.data.certificate.message_ar,
+            });
+            setShowConfetti(true);
+            setShowCompletionModal(true);
+            setTimeout(() => setShowConfetti(false), 8000);
+            if (content?.title) {
+              triggerCourseCompleted(content.title);
+            }
           } else if (res.data.assessment_required) {
             setAssessmentRequired(true);
             setShowCompletionModal(true);
@@ -446,6 +459,15 @@ export default function CoursePlayer() {
                         {isAr ? 'مشاركة' : 'Share'}
                       </Button>
                     </div>
+                  ) : certificatePending ? (
+                    <p
+                      role="status"
+                      className="text-sm text-gray-700 dark:text-gray-300"
+                      dir={isAr ? 'rtl' : 'ltr'}
+                      data-testid="certificate-pending"
+                    >
+                      {isAr ? certificatePending.ar : certificatePending.en}
+                    </p>
                   ) : (
                     <div className="text-center py-2">
                       <div className="inline-flex items-center gap-2 text-sm text-gray-500">

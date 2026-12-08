@@ -97,8 +97,17 @@ class CertificateService:
         # P13B-S2-T06: only a NEW certificate needs the grant (an existing one may still get its PDF).
         # Flag entitlements.enforce off (default) does nothing. On, a missing grant raises EntitlementDenied (402);
         # the completion callers catch it, so the course still completes and no certificate is issued.
+        # A denial is recorded (api.billing.PendingCertificate) so the certificate is issued when the plan allows.
         if not Certificate.objects.filter(user=user, course=course).exists():
-            entitlements.enforce(user, "cert.completion")
+            from api.billing.errors import EntitlementDenied
+
+            try:
+                entitlements.enforce(user, "cert.completion")
+            except EntitlementDenied as denied:
+                from api.billing.pending_certificates import record_denial
+
+                record_denial(user, course, denied.code)
+                raise
 
         # Check if certificate already exists
         certificate, created = Certificate.objects.get_or_create(
