@@ -17,6 +17,7 @@ from .cohort_scope import joinable_cohort, scope_to_user_cohorts, seats_left, us
 from .flags import cohorts_enabled, programs_enabled
 from .models import Cohort, CohortMember, Program, ProgramCertificate, ProgramEnrollment, ProgramItem
 from .sessions import link_payload
+from .signup import SignupError, check_adult
 from .serializers import (
     _lang,
     certificate_payload,
@@ -100,6 +101,11 @@ class ProgramEnrollView(FlagGatedView):
                     {"code": "cohort_unavailable", "detail": "This cohort is not open for signup."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+            # Same 18+ gate as the signup API.
+            try:
+                check_adult(request.user, request.data.get("confirm_18"))
+            except SignupError as exc:
+                return Response({"code": exc.code, "detail": exc.detail}, status=exc.http)
         created = False
         try:
             with transaction.atomic():

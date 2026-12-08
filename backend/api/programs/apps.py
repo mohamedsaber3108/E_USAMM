@@ -7,11 +7,14 @@ class ProgramsConfig(AppConfig):
     verbose_name = "Programs (diplomas and training)"
 
     def ready(self):
-        from django.db.models.signals import post_save
+        from django.db.models.signals import post_save, pre_save
 
         from . import admin_cohorts, admin_sessions, signup  # noqa: F401  (register admin pages)
         from .models import ProgramEnrollment
 
+        pre_save.connect(
+            signup.lock_cohort_before_enrollment_save, sender=ProgramEnrollment, dispatch_uid="programs_cohort_lock_first"
+        )
         post_save.connect(
             signup.on_enrollment_saved, sender=ProgramEnrollment, dispatch_uid="programs_waitlist_promote"
         )

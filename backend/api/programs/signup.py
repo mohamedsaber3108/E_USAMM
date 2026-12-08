@@ -5,7 +5,7 @@ request record. Every function that changes seats runs inside transaction.atomic
 and locks the cohort row first (Cohort only, no select_related, so Postgres
 accepts it). Paid programs only record an intent here; RQ-021 creates the order.
 """
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
 from . import services
@@ -106,12 +106,13 @@ def request_signup(user, cohort_id, confirm_18=None):
         check_adult(user, confirm_18)
         if signup is None:
             signup = S.objects.create(cohort=cohort, user=user, status=S.STATUS_PENDING)
-        if program.access_mode != Program.ACCESS_FREE:
+        if cohort.signup_mode == Cohort.SIGNUP_APPROVAL and not invited:
+            # Staff approval comes first, also for paid programs.
+            signup.status = S.STATUS_PENDING
+            signup.save(update_fields=["status", "updated_at"])
+        elif program.access_mode != Program.ACCESS_FREE:
             # Intent only. No seat, no enrolment: RQ-021 turns it into an order.
             signup.status = S.STATUS_PAYMENT_INTENT
-            signup.save(update_fields=["status", "updated_at"])
-        elif cohort.signup_mode == Cohort.SIGNUP_APPROVAL and not invited:
-            signup.status = S.STATUS_PENDING
             signup.save(update_fields=["status", "updated_at"])
         else:
             _admit(signup, cohort)
@@ -133,7 +134,11 @@ def decide(signup_id, staff, approve):
         previous = signup.status
         signup.decided_by = staff
         signup.decided_at = timezone.now()
-        if approve:
+        if approve and cohort.program.access_mode != Program.ACCESS_FREE:
+            # Approved, but a paid program only records the intent (RQ-021 makes the order).
+            signup.status = S.STATUS_PAYMENT_INTENT
+            signup.save(update_fields=["status", "decided_by", "decided_at", "updated_at"])
+        elif approve:
             _admit(signup, cohort)
             signup.save(update_fields=["decided_by", "decided_at", "updated_at"])
         else:
@@ -150,13 +155,27 @@ def withdraw(user, cohort_id):
         if signup is None or signup.status in (S.STATUS_WITHDRAWN, S.STATUS_REJECTED):
             raise SignupError("not_found", "No signup to withdraw.", 404)
         if signup.status == S.STATUS_ENROLLED:
+            # Lock order everywhere: Cohort first, then the enrolment.
+            list(ProgramEnrollment.objects.select_for_update().filter(user=user, program=cohort.program, cohort=cohort))
             ProgramEnrollment.objects.filter(user=user, program=cohort.program, cohort=cohort).update(
                 status=ProgramEnrollment.STATUS_DROPPED
             )
+        _end_learner_membership(cohort, user.pk)
         signup.status = S.STATUS_WITHDRAWN
         signup.save(update_fields=["status", "updated_at"])
         promote_waitlist(cohort)
         return signup
+
+
+def _end_learner_membership(cohort, user_id):
+    """The model has no inactive flag, so the learner-role row is removed."""
+    CohortMember.objects.filter(cohort=cohort, user_id=user_id, role=CohortMember.ROLE_LEARNER).delete()
+
+
+def lock_cohort_before_enrollment_save(sender, instance, **kwargs):
+    """pre_save: inside a transaction, take the Cohort lock before the enrolment row is written."""
+    if instance.cohort_id is not None and instance.pk and connection.in_atomic_block:
+        lock_cohort(instance.cohort_id)
 
 
 def on_enrollment_saved(sender, instance, **kwargs):
@@ -165,6 +184,7 @@ def on_enrollment_saved(sender, instance, **kwargs):
         return
     with transaction.atomic():
         cohort = lock_cohort(instance.cohort_id)
+        _end_learner_membership(cohort, instance.user_id)
         S.objects.filter(cohort=cohort, user_id=instance.user_id, status=S.STATUS_ENROLLED).update(
             status=S.STATUS_WITHDRAWN, updated_at=timezone.now()
         )

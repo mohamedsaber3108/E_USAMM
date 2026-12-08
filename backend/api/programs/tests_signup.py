@@ -152,7 +152,7 @@ class WaitlistTests(SignupBase):
         c.force_authenticate(self.third)
         late = User.objects.create_user(email="late@t.com", password="Str0ng-Test-Pass!42")
         c.force_authenticate(late)
-        r = c.post(f"{BASE}p1/enroll/", {"cohort": self.ca.pk}, format="json")
+        r = c.post(f"{BASE}p1/enroll/", {"cohort": self.ca.pk, "confirm_18": True}, format="json")
         self.assertEqual(r.status_code, 409)
         self.ca.signup_mode = "approval"
         self.ca.save()
@@ -258,3 +258,48 @@ class IsolationTests(SignupBase):
 
     def test_default_mode_is_open_so_existing_cohorts_do_not_change(self):
         self.assertEqual(Cohort.objects.create(program=self.program, name="Z").signup_mode, "open")
+
+
+@override_settings(**ON)
+class ReviewRound2Tests(SignupBase):
+    def legacy_enroll(self, user, **body):
+        c = APIClient()
+        c.force_authenticate(user)
+        return c.post(f"{BASE}p1/enroll/", {"cohort": self.ca.pk, **body}, format="json")
+
+    def test_legacy_enroll_needs_18_plus(self):
+        self.user.profile.age_confirmed_at = None
+        self.user.profile.save(update_fields=["age_confirmed_at"])
+        r = self.legacy_enroll(self.user)
+        self.assertEqual((r.status_code, r.json()["code"]), (403, "age_confirmation_required"))
+        self.assertFalse(ProgramEnrollment.objects.filter(user=self.user).exists())
+        self.assertEqual(self.legacy_enroll(self.user, confirm_18=True).status_code, 201)
+
+    def test_paid_approval_mode_waits_for_staff_then_intent(self):
+        self.program.access_mode = "paid"
+        self.program.save()
+        self.ca.signup_mode = "approval"
+        self.ca.save()
+        self.assertEqual(self.signup(self.user).json()["status"], "pending")
+        row = S.objects.get(user=self.user)
+        self.assertEqual(self.as_staff(f"signups/{row.pk}/approve/").json()["status"], "payment_intent")
+        self.assertFalse(ProgramEnrollment.objects.filter(user=self.user).exists())
+
+    def test_withdraw_ends_membership_and_access(self):
+        self.signup(self.user)
+        self.session(1, self.ca, "https://a.example.com/j")
+        c = APIClient()
+        c.force_authenticate(self.user)
+        self.assertIn("a.example.com", str(c.get(f"{BASE}p1/sessions/").json()))
+        c.delete(self.url())
+        self.assertFalse(CohortMember.objects.filter(user=self.user, cohort=self.ca).exists())
+        self.assertNotIn("a.example.com", str(c.get(f"{BASE}p1/sessions/").json()))
+
+    def test_drop_saved_removes_learner_membership_but_keeps_staff_role(self):
+        self.signup(self.user)
+        CohortMember.objects.create(cohort=self.ca, user=self.user, role="instructor")
+        e = ProgramEnrollment.objects.get(user=self.user, cohort=self.ca)
+        e.status = "dropped"
+        e.save()
+        roles = list(CohortMember.objects.filter(user=self.user, cohort=self.ca).values_list("role", flat=True))
+        self.assertEqual(roles, ["instructor"])
