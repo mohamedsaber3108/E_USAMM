@@ -20,7 +20,9 @@ def sim_verified_ok(enrollment):
 
 
 def _existing(enrollment):
-    return ProgramCertificate.objects.filter(user=enrollment.user, program=enrollment.program).first()
+    return ProgramCertificate.objects.filter(
+        user=enrollment.user, program=enrollment.program, cohort_id=enrollment.cohort_id
+    ).first()
 
 
 def issue_if_earned(enrollment):
@@ -39,7 +41,8 @@ def issue_if_earned(enrollment):
     try:
         with transaction.atomic():
             return ProgramCertificate.objects.create(
-                user=enrollment.user, program=enrollment.program, enrollment=enrollment
+                user=enrollment.user, program=enrollment.program, enrollment=enrollment,
+                cohort_id=enrollment.cohort_id,
             )
     except IntegrityError:
         # Another request issued it first.

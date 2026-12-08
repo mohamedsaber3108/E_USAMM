@@ -148,11 +148,22 @@ class ProgramEnrollment(models.Model):
     progress_percentage = models.PositiveSmallIntegerField(default=0)
     enrolled_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    # P19-A1-T1: NULL is the legacy "default cohort".
+    cohort = models.ForeignKey("programs.Cohort", null=True, blank=True, on_delete=models.PROTECT, related_name="enrollments")
 
     class Meta:
         ordering = ["-enrolled_at"]
         constraints = [
-            models.UniqueConstraint(fields=["user", "program"], name="programs_enrollment_user_program_uniq"),
+            models.UniqueConstraint(
+                fields=["user", "program"],
+                condition=Q(cohort__isnull=True),
+                name="programs_enrollment_user_program_legacy_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "program", "cohort"],
+                condition=Q(cohort__isnull=False),
+                name="programs_enrollment_user_program_cohort_uniq",
+            ),
             models.CheckConstraint(
                 name="programs_enrollment_progress_0_100",
                 check=Q(progress_percentage__lte=100),
@@ -212,11 +223,22 @@ class ProgramSession(models.Model):
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # P19-A1-T1: NULL means shared by the program (legacy and default cohort).
+    cohort = models.ForeignKey("programs.Cohort", null=True, blank=True, on_delete=models.PROTECT, related_name="sessions")
 
     class Meta:
         ordering = ["program_id", "order", "id"]
         constraints = [
-            models.UniqueConstraint(fields=["program", "order"], name="programs_session_order_uniq"),
+            models.UniqueConstraint(
+                fields=["program", "order"],
+                condition=Q(cohort__isnull=True),
+                name="programs_session_order_legacy_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["program", "cohort", "order"],
+                condition=Q(cohort__isnull=False),
+                name="programs_session_order_cohort_uniq",
+            ),
         ]
 
     def __str__(self):
@@ -255,11 +277,22 @@ class ProgramCertificate(models.Model):
     revoked_reason = models.TextField(blank=True, default="")
     revoked_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
+    # P19-A1-T1: the cohort the certificate was earned in. NULL is legacy.
+    cohort = models.ForeignKey("programs.Cohort", null=True, blank=True, on_delete=models.PROTECT, related_name="certificates")
 
     class Meta:
         ordering = ["-issued_at"]
         constraints = [
-            models.UniqueConstraint(fields=["user", "program"], name="programs_certificate_user_program_uniq"),
+            models.UniqueConstraint(
+                fields=["user", "program"],
+                condition=Q(cohort__isnull=True),
+                name="programs_certificate_user_program_legacy_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "program", "cohort"],
+                condition=Q(cohort__isnull=False),
+                name="programs_certificate_user_program_cohort_uniq",
+            ),
         ]
 
     def __str__(self):
@@ -276,3 +309,7 @@ class ProgramCertificate(models.Model):
         self.revoked_reason = reason
         self.revoked_at = timezone.now()
         self.save(update_fields=["is_revoked", "revoked_reason", "revoked_at"])
+
+
+# P19-A1-T1: later P19 models go in their own modules, one import line each.
+from .models_cohort import Cohort, CohortMember  # noqa: E402,F401
