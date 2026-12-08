@@ -19,6 +19,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.conf import settings
 from api.core.models import TimeStampedModel
+from api.courses.models import ITEM_VISIBILITY_CHOICES
 
 
 DIFFICULTY_CHOICES = [
@@ -159,6 +160,16 @@ class ItemTemplate(TimeStampedModel):
     version = models.PositiveIntegerField(default=1)
     validation_report = models.JSONField(default=dict, blank=True)
     source_citations = models.JSONField(default=list, blank=True)
+
+    # P20-A6 (ADR-P02-005): who may see the item. Learner endpoints serve "learner" rows only.
+    visibility = models.CharField(
+        max_length=20, choices=ITEM_VISIBILITY_CHOICES, default="learner", db_index=True,
+    )
+    lesson = models.ForeignKey(
+        "courses.Lesson", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="practice_item_templates",
+    )
+    ai_generated = models.BooleanField(default=False, help_text="Made by the item generator. Draft until staff publish.")
 
     class Meta:
         ordering = ["code"]

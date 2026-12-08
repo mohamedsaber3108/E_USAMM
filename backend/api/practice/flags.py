@@ -16,6 +16,11 @@ def practice_v2_flag(raw):
     return raw.strip().lower() in _ON_VALUES
 
 
+def assess_v2_enabled():
+    """True only when settings.ASSESS_V2_ENABLED is exactly True (P20-A6)."""
+    return getattr(settings, "ASSESS_V2_ENABLED", False) is True
+
+
 def practice_v2_enabled():
     """True only when settings.PRACTICE_V2_ENABLED is exactly True."""
     return getattr(settings, "PRACTICE_V2_ENABLED", False) is True

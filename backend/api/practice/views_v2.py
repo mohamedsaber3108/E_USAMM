@@ -76,7 +76,10 @@ class V2View(APIView):
         return {"request": self.request}
 
     def own_instance(self, pk):
-        return get_object_or_404(ItemInstance.objects.select_related("template"), pk=pk, user=self.request.user)
+        return get_object_or_404(
+            ItemInstance.objects.select_related("template"),
+            pk=pk, user=self.request.user, template__visibility="learner",
+        )
 
 
 def _state_row(user, instance):
@@ -105,7 +108,7 @@ class TemplateListView(V2View):
     """GET /api/v1/practice/v2/templates/: published templates, no key fields."""
 
     def get(self, request):
-        qs = ItemTemplate.objects.filter(status="published").order_by("code")
+        qs = ItemTemplate.objects.filter(status="published", visibility="learner").order_by("code")
         return Response(TemplateListSerializer(qs, many=True, context=self.ctx()).data)
 
 
@@ -116,7 +119,7 @@ class NextView(V2View):
         code = request.data.get("template") if isinstance(request.data, dict) else None
         if not isinstance(code, str) or not code or len(code) > 80:
             return Response({"code": "template_required"}, status=status.HTTP_400_BAD_REQUEST)
-        tpl = get_object_or_404(ItemTemplate, code=code, status="published")
+        tpl = get_object_or_404(ItemTemplate, code=code, status="published", visibility="learner")
         user = request.user
         with transaction.atomic():
             last = ItemInstance.objects.filter(user=user, template=tpl).order_by("-attempt_no").first()
@@ -241,7 +244,7 @@ class DailyDrillView(V2View):
             if code not in order:
                 order.append(code)
 
-        templates = list(ItemTemplate.objects.filter(status="published").prefetch_related("concepts").order_by("code"))
+        templates = list(ItemTemplate.objects.filter(status="published", visibility="learner").prefetch_related("concepts").order_by("code"))
         candidates = [{
             "code": t.code, "family": t.family, "concepts": {c.pk for c in t.concepts.all()},
             "last_seen": last_seen.get(t.code),
