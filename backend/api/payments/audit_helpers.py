@@ -26,22 +26,18 @@ def reason_required_response():
 
 
 def record_finance_action(request, action, model_name, obj, reason="", changes=None):
-    """Write one audit row. Never raises: an audit failure must not hide the action result."""
-    import logging
-
+    """Write one audit row. Errors propagate: call inside the action's transaction.atomic so
+    a failed audit write rolls the action back."""
+    from api.core.decorators import client_ip
     from api.core.models import AdminAuditLog
 
-    try:
-        meta = getattr(request, "META", {}) or {}
-        AdminAuditLog.objects.create(
-            user=request.user if getattr(request.user, "is_authenticated", False) else None,
-            action=action[:50],
-            model_name=model_name,
-            object_id=str(getattr(obj, "pk", "") or ""),
-            object_repr=(str(getattr(obj, "reference", "") or obj) if obj is not None else "")[:200],
-            changes=changes or {},
-            ip_address=meta.get("REMOTE_ADDR") or None,
-            reason=reason or None,
-        )
-    except Exception:  # pragma: no cover - defensive
-        logging.getLogger(__name__).error("finance audit write failed", exc_info=True)
+    AdminAuditLog.objects.create(
+        user=request.user if getattr(request.user, "is_authenticated", False) else None,
+        action=action[:50],
+        model_name=model_name,
+        object_id=str(getattr(obj, "pk", "") or ""),
+        object_repr=(str(getattr(obj, "reference", "") or obj) if obj is not None else "")[:200],
+        changes=changes or {},
+        ip_address=client_ip(request) or None,
+        reason=reason or None,
+    )

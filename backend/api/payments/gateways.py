@@ -253,7 +253,8 @@ class BankOfAlexandriaGateway(PaymentGateway):
 
 def sandbox_fake_allowed() -> bool:
     """The fake gateway exists only when DEBUG is on and PAYMENTS_ENV is not production."""
-    return bool(settings.DEBUG) and getattr(settings, "PAYMENTS_ENV", "") != "production"
+    env = str(getattr(settings, "PAYMENTS_ENV", "") or "").strip().lower()
+    return bool(settings.DEBUG) and env not in ("", "production", "prod", "live")
 
 
 class SandboxFakeGateway(PaymentGateway):

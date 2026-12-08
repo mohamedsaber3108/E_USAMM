@@ -450,10 +450,10 @@ export const adminApi = {
       client.get<T>('/payments/admin/finance/refunds/', { params }),
     reconciliation: <T = unknown>(params?: Params) =>
       client.get<T>('/payments/admin/finance/reconciliation/', { params }),
-    approveRefund: (id: number, notes?: string) =>
-      client.post(`/payments/refunds/${id}/approve/`, { notes }),
-    rejectRefund: (id: number, notes?: string) =>
-      client.post(`/payments/refunds/${id}/reject/`, { notes }),
+    approveRefund: (id: number, reason: string) =>
+      client.post(`/payments/refunds/${id}/approve/`, { reason }),
+    rejectRefund: (id: number, reason: string) =>
+      client.post(`/payments/refunds/${id}/reject/`, { reason }),
     funnel: <T = unknown>(params?: Params) =>
       client.get<T>('/payments/admin/finance/funnel/', { params }),
   },

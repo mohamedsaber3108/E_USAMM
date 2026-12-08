@@ -62,6 +62,63 @@ class AuditTrailTest(Base):
         self.assertEqual(self.api.post(url, {"notes": "duplicate"}, format="json").status_code, 200)
         self.assertEqual(AdminAuditLog.objects.filter(action="refund_reject", reason="duplicate").count(), 1)
 
+    def test_refund_approve_without_reason_is_400(self):
+        o = self.order()
+        ref = Refund.objects.create(order=o, amount_minor=o.amount_minor, currency="EGP",
+                                    requested_by=self.buyer, status="requested")
+        r = self.api.post(f"/api/v1/payments/refunds/{ref.id}/approve/", {}, format="json")
+        self.assertEqual(r.status_code, 400)
+        ref.refresh_from_db()
+        self.assertEqual(ref.status, "requested")
+
+    def test_audit_failure_rolls_back_confirm(self):
+        from unittest import mock
+        o = self.order()
+        client = APIClient(raise_request_exception=False)
+        client.force_authenticate(user=self.admin)
+        with mock.patch("api.payments.views.record_finance_action", side_effect=RuntimeError("audit down")):
+            r = client.post(f"/api/v1/payments/orders/{o.id}/confirm/", {"reason": "x"}, format="json")
+        self.assertEqual(r.status_code, 500)
+        o.refresh_from_db()
+        self.assertEqual(o.status, "pending")
+        self.assertEqual(Transaction.objects.filter(order=o).count(), 0)
+
+    def test_audit_failure_rolls_back_reject(self):
+        from unittest import mock
+        o = self.order()
+        ref = Refund.objects.create(order=o, amount_minor=o.amount_minor, currency="EGP",
+                                    requested_by=self.buyer, status="requested")
+        client = APIClient(raise_request_exception=False)
+        client.force_authenticate(user=self.admin)
+        with mock.patch("api.payments.views.record_finance_action", side_effect=RuntimeError("audit down")):
+            r = client.post(f"/api/v1/payments/refunds/{ref.id}/reject/", {"reason": "x"}, format="json")
+        self.assertEqual(r.status_code, 500)
+        ref.refresh_from_db()
+        self.assertEqual(ref.status, "requested")
+
+    def test_audit_row_exists_only_after_status_saved(self):
+        o = self.order()
+        self.api.post(f"/api/v1/payments/orders/{o.id}/confirm/", {"reason": "ok"}, format="json")
+        o.refresh_from_db()
+        self.assertEqual(o.status, "paid")
+        self.assertEqual(AdminAuditLog.objects.filter(action="order_confirm").count(), 1)
+
+    def test_non_digit_ids_are_404_not_500(self):
+        client = APIClient(raise_request_exception=False)
+        client.force_authenticate(user=self.admin)
+        for url in ("/api/v1/payments/orders/abc/confirm/",
+                    "/api/v1/payments/refunds/abc/approve/",
+                    "/api/v1/payments/refunds/abc/reject/",
+                    "/api/v1/payments/admin/finance/orders/abc/timeline/"):
+            r = client.post(url, {"reason": "x"}, format="json") if "timeline" not in url else client.get(url)
+            self.assertIn(r.status_code, (400, 404), url)
+
+    def test_audit_ip_uses_client_ip_helper(self):
+        o = self.order()
+        self.api.post(f"/api/v1/payments/orders/{o.id}/confirm/", {"reason": "ip"}, format="json",
+                      REMOTE_ADDR="127.0.0.1", HTTP_X_REAL_IP="203.0.113.9")
+        self.assertEqual(AdminAuditLog.objects.get(action="order_confirm").ip_address, "203.0.113.9")
+
     def test_reconciliation_view_is_audited(self):
         r = self.api.get("/api/v1/payments/admin/finance/reconciliation/")
         self.assertEqual(r.status_code, 200)
@@ -123,7 +180,7 @@ class TimelineTest(Base):
             self.api.get(f"/api/v1/payments/admin/finance/orders/{o.id}/timeline/")
 
 
-@override_settings(DEBUG=True, PAYMENTS_ENABLED=True, PAYMENTS_ENV="")
+@override_settings(DEBUG=True, PAYMENTS_ENABLED=True, PAYMENTS_ENV="sandbox")
 class SandboxFakeTest(Base):
     def _post(self, payload, signature=None):
         raw = json.dumps(payload).encode()
@@ -150,6 +207,12 @@ class SandboxFakeTest(Base):
 
     def test_refused_when_debug_off(self):
         with override_settings(DEBUG=False):
+            self.assertNotIn("sandbox_fake", available_providers())
+            with self.assertRaises(UnknownProviderError):
+                get_gateway("sandbox_fake")
+
+    def test_refused_when_env_empty_even_with_debug(self):
+        with override_settings(PAYMENTS_ENV=""):
             self.assertNotIn("sandbox_fake", available_providers())
             with self.assertRaises(UnknownProviderError):
                 get_gateway("sandbox_fake")
