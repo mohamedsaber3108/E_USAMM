@@ -105,6 +105,7 @@ class NotificationService:
     def send_email_with_retry(
         subject, to_email, html_content, text_content=None, max_retries=3,
         user=None, tag="", category="", from_outbox=False,
+        idempotency_key="",
     ):
         """
         Send email using Gmail OAuth2 with retry logic and exponential backoff.
@@ -152,9 +153,14 @@ class NotificationService:
         if headers is None and getattr(settings, "MAILBOX_POOLS_ENABLED", False):
             from services.mailbox_send import try_pool_send
 
-            sent, box_id = try_pool_send(to_email, subject, html_content, text_content, category)
+            sent, box_id = try_pool_send(
+                to_email, subject, html_content, text_content, category, key=idempotency_key
+            )
             if sent:
-                _record_send(user, subject, to_email, tag, True, via=f"mailbox:{box_id}")
+                try:
+                    _record_send(user, subject, to_email, tag, True, via=f"mailbox:{box_id}")
+                except Exception as exc:  # the mail is out: a log failure must not cause a re-send
+                    logger.warning("EmailLog write failed after send: %s", type(exc).__name__)
                 return True
 
         email_service = None

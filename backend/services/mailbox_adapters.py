@@ -43,6 +43,7 @@ class OutMessage:
 class SendResult:
     ok: bool
     error: str = ""  # short label only
+    message_id: str = ""  # provider message id when the provider gives one
 
 
 def _label(exc):
@@ -90,8 +91,8 @@ class MailboxAdapter:
     def send(self, msg):
         try:
             _check(msg, self.mailbox)
-            self._send(msg)
-            return SendResult(True)
+            message_id = self._send(msg)
+            return SendResult(True, message_id=str(message_id or "")[:200])
         except Exception as exc:
             label = _label(exc)
             logger.warning("Mailbox %s send failed: %s", self.mailbox.pk, label)
@@ -134,16 +135,38 @@ class _GmailBase(MailboxAdapter):
         return GmailEmailService(credentials=creds, sender_email=_from_header(self.mailbox))
 
     def _send(self, msg):
-        ok = self._service().send_email(
+        svc = self._service()
+        ok = svc.send_email(
             to=msg.to, subject=msg.subject, body=msg.body,
             html_body=msg.html_body or None, reply_to=msg.reply_to or None,
         )
         if not ok:
             raise RuntimeError("gmail send returned False")
+        return getattr(svc, "last_message_id", "")
 
-    def _probe(self):
-        svc = self._service()
-        svc.service.users().getProfile(userId="me").execute()
+    def health(self):
+        """gmail.send cannot call getProfile, so check that the token refreshes.
+
+        No stored secret (old file-token path): nothing to refresh, so "unknown (scope)".
+        ok is None for unknown; the pool treats None as not unhealthy.
+        """
+        try:
+            info = _json_secret(self.mailbox)
+            if info is None and "credentials_factory" not in self._fakes:
+                return {"ok": None, "detail": "unknown (scope)"}
+            creds = self._fakes["credentials_factory"](info) if "credentials_factory" in self._fakes \
+                else self._credentials(info)
+            refresh = self._fakes.get("refresh") or self._refresh
+            refresh(creds)
+            return {"ok": True, "detail": "token refresh ok"}
+        except Exception as exc:
+            return {"ok": False, "detail": _label(exc)}
+
+    @staticmethod
+    def _refresh(creds):
+        from google.auth.transport.requests import Request
+
+        creds.refresh(Request())
 
 
 class GmailOAuthAdapter(_GmailBase):

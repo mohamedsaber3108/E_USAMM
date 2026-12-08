@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.core.models import AdminAuditLog, GmailAccount
-from api.users.models import StaffMFAState
+from api.users.models import StaffStepUp
 from services.mailbox_adapters import SendResult
 
 User = get_user_model()
@@ -39,7 +39,9 @@ class SendTestTests(TestCase):
         self.client.force_authenticate(self.root)
 
     def mfa(self):
-        StaffMFAState.objects.update_or_create(user=self.root, defaults={"last_verified_at": timezone.now()})
+        # Step-up is per sign-in session now; force_authenticate has no token, so key is "".
+        StaffStepUp.objects.update_or_create(
+            user=self.root, session_key="", defaults={"verified_at": timezone.now()})
 
     def post(self, adapter, **body):
         with mock.patch("api.core.views_mailbox.get_adapter", return_value=adapter):

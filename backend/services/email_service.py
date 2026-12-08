@@ -227,6 +227,7 @@ class GmailEmailService:
                 .execute()
             )
 
+            self.last_message_id = result.get("id", "")
             logger.info(f"Email sent successfully to {to}. Message ID: {result['id']}")
             return True
 

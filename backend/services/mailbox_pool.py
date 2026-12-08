@@ -14,7 +14,7 @@ Empty scope or no "categories" key matches every category.
 from dataclasses import dataclass
 from typing import Optional
 
-from services.mailbox_schedule import evaluate
+from services.mailbox_schedule import evaluate, quota_day
 
 
 @dataclass(frozen=True)
@@ -70,7 +70,7 @@ def select(candidates, *, category, now, pool="", global_pause=False,
 def to_candidate(box, now):
     """Build a Candidate from a GmailAccount row. Reads the row only; saves nothing."""
     health = box.health or {}
-    sent_today = box.sent_today if box.last_sent_date == now.date() else 0
+    sent_today = box.sent_today if box.last_sent_date == quota_day(box.schedule, now) else 0
     # shortcut: no per-hour sent counter exists yet, so the hourly limit is not enforced
     # here (select() does honour Candidate.hourly_left). Add the counter with the outbox PR.
     hourly_left = None

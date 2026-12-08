@@ -59,6 +59,15 @@ def evaluate(schedule, now, paused_until=None, global_pause=False):
     return True, ""
 
 
+def quota_day(schedule, now):
+    """The calendar day the daily quota counts in: the schedule zone (default Africa/Cairo)."""
+    try:
+        zone = ZoneInfo((schedule or {}).get("timezone") or DEFAULT_TZ)
+    except Exception:
+        zone = ZoneInfo(DEFAULT_TZ)
+    return now.astimezone(zone).date()
+
+
 def utc(*args):
     """Test helper: aware UTC datetime."""
     return datetime(*args, tzinfo=dt_timezone.utc)

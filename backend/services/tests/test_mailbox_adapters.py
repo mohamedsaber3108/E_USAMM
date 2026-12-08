@@ -85,12 +85,26 @@ class GmailAdapterTests(SimpleTestCase):
         m.assert_called_once_with(info, scopes=["https://www.googleapis.com/auth/gmail.send"],
                                   subject="from@t.local")
 
-    def test_health_calls_profile(self):
-        svc = FakeGmail()
-        a = get_adapter(box("gmail_oauth", "{}"), credentials_factory=lambda i: object(),
-                        service_factory=lambda c, s: svc)
+    def test_health_refreshes_token_and_never_calls_profile(self):
+        svc, refreshed = FakeGmail(), []
+        a = get_adapter(box("gmail_oauth", "{}"), credentials_factory=lambda i: "creds",
+                        service_factory=lambda c, s: svc, refresh=refreshed.append)
         self.assertTrue(a.health()["ok"])
-        svc.service.users.return_value.getProfile.assert_called_once_with(userId="me")
+        self.assertEqual(refreshed, ["creds"])
+        svc.service.users.assert_not_called()  # getProfile needs a wider scope than gmail.send
+
+    def test_health_refresh_failure_is_a_label(self):
+        def boom(creds):
+            raise TimeoutError(CANARY)
+
+        a = get_adapter(box("gmail_oauth", "{}"), credentials_factory=lambda i: "c", refresh=boom)
+        h = a.health()
+        self.assertFalse(h["ok"])
+        self.assertNotIn(CANARY, str(h))
+
+    def test_health_without_stored_secret_is_unknown(self):
+        h = get_adapter(box("gmail_oauth", None)).health()
+        self.assertEqual(h, {"ok": None, "detail": "unknown (scope)"})
 
 
 class SmtpAdapterTests(SimpleTestCase):
@@ -262,6 +276,59 @@ class PoolSendTests(TestCase):
                 mock.patch("services.mailbox_send.get_adapter") as ga:
             self.assertTrue(self.send())
         ga.assert_not_called()
+
+    @override_settings(MAILBOX_POOLS_ENABLED=True)
+    def test_count_failure_after_acceptance_does_not_resend(self):
+        fake = FakeAdapter()
+        legacy = mock.MagicMock()
+        with mock.patch("services.notification_service.get_email_service", return_value=legacy), \
+                mock.patch("services.mailbox_send.get_adapter", return_value=fake), \
+                mock.patch("services.mailbox_send._count_sent", side_effect=RuntimeError("db")):
+            self.assertTrue(self.send())
+        self.assertEqual(len(fake.sent), 1)
+        legacy.send_email.assert_not_called()
+
+    @override_settings(MAILBOX_POOLS_ENABLED=True)
+    def test_log_failure_after_acceptance_does_not_resend(self):
+        fake = FakeAdapter()
+        with mock.patch("services.mailbox_send.get_adapter", return_value=fake), \
+                mock.patch("services.notification_service._record_send", side_effect=RuntimeError("db")):
+            self.assertTrue(self.send())
+        self.assertEqual(len(fake.sent), 1)
+
+    @override_settings(MAILBOX_POOLS_ENABLED=True,
+                       CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+    def test_same_key_is_sent_once(self):
+        from django.core.cache import cache
+        from services.mailbox_send import try_pool_send
+
+        cache.clear()
+        fake = FakeAdapter()
+        with mock.patch("services.mailbox_send.get_adapter", return_value=fake):
+            first = try_pool_send("to@t.local", "S", "<p>x</p>", "x", "transactional", key="outbox:9")
+            again = try_pool_send("to@t.local", "S", "<p>x</p>", "x", "transactional", key="outbox:9")
+        self.assertEqual(first, (True, self.box.pk))
+        self.assertEqual(again, (True, self.box.pk))
+        self.assertEqual(len(fake.sent), 1)
+        self.assertEqual(cache.get("mailbox-sent:outbox:9")["box"], self.box.pk)
+
+    @override_settings(MAILBOX_POOLS_ENABLED=True)
+    def test_daily_count_uses_cairo_day(self):
+        from datetime import datetime, timezone as tz
+        from services.mailbox_pool import to_candidate
+        from services.mailbox_send import try_pool_send
+
+        late = datetime(2026, 1, 10, 22, 30, tzinfo=tz.utc)  # 00:30 on Jan 11 in Cairo
+        with mock.patch("services.mailbox_send.get_adapter", return_value=FakeAdapter()), \
+                mock.patch("services.mailbox_send.timezone.now", return_value=late):
+            try_pool_send("to@t.local", "S", "h", "t", "transactional")
+        self.box.refresh_from_db()
+        self.assertEqual(str(self.box.last_sent_date), "2026-01-11")
+        # Same Cairo day: still counted. Next Cairo day: reset.
+        same = datetime(2026, 1, 11, 21, 30, tzinfo=tz.utc)  # 23:30 Jan 11 Cairo, Jan 11 UTC
+        nxt = datetime(2026, 1, 11, 22, 30, tzinfo=tz.utc)  # 00:30 Jan 12 Cairo
+        self.assertEqual(self.box.daily_send_limit - to_candidate(self.box, same).daily_left, 1)
+        self.assertEqual(to_candidate(self.box, nxt).daily_left, self.box.daily_send_limit)
 
     @override_settings(MAILBOX_POOLS_ENABLED=True)
     def test_mailbox_without_pool_name_is_not_used(self):

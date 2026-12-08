@@ -9,10 +9,12 @@ The caller writes the EmailLog row; this module never logs addresses or secrets.
 import logging
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
 from services import mailbox_pool
+from services.mailbox_schedule import quota_day
 from services.mailbox_adapters import OutMessage, get_adapter
 
 logger = logging.getLogger(__name__)
@@ -45,20 +47,48 @@ def _count_sent(box, now):
 
     with transaction.atomic():
         row = GmailAccount.objects.select_for_update().get(pk=box.pk)
-        if row.last_sent_date != now.date():
+        day = quota_day(row.schedule, now)  # same zone as the schedule (Africa/Cairo default)
+        if row.last_sent_date != day:
             row.sent_today = 0
         row.sent_today += 1
-        row.last_sent_date = now.date()
+        row.last_sent_date = day
         row.last_used = now
         row.last_error = ""
         row.save(update_fields=["sent_today", "last_sent_date", "last_used", "last_error", "updated_at"])
 
 
-def try_pool_send(to_email, subject, html_content, text_content, category, adapter_fakes=None):
-    """Returns (True, mailbox_id) when sent, else (None, None)."""
+SENT_TTL = 7 * 24 * 3600
+
+
+def _cache_key(key):
+    return f"mailbox-sent:{key}"
+
+
+def _remember(key, box_id, message_id):
+    """Record that the provider accepted this message (box id and provider message id)."""
+    if not key:
+        return
+    try:
+        cache.set(_cache_key(key), {"box": box_id, "message_id": message_id or ""}, SENT_TTL)
+    except Exception as exc:
+        logger.warning("Mailbox sent-marker not stored: %s", type(exc).__name__)
+
+
+def try_pool_send(to_email, subject, html_content, text_content, category,
+                  adapter_fakes=None, key=""):
+    """Returns (True, mailbox_id) when sent, else (None, None).
+
+    `key` is the message key (for example the outbox row). A key already accepted by a
+    provider returns True without sending again. Once a provider accepts, this function
+    returns True even if counting or recording fails.
+    """
     if not pools_enabled():
         return None, None
     try:
+        if key:
+            seen = cache.get(_cache_key(key))
+            if seen:
+                return True, seen.get("box")
         now = timezone.now()
         box = pick_mailbox(category, now)
         if box is None:
@@ -70,8 +100,13 @@ def try_pool_send(to_email, subject, html_content, text_content, category, adapt
         if not result.ok:
             type(box).objects.filter(pk=box.pk).update(last_error=result.error[:300])
             return None, None
-        _count_sent(box, now)
-        return True, box.pk
-    except Exception as exc:  # never stop the old path
+    except Exception as exc:  # before acceptance: the old path may still send
         logger.warning("Mailbox pool send skipped: %s", type(exc).__name__)
         return None, None
+    # The provider accepted the mail. From here nothing may make the caller send again.
+    _remember(key, box.pk, result.message_id)
+    try:
+        _count_sent(box, now)
+    except Exception as exc:
+        logger.warning("Mailbox send counted late (count failed): %s", type(exc).__name__)
+    return True, box.pk
