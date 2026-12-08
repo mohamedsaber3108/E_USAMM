@@ -58,10 +58,26 @@ def run_synthetic_job():
     }
 
 
-@job("default")
+@job("email")
 def send_email_in_background(
-    subject, html_body, recipient_list, from_email=None, plain_body=None
+    subject, html_body, recipient_list, from_email=None, plain_body=None, category=None
 ):
+    """Send one mail on the "email" queue.
+
+    While EMAIL_REMINDERS_MARKETING_BLOCKED is on, only an allowlisted category sends.
+    category=None is an old queued job: it sends only if the subject is a known
+    transactional subject. Everything else is blocked and returns 0 (no address logged).
+    """
+    from services.notification_service import (
+        LEGACY_TRANSACTIONAL_SUBJECTS,
+        marketing_blocked,
+    )
+
+    if category is None:
+        category = LEGACY_TRANSACTIONAL_SUBJECTS.get(subject, "")
+    if marketing_blocked(category):
+        logger.info("Background email blocked (category=%r): not on the allowlist", category or "")
+        return 0
     msg = EmailMultiAlternatives(
         subject=subject,
         body=plain_body or "",

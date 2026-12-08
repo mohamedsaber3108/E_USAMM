@@ -28,6 +28,7 @@ from api.payments.models import Order, Refund
 User = get_user_model()
 
 
+@mock.patch("api.payments.pricing.enforce_price_points", new=lambda: True)
 class PromoRedemptionTests(TestCase):
     def setUp(self):
         cache.clear()

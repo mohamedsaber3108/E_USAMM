@@ -38,6 +38,16 @@ MODULES = (
     ("reminder_policy", "progress", False),
     ("achievement_rules", "progress", False),
     ("learner_insights", "progress", False),
+    # P20-A7 Learner Ops: each key shows one admin sidebar entry (frontend navConfig.ts, compared
+    # without case). All off; the entry also needs its page route. Not read by any backend code yet.
+    ("ops_live_tracking_enabled", "ops", False),
+    ("ops_learner_360_enabled", "ops", False),
+    ("ops_segments_enabled", "ops", False),
+    ("ops_mailboxes_enabled", "ops", False),
+    ("ops_automations_enabled", "ops", False),
+    ("ops_inbox_enabled", "ops", False),
+    ("ops_approvals_enabled", "ops", False),
+    ("people_import_enabled", "ops", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}

@@ -9,6 +9,7 @@ from .views import (
     course_performance,
 )
 from .views_insights import MyInsightsView
+from .views_presence import HeartbeatView, OnlineNowView
 
 router = DefaultRouter()
 router.register(r"activity", UserActivityViewSet, basename="user-activity")
@@ -17,6 +18,8 @@ router.register(r"my-stats", UserLearningStatsViewSet, basename="user-learning-s
 
 urlpatterns = [
     path("my-insights/", MyInsightsView.as_view(), name="my-insights"),
+    path("heartbeat/", HeartbeatView.as_view(), name="presence-heartbeat"),
+    path("online-now/", OnlineNowView.as_view(), name="presence-online-now"),
     path("", include(router.urls)),
     # Admin Analytics Endpoints
     path("overview/", admin_overview, name="admin-analytics-overview"),

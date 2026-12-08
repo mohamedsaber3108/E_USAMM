@@ -73,12 +73,12 @@ def on_enrollment_change(sender, instance, created, **kwargs):
 
     elif instance.status == "completed":
         _emit_event('course.completed', user=instance.user, course=instance.course, enrollment=instance)
-        queue = django_rq.get_queue("default")
-        queue.enqueue(
+        django_rq.get_queue("email").enqueue(
             send_course_completion_email,
             user_id=instance.user_id,
             course_id=instance.course_id,
         )
+        queue = django_rq.get_queue("default")
         queue.enqueue(
             create_notification,
             user_id=instance.user_id,

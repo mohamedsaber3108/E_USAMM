@@ -554,6 +554,7 @@ class NotificationEngineEmailTest(TestCase):
                 subject='Welcome!',
                 html_body='<h1>Hello</h1>',
                 recipient_list=['notify@example.com'],
+                category='',
             )
 
 

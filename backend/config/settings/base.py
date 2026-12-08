@@ -91,6 +91,7 @@ INSTALLED_APPS = [
      "api.knowledge",
      "api.access",
      "api.ops",
+     "api.people",
      "api.sandbox",
      "api.payments",
      "api.practice",
@@ -129,6 +130,8 @@ ENTITLEMENTS_ENFORCE = os.getenv("ENTITLEMENTS_ENFORCE", "false").lower() in ("1
 # P02 Module Mastery Check (needs JOURNEY_V2_ENABLED too). Off by default: the endpoints answer 404.
 MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
+# P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
+OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).
@@ -215,6 +218,8 @@ RECEIPTS_ENABLED = os.getenv("RECEIPTS_ENABLED", "false").strip().lower() in ("1
 PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1", "true", "yes", "on")
 # Staff promo batch generation and impact preview (P07-S2-T11): off = both routes answer 404.
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# People import preview (P24-A1): off = the route answers 404 to everyone.
+PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
 PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
@@ -922,6 +927,11 @@ RQ_QUEUES = {
         "URL": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
         "DEFAULT_TIMEOUT": int(os.getenv("RQ_DEFAULT_TIMEOUT", "300")),
     },
+    # Every job that sends email. Served only by eusam-rq-email-worker.
+    "email": {
+        "URL": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
+        "DEFAULT_TIMEOUT": int(os.getenv("RQ_EMAIL_TIMEOUT", "120")),
+    },
 }
 
 RQ_SHOW_ADMIN_LINK = True
@@ -943,6 +953,18 @@ RATELIMIT_VIEW = "middleware.rate_limit_middleware.ratelimit_error"
 # Email Configuration - AWS SES
 EMAIL_BACKEND = "services.ses_email_backend.SESEmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
+# Failure-rate monitor (manage.py email_failure_monitor). It only alerts, so it is ON by default.
+EMAIL_FAILURE_MONITOR_ENABLED = os.getenv("EMAIL_FAILURE_MONITOR_ENABLED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+# Hard block (default ON): no streak reminder, digest, re-engagement or new-course
+# announcement email until unsubscribe and consent exist (P20-A3). Course completion,
+# certificate, enrollment and achievement mails are not affected. Set to 0 only after P20-A3.
+EMAIL_REMINDERS_MARKETING_BLOCKED = os.getenv("EMAIL_REMINDERS_MARKETING_BLOCKED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+# Owner address(es) for the alert mail, comma separated. Empty: inbox row only.
+EMAIL_FAILURE_ALERT_TO = os.getenv("EMAIL_FAILURE_ALERT_TO", "")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))
 
 # AWS Cognito Configuration

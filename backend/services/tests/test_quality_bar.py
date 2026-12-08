@@ -206,7 +206,7 @@ class RegistryTest(CourseFixtureMixin, TestCase):
         course = self._make(cards=3)
         first = qb.run_quality_bar(course)
         second = qb.run_quality_bar(course)
-        self.assertEqual([g["gate"] for g in first["gates"]], list(range(1, 11)))
+        self.assertEqual([g["gate"] for g in first["gates"]], list(range(1, 12)))
         self.assertEqual(
             [(g["gate"], g["name"]) for g in first["gates"]],
             [(g["gate"], g["name"]) for g in second["gates"]],
@@ -264,7 +264,7 @@ class RegistryTest(CourseFixtureMixin, TestCase):
     def test_enforce_all_required_pass_is_pass(self):
         patched = {
             n: MagicMock(return_value={"gate": n, "name": "x", "status": "pass", "reason": "", "details": {}})
-            for n in qb.REQUIRED_GATES
+            for n in qb.REQUIRED_GATES + (11,)  # gate 11 only warns on thin test cards
         }
         with patch.dict(qb._LIVE, patched):
             result = qb.run_quality_bar(self._make(cards=3))
