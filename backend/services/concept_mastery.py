@@ -50,6 +50,8 @@ def compute(history_newest_first, cfg=None):
         score = min(1.0, max(0.0, float(item["score"])))
         conf = item.get("confidence")
         weight = cfg["CONCEPT_MASTERY_DECAY"] ** i
+        # Optional per-attempt weight (P14 practice counts less than a graded card). Absent = 1.0.
+        weight *= min(1.0, max(0.01, float(item.get("weight", 1.0))))
         if conf is not None:
             if score < 0.5 and conf >= cfg["CONCEPT_MASTERY_HIGH_CONFIDENCE"]:
                 weight *= cfg["CONCEPT_MASTERY_WRONG_CONFIDENT_WEIGHT"]
@@ -63,7 +65,7 @@ def compute(history_newest_first, cfg=None):
     return {"p": p, "mastered": mastered, "misconception": misconception, "n": len(window)}
 
 
-def record_attempt(user, concept, attempt_id, score, confidence=None):
+def record_attempt(user, concept, attempt_id, score, confidence=None, weight=1.0):
     """Apply one graded attempt. Returns the mastery_delta dict for the API response.
 
     Call inside a transaction. A repeated attempt_id changes nothing (delta 0).
@@ -78,7 +80,10 @@ def record_attempt(user, concept, attempt_id, score, confidence=None):
     recent = list(row.recent or [])
     if any(item["id"] == attempt_id for item in recent):
         return _delta(concept, before, row, compute(list(reversed(recent)), cfg))
-    recent.append({"id": attempt_id, "score": float(score), "confidence": confidence})
+    entry = {"id": attempt_id, "score": float(score), "confidence": confidence}
+    if weight != 1.0:
+        entry["weight"] = float(weight)
+    recent.append(entry)
     recent = recent[-cfg["CONCEPT_MASTERY_WINDOW"]:]  # the 9th attempt drops the oldest
     result = compute(list(reversed(recent)), cfg)
     row.recent = recent

@@ -272,6 +272,11 @@ PRACTICE_ELO_K = os.getenv("PRACTICE_ELO_K", "32")
 PRACTICE_ELO_K_LATE = os.getenv("PRACTICE_ELO_K_LATE", "16")
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
+# Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
+PRACTICE_MASTERY_HOOK = os.getenv("PRACTICE_MASTERY_HOOK", "0")
+PRACTICE_MASTERY_WEIGHT = os.getenv("PRACTICE_MASTERY_WEIGHT", "0.3")
+# Longest per-user entitlement override, in days (plan P13C T12). Default taken, owner may change.
+PRICING_OVERRIDE_MAX_DAYS = os.getenv("PRICING_OVERRIDE_MAX_DAYS", "90")
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.
