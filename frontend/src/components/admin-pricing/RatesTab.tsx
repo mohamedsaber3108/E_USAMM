@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { AdminPricingRates } from '@/api/admin';
+import type { AdminPricingRates, PricedItemType } from '@/api/admin';
 import { formatMoney, toMinor } from '@/lib/money';
 import { formatQuote, usableQuote } from '@/lib/pricing';
 import { controlClass } from './shared';
@@ -27,11 +27,18 @@ interface Props {
   onSync: () => void;
   busy: string | number | null;
   lang: string;
+  onSaveSwitch: (data: { enforce_price_points?: boolean; promo_field_visible?: boolean }) => void;
+  onSaveOverride: (type: PricedItemType, id: number, visible: boolean | null) => void;
 }
 
-export function RatesTab({ rates, draft, setDraft, onSave, onSaveSurcharge, onSync, busy, lang }: Props) {
+export function RatesTab({
+  rates, draft, setDraft, onSave, onSaveSurcharge, onSync, busy, lang, onSaveSwitch, onSaveOverride,
+}: Props) {
   const { t } = useTranslation();
   const [surcharge, setSurcharge] = useState('');
+  const [ovType, setOvType] = useState<PricedItemType>('course');
+  const [ovId, setOvId] = useState('');
+  const [ovVisible, setOvVisible] = useState<'show' | 'hide'>('show');
   useEffect(() => { if (rates) setSurcharge(rates.usd_surcharge); }, [rates]);
   if (!rates) return <p className="text-sm text-muted-foreground">{t('adminPricing.loading', 'Loading…')}</p>;
   const surchargeProblem = surchargeError(surcharge);
@@ -46,6 +53,86 @@ export function RatesTab({ rates, draft, setDraft, onSave, onSaveSurcharge, onSy
       <p className="text-sm text-muted-foreground">
         {t('adminPricing.ratesHelp', 'A rate means: 1 EGP = rate × currency. Saving a rate recalculates every derived price automatically. EGP base prices never change. A currency without a current rate simply shows EGP.')}
       </p>
+      <Card>
+        <CardHeader><CardTitle className="text-base">{t('adminPricing.switchesTitle', 'Price rules and promo field')}</CardTitle></CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="max-w-xl">
+              <div className="text-sm font-medium">{t('adminPricing.enforceLabel', 'Only allow the approved price ladder')}</div>
+              <p className="text-xs text-muted-foreground">
+                {t('adminPricing.enforceHelp', 'OFF: any whole EGP price is allowed and the ladder is a suggestion, with a warning when a price is outside the band. ON: only ladder prices can be saved. Paid orders never change.')}
+              </p>
+            </div>
+            <Button size="sm" variant={rates.enforce_price_points ? 'default' : 'outline'} role="switch"
+              aria-checked={rates.enforce_price_points}
+              aria-label={t('adminPricing.enforceLabel', 'Only allow the approved price ladder')}
+              disabled={busy === 'switch'}
+              onClick={() => onSaveSwitch({ enforce_price_points: !rates.enforce_price_points })}>
+              {rates.enforce_price_points ? t('adminPricing.on', 'On') : t('adminPricing.off', 'Off')}
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border/50 pt-4">
+            <div className="max-w-xl">
+              <div className="text-sm font-medium">{t('adminPricing.promoFieldLabel', 'Show the promo code field at checkout')}</div>
+              <p className="text-xs text-muted-foreground">
+                {t('adminPricing.promoFieldHelp', 'Applies to every item unless you set a rule for one item below. The field only appears while promo codes are switched on.')}
+              </p>
+            </div>
+            <Button size="sm" variant={rates.promo_field_visible ? 'default' : 'outline'} role="switch"
+              aria-checked={rates.promo_field_visible}
+              aria-label={t('adminPricing.promoFieldLabel', 'Show the promo code field at checkout')}
+              disabled={busy === 'switch'}
+              onClick={() => onSaveSwitch({ promo_field_visible: !rates.promo_field_visible })}>
+              {rates.promo_field_visible ? t('adminPricing.on', 'On') : t('adminPricing.off', 'Off')}
+            </Button>
+          </div>
+          <div className="border-t border-border/50 pt-4 space-y-3">
+            <div className="text-sm font-medium">{t('adminPricing.overrideTitle', 'Promo field rule for one item')}</div>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-sm">
+                <span className="block mb-1">{t('adminPricing.overrideType', 'Item type')}</span>
+                <select className={controlClass} value={ovType} onChange={(e) => setOvType(e.target.value as PricedItemType)}>
+                  <option value="course">{t('adminPricing.typeCourse', 'Course')}</option>
+                  <option value="bundle">{t('adminPricing.typeBundle', 'Bundle')}</option>
+                  <option value="package">{t('adminPricing.typePackage', 'Package')}</option>
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="block mb-1">{t('adminPricing.overrideId', 'Item number')}</span>
+                <input className={`${controlClass} w-28`} inputMode="numeric" value={ovId}
+                  onChange={(e) => setOvId(e.target.value.replace(/\D/g, ''))} />
+              </label>
+              <label className="text-sm">
+                <span className="block mb-1">{t('adminPricing.overrideShow', 'Promo field')}</span>
+                <select className={controlClass} value={ovVisible} onChange={(e) => setOvVisible(e.target.value as 'show' | 'hide')}>
+                  <option value="show">{t('adminPricing.show', 'Show')}</option>
+                  <option value="hide">{t('adminPricing.hide', 'Hide')}</option>
+                </select>
+              </label>
+              <Button size="sm" disabled={!ovId || busy === 'override'}
+                onClick={() => onSaveOverride(ovType, Number(ovId), ovVisible === 'show')}>
+                {t('adminPricing.overrideSave', 'Save rule')}
+              </Button>
+            </div>
+            {rates.promo_field_overrides.length === 0 ? (
+              <p className="text-xs text-muted-foreground">{t('adminPricing.overrideNone', 'No item rules. Every item follows the setting above.')}</p>
+            ) : (
+              <ul className="space-y-1">
+                {rates.promo_field_overrides.map((o) => (
+                  <li key={`${o.item_type}-${o.item_id}`} className="flex items-center justify-between gap-2 text-sm">
+                    <span>{o.item_type} #{o.item_id}: {o.visible ? t('adminPricing.shown', 'shown') : t('adminPricing.hidden', 'hidden')}</span>
+                    <Button size="sm" variant="outline" disabled={busy === 'override'}
+                      onClick={() => onSaveOverride(o.item_type, o.item_id, null)}>
+                      {t('adminPricing.overrideRemove', 'Remove rule')}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader><CardTitle className="text-base">{t('adminPricing.surchargeTitle', 'Fixed USD surcharge')}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
