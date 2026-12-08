@@ -220,6 +220,10 @@ PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1",
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import preview (P24-A1): off = the route answers 404 to everyone.
 PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# People import commit: a batch with more new rows than this needs a second person's approval,
+# and one staff member may send at most this many invites per hour.
+PEOPLE_IMPORT_APPROVAL_ROWS = int(os.getenv("PEOPLE_IMPORT_APPROVAL_ROWS", "200"))
+PEOPLE_INVITES_PER_HOUR = int(os.getenv("PEOPLE_INVITES_PER_HOUR", "300"))
 # Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
 PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.

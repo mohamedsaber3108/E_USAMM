@@ -1,0 +1,176 @@
+"""Import adapters and the step contract (P24-A1 T11).
+
+An adapter is one kind of import. The commit job and the undo view call it through four
+steps, so a new kind (for example the P19 roster) only has to register a class here:
+
+    validate(batch)            -> list of problems that stop the commit (empty = fine)
+    preview(batch)             -> dict summary for the screen (counts, what would happen)
+    apply(batch, row, ctx)     -> (outcome, error) for one row; runs in its own savepoint
+    undo(batch, row, ctx)      -> new outcome for one row; never removes anything in use
+    finish(batch, row, ctx)    -> optional, after the row is saved (for example send a mail)
+
+ctx is a dict with "action" and "now". Adapters never write audit rows or change the
+batch status: the job and the views do that, so every kind is audited the same way.
+"""
+import os
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.encoding import force_bytes
+from django.utils.html import escape
+from django.utils.http import urlsafe_base64_encode
+
+from .models import Contact
+
+REGISTRY = {}
+UNDO_WINDOW = timedelta(hours=24)
+
+
+class ImportAdapter:
+    name = ""
+    actions = ()
+
+    def validate(self, batch, action):
+        return []
+
+    def preview(self, batch):
+        return {}
+
+    def apply(self, batch, row, ctx):
+        raise NotImplementedError
+
+    def undo(self, batch, row, ctx):
+        raise NotImplementedError
+
+    def finish(self, batch, row, ctx):
+        return None
+
+
+def register(adapter):
+    """Add an adapter. Registering the same name twice is a programming error."""
+    if not adapter.name or adapter.name in REGISTRY:
+        raise ImproperlyConfigured(f"Bad or duplicate import adapter name: {adapter.name!r}")
+    REGISTRY[adapter.name] = adapter
+    return adapter
+
+
+def get_adapter(name):
+    try:
+        return REGISTRY[name]
+    except KeyError:
+        raise ImproperlyConfigured(f"No import adapter named {name!r}") from None
+
+
+# --------------------------------------------------------------- people adapter
+
+def _frontend_base():
+    base = (os.getenv("FRONTEND_URL") or getattr(settings, "FRONTEND_URL", "") or "").strip()
+    if not base.startswith(("http://", "https://")):
+        base = (getattr(settings, "SITE_URL", "") or "").strip()
+    return base.rstrip("/") if base.startswith(("http://", "https://")) else ""
+
+
+def invite_link(user):
+    """The existing set-password link (same token and path as send_password_reset_link)."""
+    base = _frontend_base()
+    if not base:
+        raise ImproperlyConfigured("Set FRONTEND_URL or SITE_URL to send invites.")
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    return f"{base}/reset-password/{uid}/{PasswordResetTokenGenerator().make_token(user)}/"
+
+
+def user_in_use(user):
+    """True when removing the account could lose someone's work: never delete these."""
+    if user.is_staff or user.is_superuser or user.last_login is not None or user.has_usable_password():
+        return True
+    from api.payments.models import Order
+    return Order.objects.filter(user=user).exists()
+
+
+class PeopleAdapter(ImportAdapter):
+    name = "people"
+    actions = ("invite", "create", "contact")
+
+    def validate(self, batch, action):
+        problems = []
+        if action not in self.actions:
+            problems.append("Unknown action.")
+        if action == "invite" and not _frontend_base():
+            problems.append("The invite link address is not set (FRONTEND_URL).")
+        return problems
+
+    def preview(self, batch):
+        return {"counts": batch.counts, "actions": list(self.actions)}
+
+    def apply(self, batch, row, ctx):
+        if row.status == "existing":
+            return "skipped_existing", ""
+        if row.status == "duplicate":
+            return "skipped_duplicate", ""
+        if row.status != "new":
+            return "error", (row.reasons or ["invalid"])[0][:40]
+        n = row.normalized
+        action = ctx["action"]
+        if action == "contact":
+            row.contact = Contact.objects.create(
+                email=n.get("email") or "", phone=n.get("phone") or "",
+                first_name=(n.get("first_name") or "")[:150], last_name=(n.get("last_name") or "")[:150],
+                language=(n.get("language") or "")[:5], source_batch=batch,
+            )
+            return "created_contact", ""
+        if not n.get("email"):
+            return "error", "needs_email"
+        row.user = get_user_model().objects.create_user(
+            email=n["email"], password=None,
+            first_name=(n.get("first_name") or "")[:30], last_name=(n.get("last_name") or "")[:30],
+        )
+        return ("invited" if action == "invite" else "created_user"), ""
+
+    def finish(self, batch, row, ctx):
+        """Queue the invite on the email queue. The category goes through the email allowlist."""
+        if row.outcome != "invited" or row.user is None:
+            return None
+        import django_rq
+
+        from api.core.tasks import send_email_in_background
+
+        user = row.user
+        link = invite_link(user)
+        name = escape(user.first_name or "")
+        subject = "You have been invited to E-USAM"
+        plain = (
+            f"Hello {user.first_name},\n\nAn E-USAM account was created for you. "
+            f"Set your password here: {link}\n\n"
+            "E-USAM is for people aged 18 or older. If this is not for you, ignore this email."
+        )
+        html = (
+            f"<p>Hello {name},</p><p>An E-USAM account was created for you. "
+            f'<a href="{escape(link)}">Set your password</a>.</p>'
+            "<p>E-USAM is for people aged 18 or older. If this is not for you, ignore this email.</p>"
+        )
+        django_rq.get_queue("email").enqueue(
+            send_email_in_background, subject, html, [user.email],
+            plain_body=plain, category="transactional",
+        )
+        return None
+
+    def undo(self, batch, row, ctx):
+        if row.outcome in ("invited", "created_user"):
+            User = get_user_model()
+            user = User.objects.select_for_update().filter(pk=row.user_id).first()
+            if user is None:
+                return "undone"
+            if user.date_joined < batch.created_at or user_in_use(user):
+                return "kept_in_use"
+            user.delete()
+            return "undone"
+        if row.outcome == "created_contact":
+            Contact.objects.filter(pk=row.contact_id, source_batch=batch).delete()
+            return "undone"
+        return row.outcome
+
+
+register(PeopleAdapter())
