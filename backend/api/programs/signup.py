@@ -6,10 +6,11 @@ and locks the cohort row first (Cohort only, no select_related, so Postgres
 accepts it). Paid programs only record an intent here; RQ-021 creates the order.
 """
 from django.db import connection, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from . import services
-from .models import Cohort, CohortMember, CohortSignup, Program, ProgramEnrollment
+from .models import Cohort, CohortMember, CohortSignup, Program, ProgramCertificate, ProgramEnrollment
 
 S = CohortSignup
 
@@ -156,10 +157,23 @@ def withdraw(user, cohort_id):
             raise SignupError("not_found", "No signup to withdraw.", 404)
         if signup.status == S.STATUS_ENROLLED:
             # Lock order everywhere: Cohort first, then the enrolment.
-            list(ProgramEnrollment.objects.select_for_update().filter(user=user, program=cohort.program, cohort=cohort))
-            ProgramEnrollment.objects.filter(user=user, program=cohort.program, cohort=cohort).update(
-                status=ProgramEnrollment.STATUS_DROPPED
+            rows = list(
+                ProgramEnrollment.objects.select_for_update().filter(user=user, program=cohort.program, cohort=cohort)
             )
+            # A finished or certificated learner keeps their record (same rule as roster remove_member).
+            if any(e.status == ProgramEnrollment.STATUS_COMPLETED for e in rows):
+                raise SignupError("already_completed", "You finished this program and cannot withdraw.", 409)
+            # A certificate with no cohort (legacy) or one linked to this enrolment counts too.
+            if ProgramCertificate.objects.filter(
+                Q(cohort=cohort) | Q(cohort__isnull=True) | Q(enrollment__in=rows),
+                user=user,
+                program=cohort.program,
+            ).exists():
+                raise SignupError("has_certificate", "A certificate was issued, so you cannot withdraw.", 409)
+            for e in rows:
+                if e.status != ProgramEnrollment.STATUS_DROPPED:
+                    e.status = ProgramEnrollment.STATUS_DROPPED
+                    e.save(update_fields=["status"])
         _end_learner_membership(cohort, user.pk)
         signup.status = S.STATUS_WITHDRAWN
         signup.save(update_fields=["status", "updated_at"])

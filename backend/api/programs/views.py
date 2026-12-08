@@ -91,6 +91,11 @@ class ProgramEnrollView(FlagGatedView):
                 {"code": "purchase_required", "detail": "This program must be purchased."},
                 status=status.HTTP_402_PAYMENT_REQUIRED,
             )
+        # Same 18+ gate as the signup API, for every program enrolment (with or without a cohort).
+        try:
+            check_adult(request.user, request.data.get("confirm_18"))
+        except SignupError as exc:
+            return Response({"code": exc.code, "detail": exc.detail}, status=exc.http)
         # P19-A1-T4: an optional cohort, read only while the cohorts flag is on.
         cohort = None
         if cohorts_enabled() and request.data.get("cohort") not in (None, ""):
@@ -101,11 +106,6 @@ class ProgramEnrollView(FlagGatedView):
                     {"code": "cohort_unavailable", "detail": "This cohort is not open for signup."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            # Same 18+ gate as the signup API.
-            try:
-                check_adult(request.user, request.data.get("confirm_18"))
-            except SignupError as exc:
-                return Response({"code": exc.code, "detail": exc.detail}, status=exc.http)
         created = False
         try:
             with transaction.atomic():

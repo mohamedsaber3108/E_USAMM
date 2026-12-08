@@ -295,6 +295,52 @@ class ReviewRound2Tests(SignupBase):
         self.assertFalse(CohortMember.objects.filter(user=self.user, cohort=self.ca).exists())
         self.assertNotIn("a.example.com", str(c.get(f"{BASE}p1/sessions/").json()))
 
+    def _withdraw_refused(self, code):
+        c = APIClient()
+        c.force_authenticate(self.user)
+        r = c.delete(self.url())
+        self.assertEqual((r.status_code, r.json()["code"]), (409, code))
+        e = ProgramEnrollment.objects.get(user=self.user, cohort=self.ca)
+        return e
+
+    def test_withdraw_refused_for_completed_learner(self):
+        self.signup(self.user)
+        ProgramEnrollment.objects.filter(user=self.user, cohort=self.ca).update(status="completed")
+        e = self._withdraw_refused("already_completed")
+        self.assertEqual(e.status, "completed")
+        self.assertTrue(CohortMember.objects.filter(user=self.user, cohort=self.ca, role="learner").exists())
+        self.assertEqual(S.objects.get(user=self.user, cohort=self.ca).status, "enrolled")
+
+    def _certified(self, cohort):
+        from api.programs.models import ProgramCertificate
+
+        e = ProgramEnrollment.objects.get(user=self.user, cohort=self.ca)
+        ProgramCertificate.objects.create(user=self.user, program=self.program, enrollment=e, cohort=cohort)
+
+    def test_withdraw_refused_for_certificated_learner(self):
+        self.signup(self.user)
+        self._certified(self.ca)
+        e = self._withdraw_refused("has_certificate")
+        self.assertEqual(e.status, "active")
+        self.assertTrue(CohortMember.objects.filter(user=self.user, cohort=self.ca, role="learner").exists())
+
+    def test_withdraw_refused_for_certificate_with_null_cohort(self):
+        self.signup(self.user)
+        self._certified(None)
+        e = self._withdraw_refused("has_certificate")
+        self.assertEqual(e.status, "active")
+        self.assertTrue(CohortMember.objects.filter(user=self.user, cohort=self.ca, role="learner").exists())
+
+    def test_program_enroll_without_cohort_needs_18_plus(self):
+        self.user.profile.age_confirmed_at = None
+        self.user.profile.save(update_fields=["age_confirmed_at"])
+        c = APIClient()
+        c.force_authenticate(self.user)
+        r = c.post(f"{BASE}p1/enroll/", {}, format="json")
+        self.assertEqual((r.status_code, r.json()["code"]), (403, "age_confirmation_required"))
+        self.assertFalse(ProgramEnrollment.objects.filter(user=self.user).exists())
+        self.assertEqual(c.post(f"{BASE}p1/enroll/", {"confirm_18": True}, format="json").status_code, 201)
+
     def test_drop_saved_removes_learner_membership_but_keeps_staff_role(self):
         self.signup(self.user)
         CohortMember.objects.create(cohort=self.ca, user=self.user, role="instructor")
