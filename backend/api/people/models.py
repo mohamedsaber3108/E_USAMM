@@ -1,0 +1,95 @@
+"""People import tables (P24-A1-T1). Additive: no change to User.
+
+Only the hash and capped parsed rows are kept, never the uploaded file.
+"""
+from django.conf import settings
+from django.db import models
+
+
+class ImportBatch(models.Model):
+    class Status(models.TextChoices):
+        PREVIEW = "preview", "Preview"
+        COMMITTED = "committed", "Committed"
+        UNDONE = "undone", "Undone"
+        FAILED = "failed", "Failed"
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="people_import_batches"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    source_hash = models.CharField(max_length=64, db_index=True)
+    source_kind = models.CharField(max_length=10)
+    counts = models.JSONField(default=dict, blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PREVIEW)
+    undo_deadline = models.DateTimeField(null=True, blank=True)
+    error_file = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"Import {self.pk} ({self.source_kind}, {self.status})"
+
+
+class Contact(models.Model):
+    """A prospect without an account."""
+
+    email = models.EmailField(blank=True, db_index=True)
+    first_name = models.CharField(max_length=150, blank=True)
+    last_name = models.CharField(max_length=150, blank=True)
+    phone = models.CharField(max_length=16, blank=True, db_index=True)  # E.164
+    language = models.CharField(max_length=5, blank=True)
+    consent_marketing = models.BooleanField(default=False)
+    consent_at = models.DateTimeField(null=True, blank=True)
+    source_batch = models.ForeignKey(
+        ImportBatch, null=True, blank=True, on_delete=models.SET_NULL, related_name="contacts"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["email"], condition=~models.Q(email=""), name="people_contact_email_uniq"
+            ),
+        ]
+
+    def __str__(self):
+        return self.email or self.phone or f"Contact {self.pk}"
+
+
+class ImportRow(models.Model):
+    batch = models.ForeignKey(ImportBatch, on_delete=models.CASCADE, related_name="rows")
+    row_no = models.PositiveIntegerField()
+    raw = models.JSONField(default=list, blank=True)  # capped by the parser
+    normalized = models.JSONField(default=dict, blank=True)
+    status = models.CharField(max_length=12)  # new / existing / duplicate / invalid
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    contact = models.ForeignKey(Contact, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ("batch_id", "row_no")
+        constraints = [models.UniqueConstraint(fields=["batch", "row_no"], name="people_row_no_uniq")]
+
+
+class ConsentRecord(models.Model):
+    """Who agreed to what, from where. Points at a contact or a user."""
+
+    contact = models.ForeignKey(Contact, null=True, blank=True, on_delete=models.CASCADE, related_name="consents")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name="people_consents"
+    )
+    purpose = models.CharField(max_length=40)  # for example marketing_email
+    source = models.CharField(max_length=60)
+    given_at = models.DateTimeField()
+    evidence = models.TextField(blank=True, max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(contact__isnull=False) | models.Q(user__isnull=False)),
+                name="people_consent_has_subject",
+            ),
+        ]
