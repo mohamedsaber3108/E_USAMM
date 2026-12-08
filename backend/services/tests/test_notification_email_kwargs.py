@@ -1,0 +1,55 @@
+"""P20-A2-T1: send_email_with_retry must call send_email with html_body."""
+
+import inspect
+from unittest import mock
+
+from django.test import SimpleTestCase
+
+from services.email_service import GmailEmailService
+from services.notification_service import NotificationService
+
+
+class _Fake:
+    """Same send_email signature as the real service, records the call."""
+
+    sig = inspect.signature(GmailEmailService.send_email)
+
+    def __init__(self, result=True):
+        self.result = result
+        self.calls = []
+
+    def send_email(self, **kwargs):
+        # bind() raises TypeError on an unknown keyword, like the real method
+        self.sig.bind(None, **kwargs)
+        self.calls.append(kwargs)
+        return self.result
+
+
+class SendEmailWithRetryTests(SimpleTestCase):
+    def test_html_reaches_send_email_as_html_body(self):
+        fake = _Fake()
+        with mock.patch(
+            "services.notification_service.get_email_service", return_value=fake
+        ):
+            ok = NotificationService.send_email_with_retry(
+                "Hi", "a@example.com", "<p>x</p>", "plain"
+            )
+        self.assertTrue(ok)
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual(fake.calls[0]["html_body"], "<p>x</p>")
+        self.assertEqual(fake.calls[0]["body"], "plain")
+        self.assertNotIn("html", fake.calls[0])
+
+    def test_failure_is_logged_clearly(self):
+        fake = _Fake(result=False)
+        with mock.patch(
+            "services.notification_service.get_email_service", return_value=fake
+        ), mock.patch("services.notification_service.time.sleep"):
+            with self.assertLogs("services.notification_service", "ERROR") as cm:
+                ok = NotificationService.send_email_with_retry(
+                    "Hi", "a@example.com", "<p>x</p>", max_retries=2
+                )
+        self.assertFalse(ok)
+        self.assertEqual(len(fake.calls), 2)
+        self.assertIn("Email failed after 2 attempts for a@example.com", cm.output[0])
+        self.assertIn("Email service returned False", cm.output[0])

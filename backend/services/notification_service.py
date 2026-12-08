@@ -45,7 +45,7 @@ class NotificationService:
                     to=to_email,
                     subject=subject,
                     body=text_content or html_content,
-                    html=html_content,
+                    html_body=html_content,
                 )
 
                 if success:
