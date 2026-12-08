@@ -238,14 +238,14 @@ class CredentialsApiTests(TestCase):
         from django.utils import timezone
 
         from api.users import staff_mfa
-        from api.users.models import StaffMFAState
+        from api.users.models import StaffStepUp
 
         with self.settings(ADMIN_MFA_REQUIRED=True):
             self.assertEqual(self._create().status_code, 403)
             staff_mfa.mark_verified(self.root)
             self.assertEqual(self._create().status_code, 201)
-            StaffMFAState.objects.filter(user=self.root).update(
-                last_verified_at=timezone.now() - timedelta(minutes=staff_mfa.STEP_UP_MINUTES + 1))
+            StaffStepUp.objects.filter(user=self.root).update(
+                verified_at=timezone.now() - timedelta(minutes=staff_mfa.STEP_UP_MINUTES + 1))
             self.assertEqual(self._create(label="late").status_code, 403)
 
     # --- test endpoint throttle ---

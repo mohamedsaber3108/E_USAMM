@@ -11,17 +11,19 @@ class StaffMFAStatusView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
-        return Response({**staff_mfa.mfa_status(request.user), "required": staff_mfa.mfa_required()})
+        return Response({**staff_mfa.mfa_status(request.user, request), "required": staff_mfa.mfa_required()})
 
 
 class StaffMFAEnrolView(APIView):
     permission_classes = [IsAdminUser]
 
     def post(self, request):
-        try:
-            uri = staff_mfa.start_enrolment(request.user, request)
-        except ValueError:
-            return Response({"detail": "already_enrolled"}, status=status.HTTP_409_CONFLICT)
+        uri, error = staff_mfa.start_enrolment(
+            request.user, request,
+            password=str(request.data.get("password", "")),
+            code=str(request.data.get("code", "")))
+        if error:
+            return Response({"detail": error}, status=status.HTTP_403_FORBIDDEN)
         return Response({"otpauth_uri": uri})
 
 

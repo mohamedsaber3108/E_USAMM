@@ -421,7 +421,9 @@ export interface StaffMFAStatus {
 
 export const staffMfaApi = {
   status: () => client.get<StaffMFAStatus>('/auth/staff-mfa/status/'),
-  enrol: () => client.post<{ otpauth_uri: string }>('/auth/staff-mfa/enrol/'),
+  /** Needs the current password; also a device code when one is already set up. */
+  enrol: (password: string, code?: string) =>
+    client.post<{ otpauth_uri: string }>('/auth/staff-mfa/enrol/', { password, ...(code ? { code } : {}) }),
   confirm: (code: string) => client.post<{ recovery_codes: string[] }>('/auth/staff-mfa/confirm/', { code }),
   verify: (d: { code?: string; recovery_code?: string }) =>
     client.post<{ verified: boolean; low_recovery_codes?: boolean }>('/auth/staff-mfa/verify/', d),

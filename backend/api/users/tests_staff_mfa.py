@@ -3,8 +3,9 @@
 TOTP tests need django-otp and skip without it. Recovery, step-up and
 flag-off tests do not import it.
 """
+import os
 from datetime import timedelta
-from unittest import skipUnless
+from unittest import mock, skipUnless
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -13,7 +14,7 @@ from rest_framework.exceptions import APIException
 from rest_framework.test import APIClient, APIRequestFactory
 
 from . import staff_mfa
-from .models import StaffMFAState, StaffRecoveryCode
+from .models import StaffMFAState, StaffRecoveryCode, StaffStepUp
 
 User = get_user_model()
 try:
@@ -23,21 +24,40 @@ except ImportError:  # local venv without django-otp: TOTP tests skip
     OTP = False
 
 
-def _totp(device):
+def _totp(device, pending=None):
+    """Current code for a device. Its real key is sealed in StaffMFAState, not on the row."""
+    from binascii import unhexlify
+
     from django_otp.oath import totp
-    return "%06d" % totp(device.bin_key, step=device.step, t0=device.t0, digits=device.digits)
+
+    from services import secret_box
+    state = StaffMFAState.objects.get(user=device.user)
+    sealed = state.encrypted_totp_key if device.confirmed else state.encrypted_pending_key
+    key = unhexlify(secret_box.decrypt(sealed))
+    return "%06d" % totp(key, step=device.step, t0=device.t0, digits=device.digits)
 
 
-def _req(user):
+def _req(user, sid=None):
     req = APIRequestFactory().post("/x/")
     req.user = user
+    if sid is not None:
+        req.auth = {"sid": sid}
     return req
+
+
+PW = "pw12345!"
+ENROL = "/api/v1/auth/staff-mfa/enrol/"
 
 
 class StaffMFABase(TestCase):
     def setUp(self):
+        from cryptography.fernet import Fernet
+        patcher = mock.patch.dict(
+            os.environ, {"AI_CREDENTIALS_MASTER_KEY": Fernet.generate_key().decode()})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.staff = User.objects.create_user(
-            email="s@test.local", password="pw12345!", is_staff=True)
+            email="s@test.local", password=PW, is_staff=True)
         self.client = APIClient()
         self.client.force_authenticate(self.staff)
 
@@ -71,11 +91,11 @@ class StepUpTests(StaffMFABase):
     def test_recent_ok_and_expires_after_five_minutes(self):
         staff_mfa.mark_verified(self.staff)
         self.assertTrue(staff_mfa.require_recent_mfa(_req(self.staff)))
-        StaffMFAState.objects.filter(user=self.staff).update(
-            last_verified_at=timezone.now() - timedelta(minutes=4, seconds=50))
+        StaffStepUp.objects.filter(user=self.staff).update(
+            verified_at=timezone.now() - timedelta(minutes=4, seconds=50))
         self.assertTrue(staff_mfa.require_recent_mfa(_req(self.staff)))
-        StaffMFAState.objects.filter(user=self.staff).update(
-            last_verified_at=timezone.now() - timedelta(minutes=5, seconds=10))
+        StaffStepUp.objects.filter(user=self.staff).update(
+            verified_at=timezone.now() - timedelta(minutes=5, seconds=10))
         with self.assertRaises(APIException):
             staff_mfa.require_recent_mfa(_req(self.staff))
 
@@ -108,7 +128,7 @@ class FlagOffTests(StaffMFABase):
 @override_settings(ADMIN_MFA_REQUIRED=True)
 class TotpFlowTests(StaffMFABase):
     def _enrol(self):
-        res = self.client.post("/api/v1/auth/staff-mfa/enrol/")
+        res = self.client.post(ENROL, {"password": PW}, format="json")
         self.assertEqual(res.status_code, 200)
         self.assertTrue(res.data["otpauth_uri"].startswith("otpauth://totp/"))
         return staff_mfa.get_device(self.staff, confirmed=False)
@@ -119,8 +139,9 @@ class TotpFlowTests(StaffMFABase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(len(res.data["recovery_codes"]), 10)
         self.assertTrue(staff_mfa.has_confirmed_device(self.staff))
-        again = self.client.post("/api/v1/auth/staff-mfa/enrol/")
-        self.assertEqual(again.status_code, 409)
+        # Already enrolled: password alone is not enough, the device code is needed.
+        again = self.client.post(ENROL, {"password": PW}, format="json")
+        self.assertEqual((again.status_code, again.data["detail"]), (403, "invalid_code"))
 
     def test_confirm_bad_code(self):
         self._enrol()
@@ -247,7 +268,7 @@ class RegenerateTests(StaffMFABase):
 @override_settings(ADMIN_MFA_REQUIRED=True)
 class OtpAuditResetTests(StaffMFABase):
     def _enrolled(self):
-        self.client.post("/api/v1/auth/staff-mfa/enrol/")
+        self.client.post(ENROL, {"password": PW}, format="json")
         device = staff_mfa.get_device(self.staff, confirmed=False)
         return self.client.post(
             "/api/v1/auth/staff-mfa/confirm/", {"code": _totp(device)},
@@ -275,8 +296,8 @@ class OtpAuditResetTests(StaffMFABase):
         self.assertEqual(res.status_code, 200)
         self.assertFalse(staff_mfa.verify_recovery_code(self.staff, old[0]))
         self.assertIn("mfa_recovery_regenerate", _actions())
-        StaffMFAState.objects.filter(user=self.staff).update(
-            last_verified_at=timezone.now() - timedelta(minutes=6))
+        StaffStepUp.objects.filter(user=self.staff).update(
+            verified_at=timezone.now() - timedelta(minutes=6))
         self.assertEqual(
             self.client.post("/api/v1/auth/staff-mfa/recovery-codes/regenerate/").status_code, 403)
 
@@ -333,11 +354,11 @@ class EndpointsAlwaysOnTests(StaffMFABase):
 
     def test_step_up_window_is_ten_minutes(self):
         staff_mfa.mark_verified(self.staff)
-        StaffMFAState.objects.filter(user=self.staff).update(
-            last_verified_at=timezone.now() - timedelta(minutes=9))
+        StaffStepUp.objects.filter(user=self.staff).update(
+            verified_at=timezone.now() - timedelta(minutes=9))
         self.assertTrue(staff_mfa.step_up_fresh(self.staff))
-        StaffMFAState.objects.filter(user=self.staff).update(
-            last_verified_at=timezone.now() - timedelta(minutes=11))
+        StaffStepUp.objects.filter(user=self.staff).update(
+            verified_at=timezone.now() - timedelta(minutes=11))
         self.assertFalse(staff_mfa.step_up_fresh(self.staff))
 
 

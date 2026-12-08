@@ -2592,6 +2592,8 @@
     "codeLabel": "Code from your app",
     "confirm": "Confirm",
     "confirming": "Checking...",
+    "passwordLabel": "Your password (to confirm it is you)",
+    "invalidPassword": "That password is wrong.",
     "invalidCode": "That code is wrong. Try the next code.",
     "locked": "Too many wrong codes. Wait 15 minutes and try again.",
     "genericError": "Something went wrong. Try again.",

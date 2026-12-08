@@ -4,10 +4,12 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { staffMfaApi } from '@/api';
 
-export function mfaErrorKey(err: unknown): 'locked' | 'invalidCode' | 'genericError' {
-  const status = (err as { response?: { status?: number } })?.response?.status;
-  if (status === 429) return 'locked';
-  if (status === 400) return 'invalidCode';
+export function mfaErrorKey(err: unknown): 'locked' | 'invalidCode' | 'invalidPassword' | 'genericError' {
+  const res = (err as { response?: { status?: number; data?: { detail?: string } } })?.response;
+  if (res?.status === 429) return 'locked';
+  if (res?.status === 400) return 'invalidCode';
+  if (res?.status === 403 && res.data?.detail === 'invalid_password') return 'invalidPassword';
+  if (res?.status === 403 && res.data?.detail === 'invalid_code') return 'invalidCode';
   return 'genericError';
 }
 

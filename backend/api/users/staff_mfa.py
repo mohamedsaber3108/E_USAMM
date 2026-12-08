@@ -4,8 +4,18 @@ With ADMIN_MFA_REQUIRED False (default) require_recent_mfa() lets every
 request through. Enrolment and verify work with the flag off, so staff can
 enrol before the owner turns it on (see the mfa_readiness command).
 
-shortcut: step-up time is stored per user (StaffMFAState), not per session or
-token. Move it into the token claim if per-device step-up is needed.
+Security notes (PR 336 round 2):
+- The TOTP key never sits in the otp_totp key column. It is sealed with
+  services.secret_box into StaffMFAState (encrypted_totp_key, or
+  encrypted_pending_key until confirmed); the column holds random filler.
+  Codes are checked through _check_code(). The key is shown once, as the
+  otpauth URI returned by start_enrolment, and never again.
+- Step-up is stored per sign-in session (StaffStepUp, keyed by the token's sid
+  claim), so a second session of the same user is not elevated.
+- Starting enrolment needs the current password, and the current device's code
+  when one exists. Failures count toward the same lock as code failures.
+shortcut: tokens minted before the sid claim fall back to their auth_time as the
+session key. They expire within 30 days.
 """
 import functools
 import hashlib
@@ -14,13 +24,15 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 from rest_framework.exceptions import APIException
 
 from api.core.audit import record
+from api.core.tokens import session_key
+from services import secret_box
 
-from .models import StaffMFAState, StaffRecoveryCode
+from .models import StaffMFAState, StaffRecoveryCode, StaffStepUp
 
 LOCK_FAILURES = 5
 LOCK_WINDOW = timedelta(minutes=15)
@@ -40,6 +52,12 @@ class MFALocked(APIException):
     status_code = 429
     default_code = "mfa_locked"
     default_detail = "Too many failed codes. Try again later."
+
+
+class MFAUnavailable(APIException):
+    status_code = 503
+    default_code = "mfa_unavailable"
+    default_detail = "Second-factor storage is not available."
 
 
 def mfa_required():
@@ -96,6 +114,11 @@ def _device_model():
     return TOTPDevice
 
 
+def default_key():
+    from django_otp.plugins.otp_totp.models import default_key as make_key
+    return make_key()
+
+
 def get_device(user, confirmed=None):
     qs = _device_model().objects.filter(user=user, name=DEVICE_NAME)
     if confirmed is not None:
@@ -107,20 +130,64 @@ def has_confirmed_device(user):
     return get_device(user, confirmed=True) is not None
 
 
-def start_enrolment(user, request=None):
-    """Create (or replace) an unconfirmed device. Returns the otpauth URI.
+def _seal(plain):
+    try:
+        return secret_box.encrypt(plain)
+    except secret_box.SecretBoxUnavailable:
+        raise MFAUnavailable() from None
 
-    shortcut: the TOTP key is stored unencrypted (ADR-P06-008 risk 1). Encrypt
-    with secret_box once PR 104 is on main.
+
+def _open(token):
+    try:
+        return secret_box.decrypt(token)
+    except secret_box.SecretBoxUnavailable:
+        raise MFAUnavailable() from None
+
+
+def _check_code(device, sealed_key, code):
+    """Verify a TOTP code against a sealed key. Returns bool.
+
+    django-otp wants the key on the device and saves the device after a check.
+    The key is put on the in-memory copy only, and save() is limited to the
+    other columns, so the plain key never reaches the database.
     """
-    if has_confirmed_device(user):
-        raise ValueError("already_enrolled")
-    model = _device_model()
+    if device is None or not sealed_key:
+        return False
+    device.key = _open(sealed_key)
+    fields = [f.name for f in device._meta.concrete_fields
+              if not f.primary_key and f.name != "key"]
+    device.save = lambda *a, **k: models.Model.save(device, update_fields=fields)
+    return bool(device.verify_token(code))
+
+
+def start_enrolment(user, request=None, password="", code=""):
+    """Begin enrolling a device. Returns (otpauth_uri, None) or (None, error).
+
+    Needs the current password (re-auth). If a confirmed device exists the code
+    from it is needed too, so a stolen session cannot add or swap a device.
+    Failures count toward the MFA lock. Errors: invalid_password, invalid_code.
+    """
     with transaction.atomic():
+        check_lock(user, request)
+        if not password or not user.check_password(password):
+            register_failure(user, "enrol_password", request)
+            return None, "invalid_password"
+        state = _state(user)
+        replacing = has_confirmed_device(user)
+        if replacing and not _check_code(
+                get_device(user, confirmed=True), state.encrypted_totp_key, code):
+            register_failure(user, "enrol_code", request)
+            return None, "invalid_code"
+        model = _device_model()
         model.objects.filter(user=user, name=DEVICE_NAME, confirmed=False).delete()
         device = model.objects.create(user=user, name=DEVICE_NAME, confirmed=False)
-        _audit(user, "mfa_enrol", request)
-    return device.config_url
+        uri = device.config_url  # built from the generated key, shown once
+        state.encrypted_pending_key = _seal(device.key)
+        state.save(update_fields=["encrypted_pending_key"])
+        device.key = default_key()  # filler: the real key now lives only sealed
+        device.save(update_fields=["key"])
+        _audit(user, "mfa_enrol", request, reauth=True, replacing=replacing)
+    return uri, None
 
 
 def _hash_code(code):
@@ -155,11 +222,24 @@ def recovery_codes_left(user):
     return StaffRecoveryCode.objects.filter(user=user, used_at__isnull=True).count()
 
 
-def mark_verified(user):
+STEP_UP_KEEP = timedelta(days=1)
+
+
+def mark_verified(user, request=None):
+    """Record a passed second factor for this session only, and clear the failure count."""
+    now = timezone.now()
+    StaffStepUp.objects.update_or_create(
+        user=user, session_key=session_key(request),
+        defaults={"verified_at": now})
+    StaffStepUp.objects.filter(user=user, verified_at__lt=now - STEP_UP_KEEP).delete()
     StaffMFAState.objects.update_or_create(
-        user=user, defaults={
-            "last_verified_at": timezone.now(),
-            "failed_count": 0, "failed_window_start": None})
+        user=user, defaults={"failed_count": 0, "failed_window_start": None})
+
+
+def _last_verified(user, request):
+    row = StaffStepUp.objects.filter(
+        user=user, session_key=session_key(request)).first()
+    return row.verified_at if row else None
 
 
 def confirm_enrolment(user, code, request=None):
@@ -167,12 +247,20 @@ def confirm_enrolment(user, code, request=None):
     with transaction.atomic():
         check_lock(user, request)
         device = get_device(user, confirmed=False)
-        if device is None or not device.verify_token(code):
+        state = _state(user)
+        if not _check_code(device, state.encrypted_pending_key, code):
             register_failure(user, "confirm", request)
             return None
+        # A confirmed device may be replaced here: start_enrolment already
+        # required its code. Drop the old one, promote the new one.
+        _device_model().objects.filter(
+            user=user, name=DEVICE_NAME, confirmed=True).delete()
         device.confirmed = True
-        device.save()
-        mark_verified(user)
+        device.save(update_fields=["confirmed"])
+        state.encrypted_totp_key = state.encrypted_pending_key
+        state.encrypted_pending_key = ""
+        state.save(update_fields=["encrypted_totp_key", "encrypted_pending_key"])
+        mark_verified(user, request)
         _audit(user, "mfa_confirm", request)
         return issue_recovery_codes(user, request)
 
@@ -181,10 +269,10 @@ def verify_totp(user, code, request=None):
     with transaction.atomic():
         check_lock(user, request)
         device = get_device(user, confirmed=True)
-        if device is None or not device.verify_token(code):
+        if not _check_code(device, _state(user).encrypted_totp_key, code):
             register_failure(user, "totp", request)
             return False
-        mark_verified(user)
+        mark_verified(user, request)
         _audit(user, "mfa_verify_success", request, kind="totp")
     return True
 
@@ -201,7 +289,7 @@ def verify_recovery_code(user, code, request=None):
                 id=ids[0], used_at__isnull=True).update(used_at=timezone.now()):
             register_failure(user, "recovery", request)
             return False
-        mark_verified(user)
+        mark_verified(user, request)
         _audit(user, "mfa_recovery_use", request,
                codes_left=recovery_codes_left(user))
     return True
@@ -213,6 +301,7 @@ def reset_mfa(user, operator, os_user=""):
         _device_model().objects.filter(user=user).delete()
         n = StaffRecoveryCode.objects.filter(user=user).delete()[0]
         StaffMFAState.objects.filter(user=user).delete()
+        StaffStepUp.objects.filter(user=user).delete()
         _audit(user, "mfa_reset", None, operator=operator, os_user=os_user, codes_removed=n)
 
 
@@ -224,8 +313,7 @@ def require_recent_mfa(request, minutes=5, force=False):
     if not force and not mfa_required():
         return True
     user = request.user
-    state = StaffMFAState.objects.filter(user=user).first()
-    last = state.last_verified_at if state else None
+    last = _last_verified(user, request)
     if last is None or timezone.now() - last > timedelta(minutes=minutes):
         raise StepUpRequired()
     return True
@@ -234,17 +322,16 @@ def require_recent_mfa(request, minutes=5, force=False):
 STEP_UP_MINUTES = 10
 
 
-def step_up_fresh(user, minutes=STEP_UP_MINUTES):
-    """True when the user passed a second factor in the last `minutes`."""
-    state = StaffMFAState.objects.filter(user=user).first()
-    last = state.last_verified_at if state else None
+def step_up_fresh(user, request=None, minutes=STEP_UP_MINUTES):
+    """True when this session passed a second factor in the last `minutes`."""
+    last = _last_verified(user, request)
     return last is not None and timezone.now() - last <= timedelta(minutes=minutes)
 
 
-def mfa_status(user):
+def mfa_status(user, request=None):
     return {
         "enrolled": has_confirmed_device(user),
-        "verified_recently": step_up_fresh(user),
+        "verified_recently": step_up_fresh(user, request),
         "window_minutes": STEP_UP_MINUTES,
         "recovery_codes_left": recovery_codes_left(user),
     }

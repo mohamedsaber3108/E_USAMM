@@ -67,8 +67,12 @@ describe('AdminStaffMFA enrolment', () => {
     vi.mocked(staffMfaApi.enrol).mockResolvedValue({ data: { otpauth_uri: 'otpauth://totp/x?secret=JBSWY3DP' } } as never);
     vi.mocked(staffMfaApi.confirm).mockResolvedValue({ data: { recovery_codes: ['aaaa-bbbb-cccc'] } } as never);
     wrap(<AdminStaffMFA />);
-    fireEvent.click(await screen.findByText('staffMfa.start'));
+    const start = await screen.findByText('staffMfa.start');
+    expect((start as HTMLButtonElement).disabled).toBe(true); // no password yet
+    fireEvent.change(screen.getByLabelText('staffMfa.passwordLabel'), { target: { value: 'pw12345!' } });
+    fireEvent.click(start);
     expect((await screen.findByTestId('staffmfa-key')).textContent).toBe('JBSWY3DP');
+    expect(staffMfaApi.enrol).toHaveBeenCalledWith('pw12345!');
     fireEvent.change(screen.getByLabelText('staffMfa.codeLabel'), { target: { value: '123456' } });
     fireEvent.click(screen.getByText('staffMfa.confirm'));
     expect(await screen.findByText('aaaa-bbbb-cccc')).toBeTruthy();
@@ -80,10 +84,20 @@ describe('AdminStaffMFA enrolment', () => {
     vi.mocked(staffMfaApi.enrol).mockResolvedValue({ data: { otpauth_uri: 'otpauth://totp/x?secret=AAAA' } } as never);
     vi.mocked(staffMfaApi.confirm).mockRejectedValue({ response: { status: 400 } });
     wrap(<AdminStaffMFA />);
+    fireEvent.change(await screen.findByLabelText('staffMfa.passwordLabel'), { target: { value: 'pw12345!' } });
     fireEvent.click(await screen.findByText('staffMfa.start'));
     fireEvent.change(await screen.findByLabelText('staffMfa.codeLabel'), { target: { value: '000000' } });
     fireEvent.click(screen.getByText('staffMfa.confirm'));
     expect((await screen.findByRole('alert')).textContent).toBe('staffMfa.invalidCode');
+  });
+
+  it('shows a wrong-password message', async () => {
+    vi.mocked(staffMfaApi.status).mockResolvedValue({ data: { ...base, enrolled: false, verified_recently: false } } as never);
+    vi.mocked(staffMfaApi.enrol).mockRejectedValue({ response: { status: 403, data: { detail: 'invalid_password' } } });
+    wrap(<AdminStaffMFA />);
+    fireEvent.change(await screen.findByLabelText('staffMfa.passwordLabel'), { target: { value: 'nope' } });
+    fireEvent.click(await screen.findByText('staffMfa.start'));
+    expect((await screen.findByRole('alert')).textContent).toBe('staffMfa.invalidPassword');
   });
 
   it('is RTL in Arabic', async () => {
