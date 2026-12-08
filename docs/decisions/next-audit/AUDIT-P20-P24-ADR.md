@@ -81,11 +81,12 @@ Size: S under half a day, M about one day, L several days. Waves are from sectio
 | P24-A1-T3 | Normalizers: email, Egyptian phone to E.164, Arabic and English name split, in-file duplicates; fixtures from the spec | M | W1 |
 | P24-A1-T4 | Preview API: row status new / existing (email then phone) / duplicate / invalid with reason; inline fix endpoint | M | W1 |
 | P24-A1-T5 | Commit API actions 1: create accounts + invite (magic link), create without invite, add as contact | L | W1 |
-| P24-A1-T6 | Commit actions 2: enrol (course, bundle, program/cohort later), grant package via entitlements, tags, segment | M | W1 (course + grant + tags), W2 (program/cohort via P19) |
+| P24-A1-T6 | Commit actions 2: enrol (course, bundle), grant package via entitlements, tags, segment. Program and cohort enrolment is P19-A4-T3 only (round 2) | M | W1 |
 | P24-A1-T7 | Undo within 24 h, audit entry, error file download, raw-file deletion, background job + progress | M | W1 |
 | P24-A1-T8 | Frontend: shared `PeopleImport` component (single form, grid, upload, paste, preview table with inline fix, action picker); mounted in `AdminUsers.tsx` | L | W1 |
-| P24-A1-T9 | Mount in course page ("Enrol people"), campaigns ("Audience"), cohort roster | M | W2 (cohort), W3 (campaigns) |
-| P24-A1-T10 | Copilot tool wrapper (P26) with approval | S | W3 |
+| P24-A1-T9 | Mount in course page ("Enrol people") and campaigns ("Audience"). The cohort Roster tab mount is P19-A4-T7 (round 2: one row per piece of work) | M | W3 |
+| P24-A1-T10 | Superseded in round 2 by P26-A1-T9 (copilot import tool). Not counted | none | none |
+| P24-A1-T11 | Adapter registry and step contract (validate, preview, apply, undo); in P24-A1 PR2; P19-A4-T3 depends on it. Added in round 2 | M | W1 |
 
 **W1 first-PR scope (P24-A1 PR 1):** T1 + T2 + T3 only. Backend only, flag `PEOPLE_IMPORT_ENABLED` (default off), no endpoints beyond a staff-only `POST /api/v1/admin/import/preview/` that parses and returns the normalized rows without writing any user. Tests: parser fixtures (Excel, CSV, messy paste, Arabic names, Egyptian phones, duplicates). No frontend. This lets the 5 parallel W1 agents merge without touching `AdminUsers.tsx` yet. PR 2 = T4 + T5 + T7. PR 3 = T6. PR 4 = T8.
 
@@ -246,7 +247,7 @@ Parser fixtures, undo, 18+ on invite, pool selection, schedules, promo switches,
 | P20-A2-T6 | Health: bounces/complaints (SES SNS or anymail webhook), auth errors; DNS checker page | M | W2 |
 | P20-A2-T7 | Feature key `ops.mailboxes_max` via P13B | S | W2 |
 
-**W1 first-PR scope (P20-A2 PR 1):** T1 only (bug fix + test). It is independent, safe, and unblocks real sending of existing notification tasks. Check that `EMAIL_BACKEND`/Gmail singleton path really is what production uses before turning email tasks on (`email_automation_enabled` is read in `notification_tasks.py:206,243,276`); report the finding to the owner. PR 2 = T2 (model, secrets, tests). PR 3 = T3. PR 4 = T4 + T5.
+**W1 first-PR scope (P20-A2 PR 1):** T1 only (bug fix + test). It is independent, safe, and unblocks real sending of existing notification tasks. Check that `EMAIL_BACKEND`/Gmail singleton path really is what production uses before turning email tasks on (`email_automation_enabled` is read in `notification_tasks.py:206,243,276`); report the finding to the owner. **Round 2 merge rule:** the T1 PR merges only with `PlatformSettings.email_automation_enabled` confirmed OFF on live, recorded in the PR body, because the fix makes the existing notification jobs send. Gmail sending also needs the token file on the server. Streak, digest and re-engagement mails have no unsubscribe, consent or send mode until W2 (P20-A3-T3, P20-A5-T1), so they stay off until then. PR 2 = T2 (model, secrets, tests). PR 3 = T3. PR 4 = T4 + T5.
 
 ### P20-A3. Templates, campaigns, automations, outbox — W2
 
@@ -342,6 +343,8 @@ The ADR is a decision record, not code. Its code consequences:
 | Optional Langfuse | none; `AIUsageLog` exists | ADR-T3 | M | after W5, optional |
 | Valkey evaluation | Redis in use | ADR-T4 | S | at next Redis upgrade |
 | Encrypted backups + restore test | `deploy/backup_restore_drill.sh`, `docs/ops/BACKUP_RESTORE_DRILL.md` exist | none new (P12) | | |
+
+**ADR-T1 rule added in round 2:** a staging migration is never run on the production Postgres instance. Until a staging host exists, constraint swaps and other non-additive migrations are tested only on a restored dump in a throwaway container. This is also a done-condition of P19-A1-T1.
 
 **ADR-T1 (staging), W1 scope:** this is the one place where the order and an earlier rule disagree. The order says "create staging". `P12-SLICE1-PLAN.md` item 60 says "do not invent one" and open input O1 asks the owner for a host. Creating a server spends money outside approved accounts (hard stop 5 of the standing approval). **Recommendation, default taken, owner may change:** W1 delivers everything that needs no new server: (a) `docs/runbooks/staging.md` and `deploy/staging.env.example` with names only; (b) a staging mode in `deploy.sh` that refuses to run with production names (reuses `DEPLOY_EXPECTED_HOST`); (c) a separate database name and flags-off defaults; (d) a smoke script reuse of `scripts/post_deploy_verify.sh`. Provisioning the host waits for the owner (P12-S2-T01 stays N). Without a staging host, W1 slices that add migrations (almost all of them) run only on CI and a copy of the production dump, which is a risk (see section 5).
 

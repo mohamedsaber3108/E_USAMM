@@ -47,10 +47,10 @@ Additive migrations (programs `0006`):
 - `Program.kind` choices (max_length 16 fits `live_course`). Choice change only.
 - New `Cohort`, `CohortMember` (unique cohort+user+role).
 - `ProgramEnrollment.cohort` and `ProgramSession.cohort`, nullable FKs.
-- Constraint swaps (these are NOT purely additive, see conflicts): `programs_enrollment_user_program_uniq` (user, program) blocks transfer between cohorts and a second run. `programs_session_order_uniq` (program, order) blocks per-cohort sessions. `programs_certificate_user_program_uniq` has the same problem for A9. Plan: replace with conditional constraints, one for `cohort IS NULL` (legacy) and one for (user, program, cohort). Back up first. Test up, down, up.
+- Constraint swaps (these are NOT purely additive, see conflicts): `programs_enrollment_user_program_uniq` (user, program) blocks transfer between cohorts and a second run. `programs_session_order_uniq` (program, order) blocks per-cohort sessions. `programs_certificate_user_program_uniq` has the same problem for A9. Plan: replace with conditional constraints, one for `cohort IS NULL` (legacy) and one for (user, program, cohort). **Round 2: all three swaps (enrollment, session, certificate) go in ONE migration in P19-A1-T1, which also adds the nullable cohort FK on `ProgramEnrollment`, `ProgramSession` and `ProgramCertificate`.** Record the backup id before deploy. Test up, down, up only on a restored production dump in a throwaway container, never on the production Postgres instance (ADR-T1 rule). The down migration works only before the first cohort row exists; the Lead checks this as hard stop 1 before deploy. P19-A8-T1 adds mode, location and recording only; P19-A9-T1 adds only the template FK.
 
 Conflicts and how to avoid them:
-- `ProgramSessionsView` lists `program.sessions` for any enrolled learner. Once sessions carry a cohort, it must filter by the learner's cohort, or one cohort sees another's join links. Fix in the same PR (P19-A8-T6 follows).
+- `ProgramSessionsView` lists `program.sessions` for any enrolled learner. Once sessions carry a cohort, it must filter by the learner's cohort, or one cohort sees another's join links. Fix in the same PR. Round 2: P19-A8-T6 is folded into P19-A1-T4 and is no longer a separate row.
 - `ProgramEnrollView` and `services.recompute` assume one enrollment per user and program. Keep a "default cohort" meaning `cohort IS NULL` so old rows and tests stay valid.
 - `FlagGatedView` returns 404 when the flag is off. Keep that for every new learner route.
 - Object scope must not weaken `IsAdminUser`: Super Admin sees all; anyone else sees only cohorts where a `CohortMember` row exists.
@@ -137,7 +137,7 @@ Tasks:
 |---|---|---|---|---|
 | P19-A4-T1 | Cohort-aware signup: free instant, application to approval queue, invite-only check | M | W2 | A1-T4 |
 | P19-A4-T2 | Paid cohort signup: order with `item_type=program`, grant on verified payment, refund hook, price snapshot | L | W2 | P10-S2-T05, P24 A5 |
-| P19-A4-T3 | Roster adapter on the P24 Import Service: map, validate, preview, confirm, enrol, undo by batch | M | W2 | P24 A1, A1-T1 |
+| P19-A4-T3 | Roster adapter on the P24 Import Service: map, validate, preview, confirm, enrol, undo by batch. Cohort enrolment lives only here. Registered in the P24 adapter registry | M | W2 | P24-A1-T11, P24-A1-T5, A1-T1 |
 | P19-A4-T4 | Invitation and first-login 18+ and privacy acceptance for invited users | M | W2 | T3, P20 outbox |
 | P19-A4-T5 | Capacity, waitlist, withdrawal | M | W2 | A1-T4 |
 | P19-A4-T6 | `SeatPool` for sponsors (codes or email domain), transfer between cohorts | L | W5 | A9-T2 (Sponsor), T5 |
@@ -192,7 +192,7 @@ Tasks:
 | P19-A6-T3 | At-risk rules and coordinator tasks | M | W4 | T1, P20 A5 |
 | P19-A6-T4 | Cohort dashboard API and page (funnel, heatmap, board, at-risk list, CSV/XLSX export) | L | W4 | T1, T3, A8-T3 |
 | P19-A6-T5 | Cross-program owner overview and sponsor aggregate report | M | W5 | T4, A9-T2 |
-| P19-A6-T6 | Completion rule keys for attendance | S | W4 | P10-S2-T14 |
+| P19-A6-T6 | Superseded in round 2 by P10-S2-T14 (same completion-rule keys). Not counted | none | none | none |
 
 ### P19-A7 Assignments and grading (W4)
 
@@ -237,12 +237,12 @@ Tasks:
 
 | Id | Task | Size | Wave | Depends on |
 |---|---|---|---|---|
-| P19-A8-T1 | Session fields (cohort, mode, location, recording) and constraint swap | M | W2 | A1-T1 |
+| P19-A8-T1 | Session fields: mode, location, recording only (round 2: the cohort FK and constraint swap are in A1-T1) | S | W2 | A1-T1 |
 | P19-A8-T2 | Staff session API with cohort scope and audit, plus the Sessions tab | M | W2 | T1, A1-T2 |
 | P19-A8-T3 | `Attendance` model, manual override, rotating signed QR check-in, rate limit | M | W2 | T1 |
 | P19-A8-T4 | Post-session survey (3 questions and comment) | M | W2 | T1 |
 | P19-A8-T5 | Instructor pre-session checklist | S | W2 | T2 |
-| P19-A8-T6 | Cohort filter in the learner sessions view (security fix, ships with A1-T4) | S | W2 | A1-T1 |
+| P19-A8-T6 | Superseded in round 2 by P19-A1-T4 (cohort filter in the learner sessions view). Not counted | none | none | none |
 
 ### P19-A9 Certificates, sponsors, verification (W5)
 
@@ -262,7 +262,7 @@ Tasks:
 
 | Id | Task | Size | Wave | Depends on |
 |---|---|---|---|---|
-| P19-A9-T1 | Cohort and template on `ProgramCertificate`, constraint swap | M | W5 | A1-T1 |
+| P19-A9-T1 | Template FK on `ProgramCertificate` (round 2: cohort FK and constraint swap are in A1-T1) | S | W5 | A1-T1 |
 | P19-A9-T2 | `Sponsor` model, agreement status, logo only when `signed` | M | W5 | main |
 | P19-A9-T3 | Issue rules (attendance, assignments, final exam), batch preview and approval, revoke with reason | L | W5 | A6-T6, A7-T5, P20 A5 |
 | P19-A9-T4 | Arabic certificate PDF with sponsor logos | L | W5 | owner font decision, P10-S2-T03 |
@@ -461,7 +461,7 @@ Rule for models: put new models in new modules under `backend/api/programs/` (fo
 | `programs/views.py` (learner views) | P19-A1-T4, P19-A8-T6 | A2, A4 add new view modules, not edits |
 | `programs/views_admin.py` | P19-A1-T3 (do not grow; new files `views_admin_*.py` per task) | |
 | `programs/services.py` (`recompute`) | P19-A1-T4 | A6/A7/A9 add rules through `rules.py` hooks |
-| `programs/rules.py` (`ALLOWED_KEYS`) | P10-S2-T14 first, then P19-A6-T6 and P19-A7-T5 | |
+| `programs/rules.py` (`ALLOWED_KEYS`) | P10-S2-T14 first (it now covers the P19-A6-T6 keys), then P19-A7-T5 | |
 | `programs/certificates.py` | P19-A9-T3 (and P10-S2-T02 for the sim stub) | |
 | `programs/flags.py` | none; leave unchanged | |
 | `programs/serializers.py` | P19-A1-T4 | new serializers go in new modules |

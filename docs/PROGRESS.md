@@ -11,12 +11,14 @@ Two numbers. Same method for both: live = code present at tag `release-20261207-
 | Number | Live | Of | Percent |
 |---|---|---|---|
 | Slice 1 (the 254 tasks of the slice-1 plans) | 122 | 254 | 48.0% |
-| Whole pack incl. P19 to P26 and the ADR (254 + 362 + 276 new tasks) | 124 | 892 | 13.9% |
-| Whole pack before P19 to P26 (254 + 362), for comparison with the 2026-12-07 figure | 124 | 616 | 20.1% |
+| Whole pack incl. P19 to P26 and the ADR (254 + 352 + 285 tasks) | 124 | 891 | 13.9% |
+| Whole pack before P19 to P26 (254 + 352), for comparison with the 2026-12-07 figure (616 rows, 20.1%) | 124 | 606 | 20.5% |
 
 Update 2026-12-08 (main `dd11b52`): the owner order `docs/kiro-pack/next/00_SEND_FIRST_OWNER_ORDER.md` added P19 to P26 and the Education OS ADR. 276 task ids were added to the plan (section 3A of `docs/decisions/ALL-SLICES-PLAN.md`; audit and rulings in `docs/decisions/NEXT-PHASES-AUDIT-AND-PLAN.md`). The whole-pack percentage fell from 20.1% to 13.9% because the denominator grew by 276 and the live count did not change. Slice 1 is unchanged.
 
-Counting rule (same for every row): one task = one count, whatever its size. A task is live only if its code is in tag `release-20261207-6` (`613e0b3`) AND its flag is on live (or it has no flag). Code on main but not in the tag, code on a branch, and code with its flag off are not live. None of the 276 new tasks is in that tag, so all 276 count as not live. Ten of them are in progress on branches today (P24-A1-T1 to T3, P24-A5-T1 and T2, P20-A1-T1, T2 and T4, P20-A2-T1, ADR-T1) and show under "Open PR / in progress". When one is merged and deployed with its flag on, move it to Live and recompute both numbers with the same formula: live divided by total.
+Update 2026-12-08, plan review round 2: 13 duplicate rows were marked superseded and removed from the denominator (3 of the 276 new rows, 10 of the 616 old rows: P04 7, P05 1, P10 2), and 12 rows were added (P24-A1-T11, three step-up MFA rows P26-A0-T1 to T3, five P19 gate rows, and the P20, P21 and P24 gate rows). 892 - 13 + 12 = 891. The new rows are 285. P10 was recounted: P10-S2-T01, T06 and T15 are on main (PR 300) and not in tag -6, so they moved from not started to merged, not deployed. The live count is still 124 and the whole-pack percentage is still 13.9% (124 of 891; it was 124 of 892). The older pack alone is 124 of 606 = 20.5% (it was 20.1% of 616 because 10 duplicates left the denominator). Superseded rows stay visible in the plan with status X and are in no count.
+
+Counting rule (same for every row): one task = one count, whatever its size. A task is live only if its code is in tag `release-20261207-6` (`613e0b3`) AND its flag is on live (or it has no flag). Code on main but not in the tag, code on a branch, and code with its flag off are not live. None of the 285 new tasks is in that tag, so all 285 count as not live. Ten of them are in progress on branches today (P24-A1-T1 to T3, P24-A5-T1 and T2, P20-A1-T1, T2 and T4, P20-A2-T1, ADR-T1) and show under "Open PR / in progress". When one is merged and deployed with its flag on, move it to Live and recompute both numbers with the same formula: live divided by total.
 
 The whole-pack list is `docs/decisions/ALL-SLICES-PLAN.md` (every task has an id, done-condition, dependency and size). The earlier 34% (86 of 254 at tag -5) counted slice 1 only and is retired. Older boards below stay as history.
 
@@ -29,13 +31,13 @@ The whole-pack list is `docs/decisions/ALL-SLICES-PLAN.md` (every task has an id
 | P01 | 18 | 11 | 0 | 0 | 1 | 6 |
 | P02 | 27 | 10 | 0 | 0 | 0 | 17 |
 | P03 | 37 | 2 | 2 | 3 | 1 | 29 |
-| P04 | 25 | 9 | 0 | 0 | 0 | 16 |
-| P05 | 42 | 6 | 0 | 6 | 0 | 30 |
+| P04 | 18 | 9 | 0 | 0 | 0 | 9 |
+| P05 | 41 | 6 | 0 | 6 | 0 | 29 |
 | P06 | 29 | 8 | 1 | 0 | 0 | 20 |
 | P07 | 46 | 2 | 5 | 0 | 2 | 37 |
 | P08 | 35 | 2 | 3 | 0 | 2 | 28 |
 | P09 | 27 | 7 | 0 | 0 | 0 | 20 |
-| P10 | 21 | 5 | 0 | 0 | 0 | 16 |
+| P10 | 19 | 5 | 0 | 3 | 0 | 11 |
 | P11 | 14 | 1 | 0 | 0 | 0 | 13 |
 | P12 | 23 | 10 | 2 | 0 | 0 | 11 |
 | P13A | 22 | 1 | 0 | 0 | 0 | 21 |
@@ -46,18 +48,18 @@ The whole-pack list is `docs/decisions/ALL-SLICES-PLAN.md` (every task has an id
 | P16 | 23 | 7 | 0 | 0 | 0 | 16 |
 | P17 | 38 | 0 | 4 | 5 | 2 | 27 |
 | P18 | 69 | 8 | 4 | 0 | 5 | 52 |
-| P19 | 66 | 0 | 0 | 0 | 0 | 66 |
-| P20 | 40 | 0 | 0 | 0 | 4 | 36 |
-| P21 | 29 | 0 | 0 | 0 | 0 | 29 |
+| P19 | 69 | 0 | 0 | 0 | 0 | 69 |
+| P20 | 41 | 0 | 0 | 0 | 4 | 37 |
+| P21 | 30 | 0 | 0 | 0 | 0 | 30 |
 | P22 | 18 | 0 | 0 | 0 | 0 | 18 |
 | P23 | 19 | 0 | 0 | 0 | 0 | 19 |
-| P24 | 35 | 0 | 0 | 0 | 5 | 30 |
+| P24 | 36 | 0 | 0 | 0 | 5 | 31 |
 | P25 | 39 | 0 | 0 | 0 | 0 | 39 |
-| P26 | 26 | 0 | 0 | 0 | 0 | 26 |
+| P26 | 29 | 0 | 0 | 0 | 0 | 29 |
 | ADR (Education OS) | 4 | 0 | 0 | 0 | 1 | 3 |
-| Total | 892 | 124 | 26 | 16 | 29 | 697 |
+| Total | 891 | 124 | 26 | 19 | 29 | 693 |
 
-Check: 124 + 26 + 16 + 29 + 697 = 892. Before P19 to P26: 616 total, 19 open PR, 431 not started (same rows as above). Slice 1 alone: 122 live, 25 flag off, 15 merged not deployed, 17 open PR, 75 not started = 254. In P19 to P26 and the ADR, "Open PR" means a task being built on a branch with no merged PR yet.
+Check: 124 + 26 + 19 + 29 + 693 = 891. Before P19 to P26: 606 total, 19 merged not deployed, 19 open PR, 418 not started (same rows as above). Slice 1 alone: 122 live, 25 flag off, 15 merged not deployed, 17 open PR, 75 not started = 254. In P19 to P26 and the ADR, "Open PR" means a task being built on a branch with no merged PR yet.
 
 How it was counted: merge history `e33d772..613e0b3`, files added in that range, `git grep` at `613e0b3`, and unmerged branches on origin (open PRs 239 259 263 267 268 270 271 273 274 275 277 278 258; mapped to tasks by branch name, numbers not re-read from GitHub). Not run: tests, build, server. The live-versus-flag-off split is a judgement; see section 2 of the plan file.
 
