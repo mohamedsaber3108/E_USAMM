@@ -22,7 +22,7 @@ Score 0..100: the best draft.
 """
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num
+from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num, public_state
 
 KIND = 'workspace'
 _BOUNDS = {'max_submissions': (1, 10), 'review_noise': (0, 0.1)}
@@ -129,7 +129,7 @@ class WorkspaceWorld:
             if not self.scores:
                 raise WorldConfigError('submit a draft before finishing')
             self.finished = True
-            return self.snapshot_state()
+            return public_state(self.snapshot_state())
         art = a.get('artifact')
         if not isinstance(art, dict):
             raise WorldConfigError('artifact must be an object of field texts')
@@ -144,7 +144,7 @@ class WorkspaceWorld:
         raw = 100.0 * sum(self.rubric[c]['weight'] * v for c, v in values.items()) / total
         jitter = self.rng.stream('review').uniform(-1.0, 1.0) * self.p['review_noise'] * 100.0
         self.scores.append(round(clamp(raw + jitter, 0.0, 100.0), 4))
-        return {**self.snapshot_state(), 'criteria': {c: round(v, 4) for c, v in values.items()}}
+        return {**public_state(self.snapshot_state()), 'criteria': {c: round(v, 4) for c, v in values.items()}}
 
     def snapshot_state(self):
         """Plain JSON. '_engine' holds the RNG positions for restore_state."""

@@ -118,6 +118,23 @@ class LearnerSafeStateTests(SimpleTestCase):
             self.assertNotIn('rng', json.dumps(pub), kind)
             self.assertIn('_engine', snap)  # the input is not changed
 
+    def test_step_results_have_no_engine_or_rng_state_for_any_kind(self):
+        import random
+        for kind, spec in SAMPLE_SPECS.items():
+            w = get_kind(kind, ignore_flag=True).from_spec(spec, 5)
+            policy = get_policy(kind, 'random')
+            rnd = random.Random(3)
+            seen = 0
+            while not w.done and seen < 60:
+                out = w.step(policy(w, rnd))
+                text = json.dumps(out, default=str)
+                self.assertNotIn('_engine', text, kind)
+                self.assertNotIn('"rng"', text, kind)
+                self.assertNotIn('"truth"', text, kind)
+                seen += 1
+            self.assertGreater(seen, 0, kind)
+            self.assertIn('_engine', w.snapshot_state(), kind)  # the saved copy keeps it
+
     def test_public_state_refuses_non_objects(self):
         with self.assertRaises(WorldConfigError):
             public_state([1])

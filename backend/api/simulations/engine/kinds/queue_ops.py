@@ -19,7 +19,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import INT_PARAMS, clean_actions, dump_rng, load_rng
+from ._common import INT_PARAMS, clean_actions, dump_rng, load_rng, public_state
 
 KIND = 'queue_ops'
 _BOUNDS = {
@@ -115,7 +115,7 @@ class QueueOpsWorld:
         self.abandoned += len(self.queue) - len(kept)
         self.queue = kept
         self.cost += self.servers * self.p['cost_per_server']
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def snapshot_state(self):
         """Plain JSON of the state. '_engine' holds what restore_state needs (exact cost, queue, RNG)."""

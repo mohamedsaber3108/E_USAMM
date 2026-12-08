@@ -15,7 +15,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import clean_actions, dump_rng, load_rng
+from ._common import clean_actions, dump_rng, load_rng, public_state
 
 KIND = 'stakeholder_roleplay'
 APPROACHES = ('listen', 'inform', 'negotiate', 'pressure')
@@ -110,7 +110,7 @@ class StakeholderWorld:
         self.last = (who, how)
         reaction = 'warmer' if delta > 1 else 'cooler' if delta < -1 else 'same'
         self.log.append({'tick': self.tick, 'stakeholder': who, 'approach': how, 'reaction': reaction})
-        return {**self.snapshot_state(), 'reaction': reaction}
+        return {**public_state(self.snapshot_state()), 'reaction': reaction}
 
     def snapshot_state(self):
         """Plain JSON of the state. '_engine' holds what restore_state needs (exact trust, log, RNG)."""
