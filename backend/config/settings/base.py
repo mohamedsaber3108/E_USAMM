@@ -117,6 +117,7 @@ SIM_REWIND_ENABLED = os.getenv("SIM_REWIND_ENABLED", "").lower() in ("1", "true"
 SIM_DEBRIEF_CHAT_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_V3_KINDS_ENABLED = os.getenv("SIM_V3_KINDS_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P02 slice 2: learner feedback panel, confidence taps and skip-if-known in the guided player. Off by default.
