@@ -113,12 +113,49 @@ def normalize_whole_price(value) -> int:
     return int(dec)
 
 
+def enforce_price_points() -> bool:
+    """
+    PricingSettings.enforce_price_points. OFF (default): prices are free-form
+    whole EGP and the ladder is guidance only. ON: the old strict ladder.
+    shortcut: one tiny DB read per call, no cache, so a toggle is instant;
+    add a cache keyed in invalidate_price_caches if bulk loops get slow.
+    """
+    try:
+        from .models import PricingSettings
+        return bool(PricingSettings.load().enforce_price_points)
+    except Exception as exc:  # e.g. migration not applied yet
+        logger.warning("PricingSettings unavailable (%s); price points enforced (fail closed).", exc)
+        return True
+
+
+def price_point_warnings(value) -> list[dict]:
+    """Non-blocking `[{code, message}]` when a whole price is outside the ladder/band."""
+    price = normalize_whole_price(value)
+    points = approved_price_points()
+    if price == 0:
+        return []
+    if price < points[0]:
+        return [{"code": "below_minimum",
+                 "message": f"Price {price} EGP is below the guidance minimum of {points[0]} EGP."}]
+    if price > points[-1]:
+        return [{"code": "above_maximum",
+                 "message": f"Price {price} EGP is above the guidance maximum of {points[-1]} EGP."}]
+    if price not in points:
+        allowed = ", ".join(str(p) for p in points)
+        return [{"code": "not_approved_price",
+                 "message": f"Price {price} EGP is not a guidance price point ({allowed})."}]
+    return []
+
+
 def validate_course_base_price(value) -> int:
     """
     Validate a purchasable course's EGP base price. Returns the whole-number
-    price or raises PricingError. Only the approved price points are accepted.
+    price or raises PricingError. With enforce_price_points OFF any whole price
+    is accepted (see `price_point_warnings`); ON, only the approved price points.
     """
     price = normalize_whole_price(value)
+    if not enforce_price_points():
+        return price
     points = approved_price_points()
     if price < points[0]:
         raise PricingError(
@@ -140,9 +177,9 @@ def validate_course_base_price(value) -> int:
 
 
 def is_approved_course_price(value) -> bool:
+    """True when `value` is on the approved ladder (regardless of the enforce switch)."""
     try:
-        validate_course_base_price(value)
-        return True
+        return normalize_whole_price(value) in approved_price_points()
     except PricingError:
         return False
 
@@ -162,7 +199,9 @@ def normalize_pricing_type(value: Optional[str]) -> str:
 def evaluate_course_pricing(pricing_type, price, currency=BASE_CURRENCY) -> list[dict]:
     """
     Return the list of rule violations for a course's pricing fields
-    (`[{code, message}]`; empty = valid). Never raises.
+    (`[{code, message}]`; empty = valid). Never raises. With
+    enforce_price_points OFF the ladder is not a violation; use
+    `course_pricing_warnings` for that.
     """
     issues: list[dict] = []
 
@@ -202,6 +241,18 @@ def evaluate_course_pricing(pricing_type, price, currency=BASE_CURRENCY) -> list
     return issues
 
 
+def course_pricing_warnings(pricing_type, price) -> list[dict]:
+    """Guidance warnings for a purchasable price; [] when ON (those are errors) or not purchasable."""
+    try:
+        if normalize_pricing_type(pricing_type) not in PURCHASABLE_TYPES or price is None:
+            return []
+        if enforce_price_points():
+            return []
+        return price_point_warnings(price)
+    except PricingError:
+        return []
+
+
 def course_price_issues(course) -> list[dict]:
     return evaluate_course_pricing(course.pricing_type, course.price, course.currency)
 
@@ -236,10 +287,13 @@ def apply_discount(
             raise PricingError("Discount amount cannot be negative.", "invalid_discount")
         discounted -= amt
     result = max(int(discounted.quantize(Decimal(1), rounding=ROUND_HALF_UP)), 0)
-    if not allow_below_minimum:
-        # Floor at the platform minimum, but never above the original price: a
-        # discount must not be able to RAISE a (legacy, sub-minimum) price.
-        result = max(result, min(min_course_price(), base))
+    if not allow_below_minimum and base > 0:
+        # ON: floor at the platform minimum. OFF: price points are guidance, but
+        # a discounted paid item still never drops below 1 EGP (never free by
+        # accident). Never above the original price: a discount must not RAISE
+        # a (legacy, sub-minimum) price.
+        floor = min_course_price() if enforce_price_points() else 1
+        result = max(result, min(floor, base))
     return result
 
 

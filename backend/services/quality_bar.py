@@ -206,6 +206,28 @@ def gate_9_human_review(course) -> Dict[str, Any]:
     return _gate(9, name, FAIL, reason, {"review_state": state})
 
 
+def gate_11_richness(course) -> Dict[str, Any]:
+    """P23 A4: card richness (75 per card, 80 per lesson). Report only unless CARD_RICHNESS_BLOCKING."""
+    from services import card_richness as rich
+
+    name = "card_richness"
+    result = rich.score_course(course)
+    if not result["cards_total"]:
+        return _not_run(11, name, "no active cards")
+    details = {
+        "average": result["average"],
+        "cards_total": result["cards_total"],
+        "cards_below": result["cards_below"],
+        "lessons_below": result["lessons_below"],
+        "blocking": rich.blocking_enabled(),
+    }
+    if not result["cards_below"] and not result["lessons_below"]:
+        return _gate(11, name, PASS, "", details)
+    reason = (f"{result['cards_below']} card(s) below {rich.CARD_THRESHOLD}, "
+              f"{result['lessons_below']} lesson(s) below {rich.LESSON_THRESHOLD}")
+    return _gate(11, name, FAIL if rich.blocking_enabled() else WARN, reason, details)
+
+
 # --- Gates with no data source yet ----------------------------------------
 
 _NOT_BUILT = {
@@ -222,6 +244,7 @@ _LIVE: Dict[int, Callable[[Any], Dict[str, Any]]] = {
     5: gate_5_pedagogy,
     7: gate_7_arabic_parity,
     9: gate_9_human_review,
+    11: gate_11_richness,
 }
 
 _LIVE_NAMES = {
@@ -231,9 +254,10 @@ _LIVE_NAMES = {
     5: "pedagogy",
     7: "arabic_parity",
     9: "human_review",
+    11: "card_richness",
 }
 
-GATE_NUMBERS = tuple(range(1, 11))
+GATE_NUMBERS = tuple(range(1, 12))
 
 # Fails at import if a gate is in both tables, in neither, or unknown.
 assert not (set(_LIVE) & set(_NOT_BUILT)), "gate in both _LIVE and _NOT_BUILT"
@@ -265,7 +289,7 @@ def get_mode() -> str:
 
 
 def run_quality_bar(course) -> Dict[str, Any]:
-    """Run gates 1 to 10 in order. Returns ``{mode, overall, would_block, gates}``.
+    """Run gates 1 to 11 in order. Returns ``{mode, overall, would_block, gates}``.
 
     WRITES: gate 4 calls ``validate_source_authority``, which saves
     SourceScoreModifier rows. Never call this from a GET handler or any
