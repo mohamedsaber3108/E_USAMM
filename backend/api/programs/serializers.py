@@ -28,7 +28,9 @@ class _CertificateField(serializers.Field):
         # Views that list many enrollments set _certificate to avoid one query each.
         if hasattr(enrollment, "_certificate"):
             return certificate_payload(enrollment._certificate)
-        cert = ProgramCertificate.objects.filter(user_id=enrollment.user_id, program_id=enrollment.program_id).first()
+        cert = ProgramCertificate.objects.filter(
+            user_id=enrollment.user_id, program_id=enrollment.program_id, cohort_id=enrollment.cohort_id
+        ).first()
         return certificate_payload(cert)
 
 
