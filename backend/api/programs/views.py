@@ -94,7 +94,8 @@ class ProgramEnrollView(FlagGatedView):
         cohort = None
         if cohorts_enabled() and request.data.get("cohort") not in (None, ""):
             cohort = joinable_cohort(program, request.data.get("cohort"))
-            if cohort is None:
+            # P19-A4: only "open" cohorts take direct enrolment. The others use the signup API.
+            if cohort is None or cohort.signup_mode != Cohort.SIGNUP_OPEN:
                 return Response(
                     {"code": "cohort_unavailable", "detail": "This cohort is not open for signup."},
                     status=status.HTTP_400_BAD_REQUEST,
@@ -107,7 +108,9 @@ class ProgramEnrollView(FlagGatedView):
                     cohort = Cohort.objects.select_for_update().get(pk=cohort.pk)
                     existing = ProgramEnrollment.objects.filter(user=request.user, program=program, cohort=cohort).first()
                     left = seats_left(cohort)
-                    if (existing is None or existing.status == ProgramEnrollment.STATUS_DROPPED) and left == 0:
+                    # A waitlist ahead of this learner keeps the seat for the queue.
+                    queued = cohort.signups.filter(status="waitlisted").exists()
+                    if (existing is None or existing.status == ProgramEnrollment.STATUS_DROPPED) and (left == 0 or queued):
                         return Response(
                             {"code": "cohort_full", "detail": "This cohort is full."},
                             status=status.HTTP_409_CONFLICT,
