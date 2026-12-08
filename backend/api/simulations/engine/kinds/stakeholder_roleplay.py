@@ -15,6 +15,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
+from ._common import clean_actions, dump_rng, load_rng
 
 KIND = 'stakeholder_roleplay'
 APPROACHES = ('listen', 'inform', 'negotiate', 'pressure')
@@ -91,9 +92,9 @@ class StakeholderWorld:
     def step(self, actions=None):
         if self.done:
             raise WorldConfigError('run is over')
-        a = actions or {}
+        a = clean_actions(actions)
         who, how = a.get('stakeholder'), a.get('approach')
-        if who not in self.trust or how not in APPROACHES:
+        if not isinstance(who, str) or who not in self.trust or how not in APPROACHES:
             raise WorldConfigError('action needs a known stakeholder and approach')
         self.tick += 1
         # the draw happens on every valid turn, so the stream position depends only on the turn count
@@ -110,9 +111,20 @@ class StakeholderWorld:
         return {**self.snapshot_state(), 'reaction': reaction}
 
     def snapshot_state(self):
-        """Plain JSON of the state. shortcut: no RNG positions, so no restore yet."""
+        """Plain JSON of the state. '_engine' holds what restore_state needs (exact trust, log, RNG)."""
         return {'tick': self.tick, 'trust': {k: round(v, 4) for k, v in self.trust.items()},
-                'pressure_turns': self.pressure_turns}
+                'pressure_turns': self.pressure_turns,
+                '_engine': {'trust': dict(self.trust), 'last': list(self.last) if self.last else None,
+                            'log': [dict(e) for e in self.log], 'rng': dump_rng(self.rng, ('reaction',))}}
+
+    def restore_state(self, snap):
+        """Put a world built from the same spec and seed back to a snapshot_state() result."""
+        extra = snap['_engine']
+        self.tick, self.pressure_turns = snap['tick'], snap['pressure_turns']
+        self.trust = dict(extra['trust'])
+        self.last = tuple(extra['last']) if extra['last'] else None
+        self.log = [dict(e) for e in extra['log']]
+        load_rng(self.rng, extra['rng'])
 
     def mean_trust(self):
         total = sum(self.weights.values())

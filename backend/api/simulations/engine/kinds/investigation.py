@@ -19,6 +19,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
+from ._common import clean_actions, dump_rng, load_rng
 
 KIND = 'investigation'
 _MAX_HYP = 10
@@ -89,15 +90,15 @@ class InvestigationWorld:
     def step(self, actions=None):
         if self.done:
             raise WorldConfigError('run is over')
-        a = actions or {}
+        a = clean_actions(actions)
         if 'conclude' in a:
-            if a['conclude'] not in self.belief:
+            if not isinstance(a['conclude'], str) or a['conclude'] not in self.belief:
                 raise WorldConfigError('unknown hypothesis')
             self.tick += 1
             self.conclusion = a['conclude']
             return self.snapshot_state()
         cid = a.get('inspect')
-        if cid not in self.clues or cid in self.inspected:
+        if not isinstance(cid, str) or cid not in self.clues or cid in self.inspected:
             raise WorldConfigError('inspect needs a known clue not yet inspected')
         clue = self.clues[cid]
         if self.spent + clue['cost'] > self.budget:
@@ -122,7 +123,20 @@ class InvestigationWorld:
         """Plain JSON. The truth is not in it, so it can go to the learner."""
         return {'tick': self.tick, 'spent': self.spent, 'budget': self.budget,
                 'belief': {h: round(v, 6) for h, v in self.belief.items()},
-                'inspected': sorted(self.inspected), 'conclusion': self.conclusion}
+                'inspected': sorted(self.inspected), 'conclusion': self.conclusion,
+                '_engine': {'belief': dict(self.belief), 'signals': dict(self.inspected),
+                            'rng': dump_rng(self.rng, ('signal',))}}
+
+    def restore_state(self, snap):
+        """Put a world built from the same spec and seed back to a snapshot_state() result.
+
+        The truth is not stored: the same spec and seed give the same truth.
+        """
+        extra = snap['_engine']
+        self.tick, self.spent, self.conclusion = snap['tick'], snap['spent'], snap['conclusion']
+        self.belief = dict(extra['belief'])
+        self.inspected = dict(extra['signals'])
+        load_rng(self.rng, extra['rng'])
 
     def score(self):
         if self.conclusion != self.truth:
