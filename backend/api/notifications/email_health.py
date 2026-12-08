@@ -69,7 +69,12 @@ def window_stats(now=None):
     return total, counts.get("failed", 0)
 
 
+MIN_FAILS_ALL_DOWN = 3
+
+
 def should_alert(total, failed):
+    if failed >= MIN_FAILS_ALL_DOWN and failed == total:  # provider fully down: no success at all
+        return True
     return total >= MIN_SENDS and failed / total > MAX_RATE
 
 
@@ -103,7 +108,8 @@ def raise_alert(total, failed, now=None):
     pct = round(100 * failed / total, 1)
     title = f"Email failures: {failed} of {total} sends failed in the last hour"
     body = (
-        f"{pct}% of Gmail-path emails failed in the last hour (limit {int(MAX_RATE * 100)}%). "
+        f"{pct}% of Gmail-path emails failed in the last hour (limit {int(MAX_RATE * 100)}%, "
+        f"or {MIN_FAILS_ALL_DOWN}+ failures with no success). "
         "Check the Gmail token file and the rq worker log. "
         "Run: manage.py email_failure_report"
     )

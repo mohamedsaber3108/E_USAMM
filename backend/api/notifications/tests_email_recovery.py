@@ -6,6 +6,8 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
+from django.core.management.base import CommandError
 from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, override_settings
@@ -18,6 +20,8 @@ from api.notifications.models import EmailLog, Notification, NotificationPrefere
 from services.notification_service import NotificationService
 
 User = get_user_model()
+from api.notifications.management.commands.resend_critical_emails import LOCK_KEY
+
 PW = "Str0ng-Test-Pass!42"
 
 
@@ -55,12 +59,78 @@ class SendPathLogsTests(TestCase):
         self.assertIn("Email service returned False", row.error_message)
         self.assertNotIn("a@example.com", row.error_message)
 
-    def test_missing_token_file_is_a_logged_failure_not_a_crash(self):
-        with mock.patch("services.notification_service.get_email_service", side_effect=FileNotFoundError("no token")), \
-                mock.patch("services.notification_service.time.sleep"):
+    def no_gmail(self):
+        return mock.patch("services.notification_service.get_email_service", side_effect=FileNotFoundError("no token"))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_missing_token_file_falls_back_to_django_mail_and_logs_a_row(self):
+        with self.no_gmail(), mock.patch("services.notification_service.time.sleep"):
+            ok = NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", "plain", max_retries=2, tag="t")
+        self.assertTrue(ok)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["a@example.com"])
+        row = EmailLog.objects.get()
+        self.assertEqual((row.status, row.template_id, row.error_message), ("sent", "gmail_path:t", "via=django_mail"))
+
+    def test_django_mail_failure_is_a_logged_failure_not_a_crash(self):
+        with self.no_gmail(), mock.patch("services.notification_service.time.sleep"), \
+                mock.patch("django.core.mail.send_mail", side_effect=RuntimeError("smtp down")):
             ok = NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", max_retries=2)
         self.assertFalse(ok)
-        self.assertEqual(EmailLog.objects.get().status, "failed")
+        row = EmailLog.objects.get()
+        self.assertEqual(row.status, "failed")
+        self.assertTrue(row.error_message.startswith("via=django_mail"))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_fallback_failures_count_in_the_monitor(self):
+        with self.no_gmail(), mock.patch("services.notification_service.time.sleep"), \
+                mock.patch("django.core.mail.send_mail", side_effect=RuntimeError("x")):
+            for _ in range(3):
+                NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", max_retries=1)
+        self.assertIn("status=alerted|total=3|failed=3", run("email_failure_monitor"))
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class MarketingBlockTests(TestCase):
+    def send(self, category):
+        with mock.patch("services.notification_service.get_email_service", return_value=_Fake()) as svc:
+            ok = NotificationService.send_email_with_retry("Hi", "a@example.com", "<p>x</p>", category=category)
+        return ok, svc
+
+    def test_blocked_categories_never_send_and_write_no_row(self):
+        for cat in ("streak_reminder", "digest", "reengagement", "new_course_announcement"):
+            ok, svc = self.send(cat)
+            self.assertFalse(ok)
+            svc.assert_not_called()
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(EmailLog.objects.count(), 0)
+
+    def test_transactional_categories_still_send(self):
+        for cat in ("course_completion", "certificate", "enrollment", "achievement", ""):
+            self.assertTrue(self.send(cat)[0])
+
+    @override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False)
+    def test_setting_off_unblocks(self):
+        self.assertTrue(self.send("digest")[0])
+
+    def test_default_setting_is_blocked(self):
+        from django.conf import settings
+        self.assertIs(settings.EMAIL_REMINDERS_MARKETING_BLOCKED, True)
+
+    def test_service_methods_and_tasks_are_blocked(self):
+        user = User.objects.create_user(email="u@t.com", password=PW)
+        with mock.patch("services.notification_service.get_email_service", return_value=_Fake()):
+            self.assertFalse(NotificationService.send_streak_warning_email(user, 5))
+            self.assertFalse(NotificationService.send_reengagement_email(user, 9))
+            self.assertFalse(NotificationService.send_weekly_digest(user, {}))
+            n = Notification.objects.create(user=user, notif_type="streak", title="t", body="b")
+            self.assertFalse(NotificationService.send_notification_email(user, n))
+            n2 = Notification.objects.create(user=user, notif_type="achievement", title="t", body="b")
+            self.assertTrue(NotificationService.send_notification_email(user, n2))
+        from tasks import notification_tasks as nt
+        self.assertTrue(nt.send_reengagement_email(user.id, 9)["blocked"])
+        self.assertTrue(nt.send_new_course_announcement(1)["blocked"])
+        self.assertEqual(len(mail.outbox), 0)
 
 
 class Base(TestCase):
@@ -126,7 +196,12 @@ class ReportTests(Base):
         self.assertIn("type=course_completion|source=CourseEnrollment completed, no sent EmailLog|failed=0", text)
 
 
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class ResendTests(Base):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
     def patch_send(self, result=True):
         return mock.patch("services.notification_service.get_email_service", return_value=_Fake(result))
 
@@ -172,15 +247,45 @@ class ResendTests(Base):
         unsub = self.learner()
         NotificationPreference.objects.create(user=unsub, email_course_updates=False)
         optout = self.learner(email_notifications=False)
-        nogate = self.learner(age_confirmed_at=None)
-        for u in (inactive, unsub, optout, nogate):
+        for u in (inactive, unsub, optout):
             self.completion(u)
         with self.patch_send():
             text = run("resend_critical_emails", "--confirm")
         self.assertIn("will_send=0", text)
-        for reason in ("inactive", "unsubscribed", "no_18_plus_confirmation"):
+        for reason in ("inactive", "unsubscribed"):
             self.assertIn(reason, text)
         self.assertEqual(EmailLog.objects.count(), 0)
+
+    def test_pre_gate_user_is_included_and_counted(self):
+        self.completion(self.learner(age_confirmed_at=None))
+        self.completion(self.learner())
+        text = run("resend_critical_emails")
+        self.assertIn("will_send=2", text)
+        self.assertIn("pre_gate_included=1", text)
+        self.assertIn("oldest_completion_included=", text)
+
+    def test_skip_unconfirmed_age_restores_strict_rule(self):
+        self.completion(self.learner(age_confirmed_at=None))
+        self.completion(self.learner())
+        text = run("resend_critical_emails", "--skip-unconfirmed-age")
+        self.assertIn("will_send=1", text)
+        self.assertIn("no_18_plus_confirmation", text)
+        self.assertIn("pre_gate_included=0", text)
+
+    def test_second_confirm_run_is_refused_while_lock_is_held(self):
+        self.completion(self.learner())
+        self.assertTrue(cache.add(LOCK_KEY, "x", 60))
+        with mock.patch("tasks.notification_tasks.send_course_completion_email") as send:
+            with self.assertRaisesMessage(CommandError, "in progress"):
+                run("resend_critical_emails", "--confirm")
+        send.assert_not_called()
+        run("resend_critical_emails")  # a dry run is never blocked
+
+    def test_lock_is_released_after_a_run(self):
+        self.completion(self.learner())
+        with self.patch_send():
+            run("resend_critical_emails", "--confirm")
+        self.assertTrue(cache.add(LOCK_KEY, "x", 60))
 
     def test_limit(self):
         for _ in range(3):
@@ -218,9 +323,21 @@ def _log(status, n, minutes_ago=5):
 @override_settings(EMAIL_FAILURE_ALERT_TO="owner@example.com", EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class MonitorTests(TestCase):
     def test_below_ten_sends_no_alert(self):
-        _log("failed", 5)
+        _log("failed", 2)
         self.assertIn("status=below_threshold", run("email_failure_monitor"))
         self.assertEqual(AdminNotification.objects.count(), 0)
+
+    def test_three_failures_and_no_success_alerts_once(self):
+        _log("failed", 3)
+        self.assertIn("status=alerted|total=3|failed=3", run("email_failure_monitor"))
+        self.assertIn("status=deduped", run("email_failure_monitor"))
+        self.assertEqual(AdminNotification.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_three_failures_with_a_success_below_ten_sends_no_alert(self):
+        _log("failed", 3)
+        _log("sent", 1)
+        self.assertIn("status=below_threshold", run("email_failure_monitor"))
 
     def test_rate_at_or_below_five_percent_no_alert(self):
         _log("sent", 19)

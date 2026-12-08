@@ -946,6 +946,12 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
 EMAIL_FAILURE_MONITOR_ENABLED = os.getenv("EMAIL_FAILURE_MONITOR_ENABLED", "1").strip().lower() not in (
     "0", "false", "no", "off",
 )
+# Hard block (default ON): no streak reminder, digest, re-engagement or new-course
+# announcement email until unsubscribe and consent exist (P20-A3). Course completion,
+# certificate, enrollment and achievement mails are not affected. Set to 0 only after P20-A3.
+EMAIL_REMINDERS_MARKETING_BLOCKED = os.getenv("EMAIL_REMINDERS_MARKETING_BLOCKED", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
 # Owner address(es) for the alert mail, comma separated. Empty: inbox row only.
 EMAIL_FAILURE_ALERT_TO = os.getenv("EMAIL_FAILURE_ALERT_TO", "")
 AWS_SES_REGION = os.getenv("AWS_SES_REGION", os.getenv("AWS_REGION", "us-east-2"))

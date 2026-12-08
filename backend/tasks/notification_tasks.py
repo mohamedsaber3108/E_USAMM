@@ -49,6 +49,7 @@ def send_daily_digest(user_id: int):
             subject="Your Daily E-USAM Summary",
             to_email=user.email,
             html_content=html_content,
+            category="digest",
         )
 
         logger.info(f"Daily digest sent to user {user_id}")
@@ -87,6 +88,7 @@ def send_streak_reminder(user_id: int):
             subject=f"Keep your {current_streak}-day streak going! 🔥",
             to_email=user.email,
             html_content=html_content,
+            category="streak_reminder",
         )
 
         logger.info(f"Streak reminder sent to user {user_id}")
@@ -105,7 +107,10 @@ def send_reengagement_email(user_id: int, days_inactive: int):
     from api.users.models import User
     from api.courses.models import CourseEnrollment
     from services.ai_service import get_ai_service
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("reengagement"):  # skip the AI call too
+        return {"success": True, "sent": False, "blocked": True}
 
     try:
         user = User.objects.get(id=user_id)
@@ -148,6 +153,7 @@ def send_reengagement_email(user_id: int, days_inactive: int):
             subject=message.get("subject", "We miss you!"),
             to_email=user.email,
             html_content=html_content,
+            category="reengagement",
         )
 
         logger.info(f"Re-engagement email sent to user {user_id}")
@@ -317,7 +323,10 @@ def send_new_course_announcement(course_id: int):
     from api.users.models import User
     from api.courses.models import Course, CourseEnrollment
     from api.notifications.models import NotificationPreference
-    from services.notification_service import send_email_with_retry
+    from services.notification_service import marketing_blocked, send_email_with_retry
+
+    if marketing_blocked("new_course_announcement"):
+        return {"success": True, "sent": 0, "blocked": True}
 
     try:
         course = Course.objects.get(id=course_id)
@@ -345,6 +354,7 @@ def send_new_course_announcement(course_id: int):
                 subject=f"New Course: {course.title}",
                 to_email=user.email,
                 html_content=html_content,
+                category="new_course_announcement",
             )
             sent_count += 1
 

@@ -7,15 +7,17 @@ Reminders, streaks, digests and marketing are never selected.
 Usage:
   manage.py resend_critical_emails [--since DAYS] [--type T] [--limit N] [--confirm]
 
-Rules: active users only; skips a user who turned off course emails or has no
-18+ confirmation; one email per user (their latest completion); each real send
+Rules: active users only; skips a user who turned off course emails or is known to be
+under 18 (pre-gate users with no 18+ confirmation are included and counted as
+pre_gate_included=N; --skip-unconfirmed-age skips them); one email per user (their latest completion); each real send
 writes an EmailLog row (sent or failed) tagged gmail_path:course_completion:USER:COURSE.
 No email address is printed.
 """
 
 from datetime import timedelta
 
-from django.core.management.base import BaseCommand
+from django.core.cache import cache
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from api.notifications import email_health
@@ -30,14 +32,34 @@ NOT_SENDABLE = {
 }
 
 
-def skip_reason(user):
-    """Return why this user must not get the email, or None."""
+LOCK_KEY = "resend_critical_emails_run_lock"
+LOCK_TTL = 60 * 60  # seconds; a crashed run frees the lock after one hour
+
+
+def is_known_minor(profile):
+    """True only when the profile says the user is under 18.
+
+    shortcut: the profile stores no birth date and no minor flag today, so this is
+    always False. Add the check here if such a field is added.
+    """
+    return False
+
+
+def skip_reason(user, strict_age=False):
+    """Return why this user must not get the email, or None.
+
+    Pre-gate users (age_confirmed_at empty) are included unless strict_age is set.
+    """
     from api.notifications.models import NotificationPreference
 
     if not user.is_active:
         return "inactive"
     profile = getattr(user, "profile", None)
-    if profile is None or profile.age_confirmed_at is None:
+    if profile is None:
+        return "no_profile"
+    if is_known_minor(profile):
+        return "known_minor"
+    if strict_age and profile.age_confirmed_at is None:
         return "no_18_plus_confirmation"
     if not profile.email_notifications:
         return "unsubscribed"
@@ -55,10 +77,28 @@ class Command(BaseCommand):
         parser.add_argument("--type", choices=TYPES, default=None, help="one type only")
         parser.add_argument("--limit", type=int, default=None, help="send at most N emails")
         parser.add_argument("--confirm", action="store_true", help="really send (default is a dry run)")
+        parser.add_argument(
+            "--skip-unconfirmed-age", action="store_true",
+            help="skip users with no 18+ confirmation (pre-gate users are included by default)",
+        )
 
     def handle(self, *args, **options):
+        if not options["confirm"]:
+            return self._run(options)
+        if not cache.add(LOCK_KEY, timezone.now().isoformat(), LOCK_TTL):
+            raise CommandError(
+                "Another resend_critical_emails --confirm run is in progress. Nothing was sent. "
+                f"If no run is active, the lock ends by itself within {LOCK_TTL // 60} minutes."
+            )
+        try:
+            return self._run(options)
+        finally:
+            cache.delete(LOCK_KEY)
+
+    def _run(self, options):
         out = self.stdout.write
         confirm = options["confirm"]
+        strict_age = options["skip_unconfirmed_age"]
         chosen = options["type"]
         out(f"MODE|{'SEND' if confirm else 'DRY-RUN (nothing is sent; add --confirm to send)'}")
 
@@ -83,7 +123,7 @@ class Command(BaseCommand):
             ).exists():
                 skipped["already_got_a_later_completion_mail"] = skipped.get("already_got_a_later_completion_mail", 0) + 1
                 continue
-            reason = skip_reason(e.user)
+            reason = skip_reason(e.user, strict_age)
             if reason:
                 skipped[reason] = skipped.get(reason, 0) + 1
                 continue
@@ -96,6 +136,13 @@ class Command(BaseCommand):
             f"TYPE|course_completion|found={len(found)}|will_send={len(picked)}"
             f"|skipped={sum(skipped.values())} {sorted(skipped.items())}"
         )
+        pre_gate = sum(1 for e in picked if e.user.profile.age_confirmed_at is None)
+        out(f"pre_gate_included={pre_gate}")
+        if picked:
+            oldest = min(e.completed_at or e.updated_at for e in picked)
+            out(f"oldest_completion_included={oldest.date().isoformat()}|since_days={options['since']}")
+        else:
+            out(f"oldest_completion_included=none|since_days={options['since']}")
         if not confirm:
             return
 

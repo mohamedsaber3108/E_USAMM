@@ -53,4 +53,19 @@ class SendEmailWithRetryTests(TestCase):
         self.assertEqual(len(fake.calls), 2)
         self.assertIn("Email failed after 2 attempts", cm.output[0])
         self.assertNotIn("a@example.com", cm.output[0])
-        self.assertIn("Email service returned False", cm.output[0])
+        self.assertIn("Error class: Exception", cm.output[0])
+
+    def test_exception_text_with_an_address_is_never_logged(self):
+        fake = _Fake()
+        fake.send_email = mock.Mock(side_effect=ValueError("bad rcpt a@example.com"))
+        with mock.patch(
+            "services.notification_service.get_email_service", return_value=fake
+        ), mock.patch("services.notification_service.time.sleep"):
+            with self.assertLogs("services.notification_service", "WARNING") as cm:
+                NotificationService.send_email_with_retry(
+                    "Hi", "a@example.com", "<p>x</p>", max_retries=2
+                )
+        text = "\n".join(cm.output)
+        self.assertIn("ValueError", text)
+        self.assertNotIn("a@example.com", text)
+        self.assertNotIn("bad rcpt", text)

@@ -18,8 +18,41 @@ logger = logging.getLogger(__name__)
 GMAIL_PATH_TAG = "gmail_path"
 
 
-def _record_send(user, subject, to_email, tag, ok, error=None):
-    """Write one EmailLog row for the final outcome. Never raises, never logs the address."""
+# Email categories that stay blocked while settings.EMAIL_REMINDERS_MARKETING_BLOCKED is True
+# (default). They need unsubscribe and consent first (P20-A3). Course completion,
+# certificate, enrollment and achievement mails are transactional and are never blocked.
+BLOCKED_CATEGORIES = frozenset(
+    {"streak_reminder", "digest", "reengagement", "new_course_announcement", "reminder", "promotion"}
+)
+# Notification.notif_type values that map to a blocked category.
+BLOCKED_NOTIF_TYPES = {"streak": "streak_reminder", "reminder": "reminder", "promotion": "promotion"}
+
+
+def marketing_blocked(category):
+    return bool(category) and category in BLOCKED_CATEGORIES and bool(
+        getattr(settings, "EMAIL_REMINDERS_MARKETING_BLOCKED", True)
+    )
+
+
+def _send_django_mail(to_email, subject, html_content, text_content):
+    """Send through Django mail (the SES backend). Returns True when one message went out."""
+    from django.core.mail import send_mail
+
+    return send_mail(
+        subject,
+        text_content or html_content,
+        getattr(settings, "DEFAULT_FROM_EMAIL", None),
+        [to_email],
+        html_message=html_content,
+        fail_silently=False,
+    ) == 1
+
+
+def _record_send(user, subject, to_email, tag, ok, error=None, via=""):
+    """Write one EmailLog row for the final outcome. Never raises, never logs the address.
+
+    via="django_mail" marks the SES fallback in error_message (no new column).
+    """
     try:
         from api.notifications.models import EmailLog
 
@@ -32,7 +65,9 @@ def _record_send(user, subject, to_email, tag, ok, error=None):
             template_id=(f"{GMAIL_PATH_TAG}:{tag}" if tag else GMAIL_PATH_TAG)[:100],
             status="sent" if ok else "failed",
             sent_at=now if ok else None,
-            error_message="" if ok else f"{type(error).__name__}: {str(error)[:150]}",
+            error_message=(f"via={via}" if via else "")
+            if ok
+            else f"{('via=' + via + ' ') if via else ''}{type(error).__name__}: {str(error)[:150]}",
         )
     except Exception as exc:  # the log row must never break a send
         logger.warning("EmailLog row not written: %s", type(exc).__name__)
@@ -47,10 +82,14 @@ class NotificationService:
     @staticmethod
     def send_email_with_retry(
         subject, to_email, html_content, text_content=None, max_retries=3,
-        user=None, tag="",
+        user=None, tag="", category="",
     ):
         """
         Send email using Gmail OAuth2 with retry logic and exponential backoff.
+
+        When the Gmail service cannot start (no token or credentials file), the mail
+        goes through Django mail (SES) instead. Both paths write the same EmailLog row.
+        A blocked category (see BLOCKED_CATEGORIES) is never sent and returns False.
 
         Args:
             subject: Email subject
@@ -65,19 +104,35 @@ class NotificationService:
             bool: True if email sent successfully, False otherwise.
             The final outcome is written to EmailLog (template_id GMAIL_PATH_TAG).
         """
+        if marketing_blocked(category):
+            logger.info("Email category %s is blocked by EMAIL_REMINDERS_MARKETING_BLOCKED", category)
+            return False
+
+        email_service = None
+        via = "django_mail"
+        try:
+            email_service = get_email_service()
+            via = ""
+        except Exception as exc:
+            logger.warning(
+                "Gmail service not available (%s). Sending through Django mail.", type(exc).__name__
+            )
+
         for attempt in range(max_retries):
             try:
-                email_service = get_email_service()
-                success = email_service.send_email(
-                    to=to_email,
-                    subject=subject,
-                    body=text_content or html_content,
-                    html_body=html_content,
-                )
+                if email_service is None:
+                    success = _send_django_mail(to_email, subject, html_content, text_content)
+                else:
+                    success = email_service.send_email(
+                        to=to_email,
+                        subject=subject,
+                        body=text_content or html_content,
+                        html_body=html_content,
+                    )
 
                 if success:
                     logger.info("Email sent successfully")
-                    _record_send(user, subject, to_email, tag, True)
+                    _record_send(user, subject, to_email, tag, True, via=via)
                     return True
                 else:
                     raise Exception("Email service returned False")
@@ -94,9 +149,9 @@ class NotificationService:
                 else:
                     logger.error(
                         f"Email failed after {max_retries} attempts. "
-                        f"Error: {type(e).__name__}: {str(e)[:150]}"
+                        f"Error class: {type(e).__name__}. Details are not logged."
                     )
-                    _record_send(user, subject, to_email, tag, False, e)
+                    _record_send(user, subject, to_email, tag, False, e, via=via)
                     return False
         return False
 
@@ -240,6 +295,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=notification.body,
+            category=BLOCKED_NOTIF_TYPES.get(notification.notif_type, ""),
         )
 
     @staticmethod
@@ -362,6 +418,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"Your {streak_days}-day learning streak is at risk! Complete a lesson today.",
+            category="streak_reminder",
         )
 
     @staticmethod
@@ -446,6 +503,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"It's been {days_inactive} days since your last learning session. Come back!",
+            category="reengagement",
         )
 
     @staticmethod
@@ -490,6 +548,7 @@ class NotificationService:
             to_email=user.email,
             html_content=html_content,
             text_content=f"Weekly summary: {stats.get('cards_completed', 0)} cards, {stats.get('xp_earned', 0)} XP",
+            category="digest",
         )
 
     @staticmethod
@@ -631,10 +690,11 @@ class NotificationService:
 # Convenience functions for backward compatibility
 def send_email_with_retry(
     subject, to_email, html_content, text_content=None, max_retries=3,
-    user=None, tag="",
+    user=None, tag="", category="",
 ):
     return NotificationService.send_email_with_retry(
-        subject, to_email, html_content, text_content, max_retries, user=user, tag=tag
+        subject, to_email, html_content, text_content, max_retries,
+        user=user, tag=tag, category=category,
     )
 
 
