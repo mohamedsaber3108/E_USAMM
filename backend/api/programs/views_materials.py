@@ -9,7 +9,7 @@ PROGRAMS_MATERIALS_ENABLED is off (so only staff and members ever see the 404).
 from django.db import transaction
 from django.http import Http404
 from rest_framework import serializers, status as http
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -20,6 +20,22 @@ from . import materials
 from .flags import materials_enabled
 from .models import Cohort, ProgramMaterial
 from .views_sessions import CohortSessionBase
+
+
+class BilingualError(APIException):
+    """400 whose body stays flat: code, detail (request language), detail_en, detail_ar."""
+
+    status_code = 400
+
+
+MESSAGES = {
+    "release_session_other_program": ("The session belongs to another program.", "الجلسة تابعة لبرنامج آخر."),
+    "release_session_other_cohort": ("The session belongs to another cohort.", "الجلسة تابعة لدفعة أخرى."),
+    "scheduled_needs_release": (
+        "A scheduled material needs a release time or a release session.",
+        "المادة المجدولة تحتاج وقت إصدار أو جلسة إصدار.",
+    ),
+}
 
 
 class MaterialSerializer(serializers.ModelSerializer):
@@ -43,7 +59,15 @@ class MaterialSerializer(serializers.ModelSerializer):
         try:
             probe.clean()
         except DjangoValidationError as exc:
-            raise serializers.ValidationError(exc.messages)
+            err = exc.error_dict if hasattr(exc, "error_dict") else {"non_field_errors": exc.error_list}
+            first = next(iter(err.values()))[0]
+            code = first.code or "invalid"
+            en, ar = MESSAGES.get(code, (first.messages[0], first.messages[0]))
+            request = self.context.get("request")
+            lang = (request.query_params.get("lang") or request.headers.get("Accept-Language", "")) if request else ""
+            raise BilingualError(
+                {"code": code, "detail": ar if lang.lower().startswith("ar") else en, "detail_en": en, "detail_ar": ar}
+            )
         return attrs
 
 
@@ -64,7 +88,7 @@ class MaterialListCreateView(MaterialsBase):
         return Response({"results": MaterialSerializer(rows, many=True, context={"cohort": self.cohort}).data})
 
     def post(self, request, cohort_id):
-        ser = MaterialSerializer(data=request.data, context={"cohort": self.cohort})
+        ser = MaterialSerializer(data=request.data, context={"cohort": self.cohort, "request": request})
         ser.is_valid(raise_exception=True)
         with transaction.atomic():
             m = ser.save(cohort=self.cohort, program=self.cohort.program)
@@ -85,7 +109,7 @@ class MaterialDetailView(MaterialsBase):
 
     def patch(self, request, cohort_id, pk):
         m = self._row(pk)
-        ser = MaterialSerializer(m, data=request.data, partial=True, context={"cohort": self.cohort})
+        ser = MaterialSerializer(m, data=request.data, partial=True, context={"cohort": self.cohort, "request": request})
         ser.is_valid(raise_exception=True)
         with transaction.atomic():
             m = ser.save()

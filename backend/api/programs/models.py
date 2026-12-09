@@ -238,6 +238,8 @@ class ProgramSession(models.Model):
     mode = models.CharField(max_length=10, choices=MODE_CHOICES, default=MODE_ONLINE)
     location = models.CharField(max_length=200, blank=True, default="")
     recording_url = models.URLField(max_length=500, blank=True, default="", validators=[_http_url])
+    # A cancelled session never releases materials tied to it.
+    is_cancelled = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["program_id", "order", "id"]
