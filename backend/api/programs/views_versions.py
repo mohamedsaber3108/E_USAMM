@@ -124,11 +124,9 @@ class CohortVersionView(VersionStaffView):
         version = _obj(ProgramVersion, vid)
         with transaction.atomic():
             kind, row = versions.offer(cohort, version, request.user)
-            record(request.user, "update", "Cohort" if kind == "pinned" else "ProgramVersionOffer",
+            record(request.user, "create", "ProgramVersionOffer",
                    object_id=row.pk, object_repr=f"cohort {cohort.pk}",
                    changes={"version": version.pk, "result": kind}, request=request)
-        if kind == "pinned":
-            return Response({"result": "pinned", "cohort_id": row.pk, "version_id": version.pk})
         return Response({"result": "offered", "offer": _offer(row)}, status=http.HTTP_201_CREATED)
 
 

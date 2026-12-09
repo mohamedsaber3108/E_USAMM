@@ -9,9 +9,6 @@ from django.utils import timezone
 
 from .models import Cohort, Program, ProgramVersion, ProgramVersionOffer
 
-# A cohort in these states may be pinned directly. A running cohort needs an offer.
-PIN_DIRECT = (Cohort.STATUS_DRAFT, Cohort.STATUS_OPEN)
-
 
 class VersionRefused(Exception):
     def __init__(self, code, detail="", status=400):
@@ -50,11 +47,16 @@ def publish(version, user):
     return v
 
 
+def _check_newer(cohort, version):
+    if cohort.version_id and ProgramVersion.objects.get(pk=cohort.version_id).number >= version.number:
+        raise VersionRefused("not_newer", "Only a newer version can be offered.", 409)
+
+
 @transaction.atomic
 def offer(cohort, version, user):
-    """Pin a draft or open cohort at once. A running cohort gets a pending offer instead.
+    """Create a pending offer. Never pins: a different super admin must approve in decide().
 
-    Returns (kind, object): ("pinned", cohort) or ("offered", offer).
+    Returns ("offered", offer).
     """
     c = Cohort.objects.select_for_update().get(pk=cohort.pk)
     if version.program_id != c.program_id:
@@ -65,12 +67,7 @@ def offer(cohort, version, user):
         raise VersionRefused("already_pinned", "", 409)
     if c.status in (Cohort.STATUS_COMPLETED, Cohort.STATUS_ARCHIVED):
         raise VersionRefused("cohort_closed", "", 409)
-    if c.version_id is None or c.status in PIN_DIRECT:
-        c.version = version
-        c.save(update_fields=["version", "updated_at"])
-        return "pinned", c
-    if c.version.number >= version.number:
-        raise VersionRefused("not_newer", "Only a newer version can be offered.", 409)
+    _check_newer(c, version)
     if ProgramVersionOffer.objects.filter(cohort=c, version=version, status="pending").exists():
         raise VersionRefused("offer_pending", "", 409)
     return "offered", ProgramVersionOffer.objects.create(cohort=c, version=version, offered_by=user)
@@ -78,14 +75,27 @@ def offer(cohort, version, user):
 
 @transaction.atomic
 def decide(offer_pk, user, approve):
-    o = ProgramVersionOffer.objects.select_for_update(of=("self",)).select_related("cohort", "version").get(pk=offer_pk)
+    # Lock order: cohort row first, then the offer. No select_related on nullable FKs.
+    cohort_id = ProgramVersionOffer.objects.values_list("cohort_id", flat=True).get(pk=offer_pk)
+    c = Cohort.objects.select_for_update().get(pk=cohort_id)
+    o = ProgramVersionOffer.objects.select_for_update().get(pk=offer_pk)
     if o.status != ProgramVersionOffer.STATUS_PENDING:
         raise VersionRefused("already_decided", "", 409)
     if approve:
         if not user.is_superuser:
             raise VersionRefused("superuser_required", "Only a super admin can approve.", 403)
-        o.cohort.version = o.version
-        o.cohort.save(update_fields=["version", "updated_at"])
+        if o.offered_by_id == user.pk:
+            raise VersionRefused("self_approval", "A different super admin must approve this offer.", 403)
+        version = ProgramVersion.objects.get(pk=o.version_id)
+        if c.status in (Cohort.STATUS_COMPLETED, Cohort.STATUS_ARCHIVED):
+            raise VersionRefused("cohort_closed", "", 409)
+        if version.program_id != c.program_id or version.status != ProgramVersion.STATUS_PUBLISHED:
+            raise VersionRefused("offer_stale", "The version is no longer valid for this cohort.", 409)
+        if c.version_id == version.pk:
+            raise VersionRefused("already_pinned", "", 409)
+        _check_newer(c, version)
+        c.version = version
+        c.save(update_fields=["version", "updated_at"])
     o.status = ProgramVersionOffer.STATUS_APPROVED if approve else ProgramVersionOffer.STATUS_DECLINED
     o.decided_by, o.decided_at = user, timezone.now()
     o.save(update_fields=["status", "decided_by", "decided_at"])

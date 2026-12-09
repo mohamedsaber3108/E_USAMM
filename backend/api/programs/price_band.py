@@ -28,13 +28,22 @@ def suggest(program):
     items_sum = sum((Decimal(c.price) for c in paid_items), Decimal(0))
     rates = [
         Decimal(c.price) / c.duration_hours
-        for c in Course.objects.filter(status="published").exclude(duration_hours=0).iterator()
+        for c in Course.objects.filter(status="published", duration_hours__gt=0).iterator()
         if _paid(c)
     ]
     per_hour = Decimal(str(median(rates))) if rates else None
     by_hours = per_hour * program.duration_hours if per_hour and program.duration_hours else None
     basis = [x for x in (items_sum or None, by_hours) if x]
     ladder = list(approved_price_points())
+    if not program.duration_hours and not items_sum:
+        # duration_hours may be NULL or 0: no hours basis, and no paid items to fall back on.
+        return {
+            "suggestion_only": True, "currency": "EGP", "low": None, "mid": None, "high": None,
+            "basis": {"items_sum": 0, "per_hour": None, "comparable_courses": len(rates)},
+            "ladder": ladder, "reason": "duration_missing",
+            "reason_en": "Set the program duration in hours to get a price band.",
+            "reason_ar": "حدد مدة البرنامج بالساعات للحصول على نطاق سعر.",
+        }
     if not basis:
         return {
             "suggestion_only": True, "currency": "EGP", "low": None, "mid": None, "high": None,

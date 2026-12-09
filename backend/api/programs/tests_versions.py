@@ -84,13 +84,48 @@ class VersionTests(VersionBase):
         v = self.published()
         self.assertEqual(self.boss_client.post(f"{API}versions/{v['id']}/publish/").status_code, 409)
 
-    def test_draft_cohort_is_pinned_at_once(self):
+    def test_offer_never_pins_open_or_legacy_running_cohort(self):
         v = self.published()
-        cohort = Cohort.objects.create(program=self.program, name="A", status="open")
-        r = self.client.post(f"{API}cohorts/{cohort.pk}/version/", {"version_id": v["id"]}, format="json")
-        self.assertEqual((r.status_code, r.json()["result"]), (200, "pinned"))
+        for status in ("open", "running"):
+            cohort = Cohort.objects.create(program=self.program, name=status, status=status)  # legacy: no version
+            r = self.client.post(f"{API}cohorts/{cohort.pk}/version/", {"version_id": v["id"]}, format="json")
+            self.assertEqual((r.status_code, r.json()["result"]), (201, "offered"))
+            cohort.refresh_from_db()
+            self.assertIsNone(cohort.version_id)
+
+    def test_no_self_approval(self):
+        v = self.published()
+        other_boss = User.objects.create_user(email="boss2@t.com", password=PW, is_staff=True, is_superuser=True)
+        cohort = Cohort.objects.create(program=self.program, name="A", status="running")
+        r = self.boss_client.post(f"{API}cohorts/{cohort.pk}/version/", {"version_id": v["id"]}, format="json")
+        offer = r.json()["offer"]["id"]
+        r = self.boss_client.post(f"{API}version-offers/{offer}/approve/")
+        self.assertEqual((r.status_code, r.json()["code"]), (403, "self_approval"))
+        cohort.refresh_from_db()
+        self.assertIsNone(cohort.version_id)
+        c2 = APIClient()
+        c2.force_authenticate(other_boss)
+        self.assertEqual(c2.post(f"{API}version-offers/{offer}/approve/").json()["status"], "approved")
         cohort.refresh_from_db()
         self.assertEqual(cohort.version_id, v["id"])
+
+    def test_decide_rechecks_cohort_state_under_lock(self):
+        v = self.published()
+        cohort = Cohort.objects.create(program=self.program, name="A", status="running")
+        offer = self.client.post(f"{API}cohorts/{cohort.pk}/version/", {"version_id": v["id"]}, format="json").json()["offer"]["id"]
+        Cohort.objects.filter(pk=cohort.pk).update(status="completed")
+        r = self.boss_client.post(f"{API}version-offers/{offer}/approve/")
+        self.assertEqual((r.status_code, r.json()["code"]), (409, "cohort_closed"))
+        Cohort.objects.filter(pk=cohort.pk).update(status="running", version_id=v["id"])
+        r = self.boss_client.post(f"{API}version-offers/{offer}/approve/")
+        self.assertEqual(r.json()["code"], "already_pinned")
+        ProgramVersion.objects.filter(pk=v["id"]).update(status="draft")
+        Cohort.objects.filter(pk=cohort.pk).update(version_id=None)
+        r = self.boss_client.post(f"{API}version-offers/{offer}/approve/")
+        self.assertEqual(r.json()["code"], "offer_stale")
+        ProgramVersionOffer.objects.filter(pk=offer).update(status="declined")
+        r = self.boss_client.post(f"{API}version-offers/{offer}/approve/")
+        self.assertEqual(r.json()["code"], "already_decided")
 
     def test_unpublished_or_foreign_version_refused(self):
         d = self.draft()
@@ -107,8 +142,7 @@ class VersionTests(VersionBase):
     def test_running_cohort_needs_super_admin_approval(self):
         v1 = self.published("one")
         cohort = Cohort.objects.create(program=self.program, name="A", status="open")
-        self.client.post(f"{API}cohorts/{cohort.pk}/version/", {"version_id": v1["id"]}, format="json")
-        Cohort.objects.filter(pk=cohort.pk).update(status="running")
+        Cohort.objects.filter(pk=cohort.pk).update(status="running", version_id=v1["id"])
         v2 = self.published("two")
         r = self.client.post(f"{API}cohorts/{cohort.pk}/version/", {"version_id": v2["id"]}, format="json")
         self.assertEqual((r.status_code, r.json()["result"]), (201, "offered"))
@@ -165,7 +199,20 @@ class PriceBandTests(VersionBase):
 
         empty = Program.objects.create(slug="empty", title_en="Empty")
         d = self.client.get(f"{API}programs/{empty.pk}/price-band/").json()
-        self.assertEqual((d["low"], d["mid"], d["high"], d["reason"]), (None, None, None, "no_price_data"))
+        self.assertEqual((d["low"], d["mid"], d["high"], d["reason"]), (None, None, None, "duration_missing"))
+        self.assertTrue(d["reason_ar"])
+        empty.duration_hours = 5
+        empty.save()
+        d = self.client.get(f"{API}programs/{empty.pk}/price-band/").json()
+        self.assertEqual(d["reason"], "")  # hours now give a band from comparable courses
+        self.assertIsNotNone(d["mid"])
+
+    def test_null_duration_returns_reason_not_error(self):
+        from api.programs.models import Program
+        from api.programs import price_band
+
+        d = price_band.suggest(Program(pk=999999, slug="x", duration_hours=None))
+        self.assertEqual((d["low"], d["reason"]), (None, "duration_missing"))
 
     def test_free_courses_do_not_count(self):
         from api.courses.models import Course
@@ -190,6 +237,9 @@ class UsageScopeTests(VersionBase):
             unpriced = ai_usage_log.record_call("program_builder", "no-such-model", resp)
         after = ai_usage_log.record_call("program_builder", cfg.model_id, resp)
         self.assertEqual((priced.program_id, priced.cohort_id), (self.program.pk, 5))
+        field = AIUsageLog._meta.get_field("cost_usd")
+        self.assertIn("ESTIMATE", field.help_text)
+        self.assertIn("تقدير", field.help_text)
         self.assertEqual(priced.cost_usd, Decimal(str(round(cfg.cost_per_1k_input + cfg.cost_per_1k_output, 6))))
         self.assertIsNone(unpriced.cost_usd)  # a model with no price is not guessed
         self.assertIsNone(after.program_id)
