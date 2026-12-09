@@ -13,6 +13,7 @@ from rest_framework.test import APIClient
 PUBLIC_WRITES = {
     "UnsubscribeView": "one-click email unsubscribe (RFC 8058); signed 180-day token is the credential; only writes the owner's own opt-out",
     "contact_form": "public contact form; ContactFormThrottle 5/hour per IP, length and email checks",
+    "csp_report": "browser CSP violation reports (P09-S2-T18); no authentication, CspReportThrottle 30/min per IP, 8 KB cap, hourly ceiling, stores rule, host and path only",
     "RateLimitedLoginView": "sign in",
     "CognitoRegisterView": "sign up",
     "CognitoVerifyEmailView": "email code before sign in",

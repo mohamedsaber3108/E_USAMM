@@ -931,9 +931,19 @@ class AdminUsersView(APIView):
         if search:
             qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
 
+        # P24-A2: tag filter and tag names, only while USERS_BULK_ENABLED is on (default off).
+        from api.users import bulk as users_bulk
+        with_tags = users_bulk.enabled()
+        tag = request.query_params.get('tag', '').strip()
+        if with_tags and tag:
+            if not tag.isdigit():
+                return Response({'error': 'tag must be a tag id'}, status=status.HTTP_400_BAD_REQUEST)
+            qs = qs.filter(tag_links__tag_id=int(tag))
+
         total = qs.count()
         start = (page - 1) * page_size
-        users = qs[start:start + page_size]
+        users = list(qs[start:start + page_size])
+        tags = users_bulk._tags_by_user([u.pk for u in users]) if with_tags else {}
 
         results = []
         for u in users:
@@ -947,6 +957,7 @@ class AdminUsersView(APIView):
                 'total_xp': profile.total_xp if profile else 0,
                 'current_level': profile.current_level if profile else 1,
                 'courses_completed': completed,
+                **({'tags': sorted(tags.get(u.pk, []))} if with_tags else {}),
             })
 
         return Response({

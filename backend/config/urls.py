@@ -9,6 +9,7 @@ import os
 # Import the comprehensive health check view
 from api.core.views import health_check, contact_form, global_search
 from api.admin_ai.views_flags import MyFlagsView
+from api.core.views_csp import csp_report
 
 # Import sitemaps
 from sitemaps import sitemaps
@@ -25,6 +26,7 @@ urlpatterns = [
     path("api/v1/contact/", contact_form, name="contact-form"),
     path("api/v1/search/", global_search, name="global-search"),
     path("api/v1/flags/", MyFlagsView.as_view(), name="my-flags"),
+    path("api/v1/ops/csp-report/", csp_report, name="csp-report"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("seo/courses/<slug:slug>/", course_seo_page, name="seo-course"),
     path("i18n/", include("django.conf.urls.i18n")),
@@ -41,6 +43,7 @@ urlpatterns = [
     path("api/v1/pricing/packages/", include("api.billing.urls_public")),
     # new app endpoints - Phase 1
     path("api/v1/programs/", include("api.programs.urls")),
+    path("api/v1/decks/", include("api.decks.urls")),
     path("api/v1/discussions/", include("api.discussions.urls")),
     path("api/v1/careers/", include("api.careers.urls")),
     path("api/v1/gamification/", include("api.gamification.urls")),
@@ -61,6 +64,7 @@ urlpatterns = [
     path("api/v1/knowledge/", include("api.knowledge.urls")),
     path("api/v1/admin/approvals/", include("api.ops.urls")),
     path("api/v1/admin/import/", include("api.people.urls")),
+    path("api/v1/admin/users/", include("api.users.urls_bulk")),
     path("api/v1/admin/xp-rules/", include("api.gamification.urls_admin")),
      # Admin AI Chat
     path("api/v1/admin/", include("api.admin_ai.urls")),

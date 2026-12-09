@@ -1107,6 +1107,13 @@ class PricingSettings(models.Model):
             "guidance only (warnings). ON: only the approved price points are allowed."
         ),
     )
+    promo_field_visible = models.BooleanField(
+        default=True,
+        help_text=(
+            "ON (default): the checkout shows the promo code field (when the promo engine "
+            "is on). OFF: hidden everywhere unless a PromoFieldOverride shows it for one item."
+        ),
+    )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True,
@@ -1132,3 +1139,57 @@ class PricingSettings(models.Model):
         default = Decimal(str(getattr(settings, "PRICING_USD_SURCHARGE_DEFAULT", "0") or "0"))
         obj, _ = cls.objects.get_or_create(pk=1, defaults={"usd_surcharge": default})
         return obj
+
+
+PRICED_ITEM_TYPES = (("course", "Course"), ("bundle", "Bundle"), ("package", "Package"))
+
+
+class PromoFieldOverride(models.Model):
+    """
+    Per-item answer to "show the promo field at checkout?". It beats
+    PricingSettings.promo_field_visible, so "hidden globally, shown for one
+    product" (or the reverse) works. No row for an item = follow the global switch.
+    """
+
+    item_type = models.CharField(max_length=16, choices=PRICED_ITEM_TYPES)
+    item_id = models.PositiveIntegerField()
+    visible = models.BooleanField()
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["item_type", "item_id"], name="uniq_promo_field_override_item"),
+        ]
+
+    def __str__(self):
+        return f"{self.item_type}:{self.item_id} promo field {'shown' if self.visible else 'hidden'}"
+
+
+class PriceChange(models.Model):
+    """
+    Append-only history of admin price changes (who, what, when, why). Orders
+    keep their own amount snapshot, so a change here never reprices a paid order.
+    """
+
+    item_type = models.CharField(max_length=16, choices=PRICED_ITEM_TYPES)
+    item_id = models.PositiveIntegerField()
+    item_label = models.CharField(max_length=200, blank=True, default="")
+    old_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    new_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    reason = models.CharField(max_length=255, blank=True, default="")
+    at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+        indexes = [models.Index(fields=["item_type", "item_id", "-at"])]
+
+    def __str__(self):
+        return f"{self.item_type}:{self.item_id} {self.old_price} -> {self.new_price}"

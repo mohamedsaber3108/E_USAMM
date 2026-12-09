@@ -28,6 +28,9 @@ bun.lockb
 frontend/dist/
 frontend/stats.html
 
+# Licence scan + SBOM output (scripts/licence_sbom.py)
+licence-sbom-out/
+
 # IDE
 .vscode/
 .idea/

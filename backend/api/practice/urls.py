@@ -15,6 +15,7 @@ from .views_admin import (
     TemplateReviewView,
     TemplateValidateView,
 )
+from .views_assess import ItemGenerateView, ItemListView, ItemVisibilityView
 from .views_v2 import (
     AttemptView,
     DailyDrillView,
@@ -48,4 +49,8 @@ urlpatterns = [
     path("admin/templates/<int:pk>/review/", TemplateReviewView.as_view(), name="practice-admin-review"),
     path("admin/templates/<int:pk>/publish/", TemplatePublishView.as_view(), name="practice-admin-publish"),
     path("admin/templates/<int:pk>/retire/", TemplateRetireView.as_view(), name="practice-admin-retire"),
+    # P20 A6: staff items across content. Staff only; 404 while ASSESS_V2_ENABLED is off.
+    path("admin/items/", ItemListView.as_view(), name="practice-admin-items"),
+    path("admin/items/generate/", ItemGenerateView.as_view(), name="practice-admin-items-generate"),
+    path("admin/items/<str:kind>/<int:pk>/visibility/", ItemVisibilityView.as_view(), name="practice-admin-item-visibility"),
 ]

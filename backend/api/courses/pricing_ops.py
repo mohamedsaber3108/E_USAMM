@@ -36,6 +36,7 @@ from api.payments.pricing import (
     PricingError,
     evaluate_course_pricing,
     invalidate_price_caches,
+    record_price_change,
     normalize_pricing_type,
     normalize_whole_price,
     validate_course_base_price,
@@ -104,7 +105,8 @@ def _load(ids: list[int]) -> dict[int, Course]:
     return courses
 
 
-def _validate_and_write(courses: dict[int, Course], targets: dict[int, tuple], user, request, source) -> list[dict]:
+def _validate_and_write(courses: dict[int, Course], targets: dict[int, tuple], user, request, source,
+                        reason: str = "") -> list[dict]:
     """Validate every target first (abort before any write), then write + audit."""
     plan = []
     for cid, (new_type, new_price) in targets.items():
@@ -144,6 +146,11 @@ def _validate_and_write(courses: dict[int, Course], targets: dict[int, tuple], u
                 {"source": source, "before": before, "after": after},
                 request,
             )
+            if Decimal(before["price"]) != Decimal(new_price) or before["pricing_type"] != new_type:
+                record_price_change(
+                    "course", course.pk, course.price, Decimal(new_price),
+                    actor=user, reason=reason or source, label=course.title,
+                )
         results.append({
             "id": course.pk, "slug": course.slug, "title": course.title,
             "changed": changed, "before": before, "after": after,
@@ -159,6 +166,7 @@ def apply_course_pricing(
     user=None,
     request=None,
     source: str = "admin_pricing",
+    reason: str = "",
 ) -> list[dict]:
     """
     Validate and apply ONE price/pricing-type change to many courses.
@@ -177,7 +185,7 @@ def apply_course_pricing(
     with transaction.atomic():
         courses = _load(ids)
         targets = {cid: resolve_target_state(courses[cid], price, pricing_type) for cid in ids}
-        results = _validate_and_write(courses, targets, user, request, source)
+        results = _validate_and_write(courses, targets, user, request, source, reason)
 
     if any(r["changed"] for r in results):
         invalidate_price_caches()
@@ -237,6 +245,11 @@ def restore_pricing_snapshot(rows: Iterable[dict], *, user=None, source: str = "
                 updated_at=now,
             )
             write_pricing_audit(user, "update", course, {"source": source, "before": before, "after": after})
+            if Decimal(before["price"]) != Decimal(after["price"]):
+                record_price_change(
+                    "course", course.pk, course.price, Decimal(str(row["price"])),
+                    actor=user, reason=source, label=course.title,
+                )
             restored += 1
     if restored:
         invalidate_price_caches()

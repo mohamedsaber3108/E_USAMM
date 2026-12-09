@@ -253,14 +253,16 @@ describe('AdminFeatureFlags', () => {
         passed: 1,
         total: 2,
         flags: [
-          { name: 'AI_VAULT_ENABLED', state: 'off', target: 'on', ok: false },
-          { name: 'PAYMENTS_ENABLED', state: 'off', target: 'off', ok: true },
+          { name: 'AI_VAULT_ENABLED', state: 'off', target: 'on', ok: false, owner_action: 'OA-07', last_change: null },
+          { name: 'PAYMENTS_ENABLED', state: 'off', target: 'off', ok: true, owner_action: 'OA-15', last_change: '2026-12-01T10:00:00Z' },
         ],
       },
     } as never);
     renderPage();
     const bad = await screen.findByTestId('launch-AI_VAULT_ENABLED');
     expect(bad.textContent).toContain('adminLaunchState.fail');
+    expect(screen.getByTestId('launch-oa-AI_VAULT_ENABLED').textContent).toContain('OA-07');
+    expect(screen.queryByTestId('launch-oa-PAYMENTS_ENABLED')).toBeNull();
     expect(screen.getByTestId('launch-PAYMENTS_ENABLED').textContent).toContain('adminLaunchState.pass');
   });
 

@@ -10,7 +10,9 @@ paginator if it grows past a few hundred.
 
 import math
 import uuid
+from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
@@ -495,9 +497,28 @@ class _GrantSerializer(_WindowSerializer):
     package_code = serializers.SlugField(max_length=80)
 
 
+def override_max_days():
+    try:
+        return max(1, int(getattr(settings, "PRICING_OVERRIDE_MAX_DAYS", 90)))
+    except (TypeError, ValueError):
+        return 90
+
+
 class _OverrideSerializer(_WindowSerializer):
+    """An override always ends: ends_at is required and at most PRICING_OVERRIDE_MAX_DAYS away (P13C T12)."""
+
     feature_key = serializers.CharField(max_length=100)
     value = serializers.JSONField()
+    ends_at = serializers.DateTimeField(required=True, allow_null=False)
+
+    def validate_ends_at(self, value):
+        now = timezone.now()
+        if value <= now:
+            raise serializers.ValidationError("The end must be in the future.")
+        limit = override_max_days()
+        if value > now + timedelta(days=limit):
+            raise serializers.ValidationError(f"An override can last at most {limit} days.")
+        return value
 
 
 class AdminUserEntitlementsView(UserAccessView):

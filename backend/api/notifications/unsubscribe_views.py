@@ -23,17 +23,17 @@ button{{font:inherit;padding:.6rem 1.2rem}}</style></head><body>
 {body}
 </body></html>"""
 
-_CONFIRM = """<div dir="ltr"><h1>Unsubscribe</h1><p>Stop these emails from USAM?</p>
+_CONFIRM = """<div dir="ltr"><h1>Unsubscribe</h1><p>Unsubscribe from these emails? Account and security emails (password reset, receipts, certificates) will still be sent.</p>
 <form method="post"><input type="hidden" name="List-Unsubscribe" value="One-Click">
 <button type="submit">Unsubscribe</button></form></div>
 <hr>
-<div dir="rtl" lang="ar"><h1>إلغاء الاشتراك</h1><p>هل تريد إيقاف هذه الرسائل من USAM؟</p>
+<div dir="rtl" lang="ar"><h1>إلغاء الاشتراك</h1><p>هل تريد إلغاء الاشتراك في هذه الرسائل؟ ستستمر رسائل الحساب والأمان (استعادة كلمة المرور، الإيصالات، الشهادات).</p>
 <form method="post"><input type="hidden" name="List-Unsubscribe" value="One-Click">
 <button type="submit">إلغاء الاشتراك</button></form></div>"""
 
-_DONE = """<div dir="ltr"><h1>Done</h1><p>You will not get these emails any more.</p></div>
+_DONE = """<div dir="ltr"><h1>Done</h1><p>You are unsubscribed from these emails. Account and security emails (password reset, receipts, certificates) will still be sent.</p></div>
 <hr>
-<div dir="rtl" lang="ar"><h1>تم</h1><p>لن تصلك هذه الرسائل بعد الآن.</p></div>"""
+<div dir="rtl" lang="ar"><h1>تم</h1><p>تم إلغاء اشتراكك في هذه الرسائل. ستستمر رسائل الحساب والأمان (استعادة كلمة المرور، الإيصالات، الشهادات).</p></div>"""
 
 _BAD = """<div dir="ltr"><h1>Link not valid</h1><p>This link is damaged or has expired.</p></div>
 <hr>

@@ -15,6 +15,8 @@ from .serializers import OrderSerializer, RefundSerializer
 from .permissions import CanViewPayments, CanManageReconciliation
 from .ledger import LedgerService
 from .gateways import available_providers
+from .audit_helpers import record_finance_action
+from .admin_timeline import apply_order_filters
 
 
 class FinanceOverviewView(APIView):
@@ -88,7 +90,7 @@ class FinanceTransactionsView(generics.ListAPIView):
         if p.get("search"):
             s = p["search"]
             qs = qs.filter(Q(reference__icontains=s) | Q(user__email__icontains=s) | Q(provider_reference__icontains=s))
-        return qs
+        return apply_order_filters(qs, p)
 
 
 class FinanceRefundsView(generics.ListAPIView):
@@ -115,6 +117,10 @@ class FinanceReconciliationView(generics.ListAPIView):
         status_ = request.query_params.get("status")
         if status_:
             qs = qs.filter(status=status_)
+        record_finance_action(
+            request, "reconciliation_view", "payments.ReconciliationRecord", None,
+            changes={"status_filter": status_ or ""},
+        )
         data = [
             {
                 "id": r.id, "provider": r.provider, "provider_reference": r.provider_reference,

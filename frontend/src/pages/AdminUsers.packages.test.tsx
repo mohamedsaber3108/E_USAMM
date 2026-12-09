@@ -50,6 +50,13 @@ function renderIt() {
 const flat = (o: Record<string, unknown>, p = ''): string[] =>
   Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v as Record<string, unknown>, `${p}${k}.`) : [`${p}${k}`]));
 
+// Sets the override form's end date to `days` from now (negative = past), in datetime-local text.
+const setEnd = (form: HTMLElement, days: number) => {
+  const d = new Date(Date.now() + days * 86_400_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const text = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  fireEvent.change(form.querySelector('input[type="datetime-local"]') as HTMLInputElement, { target: { value: text } });
+};
 const typeReason = (text: string) =>
   fireEvent.change(screen.getByLabelText('adminUserPackages.reasonLabel'), { target: { value: text } });
 
@@ -106,6 +113,7 @@ describe('AdminUserPackages (admin user drawer)', () => {
     const form = await screen.findByTestId('pk-override-form');
     fireEvent.change(form.querySelector('select') as HTMLSelectElement, { target: { value: 'ai.seats' } });
     typeReason('Pilot');
+    setEnd(form, 10);
     const input = form.querySelector('input:not([type="datetime-local"])') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '1.5' } });
     fireEvent.click(screen.getByText('adminUserPackages.addOverride'));
@@ -114,8 +122,27 @@ describe('AdminUserPackages (admin user drawer)', () => {
     fireEvent.change(input, { target: { value: '-1' } });
     fireEvent.click(screen.getByText('adminUserPackages.addOverride'));
     await waitFor(() =>
-      expect(api.addOverride).toHaveBeenCalledWith(7, { feature_key: 'ai.seats', value: -1, ends_at: undefined, reason: 'Pilot' }),
+      expect(api.addOverride).toHaveBeenCalledWith(7, {
+        feature_key: 'ai.seats', value: -1, ends_at: expect.any(String), reason: 'Pilot',
+      }),
     );
+  });
+
+  it('refuses an override with no end date, a past date, or more than 90 days', async () => {
+    renderIt();
+    const form = await screen.findByTestId('pk-override-form');
+    fireEvent.change(form.querySelector('select') as HTMLSelectElement, { target: { value: 'ai.seats' } });
+    typeReason('Pilot');
+    fireEvent.change(form.querySelector('input:not([type="datetime-local"])') as HTMLInputElement, { target: { value: '5' } });
+    fireEvent.click(screen.getByText('adminUserPackages.addOverride'));
+    expect(await screen.findByText('adminUserPackages.expiryRequired')).toBeDefined();
+    setEnd(form, -1);
+    fireEvent.click(screen.getByText('adminUserPackages.addOverride'));
+    expect(await screen.findByText('adminUserPackages.expiryPast')).toBeDefined();
+    setEnd(form, 120);
+    fireEvent.click(screen.getByText('adminUserPackages.addOverride'));
+    expect(await screen.findByText('adminUserPackages.expiryTooLong')).toBeDefined();
+    expect(api.addOverride).not.toHaveBeenCalled();
   });
 
   it('adds a yes/no override as a real boolean', async () => {
@@ -126,6 +153,7 @@ describe('AdminUserPackages (admin user drawer)', () => {
     const selects = form.querySelectorAll('select');
     fireEvent.change(selects[1], { target: { value: 'false' } });
     typeReason('Off for now');
+    setEnd(form, 10);
     fireEvent.click(screen.getByText('adminUserPackages.addOverride'));
     await waitFor(() => expect(api.addOverride.mock.calls[0][1].value).toBe(false));
   });

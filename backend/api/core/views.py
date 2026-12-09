@@ -197,7 +197,7 @@ def global_search(request):
     if search_type in ("all", "courses"):
         from api.courses.models import Course
         courses = Course.objects.filter(
-            status="published"
+            status="published", is_internal=False
         ).filter(
             models.Q(title__icontains=query) |
             models.Q(title_ar__icontains=query) |

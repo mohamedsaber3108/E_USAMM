@@ -1072,6 +1072,38 @@
     }
   },
   "adminPricing": {
+    "switchesTitle": "Price rules and promo field",
+    "enforceLabel": "Only allow the approved price ladder",
+    "enforceHelp": "OFF: any whole EGP price is allowed and the ladder is a suggestion, with a warning when a price is outside the band. ON: only ladder prices can be saved. Paid orders never change.",
+    "promoFieldLabel": "Show the promo code field at checkout",
+    "promoFieldHelp": "Applies to every item unless you set a rule for one item below. The field only appears while promo codes are switched on.",
+    "overrideTitle": "Promo field rule for one item",
+    "overrideType": "Item type",
+    "overrideId": "Item number",
+    "overrideShow": "Promo field",
+    "overrideSave": "Save rule",
+    "overrideRemove": "Remove rule",
+    "overrideNone": "No item rules. Every item follows the setting above.",
+    "typeCourse": "Course",
+    "typeBundle": "Bundle",
+    "typePackage": "Package",
+    "show": "Show",
+    "hide": "Hide",
+    "shown": "shown",
+    "hidden": "hidden",
+    "on": "On",
+    "off": "Off",
+    "switchSaved": "Setting saved.",
+    "switchFailed": "Could not save the setting.",
+    "savePrice": "Save",
+    "historyFailed": "Could not load the price history.",
+    "historyWhen": "When",
+    "historyItem": "Item",
+    "historyOld": "Old price",
+    "historyNew": "New price",
+    "historyBy": "Changed by",
+    "historyReason": "Reason",
+    "historyEmpty": "No price changes yet.",
     "surchargeTitle": "Fixed USD surcharge",
     "surchargeHelp": "Added once to every converted price (all courses, all non-EGP currencies), converted with the current rates, then rounded up. EGP prices and the amount charged at checkout are not affected.",
     "surchargeLabel": "Amount (USD)",
@@ -1097,7 +1129,7 @@
     "kpiPaid": "Paid (valid)",
     "kpiFree": "Free",
     "kpiInvalid": "Need attention",
-    "tab": { "courses": "Courses", "summary": "Summary", "rates": "Exchange rates" },
+    "tab": { "courses": "Courses", "summary": "Summary", "rates": "Exchange rates", "history": "Price history" },
     "free": "Free",
     "search": "Search title or slug…",
     "category": "Category",
@@ -1185,6 +1217,10 @@
     "forbidden": "You do not have permission to view the Finance Control Center.",
     "actionDone": "Done.",
     "actionFailed": "Action failed.",
+    "reasonLabel": "Reason (required)",
+    "reasonPlaceholder": "Why are you doing this?",
+    "reasonSubmit": "Submit",
+    "reasonCancel": "Cancel",
     "approve": "Approve",
     "reject": "Reject",
     "active": "Active",
@@ -1526,7 +1562,26 @@
       "saveFailed": "We could not save your progress on this scene.",
       "code": { "label": "Code" },
       "plot": { "label": "Plot" },
-      "story": { "label": "Data story" }
+      "story": { "label": "Data story" },
+      "el": {
+        "tip": "Expert tip",
+        "mistake": "Common mistake",
+        "source": "Source",
+        "goals": "Goals",
+        "pains": "Pains",
+        "weightFor": "Weight for {{name}}",
+        "total": "Weighted total",
+        "compare": "Compare versions",
+        "path": "Zoom path",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "position": "Timeline position",
+        "chat": "Conversation",
+        "you": "You",
+        "them": "Them",
+        "nextMessage": "Next message",
+        "notes": "Notes on the document"
+      }
     }
   },
   "player": {
@@ -2328,6 +2383,96 @@
     "start": "Start",
     "replay": "Replay"
   },
+  "simStakeholders": {
+    "back": "Back to simulations",
+    "start": "Start the practice round",
+    "startError": "The run could not start. Try again.",
+    "turnError": "That turn was not sent. Press the button again.",
+    "closeError": "The round could not be closed. Try again.",
+    "endPractice": "End the practice round",
+    "finishRound": "Finish the round",
+    "list": {
+      "title": "People simulations",
+      "subtitle": "Win people over, one conversation at a time.",
+      "meta": "{{rounds}} rounds, {{turns}} turns each",
+      "play": "Start"
+    },
+    "approach": {
+      "listen": "Listen",
+      "inform": "Inform",
+      "negotiate": "Negotiate",
+      "pressure": "Pressure"
+    },
+    "approachHint": {
+      "listen": "Ask and hear them out.",
+      "inform": "Give facts and data.",
+      "negotiate": "Offer a trade.",
+      "pressure": "Push for a yes. Costs score."
+    },
+    "mood": {
+      "cold": "Cold",
+      "wary": "Wary",
+      "open": "Open",
+      "allied": "On your side"
+    },
+    "reaction": {
+      "warmer": "Warmer",
+      "same": "No change",
+      "cooler": "Cooler"
+    },
+    "panel": {
+      "title": "The people in the room",
+      "turnsLeft": "Turns left: {{left}} of {{total}}",
+      "approachLegend": "How will you talk to them?",
+      "messageLabel": "What you say (optional)",
+      "messagePlaceholder": "Write a short line",
+      "trust": "Trust",
+      "trustOf": "Trust of {{name}}",
+      "talkTo": "Talk to {{name}}",
+      "logTitle": "What was said",
+      "logEmpty": "Nothing yet. Pick a way to talk and choose a person.",
+      "step": "Step {{n}}"
+    },
+    "rounds": {
+      "label": "Rounds",
+      "practice": "Practice {{n}}",
+      "scored": "Scored {{n}}",
+      "practiceShort": "Practice",
+      "scoredShort": "Scored",
+      "state": {
+        "later": "Not started",
+        "open": "Now",
+        "closed": "Done"
+      }
+    },
+    "card": {
+      "title": "Report card, round {{n}}",
+      "practiceNote": "This was practice. It does not count.",
+      "score": "Score",
+      "won": "Goal reached",
+      "notWon": "Goal not reached",
+      "turns": "Turns: {{n}} of {{total}}",
+      "pressure": "Pressure used: {{n}}",
+      "trustRange": "trust {{from}} to {{to}}",
+      "best": "Best move: step {{n}}, {{approach}} with {{name}}.",
+      "worst": "Weakest move: step {{n}}, {{approach}} with {{name}}.",
+      "next": "Next round",
+      "seeDebrief": "See the debrief"
+    },
+    "debrief": {
+      "title": "Debrief",
+      "loading": "Loading the debrief",
+      "error": "The debrief could not be loaded.",
+      "happened": "What happened",
+      "round": "Round {{n}}",
+      "why": "Why",
+      "experts": "What experts do",
+      "yourScore": "Your score",
+      "expertScore": "Expert score",
+      "next": "Next time",
+      "again": "Run it again"
+    }
+  },
   "simPlayV2": {
     "loading": "Loading the briefing...",
     "loadError": "The briefing could not be loaded. Please try again later.",
@@ -2359,7 +2504,26 @@
       "error": "That did not work. Press the same button again. It is safe to retry.",
       "over": "The simulation has reached its last step.",
       "finish": "Finish and continue",
-      "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" }
+      "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" },
+      "dash": {
+        "title": "Command dashboard",
+        "target": "Target",
+        "onTrack": "On target",
+        "offTrack": "Off target",
+        "noTarget": "No target",
+        "trend": "Trend of {{name}}",
+        "alerts": "Alerts",
+        "noAlerts": "No alerts now.",
+        "level": { "info": "Info", "warning": "Warning", "critical": "Critical" },
+        "reports": "Reports",
+        "bandLabel": "Range chart: {{title}}",
+        "barLabel": "Bar chart: {{title}}",
+        "low": "Low",
+        "median": "Middle",
+        "high": "High",
+        "locked": "Locked. Opens at step {{tick}}.",
+        "unlocked": "New lever unlocked: {{name}}"
+      }
     },
     "whatIf": {
       "button": "What if?",
@@ -2726,6 +2890,8 @@
     "fail": "FAIL",
     "now": "Now",
     "target": "Target",
+    "ownerAction": "Waiting for owner action",
+    "lastChange": "Last change",
     "note": "Names and states only. Secret values are never shown."
   },
   "adminFeatureFlags": {
@@ -2805,6 +2971,9 @@
     "value": "Value",
     "until": "until",
     "unlimitedHint": "Use -1 for unlimited.",
+    "expiryRequired": "An end date is required for an override.",
+    "expiryTooLong": "An override can last at most 90 days.",
+    "expiryPast": "The end date must be in the future.",
     "badNumber": "Enter a whole number, 0 or more, or -1 for unlimited.",
     "badText": "Enter a value.",
     "addOverride": "Set value",

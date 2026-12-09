@@ -46,7 +46,7 @@ class RegistryTests(SimpleTestCase):
         self.assertEqual(available_kinds(),
                          ['agent_market', 'competitive_rounds', 'crisis_timeline', 'investigation',
                           'portfolio_project', 'queue_ops', 'stakeholder_roleplay', 'stocks_flows',
-                          'supply_chain'])
+                          'supply_chain', 'workspace'])
         self.assertIsInstance(build_world(QUEUE, 1), QueueOpsWorld)
         self.assertIsInstance(build_world(STAKE, 1), StakeholderWorld)
         self.assertIsInstance(build_world(INVEST, 1), InvestigationWorld)

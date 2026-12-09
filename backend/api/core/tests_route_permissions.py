@@ -76,8 +76,10 @@ def _tier(path, method):
         if path.startswith("bundles/admin/bundles") and method in ("post", "put", "patch") and "toggle" not in path:
             return "FINANCE"
         return "ADMIN"
-    if re.match(r"^(notifications|careers|gamification|onboarding|simulations)/admin/", path):
+    if re.match(r"^(notifications|careers|gamification|onboarding|simulations|programs|decks)/admin/", path):
         return "ADMIN"
+    if re.match(r"^decks/\d+/$", path):
+        return "AUTH"  # learner read of a published deck
     if path.startswith("pricing/admin/"):
         return "FINANCE" if write else "ADMIN"
     if path.startswith("pricing/bulk-update/") or "update_pricing" in path:
@@ -125,7 +127,7 @@ def _methods(callback):
 PREFIXES = (
     "admin/", "payments/", "legal/", "pricing/", "bundles/admin/",
     "notifications/admin/", "careers/admin/", "gamification/admin/",
-    "onboarding/admin/", "simulations/admin/",
+    "onboarding/admin/", "simulations/admin/", "programs/admin/", "decks/",
 )
 
 

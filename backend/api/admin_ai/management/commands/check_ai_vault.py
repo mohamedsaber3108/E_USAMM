@@ -24,8 +24,11 @@ class Command(BaseCommand):
             active += 1 if cred.is_active else 0
             try:
                 secret_box.decrypt(cred.encrypted_secret)
+                state = "ok"
             except secret_box.SecretBoxUnavailable:
                 bad += 1
+                state = "UNDECRYPTABLE"
+            self.stdout.write(f"  id={cred.pk} {cred.provider} fingerprint={cred.fingerprint} {state}")
         flag = "on" if getattr(settings, "AI_VAULT_ENABLED", False) else "off"
         line = f"check_ai_vault credentials={total} active={active} undecryptable={bad} AI_VAULT_ENABLED={flag}"
         if bad:

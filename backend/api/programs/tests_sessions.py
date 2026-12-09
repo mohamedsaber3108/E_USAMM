@@ -153,7 +153,7 @@ class SessionAdminTests(Base):
             "/django-admin/programs/programsession/add/",
             {"program": self.program.pk, "order": 2, "title_en": "Second", "title_ar": "الثانية",
              "description_en": "", "description_ar": "", "duration_minutes": 45, "join_url": "",
-             "prework_links": "[]", "materials": "[]", "is_published": "on"},
+             "prework_links": "[]", "materials": "[]", "is_published": "on", "mode": "online"},
         )
         self.assertEqual(res.status_code, 302)
         self.assertEqual(ProgramSession.objects.get(order=2).title_ar, "الثانية")

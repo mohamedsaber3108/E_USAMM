@@ -251,8 +251,85 @@ class BankOfAlexandriaGateway(PaymentGateway):
         )
 
 
+def sandbox_fake_allowed() -> bool:
+    """The fake gateway exists only when DEBUG is on and PAYMENTS_ENV is not production."""
+    env = str(getattr(settings, "PAYMENTS_ENV", "") or "").strip().lower()
+    return bool(settings.DEBUG) and env not in ("", "production", "prod", "live")
+
+
+class SandboxFakeGateway(PaymentGateway):
+    """
+    TEST-ONLY gateway (ADR-P07 T5). No network, no real money. The webhook body is
+    JSON {"event_id", "order_id"} signed with HMAC-SHA256 in header X-Sandbox-Signature
+    using settings.SANDBOX_FAKE_SECRET (a public test value, never a real key).
+    Refused by get_gateway() unless sandbox_fake_allowed().
+    """
+
+    provider_id = "sandbox_fake"
+
+    def __init__(self):
+        if not sandbox_fake_allowed():
+            raise UnknownProviderError("Unknown payment provider 'sandbox_fake'.")
+
+    @staticmethod
+    def _secret() -> bytes:
+        return str(getattr(settings, "SANDBOX_FAKE_SECRET", "sandbox-fake-test-secret")).encode()
+
+    @classmethod
+    def sign(cls, raw_body: bytes) -> str:
+        import hashlib
+        import hmac
+        return hmac.new(cls._secret(), raw_body, hashlib.sha256).hexdigest()
+
+    def create_checkout(self, order) -> CheckoutSession:
+        return CheckoutSession(
+            order_id=order.id,
+            provider=self.provider_id,
+            provider_reference=f"sandbox-{order.id}",
+            extra={"sandbox": True},
+        )
+
+    def verify_signature(self, raw_body: bytes, headers) -> bool:
+        import hmac
+        given = (headers.get("X-Sandbox-Signature") or "").strip()
+        return hmac.compare_digest(given, self.sign(raw_body))
+
+    def event_id_from_signed_payload(self, raw_body: bytes) -> str:
+        import json
+        return str(json.loads(raw_body).get("event_id") or "")
+
+    def handle_webhook(self, request):
+        import json
+        from .models import Order, Transaction
+        data = json.loads(request.body)
+        order = Order.objects.filter(pk=data.get("order_id")).first()
+        if order is None:
+            return None
+        Transaction.objects.get_or_create(
+            order=order,
+            provider=self.provider_id,
+            provider_txn_id=str(data["event_id"]),
+            defaults={
+                "status": "succeeded",
+                "amount": order.amount,
+                "currency": order.currency,
+                "raw_response": {"sandbox": True},
+            },
+        )
+        return order.id
+
+    def refund(self, order, amount_minor, reason=""):
+        return RefundResult(
+            success=True,
+            provider_refund_id=f"sandbox-refund-{order.id}",
+            completed=True,
+            message="Sandbox refund.",
+        )
+
+
 _GATEWAYS = {
     "manual": ManualGateway,
+    "sandbox_fake": SandboxFakeGateway,
     "stripe": StripeGateway,
     "paymob": PaymobGateway,
     "fawry": FawryGateway,
@@ -304,6 +381,8 @@ def get_gateway(provider: Optional[str] = None) -> PaymentGateway:
 def available_providers() -> list:
     """Providers that are actually usable right now (configured or manual)."""
     usable = ["manual"]
+    if sandbox_fake_allowed():
+        usable.append("sandbox_fake")
     if getattr(settings, "STRIPE_SECRET_KEY", ""):
         usable.append("stripe")
     if getattr(settings, "PAYMOB_API_KEY", ""):

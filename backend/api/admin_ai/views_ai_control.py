@@ -84,7 +84,17 @@ def _present(cred):
         "is_active": cred.is_active,
         "last_tested_at": cred.last_tested_at,
         "last_test_ok": cred.last_test_ok,
+        "status": _status(cred),
     }
+
+
+def _status(cred):
+    """P18-S2-T13: disabled, untested, ok or failing. Derived, no new column."""
+    if not cred.is_active:
+        return "disabled"
+    if cred.last_test_ok is None:
+        return "untested"
+    return "ok" if cred.last_test_ok else "failing"
 
 
 def _reason(data):

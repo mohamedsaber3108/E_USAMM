@@ -37,6 +37,8 @@ class ImportBatch(models.Model):
     commit_started_at = models.DateTimeField(null=True, blank=True, db_index=True)
     heartbeat_at = models.DateTimeField(null=True, blank=True)
     purged_at = models.DateTimeField(null=True, blank=True)
+    # Where an adapter puts people, ids only (cohort roster: {"cohort_id": n}). Empty for "people".
+    target = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ("-created_at",)

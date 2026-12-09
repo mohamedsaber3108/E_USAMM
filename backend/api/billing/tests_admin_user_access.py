@@ -170,6 +170,8 @@ class AssignTests(UserAccessBase):
 class OverrideTests(UserAccessBase):
     def add(self, **body):
         body.setdefault("reason", "Beta tester")
+        if "ends_at" not in body:
+            body["ends_at"] = (timezone.now() + timedelta(days=7)).isoformat()
         return self.login(self.admin).post(self.url("overrides/"), body, format="json")
 
     def test_add_override_wins_over_package_and_audits(self):
@@ -197,6 +199,19 @@ class OverrideTests(UserAccessBase):
             self.assertEqual(self.add(**body).status_code, 400, body)
         self.assertFalse(EntitlementOverride.objects.exists())
         self.assertFalse(self.audit("EntitlementOverride"))
+
+    def test_expiry_is_required_in_future_and_capped(self):
+        now = timezone.now()
+        for ends in (None, (now - timedelta(days=1)).isoformat(), (now + timedelta(days=91)).isoformat()):
+            body = {"feature_key": "beta.on", "value": True, "reason": "r"}
+            if ends is not None:
+                body["ends_at"] = ends
+            res = self.login(self.admin).post(self.url("overrides/"), body, format="json")
+            self.assertEqual(res.status_code, 400, ends)
+            self.assertIn("ends_at", res.json())
+        self.assertFalse(EntitlementOverride.objects.exists())
+        edge = (now + timedelta(days=89)).isoformat()
+        self.assertEqual(self.add(feature_key="beta.on", value=True, ends_at=edge).status_code, 201)
 
     def test_unlimited_value_is_allowed(self):
         self.assertEqual(self.add(feature_key="ai.seats", value=-1).status_code, 201)

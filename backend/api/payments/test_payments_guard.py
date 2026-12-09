@@ -127,7 +127,7 @@ class KillSwitchEverywhereTest(TestCase):
 
     def test_staff_confirm_manual_still_works(self):
         order = self._order("manual")
-        resp = self.api.post(f"/api/v1/payments/orders/{order.id}/confirm/", {}, format="json")
+        resp = self.api.post(f"/api/v1/payments/orders/{order.id}/confirm/", {"reason": "bank transfer seen"}, format="json")
         self.assertEqual(resp.status_code, 200, resp.content)
         order.refresh_from_db()
         self.assertEqual(order.status, "paid")

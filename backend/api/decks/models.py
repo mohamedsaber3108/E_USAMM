@@ -1,0 +1,84 @@
+"""Lecture decks (P21-A1, ADR-P21-001).
+
+A deck is an ordered list of existing courses.Card rows. The card scene comes
+from courses.CardExperience. There is no second card engine and no slide format.
+"""
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+
+from api.core.models import TimeStampedModel
+
+
+class Deck(TimeStampedModel):
+    STATUS_DRAFT = "draft"
+    STATUS_PUBLISHED = "published"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_PUBLISHED, "Published")]
+
+    title = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200, blank=True)
+    course = models.ForeignKey(
+        "courses.Course", null=True, blank=True, on_delete=models.PROTECT, related_name="decks"
+    )
+    lesson = models.ForeignKey(
+        "courses.Lesson", null=True, blank=True, on_delete=models.SET_NULL, related_name="decks"
+    )
+    program = models.ForeignKey(
+        "programs.Program", null=True, blank=True, on_delete=models.PROTECT, related_name="decks"
+    )
+    cohort = models.ForeignKey(
+        "programs.Cohort", null=True, blank=True, on_delete=models.PROTECT, related_name="decks"
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="owned_decks"
+    )
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"Deck {self.pk} {self.title} ({self.status})"
+
+    def clean(self):
+        if self.lesson_id and self.course_id and self.lesson.module.course_id != self.course_id:
+            raise ValidationError({"lesson": "The lesson belongs to another course."})
+        if self.cohort_id and not self.program_id:
+            raise ValidationError({"cohort": "A cohort needs a program."})
+        if self.cohort_id and self.cohort.program_id != self.program_id:
+            raise ValidationError({"cohort": "The cohort belongs to another program."})
+
+
+class DeckCard(models.Model):
+    deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name="deck_cards")
+    card = models.ForeignKey("courses.Card", on_delete=models.PROTECT, related_name="deck_cards")
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["deck_id", "order", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["deck", "card"], name="decks_deckcard_unique_card"),
+            models.UniqueConstraint(fields=["deck", "order"], name="decks_deckcard_unique_order"),
+        ]
+
+    def __str__(self):
+        return f"DeckCard deck={self.deck_id} card={self.card_id} #{self.order}"
+
+    def clean(self):
+        if self.deck_id and self.card_id and self.deck.course_id and self.card.course_id != self.deck.course_id:
+            raise ValidationError({"card": "The card belongs to another course."})
+
+
+class DeckSettings(models.Model):
+    DENSITY_CHOICES = [("light", "Light"), ("standard", "Standard"), ("dense", "Dense")]
+    INTERACTION_CHOICES = [("low", "Low"), ("medium", "Medium"), ("high", "High")]
+
+    deck = models.OneToOneField(Deck, on_delete=models.CASCADE, related_name="settings")
+    target_minutes = models.PositiveIntegerField(default=60)
+    target_card_count = models.PositiveIntegerField(default=25)
+    density = models.CharField(max_length=10, choices=DENSITY_CHOICES, default="standard")
+    interaction_level = models.CharField(max_length=10, choices=INTERACTION_CHOICES, default="medium")
+    languages = models.JSONField(default=list, blank=True)  # for example ["en", "ar"]
+
+    def __str__(self):
+        return f"DeckSettings deck={self.deck_id}"

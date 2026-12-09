@@ -6,9 +6,18 @@ from .views_v2 import (
     AdvisorsView, ForecastView,
 )
 from .views_v2_slice2 import AttemptsView, DailyView, DebriefChatView, LeaderboardView, RewindView
+from .views_v2_stakeholders import (
+    RoundCloseView, RunCreateView, RunDebriefView, RunStateView, ScenariosView, TurnView,
+)
 
 # Mounted at simulations/sim/v2/ by the app urls.py.
 urlpatterns = [
+    path('stakeholders/scenarios/', ScenariosView.as_view(), name='sim-v3-sh-scenarios'),
+    path('stakeholders/runs/', RunCreateView.as_view(), name='sim-v3-sh-create'),
+    path('stakeholders/runs/<int:pk>/', RunStateView.as_view(), name='sim-v3-sh-state'),
+    path('stakeholders/runs/<int:pk>/turns/', TurnView.as_view(), name='sim-v3-sh-turns'),
+    path('stakeholders/runs/<int:pk>/rounds/close/', RoundCloseView.as_view(), name='sim-v3-sh-close'),
+    path('stakeholders/runs/<int:pk>/debrief/', RunDebriefView.as_view(), name='sim-v3-sh-debrief'),
     path('scenarios/', ScenarioListView.as_view(), name='sim-v2-scenarios'),
     path('scenarios/<str:scenario>/briefing/', BriefingView.as_view(), name='sim-v2-briefing'),
     path('sessions/', SessionCreateView.as_view(), name='sim-v2-create'),

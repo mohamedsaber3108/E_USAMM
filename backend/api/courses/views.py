@@ -97,7 +97,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return (
-            Course.objects.filter(status="published")
+            Course.objects.filter(status="published", is_internal=False)
             .select_related("category", "category__domain", "instructor")
             .prefetch_related("career_goals")
             .annotate(
@@ -162,7 +162,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         if courses is None:
             courses = list(
                 Course.objects.filter(
-                    status="published", is_featured=True
+                    status="published", is_featured=True, is_internal=False
                 ).select_related("category", "instructor")[:6]
             )
             cache.set(cache_key, courses, 3600)  # 1 hour cache
@@ -881,7 +881,7 @@ def rss_feed(request):
     """
     domain = os.getenv("FRONTEND_URL", "https://edu.usamif.com").rstrip("/")
     
-    courses = Course.objects.filter(status="published").select_related(
+    courses = Course.objects.filter(status="published", is_internal=False).select_related(
         "category", "instructor"
     ).order_by("-published_at")[:20]
     
@@ -931,7 +931,7 @@ def course_json_ld(request, slug):
     """
     try:
         course = Course.objects.select_related("category", "instructor").get(
-            slug=slug, status="published"
+            slug=slug, status="published", is_internal=False
         )
     except Course.DoesNotExist:
         return Response({"error": "Course not found"}, status=404)

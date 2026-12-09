@@ -1,0 +1,24 @@
+{
+  "note": "Block names with a renderer. Keep equal to BLOCKS in backend/services/scene_spec.py. Tests on both sides compare against this file.",
+  "blocks": [
+    "annotated_chart",
+    "code_walkthrough",
+    "common_mistake",
+    "conversation_sim",
+    "data_story",
+    "document_annotate",
+    "expert_tip",
+    "explainer_canvas",
+    "layered_zoom",
+    "math_plot",
+    "metric_panel",
+    "micro_check",
+    "persona_card",
+    "predict_reveal",
+    "source_note",
+    "step_diagram",
+    "timeline_scrub",
+    "toggle_compare",
+    "tradeoff_matrix"
+  ]
+}

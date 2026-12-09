@@ -41,6 +41,8 @@ from .views_pricing_admin import (
     AdminPricingRateUpdateView,
     AdminPricingRateSyncView,
     AdminPricingSettingsView,
+    AdminPromoFieldOverrideView,
+    AdminPriceChangeListView,
 )
 from .views_career_api import CareerCourseListView, CareerEnrollmentLookupView
 from .views_assessment import (
@@ -53,6 +55,7 @@ from .views_assessment import (
 
 from .views_journey import (
     JourneyOutlineView, JourneyNextView, JourneyAttemptView, JourneyCardView, JourneyBeatCompleteView,
+    JourneyMapView,
 )
 from .views_mastery_check import MasteryCheckView, MasteryCheckStartView, MasteryCheckSubmitView
 from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
@@ -121,6 +124,8 @@ urlpatterns += [
     path("pricing/admin/rates/sync/", AdminPricingRateSyncView.as_view(), name="admin-pricing-rate-sync"),
     path("pricing/admin/rates/<str:code>/", AdminPricingRateUpdateView.as_view(), name="admin-pricing-rate"),
     path("pricing/admin/settings/", AdminPricingSettingsView.as_view(), name="admin-pricing-settings"),
+    path("pricing/admin/promo-field/", AdminPromoFieldOverrideView.as_view(), name="admin-pricing-promo-field"),
+    path("pricing/admin/price-changes/", AdminPriceChangeListView.as_view(), name="admin-pricing-price-changes"),
 ]
 
 # Career service API (T-15): read-only, service key, rate limited
@@ -141,6 +146,7 @@ urlpatterns += [
 # Learning journey (P01). Return 404 unless JOURNEY_V2_ENABLED and the course is v2.
 urlpatterns += [
     path("courses/<slug:slug>/journey/outline/", JourneyOutlineView.as_view(), name="journey-outline"),
+    path("courses/<slug:slug>/journey/map/", JourneyMapView.as_view(), name="journey-map"),
     path("courses/<slug:slug>/journey/next/", JourneyNextView.as_view(), name="journey-next"),
     path("courses/<slug:slug>/journey/card/<int:card_id>/", JourneyCardView.as_view(), name="journey-card"),
     path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/", MasteryCheckView.as_view(), name="mastery-check"),

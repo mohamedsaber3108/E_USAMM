@@ -139,6 +139,11 @@ class NotificationService:
             if user is None or not unsubscribe.is_opted_in(user, category):
                 logger.info("Email not sent (category=%r): no user or user opted out", category)
                 return False
+            from api.notifications import suppression
+
+            if suppression.is_suppressed(to_email):
+                logger.info("Email not sent (category=%r): address suppressed", category)
+                return False
             if not from_outbox:
                 # Every engagement mail goes through the Outbox first (P20-A3). It is
                 # stored by its send mode and sent later by outbox.release.
@@ -147,6 +152,9 @@ class NotificationService:
                 outbox.enqueue(user, category, subject, html_content, text_content or "")
                 return False
             headers = unsubscribe.mail_headers(user, category)
+            html_content, text_content = unsubscribe.add_footer(
+                user, category, html_content, text_content
+            )
 
         # Pool adapters cannot carry the unsubscribe headers, so mail that needs them
         # stays on the old path. Pool is off by default.
