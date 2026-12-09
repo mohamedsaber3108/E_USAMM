@@ -1177,7 +1177,8 @@ export const programsApi = {
   sessions: (slug: string) => client.get<{ results: ProgramSessionRow[] }>(`/programs/${slug}/sessions/`),
   list: () => client.get<{ results: ProgramSummary[] }>('/programs/'),
   detail: (slug: string) => client.get<ProgramDetail>(`/programs/${slug}/`),
-  enroll: (slug: string) => client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`),
+  enroll: (slug: string, body?: { confirm_18?: boolean }) =>
+    client.post<ProgramEnrollmentState>(`/programs/${slug}/enroll/`, body),
   mine: () => client.get<{ results: { program: ProgramSummary }[] }>('/programs/me/'),
   myCertificates: () => client.get<{ results: ProgramCertificateRow[] }>('/programs/me/certificates/'),
   verifyCertificate: (code: string) =>

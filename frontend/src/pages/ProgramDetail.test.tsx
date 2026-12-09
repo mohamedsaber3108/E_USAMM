@@ -93,6 +93,30 @@ describe('ProgramDetail', () => {
     await waitFor(() => expect(enroll).toHaveBeenCalledWith('marketing-diploma'));
   });
 
+  it('403 age_confirmation_required shows the 18+ box; ticking it retries with confirm_18', async () => {
+    detail.mockResolvedValue({ data: base });
+    enroll
+      .mockRejectedValueOnce({ response: { status: 403, data: { code: 'age_confirmation_required' } } })
+      .mockResolvedValueOnce({ data: { status: 'active' } });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: en.programs.enroll }));
+    const box = await screen.findByLabelText(en.legalConsent.ageConfirm);
+    expect(screen.getByText(en.programs.enrollNeedAge)).toBeTruthy();
+    fireEvent.click(box);
+    await waitFor(() => expect(enroll).toHaveBeenLastCalledWith('marketing-diploma', { confirm_18: true }));
+    await waitFor(() => expect(screen.queryByTestId('program-age-gate')).toBeNull());
+  });
+
+  it('age box is Arabic in Arabic', async () => {
+    lang = 'ar';
+    detail.mockResolvedValue({ data: base });
+    enroll.mockRejectedValue({ response: { status: 403, data: { code: 'age_confirmation_required' } } });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: ar.programs.enroll }));
+    expect(await screen.findByLabelText(ar.legalConsent.ageConfirm)).toBeTruthy();
+    expect(screen.getByText(ar.programs.enrollNeedAge)).toBeTruthy();
+  });
+
   it('signed-out user is sent to login, no enrol call', async () => {
     authed = false;
     detail.mockResolvedValue({ data: base });

@@ -95,6 +95,7 @@
     "enroll": "Enrol in this program",
     "enrolling": "Enrolling...",
     "enrollError": "We could not enrol you. Please try again.",
+    "enrollNeedAge": "You must be 18 or older to join a program. Please confirm below.",
     "certificateEarned": "Certificate earned",
     "certificateView": "View and verify your certificate"
   },
