@@ -8,6 +8,7 @@ from . import (
     views_roster,
     views_sessions,
     views_signup,
+    views_state,
     views_versions,
 )
 
@@ -39,6 +40,11 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
     path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
+    # P19-A6: learner states, at-risk tasks (cohort staff), join-click redirect (learners).
+    path("admin/cohorts/<int:cohort_id>/learner-states/", views_state.LearnerStatesView.as_view(), name="cohort-learner-states"),
+    path("admin/cohorts/<int:cohort_id>/at-risk-tasks/", views_state.AtRiskTasksView.as_view(), name="cohort-at-risk-tasks"),
+    path("admin/cohorts/<int:cohort_id>/at-risk-tasks/<int:pk>/", views_state.AtRiskTaskDetailView.as_view(), name="cohort-at-risk-task"),
+    path("sessions/<int:pk>/join/", views_state.SessionJoinView.as_view(), name="session-join"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
     # P19-A3: versions, offers, price band suggestion (staff, flag PROGRAMS_VERSIONS_ENABLED).
