@@ -230,6 +230,7 @@ PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1",
 # Staff promo batch generation and impact preview (P07-S2-T11): off = both routes answer 404.
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import preview (P24-A1): off = the route answers 404 to everyone.
+USERS_BULK_ENABLED = os.getenv("USERS_BULK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import commit: a batch with more new rows than this needs a second person's approval,
 # and one staff member may send at most this many invites per hour.

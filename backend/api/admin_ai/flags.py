@@ -48,6 +48,7 @@ MODULES = (
     ("ops_inbox_enabled", "ops", False),
     ("ops_approvals_enabled", "ops", False),
     ("people_import_enabled", "ops", False),
+    ("users_bulk_enabled", "ops", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
