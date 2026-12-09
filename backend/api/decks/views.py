@@ -72,6 +72,8 @@ class AdminDeckDetailView(StaffView):
         new_status = ser.validated_data.get("status")
         if new_status == Deck.STATUS_PUBLISHED and not deck.deck_cards.exists():
             return Response({"code": "empty_deck", "detail": "Add cards before publishing."}, status=http.HTTP_400_BAD_REQUEST)
+        if new_status == Deck.STATUS_PUBLISHED and deck.ai_generated and not deck.approved_by_id:
+            return Response({"code": "needs_approval", "detail": "An AI deck is published through the approve route."}, status=http.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
             ser.save()
             _audit(request, "deck.update", deck, {"fields": sorted(ser.validated_data)})
