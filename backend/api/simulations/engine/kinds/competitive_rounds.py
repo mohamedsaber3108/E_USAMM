@@ -25,7 +25,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num
+from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num, public_state
 
 KIND = 'competitive_rounds'
 YOU = 'you'
@@ -140,7 +140,7 @@ class CompetitiveWorld:
             self.profit[f] += units[f] * (price - self.p['unit_cost']) - mkt - spend
             self.last_price[f] = price
         self.last = {'marketing': choice[YOU][1], 'quality': choice[YOU][2]}
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def snapshot_state(self):
         """Plain JSON. '_engine' holds the RNG positions and the learner's last choices."""

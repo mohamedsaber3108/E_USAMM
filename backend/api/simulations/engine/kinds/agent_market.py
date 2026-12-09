@@ -25,7 +25,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num
+from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num, public_state
 
 KIND = 'agent_market'
 _BOUNDS = {
@@ -106,7 +106,7 @@ class AgentMarketWorld:
                 after[i] = roll < prob
         self.adopted = after
         self.profit += self.adopters * (self.price - p['unit_cost']) - self.ad
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def snapshot_state(self):
         """Plain JSON. The buyers' willingness to pay is not in it: the same spec and seed give it back."""

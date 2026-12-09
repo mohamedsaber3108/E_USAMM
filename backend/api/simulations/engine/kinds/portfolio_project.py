@@ -19,7 +19,7 @@ import statistics
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import check_params, clean_actions, dump_rng, load_rng, num
+from ._common import check_params, clean_actions, dump_rng, load_rng, num, public_state
 
 KIND = 'portfolio_project'
 _BOUNDS = {'budget_per_tick': (1, 1000), 'max_ticks': (1, 52), 'risk_prob': (0, 1),
@@ -99,7 +99,7 @@ class PortfolioWorld:
                 self.risk_events += 1
             if self.progress[pid] >= pr['work']:
                 self.finished_at[pid] = self.tick
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def earned(self):
         total = 0.0

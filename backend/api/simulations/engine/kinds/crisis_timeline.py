@@ -21,7 +21,7 @@ Score 0..100: weighted mean of the meters. A run ended by a critical meter at 0 
 """
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num
+from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num, public_state
 
 KIND = 'crisis_timeline'
 _BOUNDS = {'clock': (1, 1000)}
@@ -150,7 +150,7 @@ class CrisisWorld:
         self.node = c['next'] if c['next'] is not None else self.node
         self.finished = c['next'] is None or not self.nodes[self.node]['choices']
         self._advance_clock(self.time + c['time'])
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def available_choices(self):
         return [] if self.done else sorted(self.nodes[self.node]['choices'])

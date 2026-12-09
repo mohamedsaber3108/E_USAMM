@@ -20,7 +20,7 @@ backlog cost across the whole chain gives a higher score.
 """
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num
+from ._common import check_params, clamp, clean_actions, dump_rng, load_rng, num, public_state
 
 KIND = 'supply_chain'
 _BOUNDS = {
@@ -122,7 +122,7 @@ class SupplyChainWorld:
             self.incoming[i] = nxt[i]
         self.cost += sum(self.p['holding_cost'] * self.inventory[i] + self.p['backlog_cost'] * self.backlog[i]
                          for i in range(self.n))
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def _reference_cost(self):
         """Per echelon and tick: the opening stock held, plus a backlog of two ticks of peak demand."""
