@@ -82,6 +82,8 @@ def _tier(path, method):
         return "ADMIN"
     if re.match(r"^(notifications|careers|gamification|onboarding|simulations|programs|decks)/admin/", path):
         return "ADMIN"
+    if re.match(r"^decks/\d+/present/$", path):
+        return "ADMIN"  # presenter: deck owner or staff; a learner gets 403
     if re.match(r"^decks/\d+/$", path):
         return "AUTH"  # learner read of a published deck
     if path.startswith("pricing/admin/"):

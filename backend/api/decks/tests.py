@@ -198,3 +198,73 @@ class FlagTests(TestCase):
         learner.force_authenticate(self.learner)
         for method in ("get", "post"):
             self.assertEqual(getattr(learner, method)(ADMIN).status_code, 403)
+
+
+class PresenterTests(DecksBase):
+    """RQ-042 / P21-A4: presenter payload with speaker notes. Owner or staff only; learners never get notes."""
+
+    def setUp(self):
+        super().setUp()
+        self.deck = self.make_deck(status="published")
+        DeckCard.objects.create(deck=self.deck, card=self.c1, order=0, speaker_notes="SECRET-NOTE", speaker_notes_ar="ملاحظة")
+        DeckCard.objects.create(deck=self.deck, card=self.c2, order=1)
+        self.url = f"/api/v1/decks/{self.deck.pk}/present/"
+        self.me = APIClient()
+        self.me.force_authenticate(self.learner)
+
+    def test_staff_owner_gets_notes_cards_and_plan(self):
+        r = self.api.get(self.url)
+        self.assertEqual(r.status_code, 200, r.content)
+        body = r.json()
+        self.assertEqual([c["id"] for c in body["cards"]], [self.c1.pk, self.c2.pk])
+        self.assertEqual(body["cards"][0]["speaker_notes"], "SECRET-NOTE")
+        self.assertEqual(body["settings"]["target_minutes"], 60)
+        self.assertNotIn("correctAnswer", str(body))
+
+    def test_anonymous_401_and_other_learner_403(self):
+        self.assertIn(APIClient().get(self.url).status_code, (401, 403))
+        self.assertEqual(self.me.get(self.url).status_code, 403)
+
+    def test_enrolled_learner_who_is_not_owner_is_403(self):
+        CourseEnrollment.objects.create(user=self.learner, course=self.course)
+        self.assertEqual(self.me.get(self.url).status_code, 403)
+
+    def test_non_staff_owner_can_present(self):
+        Deck.objects.filter(pk=self.deck.pk).update(owner=self.learner)
+        self.assertEqual(self.me.get(self.url).status_code, 200)
+
+    def test_draft_can_be_rehearsed_by_owner(self):
+        Deck.objects.filter(pk=self.deck.pk).update(status="draft")
+        self.assertEqual(self.api.get(self.url).status_code, 200)
+
+    @override_settings(DECKS_ENABLED=False)
+    def test_flag_off_is_404_for_staff_and_403_for_learner(self):
+        self.assertEqual(self.api.get(self.url).status_code, 404)
+        self.assertEqual(self.me.get(self.url).status_code, 403)
+
+    def test_missing_deck_is_404_for_staff_and_403_for_learner(self):
+        self.assertEqual(self.api.get("/api/v1/decks/99999/present/").status_code, 404)
+        self.assertEqual(self.me.get("/api/v1/decks/99999/present/").status_code, 403)
+
+    def test_learner_read_never_carries_notes(self):
+        CourseEnrollment.objects.create(user=self.learner, course=self.course)
+        r = self.me.get(f"/api/v1/decks/{self.deck.pk}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("SECRET-NOTE", r.content.decode())
+        self.assertNotIn("speaker_notes", r.content.decode())
+
+    def test_staff_notes_api_saves_and_replacing_cards_keeps_notes(self):
+        url = f"{ADMIN}{self.deck.pk}/notes/"
+        r = self.api.put(url, {"notes": [{"card_id": self.c2.pk, "speaker_notes": "N2"}]}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual({n["card_id"]: n["speaker_notes"] for n in r.json()["notes"]}, {self.c1.pk: "SECRET-NOTE", self.c2.pk: "N2"})
+        self.api.put(f"{ADMIN}{self.deck.pk}/cards/", {"card_ids": [self.c2.pk, self.c1.pk]}, format="json")
+        got = {n["card_id"]: n["speaker_notes"] for n in self.api.get(url).json()["notes"]}
+        self.assertEqual(got, {self.c1.pk: "SECRET-NOTE", self.c2.pk: "N2"})
+
+    def test_notes_for_a_card_not_in_the_deck_are_refused(self):
+        r = self.api.put(f"{ADMIN}{self.deck.pk}/notes/", {"notes": [{"card_id": self.foreign.pk, "speaker_notes": "x"}]}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_learner_cannot_use_notes_api(self):
+        self.assertEqual(self.me.put(f"{ADMIN}{self.deck.pk}/notes/", {"notes": []}, format="json").status_code, 403)

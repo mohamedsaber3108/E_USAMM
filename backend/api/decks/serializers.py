@@ -52,6 +52,16 @@ class DeckSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class DeckNoteItemSerializer(serializers.Serializer):
+    card_id = serializers.IntegerField(min_value=1)
+    speaker_notes = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+    speaker_notes_ar = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+
+
+class DeckNotesSerializer(serializers.Serializer):
+    notes = DeckNoteItemSerializer(many=True, allow_empty=False, max_length=200)
+
+
 class DeckCardsSerializer(serializers.Serializer):
     card_ids = serializers.ListField(child=serializers.IntegerField(min_value=1), max_length=200)
 
