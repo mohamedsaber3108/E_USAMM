@@ -96,6 +96,21 @@ def submit_for_approval(rows, requested_by):
     return req
 
 
+# Other apps register guards: callable(row) -> reason text (do not send) or None. They run at
+# release time, so a switch turned off after the mail was stored still stops it.
+RELEASE_GUARDS = []
+# Categories that are not opt-in engagement mail but must still honour the suppression list.
+SUPPRESSION_CATEGORIES = ("program",)
+
+
+def _guard_reason(row):
+    for guard in RELEASE_GUARDS:
+        reason = guard(row)
+        if reason:
+            return reason
+    return None
+
+
 def _may_send(row):
     """True when the row's mode and approval allow a send right now."""
     if row.status == "queued":
@@ -118,7 +133,15 @@ def release(row_id):
             row.error_message = "no user"
             row.save(update_fields=["status", "error_message", "updated_at"])
             return row.status
-        if unsubscribe.is_engagement(row.category) and suppression.is_suppressed(row.user.email):
+        reason = _guard_reason(row)
+        if reason:
+            row.status = "cancelled"
+            row.error_message = reason[:200]
+            row.save(update_fields=["status", "error_message", "updated_at"])
+            return row.status
+        if (
+            unsubscribe.is_engagement(row.category) or row.category in SUPPRESSION_CATEGORIES
+        ) and suppression.is_suppressed(row.user.email):
             row.status = "suppressed"
             row.error_message = "address suppressed"
             row.save(update_fields=["status", "error_message", "updated_at"])

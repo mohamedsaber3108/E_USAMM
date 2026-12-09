@@ -16,6 +16,7 @@ ALLOWED_SLOTS = frozenset({
     "first_name", "streak_days", "next_card_url", "app_url",
     # P19-A5-T2: program mail. Plain text values only, escaped like the others.
     "program_title", "cohort_name", "session_title", "session_time", "join_url", "material_title",
+    "ics_url",  # P19-A5-T5: link to the session calendar file
 })
 
 
