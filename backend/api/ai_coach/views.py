@@ -32,6 +32,8 @@ from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
 from api.programs import masar_settings
+from api.programs import flags as program_flags
+from api.programs import program_context
 
 logger = logging.getLogger(__name__)
 
@@ -543,7 +545,22 @@ class CoachChatView(APIView):
         except Exception as e:
             logger.warning(f"Failed to get coach context for user {request.user.id}: {e}")
             merged_context = context or {}
-        
+
+        # P22-A1: program context comes from the server only. A client key of that name is always dropped.
+        merged_context = {k: v for k, v in merged_context.items() if k != "program_prompt"} if isinstance(merged_context, dict) else {}
+        # It travels as its own argument, so no request data can reach the system prompt through `context`.
+        program_prompt = None
+        if program_flags.masar_context_enabled():
+            # The program the chat is about is only a hint to pick among the learner's OWN cohorts.
+            hint = request.data.get("program_id")
+            if hint is None and isinstance(context, dict):
+                hint = context.get("program_id")
+            try:
+                program_prompt = program_context.prompt_for(request.user, program_id=hint)
+            except Exception:
+                logger.warning("coach chat: program context failed (user_id=%s)", request.user.id, exc_info=False)
+                program_prompt = None
+
         # Use enhanced method with course request detection
         try:
             with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
@@ -552,6 +569,7 @@ class CoachChatView(APIView):
                     user_message=message,
                     context=merged_context,
                     user=request.user,
+                    program_prompt=program_prompt,
                 )
         except Exception:
             # Log the type only: no stack trace to the client, no message text in the log.
