@@ -100,6 +100,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'featureFlags', path: '/admin/feature-flags', icon: 'flags' },
       { labelKey: 'aiControl', path: '/admin/ai-control', icon: 'integrations' },
       { labelKey: 'aiInsights', path: '/admin/ai-control/insights', icon: 'analytics' },
+      { labelKey: 'staffMfa', path: '/admin/staff-mfa', icon: 'flags' },
       { labelKey: 'backup', path: '/admin/backup', icon: 'backup' },
     ],
   },
