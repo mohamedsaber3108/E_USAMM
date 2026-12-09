@@ -177,6 +177,35 @@ class StaffMaterialsTests(LiveBase):
         r = self.api(self.staff).patch(reverse("programs:cohort-material", args=[self.ca.pk, m.pk]), {"order": 3}, format="json")
         self.assertEqual(r.status_code, 404)
 
+    def test_release_session_of_another_cohort_refused_en_and_ar(self):
+        foreign = self.s.__class__.objects.create(program=self.program, cohort=self.cb, order=9, title_en="B")
+        body = self.body(visibility="scheduled", release_session=foreign.pk)
+        c = self.api(self.staff)
+        r = c.post(self.list_url(), body, format="json")
+        self.assertEqual(r.status_code, 400, r.content)
+        self.assertEqual(r.json()["code"], "release_session_other_cohort")
+        self.assertEqual(r.json()["detail"], "The session belongs to another cohort.")
+        r = c.post(self.list_url(), body, format="json", HTTP_ACCEPT_LANGUAGE="ar")
+        self.assertEqual(r.json()["detail"], r.json()["detail_ar"])
+        self.assertIn("دفعة", r.json()["detail_ar"])
+        self.assertEqual(V.objects.count(), 0)
+        # the model refuses it too, whatever the writer
+        with self.assertRaises(ValidationError):
+            V.objects.create(program=self.program, cohort=self.ca, title_en="x", url="https://e.com",
+                             visibility="scheduled", release_session=foreign)
+
+    def test_cancelled_release_session_hides_from_learner_not_staff(self):
+        sess = self.s.__class__.objects.create(program=self.program, cohort=self.ca, order=8, title_en="C",
+                                               starts_at=timezone.now() - timedelta(days=1))
+        mk(self.program, self.ca, "after-c", V.VIS_SCHEDULED, release_session=sess)
+        url = reverse("programs:cohort-materials-learner", args=[self.program.slug, self.ca.pk])
+        self.assertEqual(len(self.api(self.learner).get(url).json()["results"]), 1)
+        sess.is_cancelled = True
+        sess.save()
+        self.assertEqual(self.api(self.learner).get(url).json()["results"], [])
+        r = self.api(self.staff).get(self.list_url())
+        self.assertEqual(len(r.json()["results"]), 1)
+
     def test_model_clean(self):
         m = V(program=self.program, cohort=self.cb, title_en="x", url="https://e.com", visibility="scheduled")
         with self.assertRaises(ValidationError):
