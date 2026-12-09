@@ -11,7 +11,7 @@ Rules
 """
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Max
 from django.utils import timezone
 
@@ -149,6 +149,13 @@ def _sync_tasks(cohort, user_id, state, reasons, now):
 
 def apply(cohort, user_id, state, reasons, actor=None, request=None, now=None):
     """Move one learner to `state` if allowed. Returns the new state, or the kept one when refused."""
+    try:
+        return _apply(cohort, user_id, state, reasons, actor, request, now)
+    except IntegrityError:  # two first writes raced on the unique (cohort, user) row: the row exists now
+        return _apply(cohort, user_id, state, reasons, actor, request, now)
+
+
+def _apply(cohort, user_id, state, reasons, actor, request, now):
     now = now or timezone.now()
     with transaction.atomic():
         # No select_related here: Postgres cannot lock the nullable side of a join.

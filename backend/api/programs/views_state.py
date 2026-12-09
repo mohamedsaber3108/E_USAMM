@@ -4,6 +4,8 @@ Order of answers for staff routes: anonymous 401, a user with no role on the coh
 404 while PROGRAMS_COHORTS_ENABLED or PROGRAMS_LEARNER_STATE_ENABLED is off. Staff means
 is_staff, or an instructor or assistant of that cohort. Nobody else ever sees a task.
 """
+import logging
+
 from django.db import transaction
 from django.db.models import Count
 from django.http import Http404, HttpResponseRedirect
@@ -23,7 +25,10 @@ from .models import (
 )
 from .views_sessions import CohortSessionBase, LearnerSessionBase, _bad
 
+from .sessions import safe_http_url
+
 PAGE = 500
+log = logging.getLogger(__name__)
 
 
 class StateBase(CohortSessionBase):
@@ -55,10 +60,11 @@ class LearnerStatesView(StateBase):
         rows = list(qs[:PAGE])
         clicks = dict(
             SessionJoinClick.objects.filter(session__cohort=self.cohort)
-            .values_list("user_id").annotate(n=Count("id"))
+            .order_by().values_list("user_id").annotate(n=Count("id"))
         )
         counts = {k: 0 for k, _ in LearnerCohortState.STATE_CHOICES}
-        for st, n in qs.values_list("state").annotate(n=Count("id")):
+        # order_by() clears the user_id ordering, which would otherwise join the GROUP BY
+        for st, n in qs.order_by().values_list("state").annotate(n=Count("id")):
             counts[st] = n
         return Response({"counts": counts, "count": sum(counts.values()),
                          "results": [_state_row(r, clicks) for r in rows]})
@@ -150,8 +156,15 @@ class SessionJoinView(LearnerSessionBase):
             raise Http404
         if s.is_cancelled:
             return _bad("session_cancelled", "", http.HTTP_409_CONFLICT)
-        SessionJoinClick.objects.create(session=s, user=request.user)
-        resp = HttpResponseRedirect(s.join_url)
+        url = safe_http_url(s.join_url)  # re-check at redirect time, never send a javascript: link
+        if not url:
+            raise Http404
+        try:
+            with transaction.atomic():
+                SessionJoinClick.objects.create(session=s, user=request.user)
+        except Exception:  # tracking must never block joining; log the type only, no PII
+            log.warning("join click not recorded for session %s", s.pk, exc_info=False)
+        resp = HttpResponseRedirect(url)
         resp["Cache-Control"] = "no-store"
         resp["Referrer-Policy"] = "no-referrer"
         return resp

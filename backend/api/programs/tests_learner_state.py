@@ -1,6 +1,8 @@
 """P19-A6-T1..T3: learner state machine, join clicks, at-risk tasks."""
 from datetime import timedelta
+from unittest import mock
 
+from django.db import IntegrityError
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -118,6 +120,45 @@ class StateMachineTests(StateBase):
         self.assertEqual(self.state(), "withdrawn")
         self.assertFalse(AtRiskTask.objects.filter(status="open").exists())
 
+    def test_certified_never_moves_down(self):
+        ProgramCertificate.objects.create(user=self.learner, program=self.program, cohort=self.ca, enrollment=self.enr)
+        self.sync()
+        self.assertEqual(self.state(), "certified")
+        ProgramEnrollment.objects.filter(pk=self.enr.pk).update(status="dropped")
+        self.age()
+        self.sync()
+        self.assertEqual(self.state(), "certified")
+        for lower in ("completed", "withdrawn", "at_risk", "active", "enrolled"):
+            self.assertEqual(ls.apply(self.ca, self.learner.pk, lower, ["inactive"]), "certified")
+        self.assertFalse(AtRiskTask.objects.filter(user=self.learner, status="open").exists())
+
+    def test_at_risk_tasks_are_unique_per_member_and_reason(self):
+        past = timezone.now() - timedelta(days=20)
+        ProgramSession.objects.filter(pk=self.s.pk).update(starts_at=past)
+        ProgramSession.objects.create(program=self.program, cohort=self.ca, order=2, title_en="S2",
+                                      is_published=True, starts_at=past + timedelta(days=1), duration_minutes=60)
+        self.age()
+        for _ in range(3):
+            self.sync()
+        reasons = sorted(AtRiskTask.objects.filter(user=self.learner, status="open").values_list("reason", flat=True))
+        self.assertEqual(reasons, ["inactive", "missed_sessions"])
+
+    def test_first_row_race_retries_once(self):
+        real = ls._apply
+        calls = []
+
+        def racing(cohort, user_id, state, reasons, *a, **kw):
+            calls.append(1)
+            if len(calls) == 1:  # another writer created the row first
+                LearnerCohortState.objects.create(cohort=cohort, user_id=user_id, state="enrolled", reasons=[])
+                raise IntegrityError("duplicate")
+            return real(cohort, user_id, state, reasons, *a, **kw)
+
+        with mock.patch.object(ls, "_apply", racing):
+            self.assertEqual(ls.apply(self.ca, self.learner.pk, "active", []), "active")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(LearnerCohortState.objects.filter(cohort=self.ca, user=self.learner).count(), 1)
+
     def test_changes_are_recorded_and_audited(self):
         self.age()
         self.sync()
@@ -172,6 +213,13 @@ class StateApiTests(StateBase):
         self.assertEqual(tasks[0]["reason"], "inactive")
         self.assertTrue(tasks[0]["reason_ar"])
 
+    def test_counts_are_per_state_not_per_user(self):
+        for u in (self.learner, self.outsider):
+            LearnerCohortState.objects.create(cohort=self.ca, user=u, state="at_risk", reasons=[])
+        r = self.api(self.instr).get(self.states_url())
+        self.assertEqual(r.data["counts"]["at_risk"], 2)
+        self.assertEqual(r.data["count"], 2)
+
     def test_resolve_task_with_audit(self):
         self.age()
         self.sync()
@@ -203,6 +251,17 @@ class JoinClickTests(StateBase):
         self.assertEqual(r.status_code, 302)
         self.assertEqual(r["Location"], "https://meet.example.com/room")
         self.assertEqual(SessionJoinClick.objects.filter(user=self.learner, session=self.s).count(), 1)
+
+    def test_tracking_failure_still_redirects(self):
+        with mock.patch.object(SessionJoinClick.objects, "create", side_effect=RuntimeError("db down")):
+            r = self.api(self.learner).get(self.url)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r["Location"], "https://meet.example.com/room")
+
+    def test_unsafe_scheme_is_404_and_not_tracked(self):
+        ProgramSession.objects.filter(pk=self.s.pk).update(join_url="javascript:alert(1)")
+        self.assertEqual(self.api(self.learner).get(self.url).status_code, 404)
+        self.assertEqual(SessionJoinClick.objects.count(), 0)
 
     def test_click_row_has_no_ip_or_agent_field(self):
         names = {f.name for f in SessionJoinClick._meta.get_fields()}
