@@ -11,6 +11,7 @@ from . import (
     views_roster,
     views_sessions,
     views_signup,
+    views_dashboard,
     views_state,
     views_versions,
 )
@@ -57,6 +58,10 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/learner-states/", views_state.LearnerStatesView.as_view(), name="cohort-learner-states"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/", views_state.AtRiskTasksView.as_view(), name="cohort-at-risk-tasks"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/<int:pk>/", views_state.AtRiskTaskDetailView.as_view(), name="cohort-at-risk-task"),
+    # P19-A6-T4: cohort dashboard, export, instructor's cohort list.
+    path("admin/cohorts/<int:cohort_id>/dashboard/", views_dashboard.CohortDashboardView.as_view(), name="cohort-dashboard"),
+    path("admin/cohorts/<int:cohort_id>/dashboard/export/", views_dashboard.CohortDashboardExportView.as_view(), name="cohort-dashboard-export"),
+    path("admin/instructor/cohorts/", views_dashboard.InstructorCohortsView.as_view(), name="instructor-cohorts"),
     path("sessions/<int:pk>/join/", views_state.SessionJoinView.as_view(), name="session-join"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),

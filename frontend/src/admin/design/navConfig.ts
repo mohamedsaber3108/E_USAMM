@@ -42,6 +42,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'practiceTemplates', path: '/admin/practice-templates', icon: 'standards' },
       { labelKey: 'programs', path: '/admin/programs', icon: 'learningPaths' },
       { labelKey: 'masarPrograms', path: '/admin/programs/masar', icon: 'learningPaths' },
+      { labelKey: 'cohortDashboard', path: '/admin/programs/cohorts', icon: 'learningPaths' },
     ],
   },
   {
