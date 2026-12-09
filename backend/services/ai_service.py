@@ -1050,7 +1050,7 @@ Return ONLY valid JSON:
         return result
 
     def coach_respond(
-        self, session_history: list, user_message: str, context: dict = None
+        self, session_history: list, user_message: str, context: dict = None, program_prompt: str = None
     ) -> str:
         """
         Generate AI Learning Coach response.
@@ -1061,7 +1061,7 @@ Return ONLY valid JSON:
         from services.dialect_policy import get_register_instruction
 
         # Build dynamic system prompt with course catalog context + register policy
-        system_prompt = self._build_coach_system_prompt(context)
+        system_prompt = self._build_coach_system_prompt(context, program_prompt=program_prompt)
         register_instruction = get_register_instruction("coach_respond")
         system_prompt += f"\n\nARABIC REGISTER POLICY:\n{register_instruction}"
 
@@ -1082,7 +1082,7 @@ Return ONLY valid JSON:
 
         return response or COACH_FALLBACK_TEXT
     
-    def _build_coach_system_prompt(self, context: dict = None) -> str:
+    def _build_coach_system_prompt(self, context: dict = None, program_prompt: str = None) -> str:
         """
         Build the system prompt for Masar AI Learning Coach.
         Optimized for brevity while maintaining quality.
@@ -1182,6 +1182,11 @@ E-USAM: Card-based gamified learning with XP, streaks, Learning Paths, and Profe
         if context and context.get("simulations"):
             simulation_section = self._format_simulation_context_for_prompt(context["simulations"])
             base_prompt += f"\n\n═══════════════════════════════════════════════════════════════════════════════\nAVAILABLE SIMULATIONS & PRACTICE SCENARIOS\n═══════════════════════════════════════════════════════════════════════════════\n{simulation_section}"
+
+        # P22-A1: program role and data block, built and neutralised by api.programs.program_context.
+        # Only the explicit argument is used, never a key of `context` (which may hold request data).
+        if program_prompt:
+            base_prompt += f"\n\n{program_prompt}"
 
         return base_prompt
     
@@ -2079,6 +2084,7 @@ Return your analysis as JSON."""
         user_message: str,
         context: dict = None,
         user=None,
+        program_prompt: str = None,
     ) -> dict:
         """
         Generate AI Learning Coach response with automatic course request detection.
@@ -2131,6 +2137,7 @@ Return your analysis as JSON."""
             session_history=session_history,
             user_message=user_message,
             context=context,
+            program_prompt=program_prompt,
         )
         
         # If course request was created, append appropriate message
