@@ -36,8 +36,9 @@ class DeckSerializer(serializers.ModelSerializer):
         fields = [
             "id", "title", "title_ar", "course", "lesson", "program", "cohort",
             "owner", "status", "settings", "card_ids", "created_at", "updated_at",
+            "ai_generated", "ai_report", "approved_by", "approved_at",
         ]
-        read_only_fields = ["id", "owner", "created_at", "updated_at"]
+        read_only_fields = ["id", "owner", "created_at", "updated_at", "ai_generated", "ai_report", "approved_by", "approved_at"]
 
     def get_card_ids(self, obj):
         return [dc.card_id for dc in obj.deck_cards.all()]
