@@ -43,16 +43,25 @@ class GmailEmailService:
     Handles authentication and email sending via Gmail API with OAuth2.
     """
 
-    def __init__(self):
-        """Initialize the Gmail email service."""
+    def __init__(self, credentials=None, sender_email=None):
+        """Initialize the Gmail email service.
+
+        With no arguments: the old path (env settings, token file, OAuth flow).
+        With `credentials` (a mailbox row's own credentials): no file is read or
+        written and no OAuth flow runs.
+        """
         self.credentials_file = os.getenv(
             "GMAIL_CLIENT_SECRETS_FILE", "gmail_credentials.json"
         )
-        self.sender_email = os.getenv("GMAIL_SENDER_EMAIL", "career@usamif.com")
+        self.sender_email = sender_email or os.getenv("GMAIL_SENDER_EMAIL", "career@usamif.com")
         self.token_file = Path(__file__).parent.parent / "gmail_token.json"
-        self.credentials: Optional[Credentials] = None
+        self.credentials: Optional[Credentials] = credentials
+        self._injected = credentials is not None
         self.service = None
-        self._authenticate()
+        if self._injected:
+            self.service = build("gmail", "v1", credentials=credentials, cache_discovery=False)
+        else:
+            self._authenticate()
 
     def _authenticate(self) -> None:
         """
@@ -193,9 +202,10 @@ class GmailEmailService:
         """
         try:
             # Refresh credentials if needed
-            if self.credentials.expired and self.credentials.refresh_token:
+            if self.credentials.expired and getattr(self.credentials, "refresh_token", None):
                 self.credentials.refresh(Request())
-                self._save_token()
+                if not self._injected:
+                    self._save_token()
 
             # Create the message
             message = self._create_message(
@@ -217,6 +227,7 @@ class GmailEmailService:
                 .execute()
             )
 
+            self.last_message_id = result.get("id", "")
             logger.info(f"Email sent successfully to {to}. Message ID: {result['id']}")
             return True
 

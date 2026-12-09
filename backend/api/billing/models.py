@@ -357,3 +357,30 @@ class UsageEvent(TimeStampedModel):
 
     def __str__(self):
         return f"{self.idempotency_key} ({self.units})"
+
+
+class PendingCertificate(TimeStampedModel):
+    """A certificate a learner is owed but the plan did not allow at completion time (P13B-S2-T06).
+
+    One row per learner and course. Written when the issue check denies; resolved (certificate issued)
+    when a grant, override or subscription later gives the entitlement, or by issue_pending_certificates.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pending_certificates")
+    course = models.ForeignKey("courses.Course", on_delete=models.CASCADE, related_name="pending_certificates")
+    reason = models.CharField(max_length=40)  # feature_locked | entitlement_exceeded
+    denied_at = models.DateTimeField(default=timezone.now)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    certificate = models.ForeignKey(
+        "courses.Certificate", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "course"], name="billing_pendingcert_uniq"),
+        ]
+        indexes = [models.Index(fields=["resolved_at"])]
+
+    def __str__(self):
+        return f"{self.user_id} / {self.course_id} ({'resolved' if self.resolved_at else 'pending'})"
