@@ -44,6 +44,10 @@ class Cohort(models.Model):
     # NULL capacity means no limit.
     capacity = models.PositiveIntegerField(null=True, blank=True)
     status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    # P19-A5-T1: mailbox that sends this cohort's mail. NULL falls back to the program's, then the platform's.
+    default_mailbox = models.ForeignKey(
+        "core.GmailAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
