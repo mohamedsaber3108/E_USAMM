@@ -250,6 +250,22 @@ class StaffMFAState(models.Model):
     locked_until = models.DateTimeField(null=True, blank=True)
     # P18-S2-T04: TOTP key sealed with services.secret_box. Empty until T05 writes it.
     encrypted_totp_key = models.TextField(blank=True, default="")
+    # Key of a device that is not confirmed yet (first enrolment or a replacement).
+    encrypted_pending_key = models.TextField(blank=True, default="")
+    # last_verified_at is no longer read: step-up is per session (StaffStepUp).
+
+
+class StaffStepUp(models.Model):
+    """When one sign-in session of a staff user last passed a second factor."""
+
+    user = models.ForeignKey(
+        "users.User", on_delete=models.CASCADE, related_name="mfa_step_ups")
+    session_key = models.CharField(max_length=64, blank=True, default="")
+    verified_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["user", "session_key"], name="uniq_staff_stepup_user_session")]
 
 
 class StaffRecoveryCode(models.Model):

@@ -24,6 +24,11 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
 vi.mock('@/api', () => ({
+  staffMfaApi: {
+    status: vi.fn().mockResolvedValue({
+      data: { enrolled: true, verified_recently: true, window_minutes: 10, recovery_codes_left: 10, required: true },
+    }),
+  },
   aiControlApi: {
     credentials: vi.fn(),
     createCredential: vi.fn(),

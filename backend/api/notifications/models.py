@@ -111,6 +111,58 @@ class NotificationPreference(models.Model):
         return f"Preferences for {self.user.email}"
 
 
+class OutboxEmail(models.Model):
+    """P20-A3/A5: every engagement email is stored here first, then released by its send mode."""
+
+    MODE_CHOICES = [
+        ("off", "Off"),
+        ("draft", "Draft"),
+        ("approve_each", "Approve each"),
+        ("approve_batch", "Approve batch"),
+        ("auto", "Auto"),
+    ]
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("pending_approval", "Pending approval"),
+        ("queued", "Queued"),
+        ("sending", "Sending"),
+        ("sent", "Sent"),
+        ("failed", "Failed"),
+        ("blocked", "Blocked"),
+        ("suppressed", "Suppressed"),
+        ("cancelled", "Cancelled"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="outbox_emails"
+    )
+    category = models.CharField(max_length=40)
+    subject = models.CharField(max_length=200)
+    html_content = models.TextField(blank=True)
+    text_content = models.TextField(blank=True)
+    mode = models.CharField(max_length=14, choices=MODE_CHOICES)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="draft")
+    idempotency_key = models.CharField(max_length=120, unique=True)
+    approval = models.ForeignKey(
+        "ops.ApprovalRequest",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="outbox_emails",
+    )
+    sent_at = models.DateTimeField(null=True, blank=True)
+    error_message = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "mode"])]
+
+    def __str__(self):
+        return f"{self.category} #{self.pk} ({self.status})"
+
+
 class EmailLog(models.Model):
     """Log of sent emails"""
 

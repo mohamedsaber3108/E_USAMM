@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import StaffStepUp from '@/components/admin/StaffStepUp';
 import { aiControlApi, type AIBudgetInput, type AIBudgetRow, type AICredential, type AIRouteSaved } from '@/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -644,6 +645,7 @@ export default function AdminAIControl() {
           {t('adminAIControl.launchStateLink')}
         </Link>
       </p>
+      <StaffStepUp />
       <div role="tablist" aria-label={t('adminAIControl.title')} className="mb-6 flex gap-2">
         {TABS.map((id) => (
           <button
