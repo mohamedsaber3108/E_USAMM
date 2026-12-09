@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0013_learner_state_tracking'),
+        ('programs', '0014_cohort_automations'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
