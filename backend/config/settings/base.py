@@ -87,6 +87,7 @@ INSTALLED_APPS = [
      "api.simulations",
      "api.bundles",
      "api.programs",
+     "api.decks",
      "api.discussions",
      "api.knowledge",
      "api.access",
@@ -123,7 +124,10 @@ SIM_REWIND_ENABLED = os.getenv("SIM_REWIND_ENABLED", "").lower() in ("1", "true"
 SIM_DEBRIEF_CHAT_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
+SIM_DB_SPECS_ENABLED = os.getenv("SIM_DB_SPECS_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_V3_KINDS_ENABLED = os.getenv("SIM_V3_KINDS_ENABLED", "").lower() in ("1", "true", "yes")
+# P25-A2-T4: AI wording of stakeholder replies (numbers never come from it). Off by default.
+SIM_STAKEHOLDER_AI_ENABLED = os.getenv("SIM_STAKEHOLDER_AI_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
 JOURNEY_V2_ENABLED = os.getenv("JOURNEY_V2_ENABLED", "false").lower() in ("1", "true", "yes")
 # P02 slice 2: learner feedback panel, confidence taps and skip-if-known in the guided player. Off by default.
@@ -217,6 +221,8 @@ PAYMENTS_DEFAULT_PROVIDER = os.getenv("PAYMENTS_DEFAULT_PROVIDER", "manual")
 # Kill switch (ADR-P07-004). Off by default: checkout refuses every provider
 # except 'manual' with 503 code payments_disabled.
 PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Deployment kind for payments. 'production' refuses the test-only sandbox_fake gateway.
+PAYMENTS_ENV = os.getenv("PAYMENTS_ENV", "").strip().lower()
 # Order reference v2 (ADR-P07-002): new orders get E-YYYY-XXXXXXXX. Off = E-PAY-<pk>.
 ORDER_REF_V2 = os.getenv("ORDER_REF_V2", "false").strip().lower() in ("1", "true", "yes", "on")
 # Receipts and credit notes (ADR-P07-006): off = no Receipt rows are written.
@@ -226,6 +232,7 @@ PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1",
 # Staff promo batch generation and impact preview (P07-S2-T11): off = both routes answer 404.
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import preview (P24-A1): off = the route answers 404 to everyone.
+USERS_BULK_ENABLED = os.getenv("USERS_BULK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import commit: a batch with more new rows than this needs a second person's approval,
 # and one staff member may send at most this many invites per hour.
@@ -267,6 +274,7 @@ SANDBOX_STAFF_ONLY = staff_only_enabled(os.getenv("SANDBOX_STAFF_ONLY"))
 from api.practice.flags import practice_v2_flag  # noqa: E402
 
 PRACTICE_V2_ENABLED = practice_v2_flag(os.getenv("PRACTICE_V2_ENABLED"))  # off unless explicit on
+ASSESS_V2_ENABLED = practice_v2_flag(os.getenv("ASSESS_V2_ENABLED"))  # P20-A6 item generator and staff item API; off unless explicit on
 # Adaptive daily drill (ADR-P14-004). Default taken, owner may change. Bad values fall back in the view.
 PRACTICE_DAILY_DRILL_SIZE = os.getenv("PRACTICE_DAILY_DRILL_SIZE", "5")  # read with int() in the view
 PRACTICE_NO_REPEAT_WINDOW = os.getenv("PRACTICE_NO_REPEAT_WINDOW", "5")
@@ -277,12 +285,29 @@ PRACTICE_ELO_K = os.getenv("PRACTICE_ELO_K", "32")
 PRACTICE_ELO_K_LATE = os.getenv("PRACTICE_ELO_K_LATE", "16")
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
+# Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
+PRACTICE_MASTERY_HOOK = os.getenv("PRACTICE_MASTERY_HOOK", "0")
+PRACTICE_MASTERY_WEIGHT = os.getenv("PRACTICE_MASTERY_WEIGHT", "0.3")
+# Longest per-user entitlement override, in days (plan P13C T12). Default taken, owner may change.
+PRICING_OVERRIDE_MAX_DAYS = os.getenv("PRICING_OVERRIDE_MAX_DAYS", "90")
 
 # Origin check for cookie-authenticated writes (T-33): log | enforce | off.
 # Anything else means log. Rollback: ORIGIN_CHECK_MODE=off.
 ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
 if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
     ORIGIN_CHECK_MODE = "log"
+
+# P09-S2-T18: Content-Security-Policy-Report-Only. Report-only never blocks anything. Violations are
+# posted to CSP_REPORT_PATH and stored (api.core.CspReport). Rollback: CSP_REPORT_ONLY_ENABLED=false.
+# Enforcing is a later, separate step after a clean week of reports (ADR-P09-002).
+CSP_REPORT_ONLY_ENABLED = os.getenv("CSP_REPORT_ONLY_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+CSP_REPORT_PATH = "/api/v1/ops/csp-report/"
+CSP_REPORT_ONLY_POLICY = os.getenv(
+    "CSP_REPORT_ONLY_POLICY",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; "
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
+).strip()
 
 # P16 publish gate card floor ("minimum 35, not a fixed target").
 # warn = below the floor passes with a warning; block = below the floor fails.
@@ -356,6 +381,9 @@ AI_VAULT_STRICT = os.getenv("AI_VAULT_STRICT", "").strip().lower() in ("1", "tru
 # P08 T5: also write admin agent plans to the database. Off = old cache path only.
 AGENT_PLANS_DB = os.getenv("AGENT_PLANS_DB", "").strip().lower() in ("1", "true", "yes", "on")
 
+# P26 PR1: admin copilot (multi-step plans, read-only tools) inside the admin chat. Off by default.
+ADMIN_COPILOT_ENABLED = os.getenv("ADMIN_COPILOT_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
 # P08-S2-T11: count course-search texts per day (no user identity). Off = nothing is stored.
 SEARCH_QUERY_LOG = os.getenv("SEARCH_QUERY_LOG", "").strip().lower() in ("1", "true", "yes", "on")
 
@@ -386,6 +414,7 @@ REST_FRAMEWORK = {
         "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
+        "csp_report": os.getenv("DRF_THROTTLE_CSP_REPORT", "30/min"),  # P09-S2-T18
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
@@ -473,6 +502,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "middleware.csp_report_only.CspReportOnlyMiddleware",
     "middleware.origin_check.OriginCheckMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",

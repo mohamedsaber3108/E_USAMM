@@ -34,6 +34,7 @@ UNDO_WINDOW = timedelta(hours=24)
 class ImportAdapter:
     name = ""
     actions = ()
+    actionable = ("new",)  # row statuses the commit counts as work (the people kind adds new people)
 
     def validate(self, batch, action):
         return []
@@ -82,6 +83,34 @@ def invite_link(user):
         raise ImproperlyConfigured("Set FRONTEND_URL or SITE_URL to send invites.")
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     return f"{base}/reset-password/{uid}/{PasswordResetTokenGenerator().make_token(user)}/"
+
+
+def queue_invite_email(user):
+    """Queue the invite on the email queue. The category goes through the email allowlist.
+
+    Shared by the import commit and the bulk invite (users.bulk), so both send the same mail.
+    """
+    import django_rq
+
+    from api.core.tasks import send_email_in_background
+
+    link = invite_link(user)
+    name = escape(user.first_name or "")
+    subject = "You have been invited to E-USAM"
+    plain = (
+        f"Hello {user.first_name},\n\nAn E-USAM account was created for you. "
+        f"Set your password here: {link}\n\n"
+        "E-USAM is for people aged 18 or older. If this is not for you, ignore this email."
+    )
+    html = (
+        f"<p>Hello {name},</p><p>An E-USAM account was created for you. "
+        f'<a href="{escape(link)}">Set your password</a>.</p>'
+        "<p>E-USAM is for people aged 18 or older. If this is not for you, ignore this email.</p>"
+    )
+    django_rq.get_queue("email").enqueue(
+        send_email_in_background, subject, html, [user.email],
+        plain_body=plain, category="transactional",
+    )
 
 
 def user_in_use(user):
@@ -145,31 +174,9 @@ class PeopleAdapter(ImportAdapter):
         return ("invited" if action == "invite" else "created_user"), ""
 
     def finish(self, batch, row, ctx):
-        """Queue the invite on the email queue. The category goes through the email allowlist."""
         if row.outcome != "invited" or row.user is None:
             return None
-        import django_rq
-
-        from api.core.tasks import send_email_in_background
-
-        user = row.user
-        link = invite_link(user)
-        name = escape(user.first_name or "")
-        subject = "You have been invited to E-USAM"
-        plain = (
-            f"Hello {user.first_name},\n\nAn E-USAM account was created for you. "
-            f"Set your password here: {link}\n\n"
-            "E-USAM is for people aged 18 or older. If this is not for you, ignore this email."
-        )
-        html = (
-            f"<p>Hello {name},</p><p>An E-USAM account was created for you. "
-            f'<a href="{escape(link)}">Set your password</a>.</p>'
-            "<p>E-USAM is for people aged 18 or older. If this is not for you, ignore this email.</p>"
-        )
-        django_rq.get_queue("email").enqueue(
-            send_email_in_background, subject, html, [user.email],
-            plain_body=plain, category="transactional",
-        )
+        queue_invite_email(row.user)
         return None
 
     def undo(self, batch, row, ctx):

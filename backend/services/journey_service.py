@@ -91,7 +91,11 @@ def _build(course, enrollment):
                 touched = True
             done += completed
             passed += ok
-            card_rows.append({"card": card, "completed": completed, "revealed": bool(p and p.is_revealed)})
+            card_rows.append({
+                "card": card, "completed": completed, "revealed": bool(p and p.is_revealed),
+                # P17 T8: looked at or tried, not finished
+                "explored": bool(p and not completed and (p.is_revealed or p.attempts)),
+            })
         if not cards:
             status, mastery, unlocked = "completed", 1.0, True
         else:
@@ -182,6 +186,26 @@ def outline(course, user):
             for m in module_state
         ],
     }
+
+
+def card_map(course, user):
+    """P17 T8: every active card with flags and the lock reason. No card bodies, no answers.
+
+    Same three reads as outline(); no query per card.
+    """
+    module_state, lesson_state = _build(course, _enrollment(user, course))
+    cards = []
+    for m in module_state:
+        for s in m["lessons"]:
+            for r in s["cards"]:
+                c = r["card"]
+                cards.append({
+                    "id": c.id, "title": c.title, "card_type": c.card_type, "phase": c.phase,
+                    "lesson_id": s["lesson"].id, "lesson_status": s["status"],
+                    "explored": r["explored"], "completed": r["completed"],
+                    "locked_reason": s["locked_reason"],
+                })
+    return {"navigation": course.unlock_policy, "cards": cards}
 
 
 def next_card(course, user):

@@ -19,7 +19,7 @@ import math
 
 from ..core.rng import RngStreams
 from ..core.world import WorldConfigError
-from ._common import clean_actions, dump_rng, load_rng
+from ._common import INT_PARAMS, clean_actions, dump_rng, load_rng, public_state
 
 KIND = 'queue_ops'
 _BOUNDS = {
@@ -47,6 +47,8 @@ def validate_params(params):
     for k, (lo, hi) in _BOUNDS.items():
         if k in params and not (_num(params[k]) and lo <= params[k] <= hi):
             errors.append(f'{k} must be a number from {lo} to {hi}')
+        elif k in params and k in INT_PARAMS and params[k] != int(params[k]):
+            errors.append(f'{k} must be a whole number')
     if not errors:
         p = {**_DEFAULTS, **params}
         if p['start_servers'] > p['max_servers']:
@@ -113,7 +115,7 @@ class QueueOpsWorld:
         self.abandoned += len(self.queue) - len(kept)
         self.queue = kept
         self.cost += self.servers * self.p['cost_per_server']
-        return self.snapshot_state()
+        return public_state(self.snapshot_state())
 
     def snapshot_state(self):
         """Plain JSON of the state. '_engine' holds what restore_state needs (exact cost, queue, RNG)."""

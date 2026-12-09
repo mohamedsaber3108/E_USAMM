@@ -551,7 +551,7 @@ class CoachChatView(APIView):
             # (audit EDU-002). Enrolment happens only when the learner clicks Enrol.
             response_text = result.get("response", "")
             lowered = response_text.lower()
-            published_courses = Course.objects.filter(status="published")
+            published_courses = Course.objects.filter(status="published", is_internal=False)
             for course in published_courses:
                 # Match the English or the Arabic title. Empty and very short titles
                 # (under 4 characters) are skipped: they match inside unrelated words.
@@ -708,7 +708,7 @@ class MasarSuggestionsView(APIView):
         # Find popular courses in similar categories
         suggestions = (
             Course.objects.filter(
-                status="published", category__in=enrolled_categories
+                status="published", is_internal=False, category__in=enrolled_categories
             )
             .exclude(id__in=enrolled_ids)
             .annotate(enrollment_count=Count("enrollments"))
@@ -718,7 +718,7 @@ class MasarSuggestionsView(APIView):
         # If not enough, add other popular courses
         if suggestions.count() < 3:
             other_courses = (
-                Course.objects.filter(status="published")
+                Course.objects.filter(status="published", is_internal=False)
                 .exclude(id__in=enrolled_ids)
                 .exclude(id__in=[s.id for s in suggestions])
                 .annotate(enrollment_count=Count("enrollments"))

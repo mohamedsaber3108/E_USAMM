@@ -30,6 +30,14 @@ LANGS = ("en", "ar")
 ELEMENT_KINDS = frozenset({"box", "circle", "icon", "text", "arrow", "token", "group"})
 STYLE_TOKENS = frozenset({"default", "primary", "accent", "success", "warning", "danger", "muted"})
 BLOCKS = frozenset({"explainer_canvas", "step_diagram", "predict_reveal", "micro_check", "code_walkthrough", "math_plot", "data_story"})
+# Element Kit v2 blocks with a renderer (RQ-028). Same names as card_elements.FIRST_BATCH (a test checks it).
+# Their beat carries its params in beat["data"]. Kept as a literal here: card_elements imports this module.
+DATA_BLOCKS = frozenset({
+    "metric_panel", "toggle_compare", "layered_zoom", "timeline_scrub", "tradeoff_matrix",
+    "annotated_chart", "persona_card", "conversation_sim", "document_annotate",
+    "source_note", "expert_tip", "common_mistake",
+})
+BLOCKS = BLOCKS | DATA_BLOCKS
 OPS = frozenset({"add", "remove", "move", "highlight", "pulse", "label", "connect", "emitTokens"})
 REVEAL_RULES = frozenset({"auto", "click", "after_check"})
 CHECK_TYPES = frozenset({"predict", "mcq"})
@@ -39,7 +47,7 @@ _ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _MARKUP_RE = re.compile(r"<[a-zA-Z/!]|https?://|javascript:", re.I)
 
 _ELEMENT_KEYS = {"id", "kind", "x", "y", "style", "label"}
-_BEAT_KEYS = {"id", "block", "text", "ops", "reveal", "check", SERVER_KEY}
+_BEAT_KEYS = {"id", "block", "text", "ops", "reveal", "check", "data", SERVER_KEY}
 _OP_KEYS = {"op", "target", "to"}
 _CHECK_KEYS = {"type", "prompt"}
 
@@ -153,6 +161,12 @@ def _validate_beat(beat, p, element_ids, errors):
     _unknown_keys(beat, _BEAT_KEYS, p, errors)
     if not _in(beat.get("block"), BLOCKS):
         errors.append(f"{p}.block: unknown block '{beat.get('block')}'")
+    if _in(beat.get("block"), DATA_BLOCKS):
+        from services.card_elements import validate_element  # lazy: card_elements imports this module
+
+        errors.extend(f"{p}.data: {e}" for e in validate_element(beat["block"], beat.get("data")))
+    elif "data" in beat:
+        errors.append(f"{p}.data: only element blocks take data")
     _text_pair(beat.get("text"), f"{p}.text", MAX_TEXT_LEN, errors)
     ops = beat.get("ops")
     if not isinstance(ops, list):

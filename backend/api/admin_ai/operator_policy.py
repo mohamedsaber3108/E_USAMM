@@ -22,6 +22,18 @@ READ_ONLY_ACTIONS = frozenset({
     "help",
 })
 
+# P26 PR1: read tools of the admin copilot (api.admin_ai.copilot). They are not chat actions,
+# so READ_ONLY_ACTIONS stays unchanged. A test pins this set to copilot.COPILOT_RULES.
+COPILOT_READ_TOOLS = frozenset({
+    "search_users",
+    "search_courses",
+    "search_orders",
+    "search_enrolments",
+    "platform_stats",
+    "health_report",
+    "list_drafts",
+})
+
 # Not tools: the matcher or model found nothing to run. The caller shows its text answer.
 NO_TOOL_ACTIONS = frozenset({None, "", "unknown", "none"})
 
@@ -86,9 +98,12 @@ class ToolArgumentError(ValueError):
     """A tool argument broke its rule; the message names the key, never echoes the value."""
 
 
-def validate_params(action, params):
-    """Return a clean copy of params for an allowed action, or raise ToolArgumentError."""
-    rules = PARAM_RULES.get(action, {})
+def validate_params(action, params, rules=None):
+    """Return a clean copy of params for an allowed action, or raise ToolArgumentError.
+
+    rules: optional rule table (the copilot passes its own); default is PARAM_RULES.
+    """
+    rules = PARAM_RULES.get(action, {}) if rules is None else rules
     if params is None:
         return {}
     if not isinstance(params, dict):

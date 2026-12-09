@@ -94,6 +94,16 @@ class LaunchStateTests(TestCase):
         self.assertEqual(row["state"], "unset")
         self.assertFalse(row["ok"])
 
+    def test_rows_carry_owner_action_and_last_change(self):
+        from api.admin_ai.models import FeatureFlag
+
+        r = rows(self.get(self.root))
+        self.assertEqual(r["AI_VAULT_ENABLED"]["owner_action"], "OA-07")
+        self.assertIsNone(r["JOURNEY_V2_ENABLED"]["owner_action"])
+        self.assertIsNone(r["entitlements.enforce"]["last_change"])
+        FeatureFlag.objects.create(key="entitlements.enforce", enabled=True, rollout_pct=100)
+        self.assertIsNotNone(rows(self.get(self.root))["entitlements.enforce"]["last_change"])
+
     def test_counts_match_rows(self):
         data = self.get(self.root).json()
         self.assertEqual(data["total"], len(data["flags"]))

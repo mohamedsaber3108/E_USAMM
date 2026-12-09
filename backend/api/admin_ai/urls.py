@@ -19,7 +19,9 @@ from .views_ai_control import (
 )
 from .admin_notifications import AdminInboxAckView, AdminInboxView, AdminModulesView
 from .views_agent_caps import AgentCapsView
-from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView
+from .views_ai_discovery import (
+    CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView, TaskRouteSoftResetView,
+)
 from api.core.views_mailbox import MailboxCredentialView, MailboxListView, MailboxSendTestView
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
@@ -86,6 +88,7 @@ urlpatterns = [
     path('ai-control/agent-caps/', AgentCapsView.as_view(), name='ai-agent-caps'),
     path('ai-control/routes/', TaskRouteSaveView.as_view(), name='ai-routes'),
     path('ai-control/routes/reset/', TaskRouteResetView.as_view(), name='ai-routes-reset'),
+    path('ai-control/routes/<str:task>/reset/', TaskRouteSoftResetView.as_view(), name='ai-routes-soft-reset'),
     path('ai-control/switches/', AISwitchesView.as_view(), name='ai-switches'),
     path('ai-control/budgets/', AIBudgetsView.as_view(), name='ai-budgets'),
     path('mailboxes/', MailboxListView.as_view(), name='mailboxes'),

@@ -226,6 +226,15 @@ class ProgramSession(models.Model):
     # P19-A1-T1: NULL means shared by the program (legacy and default cohort).
     cohort = models.ForeignKey("programs.Cohort", null=True, blank=True, on_delete=models.PROTECT, related_name="sessions")
 
+    # P19-A8-T1 (additive block): how the session runs, where, and the recording.
+    MODE_ONLINE = "online"
+    MODE_IN_PERSON = "in_person"
+    MODE_HYBRID = "hybrid"
+    MODE_CHOICES = [(MODE_ONLINE, "Online"), (MODE_IN_PERSON, "In person"), (MODE_HYBRID, "Hybrid")]
+    mode = models.CharField(max_length=10, choices=MODE_CHOICES, default=MODE_ONLINE)
+    location = models.CharField(max_length=200, blank=True, default="")
+    recording_url = models.URLField(max_length=500, blank=True, default="", validators=[_http_url])
+
     class Meta:
         ordering = ["program_id", "order", "id"]
         constraints = [
@@ -313,3 +322,4 @@ class ProgramCertificate(models.Model):
 
 # P19-A1-T1: later P19 models go in their own modules, one import line each.
 from .models_cohort import Cohort, CohortMember, CohortSignup  # noqa: E402,F401
+from .models_session import SessionAttendance, SessionChecklistItem, SessionSurvey  # noqa: E402,F401

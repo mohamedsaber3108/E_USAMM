@@ -41,7 +41,7 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
     categories = domain_mapping.get(domain, ['Programming'])
 
     # Build filter for courses
-    course_filter = Q(is_published=True, status='published')
+    course_filter = Q(is_published=True, status='published', is_internal=False)
 
     # Filter by categories (flexible matching)
     category_filter = Q()

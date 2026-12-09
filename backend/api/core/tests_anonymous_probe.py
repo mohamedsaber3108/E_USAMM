@@ -205,7 +205,9 @@ class AnonymousWriteProbe(TestCase):
     # SIM_ENGINE_V2_ENABLED on: with the flag off the sim v2 routes answer 404 before any permission
     # check, which would hide whether they refuse strangers. On, they must answer 401/403.
     # PRACTICE_V2_ENABLED on for the same reason: off, the practice v2 routes answer 404 first.
-    @override_settings(CAREER_API_KEY=PROBE_KEY, SIM_ENGINE_V2_ENABLED=True, PRACTICE_V2_ENABLED=True)
+    # SIM_V3_KINDS_ENABLED on too: the stakeholder routes answer 404 first when it is off.
+    @override_settings(CAREER_API_KEY=PROBE_KEY, SIM_ENGINE_V2_ENABLED=True, PRACTICE_V2_ENABLED=True,
+                       SIM_V3_KINDS_ENABLED=True)
     def test_every_route_refuses_anonymous_writes_unless_reviewed(self):
         cache.clear()
         client = APIClient(raise_request_exception=False)

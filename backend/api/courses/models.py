@@ -402,6 +402,14 @@ class Course(TimeStampedModel):
         blank=True,
         help_text="List of identified quality issues from audit"
     )
+    # RQ-040 (P21-A1-T2): internal courses (for example lecture-deck containers)
+    # are hidden from the catalog, search, recommendations, feeds and sitemap.
+    is_internal = models.BooleanField(
+        _("Internal"),
+        default=False,
+        db_index=True,
+        help_text="Hidden from catalog, search and sitemap. Used for decks and other internal content.",
+    )
 
     class Meta:
         verbose_name = _("Course")
@@ -2061,6 +2069,13 @@ class CourseAssessment(models.Model):
         return f"Assessment: {self.course.title}"
 
 
+ITEM_VISIBILITY_CHOICES = [
+    ("learner", "Learner"),
+    ("instructor_only", "Instructor only"),
+    ("internal", "Internal"),
+]
+
+
 class AssessmentQuestion(models.Model):
     QUESTION_TYPES = [
         ('mcq', 'Multiple Choice'),
@@ -2099,6 +2114,10 @@ class AssessmentQuestion(models.Model):
     points = models.PositiveIntegerField(default=1)
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
+    # P20-A6: only "learner" rows reach learner endpoints. Existing rows keep "learner".
+    visibility = models.CharField(
+        max_length=20, choices=ITEM_VISIBILITY_CHOICES, default="learner", db_index=True,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 

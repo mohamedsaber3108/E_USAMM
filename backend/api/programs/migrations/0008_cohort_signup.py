@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0006_cohorts_constraint_swaps'),
+        ('programs', '0007_session_mode_attendance_survey'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

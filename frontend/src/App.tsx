@@ -76,6 +76,7 @@ const SimulationDetail = lazy(() => import("./pages/SimulationDetail"));
 const SimulationHistory = lazy(() => import("./pages/SimulationHistory"));
 const SimulationResultPage = lazy(() => import("./pages/SimulationResultPage"));
 const SimulationPlayV2 = lazy(() => import("./pages/SimulationPlayV2"));
+const SimulationStakeholders = lazy(() => import("./pages/SimulationStakeholders"));
 const SimulationPlayer = lazy(() => import("./pages/SimulationPlayer"));
 const DynamicSimulationPlayer = lazy(() => import("./pages/DynamicSimulationPlayer"));
 const CareerJourney = lazy(() => import("./pages/CareerJourney"));
@@ -217,6 +218,7 @@ function AnimatedRoutes() {
             <Route path="/simulations/result/:sessionId" element={<SimulationResultPage />} />
             <Route path="/simulations/:slug" element={<SimulationDetail />} />
             <Route path="/simulations/:slug/play" element={<SimulationPlayV2 />} />
+            <Route path="/simulations/stakeholders/:scenario" element={<SimulationStakeholders />} />
             <Route path="/simulations/play/:slug" element={<SimulationPlayer />} />
             <Route path="/simulations/dynamic/:sessionId" element={<DynamicSimulationPlayer />} />
             <Route path="/career-journey/:sequenceId" element={<CareerJourney />} />

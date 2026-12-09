@@ -1,0 +1,32 @@
+{
+  "spec": {
+    "kind": "stakeholder_roleplay",
+    "params": {"max_turns": 9, "goal": 50},
+    "stakeholders": {
+      "leila": {"style": "analytical", "trust": 30, "weight": 1.2},
+      "karim": {"style": "dominant", "trust": 25, "weight": 1.5},
+      "mona": {"style": "relational", "trust": 35, "weight": 1.0}
+    }
+  },
+  "rounds": {"practice": 1, "scored": 2},
+  "presentation": {
+    "en": {
+      "title": "Cut the feature list",
+      "intro": "You lead a product team. The launch date cannot move, so one third of the feature list must go. You need three people to back your cut before the board meeting.",
+      "stakeholders": {
+        "leila": {"name": "Leila", "role": "Engineering lead"},
+        "karim": {"name": "Karim", "role": "Sales director"},
+        "mona": {"name": "Mona", "role": "Design lead"}
+      }
+    },
+    "ar": {
+      "title": "تقليص قائمة الميزات",
+      "intro": "تقود فريق منتج. موعد الإطلاق ثابت، لذلك يجب حذف ثلث قائمة الميزات. تحتاج دعم ثلاثة أشخاص لقرارك قبل اجتماع مجلس الإدارة.",
+      "stakeholders": {
+        "leila": {"name": "ليلى", "role": "قائدة الهندسة"},
+        "karim": {"name": "كريم", "role": "مدير المبيعات"},
+        "mona": {"name": "منى", "role": "قائدة التصميم"}
+      }
+    }
+  }
+}

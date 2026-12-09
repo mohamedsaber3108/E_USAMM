@@ -9,9 +9,11 @@ import adminApi, {
   type AdminPricingCourseList,
   type AdminPricingRates,
   type AdminPricingSummary,
+  type PricedItemType,
 } from '@/api/admin';
 import { formatMoney, toMinor } from '@/lib/money';
-import { DEFAULT_PRICE_POINTS, explainPriceError } from '@/lib/pricing';
+import { DEFAULT_PRICE_POINTS, explainFreeFormPriceError, explainPriceError } from '@/lib/pricing';
+import { HistoryTab } from '@/components/admin-pricing/HistoryTab';
 import { CoursesTab } from '@/components/admin-pricing/CoursesTab';
 import { SummaryTab } from '@/components/admin-pricing/SummaryTab';
 import { RatesTab } from '@/components/admin-pricing/RatesTab';
@@ -30,7 +32,7 @@ import { EMPTY_FILTERS, Kpi, errorMessage, type Filters } from '@/components/adm
  * `currency_manage`; a 403 is shown honestly.
  */
 
-type Tab = 'courses' | 'summary' | 'rates';
+type Tab = 'courses' | 'summary' | 'rates' | 'history';
 
 export default function AdminPricing() {
   const { t, i18n } = useTranslation();
@@ -103,15 +105,18 @@ export default function AdminPricing() {
     }
   };
 
+  const freeForm = rates?.enforce_price_points === false;
+
   const changePrice = async (row: AdminPricingCourse, value: string) => {
     if (value === '') return;
-    if (value === 'free') {
+    if (value === 'free' || (freeForm && value.trim() === '0')) {
       if (!window.confirm(t('adminPricing.confirmFree', 'Make "{{title}}" free?', { title: row.title }))) return;
       await save(row.id, { pricing_type: 'free' });
       return;
     }
     const n = Number(value);
-    const problem = explainPriceError(n, points);   // fast feedback; the server re-validates
+    // Free-form unless the enforce switch is ON (until the settings load: assume ON, the safe side).
+    const problem = freeForm ? explainFreeFormPriceError(n) : explainPriceError(n, points);   // fast feedback; the server re-validates
     if (problem) { toast.error(problem); return; }
     await save(row.id, { price: n, pricing_type: row.pricing_type === 'both' ? 'both' : 'one_time' });
   };
@@ -128,7 +133,7 @@ export default function AdminPricing() {
     if (!selected.size || !bulkPrice) return;
     const isFree = bulkPrice === 'free';
     if (!isFree) {
-      const problem = explainPriceError(Number(bulkPrice), points);
+      const problem = freeForm ? explainFreeFormPriceError(Number(bulkPrice)) : explainPriceError(Number(bulkPrice), points);
       if (problem) { toast.error(problem); return; }
     }
     const label = isFree
@@ -184,6 +189,34 @@ export default function AdminPricing() {
     }
   };
 
+  // ── enforce switch, promo-field switch and per-item override ──────────────
+  const saveSwitch = async (data: { enforce_price_points?: boolean; promo_field_visible?: boolean }) => {
+    setBusy('switch');
+    try {
+      const res = await adminApi.pricing.setSwitches(data);
+      setRates(res.data);
+      toast.success(t('adminPricing.switchSaved', 'Setting saved.'));
+      await loadList();
+    } catch (err) {
+      toast.error(errorMessage(err, t('adminPricing.switchFailed', 'Could not save the setting.')));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const saveOverride = async (item_type: PricedItemType, item_id: number, visible: boolean | null) => {
+    setBusy('override');
+    try {
+      const res = await adminApi.pricing.setPromoFieldOverride({ item_type, item_id, visible });
+      setRates(res.data);
+      toast.success(t('adminPricing.switchSaved', 'Setting saved.'));
+    } catch (err) {
+      toast.error(errorMessage(err, t('adminPricing.switchFailed', 'Could not save the setting.')));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const syncRates = async () => {
     setBusy('sync');
     try {
@@ -213,6 +246,7 @@ export default function AdminPricing() {
     courses: t('adminPricing.tab.courses', 'Courses'),
     summary: t('adminPricing.tab.summary', 'Summary'),
     rates: t('adminPricing.tab.rates', 'Exchange rates'),
+    history: t('adminPricing.tab.history', 'Price history'),
   };
 
   return (
@@ -244,7 +278,7 @@ export default function AdminPricing() {
         </div>
 
         <div role="tablist" className="flex gap-1 border-b border-border">
-          {(['courses', 'summary', 'rates'] as const).map((k) => (
+          {(['courses', 'summary', 'rates', 'history'] as const).map((k) => (
             <button
               key={k}
               role="tab"
@@ -265,7 +299,7 @@ export default function AdminPricing() {
             selected={selected} toggleRow={toggleRow} toggleAll={toggleAll}
             onChangePrice={changePrice} busy={busy}
             bulkPrice={bulkPrice} setBulkPrice={setBulkPrice} onApplyBulk={applyBulk}
-            quoteCurrencies={quoteCurrencies} lang={lang} page={page} setPage={setPage}
+            quoteCurrencies={quoteCurrencies} lang={lang} page={page} setPage={setPage} freeForm={freeForm}
           />
         )}
         {tab === 'summary' && (
@@ -278,8 +312,10 @@ export default function AdminPricing() {
           <RatesTab
             rates={rates} draft={rateDraft} setDraft={setRateDraft} onSave={saveRate}
             onSaveSurcharge={saveSurcharge} onSync={syncRates} busy={busy} lang={lang}
+            onSaveSwitch={saveSwitch} onSaveOverride={saveOverride}
           />
         )}
+        {tab === 'history' && <HistoryTab lang={lang} version={list?.results} />}
       </div>
     </div>
   );

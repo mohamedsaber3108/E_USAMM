@@ -14,7 +14,7 @@ class CourseSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Course.objects.filter(status="published").select_related("category")
+        return Course.objects.filter(status="published", is_internal=False).select_related("category")
 
     def location(self, obj):
         return f"/courses/{obj.slug}"

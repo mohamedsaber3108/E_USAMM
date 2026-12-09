@@ -97,6 +97,17 @@ export function explainPriceError(
 }
 
 /**
+ * Free-form mode (enforce switch OFF): any whole EGP price of 1 or more is allowed;
+ * the ladder is only a suggestion. The server re-validates and answers with warnings.
+ */
+export function explainFreeFormPriceError(value: unknown): string | null {
+  const n = parseWholePrice(value);
+  if (n === null) return 'Price must be a whole number of EGP (no decimals).';
+  if (n < 1) return 'Price must be at least 1 EGP.';
+  return null;
+}
+
+/**
  * Format a server quote. The server already applied the conversion, the fixed
  * USD surcharge and the round-UP rule, so whole amounts render without
  * decimals ("USD 7", never "USD 7.00"). Never recalculates anything.

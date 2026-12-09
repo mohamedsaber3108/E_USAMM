@@ -39,8 +39,9 @@ LOCK_TTL = 60 * 60  # seconds; a crashed run frees the lock after one hour
 def is_known_minor(profile):
     """True only when the profile says the user is under 18.
 
-    shortcut: the profile stores no birth date and no minor flag today, so this is
-    always False. Add the check here if such a field is added.
+    shortcut: the profile stores no birth date and no minor flag today (only the 18+
+    confirmation, api/users/models.py:138), so this is always False. It must change
+    here if an age or birth-date field is ever added.
     """
     return False
 

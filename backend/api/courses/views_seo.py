@@ -13,7 +13,7 @@ BASE_URL = "https://edu.usamif.com"
 @require_GET
 def course_seo_page(request, slug):
     try:
-        course = Course.objects.get(slug=slug, status="published")
+        course = Course.objects.get(slug=slug, status="published", is_internal=False)
     except Course.DoesNotExist:
         raise Http404
     # Arabic page (lang=ar, RTL) only when there is an Arabic title to show (UX judge b31).

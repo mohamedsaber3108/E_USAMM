@@ -32,7 +32,29 @@ LAUNCH_FLAGS = (
     ("PAYMENTS_ENABLED", "bool", False),
 )
 
+# Owner action id (docs/OWNER_ACTIONS.md) that blocks a row. Rows not listed need none.
+BLOCKED_BY = {
+    "AI_CREDENTIALS_MASTER_KEY": "OA-07",
+    "AI_VAULT_ENABLED": "OA-07",
+    "AI_VAULT_STRICT": "OA-07",
+    "ADMIN_MFA_REQUIRED": "OA-08",
+    "PAYMENTS_ENABLED": "OA-15",
+}
+
 _MISSING = object()
+
+
+def _last_change(name, kind):
+    """ISO time of the last DB change, only for DB flags. Settings and env have no history."""
+    if kind != "flag":
+        return None
+    try:
+        from api.admin_ai.models import FeatureFlag
+
+        row = FeatureFlag.objects.filter(key=name).first()
+        return row.updated_at.isoformat() if row else None
+    except Exception:
+        return None
 
 
 def _read(name, kind):
@@ -58,10 +80,13 @@ def build_launch_state():
     rows = []
     for name, kind, target in LAUNCH_FLAGS:
         current = _read(name, kind)
+        extra = {"owner_action": BLOCKED_BY.get(name), "last_change": _last_change(name, kind)}
         if current is _MISSING:
-            rows.append({"name": name, "state": "unset", "target": _label(kind, target), "ok": False})
+            rows.append({"name": name, "state": "unset", "target": _label(kind, target), "ok": False, **extra})
             continue
-        rows.append({"name": name, "state": _label(kind, current), "target": _label(kind, target), "ok": current == target})
+        rows.append(
+            {"name": name, "state": _label(kind, current), "target": _label(kind, target), "ok": current == target, **extra}
+        )
     return {"flags": rows, "passed": sum(r["ok"] for r in rows), "total": len(rows)}
 
 

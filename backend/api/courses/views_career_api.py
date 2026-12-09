@@ -91,7 +91,7 @@ class _CareerBase(APIView):
 
 class CareerCourseListView(_CareerBase):
     def get(self, request):
-        qs = Course.objects.filter(status="published").select_related("category").order_by("title", "id")
+        qs = Course.objects.filter(status="published", is_internal=False).select_related("category").order_by("title", "id")
         q = request.query_params.get("q", "").strip()[:100]
         if q:
             qs = qs.filter(

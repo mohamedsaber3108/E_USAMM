@@ -21,7 +21,8 @@ logger = logging.getLogger("security.origin_check")
 
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 # Exempt: the payment provider calls this server-to-server; it is signed (T-30).
-EXEMPT_PREFIXES = ("/api/v1/payments/webhook/",)
+# The CSP report endpoint takes browser reports that may carry no Origin; it stores no user data (P09-S2-T18).
+EXEMPT_PREFIXES = ("/api/v1/payments/webhook/", "/api/v1/ops/csp-report/")
 MODES = ("log", "enforce", "off")
 
 

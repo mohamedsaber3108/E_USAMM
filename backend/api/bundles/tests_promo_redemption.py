@@ -220,7 +220,7 @@ class PromoRedemptionTests(TestCase):
         first.mark_paid()
         api = APIClient()
         api.force_authenticate(user=staff)
-        r = api.post(f"/api/v1/payments/orders/{second.pk}/confirm/")
+        r = api.post(f"/api/v1/payments/orders/{second.pk}/confirm/", {"reason": "test confirm"}, format="json")
         self.assertEqual(r.status_code, 409)
         second.refresh_from_db()
         self.assertEqual(second.status, "failed")

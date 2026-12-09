@@ -64,7 +64,7 @@ class PatternTest(SimpleTestCase):
 class ElementTest(SimpleTestCase):
     def good(self):
         pair = {"en": "x", "ar": "س"}
-        return {"metrics": [{"id": "m"}], "alt": pair, "fallback": pair}
+        return {"metrics": [{"label": pair, "values": ["1"]}], "alt": pair, "fallback": pair}
 
     def test_valid_element(self):
         self.assertEqual(el.validate_element("metric_panel", self.good()), [])

@@ -15,7 +15,7 @@ from django.db import transaction
 from services.log_scrub import MASK, scrub
 
 from .models import AgentPlan, AgentToolCall
-from .operator_policy import READ_ONLY_ACTIONS
+from .operator_policy import COPILOT_READ_TOOLS, READ_ONLY_ACTIONS
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ def record_tool_call(plan, tool, args, result_summary="", ids=None, status=Agent
         if plan is None or not (getattr(actor, "pk", None) and actor.is_active and actor.is_staff):
             logger.warning("agent tool call refused: no plan or no active staff actor")
             return None
-        if tool not in READ_ONLY_ACTIONS and plan.status not in _WRITE_OK_STATUSES:
+        if tool not in READ_ONLY_ACTIONS and tool not in COPILOT_READ_TOOLS and plan.status not in _WRITE_OK_STATUSES:
             logger.warning("agent tool call refused: write tool %s on a %s plan", tool, plan.status)
             return None
         with transaction.atomic():  # savepoint: a failed insert must not poison the caller's transaction

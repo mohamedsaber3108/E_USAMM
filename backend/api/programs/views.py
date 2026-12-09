@@ -172,9 +172,12 @@ class ProgramSessionsView(FlagGatedView):
                 "starts_at": s.starts_at,
                 "duration_minutes": s.duration_minutes,
                 "links_visible": bool(enrolled),
+                "mode": s.mode,
+                "location": s.location,
             }
             if enrolled:
                 row["join_url"] = s.join_url
+                row["recording_url"] = s.recording_url
                 row["prework"] = link_payload(s.prework_links, lang)
                 row["materials"] = link_payload(s.materials, lang)
             results.append(row)

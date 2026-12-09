@@ -163,6 +163,66 @@ class OutboxEmail(models.Model):
         return f"{self.category} #{self.pk} ({self.status})"
 
 
+class EmailTemplate(models.Model):
+    """P20-A3-T2: a versioned email template with EN and AR text. Only {{ name }} slots."""
+
+    key = models.CharField(max_length=60, db_index=True)
+    version = models.PositiveIntegerField(default=1)
+    category = models.CharField(max_length=40)
+    subject_en = models.CharField(max_length=200)
+    subject_ar = models.CharField(max_length=200)
+    body_en = models.TextField()
+    body_ar = models.TextField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["key", "-version"]
+        constraints = [models.UniqueConstraint(fields=["key", "version"], name="uniq_email_template_version")]
+
+    def __str__(self):
+        return f"{self.key} v{self.version}"
+
+
+class EmailAutomation(models.Model):
+    """P20-A3-T4: one automation (trigger, template, send mode, ON/OFF). Created OFF."""
+
+    key = models.CharField(max_length=60, unique=True)
+    name = models.CharField(max_length=120)
+    trigger = models.CharField(max_length=40)
+    template_key = models.CharField(max_length=60)
+    category = models.CharField(max_length=40)
+    send_mode = models.CharField(max_length=14, default="draft")
+    enabled = models.BooleanField(default=False)
+    frequency_cap_days = models.PositiveIntegerField(default=7)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["key"]
+
+    def __str__(self):
+        return f"{self.key} ({'on' if self.enabled else 'off'})"
+
+
+class EmailSuppression(models.Model):
+    """P20-A3-T8: an address that hard-bounced or complained. No engagement mail goes to it."""
+
+    REASONS = [("hard_bounce", "Hard bounce"), ("complaint", "Complaint")]
+
+    email = models.EmailField(unique=True)  # stored lower-case
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="email_suppressions",
+    )
+    reason = models.CharField(max_length=20, choices=REASONS)
+    provider_id = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"suppressed ({self.reason})"
+
+
 class EmailLog(models.Model):
     """Log of sent emails"""
 

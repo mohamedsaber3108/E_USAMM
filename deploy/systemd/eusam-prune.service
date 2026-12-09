@@ -1,0 +1,13 @@
+[Unit]
+Description=E-USAM prune old database dumps (keeps the newest 14, never the newest one)
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+# Owner: check the dump folder and the file pattern match what the backup job writes.
+ExecStart=/home/ubuntu/.openclaw/workspace-architect/E-USAM/deploy/prune_old_files.sh --dir /home/ubuntu/eusam-backups --pattern 'eusam-*.dump' --keep 14 --apply
+TimeoutStartSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full

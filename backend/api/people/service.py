@@ -105,7 +105,8 @@ def csv_safe(value):
 
 # ------------------------------------------------------------------ create + fix
 
-def create_batch(actor, *, kind, data, sheet=None):
+def create_batch(actor, *, kind, data, sheet=None, adapter="people", target=None):
+    get_adapter(adapter)  # fail early on an unknown kind
     result = pi.preview(kind=kind, data=data, sheet=sheet)
     items = result["rows"]
     counts = classify(items)
@@ -113,10 +114,11 @@ def create_batch(actor, *, kind, data, sheet=None):
     with transaction.atomic():
         batch = ImportBatch.objects.create(
             actor=actor, source_hash=hashlib.sha256(raw).hexdigest(), source_kind=kind, counts=counts,
+            adapter=adapter, target=target or {},
         )
         ImportRow.objects.bulk_create([_row(batch, it) for it in items])
         record(actor, "import_preview_saved", "ImportBatch", object_id=batch.pk,
-               changes={"counts": counts, "kind": kind})
+               changes={"counts": counts, "kind": kind, "adapter": adapter, "target": target or {}})
     return batch, result["meta"]
 
 
@@ -189,7 +191,7 @@ def fix_row(actor, batch_id, row_no, fields):
 # ------------------------------------------------------------------ commit
 
 def _actionable(batch):
-    return batch.rows.filter(status="new").count()
+    return batch.rows.filter(status__in=get_adapter(batch.adapter).actionable).count()
 
 
 def _approval_state(batch, actor, action, n):

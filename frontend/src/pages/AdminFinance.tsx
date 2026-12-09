@@ -77,11 +77,16 @@ export default function AdminFinance() {
 
   useEffect(() => { load(); }, [load]);
 
-  const handleRefund = async (id: number, action: 'approve' | 'reject') => {
+  const [pending, setPending] = useState<{ id: number; action: 'approve' | 'reject' } | null>(null);
+  const [reason, setReason] = useState('');
+
+  const handleRefund = async (id: number, action: 'approve' | 'reject', why: string) => {
     try {
-      if (action === 'approve') await adminApi.finance.approveRefund(id);
-      else await adminApi.finance.rejectRefund(id);
+      if (action === 'approve') await adminApi.finance.approveRefund(id, why);
+      else await adminApi.finance.rejectRefund(id, why);
       toast.success(t('adminFinance.actionDone'));
+      setPending(null);
+      setReason('');
       load();
     } catch (e: any) {
       toast.error(e?.response?.data?.detail || t('adminFinance.actionFailed'));
@@ -177,12 +182,31 @@ export default function AdminFinance() {
                     <td className="px-3 py-2">{formatMoney(r.amount_minor, r.currency, lang)}</td>
                     <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
                     <td className="px-3 py-2">
-                      {r.status === 'requested' ? (
+                      {r.status === 'requested' && pending?.id === r.id ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <input
+                            type="text"
+                            required
+                            maxLength={500}
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                            aria-label={t('adminFinance.reasonLabel')}
+                            placeholder={t('adminFinance.reasonPlaceholder')}
+                            className="h-7 rounded-md border border-border bg-background px-2 text-xs"
+                          />
+                          <Button size="sm" className="h-7" disabled={!reason.trim()} onClick={() => handleRefund(r.id, pending.action, reason.trim())}>
+                            {t('adminFinance.reasonSubmit')}
+                          </Button>
+                          <Button size="sm" variant="ghost" className="h-7" onClick={() => { setPending(null); setReason(''); }}>
+                            {t('adminFinance.reasonCancel')}
+                          </Button>
+                        </div>
+                      ) : r.status === 'requested' ? (
                         <div className="flex gap-1.5">
-                          <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => handleRefund(r.id, 'approve')}>
+                          <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => { setPending({ id: r.id, action: 'approve' }); setReason(''); }}>
                             <CheckCircle2 className="h-3.5 w-3.5 text-success" /> {t('adminFinance.approve')}
                           </Button>
-                          <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => handleRefund(r.id, 'reject')}>
+                          <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => { setPending({ id: r.id, action: 'reject' }); setReason(''); }}>
                             <XCircle className="h-3.5 w-3.5 text-destructive" /> {t('adminFinance.reject')}
                           </Button>
                         </div>

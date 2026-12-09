@@ -70,6 +70,20 @@ describe('Checkout promo field', () => {
     expect(screen.queryByLabelText(en.checkout.promoLabel)).toBeNull();
   });
 
+  it('is hidden when the admin switch hides it, and asks per item', async () => {
+    mocks.getProviders.mockResolvedValue({ data: { providers: ['manual'], promo_enabled: true, promo_field_visible: false } });
+    renderPage();
+    await screen.findByText('Course');
+    expect(screen.queryByLabelText(en.checkout.promoLabel)).toBeNull();
+    expect(mocks.getProviders).toHaveBeenCalledWith({ item_type: 'course', item_id: 7 });
+  });
+
+  it('stays visible when the server sends promo_field_visible true', async () => {
+    mocks.getProviders.mockResolvedValue({ data: { providers: ['manual'], promo_enabled: true, promo_field_visible: true } });
+    renderPage();
+    expect(await screen.findByLabelText(en.checkout.promoLabel)).toBeTruthy();
+  });
+
   it('is hidden when the server does not send the flag', async () => {
     providers(undefined);
     renderPage();
