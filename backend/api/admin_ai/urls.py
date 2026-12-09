@@ -20,7 +20,7 @@ from .views_ai_control import (
 from .admin_notifications import AdminInboxAckView, AdminInboxView, AdminModulesView
 from .views_agent_caps import AgentCapsView
 from .views_ai_discovery import CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView
-from api.core.views_mailbox import MailboxCredentialView, MailboxListView
+from api.core.views_mailbox import MailboxCredentialView, MailboxListView, MailboxSendTestView
 from .views_ai_switches import AISwitchesView
 from .views_ai_budgets import AIBudgetsView
 from .views_launch_state import AdminLaunchStateView
@@ -36,6 +36,7 @@ from .views_ops import (
     AdminSystemHealthView,
 )
 from .views_synthetic import AdminSyntheticView
+from .views_learner360 import AdminLearner360View
 from .views_users import (
     AdminUserAccessView,
     AdminUserGrantRevokeView,
@@ -58,6 +59,7 @@ urlpatterns = [
     path('users/<int:user_id>/grants/', AdminUserGrantsView.as_view(), name='admin-user-grants'),
     path('users/<int:user_id>/grants/<int:grant_id>/revoke/', AdminUserGrantRevokeView.as_view(),
          name='admin-user-grant-revoke'),
+    path('users/<int:user_id>/360/', AdminLearner360View.as_view(), name='admin-user-360'),
     path('users/<int:user_id>/access/', AdminUserAccessView.as_view(), name='admin-user-access'),
     path('audit-log/', AdminAuditLogListView.as_view(), name='admin-audit-log'),
     path('health/', AdminSystemHealthView.as_view(), name='admin-health'),
@@ -88,4 +90,5 @@ urlpatterns = [
     path('ai-control/budgets/', AIBudgetsView.as_view(), name='ai-budgets'),
     path('mailboxes/', MailboxListView.as_view(), name='mailboxes'),
     path('mailboxes/<int:pk>/credential/', MailboxCredentialView.as_view(), name='mailbox-credential'),
+    path('mailboxes/<int:pk>/send-test/', MailboxSendTestView.as_view(), name='mailbox-send-test'),
 ]
