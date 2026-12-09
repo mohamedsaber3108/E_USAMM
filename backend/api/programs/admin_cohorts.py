@@ -8,7 +8,7 @@ from .models import Cohort, CohortSignup
 class CohortAdmin(admin.ModelAdmin):
     list_display = ("name", "program", "status", "signup_mode", "capacity")
     list_filter = ("status", "signup_mode")
-    raw_id_fields = ("program",)
+    raw_id_fields = ("program", "default_mailbox")
 
 
 @admin.register(CohortSignup)

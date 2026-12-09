@@ -12,7 +12,11 @@ from django.utils.html import escape, strip_tags
 
 SLOT = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 ANY_BRACES = re.compile(r"\{\{(.*?)\}\}", re.S)
-ALLOWED_SLOTS = frozenset({"first_name", "streak_days", "next_card_url", "app_url"})
+ALLOWED_SLOTS = frozenset({
+    "first_name", "streak_days", "next_card_url", "app_url",
+    # P19-A5-T2: program mail. Plain text values only, escaped like the others.
+    "program_title", "cohort_name", "session_title", "session_time", "join_url", "material_title",
+})
 
 
 def check_text(text):

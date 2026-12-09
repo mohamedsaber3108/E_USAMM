@@ -51,7 +51,7 @@ class SessionSerializer(serializers.ModelSerializer):
         fields = [
             "id", "order", "title_en", "title_ar", "description_en", "description_ar", "starts_at",
             "duration_minutes", "mode", "location", "join_url", "recording_url", "prework_links",
-            "materials", "is_published", "cohort", "program", "created_at", "updated_at",
+            "materials", "is_published", "is_cancelled", "cohort", "program", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "cohort", "program", "created_at", "updated_at"]
         extra_kwargs = {"duration_minutes": {"min_value": 1, "max_value": 1440}}

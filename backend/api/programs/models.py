@@ -49,6 +49,10 @@ class Program(models.Model):
         on_delete=models.SET_NULL,
         related_name="programs",
     )
+    # P19-A5-T1: program-level mailbox. A cohort's own default_mailbox wins over it.
+    default_mailbox = models.ForeignKey(
+        "core.GmailAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -234,6 +238,8 @@ class ProgramSession(models.Model):
     mode = models.CharField(max_length=10, choices=MODE_CHOICES, default=MODE_ONLINE)
     location = models.CharField(max_length=200, blank=True, default="")
     recording_url = models.URLField(max_length=500, blank=True, default="", validators=[_http_url])
+    # A cancelled session never releases materials tied to it.
+    is_cancelled = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["program_id", "order", "id"]
@@ -322,5 +328,7 @@ class ProgramCertificate(models.Model):
 
 # P19-A1-T1: later P19 models go in their own modules, one import line each.
 from .models_cohort import Cohort, CohortMember, CohortSignup  # noqa: E402,F401
+from .models_version import ProgramVersion, ProgramVersionOffer  # noqa: E402,F401
 from .models_session import SessionAttendance, SessionChecklistItem, SessionSurvey  # noqa: E402,F401
 from .models_masar import MasarDailyUsage, MasarProgramSettings  # noqa: E402,F401
+from .models_material import ProgramMaterial  # noqa: E402,F401

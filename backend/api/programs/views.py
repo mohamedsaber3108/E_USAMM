@@ -16,7 +16,7 @@ from . import services
 from .cohort_scope import joinable_cohort, scope_to_user_cohorts, seats_left, user_cohort_ids
 from .flags import cohorts_enabled, programs_enabled
 from .models import Cohort, CohortMember, Program, ProgramCertificate, ProgramEnrollment, ProgramItem
-from .sessions import link_payload
+from .sessions import link_payload, safe_http_url
 from .signup import SignupError, check_adult
 from .serializers import (
     _lang,
@@ -176,8 +176,8 @@ class ProgramSessionsView(FlagGatedView):
                 "location": s.location,
             }
             if enrolled:
-                row["join_url"] = s.join_url
-                row["recording_url"] = s.recording_url
+                row["join_url"] = safe_http_url(s.join_url)
+                row["recording_url"] = safe_http_url(s.recording_url)
                 row["prework"] = link_payload(s.prework_links, lang)
                 row["materials"] = link_payload(s.materials, lang)
             results.append(row)

@@ -5,7 +5,7 @@ is JSON data only (the AI writes data, never code) and must carry EN and AR alt 
 static fallback caption, so a card still reads when the renderer is missing.
 
 P17_BLOCKS are the 14 blocks of the P17 spec. ELEMENTS_V2 are the new types. Only blocks in
-scene_spec.BLOCKS render. FIRST_BATCH (12 elements) is in BLOCKS and has a frontend renderer
+scene_spec.BLOCKS render. FIRST_BATCH (12 elements) and SECOND_BATCH (7) are in BLOCKS and has a frontend renderer
 (blocks/registry.json lists them; tests keep both sides equal). A beat of such a block carries
 its params in beat["data"], checked by validate_element. The other v2 types are registered for
 validation and the richness score only.
@@ -106,7 +106,20 @@ FIRST_BATCH = (
     "annotated_chart", "persona_card", "conversation_sim", "document_annotate",
     "source_note", "expert_tip", "common_mistake",
 )
+# Second batch (RQ-029, P23-A2-T3). All built in-house: the libraries named in the audit
+# (dagre, dnd-kit, KaTeX, Shiki) are not installed, so no new package and no DEPENDENCIES.md row.
+# equation_build (KaTeX) is not built.
+SECOND_BATCH = (
+    "scale_stepper", "failure_injector", "decision_tree", "framework_builder",
+    "self_explanation", "confidence_slider", "code_trace_stepper",
+)
+MAX_CODE_LEN = 120
 ITEM_SPECS: Dict[Tuple[str, str], object] = {
+    ("scale_stepper", "levels"): {"label": "pair", "text": "pair"},
+    ("failure_injector", "components"): {"label": "pair", "effect": "pair"},
+    ("decision_tree", "nodes"): {"id": "str", "text": "pair", "yes": "str?", "no": "str?"},
+    ("framework_builder", "pieces"): {"label": "pair", "text": "pair"},
+    ("code_trace_stepper", "steps"): {"code": "code", "note": "pair"},
     ("metric_panel", "metrics"): {"label": "pair", "values": "strs", "unit": "str?"},
     ("toggle_compare", "variants"): {"label": "pair", "text": "pair"},
     ("layered_zoom", "levels"): {"title": "pair", "text": "pair"},
@@ -121,7 +134,10 @@ ITEM_SPECS: Dict[Tuple[str, str], object] = {
     ("document_annotate", "notes"): {"mark": "pair", "text": "pair"},
 }
 LIST_BOUNDS = {("toggle_compare", "variants"): (2, 4), ("tradeoff_matrix", "options"): (2, 8),
-               ("tradeoff_matrix", "criteria"): (2, 6)}
+               ("tradeoff_matrix", "criteria"): (2, 6),
+               ("scale_stepper", "levels"): (2, 6), ("failure_injector", "components"): (2, 8),
+               ("decision_tree", "nodes"): (3, 15), ("framework_builder", "pieces"): (3, 8),
+               ("code_trace_stepper", "steps"): (2, 12)}
 _WHO = frozenset({"you", "them"})
 
 
@@ -135,6 +151,10 @@ def _field_ok(kind, value, path, errors) -> None:
     elif kind == "str":
         if not isinstance(value, str) or not value.strip() or len(value) > MAX_ITEM_STR_LEN or _MARKUP_RE.search(value):
             errors.append(f"{path}: short plain text required (up to {MAX_ITEM_STR_LEN} characters)")
+    elif kind == "code":
+        # One line of code shown as plain text (React escapes it), so "<" is allowed here.
+        if not isinstance(value, str) or not value.strip() or len(value) > MAX_CODE_LEN or "\n" in value or "\r" in value:
+            errors.append(f"{path}: one line of code up to {MAX_CODE_LEN} characters required")
     elif kind == "num":
         if not _is_num(value):
             errors.append(f"{path}: a number is required")
@@ -194,6 +214,19 @@ def _check_cross(element_id, params, errors) -> None:
             for lang in ("en", "ar"):
                 if n["mark"][lang] not in params["document"][lang]:
                     errors.append(f"document_annotate.notes[{i}].mark.{lang}: must be a phrase from the document")
+    elif element_id == "decision_tree":
+        nodes = params["nodes"]
+        ids = [n["id"] for n in nodes]
+        if len(set(ids)) != len(ids):
+            errors.append("decision_tree.nodes: ids must be unique")
+            return
+        for i, n in enumerate(nodes):
+            if ("yes" in n) != ("no" in n):
+                errors.append(f"decision_tree.nodes[{i}]: yes and no must come together")
+            for key in ("yes", "no"):
+                # A branch must point to a LATER node, so the tree has no loop.
+                if key in n and (n[key] not in ids or ids.index(n[key]) <= i):
+                    errors.append(f"decision_tree.nodes[{i}].{key}: must be the id of a later node")
     elif element_id == "metric_panel":
         for i, m in enumerate(params["metrics"]):
             if not 1 <= len(m["values"]) <= MAX_SUBLIST:
@@ -238,6 +271,6 @@ def validate_element(element_id, params) -> list:
             errors.append(f"{path}: short text required (up to {MAX_STR_LEN} characters)")
     _text_pair(params.get("alt"), f"{element_id}.alt", MAX_PAIR_LEN, errors)
     _text_pair(params.get("fallback"), f"{element_id}.fallback", MAX_PAIR_LEN, errors)
-    if element_id in FIRST_BATCH:
+    if element_id in FIRST_BATCH or element_id in SECOND_BATCH:
         _check_cross(element_id, params, errors)
     return errors

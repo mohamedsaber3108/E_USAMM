@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem
+from .models import Program, ProgramCertificate, ProgramEnrollment, ProgramItem, ProgramMaterial
 
 
 @admin.register(ProgramCertificate)
@@ -25,8 +25,16 @@ class ProgramAdmin(admin.ModelAdmin):
     list_filter = ("kind", "status", "access_mode")
     search_fields = ("title_en", "title_ar", "slug")
     prepopulated_fields = {"slug": ("title_en",)}
-    raw_id_fields = ("certificate_template",)
+    raw_id_fields = ("certificate_template", "default_mailbox")
     inlines = [ProgramItemInline]
+
+
+@admin.register(ProgramMaterial)
+class ProgramMaterialAdmin(admin.ModelAdmin):
+    list_display = ("title_en", "program", "cohort", "kind", "visibility", "release_at")
+    list_filter = ("kind", "visibility")
+    search_fields = ("title_en", "title_ar")
+    raw_id_fields = ("program", "cohort", "release_session")
 
 
 @admin.register(ProgramEnrollment)

@@ -1,6 +1,15 @@
 from django.urls import path
 
-from . import views, views_admin, views_masar, views_roster, views_sessions, views_signup
+from . import (
+    views,
+    views_admin,
+    views_masar,
+    views_materials,
+    views_roster,
+    views_sessions,
+    views_signup,
+    views_versions,
+)
 
 app_name = "programs"
 
@@ -28,8 +37,17 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/qr/", views_sessions.SessionQRView.as_view(), name="cohort-session-qr"),
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/attendance/", views_sessions.SessionAttendanceView.as_view(), name="cohort-session-attendance"),
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
+    path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
+    path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
+    # P19-A3: versions, offers, price band suggestion (staff, flag PROGRAMS_VERSIONS_ENABLED).
+    path("admin/programs/<int:pk>/versions/", views_versions.ProgramVersionsView.as_view(), name="admin-versions"),
+    path("admin/programs/<int:pk>/price-band/", views_versions.PriceBandView.as_view(), name="admin-price-band"),
+    path("admin/versions/<int:pk>/publish/", views_versions.VersionPublishView.as_view(), name="admin-version-publish"),
+    path("admin/cohorts/<int:pk>/version/", views_versions.CohortVersionView.as_view(), name="admin-cohort-version"),
+    path("admin/version-offers/<int:pk>/approve/", views_versions.OfferApproveView.as_view(), name="admin-offer-approve"),
+    path("admin/version-offers/<int:pk>/decline/", views_versions.OfferDeclineView.as_view(), name="admin-offer-decline"),
     # "me/" is declared before the slug route so it is never read as a slug.
     path("me/", views.MyProgramsView.as_view(), name="mine"),
     path("me/certificates/", views.MyCertificatesView.as_view(), name="my-certificates"),
@@ -37,5 +55,6 @@ urlpatterns = [
     path("<slug:slug>/", views.ProgramDetailView.as_view(), name="detail"),
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/materials/", views_materials.LearnerMaterialsView.as_view(), name="cohort-materials-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/signup/", views_signup.CohortSignupView.as_view(), name="cohort-signup"),
 ]
