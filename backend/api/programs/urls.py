@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_admin, views_roster, views_sessions
+from . import views, views_admin, views_roster, views_sessions, views_signup
 
 app_name = "programs"
 
@@ -9,6 +9,10 @@ urlpatterns = [
     # Staff API (two segments, so it never meets the slug route).
     path("admin/programs/", views_admin.AdminProgramListCreateView.as_view(), name="admin-list"),
     path("admin/programs/<int:pk>/", views_admin.AdminProgramDetailView.as_view(), name="admin-detail"),
+    path("admin/cohorts/<int:cohort_id>/signups/", views_signup.AdminCohortSignupsView.as_view(), name="admin-cohort-signups"),
+    path("admin/cohorts/<int:cohort_id>/promote/", views_signup.AdminCohortPromoteView.as_view(), name="admin-cohort-promote"),
+    path("admin/signups/<int:pk>/approve/", views_signup.AdminSignupApproveView.as_view(), name="admin-signup-approve"),
+    path("admin/signups/<int:pk>/reject/", views_signup.AdminSignupRejectView.as_view(), name="admin-signup-reject"),
     # P19-A4 cohort roster (staff, flag PROGRAMS_COHORTS_ENABLED).
     path("admin/cohorts/<int:pk>/roster/", views_roster.CohortRosterView.as_view(), name="admin-roster"),
     path("admin/cohorts/<int:pk>/roster/import/", views_roster.CohortRosterImportView.as_view(), name="admin-roster-import"),
@@ -30,4 +34,5 @@ urlpatterns = [
     path("<slug:slug>/", views.ProgramDetailView.as_view(), name="detail"),
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/signup/", views_signup.CohortSignupView.as_view(), name="cohort-signup"),
 ]
