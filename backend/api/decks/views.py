@@ -72,6 +72,8 @@ class AdminDeckDetailView(StaffView):
         new_status = ser.validated_data.get("status")
         if new_status == Deck.STATUS_PUBLISHED and not deck.deck_cards.exists():
             return Response({"code": "empty_deck", "detail": "Add cards before publishing."}, status=http.HTTP_400_BAD_REQUEST)
+        if new_status == Deck.STATUS_PUBLISHED and deck.ai_generated and not deck.approved_by_id:
+            return Response({"code": "needs_approval", "detail": "An AI deck is published through the approve route."}, status=http.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
             ser.save()
             _audit(request, "deck.update", deck, {"fields": sorted(ser.validated_data)})
@@ -109,6 +111,10 @@ class AdminDeckCardsView(StaffView):
         if deck.status == Deck.STATUS_PUBLISHED and not ids:
             return Response({"code": "empty_deck", "detail": "A published deck needs cards."}, status=http.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
+            deck = Deck.objects.select_for_update().get(pk=pk)  # same lock as approve and the AI tools
+            if deck.ai_generated:
+                # Edited cards were not reviewed: clear the approval, and take a live AI deck back to draft.
+                Deck.objects.filter(pk=pk).update(approved_by=None, approved_at=None, status=Deck.STATUS_DRAFT)
             # Keep the speaker notes of cards that stay in the deck.
             kept = {dc.card_id: dc for dc in deck.deck_cards.all()}
             deck.deck_cards.all().delete()
