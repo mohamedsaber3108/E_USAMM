@@ -17,6 +17,7 @@ from .cohort_scope import joinable_cohort, scope_to_user_cohorts, seats_left, us
 from .flags import cohorts_enabled, programs_enabled
 from .models import Cohort, CohortMember, Program, ProgramCertificate, ProgramEnrollment, ProgramItem
 from .sessions import link_payload
+from .signup import SignupError, check_adult
 from .serializers import (
     _lang,
     certificate_payload,
@@ -90,11 +91,17 @@ class ProgramEnrollView(FlagGatedView):
                 {"code": "purchase_required", "detail": "This program must be purchased."},
                 status=status.HTTP_402_PAYMENT_REQUIRED,
             )
+        # Same 18+ gate as the signup API, for every program enrolment (with or without a cohort).
+        try:
+            check_adult(request.user, request.data.get("confirm_18"))
+        except SignupError as exc:
+            return Response({"code": exc.code, "detail": exc.detail}, status=exc.http)
         # P19-A1-T4: an optional cohort, read only while the cohorts flag is on.
         cohort = None
         if cohorts_enabled() and request.data.get("cohort") not in (None, ""):
             cohort = joinable_cohort(program, request.data.get("cohort"))
-            if cohort is None:
+            # P19-A4: only "open" cohorts take direct enrolment. The others use the signup API.
+            if cohort is None or cohort.signup_mode != Cohort.SIGNUP_OPEN:
                 return Response(
                     {"code": "cohort_unavailable", "detail": "This cohort is not open for signup."},
                     status=status.HTTP_400_BAD_REQUEST,
@@ -107,7 +114,9 @@ class ProgramEnrollView(FlagGatedView):
                     cohort = Cohort.objects.select_for_update().get(pk=cohort.pk)
                     existing = ProgramEnrollment.objects.filter(user=request.user, program=program, cohort=cohort).first()
                     left = seats_left(cohort)
-                    if (existing is None or existing.status == ProgramEnrollment.STATUS_DROPPED) and left == 0:
+                    # A waitlist ahead of this learner keeps the seat for the queue.
+                    queued = cohort.signups.filter(status="waitlisted").exists()
+                    if (existing is None or existing.status == ProgramEnrollment.STATUS_DROPPED) and (left == 0 or queued):
                         return Response(
                             {"code": "cohort_full", "detail": "This cohort is full."},
                             status=status.HTTP_409_CONFLICT,
