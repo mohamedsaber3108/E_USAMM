@@ -40,6 +40,16 @@ def materials_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def learner_path_enabled() -> bool:
+    """P19-A2-T3/T4: learner path, instructor /teach page and deck materials. Off unless PROGRAMS_LEARNER_PATH_ENABLED is set. Needs materials on."""
+    value = getattr(settings, "PROGRAMS_LEARNER_PATH_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_LEARNER_PATH_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and materials_enabled()
+
+
 def learner_state_enabled() -> bool:
     """P19-A6: learner states, join clicks, at-risk tasks. Off unless PROGRAMS_LEARNER_STATE_ENABLED is set. Needs cohorts on."""
     value = getattr(settings, "PROGRAMS_LEARNER_STATE_ENABLED", None)

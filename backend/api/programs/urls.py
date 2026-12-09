@@ -40,6 +40,7 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
     path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
+    path("admin/cohorts/<int:cohort_id>/teach/", views_materials.TeachView.as_view(), name="cohort-teach"),
     # P19-A6: learner states, at-risk tasks (cohort staff), join-click redirect (learners).
     path("admin/cohorts/<int:cohort_id>/learner-states/", views_state.LearnerStatesView.as_view(), name="cohort-learner-states"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/", views_state.AtRiskTasksView.as_view(), name="cohort-at-risk-tasks"),
@@ -62,5 +63,6 @@ urlpatterns = [
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
     path("<slug:slug>/cohorts/<int:cohort_id>/materials/", views_materials.LearnerMaterialsView.as_view(), name="cohort-materials-learner"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/path/", views_materials.LearnerPathView.as_view(), name="cohort-path-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/signup/", views_signup.CohortSignupView.as_view(), name="cohort-signup"),
 ]
