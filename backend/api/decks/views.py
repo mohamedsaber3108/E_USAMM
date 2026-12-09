@@ -192,7 +192,7 @@ class AdminDeckNotesView(StaffView):
 
 
 class IsDeckPresenter(BasePermission):
-    """Signed in, and the deck owner or staff."""
+    """Signed in, and the deck owner, staff, or an instructor of a cohort that has a program material for it."""
 
     def has_permission(self, request, view):
         user = request.user
@@ -200,8 +200,13 @@ class IsDeckPresenter(BasePermission):
             return False
         if user.is_staff:
             return True
+        pk = view.kwargs.get("pk")
         # A missing deck is 403 for non-staff too, so ids do not leak.
-        return Deck.objects.filter(pk=view.kwargs.get("pk"), owner_id=user.pk).exists()
+        if Deck.objects.filter(pk=pk, owner_id=user.pk).exists():
+            return True
+        from api.programs.materials import instructor_can_present
+
+        return instructor_can_present(user, pk)
 
 
 class DeckPresentView(FlagGatedView):
