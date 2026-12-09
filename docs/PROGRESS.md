@@ -4,6 +4,68 @@ Owner order 2026-12-06: this file is the only tracker. It replaces `docs/EXECUTI
 
 Updated 2026-12-06 14:10 UTC (round 4, second update) from: `docs/decisions/*-SLICE1-PLAN.md`, `docs/kiro-pack/07_CONSISTENCY_AND_OWNERSHIP.md`, `docs/closeout/REMAINING.md`, the owner visibility report of 2026-12-06 (files checked in tag `release-20261206-3`), and the Lead's facts of 14:10 UTC (releases, tags, open PR list). Main is `090ae91`. PR state was not re-read from GitHub for this file. PR link form: `https://github.com/mohamedsaber3108/E_USAMM/pull/<number>`.
 
+## TRUE PROGRESS REFRESH 2026-12-08, main `cb6840f` (tracker)
+
+Same counting rule as below, unchanged: live = code present in a live tag AND its flag on live (or no flag). One task = one count. Main `cb6840f` has everything up to PR 339. Tags `release-20261207-7` to `release-20261211-11` exist (tag -11 = PR 334 merge `06bc84a`), but no file in the repo says which of them the server runs, and flags ON live are still the four listed below. So the live count is held at the tag -6 reading and not raised. If tag -11 is the live tag, every task below that has no flag and sits at or before PR 334 becomes live; the Lead must read the live sha and the flags and then move those rows.
+
+| Number | Live | Of | Percent | Old live percent (before refresh) |
+|---|---|---|---|---|
+| Slice 1 (the 254 tasks of the slice-1 plans) | 122 | 254 | 48.0% | 48.0% |
+| Whole pack incl. P19 to P26 and the ADR | 124 | 891 | 13.9% | 13.9% |
+| Whole pack before P19 to P26 (254 + 352) | 124 | 606 | 20.5% | 20.5% |
+
+Merged, not yet live (on main, not live; shown apart from the two numbers above):
+
+| Number | On main, not live | Flag off at tag -6 | Of | Percent of the pack that is on main but not live | Old |
+|---|---|---|---|---|---|
+| Slice 1 | 38 | 25 | 254 | 15.0% | 15 of 254 = 5.9% |
+| Whole pack | 135 | 26 | 891 | 15.2% | 19 of 891 = 2.1% |
+| Code on main in total (live + flag off + on main not live) | 285 | | 891 | 32.0% | 169 of 891 = 19.0% |
+
+Reading: 116 task ids were found on main that the plan still showed as not started or open PR (found with `git log`, `git grep`, `git ls-files` on main; the per-row evidence is the St column of `docs/decisions/ALL-SLICES-PLAN.md`, the package view is `docs/decisions/REMAINING-QUEUE.md`). Nothing of them is live by this file's rule. Not run: tests, build, server, GitHub.
+
+Per phase, whole pack (891 tasks):
+
+| Phase | Total | Live | Flag off | On main, not live | Open PR | Not started |
+|---|---|---|---|---|---|---|
+| P00 | 6 | 4 | 0 | 0 | 0 | 2 |
+| P01 | 18 | 11 | 0 | 4 | 0 | 3 |
+| P02 | 27 | 10 | 0 | 3 | 0 | 14 |
+| P03 | 37 | 2 | 2 | 11 | 0 | 22 |
+| P04 | 18 | 9 | 0 | 3 | 0 | 6 |
+| P05 | 41 | 6 | 0 | 9 | 0 | 26 |
+| P06 | 29 | 8 | 1 | 3 | 0 | 17 |
+| P07 | 46 | 2 | 5 | 5 | 0 | 34 |
+| P08 | 35 | 2 | 3 | 5 | 0 | 25 |
+| P09 | 27 | 7 | 0 | 3 | 0 | 17 |
+| P10 | 19 | 5 | 0 | 3 | 0 | 11 |
+| P11 | 14 | 1 | 0 | 2 | 0 | 11 |
+| P12 | 23 | 10 | 2 | 2 | 0 | 9 |
+| P13A | 22 | 1 | 0 | 0 | 0 | 21 |
+| P13B | 25 | 2 | 3 | 4 | 0 | 16 |
+| P13C | 36 | 11 | 0 | 6 | 0 | 19 |
+| P14 | 36 | 11 | 0 | 7 | 0 | 18 |
+| P15 | 17 | 7 | 2 | 4 | 0 | 4 |
+| P16 | 23 | 7 | 0 | 3 | 0 | 13 |
+| P17 | 38 | 0 | 4 | 9 | 0 | 25 |
+| P18 | 69 | 8 | 4 | 16 | 0 | 41 |
+| P19 | 69 | 0 | 0 | 2 | 0 | 67 |
+| P20 | 41 | 0 | 0 | 8 | 0 | 33 |
+| P21 | 30 | 0 | 0 | 0 | 0 | 30 |
+| P22 | 18 | 0 | 0 | 0 | 0 | 18 |
+| P23 | 19 | 0 | 0 | 3 | 0 | 16 |
+| P24 | 36 | 0 | 0 | 9 | 0 | 27 |
+| P25 | 39 | 0 | 0 | 8 | 0 | 31 |
+| P26 | 29 | 0 | 0 | 2 | 0 | 27 |
+| ADR (Education OS) | 4 | 0 | 0 | 1 | 0 | 3 |
+| Total | 891 | 124 | 26 | 135 | 0 | 606 |
+
+Check: 124 + 26 + 135 + 0 + 606 = 891. Open PR is 0 because every branch that had commits is merged. Fifteen branches were cut with no commit yet (agents working: P19 roster, signup and sessions with QR, segments with Learner 360, mailbox adapters with pool, promo switch with price UI, copilot read-only, RQ-003, RQ-004, RQ-008, RQ-032, RQ-040, RQ-045 and P25 kinds 9 and 10 with playtest). They count as not started here. Three tasks went back from open PR to not started because the merged PR does not contain them: P14 T14 (no mastery or event hook), P17 T8 (map built client-side, no `journey/map/` endpoint), P20-A1-T4 (the "Live now" API is on main, the page is not).
+
+Queue view (`docs/decisions/REMAINING-QUEUE.md`, 199 packages): done on main 7, in progress 18, partly on main 48, not started 124, blocked by owner with free part done 2.
+
+Older tables below are history. Where they disagree with this block, this block is right.
+
 ## TRUE PROGRESS AFTER RELEASE -6 (2026-12-07)
 
 Two numbers. Same method for both: live = code present at tag `release-20261207-6` (`613e0b3`) AND its flag on live (or no flag: staff page, data model, script, doc, test). Flags ON live: `JOURNEY_V2_ENABLED`, `SIM_ENGINE_V2_ENABLED`, `PRACTICE_V2_ENABLED`, `PROGRAMS_ENABLED`. Payments OFF. `KB_PUBLIC_LIBRARY_ENABLED` OFF. One task = one count. Main is `9508352`.

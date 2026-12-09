@@ -32,6 +32,7 @@ class Command(BaseCommand):
             Course, CourseEnrollment, Certificate, CertificateTemplate
         )
         from services.certificate_service import get_certificate_service
+        from api.billing.errors import EntitlementDenied
 
         fix_mode = options['fix']
 
@@ -107,6 +108,7 @@ class Command(BaseCommand):
             if fix_mode and template:
                 generated = 0
                 failed = 0
+                pending = 0
                 cert_service = get_certificate_service()
 
                 for enrollment in missing_certs:
@@ -120,11 +122,16 @@ class Command(BaseCommand):
                             generated += 1
                         else:
                             failed += 1
+                    except EntitlementDenied:
+                        # The service already recorded it as a PendingCertificate; it is issued when the plan allows.
+                        pending += 1
                     except Exception as e:
                         failed += 1
                         logger.error(f"Failed to generate certificate: {e}")
 
                 self.stdout.write(self.style.SUCCESS(f'   Generated: {generated} certificates'))
+                if pending:
+                    self.stdout.write(self.style.WARNING(f'   Waiting for the learner plan: {pending}'))
                 if failed:
                     self.stdout.write(self.style.ERROR(f'   Failed: {failed}'))
         else:
