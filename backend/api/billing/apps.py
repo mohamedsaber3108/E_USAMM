@@ -8,3 +8,8 @@ class BillingConfig(AppConfig):
     name = "api.billing"
     label = "billing"
     verbose_name = "Entitlements (features and packages)"
+
+    def ready(self):
+        from api.billing import signals
+
+        signals.connect_subscription()
