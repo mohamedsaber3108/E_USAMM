@@ -25,6 +25,7 @@ from api.notifications import outbox, suppression, unsubscribe
 from api.notifications.models import OutboxEmail
 
 from .flags import automations_enabled
+from .ics import safe_http_url
 from .models import (
     Cohort,
     CohortAutomation,
@@ -45,19 +46,20 @@ QUIET_FROM, QUIET_TO = 22, 8  # no program mail between 22:00 and 08:00 Cairo ti
 AUTO_AFTER = 5  # "auto" opens only after this many mails of the automation were approved and sent
 PROGRAM, REENGAGE = "program", "reengagement"
 
-# key -> (template key, send category, frequency cap days, allowed to be auto, ignores quiet hours)
+# key -> (template key, send category, allowed to be auto, ignores quiet hours)
+# The per-run limit is BATCH_LIMIT; repeat mail is stopped by the per-event idempotency key.
 CATALOG = {
-    "invited_48h": ("program_invited_reminder", PROGRAM, 30, False, False),
-    "invited_5d": ("program_invited_reminder", PROGRAM, 30, False, False),
-    "session_tomorrow": ("program_session_tomorrow", PROGRAM, 30, True, False),
-    "session_1h": ("program_session_reminder", PROGRAM, 30, True, True),
-    "material_released": ("program_material_released", PROGRAM, 30, True, False),
-    "absent": ("program_session_missed", PROGRAM, 30, False, False),
-    "inactive_7d": ("program_inactive", REENGAGE, 7, False, False),
-    "certificate_issued": ("program_certificate_issued", PROGRAM, 365, True, False),
-    "post_session_survey": ("program_survey", PROGRAM, 30, False, False),
-    "cohort_welcome": ("program_cohort_welcome", PROGRAM, 365, True, False),
-    "cohort_complete": ("program_cohort_complete", PROGRAM, 365, False, False),
+    "invited_48h": ("program_invited_reminder", PROGRAM, False, False),
+    "invited_5d": ("program_invited_reminder", PROGRAM, False, False),
+    "session_tomorrow": ("program_session_tomorrow", PROGRAM, True, False),
+    "session_1h": ("program_session_reminder", PROGRAM, True, True),
+    "material_released": ("program_material_released", PROGRAM, True, False),
+    "absent": ("program_session_missed", PROGRAM, False, False),
+    "inactive_7d": ("program_inactive", REENGAGE, False, False),
+    "certificate_issued": ("program_certificate_issued", PROGRAM, True, False),
+    "post_session_survey": ("program_survey", PROGRAM, False, False),
+    "cohort_welcome": ("program_cohort_welcome", PROGRAM, True, False),
+    "cohort_complete": ("program_cohort_complete", PROGRAM, False, False),
 }
 KEYS = tuple(CATALOG)
 
@@ -74,7 +76,7 @@ def effective_mode(cohort, key, requested):
     sponsor categories, and an unknown mode into draft. On top: "auto" is only for transactional
     keys (not engagement), and only after AUTO_AFTER mails of this cohort and key were sent.
     """
-    _tpl, category, _cap, auto_ok, _quiet = CATALOG[key]
+    _tpl, category, auto_ok, _quiet = CATALOG[key]
     mode = outbox.resolve_mode(category, requested)
     if mode == "auto":
         sent = OutboxEmail.objects.filter(
@@ -108,7 +110,7 @@ def _session_ctx(s, lang):
     return {
         "session_title": s.title_for(lang),
         "session_time": s.starts_at.astimezone(CAIRO).strftime("%Y-%m-%d %H:%M (Cairo)"),
-        "join_url": s.join_url or base,
+        "join_url": safe_http_url(s.join_url) or base,
         "ics_url": f"{base}/api/v1/programs/sessions/{s.pk}/ics/",
     }
 
@@ -235,8 +237,43 @@ def void_cancelled_session_mail(cohort):
     return n
 
 
-def run_cohort_automation(auto, now=None):
-    """Store mail for one CohortAutomation row. Returns {'stored': n, 'skipped': {reason: n}}."""
+def release_guard(row):
+    """P20 release hook: a reason text when this cohort mail must not go out now, else None.
+
+    Checked at release, so turning a switch OFF stops mail that was stored while it was ON.
+    """
+    from api.core.models import PlatformSettings
+
+    parts = (row.idempotency_key or "").split(":")
+    if len(parts) < 5 or parts[0] != "cohort":
+        return None
+    if not automations_enabled():
+        return "PROGRAMS_AUTOMATIONS_ENABLED is off"
+    if not PlatformSettings.load().email_automation_enabled:
+        return "email_automation_enabled is off"
+    if not CohortAutomation.objects.filter(cohort_id=parts[1], key=parts[2], enabled=True).exists():
+        return "cohort automation is off"
+    return None
+
+
+outbox.RELEASE_GUARDS.append(release_guard)
+
+
+def system_requester():
+    """Who owns approval requests made by the scheduled run: the oldest active superuser (or None).
+
+    Another staff member must approve (nobody approves their own request).
+    """
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.filter(is_active=True, is_superuser=True).order_by("pk").first()
+
+
+def run_cohort_automation(auto, now=None, requested_by=None):
+    """Store mail for one CohortAutomation row. Returns {'stored': n, 'skipped': {reason: n}}.
+
+    approve_each mail opens its P20 approval request at once (requested_by, else system_requester).
+    """
     from api.core.models import PlatformSettings
 
     result = {"stored": 0, "skipped": {}}
@@ -252,7 +289,7 @@ def run_cohort_automation(auto, now=None):
     if auto.key not in CATALOG or cohort.status not in Cohort.JOINABLE + (Cohort.STATUS_COMPLETED,):
         skip("not_runnable")
         return result
-    tpl_key, category, cap, _auto_ok, ignores_quiet = CATALOG[auto.key]
+    tpl_key, category, _auto_ok, ignores_quiet = CATALOG[auto.key]
     void_cancelled_session_mail(cohort)
     if in_quiet_hours(now) and not ignores_quiet:
         skip("quiet_hours")
@@ -262,6 +299,7 @@ def run_cohort_automation(auto, now=None):
         skip("no_template")
         return result
     mode = effective_mode(cohort, auto.key, auto.send_mode)
+    requester = (requested_by or system_requester()) if mode == "approve_each" else None
     program = cohort.program
     seen = set()
     for user, event, extra in FINDERS[auto.key](cohort, now):
@@ -291,7 +329,7 @@ def run_cohort_automation(auto, now=None):
         subject, html, text = p20_templates.render(tpl, lang, ctx)
         row = outbox.enqueue(
             user, category, subject, html, text, mode=mode,
-            idempotency_key=key,
+            idempotency_key=key, requested_by=requester,
         )
         if row is None:
             skip("mode_off")

@@ -38,6 +38,18 @@ def _utc(dt):
     return dt.astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
+def safe_http_url(value):
+    """The URL when it is http or https with a host, else "" (javascript:, data:, file: are left out)."""
+    from urllib.parse import urlsplit
+
+    v = str(value or "").strip()
+    try:
+        p = urlsplit(v)
+    except ValueError:
+        return ""
+    return v if p.scheme.lower() in ("http", "https") and p.netloc and not any(c in v for c in "\r\n ") else ""
+
+
 def uid_for(session):
     return f"program-session-{session.pk}@usam"
 
@@ -50,8 +62,9 @@ def build_ics(session, lang="en", now=None):
     end = session.starts_at + timedelta(minutes=session.duration_minutes or 60)
     title = session.title_for(lang)
     desc = session.description_for(lang)
-    if session.join_url:
-        desc = f"{desc}\n{session.join_url}" if desc else session.join_url
+    join = safe_http_url(session.join_url)
+    if join:
+        desc = f"{desc}\n{join}" if desc else join
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -69,8 +82,8 @@ def build_ics(session, lang="en", now=None):
         lines.append(f"DESCRIPTION:{escape_text(desc)}")
     if session.location:
         lines.append(f"LOCATION:{escape_text(session.location)}")
-    if session.join_url:
-        lines.append(f"URL:{escape_text(session.join_url)}")
+    if join:
+        lines.append(f"URL:{escape_text(join)}")
     lines.append(f"STATUS:{'CANCELLED' if session.is_cancelled else 'CONFIRMED'}")
     lines += ["END:VEVENT", "END:VCALENDAR"]
     return "\r\n".join(fold(x) for x in lines) + "\r\n"

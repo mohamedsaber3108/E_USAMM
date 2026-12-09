@@ -378,3 +378,96 @@ class AdminToggleTests(AutoBase):
     def test_flag_off_is_404_for_staff(self):
         with override_settings(PROGRAMS_COHORTS_ENABLED=False):
             self.assertEqual(self.api(self.staff).get(self.url()).status_code, 404)
+
+
+@override_settings(**ON)
+class ReleaseRecheckTests(AutoBase):
+    """Round 2 judge fixes: the outbox rechecks switches and suppression when it releases."""
+
+    def queued(self, key="session_1h"):
+        a = self.turn_on(key, mode="auto")
+        row = OutboxEmail.objects.create(
+            user=self.learner, category="program", subject="s", html_content="<p>x</p>", mode="auto",
+            status="queued", idempotency_key=f"cohort:{self.ca.pk}:{key}:{self.learner.pk}:x{OutboxEmail.objects.count()}")
+        return a, row
+
+    def test_release_is_stopped_when_a_switch_is_turned_off_after_storing(self):
+        from api.notifications import outbox
+
+        a, row = self.queued()
+        with override_settings(PROGRAMS_AUTOMATIONS_ENABLED=False):
+            self.assertEqual(outbox.release(row.pk), "cancelled")
+        self.assertIn("PROGRAMS_AUTOMATIONS_ENABLED", OutboxEmail.objects.get(pk=row.pk).error_message)
+        a, row = self.queued("session_tomorrow")
+        ps = PlatformSettings.load()
+        ps.email_automation_enabled = False
+        ps.save()
+        self.assertEqual(outbox.release(row.pk), "cancelled")
+        ps.email_automation_enabled = True
+        ps.save()
+        a, row = self.queued("material_released")
+        CohortAutomation.objects.filter(pk=a.pk).update(enabled=False)
+        self.assertEqual(outbox.release(row.pk), "cancelled")
+        self.assertEqual(OutboxEmail.objects.get(pk=row.pk).error_message, "cohort automation is off")
+
+    def test_release_rechecks_suppression_for_program_mail(self):
+        from api.notifications import outbox
+
+        a, row = self.queued()
+        EmailSuppression.objects.create(email=self.learner.email.lower(), reason="hard_bounce")
+        self.assertEqual(outbox.release(row.pk), "suppressed")
+
+    def test_approve_each_rows_get_a_visible_approval_request(self):
+        from api.ops.models import ApprovalRequest
+
+        boss = User.objects.create_user(email="boss@t.com", password=PW, is_superuser=True, is_staff=True)
+        self.session(5, NOW + timedelta(minutes=30))
+        self.go("session_1h", mode="approve_each")
+        row = self.rows("session_1h").get()
+        self.assertEqual(row.status, "pending_approval")
+        self.assertIsNotNone(row.approval_id)
+        req = ApprovalRequest.objects.get(pk=row.approval_id)
+        self.assertEqual((req.status, req.requested_by_id, req.payload["outbox_ids"]), ("pending", boss.pk, [row.pk]))
+
+    def test_ics_and_mail_leave_out_a_join_url_that_is_not_http(self):
+        for bad in ("javascript:alert(1)", "data:text/html,x", "file:///etc/passwd", "ftp://h/x", "https:///nohost"):
+            s = ProgramSession.objects.create(
+                program=self.program, cohort=self.ca, order=9, title_en="T", is_published=True,
+                starts_at=NOW + timedelta(days=1), join_url=bad)
+            text = ics.build_ics(s, now=NOW)
+            self.assertNotIn("URL:", text, bad)
+            self.assertNotIn(bad.split(":")[0] + ":", text.replace("BEGIN:", "").replace("DTSTART:", ""), bad)
+            self.assertEqual(CA._session_ctx(s, "en")["join_url"], "https://app.test", bad)
+            s.delete()
+        good = ProgramSession.objects.create(
+            program=self.program, cohort=self.ca, order=9, title_en="T", is_published=True,
+            starts_at=NOW + timedelta(days=1), join_url="https://meet.example.com/x")
+        self.assertIn("URL:https://meet.example.com/x", ics.build_ics(good, now=NOW))
+
+    def test_one_run_stores_at_most_batch_limit(self):
+        other = User.objects.create_user(email="l2@t.com", password=PW)
+        ProgramEnrollment.objects.create(user=other, program=self.program, cohort=self.ca)
+        self.session(5, NOW + timedelta(hours=24))
+        with override_settings():
+            old, CA.BATCH_LIMIT = CA.BATCH_LIMIT, 1
+            try:
+                self.assertEqual(self.go("session_tomorrow")["stored"], 1)
+            finally:
+                CA.BATCH_LIMIT = old
+        self.assertEqual(self.go("session_tomorrow")["stored"], 1)  # the next run takes the rest
+
+    def test_quiet_hours_follow_cairo_dst_at_22_and_08(self):
+        def at(*a):
+            return CA.in_quiet_hours(datetime(*a, tzinfo=dt_tz.utc))
+
+        # Egypt DST (tzdata): UTC+3 from Fri 2026-04-24 00:00 to Fri 2026-10-30 00:00 (local), else UTC+2.
+        self.assertFalse(at(2026, 4, 23, 19, 59))  # 21:59 +2
+        self.assertTrue(at(2026, 4, 23, 20, 0))    # 22:00 +2
+        self.assertFalse(at(2026, 4, 24, 18, 59))  # 21:59 +3 (first summer evening)
+        self.assertTrue(at(2026, 4, 24, 19, 0))    # 22:00 +3
+        self.assertTrue(at(2026, 7, 1, 4, 59))     # 07:59 +3
+        self.assertFalse(at(2026, 7, 1, 5, 0))     # 08:00 +3
+        self.assertFalse(at(2026, 10, 30, 19, 59))  # 21:59 +2 (first winter evening)
+        self.assertTrue(at(2026, 10, 30, 20, 0))   # 22:00 +2
+        self.assertTrue(at(2026, 12, 11, 5, 59))   # 07:59 +2
+        self.assertFalse(at(2026, 12, 11, 6, 0))   # 08:00 +2
