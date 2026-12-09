@@ -5,7 +5,7 @@ Order of checks: sign-in and role first (401/403), then the flag (404 when off).
 from django.db import transaction
 from django.http import Http404
 from rest_framework import status as http
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -16,7 +16,7 @@ from services.card_public import public_card
 
 from .flags import decks_enabled
 from .models import Deck, DeckCard, DeckSettings
-from .serializers import DeckCardsSerializer, DeckSerializer, DeckSettingsSerializer
+from .serializers import DeckCardsSerializer, DeckNotesSerializer, DeckSerializer, DeckSettingsSerializer
 
 
 class FlagGatedView(APIView):
@@ -109,8 +109,17 @@ class AdminDeckCardsView(StaffView):
         if deck.status == Deck.STATUS_PUBLISHED and not ids:
             return Response({"code": "empty_deck", "detail": "A published deck needs cards."}, status=http.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
+            # Keep the speaker notes of cards that stay in the deck.
+            kept = {dc.card_id: dc for dc in deck.deck_cards.all()}
             deck.deck_cards.all().delete()
-            DeckCard.objects.bulk_create([DeckCard(deck=deck, card=cards[i], order=n) for n, i in enumerate(ids)])
+            DeckCard.objects.bulk_create([
+                DeckCard(
+                    deck=deck, card=cards[i], order=n,
+                    speaker_notes=kept[i].speaker_notes if i in kept else "",
+                    speaker_notes_ar=kept[i].speaker_notes_ar if i in kept else "",
+                )
+                for n, i in enumerate(ids)
+            ])
             _audit(request, "deck.cards", deck, {"count": len(ids)})
         return Response(DeckSerializer(_deck_qs().get(pk=pk)).data)
 
@@ -135,6 +144,87 @@ class AdminDeckSettingsView(StaffView):
             ser.save()
             _audit(request, "deck.settings", deck, {"fields": sorted(ser.validated_data)})
         return Response(DeckSettingsSerializer(s).data)
+
+
+NOTE_MAX = 5000
+
+
+class AdminDeckNotesView(StaffView):
+    """Speaker notes per card (presenter only). PUT sends a list of {card_id, speaker_notes, speaker_notes_ar}."""
+
+    def _get(self, pk):
+        try:
+            return Deck.objects.get(pk=pk)
+        except Deck.DoesNotExist:
+            raise Http404
+
+    def get(self, request, pk):
+        deck = self._get(pk)
+        return Response({"notes": [
+            {"card_id": dc.card_id, "speaker_notes": dc.speaker_notes, "speaker_notes_ar": dc.speaker_notes_ar}
+            for dc in deck.deck_cards.all()
+        ]})
+
+    def put(self, request, pk):
+        deck = self._get(pk)
+        ser = DeckNotesSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        rows = {dc.card_id: dc for dc in deck.deck_cards.all()}
+        items = ser.validated_data["notes"]
+        unknown = [n["card_id"] for n in items if n["card_id"] not in rows]
+        if unknown:
+            return Response({"code": "unknown_card", "detail": f"Not in this deck: {unknown}"}, status=http.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            for n in items:
+                dc = rows[n["card_id"]]
+                for f in ("speaker_notes", "speaker_notes_ar"):
+                    if f in n:
+                        setattr(dc, f, n[f])
+                dc.save(update_fields=["speaker_notes", "speaker_notes_ar"])
+            _audit(request, "deck.notes", deck, {"count": len(items)})
+        return self.get(request, pk)
+
+
+class IsDeckPresenter(BasePermission):
+    """Signed in, and the deck owner or staff."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not (user and user.is_authenticated):
+            return False
+        if user.is_staff:
+            return True
+        # A missing deck is 403 for non-staff too, so ids do not leak.
+        return Deck.objects.filter(pk=view.kwargs.get("pk"), owner_id=user.pk).exists()
+
+
+class DeckPresentView(FlagGatedView):
+    """Presenter and console payload: the same cards a learner sees, plus speaker notes and the plan.
+
+    Deck owner or staff only (403 for others), 404 while DECKS_ENABLED is off. Works on a draft too, so a
+    presenter can rehearse before publishing.
+    """
+
+    permission_classes = [IsAuthenticated, IsDeckPresenter]
+
+    def get(self, request, pk):
+        try:
+            deck = _deck_qs().get(pk=pk)
+        except Deck.DoesNotExist:
+            raise Http404
+        rows = list(deck.deck_cards.select_related("card", "card__experience"))
+        settings_row = getattr(deck, "settings", None)
+        return Response({
+            "id": deck.pk,
+            "title": deck.title,
+            "title_ar": deck.title_ar,
+            "status": deck.status,
+            "settings": DeckSettingsSerializer(settings_row).data if settings_row else None,
+            "cards": [
+                {**public_card(dc.card), "speaker_notes": dc.speaker_notes, "speaker_notes_ar": dc.speaker_notes_ar}
+                for dc in rows
+            ],
+        })
 
 
 def entitled(user, deck):

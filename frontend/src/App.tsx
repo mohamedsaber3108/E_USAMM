@@ -39,6 +39,8 @@ const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const LearnPlayer = lazy(() => import("./pages/LearnPlayer"));
 const MasteryCheck = lazy(() => import("./pages/MasteryCheck"));
+const DeckPresenter = lazy(() => import("./pages/DeckPresenter"));
+const DeckStudy = lazy(() => import("./pages/DeckStudy"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -189,6 +191,9 @@ function AnimatedRoutes() {
             <Route path="/player/:slug" element={<CoursePlayer />} />
             <Route path="/learn/:slug" element={<ProtectedRoute><LearnPlayer /></ProtectedRoute>} />
             <Route path="/learn/:slug/check/:moduleId" element={<ProtectedRoute><MasteryCheck /></ProtectedRoute>} />
+            <Route path="/present/:deckId" element={<ProtectedRoute><DeckPresenter mode="screen" /></ProtectedRoute>} />
+            <Route path="/present/:deckId/console" element={<ProtectedRoute><DeckPresenter mode="console" /></ProtectedRoute>} />
+            <Route path="/decks/:deckId" element={<ProtectedRoute><DeckStudy /></ProtectedRoute>} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />

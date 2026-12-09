@@ -33,7 +33,8 @@ function ExperienceBody(props: CardRendererProps & { Base: CardRenderer }) {
   const cardId = detail?.id;
   const slug = props.slug;
   const send = useCallback((i: number) => {
-    if (cardId == null || sent.current.has(i)) return;
+    // No slug (a deck card shown outside a course journey): nothing to record.
+    if (!slug || cardId == null || sent.current.has(i)) return;
     sent.current.add(i);
     // Loaded on use: the API client pulls in i18n, and the registry imports this file for every card type.
     import('@/api')

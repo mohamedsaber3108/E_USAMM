@@ -53,6 +53,9 @@ class DeckCard(models.Model):
     deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name="deck_cards")
     card = models.ForeignKey("courses.Card", on_delete=models.PROTECT, related_name="deck_cards")
     order = models.PositiveIntegerField(default=0)
+    # Presenter only (P21-A4). Never sent by the learner read; only the presenter payload carries them.
+    speaker_notes = models.TextField(blank=True, default="")
+    speaker_notes_ar = models.TextField(blank=True, default="")
 
     class Meta:
         ordering = ["deck_id", "order", "id"]
