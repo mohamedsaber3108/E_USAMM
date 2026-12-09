@@ -2391,7 +2391,26 @@
       "error": "That did not work. Press the same button again. It is safe to retry.",
       "over": "The simulation has reached its last step.",
       "finish": "Finish and continue",
-      "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" }
+      "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" },
+      "dash": {
+        "title": "Command dashboard",
+        "target": "Target",
+        "onTrack": "On target",
+        "offTrack": "Off target",
+        "noTarget": "No target",
+        "trend": "Trend of {{name}}",
+        "alerts": "Alerts",
+        "noAlerts": "No alerts now.",
+        "level": { "info": "Info", "warning": "Warning", "critical": "Critical" },
+        "reports": "Reports",
+        "bandLabel": "Range chart: {{title}}",
+        "barLabel": "Bar chart: {{title}}",
+        "low": "Low",
+        "median": "Middle",
+        "high": "High",
+        "locked": "Locked. Opens at step {{tick}}.",
+        "unlocked": "New lever unlocked: {{name}}"
+      }
     },
     "whatIf": {
       "button": "What if?",

@@ -11,7 +11,38 @@ export interface SimEvent {
   tick: number;
   message: string;
 }
+// P25-A2: optional v3 fields. The server sends `v3` only while the v3 switch is on, and only
+// learner-safe (public_state) values. The page never reads anything else from it.
+export interface V3Target {
+  value: number;
+  direction?: 'up' | 'down'; // up = at or above is good (default)
+}
+export interface V3Alert {
+  id: string;
+  level: 'info' | 'warning' | 'critical';
+  message: string;
+}
+export interface V3ReportPoint {
+  label: string;
+  value?: number;
+  low?: number;
+  median?: number;
+  high?: number;
+}
+export interface V3Report {
+  id: string;
+  kind: 'bars' | 'band';
+  title: string;
+  points: V3ReportPoint[];
+}
+export interface V3View {
+  targets?: Record<string, V3Target>; // by KPI name
+  alerts?: V3Alert[];
+  reports?: V3Report[];
+  unlock?: Record<string, number>; // lever id -> first step at which it opens
+}
 export interface SessionView {
+  v3?: V3View;
   session_id: number;
   status: string;
   tick: number;
