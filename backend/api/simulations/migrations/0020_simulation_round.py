@@ -6,7 +6,7 @@ class Migration(migrations.Migration):
     """P25-A2-T5: additive. One new table, no change to an existing one."""
 
     dependencies = [
-        ('simulations', '0018_run_rank_daily'),
+        ('simulations', '0019_scenario_spec'),
     ]
 
     operations = [
