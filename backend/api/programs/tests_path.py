@@ -4,7 +4,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from api.decks.models import Deck
-from api.programs.models import ProgramMaterial, ProgramSession
+from api.programs.models import CohortMember, ProgramMaterial, ProgramSession
+from api.users.models import User
 from api.programs.tests_materials import mk
 from api.programs.tests_sessions_live import LiveBase
 
@@ -84,11 +85,16 @@ class LearnerPathTests(PathBase):
 
     def test_draft_and_foreign_decks_hidden(self):
         self.deck_material(self.deck(status=Deck.STATUS_DRAFT), "draft-deck")
-        other_cohort_deck = self.deck(cohort=self.cb)
+        # Old or imported rows may point at a foreign deck. (The model refuses it on save, so point the row at the foreign deck with update.)
+        for title, foreign in (("foreign-deck", self.deck(cohort=self.cb)), ("other-program-deck", self.deck(program=None))):
+            m = self.deck_material(self.deck(), title)
+            V.objects.filter(pk=m.pk).update(deck=foreign)
         V.objects.create(program=self.program, cohort=self.ca, kind=V.KIND_DECK, title_en="x", visibility=V.VIS_PUBLISHED,
                          deck=None)  # no deck at all
         self.assertEqual(self.titles(), [])
-        self.assertTrue(other_cohort_deck.pk)
+        # Control: a deck of this very cohort does show.
+        self.deck_material(self.deck(cohort=self.ca), "own-deck")
+        self.assertEqual(self.titles(), ["own-deck"])
 
     def test_removed_deck_does_not_500(self):
         d = self.deck()
@@ -155,6 +161,28 @@ class TeachTests(PathBase):
             self.assertEqual(self.api(self.learner).get(self.teach_url()).status_code, 403)
             self.assertEqual(self.api(self.instr).get(self.teach_url()).status_code, 404)
             self.assertEqual(self.api(self.staff).get(self.teach_url()).status_code, 404)
+
+    def test_instructor_never_sees_internal_or_other_cohort_rows_but_staff_sees_internal(self):
+        mk(self.program, self.ca, "own")
+        mk(self.program, self.ca, "own-internal", V.VIS_INTERNAL)
+        mk(self.program, self.cb, "other-cohort")
+        mk(self.program, None, "shared")
+        mk(self.program, None, "shared-internal", V.VIS_INTERNAL)
+        titles = lambda u: sorted(m["title_en"] for m in self.api(u).get(self.teach_url()).json()["materials"])
+        self.assertEqual(titles(self.instr), ["own", "shared"])
+        self.assertEqual(titles(self.staff), ["own", "own-internal", "shared", "shared-internal"])
+
+    def test_instructor_can_present_deck_of_own_cohort_material(self):
+        d = self.deck()
+        pres = f"/api/v1/decks/{d.pk}/present/"
+        self.assertEqual(self.api(self.instr).get(pres).status_code, 403)  # no material yet
+        self.deck_material(d)
+        self.assertEqual(self.api(self.instr).get(pres).status_code, 200)
+        self.assertEqual(self.api(self.learner).get(pres).status_code, 403)
+        self.assertEqual(self.api(self.outsider).get(pres).status_code, 403)
+        other = User.objects.create_user(email="i3@t.com", password="Str0ng-Test-Pass!42")
+        CohortMember.objects.create(cohort=self.cb, user=other, role="instructor")
+        self.assertEqual(self.api(other).get(pres).status_code, 403)  # instructor of cohort B only
 
     def test_instructor_sees_instructor_only_and_deck_state(self):
         mk(self.program, self.ca, "instr-only", V.VIS_INSTRUCTOR)

@@ -47,6 +47,24 @@ def learner_materials(cohort, now=None):
     return out
 
 
+def instructor_can_present(user, deck_id):
+    """True when the user is an instructor or assistant of a cohort that has a published, scheduled or
+    instructor-only material pointing at this deck (a program-wide material counts for every cohort of that
+    program). Nothing else opens a deck to a non-owner."""
+    from .cohort_scope import STAFF_ROLES
+    from .models import CohortMember
+
+    rows = list(CohortMember.objects.filter(user=user, role__in=STAFF_ROLES).values_list("cohort_id", "cohort__program_id"))
+    if not rows:
+        return False
+    cond = Q()
+    for cohort_id, program_id in rows:
+        cond |= Q(cohort_id=cohort_id) | Q(cohort__isnull=True, program_id=program_id)
+    visible = ProgramMaterial.LEARNER_VISIBLE + (ProgramMaterial.VIS_INSTRUCTOR,)
+    return ProgramMaterial.objects.filter(cond, deck_id=deck_id, kind=ProgramMaterial.KIND_DECK,
+                                          visibility__in=visible).exists()
+
+
 def deck_visible(m, cohort):
     """A deck material reaches a learner only while its deck exists, is published (and approved when
     AI-built), belongs to this program and this cohort (or none), and DECKS_ENABLED is on. A removed

@@ -178,8 +178,11 @@ class TeachView(CohortSessionBase):
     def get(self, request, cohort_id):
         from api.decks.flags import decks_enabled
 
-        rows = list(ProgramMaterial.objects.filter(cohort=self.cohort).select_related("deck").order_by("order", "id")[:500])
-        shared = list(ProgramMaterial.objects.filter(program=self.cohort.program, cohort__isnull=True)
+        # Instructors see this cohort's rows and program-wide rows, never internal (staff-only) ones.
+        hide = {} if self.request.user.is_staff else {"visibility": ProgramMaterial.VIS_INTERNAL}
+        rows = list(ProgramMaterial.objects.filter(cohort=self.cohort).exclude(**hide)
+                    .select_related("deck").order_by("order", "id")[:500])
+        shared = list(ProgramMaterial.objects.filter(program=self.cohort.program, cohort__isnull=True).exclude(**hide)
                       .select_related("deck").order_by("order", "id")[:200])
         released = {m.pk for m in materials.learner_materials(self.cohort)}
         out = []

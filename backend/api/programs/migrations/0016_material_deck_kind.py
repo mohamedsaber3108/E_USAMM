@@ -1,6 +1,6 @@
 # P19-A2-T5: deck kind of program material. Additive: one nullable FK, a blank-able url, one more choice.
-# NOTE for the Lead: depends on 0013 only. Open PR 384 adds 0014 and another worker 0015. Fix the dependency
-# (and the number if needed) when those land.
+# NOTE for the Lead: depends on 0014_cohort_automations for now. PR 384 (0014) is merged. Another worker adds 0015: the Lead re-points the
+# dependency (and the number if needed) when it lands.
 import django.db.models.deletion
 from django.db import migrations, models
 
