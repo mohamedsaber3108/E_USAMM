@@ -38,6 +38,8 @@ export interface AdminPricingCourse {
   is_valid: boolean;
   issues: PriceIssue[];
   price_quotes: PriceQuotes;
+  /** Non-blocking notes when the price is outside the suggested band/ladder. */
+  warnings?: PriceIssue[];
   enrollment_count: number;
   updated_at: string;
 }
@@ -69,6 +71,11 @@ export interface AdminPricingRates {
   /** The ONE fixed USD surcharge added to every converted course price ("2.00"). */
   usd_surcharge: string;
   usd_surcharge_updated_at: string | null;
+  /** ON: only the ladder prices are allowed. OFF: any whole EGP price, ladder is a suggestion. */
+  enforce_price_points: boolean;
+  /** Global checkout promo-field switch; an override below wins for one item. */
+  promo_field_visible: boolean;
+  promo_field_overrides: { item_type: PricedItemType; item_id: number; visible: boolean }[];
   rounding: 'ceiling';
   /** Decimal places kept per currency after rounding up (USD is always 0). */
   price_decimals: Record<string, number>;
@@ -94,6 +101,20 @@ export interface AdminPricingSummary {
     invalid: number; min_price: number | null; max_price: number | null; avg_price: number | null;
   }[];
   rates: AdminPricingRate[];
+}
+
+export type PricedItemType = 'course' | 'bundle' | 'package';
+
+export interface AdminPriceChange {
+  id: number;
+  item_type: PricedItemType;
+  item_id: number;
+  item_label: string;
+  old_price: string | null;
+  new_price: string | null;
+  actor: string | null;
+  reason: string;
+  at: string;
 }
 
 export interface AdminPricingBulkResult {
@@ -412,7 +433,7 @@ export const adminApi = {
     courses: (params?: Params) =>
       client.get<AdminPricingCourseList>('/pricing/admin/courses/', { params }),
     summary: () => client.get<AdminPricingSummary>('/pricing/admin/summary/'),
-    updateCourse: (id: number, data: { price?: number; pricing_type?: string }) =>
+    updateCourse: (id: number, data: { price?: number; pricing_type?: string; reason?: string }) =>
       client.patch<AdminPricingCourse>(`/pricing/admin/courses/${id}/`, data),
     bulkUpdate: (data: { course_ids: number[]; price?: number; pricing_type?: string }) =>
       client.post<AdminPricingBulkResult>('/pricing/admin/bulk/', data),
@@ -424,6 +445,15 @@ export const adminApi = {
     /** Set the fixed USD surcharge (needs `pricing_edit`). */
     setSurcharge: (usdSurcharge: string) =>
       client.put<AdminPricingRates>('/pricing/admin/settings/', { usd_surcharge: usdSurcharge }),
+    /** Flip the enforce-price-points and/or the global promo-field switch (needs `pricing_edit`). */
+    setSwitches: (data: { enforce_price_points?: boolean; promo_field_visible?: boolean }) =>
+      client.put<AdminPricingRates>('/pricing/admin/settings/', data),
+    /** Show/hide the promo field for one item; visible null removes the override. */
+    setPromoFieldOverride: (data: { item_type: PricedItemType; item_id: number; visible: boolean | null }) =>
+      client.put<AdminPricingRates>('/pricing/admin/promo-field/', data),
+    /** Price change history, newest first. */
+    priceChanges: (params?: Params) =>
+      client.get<{ results: AdminPriceChange[] }>('/pricing/admin/price-changes/', { params }),
   },
 
   // ── One user's package and feature overrides (api/billing; needs pricing.override.grant) ──

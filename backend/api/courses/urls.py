@@ -41,6 +41,8 @@ from .views_pricing_admin import (
     AdminPricingRateUpdateView,
     AdminPricingRateSyncView,
     AdminPricingSettingsView,
+    AdminPromoFieldOverrideView,
+    AdminPriceChangeListView,
 )
 from .views_career_api import CareerCourseListView, CareerEnrollmentLookupView
 from .views_assessment import (
@@ -122,6 +124,8 @@ urlpatterns += [
     path("pricing/admin/rates/sync/", AdminPricingRateSyncView.as_view(), name="admin-pricing-rate-sync"),
     path("pricing/admin/rates/<str:code>/", AdminPricingRateUpdateView.as_view(), name="admin-pricing-rate"),
     path("pricing/admin/settings/", AdminPricingSettingsView.as_view(), name="admin-pricing-settings"),
+    path("pricing/admin/promo-field/", AdminPromoFieldOverrideView.as_view(), name="admin-pricing-promo-field"),
+    path("pricing/admin/price-changes/", AdminPriceChangeListView.as_view(), name="admin-pricing-price-changes"),
 ]
 
 # Career service API (T-15): read-only, service key, rate limited

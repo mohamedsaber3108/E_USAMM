@@ -33,7 +33,7 @@ from api.core.audit import audit_client_ip
 from api.core.models import AdminAuditLog
 from api.payments.fx import CurrencyConversionService
 from api.payments.fx import FxSyncError, sync_rates_from_provider
-from api.payments.models import ExchangeRate, PricingSettings
+from api.payments.models import ExchangeRate, PricingSettings, PromoFieldOverride
 from api.payments.money import BASE_CURRENCY
 from api.payments.permissions import CanEditPricing, CanManageCurrency
 from api.payments.pricing import (
@@ -176,6 +176,7 @@ class AdminPricingCourseDetailView(APIView):
                 price=data.get("price", _UNSET),
                 pricing_type=data.get("pricing_type"),
                 user=request.user, request=request, source="admin_dashboard",
+                reason=str(request.data.get("reason") or "")[:255],
             )
         except PricingError as exc:
             return Response({"detail": exc.message, "code": exc.code}, status=status.HTTP_400_BAD_REQUEST)
@@ -312,6 +313,12 @@ def _rates_payload() -> dict:
         "ladder_preview": ladder,
         "usd_surcharge": f"{Decimal(str(ps.usd_surcharge)):.2f}",
         "usd_surcharge_updated_at": ps.updated_at,
+        "enforce_price_points": ps.enforce_price_points,
+        "promo_field_visible": ps.promo_field_visible,
+        "promo_field_overrides": [
+            {"item_type": o.item_type, "item_id": o.item_id, "visible": o.visible}
+            for o in PromoFieldOverride.objects.order_by("item_type", "item_id")
+        ],
         "rounding": "ceiling",
         "price_decimals": {c: price_decimals(c) for c in CurrencyConversionService.display_currencies()
                            if c != BASE_CURRENCY},
@@ -379,30 +386,121 @@ class AdminPricingSettingsView(APIView):
     def get(self, request):
         return Response(_rates_payload())
 
+    SWITCHES = ("enforce_price_points", "promo_field_visible")
+
     def put(self, request):
-        raw = request.data.get("usd_surcharge")
-        try:
-            value = Decimal(str(raw).strip())
-        except (InvalidOperation, ValueError, TypeError):
+        """Body may carry any of: usd_surcharge, enforce_price_points, promo_field_visible."""
+        data = request.data
+        has_surcharge = "usd_surcharge" in data
+        switches = {k: data[k] for k in self.SWITCHES if k in data}
+        if not has_surcharge and not switches:
             return Response({"detail": "usd_surcharge must be a number."}, status=400)
-        if not value.is_finite() or value < 0:
-            return Response({"detail": "usd_surcharge cannot be negative."}, status=400)
-        if value > MAX_USD_SURCHARGE:
-            return Response({"detail": f"usd_surcharge cannot exceed {MAX_USD_SURCHARGE} USD."}, status=400)
-        if value.as_tuple().exponent < -2:
-            return Response({"detail": "usd_surcharge supports at most 2 decimal places."}, status=400)
+        for k, v in switches.items():
+            if not isinstance(v, bool):
+                return Response({"detail": f"{k} must be true or false."}, status=400)
+
+        value = None
+        if has_surcharge:
+            try:
+                value = Decimal(str(data.get("usd_surcharge")).strip())
+            except (InvalidOperation, ValueError, TypeError):
+                return Response({"detail": "usd_surcharge must be a number."}, status=400)
+            if not value.is_finite() or value < 0:
+                return Response({"detail": "usd_surcharge cannot be negative."}, status=400)
+            if value > MAX_USD_SURCHARGE:
+                return Response({"detail": f"usd_surcharge cannot exceed {MAX_USD_SURCHARGE} USD."}, status=400)
+            if value.as_tuple().exponent < -2:
+                return Response({"detail": "usd_surcharge supports at most 2 decimal places."}, status=400)
 
         with transaction.atomic():
             ps = PricingSettings.load()
-            before = ps.usd_surcharge
-            ps.usd_surcharge = value
+            if value is not None:
+                before = ps.usd_surcharge
+                ps.usd_surcharge = value
+                _audit(request.user, "update", "PricingSettings", ps.pk, f"USD surcharge {value:.2f}",
+                       {"field": "usd_surcharge", "before": f"{Decimal(before):.2f}", "after": f"{value:.2f}"},
+                       request)
+            for k, v in switches.items():
+                _audit(request.user, "update", "PricingSettings", ps.pk, f"{k} {v}",
+                       {"field": k, "before": getattr(ps, k), "after": v}, request)
+                setattr(ps, k, v)
             ps.updated_by = request.user
             ps.save()  # post_save signal clears every price cache
-            _audit(request.user, "update", "PricingSettings", ps.pk, f"USD surcharge {value:.2f}",
-                   {"field": "usd_surcharge", "before": f"{Decimal(before):.2f}", "after": f"{value:.2f}"},
-                   request)
         invalidate_price_caches()
         return Response(_rates_payload())
+
+
+ITEM_TYPES = ("course", "bundle", "package")
+
+
+class AdminPromoFieldOverrideView(APIView):
+    """
+    PUT {item_type, item_id, visible: true|false|null}: show/hide the checkout promo
+    field for ONE item. null removes the override (the item follows the global switch).
+    """
+
+    permission_classes = [CanEditPricing]
+
+    def put(self, request):
+        from api.payments.models import PromoFieldOverride
+
+        item_type = request.data.get("item_type")
+        visible = request.data.get("visible")
+        try:
+            item_id = int(request.data.get("item_id"))
+        except (TypeError, ValueError):
+            return Response({"detail": "item_id must be an integer."}, status=400)
+        if item_type not in ITEM_TYPES:
+            return Response({"detail": "item_type must be course, bundle or package."}, status=400)
+        if visible is not None and not isinstance(visible, bool):
+            return Response({"detail": "visible must be true, false or null."}, status=400)
+        with transaction.atomic():
+            existing = PromoFieldOverride.objects.filter(item_type=item_type, item_id=item_id).first()
+            before = None if existing is None else existing.visible
+            if visible is None:
+                if existing:
+                    existing.delete()
+            else:
+                PromoFieldOverride.objects.update_or_create(
+                    item_type=item_type, item_id=item_id,
+                    defaults={"visible": visible, "updated_by": request.user},
+                )
+            _audit(request.user, "update", "PromoFieldOverride", f"{item_type}:{item_id}",
+                   f"promo field {item_type} {item_id}", {"before": before, "after": visible}, request)
+        return Response(_rates_payload())
+
+
+class AdminPriceChangeListView(APIView):
+    """GET price change history (newest first). Filters: item_type, item_id, limit (max 200)."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from api.payments.models import PriceChange
+
+        p = request.query_params
+        qs = PriceChange.objects.select_related("actor")
+        if p.get("item_type"):
+            qs = qs.filter(item_type=p["item_type"])
+        if p.get("item_id"):
+            try:
+                qs = qs.filter(item_id=int(p["item_id"]))
+            except ValueError:
+                return Response({"detail": "item_id must be an integer."}, status=400)
+        try:
+            limit = max(1, min(int(p.get("limit", 50)), 200))
+        except ValueError:
+            return Response({"detail": "limit must be an integer."}, status=400)
+        return Response({"results": [
+            {
+                "id": c.pk, "item_type": c.item_type, "item_id": c.item_id, "item_label": c.item_label,
+                "old_price": None if c.old_price is None else str(c.old_price),
+                "new_price": None if c.new_price is None else str(c.new_price),
+                "actor": c.actor.email if c.actor_id else None,
+                "reason": c.reason, "at": c.at,
+            }
+            for c in qs[:limit]
+        ]})
 
 
 class AdminPricingRateSyncView(APIView):

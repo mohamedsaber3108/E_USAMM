@@ -579,10 +579,21 @@ def payment_webhook(request, provider):
 @permission_classes([IsAuthenticated])
 def payment_providers(request):
     """List providers usable right now (for the checkout UI, which needs login)."""
+    from .pricing import promo_field_visible_for
+
+    item_type = request.query_params.get("item_type")
+    try:
+        item_id = int(request.query_params.get("item_id", ""))
+    except ValueError:
+        item_id = None
+    if item_type not in ("course", "bundle", "package"):
+        item_type = item_id = None
     return Response({
         "providers": available_providers(),
         # The checkout shows the promo field only while the promo engine is on.
         "promo_enabled": bool(getattr(settings, "PROMO_ENGINE_V2", False)),
+        # Admin switch: global, with a per-item override (item_type + item_id query).
+        "promo_field_visible": promo_field_visible_for(item_type, item_id),
     })
 
 

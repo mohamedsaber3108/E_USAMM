@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,31 @@ interface Props {
   lang: string;
   page: number;
   setPage: (p: number) => void;
+  /** Enforce switch OFF: any whole EGP price; the ladder is only a suggestion. */
+  freeForm?: boolean;
+}
+
+/** Free-form price box (enforce switch OFF). The ladder shows up as suggestions. */
+function FreeFormPrice({ row, initial, points, busy, onSave }: {
+  row: AdminPricingCourse; initial: string; points: number[]; busy: boolean; onSave: (v: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState(initial);
+  const listId = `price-suggestions-${row.id}`;
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        className={`${controlClass} w-28`} type="number" min={0} step={1} inputMode="numeric" list={listId}
+        value={draft} onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && draft !== initial && draft !== '') onSave(draft); }}
+        aria-label={`${t('adminPricing.basePrice', 'Base price')}: ${row.title}`}
+      />
+      <datalist id={listId}>{points.map((pt) => <option key={pt} value={pt} />)}</datalist>
+      <Button size="sm" variant="outline" disabled={busy || draft === '' || draft === initial} onClick={() => onSave(draft)}>
+        {t('adminPricing.savePrice', 'Save')}
+      </Button>
+    </div>
+  );
 }
 
 export function CoursesTab(p: Props) {
@@ -131,12 +158,26 @@ export function CoursesTab(p: Props) {
                   </td>
                   <td className="p-3 text-muted-foreground">{r.category_name}</td>
                   <td className="p-3">
-                    <select className={controlClass} value={value} disabled={p.busy === r.id}
-                      aria-label={`${t('adminPricing.basePrice', 'Base price')}: ${r.title}`}
-                      onChange={(e) => p.onChangePrice(r, e.target.value)}>
-                      {value === '' && <option value="">{t('adminPricing.choosePrice', 'Choose price…')}</option>}
-                      {priceOptions}
-                    </select>
+                    {p.freeForm ? (
+                      <FreeFormPrice
+                        key={`${r.id}-${value}`}
+                        row={r} initial={value === 'free' ? '0' : value} points={p.points}
+                        busy={p.busy === r.id} onSave={(v) => p.onChangePrice(r, v)}
+                      />
+                    ) : (
+                      <select className={controlClass} value={value} disabled={p.busy === r.id}
+                        aria-label={`${t('adminPricing.basePrice', 'Base price')}: ${r.title}`}
+                        onChange={(e) => p.onChangePrice(r, e.target.value)}>
+                        {value === '' && <option value="">{t('adminPricing.choosePrice', 'Choose price…')}</option>}
+                        {priceOptions}
+                      </select>
+                    )}
+                    {(r.warnings ?? []).map((w) => (
+                      <p key={w.code} className="mt-1 flex items-start gap-1 text-xs text-warning" role="status">
+                        <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" aria-hidden="true" />
+                        <span>{w.message}</span>
+                      </p>
+                    ))}
                   </td>
                   {p.quoteCurrencies.map((c) => {
                     const q = usableQuote(r.price_quotes, c);

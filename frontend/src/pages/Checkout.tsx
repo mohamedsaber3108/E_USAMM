@@ -52,10 +52,11 @@ export default function Checkout() {
     let cancelled = false;
     (async () => {
       try {
-        const [courseRes, providersRes] = await Promise.all([
-          slug ? coursesApi.fetchBySlug(slug) : Promise.resolve(null as any),
-          paymentsApi.getProviders().catch(() => ({ data: { providers: [] as string[], promo_enabled: false } })),
-        ]);
+        const courseRes = slug ? await coursesApi.fetchBySlug(slug) : (null as any);
+        // The item id lets the server apply a per-item promo-field override.
+        const providersRes = await paymentsApi
+          .getProviders(courseRes?.data?.id ? { item_type: 'course', item_id: courseRes.data.id } : undefined)
+          .catch(() => ({ data: { providers: [] as string[], promo_enabled: false, promo_field_visible: true } }));
         if (cancelled) return;
         if (courseRes?.data) {
           setItem(courseRes.data as unknown as CheckoutItem);
@@ -65,7 +66,8 @@ export default function Checkout() {
           } catch { /* reporting must never break the page */ }
         }
         setProviders(providersRes?.data?.providers || []);
-        setPromoEnabled(providersRes?.data?.promo_enabled === true);
+        // Hidden by the admin switch (global or per item): same as the engine being off.
+        setPromoEnabled(providersRes?.data?.promo_enabled === true && providersRes?.data?.promo_field_visible !== false);
       } catch {
         if (!cancelled) setResult({ kind: 'error', message: t('checkout.loadError', 'Could not load this item.') });
       } finally {
