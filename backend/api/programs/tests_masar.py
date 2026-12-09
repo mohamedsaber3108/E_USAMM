@@ -163,6 +163,55 @@ class Enforcement(MasarBase):
         self.assertEqual(MasarDailyUsage.objects.get().used, 0)
         self.assertEqual(self.tutor_help().status_code, 200)  # the unit is free again
 
+    def _card(self):
+        from api.courses.models import Card, Course, CourseCategory, Domain
+
+        domain = Domain.objects.create(name="Tech", slug="tech", icon="x")
+        cat = CourseCategory.objects.create(name="Prog", slug="prog", domain=domain)
+        course = Course.objects.create(
+            title="C", slug="c", description="d", category=cat, difficulty="beginner",
+            duration_hours=1, instructor=self.staff, status="published",
+        )
+        return Card.objects.create(course=course, card_id="k1", card_type="knowledge", title="Card", content="x", order=1)
+
+    def _ws(self, card, what, body, answer="a real answer", boom=False):
+        svc = mock.Mock()
+        if boom:
+            svc._call_api.side_effect = RuntimeError("down")
+        else:
+            svc._call_api.return_value = answer
+        with mock.patch("api.ai_workspace.views.get_ai_service", return_value=svc):
+            return self.client.post(f"/api/v1/workspace/{card.id}/{what}/", body, format="json")
+
+    def test_workspace_chat_cap_and_refund(self):
+        card = self._card()
+        self.set(daily_message_cap=1)
+        r = self._ws(card, "chat", {"message": "hi"}, boom=True)  # AI error: 503 and the unit comes back
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(MasarDailyUsage.objects.get().used, 0)
+        r = self._ws(card, "chat", {"message": "hi"}, answer="   ")  # empty answer: given back too
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(MasarDailyUsage.objects.get().used, 0)
+        self.assertEqual(self._ws(card, "chat", {"message": "hi"}).status_code, 200)
+        self.assertEqual(MasarDailyUsage.objects.get().used, 1)
+        r = self._ws(card, "chat", {"message": "hi"})
+        self.assertEqual((r.status_code, r.json()["code"]), (429, "masar_daily_cap"))
+        self.assertIn("حد", r.json()["detail_ar"])
+
+    def test_workspace_hint_is_checked_but_not_counted(self):
+        card = self._card()
+        self.set(daily_message_cap=1)
+        self.assertEqual(self._ws(card, "hint", {}).status_code, 200)
+        self.assertEqual(MasarDailyUsage.objects.count(), 0)  # hints do not use the message cap
+        self.assertEqual(self._ws(card, "chat", {"message": "hi"}).status_code, 200)  # the one message is still free
+        self.set(tutor_enabled=False)
+        r = self._ws(card, "hint", {})
+        self.assertEqual((r.status_code, r.json()["code"]), (403, "masar_role_disabled"))
+        self.set(masar_enabled=False)
+        r = self._ws(card, "hint", {})
+        self.assertEqual((r.status_code, r.json()["code"]), (403, "masar_disabled"))
+        self.assertIn("مسار", r.json()["detail_ar"])
+
     def test_request_cannot_change_the_rules(self):
         self.set(masar_enabled=False, daily_message_cap=1)
         for body in ({"message": "hi", "cohort_id": 999, "role": "tutor", "masar_enabled": True,
