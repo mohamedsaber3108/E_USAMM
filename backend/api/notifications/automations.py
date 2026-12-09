@@ -114,7 +114,12 @@ def run_automation(automation, now=None):
     now = now or timezone.now()
     cap = max(automation.frequency_cap_days, 1)
     bucket = int(now.timestamp() // (cap * 86400))
-    for user in trigger(now).order_by("pk")[:BATCH_LIMIT]:
+    # BATCH_LIMIT caps mails stored per run, not users scanned. Skipped users
+    # (capped, suppressed, opted out) must not use up slots, or later users starve.
+    # shortcut: scans all eligible users each run, move to a cursor if the list grows past ~100k.
+    for user in trigger(now).order_by("pk").iterator(chunk_size=BATCH_LIMIT):
+        if result["stored"] >= BATCH_LIMIT:
+            break
         reason = skip_reason(user)
         if reason is None and unsubscribe.is_engagement(automation.category):
             if not unsubscribe.is_opted_in(user, automation.category):

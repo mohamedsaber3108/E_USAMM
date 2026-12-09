@@ -135,6 +135,21 @@ class EngineTests(TestCase):
         self.assertEqual(res["stored"], 0)
         self.assertEqual(OutboxEmail.objects.count(), 1)
 
+    def test_capped_users_do_not_use_up_batch_slots(self):
+        # Same logic as 600 users with 500 capped, scaled down: limit 5, 8 users.
+        for i in range(7):
+            u = make_user(f"b{i}@example.com")
+            User.objects.filter(pk=u.pk).update(last_login=self.now - timedelta(days=8))
+            NotificationPreference.objects.update_or_create(user=u, defaults={"email_promotions": True})
+        EmailAutomation.objects.filter(pk=self.auto.pk).update(enabled=True)
+        self.auto.refresh_from_db()
+        with mock.patch.object(automations, "BATCH_LIMIT", 5):
+            self.assertEqual(automations.run_automation(self.auto, self.now)["stored"], 5)
+            res = automations.run_automation(self.auto, self.now)  # first 5 are capped now
+        self.assertEqual(res["stored"], 3)
+        self.assertEqual(res["skipped"]["frequency_cap"], 5)
+        self.assertEqual(OutboxEmail.objects.values("user").distinct().count(), 8)
+
     def test_arabic_user_gets_arabic_mail(self):
         UserProfile = type(self.user.profile)
         UserProfile.objects.filter(user=self.user).update(language="ar")
