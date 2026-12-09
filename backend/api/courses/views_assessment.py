@@ -76,7 +76,7 @@ class AssessmentDetailView(APIView):
         best_score = attempts.order_by('-score').values_list('score', flat=True).first()
 
         # Get questions (respecting question_count and shuffle)
-        questions = assessment.questions.filter(is_active=True)
+        questions = assessment.questions.filter(is_active=True, visibility="learner")
         question_list = list(questions.values(
             'id', 'question_type', 'difficulty',
             'question_text', 'question_text_ar',
@@ -181,7 +181,7 @@ class AssessmentStartView(APIView):
 
         # Select questions for this attempt
         all_questions = list(
-            assessment.questions.filter(is_active=True).values_list('id', flat=True)
+            assessment.questions.filter(is_active=True, visibility="learner").values_list('id', flat=True)
         )
         count = min(assessment.question_count, len(all_questions))
         selected = random.sample(all_questions, count) if assessment.shuffle_questions else all_questions[:count]
@@ -202,7 +202,7 @@ class AssessmentStartView(APIView):
         lang = request.query_params.get("lang", "en")
 
         questions = AssessmentQuestion.objects.filter(
-            id__in=attempt.questions_presented, is_active=True
+            id__in=attempt.questions_presented, is_active=True, visibility="learner"
         )
 
         # Maintain presentation order
