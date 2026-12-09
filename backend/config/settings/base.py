@@ -106,6 +106,9 @@ INSTALLED_APPS = [
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "false").strip().lower() in ("1", "true", "yes")
 # P20-A2-T2: mailbox credential API. Off until the mailbox UI ships.
 MAILBOX_ADMIN_API_ENABLED = os.getenv("MAILBOX_ADMIN_API_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+# P20-A2 / P24-A3: send through mailbox pools. Off: the old Gmail then SES path only.
+MAILBOX_POOLS_ENABLED = os.getenv("MAILBOX_POOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+MAILBOX_GLOBAL_PAUSE = os.getenv("MAILBOX_GLOBAL_PAUSE", "false").strip().lower() in ("1", "true", "yes")
 INSTALLED_APPS += ["django_otp", "django_otp.plugins.otp_totp"]
 
 # ── Commerce / Money foundation ───────────────────────────────────────────────
@@ -135,6 +138,8 @@ MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lowe
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
 # P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
 OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# P20-A1 T5: staff Learner 360 read API (admin/users/<id>/360/). 404 for staff unless on.
+LEARNER_360_ENABLED = os.getenv("LEARNER_360_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # EGP is the platform BASE currency. Additional display/transaction currencies
 # can be enabled later without rebuilding commerce (see api/payments/money.py).

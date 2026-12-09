@@ -48,6 +48,8 @@ from services import learning_events
 from services.gamification_service import GamificationService
 from services.notification_service import NotificationService
 from services.certificate_service import get_certificate_service
+from api.billing.errors import EntitlementDenied
+from api.billing.pending_certificates import pending_payload
 
 
 class CourseCategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -482,6 +484,7 @@ class CardActionView(generics.GenericAPIView):
 
         # === COURSE COMPLETION & CERTIFICATE INTEGRATION ===
         certificate_generated = None
+        certificate_pending = None
         course_completed = enrollment.status == "completed"
         assessment_required = (
             not course_completed
@@ -527,6 +530,9 @@ class CardActionView(generics.GenericAPIView):
                             )
                         except Exception:
                             pass  # Don't fail if notification fails
+                except EntitlementDenied:
+                    # Plan does not include the certificate yet. It is recorded and issued later; not an error.
+                    certificate_pending = pending_payload()
                 except Exception as e:
                     # Log error but don't fail the completion
                     import logging
@@ -581,6 +587,7 @@ class CardActionView(generics.GenericAPIView):
                             if certificate_generated
                             else None
                         ),
+                        **(certificate_pending or {}),
                     }
                     if course_completed
                     else None
