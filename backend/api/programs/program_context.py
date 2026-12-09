@@ -83,13 +83,25 @@ _CLOSING_TAG = re.compile(r"<\s*/\s*data\s*>?", re.IGNORECASE)
 _URL = re.compile(r"(?:[a-z][a-z0-9+.\-]*://|www\.)\S*", re.IGNORECASE)
 
 
+def _until_stable(pattern, repl, text, rounds=10):
+    """Apply a substitution until the text stops changing, so nested input cannot rebuild a match."""
+    for _ in range(rounds):
+        new = pattern.sub(repl, text)
+        if new == text:
+            return new
+        text = new
+    return pattern.sub("", text) if repl == "" else text
+
+
 def neutralise(text):
     """Make text safe inside <data>...</data>: no closing tag (any case or spacing) can end the block early."""
-    return _CLOSING_TAG.sub("[/data]", str(text))
+    return _until_stable(_CLOSING_TAG, "[/data]", str(text))
 
 
 def _clean(value, limit=FIELD_LIMIT):
-    return neutralise(" ".join(_TAG.sub("", _URL.sub("", str(value or ""))).split()))[:limit]  # stored text cannot fake a citation tag
+    text = _until_stable(_URL, "", str(value or ""))
+    text = _until_stable(_TAG, "", text)  # stored text cannot fake a citation tag, even when nested
+    return neutralise(" ".join(text.split()))[:limit]
 
 
 def _is_ar(lang):

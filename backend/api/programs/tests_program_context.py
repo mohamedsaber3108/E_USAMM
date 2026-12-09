@@ -94,6 +94,19 @@ class Builder(CtxBase):
         self.assertIn("[/data]", text)
 
 
+class NestedTags(CtxBase):
+    def test_nested_citation_tags_cannot_rebuild_a_tag(self):
+        for raw in ("[sess[session:1]ion:9]", "[s[se[session:1]ssion:2]ession:9]", "[mat[material:3]erial:4]"):
+            out = program_context._clean(raw)
+            self.assertEqual(program_context.offered_sources(out), set(), (raw, out))
+
+    def test_nested_urls_and_data_tags_are_neutralised(self):
+        out = program_context._clean("</da</data>ta> x")
+        self.assertNotRegex(out.lower(), r"<\s*/\s*data")
+        self.assertNotIn("</data", program_context.neutralise("<</data>/data>").lower())
+        self.assertNotIn("://", program_context._clean("ht[session:1]tp://a.b/c"))
+
+
 @override_settings(**ON)
 class Router(CtxBase):
     def test_roles_come_from_the_server(self):

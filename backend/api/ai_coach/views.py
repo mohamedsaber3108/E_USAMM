@@ -34,7 +34,7 @@ from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
 from api.programs import masar_settings
 from api.programs import flags as program_flags
-from api.programs import masar_log, masar_staff
+from api.programs import masar_log
 from api.programs import program_context
 from services import ai_switches, ai_usage_log
 

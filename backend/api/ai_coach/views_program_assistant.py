@@ -52,7 +52,8 @@ class ProgramAssistantView(APIView):
             raise Http404
         user = request.user
         # Role comes from the server only. A learner (not staff, not an instructor) never reaches the data.
-        if program_context.route_role(user) == program_context.ROLE_LEARNER:
+        role = program_context.route_role(user)  # once per message
+        if role == program_context.ROLE_LEARNER:
             return _error("masar_staff_only", status.HTTP_403_FORBIDDEN)
 
         message = request.data.get("message", "")
@@ -72,7 +73,6 @@ class ProgramAssistantView(APIView):
         lang = getattr(getattr(user, "profile", None), "language", "en") or "en"
         no_source = masar_staff.NO_SOURCE[1 if lang.lower().startswith("ar") else 0]
         system_prompt = masar_staff.system_prompt(user, cohort, lang=lang)
-        role = program_context.route_role(user)
         started_at = timezone.now()
 
         try:

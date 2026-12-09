@@ -226,6 +226,27 @@ class Logging(AssistantBase):
         self.assertEqual((ch["model_calls"], ch["total_tokens"]), (1, 50))
         self.assertNotIn("private question text", str(row.changes) + row.object_repr)
 
+    @override_settings(**ON)
+    def test_audit_failure_still_returns_the_answer_and_writes_nothing(self):
+        with mock.patch("api.programs.masar_log.record", side_effect=RuntimeError("boom")):
+            resp = self.ask(self.teacher, self.cohort.pk)
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.data["grounded"])
+        self.assertEqual(AdminAuditLog.objects.filter(action="masar_program_call").count(), 0)
+
+    @override_settings(**ON)
+    def test_aggregate_failure_is_swallowed_too(self):
+        with mock.patch("django.db.models.query.QuerySet.aggregate", side_effect=RuntimeError("boom")):
+            resp = self.ask(self.teacher, self.cohort.pk)
+        self.assertEqual(resp.status_code, 200)
+
+    @override_settings(**ON)
+    def test_route_role_runs_once_per_staff_message(self):
+        with mock.patch.object(program_context, "route_role", wraps=program_context.route_role) as rr:
+            resp = self.ask(self.teacher, self.cohort.pk)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(rr.call_count, 1)
+
     def test_usage_rows_outside_a_program_keep_the_plain_feature_name(self):
         row = ai_usage_log.record_call("learning_coach", "m1", None, 1, True)
         self.assertEqual(row.feature, "learning_coach")

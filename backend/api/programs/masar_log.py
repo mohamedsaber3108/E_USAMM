@@ -26,11 +26,11 @@ def log_call(user, surface, role, program_id, cohort_id, sources, started_at):
     try:
         from api.core.models import AIUsageLog
 
-        rows = AIUsageLog.objects.filter(
-            user=user, program_id=program_id, cohort_id=cohort_id, created_at__gte=started_at
-        )
-        totals = rows.aggregate(tokens=Sum("total_tokens"), cost=Sum("cost_usd"))
-        with transaction.atomic():
+        with transaction.atomic():  # the sums and the write share one savepoint
+            rows = AIUsageLog.objects.filter(
+                user=user, program_id=program_id, cohort_id=cohort_id, created_at__gte=started_at
+            )
+            totals = rows.aggregate(tokens=Sum("total_tokens"), cost=Sum("cost_usd"))
             return record(
                 user, AUDIT_ACTION, "Cohort", object_id=cohort_id, object_repr=f"{surface} {role}",
                 changes={
