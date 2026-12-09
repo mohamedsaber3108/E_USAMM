@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_admin, views_materials, views_roster, views_sessions, views_signup
+from . import views, views_admin, views_materials, views_roster, views_sessions, views_signup, views_versions
 
 app_name = "programs"
 
@@ -29,6 +29,13 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
+    # P19-A3: versions, offers, price band suggestion (staff, flag PROGRAMS_VERSIONS_ENABLED).
+    path("admin/programs/<int:pk>/versions/", views_versions.ProgramVersionsView.as_view(), name="admin-versions"),
+    path("admin/programs/<int:pk>/price-band/", views_versions.PriceBandView.as_view(), name="admin-price-band"),
+    path("admin/versions/<int:pk>/publish/", views_versions.VersionPublishView.as_view(), name="admin-version-publish"),
+    path("admin/cohorts/<int:pk>/version/", views_versions.CohortVersionView.as_view(), name="admin-cohort-version"),
+    path("admin/version-offers/<int:pk>/approve/", views_versions.OfferApproveView.as_view(), name="admin-offer-approve"),
+    path("admin/version-offers/<int:pk>/decline/", views_versions.OfferDeclineView.as_view(), name="admin-offer-decline"),
     # "me/" is declared before the slug route so it is never read as a slug.
     path("me/", views.MyProgramsView.as_view(), name="mine"),
     path("me/certificates/", views.MyCertificatesView.as_view(), name="my-certificates"),

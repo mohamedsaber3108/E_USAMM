@@ -9,9 +9,35 @@ usage field is stored as 0 (no migration in T1); move to null if the owner
 wants a nullable column.
 """
 
+import contextlib
+import contextvars
 import logging
+from decimal import Decimal
 
 logger = logging.getLogger(__name__)
+
+# P19-A3-T6: set by a program generation job so each call it makes is logged
+# against the program (and cohort). Outside the block both stay None.
+_scope = contextvars.ContextVar("ai_usage_program_scope", default=(None, None))
+
+
+@contextlib.contextmanager
+def program_scope(program_id, cohort_id=None):
+    token = _scope.set((program_id, cohort_id))
+    try:
+        yield
+    finally:
+        _scope.reset(token)
+
+
+def _cost_usd(model_id, tokens_in, tokens_out):
+    """USD from the price tables in ai_service. None when the model has no price."""
+    from services.ai_budget import _prices
+
+    price = _prices().get(model_id)
+    if price is None:
+        return None
+    return round(Decimal(str((tokens_in or 0) / 1000 * price[0] + (tokens_out or 0) / 1000 * price[1])), 6)
 
 ERROR_MAX = 200
 
@@ -50,8 +76,12 @@ def record_call(feature, model_id, response=None, latency_ms=0, success=True, er
 
         # Savepoint: a DB error rolls back only this insert, so the caller's
         # outer transaction stays usable.
+        program_id, cohort_id = _scope.get()
         with transaction.atomic():
             return AIUsageLog.objects.create(
+                program_id=program_id,
+                cohort_id=cohort_id,
+                cost_usd=_cost_usd(str(model_id or "")[:100], tokens_in, tokens_out) if program_id else None,
                 feature=str(feature or "unknown")[:50],
                 model_id=str(model_id or "")[:100],
                 input_tokens=tokens_in or 0,
