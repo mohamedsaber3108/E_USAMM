@@ -1,6 +1,5 @@
 # P19-A2-T5: deck kind of program material. Additive: one nullable FK, a blank-able url, one more choice.
-# NOTE for the Lead: depends on 0014_cohort_automations for now. PR 384 (0014) is merged. Another worker adds 0015: the Lead re-points the
-# dependency (and the number if needed) when it lands.
+# Depends on 0015_assignments (PR 386, merged).
 import django.db.models.deletion
 from django.db import migrations, models
 
@@ -10,7 +9,7 @@ import api.programs.sessions
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0014_cohort_automations'),
+        ('programs', '0015_assignments'),
         ('decks', '0003_deck_ai_builder'),
     ]
 
