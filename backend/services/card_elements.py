@@ -73,6 +73,10 @@ _ELEMENT_LIST = (
     _e("framework_builder", "Framework builder", "بنّاء الإطار", [("pieces", LIST)], "dnd-kit", interactive=True),
     _e("self_explanation", "Self explanation", "اشرح بكلماتك", [("prompt", PAIR)], interactive=True),
     _e("confidence_slider", "Confidence slider", "مؤشر الثقة", [("prompt", PAIR)], interactive=True),
+    _e("live_poll", "Live poll", "استطلاع مباشر", [("question", PAIR), ("options", LIST)], interactive=True),
+    _e("live_quiz", "Live quiz", "اختبار مباشر", [("question", PAIR), ("options", LIST)], interactive=True),
+    _e("live_word_cloud", "Live word cloud", "سحابة كلمات مباشرة", [("prompt", PAIR)], interactive=True),
+    _e("live_qa", "Live questions", "أسئلة مباشرة", [("prompt", PAIR)], interactive=True),
     _e("source_note", "Source note", "ملاحظة المصدر", [("source", STR)]),
     _e("expert_tip", "Expert tip", "نصيحة خبير", [("text", PAIR)]),
     _e("common_mistake", "Common mistake", "خطأ شائع", [("text", PAIR)]),
@@ -113,6 +117,9 @@ SECOND_BATCH = (
     "scale_stepper", "failure_injector", "decision_tree", "framework_builder",
     "self_explanation", "confidence_slider", "code_trace_stepper",
 )
+# Live blocks (RQ-063, P21-A3-T1). Prompt and options only. Votes, answers and names come from the
+# live layer (RQ-064/065) as props, never from the spec. live_quiz keeps its answer key in beat.server.check_key.
+LIVE_BATCH = ("live_poll", "live_quiz", "live_word_cloud", "live_qa")
 MAX_CODE_LEN = 120
 ITEM_SPECS: Dict[Tuple[str, str], object] = {
     ("scale_stepper", "levels"): {"label": "pair", "text": "pair"},
@@ -120,6 +127,8 @@ ITEM_SPECS: Dict[Tuple[str, str], object] = {
     ("decision_tree", "nodes"): {"id": "str", "text": "pair", "yes": "str?", "no": "str?"},
     ("framework_builder", "pieces"): {"label": "pair", "text": "pair"},
     ("code_trace_stepper", "steps"): {"code": "code", "note": "pair"},
+    ("live_poll", "options"): "pair",
+    ("live_quiz", "options"): "pair",
     ("metric_panel", "metrics"): {"label": "pair", "values": "strs", "unit": "str?"},
     ("toggle_compare", "variants"): {"label": "pair", "text": "pair"},
     ("layered_zoom", "levels"): {"title": "pair", "text": "pair"},
@@ -137,7 +146,8 @@ LIST_BOUNDS = {("toggle_compare", "variants"): (2, 4), ("tradeoff_matrix", "opti
                ("tradeoff_matrix", "criteria"): (2, 6),
                ("scale_stepper", "levels"): (2, 6), ("failure_injector", "components"): (2, 8),
                ("decision_tree", "nodes"): (3, 15), ("framework_builder", "pieces"): (3, 8),
-               ("code_trace_stepper", "steps"): (2, 12)}
+               ("code_trace_stepper", "steps"): (2, 12),
+               ("live_poll", "options"): (2, 6), ("live_quiz", "options"): (2, 6)}
 _WHO = frozenset({"you", "them"})
 
 
