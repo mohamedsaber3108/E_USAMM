@@ -111,9 +111,16 @@ class MarketingBlockTests(TestCase):
             svc.assert_not_called()
         self.assertEqual(EmailLog.objects.count(), 0)
 
+    @override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True)
+    def test_both_switches_unblock(self):
+        from services.notification_service import marketing_blocked
+        self.assertFalse(marketing_blocked("digest"))
+
     @override_settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False)
-    def test_setting_off_unblocks(self):
-        self.assertTrue(self.send("digest")[0])
+    def test_block_off_alone_does_not_unblock(self):
+        from services.notification_service import marketing_blocked
+        self.assertTrue(marketing_blocked("digest"))
+        self.assertFalse(self.send("digest")[0])
 
     def test_default_setting_is_blocked(self):
         from django.conf import settings
