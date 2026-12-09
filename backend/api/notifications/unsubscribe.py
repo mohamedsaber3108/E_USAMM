@@ -7,6 +7,7 @@
 """
 
 import logging
+from html import escape as html_escape
 from urllib.parse import quote
 
 from django.conf import settings
@@ -58,6 +59,52 @@ def unsubscribe_url(user, category):
     return f"{base}/api/v1/notifications/unsubscribe/{quote(make_token(user.pk, category), safe='')}/"
 
 
+# Owner-approved footer text (2026-12-08). {link} is the signed one-click URL.
+FOOTER_TEXT = {
+    "en": (
+        "You're receiving this because you have a USAM account. "
+        "Unsubscribe from these emails with one click: {link}. "
+        "Account and security emails (password reset, receipts, certificates) will still be sent."
+    ),
+    "ar": (
+        "وصلتك هذه الرسالة لأن لديك حسابًا على USAM. "
+        "لإلغاء الاشتراك في هذه الرسائل بضغطة واحدة: {link}. "
+        "ستستمر رسائل الحساب والأمان (استعادة كلمة المرور، الإيصالات، الشهادات)."
+    ),
+}
+
+# Short consent names, by purpose code: (EN, AR).
+PURPOSE_NAMES = {
+    "email_reminders": ("Email reminders", "تذكيرات البريد الإلكتروني"),
+    "email_streak_warnings": ("Learning streak emails", "رسائل سلسلة التعلم"),
+    "email_digest": ("Daily/weekly digest", "الملخص اليومي/الأسبوعي"),
+    "email_reengagement": ("Come-back emails", "رسائل العودة"),
+    "email_promotions": ("Product announcements", "إعلانات المنتج"),
+    "email_course_updates": ("Course updates", "تحديثات الدورات"),
+}
+
+
+def add_footer(user, category, html_content, text_content):
+    """Return (html, text) with the approved footer added. Language: user.language, default EN."""
+    profile = getattr(user, "profile", None)  # absent profile -> EN
+    lang = "ar" if getattr(profile, "language", "en") == "ar" else "en"
+    link = unsubscribe_url(user, category)
+    html_link = html_escape(link, quote=True)
+    sentence = FOOTER_TEXT[lang]
+    html_line = html_escape(sentence.replace("{link}", "\x00"), quote=False).replace("\x00", f'<a href="{html_link}">{html_link}</a>')
+    block = (
+        f'<hr><p dir="{"rtl" if lang == "ar" else "ltr"}" lang="{lang}" '
+        f'style="font-size:12px;color:#666">{html_line}</p>'
+    )
+    html = html_content or ""
+    idx = html.lower().rfind("</body>")
+    html = html + block if idx < 0 else html[:idx] + block + html[idx:]
+    text = text_content
+    if text is not None:
+        text = f"{text}\n\n--\n{sentence.replace('{link}', link)}\n"
+    return html, text
+
+
 def mail_headers(user, category):
     """RFC 8058 headers. The POST form of the link unsubscribes with no page."""
     return {
@@ -90,10 +137,13 @@ def record_choice(user, category, opted_in, source):
         prefs, _ = NotificationPreference.objects.select_for_update().get_or_create(user=user)
         setattr(prefs, field, bool(opted_in))
         prefs.save(update_fields=[field, "updated_at"])
-        # shortcut: purpose name and text are placeholders; the owner approves the wording.
         purpose, _ = ConsentPurpose.objects.get_or_create(
-            code=code, defaults={"name": f"Email: {code}", "optional": True}
+            code=code, defaults={"name": PURPOSE_NAMES[code][0], "name_ar": PURPOSE_NAMES[code][1], "optional": True}
         )
+        if (purpose.name, purpose.name_ar) != PURPOSE_NAMES[code]:
+            # Placeholder names from earlier releases become the approved short names.
+            purpose.name, purpose.name_ar = PURPOSE_NAMES[code]
+            purpose.save(update_fields=["name", "name_ar", "updated_at"])
         ConsentRecord.objects.filter(user=user, purpose=purpose, superseded_at__isnull=True).update(
             superseded_at=now
         )
