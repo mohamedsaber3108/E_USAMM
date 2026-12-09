@@ -328,5 +328,6 @@ class ProgramCertificate(models.Model):
 
 # P19-A1-T1: later P19 models go in their own modules, one import line each.
 from .models_cohort import Cohort, CohortMember, CohortSignup  # noqa: E402,F401
+from .models_version import ProgramVersion, ProgramVersionOffer  # noqa: E402,F401
 from .models_session import SessionAttendance, SessionChecklistItem, SessionSurvey  # noqa: E402,F401
 from .models_material import ProgramMaterial  # noqa: E402,F401
