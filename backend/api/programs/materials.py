@@ -35,6 +35,9 @@ def learner_materials(cohort, now=None):
         # has no rule left. It must stay hidden, not turn visible at once.
         if m.visibility == ProgramMaterial.VIS_SCHEDULED and not (m.release_at or m.release_session_id):
             continue
+        # A cancelled release session never releases its materials (staff still see them).
+        if m.release_session_id and m.release_session.is_cancelled:
+            continue
         if m.is_released(now):
             out.append(m)
             if len(out) >= MAX_LEARNER_MATERIALS:

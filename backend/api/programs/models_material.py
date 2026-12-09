@@ -69,9 +69,21 @@ class ProgramMaterial(models.Model):
         if self.cohort_id and self.cohort.program_id != self.program_id:
             raise ValidationError({"cohort": "The cohort belongs to another program."})
         if self.release_session_id and self.release_session.program_id != self.program_id:
-            raise ValidationError({"release_session": "The session belongs to another program."})
+            raise ValidationError({"release_session": ValidationError(
+                "The session belongs to another program.", code="release_session_other_program")})
+        sc = self.release_session.cohort_id if self.release_session_id else None
+        if sc is not None and sc != self.cohort_id:
+            raise ValidationError({"release_session": ValidationError(
+                "The session belongs to another cohort.", code="release_session_other_cohort")})
         if self.visibility == self.VIS_SCHEDULED and not (self.release_at or self.release_session_id):
-            raise ValidationError("A scheduled material needs a release time or a release session.")
+            raise ValidationError(
+                "A scheduled material needs a release time or a release session.", code="scheduled_needs_release")
+
+    def save(self, *args, **kwargs):
+        # Same-cohort rule holds for every writer, not only the API.
+        if self.release_session_id:
+            self.clean()
+        super().save(*args, **kwargs)
 
     def is_released(self, now=None):
         """True when every release rule that is set has been met. No rule means released."""
