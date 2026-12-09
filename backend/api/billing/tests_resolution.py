@@ -621,6 +621,8 @@ class NoRewriteTests(Base):
         "api/ai_workspace/views.py",
         "api/ai_coach/views.py",  # P13B-S2-T02: coach chat, tutor help, tutor message
         "api/practice/views.py",  # P13B-S2-T04: practice submit (practice.items_per_day)
+        "api/practice/views_v2.py",  # P13B-S2-T04: practice v2 attempt (practice.items_per_day)
+        "services/certificate_service.py",  # P13B-S2-T06: certificate issue (cert.completion)
         "api/sandbox/views.py",  # P13B-S2-T05: sandbox execute (labs.code)
         "api/simulations/experience/sim_access.py",  # sim advisor/forecast consult limit (P05)
     )
