@@ -9,6 +9,7 @@ import os
 # Import the comprehensive health check view
 from api.core.views import health_check, contact_form, global_search
 from api.admin_ai.views_flags import MyFlagsView
+from api.core.views_csp import csp_report
 
 # Import sitemaps
 from sitemaps import sitemaps
@@ -25,6 +26,7 @@ urlpatterns = [
     path("api/v1/contact/", contact_form, name="contact-form"),
     path("api/v1/search/", global_search, name="global-search"),
     path("api/v1/flags/", MyFlagsView.as_view(), name="my-flags"),
+    path("api/v1/ops/csp-report/", csp_report, name="csp-report"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("seo/courses/<slug:slug>/", course_seo_page, name="seo-course"),
     path("i18n/", include("django.conf.urls.i18n")),

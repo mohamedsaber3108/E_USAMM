@@ -491,3 +491,21 @@ class SyntheticCheckRun(models.Model):
             raise AuditLogImmutableError("Synthetic check rows cannot be updated.")
         self.detail = (self.detail or "")[: self.DETAIL_MAX]
         super().save(*args, **kwargs)
+
+
+class CspReport(models.Model):
+    """One browser Content-Security-Policy violation report (P09-S2-T18). No IP, no user agent,
+    no query string, no script sample: only which rule was hit, by which host, on which page path."""
+
+    directive = models.CharField(max_length=80, blank=True, default="")
+    blocked = models.CharField(max_length=200, blank=True, default="")  # scheme://host, or a keyword such as inline
+    document_path = models.CharField(max_length=200, blank=True, default="")
+    disposition = models.CharField(max_length=20, blank=True, default="report")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["-created_at"])]
+
+    def __str__(self):
+        return f"{self.directive} | {self.blocked} | {self.document_path}"

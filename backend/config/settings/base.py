@@ -292,6 +292,18 @@ ORIGIN_CHECK_MODE = os.getenv("ORIGIN_CHECK_MODE", "log").strip().lower()
 if ORIGIN_CHECK_MODE not in ("log", "enforce", "off"):
     ORIGIN_CHECK_MODE = "log"
 
+# P09-S2-T18: Content-Security-Policy-Report-Only. Report-only never blocks anything. Violations are
+# posted to CSP_REPORT_PATH and stored (api.core.CspReport). Rollback: CSP_REPORT_ONLY_ENABLED=false.
+# Enforcing is a later, separate step after a clean week of reports (ADR-P09-002).
+CSP_REPORT_ONLY_ENABLED = os.getenv("CSP_REPORT_ONLY_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+CSP_REPORT_PATH = "/api/v1/ops/csp-report/"
+CSP_REPORT_ONLY_POLICY = os.getenv(
+    "CSP_REPORT_ONLY_POLICY",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; "
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
+).strip()
+
 # P16 publish gate card floor ("minimum 35, not a fixed target").
 # warn = below the floor passes with a warning; block = below the floor fails.
 try:
@@ -397,6 +409,7 @@ REST_FRAMEWORK = {
         "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
+        "csp_report": os.getenv("DRF_THROTTLE_CSP_REPORT", "30/min"),  # P09-S2-T18
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
@@ -484,6 +497,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "middleware.csp_report_only.CspReportOnlyMiddleware",
     "middleware.origin_check.OriginCheckMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
