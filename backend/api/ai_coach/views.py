@@ -32,6 +32,8 @@ from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
 from api.programs import masar_settings
+from api.programs import flags as program_flags
+from api.programs import program_context
 
 logger = logging.getLogger(__name__)
 
@@ -543,7 +545,18 @@ class CoachChatView(APIView):
         except Exception as e:
             logger.warning(f"Failed to get coach context for user {request.user.id}: {e}")
             merged_context = context or {}
-        
+
+        # P22-A1: program context comes from the server only. A client key of that name is always dropped.
+        merged_context = {k: v for k, v in merged_context.items() if k != "program_prompt"} if isinstance(merged_context, dict) else {}
+        if program_flags.masar_context_enabled():
+            try:
+                program_prompt = program_context.prompt_for(request.user)
+            except Exception:
+                logger.warning("coach chat: program context failed (user_id=%s)", request.user.id, exc_info=False)
+                program_prompt = None
+            if program_prompt:
+                merged_context["program_prompt"] = program_prompt
+
         # Use enhanced method with course request detection
         try:
             with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap

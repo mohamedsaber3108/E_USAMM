@@ -1183,6 +1183,10 @@ E-USAM: Card-based gamified learning with XP, streaks, Learning Paths, and Profe
             simulation_section = self._format_simulation_context_for_prompt(context["simulations"])
             base_prompt += f"\n\n═══════════════════════════════════════════════════════════════════════════════\nAVAILABLE SIMULATIONS & PRACTICE SCENARIOS\n═══════════════════════════════════════════════════════════════════════════════\n{simulation_section}"
 
+        # P22-A1: program role and data block, built and neutralised by api.programs.program_context.
+        if context and context.get("program_prompt"):
+            base_prompt += f"\n\n{context['program_prompt']}"
+
         return base_prompt
     
     def _format_course_catalog_for_prompt(self, catalog: list) -> str:
