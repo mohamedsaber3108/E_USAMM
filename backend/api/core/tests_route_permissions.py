@@ -67,7 +67,7 @@ def _tier(path, method):
         return "PUBLIC"
     if path.startswith("programs/admin/"):
         return "ADMIN"
-    if re.match(r"^programs/(me/|x/enroll/|x/cohorts/1/signup/|x/cohorts/1/materials/)", path):
+    if re.match(r"^programs/(me/|x/enroll/|x/cohorts/1/signup/|x/cohorts/1/materials/|x/cohorts/1/assignments/)", path):
         return "AUTH"
     if path == "admin/users/1/" and method == "patch":
         return "SUPERUSER"  # changes is_staff / is_active

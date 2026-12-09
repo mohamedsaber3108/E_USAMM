@@ -70,6 +70,16 @@ def dashboard_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def assignments_enabled() -> bool:
+    """P19-A7: assignments, submissions, grader queue. Off unless PROGRAMS_ASSIGNMENTS_ENABLED is set. Needs cohorts on."""
+    value = getattr(settings, "PROGRAMS_ASSIGNMENTS_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_ASSIGNMENTS_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and cohorts_enabled()
+
+
 def masar_context_enabled() -> bool:
     """P22-A1: Masar reads the learner's own program context. Off unless PROGRAMS_MASAR_CONTEXT_ENABLED is set. Needs cohorts on."""
     value = getattr(settings, "PROGRAMS_MASAR_CONTEXT_ENABLED", None)
