@@ -1,5 +1,6 @@
 """P19-A2-T1/T2 materials, P19-A5-T1 mailbox per cohort, P19-A5-T2 program templates."""
 from datetime import timedelta
+from unittest.mock import patch as _patch
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
@@ -16,6 +17,10 @@ from api.programs.tests_sessions_live import LiveBase, PW, User
 
 ON = dict(PROGRAMS_ENABLED=True, PROGRAMS_COHORTS_ENABLED=True, PROGRAMS_MATERIALS_ENABLED=True)
 V = ProgramMaterial
+
+
+def unittest_patch(obj, name, value):
+    return _patch.object(obj, name, value)
 
 
 def mk(program, cohort, title, visibility=V.VIS_PUBLISHED, **kw):
@@ -68,6 +73,33 @@ class LearnerMaterialsTests(LiveBase):
         mk(self.program, self.ca, "after-session", V.VIS_SCHEDULED, release_session=self.s)
         mk(self.program, self.ca, "after-future", V.VIS_SCHEDULED, release_session=future)
         self.assertEqual(sorted(self.titles(self.learner)), ["after-session", "past"])
+
+    def test_deleted_release_session_keeps_scheduled_hidden_for_learner_not_staff(self):
+        sess = self.s.__class__.objects.create(program=self.program, cohort=self.ca, order=3, title_en="Gone",
+                                               starts_at=timezone.now() + timedelta(days=2))
+        m = mk(self.program, self.ca, "after-gone", V.VIS_SCHEDULED, release_session=sess)
+        self.assertEqual(self.titles(self.learner), [])
+        sess.delete()
+        m.refresh_from_db()
+        self.assertIsNone(m.release_session_id)
+        self.assertEqual(self.titles(self.learner), [])
+        staff_url = reverse("programs:cohort-materials", args=[self.ca.pk])
+        r = self.api(self.staff).get(staff_url)
+        self.assertEqual([x["title_en"] for x in r.json()["results"]], ["after-gone"])
+
+    def test_learner_list_is_capped(self):
+        from api.programs import materials
+
+        for i in range(5):
+            mk(self.program, self.ca, f"m{i}", order=i)
+        with unittest_patch(materials, "MAX_LEARNER_MATERIALS", 3):
+            self.assertEqual(self.titles(self.learner), ["m0", "m1", "m2"])
+
+    def test_non_http_url_never_reaches_learner(self):
+        m = mk(self.program, self.ca, "bad")
+        V.objects.filter(pk=m.pk).update(url="javascript:alert(1)")
+        r = self.api(self.learner).get(self.url())
+        self.assertEqual(r.json()["results"][0]["url"], "")
 
     def test_arabic_title(self):
         mk(self.program, self.ca, "pub")

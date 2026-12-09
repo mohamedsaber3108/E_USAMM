@@ -8,6 +8,10 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import ProgramMaterial
+from .sessions import safe_http_url
+
+# Sane cap on the learner list (the staff list is capped at 500 the same way).
+MAX_LEARNER_MATERIALS = 200
 
 
 def is_learner_member(user, cohort):
@@ -25,7 +29,17 @@ def learner_materials(cohort, now=None):
         .select_related("release_session")
         .order_by("order", "id")
     )
-    return [m for m in rows if m.is_released(now)]
+    out = []
+    for m in rows:
+        # A scheduled row whose release rule is gone (its release_session was deleted, SET_NULL)
+        # has no rule left. It must stay hidden, not turn visible at once.
+        if m.visibility == ProgramMaterial.VIS_SCHEDULED and not (m.release_at or m.release_session_id):
+            continue
+        if m.is_released(now):
+            out.append(m)
+            if len(out) >= MAX_LEARNER_MATERIALS:
+                break
+    return out
 
 
 def learner_payload(m, lang):
@@ -36,6 +50,6 @@ def learner_payload(m, lang):
         "kind": m.kind,
         "title": (m.title_ar if ar and m.title_ar else m.title_en),
         "description": (m.description_ar if ar and m.description_ar else m.description_en),
-        "url": m.url,
+        "url": safe_http_url(m.url),
         "order": m.order,
     }
