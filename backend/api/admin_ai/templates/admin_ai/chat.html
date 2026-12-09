@@ -368,7 +368,11 @@
 
                 // Add AI response
                 if (data.response) {
-                    addMessage('ai', data.response);
+                    if (data.copilot) {
+                        addCopilotMessage(data.response);
+                    } else {
+                        addMessage('ai', data.response);
+                    }
 
                     // Store in history
                     conversationHistory.push({role: 'user', content: message});
@@ -407,6 +411,17 @@
 
             messagesDiv.appendChild(messageDiv);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Copilot plans and results hold user text, so they are shown as plain text, never as HTML.
+        // dir="auto" lets Arabic replies read right to left.
+        function addCopilotMessage(text) {
+            addMessage('ai', '');
+            const nodes = document.querySelectorAll('#chatMessages .message.ai .message-content');
+            const box = nodes[nodes.length - 1];
+            box.textContent = text;
+            box.setAttribute('dir', 'auto');
+            box.style.whiteSpace = 'pre-wrap';
         }
 
         function formatMessage(content) {

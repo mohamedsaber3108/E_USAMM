@@ -110,6 +110,11 @@ class AdminAIChatView(APIView):
         logger.info(f"Admin AI Chat from {request.user.email}: {user_message}")
 
         try:
+            from . import copilot  # P26 PR1: read-only multi-step plans; None = flag off or no match
+
+            copilot_result = copilot.handle(user_message, request.user, request)
+            if copilot_result is not None:
+                return Response(copilot_result, status=status.HTTP_200_OK)
             with ai_budget.for_user(request.user.id):
                 result = self._process_admin_command(user_message, request.user, conversation_history, request)
             return Response(result, status=status.HTTP_200_OK)
