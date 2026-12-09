@@ -14,6 +14,7 @@ import logging
 from decimal import Decimal
 
 from django.conf import settings
+from django.db import transaction
 from rest_framework import status, viewsets, mixins
 from rest_framework.decorators import api_view, permission_classes, action, throttle_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
@@ -32,6 +33,7 @@ from .serializers import (
 )
 from .gateways import get_gateway, available_providers, UnknownProviderError
 from .permissions import CanApproveRefund
+from .audit_helpers import staff_reason, reason_required_response, record_finance_action
 from .throttles import PaymentWebhookIPThrottle, PromoCheckoutThrottle, PromoPreviewThrottle
 
 GENERIC_PROMO_MESSAGE = "This promotion code cannot be used."
@@ -416,24 +418,32 @@ class OrderViewSet(mixins.RetrieveModelMixin, mixins.ListModelMixin, viewsets.Ge
         order = self.get_object()
         if _provider_blocked(order.provider):
             return _payments_disabled()
+        reason = staff_reason(request, "reason")
+        if not reason:
+            return reason_required_response()
         if order.status == "paid":
             return Response(OrderSerializer(order).data)
 
         reference = request.data.get("reference", f"manual-{order.id}")
-        Transaction.objects.create(
-            order=order,
-            provider="manual",
-            provider_txn_id=reference,
-            status="succeeded",
-            amount=order.amount,
-            currency=order.currency,
-            raw_response={"confirmed_by": request.user.email},
-        )
         from api.bundles.redemption import PromotionRefused
-        try:
-            order.mark_paid(provider_reference=reference)
-        except PromotionRefused as e:
-            return Response({"detail": str(e)}, status=status.HTTP_409_CONFLICT)
+        with transaction.atomic():
+            Transaction.objects.create(
+                order=order,
+                provider="manual",
+                provider_txn_id=reference,
+                status="succeeded",
+                amount=order.amount,
+                currency=order.currency,
+                raw_response={"confirmed_by": request.user.email},
+            )
+            try:
+                order.mark_paid(provider_reference=reference)
+            except PromotionRefused as e:
+                return Response({"detail": str(e)}, status=status.HTTP_409_CONFLICT)
+            record_finance_action(
+                request, "order_confirm", "payments.Order", order, reason,
+                {"reference": str(reference)[:100], "amount_minor": order.amount_minor},
+            )
         return Response(OrderSerializer(order).data)
 
 
@@ -720,15 +730,23 @@ class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         if refund.status not in ("requested",):
             return Response({"detail": f"Cannot approve a refund in status '{refund.status}'."}, status=400)
 
+        reason = staff_reason(request, "reason", "notes")
+        if not reason:
+            return reason_required_response()
         eligible, msg = refund.is_eligible()
         if not eligible:
             return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
 
-        refund.status = "approved"
-        refund.approved_by = request.user
-        refund.admin_notes = request.data.get("notes", "")
-        refund._log("approved", request.user, refund.admin_notes)
-        refund.save(update_fields=["status", "approved_by", "admin_notes", "status_history", "updated_at"])
+        with transaction.atomic():
+            refund.status = "approved"
+            refund.approved_by = request.user
+            refund.admin_notes = request.data.get("notes", "")
+            refund._log("approved", request.user, refund.admin_notes)
+            refund.save(update_fields=["status", "approved_by", "admin_notes", "status_history", "updated_at"])
+            record_finance_action(
+                request, "refund_approve", "payments.Refund", refund, reason,
+                {"order": refund.order.reference, "amount_minor": refund.amount_minor},
+            )
 
         # Execute via the order's provider gateway.
         gateway = get_gateway(refund.order.provider)
@@ -772,11 +790,19 @@ class RefundViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         refund = self.get_object()
         if refund.status not in ("requested", "approved"):
             return Response({"detail": f"Cannot reject a refund in status '{refund.status}'."}, status=400)
-        refund.status = "rejected"
-        refund.approved_by = request.user
-        refund.admin_notes = request.data.get("notes", "")
-        refund._log("rejected", request.user, refund.admin_notes)
-        refund.save(update_fields=["status", "approved_by", "admin_notes", "status_history", "updated_at"])
+        reason = staff_reason(request, "reason", "notes")
+        if not reason:
+            return reason_required_response()
+        with transaction.atomic():
+            refund.status = "rejected"
+            refund.approved_by = request.user
+            refund.admin_notes = request.data.get("notes", "")
+            refund._log("rejected", request.user, refund.admin_notes)
+            refund.save(update_fields=["status", "approved_by", "admin_notes", "status_history", "updated_at"])
+            record_finance_action(
+                request, "refund_reject", "payments.Refund", refund, reason,
+                {"order": refund.order.reference, "amount_minor": refund.amount_minor},
+            )
         return Response(RefundSerializer(refund).data)
 
 

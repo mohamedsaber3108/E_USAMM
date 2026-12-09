@@ -52,7 +52,7 @@ class OrderBundleV2Test(TestCase):
             format="json")
 
     def _pay(self, order_id):
-        return self.staff.post(f"/api/v1/payments/orders/{order_id}/confirm/", {}, format="json")
+        return self.staff.post(f"/api/v1/payments/orders/{order_id}/confirm/", {"reason": "test confirm"}, format="json")
 
     def test_create_pay_and_enrol(self):
         resp = self._checkout("bundle_v2", self.bundle.pk)
