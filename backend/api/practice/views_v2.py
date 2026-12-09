@@ -35,6 +35,7 @@ from services.practice_graders import (
 from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
+from .hooks import after_graded_attempt
 from .models import ItemInstance, ItemTemplate, PracticeAttemptV2
 from .serializers_v2 import InstanceSerializer, TemplateListSerializer, render_text
 
@@ -433,6 +434,8 @@ class AttemptView(V2View):
                             record_rating(user, inst.template, bool(res["correct"] and not state.revealed_solution))
                     except Exception:  # a rating fault must never break grading
                         logger.exception("practice v2: rating update failed")
+                # P14 T14 seam: mastery (weight 0.3) and learning event; off by default, never raises.
+                after_graded_attempt(user, attempt, inst)
         except IntegrityError:  # same key sent twice at once: the other request won
             existing = PracticeAttemptV2.objects.filter(user=user, idempotency_key=key).first()
             if existing is None:
