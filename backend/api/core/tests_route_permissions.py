@@ -65,6 +65,10 @@ def _tier(path, method):
         return "AUTH"
     if path.startswith("payments/"):
         return "PUBLIC"
+    if path.startswith("programs/admin/"):
+        return "ADMIN"
+    if re.match(r"^programs/(me/|x/enroll/|x/cohorts/1/signup/)", path):
+        return "AUTH"
     if path == "admin/users/1/" and method == "patch":
         return "SUPERUSER"  # changes is_staff / is_active
     if path.startswith("admin/"):
@@ -129,7 +133,7 @@ def _methods(callback):
 PREFIXES = (
     "admin/", "payments/", "legal/", "pricing/", "bundles/admin/",
     "notifications/admin/", "careers/admin/", "gamification/admin/",
-    "onboarding/admin/", "simulations/admin/", "programs/admin/", "decks/",
+    "onboarding/admin/", "simulations/admin/", "programs/", "decks/",
 )
 
 
