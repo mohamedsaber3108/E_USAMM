@@ -18,8 +18,9 @@ Rules of this file:
 | OA-04 | Agents machine disk 60 to 120 GB | P1 | 15 min | builds, tests |
 | OA-05 | Test accounts for 5 roles | P1 | 15 min | Playwright, gates |
 | OA-06 | Staging host decision and cost | P1 | 10 min decide, 1 hour build | P12-S2, migration tests |
-| OA-07 | AI master key and AI vault on live | P1 | 15 min | AI vault, P18 |
-| OA-08 | `ADMIN_MFA_REQUIRED` on, after MFA readiness 100% | P1 | 30 min | P26, vault writes |
+| OA-07 | AI master key and AI vault on live (key DONE 2026-12-09) | P1 | done | AI vault, P18 |
+| OA-08 | Admin MFA: enrol 3 accounts, then `ADMIN_MFA_REQUIRED` on | P1 | 30 min | P26, vault writes |
+| OA-33 | Rotate secrets shown in chat 2026-12-09 (AWS key ending JKLB, `SECRET_KEY`, Postgres password) | P1 | 40 min | safety |
 | OA-09 | `START_DEFAULT_WORKER=yes` (AI credits for 2 translate_course jobs) | P2 | 2 min | queued translate jobs |
 | OA-10 | Consent and unsubscribe wording EN/AR | P2 | 30 min | marketing mail |
 | OA-11 | `SES_PRODUCTION_READY=yes` | P2 | 5 min | email worker |
@@ -45,7 +46,7 @@ Rules of this file:
 | OA-31 | Optional: AI providers, Polly voice, runner host, other spend | P3 | per item | P18-S2-T33 to T35, P17-S2-T12, P14-S2-T01 |
 | OA-32 | After each release: browser login check | P3 | 5 min | none |
 
-Count: 32 rows. Rows that block live work today: OA-01 to OA-08. Everything else has a default or a free part built first.
+Count: 33 rows (OA-33 added 2026-12-09). Rows that block live work today: OA-01 to OA-06, OA-08 and OA-33 (OA-07 is done). Everything else has a default or a free part built first.
 
 ---
 
@@ -136,6 +137,8 @@ Time: 10 min decide, about 1 hour build.
 
 ## OA-07 AI master key and AI vault on live (P1)
 
+STATUS 2026-12-09: DONE for the key. `AI_CREDENTIALS_MASTER_KEY` is set on live (release-20261213-13 is live). Keep your offline copy. `AI_VAULT_ENABLED` still waits for OA-08. The steps below are kept as history.
+
 Blocked: P18 vault use (`AI_VAULT_ENABLED`), P18-S2-A01, A04, A05.
 Steps (owner, on the live server, in a terminal you control):
 1. Generate the key with the project command in the deploy sheet (Lead sends the exact command; the key is generated on the server and never printed to chat).
@@ -147,6 +150,17 @@ Time: 15 min.
 Lead right after: sets `AI_VAULT_ENABLED` only after OA-08 is done (step-up must work first).
 
 ## OA-08 `ADMIN_MFA_REQUIRED` on (P1)
+
+UPDATE 2026-12-09 (release 13 is live; the step-up MFA code and the enrol page are live; flag is still off). `mfa_pending_staff` lists 3 staff accounts with no MFA, all superusers:
+- `admin@usam.com`
+- `msaber@usamif.com`
+- `admin@usamif.com`
+
+Owner steps, for each of the 3 accounts:
+1. Sign in as that account and open `https://edu.usamif.com/admin/staff-mfa`.
+2. Scan the QR code in an authenticator app, enter the 6-digit code.
+3. Save the recovery codes offline (shown once).
+After all 3 are enrolled, tell the Lead. The Lead re-reads `mfa_readiness` (must be 100%) and then prepares the `ADMIN_MFA_REQUIRED` switch in a deploy block. Do not set it yourself before that. The older steps below stay as history; the page in step 1 below is now `/admin/staff-mfa`.
 
 Blocked: P26-A0-T3, then P26-A1-T4/T6, P26-A2-T3, vault writes. Never turn it on before P26-A0-T2 is live (with the stub in place every vault write is refused). Current state: MFA code is live, flag is off (P06 T10).
 Steps (owner):
@@ -179,6 +193,8 @@ Undo: `sudo systemctl stop` the email unit named by the script.
 Time: 5 min.
 
 ## OA-12 `EMAIL_UNSUBSCRIBE_LIVE` (P2)
+
+STATUS 2026-12-09: the flag is ON live (with `PEOPLE_IMPORT_ENABLED` and `MAILBOX_ADMIN_API_ENABLED`, set one at a time in `/etc/eusam/flags.env`, health 200 after each). The exact name is confirmed. OA-10 wording is still the owner's to confirm.
 
 Blocked on OA-10 and the unsubscribe page being deployed. Turn it on in the server env file when the Lead says the endpoint and List-Unsubscribe header are live. OWNER: check the exact flag name the code uses before the switch; the Lead confirms it in the deploy block.
 Time: 5 min. Undo: set false and restart.
@@ -282,3 +298,25 @@ Each stays unbuilt until you say yes: more AI providers (P18-S2-T33 Anthropic, T
 ## OA-32 Browser check after each deploy (P3)
 
 After each deploy block, open the live site in a browser, log in, open one course and the admin. Tell the Lead "ok" or the page that broke. Time 5 min. A failed check starts the rollback in the block.
+
+## OA-33 Rotate secrets shown in chat 2026-12-09 (P1, safety)
+
+Blocked: three secrets were shown in a chat on 2026-12-09 (the owner pasted the live `backend/.env`). Treat them as leaked. Names only here; never paste values.
+- AWS access key ending `JKLB` (IAM user for SES and Bedrock). This is separate from the older key ending `7LON` in OA-03.
+- Django `SECRET_KEY`.
+- Postgres password (`POSTGRES_PASSWORD` / `DB_PASSWORD`).
+
+Steps for the AWS key (owner):
+1. AWS console, IAM, Users, open the IAM user that owns the key ending `JKLB` (the SES/Bedrock user), tab Security credentials.
+2. Create access key (use case: application running outside AWS). Keep the page open. Do not paste the new values in chat.
+3. Tell the Lead "new key ready". The Lead gives you a no-echo command that writes the new key into the server env file (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) and restarts the backend. You type the values at the hidden prompt.
+4. The Lead tests Bedrock and SES (one AI call, one test mail) and reports PASS or FAIL.
+5. Only after PASS: in IAM, set the old key `JKLB` to Inactive. Wait one day for any break, then Delete.
+Undo: set the old key Active again (before delete) and put it back in the env file.
+
+Steps for `SECRET_KEY` (Lead sends the exact commands): generate a new value on the server, write it to the env file, restart. Warning: this logs every user out once (all sessions and signed links made with the old key stop working). Do it at a quiet hour.
+
+Steps for the Postgres password (Lead sends the exact commands in one deploy block): change the password in Postgres, then in the env file, then restart; the block stops at the first error and rolls the password back if health fails. Take a database backup first.
+
+After each rotation the Lead greps the tree for the variable names (names only), confirms health 200, and records the date here. OA-03 stays open for the key ending `7LON` and the other old secrets.
+Time: about 40 min.
