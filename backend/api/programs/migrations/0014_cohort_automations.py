@@ -1,5 +1,4 @@
-# P19-A5-T3. Additive: one new table. The Lead must change the dependency to the
-# last programs migration on main (0013 from PR 382) after that PR merges.
+# P19-A5-T3. Additive: one new table.
 
 import django.db.models.deletion
 from django.db import migrations, models
@@ -8,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0012_masar_settings'),
+        ('programs', '0013_learner_state_tracking'),
     ]
 
     operations = [
