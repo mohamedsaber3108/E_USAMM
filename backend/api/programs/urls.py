@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import (
     views,
+    views_assignments,
     views_admin,
     views_masar,
     views_materials,
@@ -40,6 +41,13 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
     path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
+    # P19-A7: assignments, grader queue (cohort staff), flag PROGRAMS_ASSIGNMENTS_ENABLED.
+    path("admin/cohorts/<int:cohort_id>/assignments/", views_assignments.AssignmentListCreateView.as_view(), name="cohort-assignments"),
+    path("admin/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.AssignmentDetailView.as_view(), name="cohort-assignment"),
+    path("admin/cohorts/<int:cohort_id>/grading-queue/", views_assignments.GradingQueueView.as_view(), name="cohort-grading-queue"),
+    path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/claim/", views_assignments.SubmissionClaimView.as_view(), name="cohort-submission-claim"),
+    path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/grade/", views_assignments.SubmissionGradeView.as_view(), name="cohort-submission-grade"),
+    path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/file/", views_assignments.SubmissionFileView.as_view(), name="cohort-submission-file"),
     # P19-A6: learner states, at-risk tasks (cohort staff), join-click redirect (learners).
     path("admin/cohorts/<int:cohort_id>/learner-states/", views_state.LearnerStatesView.as_view(), name="cohort-learner-states"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/", views_state.AtRiskTasksView.as_view(), name="cohort-at-risk-tasks"),
@@ -62,5 +70,9 @@ urlpatterns = [
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
     path("<slug:slug>/cohorts/<int:cohort_id>/materials/", views_materials.LearnerMaterialsView.as_view(), name="cohort-materials-learner"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/assignments/", views_assignments.LearnerAssignmentListView.as_view(), name="assignments-learner"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.LearnerAssignmentDetailView.as_view(), name="assignment-learner"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submit/", views_assignments.LearnerSubmitView.as_view(), name="assignment-submit"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submissions/<int:sid>/file/", views_assignments.LearnerSubmissionFileView.as_view(), name="assignment-submission-file"),
     path("<slug:slug>/cohorts/<int:cohort_id>/signup/", views_signup.CohortSignupView.as_view(), name="cohort-signup"),
 ]

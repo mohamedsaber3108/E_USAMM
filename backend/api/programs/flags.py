@@ -50,6 +50,16 @@ def learner_state_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def assignments_enabled() -> bool:
+    """P19-A7: assignments, submissions, grader queue. Off unless PROGRAMS_ASSIGNMENTS_ENABLED is set. Needs cohorts on."""
+    value = getattr(settings, "PROGRAMS_ASSIGNMENTS_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_ASSIGNMENTS_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and cohorts_enabled()
+
+
 def programs_enabled() -> bool:
     value = getattr(settings, "PROGRAMS_ENABLED", None)
     if value is None:
