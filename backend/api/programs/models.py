@@ -332,3 +332,4 @@ from .models_version import ProgramVersion, ProgramVersionOffer  # noqa: E402,F4
 from .models_session import SessionAttendance, SessionChecklistItem, SessionSurvey  # noqa: E402,F401
 from .models_masar import MasarDailyUsage, MasarProgramSettings  # noqa: E402,F401
 from .models_material import ProgramMaterial  # noqa: E402,F401
+from .models_automation import CohortAutomation  # noqa: E402,F401

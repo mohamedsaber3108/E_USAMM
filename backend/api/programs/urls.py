@@ -3,6 +3,8 @@ from django.urls import path
 from . import (
     views,
     views_admin,
+    views_automations,
+    views_ics,
     views_masar,
     views_materials,
     views_roster,
@@ -39,6 +41,8 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
     path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
+    path("admin/cohorts/<int:cohort_id>/automations/", views_automations.CohortAutomationsView.as_view(), name="cohort-automations"),
+    path("sessions/<int:pk>/ics/", views_ics.SessionIcsView.as_view(), name="session-ics"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
     # P19-A3: versions, offers, price band suggestion (staff, flag PROGRAMS_VERSIONS_ENABLED).

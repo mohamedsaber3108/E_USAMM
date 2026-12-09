@@ -40,6 +40,16 @@ def materials_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def automations_enabled() -> bool:
+    """P19-A5-T3: cohort mail automations. Off unless PROGRAMS_AUTOMATIONS_ENABLED is set. Needs cohorts on."""
+    value = getattr(settings, "PROGRAMS_AUTOMATIONS_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_AUTOMATIONS_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and cohorts_enabled()
+
+
 def programs_enabled() -> bool:
     value = getattr(settings, "PROGRAMS_ENABLED", None)
     if value is None:
