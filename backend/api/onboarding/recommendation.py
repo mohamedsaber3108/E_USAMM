@@ -161,12 +161,12 @@ def _generate_fallback_path(quiz_data: dict) -> dict:
 
     categories = domain_categories.get(domain, [])
     courses = Course.objects.filter(
-        status="published", category__slug__in=categories
+        status="published", is_internal=False, category__slug__in=categories
     ).order_by("difficulty", "id")[:10]
 
     if not courses:
         _create_course_request_for_gap(quiz_data, domain, skill_level)
-        courses = Course.objects.filter(status="published").order_by("?")[:6]
+        courses = Course.objects.filter(status="published", is_internal=False).order_by("?")[:6]
 
     phases = [{
         "phase": 1,
