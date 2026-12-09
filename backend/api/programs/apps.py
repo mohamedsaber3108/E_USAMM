@@ -8,3 +8,6 @@ class ProgramsConfig(AppConfig):
 
     def ready(self):
         from . import admin_sessions  # noqa: F401  (registers ProgramSession in admin)
+        from .roster import register_adapter
+
+        register_adapter()  # the cohort roster kind of the P24 import registry
