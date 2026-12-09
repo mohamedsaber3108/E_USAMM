@@ -20,6 +20,16 @@ def cohorts_enabled() -> bool:
     return value and programs_enabled()
 
 
+def versions_enabled() -> bool:
+    """P19-A3: versions and price band. Off unless PROGRAMS_VERSIONS_ENABLED is set. Needs programs on."""
+    value = getattr(settings, "PROGRAMS_VERSIONS_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_VERSIONS_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and programs_enabled()
+
+
 def materials_enabled() -> bool:
     """P19-A2: cohort materials. Off unless PROGRAMS_MATERIALS_ENABLED is set. Needs cohorts on as well."""
     value = getattr(settings, "PROGRAMS_MATERIALS_ENABLED", None)
