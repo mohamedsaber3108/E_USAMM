@@ -4,6 +4,8 @@ from . import (
     views,
     views_assignments,
     views_admin,
+    views_automations,
+    views_ics,
     views_masar,
     views_materials,
     views_roster,
@@ -48,6 +50,8 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/claim/", views_assignments.SubmissionClaimView.as_view(), name="cohort-submission-claim"),
     path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/grade/", views_assignments.SubmissionGradeView.as_view(), name="cohort-submission-grade"),
     path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/file/", views_assignments.SubmissionFileView.as_view(), name="cohort-submission-file"),
+    path("admin/cohorts/<int:cohort_id>/automations/", views_automations.CohortAutomationsView.as_view(), name="cohort-automations"),
+    path("sessions/<int:pk>/ics/", views_ics.SessionIcsView.as_view(), name="session-ics"),
     # P19-A6: learner states, at-risk tasks (cohort staff), join-click redirect (learners).
     path("admin/cohorts/<int:cohort_id>/learner-states/", views_state.LearnerStatesView.as_view(), name="cohort-learner-states"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/", views_state.AtRiskTasksView.as_view(), name="cohort-at-risk-tasks"),
