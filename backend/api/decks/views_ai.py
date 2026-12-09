@@ -3,6 +3,7 @@
 Order of checks: sign-in and role (401/403), then the flag (404 when off), then the work.
 Build and tools: the deck owner or staff (a learner or another instructor gets 403). Approve: staff only.
 """
+from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
 from rest_framework import status as http
@@ -13,6 +14,10 @@ from . import ai_builder, instructor_tools
 from .ai_builder import DeckAIError
 from .models import Deck
 from .views import FlagGatedView, IsDeckPresenter, StaffView, _audit, _deck_qs
+
+
+def _bad(code, en, status):
+    return Response({"code": code, "detail": ai_builder.bilingual(code, en)}, status=status)
 
 
 def _refusal(exc):
@@ -49,7 +54,7 @@ class DeckToolView(PresenterView):
                 return Response(instructor_tools.translate_check(deck, request.user, request=request))
             card_id = request.data.get("card_id")
             if isinstance(card_id, bool) or not isinstance(card_id, int):
-                return Response({"code": "bad_card", "detail": "card_id must be a number."}, status=http.HTTP_400_BAD_REQUEST)
+                return _bad("bad_card", "card_id must be a number.", http.HTTP_400_BAD_REQUEST)
             out = instructor_tools.apply_tool(
                 deck, action, card_id, request.data.get("instruction"), request.user, request=request
             )
@@ -72,21 +77,24 @@ class AdminDeckApproveView(StaffView):
     """Staff approve an AI deck. This is the only way an AI deck becomes published."""
 
     def post(self, request, pk):
-        try:
-            deck = _deck_qs().get(pk=pk)
-        except Deck.DoesNotExist:
-            raise Http404
-        if not deck.ai_generated:
-            return Response({"code": "not_ai_deck", "detail": "Only an AI deck needs approval."}, status=http.HTTP_400_BAD_REQUEST)
-        if deck.status == Deck.STATUS_PUBLISHED:
-            return Response({"code": "published", "detail": "Already published."}, status=http.HTTP_409_CONFLICT)
-        if not deck.deck_cards.exists():
-            return Response({"code": "empty_deck", "detail": "Add cards before approving."}, status=http.HTTP_400_BAD_REQUEST)
-        if (deck.ai_report or {}).get("status") == "fail":
-            return Response({"code": "quality_gate_failed", "detail": "The quality check failed."}, status=http.HTTP_400_BAD_REQUEST)
-        deck.status = Deck.STATUS_PUBLISHED
-        deck.approved_by = request.user
-        deck.approved_at = timezone.now()
-        deck.save(update_fields=["status", "approved_by", "approved_at", "updated_at"])
-        _audit(request, "deck.approve", deck)
+        # One transaction, deck row locked (plain query: no select_related, so no nullable join under FOR UPDATE).
+        # A tool run or a card edit holds the same lock, so approve cannot race them.
+        with transaction.atomic():
+            try:
+                deck = Deck.objects.select_for_update().get(pk=pk)
+            except Deck.DoesNotExist:
+                raise Http404
+            if not deck.ai_generated:
+                return _bad("not_ai_deck", "Only an AI deck needs approval.", http.HTTP_400_BAD_REQUEST)
+            if deck.status == Deck.STATUS_PUBLISHED:
+                return _bad("published", "Already published.", http.HTTP_409_CONFLICT)
+            if not deck.deck_cards.exists():
+                return _bad("empty_deck", "Add cards before approving.", http.HTTP_400_BAD_REQUEST)
+            if (deck.ai_report or {}).get("status") == "fail":
+                return _bad("quality_gate_failed", "The quality check failed.", http.HTTP_400_BAD_REQUEST)
+            deck.status = Deck.STATUS_PUBLISHED
+            deck.approved_by = request.user
+            deck.approved_at = timezone.now()
+            deck.save(update_fields=["status", "approved_by", "approved_at", "updated_at"])
+            _audit(request, "deck.approve", deck)
         return Response({"id": deck.pk, "status": deck.status, "approved_by": request.user.pk})

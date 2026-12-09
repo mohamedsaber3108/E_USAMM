@@ -16,7 +16,7 @@ from django.db import transaction
 from api.core.audit import record
 
 from .ai_builder import (
-    INTERACTIVE, SYSTEM, DeckAIError, call_model, make_card, normalise_card, parse_json,
+    INTERACTIVE, SYSTEM, DeckAIError, call_model, make_card, neutralise, normalise_card, parse_json,
 )
 from .models import Deck, DeckCard
 
@@ -75,14 +75,27 @@ def apply_tool(deck, action, card_id, instruction, user, request=None):
     source_row = _row_or_error(deck, card_id)
     prompt = (
         f"{_task_text(action)}\n"
-        f"<data name=\"card\">\n{json.dumps(_card_view(source_row.card), ensure_ascii=False)}\n</data>\n"
-        f"<data name=\"instructor_note\">\n{instruction}\n</data>\n"
+        f"<data name=\"card\">\n{neutralise(json.dumps(_card_view(source_row.card), ensure_ascii=False))}\n</data>\n"
+        f"<data name=\"instructor_note\">\n{neutralise(instruction)}\n</data>\n"
         f"Return one card as JSON: {CARD_JSON}"
     )
     data = parse_json(call_model(prompt, user, max_tokens=2500, system_prompt=SYSTEM))
     new = normalise_card(data.get("card") if isinstance(data, dict) and "card" in data else data)
     if new is None or (action == "add_interaction" and new["type"] not in INTERACTIVE):
         raise DeckAIError("bad_ai_output", "The AI reply could not be used. Nothing was saved. Please try again.", 502)
+    if action == "simplify":
+        # Simplify may only change the wording. Type, quiz answer and sources must stay (else nothing is saved).
+        old = source_row.card
+        old_answer = (old.details or {}).get("correctAnswer")
+        old_options = (old.details or {}).get("options") or []
+        if new["type"] != old.card_type or (
+            old.card_type == "quiz"
+            and (new["details"].get("correctAnswer") != old_answer or len(new["details"].get("options", [])) != len(old_options))
+        ):
+            raise DeckAIError("bad_ai_output", "The AI reply changed the card type or the quiz answer. Nothing was saved. Please try again.", 502)
+        kept = (old.details or {}).get("sources")
+        if kept:
+            new["details"] = {**new["details"], "sources": kept}
     with transaction.atomic():
         locked = Deck.objects.select_for_update().get(pk=deck.pk)
         if locked.status != Deck.STATUS_DRAFT:
@@ -122,7 +135,7 @@ def translate_check(deck, user, request=None):
     prompt = (
         "Compare the English and the Arabic text of each card. Report only real problems: missing Arabic, "
         "a different meaning, or unnatural Arabic.\n"
-        f"<data name=\"cards\">\n{json.dumps(payload, ensure_ascii=False)}\n</data>\n"
+        f"<data name=\"cards\">\n{neutralise(json.dumps(payload, ensure_ascii=False))}\n</data>\n"
         'Return JSON: {"findings": [{"card_id": 0, "issue": ""}]}. Use an empty list when all is fine.'
     )
     data = parse_json(call_model(prompt, user, max_tokens=2500, temperature=0.2, system_prompt=SYSTEM))

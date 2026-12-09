@@ -39,10 +39,46 @@ GROUNDING_MIN_SHARE = 0.3  # same share as services.quality_bar
 TIMING_TOLERANCE = 0.25
 
 
+LEARNER_VISIBLE = ("public", "citable")  # KB source visibility a learner may see (internal = staff only)
+
+# Arabic text per error code. The app shows English first, then Arabic, in one string
+# (same as services.ai_budget.BUDGET_REACHED_TEXT).
+AR_TEXT = {
+    "ai_off": "المساعد الذكي متوقف مؤقتا الآن. يرجى المحاولة مرة أخرى لاحقا.",
+    "budget_reached": "وصل المساعد الذكي إلى حد الاستخدام مؤقتا. يرجى المحاولة مرة أخرى لاحقا.",
+    "ai_unavailable": "المساعد الذكي غير متاح الآن. يرجى المحاولة مرة أخرى لاحقا.",
+    "bad_ai_output": "تعذر استخدام رد المساعد الذكي. لم يتم حفظ شيء. يرجى المحاولة مرة أخرى.",
+    "quality_gate_failed": "لم ينتج المساعد الذكي بطاقات صالحة. لم يتم حفظ شيء.",
+    "published": "الدليل منشور. ألغِ نشره أولا.",
+    "bad_outline": "المخطط يجب أن يكون بين 10 و4000 حرف.",
+    "no_course": "حدد مقررا للدليل أولا.",
+    "deck_not_empty": "الدليل يحتوي على بطاقات بالفعل.",
+    "unknown_card": "هذه البطاقة ليست في هذا الدليل.",
+    "unknown_action": "أداة غير معروفة.",
+    "empty_deck": "الدليل لا يحتوي على بطاقات.",
+    "too_many_cards": "لا يمكن لهذا الدليل استقبال مزيد من البطاقات المولدة.",
+    "bad_card": "يجب أن يكون card_id رقما.",
+    "not_ai_deck": "الدليل المولد بالذكاء الاصطناعي فقط يحتاج إلى موافقة.",
+}
+
+
+def bilingual(code, en):
+    """English text, then Arabic, in one string. Text that already has Arabic is kept as it is."""
+    if re.search(r"[\u0600-\u06FF]", en) or code not in AR_TEXT:
+        return en
+    return f"{en} {AR_TEXT[code]}"
+
+
+def neutralise(text):
+    """Make text safe inside <data>...</data>: no closing tag (any case or spacing) can end the block early."""
+    return re.sub(r"<\s*/\s*data\s*>?", "[/data]", str(text), flags=re.IGNORECASE)
+
+
 class DeckAIError(Exception):
-    """A refusal or failure with an HTTP status, a stable code and a text for the page."""
+    """A refusal or failure with an HTTP status, a stable code and a text (English then Arabic) for the page."""
 
     def __init__(self, code, detail, status):
+        detail = bilingual(code, detail)
         super().__init__(detail)
         self.code, self.detail, self.status = code, detail, status
 
@@ -133,8 +169,10 @@ def normalise_card(raw, sources=()):
     for sid in raw.get("source_ids") or []:
         if isinstance(sid, int) and not isinstance(sid, bool) and 1 <= sid <= len(sources) and sid not in cited:
             cited.append(sid)
-    if cited and ctype != "quiz":
-        details["sources"] = [{"title": sources[i - 1]["title"], "url": sources[i - 1]["url"]} for i in cited]
+    # Only sources a learner may see are copied into the card. Internal ones stay in ai_report (staff only).
+    shown = [i for i in cited if sources[i - 1].get("visibility") in LEARNER_VISIBLE]
+    if shown and ctype != "quiz":
+        details["sources"] = [{"title": sources[i - 1]["title"], "url": sources[i - 1]["url"]} for i in shown]
     return {
         "type": ctype, "title": title, "title_ar": _s(raw.get("title_ar"), 200),
         "content": content, "content_ar": _s(raw.get("content_ar"), 4000),
@@ -152,7 +190,8 @@ def kb_sources(query, limit=5):
         out = []
         for r in retrieve(query, limit=limit):
             src = r.chunk.document.source
-            out.append({"title": src.title, "url": src.url or "", "text": r.text[:700]})
+            out.append({"title": src.title, "url": src.url or "", "text": r.text[:700],
+                        "visibility": getattr(src, "visibility", "internal")})
         return out
     except Exception:
         logger.exception("deck builder: KB read failed, building without sources")
@@ -200,7 +239,7 @@ def _prompt(deck, outline, settings_row, sources, count):
         f"Build a lecture deck of about {count} cards for {settings_row.target_minutes} minutes.\n"
         f"Deck title: {deck.title}\nDensity: {settings_row.density}. Interaction level: {settings_row.interaction_level}.\n"
         f"Languages: {', '.join(settings_row.languages or ['en', 'ar'])}.\n"
-        f"<data name=\"outline\">\n{outline}\n</data>\n<data name=\"sources\">\n{src}\n</data>\n"
+        f"<data name=\"outline\">\n{neutralise(outline)}\n</data>\n<data name=\"sources\">\n{neutralise(src)}\n</data>\n"
         "Start with a hook card, mix knowledge cards with quiz, action and discussion cards, end with a takeaway.\n"
         "Use facts from the sources when you can and cite them by number in source_ids. Never invent a source.\n"
         'Return JSON: {"cards": [{"type": "knowledge|quiz|action|discussion", "title": "", "title_ar": "", '
@@ -257,7 +296,7 @@ def build_deck(deck, outline, user, request=None):
     gate = quality_gate(cards, settings_row, sources)
     if gate["status"] == "fail":
         raise DeckAIError("quality_gate_failed", "The AI made no usable cards. Nothing was saved.", 502)
-    report = {**gate, "dropped": dropped, "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}
+    report = {**gate, "dropped": dropped, "sources": [{"title": s["title"], "url": s["url"], "visibility": s.get("visibility", "internal")} for s in sources]}
     with transaction.atomic():
         locked = Deck.objects.select_for_update().get(pk=deck.pk)
         if locked.deck_cards.exists() or locked.status != Deck.STATUS_DRAFT:
