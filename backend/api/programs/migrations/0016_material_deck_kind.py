@@ -10,7 +10,7 @@ import api.programs.sessions
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0013_learner_state_tracking'),
+        ('programs', '0014_cohort_automations'),
         ('decks', '0003_deck_ai_builder'),
     ]
 

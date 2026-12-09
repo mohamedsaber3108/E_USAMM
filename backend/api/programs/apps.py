@@ -10,6 +10,7 @@ class ProgramsConfig(AppConfig):
         from django.db.models.signals import post_save, pre_save
 
         from . import admin_cohorts, admin_sessions, signup  # noqa: F401  (register admin pages)
+        from . import cohort_automations  # noqa: F401  (registers the P20 release guard)
         from .models import ProgramEnrollment
         from .roster import register_adapter
 

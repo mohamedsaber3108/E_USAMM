@@ -253,7 +253,7 @@ class MailboxTests(LiveBase):
 
 class ProgramTemplateTests(TestCase):
     def test_seed_is_idempotent_and_keeps_owner_edits(self):
-        self.assertEqual(mail_templates.seed(EmailTemplate), 5)
+        self.assertEqual(mail_templates.seed(EmailTemplate), 10)
         EmailTemplate.objects.filter(key="program_cohort_welcome").update(subject_en="Edited {{ first_name }}")
         self.assertEqual(mail_templates.seed(EmailTemplate), 0)
         self.assertEqual(EmailTemplate.objects.get(key="program_cohort_welcome").subject_en, "Edited {{ first_name }}")
@@ -289,7 +289,7 @@ class ProgramTemplateTests(TestCase):
 
         out = StringIO()
         call_command("seed_program_templates", stdout=out)
-        self.assertIn("Created 5", out.getvalue())
+        self.assertIn("Created 10", out.getvalue())
         out = StringIO()
         call_command("seed_program_templates", preview="program_cohort_welcome", lang="ar", stdout=out)
         self.assertIn("مرحباً", out.getvalue())
