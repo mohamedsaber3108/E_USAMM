@@ -53,6 +53,7 @@ from .views_assessment import (
 
 from .views_journey import (
     JourneyOutlineView, JourneyNextView, JourneyAttemptView, JourneyCardView, JourneyBeatCompleteView,
+    JourneyMapView,
 )
 from .views_mastery_check import MasteryCheckView, MasteryCheckStartView, MasteryCheckSubmitView
 from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
@@ -141,6 +142,7 @@ urlpatterns += [
 # Learning journey (P01). Return 404 unless JOURNEY_V2_ENABLED and the course is v2.
 urlpatterns += [
     path("courses/<slug:slug>/journey/outline/", JourneyOutlineView.as_view(), name="journey-outline"),
+    path("courses/<slug:slug>/journey/map/", JourneyMapView.as_view(), name="journey-map"),
     path("courses/<slug:slug>/journey/next/", JourneyNextView.as_view(), name="journey-next"),
     path("courses/<slug:slug>/journey/card/<int:card_id>/", JourneyCardView.as_view(), name="journey-card"),
     path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/", MasteryCheckView.as_view(), name="mastery-check"),

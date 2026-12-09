@@ -9,6 +9,7 @@ the write throttle and the permission codes stay in one place (PR 148).
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
 
@@ -34,6 +35,10 @@ class CredentialDiscoverView(_Base):
             return bad
         cred = get_object_or_404(AIProviderCredential, pk=pk)
         result = ai_model_discovery.discover_credential(cred, refresh=request.data.get("refresh") is True)
+        if not result.cached:  # a live answer counts as a test (P18-S2-T13)
+            cred.last_tested_at = timezone.now()
+            cred.last_test_ok = result.ok
+            cred.save(update_fields=["last_tested_at", "last_test_ok"])
         _audit(request, cred, "discover", reason, status=result.status, count=len(result.models))
         return Response(
             {
@@ -52,9 +57,15 @@ def _route_row(task_type, route):
     from services.ai_service import ModelRouter
 
     default = [c.model_id for c in ModelRouter.FALLBACK_CHAINS.get(task_type) or [ModelRouter.DEFAULT_MODEL]]
-    row = {"task": task_type.value, "default_chain": default}
+    # P18-S2-T13: the chain the router really walks, equal to the default when no row applies.
+    effective = [c.model_id for c in ModelRouter.get_fallback_chain(task_type)]
+    row = {"task": task_type.value, "default_chain": default, "effective_chain": effective, "inactive_reason": None}
     if route is None:
         return {**row, "source": "default", "provider": "bedrock", "model_id": default[0], "fallback": default[1:], "enabled": True}
+    if not route.enabled:
+        row["inactive_reason"] = "disabled"
+    elif route.provider != "bedrock":
+        row["inactive_reason"] = "provider_not_used_yet"  # saved, but only Bedrock is called today
     return {
         **row,
         "source": "override",
@@ -88,6 +99,35 @@ class TaskRouteResetView(_Base):
                 )
                 route.delete()
         return Response({"task": task, "reset": route is not None})
+
+
+class TaskRouteSoftResetView(_Base):
+    """P18-S2-T16: POST /ai-control/routes/<task>/reset/ {reason}. Sets enabled=false, keeps the row.
+
+    The router then uses the code chain. Audited. The hard reset above stays for removal.
+    """
+
+    def post(self, request, task):
+        from services.ai_service import TaskType
+
+        bad, reason = self._guard(request)
+        if bad:
+            return bad
+        if task not in {t.value for t in TaskType}:
+            return _err("task is not known.", status.HTTP_404_NOT_FOUND)
+        with transaction.atomic():
+            route = AITaskRoute.objects.select_for_update().filter(task=task).first()
+            if route is None:
+                return Response({"task": task, "reset": False, "kept": False})
+            was_enabled = route.enabled
+            route.enabled, route.updated_by = False, request.user
+            route.save()
+            audit.record(
+                request.user, "update", "AITaskRoute", object_id=route.pk, object_repr=repr(route),
+                changes={"task": task, "op": "soft_reset", "was_enabled": was_enabled},
+                request=request, reason=reason,
+            )
+        return Response({"task": task, "reset": True, "kept": True})
 
 
 class TaskRouteSaveView(_Base):

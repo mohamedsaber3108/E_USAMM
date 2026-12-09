@@ -82,7 +82,8 @@ class DiscoverEndpointTests(Base):
         self.assertEqual(body["models"], ["m-a", "m-b"])
         self.assertNotIn(FAKE_KEY, resp.content.decode())
         cred.refresh_from_db()
-        self.assertIsNone(cred.last_tested_at)
+        self.assertIsNotNone(cred.last_tested_at)  # P18-S2-T13: a live discover counts as a test
+        self.assertTrue(cred.last_test_ok)
         self.assertEqual(cred.version, 1)
         row = AdminAuditLog.objects.get()
         self.assertEqual(row.changes["op"], "discover")
