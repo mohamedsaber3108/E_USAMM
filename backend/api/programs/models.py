@@ -323,3 +323,4 @@ class ProgramCertificate(models.Model):
 # P19-A1-T1: later P19 models go in their own modules, one import line each.
 from .models_cohort import Cohort, CohortMember, CohortSignup  # noqa: E402,F401
 from .models_session import SessionAttendance, SessionChecklistItem, SessionSurvey  # noqa: E402,F401
+from .models_masar import MasarDailyUsage, MasarProgramSettings  # noqa: E402,F401

@@ -18,6 +18,7 @@ from .nudge_serializers import (
     SmartNudgeCreateSerializer,
 )
 from .nudge_generator import NudgeGenerator
+from api.programs import masar_settings
 
 
 class LearningAnalyticsViewSet(viewsets.ViewSet):
@@ -125,6 +126,9 @@ class SmartNudgeViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['post'])
     def generate(self, request):
         """Generate new smart nudges"""
+        # P22-A4: the cohort turned proactive nudges off. Nothing is made. No effect while masar.programs is off.
+        if not masar_settings.nudges_allowed(request.user):
+            return Response({'nudges': [], 'generated': False, 'message': 'Nudges are off for your program'})
         serializer = SmartNudgeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -179,6 +183,8 @@ class SmartNudgeViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def active(self, request):
         """Get all active nudges"""
+        if not masar_settings.nudges_allowed(request.user):
+            return Response({'count': 0, 'nudges': []})
         nudges = self.get_queryset()[:5]  # Max 5 active nudges
         serializer = self.get_serializer(nudges, many=True)
 

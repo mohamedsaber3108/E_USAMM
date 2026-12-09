@@ -93,6 +93,7 @@ const AdminRoadmaps = lazy(() => import("./pages/AdminRoadmaps"));
 const AdminContentStandards = lazy(() => import("./pages/AdminContentStandards"));
 const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates"));
 const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
+const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
 const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminBackup = lazy(() => import("./pages/AdminBackup"));
@@ -242,6 +243,7 @@ function AnimatedRoutes() {
             <Route path="/admin/content-standards" element={<AdminRoute><AdminContentStandards /></AdminRoute>} />
             <Route path="/admin/practice-templates" element={<AdminRoute><AdminPracticeTemplates /></AdminRoute>} />
             <Route path="/admin/programs" element={<AdminRoute><AdminPrograms /></AdminRoute>} />
+            <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />

@@ -31,6 +31,7 @@ from services import ai_budget, entitlements
 from services.ai_service import COACH_FALLBACK_TEXT, get_ai_service
 from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
+from api.programs import masar_settings
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +115,9 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         user_message = serializer.validated_data["message"]
         context = serializer.validated_data.get("context", {})
 
+        # P22-A4: cohort settings, role "coach". Does nothing while masar.programs is off.
+        ticket = masar_settings.enter(request.user, "coach")
+
         # Add user message to session
         user_msg = {
             "role": "user",
@@ -129,6 +133,7 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         # No real answer (cap reached, count unknown, or AI down): same typed 503 as the chat view.
         if not (ai_response or "").strip() or ai_response.startswith(COACH_FALLBACK_TEXT):
             logger.warning("coach session: AI returned no answer (user_id=%s)", request.user.id)
+            masar_settings.refund(request.user, ticket)
             return Response(
                 {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -277,10 +282,16 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
         user_message = serializer.validated_data["message"]
         card_id = serializer.validated_data.get("card_id")
 
+        # P22-A4: cohort settings, role "tutor". Does nothing while masar.programs is off.
+        ticket = masar_settings.enter(request.user, "tutor")
         # P13B-S2-T02: same seam as chat. Flag off does nothing.
-        entitlements.enforce(
-            request.user, "ai.masar.messages_per_day", units=1, idempotency_key=f"tutor-msg:{uuid.uuid4().hex}"
-        )
+        try:
+            entitlements.enforce(
+                request.user, "ai.masar.messages_per_day", units=1, idempotency_key=f"tutor-msg:{uuid.uuid4().hex}"
+            )
+        except Exception:
+            masar_settings.refund(request.user, ticket)
+            raise
 
         # Update card if provided
         if card_id:
@@ -497,7 +508,13 @@ class CoachChatView(APIView):
 
         # P13B-S2-T02: one entitlement call. Flag entitlements.enforce off (default) does nothing; on, 402 when not granted or used up.
         usage_key = f"coach-chat:{uuid.uuid4().hex}"
-        entitlements.enforce(request.user, "ai.masar.messages_per_day", units=1, idempotency_key=usage_key)
+        # P22-A4: cohort settings (server side only). Nothing applies, and nothing is counted, while masar.programs is off.
+        ticket = masar_settings.enter(request.user, "guide")
+        try:
+            entitlements.enforce(request.user, "ai.masar.messages_per_day", units=1, idempotency_key=usage_key)
+        except Exception:
+            masar_settings.refund(request.user, ticket)
+            raise
 
         # History comes from the server only. A "history" sent by the client is ignored.
         chat = self._chat_session(request.user)
@@ -532,12 +549,14 @@ class CoachChatView(APIView):
             # Log the type only: no stack trace to the client, no message text in the log.
             logger.warning("coach chat: AI call raised (user_id=%s)", request.user.id, exc_info=False)
             entitlements.refund_usage(usage_key)  # no answer given, give the unit back
+            masar_settings.refund(request.user, ticket)
             return self._unavailable()
 
         reply = (result.get("response") or "").strip()
         if not reply or reply.startswith(COACH_FALLBACK_TEXT):
             logger.warning("coach chat: AI returned no answer (user_id=%s)", request.user.id)
             entitlements.refund_usage(usage_key)
+            masar_settings.refund(request.user, ticket)
             return self._unavailable()
 
         bundle_created = False
@@ -646,10 +665,16 @@ class TutorHelpView(APIView):
                 {"error": "question required"}, status=status.HTTP_400_BAD_REQUEST
             )
 
+        # P22-A4: cohort settings, role "tutor". Does nothing while masar.programs is off.
+        ticket = masar_settings.enter(request.user, "tutor")
         # P13B-S2-T02: same seam as chat. Flag off does nothing.
-        entitlements.enforce(
-            request.user, "ai.masar.messages_per_day", units=1, idempotency_key=f"tutor-help:{uuid.uuid4().hex}"
-        )
+        try:
+            entitlements.enforce(
+                request.user, "ai.masar.messages_per_day", units=1, idempotency_key=f"tutor-help:{uuid.uuid4().hex}"
+            )
+        except Exception:
+            masar_settings.refund(request.user, ticket)
+            raise
 
         ai_service = get_ai_service()
         result = ai_service.tutor_respond(card_content, question, context)
