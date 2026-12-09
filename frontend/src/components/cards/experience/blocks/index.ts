@@ -13,6 +13,8 @@ const dataEl = (name: 'MetricPanel' | 'AnnotatedChart' | 'TradeoffMatrix'): Bloc
   lazy(() => import('./DataElementBlocks').then(m => ({ default: m[name] })));
 const interactive = (name: 'ToggleCompare' | 'LayeredZoom' | 'TimelineScrub' | 'ConversationSim' | 'DocumentAnnotate'): BlockComponent =>
   lazy(() => import('./InteractiveBlocks').then(m => ({ default: m[name] })));
+const second = (name: 'ScaleStepper' | 'FailureInjector' | 'DecisionTree' | 'FrameworkBuilder' | 'SelfExplanation' | 'ConfidenceSlider' | 'CodeTraceStepper'): BlockComponent =>
+  lazy(() => import('./SecondBatchBlocks').then(m => ({ default: m[name] })));
 
 /**
  * The block registry (ADR-P17-003, RQ-028): block name to lazy component.
@@ -34,6 +36,13 @@ const blocks: Record<string, BlockComponent> = {
   timeline_scrub: interactive('TimelineScrub'),
   conversation_sim: interactive('ConversationSim'),
   document_annotate: interactive('DocumentAnnotate'),
+  scale_stepper: second('ScaleStepper'),
+  failure_injector: second('FailureInjector'),
+  decision_tree: second('DecisionTree'),
+  framework_builder: second('FrameworkBuilder'),
+  self_explanation: second('SelfExplanation'),
+  confidence_slider: second('ConfidenceSlider'),
+  code_trace_stepper: second('CodeTraceStepper'),
   persona_card: callout('PersonaCard'),
   source_note: callout('SourceNote'),
   expert_tip: callout('ExpertTip'),

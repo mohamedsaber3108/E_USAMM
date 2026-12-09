@@ -36,6 +36,9 @@ DATA_BLOCKS = frozenset({
     "metric_panel", "toggle_compare", "layered_zoom", "timeline_scrub", "tradeoff_matrix",
     "annotated_chart", "persona_card", "conversation_sim", "document_annotate",
     "source_note", "expert_tip", "common_mistake",
+    # Second batch (RQ-029), same names as card_elements.SECOND_BATCH.
+    "scale_stepper", "failure_injector", "decision_tree", "framework_builder",
+    "self_explanation", "confidence_slider", "code_trace_stepper",
 })
 BLOCKS = BLOCKS | DATA_BLOCKS
 OPS = frozenset({"add", "remove", "move", "highlight", "pulse", "label", "connect", "emitTokens"})

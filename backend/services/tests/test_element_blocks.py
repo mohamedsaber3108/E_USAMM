@@ -33,6 +33,20 @@ VALID = {
     "source_note": {"source": "WHO 2023"},
     "expert_tip": {"text": P("Tip", "نصيحة")},
     "common_mistake": {"text": P("Mistake", "خطأ")},
+    "scale_stepper": {"levels": [{"label": P("1 user", "مستخدم"), "text": P("One box", "خادم واحد")},
+                                 {"label": P("1M users", "مليون"), "text": P("Many boxes", "خوادم كثيرة")}]},
+    "failure_injector": {"components": [{"label": P("DB", "قاعدة"), "effect": P("No saves", "لا حفظ")},
+                                        {"label": P("Cache", "ذاكرة"), "effect": P("Slower", "أبطأ")}]},
+    "decision_tree": {"nodes": [{"id": "a", "text": P("Is it urgent?", "عاجل؟"), "yes": "b", "no": "c"},
+                                {"id": "b", "text": P("Do it now", "افعل الآن")},
+                                {"id": "c", "text": P("Plan it", "خطط")}]},
+    "framework_builder": {"pieces": [{"label": P("Plan", "خطة"), "text": P("Decide", "قرر")},
+                                     {"label": P("Do", "نفذ"), "text": P("Act", "تصرف")},
+                                     {"label": P("Check", "راجع"), "text": P("Measure", "قس")}]},
+    "self_explanation": {"prompt": P("Explain it in your words", "اشرح بكلماتك")},
+    "confidence_slider": {"prompt": P("How sure are you?", "ما مدى ثقتك؟")},
+    "code_trace_stepper": {"steps": [{"code": "x = 1", "note": P("Set x", "عيّن س")},
+                                     {"code": "if x < 2: x += 1", "note": P("Add one", "أضف واحدا")}]},
 }
 
 
@@ -45,10 +59,12 @@ def spec_with(block, data):
 
 class RegistryTests(SimpleTestCase):
     def test_first_batch_matches_scene_blocks_and_has_samples(self):
-        self.assertEqual(set(ce.FIRST_BATCH), set(ss.DATA_BLOCKS))
-        self.assertEqual(set(VALID), set(ce.FIRST_BATCH))
-        self.assertEqual(len(ce.FIRST_BATCH), 12)
-        self.assertTrue(ss.DATA_BLOCKS <= ss.BLOCKS and set(ce.FIRST_BATCH) <= set(ce.ELEMENTS_V2))
+        batches = set(ce.FIRST_BATCH) | set(ce.SECOND_BATCH)
+        self.assertEqual(batches, set(ss.DATA_BLOCKS))
+        self.assertEqual(set(VALID), batches)
+        self.assertEqual((len(ce.FIRST_BATCH), len(ce.SECOND_BATCH)), (12, 7))
+        self.assertFalse(set(ce.FIRST_BATCH) & set(ce.SECOND_BATCH))
+        self.assertTrue(ss.DATA_BLOCKS <= ss.BLOCKS and batches <= set(ce.ELEMENTS_V2))
 
     def test_frontend_registry_file_equals_scene_blocks(self):
         path = Path(__file__).resolve().parents[3] / "frontend/src/components/cards/experience/blocks/registry.json"
@@ -112,12 +128,30 @@ class ElementValidationTests(SimpleTestCase):
             "annotated_chart": lambda d: d["annotations"][0].update(at=5),
             "conversation_sim": lambda d: d["turns"][0].update(who="bot"),
             "document_annotate": lambda d: d["notes"][0]["mark"].update(en="never in the text"),
+            "decision_tree": lambda d: d["nodes"][1].update(yes="a", no="c"),
         }
         for block, mutate in cases.items():
             data = copy.deepcopy(VALID[block])
             mutate(data)
             with self.subTest(block=block):
                 self.assertTrue(ce.validate_element(block, {**data, **ALT}))
+
+    def test_second_batch_edge_cases(self):
+        def bad(block, mutate):
+            data = copy.deepcopy(VALID[block])
+            mutate(data)
+            return ce.validate_element(block, {**data, **ALT})
+
+        self.assertTrue(bad("decision_tree", lambda d: d["nodes"][0].pop("no")))
+        self.assertTrue(bad("decision_tree", lambda d: d["nodes"][0].update(yes="zzz")))
+        self.assertTrue(bad("decision_tree", lambda d: d["nodes"][2].update(id="b")))
+        self.assertTrue(bad("code_trace_stepper", lambda d: d["steps"][0].update(code="a\nb")))
+        self.assertTrue(bad("code_trace_stepper", lambda d: d["steps"][0].update(code="x" * 121)))
+        self.assertTrue(bad("framework_builder", lambda d: d["pieces"].pop()))
+        self.assertTrue(bad("scale_stepper", lambda d: d["levels"].pop()))
+        self.assertTrue(bad("failure_injector", lambda d: d["components"][0].update(effect="<b>x</b>")))
+        self.assertTrue(bad("self_explanation", lambda d: d.update(prompt={"en": "x", "ar": ""})))
+        self.assertTrue(bad("confidence_slider", lambda d: d.update(extra=1)))
 
     def test_unknown_block_is_still_rejected(self):
         spec = make_spec()
