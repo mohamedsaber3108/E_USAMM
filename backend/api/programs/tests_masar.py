@@ -198,6 +198,15 @@ class Enforcement(MasarBase):
         self.assertEqual((r.status_code, r.json()["code"]), (429, "masar_daily_cap"))
         self.assertIn("حد", r.json()["detail_ar"])
 
+    def test_workspace_chat_ai_error_is_200_fallback_while_flag_off(self):
+        card = self._card()
+        self.set(daily_message_cap=1)
+        flag(on=False)
+        r = self._ws(card, "chat", {"message": "hi"}, boom=True)  # same as main: 200 with fallback text
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("having trouble connecting", r.json()["response"])
+        self.assertEqual(MasarDailyUsage.objects.count(), 0)
+
     def test_workspace_hint_is_checked_but_not_counted(self):
         card = self._card()
         self.set(daily_message_cap=1)

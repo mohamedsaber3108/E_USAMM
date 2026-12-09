@@ -111,7 +111,8 @@ class WorkspaceChatView(APIView):
                 )
         except Exception as e:
             logger.error(f"AI call failed: {e}")
-            response = ""  # AI call raised: no answer, so the unit is given back below
+            # Masar flag off: same fallback text (200) as main. Enforcing: no answer, so the unit is given back below.
+            response = "" if masar_settings.enforcing(user) else "I'm having trouble connecting right now. Please try again in a moment."
 
         # No real answer (cap reached, count unknown, or AI down): same typed 503 as the coach.
         if not (response or "").strip():
