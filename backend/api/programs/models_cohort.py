@@ -44,6 +44,10 @@ class Cohort(models.Model):
     # NULL capacity means no limit.
     capacity = models.PositiveIntegerField(null=True, blank=True)
     status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    # P19-A3-T1: the published version this cohort runs. NULL is legacy (follows the live items).
+    version = models.ForeignKey(
+        "programs.ProgramVersion", null=True, blank=True, on_delete=models.PROTECT, related_name="cohorts"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

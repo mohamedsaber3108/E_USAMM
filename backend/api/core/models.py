@@ -394,6 +394,11 @@ class AIUsageLog(TimeStampedModel):
     user = models.ForeignKey("users.User", on_delete=models.SET_NULL, null=True, blank=True)
     success = models.BooleanField(default=True)
     error_message = models.TextField(blank=True)
+    # P19-A3-T6 (additive, all NULL on old rows). Plain ids, not foreign keys, so a
+    # deleted program keeps its cost history and core does not depend on programs.
+    program_id = models.PositiveIntegerField(null=True, blank=True, db_index=True)
+    cohort_id = models.PositiveIntegerField(null=True, blank=True)
+    cost_usd = models.DecimalField(max_digits=12, decimal_places=6, null=True, blank=True)
 
     def __str__(self):
         return f"{self.feature} | {self.total_tokens} tokens | {self.created_at:%Y-%m-%d %H:%M}"
