@@ -18,6 +18,7 @@ from services.ai_service import get_ai_service, TaskType
 from services.ai_context import get_ai_context_service
 from services.card_public import public_details, strip_server_only
 from services import ai_budget, entitlements
+from api.programs import masar_settings
 from api.core.throttles import WorkspaceHintThrottle
 
 logger = logging.getLogger(__name__)
@@ -71,7 +72,13 @@ class WorkspaceChatView(APIView):
 
         # P13B: one entitlement call. Flag entitlements.enforce off (default) does nothing; on, a missing grant or a used-up daily limit raises a 402.
         usage_key = f"ws-chat:{uuid.uuid4().hex}"
-        entitlements.enforce(user, "ai.masar.messages_per_day", units=1, idempotency_key=usage_key)
+        # P22-A4: cohort settings, role "tutor". Does nothing while masar.programs is off.
+        ticket = masar_settings.enter(user, "tutor")
+        try:
+            entitlements.enforce(user, "ai.masar.messages_per_day", units=1, idempotency_key=usage_key)
+        except Exception:
+            masar_settings.refund(user, ticket)
+            raise
 
         # Get or create workspace session
         session, created = WorkspaceSession.objects.get_or_create(
@@ -104,11 +111,13 @@ class WorkspaceChatView(APIView):
                 )
         except Exception as e:
             logger.error(f"AI call failed: {e}")
-            response = "I'm having trouble connecting right now. Please try again in a moment."
+            # Masar flag off: same fallback text (200) as main. Enforcing: no answer, so the unit is given back below.
+            response = "" if masar_settings.enforcing(user) else "I'm having trouble connecting right now. Please try again in a moment."
 
         # No real answer (cap reached, count unknown, or AI down): same typed 503 as the coach.
         if not (response or "").strip():
             entitlements.refund_usage(usage_key)  # no answer given, give the unit back (no-op when nothing was counted)
+            masar_settings.refund(user, ticket)
             return Response(
                 {"code": "ai_unavailable", "detail": "The AI coach is not available right now. Please try again."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -343,6 +352,9 @@ class WorkspaceHintView(APIView):
 
         # The server picks the level. The client may only ask for a lower one.
         hint_level = server_hint_level(user, card, session)
+        # P22-A4: cohort tutor strictness caps the level; the request can only ask for lower. No-op while masar.programs is off.
+        masar_settings.enter(user, "tutor", count=False)
+        hint_level = masar_settings.max_hint_level(user, hint_level)
         requested = request.data.get("level")
         if isinstance(requested, int) and not isinstance(requested, bool) and 1 <= requested < hint_level:
             hint_level = requested

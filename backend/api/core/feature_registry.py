@@ -75,5 +75,10 @@ REGISTRY = [
     # Admin pages
     Feature("admin_practice_templates", None, "/api/v1/practice/admin/templates/", None, "/admin/practice-templates"),
     Feature("admin_programs", "PROGRAMS_ENABLED", None, None, "/admin/programs", None, optional=True),  # PR open
+    # P22-A4: Masar settings per cohort. Module flag masar.programs (admin Feature flags) is the enforcement switch.
+    Feature(
+        "masar_program_settings", "PROGRAMS_COHORTS_ENABLED", "/api/v1/programs/admin/masar-settings/", None,
+        "/admin/programs/masar", None,  # no package key: the switch is the module flag masar.programs (pack table A3 is fixed)
+    ),
     Feature("admin_scenarios", "SIM_ENGINE_V2_ENABLED", None, None, "/admin/scenarios", None, optional=True),  # PR open; path not verified
 ]
