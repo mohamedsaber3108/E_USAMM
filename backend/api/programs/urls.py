@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_admin, views_roster
+from . import views, views_admin, views_roster, views_sessions
 
 app_name = "programs"
 
@@ -14,6 +14,15 @@ urlpatterns = [
     path("admin/cohorts/<int:pk>/roster/import/", views_roster.CohortRosterImportView.as_view(), name="admin-roster-import"),
     path("admin/cohorts/<int:pk>/roster/<int:user_id>/", views_roster.CohortRosterMemberView.as_view(), name="admin-roster-member"),
     path("admin/cohorts/<int:pk>/roster/<int:user_id>/move/", views_roster.CohortRosterMoveView.as_view(), name="admin-roster-move"),
+    # P19-A8: cohort sessions (staff and instructors), check-in and survey (learners).
+    path("admin/cohorts/<int:cohort_id>/sessions/", views_sessions.SessionListCreateView.as_view(), name="cohort-sessions"),
+    path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/", views_sessions.SessionDetailView.as_view(), name="cohort-session"),
+    path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/checklist/", views_sessions.SessionChecklistView.as_view(), name="cohort-session-checklist"),
+    path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/qr/", views_sessions.SessionQRView.as_view(), name="cohort-session-qr"),
+    path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/attendance/", views_sessions.SessionAttendanceView.as_view(), name="cohort-session-attendance"),
+    path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
+    path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
+    path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
     # "me/" is declared before the slug route so it is never read as a slug.
     path("me/", views.MyProgramsView.as_view(), name="mine"),
     path("me/certificates/", views.MyCertificatesView.as_view(), name="my-certificates"),
