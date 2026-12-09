@@ -62,14 +62,22 @@ class SESEmailBackend(BaseEmailBackend):
                             body["Html"] = {"Data": content, "Charset": "UTF-8"}
                             break
 
-                self.client.send_email(
-                    Source=from_email,
-                    Destination={"ToAddresses": list(msg.to)},
-                    Message={
-                        "Subject": {"Data": msg.subject, "Charset": "UTF-8"},
-                        "Body": body,
-                    },
-                )
+                if "List-Unsubscribe" in (getattr(msg, "extra_headers", None) or {}):
+                    # The simple SES call cannot carry custom headers (RFC 8058), so send raw MIME.
+                    self.client.send_raw_email(
+                        Source=from_email,
+                        Destinations=list(msg.to),
+                        RawMessage={"Data": msg.message().as_bytes()},
+                    )
+                else:
+                    self.client.send_email(
+                        Source=from_email,
+                        Destination={"ToAddresses": list(msg.to)},
+                        Message={
+                            "Subject": {"Data": msg.subject, "Charset": "UTF-8"},
+                            "Body": body,
+                        },
+                    )
                 sent += 1
                 if self.write_log_rows:
                     _log_row(msg, True)
