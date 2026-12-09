@@ -28,6 +28,8 @@ export interface SceneBeat {
   ops: SceneOp[];
   reveal: 'auto' | 'click' | 'after_check';
   check?: { type: string; prompt: TextPair };
+  /** Params of an Element Kit v2 block (metric_panel, toggle_compare, ...). Plain data, checked by the server. */
+  data?: Record<string, unknown>;
 }
 
 export interface SceneSpec {

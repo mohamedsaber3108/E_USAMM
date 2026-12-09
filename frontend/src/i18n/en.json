@@ -1558,7 +1558,26 @@
       "saveFailed": "We could not save your progress on this scene.",
       "code": { "label": "Code" },
       "plot": { "label": "Plot" },
-      "story": { "label": "Data story" }
+      "story": { "label": "Data story" },
+      "el": {
+        "tip": "Expert tip",
+        "mistake": "Common mistake",
+        "source": "Source",
+        "goals": "Goals",
+        "pains": "Pains",
+        "weightFor": "Weight for {{name}}",
+        "total": "Weighted total",
+        "compare": "Compare versions",
+        "path": "Zoom path",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "position": "Timeline position",
+        "chat": "Conversation",
+        "you": "You",
+        "them": "Them",
+        "nextMessage": "Next message",
+        "notes": "Notes on the document"
+      }
     }
   },
   "player": {
