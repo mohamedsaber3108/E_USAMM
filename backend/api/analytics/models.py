@@ -149,6 +149,29 @@ class LearnerDailyPresence(models.Model):
         return f"{self.user_id} {self.date} {self.minutes}m"
 
 
+class Segment(models.Model):
+    """A saved learner filter (P20-A1 T3). `definition` is {"kind": ..., params}.
+
+    Run it through services.segments; the definition is validated there, never trusted.
+    System rows (is_system) are seeded by migration 0004 and are not edited by staff.
+    """
+
+    name = models.CharField(max_length=120, unique=True)
+    definition = models.JSONField(default=dict)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    is_system = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class CourseAnalytics(models.Model):
     """Aggregated analytics for a course"""
 
