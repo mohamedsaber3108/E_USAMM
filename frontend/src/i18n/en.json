@@ -2379,6 +2379,96 @@
     "start": "Start",
     "replay": "Replay"
   },
+  "simStakeholders": {
+    "back": "Back to simulations",
+    "start": "Start the practice round",
+    "startError": "The run could not start. Try again.",
+    "turnError": "That turn was not sent. Press the button again.",
+    "closeError": "The round could not be closed. Try again.",
+    "endPractice": "End the practice round",
+    "finishRound": "Finish the round",
+    "list": {
+      "title": "People simulations",
+      "subtitle": "Win people over, one conversation at a time.",
+      "meta": "{{rounds}} rounds, {{turns}} turns each",
+      "play": "Start"
+    },
+    "approach": {
+      "listen": "Listen",
+      "inform": "Inform",
+      "negotiate": "Negotiate",
+      "pressure": "Pressure"
+    },
+    "approachHint": {
+      "listen": "Ask and hear them out.",
+      "inform": "Give facts and data.",
+      "negotiate": "Offer a trade.",
+      "pressure": "Push for a yes. Costs score."
+    },
+    "mood": {
+      "cold": "Cold",
+      "wary": "Wary",
+      "open": "Open",
+      "allied": "On your side"
+    },
+    "reaction": {
+      "warmer": "Warmer",
+      "same": "No change",
+      "cooler": "Cooler"
+    },
+    "panel": {
+      "title": "The people in the room",
+      "turnsLeft": "Turns left: {{left}} of {{total}}",
+      "approachLegend": "How will you talk to them?",
+      "messageLabel": "What you say (optional)",
+      "messagePlaceholder": "Write a short line",
+      "trust": "Trust",
+      "trustOf": "Trust of {{name}}",
+      "talkTo": "Talk to {{name}}",
+      "logTitle": "What was said",
+      "logEmpty": "Nothing yet. Pick a way to talk and choose a person.",
+      "step": "Step {{n}}"
+    },
+    "rounds": {
+      "label": "Rounds",
+      "practice": "Practice {{n}}",
+      "scored": "Scored {{n}}",
+      "practiceShort": "Practice",
+      "scoredShort": "Scored",
+      "state": {
+        "later": "Not started",
+        "open": "Now",
+        "closed": "Done"
+      }
+    },
+    "card": {
+      "title": "Report card, round {{n}}",
+      "practiceNote": "This was practice. It does not count.",
+      "score": "Score",
+      "won": "Goal reached",
+      "notWon": "Goal not reached",
+      "turns": "Turns: {{n}} of {{total}}",
+      "pressure": "Pressure used: {{n}}",
+      "trustRange": "trust {{from}} to {{to}}",
+      "best": "Best move: step {{n}}, {{approach}} with {{name}}.",
+      "worst": "Weakest move: step {{n}}, {{approach}} with {{name}}.",
+      "next": "Next round",
+      "seeDebrief": "See the debrief"
+    },
+    "debrief": {
+      "title": "Debrief",
+      "loading": "Loading the debrief",
+      "error": "The debrief could not be loaded.",
+      "happened": "What happened",
+      "round": "Round {{n}}",
+      "why": "Why",
+      "experts": "What experts do",
+      "yourScore": "Your score",
+      "expertScore": "Expert score",
+      "next": "Next time",
+      "again": "Run it again"
+    }
+  },
   "simPlayV2": {
     "loading": "Loading the briefing...",
     "loadError": "The briefing could not be loaded. Please try again later.",
