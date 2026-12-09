@@ -30,6 +30,32 @@ TEMPLATES = {
         "<p>Hi {{ first_name }}, {{ material_title }} is now open for {{ cohort_name }}: <a href=\"{{ app_url }}\">view it</a>.</p>",
         "<p>مرحباً {{ first_name }}، أصبحت {{ material_title }} متاحة لـ {{ cohort_name }}: <a href=\"{{ app_url }}\">اعرضها</a>.</p>",
     ),
+    # P19-A5-T3 additions.
+    "program_invited_reminder": (
+        "Your seat in {{ program_title }} is waiting", "مقعدك في {{ program_title }} بانتظارك",
+        "<p>Hi {{ first_name }}, you are invited to {{ cohort_name }} of {{ program_title }}. Accept here: <a href=\"{{ app_url }}\">USAM</a>.</p>",
+        "<p>مرحباً {{ first_name }}، تمت دعوتك إلى {{ cohort_name }} ضمن {{ program_title }}. اقبل الدعوة من هنا: <a href=\"{{ app_url }}\">يوسام</a>.</p>",
+    ),
+    "program_session_tomorrow": (
+        "Tomorrow: {{ session_title }}", "غداً: {{ session_title }}",
+        "<p>Hi {{ first_name }}, {{ session_title }} starts {{ session_time }}. Join: <a href=\"{{ join_url }}\">join</a>. Add it to your calendar: <a href=\"{{ ics_url }}\">calendar file</a>.</p>",
+        "<p>مرحباً {{ first_name }}، تبدأ {{ session_title }} {{ session_time }}. انضم: <a href=\"{{ join_url }}\">انضمام</a>. أضفها إلى تقويمك: <a href=\"{{ ics_url }}\">ملف التقويم</a>.</p>",
+    ),
+    "program_survey": (
+        "How was {{ session_title }}?", "كيف كانت {{ session_title }}؟",
+        "<p>Hi {{ first_name }}, thank you for joining {{ session_title }}. Tell us how it went in one minute: <a href=\"{{ app_url }}\">open USAM</a>.</p>",
+        "<p>مرحباً {{ first_name }}، شكراً لحضورك {{ session_title }}. أخبرنا برأيك في دقيقة: <a href=\"{{ app_url }}\">افتح يوسام</a>.</p>",
+    ),
+    "program_certificate_issued": (
+        "Your certificate for {{ program_title }}", "شهادتك في {{ program_title }}",
+        "<p>Congratulations {{ first_name }}. Your certificate for {{ program_title }} is ready in <a href=\"{{ app_url }}\">USAM</a>.</p>",
+        "<p>تهانينا يا {{ first_name }}. شهادتك في {{ program_title }} جاهزة في <a href=\"{{ app_url }}\">يوسام</a>.</p>",
+    ),
+    "program_inactive": (
+        "We miss you in {{ cohort_name }}", "اشتقنا إليك في {{ cohort_name }}",
+        "<p>Hi {{ first_name }}, it has been a week. Come back to {{ program_title }}: <a href=\"{{ app_url }}\">continue</a>.</p>",
+        "<p>مرحباً {{ first_name }}، مرّ أسبوع. عد إلى {{ program_title }}: <a href=\"{{ app_url }}\">تابع</a>.</p>",
+    ),
     "program_cohort_complete": (
         "You finished {{ program_title }}", "أنهيت {{ program_title }}",
         "<p>Well done {{ first_name }}. {{ cohort_name }} of {{ program_title }} is complete. See your result in <a href=\"{{ app_url }}\">USAM</a>.</p>",
@@ -41,7 +67,7 @@ TEMPLATES = {
 SAMPLE_CONTEXT = {
     "first_name": "Sara", "program_title": "Data Analytics Diploma", "cohort_name": "Cohort 1",
     "session_title": "Session 3", "session_time": "tomorrow at 18:00", "join_url": "https://example.com/join",
-    "material_title": "Week 3 slides", "app_url": "https://example.com/app",
+    "material_title": "Week 3 slides", "ics_url": "https://example.com/session.ics", "app_url": "https://example.com/app",
 }
 
 
