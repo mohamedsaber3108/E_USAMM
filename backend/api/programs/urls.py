@@ -43,6 +43,7 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
     path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
+    path("admin/cohorts/<int:cohort_id>/teach/", views_materials.TeachView.as_view(), name="cohort-teach"),
     # P19-A7: assignments, grader queue (cohort staff), flag PROGRAMS_ASSIGNMENTS_ENABLED.
     path("admin/cohorts/<int:cohort_id>/assignments/", views_assignments.AssignmentListCreateView.as_view(), name="cohort-assignments"),
     path("admin/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.AssignmentDetailView.as_view(), name="cohort-assignment"),
@@ -74,6 +75,7 @@ urlpatterns = [
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
     path("<slug:slug>/cohorts/<int:cohort_id>/materials/", views_materials.LearnerMaterialsView.as_view(), name="cohort-materials-learner"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/path/", views_materials.LearnerPathView.as_view(), name="cohort-path-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/", views_assignments.LearnerAssignmentListView.as_view(), name="assignments-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.LearnerAssignmentDetailView.as_view(), name="assignment-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submit/", views_assignments.LearnerSubmitView.as_view(), name="assignment-submit"),
