@@ -62,31 +62,36 @@ class AdminUserTimelineView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request, user_id):
-        from api.core.models import AdminAuditLog
-        from api.courses.models import CourseEnrollment
-        from api.payments.models import Order
-
         target = _target(user_id)
-        events = [(target.date_joined, {"kind": "joined"})]
-        if target.last_login:
-            events.append((target.last_login, {"kind": "last_login"}))
-        # "User" from our own writers, "user" from the Django admin LogEntry mirror (core/signals.py).
-        audit = AdminAuditLog.objects.filter(model_name__iexact="user", object_id=str(target.pk)).select_related("user")
-        for row in audit.order_by("-created_at")[:TIMELINE_LIMIT]:
-            changes = row.changes if isinstance(row.changes, dict) else {}
-            events.append((row.created_at, {"kind": "admin_" + row.action, "by": getattr(row.user, "email", None),
-                                            "changes": {k: v for k, v in changes.items() if k in TIMELINE_CHANGE_KEYS}}))
-        enrols = CourseEnrollment.objects.filter(user=target).select_related("course").order_by("-enrolled_at")
-        for e in enrols[:TIMELINE_LIMIT]:
-            events.append((e.enrolled_at, {"kind": "enrolled", "course": e.course.title}))
-            if e.completed_at:
-                events.append((e.completed_at, {"kind": "completed", "course": e.course.title}))
-        for o in Order.objects.filter(user=target).order_by("-created_at")[:TIMELINE_LIMIT]:
-            events.append((o.created_at, {"kind": "order", "status": o.status, "item_type": o.item_type}))
-        # Sort on the datetimes themselves (ISO text without microseconds sorts wrong).
-        events.sort(key=lambda ev: ev[0], reverse=True)
-        out = [dict(body, at=at.isoformat()) for at, body in events[:TIMELINE_LIMIT]]
-        return Response({"user_id": target.pk, "events": out, "limit": TIMELINE_LIMIT})
+        return Response({"user_id": target.pk, "events": build_timeline(target), "limit": TIMELINE_LIMIT})
+
+
+def build_timeline(target):
+    """Newest-first list of at most TIMELINE_LIMIT events for one user (shared with Learner 360)."""
+    from api.core.models import AdminAuditLog
+    from api.courses.models import CourseEnrollment
+    from api.payments.models import Order
+
+    events = [(target.date_joined, {"kind": "joined"})]
+    if target.last_login:
+        events.append((target.last_login, {"kind": "last_login"}))
+    # "User" from our own writers, "user" from the Django admin LogEntry mirror (core/signals.py).
+    audit = AdminAuditLog.objects.filter(model_name__iexact="user", object_id=str(target.pk)).select_related("user")
+    for row in audit.order_by("-created_at")[:TIMELINE_LIMIT]:
+        changes = row.changes if isinstance(row.changes, dict) else {}
+        events.append((row.created_at, {"kind": "admin_" + row.action, "by": getattr(row.user, "email", None),
+                                        "changes": {k: v for k, v in changes.items() if k in TIMELINE_CHANGE_KEYS}}))
+    enrols = CourseEnrollment.objects.filter(user=target).select_related("course").order_by("-enrolled_at")
+    for e in enrols[:TIMELINE_LIMIT]:
+        events.append((e.enrolled_at, {"kind": "enrolled", "course": e.course.title}))
+        if e.completed_at:
+            events.append((e.completed_at, {"kind": "completed", "course": e.course.title}))
+    for o in Order.objects.filter(user=target).order_by("-created_at")[:TIMELINE_LIMIT]:
+        events.append((o.created_at, {"kind": "order", "status": o.status, "item_type": o.item_type}))
+    # Sort on the datetimes themselves (ISO text without microseconds sorts wrong).
+    events.sort(key=lambda ev: ev[0], reverse=True)
+    out = [dict(body, at=at.isoformat()) for at, body in events[:TIMELINE_LIMIT]]
+    return out
 
 
 class AdminUserNotesView(APIView):
