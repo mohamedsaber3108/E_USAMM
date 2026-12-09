@@ -21,6 +21,7 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from api.courses.serializers import get_lang
+from services import entitlements
 from services.gamification_service import get_gamification_service
 from services.practice_generator import GeneratorError, generate_instance
 from services.practice_rating import record_attempt as record_rating
@@ -369,6 +370,12 @@ class AttemptView(V2View):
         spent = data.get("time_spent_ms", 0)
         if isinstance(spent, bool) or not isinstance(spent, int) or not 0 <= spent <= MAX_TIME_MS:
             return Response({"code": "bad_time"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # P13B-S2-T04: one item = one instance, counted once however many attempts follow (same key replays free).
+        # Flag entitlements.enforce off (default) does nothing; on, 402 when the daily limit is used up.
+        entitlements.enforce(
+            user, "practice.items_per_day", units=1, idempotency_key=f"practice-v2:{user.pk}:{inst.pk}"
+        )
 
         family = inst.template.family
         spec = inst.answer_key or {}
