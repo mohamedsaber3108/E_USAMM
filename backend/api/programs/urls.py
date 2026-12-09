@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_admin, views_roster, views_sessions, views_signup
+from . import views, views_admin, views_materials, views_roster, views_sessions, views_signup
 
 app_name = "programs"
 
@@ -25,6 +25,8 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/qr/", views_sessions.SessionQRView.as_view(), name="cohort-session-qr"),
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/attendance/", views_sessions.SessionAttendanceView.as_view(), name="cohort-session-attendance"),
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
+    path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
+    path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
     # "me/" is declared before the slug route so it is never read as a slug.
@@ -34,5 +36,6 @@ urlpatterns = [
     path("<slug:slug>/", views.ProgramDetailView.as_view(), name="detail"),
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/materials/", views_materials.LearnerMaterialsView.as_view(), name="cohort-materials-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/signup/", views_signup.CohortSignupView.as_view(), name="cohort-signup"),
 ]

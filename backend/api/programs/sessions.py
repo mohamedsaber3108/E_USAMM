@@ -45,10 +45,19 @@ def validate_http_url(value):
         raise ValidationError("Enter an http or https URL.")
 
 
+def safe_http_url(value):
+    """Output guard: the URL when it is http(s), else an empty string."""
+    try:
+        validate_http_url(value)
+    except ValidationError:
+        return ""
+    return value or ""
+
+
 def link_payload(links, lang):
     """Public shape of a link list, titled in the asked language."""
     ar = (lang or "").lower().startswith("ar")
     return [
-        {"title": (l.get("title_ar") if ar and l.get("title_ar") else l.get("title_en", "")), "url": l.get("url", "")}
+        {"title": (l.get("title_ar") if ar and l.get("title_ar") else l.get("title_en", "")), "url": safe_http_url(l.get("url", ""))}
         for l in (links or [])
     ]

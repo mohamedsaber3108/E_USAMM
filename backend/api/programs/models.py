@@ -49,6 +49,10 @@ class Program(models.Model):
         on_delete=models.SET_NULL,
         related_name="programs",
     )
+    # P19-A5-T1: program-level mailbox. A cohort's own default_mailbox wins over it.
+    default_mailbox = models.ForeignKey(
+        "core.GmailAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -323,3 +327,4 @@ class ProgramCertificate(models.Model):
 # P19-A1-T1: later P19 models go in their own modules, one import line each.
 from .models_cohort import Cohort, CohortMember, CohortSignup  # noqa: E402,F401
 from .models_session import SessionAttendance, SessionChecklistItem, SessionSurvey  # noqa: E402,F401
+from .models_material import ProgramMaterial  # noqa: E402,F401
