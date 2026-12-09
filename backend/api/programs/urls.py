@@ -1,6 +1,15 @@
 from django.urls import path
 
-from . import views, views_admin, views_materials, views_roster, views_sessions, views_signup, views_versions
+from . import (
+    views,
+    views_admin,
+    views_masar,
+    views_materials,
+    views_roster,
+    views_sessions,
+    views_signup,
+    views_versions,
+)
 
 app_name = "programs"
 
@@ -13,6 +22,9 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/promote/", views_signup.AdminCohortPromoteView.as_view(), name="admin-cohort-promote"),
     path("admin/signups/<int:pk>/approve/", views_signup.AdminSignupApproveView.as_view(), name="admin-signup-approve"),
     path("admin/signups/<int:pk>/reject/", views_signup.AdminSignupRejectView.as_view(), name="admin-signup-reject"),
+    # P22-A4 Masar settings per cohort (staff, flag PROGRAMS_COHORTS_ENABLED).
+    path("admin/masar-settings/", views_masar.MasarSettingsListView.as_view(), name="admin-masar-settings"),
+    path("admin/masar-settings/<int:cohort_id>/", views_masar.MasarSettingsDetailView.as_view(), name="admin-masar-setting"),
     # P19-A4 cohort roster (staff, flag PROGRAMS_COHORTS_ENABLED).
     path("admin/cohorts/<int:pk>/roster/", views_roster.CohortRosterView.as_view(), name="admin-roster"),
     path("admin/cohorts/<int:pk>/roster/import/", views_roster.CohortRosterImportView.as_view(), name="admin-roster-import"),

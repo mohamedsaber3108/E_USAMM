@@ -49,6 +49,10 @@ MODULES = (
     ("ops_approvals_enabled", "ops", False),
     ("people_import_enabled", "ops", False),
     ("users_bulk_enabled", "ops", False),
+    # P22-A4: per-cohort Masar settings. Off: Masar answers as today. A kill switch turns enforcement off.
+    ("masar.programs", "ai", False),
+    # Staff assistant for cohorts (P22-A2-T4, not built). Off. Read by masar_settings.staff_assistant_allowed.
+    ("masar.staff_assistant", "ai", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
@@ -60,6 +64,7 @@ WIRED = frozenset({
     "reminder_policy",  # services/reminder_policy.py
     "achievement_rules",  # services/achievement_rules.py
     "learner_insights",  # api/analytics/views_insights.py
+    "masar.programs",  # api/programs/masar_settings.py
 })
 
 
