@@ -48,6 +48,10 @@ class Cohort(models.Model):
     version = models.ForeignKey(
         "programs.ProgramVersion", null=True, blank=True, on_delete=models.PROTECT, related_name="cohorts"
     )
+    # P19-A5-T1: mailbox that sends this cohort's mail. NULL falls back to the program's, then the platform's.
+    default_mailbox = models.ForeignKey(
+        "core.GmailAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

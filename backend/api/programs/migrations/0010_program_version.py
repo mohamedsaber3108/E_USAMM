@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0008_cohort_signup'),
+        ('programs', '0009_materials_mailbox'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
