@@ -4,6 +4,29 @@ Owner order 2026-12-06: this file is the only tracker. It replaces `docs/EXECUTI
 
 Updated 2026-12-06 14:10 UTC (round 4, second update) from: `docs/decisions/*-SLICE1-PLAN.md`, `docs/kiro-pack/07_CONSISTENCY_AND_OWNERSHIP.md`, `docs/closeout/REMAINING.md`, the owner visibility report of 2026-12-06 (files checked in tag `release-20261206-3`), and the Lead's facts of 14:10 UTC (releases, tags, open PR list). Main is `090ae91`. PR state was not re-read from GitHub for this file. PR link form: `https://github.com/mohamedsaber3108/E_USAMM/pull/<number>`.
 
+## LIVE UPDATE 2026-12-09, tag `release-20261213-13` (`935622a5`) is live (tracker)
+
+Live since 2026-12-09 about 19:30 UTC (Lead's check: health 200, commit `935622a`, no pending migrations; users 46, courses 70, enrolments 38). The tag includes release 12 (`release-20261212-12`, `db2a97c0`) and release 13. Main is `30af06ab`; PRs 379 and 380 are on main after the tag, so they are merged, not live.
+
+Moved from merged-not-live to live:
+- Release 12 PRs: 333, 335, 336, 337, 338, 339, 340, 341, 342, 354, 364, 365, 370, 371.
+- Release 13 PRs: 349, 372, 373, 374, 375, 376, 377, 378.
+- Still merged, not live: PR 379 (presenter view, RQ-042) and PR 380 (live blocks, RQ-063).
+
+Flags ON live (in `/etc/eusam/flags.env`): `EMAIL_UNSUBSCRIBE_LIVE`, `PEOPLE_IMPORT_ENABLED`, `MAILBOX_ADMIN_API_ENABLED`. Older live flags (`JOURNEY_V2_ENABLED`, `SIM_ENGINE_V2_ENABLED`, `PRACTICE_V2_ENABLED`, `PROGRAMS_ENABLED`) were not re-read. `ADMIN_MFA_REQUIRED` is off. `AI_CREDENTIALS_MASTER_KEY` is set (OA-07 done). Live `backend/.env` uses production settings names.
+
+Recount, same rule as below (live = code in a live tag AND its flag on, or no flag). I counted only the 36 rows that `docs/decisions/ALL-SLICES-PLAN.md` marks `MND` (the plan shows state at main `cb6840f`). Rows from PRs 339 to 378 are not mapped to task ids in the plan, so they are not counted: the numbers are a floor. Not run: tests, build, GitHub; flag states other than the three above were not read.
+- Newly live, 16 rows: P24-A1-T1, T2, T3, T4, T5, T7, T11 (7, `PEOPLE_IMPORT_ENABLED` on); P20-A3-T3 (1, `EMAIL_UNSUBSCRIBE_LIVE` on); P20-A2-T2 (1, `MAILBOX_ADMIN_API_ENABLED` on); P26-A0-T1, T2 (2, no flag); P20-A2-T1 (1, bug fix, no flag); ADR-T1 (1, runbook and guard, no flag); P10-S2-T01, T06, T15 (3, `PROGRAMS_ENABLED` on).
+- Left as not live, flag state unknown or off, 20 rows: P19-A1-T1, T4; P20-A1-T1, T2; P20-A3-T1; P20-A5-T1; P20-A7-T1; P23-A4-T1, T3, T4; P24-A5-T1, T2; P25-A1-T1, T3 to T9.
+
+| Number | Live | Of | Percent | Before |
+|---|---|---|---|---|
+| Slice 1 (254 tasks) | 122 | 254 | 48.0% | 122 of 254 = 48.0% (none of the 16 is slice 1) |
+| Whole pack (891 tasks) | 140 | 891 | 15.7% | 124 of 891 = 13.9% |
+| Whole pack before P19 to P26 (606 tasks) | 127 | 606 | 21.0% | 124 of 606 = 20.5% |
+
+Check: 140 live + 26 flag off + 119 on main not live (135 - 16) + 606 not started = 891. The 119 and 26 are the old figures minus the 16 moved rows, not a new count.
+
 ## TRUE PROGRESS REFRESH 2026-12-08, main `cb6840f` (tracker)
 
 Same counting rule as below, unchanged: live = code present in a live tag AND its flag on live (or no flag). One task = one count. Main `cb6840f` has everything up to PR 339. Tags `release-20261207-7` to `release-20261211-11` exist (tag -11 = PR 334 merge `06bc84a`), but no file in the repo says which of them the server runs, and flags ON live are still the four listed below. So the live count is held at the tag -6 reading and not raised. If tag -11 is the live tag, every task below that has no flag and sits at or before PR 334 becomes live; the Lead must read the live sha and the flags and then move those rows.
