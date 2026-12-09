@@ -37,8 +37,11 @@ echo "AWSKEY=${AWS_ACCESS_KEY_ID:-unset}" >> "$STATE/envseen"
 if [ -e "$STATE/act/eusam-rq-worker" ] && [ "$cmd" = "requeue_email_jobs" ] && [ "$mode" = "--confirm" ]; then echo "worker running during move" >> "$STATE/bad"; fi
 case "$cmd" in
   rq_queue_report) echo "QUEUE|name=default|queued=$(cat "$STATE/default")|failed=0|scheduled=0"; echo "QUEUE|name=email|queued=$(cat "$STATE/email")|failed=0|scheduled=0"
-    echo "JOBS|queue=default|state=queued|function=tasks.notification_tasks.send_course_completion_email|count=36"
+    # email jobs show on default until moved, then on the email queue
+    if [ "$(cat "$STATE/email")" = "0" ]; then q=default; else q=email; fi
+    echo "JOBS|queue=$q|state=queued|function=tasks.notification_tasks.send_course_completion_email|count=36"
     echo "JOBS|queue=default|state=queued|function=api.notifications.tasks.create_notification|count=56"
+    if [ "$FAKE_REPORT_FAIL_AFTER_MOVE" = "yes" ] && [ "$(cat "$STATE/email")" != "0" ]; then exit 1; fi
     if [ -n "$FAKE_EXTRA_JOB" ]; then echo "JOBS|queue=default|state=queued|function=$FAKE_EXTRA_JOB|count=1"; fi ;;
   requeue_email_jobs)
     n="$(cat "$STATE/default")"
@@ -118,6 +121,16 @@ check "gate stops: no step 5" "$out" "step 5" 0
 check "gate not a failure" "$out" "FAIL" 0
 check "gate: not restarted" "$(cat "$tmp/state/sc")" "restart eusam-rq-worker" 0
 check "gate says stays stopped" "$out" "stopped by this run and stays stopped" 1
+# step-4 list is fresh: moved email jobs must not be listed as waiting on default
+gate_list="$(grep -F 'SUMMARY|   JOBS' <<<"$out")"
+check "gate list: moved email job not on default" "$gate_list" "send_course_completion_email" 0
+check "gate list: still lists create_notification" "$gate_list" "create_notification|count=56" 1
+check "gate list says fresh" "$out" "fresh report, after the move" 1
+# fresh report fails: clear message, not a failure
+setup eusam-rq-worker
+out="$(runit FAKE_REPORT_FAIL_AFTER_MOVE=yes)"
+check "gate fallback message" "$out" "could not read a fresh queue report" 1
+check "gate fallback not a failure" "$out" "FAIL" 0
 
 # 3. second run: idempotent, nothing to move, units unchanged
 setup eusam-rq-worker

@@ -13,10 +13,12 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.core import audit
 from api.core.models import GmailAccount
 from api.core.permission_classes import HasPermission
 from api.users.staff_mfa import require_recent_mfa
 from services import secret_box
+from services.mailbox_adapters import OutMessage, get_adapter
 from services.mailbox_secrets import write_credential
 
 MAX_REASON = 500
@@ -50,6 +52,42 @@ class _Base(APIView):
 class MailboxListView(_Base):
     def get(self, request):
         return Response({"results": [present(b) for b in GmailAccount.objects.all()]})
+
+
+class MailboxSendTestView(_Base):
+    """POST <pk>/send-test/. Sends one fixed test mail to the signed-in admin only.
+
+    No recipient or text is taken from the request, so it cannot be used to mail others.
+    """
+
+    def post(self, request, pk):
+        require_recent_mfa(request, force=True)  # raises 403 mfa_step_up_required
+        try:
+            box = GmailAccount.objects.get(pk=pk)
+        except GmailAccount.DoesNotExist:
+            raise Http404()
+        to = getattr(request.user, "email", "") or ""
+        if not to:
+            return Response({"detail": "Your account has no email address."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            adapter = get_adapter(box)
+        except KeyError:
+            return Response({"detail": "Unknown provider."}, status=status.HTTP_400_BAD_REQUEST)
+        result = adapter.send(OutMessage(
+            to=to, subject="USAM mailbox test",
+            body=f"This is a test from mailbox {box.name}. No action is needed.",
+        ))
+        box.last_error = "" if result.ok else result.error[:300]
+        box.save(update_fields=["last_error", "updated_at"])
+        audit.record(
+            request.user, "update", "GmailAccount", object_id=box.pk,
+            object_repr=f"mailbox {box.pk} ({box.provider})",
+            changes={"op": "send_test", "ok": result.ok, "error": result.error},
+            request=request, reason="send test to own address",
+        )
+        return Response({"ok": result.ok, "error": result.error,
+                         "sent_to": to if result.ok else ""})
 
 
 class MailboxCredentialView(_Base):

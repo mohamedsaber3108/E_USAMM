@@ -296,8 +296,14 @@ step4() {
         fi
     fi
     if [ "$START_DEFAULT_WORKER" != "yes" ]; then
-        say "waiting jobs on the default queue:"
-        printf '%s\n' "$JOBS_LINES" | grep -E 'queue=default' | sed 's/^/SUMMARY|   /'
+        # Fresh report: JOBS_LINES from step 1 is stale after step 2 moved the email jobs.
+        local fresh
+        if fresh="$(mg rq_queue_report 2>&1)"; then
+            say "waiting jobs on the default queue (fresh report, after the move):"
+            printf '%s\n' "$fresh" | grep -E '^JOBS\|.*queue=default' | sed 's/^/SUMMARY|   /'
+        else
+            say "could not read a fresh queue report. Run: mg rq_queue_report (the step 1 list is out of date after the move)"
+        fi
         STOPPED_AT_GATE=1
         say "set START_DEFAULT_WORKER=yes to start; translate_course jobs may spend AI credits"
         return 0
