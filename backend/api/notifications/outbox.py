@@ -121,6 +121,7 @@ def release(row_id):
     ok = NotificationService.send_email_with_retry(
         row.subject, row.user.email, row.html_content, row.text_content or None,
         user=row.user, tag=f"outbox:{row.pk}", category=row.category, from_outbox=True,
+        idempotency_key=f"outbox:{row.pk}",
     )
     row.status = "sent" if ok else "failed"
     row.sent_at = timezone.now() if ok else None
