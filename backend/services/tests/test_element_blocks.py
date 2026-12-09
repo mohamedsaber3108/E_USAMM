@@ -50,6 +50,15 @@ VALID = {
 }
 
 
+LIVE = {
+    "live_poll": {"question": P("Which is faster?", "أيهما أسرع؟"),
+                  "options": [P("Cache", "ذاكرة"), P("Disk", "قرص")]},
+    "live_quiz": {"question": P("2 + 2?", "٢ + ٢؟"), "options": [P("3", "٣"), P("4", "٤")]},
+    "live_word_cloud": {"prompt": P("One word for risk", "كلمة للمخاطرة")},
+    "live_qa": {"prompt": P("Ask the speaker", "اسأل المحاضر")},
+}
+
+
 def spec_with(block, data):
     spec = make_spec()
     spec["beats"][0]["block"] = block
@@ -60,8 +69,9 @@ def spec_with(block, data):
 class RegistryTests(SimpleTestCase):
     def test_first_batch_matches_scene_blocks_and_has_samples(self):
         batches = set(ce.FIRST_BATCH) | set(ce.SECOND_BATCH)
-        self.assertEqual(batches, set(ss.DATA_BLOCKS))
+        self.assertEqual(batches | set(ce.LIVE_BATCH), set(ss.DATA_BLOCKS))
         self.assertEqual(set(VALID), batches)
+        self.assertEqual(set(LIVE), set(ce.LIVE_BATCH))
         self.assertEqual((len(ce.FIRST_BATCH), len(ce.SECOND_BATCH)), (12, 7))
         self.assertFalse(set(ce.FIRST_BATCH) & set(ce.SECOND_BATCH))
         self.assertTrue(ss.DATA_BLOCKS <= ss.BLOCKS and batches <= set(ce.ELEMENTS_V2))
@@ -157,3 +167,39 @@ class ElementValidationTests(SimpleTestCase):
         spec = make_spec()
         spec["beats"][0]["block"] = "gantt_3d"
         self.assertTrue(ss.validate_scene_spec(spec))
+
+
+def live_spec(block, data):
+    spec = spec_with(block, data)
+    if block == "live_quiz":
+        spec["beats"][0]["check"] = {"type": "mcq", "prompt": P("Pick one", "اختر")}
+        spec["beats"][0]["server"] = {"check_key": 1}
+    return spec
+
+
+class LiveBlockTests(SimpleTestCase):
+    def test_every_live_sample_is_valid_in_a_scene(self):
+        for block, data in LIVE.items():
+            with self.subTest(block=block):
+                self.assertEqual(ss.validate_scene_spec(live_spec(block, data)), [])
+                self.assertEqual(ce.validate_element(block, {**data, **ALT}), [])
+
+    def test_quiz_needs_a_check_and_its_key_never_reaches_the_learner(self):
+        spec = spec_with("live_quiz", LIVE["live_quiz"])
+        self.assertTrue(any("live_quiz needs a check" in e for e in ss.validate_scene_spec(spec)))
+        shown = ss.learner_view(live_spec("live_quiz", LIVE["live_quiz"]))
+        self.assertNotIn("server", shown["beats"][0])
+
+    def test_bad_live_data_fails(self):
+        def bad(block, mutate):
+            data = copy.deepcopy(LIVE[block])
+            mutate(data)
+            return ce.validate_element(block, {**data, **ALT})
+
+        self.assertTrue(bad("live_poll", lambda d: d["options"].pop()))
+        self.assertTrue(bad("live_poll", lambda d: d["options"].extend([P("x", "س")] * 5)))
+        self.assertTrue(bad("live_poll", lambda d: d["options"].__setitem__(0, P("<b>x</b>", "س"))))
+        self.assertTrue(bad("live_quiz", lambda d: d.update(correct=1)))
+        self.assertTrue(bad("live_quiz", lambda d: d["options"][0].update(extra="x")))
+        self.assertTrue(bad("live_word_cloud", lambda d: d.update(prompt={"en": "x", "ar": ""})))
+        self.assertTrue(bad("live_qa", lambda d: d.update(answers=[])))

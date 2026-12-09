@@ -39,6 +39,9 @@ DATA_BLOCKS = frozenset({
     # Second batch (RQ-029), same names as card_elements.SECOND_BATCH.
     "scale_stepper", "failure_injector", "decision_tree", "framework_builder",
     "self_explanation", "confidence_slider", "code_trace_stepper",
+    # Live blocks (RQ-063, P21-A3), same names as card_elements.LIVE_BATCH. The room's answers
+    # never live in the spec: the spec holds the prompt and options only.
+    "live_poll", "live_quiz", "live_word_cloud", "live_qa",
 })
 BLOCKS = BLOCKS | DATA_BLOCKS
 OPS = frozenset({"add", "remove", "move", "highlight", "pulse", "label", "connect", "emitTokens"})
@@ -195,6 +198,8 @@ def _validate_beat(beat, p, element_ids, errors):
     check = beat.get("check")
     server = beat.get(SERVER_KEY)
     if check is None:
+        if beat.get("block") == "live_quiz":
+            errors.append(f"{p}.check: live_quiz needs a check, its answer key lives in {SERVER_KEY}.check_key")
         if reveal == "after_check":
             errors.append(f"{p}.reveal: after_check needs a check")
         if server is not None:

@@ -1607,6 +1607,23 @@
         "code": "Code steps",
         "prev": "Previous step",
         "nextStep": "Next step"
+      },
+      "live": {
+        "status": { "idle": "Not live yet", "open": "Open now", "closed": "Closed", "revealed": "Answer shown" },
+        "polling": "Updating every 2 seconds",
+        "socket": "Live",
+        "join": "Join code",
+        "people": "{{n}} in the room",
+        "correct": "Right answer",
+        "yourAnswer": "Your answer: {{name}}",
+        "send": "Send",
+        "sent": "Sent",
+        "wordLabel": "Your word",
+        "wordsLabel": "Words from the room",
+        "askLabel": "Your question",
+        "questionsLabel": "Questions from the room",
+        "upvote": "Vote for this question",
+        "noAnswers": "No answers yet"
       }
     }
   },

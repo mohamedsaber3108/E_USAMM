@@ -15,6 +15,9 @@ const interactive = (name: 'ToggleCompare' | 'LayeredZoom' | 'TimelineScrub' | '
   lazy(() => import('./InteractiveBlocks').then(m => ({ default: m[name] })));
 const second = (name: 'ScaleStepper' | 'FailureInjector' | 'DecisionTree' | 'FrameworkBuilder' | 'SelfExplanation' | 'ConfidenceSlider' | 'CodeTraceStepper'): BlockComponent =>
   lazy(() => import('./SecondBatchBlocks').then(m => ({ default: m[name] })));
+// Live blocks (RQ-063). The registry mounts them with no live state, so they read as a plain prompt until the live layer passes props.
+const live = (name: 'LivePoll' | 'LiveQuiz' | 'LiveWordCloud' | 'LiveQa'): BlockComponent =>
+  lazy(() => import('./LiveBlocks').then(m => ({ default: m[name] })));
 
 /**
  * The block registry (ADR-P17-003, RQ-028): block name to lazy component.
@@ -43,6 +46,10 @@ const blocks: Record<string, BlockComponent> = {
   self_explanation: second('SelfExplanation'),
   confidence_slider: second('ConfidenceSlider'),
   code_trace_stepper: second('CodeTraceStepper'),
+  live_poll: live('LivePoll'),
+  live_quiz: live('LiveQuiz'),
+  live_word_cloud: live('LiveWordCloud'),
+  live_qa: live('LiveQa'),
   persona_card: callout('PersonaCard'),
   source_note: callout('SourceNote'),
   expert_tip: callout('ExpertTip'),
