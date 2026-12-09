@@ -167,6 +167,10 @@ export interface CardActionResponse {
     generated: boolean;
     certificate_id: string | null;
     download_url: string | null;
+    // Set only when the plan does not include the certificate yet. It is issued later.
+    pending_plan?: boolean;
+    message_en?: string;
+    message_ar?: string;
   } | null;
 }
 
