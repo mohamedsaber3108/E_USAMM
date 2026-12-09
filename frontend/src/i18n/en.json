@@ -2758,6 +2758,8 @@
     "fail": "FAIL",
     "now": "Now",
     "target": "Target",
+    "ownerAction": "Waiting for owner action",
+    "lastChange": "Last change",
     "note": "Names and states only. Secret values are never shown."
   },
   "adminFeatureFlags": {

@@ -253,6 +253,8 @@ export interface LaunchStateRow {
   state: string;
   target: string;
   ok: boolean;
+  owner_action?: string | null;
+  last_change?: string | null;
 }
 
 export interface LaunchStateResponse {
