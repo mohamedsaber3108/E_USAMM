@@ -11,6 +11,7 @@ from . import (
     views_roster,
     views_sessions,
     views_signup,
+    views_dashboard,
     views_state,
     views_versions,
 )
@@ -43,6 +44,7 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/sessions/<int:pk>/survey/", views_sessions.SessionSurveyResultsView.as_view(), name="cohort-session-survey"),
     path("admin/cohorts/<int:cohort_id>/materials/", views_materials.MaterialListCreateView.as_view(), name="cohort-materials"),
     path("admin/cohorts/<int:cohort_id>/materials/<int:pk>/", views_materials.MaterialDetailView.as_view(), name="cohort-material"),
+    path("admin/cohorts/<int:cohort_id>/teach/", views_materials.TeachView.as_view(), name="cohort-teach"),
     # P19-A7: assignments, grader queue (cohort staff), flag PROGRAMS_ASSIGNMENTS_ENABLED.
     path("admin/cohorts/<int:cohort_id>/assignments/", views_assignments.AssignmentListCreateView.as_view(), name="cohort-assignments"),
     path("admin/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.AssignmentDetailView.as_view(), name="cohort-assignment"),
@@ -56,6 +58,10 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/learner-states/", views_state.LearnerStatesView.as_view(), name="cohort-learner-states"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/", views_state.AtRiskTasksView.as_view(), name="cohort-at-risk-tasks"),
     path("admin/cohorts/<int:cohort_id>/at-risk-tasks/<int:pk>/", views_state.AtRiskTaskDetailView.as_view(), name="cohort-at-risk-task"),
+    # P19-A6-T4: cohort dashboard, export, instructor's cohort list.
+    path("admin/cohorts/<int:cohort_id>/dashboard/", views_dashboard.CohortDashboardView.as_view(), name="cohort-dashboard"),
+    path("admin/cohorts/<int:cohort_id>/dashboard/export/", views_dashboard.CohortDashboardExportView.as_view(), name="cohort-dashboard-export"),
+    path("admin/instructor/cohorts/", views_dashboard.InstructorCohortsView.as_view(), name="instructor-cohorts"),
     path("sessions/<int:pk>/join/", views_state.SessionJoinView.as_view(), name="session-join"),
     path("sessions/<int:pk>/checkin/", views_sessions.SessionCheckinView.as_view(), name="session-checkin"),
     path("sessions/<int:pk>/survey/", views_sessions.SessionSurveyView.as_view(), name="session-survey"),
@@ -74,6 +80,7 @@ urlpatterns = [
     path("<slug:slug>/enroll/", views.ProgramEnrollView.as_view(), name="enroll"),
     path("<slug:slug>/sessions/", views.ProgramSessionsView.as_view(), name="sessions"),
     path("<slug:slug>/cohorts/<int:cohort_id>/materials/", views_materials.LearnerMaterialsView.as_view(), name="cohort-materials-learner"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/path/", views_materials.LearnerPathView.as_view(), name="cohort-path-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/", views_assignments.LearnerAssignmentListView.as_view(), name="assignments-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.LearnerAssignmentDetailView.as_view(), name="assignment-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submit/", views_assignments.LearnerSubmitView.as_view(), name="assignment-submit"),

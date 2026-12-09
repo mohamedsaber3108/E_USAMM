@@ -40,6 +40,8 @@ const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const LearnPlayer = lazy(() => import("./pages/LearnPlayer"));
 const MasteryCheck = lazy(() => import("./pages/MasteryCheck"));
 const DeckPresenter = lazy(() => import("./pages/DeckPresenter"));
+const ProgramPath = lazy(() => import("./pages/ProgramPath"));
+const ProgramTeach = lazy(() => import("./pages/ProgramTeach"));
 const DeckStudy = lazy(() => import("./pages/DeckStudy"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
@@ -96,6 +98,7 @@ const AdminContentStandards = lazy(() => import("./pages/AdminContentStandards")
 const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates"));
 const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
+const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
 const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
 const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminBackup = lazy(() => import("./pages/AdminBackup"));
@@ -193,6 +196,8 @@ function AnimatedRoutes() {
             <Route path="/learn/:slug/check/:moduleId" element={<ProtectedRoute><MasteryCheck /></ProtectedRoute>} />
             <Route path="/present/:deckId" element={<ProtectedRoute><DeckPresenter mode="screen" /></ProtectedRoute>} />
             <Route path="/present/:deckId/console" element={<ProtectedRoute><DeckPresenter mode="console" /></ProtectedRoute>} />
+            <Route path="/programs/:slug/cohorts/:cohortId/path" element={<ProtectedRoute><ProgramPath /></ProtectedRoute>} />
+            <Route path="/teach/cohorts/:cohortId" element={<ProtectedRoute><ProgramTeach /></ProtectedRoute>} />
             <Route path="/decks/:deckId" element={<ProtectedRoute><DeckStudy /></ProtectedRoute>} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
@@ -249,6 +254,8 @@ function AnimatedRoutes() {
             <Route path="/admin/practice-templates" element={<AdminRoute><AdminPracticeTemplates /></AdminRoute>} />
             <Route path="/admin/programs" element={<AdminRoute><AdminPrograms /></AdminRoute>} />
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
+            {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
+            <Route path="/admin/programs/cohorts" element={<ProtectedRoute><AdminCohortDashboard /></ProtectedRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />

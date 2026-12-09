@@ -233,6 +233,33 @@ class PresenterTests(DecksBase):
         Deck.objects.filter(pk=self.deck.pk).update(owner=self.learner)
         self.assertEqual(self.me.get(self.url).status_code, 200)
 
+    def test_cohort_instructor_with_a_material_can_present_others_cannot(self):
+        from api.programs.models import Cohort, CohortMember, ProgramMaterial
+
+        program = Program.objects.create(title_en="P", slug="p-present")
+        cohort = Cohort.objects.create(program=program, name="A")
+        other_cohort = Cohort.objects.create(program=program, name="B")
+        instr = User.objects.create_user(email="i@t.com", password=PW)
+        instr_other = User.objects.create_user(email="i2@t.com", password=PW)
+        CohortMember.objects.create(cohort=cohort, user=instr, role="instructor")
+        CohortMember.objects.create(cohort=other_cohort, user=instr_other, role="instructor")
+        CohortMember.objects.create(cohort=cohort, user=self.learner, role="learner")
+        Deck.objects.filter(pk=self.deck.pk).update(program=program)
+        self.deck.refresh_from_db()
+        mat = ProgramMaterial.objects.create(program=program, cohort=cohort, kind="deck", deck=self.deck,
+                                             title_en="m", visibility="internal")
+        c_instr, c_other = APIClient(), APIClient()
+        c_instr.force_authenticate(instr)
+        c_other.force_authenticate(instr_other)
+        self.assertEqual(c_instr.get(self.url).status_code, 403)  # internal material opens nothing
+        ProgramMaterial.objects.filter(pk=mat.pk).update(visibility="published")
+        self.assertEqual(c_instr.get(self.url).status_code, 200)
+        self.assertEqual(c_other.get(self.url).status_code, 403)  # instructor of another cohort
+        self.assertEqual(self.me.get(self.url).status_code, 403)  # learner of the cohort
+        self.assertIn(APIClient().get(self.url).status_code, (401, 403))
+        with override_settings(DECKS_ENABLED=False):
+            self.assertEqual(c_instr.get(self.url).status_code, 404)
+
     def test_draft_can_be_rehearsed_by_owner(self):
         Deck.objects.filter(pk=self.deck.pk).update(status="draft")
         self.assertEqual(self.api.get(self.url).status_code, 200)
