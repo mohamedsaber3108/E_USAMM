@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('courses', '0125_module_mastery_check'),
+        ('courses', '0126_course_is_internal'),
     ]
 
     operations = [

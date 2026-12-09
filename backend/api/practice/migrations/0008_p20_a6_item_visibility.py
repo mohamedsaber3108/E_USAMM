@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('courses', '0126_p20_a6_item_visibility'),
+        ('courses', '0127_p20_a6_item_visibility'),
         ('practice', '0007_learner_rating_item_stats'),
     ]
 
