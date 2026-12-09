@@ -185,6 +185,159 @@ def build(user, now=None, program_id=None, role=None, lang=None):
     return f"{DATA_NOTE}\n<data name=\"program\">\n{body}\n</data>"
 
 
+# ---- P22-A2-T2: tutor hints on an assignment, with a server side release check ----
+
+HINT_LEVELS = {
+    1: "Hint level 1 (subtle): ask one guiding question or point to the idea. Do not name the method.",
+    2: "Hint level 2: name the concept or the first step, and let the learner do the rest.",
+    3: "Hint level 3 (strongest): outline the approach in steps. Still never write the final answer or the full solution.",
+}
+TUTOR_RULES = (
+    "PROGRAM TUTOR ROLE: the learner asks for a hint on one assignment of their own cohort. Coach them step by step "
+    "with questions. Never give the final answer, a full solution or graded answers, and never write the work for them. "
+    "No grading. Never talk about other learners or their work. Use the same language as the learner."
+)
+HINT_REFUSAL = (
+    "This item is not open yet, so I cannot give hints on it.",
+    "هذا العنصر غير متاح بعد، لذلك لا أستطيع إعطاء تلميحات عنه.",
+)
+
+
+class HintRefused(Exception):
+    """The assignment is missing, not in the learner's own cohort, or not released yet. One answer for all three."""
+
+    code = "hint_unavailable"
+
+    def __init__(self):
+        super().__init__(self.code)
+        self.detail_en, self.detail_ar = HINT_REFUSAL
+
+
+def assignment_state(user, assignment):
+    """not_submitted, submitted (graded but unreleased counts here) or graded (a released grade of the learner's own)."""
+    from .models_assignment import Grade, Submission
+
+    latest = Submission.objects.filter(assignment=assignment, user=user).order_by("-attempt", "-id").first()
+    if latest is None:
+        return "not_submitted"
+    if Grade.objects.filter(submission=latest, status=Grade.STATUS_RELEASED).exists():
+        return "graded"
+    return "submitted"
+
+
+def tutor_hint_prompt(user, assignment_id, now=None, lang=None):
+    """System prompt text for a hint on one assignment. Raises HintRefused unless it is released and in the learner's own cohort.
+
+    Only the learner's own state is read: no rubric, no points, no other learner's work.
+    """
+    from .models_assignment import Assignment
+
+    if isinstance(assignment_id, bool):
+        raise HintRefused()
+    try:
+        assignment_id = int(assignment_id)
+    except (TypeError, ValueError):
+        raise HintRefused()
+    if not getattr(user, "is_authenticated", False) or route_role(user) != ROLE_LEARNER:
+        raise HintRefused()
+    now = now or timezone.now()
+    assignment = (
+        Assignment.objects.filter(
+            pk=assignment_id,
+            cohort__status__in=Cohort.JOINABLE,
+            cohort__members__user=user,
+            cohort__members__role=CohortMember.ROLE_LEARNER,
+        )
+        .select_related("session")
+        .first()
+    )
+    if assignment is None or not assignment.is_released(now):
+        raise HintRefused()
+    if lang is None:
+        lang = getattr(getattr(user, "profile", None), "language", "en")
+    from . import masar_settings
+
+    level = masar_settings.max_hint_level(user, 3)
+    lines = [
+        f"Assignment: {_pick(assignment.title_en, assignment.title_ar, lang)}",
+        f"Instructions: {_pick(assignment.instructions_en, assignment.instructions_ar, lang, 1500)}",
+        f"Due: {_fmt_time(assignment.due_at) if assignment.due_at else 'no due date set'}",
+        f"Now: {_fmt_time(now)}",
+        f"Learner status: {assignment_state(user, assignment)}",
+    ]
+    body = "\n".join(lines)
+    return f"{TUTOR_RULES}\n{HINT_LEVELS[level]}\n\n{DATA_NOTE}\n<data name=\"assignment\">\n{body}\n</data>"
+
+
+# ---- P22-A2-T3: coach plan from the learner's own state ----
+
+COACH_RULES = (
+    "PROGRAM COACH ROLE: help this learner plan the next days. Use only the dates in the block below. "
+    "Never invent a deadline, session or grade. If something is not listed, say you do not know. "
+    "Do not talk about other learners. Use the same language as the learner."
+)
+MAX_PLAN_ASSIGNMENTS = 10
+MAX_PLAN_SESSIONS = 5
+
+
+def coach_plan_prompt(user, program_id=None, now=None, lang=None):
+    """Plan data for the coach role, or None (not a learner, no open cohort, or Masar / coach off for the cohort)."""
+    from .models_assignment import Assignment, Submission
+    from .models_session import SessionAttendance
+    from .models_state import LearnerCohortState
+
+    if not getattr(user, "is_authenticated", False) or route_role(user) != ROLE_LEARNER:
+        return None
+    cohort = _learner_cohort(user, program_id)
+    if cohort is None:
+        return None
+    row = MasarProgramSettings.objects.filter(cohort=cohort).first()
+    if row is not None and not (row.masar_enabled and row.coach_enabled):
+        return None
+    now = now or timezone.now()
+    if lang is None:
+        lang = getattr(getattr(user, "profile", None), "language", "en")
+    lines = [f"Cohort: {_clean(cohort.name)}", f"Now: {_fmt_time(now)}"]
+    state = LearnerCohortState.objects.filter(cohort=cohort, user=user).first()
+    if state is not None:
+        lines.append(f"Learner state: {state.state}")
+    sessions = ProgramSession.objects.filter(
+        program=cohort.program, is_published=True, is_cancelled=False
+    ).filter(Q(cohort__isnull=True) | Q(cohort=cohort))
+    past = sessions.filter(starts_at__lt=now)
+    marks = {
+        s: n
+        for s, n in (
+            (st, SessionAttendance.objects.filter(user=user, session__in=past, status=st).count())
+            for st in (SessionAttendance.STATUS_PRESENT, SessionAttendance.STATUS_ABSENT, SessionAttendance.STATUS_EXCUSED)
+        )
+    }
+    lines.append(
+        f"Attendance (past sessions {past.count()}): present {marks['present']}, absent {marks['absent']}, excused {marks['excused']}"
+    )
+    for s in sessions.filter(starts_at__gte=now).order_by("starts_at", "id")[:MAX_PLAN_SESSIONS]:
+        lines.append(f"Upcoming session: {_pick(s.title_en, s.title_ar, lang)} | {_fmt_time(s.starts_at)} | {s.mode}")
+    submitted = Submission.objects.filter(user=user, assignment__cohort=cohort).values_list("assignment_id", flat=True)
+    candidates = (
+        Assignment.objects.filter(cohort=cohort, visibility__in=ProgramMaterial.LEARNER_VISIBLE)
+        .exclude(pk__in=list(submitted))
+        .select_related("session")
+        .order_by("due_at", "id")
+    )
+    shown = 0
+    for a in candidates:
+        if shown >= MAX_PLAN_ASSIGNMENTS:
+            break
+        if not a.is_released(now):
+            continue
+        due = _fmt_time(a.due_at) if a.due_at else "no due date set"
+        late = " (overdue)" if a.due_at and a.due_at < now else ""
+        lines.append(f"Open assignment: {_pick(a.title_en, a.title_ar, lang)} | due {due}{late}")
+        shown += 1
+    body = "\n".join(lines)
+    return f"{COACH_RULES}\n\n{DATA_NOTE}\n<data name=\"plan\">\n{body}\n</data>"
+
+
 def prompt_for(user, program_id=None):
     """Role prompt plus the data block for the system prompt, or None. The only entry point the coach view uses."""
     role = route_role(user)  # once per message
