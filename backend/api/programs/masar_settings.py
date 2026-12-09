@@ -30,9 +30,19 @@ ROLES = ("guide", "tutor", "coach")
 CAIRO = ZoneInfo("Africa/Cairo")
 
 
+MESSAGES = {
+    "masar_disabled": ("Masar is turned off for your program.", "مسار متوقف في برنامجك."),
+    "masar_role_disabled": ("This Masar role is turned off for your program.", "هذا الدور في مسار متوقف في برنامجك."),
+    "masar_daily_cap": ("You reached today's Masar message limit.", "وصلت إلى حد رسائل مسار لليوم."),
+}
+
+
 class MasarRefused(APIException):
-    def __init__(self, code, detail, status_code):
-        super().__init__({"code": code, "detail": detail})
+    """Body: stable code (the frontend maps it), detail (English, kept for old clients), detail_en, detail_ar."""
+
+    def __init__(self, code, status_code):
+        en, ar = MESSAGES[code]
+        super().__init__({"code": code, "detail": en, "detail_en": en, "detail_ar": ar})
         self.status_code = status_code
 
 
@@ -85,10 +95,8 @@ def enter(user, role, count=True):
     allowed = [r for r in rows if _role_ok(r, role)]
     if not allowed:
         if all(not r.masar_enabled for r in rows):
-            raise MasarRefused("masar_disabled", "Masar is turned off for your program.", status.HTTP_403_FORBIDDEN)
-        raise MasarRefused(
-            "masar_role_disabled", "This Masar role is turned off for your program.", status.HTTP_403_FORBIDDEN
-        )
+            raise MasarRefused("masar_disabled", status.HTTP_403_FORBIDDEN)
+        raise MasarRefused("masar_role_disabled", status.HTTP_403_FORBIDDEN)
     if not count:
         return None
     day = datetime.now(dt_timezone.utc).astimezone(CAIRO).date().isoformat()  # same day as the package counter
@@ -102,7 +110,7 @@ def enter(user, role, count=True):
             )
         if took:
             return (row.cohort_id, day)
-    raise MasarRefused("masar_daily_cap", "You reached today's Masar message limit.", status.HTTP_429_TOO_MANY_REQUESTS)
+    raise MasarRefused("masar_daily_cap", status.HTTP_429_TOO_MANY_REQUESTS)
 
 
 def refund(user, ticket):

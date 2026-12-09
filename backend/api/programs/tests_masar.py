@@ -123,6 +123,46 @@ class Enforcement(MasarBase):
         self.assertEqual(MasarDailyUsage.objects.get().used, 0)
         self.assertEqual(self.chat().status_code, 200)
 
+    def test_refusals_carry_code_english_and_arabic(self):
+        self.set(masar_enabled=False)
+        b = self.chat().json()
+        self.assertEqual((b["code"], b["detail"], b["detail_en"]), ("masar_disabled", b["detail_en"], "Masar is turned off for your program."))
+        self.assertIn("مسار", b["detail_ar"])
+        self.set(masar_enabled=True, tutor_enabled=False)
+        b = self.tutor_help().json()
+        self.assertEqual(b["code"], "masar_role_disabled")
+        self.assertTrue(b["detail_en"].startswith("This Masar role"))
+        self.assertIn("الدور", b["detail_ar"])
+        self.set(tutor_enabled=True, daily_message_cap=1)
+        self.assertEqual(self.chat().status_code, 200)
+        b = self.chat().json()
+        self.assertEqual(b["code"], "masar_daily_cap")
+        self.assertIn("حد", b["detail_ar"])
+        self.assertIn("limit", b["detail_en"])
+
+    def test_tutor_paths_give_the_unit_back_when_the_ai_call_raises(self):
+        from api.courses.models import Course
+
+        self.set(daily_message_cap=1)
+        svc = mock.Mock()
+        svc.tutor_respond.side_effect = RuntimeError("boom")
+        with mock.patch("api.ai_coach.views.get_ai_service", return_value=svc):
+            self.assertRaises(RuntimeError, self.client.post, "/api/v1/ai-coach/help/", {"question": "why"}, format="json")
+        self.assertEqual(MasarDailyUsage.objects.get().used, 0)
+        session = TutorSession.objects.create(user=self.user, course=Course.objects.first())
+        with mock.patch("api.ai_coach.views.get_ai_service", return_value=svc):
+            self.assertRaises(
+                RuntimeError, self.client.post, f"/api/v1/ai-coach/tutor/{session.pk}/message/", {"message": "hi"}, format="json"
+            )
+        self.assertEqual(MasarDailyUsage.objects.get().used, 0)
+        coach = CoachSession.objects.create(user=self.user)
+        with mock.patch("api.ai_coach.views.CoachSessionViewSet._get_ai_response", side_effect=RuntimeError("boom")):
+            self.assertRaises(
+                RuntimeError, self.client.post, f"/api/v1/ai-coach/sessions/{coach.pk}/message/", {"message": "hi"}, format="json"
+            )
+        self.assertEqual(MasarDailyUsage.objects.get().used, 0)
+        self.assertEqual(self.tutor_help().status_code, 200)  # the unit is free again
+
     def test_request_cannot_change_the_rules(self):
         self.set(masar_enabled=False, daily_message_cap=1)
         for body in ({"message": "hi", "cohort_id": 999, "role": "tutor", "masar_enabled": True,
@@ -153,7 +193,10 @@ class Enforcement(MasarBase):
     def test_nudges_off(self):
         self.set(proactive_nudges=False)
         r = self.client.post("/api/v1/ai-coach/nudges/generate/", {}, format="json")
-        self.assertEqual(r.json(), {"nudges": [], "generated": False, "message": "Nudges are off for your program"})
+        body = r.json()
+        self.assertEqual((body["nudges"], body["generated"], body["code"]), ([], False, "masar_nudges_off"))
+        self.assertEqual(body["message_en"], "Nudges are off for your program")
+        self.assertIn("متوقفة", body["message_ar"])
         self.assertEqual(self.client.get("/api/v1/ai-coach/nudges/active/").json(), {"count": 0, "nudges": []})
 
     def test_hint_level_is_capped_by_the_server(self):

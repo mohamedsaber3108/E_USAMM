@@ -128,7 +128,12 @@ class SmartNudgeViewSet(viewsets.ModelViewSet):
         """Generate new smart nudges"""
         # P22-A4: the cohort turned proactive nudges off. Nothing is made. No effect while masar.programs is off.
         if not masar_settings.nudges_allowed(request.user):
-            return Response({'nudges': [], 'generated': False, 'message': 'Nudges are off for your program'})
+            return Response({
+                'nudges': [], 'generated': False, 'code': 'masar_nudges_off',
+                'message': 'Nudges are off for your program',
+                'message_en': 'Nudges are off for your program',
+                'message_ar': 'التنبيهات متوقفة في برنامجك',
+            })
         serializer = SmartNudgeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

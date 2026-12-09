@@ -127,8 +127,12 @@ class CoachSessionViewSet(viewsets.ModelViewSet):
         session.messages.append(user_msg)
 
         # Generate the AI response via the real AIService (see _get_ai_response).
-        with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
-            ai_response = self._get_ai_response(session, user_message, context)
+        try:
+            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                ai_response = self._get_ai_response(session, user_message, context)
+        except Exception:
+            masar_settings.refund(request.user, ticket)  # AI call raised: give the unit back
+            raise
 
         # No real answer (cap reached, count unknown, or AI down): same typed 503 as the chat view.
         if not (ai_response or "").strip() or ai_response.startswith(COACH_FALLBACK_TEXT):
@@ -311,7 +315,11 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
         session.messages.append(user_msg)
 
         # Generate the AI response via the real AIService (see _get_ai_response).
-        ai_response = self._get_ai_response(session, user_message)
+        try:
+            ai_response = self._get_ai_response(session, user_message)
+        except Exception:
+            masar_settings.refund(request.user, ticket)  # AI call raised: give the unit back
+            raise
 
         # Add AI response to session
         ai_msg = {
@@ -677,7 +685,11 @@ class TutorHelpView(APIView):
             raise
 
         ai_service = get_ai_service()
-        result = ai_service.tutor_respond(card_content, question, context)
+        try:
+            result = ai_service.tutor_respond(card_content, question, context)
+        except Exception:
+            masar_settings.refund(request.user, ticket)  # AI call raised: give the unit back
+            raise
 
         return Response({"response": result})
 

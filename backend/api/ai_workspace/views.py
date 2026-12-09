@@ -111,7 +111,7 @@ class WorkspaceChatView(APIView):
                 )
         except Exception as e:
             logger.error(f"AI call failed: {e}")
-            response = "I'm having trouble connecting right now. Please try again in a moment."
+            response = ""  # AI call raised: no answer, so the unit is given back below
 
         # No real answer (cap reached, count unknown, or AI down): same typed 503 as the coach.
         if not (response or "").strip():
