@@ -44,6 +44,21 @@ def consume_forecast(user, session, used):
     return used < forecast_limit_for(user)
 
 
+RUNS_KEY = 'sim.runs_per_day'
+
+
+def enforce_run_start(user):
+    """P13B-S2-T03: one entitlement call when a NEW simulation run starts (legacy, dynamic, v2).
+
+    Flag entitlements.enforce off (default): does nothing. On: counts one run for the Cairo day
+    and raises EntitlementDenied (HTTP 402) when not granted or the daily limit is used up.
+    A resumed session is not a new run, so callers do not call this for it.
+    """
+    import uuid
+    from services import entitlements
+    return entitlements.enforce(user, RUNS_KEY, units=1, idempotency_key=f'sim-start:{uuid.uuid4().hex}')
+
+
 def consume(user, session, used):
     """True when one more consult is allowed. `used` is how many this session already made."""
     return used < limit_for(user)  # unlimited is math.inf, always larger than used

@@ -198,6 +198,7 @@ class SessionCreateView(V2Base):
                 user=request.user, engine_version=2, status='in_progress').count()
             if open_count >= MAX_OPEN_SESSIONS:
                 return Response({'detail': 'too many open sessions'}, status=status.HTTP_409_CONFLICT)
+            sim_access.enforce_run_start(request.user)  # P13B-S2-T03; flag off does nothing
             template, _ = SimulationTemplate.objects.get_or_create(
                 slug='v2-' + scenario.replace('_', '-'),
                 defaults={'title': spec['definition'].get('title') or scenario,
