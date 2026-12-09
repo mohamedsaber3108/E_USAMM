@@ -10,7 +10,7 @@ from api.courses.models import CourseEnrollment
 from api.simulations.models import SimulationSession
 
 from .models import ProgramEnrollment, ProgramItem, ProgramItemProgress
-from .rules import required_target
+from .rules import extra_checks_ok, required_target
 
 DONE = ProgramItemProgress.STATUS_COMPLETED
 STARTED = ProgramItemProgress.STATUS_IN_PROGRESS
@@ -97,7 +97,7 @@ def recompute(enrollment):
         else:
             done = sum(1 for it in required if states[it.id][0] == DONE)
         target = required_target(rules, len(required))
-        complete = bool(required) and done >= target and not capstone_open
+        complete = bool(required) and done >= target and not capstone_open and extra_checks_ok(rules, enrollment)
         pct = 100 if complete else min(int(done * 100 / target) if target else 0, 99)
 
         enrollment.progress_percentage = min(pct, 100)
