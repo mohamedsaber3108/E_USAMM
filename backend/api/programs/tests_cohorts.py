@@ -173,7 +173,7 @@ class EnrollTests(CohortBase):
 
     def post(self, user, **body):
         self.client.force_authenticate(user)
-        return self.client.post(BASE + "p1/enroll/", body, format="json")
+        return self.client.post(BASE + "p1/enroll/", {"confirm_18": True, **body}, format="json")
 
     @override_settings(**ON)
     def test_join_cohort_creates_member(self):

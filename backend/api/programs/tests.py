@@ -10,6 +10,7 @@ from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 
 from api.courses.models import Course, CourseCategory, Domain
 from api.programs.flags import programs_enabled
@@ -27,6 +28,9 @@ class Base(TestCase):
         self.addCleanup(p.stop)
         self.user = User.objects.create_user(email="l@t.com", password="Str0ng-Test-Pass!42")
         self.other = User.objects.create_user(email="o@t.com", password="Str0ng-Test-Pass!42")
+        # Every program enrolment is 18+ gated (RQ-019), so the learner has confirmed already.
+        self.user.profile.age_confirmed_at = timezone.now()
+        self.user.profile.save(update_fields=["age_confirmed_at"])
         domain = Domain.objects.create(name="Technology", slug="technology", icon="x")
         cat = CourseCategory.objects.create(name="Tech", slug="tech", domain=domain)
         self.courses = [

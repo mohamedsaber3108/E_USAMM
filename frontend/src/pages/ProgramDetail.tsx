@@ -34,7 +34,8 @@ export default function ProgramDetail() {
   });
 
   const enroll = useMutation({
-    mutationFn: () => programsApi.enroll(slug),
+    mutationFn: (confirm18?: boolean) =>
+      confirm18 ? programsApi.enroll(slug, { confirm_18: true }) : programsApi.enroll(slug),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['programs', 'detail', slug] }),
   });
 
@@ -81,8 +82,10 @@ export default function ProgramDetail() {
       navigate(`/login?redirect=/programs/${slug}`);
       return;
     }
-    enroll.mutate();
+    enroll.mutate(undefined);
   };
+  const needAge = (enroll.error as { response?: { data?: { code?: string } } } | null)
+    ?.response?.data?.code === 'age_confirmation_required';
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-3xl" dir={dir}>
@@ -188,7 +191,25 @@ export default function ProgramDetail() {
             {enroll.isPending ? t('programs.enrolling') : t('programs.enroll')}
           </button>
         )}
-        {enroll.isError && httpStatus(enroll.error) !== 402 && (
+        {needAge && !enrolled && (
+          <div className="space-y-2 mt-3" data-testid="program-age-gate">
+            <p role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3">
+              {t('programs.enrollNeedAge')}
+            </p>
+            <label className="flex items-start gap-2.5 text-sm text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                id="program_age_confirmed"
+                checked={false}
+                disabled={enroll.isPending}
+                onChange={(e) => { if (e.target.checked) enroll.mutate(true); }}
+                className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/40"
+              />
+              <span>{t('legalConsent.ageConfirm')}</span>
+            </label>
+          </div>
+        )}
+        {enroll.isError && !needAge && httpStatus(enroll.error) !== 402 && (
           <p role="alert" className="text-sm text-destructive mt-2">{t('programs.enrollError')}</p>
         )}
       </div>
