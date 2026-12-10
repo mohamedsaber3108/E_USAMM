@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('programs', '0016_material_deck_kind'),
+        ('programs', '0017_sponsor_seatpool'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

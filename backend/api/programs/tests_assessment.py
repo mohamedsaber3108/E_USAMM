@@ -105,6 +105,37 @@ class AiSuggestionTests(AssBase):
         self.assertEqual(fake.scope[:2], (self.program.pk, self.ca.pk))  # program_scope is set around the call
         self.assertEqual(self.api(self.instr).get(self.url).data["suggestion"]["feedback"], "Good work")
 
+    def test_call_carries_ai_grading_tag(self):
+        seen = {}
+
+        class Cap(Fake):
+            def _call_api(self, **kw):
+                seen["feature"] = ai_usage_log.full_feature("evaluation")
+                return reply()
+
+        with mock.patch("api.programs.assessment.get_ai_service", return_value=Cap("")):
+            self.assertEqual(self.api(self.instr).post(self.url).status_code, 201)
+        self.assertTrue(seen["feature"].startswith("evaluation:ai_grading"), seen)
+        self.assertEqual(ai_usage_log.full_feature("evaluation"), "evaluation")  # the tag does not leak out
+
+    def test_ai_grading_hard_stop_makes_no_model_call(self):
+        from api.admin_ai.models import AILimit
+        from api.core.models import AIUsageLog
+        from services import ai_limits
+        from services.ai_service import BedrockClient
+
+        AILimit.objects.create(level="feature", target="ai_grading", metric="messages", amount=1, period="day",
+                               action_at_100="hard_stop")
+        ai_limits.flush()
+        AIUsageLog.objects.create(feature="evaluation:ai_grading:staff", model_id="m", total_tokens=1, success=True)
+        model = mock.Mock(return_value=reply())
+        with mock.patch.object(BedrockClient, "invoke_model", model):
+            r = self.api(self.instr).post(self.url)
+        self.assertEqual(r.status_code, 429, r.content)
+        self.assertEqual(r.data["code"], "ai_budget_reached")
+        model.assert_not_called()
+        self.assertFalse(GradeSuggestion.objects.exists())
+
     def test_learner_never_sees_it(self):
         self.assertEqual(self.post(reply())[0].status_code, 201)
         self.assertEqual(self.api(self.learner).get(self.url).status_code, 403)

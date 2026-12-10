@@ -258,9 +258,12 @@ def suggest(submission, user, role):
     )
     try:
         with ai_usage_log.program_scope(cohort.program_id, cohort.pk, role), ai_budget.for_user(user.id):
-            reply = get_ai_service()._call_api(
-                prompt=prompt, task_type=TaskType.EVALUATION, max_tokens=900, temperature=0.2, system_prompt=SYSTEM
-            )
+            # AI cost control: the "ai_grading" feature group (admin_ai 0015) matches evaluation*; the tag
+            # tells grading apart from translation in the usage log (stored as evaluation:ai_grading:<role>).
+            with ai_usage_log.feature_tag("ai_grading"):
+                reply = get_ai_service()._call_api(
+                    prompt=prompt, task_type=TaskType.EVALUATION, max_tokens=900, temperature=0.2, system_prompt=SYSTEM
+                )
     except Exception:
         logger.warning("ai grading suggestion: AI call raised (user_id=%s)", user.id, exc_info=False)
         raise SuggestionError("ai_unavailable")
