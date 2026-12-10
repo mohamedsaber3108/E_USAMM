@@ -130,6 +130,8 @@ SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower
 SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_DB_SPECS_ENABLED = os.getenv("SIM_DB_SPECS_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_V3_KINDS_ENABLED = os.getenv("SIM_V3_KINDS_ENABLED", "").lower() in ("1", "true", "yes")
+# P25-A5-T3: refuse to publish a ScenarioSpec whose bot playtest has issues. Default off.
+SIM_PUBLISH_GATE_ENABLED = os.getenv("SIM_PUBLISH_GATE_ENABLED", "").lower() in ("1", "true", "yes")
 # P25-A2-T4: AI wording of stakeholder replies (numbers never come from it). Off by default.
 SIM_STAKEHOLDER_AI_ENABLED = os.getenv("SIM_STAKEHOLDER_AI_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
