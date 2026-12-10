@@ -11,11 +11,12 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.permissions import BasePermission, IsAdminUser
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.core.audit import record
+from api.core.permission_classes import HasPermission
 
 from .flags import DEFAULTS
 from .models import FeatureGrant, UserNote
@@ -29,10 +30,7 @@ TIMELINE_CHANGE_KEYS = frozenset({
 # "message" (free text from the Django admin mirror) is left off: a later writer could put personal data in it.
 
 
-class _IsSuperuser(BasePermission):
-    def has_permission(self, request, view):
-        u = request.user
-        return bool(u and u.is_authenticated and u.is_active and u.is_superuser)
+_CanManageGrants = HasPermission.for_code("users.grant.manage")  # superuser-only code
 
 
 def _target(user_id):
@@ -120,7 +118,7 @@ class AdminUserGrantsView(APIView):
     """GET (staff) / POST (superuser) /api/v1/admin/users/<id>/grants/."""
 
     def get_permissions(self):
-        return [_IsSuperuser()] if self.request.method == "POST" else [IsAdminUser()]
+        return [_CanManageGrants()] if self.request.method == "POST" else [IsAdminUser()]
 
     def get(self, request, user_id):
         target = _target(user_id)
@@ -156,7 +154,7 @@ class AdminUserGrantsView(APIView):
 class AdminUserGrantRevokeView(APIView):
     """POST /api/v1/admin/users/<id>/grants/<grant_id>/revoke/ (superuser)."""
 
-    permission_classes = [_IsSuperuser]
+    permission_classes = [_CanManageGrants]
 
     def post(self, request, user_id, grant_id):
         target = _target(user_id)

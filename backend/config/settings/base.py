@@ -32,6 +32,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError("SECRET_KEY must be set in environment")
+
+# Old keys still accepted for verifying sessions and django.core.signing values
+# after a SECRET_KEY rotation (comma separated, newest first). Django 4.1+.
+SECRET_KEY_FALLBACKS = [k.strip() for k in os.getenv("SECRET_KEY_FALLBACKS", "").split(",") if k.strip()]
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
 
 
@@ -976,6 +980,19 @@ RQ_QUEUES = {
 }
 
 RQ_SHOW_ADMIN_LINK = True
+
+# Live classroom channel layer (ADR-P21-002). Same Redis, its own database number (2).
+# Only used when LIVE_REALTIME_ENABLED is on and the channels packages are installed.
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [os.getenv("CHANNEL_REDIS_URL", "redis://127.0.0.1:6379/2")],
+            "capacity": 500,
+            "expiry": 10,
+        },
+    }
+}
 
 # Rate Limiting Configuration
 # RATELIMIT_ENABLE=0 turns every django-ratelimit limit off (fast rollback).
