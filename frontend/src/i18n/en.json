@@ -380,7 +380,12 @@
     "ended": "The session was ended.",
     "stepUpNeeded": "Verify your second step above, then try again.",
     "ownSession": "This is your own session. Sign out instead.",
-    "endFailed": "Could not end the session."
+    "endFailed": "Could not end the session.",
+    "noPermission": "You do not have the right to do this.",
+    "featureOff": "This feature is switched off.",
+    "superuserOnly": "Only a super admin can end a super admin's session.",
+    "notFound": "This session no longer exists. Refresh the list.",
+    "signOutNow": "{{email}} will be signed out right away and must sign in again."
   },
   "adminSystemHealth": {
     "title": "System health",

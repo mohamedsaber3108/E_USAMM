@@ -70,11 +70,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         apply = opts["apply"]
-        if apply:
-            try:
-                secret_box.encrypt("probe")
-            except secret_box.SecretBoxUnavailable as exc:
+        try:
+            secret_box.encrypt("probe")
+            key_ok = True
+        except secret_box.SecretBoxUnavailable as exc:
+            key_ok = False
+            if apply:
                 raise CommandError(f"Master key problem: {exc}. Nothing was changed.")
+        self.stdout.write(f"key_configured: {'yes' if key_ok else 'no'}")
         counts = {}
         for box in GmailAccount.objects.filter(secret_ciphertext="").order_by("pk"):
             text, problem = read_credentials_file(box.credentials_file)
@@ -82,8 +85,13 @@ class Command(BaseCommand):
                 problem = "file_empty_or_too_long"
             if problem is None:
                 problem = check_shape(box.provider, text)
+            if problem is None and not key_ok:
+                problem = "no_master_key"  # dry run only: never "would_seal" without a key
+            if problem is None:
+                box.set_secret(text)  # encrypts first; sets fields on this in-memory copy only
+                if box.get_secret() != text:  # round trip must give back the exact file text
+                    problem = "verify_failed"
             if problem is None and apply:
-                box.set_secret(text)  # encrypts first; sets fields on this copy only
                 with transaction.atomic():
                     locked = GmailAccount.objects.select_for_update().get(pk=box.pk)
                     if locked.has_secret:  # set by someone else since the read: keep theirs
@@ -95,7 +103,8 @@ class Command(BaseCommand):
                             None, "update", "GmailAccount", object_id=locked.pk,
                             object_repr=f"mailbox {locked.pk} ({locked.provider})",
                             changes={"op": "credential_set", "source": "seal_mailbox_file_secrets",
-                                     "fingerprint": locked.secret_fingerprint},
+                                     # keyed hash only: the "...tail" part of the fingerprint is file text
+                                     "fingerprint": "#" + locked.secret_fingerprint.rsplit("#", 1)[-1]},
                             reason="seal credential file into the encrypted column")
             state = problem or ("sealed" if apply else "would_seal")
             counts[state] = counts.get(state, 0) + 1

@@ -11,11 +11,25 @@ import StaffStepUp from '@/components/admin/StaffStepUp';
 const btn = 'px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50';
 
 /** The server answers 403 mfa_step_up_required until a fresh second step; 400 for your own session. */
-export function endErrorKey(err: unknown): 'stepUpNeeded' | 'ownSession' | 'endFailed' {
-  const res = (err as { response?: { status?: number; data?: { detail?: string; code?: string } } })?.response;
-  if (res?.status === 403) return 'stepUpNeeded';
+type ErrShape = { response?: { status?: number; data?: { detail?: string; code?: string } } };
+
+/** The step-up message shows only for the server's step-up code. A plain 403 is a permission problem. */
+export function endErrorKey(err: unknown): 'stepUpNeeded' | 'superuserOnly' | 'noPermission' | 'featureOff' | 'notFound' | 'ownSession' | 'endFailed' {
+  const res = (err as ErrShape)?.response;
+  if (res?.status === 403) {
+    if (res.data?.code === 'mfa_step_up_required') return 'stepUpNeeded';
+    if (res.data?.code === 'superuser_required') return 'superuserOnly';
+    return 'noPermission';
+  }
+  if (res?.status === 404) return 'notFound';
   if (res?.status === 400 && /own session/i.test(res.data?.detail ?? '')) return 'ownSession';
   return 'endFailed';
+}
+
+/** List errors: 404 means the switch is off, 403 means no right. */
+export function listErrorKey(err: unknown): 'featureOff' | 'noPermission' | 'loadFailed' {
+  const status = (err as ErrShape)?.response?.status;
+  return status === 404 ? 'featureOff' : status === 403 ? 'noPermission' : 'loadFailed';
 }
 
 const when = (iso: string, lang: string) => new Date(iso).toLocaleString(lang);
@@ -63,12 +77,13 @@ export default function AdminSessions() {
 
       <StaffStepUp />
 
-      {list.isError && <p role="alert" className="mb-3 text-sm text-red-600 text-start">{t('adminSessions.loadFailed')}</p>}
+      {list.isError && <p role="alert" className="mb-3 text-sm text-red-600 text-start">{t(`adminSessions.${listErrorKey(list.error)}`)}</p>}
       {doneNote && <p role="status" className="mb-3 text-sm text-green-700 dark:text-green-300 text-start" data-testid="sessions-ended">{t('adminSessions.ended')}</p>}
 
       {target && (
         <form onSubmit={submit} className="mb-4 space-y-2 rounded-md border border-gray-300 p-4 dark:border-gray-600" data-testid="sessions-confirm">
           <h2 className="text-base font-semibold text-start">{t('adminSessions.confirmTitle', { email: target.email })}</h2>
+          <p className="text-sm font-medium text-start" data-testid="sessions-signout-now">{t('adminSessions.signOutNow', { email: target.email })}</p>
           <label htmlFor="sessions-reason" className="block text-sm font-medium text-start">{t('adminSessions.reasonLabel')}</label>
           <input
             id="sessions-reason"

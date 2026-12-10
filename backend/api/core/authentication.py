@@ -23,9 +23,15 @@ def session_is_allowed(user, validated_token):
         max_age = getattr(settings, "STAFF_SESSION_MAX_AGE", DEFAULT_STAFF_SESSION_MAX_AGE)
         if timezone.now().timestamp() - started > max_age.total_seconds():
             return False
-        from api.users.staff_sessions import is_ended
+        from api.users import staff_sessions
 
-        if is_ended(user, validated_token):  # an admin ended this session (P06-S2-T13)
+        if staff_sessions.is_ended(user, validated_token):  # an admin ended this session (P06-S2-T13)
+            return False
+        try:
+            idle_check = staff_sessions.flag_on(user)
+        except Exception:  # noqa: BLE001 - flag lookup failure: no idle limit, never a lock-out
+            idle_check = False
+        if idle_check and staff_sessions.is_idle(user, validated_token):  # idle limit (setting, flag-gated)
             return False
     return True
 

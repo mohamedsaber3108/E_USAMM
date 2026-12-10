@@ -81,7 +81,7 @@ describe('AdminSessions', () => {
 
   it('asks for the second step when the server wants it', async () => {
     vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
-    vi.mocked(adminApi.staffSessions.end).mockRejectedValue({ response: { status: 403, data: { detail: 'mfa_step_up_required' } } });
+    vi.mocked(adminApi.staffSessions.end).mockRejectedValue({ response: { status: 403, data: { code: 'mfa_step_up_required' } } });
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
     fireEvent.change(screen.getByLabelText('adminSessions.reasonLabel'), { target: { value: 'x' } });
@@ -89,10 +89,35 @@ describe('AdminSessions', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.stepUpNeeded');
   });
 
-  it('shows a load error (switch off or no right)', async () => {
+  it('says the feature is off when the list answers 404', async () => {
     vi.mocked(adminApi.staffSessions.list).mockRejectedValue({ response: { status: 404 } });
     renderPage();
-    expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.loadFailed');
+    expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.featureOff');
+  });
+
+  it('says no permission when the list answers 403', async () => {
+    vi.mocked(adminApi.staffSessions.list).mockRejectedValue({ response: { status: 403 } });
+    renderPage();
+    expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.noPermission');
+  });
+
+  it('a plain 403 on end is a permission message, not the step-up message', async () => {
+    vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
+    vi.mocked(adminApi.staffSessions.end).mockRejectedValue({ response: { status: 403, data: { detail: 'You do not have permission.' } } });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
+    fireEvent.change(screen.getByLabelText('adminSessions.reasonLabel'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByText('adminSessions.confirm'));
+    expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.noPermission');
+  });
+
+  it('the confirm box says the person is signed out now', async () => {
+    vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
+    expect(screen.getByTestId('sessions-signout-now').textContent).toContain('adminSessions.signOutNow');
+    expect((en as any).adminSessions.signOutNow).toMatch(/signed out right away/);
+    expect((ar as any).adminSessions.signOutNow).toContain('فورًا');
   });
 
   it('is RTL in Arabic', async () => {
@@ -104,7 +129,10 @@ describe('AdminSessions', () => {
   });
 
   it('maps errors to messages', () => {
-    expect(endErrorKey({ response: { status: 403 } })).toBe('stepUpNeeded');
+    expect(endErrorKey({ response: { status: 403, data: { code: 'mfa_step_up_required' } } })).toBe('stepUpNeeded');
+    expect(endErrorKey({ response: { status: 403, data: { code: 'superuser_required' } } })).toBe('superuserOnly');
+    expect(endErrorKey({ response: { status: 403 } })).toBe('noPermission');
+    expect(endErrorKey({ response: { status: 404 } })).toBe('notFound');
     expect(endErrorKey({ response: { status: 400, data: { detail: 'This is your own session. Sign out instead.' } } })).toBe('ownSession');
     expect(endErrorKey({ response: { status: 500 } })).toBe('endFailed');
   });

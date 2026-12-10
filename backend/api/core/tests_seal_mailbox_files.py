@@ -101,6 +101,44 @@ class SealMailboxFileTests(TestCase):
         self._run("--apply")
         self.assertEqual(GmailAccount.objects.get().secret_ciphertext, before)
 
+    def test_dry_run_without_key_says_so_and_never_says_would_seal(self):
+        self._box("tok.json", GOOD)
+        os.environ.pop(secret_box.ENV_NAME)
+        out = self._run()
+        self.assertIn("key_configured: no", out)
+        self.assertIn("no_master_key=1", out)
+        self.assertNotIn("would_seal", out)
+        self.assertIn("key_configured: yes", self._with_key_run())
+
+    def _with_key_run(self):
+        os.environ[secret_box.ENV_NAME] = Fernet.generate_key().decode()
+        return self._run()
+
+    def test_round_trip_mismatch_skips_the_row_and_saves_nothing(self):
+        from unittest import mock
+
+        box = self._box("tok.json", GOOD)
+        with mock.patch.object(GmailAccount, "get_secret", return_value="something else"):
+            out = self._run("--apply")
+        box.refresh_from_db()
+        self.assertEqual(box.secret_ciphertext, "")
+        self.assertIn("verify_failed=1", out)
+        self.assertFalse(AdminAuditLog.objects.exists())
+
+    def test_audit_fingerprint_has_no_file_text_tail(self):
+        text = json.dumps({"client_id": "id", "client_secret": "cs", "refresh_token": "r" * 20 + "TAIL"})
+        self._box("tok.json", text)
+        self._run("--apply")
+        fp = AdminAuditLog.objects.get().changes["fingerprint"]
+        self.assertTrue(fp.startswith("#"))
+        self.assertNotIn("}", fp)  # the stored fingerprint's tail is the file's last characters
+        self.assertNotIn("...", fp)
+
+    def test_recheck_after_apply_finds_nothing_left_to_seal(self):
+        self._box("tok.json", GOOD)
+        self._run("--apply")
+        self.assertNotIn("would_seal", self._run())
+
     def test_apply_without_master_key_stops_and_changes_nothing(self):
         box = self._box("tok.json", GOOD)
         os.environ.pop(secret_box.ENV_NAME)

@@ -20,7 +20,7 @@ from api.core.tokens import session_key
 
 from . import staff_sessions
 from .models import StaffSession
-from .staff_mfa import require_recent_mfa
+from .staff_mfa import StepUpRequired, require_recent_mfa
 
 MAX_REASON = 500
 
@@ -48,7 +48,12 @@ class StaffSessionEndView(_Base):
         data = request.data
         if not hasattr(data, "get"):
             return Response({"detail": "Send a JSON object."}, status=status.HTTP_400_BAD_REQUEST)
-        require_recent_mfa(request, force=True)  # raises 403 mfa_step_up_required, even when ADMIN_MFA_REQUIRED is off
+        try:
+            require_recent_mfa(request, force=True)  # even when ADMIN_MFA_REQUIRED is off
+        except StepUpRequired:
+            # Own body with a code: the page shows the step-up message only for this code.
+            return Response({"detail": "Recent second-factor verification required.",
+                             "code": "mfa_step_up_required"}, status=status.HTTP_403_FORBIDDEN)
         reason = data.get("reason")
         if not isinstance(reason, str) or not reason.strip() or len(reason) > MAX_REASON:
             return Response({"detail": f"reason is required, {MAX_REASON} characters or fewer."},
@@ -58,6 +63,9 @@ class StaffSessionEndView(_Base):
                    .filter(pk=pk).first())
             if row is None:
                 raise Http404()
+            if row.user.is_superuser and not request.user.is_superuser:
+                return Response({"detail": "Only a super admin can end a super admin's session.",
+                                 "code": "superuser_required"}, status=status.HTTP_403_FORBIDDEN)
             if row.user_id == request.user.pk and row.session_key == session_key(request):
                 return Response({"detail": "This is your own session. Sign out instead."},
                                 status=status.HTTP_400_BAD_REQUEST)

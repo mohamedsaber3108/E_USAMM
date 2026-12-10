@@ -43,6 +43,38 @@ def is_ended(user, validated_token):
         user=user, session_key=key, revoked_at__isnull=False).exists()
 
 
+def is_idle(user, validated_token):
+    """True when this recorded session has had no request for ADMIN_SESSION_IDLE_MINUTES.
+
+    A session with no row yet is not idle (its first request creates the row).
+    shortcut: last_seen is written at most once a minute, so the limit is accurate to about a minute.
+    """
+    minutes = int(getattr(settings, "ADMIN_SESSION_IDLE_MINUTES", 30) or 0)
+    key = key_of_token(validated_token)
+    if minutes <= 0 or not key:
+        return False
+    row = StaffSession.objects.filter(user=user, session_key=key).only("last_seen_at").first()
+    return row is not None and timezone.now() - row.last_seen_at > timedelta(minutes=minutes)
+
+
+def _alert_if_new_device(user, row, ip, agent):
+    """In-app admin notification when a user's session comes from an address and browser pair not seen before.
+
+    The first session ever recorded for a user has nothing to compare with and gives no alert.
+    No email: mail is paused. The notice holds the email, address and browser text only.
+    """
+    others = StaffSession.objects.filter(user=user).exclude(pk=row.pk)
+    if not others.exists() or others.filter(ip_address=ip, user_agent=agent).exists():
+        return
+    from api.admin_ai.admin_notifications import notify_admins
+
+    notify_admins(
+        "warning", "security", "Staff sign-in from a new device",
+        body=f"{user.email} signed in from address {ip or 'unknown'} with browser '{agent[:120] or 'unknown'}'. "
+             "If this was not them, end the session on the Staff sessions page.",
+        dedup_key=f"new_device:{row.pk}")
+
+
 def touch(user, validated_token, request):
     """Create or refresh this session's row. Never raises: a logging failure must not sign anyone out."""
     key = key_of_token(validated_token)
@@ -52,13 +84,13 @@ def touch(user, validated_token, request):
         now = timezone.now()
         row = StaffSession.objects.filter(user=user, session_key=key).first()
         if row is None:
-            StaffSession.objects.get_or_create(
+            ip = audit_client_ip(request)
+            agent = (request.META.get("HTTP_USER_AGENT", "") or "")[:300]
+            row, created = StaffSession.objects.get_or_create(
                 user=user, session_key=key,
-                defaults={
-                    "last_seen_at": now,
-                    "ip_address": audit_client_ip(request),
-                    "user_agent": (request.META.get("HTTP_USER_AGENT", "") or "")[:300],
-                })
+                defaults={"last_seen_at": now, "ip_address": ip, "user_agent": agent})
+            if created:
+                _alert_if_new_device(user, row, ip, agent)
         elif now - row.last_seen_at >= TOUCH_EVERY:
             StaffSession.objects.filter(pk=row.pk).update(last_seen_at=now)
     except Exception:  # noqa: BLE001 - see docstring; no values in the log
