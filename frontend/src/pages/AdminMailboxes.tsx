@@ -27,6 +27,11 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
       run: async (reason) => {
         try {
           await mailboxApi.setCredential(box.id, { secret, reason });
+        } catch (e) {
+          // Plain next step instead of the raw server text.
+          const s = (e as { response?: { status?: number } })?.response?.status;
+          const key = s === 403 ? 'errStepUp' : s === 503 ? 'errVault' : s === 400 ? 'errInput' : 'errOther';
+          throw { response: { data: { detail: t(`adminMailboxes.${key}`) } } };
         } finally {
           setSecret(''); // never keep the secret after the call, success or not
         }
@@ -45,12 +50,15 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
           <p className="text-sm text-gray-600 dark:text-gray-400" dir="ltr">{box.email}</p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5">{box.provider}</span>
+          <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5">
+            {t(`adminMailboxes.providers.${box.provider}`, { defaultValue: box.provider })}
+          </span>
           <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5">
             {box.is_active ? t('adminMailboxes.active') : t('adminMailboxes.inactive')}
           </span>
         </div>
       </div>
+      <p className="text-sm text-gray-600 dark:text-gray-400 text-start">{t('adminMailboxes.purpose')}</p>
       <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm text-start">
         <div>
           <dt className="text-gray-500">{t('adminMailboxes.credential')}</dt>
@@ -120,6 +128,13 @@ export default function AdminMailboxes() {
       <SEO title={t('adminMailboxes.title')} description={t('adminMailboxes.subtitle')} url="/admin/ops/mailboxes" />
       <AdminPageHeader icon={Mail} title={t('adminMailboxes.title')} subtitle={t('adminMailboxes.subtitle')} />
 
+      <p
+        role="note"
+        className="mb-4 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950 px-3 py-2 text-sm text-start"
+        data-testid="mailboxes-paused"
+      >
+        {t('adminMailboxes.pausedNote')}
+      </p>
       {list.isLoading && <AdminLoadingSkeleton statCards={1} />}
       {list.isError && (
         <p role="alert" className="text-sm text-red-600 text-start" data-testid="mailboxes-error">
@@ -132,6 +147,7 @@ export default function AdminMailboxes() {
             {typeof max === 'number' && max >= 0
               ? t('adminMailboxes.countOfMax', { count, max })
               : t('adminMailboxes.countOnly', { count })}
+            {/* plural forms _one/_other (EN) and _zero.._other (AR) are chosen by i18next from count */}
           </p>
           {list.data.results.length === 0 ? (
             <p className="text-sm text-start" data-testid="mailboxes-empty">{t('adminMailboxes.empty')}</p>

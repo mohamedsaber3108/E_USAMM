@@ -105,6 +105,32 @@ describe('AdminMailboxes', () => {
     expect(document.body.textContent).not.toContain(SECRET);
   });
 
+  it('says mail is paused and what each mailbox is for', async () => {
+    vi.mocked(mailboxApi.list).mockResolvedValue({ data: { results: [box], max_mailboxes: 5 } } as never);
+    wrap();
+    await screen.findByTestId('mailbox-7');
+    expect(screen.getByTestId('mailboxes-paused').textContent).toBe('adminMailboxes.pausedNote');
+    expect(screen.getByText('adminMailboxes.purpose')).toBeTruthy();
+    expect(screen.getByText('adminMailboxes.providers.smtp{"defaultValue":"smtp"}')).toBeTruthy();
+  });
+
+  it('shows a plain next step, not the raw error, when saving fails', async () => {
+    vi.mocked(mailboxApi.list).mockResolvedValue({ data: { results: [box], max_mailboxes: 5 } } as never);
+    vi.mocked(mailboxApi.setCredential).mockRejectedValue({
+      response: { status: 403, data: { detail: 'RAW mfa_step_up_required' } },
+    });
+    wrap();
+    fireEvent.change(await screen.findByLabelText('adminMailboxes.replaceLabel'), { target: { value: SECRET } });
+    fireEvent.click(screen.getByTestId('mailbox-7-save'));
+    await screen.findByTestId('aic-guard');
+    fireEvent.change(screen.getByLabelText('aiCost.reasonLabel'), { target: { value: 'rotate' } });
+    const confirm = screen.getByTestId('aic-guard-confirm') as HTMLButtonElement;
+    await waitFor(() => expect(confirm.disabled).toBe(false));
+    fireEvent.click(confirm);
+    expect((await screen.findByTestId('aic-guard-error')).textContent).toBe('adminMailboxes.errStepUp');
+    expect(document.body.textContent).not.toContain('RAW');
+  });
+
   it('shows an error when the list is refused (API switched off)', async () => {
     vi.mocked(mailboxApi.list).mockRejectedValue({ response: { status: 404 } });
     wrap();
@@ -119,7 +145,18 @@ describe('AdminMailboxes', () => {
   });
 
   it('has EN and AR strings with the same keys, and the page route exists', () => {
-    expect(flat((en as any).adminMailboxes).sort()).toEqual(flat((ar as any).adminMailboxes).sort());
+    const base = (o: unknown) => [...new Set(flat(o).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, '')))].sort();
+    expect(base((en as any).adminMailboxes)).toEqual(base((ar as any).adminMailboxes));
+    // Arabic needs all six plural forms for the counts; English needs one and other.
+    for (const k of ['countOfMax', 'countOnly']) {
+      for (const f of ['zero', 'one', 'two', 'few', 'many', 'other']) expect((ar as any).adminMailboxes[`${k}_${f}`]).toBeTruthy();
+      for (const f of ['one', 'other']) expect((en as any).adminMailboxes[`${k}_${f}`]).toBeTruthy();
+    }
+    for (const lang of [en, ar] as any[]) {
+      for (const p of ['gmail_oauth', 'gmail_service_account', 'smtp', 'ses']) expect(lang.adminMailboxes.providers[p]).toBeTruthy();
+      expect(lang.adminMailboxes.pausedNote).toBeTruthy();
+      expect(lang.adminMailboxes.purpose).toBeTruthy();
+    }
     expect(appSource).toContain('path="/admin/ops/mailboxes"');
   });
 
