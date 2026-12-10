@@ -33,9 +33,11 @@ describe('AdminLiveNow', () => {
   });
 
   it('shows ids and no emails or search to non-super staff', async () => {
-    get.mockResolvedValue({ data: { count: 2, results: rows } });
+    get.mockResolvedValue({
+      data: { count: 2, results: rows.map(({ email: _e, ...r }) => ({ ...r, initials: 'AL' })) },
+    });
     renderPage();
-    expect(await screen.findByText('Learner #5')).toBeTruthy();
+    expect(await screen.findByText('Learner #5 (AL)')).toBeTruthy();
     expect(screen.getByText('2 learners online')).toBeTruthy();
     expect(screen.queryByText('a@example.com')).toBeNull();
     expect(screen.queryByRole('searchbox')).toBeNull();

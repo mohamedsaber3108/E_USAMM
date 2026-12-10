@@ -13,7 +13,8 @@ const LIMIT = 100;
 
 interface OnlineRow {
   user_id: number;
-  email: string;
+  email?: string; // super admins only; the API leaves it out for other staff
+  initials?: string;
   last_seen: string;
   minutes_today: number;
   sessions_today: number;
@@ -94,8 +95,8 @@ export default function AdminLiveNow() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.user_id} className="border-b">
-                    <td className="py-2" dir={canSeeEmail ? 'ltr' : undefined}>
-                      {canSeeEmail ? r.email : t('adminPresence.learner', { id: r.user_id })}
+                    <td className="py-2" dir={r.email ? 'ltr' : undefined}>
+                      {r.email ?? t('adminPresence.learner', { id: r.user_id }) + (r.initials ? ` (${r.initials})` : '')}
                     </td>
                     <td className="py-2">{fmt(r.last_seen)}</td>
                     <td className="py-2">{t('adminPresence.minutes', { count: r.minutes_today })}</td>

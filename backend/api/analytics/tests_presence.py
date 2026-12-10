@@ -129,9 +129,31 @@ class OnlineNowApiTests(TestCase):
         body = self.get(staff).json()
         self.assertEqual(body["count"], 2)
         self.assertEqual(
-            self.get(staff, q="pr1@").json()["results"][0]["email"], "pr1@example.test"
+            self.get(staff, q="pr1@").json()["count"], 2
         )
         self.assertEqual(self.get(staff, limit=1).json()["results"].__len__(), 1)
+
+    def test_staff_gets_no_email_and_cannot_search_by_email(self):
+        staff = mk(9, staff=True)
+        a = mk(1)
+        a.first_name, a.last_name = "Ada", "Lovelace"
+        a.save()
+        presence.record_heartbeat(a)
+        presence.record_heartbeat(mk(2))
+        body = self.get(staff, q="pr1@").json()
+        self.assertEqual(body["count"], 2)  # q ignored
+        for row in body["results"]:
+            self.assertNotIn("email", row)
+            self.assertNotIn("example.test", str(row))
+        self.assertIn("AL", [r["initials"] for r in body["results"]])
+
+    def test_super_admin_gets_email_and_search(self):
+        boss = User.objects.create_superuser(email="boss@example.test", password="pw-not-secret-1")
+        presence.record_heartbeat(mk(1))
+        presence.record_heartbeat(mk(2))
+        body = self.get(boss, q="pr1@").json()
+        self.assertEqual(body["count"], 1)
+        self.assertEqual(body["results"][0]["email"], "pr1@example.test")
 
     def test_offline_learner_not_listed(self):
         staff = mk(9, staff=True)
