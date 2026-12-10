@@ -151,9 +151,12 @@ def _check_code(device, sealed_key, code):
     The key is put on the in-memory copy only, and save() is limited to the
     other columns, so the plain key never reaches the database.
     """
-    if device is None or not sealed_key:
+    if device is None:
         return False
-    device.key = _open(sealed_key)
+    if sealed_key:
+        device.key = _open(sealed_key)
+    # else: a legacy row (before sealing) still holds its real key in the
+    # device column. encrypt_staff_totp_keys moves it to the sealed field.
     fields = [f.name for f in device._meta.concrete_fields
               if not f.primary_key and f.name != "key"]
     device.save = lambda *a, **k: models.Model.save(device, update_fields=fields)
