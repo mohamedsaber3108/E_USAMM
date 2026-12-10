@@ -5,6 +5,7 @@ batches/                          POST  save the preview as a batch
 batches/<id>/                     GET   status, counts, progress (?rows=1 adds the rows)
 batches/<id>/rows/<row_no>/       PATCH fix one row inline
 batches/<id>/commit/              POST  invite / create / contact; may ask for approval
+batches/<id>/dry-run/             POST  what a commit would do; writes nothing
 batches/<id>/undo/                POST  within 24 hours
 batches/<id>/errors.csv           GET   rows that failed or were invalid
 
@@ -141,6 +142,7 @@ class CommitView(StaffImportView):
         state, obj = service.request_commit(
             request.user, pk, action=body.get("action"), adults_attested=body.get("adults_attested"),
             reason=body.get("reason") if isinstance(body.get("reason"), str) else "",
+            params=body.get("params") if isinstance(body.get("params"), Mapping) else {},
         )
         if state == "approval":
             return Response(
@@ -149,6 +151,21 @@ class CommitView(StaffImportView):
             )
         transaction.on_commit(lambda: service.enqueue_commit(obj.pk))
         return Response(batch_data(obj), status=status.HTTP_202_ACCEPTED)
+
+
+class DryRunView(StaffImportView):
+    """What a commit would do (counts only). Writes nothing."""
+
+    parser_classes = [JSONParser]
+
+    def post(self, request, pk):
+        body = request.data if isinstance(request.data, Mapping) else {}
+        out = service.dry_run(
+            request.user, pk, action=body.get("action"),
+            params=body.get("params") if isinstance(body.get("params"), Mapping) else {},
+            reason=body.get("reason") if isinstance(body.get("reason"), str) else "",
+        )
+        return Response(out)
 
 
 class UndoView(StaffImportView):

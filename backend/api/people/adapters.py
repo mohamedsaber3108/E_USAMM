@@ -31,16 +31,36 @@ REGISTRY = {}
 UNDO_WINDOW = timedelta(hours=24)
 
 
+class ParamsRefused(Exception):
+    """The staff member sent bad action settings. ``status`` is the HTTP code to answer with."""
+
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.status = status
+
+
 class ImportAdapter:
     name = ""
     actions = ()
     actionable = ("new",)  # row statuses the commit counts as work (the people kind adds new people)
+
+    def actionable_for(self, action):
+        return self.actionable
+
+    def clean_params(self, actor, action, params, reason):
+        """Check the settings of an action (course, tag, grant) and return only what is kept."""
+        return {}
 
     def validate(self, batch, action):
         return []
 
     def preview(self, batch):
         return {}
+
+    def dry_run(self, batch, action, params):
+        """What a commit would do, read-only. Writes nothing."""
+        n = batch.rows.filter(status__in=self.actionable_for(action)).count()
+        return {"would_apply": n, "counts": batch.counts}
 
     def apply(self, batch, row, ctx):
         raise NotImplementedError
@@ -134,9 +154,146 @@ def user_in_use(user):
     )
 
 
+# P24-A1-T6: actions on people who already have an account. Each one runs the same function
+# as the matching bulk action (users.bulk), so access is given through the one existing path:
+# enrol = course enrolment, tag = user tag, grant = FeatureGrant (super admin only, 1 to 90 days).
+# import action -> (bulk action, outcome)
+ACCOUNT_ACTIONS = {"enrol": ("enrol", "enrolled"), "tag": ("tag_add", "tagged"), "grant": ("grant", "granted")}
+ACCOUNT_OUTCOMES = frozenset(o for _a, o in ACCOUNT_ACTIONS.values())
+
+
+def _existing_user_ids(batch):
+    return {r.existing.get("id") for r in batch.rows.filter(status="existing")
+            if (r.existing or {}).get("kind") == "user"}
+
+
 class PeopleAdapter(ImportAdapter):
     name = "people"
-    actions = ("invite", "create", "contact")
+    actions = ("invite", "create", "contact", "enrol", "tag", "grant")
+
+    def actionable_for(self, action):
+        return ("existing",) if action in ACCOUNT_ACTIONS else self.actionable
+
+    def clean_params(self, actor, action, params, reason):
+        if action not in ACCOUNT_ACTIONS:
+            return {}
+        from api.users import bulk
+
+        bulk_action = ACCOUNT_ACTIONS[action][0]
+        try:
+            bulk._check_who(actor, bulk_action)  # grant: super admin only, as in bulk
+            clean = bulk.clean_params(bulk_action, params)
+            if action == "enrol":
+                bulk._course(clean)
+            elif action == "tag":
+                bulk._tag(clean)
+            else:
+                clean["reason"] = bulk.clean_reason(reason)
+        except bulk.BulkRefused as exc:
+            raise ParamsRefused(str(exc), exc.status) from exc
+        return clean
+
+    def dry_run(self, batch, action, params):
+        if action not in ACCOUNT_ACTIONS:
+            return super().dry_run(batch, action, params)
+        from django.utils import timezone
+
+        User = get_user_model()
+        rows = list(batch.rows.all())
+        ids = _existing_user_ids(batch)
+        active = set(User.objects.filter(pk__in=ids, is_active=True).values_list("pk", flat=True))
+        have, reactivate = set(), set()
+        if action == "enrol":
+            from api.courses.models import CourseEnrollment
+
+            for uid, status in CourseEnrollment.objects.filter(
+                    course_id=params["course_id"], user_id__in=active).values_list("user_id", "status"):
+                (reactivate if status == "dropped" else have).add(uid)
+        elif action == "tag":
+            from api.users.models import UserTagLink
+
+            have = set(UserTagLink.objects.filter(tag_id=params["tag_id"], user_id__in=active)
+                       .values_list("user_id", flat=True))
+        else:
+            from api.admin_ai.models import FeatureGrant
+
+            have = set(FeatureGrant.objects.filter(key=params["key"], user_id__in=active).active(timezone.now())
+                       .values_list("user_id", flat=True))
+        me = getattr(batch.actor, "pk", None)
+        todo = {u for u in active if u not in have and (action != "grant" or u != me)}
+        return {
+            "would_apply": len(todo),
+            "would_reactivate": len(todo & reactivate),
+            "would_skip_existing": len(have),
+            "would_skip_not_allowed": len(ids) - len(active) + (1 if action == "grant" and me in active and me not in have else 0),
+            "would_skip_no_account": sum(1 for r in rows if r.status == "new" or (r.existing or {}).get("kind") == "contact"),
+            "would_skip_duplicate": sum(1 for r in rows if r.status == "duplicate"),
+            "invalid": sum(1 for r in rows if r.status == "invalid"),
+            "counts": batch.counts,
+        }
+
+    def _apply_account(self, batch, row, ctx):
+        from api.users import bulk
+
+        if row.status == "duplicate":
+            return "skipped_duplicate", ""
+        if row.status == "new" or (row.existing or {}).get("kind") == "contact":
+            return "skipped_no_account", ""
+        if row.status != "existing":
+            return "error", (row.reasons or ["invalid"])[0][:40]
+        bulk_action, outcome = ACCOUNT_ACTIONS[ctx["action"]]
+        actor, params = batch.actor, (batch.target or {}).get("params") or {}
+        if bulk_action in bulk.SUPERUSER_ACTIONS and not actor.is_superuser:
+            return "error", "not_allowed"  # the actor lost super admin after the preview
+        user = get_user_model().objects.filter(pk=row.existing.get("id"), is_active=True).first()
+        if user is None:
+            return "error", "no_active_user"
+        row.user = user
+        skipped = {}
+        try:
+            affected, extra = getattr(bulk, "_do_" + bulk_action)(actor, {user.pk: user}, skipped, params, ctx["now"])
+        except bulk.BulkRefused:
+            return "error", "refused"
+        if not affected:
+            return ("skipped_not_allowed" if skipped.get("not_allowed") or skipped.get("inactive")
+                    else "skipped_existing"), ""
+        bulk._audit_each(actor, bulk_action, affected, params.get("reason"), None, None,
+                         import_batch_id=batch.pk, **extra)
+        return outcome, ""
+
+    def _undo_account(self, batch, row, ctx):
+        params = (batch.target or {}).get("params") or {}
+        uid = row.user_id
+        if uid is None:
+            return "undone"
+        if row.outcome == "enrolled":
+            from api.courses.models import CourseEnrollment
+
+            e = CourseEnrollment.objects.select_for_update().filter(user_id=uid, course_id=params.get("course_id")).first()
+            if e is None:
+                return "undone"
+            # A person who was enrolled before, or has started, keeps the enrolment.
+            if (e.enrolled_at < batch.created_at or e.status != "active" or e.progress_percentage
+                    or e.cards_revealed or e.points_earned):
+                return "kept_in_use"
+            e.delete()
+        elif row.outcome == "tagged":
+            from api.users.models import UserTagLink
+
+            UserTagLink.objects.filter(user_id=uid, tag_id=params.get("tag_id")).delete()
+        else:
+            from api.admin_ai.models import FeatureGrant
+            from api.core.audit import record
+
+            grants = FeatureGrant.objects.filter(
+                user_id=uid, key=params.get("key"), granted_by=batch.actor, created_at__gte=batch.created_at,
+                revoked_at__isnull=True)
+            ids = list(grants.values_list("pk", flat=True))
+            grants.update(revoked_at=ctx["now"], revoked_by=ctx.get("actor") or batch.actor)
+            for gid in ids:
+                record(ctx.get("actor") or batch.actor, "import_grant_revoked", "User", object_id=uid,
+                       changes={"grant_id": gid, "key": params.get("key"), "import_batch_id": batch.pk})
+        return "undone"
 
     def validate(self, batch, action):
         problems = []
@@ -150,6 +307,8 @@ class PeopleAdapter(ImportAdapter):
         return {"counts": batch.counts, "actions": list(self.actions)}
 
     def apply(self, batch, row, ctx):
+        if ctx["action"] in ACCOUNT_ACTIONS:
+            return self._apply_account(batch, row, ctx)
         if row.status == "existing":
             return "skipped_existing", ""
         if row.status == "duplicate":
@@ -180,6 +339,8 @@ class PeopleAdapter(ImportAdapter):
         return None
 
     def undo(self, batch, row, ctx):
+        if row.outcome in ACCOUNT_OUTCOMES:
+            return self._undo_account(batch, row, ctx)
         if row.outcome in ("invited", "created_user"):
             User = get_user_model()
             user = User.objects.select_for_update().filter(pk=row.user_id).first()

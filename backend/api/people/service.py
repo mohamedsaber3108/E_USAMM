@@ -21,7 +21,7 @@ from api.ops import services as approvals
 from api.ops.models import ApprovalRequest
 from services import people_import as pi
 
-from .adapters import UNDO_WINDOW, get_adapter
+from .adapters import ACCOUNT_ACTIONS, UNDO_WINDOW, ParamsRefused, get_adapter
 from .matching import classify
 from .models import ImportBatch, ImportRow
 
@@ -190,16 +190,24 @@ def fix_row(actor, batch_id, row_no, fields):
 
 # ------------------------------------------------------------------ commit
 
-def _actionable(batch):
-    return batch.rows.filter(status__in=get_adapter(batch.adapter).actionable).count()
+def _actionable(batch, action=None):
+    return batch.rows.filter(status__in=get_adapter(batch.adapter).actionable_for(action)).count()
 
 
-def _approval_state(batch, actor, action, n):
+def _clean_params(adapter, actor, action, params, reason):
+    try:
+        return adapter.clean_params(actor, action, params, reason)
+    except ParamsRefused as exc:
+        raise ImportRefused(str(exc), exc.status) from exc
+
+
+def _approval_state(batch, actor, action, n, params=None):
     """Return (request, ok). ok is True when an approved, matching request can be used."""
     req = ApprovalRequest.objects.filter(pk=batch.approval_id).first() if batch.approval_id else None
     p = (req.payload or {}) if req else {}
     same = bool(req) and p.get("type") == APPROVAL_TYPE and p.get("batch_id") == batch.pk \
-        and p.get("action") == action and p.get("rows") == n and req.requested_by_id == actor.pk
+        and p.get("action") == action and p.get("rows") == n and req.requested_by_id == actor.pk \
+        and (p.get("params") or {}) == (params or {})  # the approved settings are the ones that run
     if not same or req.status in ("rejected", "expired", "cancelled", "executed"):
         return None, False
     if req.status == "approved":
@@ -209,7 +217,58 @@ def _approval_state(batch, actor, action, n):
     return req, False
 
 
-def request_commit(actor, batch_id, *, action, adults_attested, reason="", now=None):
+def _approval_limit(action):
+    """Rows a staff member may run in 24 hours without approval; None = never needs approval.
+
+    Enrol and grant use the same limit as the bulk actions (USERS_BULK_APPROVAL_ROWS); tags
+    need none, as in bulk.
+    """
+    if action == "tag":
+        return None
+    if action in ACCOUNT_ACTIONS:
+        from api.users import bulk
+
+        return bulk.approval_threshold()
+    return approval_threshold()
+
+
+def dry_run(actor, batch_id, *, action, params=None, reason=""):
+    """What a commit would do. Same checks as the commit, writes nothing (no row, no audit)."""
+    batch = ImportBatch.objects.select_related("actor").filter(pk=batch_id).first()
+    if batch is None:
+        raise ImportRefused("Batch not found.", 404)
+    if batch.status != ImportBatch.Status.PREVIEW:
+        raise ImportRefused("This batch was already committed.", 409)
+    adapter = get_adapter(batch.adapter)
+    problems = adapter.validate(batch, action)
+    if problems:
+        raise ImportRefused(" ".join(problems))
+    clean = _clean_params(adapter, actor, action, params, reason)
+    batch.actor = actor  # the grant check "not yourself" is about who will commit
+    out = adapter.dry_run(batch, action, clean)
+    out["action"] = action
+    out["approval_needed"] = _needs_approval(actor, batch, action, out["would_apply"], timezone.now())
+    return out
+
+
+def _needs_approval(actor, batch, action, n, now):
+    limit = _approval_limit(action)
+    if limit is None:
+        return False
+    since = now - timedelta(hours=24)
+    if action in ACCOUNT_ACTIONS:
+        recent = ImportRow.objects.filter(
+            batch__actor=actor, batch__commit_started_at__gte=since, batch__action__in=list(ACCOUNT_ACTIONS),
+            status="existing").exclude(batch=batch).count()
+    else:
+        # Splitting a big list into small batches must not skip approval: count what this staff
+        # member started in the last 24 hours (undone and failed batches count too).
+        recent = ImportRow.objects.filter(
+            batch__actor=actor, batch__commit_started_at__gte=since, status="new").exclude(batch=batch).count()
+    return n > limit or n + recent > limit
+
+
+def request_commit(actor, batch_id, *, action, adults_attested, reason="", params=None, now=None):
     """Start a commit. Returns ("started", batch) or ("approval", request)."""
     now = now or timezone.now()
     with transaction.atomic():
@@ -222,9 +281,10 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", now=N
         problems = adapter.validate(batch, action)
         if problems:
             raise ImportRefused(" ".join(problems))
+        params = _clean_params(adapter, actor, action, params, reason)
         if action in ("invite", "create") and adults_attested is not True:
             raise ImportRefused("Confirm that everyone on the list is 18 or older (adults_attested).")
-        n = _actionable(batch)
+        n = _actionable(batch, action)
         if n == 0:
             raise ImportRefused("No new rows to add.")
         # One commit at a time per staff member, so the counts below cannot race.
@@ -233,14 +293,9 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", now=N
         get_user_model().objects.select_for_update().filter(pk=actor.pk).first()
         if action == "invite":
             _check_invite_limits(actor, n, now)
-        # Splitting a big list into small batches must not skip approval: count what this staff
-        # member started in the last 24 hours (undone and failed batches count too).
-        recent = ImportRow.objects.filter(
-            batch__actor=actor, batch__commit_started_at__gte=now - timedelta(hours=24), status="new"
-        ).exclude(batch=batch).count()
         req = None
-        if n > approval_threshold() or n + recent > approval_threshold():
-            req, ok = _approval_state(batch, actor, action, n)
+        if _needs_approval(actor, batch, action, n, now):
+            req, ok = _approval_state(batch, actor, action, n, params)
             if not ok:
                 if req is None:
                     if not (reason or "").strip():
@@ -248,7 +303,8 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", now=N
                     try:
                         req = approvals.request(
                             "other",
-                            {"type": APPROVAL_TYPE, "batch_id": batch.pk, "action": action, "rows": n},
+                            {"type": APPROVAL_TYPE, "batch_id": batch.pk, "action": action, "rows": n,
+                             **({"params": params} if params else {})},
                             actor, reason,
                         )
                     except ValidationError as exc:
@@ -257,16 +313,19 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", now=N
                     batch.save(update_fields=["approval_id"])
                 return "approval", req
         batch.action, batch.adults_attested = action, action in ("invite", "create")
+        if params:  # ids, a module key and days only; kept so the job, the undo and the audit read the same
+            batch.target = {**(batch.target or {}), "params": params}
         batch.status = ImportBatch.Status.COMMITTING
         batch.progress = {"done": 0, "total": batch.rows.count()}
         batch.commit_started_at = batch.heartbeat_at = now
-        batch.save(update_fields=["action", "adults_attested", "status", "progress",
+        batch.save(update_fields=["action", "adults_attested", "target", "status", "progress",
                                   "commit_started_at", "heartbeat_at"])
         if req is not None:
             approvals.mark_executed(req, actor)
         record(actor, "import_commit_started", "ImportBatch", object_id=batch.pk,
-               changes={"action": action, "rows": n, "adults_attested": batch.adults_attested},
-               approval_id=str(req.pk) if req else None)
+               changes={"action": action, "rows": n, "adults_attested": batch.adults_attested,
+                        **({"params": {k: v for k, v in params.items() if k != "reason"}} if params else {})},
+               reason=(params or {}).get("reason"), approval_id=str(req.pk) if req else None)
     return "started", batch
 
 
@@ -376,8 +435,10 @@ def undo_batch(actor, batch_id, now=None):
             raise ImportRefused("Only a committed batch can be undone.", 409)
         elif batch.undo_deadline is None or now > batch.undo_deadline:
             raise ImportRefused("The 24 hour undo window has passed.", 409)
+        if batch.action == "grant" and not actor.is_superuser:
+            raise ImportRefused("Only a super admin may undo a grant.", 403)  # same rule as revoke
         adapter = get_adapter(batch.adapter)
-        ctx = {"action": batch.action, "now": now}
+        ctx = {"action": batch.action, "now": now, "actor": actor}
         tally = {}
         deleted, kept = [], []
         for row in batch.rows.order_by("row_no"):
