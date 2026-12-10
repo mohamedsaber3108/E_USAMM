@@ -24,7 +24,10 @@ from .views_ai_discovery import (
 )
 from api.core.views_mailbox import MailboxCredentialView, MailboxListView, MailboxSendTestView
 from .views_ai_switches import AISwitchesView
-from .views_ai_budgets import AIBudgetsView
+from .views_ai_budgets import (
+    AIBudgetsView, FeatureGroupDetailView, FeatureGroupsView, FxView, LimitDetailView, LimitsView, PauseView,
+    UserOverridesView,
+)
 from .views_launch_state import AdminLaunchStateView
 from .views_errors import AdminServerErrorListView
 from .views_insights import CourseHealthView, SearchQueriesView
@@ -91,6 +94,13 @@ urlpatterns = [
     path('ai-control/routes/<str:task>/reset/', TaskRouteSoftResetView.as_view(), name='ai-routes-soft-reset'),
     path('ai-control/switches/', AISwitchesView.as_view(), name='ai-switches'),
     path('ai-control/budgets/', AIBudgetsView.as_view(), name='ai-budgets'),
+    path('ai-control/limits/', LimitsView.as_view(), name='ai-limits'),
+    path('ai-control/limits/user-overrides/', UserOverridesView.as_view(), name='ai-limits-user-overrides'),
+    path('ai-control/limits/<int:pk>/', LimitDetailView.as_view(), name='ai-limit-detail'),
+    path('ai-control/feature-groups/', FeatureGroupsView.as_view(), name='ai-feature-groups'),
+    path('ai-control/feature-groups/<int:pk>/', FeatureGroupDetailView.as_view(), name='ai-feature-group-detail'),
+    path('ai-control/pause/', PauseView.as_view(), name='ai-pause'),
+    path('ai-control/fx/', FxView.as_view(), name='ai-fx'),
     path('mailboxes/', MailboxListView.as_view(), name='mailboxes'),
     path('mailboxes/<int:pk>/credential/', MailboxCredentialView.as_view(), name='mailbox-credential'),
     path('mailboxes/<int:pk>/send-test/', MailboxSendTestView.as_view(), name='mailbox-send-test'),

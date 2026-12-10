@@ -20,6 +20,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 ALL_USERS = 0
+NO_FLOOR = 2**31 - 1  # an env cap replaced by a saved message limit
 _user_id = contextvars.ContextVar("ai_budget_user_id", default=None)
 
 
@@ -65,11 +66,21 @@ def _reserve(keys, want_counts=False):
 def reserve_call():
     """Count one real call. True = allowed, False = cap reached, None = count unknown (do not call)."""
     try:
-        keys = [(ALL_USERS, _cap("AI_DAILY_CALL_MAX", 1500))]
+        from services import ai_limits
+
         uid = _user_id.get()
+        # AI cost control: the env caps are a technical floor. A saved global or user message cap
+        # (api.admin_ai.models.AILimit, metric messages, per day) replaces the env value for that key.
+        g_over, u_over = ai_limits.env_floor_overridden(uid)
+        keys = [(ALL_USERS, NO_FLOOR if g_over else _cap("AI_DAILY_CALL_MAX", 1500))]
         if uid:
-            keys.append((uid, _cap("AI_USER_DAILY_CALL_MAX", 50)))
-        _reserve(keys)
+            keys.append((uid, NO_FLOOR if u_over else _cap("AI_USER_DAILY_CALL_MAX", 50)))
+        counts = _reserve(keys, want_counts=True)
+        # Owner rule: alert at 80% of each env floor, once per day (state rows), in-app and by mail.
+        if not g_over:
+            ai_limits.floor_alert("AI_DAILY_CALL_MAX", keys[0][1], counts[0])
+        if uid and not u_over:
+            ai_limits.floor_alert("AI_USER_DAILY_CALL_MAX", keys[1][1], counts[1], uid)
         return True
     except _Capped:
         return False
@@ -265,7 +276,38 @@ def report(now=None):
 
 
 def breach(task=None, now=None):
-    """The first enabled budget that is used up for this call (global, or this task), else None."""
+    """Why this call must not be made (older budgets, then the AI cost control engine), else None.
+
+    The engine part blocks on pause-all, a switched-off feature group and any hard_stop limit at 100%.
+    A fallback_cheaper limit does not block here; invoke_model swaps the model.
+    """
+    hit = legacy_breach(task, now)
+    if hit:
+        return hit
+    from services import ai_limits
+
+    d = ai_limits.blocked_decision(task)
+    return {"scope": d.level or d.action, "period": d.reason, "action": d.action} if d else None
+
+
+def refusal_text(task=None):
+    """The EN/AR text to return instead of an answer when the call must not be made, else None.
+
+    A used-up limit gives BUDGET_REACHED_TEXT. Pause-all and a switched-off feature give
+    ai_switches.SWITCHED_OFF_TEXT. Views already turn both into the friendly message.
+    """
+    hit = breach(task)
+    if not hit:
+        return None
+    if isinstance(hit, dict) and hit.get("action") in ("off", "paused"):
+        from services import ai_switches
+
+        return ai_switches.SWITCHED_OFF_TEXT
+    return BUDGET_REACHED_TEXT
+
+
+def legacy_breach(task=None, now=None):
+    """The first enabled AIBudget (P18 T12) that is used up for this call (global, or this task), else None."""
     try:
         from api.admin_ai.models import AIBudget
 
@@ -276,6 +318,35 @@ def breach(task=None, now=None):
     except Exception:
         logger.exception("ai_budget: cannot read the staff budgets, call goes ahead")
     return None
+
+
+def floor_status():
+    """The env floors and today's usage against each, for the limits API (read only).
+
+    daily: calls today by everyone against AI_DAILY_CALL_MAX. user: the busiest single user today
+    against AI_USER_DAILY_CALL_MAX. Agent counters (ids above AGENT_ADMIN_BASE) are not users.
+    """
+    from api.admin_ai.models import AIUsageDay
+
+    day = timezone.now().date()
+    row = AIUsageDay.objects.filter(day=day, user_id=ALL_USERS).first()
+    top = (
+        AIUsageDay.objects.filter(day=day, user_id__gt=ALL_USERS, user_id__lt=AGENT_ADMIN_BASE)
+        .order_by("-calls").first()
+    )
+    g_cap, u_cap = _cap("AI_DAILY_CALL_MAX", 1500), _cap("AI_USER_DAILY_CALL_MAX", 50)
+    g_used, u_used = (row.calls if row else 0), (top.calls if top else 0)
+
+    def pct(used, cap):
+        return 100.0 if cap <= 0 else round(used / cap * 100, 1)
+
+    return {
+        "day": day.isoformat(),
+        "daily": {"env": "AI_DAILY_CALL_MAX", "cap": g_cap, "used_today": g_used, "pct": pct(g_used, g_cap)},
+        "user": {"env": "AI_USER_DAILY_CALL_MAX", "cap": u_cap, "highest_used_today": u_used,
+                 "highest_user_id": top.user_id if top else None, "pct": pct(u_used, u_cap)},
+        "alert_pct": 80,
+    }
 
 
 def usage_today():
