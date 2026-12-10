@@ -21,15 +21,13 @@ from . import flags
 from .models import Grade, ProgramEnrollment, Submission
 from .models_assessment import GradeDispute, GradeSuggestion, IntegrityFlag
 from .models_assignment import Assignment
-from .views_assignments import AssignmentsBase, LearnerAssignmentBase, SubmissionBase, _bad
+from .views_assignments import AssignmentsBase, LearnerAssignmentBase, SubmissionBase, _bad, _coded
 
 REASON_MAX = 2000
 NOTE_MAX = 2000
 
 
-def _msg(code, status):
-    en, ar = assessment.MESSAGES[code]
-    return Response({"code": code, "detail": en, "detail_en": en, "detail_ar": ar}, status=status)
+_msg = _coded
 
 
 class FlaggedStaff(SubmissionBase):
@@ -93,7 +91,9 @@ class LearnerGateView(LearnerAssignmentBase):
     def get(self, request, slug, cohort_id, pk):
         a = self.assignment(pk)
         open_, reason = assessment.gate_open(request.user, a)
-        return Response({"assignment": a.pk, "kind": a.kind, "open": open_, "reason": reason})
+        en, ar = assessment.MESSAGES[reason] if reason else ("", "")
+        return Response({"assignment": a.pk, "kind": a.kind, "open": open_, "reason": reason,
+                         "detail": en, "detail_en": en, "detail_ar": ar})
 
 
 # ---------------------------------------------------------------- T6 disputes
@@ -135,20 +135,21 @@ class LearnerDisputeView(LearnerAssignmentBase):
         if not ProgramEnrollment.objects.filter(
             user=request.user, cohort=self.cohort, status=ProgramEnrollment.STATUS_ACTIVE
         ).exists():
-            return _bad("not_active", "", http.HTTP_403_FORBIDDEN)
+            return _coded("not_active", http.HTTP_403_FORBIDDEN)
         reason = request.data.get("reason")
         if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > REASON_MAX:
-            return _bad("reason_invalid")
-        ok, code = assessment.can_dispute(getattr(s, "grade", None))
+            return _coded("reason_invalid", http.HTTP_400_BAD_REQUEST)
+        grade = getattr(s, "grade", None)
+        ok, code = assessment.can_dispute(grade)
         if not ok:
-            return _bad(code, "", http.HTTP_409_CONFLICT)
+            return _coded(code, http.HTTP_409_CONFLICT, dispute_window_ends_at=assessment.dispute_window_end(grade))
         try:
             with transaction.atomic():
                 d = GradeDispute.objects.create(submission=s, user=request.user, reason=reason.strip())
                 record(request.user, "create", "GradeDispute", object_id=d.pk, object_repr=str(d.pk),
                        changes={"submission": s.pk, "grade": s.grade.pk}, request=request)
         except IntegrityError:
-            return _bad("already_disputed", "One dispute per submission.", http.HTTP_409_CONFLICT)
+            return _coded("already_disputed", http.HTTP_409_CONFLICT)
         return Response(learner_dispute(d), status=http.HTTP_201_CREATED)
 
 

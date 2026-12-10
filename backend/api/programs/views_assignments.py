@@ -24,6 +24,7 @@ from api.core.audit import record
 
 from . import assessment
 from . import assignments as logic
+from . import flags
 from .flags import assignments_enabled
 from .materials import is_learner_member
 from .models import Cohort, Grade, ProgramEnrollment, Rubric, Submission
@@ -34,6 +35,12 @@ from .views_sessions import CohortSessionBase
 
 def _bad(code, detail="", status=http.HTTP_400_BAD_REQUEST):
     return Response({"code": code, "detail": detail or code}, status=status)
+
+
+def _coded(code, status, text=None, **extra):
+    """Error with EN and AR text, same shape as the other programs errors (code, detail, detail_en, detail_ar)."""
+    en, ar = assessment.MESSAGES[text or code]
+    return Response({"code": code, "detail": en, "detail_en": en, "detail_ar": ar, **extra}, status=status)
 
 
 def _lang_ar(request):
@@ -292,8 +299,11 @@ class LearnerAssignmentBase(APIView):
 def learner_grade(g):
     if g is None or g.status != Grade.STATUS_RELEASED:
         return None
-    return {"points": g.points, "final_points": g.final_points, "rubric_scores": g.rubric_scores,
-            "feedback": g.feedback, "released_at": g.released_at}
+    out = {"points": g.points, "final_points": g.final_points, "rubric_scores": g.rubric_scores,
+           "feedback": g.feedback, "released_at": g.released_at}
+    if flags.disputes_enabled():
+        out["dispute_window_ends_at"] = assessment.dispute_window_end(g)
+    return out
 
 
 def learner_submission(s):
@@ -346,7 +356,7 @@ class LearnerSubmitView(LearnerAssignmentBase):
         # P19-A7-T5: the gate reads database state only, never a request value.
         open_, reason = assessment.gate_open(request.user, a)
         if not open_:
-            return _bad("assessment_locked", reason, http.HTTP_403_FORBIDDEN)
+            return _coded("assessment_locked", http.HTTP_403_FORBIDDEN, text=reason, reason=reason)
         data = request.data
         declaration = data.get("ai_use_declaration") or ""
         if not isinstance(declaration, str) or len(declaration.strip()) > 300:
