@@ -8,6 +8,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { adminApi } from '@/api/admin';
 import AdminUserInsights from '@/components/admin/AdminUserInsights';
 import AdminUserPackages from '@/components/admin/AdminUserPackages';
+import UserAILimitPanel from '@/components/admin/aiCost/UserAILimitPanel';
+import BulkOverrideBar from '@/components/admin/aiCost/BulkOverrideBar';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -322,6 +324,13 @@ function UserDetailDialog({
           <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
             <AdminUserPackages userId={user.id} />
           </div>
+
+          {/* AI-COST-C: AI limit of this user (Super Admin only; the panel hides itself otherwise) */}
+          {currentUser?.is_superuser && (
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+              <UserAILimitPanel userId={user.id} isStaff={user.is_staff} />
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -340,6 +349,7 @@ export default function AdminUsers() {
   const [page, setPage] = useState(1);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [confirmAction, setConfirmAction] = useState<{
     type: 'toggle_active' | 'toggle_staff';
     user: AdminUser;
@@ -529,6 +539,8 @@ export default function AdminUsers() {
         </div>
       </motion.div>
 
+      <BulkOverrideBar userIds={selectedIds} staffIds={(usersData?.results ?? []).filter((u) => u.is_staff).map((u) => u.id)} onClear={() => setSelectedIds([])} />
+
       {/* Users Table */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -568,6 +580,21 @@ export default function AdminUsers() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-gray-700">
+                        {user?.is_superuser && (
+                          <th className="py-3 px-3 w-8">
+                            <input
+                              type="checkbox"
+                              aria-label={t('aiCost.selectAllUsers')}
+                              checked={usersData.results.length > 0 && usersData.results.every((u) => selectedIds.includes(u.id))}
+                              onChange={(e) =>
+                                setSelectedIds((s) => {
+                                  const page = usersData.results.map((u) => u.id);
+                                  return e.target.checked ? Array.from(new Set([...s, ...page])) : s.filter((id) => !page.includes(id));
+                                })
+                              }
+                            />
+                          </th>
+                        )}
                         <th className="text-start py-3 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
                           {t('admin.users.user', 'User')}
                         </th>
@@ -612,6 +639,18 @@ export default function AdminUsers() {
                               setDetailOpen(true);
                             }}
                           >
+                            {user?.is_superuser && (
+                              <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}>
+                                <input
+                                  type="checkbox"
+                                  aria-label={t('aiCost.selectUser', { email: u.email })}
+                                  checked={selectedIds.includes(u.id)}
+                                  onChange={(e) =>
+                                    setSelectedIds((s) => (e.target.checked ? [...s, u.id] : s.filter((id) => id !== u.id)))
+                                  }
+                                />
+                              </td>
+                            )}
                             <td className="py-3 px-3">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 font-semibold text-sm flex-shrink-0">

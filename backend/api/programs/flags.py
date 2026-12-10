@@ -129,6 +129,16 @@ def masar_context_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def sponsors_enabled() -> bool:
+    """P19-A9-T2 / A4-T6: sponsors and seat pools (staff API). Off unless PROGRAMS_SPONSORS_ENABLED is set. Needs cohorts on."""
+    value = getattr(settings, "PROGRAMS_SPONSORS_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_SPONSORS_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and cohorts_enabled()
+
+
 def programs_enabled() -> bool:
     value = getattr(settings, "PROGRAMS_ENABLED", None)
     if value is None:
