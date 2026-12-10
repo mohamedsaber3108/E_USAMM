@@ -442,6 +442,132 @@ class AIBudget(models.Model):
         return f"{self.scope} {self.period}"
 
 
+class AIFeatureGroup(models.Model):
+    """AI cost control: an editable group of AI features. Seeded from the TaskType values.
+
+    patterns are matched against AIUsageLog.feature (the full text, e.g. "evaluation:translation").
+    A pattern ending in * is a prefix match; any other pattern is an exact match. First group (by
+    sort_order) that matches wins; a feature that matches none is in the built-in group "other".
+    enabled=False switches the group off: its calls are refused with the "switched off" text.
+    """
+
+    key = models.SlugField(max_length=40, unique=True)
+    name_en = models.CharField(max_length=80)
+    name_ar = models.CharField(max_length=80, blank=True, default="")
+    patterns = models.JSONField(default=list, blank=True)
+    enabled = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["sort_order", "key"]
+
+    def __str__(self):
+        return self.key
+
+
+class AILimit(models.Model):
+    """AI cost control: one limit. Many can apply to one call; the strictest wins (services.ai_limits).
+
+    level/target: global (no target) | feature (a group key) | package (Package.code, per user of
+    that package) | user (user id) | cohort (cohort id) | program (program id) | org (reserved, not
+    enforced: AIUsageLog has no org id yet). feature_group narrows any level to one feature group.
+    override_type is only for level user: raise, lower (normal limits that replace the user's package
+    limit for the same metric), block (amount 0, hard stop) and unlimited (staff users only).
+    """
+
+    LEVELS = [(x, x) for x in ("global", "feature", "package", "user", "cohort", "program", "org")]
+    METRICS = [("cost_usd", "Cost (USD)"), ("tokens", "Tokens"), ("messages", "Messages")]
+    PERIODS = [("day", "Day"), ("month", "Month"), ("custom", "Custom")]
+    ACTIONS = [("hard_stop", "Hard stop"), ("fallback_cheaper", "Cheaper model"), ("alert_only", "Alert only")]
+    OVERRIDES = [("", "None"), ("raise", "Raise"), ("lower", "Lower"), ("block", "Block"), ("unlimited", "Unlimited")]
+
+    level = models.CharField(max_length=10, choices=LEVELS)
+    target = models.CharField(max_length=80, blank=True, default="")
+    feature_group = models.CharField(max_length=40, blank=True, default="")
+    metric = models.CharField(max_length=10, choices=METRICS)
+    amount = models.DecimalField(max_digits=16, decimal_places=4, validators=[MinValueValidator(0)])
+    period = models.CharField(max_length=10, choices=PERIODS)
+    period_start = models.DateTimeField(null=True, blank=True)
+    period_end = models.DateTimeField(null=True, blank=True)
+    thresholds = models.JSONField(default=list, blank=True)  # percentages, e.g. [50, 80]; 100 is always added
+    action_at_100 = models.CharField(max_length=20, choices=ACTIONS, default="hard_stop")
+    active_from = models.DateTimeField(null=True, blank=True)
+    active_to = models.DateTimeField(null=True, blank=True)
+    override_type = models.CharField(max_length=10, choices=OVERRIDES, blank=True, default="")
+    enabled = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["level", "target", "metric", "period", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["level", "target", "feature_group", "metric", "period"],
+                condition=~models.Q(period="custom"),
+                name="ai_limit_uniq_non_custom",
+            ),
+            models.CheckConstraint(condition=models.Q(amount__gte=0), name="ai_limit_amount_gte_0"),
+        ]
+        indexes = [models.Index(fields=["level", "target"])]
+
+    def __str__(self):
+        return f"{self.level}:{self.target} {self.metric}/{self.period}"
+
+
+class AILimitAlert(models.Model):
+    """One row per (limit, period_key, threshold): proof that the alert was sent, so it fires once per period."""
+
+    limit = models.ForeignKey(AILimit, null=True, blank=True, on_delete=models.CASCADE, related_name="alerts")
+    # Set instead of limit for the env floors (AI_DAILY_CALL_MAX, AI_USER_DAILY_CALL_MAX).
+    floor = models.CharField(max_length=40, blank=True, default="")
+    period_key = models.CharField(max_length=40)
+    threshold = models.PositiveSmallIntegerField()
+    subject = models.CharField(max_length=40, blank=True, default="")  # user id for per-user limits
+    used = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    fired_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["-fired_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["limit", "period_key", "threshold", "subject"], name="ai_limit_alert_once"
+            ),
+            models.UniqueConstraint(
+                fields=["floor", "period_key", "threshold", "subject"],
+                condition=~models.Q(floor=""),
+                name="ai_floor_alert_once",
+            ),
+        ]
+
+
+class AICostControl(models.Model):
+    """AI cost control: the single settings row (pk=1). Read live, never cached, for the pause switch."""
+
+    paused = models.BooleanField(default=False)
+    paused_reason = models.CharField(max_length=500, blank=True, default="")
+    paused_at = models.DateTimeField(null=True, blank=True)
+    paused_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    # FX setting: show EGP next to USD when payments.ExchangeRate has an active USD rate.
+    show_egp = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = "admin_ai"
+
+    @classmethod
+    def get(cls):
+        row, _ = cls.objects.get_or_create(pk=1)
+        return row
+
+
 class SearchQueryDay(models.Model):
     """P08-S2-T11: how often one cleaned search text was used on one UTC day.
 

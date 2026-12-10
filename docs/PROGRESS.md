@@ -4,6 +4,22 @@ Owner order 2026-12-06: this file is the only tracker. It replaces `docs/EXECUTI
 
 Updated 2026-12-06 14:10 UTC (round 4, second update) from: `docs/decisions/*-SLICE1-PLAN.md`, `docs/kiro-pack/07_CONSISTENCY_AND_OWNERSHIP.md`, `docs/closeout/REMAINING.md`, the owner visibility report of 2026-12-06 (files checked in tag `release-20261206-3`), and the Lead's facts of 14:10 UTC (releases, tags, open PR list). Main is `090ae91`. PR state was not re-read from GitHub for this file. PR link form: `https://github.com/mohamedsaber3108/E_USAMM/pull/<number>`.
 
+## UPDATE 2026-12-10, main `4e5b16c0`: release 14 contents and release 15 queue (tracker)
+
+Release 14 contents, all merged to main, not live (no release tag after `release-20261213-13` was read): PRs 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392.
+- 379 presenter view (RQ-042), 380 live blocks (RQ-063), 381 owner actions r13 (docs), 382 learner state (RQ-058), 383 AI deck builder (RQ-043), 384 cohort automations (RQ-051), 385 Masar program context (RQ-068), 386 assignments (RQ-060), 387 learner path and teach page (RQ-054), 388 cohort dashboard (RQ-059), 389 Masar staff assistant (RQ-070), 390 dashboard CSV guard (fix), 391 `SECRET_KEY_FALLBACKS` (chore), 392 tutor hints (RQ-069).
+
+Release 15 queue, all "approved, not merged" (no PR in this list is on main):
+- 394 AI-COST-A (cost control engine and limits API).
+- 397 AI-COST-B (read API and CSV).
+- AI-COST-C (Budgets & Limits page). No PR number given yet.
+- 393 RQ-081.
+- 395 RQ-110 (permissions). Needs every superuser to have `is_staff` first: OA-37.
+- 396 RQ-064 (live classroom). Needs a new dependency approved by the owner: OA-36.
+- 398 hint lows (small fixes after PR 392).
+
+Percent: the whole-pack figure is unchanged at 15.7% (140 of 891; slice 1 stays 48.0%). Method (the file's own rule): live = code in a live tag AND flag on. Nothing new is live since `release-20261213-13`, so the live count stays 140. The 14 release-14 PRs and the queue are merged or approved only, so they add 0. Old 15.7% -> new 15.7%. Not run: GitHub, server, tests.
+
 ## LIVE UPDATE 2026-12-09, tag `release-20261213-13` (`935622a5`) is live (tracker)
 
 Live since 2026-12-09 about 19:30 UTC (Lead's check: health 200, commit `935622a`, no pending migrations; users 46, courses 70, enrolments 38). The tag includes release 12 (`release-20261212-12`, `db2a97c0`) and release 13. Main is `30af06ab`; PRs 379 and 380 are on main after the tag, so they are merged, not live.
