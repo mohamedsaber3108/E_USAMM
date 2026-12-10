@@ -20,7 +20,7 @@ class RulesTests(Base):
         bad = [
             [],
             "x",
-            {"min_attendance_pct": 80},
+            {"min_attendance_pct": 0},  # P10-S2-T14: the key is allowed now, but only 1 to 100
             {"min_assignment_score": 60},
             {"final_assessment_item": 1},
             {"min_required_items": 0},

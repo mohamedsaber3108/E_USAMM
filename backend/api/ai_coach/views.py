@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+import contextlib
 import logging
 
 from .models import CoachSession, TutorSession, AIInsight
@@ -33,7 +34,9 @@ from services.ai_context import get_ai_context_service
 from api.courses.models import Course, CourseEnrollment
 from api.programs import masar_settings
 from api.programs import flags as program_flags
+from api.programs import masar_log
 from api.programs import program_context
+from services import ai_switches, ai_usage_log
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +44,8 @@ logger = logging.getLogger(__name__)
 MASAR_CHAT_TITLE = "masar-chat"
 MASAR_CHAT_MAX_MESSAGES = 50  # stored cap
 MASAR_CHAT_PROMPT_MESSAGES = 10  # sent to the AI
+# Fixed texts the AI layer returns instead of a model answer (budget used up, AI switched off).
+_NOT_AN_ANSWER = (ai_budget.BUDGET_REACHED_TEXT, ai_switches.SWITCHED_OFF_TEXT)
 
 
 class CoachSessionViewSet(viewsets.ModelViewSet):
@@ -555,16 +560,18 @@ class CoachChatView(APIView):
         merged_context = {k: v for k, v in merged_context.items() if k != "program_prompt"} if isinstance(merged_context, dict) else {}
         # It travels as its own argument, so no request data can reach the system prompt through `context`.
         program_prompt = None
+        meta = {}  # role, program_id, cohort_id of the answer, for usage logging (P22-A3-T3)
         if program_flags.masar_context_enabled():
             # The program the chat is about is only a hint to pick among the learner's OWN cohorts.
             hint = request.data.get("program_id")
             if hint is None and isinstance(context, dict):
                 hint = context.get("program_id")
             try:
-                program_prompt = program_context.prompt_for(request.user, program_id=hint)
+                program_prompt = program_context.prompt_for(request.user, program_id=hint, meta=meta)
             except Exception:
                 logger.warning("coach chat: program context failed (user_id=%s)", request.user.id, exc_info=False)
                 program_prompt = None
+                meta = {}
             if want_plan:
                 try:
                     plan = program_context.coach_plan_prompt(request.user, program_id=hint)
@@ -574,9 +581,17 @@ class CoachChatView(APIView):
                 if plan:
                     program_prompt = f"{program_prompt}\n\n{plan}" if program_prompt else plan
 
+        # Calls made for a program answer are logged against the program, cohort and role.
+        usage_scope = (
+            ai_usage_log.program_scope(meta.get("program_id"), meta.get("cohort_id"), meta.get("role"))
+            if program_prompt and meta.get("cohort_id")
+            else contextlib.nullcontext()
+        )
+        started_at = timezone.now()
+
         # Use enhanced method with course request detection
         try:
-            with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+            with usage_scope, ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
                 result = ai_service.coach_respond_with_course_detection(
                     session_history=session_history,
                     user_message=message,
@@ -597,6 +612,15 @@ class CoachChatView(APIView):
             entitlements.refund_usage(usage_key)
             masar_settings.refund(request.user, ticket)
             return self._unavailable()
+
+        # P22-A3-T1/T3: keep only citations that were really offered, then log the program answer.
+        sources = None
+        if program_prompt and meta.get("cohort_id") and reply not in _NOT_AN_ANSWER:
+            reply, sources = program_context.verify_citations(reply, program_prompt)
+            masar_log.log_call(
+                request.user, "coach_chat", meta.get("role"), meta.get("program_id"), meta.get("cohort_id"),
+                sources, started_at,
+            )
 
         bundle_created = False
         auto_enrolled = []
@@ -659,7 +683,7 @@ class CoachChatView(APIView):
             locked.message_count = len(locked.messages)
             locked.save(update_fields=["messages", "message_count", "updated_at"])
 
-        return Response({
+        body = {
             "response": reply,  # the same text that is stored
             "course_request_created": result.get("course_request_created", False),
             "course_request_message": result.get("course_request_message", ""),
@@ -670,7 +694,10 @@ class CoachChatView(APIView):
             "auto_enrolled": auto_enrolled,
             "bundle_created": bundle_created,
             "bundle_id": bundle_id,
-        })
+        }
+        if sources is not None:  # only when the program context was used; flag off keeps the old body
+            body["sources"] = sources  # [] means the answer cites no program source
+        return Response(body)
 
 
 class MasarSuggestionClickView(APIView):
