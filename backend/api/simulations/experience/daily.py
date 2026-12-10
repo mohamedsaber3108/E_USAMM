@@ -32,6 +32,30 @@ def pick(day):
     return obj
 
 
+def preview(day):
+    """What `day` shows, without creating a row: the stored pick, else the computed one."""
+    obj = DailyChallenge.objects.filter(date=day).first()
+    if obj is not None:
+        return {'date': day, 'scenario': obj.scenario, 'seed': obj.seed,
+                'difficulty': obj.difficulty, 'stored': True}
+    scenarios = pool()
+    return {'date': day, 'scenario': scenarios[_digest(day) % len(scenarios)],
+            'seed': _digest(day) % 2 ** 31, 'difficulty': ranking.DEFAULT_DIFFICULTY, 'stored': False}
+
+
+def override(day, scenario, difficulty, seed=None):
+    """P05 T15: set the pick for `day`. Returns (new row, previous values or None). Seed is kept
+    when not given. Boards are keyed by seed, so older boards are untouched."""
+    old = DailyChallenge.objects.select_for_update().filter(date=day).first()
+    before = None if old is None else {'scenario': old.scenario, 'seed': old.seed,
+                                       'difficulty': old.difficulty}
+    if seed is None:
+        seed = old.seed if old is not None else _digest(day) % 2 ** 31
+    obj, _ = DailyChallenge.objects.update_or_create(
+        date=day, defaults={'scenario': scenario, 'seed': seed, 'difficulty': difficulty})
+    return obj, before
+
+
 def today_challenge():
     return pick(timezone.now().date())
 

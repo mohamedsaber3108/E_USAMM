@@ -1139,6 +1139,7 @@ export interface ProgramCertificateVerification {
     recipient_name: string;
     issued_at: string;
     verification_code: string;
+    accent_color?: string | null;
   };
 }
 

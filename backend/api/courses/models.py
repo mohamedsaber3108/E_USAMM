@@ -1359,6 +1359,12 @@ class CertificateTemplate(models.Model):
     version = models.PositiveIntegerField(default=1)
     title_ar = models.CharField(max_length=200, blank=True)
     message_ar = models.TextField(blank=True)
+    # P05 T17: empty = a course certificate template (unchanged). "simulation" = the look of
+    # the public verify page for simulation-verified certificates.
+    LAYOUT_SIMULATION = "simulation"
+    layout_kind = models.CharField(
+        max_length=20, blank=True, null=True, choices=[(LAYOUT_SIMULATION, "Simulation")]
+    )
 
     # Design Settings
     orientation = models.CharField(
