@@ -4,7 +4,7 @@ from django.db import transaction
 
 from api.knowledge.models import TITLE_MAX, RightsError, SourceChunk, SourceDocument
 from services.kb_chunker import ChunkInputError, checksum, chunk_for_source
-from services.kb_dedup import drop_duplicates
+from services.kb_dedup import drop_duplicates, save_dropped
 
 
 def add_text(source, text, title=""):
@@ -59,9 +59,11 @@ def ingest_pending(source_id=None, dry_run=False):
             except ChunkInputError:
                 report["documents_failed"] += 1
                 continue
-            chunks, n_exact, n_near = drop_duplicates(doc.source, chunks)  # P15-S2-T02
-            report["chunks_duplicate"] += n_exact
-            report["chunks_near_duplicate"] += n_near
+            chunks, dropped = drop_duplicates(doc.source, chunks)  # P15-S2-T02
+            report["chunks_duplicate"] += sum(1 for d in dropped if d.kind == "exact")
+            report["chunks_near_duplicate"] += sum(1 for d in dropped if d.kind == "near")
+            if not dry_run:
+                save_dropped(doc, dropped)  # staff can see what was left out
             if not chunks:  # nothing new in this document: switch it off, never delete
                 report["documents_all_duplicate"] += 1
                 if not dry_run:
@@ -100,7 +102,8 @@ def store_document(source, text, title=""):
             SourceDocument.objects.filter(pk=doc.pk).update(is_active=True)
             doc.is_active = True
         if created:
-            chunks, _exact, _near = drop_duplicates(source, chunks)  # P15-S2-T02
+            chunks, dropped = drop_duplicates(source, chunks)  # P15-S2-T02
+            save_dropped(doc, dropped)
             SourceChunk.objects.bulk_create(
                 SourceChunk(
                     document=doc, order=c.order, text=c.text,

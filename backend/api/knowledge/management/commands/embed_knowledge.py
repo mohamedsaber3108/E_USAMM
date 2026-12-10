@@ -20,7 +20,17 @@ class Command(BaseCommand):
             "--limit", type=int, default=DEFAULT_LIMIT,
             help=f"Most chunks to embed in this run (1 to {MAX_PER_RUN}).",
         )
+        parser.add_argument(
+            "--enqueue", action="store_true",
+            help="Queue an rq job (3 retries) instead of running now.",
+        )
 
     def handle(self, *args, **opts):
+        if opts["enqueue"] and not opts["dry_run"]:
+            from tasks.kb_ingest_tasks import enqueue_embedding_job
+
+            enqueue_embedding_job(opts["limit"])
+            self.stdout.write(json.dumps({"status": "queued"}))
+            return
         report = embed_pending(limit=opts["limit"], dry_run=opts["dry_run"])
         self.stdout.write(json.dumps(report, sort_keys=True))

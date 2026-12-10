@@ -1,7 +1,8 @@
 """Fetch and re-fetch knowledge sources by URL (P15-S2-T01). Run it from cron for the schedule.
 
-Picks sources that may be ingested, have a URL, and have no document newer than
---older-than-days (default 30). Flag kb.url_fetch is OFF by default: then no network call
+Picks sources that may be ingested, have a URL, and were not fetched (or confirmed
+unchanged) within --older-than-days (default 30). The job also keeps a minimum gap of
+KB_URL_MIN_REFETCH_HOURS (default 24) and sends If-None-Match / If-Modified-Since. Flag kb.url_fetch is OFF by default: then no network call
 is made. --dry-run lists what would be fetched. --enqueue puts one rq job per source.
 No AI call. Output is counts and status codes only.
 """
@@ -12,7 +13,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from api.knowledge.models import KnowledgeSource, SourceDocument, ingestion_allowed
+from api.knowledge.models import KnowledgeSource, ingestion_allowed
 
 MAX_SOURCES_PER_RUN = 50
 
@@ -37,9 +38,10 @@ class Command(BaseCommand):
         for s in qs.iterator():
             if not ingestion_allowed(s):
                 continue
-            newest = SourceDocument.objects.filter(source=s).order_by("-created_at").first()
-            if newest is None or newest.created_at < cutoff:
-                due.append(s)
+            # last_fetched_at is set on every good fetch, even when the page did not change,
+            # so an unchanged page is not picked again until the interval has passed.
+            if s.last_fetched_at is None or s.last_fetched_at < cutoff:
+                due.append(s)  # (a source whose last try failed is held back by the job itself)
             if len(due) >= MAX_SOURCES_PER_RUN:
                 break
         out = {"dry_run": opts["dry_run"], "due": [s.pk for s in due], "results": []}

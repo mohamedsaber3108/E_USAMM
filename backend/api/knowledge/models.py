@@ -248,6 +248,21 @@ class KnowledgeSource(TimeStampedModel):
         null=True, blank=True,
         help_text="Set when allowed_use changes. Stored text is switched off, not deleted.",
     )
+    # P15-S2-T01 URL fetch state. Written by services/kb_fetch.py only (queryset update).
+    last_fetched_at = models.DateTimeField(
+        null=True, blank=True, verbose_name="Last fetched at / آخر جلب",
+        help_text="Last time the page was fetched or confirmed unchanged. Sets the re-fetch interval.",
+    )
+    fetch_etag = models.CharField(max_length=300, blank=True, default="")
+    fetch_last_modified = models.CharField(max_length=100, blank=True, default="")
+    last_fetch_error = models.CharField(
+        max_length=100, blank=True, default="",
+        verbose_name="Last fetch error / آخر خطأ في الجلب",
+        help_text="Short code of the last refused or failed fetch. Empty after a good fetch.",
+    )
+    last_fetch_error_at = models.DateTimeField(
+        null=True, blank=True, verbose_name="Last fetch error at / وقت آخر خطأ",
+    )
 
     class Meta:
         ordering = ["-credibility", "title"]
@@ -1112,6 +1127,39 @@ class SourceChunk(TimeStampedModel):
 
     def __str__(self):
         return f"chunk {self.order} of doc {self.document_id}"
+
+
+class ChunkDuplicate(TimeStampedModel):
+    """P15-S2-T02: a chunk left out of storage as a duplicate, so staff can check the call.
+
+    Holds ids, order, similarity and the dropped chunk's checksum only, never text.
+    """
+
+    KIND_EXACT = "exact"
+    KIND_NEAR = "near"
+    KIND_CHOICES = [(KIND_EXACT, "Exact"), (KIND_NEAR, "Near duplicate")]
+
+    document = models.ForeignKey(
+        SourceDocument, on_delete=models.CASCADE, related_name="hidden_duplicates",
+        verbose_name="Document / المستند",
+    )
+    order = models.PositiveIntegerField(help_text="Position of the left-out chunk in its document.")
+    checksum = models.CharField(max_length=64)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    similarity = models.FloatField(default=1.0)
+    matched_chunk = models.ForeignKey(
+        "SourceChunk", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name="Kept chunk it matched / الجزء المطابق",
+        help_text="Empty when it matched another chunk of the same new document.",
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "Hidden duplicate chunk / جزء مكرر مخفي"
+        verbose_name_plural = "Hidden duplicate chunks / أجزاء مكررة مخفية"
+
+    def __str__(self):
+        return f"{self.kind} {self.similarity:.2f} doc {self.document_id} #{self.order}"
 
 
 class IngestionRun(TimeStampedModel):

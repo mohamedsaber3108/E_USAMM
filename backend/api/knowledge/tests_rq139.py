@@ -4,23 +4,25 @@ The AI client and the network are mocked in every test: no model call, no socket
 """
 
 import json
+from datetime import timedelta
 from io import StringIO
 from unittest import mock
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from api.admin_ai.flags import is_enabled
-from api.admin_ai.models import FeatureFlag
+from api.admin_ai.models import AILimit, FeatureFlag
 from api.core.models import AIUsageLog
 from api.knowledge.models import (
-    KnowledgeSource, KnowledgeUpdateAlert, SourceChunk, SourceDocument,
+    ChunkDuplicate, KnowledgeSource, KnowledgeUpdateAlert, SourceChunk, SourceDocument,
 )
 from services import kb_fetch
 from services.ai_service import EMBEDDING_MODELS, BedrockClient, embedding_model_id
 from services.kb_dedup import jaccard
 from services.kb_embed import cosine, embed_pending
+from api.knowledge.models import ingestion_allowed
 from services.kb_ingest import ingest_pending, store_document
 
 
@@ -65,15 +67,52 @@ class DuplicateTests(Base):
         self.assertEqual(again["documents_chunked"], 0)
         self.assertEqual(again["documents_skipped_inactive"], 1)
 
-    def test_near_duplicate_with_one_word_changed_is_dropped(self):
+    def test_small_change_is_not_hidden_by_default(self):
+        """A page where one word (a number, a date) changed must be kept."""
         src = reviewed()
         base = words("beta", 120)
         store_document(src, base)
         edited = base.replace("beta5x5", "betaCHANGED", 1)
         b = SourceDocument.objects.create(source=src, text=edited, content_hash="near")
         report = ingest_pending(source_id=src.pk)
+        self.assertEqual(SourceChunk.objects.filter(document=b).count(), 1)
+        self.assertEqual(report["chunks_near_duplicate"], 0)
+        self.assertFalse(ChunkDuplicate.objects.exists())
+
+    def test_threshold_is_a_setting(self):
+        src = reviewed()
+        base = words("beta", 120)
+        a, _ = store_document(src, base)
+        edited = base.replace("beta5x5", "betaCHANGED", 1)
+        b = SourceDocument.objects.create(source=src, text=edited, content_hash="near")
+        with override_settings(KB_NEAR_DUPLICATE_JACCARD=0.9):
+            report = ingest_pending(source_id=src.pk)
         self.assertEqual(SourceChunk.objects.filter(document=b).count(), 0)
         self.assertEqual(report["chunks_near_duplicate"], 1)
+        row = ChunkDuplicate.objects.get()  # shown in admin
+        self.assertEqual((row.document_id, row.kind), (b.pk, "near"))
+        self.assertGreaterEqual(row.similarity, 0.9)
+        self.assertEqual(row.matched_chunk.document_id, a.pk)
+
+    def test_bad_threshold_setting_falls_back(self):
+        from services.kb_dedup import DEFAULT_NEAR_JACCARD, near_threshold
+
+        for bad in ("x", None, float("nan")):
+            with override_settings(KB_NEAR_DUPLICATE_JACCARD=bad):
+                self.assertEqual(near_threshold(), DEFAULT_NEAR_JACCARD)
+        with override_settings(KB_NEAR_DUPLICATE_JACCARD=0.1):
+            self.assertEqual(near_threshold(), 0.5)
+
+    def test_case_and_punctuation_only_change_is_hidden(self):
+        src = reviewed()
+        base = words("theta", 120)
+        store_document(src, base)
+        b = SourceDocument.objects.create(
+            source=src, text=base.upper().replace(" ", ",  "), content_hash="fmt")
+        report = ingest_pending(source_id=src.pk)
+        self.assertEqual(SourceChunk.objects.filter(document=b).count(), 0)
+        self.assertEqual(report["chunks_near_duplicate"] + report["chunks_duplicate"], 1)
+        self.assertEqual(ChunkDuplicate.objects.filter(document=b).count(), 1)
 
     def test_different_text_is_kept(self):
         src = reviewed()
@@ -176,12 +215,107 @@ class EmbedClientTests(Base):
         self.assertEqual(rt.calls, [])
 
 
+def set_global_cap():
+    return AILimit.objects.create(
+        level="global", feature_group="", metric="cost_usd", amount=10, period="month", enabled=True)
+
+
+class GlobalCapTests(Base):
+    """Owner rule: no AI spend before the global cap is set."""
+
+    def setUp(self):
+        super().setUp()
+        for p in GATES_OPEN:
+            p.start()
+            self.addCleanup(p.stop)
+        flag("kb.embeddings")
+        store_document(reviewed(), words("cap"))
+
+    def test_flag_on_but_no_cap_refuses_and_logs_once(self):
+        rt = FakeRuntime()
+        with self.assertLogs("services.kb_embed", level="WARNING") as logs:
+            report = embed_pending(client=client_with(rt))
+        self.assertEqual(report["refused"], "no_global_cap")
+        self.assertEqual(rt.calls, [])
+        self.assertEqual(len(logs.records), 1)
+        self.assertFalse(SourceChunk.objects.exclude(embedding=None).exists())
+        self.assertFalse(AIUsageLog.objects.exists())
+
+    def test_disabled_cap_does_not_count(self):
+        cap = set_global_cap()
+        AILimit.objects.filter(pk=cap.pk).update(enabled=False)
+        self.assertEqual(embed_pending(client=client_with(FakeRuntime()))["refused"], "no_global_cap")
+
+    def test_with_cap_it_runs(self):
+        set_global_cap()
+        rt = FakeRuntime()
+        report = embed_pending(client=client_with(rt))
+        self.assertEqual(report["refused"], "")
+        self.assertGreater(report["chunks_embedded"], 0)
+
+    def test_dry_run_is_not_refused(self):
+        self.assertEqual(embed_pending(dry_run=True)["refused"], "")
+
+
 class EmbedPendingTests(Base):
     def setUp(self):
         super().setUp()
         for p in GATES_OPEN:
             p.start()
             self.addCleanup(p.stop)
+        p = mock.patch("services.kb_embed.ai_limits.needs_global_cap", return_value=False)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_blocked_chunks_do_not_starve_the_rest(self):
+        flag("kb.embeddings")
+        blocked = reviewed("blocked")
+        store_document(blocked, words("blk", 600))
+        n_blocked = SourceChunk.objects.count()
+        good = reviewed("good")
+        store_document(good, words("ok", 300))
+        # rights pass the queryset filter but fail the second check for the first source
+        real = ingestion_allowed
+        with mock.patch("services.kb_embed.ingestion_allowed",
+                        side_effect=lambda s: s.pk != blocked.pk and real(s)):
+            rt = FakeRuntime()
+            report = embed_pending(limit=1, client=client_with(rt))
+        self.assertEqual(report["chunks_skipped_rights"], n_blocked)
+        self.assertEqual(report["chunks_embedded"], 1)  # the limit was not used up by blocked rows
+        self.assertEqual(SourceChunk.objects.exclude(embedding=None).get().document.source_id, good.pk)
+
+    def test_stops_after_five_failures_in_a_row(self):
+        flag("kb.embeddings")
+        store_document(reviewed(), words("many", 6000))
+        self.assertGreater(SourceChunk.objects.count(), 6)
+        rt = FakeRuntime(fail=True)
+        report = embed_pending(limit=50, client=client_with(rt))
+        self.assertEqual(report["chunks_failed"], 5)
+
+    def test_job_raises_so_rq_retries_when_every_call_failed(self):
+        from tasks.kb_ingest_tasks import EmbeddingRunFailed, run_embedding_job
+
+        flag("kb.embeddings")
+        store_document(reviewed(), words("job"))
+        with mock.patch("services.kb_embed.BedrockClient", return_value=client_with(FakeRuntime(fail=True))):
+            with self.assertRaises(EmbeddingRunFailed):
+                run_embedding_job(5)
+
+    def test_job_returns_report_on_success_and_on_refusal(self):
+        from tasks.kb_ingest_tasks import run_embedding_job
+
+        store_document(reviewed(), words("job"))
+        self.assertEqual(run_embedding_job(5)["flag_on"], False)  # flag off: no raise, no call
+
+    def test_enqueue_uses_rq_retry(self):
+        from tasks.kb_ingest_tasks import enqueue_embedding_job
+
+        queue = mock.Mock()
+        with mock.patch("django_rq.get_queue", return_value=queue):
+            enqueue_embedding_job(7)
+        kwargs = queue.enqueue.call_args.kwargs
+        self.assertEqual(kwargs["retry"].max, 3)
+        self.assertEqual(kwargs["retry"].intervals, [60, 300, 900])
 
     def test_flag_defaults_off(self):
         self.assertFalse(is_enabled("kb.embeddings"))
@@ -264,10 +398,13 @@ HTML = (b"<html><head><title>Guide</title><script>evil()</script></head><body>"
         b"<h1>Storage</h1><p>" + words("page").encode() + b"</p></body></html>")
 
 
-def fake_raw(routes):
-    """routes: url -> (status, ctype, body, location)."""
-    def _raw(url, opener=None):
-        return routes.get(url, (404, "", b"", None))
+def fake_raw(routes, seen=None):
+    """routes: url -> (status, ctype, body, location[, headers]). seen collects (url, ip, headers)."""
+    def _raw(url, ip, extra_headers=None):
+        if seen is not None:
+            seen.append((url, ip, dict(extra_headers or {})))
+        r = routes.get(url, (404, "", b"", None))
+        return (*r, {}) if len(r) == 4 else r
     return _raw
 
 
@@ -321,6 +458,7 @@ class FetchTests(Base):
         self.assertTrue(doc.text.startswith("# Storage"))
         self.assertGreater(SourceChunk.objects.filter(document=doc).count(), 0)
 
+    @override_settings(KB_URL_MIN_REFETCH_HOURS=0)
     def test_same_page_again_is_unchanged_and_changed_page_alerts(self):
         flag("kb.url_fetch")
         src = reviewed(url=self.url)
@@ -363,10 +501,163 @@ class FetchTests(Base):
         flag("kb.url_fetch")
         routes = self.ok_routes()
         routes[self.url] = (302, "", b"", "http://internal.example/secret")
-        answers = iter([PUBLIC, PUBLIC, PUBLIC, [(2, 1, 6, "", ("127.0.0.1", 80))]])
+        answers = iter([PUBLIC, PUBLIC, [(2, 1, 6, "", ("127.0.0.1", 80))]])  # robots, page, redirect
         with mock.patch("services.kb_fetch.socket.getaddrinfo", side_effect=lambda *a, **k: next(answers)):
             report = self.run_fetch(reviewed(url=self.url), routes)
         self.assertEqual(report["status"], "refused_address_not_public")
+
+    # ---- DNS rebinding: resolve once, connect to the checked address -------------------------
+
+    def test_connection_goes_to_the_checked_public_ip_not_a_second_dns_answer(self):
+        """A resolver that answers public first and private second: only the first is ever used."""
+        flag("kb.url_fetch")
+        answers = iter([
+            [(2, 1, 6, "", ("93.184.216.34", 443))],  # first lookup: public
+            [(2, 1, 6, "", ("10.0.0.5", 443))],  # any later lookup: private (rebinding)
+        ])
+        lookups = []
+
+        def resolver(host, port, *a, **k):
+            lookups.append(host)
+            return next(answers)
+
+        connected = []
+
+        def fake_connect(address, timeout=None, *a, **k):
+            connected.append(address)
+            raise OSError("stop here")  # no real socket
+
+        with mock.patch("services.kb_fetch.socket.getaddrinfo", side_effect=resolver), \
+                mock.patch("services.kb_fetch.socket.create_connection", side_effect=fake_connect):
+            with self.assertRaises(kb_fetch.FetchRefused) as ctx:
+                kb_fetch._get("https://example.org/page")
+        self.assertEqual(ctx.exception.code, "network_error")
+        self.assertEqual(lookups, ["example.org"])  # resolved exactly once for this hop
+        self.assertEqual(connected, [("93.184.216.34", 443)])  # pinned to the checked address
+
+    def test_pinned_https_keeps_host_name_for_tls_and_host_header(self):
+        conn = kb_fetch._PinnedHTTPS("example.org", 443, "93.184.216.34", 5)
+        self.assertEqual(conn.host, "example.org")  # server_hostname and Host header use this
+        self.assertEqual(conn._ip, "93.184.216.34")
+        self.assertTrue(conn._context.check_hostname)  # certificate still verified
+
+    def test_every_redirect_hop_is_resolved_and_pinned_separately(self):
+        flag("kb.url_fetch")
+        seen = []
+        routes = self.ok_routes()
+        routes[self.url] = (302, "", b"", "https://cdn.example.net/guide")
+        routes["https://cdn.example.net/guide"] = (200, "text/html", HTML, None)
+        by_host = {"example.org": "93.184.216.34", "cdn.example.net": "151.101.1.1"}
+        with mock.patch("services.kb_fetch.socket.getaddrinfo",
+                        side_effect=lambda h, p, *a, **k: [(2, 1, 6, "", (by_host[h], p))]), \
+                mock.patch("services.kb_fetch._raw_get", fake_raw(routes, seen)):
+            kb_fetch._get(self.url)
+        self.assertEqual([(u, ip) for u, ip, _h in seen],
+                         [(self.url, "93.184.216.34"), ("https://cdn.example.net/guide", "151.101.1.1")])
+
+    def test_ipv4_mapped_private_address_is_refused(self):
+        flag("kb.url_fetch")
+        with mock.patch("services.kb_fetch.socket.getaddrinfo",
+                        return_value=[(10, 1, 6, "", ("::ffff:10.0.0.5", 80, 0, 0))]):
+            report = self.run_fetch(reviewed(url=self.url), {})
+        self.assertEqual(report["status"], "refused_address_not_public")
+
+    # ---- do not re-fetch an unchanged page ------------------------------------------------
+
+    def test_second_run_inside_the_interval_makes_no_network_call(self):
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        self.run_fetch(src, self.ok_routes())
+        src.refresh_from_db()
+        self.assertIsNotNone(src.last_fetched_at)
+        raw = mock.Mock()
+        with mock.patch("services.kb_fetch._raw_get", raw):
+            self.assertEqual(kb_fetch.fetch_source(src)["status"], "skipped_recent")
+        raw.assert_not_called()
+
+    def test_after_the_interval_a_conditional_get_is_sent_and_304_is_unchanged(self):
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        routes = self.ok_routes()
+        routes[self.url] = (200, "text/html", HTML, None, {"etag": '"v1"', "last-modified": "Mon, 01 Jan 2024 00:00:00 GMT"})
+        self.run_fetch(src, routes)
+        src.refresh_from_db()
+        self.assertEqual((src.fetch_etag, src.fetch_last_modified), ('"v1"', "Mon, 01 Jan 2024 00:00:00 GMT"))
+        KnowledgeSource.objects.filter(pk=src.pk).update(
+            last_fetched_at=timezone.now() - timedelta(hours=25))
+        src.refresh_from_db()
+        seen = []
+        routes[self.url] = (304, "", b"", None)
+        with mock.patch("services.kb_fetch._raw_get", fake_raw(routes, seen)):
+            report = kb_fetch.fetch_source(src)
+        page_call = [h for u, _ip, h in seen if u == self.url][0]
+        self.assertEqual(page_call["If-None-Match"], '"v1"')
+        self.assertEqual(page_call["If-Modified-Since"], "Mon, 01 Jan 2024 00:00:00 GMT")
+        self.assertEqual(report["status"], "unchanged")
+        self.assertEqual(SourceDocument.objects.count(), 1)
+        src.refresh_from_db()
+        self.assertGreater(src.last_fetched_at, timezone.now() - timedelta(minutes=1))
+
+    def test_interval_is_a_setting(self):
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        self.run_fetch(src, self.ok_routes())
+        src.refresh_from_db()
+        with override_settings(KB_URL_MIN_REFETCH_HOURS=0):
+            self.assertNotEqual(self.run_fetch(src, self.ok_routes())["status"], "skipped_recent")
+
+    def test_command_skips_a_source_fetched_inside_the_window(self):
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        self.run_fetch(src, self.ok_routes())
+        out = StringIO()
+        call_command("fetch_knowledge_sources", "--dry-run", stdout=out)
+        self.assertEqual(json.loads(out.getvalue())["due"], [])
+
+    # ---- last error per source -----------------------------------------------------------
+
+    def test_failure_is_kept_on_the_source_and_cleared_by_a_good_fetch(self):
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        routes = self.ok_routes()
+        routes["https://example.org/robots.txt"] = (200, "text/plain", b"User-agent: *\nDisallow: /\n", None)
+        self.run_fetch(src, routes)
+        src.refresh_from_db()
+        self.assertEqual(src.last_fetch_error, "refused_robots_disallow")
+        self.assertIsNotNone(src.last_fetch_error_at)
+        KnowledgeSource.objects.filter(pk=src.pk).update(last_fetch_error_at=timezone.now() - timedelta(hours=25))
+        src.refresh_from_db()
+        self.assertEqual(self.run_fetch(src, self.ok_routes())["status"], "stored")
+        src.refresh_from_db()
+        self.assertEqual((src.last_fetch_error, src.last_fetch_error_at), ("", None))
+
+    def test_a_failed_try_waits_out_the_interval(self):
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        self.run_fetch(src, {})  # robots 404 ok, page 404 -> http_404
+        src.refresh_from_db()
+        self.assertEqual(src.last_fetch_error, "refused_http_404")
+        self.assertEqual(self.run_fetch(src, self.ok_routes())["status"], "skipped_recent")
+
+    def test_job_crash_is_recorded(self):
+        from tasks.kb_ingest_tasks import run_url_fetch_job
+
+        flag("kb.url_fetch")
+        src = reviewed(url=self.url)
+        with mock.patch("services.kb_fetch.fetch_text", side_effect=ValueError("x")):
+            out = run_url_fetch_job(src.pk)
+        self.assertEqual(out["status"], "failed_ValueError")
+        src.refresh_from_db()
+        self.assertEqual(src.last_fetch_error, "failed_ValueError")
+
+    def test_admin_list_shows_the_error_column(self):
+        from django.contrib import admin as dj_admin
+
+        src = reviewed(url=self.url, last_fetch_error="refused_robots_disallow")
+        model_admin = dj_admin.site._registry[KnowledgeSource]
+        self.assertIn("fetch_error", model_admin.list_display)
+        self.assertEqual(model_admin.fetch_error(src), "refused_robots_disallow")
+        self.assertIn("آخر", model_admin.fetch_error.short_description)  # Arabic label
 
     def test_command_dry_run_lists_due_sources_only(self):
         due = reviewed("due", url=self.url)

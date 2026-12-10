@@ -39,7 +39,7 @@ def run_ingestion_job(run_id: int):
 def run_url_fetch_job(source_id: int):
     """P15-S2-T01: fetch one source's URL, store and chunk it. Counts and a status code only."""
     from api.knowledge.models import KnowledgeSource
-    from services.kb_fetch import fetch_source
+    from services.kb_fetch import fetch_source, record_error
 
     source = KnowledgeSource.objects.filter(pk=source_id).first()
     if source is None:
@@ -48,7 +48,38 @@ def run_url_fetch_job(source_id: int):
         return fetch_source(source)
     except Exception as exc:  # the job must end; class name only, no text
         logger.error("url fetch for source %s failed: %s", source_id, type(exc).__name__)
-        return {"source": source_id, "status": f"failed_{type(exc).__name__}"}
+        status = f"failed_{type(exc).__name__}"
+        record_error(source_id, status)
+        return {"source": source_id, "status": status}
+
+
+class EmbeddingRunFailed(RuntimeError):
+    """Raised when a run embedded nothing and had failures, so rq retries it."""
+
+
+def run_embedding_job(limit: int = 50):
+    """P15 T9: embed pending chunks. Counts only. Raises when every call failed, so rq retries.
+
+    A refusal (flag off, no global cap) is not a failure and is not retried.
+    """
+    from services.kb_embed import embed_pending
+
+    report = embed_pending(limit=limit)
+    if report["chunks_failed"] and not report["chunks_embedded"]:
+        logger.error("embedding run failed: %s chunks, none embedded", report["chunks_failed"])
+        raise EmbeddingRunFailed("no chunk embedded")
+    return report
+
+
+def enqueue_embedding_job(limit: int = 50):
+    """Queue the embedding job with rq Retry: 3 more tries, after 1, 5 and 15 minutes."""
+    import django_rq
+    from rq import Retry
+
+    return django_rq.get_queue("default").enqueue(
+        run_embedding_job, limit, job_timeout=JOB_TIMEOUT,
+        retry=Retry(max=3, interval=[60, 300, 900]),
+    )
 
 
 def enqueue_url_fetch_job(source_id: int):
