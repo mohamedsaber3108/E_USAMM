@@ -82,8 +82,9 @@ class SourceChunkAdmin(ModelAdmin):
     search_fields = ["heading_path"]
     readonly_fields = [
         "document", "order", "text", "heading_path", "tokens", "checksum",
-        "is_active", "created_at", "updated_at",
+        "is_active", "embedding_model", "embedded_at", "created_at", "updated_at",
     ]
+    exclude = ["embedding"]  # a long list of numbers: not shown, not editable
 
     def has_add_permission(self, request):
         return False

@@ -4,6 +4,7 @@ from django.db import transaction
 
 from api.knowledge.models import TITLE_MAX, RightsError, SourceChunk, SourceDocument
 from services.kb_chunker import ChunkInputError, checksum, chunk_for_source
+from services.kb_dedup import drop_duplicates
 
 
 def add_text(source, text, title=""):
@@ -32,6 +33,7 @@ def ingest_pending(source_id=None, dry_run=False):
         "dry_run": bool(dry_run), "documents_seen": 0, "documents_chunked": 0,
         "documents_skipped_rights": 0, "documents_skipped_inactive": 0,
         "documents_failed": 0, "chunks_created": 0,
+        "chunks_duplicate": 0, "chunks_near_duplicate": 0, "documents_all_duplicate": 0,
     }
     qs = SourceDocument.objects.filter(chunks__isnull=True).select_related("source")
     if source_id is not None:
@@ -56,6 +58,14 @@ def ingest_pending(source_id=None, dry_run=False):
                 continue
             except ChunkInputError:
                 report["documents_failed"] += 1
+                continue
+            chunks, n_exact, n_near = drop_duplicates(doc.source, chunks)  # P15-S2-T02
+            report["chunks_duplicate"] += n_exact
+            report["chunks_near_duplicate"] += n_near
+            if not chunks:  # nothing new in this document: switch it off, never delete
+                report["documents_all_duplicate"] += 1
+                if not dry_run:
+                    SourceDocument.objects.filter(pk=doc.pk).update(is_active=False)
                 continue
             report["documents_chunked"] += 1
             report["chunks_created"] += len(chunks)
@@ -90,6 +100,7 @@ def store_document(source, text, title=""):
             SourceDocument.objects.filter(pk=doc.pk).update(is_active=True)
             doc.is_active = True
         if created:
+            chunks, _exact, _near = drop_duplicates(source, chunks)  # P15-S2-T02
             SourceChunk.objects.bulk_create(
                 SourceChunk(
                     document=doc, order=c.order, text=c.text,

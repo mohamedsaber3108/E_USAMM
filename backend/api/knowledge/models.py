@@ -1094,6 +1094,11 @@ class SourceChunk(TimeStampedModel):
     )
     checksum = models.CharField(max_length=64)
     is_active = models.BooleanField(default=True)
+    # P15 T9 (ADR-P15-001 option B): vector kept as a JSON list of floats, no pgvector.
+    # embedding_model says which model made it, so vectors of two models are never compared.
+    embedding = models.JSONField(null=True, blank=True, default=None)
+    embedding_model = models.CharField(max_length=100, blank=True, default="")
+    embedded_at = models.DateTimeField(null=True, blank=True)
 
     objects = SourceChunkQuerySet.as_manager()
 

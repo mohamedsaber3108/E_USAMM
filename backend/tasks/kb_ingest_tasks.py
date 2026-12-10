@@ -36,6 +36,29 @@ def run_ingestion_job(run_id: int):
     return {"ok": run.status == IngestionRun.STATUS_DONE}
 
 
+def run_url_fetch_job(source_id: int):
+    """P15-S2-T01: fetch one source's URL, store and chunk it. Counts and a status code only."""
+    from api.knowledge.models import KnowledgeSource
+    from services.kb_fetch import fetch_source
+
+    source = KnowledgeSource.objects.filter(pk=source_id).first()
+    if source is None:
+        return {"source": source_id, "status": "not_found"}
+    try:
+        return fetch_source(source)
+    except Exception as exc:  # the job must end; class name only, no text
+        logger.error("url fetch for source %s failed: %s", source_id, type(exc).__name__)
+        return {"source": source_id, "status": f"failed_{type(exc).__name__}"}
+
+
+def enqueue_url_fetch_job(source_id: int):
+    import django_rq
+
+    return django_rq.get_queue("default").enqueue(
+        run_url_fetch_job, source_id, job_timeout=JOB_TIMEOUT
+    )
+
+
 def enqueue_ingestion_job(run_id: int):
     """Put the job on the default rq queue."""
     import django_rq

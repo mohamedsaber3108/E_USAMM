@@ -1,0 +1,26 @@
+"""Embed stored knowledge chunks (P15 T9). Staff command; makes AI calls when the flag is on.
+
+Flag kb.embeddings is OFF by default: then nothing is sent. --dry-run counts only.
+Each chunk is one embedding call, logged under feature embedding:kb_ingest.
+"""
+
+import json
+
+from django.core.management.base import BaseCommand
+
+from services.kb_embed import DEFAULT_LIMIT, MAX_PER_RUN, embed_pending
+
+
+class Command(BaseCommand):
+    help = "Embed active chunks that have no vector yet (flag kb.embeddings, default off)."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--dry-run", action="store_true", help="Count only, no AI call.")
+        parser.add_argument(
+            "--limit", type=int, default=DEFAULT_LIMIT,
+            help=f"Most chunks to embed in this run (1 to {MAX_PER_RUN}).",
+        )
+
+    def handle(self, *args, **opts):
+        report = embed_pending(limit=opts["limit"], dry_run=opts["dry_run"])
+        self.stdout.write(json.dumps(report, sort_keys=True))
