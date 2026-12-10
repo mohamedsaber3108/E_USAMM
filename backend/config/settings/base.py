@@ -981,6 +981,19 @@ RQ_QUEUES = {
 
 RQ_SHOW_ADMIN_LINK = True
 
+# Live classroom channel layer (ADR-P21-002). Same Redis, its own database number (2).
+# Only used when LIVE_REALTIME_ENABLED is on and the channels packages are installed.
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [os.getenv("CHANNEL_REDIS_URL", "redis://127.0.0.1:6379/2")],
+            "capacity": 500,
+            "expiry": 10,
+        },
+    }
+}
+
 # Rate Limiting Configuration
 # RATELIMIT_ENABLE=0 turns every django-ratelimit limit off (fast rollback).
 RATELIMIT_ENABLE = os.getenv("RATELIMIT_ENABLE", "1").strip().lower() not in ("0", "false", "no", "off")
