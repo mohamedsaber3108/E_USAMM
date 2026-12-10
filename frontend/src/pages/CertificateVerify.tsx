@@ -21,7 +21,7 @@ import { motion } from 'framer-motion';
 
 export default function CertificateVerify() {
   const { certificate_id } = useParams<{ certificate_id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const { data: verification, isLoading: courseLoading, error } = useQuery({
     queryKey: ['certificate-verify', certificate_id],
@@ -44,7 +44,11 @@ export default function CertificateVerify() {
     retry: false,
   });
   const isLoading = courseLoading || (courseFailed && programQuery.isPending);
-  const programCert = programQuery.data?.valid ? programQuery.data.certificate : undefined;
+  // A revoked program certificate answers 200 with status "revoked" and the same printed fields (RQ-082).
+  const programRevoked = programQuery.data?.status === 'revoked';
+  const programCert =
+    programQuery.data?.valid || programRevoked ? programQuery.data?.certificate ?? undefined : undefined;
+  const isAr = i18n.language === 'ar';
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString(undefined, {
@@ -70,14 +74,27 @@ export default function CertificateVerify() {
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8 px-4" data-testid="program-verify">
         <Helmet>
           <title>{t('certificates.verifyTitle')} - {programCert.program_title} | E-USAM</title>
+          <meta name="robots" content="noindex" />
         </Helmet>
         <div className="container mx-auto max-w-2xl">
           <div className="flex justify-center mb-6">
-            <Badge className="bg-green-500/10 text-green-600 border-green-500/20 px-4 py-2 text-sm">
-              <CheckCircle className="h-4 w-4 me-2" />
-              {t('certificates.validCertificate')}
-            </Badge>
+            {programRevoked ? (
+              <Badge className="bg-red-500/10 text-red-700 border-red-500/30 px-4 py-2 text-sm" data-testid="program-verify-revoked">
+                <XCircle className="h-4 w-4 me-2" />
+                {t('programCerts.verifyRevokedTitle')}
+              </Badge>
+            ) : (
+              <Badge className="bg-green-500/10 text-green-600 border-green-500/20 px-4 py-2 text-sm">
+                <CheckCircle className="h-4 w-4 me-2" />
+                {t('certificates.validCertificate')}
+              </Badge>
+            )}
           </div>
+          {programRevoked && (
+            <p role="alert" className="mb-4 text-center text-sm text-red-700" data-testid="program-verify-revoked-note">
+              {(isAr ? programQuery.data?.message_ar : programQuery.data?.message_en) || t('programCerts.verifyRevokedBody')}
+            </p>
+          )}
           <Card className="overflow-hidden shadow-xl">
             <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8 text-center">
               <Award className="h-8 w-8 mx-auto mb-3" />

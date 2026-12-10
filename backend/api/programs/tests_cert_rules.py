@@ -300,6 +300,27 @@ class OverviewQueryTests(CertBase):
 
 
 @override_settings(**ON)
+class LearnerHoldTests(CertBase):
+    def test_hold_shows_plain_reason_only_while_held(self):
+        self.rule(require_assignments=True)
+        Assignment.objects.create(
+            program=self.program, cohort=self.cohort, title_en="a", kind=Assignment.KIND_ASSIGNMENT,
+            submission_types=["text"], visibility="published", max_points=10,
+            due_at=timezone.now() + timedelta(days=1),
+        )
+        e = ProgramEnrollment.objects.get(pk=self.enrols[0].pk)
+        hold = cert_rules.hold_for(e)
+        self.assertEqual([r["code"] for r in hold["reasons"]], ["assignments"])
+        self.assertNotEqual(hold["reasons"][0]["en"], hold["reasons"][0]["ar"])
+        CertificateRule.objects.update(require_assignments=False)
+        self.assertEqual([r["code"] for r in cert_rules.hold_for(e)["reasons"]], ["awaiting_approval"])
+        with override_settings(PROGRAMS_CERT_RULES_ENABLED=False):
+            self.assertIsNone(cert_rules.hold_for(e))
+        CertificateRule.objects.update(require_approval=False)
+        self.assertIsNone(cert_rules.hold_for(e))
+
+
+@override_settings(**ON)
 class PublicVerifyTests(CertBase):
     def test_valid_and_revoked_show_only_allowed_fields(self):
         cert = self.issue(self.enrols[0])

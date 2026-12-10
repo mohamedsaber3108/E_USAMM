@@ -89,4 +89,24 @@ describe('CertificateVerify: program certificates', () => {
     expect(await screen.findByText(en.certificates.invalidTitle)).toBeTruthy();
     expect(screen.queryByTestId('program-verify')).toBeNull();
   });
+
+  it('shows a revoked program certificate clearly, with only the printed fields', async () => {
+    courseVerify.mockRejectedValue({ response: { status: 404 } });
+    programVerify.mockResolvedValue({
+      data: {
+        valid: false, status: 'revoked', message_en: 'Certificate has been revoked', message_ar: 'تم إلغاء هذه الشهادة',
+        certificate: {
+          kind: 'program', program_title: 'Marketing Diploma', program_kind: 'diploma',
+          recipient_name: 'Sara Ali', issued_at: '2026-12-01T10:00:00Z', verification_code: 'abc',
+        },
+      },
+    });
+    show();
+    await screen.findByTestId('program-verify');
+    expect(screen.getByTestId('program-verify-revoked').textContent).toContain(en.programCerts.verifyRevokedTitle);
+    expect(screen.getByTestId('program-verify-revoked-note').textContent).toBe('Certificate has been revoked');
+    expect(screen.queryByText(en.certificates.validCertificate)).toBeNull();
+    expect(screen.getByText('Sara Ali')).toBeTruthy();
+    expect(screen.getByText('Marketing Diploma')).toBeTruthy();
+  });
 });

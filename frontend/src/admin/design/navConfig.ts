@@ -43,6 +43,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'programs', path: '/admin/programs', icon: 'learningPaths' },
       { labelKey: 'masarPrograms', path: '/admin/programs/masar', icon: 'learningPaths' },
       { labelKey: 'cohortDashboard', path: '/admin/programs/cohorts', icon: 'learningPaths' },
+      { labelKey: 'certApproval', path: '/admin/programs/certificates', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
+      { labelKey: 'certOverview', path: '/admin/programs/certificates/overview', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
     ],
   },
   {

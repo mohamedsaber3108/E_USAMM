@@ -7,6 +7,10 @@ export interface EnabledFlags {
   isOn: (key?: string) => boolean;
 }
 
+// PROGRAMS_CERT_RULES_ENABLED is a server setting, not a module switch, so the flag list never shows it.
+// Its staff API answers 404 while the flag is off, so a successful answer means on (RQ-082).
+const CERT_RULES_FLAG = 'PROGRAMS_CERT_RULES_ENABLED';
+
 /** Flag keys the server reports as on (admin feature-flags list). On any error: every flag is off. */
 export function useEnabledFlags(enabled = true): EnabledFlags {
   const [on, setOn] = useState<string[]>([]);
@@ -14,10 +18,14 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
+    const certRules = Promise.resolve()
+      .then(() => adminApi.certRulesProbe())
+      .then(() => [CERT_RULES_FLAG], () => [] as string[]);
     Promise.resolve()
       .then(() => adminApi.featureFlags.list())
-      .then((res) => {
-        if (alive) setOn(res.data.modules.filter((m) => m.enabled).map((m) => m.key.toUpperCase()));
+      .then(async (res) => {
+        const extra = await certRules;
+        if (alive) setOn([...res.data.modules.filter((m) => m.enabled).map((m) => m.key.toUpperCase()), ...extra]);
       })
       .catch(() => {
         /* keep every gated item hidden */

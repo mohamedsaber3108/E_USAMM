@@ -76,6 +76,7 @@ export default function ProgramDetail() {
     (program.access_mode === 'paid' && !enrolled);
   const progress = Number(program.enrollment?.progress_percentage ?? 0);
   const certificate = program.enrollment?.certificate ?? null;
+  const hold = program.enrollment?.certificate_hold ?? null;
 
   const onEnroll = () => {
     if (!isAuthenticated) {
@@ -169,6 +170,22 @@ export default function ProgramDetail() {
           <Link to={certificate.verify_path} className="text-sm underline">
             {t('programs.certificateView')}
           </Link>
+        </div>
+      )}
+
+      {enrolled && !certificate && hold && (
+        <div
+          role="status"
+          data-testid="program-certificate-hold"
+          className="mt-8 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 p-4"
+        >
+          <p className="font-semibold">{t('programCerts.holdTitle')}</p>
+          <p className="text-sm">{t('programCerts.holdBody')}</p>
+          <ul className="list-disc ps-5 text-sm">
+            {hold.reasons.map((r) => (
+              <li key={r.code}>{isAr ? r.ar : r.en}</li>
+            ))}
+          </ul>
         </div>
       )}
 
