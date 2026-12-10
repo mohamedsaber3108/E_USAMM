@@ -32,6 +32,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError("SECRET_KEY must be set in environment")
+
+# Old keys still accepted for verifying sessions and django.core.signing values
+# after a SECRET_KEY rotation (comma separated, newest first). Django 4.1+.
+SECRET_KEY_FALLBACKS = [k.strip() for k in os.getenv("SECRET_KEY_FALLBACKS", "").split(",") if k.strip()]
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "verification@usamif.com")
 
 

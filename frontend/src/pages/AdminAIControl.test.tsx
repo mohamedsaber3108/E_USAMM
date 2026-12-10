@@ -23,6 +23,9 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
+// The Budgets & Limits tab pulls in the shared HTTP client; it is not used in these tests.
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() } }));
+
 vi.mock('@/api', () => ({
   staffMfaApi: {
     status: vi.fn().mockResolvedValue({

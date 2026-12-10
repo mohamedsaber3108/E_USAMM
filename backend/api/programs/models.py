@@ -294,6 +294,10 @@ class ProgramCertificate(models.Model):
     metadata = models.JSONField(default=dict, blank=True)
     # P19-A1-T1: the cohort the certificate was earned in. NULL is legacy.
     cohort = models.ForeignKey("programs.Cohort", null=True, blank=True, on_delete=models.PROTECT, related_name="certificates")
+    # P19-A9-T1: the template used for this certificate. NULL (legacy, or no template set) keeps the old behaviour.
+    template = models.ForeignKey(
+        "courses.CertificateTemplate", null=True, blank=True, on_delete=models.SET_NULL, related_name="program_certificates"
+    )
 
     class Meta:
         ordering = ["-issued_at"]
@@ -335,3 +339,4 @@ from .models_masar import MasarDailyUsage, MasarProgramSettings  # noqa: E402,F4
 from .models_material import ProgramMaterial  # noqa: E402,F401
 from .models_assignment import Assignment, Grade, Rubric, Submission  # noqa: E402,F401
 from .models_automation import CohortAutomation  # noqa: E402,F401
+from .models_sponsor import SeatAssignment, SeatPool, Sponsor  # noqa: E402,F401
