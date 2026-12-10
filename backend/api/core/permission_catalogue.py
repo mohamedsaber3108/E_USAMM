@@ -58,8 +58,44 @@ CATALOGUE = {
         _role_only("pricing.package.edit", "high", "Edit draft packages and prices"),
         _role_only("pricing.package.publish", "critical", "Request publishing of a package version"),
         _role_only("pricing.override.grant", "critical", "Grant entitlement overrides to users"),
+        # P06 T3: the four admin_ai checks that were local "is superuser" classes. Superuser-only
+        # (empty django_perm, not role_only): no role or grant can give them, same as before.
+        CataloguePermission("users.user.set_status", "", "critical", "Change is_staff or is_active of a user"),
+        CataloguePermission("users.grant.manage", "", "critical", "Create or revoke a user's feature grant"),
+        CataloguePermission("ops.backup.record", "", "high", "Record a backup or restore test"),
+        CataloguePermission("ops.flag.toggle", "", "high", "Switch an admin module flag"),
+        CataloguePermission("ops.launch_state.view", "", "high", "Read the launch state page"),
     )
 }
+
+# P06-S2-T01: resource x action codes from docs/admin/ADMIN_CAPABILITY_MATRIX.md and the pack (A3).
+# All are role-only: nothing enforces them yet, no Django perm backs them, and no seeded role except
+# Super Admin holds them. Seeding them gives no existing user a new right.
+MATRIX_RESOURCES = (
+    ("users", "user"), ("users", "grant"), ("users", "session"), ("audit", "log"),
+    ("ops", "flag"), ("ops", "backup"), ("analytics", "report"), ("courses", "course"),
+    ("courses", "bundle"), ("courses", "certificate"), ("careers", "roadmap"),
+    ("gamification", "challenge"), ("notifications", "message"), ("simulations", "simulation"),
+    ("programs", "program"), ("cards", "card"),
+)
+MATRIX_ACTIONS = {
+    "view": "low", "list": "low",
+    "create": "medium", "edit": "medium", "unpublish": "medium", "archive": "medium",
+    "restore": "medium", "assign": "medium", "import": "medium", "run": "medium",
+    "publish": "high", "delete": "high", "approve": "high", "export": "high",
+    "refund": "high", "configure": "high",
+}
+
+
+def _matrix_codes():
+    for area, obj in MATRIX_RESOURCES:
+        for action, sensitivity in MATRIX_ACTIONS.items():
+            code = f"{area}.{obj}.{action}"
+            if code not in CATALOGUE:
+                yield _role_only(code, sensitivity, f"{action.capitalize()} {obj} ({area})")
+
+
+CATALOGUE.update({p.code: p for p in _matrix_codes()})
 
 
 def has_catalogue_permission(user, code: str) -> bool:

@@ -230,6 +230,200 @@ for _rel, _method in discover():
     setattr(RoutePermissionMatrix, _name, _fn)
 
 
+# ---------------------------------------------------------------------------
+# P06-S2-T03: every URL of the project has a tier.
+#
+# The matrix above only calls the prefixes in PREFIXES. This part walks the whole
+# resolver (api/v1/*, django-admin/*, silk/*, seo/*, sitemap, ...) and requires a tier
+# for every route. A new route that no rule below (or _tier for the PREFIXES) names
+# fails test_every_route_has_a_tier. Add the rule with a reviewed tier; do not widen a
+# rule to make a new route pass.
+#
+# Extra tiers: ADMIN_SITE = login-required staff site (anon and learner get 302 login,
+# 401, 403 or 404). Routes in the area outside PREFIXES are checked for anon (and for
+# learner on ADMIN, ADMIN_SITE, SUPERUSER) by OtherRoutesEnforcement.
+# ---------------------------------------------------------------------------
+OTHER_TIERS = [
+    (r"^django-admin/(login|logout)/", "PUBLIC"),  # the staff site's own sign-in and sign-out pages
+    (r"^django-admin/", "ADMIN_SITE"),
+    (r"^silk/", "ADMIN_SITE"),  # only mounted when the profiler is on (see OPTIONAL_RULES)
+    (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
+    (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
+    (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
+    (r"^(api/schema/|api/v1/$|i18n/|seo/|sitemap\.xml|swagger/)", "PUBLIC"),
+]
+# Routes the first matching rule below names AUTH, ADMIN or PUBLIC after review (see OTHER_AREA_TIERS).
+#
+# AREA_DEFAULT = learner-facing area, reviewed per area, not yet per route. Anon reads
+# may be open (DRF default IsAuthenticatedOrReadOnly or a public catalogue). The one
+# thing asserted: an anon write (post, put, patch, delete) must not succeed (no 2xx).
+# shortcut: area level only and an empty body (a 400 is not proof of auth). Write a
+# per-route rule above the area rule when a route needs a stricter tier. Upgrade when
+# the P06 per-route catalogue codes are wired to these views.
+# AREA_ROUTE_COUNTS pins how many (route, method) pairs each area has, so a new route in
+# an area fails the count test until someone looks at it and updates the number.
+OTHER_AREA_TIERS = {
+    r"^api/v1/(ai-coach|my-progress|enrollments|workspace|practice|discussions)/": "AREA_DEFAULT",
+    r"^api/v1/(analytics|knowledge|translation|simulations|gamification|notifications|onboarding|bundles|careers)/": "AREA_DEFAULT",
+    r"^api/v1/(cards|career-api|categories|certificates|contact|course-requests|courses|domains|flags)/": "AREA_DEFAULT",
+    r"^api/v1/(health|marketing|requests|reviews|sandbox|search)/": "AREA_DEFAULT",
+}
+AREA_ROUTE_COUNTS = {
+    "api/v1/ai-coach/": 48, "api/v1/analytics/": 23, "api/v1/bundles/": 26, "api/v1/cards/": 1,
+    "api/v1/career-api/": 2, "api/v1/careers/": 15, "api/v1/categories/": 2, "api/v1/certificates/": 5,
+    "api/v1/contact/": 1, "api/v1/course-requests/": 1, "api/v1/courses/": 24, "api/v1/discussions/": 13,
+    "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
+    "api/v1/health/": 1, "api/v1/knowledge/": 62, "api/v1/marketing/": 5, "api/v1/my-progress/": 1,
+    "api/v1/notifications/": 19, "api/v1/onboarding/": 33, "api/v1/practice/": 24, "api/v1/requests/": 2,
+    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 101,
+    "api/v1/translation/": 10, "api/v1/workspace/": 5,
+}
+
+OPTIONAL_RULES = {r"^silk/"}  # mounted only when the profiler is installed
+
+DENIED_FOR.update({"ADMIN_SITE": ("anon", "learner"), "AREA_DEFAULT": ()})
+DENY_ADMIN_SITE = DENY + ("302", 404)
+
+_REGEX_BITS = [
+    (r"\\d\+?", "1"),
+    (r"\[\^/\.?\]\+", "x"),
+    (r"\[\\w[^\]]*\]\+", "x"),
+    (r"\\w\+", "x"),
+    (r"\.\+", "x"),
+    (r"\.\*", "x"),
+]
+
+
+def _fill_any(route):
+    route = _fill(route)
+    for bit, repl in _REGEX_BITS:
+        route = re.sub(bit, repl, route)
+    return route.replace("/?", "/")  # optional trailing slash: use the slash form
+
+
+def _walk_all(resolver, prefix=""):
+    """Like _walk, but keeps regex routes; only DRF format suffix variants are dropped."""
+    for p in resolver.url_patterns:
+        piece = str(p.pattern)
+        if piece.startswith("^"):
+            piece = piece[1:]
+        if piece.endswith("$"):
+            piece = piece[:-1]
+        if hasattr(p, "url_patterns"):
+            yield from _walk_all(p, prefix + piece)
+            continue
+        if "format" in piece:
+            continue
+        yield prefix + piece, p.callback
+
+
+def all_routes():
+    """Return sorted unique [(path from site root, method)]."""
+    found = set()
+    for raw, cb in _walk_all(get_resolver()):
+        route = _fill_any(raw)
+        for m in _methods(cb):
+            found.add((route, m))
+    return sorted(found)
+
+
+def tier_for(route, method):
+    """Tier for a full path (no leading slash), or None when no rule names it."""
+    if route.startswith("api/v1/"):
+        rel = route[len("api/v1/"):]
+        rel = rel.replace("payments/webhook/x/", "payments/webhook/manual/")
+        if rel.startswith(PREFIXES):
+            return _tier(rel, method)
+    for rx, tier in OTHER_TIERS:
+        if re.match(rx, route):
+            return tier
+    for rx, tier in OTHER_AREA_TIERS.items():
+        if re.match(rx, route):
+            return tier
+    return None
+
+
+class AllRoutesHaveATier(TestCase):
+    maxDiff = None
+
+    def test_every_route_has_a_tier(self):
+        missing = [f"{m.upper()} /{r}" for r, m in all_routes() if tier_for(r, m) is None]
+        self.assertEqual(missing, [], "Routes without a reviewed tier: add a rule to OTHER_TIERS / OTHER_AREA_TIERS.")
+
+    def test_walk_covers_the_prefix_matrix(self):
+        covered = {(r[len("api/v1/"):], m) for r, m in all_routes() if r.startswith("api/v1/")}
+        covered |= {(r.replace("payments/webhook/x/", "payments/webhook/manual/"), m) for r, m in covered}
+        self.assertEqual(sorted(set(discover()) - covered), [])
+
+    def test_area_route_counts_are_reviewed(self):
+        counts = {}
+        for route, method in all_routes():
+            for rx in OTHER_AREA_TIERS:
+                if tier_for(route, method) == "AREA_DEFAULT" and re.match(rx, route):
+                    area = "/".join(route.split("/")[:3]) + "/"
+                    counts[area] = counts.get(area, 0) + 1
+        self.assertEqual(counts, AREA_ROUTE_COUNTS, "A route was added or removed in an AREA_DEFAULT area: review its tier, then update the count.")
+
+    def test_every_tier_is_known(self):
+        for rx, tier in [*OTHER_TIERS, *OTHER_AREA_TIERS.items()]:
+            self.assertIn(tier, DENIED_FOR, rx)
+
+    def test_tier_names_a_route_walk_finds(self):
+        routes = [r for r, _m in all_routes()]
+        for rx, _tier_name in [*OTHER_TIERS, *OTHER_AREA_TIERS.items()]:
+            if rx in OPTIONAL_RULES:
+                continue
+            self.assertTrue(any(re.match(rx, r) for r in routes), f"stale rule: {rx}")
+
+
+class OtherRoutesEnforcement(TestCase):
+    """Routes outside PREFIXES: the roles that must be denied get a denial (one test, all routes)."""
+
+    maxDiff = None
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.learner = User.objects.create_user(email="l2@test.local", password="pw12345!")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        patcher = mock.patch("socket.socket.connect", side_effect=OSError("network blocked in tests"))
+        patcher.start()
+        cls.addClassCleanup(patcher.stop)
+
+    def _code(self, user, route, method):
+        client = APIClient(raise_request_exception=False)
+        if user is not None:
+            client.force_authenticate(user=user)
+            client.force_login(user)
+        resp = getattr(client, method)("/" + route, {}, format="json")
+        if resp.status_code == 302 and "login" in resp.headers.get("Location", ""):
+            return "302"
+        return resp.status_code
+
+    def test_denied_roles_are_denied(self):
+        bad = []
+        for route, method in all_routes():
+            if route.startswith("api/v1/") and route[len("api/v1/"):].startswith(PREFIXES):
+                continue  # covered by RoutePermissionMatrix
+            tier = tier_for(route, method)
+            if tier in (None, "PUBLIC", "NOT TESTED"):
+                continue
+            if tier == "AREA_DEFAULT":
+                if method != "get":
+                    code = self._code(None, route, method)
+                    if isinstance(code, int) and 200 <= code < 300:
+                        bad.append(f"{method.upper()} /{route} ({tier}) anon write succeeded: {code}")
+                continue
+            ok = DENY_ADMIN_SITE if tier == "ADMIN_SITE" else DENY + ("302",)
+            for role in DENIED_FOR[tier]:
+                code = self._code(None if role == "anon" else self.learner, route, method)
+                if code not in ok:
+                    bad.append(f"{method.upper()} /{route} ({tier}) allowed for {role}: {code}")
+        self.assertEqual(bad, [])
+
+
 class FinanceAndSuperuserAllowed(TestCase):
     """T-09a: the people who SHOULD get through, do (and the change is audited)."""
 
