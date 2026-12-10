@@ -3,10 +3,15 @@
 Reads progress only. Issues at most one certificate per user and program.
 services.recompute() calls issue_if_earned() when it finds a completed
 enrollment, so a certificate appears the moment the program is done.
+
+P19-A9-T3: when the cohort has a CertificateRule (flag PROGRAMS_CERT_RULES_ENABLED on),
+issue_if_earned waits for the rule: with require_approval it issues nothing (staff approve
+in a batch, see cert_rules.approve), otherwise it issues once the rule is met.
 """
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
-from . import services
+from . import cert_rules, services
 from .models import ProgramCertificate, ProgramEnrollment
 
 
@@ -25,6 +30,21 @@ def _existing(enrollment):
     ).first()
 
 
+def _create(enrollment, approved_by=None):
+    try:
+        with transaction.atomic():
+            return ProgramCertificate.objects.create(
+                user=enrollment.user, program=enrollment.program, enrollment=enrollment,
+                cohort_id=enrollment.cohort_id,
+                # P19-A9-T1: the program's default template, or NULL when it has none.
+                template_id=enrollment.program.certificate_template_id,
+                approved_by=approved_by, approved_at=timezone.now() if approved_by else None,
+            )
+    except IntegrityError:
+        # Another request issued it first.
+        return _existing(enrollment)
+
+
 def issue_if_earned(enrollment):
     """Issue the certificate for an enrollment that is already completed.
 
@@ -38,17 +58,14 @@ def issue_if_earned(enrollment):
         return None
     if (enrollment.program.completion_rules or {}).get("requires_sim_verified") and not sim_verified_ok(enrollment):
         return None
-    try:
-        with transaction.atomic():
-            return ProgramCertificate.objects.create(
-                user=enrollment.user, program=enrollment.program, enrollment=enrollment,
-                cohort_id=enrollment.cohort_id,
-                # P19-A9-T1: the program's default template, or NULL when it has none.
-                template_id=enrollment.program.certificate_template_id,
-            )
-    except IntegrityError:
-        # Another request issued it first.
-        return _existing(enrollment)
+    rule = cert_rules.active_rule(enrollment.cohort_id)
+    if rule is not None:
+        if rule.require_approval:
+            return None
+        ok, _reasons = cert_rules.check(enrollment, rule)
+        if not ok:
+            return None
+    return _create(enrollment)
 
 
 def evaluate_certificate(enrollment):

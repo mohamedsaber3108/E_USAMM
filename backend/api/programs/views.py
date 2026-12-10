@@ -8,7 +8,9 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
-from api.core.throttles import ProgramEnrollThrottle
+import re
+
+from api.core.throttles import ClientIPScopedThrottle, ProgramEnrollThrottle
 
 from api.simulations.models import SimulationCertificate
 
@@ -251,12 +253,33 @@ class MyCertificatesView(FlagGatedView):
         return Response({"results": results})
 
 
+class CertificateVerifyThrottle(ClientIPScopedThrottle):
+    """P19-A9-T5: the only public certificate route. Per client address, so codes cannot be tried in bulk."""
+
+    scope = "certificate_verify"
+    fallback_rate = "30/min"
+
+
+_CODE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+
+
 class CertificateVerifyView(FlagGatedView):
-    """Public check of a program certificate by its code. Shows the name and program only."""
+    """Public check of a certificate by its code (64 random hex characters).
+
+    Shows only: the name as printed, the program, the date, and the status (valid or revoked).
+    A revoked certificate answers 200 with status "revoked". A code that is not in the right
+    shape or not found answers 404 without a database search for the first case.
+    """
 
     permission_classes = [AllowAny]
+    throttle_classes = list(api_settings.DEFAULT_THROTTLE_CLASSES) + [CertificateVerifyThrottle]
 
     def get(self, request, code):
+        if not _CODE_RE.match(code):
+            return Response(
+                {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         cert = (
             ProgramCertificate.objects.filter(verification_code=code)
             .select_related("program", "user")
@@ -274,6 +297,7 @@ class CertificateVerifyView(FlagGatedView):
                     {
                         "valid": valid,
                         "verified": valid,
+                        "status": "valid" if valid else "revoked",
                         "message": "Certificate is valid" if valid else "Certificate has been revoked",
                         "certificate": {
                             "kind": "simulation",
@@ -295,6 +319,7 @@ class CertificateVerifyView(FlagGatedView):
             {
                 "valid": cert.is_valid,
                 "verified": cert.is_valid,
+                "status": "valid" if cert.is_valid else "revoked",
                 "message": "Certificate is valid" if cert.is_valid else "Certificate has been revoked",
                 "certificate": {
                     "kind": "program",

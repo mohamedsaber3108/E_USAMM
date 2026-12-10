@@ -13,6 +13,7 @@ from . import (
     views_sessions,
     views_signup,
     views_dashboard,
+    views_certs,
     views_sponsors,
     views_state,
     views_versions,
@@ -83,6 +84,12 @@ urlpatterns = [
     path("admin/version-offers/<int:pk>/approve/", views_versions.OfferApproveView.as_view(), name="admin-offer-approve"),
     path("admin/version-offers/<int:pk>/decline/", views_versions.OfferDeclineView.as_view(), name="admin-offer-decline"),
     # P19-A9-T2 / A4-T6: sponsors and seat pools (staff, flag PROGRAMS_SPONSORS_ENABLED).
+    # P19-A9-T3 / A6-T5: certificate rules, batch approval, revoke, overview (staff, flag PROGRAMS_CERT_RULES_ENABLED).
+    path("admin/cohorts/<int:cohort_id>/certificate-rule/", views_certs.CohortRuleView.as_view(), name="admin-cert-rule"),
+    path("admin/cohorts/<int:cohort_id>/certificates/preview/", views_certs.CohortPreviewView.as_view(), name="admin-cert-preview"),
+    path("admin/cohorts/<int:cohort_id>/certificates/approve/", views_certs.CohortApproveView.as_view(), name="admin-cert-approve"),
+    path("admin/certificates/overview/", views_certs.CertificateOverviewView.as_view(), name="admin-cert-overview"),
+    path("admin/certificates/<int:pk>/revoke/", views_certs.CertificateRevokeView.as_view(), name="admin-cert-revoke"),
     path("admin/sponsors/", views_sponsors.SponsorListView.as_view(), name="admin-sponsors"),
     path("admin/sponsors/<int:pk>/", views_sponsors.SponsorDetailView.as_view(), name="admin-sponsor"),
     path("admin/cohorts/<int:cohort_id>/seat-pools/", views_sponsors.CohortSeatPoolsView.as_view(), name="admin-seat-pools"),
