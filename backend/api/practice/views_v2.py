@@ -32,6 +32,7 @@ from services.practice_graders import (
     grade_multi_select,
     grade_numeric_calc,
 )
+from services.practice_sql_expr import grade_expression, grade_sql_query
 from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
@@ -52,6 +53,43 @@ MESSAGES = {
     "incorrect": ("Not correct. Try again.", "الإجابة غير صحيحة. حاول مرة أخرى."),
     "partial": ("Partly right.", "إجابة صحيحة جزئيًا."),
     "unit_wrong": ("The number is right. Check the unit.", "الرقم صحيح. راجع الوحدة."),
+    "sql_error": ("Your query did not run. Check the SQL.", "لم يعمل الاستعلام. راجع جملة SQL."),
+    "sql_timeout": (
+        "Your query took too long and was stopped. Try a simpler query.",
+        "استغرق استعلامك وقتًا طويلًا فتم إيقافه. جرّب استعلامًا أبسط.",
+    ),
+    "sql_too_big": (
+        "Your query gives too much data. Select fewer or smaller columns.",
+        "استعلامك يعيد بيانات أكثر من اللازم. اختر أعمدة أقل أو أصغر.",
+    ),
+    "sql_columns": (
+        "The query runs, but it returns the wrong number of columns.",
+        "الاستعلام يعمل لكنه يعيد عددًا خاطئًا من الأعمدة.",
+    ),
+    "sql_too_many_rows": (
+        "The query runs, but it returns too many rows. Check your conditions.",
+        "الاستعلام يعمل لكنه يعيد صفوفًا أكثر من اللازم. راجع شروطك.",
+    ),
+    "sql_too_few_rows": (
+        "The query runs, but it returns too few rows. Check your conditions.",
+        "الاستعلام يعمل لكنه يعيد صفوفًا أقل من اللازم. راجع شروطك.",
+    ),
+    "sql_values": (
+        "The number of rows is right, but some values are wrong.",
+        "عدد الصفوف صحيح لكن بعض القيم خاطئة.",
+    ),
+    "sql_row": (
+        "The number of rows is right, but row {row} of your result is wrong.",
+        "عدد الصفوف صحيح لكن الصف {row} من نتيجتك خاطئ.",
+    ),
+    "sql_order": (
+        "The rows are right, but they are in the wrong order.",
+        "الصفوف صحيحة لكن ترتيبها خاطئ.",
+    ),
+    "bad_expression": (
+        "We could not read your expression. Use the letters in the question, numbers, + - * / ^ and brackets.",
+        "تعذّرت قراءة تعبيرك. استخدم الحروف الواردة في السؤال والأرقام و + - * / ^ والأقواس.",
+    ),
 }
 
 
@@ -393,6 +431,10 @@ class AttemptView(V2View):
                 res = grade_design_critique(spec, submission)
             elif family == "code_trace":
                 res = grade_code_trace(spec, inst.params, submission)
+            elif family == "sql_query":
+                res = grade_sql_query(spec, submission)
+            elif family == "expression":
+                res = grade_expression(spec, inst.params, submission, inst.seed)
             else:
                 return Response({"code": "unsupported_family"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
         except GraderSpecError:
@@ -409,6 +451,9 @@ class AttemptView(V2View):
                 ).exists()
                 xp = self.award(user, inst, state.hints_used) if first_pass else 0
                 en, ar = MESSAGES.get(res["feedback_key"], ("", ""))
+                row = res["per_part"].get("first_diff_row")
+                if row is not None:  # sql_query with an ordered spec: say which row differs
+                    en, ar = en.replace("{row}", str(row)), ar.replace("{row}", str(row))
                 payload = {
                     "correct": res["correct"],
                     "score": res["score"],

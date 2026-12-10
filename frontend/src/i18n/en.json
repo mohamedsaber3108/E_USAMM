@@ -840,7 +840,9 @@
         "code_trace": "Trace the code",
         "chart_read": "Read the chart",
         "diagnosis_logs": "Diagnose from logs",
-        "design_critique": "Critique the design"
+        "design_critique": "Critique the design",
+        "sql_query": "Write the SQL",
+        "expression": "Write the expression"
       },
       "minutes_one": "About {{count}} minute",
       "minutes_other": "About {{count}} minutes",
@@ -872,7 +874,12 @@
         "stretch": "A stretch"
       },
       "output": "What does it print?",
-      "outputHelp": "Type the output exactly. Spaces at the end of a line and blank lines at the ends do not count."
+      "outputHelp": "Type the output exactly. Spaces at the end of a line and blank lines at the ends do not count.",
+      "sqlSchema": "Tables",
+      "sqlLabel": "Your SELECT query",
+      "sqlHelp": "One SELECT only. Your result is compared with the expected rows. Column names and row order do not matter unless the question says so.",
+      "expressionLabel": "Your expression",
+      "expressionHelp": "Use numbers, + - * / ^ and brackets. Write 3*x, not 3x. Letters you may use:"
     },
     "filters": {
       "all": "All",
