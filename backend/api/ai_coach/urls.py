@@ -12,6 +12,7 @@ from .views import (
     MasarSuggestionsView,
     MasarSuggestionClickView,
 )
+from .views_program_assistant import ProgramAssistantView
 from .nudge_views import (
     LearningAnalyticsViewSet,
     SmartNudgeViewSet,
@@ -30,6 +31,7 @@ urlpatterns = [
     path("analyze/", AssessmentAnalysisView.as_view(), name="ai-analyze-assessment"),
     path("recommend/", PathRecommendationView.as_view(), name="ai-recommend-path"),
     path("chat/", CoachChatView.as_view(), name="ai-coach-chat"),
+    path("program-assistant/", ProgramAssistantView.as_view(), name="ai-program-assistant"),
     path("help/", TutorHelpView.as_view(), name="ai-tutor-help"),
     path(
         "evaluate/", SubmissionEvaluationView.as_view(), name="ai-evaluate-submission"
