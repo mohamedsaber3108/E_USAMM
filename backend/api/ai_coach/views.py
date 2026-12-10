@@ -521,6 +521,11 @@ class CoachChatView(APIView):
             )
         message = message.strip()[:2000]
 
+        # P22-A2-T3: the plan needs the coach role to be on for the cohort. Checked first, so a refusal counts nothing.
+        want_plan = request.data.get("plan") is True and program_flags.masar_context_enabled()
+        if want_plan:
+            masar_settings.enter(request.user, "coach", count=False)
+
         # P13B-S2-T02: one entitlement call. Flag entitlements.enforce off (default) does nothing; on, 402 when not granted or used up.
         usage_key = f"coach-chat:{uuid.uuid4().hex}"
         # P22-A4: cohort settings (server side only). Nothing applies, and nothing is counted, while masar.programs is off.
@@ -567,6 +572,14 @@ class CoachChatView(APIView):
                 logger.warning("coach chat: program context failed (user_id=%s)", request.user.id, exc_info=False)
                 program_prompt = None
                 meta = {}
+            if want_plan:
+                try:
+                    plan = program_context.coach_plan_prompt(request.user, program_id=hint)
+                except Exception:
+                    logger.warning("coach chat: plan failed (user_id=%s)", request.user.id, exc_info=False)
+                    plan = None
+                if plan:
+                    program_prompt = f"{program_prompt}\n\n{plan}" if program_prompt else plan
 
         # Calls made for a program answer are logged against the program, cohort and role.
         usage_scope = (
@@ -718,6 +731,19 @@ class TutorHelpView(APIView):
                 {"error": "question required"}, status=status.HTTP_400_BAD_REQUEST
             )
 
+        # P22-A2-T2: a hint on an assignment. Flag off (default): assignment_id is ignored, as today.
+        # The release check is server side and runs first, so a refused hint counts nothing.
+        hint_prompt = None
+        if program_flags.masar_context_enabled() and request.data.get("assignment_id") is not None:
+            try:
+                hint_prompt = program_context.tutor_hint_prompt(request.user, request.data.get("assignment_id"))
+            except program_context.HintRefused as refusal:
+                return Response(
+                    {"code": refusal.code, "detail": refusal.detail_en, "detail_en": refusal.detail_en,
+                     "detail_ar": refusal.detail_ar},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
         # P22-A4: cohort settings, role "tutor". Does nothing while masar.programs is off.
         ticket = masar_settings.enter(request.user, "tutor")
         # P13B-S2-T02: same seam as chat. Flag off does nothing.
@@ -731,7 +757,11 @@ class TutorHelpView(APIView):
 
         ai_service = get_ai_service()
         try:
-            result = ai_service.tutor_respond(card_content, question, context)
+            if hint_prompt:
+                with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
+                    result = ai_service.tutor_respond(card_content, question, context, program_prompt=hint_prompt)
+            else:
+                result = ai_service.tutor_respond(card_content, question, context)
         except Exception:
             masar_settings.refund(request.user, ticket)  # AI call raised: give the unit back
             raise
