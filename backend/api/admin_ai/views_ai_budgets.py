@@ -183,11 +183,22 @@ def _dt(data, key):
     return d if d.tzinfo else d.replace(tzinfo=dt_tz.utc)
 
 
-def _clean_limit(data, base, user_model_cls):
-    """Validated field dict for an AILimit from request data over a base dict. Raises ValueError."""
+def _clean_limit(data, base, user_model_cls, creating=False):
+    """Validated field dict for an AILimit from request data over a base dict. Raises ValueError.
+
+    creating=True: nothing is pre-filled. period and thresholds must be sent (owner rule). A block or
+    unlimited user override has a fixed period (day) and no alert thresholds, so it needs neither.
+    """
     from .models import AILimit
 
     f = dict(base)
+    if creating:
+        if data.get("override_type") in ("block", "unlimited"):
+            f["period"], f["thresholds"] = f.get("period") or "day", []
+        else:
+            for k in ("period", "thresholds"):
+                if k not in data:
+                    raise ValueError(f"{k} is required. Nothing is pre-filled, send it.")
     for k in ("level", "target", "feature_group", "metric", "period", "action_at_100", "override_type"):
         if k in data:
             if not isinstance(data[k], str):
@@ -283,8 +294,8 @@ def _clean_limit(data, base, user_model_cls):
 
 
 _LIMIT_DEFAULTS = {
-    "level": "", "target": "", "feature_group": "", "metric": "cost_usd", "amount": None, "period": "month",
-    "period_start": None, "period_end": None, "thresholds": [80], "action_at_100": "hard_stop",
+    "level": "", "target": "", "feature_group": "", "metric": "cost_usd", "amount": None, "period": "",
+    "period_start": None, "period_end": None, "thresholds": [], "action_at_100": "hard_stop",
     "active_from": None, "active_to": None, "override_type": "", "enabled": True,
 }
 _LIMIT_FIELDS = tuple(_LIMIT_DEFAULTS)
@@ -320,7 +331,7 @@ class LimitsView(_Base):
             "needs_global_cap": ai_limits.needs_global_cap(),
             "system_floor": {
                 "source": "env", "read_only": True, "AI_DAILY_CALL_MAX": floor_g, "AI_USER_DAILY_CALL_MAX": floor_u,
-                "note": "A saved global or user message limit per day replaces the env value for that key.",
+                "note": "The env caps are always enforced. A saved limit can only be stricter, never remove them.",
                 "today": ai_budget.floor_status(),
             },
             "paused": ctl.paused, "show_egp": ctl.show_egp,
@@ -336,7 +347,7 @@ class LimitsView(_Base):
         if bad:
             return bad
         try:
-            f = _clean_limit(request.data, _LIMIT_DEFAULTS, get_user_model())
+            f = _clean_limit(request.data, _LIMIT_DEFAULTS, get_user_model(), creating=True)
         except ValueError as exc:
             return _err(str(exc))
         if _clash(f):
@@ -420,11 +431,11 @@ class UserOverridesView(_Base):
             return _err("override_type must be raise, lower, block or unlimited.")
         if data["override_type"] in ("raise", "lower") and "amount" not in data:
             return _err("amount is required for raise and lower.")
-        base = {**_LIMIT_DEFAULTS, "level": "user", "metric": "messages", "period": "day", "amount": Decimal(0)}
+        base = {**_LIMIT_DEFAULTS, "level": "user", "metric": "messages", "amount": Decimal(0)}
         plan = []
         for uid in dict.fromkeys(ids):
             try:
-                f = _clean_limit({**data, "level": "user", "target": str(uid)}, base, get_user_model())
+                f = _clean_limit({**data, "level": "user", "target": str(uid)}, base, get_user_model(), creating=True)
             except ValueError as exc:
                 return _err(f"user {uid}: {exc}")
             plan.append(f)

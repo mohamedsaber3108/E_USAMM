@@ -660,14 +660,12 @@ class BedrockClient:
         if force_model:
             model_id = force_model
         elif decision.action == "fallback":
-            try:
-                task = TaskType(str(feature).split(":")[0])
-            except ValueError:
-                task = None
-            cheaper = ModelRouter.cheaper_model(task, model_id)
-            if cheaper is not None:
-                logger.warning("AI limit reached: using cheaper model %s instead of %s", cheaper.model_id, model_id)
-                model_id = cheaper.model_id
+            cheaper = _limits.cheaper_for(feature, model_id)
+            if cheaper is None:  # no cheaper model for this task: a hard stop, not unlimited spend
+                logger.warning("AI limit reached and no cheaper model for %s; no model call made", model_id)
+                return ""
+            logger.warning("AI limit reached: using cheaper model %s instead of %s", cheaper.model_id, model_id)
+            model_id = cheaper.model_id
 
         if not self.client:
             logger.warning("Bedrock client not available")

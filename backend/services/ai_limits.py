@@ -22,7 +22,19 @@ no org id yet.
 Cache: config, usage sums and package lookups live 60 s in the Django cache, under a version key.
 flush() (called on every limit, group, pause and FX save) bumps the version. Usage can therefore be
 up to 60 s old, and calls already running are not counted: a hard stop is approximate.
-Fail open: an engine error is logged and the call goes ahead (same as the older budgets).
+
+HOW EACH PATH FAILS
+  - Cache read or write fails (Redis down): the cache is skipped, limits are read from the database
+    and usage is measured from AIUsageLog. Limits still apply (slower). Alert marks fall back to the
+    unique AILimitAlert row, so an alert still fires once.
+  - Database read of limits or usage fails: the limit check fails OPEN (the call goes ahead), an
+    error is logged and a critical admin notification "AI limits unreadable" is raised (once per
+    open notification). The env floor (ai_budget.reserve_call) is separate and stays fail CLOSED:
+    it needs the same database, so no call is made while the database is down.
+  - The env floor is always enforced, whatever limit rows exist (see ai_budget.reserve_call).
+  - A fallback_cheaper limit with no cheaper model for the task is a hard stop.
+  - The 60 s cache MUST be shared between web workers (Redis, base.py CACHES). With a per-process
+    cache (dev locmem) a save only flushes one process for up to 60 s.
 """
 
 import logging
@@ -66,19 +78,50 @@ class Decision:
 # ---- cache ------------------------------------------------------------------------------------
 
 
+def _cget(key):
+    """Cache read that never raises: a cache error is a miss (the caller then reads the database)."""
+    try:
+        return cache.get(key)
+    except Exception:
+        logger.warning("ai_limits: cache read failed, reading the database", exc_info=True)
+        return None
+
+
+def _cset(key, value, ttl):
+    try:
+        cache.set(key, value, ttl)
+    except Exception:
+        logger.warning("ai_limits: cache write failed", exc_info=True)
+
+
+def _cadd(key, value, ttl):
+    """cache.add that never raises. A cache error counts as 'not set yet': the unique alert row dedupes."""
+    try:
+        return cache.add(key, value, ttl)
+    except Exception:
+        logger.warning("ai_limits: cache add failed", exc_info=True)
+        return True
+
+
 def _ver():
-    cache.add(_VER_KEY, 1, None)
-    return cache.get(_VER_KEY) or 1
+    try:
+        cache.add(_VER_KEY, 1, None)
+        return cache.get(_VER_KEY) or 1
+    except Exception:
+        return 1
 
 
 def flush():
     """Drop cached limits, groups, usage sums and package lookups at once (a save calls this)."""
-    cache.set(_VER_KEY, time.time_ns(), None)
+    try:
+        cache.set(_VER_KEY, time.time_ns(), None)
+    except Exception:
+        logger.exception("ai_limits: cache flush failed; other workers may keep old limits for up to 60 s")
 
 
 def _config():
     key = f"aicost:{_ver()}:cfg"
-    cfg = cache.get(key)
+    cfg = _cget(key)
     if cfg is None:
         from api.admin_ai.models import AIFeatureGroup, AILimit
 
@@ -98,7 +141,7 @@ def _config():
                 for g in AIFeatureGroup.objects.all()
             ],
         }
-        cache.set(key, cfg, TTL)
+        _cset(key, cfg, TTL)
     return cfg
 
 
@@ -199,10 +242,10 @@ def _measure(lim, user_id, groups, start, end):
 def _used(lim, user_id, groups, start, end, pkey):
     subject = user_id if lim["level"] in ("user", "package") else ""
     key = f"aicost:{_ver()}:u:{lim['pk']}:{subject}:{pkey}"
-    hit = cache.get(key)
+    hit = _cget(key)
     if hit is None:
         hit = _measure(lim, user_id, groups, start, end)
-        cache.set(key, hit, TTL)
+        _cset(key, hit, TTL)
     return hit
 
 
@@ -221,14 +264,19 @@ def floor_alert(name, cap, used, user_id=None):
         subject = str(user_id) if user_id else ""
         pkey = f"{timezone.now():%Y-%m-%d}"
         mark = f"aicost:floor:{name}:{pkey}:{subject}"
-        if not cache.add(mark, 1, 86400 * 2):
+        if not _cadd(mark, 1, 86400 * 2):
             return
+        from django.db import IntegrityError
+
         from api.admin_ai.models import AILimitAlert
 
-        _row, created = AILimitAlert.objects.get_or_create(
-            floor=name, period_key=pkey, threshold=FLOOR_ALERT_PCT, subject=subject,
-            defaults={"used": Decimal(used)},
-        )
+        try:
+            _row, created = AILimitAlert.objects.get_or_create(
+                floor=name, period_key=pkey, threshold=FLOOR_ALERT_PCT, subject=subject,
+                defaults={"used": Decimal(used)},
+            )
+        except IntegrityError:  # another worker inserted the same row first: already fired
+            created = False
         if created:
             lim = {"pk": name, "level": "floor", "target": name + (f" user {user_id}" if user_id else ""),
                    "metric": "messages", "period": "day", "amount": cap, "action": "hard_stop"}
@@ -244,7 +292,7 @@ def pct_of(used, amount):
 
 def _package_codes(user_id, now):
     key = f"aicost:{_ver()}:pk:{user_id}"
-    codes = cache.get(key)
+    codes = _cget(key)
     if codes is None:
         from api.billing.models import UserPackage
 
@@ -255,7 +303,7 @@ def _package_codes(user_id, now):
                 .values_list("package__code", flat=True)
             )
         )
-        cache.set(key, codes, TTL)
+        _cset(key, codes, TTL)
     return codes
 
 
@@ -288,12 +336,64 @@ def _scheduled(lim, now):
 
 
 def check(feature=None, now=None):
-    """Decide one call. Never raises: an engine error returns allow (and is logged)."""
+    """Decide one call. Never raises. Cache errors fall back to the database (see module doc).
+
+    If the database cannot be read either, the limit check fails open (call goes ahead), the error
+    is logged and an admin alert is raised. The env floor in ai_budget.reserve_call is separate.
+    """
     try:
         return _check(feature, now or timezone.now())
-    except Exception:
-        logger.exception("ai_limits: cannot decide, call goes ahead")
+    except Exception as exc:
+        logger.exception("ai_limits: cannot decide, call goes ahead (env floor still applies)")
+        _engine_failed(exc)
         return Decision()
+
+
+def _engine_failed(exc):
+    """Critical admin notification: saved limits could not be read, so they are not enforced now."""
+    try:
+        from api.admin_ai.admin_notifications import notify_admins
+
+        notify_admins(
+            "critical", "ai_cost",
+            "AI limits unreadable: only the env floor is enforced / تعذر قراءة حدود الذكاء الاصطناعي",
+            f"The limits check failed ({type(exc).__name__}). Saved limits are not enforced until it recovers; "
+            "the daily env caps still are. تعذرت قراءة الحدود المحفوظة، والحد اليومي الأساسي ما زال مفعلا.",
+            dedup_key="ai_cost:engine_unreadable",
+        )
+    except Exception:
+        logger.exception("ai_limits: could not raise the admin alert for the failed limits check")
+
+
+def _still_staff(user_id):
+    """Runtime check for an 'unlimited' override: the user must still be active staff."""
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.filter(pk=user_id, is_staff=True, is_active=True).exists()
+
+
+def _task_of(feature):
+    from services.ai_service import TaskType
+
+    try:
+        return TaskType(str(feature).split(":")[0]) if feature else None
+    except ValueError:
+        return None
+
+
+def cheaper_for(feature, model_id=None):
+    """The cheaper ModelConfig the router offers for this task, or None (then a fallback is a hard stop).
+
+    model_id None means the router's own model for the task (used by the pre-check, before a model is chosen).
+    """
+    from services.ai_service import ModelRouter
+
+    task = _task_of(feature)
+    if model_id is None:
+        if task is None:
+            return None
+        model_id = ModelRouter.get_model_for_task(task).model_id
+    return ModelRouter.cheaper_model(task, model_id)
 
 
 def _check(feature, now):
@@ -318,9 +418,13 @@ def _check(feature, now):
         lim for lim in cfg["limits"]
         if _scheduled(lim, now) and _applies(lim, user_id, program_id, cohort_id, packages, group_key)
     ]
-    if user_id and any(
-        x["level"] == "user" and x["target"] == str(user_id) and x["override_type"] == "unlimited"
-        for x in cfg["limits"] if _scheduled(x, now)
+    if (
+        user_id
+        and any(
+            x["level"] == "user" and x["target"] == str(user_id) and x["override_type"] == "unlimited"
+            for x in cfg["limits"] if _scheduled(x, now)
+        )
+        and _still_staff(user_id)  # not staff any more: the override is ignored, normal limits apply
     ):
         return Decision()
     replaced = {x["metric"] for x in mine if x["level"] == "user" and x["override_type"] in ("raise", "lower")}
@@ -349,6 +453,8 @@ def _check(feature, now):
 def blocked_decision(task=None):
     """The Decision when the call must not be made, else None. For the callers that only pre-check."""
     d = check(task)
+    if d.action == "fallback" and _task_of(task) is not None and cheaper_for(task) is None:
+        return Decision("block", d.limit_id, d.level, d.reason)  # no cheaper model: hard stop
     return d if d.blocks else None
 
 
@@ -358,27 +464,51 @@ def blocked_decision(task=None):
 def _fire_once(lim, pkey, threshold, used, pct, user_id):
     subject = str(user_id) if lim["level"] in ("user", "package") and user_id else ""
     mark = f"aicost:fired:{lim['pk']}:{pkey}:{threshold}:{subject}"
-    if not cache.add(mark, 1, 86400 * 40):
+    if not _cadd(mark, 1, 86400 * 40):
         return  # already handled in this period
     try:
-        from django.db import transaction
+        from django.db import IntegrityError, transaction
 
         from api.admin_ai.models import AILimitAlert
 
-        with transaction.atomic():
-            _row, created = AILimitAlert.objects.get_or_create(
-                limit_id=lim["pk"], period_key=pkey, threshold=threshold, subject=subject,
-                defaults={"used": Decimal(str(round(used, 4)))},
-            )
+        try:
+            with transaction.atomic():
+                _row, created = AILimitAlert.objects.get_or_create(
+                    limit_id=lim["pk"], period_key=pkey, threshold=threshold, subject=subject,
+                    defaults={"used": Decimal(str(round(used, 4)))},
+                )
+        except IntegrityError:  # a parallel call inserted the unique row first: already fired
+            created = False
         if created:
             _deliver(lim, threshold, used, pct, subject, pkey)
     except Exception:
         logger.exception("ai_limits: alert not sent")
-        cache.delete(mark)
+        try:
+            cache.delete(mark)
+        except Exception:
+            logger.warning("ai_limits: cache delete failed", exc_info=True)
+
+
+def _send_later(row_id):
+    """Put the mail on the rq email queue. Nothing is sent inside the AI call.
+
+    If the queue cannot be reached the row stays "queued" in the outbox (outbox.release_ready sends it).
+    """
+    try:
+        from tasks.notification_tasks import email_queue
+
+        from api.notifications import outbox
+
+        email_queue().enqueue(outbox.release, row_id)
+    except Exception:
+        logger.exception("ai_limits: alert mail left queued in the outbox (rq not reachable)")
 
 
 def _deliver(lim, threshold, used, pct, subject, pkey=""):
     """In-app (staff inbox and a notification per Super Admin) and mail through the P20 outbox.
+
+    The mail is only stored (outbox.enqueue) and handed to the rq email queue; it is never sent
+    inline, so the AI call does not wait for mail. The in-app rows are cheap and stay inline.
 
     Mail category is "transactional": it is on the allowlist and is never engagement mail, so it
     needs no unsubscribe or consent. Recipients are active Super Admins only.
@@ -408,35 +538,9 @@ def _deliver(lim, threshold, used, pct, subject, pkey=""):
                 idempotency_key=f"aicost:{lim['pk']}:{threshold}:{subject}:{u.pk}:{pkey}"[:100],
             )
             if row is not None:
-                outbox.release(row.pk)
+                _send_later(row.pk)
         except Exception:
             logger.exception("ai_limits: alert mail not sent")
-
-
-# ---- env floor override (ai_budget.reserve_call) ----------------------------------------------
-
-
-def env_floor_overridden(user_id):
-    """(global, user): True when a saved message cap replaces the env cap for that key.
-
-    Global: an enabled global message limit per day with no feature group. User: an enabled user
-    message limit per day for this user. The env cap stays the floor when none is saved.
-    """
-    try:
-        lims = _config()["limits"]
-        g = any(
-            x["level"] == "global" and x["metric"] == "messages" and x["period"] == "day" and not x["feature_group"]
-            for x in lims
-        )
-        u = bool(user_id) and any(
-            x["level"] == "user" and x["target"] == str(user_id)
-            and (x["override_type"] == "unlimited" or (x["metric"] == "messages" and x["period"] == "day"))
-            for x in lims
-        )
-        return g, u
-    except Exception:
-        logger.exception("ai_limits: cannot read saved caps; env floor stays")
-        return False, False
 
 
 # ---- reads for the admin API and for the report item -------------------------------------------

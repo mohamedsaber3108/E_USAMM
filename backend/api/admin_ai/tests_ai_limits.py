@@ -50,6 +50,9 @@ class Base(TestCase):
         cache.clear()
         self.c = APIClient()
         self.c.force_authenticate(self.root)
+        patcher = mock.patch("tasks.notification_tasks.email_queue")  # no Redis in tests
+        self.queue = patcher.start().return_value
+        self.addCleanup(patcher.stop)
 
     def decide(self, user=None, feature=COACH, **scope):
         with ai_budget.for_user(user.id if user else None):
@@ -204,6 +207,16 @@ class UnlimitedAndBlockTests(Base):
         AICostControl.objects.update_or_create(pk=1, defaults={"paused": True})
         self.assertEqual(self.decide(self.staff).action, "paused")
 
+    def test_unlimited_ignored_when_user_is_no_longer_staff(self):
+        limit("global", amount=1)
+        limit("user", str(self.staff.id), override_type="unlimited", amount=0)
+        use(self.staff, n=5)
+        self.assertEqual(self.decide(self.staff).action, "allow")
+        User.objects.filter(pk=self.staff.pk).update(is_staff=False)  # no cache flush: checked at runtime
+        self.assertEqual(self.decide(self.staff).action, "block")
+        User.objects.filter(pk=self.staff.pk).update(is_staff=True, is_active=False)
+        self.assertEqual(self.decide(self.staff).action, "block")
+
     def test_block_override_blocks_only_that_user(self):
         limit("user", str(self.u1.id), amount=0, override_type="block")
         self.assertEqual(self.decide(self.u1).action, "block")
@@ -238,6 +251,36 @@ class PauseAndCacheTests(Base):
         with mock.patch.object(ai_limits, "_config", side_effect=RuntimeError("db")):
             self.assertEqual(self.decide(self.u1).action, "allow")
 
+    def _cache_down(self):
+        down = mock.Mock()
+        for n in ("get", "set", "add", "delete"):
+            getattr(down, n).side_effect = RuntimeError("redis down")
+        return mock.patch.object(ai_limits, "cache", down)
+
+    def test_cache_down_reads_limits_from_database(self):
+        limit("global", amount=1)
+        use(self.u1, n=2)
+        with self._cache_down():
+            self.assertEqual(self.decide(self.u1).action, "block")  # limits still enforced
+            self.assertEqual(AILimitAlert.objects.filter(threshold=100).count(), 1)  # alert row still written
+            self.decide(self.u1)
+            self.assertEqual(AILimitAlert.objects.filter(threshold=100).count(), 1)  # and only once
+            ai_limits.flush()  # must not raise
+
+    def test_database_error_fails_open_with_admin_alert_and_floor_stays(self):
+        from api.admin_ai.models import AdminNotification
+        from django.db import OperationalError
+
+        with mock.patch.object(ai_limits, "_config", side_effect=OperationalError("db gone")):
+            self.assertEqual(self.decide(self.u1).action, "allow")
+            self.decide(self.u1)
+        n = AdminNotification.objects.get(dedup_key="ai_cost:engine_unreadable")
+        self.assertEqual((n.severity, n.category, n.count), ("critical", "ai_cost", 2))
+        with mock.patch.dict("os.environ", {"AI_USER_DAILY_CALL_MAX": "1"}), ai_budget.for_user(self.u1.id):
+            with mock.patch.object(ai_limits, "_config", side_effect=OperationalError("db gone")):
+                self.assertTrue(ai_budget.reserve_call())
+                self.assertFalse(ai_budget.reserve_call())  # floor still enforced
+
 
 class AlertTests(Base):
     def test_each_threshold_fires_once_per_period(self):
@@ -269,6 +312,43 @@ class AlertTests(Base):
         row = OutboxEmail.objects.get(user=self.root)
         self.assertEqual(row.category, "transactional")
         self.assertEqual(row.mode, "auto")
+
+    def test_mail_is_queued_not_sent_inside_the_call(self):
+        from api.notifications import outbox
+        from api.notifications.models import OutboxEmail
+
+        limit("global", amount=1)
+        use(self.u1)
+        with mock.patch.object(outbox, "release") as release:
+            self.decide(self.u1)
+        release.assert_not_called()  # nothing is sent inline
+        row = OutboxEmail.objects.get(user=self.root)
+        self.assertEqual(row.status, "queued")
+        self.queue.enqueue.assert_called_once_with(release, row.pk)  # the job is outbox.release, run by the worker
+
+    def test_mail_queue_down_keeps_row_queued_and_call_goes_on(self):
+        from api.notifications.models import OutboxEmail
+
+        self.queue.enqueue.side_effect = RuntimeError("redis down")
+        limit("global", amount=1)
+        use(self.u1)
+        self.assertEqual(self.decide(self.u1).action, "block")
+        self.assertEqual(OutboxEmail.objects.get(user=self.root).status, "queued")
+
+    def test_alert_race_integrity_error_counts_as_already_fired(self):
+        from django.db import IntegrityError
+
+        limit("global", amount=1)
+        use(self.u1)
+        with mock.patch.object(AILimitAlert.objects, "get_or_create", side_effect=IntegrityError("dup")), \
+                mock.patch.object(ai_limits, "_deliver") as deliver:
+            self.assertEqual(self.decide(self.u1).action, "block")  # no error, call decided
+        deliver.assert_not_called()
+        # the same race for an env floor alert
+        with mock.patch.object(AILimitAlert.objects, "get_or_create", side_effect=IntegrityError("dup")), \
+                mock.patch.object(ai_limits, "_deliver") as deliver:
+            ai_limits.floor_alert("AI_DAILY_CALL_MAX", 10, 9)
+        deliver.assert_not_called()
 
     def test_new_period_fires_again(self):
         x = limit("global", amount=1)
@@ -362,6 +442,19 @@ class GateTests(Base):
         self.assertEqual(used, cheaper.model_id)
         self.assertNotEqual(used, NOVA_PRO)
 
+    def test_fallback_without_cheaper_model_is_a_hard_stop(self):
+        limit("global", amount=1, action="fallback_cheaper")
+        use(self.u1)
+        with mock.patch.object(ModelRouter, "cheaper_model", return_value=None):
+            fake = mock.Mock()
+            with mock.patch.object(BedrockClient, "client", new_callable=mock.PropertyMock, return_value=fake):
+                self.assertEqual(BedrockClient().invoke_model(NOVA_PRO, "hi", feature=COACH), "")
+            fake.converse.assert_not_called()
+            for m in ("_call_api", "_call_api_with_fallback"):  # same friendly EN/AR text as a hard stop
+                text, model = self.call(m)
+                self.assertEqual(text, ai_budget.BUDGET_REACHED_TEXT)
+                model.assert_not_called()
+
     def test_forced_model_wins_over_fallback(self):
         limit("global", amount=1, action="fallback_cheaper")
         use(self.u1)
@@ -375,21 +468,89 @@ class GateTests(Base):
         AICostControl.objects.update_or_create(pk=1, defaults={"paused": True})
         self.assertEqual(self.c.get(f"{BASE}limits/").status_code, 200)
 
-    def test_env_floor_replaced_by_saved_message_cap(self):
-        with mock.patch.dict("os.environ", {"AI_USER_DAILY_CALL_MAX": "1"}):
-            with ai_budget.for_user(self.u1.id):
+    def test_env_floor_always_enforced_for_every_row_kind(self):
+        from api.admin_ai.models import AIUsageDay
+
+        now = timezone.now()
+        uid_u1, uid_staff = str(self.u1.id), str(self.staff.id)
+        kinds = [
+            ("alert_only", self.u1, dict(level="global", amount=100, action="alert_only")),
+            ("disabled", self.u1, dict(level="global", amount=100, enabled=False)),
+            ("scheduled_out", self.u1, dict(level="global", amount=100, active_from=now + timedelta(days=1))),
+            ("feature_scoped", self.u1, dict(level="global", amount=100, feature_group="masar_chat")),
+            ("feature_level", self.u1, dict(level="feature", target="masar_chat", amount=100)),
+            ("user_raise", self.u1, dict(level="user", target=uid_u1, amount=1000, override_type="raise")),
+            ("user_plain", self.u1, dict(level="user", target=uid_u1, amount=1000)),
+            ("global_big", self.u1, dict(level="global", amount=100000)),
+            ("user_unlimited", self.staff, dict(level="user", target=uid_staff, amount=0, override_type="unlimited")),
+        ]
+        for name, user, kw in kinds:
+            with self.subTest(kind=name):
+                AIUsageDay.objects.all().delete()
+                AILimit.objects.all().delete()
+                limit(**kw)
+                with mock.patch.dict("os.environ", {"AI_USER_DAILY_CALL_MAX": "1", "AI_DAILY_CALL_MAX": "1500"}):
+                    with ai_budget.for_user(user.id):
+                        self.assertTrue(ai_budget.reserve_call())
+                        self.assertFalse(ai_budget.reserve_call())  # the env user floor still stops it
+                AIUsageDay.objects.all().delete()
+                with mock.patch.dict("os.environ", {"AI_USER_DAILY_CALL_MAX": "50", "AI_DAILY_CALL_MAX": "1"}):
+                    with ai_budget.for_user(user.id):
+                        self.assertTrue(ai_budget.reserve_call())
+                        self.assertFalse(ai_budget.reserve_call())  # and the env global floor
+
+    def test_floor_stays_when_cache_or_limits_read_fails(self):
+        down = mock.Mock()
+        for n in ("get", "set", "add", "delete"):
+            getattr(down, n).side_effect = RuntimeError("redis down")
+        with mock.patch.dict("os.environ", {"AI_USER_DAILY_CALL_MAX": "1"}), ai_budget.for_user(self.u1.id):
+            with mock.patch.object(ai_limits, "cache", down):
                 self.assertTrue(ai_budget.reserve_call())
-                self.assertFalse(ai_budget.reserve_call())  # env floor
-                limit("user", str(self.u1.id), amount=100)
-                ai_limits.flush()
-                self.assertTrue(ai_budget.reserve_call())  # saved cap replaces it
+                self.assertFalse(ai_budget.reserve_call())
+            from api.admin_ai.models import AIUsageDay
+
+            AIUsageDay.objects.all().delete()
+            with mock.patch.object(ai_limits, "_config", side_effect=RuntimeError("db")):
+                self.assertTrue(ai_budget.reserve_call())
+                self.assertFalse(ai_budget.reserve_call())
+
+    def test_floor_fails_closed_when_count_unreadable(self):
+        with mock.patch.object(ai_budget, "_reserve", side_effect=RuntimeError("db")):
+            self.assertIsNone(ai_budget.reserve_call())  # None = count unknown, no model call
 
 
 class ApiTests(Base):
     def post(self, **over):
-        body = {"level": "global", "metric": "cost_usd", "amount": "5", "period": "day", "reason": "cap"}
+        body = {"level": "global", "metric": "cost_usd", "amount": "5", "period": "day", "thresholds": [80],
+                "reason": "cap"}
         body.update(over)
         return self.c.post(f"{BASE}limits/", body, format="json")
+
+    def test_create_requires_period_and_thresholds_nothing_prefilled(self):
+        for missing in ("period", "thresholds"):
+            body = {"level": "global", "metric": "cost_usd", "amount": "5", "period": "day", "thresholds": [80],
+                    "reason": "cap"}
+            del body[missing]
+            r = self.c.post(f"{BASE}limits/", body, format="json")
+            self.assertEqual(r.status_code, 400, missing)
+            self.assertIn(f"{missing} is required", r.json()["detail"])
+        r = self.c.post(f"{BASE}limits/user-overrides/", {
+            "user_ids": [self.u1.id], "override_type": "lower", "amount": 3, "reason": "b"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("is required", r.json()["detail"])
+        self.assertEqual(AILimit.objects.count(), 0)
+        self.assertEqual(self.post(thresholds=[]).status_code, 201)  # sent empty on purpose: allowed
+        # a block override has a fixed day period and no thresholds, so it needs neither
+        r = self.c.post(f"{BASE}limits/user-overrides/", {
+            "user_ids": [self.u1.id], "override_type": "block", "reason": "b"}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+
+    def test_patch_keeps_existing_period_and_thresholds(self):
+        pk = self.post(thresholds=[50]).json()["id"]
+        r = self.c.patch(f"{BASE}limits/{pk}/", {"amount": 9, "reason": "r"}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        x = AILimit.objects.get(pk=pk)
+        self.assertEqual((x.period, x.thresholds), ("day", [50]))
 
     def test_needs_global_cap_until_set(self):
         r = self.c.get(f"{BASE}limits/").json()
@@ -493,7 +654,8 @@ class ApiTests(Base):
 
     def test_bulk_override_all_or_nothing_with_audit_per_user(self):
         r = self.c.post(f"{BASE}limits/user-overrides/", {
-            "user_ids": [self.u1.id, self.u2.id], "override_type": "lower", "amount": 3, "reason": "bulk"}, format="json")
+            "user_ids": [self.u1.id, self.u2.id], "override_type": "lower", "amount": 3, "period": "day",
+            "thresholds": [80], "reason": "bulk"}, format="json")
         self.assertEqual((r.status_code, r.json()["count"]), (201, 2))
         self.assertEqual(AdminAuditLog.objects.filter(model_name="AILimit", reason="bulk").count(), 2)
         r = self.c.post(f"{BASE}limits/user-overrides/", {
@@ -505,7 +667,8 @@ class ApiTests(Base):
         self.assertEqual(r.status_code, 400)  # amount missing
         # same call again updates the row, no second row
         self.c.post(f"{BASE}limits/user-overrides/", {
-            "user_ids": [self.u1.id], "override_type": "lower", "amount": 1, "reason": "again"}, format="json")
+            "user_ids": [self.u1.id], "override_type": "lower", "amount": 1, "period": "day", "thresholds": [80],
+            "reason": "again"}, format="json")
         self.assertEqual(AILimit.objects.filter(level="user", target=str(self.u1.id)).count(), 1)
 
     def test_egp_is_none_without_a_rate_and_never_a_constant(self):

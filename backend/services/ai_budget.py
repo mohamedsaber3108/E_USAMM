@@ -5,6 +5,9 @@ Counts live in the database (AIUsageDay), so a cache flush cannot reset them. Wh
 cannot be read, or a cap env value is not a number, no call is made (fail closed).
 
 Env names: AI_DAILY_CALL_MAX (default 1500), AI_USER_DAILY_CALL_MAX (default 50). 0 blocks all.
+These are a floor that is always enforced; saved limits (services.ai_limits) can only be stricter.
+Failure paths: count unreadable or env value not a number -> fail closed (no call, returns None).
+Saved limits unreadable -> see services.ai_limits (limits fail open with an admin alert; this floor stays).
 Counts calls, not tokens or money; add token counts when the Converse usage field is read.
 """
 
@@ -20,7 +23,6 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 ALL_USERS = 0
-NO_FLOOR = 2**31 - 1  # an env cap replaced by a saved message limit
 _user_id = contextvars.ContextVar("ai_budget_user_id", default=None)
 
 
@@ -69,17 +71,17 @@ def reserve_call():
         from services import ai_limits
 
         uid = _user_id.get()
-        # AI cost control: the env caps are a technical floor. A saved global or user message cap
-        # (api.admin_ai.models.AILimit, metric messages, per day) replaces the env value for that key.
-        g_over, u_over = ai_limits.env_floor_overridden(uid)
-        keys = [(ALL_USERS, NO_FLOOR if g_over else _cap("AI_DAILY_CALL_MAX", 1500))]
+        # Owner rule: the env caps are a floor that is ALWAYS enforced. No saved limit (any kind,
+        # active or not, alert only, scheduled, feature scoped, raise or unlimited override) can
+        # raise or remove it. A saved limit can only be stricter, and is checked in ai_limits.
+        # This function never reads saved limits, so a cache or limits read error cannot lift it.
+        keys = [(ALL_USERS, _cap("AI_DAILY_CALL_MAX", 1500))]
         if uid:
-            keys.append((uid, NO_FLOOR if u_over else _cap("AI_USER_DAILY_CALL_MAX", 50)))
+            keys.append((uid, _cap("AI_USER_DAILY_CALL_MAX", 50)))
         counts = _reserve(keys, want_counts=True)
         # Owner rule: alert at 80% of each env floor, once per day (state rows), in-app and by mail.
-        if not g_over:
-            ai_limits.floor_alert("AI_DAILY_CALL_MAX", keys[0][1], counts[0])
-        if uid and not u_over:
+        ai_limits.floor_alert("AI_DAILY_CALL_MAX", keys[0][1], counts[0])
+        if uid:
             ai_limits.floor_alert("AI_USER_DAILY_CALL_MAX", keys[1][1], counts[1], uid)
         return True
     except _Capped:
