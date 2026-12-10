@@ -76,7 +76,8 @@ def build_inputs(instance, arabic=False):
         return {"type": "text_output"}  # always a text area: its size must not hint at the answer
     if family == "sql_query":
         # ``schema_text`` is author text for the learner (tables and columns). schema_sql and expected_sql stay hidden.
-        return {"type": "sql_query", "schema": render_text(key.get("schema_text"), instance.params)}
+        text = key.get("schema_text_ar") if arabic and key.get("schema_text_ar") else key.get("schema_text")
+        return {"type": "sql_query", "schema": render_text(text, instance.params)}
     if family == "expression":
         names = key.get("variables")
         return {"type": "expression", "variables": [str(n) for n in names] if isinstance(names, list) else []}

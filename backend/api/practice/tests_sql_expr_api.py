@@ -15,6 +15,7 @@ SPECS = {
         "schema_sql": "CREATE TABLE t(a INTEGER); INSERT INTO t VALUES (1),(2),(3);",
         "expected_sql": "SELECT SUM(a) FROM t",
         "schema_text": "t(a) holds {n} rows to read",
+        "schema_text_ar": "الجدول t(a) فيه {n} صفوف للقراءة",
     },
     "expression": {"expression": "n*x + 1", "variables": ["x"]},
 }
@@ -52,6 +53,22 @@ class SqlExprApiTests(TestCase):
         self.assertNotIn("{n}", inst["inputs"]["schema"])
         for secret in ("INSERT", "expected_sql", "SUM(a)", "schema_sql"):
             self.assertNotIn(secret, str(inst))
+
+    def test_sql_schema_text_follows_arabic(self):
+        r = self.c.post(BASE + "next/", {"template": "t-sql_query"}, format="json", HTTP_ACCEPT_LANGUAGE="ar")
+        self.assertIn("الجدول", r.json()["inputs"]["schema"])
+        self.assertNotIn("{n}", r.json()["inputs"]["schema"])
+
+    def test_sql_feedback_message_says_what_is_wrong_in_both_languages(self):
+        inst = self.start("sql_query")
+        body = self.attempt(inst, {"sql": "select a, a from t"}).json()
+        self.assertEqual(body["feedback_key"], "sql_columns")
+        self.assertIn("columns", body["message"])
+        slow = self.attempt(
+            inst, {"sql": "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r) SELECT COUNT(*) FROM r"}
+        ).json()
+        self.assertEqual(slow["feedback_key"], "sql_timeout")
+        self.assertIn("too long", slow["message"])
 
     def test_sql_right_and_wrong_and_broken(self):
         inst = self.start("sql_query")

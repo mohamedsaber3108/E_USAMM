@@ -246,6 +246,10 @@ def _check_trace(run, spec, inst):
 def _check_sql(run, spec, inst):
     """Reference query grades correct; fixed wrong queries (no rows, one row short, doubled, a constant) do not."""
     seed = inst["seed"]
+    run.check(
+        "arabic_present", bool(_ARABIC_RE.search(str(spec.get("schema_text_ar") or ""))),
+        "schema_text_ar is empty or has no Arabic letters",
+    )
     try:
         _, rows = reference_result(spec)
         ref = spec["expected_sql"].strip().rstrip(";")
@@ -278,7 +282,7 @@ def _check_expression(run, spec, inst):
             raise GraderSpecError("expression must be text")
 
         def grade(text):
-            return grade_expression(spec, params, {"expression": text})["correct"]
+            return grade_expression(spec, params, {"expression": text}, seed)["correct"]
 
         run.check("reference_correct", grade(ref) is True, "seed %s: reference expression grades wrong" % seed)
         mutants = {"plus_one": "(%s)+1" % ref, "negated": "-(%s)" % ref, "doubled": "2*(%s)" % ref,

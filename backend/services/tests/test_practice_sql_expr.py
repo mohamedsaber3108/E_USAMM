@@ -1,11 +1,14 @@
 """P14 S2 T02 and T03: sql_query and expression graders and validator."""
 
+import time
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.test import SimpleTestCase
 
+import services.practice_sql_expr as m
 from services.practice_graders import GraderSpecError
-from services.practice_sql_expr import grade_expression, grade_sql_query
+from services.practice_sql_expr import _connect, grade_expression, grade_sql_query
 from services.practice_validator import validate_template
 
 SQL = {
@@ -15,6 +18,7 @@ SQL = {
     ),
     "expected_sql": "SELECT dept, COUNT(*) FROM emp GROUP BY dept",
     "schema_text": "emp(id, name, dept, pay)",
+    "schema_text_ar": "الجدول emp(id, name, dept, pay) يضم الموظفين",
 }
 
 
@@ -55,12 +59,72 @@ class SqlQueryTests(SimpleTestCase):
             self.assertFalse(res["correct"], text)
             self.assertEqual(res["feedback_key"], "sql_error", text)
 
-    def test_runaway_query_is_stopped(self):
-        res = sql("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r) SELECT COUNT(*) FROM r")
-        self.assertEqual(res["feedback_key"], "sql_error")
+    def stops_fast(self, text, key):
+        start = time.monotonic()
+        res = sql(text)
+        self.assertLess(time.monotonic() - start, 3.0, text)
+        self.assertFalse(res["correct"], text)
+        self.assertEqual(res["feedback_key"], key, text)
 
-    def test_huge_blob_is_refused(self):
-        self.assertEqual(sql("SELECT zeroblob(1000000000)")["feedback_key"], "sql_error")
+    def test_runaway_queries_stop_fast_with_a_time_out(self):
+        self.stops_fast("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r) SELECT COUNT(*) FROM r", "sql_timeout")
+        cte = "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r WHERE n<%d) " 
+        self.stops_fast((cte % 300) + "SELECT COUNT(*) FROM r a, r b, r c", "sql_timeout")  # big cross join
+        self.stops_fast((cte % 1000000) + "SELECT n FROM r ORDER BY n DESC", "sql_timeout")  # big sort
+
+    def test_wall_clock_limit_stops_a_query_that_is_inside_the_step_budget(self):
+        conn = _connect(SQL["schema_sql"])
+        try:
+            with patch.object(m, "TIME_LIMIT_S", 0.0), patch.object(m, "MAX_STEPS", 10 ** 9):
+                with self.assertRaises(m._SqlFault) as cm:
+                    m._run(conn, "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r WHERE n<100000) SELECT COUNT(*) FROM r")
+        finally:
+            conn.close()
+        self.assertEqual(cm.exception.kind, "timeout")
+
+    def test_functions_that_make_big_data_are_refused(self):
+        for text in (
+            "SELECT zeroblob(1000000000)",
+            "SELECT zeroblob(10)",
+            "SELECT randomblob(10)",
+            "SELECT zeroblob(50000), zeroblob(50000), zeroblob(50000), zeroblob(50000)",
+            "SELECT fts3_tokenizer('simple')",
+            "SELECT random()",
+            "SELECT printf('%1000000d', 1)",
+        ):
+            self.assertEqual(sql(text)["feedback_key"], "sql_error", text)
+
+    def test_big_result_is_stopped_by_bytes_not_only_rows(self):
+        text = (
+            "WITH RECURSIVE r(n, s) AS (SELECT 1, 'x' UNION ALL SELECT n+1, s || s FROM r WHERE n<17) "
+            "SELECT s, s, s, s FROM r"
+        )
+        self.stops_fast(text, "sql_too_big")
+
+    def test_too_many_columns_is_refused(self):
+        cols = ", ".join(str(i) for i in range(21))
+        self.assertEqual(sql("SELECT " + cols)["feedback_key"], "sql_error")
+
+    def test_feedback_says_what_is_wrong_without_the_key(self):
+        cases = {
+            "SELECT dept FROM emp GROUP BY dept": "sql_columns",
+            "SELECT dept, 1 FROM emp": "sql_too_many_rows",
+            "SELECT dept, COUNT(*) FROM emp WHERE dept = 'IT' GROUP BY dept": "sql_too_few_rows",
+            "SELECT dept, COUNT(pay) FROM emp GROUP BY dept": "sql_values",
+        }
+        for text, key in cases.items():
+            res = sql(text)
+            self.assertEqual(res["feedback_key"], key, text)
+            self.assertEqual(res["per_part"], {"sql": False})
+
+    def test_ordered_feedback_names_order_or_first_wrong_row(self):
+        spec = {**SQL, "expected_sql": "SELECT name FROM emp ORDER BY id", "ordered": True}
+        rev = grade_sql_query(spec, {"sql": "SELECT name FROM emp ORDER BY id DESC"})
+        self.assertEqual(rev["feedback_key"], "sql_order")
+        row = grade_sql_query(spec, {"sql": "SELECT CASE WHEN id = 3 THEN 'zz' ELSE name END FROM emp ORDER BY id"})
+        self.assertEqual(row["feedback_key"], "sql_row")
+        self.assertEqual(row["per_part"]["first_diff_row"], 3)
+        self.assertNotIn("Cy", str(row))
 
     def test_bad_submissions(self):
         self.assertEqual(grade_sql_query(SQL, {})["feedback_key"], "bad_shape")
@@ -101,6 +165,20 @@ class ExpressionTests(SimpleTestCase):
     def test_wrong_forms_are_not_correct(self):
         for text in ("3*x+5", "-(3*x+4)", "2*(3*x+4)", "x", "7"):
             self.assertFalse(expr(text)["correct"], text)
+
+    def test_random_points_catch_a_fake_that_matches_every_fixed_point(self):
+        spec = {"expression": "x", "variables": ["x"]}
+        roots = "*".join("(x-%s)" % r for r in (2, 3, -1.5, 0.5, 7, -4, 1.25, 5))
+        fake = "x + " + roots
+        self.assertTrue(grade_expression(spec, {}, {"expression": fake})["correct"])  # fixed points only
+        self.assertFalse(grade_expression(spec, {}, {"expression": fake}, seed=12345)["correct"])
+        self.assertTrue(grade_expression(spec, {}, {"expression": "x"}, seed=12345)["correct"])
+
+    def test_comparisons_and_logic_are_refused(self):
+        for text in ("x > 1", "3*x+4 == 3*x+4", "not x", "x and 1", "True", "'a'", "x < 2 < 3", "x if x else 1", "[x]"):
+            res = expr(text, {"expression": "x", "variables": ["x"]}, {})
+            self.assertFalse(res["correct"], text)
+            self.assertEqual(res["feedback_key"], "bad_expression", text)
 
     def test_unreadable_text_is_a_result_not_an_error(self):
         for text in ("3*y+4", "3*x+", "__import__('os')", "open('f')", "x.real", "3*x+4 if x else 0"):
@@ -144,6 +222,12 @@ class ValidatorTests(SimpleTestCase):
         rep = validate_template(_tpl("expression", {"expression": "a*x + 1", "variables": ["x"]}))
         self.assertTrue(rep["passed"], rep["failures"])
         self.assertEqual(rep["mutation"]["tried"], rep["mutation"]["killed"])
+
+    def test_sql_template_needs_arabic_schema_text(self):
+        spec = {k: v for k, v in SQL.items() if k != "schema_text_ar"}
+        rep = validate_template(_tpl("sql_query", spec))
+        self.assertFalse(rep["passed"])
+        self.assertIn("schema_text_ar", " ".join(rep["failures"]))
 
     def test_bad_specs_fail_the_report(self):
         self.assertFalse(validate_template(_tpl("sql_query", {**SQL, "expected_sql": "SELECT * FROM nope"}))["passed"])
