@@ -8,9 +8,10 @@ import { aiControlApi, type AIBudgetInput, type AIBudgetRow, type AICredential, 
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, KeyRound } from 'lucide-react';
+import LimitsTab from '@/components/admin/aiCost/LimitsTab';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
-const TABS = ['credentials', 'routes', 'switches', 'budgets', 'status'] as const;
+const TABS = ['credentials', 'routes', 'switches', 'budgets', 'limits', 'status'] as const;
 type Tab = (typeof TABS)[number];
 const PROVIDERS = ['bedrock', 'openai', 'anthropic', 'google_gemini', 'azure_openai', 'openai_compatible'];
 // Same values as services.ai_service.TaskType.
@@ -623,8 +624,10 @@ function BudgetsTab() {
 
 export default function AdminAIControl() {
   const { t, i18n } = useTranslation();
-  const { isLoading: authLoading, isAdmin } = useAdminGuard();
+  const { user, isLoading: authLoading, isAdmin } = useAdminGuard();
   const [tab, setTab] = useState<Tab>('credentials');
+  // The "Budgets & Limits" tab is for Super Admin only (the API enforces it too).
+  const visibleTabs = TABS.filter((id) => id !== 'limits' || !!user?.is_superuser);
 
   if (authLoading) return <AdminLoadingSkeleton statCards={3} />;
   if (!isAdmin) return <Navigate to="/" replace />;
@@ -647,7 +650,7 @@ export default function AdminAIControl() {
       </p>
       <StaffStepUp />
       <div role="tablist" aria-label={t('adminAIControl.title')} className="mb-6 flex gap-2">
-        {TABS.map((id) => (
+        {visibleTabs.map((id) => (
           <button
             key={id}
             type="button"
@@ -667,6 +670,7 @@ export default function AdminAIControl() {
         {tab === 'routes' && <RoutesTab />}
         {tab === 'switches' && <SwitchesTab />}
         {tab === 'budgets' && <BudgetsTab />}
+        {tab === 'limits' && user?.is_superuser && <LimitsTab />}
         {tab === 'status' && (
           <p role="note" className="text-sm text-gray-600 dark:text-gray-300 text-start">
             {t('adminAIControl.statusNote')}
