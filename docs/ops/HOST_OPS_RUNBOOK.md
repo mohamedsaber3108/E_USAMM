@@ -26,6 +26,8 @@ Expected: three `OK` lines. A `STOP` for `eusam-rq-email-worker` means mail jobs
 
 ## 2. Database backup (before every deploy)
 
+The live database is on the host Postgres, not in Docker (`docs/USAM_PRODUCTION_DEPLOY_RUNBOOK.md:41`, `:147`; `deploy/release/journey_pilot_v1.sh:95` dumps the same way). The container `eusam-db` named in `docs/ops/BACKUP_RESTORE_DRILL.md` is the idle Docker test DB. The block checks that the host has the database and prints `STOP:` if it does not.
+
 `pg_dump` runs as the `postgres` user. The dump file is written by your own shell, so your user owns it. No `sudo` folder is needed.
 
 ```
@@ -33,10 +35,11 @@ REPO=/home/ubuntu/.openclaw/workspace-architect/E-USAM
 DB_NAME=eusam_db
 DUMP_DIR=/home/ubuntu/eusam-backups
 DUMP_FILE="$DUMP_DIR/eusam-$(date -u +%Y%m%dT%H%M%SZ).dump"
-if [ ! -d "$REPO" ]; then
-  echo "STOP: REPO folder $REPO does not exist. Edit the REPO line."
-elif ! mkdir -p "$DUMP_DIR"; then
+if [ ! -d "$REPO" ]; then echo "NOTE: REPO folder $REPO not found. The backup does not need it. Fix REPO before sections 3 to 7."; fi
+if ! mkdir -p "$DUMP_DIR"; then
   echo "STOP: cannot create $DUMP_DIR."
+elif ! sudo -u postgres psql -Atc "select 1 from pg_database where datname='$DB_NAME'" 2>/dev/null | grep -q 1; then
+  echo "STOP: database $DB_NAME not found in the host Postgres. The repo says the live DB is on the host (docs/USAM_PRODUCTION_DEPLOY_RUNBOOK.md:41). The container eusam-db is the idle Docker test DB. Do not dump it as production. OWNER: check where the live DB runs."
 elif ! sudo -u postgres pg_dump -Fc "$DB_NAME" > "$DUMP_FILE"; then
   echo "STOP: pg_dump failed for $DB_NAME. Do not deploy. A partial file may be at $DUMP_FILE: remove it by hand."
 elif [ ! -s "$DUMP_FILE" ]; then
@@ -63,7 +66,11 @@ if ! command -v docker > /dev/null; then
 elif [ ! -s "$DUMP_FILE" ]; then
   echo "STOP: set DUMP_FILE to a real dump path. Replace FILL_IN_FULL_PATH_OF_THE_DUMP_FROM_SECTION_2 with the path printed in section 2."
 else
-  bash "$REPO/deploy/restore_drill_dump.sh" --dump "$DUMP_FILE" --dry-run && bash "$REPO/deploy/restore_drill_dump.sh" --dump "$DUMP_FILE"
+  if bash "$REPO/deploy/restore_drill_dump.sh" --dump "$DUMP_FILE" --dry-run; then
+    bash "$REPO/deploy/restore_drill_dump.sh" --dump "$DUMP_FILE"
+  else
+    echo "STOP: the dry run refused. Read the REFUSE line above. Do not run the real drill."
+  fi
 fi
 ```
 
@@ -80,17 +87,20 @@ Before the first use:
 
 ```
 REPO=/home/ubuntu/.openclaw/workspace-architect/E-USAM
+export FLAGS_FILE=/etc/eusam/flags.env
 FLAG=FILL_IN_ONE_FLAG_NAME_IN_UPPER_CASE
-if [ ! -f /etc/eusam/flags.env ]; then
-  echo "STOP: /etc/eusam/flags.env not found. Set FLAGS_FILE to the real path, or create the file first."
+if [ ! -f "$FLAGS_FILE" ]; then
+  echo "STOP: $FLAGS_FILE not found. Edit the FLAGS_FILE line to the real path, or create the file first."
 elif [ "$FLAG" = "FILL_IN_ONE_FLAG_NAME_IN_UPPER_CASE" ]; then
   echo "STOP: replace FILL_IN_ONE_FLAG_NAME_IN_UPPER_CASE with one flag name, for example the one in your release report."
+elif bash "$REPO/deploy/flag_enable_progressive.sh" "$FLAG" --dry-run; then
+  echo "OK dry run done. Read the PLAN lines, then run again without --dry-run."
 else
-  bash "$REPO/deploy/flag_enable_progressive.sh" "$FLAG" --dry-run && echo "OK dry run done. Read the PLAN lines, then run again without --dry-run."
+  echo "STOP: the dry run refused. Read the lines above. Do not apply."
 fi
 ```
 
-To apply, run the same script line without `--dry-run`. Read the SUMMARY. Look at the site. Wait. Only then run the next flag. Never two at once.
+The script reads the path from `FLAGS_FILE` (`deploy/flag_enable_progressive.sh:13`, `:37`). Edit the `export FLAGS_FILE=` line to the real path. To apply, run the same script line without `--dry-run`, in the same session so `FLAGS_FILE` is still set. Read the SUMMARY. Look at the site. Wait. Only then run the next flag. Never two at once.
 If the script ends with `FAIL (switched back)`, the old value is restored and the backend restarted. Run `sudo systemctl status eusam-backend` to confirm.
 To turn a flag off by hand: set it to `false` in the flags file and restart `eusam-backend`.
 
@@ -131,11 +141,11 @@ Write the result in the release report (`docs/releases/RELEASE_<date>.md`).
 
 ## 7. Roll back
 
-Use `deploy/rollback.sh` as its header says: dry run first, then `--apply`. It restores code only. Migrations are not reversed. The database backup from section 2 is the data rollback. Read the header of `deploy/rollback.sh` before you use it. After a rollback, run `git -C /home/ubuntu/.openclaw/workspace-architect/E-USAM checkout main` (your REPO folder) before the next deploy, or `deploy/deploy.sh` refuses.
+Use `deploy/rollback.sh` as its header says: dry run first, then `--apply`. It needs `DEPLOY_EXPECTED_HOST` set to the output of `hostname`, or it refuses (`deploy/rollback.sh:144`). Form: `DEPLOY_EXPECTED_HOST=$(hostname) REPO/deploy/rollback.sh PREVIOUS_FULL_SHA` (dry run), then the same with `--apply`. It also reads `DEPLOY_REPO_DIR` if your checkout is elsewhere. It restores code only. Migrations are not reversed. The database backup from section 2 is the data rollback. Read the header of `deploy/rollback.sh` before you use it. After a rollback, run `git -C /home/ubuntu/.openclaw/workspace-architect/E-USAM checkout main` (your REPO folder) before the next deploy, or `deploy/deploy.sh` refuses.
 
 ## Not checked
 
 - No block was run on a host. The syntax was read, not executed.
-- Whether the live Postgres runs on the host or in a container was not checked. Section 2 assumes it runs on the host and `sudo -u postgres` works.
+- The live Postgres is on the host per the repo docs. Not confirmed on the live host. Section 2 checks and prints `STOP:` if the database is missing there.
 - The flags file path and the rollout percentage setting were not checked.
 - The `REPO` path comes from the prune unit and was not confirmed.
