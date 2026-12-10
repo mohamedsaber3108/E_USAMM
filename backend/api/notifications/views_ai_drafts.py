@@ -77,6 +77,8 @@ class AIDraftApproveView(_Gated):
             raise Http404
         try:
             tpl = ai_drafts.approve(request.user, tpl, request=request)
+        except ai_drafts.DraftError as e:
+            return Response(e.body, status=e.status)
         except ValidationError as e:
             return Response({"code": "not_a_pending_draft", "detail": "; ".join(e.messages),
                              "detail_en": "; ".join(e.messages),

@@ -14,6 +14,8 @@ Rules
 
 import logging
 import re
+from html import escape
+from html.parser import HTMLParser
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -39,6 +41,8 @@ MESSAGES = {
     "ai_bad_answer": ("The AI answer could not be used. Nothing was saved.",
                       "تعذّر استخدام إجابة الذكاء الاصطناعي. لم يُحفظ شيء."),
     "bad_input": ("The request is not valid.", "الطلب غير صالح."),
+    "self_approval": ("You made this draft. Another staff member must approve it.",
+                      "أنت من أنشأ هذه المسودة. يجب أن يعتمدها عضو آخر من الفريق."),
     "category_not_allowed": ("AI drafts are only for learning and engagement categories.",
                              "مسودات الذكاء الاصطناعي لفئات التعلم والتفاعل فقط."),
 }
@@ -55,28 +59,79 @@ class DraftError(Exception):
 
 
 ALLOWED_TAGS = {"p", "br", "strong", "em", "ul", "ol", "li", "a"}
-_BLOCKS = re.compile(r"<(script|style)\b.*?</\1\s*>", re.I | re.S)
-_TAG = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9]*)([^<>]*)>")
-_SLOT_HREF = re.compile(r"""^\s*href\s*=\s*"(\{\{\s*[A-Za-z_][A-Za-z0-9_]*\s*\}\})"\s*$""")
+_SLOT_HREF = re.compile(r"^\{\{\s*[A-Za-z_][A-Za-z0-9_]*\s*\}\}$")
+_VOID = {"br"}
+_DROP_CONTENT = {"script", "style"}
+
+
+class _Cleaner(HTMLParser):
+    """Rebuilds the HTML from parser events. Text is always escaped, so a "<" in the output is
+    only ever one we wrote ourselves. Unknown tags are dropped (script and style with their content)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.stack, self.skip = [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in _DROP_CONTENT:
+            self.skip += 1
+            return
+        if self.skip or tag not in ALLOWED_TAGS:
+            return
+        if tag == "a":
+            href = _safe_href(dict(attrs).get("href"))
+            self.out.append(f'<a href="{escape(href)}">' if href else "<a>")
+        else:
+            self.out.append(f"<{tag}>")
+        if tag not in _VOID:
+            self.stack.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        if tag in _DROP_CONTENT:
+            return
+        self.handle_starttag(tag, attrs)
+        if tag not in _VOID and not self.skip and tag in ALLOWED_TAGS:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag in _DROP_CONTENT:
+            self.skip = max(0, self.skip - 1)
+            return
+        if self.skip or tag not in self.stack:
+            return
+        while self.stack:  # close anything left open inside it, so tags stay balanced
+            top = self.stack.pop()
+            self.out.append(f"</{top}>")
+            if top == tag:
+                break
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.out.append(escape(data, quote=False))
+
+    def result(self):
+        self.close()
+        while self.stack:
+            self.out.append(f"</{self.stack.pop()}>")
+        return "".join(self.out)
+
+
+def _safe_href(value):
+    """One {{ slot }}, or an http or https link. Anything else (javascript:, data:, relative) is dropped."""
+    value = "".join(ch for ch in (value or "") if ch >= " " and ch != "\x7f").strip()
+    if _SLOT_HREF.match(value):
+        return value
+    if value.lower().startswith(("http://", "https://")):
+        return value
+    return ""
 
 
 def sanitize_html(html):
-    """Keep p, br, strong, em, ul, ol, li and a. Attributes are dropped, except an a href that is
-    exactly one {{ slot }} (so a link can only go where the platform sends it)."""
-    html = _BLOCKS.sub("", html or "")
-
-    def fix(m):
-        closing, name, attrs = m.group(1), m.group(2).lower(), m.group(3)
-        if name not in ALLOWED_TAGS:
-            return ""
-        if closing:
-            return f"</{name}>"
-        if name == "a":
-            href = _SLOT_HREF.match(attrs.strip().rstrip("/"))
-            return f'<a href="{href.group(1)}">' if href else "<a>"
-        return f"<{name}>"
-
-    return _TAG.sub(fix, html)
+    """Parse with the stdlib, keep p, br, strong, em, ul, ol, li and a (a href: slot, http or https only).
+    All text is escaped and all other attributes are dropped."""
+    cleaner = _Cleaner()
+    cleaner.feed(str(html or ""))
+    return cleaner.result()
 
 
 def _neutralise(text):
@@ -201,6 +256,8 @@ def approve(user, template, request=None):
         row = EmailTemplate.objects.select_for_update().get(pk=template.pk)
         if not row.is_ai_draft or row.is_active:
             raise ValidationError("Only an AI draft that is not yet approved can be approved.")
+        if row.drafted_by_id is not None and row.drafted_by_id == user.pk:
+            raise DraftError("self_approval", status=403)
         mail_templates.validate_template(row)
         row.is_active, row.approved_by, row.approved_at = True, user, timezone.now()
         row.save(update_fields=["is_active", "approved_by", "approved_at"])

@@ -105,7 +105,40 @@ class SanitizeTests(TestCase):
             '<p onclick="x()">a</p><script>alert(1)</script><img src=x onerror=y>'
             '<a href="https://evil.test">b</a><a href="{{ app_url }}">c</a><iframe></iframe>'
         )
-        self.assertEqual(out, '<p>a</p><a>b</a><a href="{{ app_url }}">c</a>')
+        self.assertEqual(out, '<p>a</p><a href="https://evil.test">b</a><a href="{{ app_url }}">c</a>')
+
+    def test_unclosed_tag_does_not_stay_live(self):
+        out = ai_drafts.sanitize_html("<img src=x onerror=y <p>hello")
+        self.assertNotIn("onerror=y <", out)
+        self.assertNotIn("<img", out)
+        self.assertEqual(ai_drafts.sanitize_html("a <b onclick=x"), "a ")  # unfinished tag at the end
+        self.assertNotIn("<", ai_drafts.sanitize_html("x <img src=x onerror=alert(1)").replace("<p>", ""))
+
+    def test_nested_reassembly_cannot_rebuild_a_tag(self):
+        for text in ("<scr<script>ipt>alert(1)</scr</script>ipt>", "<<p>script>alert(1)<</p>/script>",
+                     "<im<b>g src=x onerror=y>"):
+            out = ai_drafts.sanitize_html(text)
+            self.assertNotRegex(out.lower(), r"<\s*(script|img)")
+            self.assertEqual(ai_drafts.sanitize_html(out), out)  # clean output is stable
+
+    def test_javascript_and_other_hrefs_are_dropped(self):
+        for bad in ("javascript:alert(1)", " JaVa\tScript:alert(1)", "data:text/html,x", "//evil.test", "/relative",
+                    "vbscript:x"):
+            self.assertEqual(ai_drafts.sanitize_html(f'<a href="{bad}">x</a>'), "<a>x</a>", bad)
+        self.assertEqual(ai_drafts.sanitize_html('<a href="http://ok.test/p?a=1&b=2">x</a>'),
+                         '<a href="http://ok.test/p?a=1&amp;b=2">x</a>')
+
+    def test_event_handlers_and_other_attributes_are_dropped(self):
+        out = ai_drafts.sanitize_html('<p onclick="x()" style="a:b" class="c">t</p><a href="{{ app_url }}" onmouseover="y()">l</a>')
+        self.assertEqual(out, '<p>t</p><a href="{{ app_url }}">l</a>')
+
+    def test_plain_text_and_allowed_tags_are_kept_and_text_is_escaped(self):
+        self.assertEqual(ai_drafts.sanitize_html("Hello {{ first_name }}"), "Hello {{ first_name }}")
+        self.assertEqual(ai_drafts.sanitize_html("<ul><li><strong>a</strong><br><em>b</em></li></ul>"),
+                         "<ul><li><strong>a</strong><br><em>b</em></li></ul>")
+        self.assertEqual(ai_drafts.sanitize_html("1 < 2 &amp; 3 > 2"), "1 &lt; 2 &amp; 3 &gt; 2")
+        self.assertEqual(ai_drafts.sanitize_html("<p>unclosed"), "<p>unclosed</p>")
+        self.assertEqual(ai_drafts.sanitize_html("مرحبا <p>عالم</p>"), "مرحبا <p>عالم</p>")
 
 
 @override_settings(**DRAFTS_ON)
@@ -124,12 +157,43 @@ class AIDraftTests(TestCase):
 
     def test_approve_makes_it_the_latest_and_a_second_approval_is_refused(self):
         tpl = ai_drafts.draft(self.staff, "inactive_7d", "reengagement", "warmer", ai=FakeAI(json.dumps(GOOD)))
-        row = ai_drafts.approve(self.staff, tpl)
+        reviewer = User.objects.create_user(email="rev@t.local", password=PW, is_staff=True)
+        row = ai_drafts.approve(reviewer, tpl)
         self.assertTrue(row.is_active)
-        self.assertEqual((mail_templates.latest("inactive_7d").pk, row.approved_by_id), (tpl.pk, self.staff.pk))
+        self.assertEqual((mail_templates.latest("inactive_7d").pk, row.approved_by_id), (tpl.pk, reviewer.pk))
         self.assertTrue(AdminAuditLog.objects.filter(action="email_template_ai_approved").exists())
         with self.assertRaises(Exception):
-            ai_drafts.approve(self.staff, row)
+            ai_drafts.approve(reviewer, row)
+
+    def test_author_cannot_approve_their_own_draft(self):
+        tpl = ai_drafts.draft(self.staff, "inactive_7d", "reengagement", "warmer", ai=FakeAI(json.dumps(GOOD)))
+        with self.assertRaises(ai_drafts.DraftError) as cm:
+            ai_drafts.approve(self.staff, tpl)
+        self.assertEqual((cm.exception.code, cm.exception.status), ("self_approval", 403))
+        tpl.refresh_from_db()
+        self.assertFalse(tpl.is_active)
+        self.assertIsNone(tpl.approved_by_id)
+
+    def test_ai_template_draft_call_is_in_the_email_drafts_cost_group(self):
+        from api.admin_ai.models import AIFeatureGroup
+        from services import ai_limits
+        from services.ai_service import TaskType
+
+        groups = list(AIFeatureGroup.objects.values("key", "patterns", "enabled").order_by("sort_order", "key"))
+        feature = TaskType.EMAIL_TEMPLATE_DRAFT.value  # the tag AIService._call_api writes to AIUsageLog
+        self.assertEqual(ai_limits.group_of(feature, groups)["key"], "email_drafts")
+        self.assertEqual(ai_limits.group_of(feature + ":staff", groups)["key"], "email_drafts")
+        self.assertEqual(ai_limits.group_of("learning_coach", groups)["key"], "masar_chat")
+        # the limit counts it: a feature limit on the group blocks the next draft call
+        ai_limits.flush()
+        from api.admin_ai.models import AILimit
+        from api.core.models import AIUsageLog
+
+        AILimit.objects.create(level="feature", target="email_drafts", metric="messages", amount=1,
+                               period="day", action_at_100="hard_stop")
+        AIUsageLog.objects.create(feature=feature, model_id="m", total_tokens=1, success=True)
+        ai_limits.flush()
+        self.assertEqual(ai_limits.check(feature).action, "block")
 
     def test_staff_and_course_text_is_fenced_as_data(self):
         ai = FakeAI(json.dumps(GOOD))
@@ -206,9 +270,14 @@ class AIDraftRouteTests(TestCase):
         self.assertFalse(res.data["is_active"])
         listed = self.call(self.staff, "get", self.URL)
         self.assertEqual([r["id"] for r in listed.data["results"]], [res.data["id"]])
-        ok = self.call(self.staff, "post", f"/api/v1/notifications/admin/templates/{res.data['id']}/approve/")
+        approve_url = f"/api/v1/notifications/admin/templates/{res.data['id']}/approve/"
+        own = self.call(self.staff, "post", approve_url)  # the author cannot approve their own draft
+        self.assertEqual((own.status_code, own.data["code"]), (403, "self_approval"))
+        self.assertTrue(own.data["detail_ar"])
+        other = User.objects.create_user(email="s3@t.local", password=PW, is_staff=True)
+        ok = self.call(other, "post", approve_url)
         self.assertEqual((ok.status_code, ok.data["is_active"]), (200, True))
-        again = self.call(self.staff, "post", f"/api/v1/notifications/admin/templates/{res.data['id']}/approve/")
+        again = self.call(other, "post", approve_url)
         self.assertEqual(again.status_code, 409)
         with mock.patch("services.ai_service.get_ai_service", return_value=FakeAI(ai_budget.BUDGET_REACHED_TEXT)):
             refused = self.call(self.staff, "post", self.URL, {"key": "other_nudge", "category": "reminder", "brief": "hi"})
