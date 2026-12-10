@@ -7,6 +7,7 @@ learner-states. Learners appear as user ids only, never with an email or a name.
 """
 import csv
 import io
+import logging
 
 from django.db.models import Count, Q
 
@@ -25,6 +26,8 @@ from .models import (
     SessionAttendance,
 )
 
+logger = logging.getLogger(__name__)
+EXPORT_MAX_ROWS = 5000
 BUCKETS = ((0, 0), (1, 24), (25, 49), (50, 74), (75, 99), (100, 100))
 FUNNEL_LABELS = {
     "enrolled": ("Enrolled", "مسجّل"),
@@ -99,10 +102,9 @@ def attendance_heatmap(cohort):
 
 def at_risk(cohort):
     tasks = AtRiskTask.objects.filter(cohort=cohort, status=AtRiskTask.STATUS_OPEN).order_by("created_at", "id")
-    by_reason = {}
+    by_reason = dict(tasks.order_by().values_list("reason").annotate(n=Count("id")))
     rows = []
     for t in tasks[:200]:
-        by_reason[t.reason] = by_reason.get(t.reason, 0) + 1
         rows.append({
             "task": t.pk, "user": t.user_id, "reason": t.reason,
             "reason_en": ls.reason_label(t.reason, "en"), "reason_ar": ls.reason_label(t.reason, "ar"),
@@ -143,9 +145,23 @@ def cohort_dashboard(cohort):
     }
 
 
+def csv_safe(value):
+    """OWASP CSV injection guard: a text cell starting with = + - @ tab or CR gets a leading single quote."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def export_csv(cohort):
-    """One row per learner, user ids only. Numbers and fixed words, so no spreadsheet formula can be planted."""
-    enr = list(_enrolments(cohort).order_by("user_id"))
+    """One row per learner, user ids only. Returns (text, truncated).
+
+    Every text cell goes through csv_safe. At most EXPORT_MAX_ROWS learner rows are written;
+    when more exist a final note row is added and the cut is logged.
+    shortcut: the file is built in memory under the cap, move to StreamingHttpResponse if the cap grows a lot.
+    """
+    enr = list(_enrolments(cohort).order_by("user_id")[: EXPORT_MAX_ROWS + 1])
+    truncated = len(enr) > EXPORT_MAX_ROWS
+    enr = enr[:EXPORT_MAX_ROWS]
     states = dict(LearnerCohortState.objects.filter(cohort=cohort).values_list("user_id", "state"))
     sessions = list(ProgramSession.objects.filter(cohort=cohort, is_published=True, is_cancelled=False))
     marks = {}
@@ -162,9 +178,13 @@ def export_csv(cohort):
                 "open_at_risk_tasks", "program_status"])
     for e in enr:
         m = marks.get(e.user_id, {})
-        w.writerow([e.user_id, states.get(e.user_id, ""), e.progress_percentage, m.get("present", 0),
-                    m.get("absent", 0), m.get("excused", 0), open_tasks.get(e.user_id, 0), e.status])
-    return buf.getvalue()
+        w.writerow([csv_safe(c) for c in (
+            e.user_id, states.get(e.user_id, ""), e.progress_percentage, m.get("present", 0),
+            m.get("absent", 0), m.get("excused", 0), open_tasks.get(e.user_id, 0), e.status)])
+    if truncated:
+        w.writerow([f"# export cut at {EXPORT_MAX_ROWS} rows"])
+        logger.warning("cohort %s dashboard export cut at %s rows", cohort.pk, EXPORT_MAX_ROWS)
+    return buf.getvalue(), truncated
 
 
 def instructor_cohorts(user):

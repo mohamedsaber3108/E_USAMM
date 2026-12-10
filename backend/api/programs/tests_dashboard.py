@@ -1,5 +1,6 @@
 """P19-A6-T4 cohort dashboard and instructor view; P10-S2-T14 completion rule keys."""
 from datetime import timedelta
+from unittest import mock
 
 from django.core.exceptions import ValidationError
 from django.test import override_settings
@@ -117,6 +118,51 @@ class DashboardApiTests(DashBase):
         self.assertEqual(len(lines), 3)
         self.assertNotIn("@", r.content.decode())
         self.assertEqual(self.api(self.learner).get(reverse("programs:cohort-dashboard-export", args=[self.ca.pk])).status_code, 403)
+
+
+    def test_csv_safe_escapes_every_formula_prefix(self):
+        from api.programs.dashboard import csv_safe
+
+        for p in ("=", "+", "-", "@", "\t", "\r"):
+            self.assertEqual(csv_safe(p + "cmd"), "'" + p + "cmd")
+        self.assertEqual(csv_safe("ok"), "ok")
+        self.assertEqual(csv_safe(""), "")
+        self.assertEqual(csv_safe(-5), -5)
+
+    def test_export_escapes_text_cells(self):
+        from api.programs import dashboard
+
+        ProgramEnrollment.objects.filter(user=self.l2, cohort=self.ca).update(status="=HYPERLINK")
+        text, truncated = dashboard.export_csv(self.ca)
+        self.assertFalse(truncated)
+        self.assertIn("'=HYPERLINK", text)
+
+    def test_export_cap_adds_note_and_header(self):
+        from api.programs import dashboard
+
+        url = reverse("programs:cohort-dashboard-export", args=[self.ca.pk])
+        with mock.patch.object(dashboard, "EXPORT_MAX_ROWS", 1):
+            with self.assertLogs("api.programs.dashboard", level="WARNING"):
+                r = self.api(self.staff).get(url)
+        lines = r.content.decode().strip().splitlines()
+        self.assertEqual(len(lines), 3)  # header, one learner, note
+        self.assertEqual(lines[-1], "# export cut at 1 rows")
+        self.assertEqual(r["X-Export-Truncated"], "1")
+        r = self.api(self.staff).get(url)
+        self.assertNotIn("X-Export-Truncated", r)
+
+    def test_by_reason_matches_open_beyond_200(self):
+        # one open task per (cohort, user, reason), so each row needs its own user
+        User.objects.bulk_create([User(email=f"bulk{i}@t.com") for i in range(250)])
+        users = list(User.objects.filter(email__startswith="bulk").order_by("id"))
+        AtRiskTask.objects.bulk_create(
+            [AtRiskTask(cohort=self.ca, user=u, reason="inactive") for u in users[:230]]
+            + [AtRiskTask(cohort=self.ca, user=u, reason="missed_sessions") for u in users[230:]]
+        )
+        d = self.api(self.staff).get(self.url()).json()["at_risk"]
+        self.assertEqual(d["open"], 250)
+        self.assertEqual(d["by_reason"], {"inactive": 230, "missed_sessions": 20})
+        self.assertEqual(len(d["results"]), 200)
 
 
 @override_settings(**ON)
