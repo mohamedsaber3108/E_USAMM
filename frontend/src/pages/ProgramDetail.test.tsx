@@ -198,6 +198,8 @@ describe('ProgramDetail', () => {
     const box = await screen.findByTestId('program-certificate-hold');
     expect(box.textContent).toContain(en.programCerts.holdTitle);
     expect(box.textContent).toContain('The final exam is not passed yet.');
+    expect(box.textContent).toContain(en.programCerts.holdNext);
+    expect(screen.getByRole('link', { name: en.programCerts.holdContact })).toHaveAttribute('href', '/contact');
     expect(screen.queryByTestId('program-certificate')).toBeNull();
   });
 

@@ -117,12 +117,14 @@
     "certificates": "Certificates",
     "suppressed": "Fewer than {{min}} learners, so no numbers are shown.",
     "verifyRevokedTitle": "This certificate was revoked",
-    "verifyRevokedBody": "It is no longer valid.",
+    "verifyRevokedBody": "This certificate is no longer valid.",
     "verifyStatus": "Status",
     "verifyStatusValid": "Valid",
     "verifyStatusRevoked": "Revoked",
     "holdTitle": "Your certificate is not issued yet",
-    "holdBody": "You finished the program. A certificate is held for this reason:"
+    "holdBody": "You finished the program. A certificate is held for this reason:",
+    "holdNext": "Next step: contact your instructor or program team.",
+    "holdContact": "Contact us"
   },
   "programs": {
     "nav": "Programs",

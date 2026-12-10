@@ -321,6 +321,37 @@ class LearnerHoldTests(CertBase):
 
 
 @override_settings(**ON)
+class HoldQueryTests(CertBase):
+    def _count(self, enrol):
+        e = ProgramEnrollment.objects.get(pk=enrol.pk)
+        with CaptureQueriesContext(connection) as ctx:
+            cert_rules.hold_for(e)
+        return len(ctx)
+
+    def test_query_count_is_small_and_does_not_grow_with_cohort_size(self):
+        self.rule(require_assignments=True, min_attendance_percent=50, require_approval=True)
+        for i in range(3):
+            ProgramSession.objects.create(
+                program=self.program, cohort=self.cohort, order=i + 1, title_en=f"s{i}", is_published=True
+            )
+        small = self._count(self.enrols[0])
+        for i in range(10):
+            u = User.objects.create_user(email=f"x{i}@t.com", password=PW)
+            ProgramEnrollment.objects.create(
+                user=u, program=self.program, cohort=self.cohort, status=ProgramEnrollment.STATUS_COMPLETED
+            )
+        big = self._count(self.enrols[0])
+        self.assertEqual(small, big)
+        self.assertLessEqual(big, 12)
+
+    def test_no_queries_beyond_the_status_check_when_flag_off_or_not_completed(self):
+        with override_settings(PROGRAMS_CERT_RULES_ENABLED=False):
+            self.assertEqual(self._count(self.enrols[0]), 0)
+        ProgramEnrollment.objects.filter(pk=self.enrols[1].pk).update(status=ProgramEnrollment.STATUS_ACTIVE)
+        self.assertEqual(self._count(self.enrols[1]), 0)
+
+
+@override_settings(**ON)
 class PublicVerifyTests(CertBase):
     def test_valid_and_revoked_show_only_allowed_fields(self):
         cert = self.issue(self.enrols[0])

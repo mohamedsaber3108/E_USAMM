@@ -136,12 +136,14 @@
     "certificates": "الشهادات",
     "suppressed": "أقل من {{min}} متعلمين، لذلك لا تُعرض أرقام.",
     "verifyRevokedTitle": "تم إلغاء هذه الشهادة",
-    "verifyRevokedBody": "لم تعد صالحة.",
+    "verifyRevokedBody": "هذه الشهادة لم تعد صالحة.",
     "verifyStatus": "الحالة",
     "verifyStatusValid": "صالحة",
     "verifyStatusRevoked": "ملغاة",
     "holdTitle": "لم تصدر شهادتك بعد",
-    "holdBody": "أنهيت البرنامج. شهادتك معلّقة للسبب التالي:"
+    "holdBody": "أنهيت البرنامج. شهادتك معلّقة للسبب التالي:",
+    "holdNext": "الخطوة التالية: تواصل مع مدرّبك أو فريق البرنامج.",
+    "holdContact": "تواصل معنا"
   },
   "programs": {
     "nav": "البرامج",

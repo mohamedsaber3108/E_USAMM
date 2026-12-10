@@ -11,6 +11,13 @@ export interface EnabledFlags {
 // Its staff API answers 404 while the flag is off, so a successful answer means on (RQ-082).
 const CERT_RULES_FLAG = 'PROGRAMS_CERT_RULES_ENABLED';
 
+let certProbe: Promise<string[]> | null = null;
+
+/** Tests only: forget the cached probe answer. */
+export function resetCertRulesProbe() {
+  certProbe = null;
+}
+
 /** Flag keys the server reports as on (admin feature-flags list). On any error: every flag is off. */
 export function useEnabledFlags(enabled = true): EnabledFlags {
   const [on, setOn] = useState<string[]>([]);
@@ -18,9 +25,11 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
-    const certRules = Promise.resolve()
+    // Probed once per page session (module cache), not on every admin page load.
+    certProbe ??= Promise.resolve()
       .then(() => adminApi.certRulesProbe())
       .then(() => [CERT_RULES_FLAG], () => [] as string[]);
+    const certRules = certProbe;
     Promise.resolve()
       .then(() => adminApi.featureFlags.list())
       .then(async (res) => {

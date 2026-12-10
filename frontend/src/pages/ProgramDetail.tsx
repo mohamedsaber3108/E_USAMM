@@ -186,6 +186,10 @@ export default function ProgramDetail() {
               <li key={r.code}>{isAr ? r.ar : r.en}</li>
             ))}
           </ul>
+          <p className="mt-2 text-sm">
+            {t('programCerts.holdNext')}{' '}
+            <Link to="/contact" className="underline">{t('programCerts.holdContact')}</Link>
+          </p>
         </div>
       )}
 
