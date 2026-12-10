@@ -63,8 +63,14 @@ def _tier(path, method):
         return "FINANCE"  # refund approve / reject
     if re.match(r"^payments/(checkout|orders|refunds)/", path):
         return "AUTH"
-    if path.startswith("payments/"):
-        return "PUBLIC"
+    if path.startswith("payments/admin/promo/"):
+        return "FINANCE"  # promo batch and impact: CanEditPricing (admin_views_promo.py)
+    if re.match(r"^payments/(fx/(currencies|rates|convert)/)$", path):
+        return "PUBLIC"  # display-only currency data, AllowAny (views.py fx_*)
+    if path == "payments/":
+        return "PUBLIC"  # DRF router root page: names only, AllowAny
+    if re.match(r"^payments/(promo/preview|providers|funnel)/$", path):
+        return "AUTH"  # IsAuthenticated (views.py, funnel_views.py)
     if path.startswith("programs/admin/"):
         return "ADMIN"
     if re.match(r"^programs/(me/|x/enroll/|x/cohorts/1/signup/|x/cohorts/1/materials/|x/cohorts/1/assignments/|x/cohorts/1/path/)", path):
@@ -92,13 +98,17 @@ def _tier(path, method):
         return "FINANCE" if write else "ADMIN"
     if path.startswith("pricing/bulk-update/") or "update_pricing" in path:
         return "FINANCE"
-    if path.startswith("pricing/"):
-        return "PUBLIC"
-    if path.startswith("legal/"):
-        if re.match(r"^legal/(policies/accept|me/|consent/|privacy-requests/)", path):
-            return "AUTH"
-        return "PUBLIC"
-    return "PUBLIC"
+    if path.startswith("legal/") and re.match(r"^legal/(policies/accept|me/|consent/|privacy-requests/)", path):
+        return "AUTH"
+    if re.match(r"^legal/(consent-purposes|cookie-categories|cookie-preferences|policies/current|policies/[^/]+|processors)/$", path):
+        return "PUBLIC"  # AllowAny: public policy and cookie consent pages (legal/views.py)
+    if re.match(r"^pricing/(courses|bundles|packages)/$", path):
+        return "PUBLIC"  # public price lists (AllowAny; packages behind a switch)
+    if path == "programs/sessions/1/join/":
+        return "AUTH"  # SessionJoinView: LearnerSessionBase, IsAuthenticated
+    if re.match(r"^programs/(|x/|x/sessions/|certificates/verify/x/)$", path):
+        return "PUBLIC"  # program list, detail, sessions, certificate check: AllowAny (programs/views.py)
+    return None  # no default: test_every_route_has_a_tier names the route
 
 
 def _fill(route):
@@ -197,6 +207,7 @@ class RoutePermissionMatrix(TestCase):
         users = {"anon": None, "learner": self.learner, "staff": self.staff, "superuser": self.superuser}
         codes = {role: self._status(u, rel, method) for role, u in users.items()}
         tier = _tier(rel, method)
+        self.assertIsNotNone(tier, f"{method.upper()} /api/v1/{rel} has no tier: add a reviewed rule to _tier")
         bad = [r for r in DENIED_FOR[tier] if codes[r] not in DENY + ("302",)]
         type(self).results[(rel, method)] = (codes, tier, not bad)
         self.assertFalse(bad, f"{method.upper()} /api/v1/{rel} ({tier}) allowed for {bad}: {codes}")
@@ -250,7 +261,8 @@ OTHER_TIERS = [
     (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
-    (r"^(api/schema/|api/v1/$|i18n/|seo/|sitemap\.xml|swagger/)", "PUBLIC"),
+    (r"^(api/schema/|swagger/)", "ADMIN_SITE"),  # config/urls.py wraps both in staff_member_required
+    (r"^(api/v1/$|i18n/|seo/|sitemap\.xml)", "PUBLIC"),
 ]
 # Routes the first matching rule below names AUTH, ADMIN or PUBLIC after review (see OTHER_AREA_TIERS).
 #
@@ -349,6 +361,10 @@ class AllRoutesHaveATier(TestCase):
     def test_every_route_has_a_tier(self):
         missing = [f"{m.upper()} /{r}" for r, m in all_routes() if tier_for(r, m) is None]
         self.assertEqual(missing, [], "Routes without a reviewed tier: add a rule to OTHER_TIERS / OTHER_AREA_TIERS.")
+
+    def test_new_route_in_a_prefix_area_has_no_default_tier(self):
+        for path in ("programs/new-thing/deep/", "payments/new-thing/", "pricing/new-thing/", "legal/new-thing/"):
+            self.assertIsNone(_tier(path, "get"), path)
 
     def test_walk_covers_the_prefix_matrix(self):
         covered = {(r[len("api/v1/"):], m) for r, m in all_routes() if r.startswith("api/v1/")}
