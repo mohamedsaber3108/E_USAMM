@@ -488,6 +488,26 @@ class ModelRouter:
         return list(configs)
 
     @classmethod
+    def cheaper_model(cls, task_type: Optional[TaskType], current_model_id: str) -> Optional[ModelConfig]:
+        """AI cost control: the cheapest priced model that costs less than the current one, else None.
+
+        Candidates come from the router's own data: the task's chain (DB route and code chain), then
+        the cheap and standard tier tables. Unpriced models (cost 0, such as an unknown DB route
+        model) are never picked. No model list is hardcoded here.
+        """
+        def price(cfg):
+            return cfg.cost_per_1k_input + cfg.cost_per_1k_output
+
+        pool = list(cls.get_fallback_chain(task_type)) if task_type else []
+        pool += [*CHEAP_MODELS.values(), *STANDARD_MODELS.values()]
+        known = {c.model_id: c for c in [*pool, *FRONTIER_MODELS.values()]}
+        current = known.get(current_model_id)
+        if current is None or price(current) <= 0:
+            return None  # cannot tell what "cheaper" means
+        better = [c for c in pool if 0 < price(c) < price(current)]
+        return min(better, key=price) if better else None
+
+    @classmethod
     def invalidate_route_cache(cls):
         cls._route_cache.clear()
 
@@ -603,6 +623,7 @@ class BedrockClient:
         temperature: float = 0.7,
         system_prompt: Optional[str] = None,
         feature: str = "",
+        force_model: Optional[str] = None,
     ) -> str:
         """
         Invoke a Bedrock model with the given prompt.
@@ -613,6 +634,7 @@ class BedrockClient:
             max_tokens: Maximum tokens to generate
             temperature: Sampling temperature
             system_prompt: Optional system prompt
+            force_model: Use this model id instead of model_id (and skip the cheaper-model swap)
 
         Returns:
             The generated text response
@@ -623,10 +645,27 @@ class BedrockClient:
             return ""
 
         from services import ai_budget as _budget
+        from services import ai_limits as _limits
 
-        if _budget.breach(feature or None):  # P18 T12: a staff budget is used up, no model call
+        if _budget.legacy_breach(feature or None):  # P18 T12: a staff budget is used up, no model call
             logger.warning("AI budget used up; no model call made")
             return ""
+
+        # AI cost control: the one gate. Pause-all, feature off and hard stops refuse the call here;
+        # a fallback_cheaper limit at 100% swaps the model for a cheaper one from the router.
+        decision = _limits.check(feature or None)
+        if decision.blocks:
+            logger.warning("AI limit gate refused a call: %s", decision.action)
+            return ""
+        if force_model:
+            model_id = force_model
+        elif decision.action == "fallback":
+            cheaper = _limits.cheaper_for(feature, model_id)
+            if cheaper is None:  # no cheaper model for this task: a hard stop, not unlimited spend
+                logger.warning("AI limit reached and no cheaper model for %s; no model call made", model_id)
+                return ""
+            logger.warning("AI limit reached: using cheaper model %s instead of %s", cheaper.model_id, model_id)
+            model_id = cheaper.model_id
 
         if not self.client:
             logger.warning("Bedrock client not available")
@@ -758,8 +797,9 @@ class AIService:
 
         from services import ai_budget as _budget
 
-        if _budget.breach(task_type.value):  # P18 T12: refuse with the EN and AR text, no model call
-            return _budget.BUDGET_REACHED_TEXT
+        refused = _budget.refusal_text(task_type.value)  # P18 T12 + AI cost control: EN and AR text, no model call
+        if refused:
+            return refused
 
         # Get model configuration for this task
         model_config = ModelRouter.get_model_for_task(task_type)
@@ -799,8 +839,9 @@ class AIService:
 
         from services import ai_budget as _budget
 
-        if _budget.breach(task_type.value):  # P18 T12: refuse with the EN and AR text, no model call
-            return _budget.BUDGET_REACHED_TEXT
+        refused = _budget.refusal_text(task_type.value)  # P18 T12 + AI cost control: EN and AR text, no model call
+        if refused:
+            return refused
 
         chain = ModelRouter.get_fallback_chain(task_type)
 
@@ -1249,7 +1290,7 @@ E-USAM: Card-based gamified learning with XP, streaks, Learning Paths, and Profe
         return "\n".join(lines) if lines else "New learner — no courses started yet."
 
     def tutor_respond(
-        self, card_content: str, user_question: str, context: dict = None
+        self, card_content: str, user_question: str, context: dict = None, program_prompt: str = None
     ) -> str:
         """Generate AI tutor response for learning questions"""
         from services.dialect_policy import get_register_instruction
@@ -1262,6 +1303,8 @@ Respond in the same language the student writes in.
 Be clear, encouraging, and guide them toward understanding.
 
 {register_instruction}"""
+        if program_prompt:  # P22-A2-T2: server built, only from TutorHelpView
+            system_prompt += f"\n\n{program_prompt}"
 
         prompt = f"""The student is studying this content:
 {card_content[:500]}

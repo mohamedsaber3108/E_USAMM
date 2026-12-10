@@ -43,6 +43,8 @@ def issue_if_earned(enrollment):
             return ProgramCertificate.objects.create(
                 user=enrollment.user, program=enrollment.program, enrollment=enrollment,
                 cohort_id=enrollment.cohort_id,
+                # P19-A9-T1: the program's default template, or NULL when it has none.
+                template_id=enrollment.program.certificate_template_id,
             )
     except IntegrityError:
         # Another request issued it first.
