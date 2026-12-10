@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 FLAG = "entitlements.course_access"
 CODE = "course_access_locked"
 UPSELL_KEY = "course.package_upgrade"
-TEXT_EN = "Your plan does not include this course."
-TEXT_AR = "باقتك الحالية لا تشمل هذه الدورة."
+TEXT_EN = "Your access to this course is not active."
+TEXT_AR = "وصولك إلى هذه الدورة غير مفعّل."
 
 
 class CourseAccessLocked(APIException):
@@ -53,6 +53,20 @@ def _exempt(user, course):
     )
 
 
+def _is_read(request):
+    return getattr(request, "method", "POST") in ("GET", "HEAD", "OPTIONS")
+
+
+def owns_course(user, course):
+    """True when a paid (or part-refunded) order for this course exists. A full refund does not count.
+    shortcut: bundle orders are not looked at; add them if bundle buyers report lock-outs."""
+    from api.payments.models import Order
+
+    return Order.objects.filter(
+        user=user, course=course, status__in=("paid", "partially_refunded")
+    ).exists()
+
+
 def _lang(request):
     from .serializers import get_lang
 
@@ -61,6 +75,8 @@ def _lang(request):
 
 def evaluate(request, course):
     """None when the gate does not apply (flag off, staff, instructor). Else the AccessDecision."""
+    if course is None:  # e.g. a tutor session whose course is gone: not course-gated
+        return None
     user = request.user
     # Per-request memo keyed by (user, course): a page that calls the gate many times asks once.
     memo = getattr(request, "_course_access_memo", None)
@@ -79,6 +95,10 @@ def evaluate(request, course):
         from services import entitlements
 
         result = entitlements.can_access_course(user, course)
+        if not result.allowed and _is_read(request) and owns_course(user, course):
+            # Product decision (reversible): bought or granted stays readable after a drop.
+            # Writes (submit, start, tutor, card progress) still need real access.
+            result = entitlements.AccessDecision("purchased")
     memo[key] = result
     return result
 

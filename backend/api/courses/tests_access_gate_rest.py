@@ -200,7 +200,71 @@ class DeckAndTutorTests(GateBase):
         self.assertEqual(self.client.post("/api/v1/ai-coach/tutor/", {"course_id": free.id}, format="json").status_code, 201)
 
 
+class DroppedOwnerTests(GateBase):
+    """Product decision: dropped + paid order = read OK, writes still locked; dropped without order = 403."""
+
+    def setUp(self):
+        super().setUp()
+        flag(True)
+        self.paid = self.course("one_time", "50")
+        CourseEnrollment.objects.create(user=self.learner, course=self.paid, status="dropped")
+
+    def order(self, status="paid"):
+        from api.payments.models import Order
+
+        Order.objects.create(user=self.learner, item_type="course", course=self.paid, amount=50, status=status)
+
+    def test_dropped_without_purchase_is_403(self):
+        locked(self, self.content(self.paid))
+
+    def test_dropped_with_paid_order_can_read(self):
+        self.order()
+        self.assertEqual(self.content(self.paid).status_code, 200)
+
+    def test_dropped_with_refunded_order_is_403(self):
+        self.order("refunded")
+        locked(self, self.content(self.paid))
+
+    def test_dropped_with_order_cannot_write(self):
+        self.order()
+        r = self.client.post(f"/api/v1/courses/{self.paid.slug}/assessment/start/")
+        locked(self, r)
+
+    def test_null_course_is_not_gated(self):
+        access_gate.require_course_access(SimpleNamespace(user=self.learner), None)
+
+
 class ReadinessCommandTests(GateBase):
+    def test_dropped_owner_does_not_block_ready_and_query_count_is_flat(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        from api.payments.models import Order
+
+        def run():
+            with CaptureQueriesContext(connection) as q:
+                self.run_cmd()
+            return len(q)
+
+        paid = self.course("one_time", "50")
+        CourseEnrollment.objects.create(user=self.learner, course=paid, status="dropped")
+        Order.objects.create(user=self.learner, item_type="course", course=paid, amount=50, status="paid")
+        self.assertIn("would lose access, status=dropped: 0 users", self.run_cmd())
+        base = run()
+        for i in range(5):
+            u = type(self.learner).objects.create_user(email=f"x{i}@t.com", password="pw-test-123")
+            c = self.course("one_time", "50")
+            CourseEnrollment.objects.create(user=u, course=c, status="dropped")
+            Order.objects.create(user=u, course=c, item_type="course", amount=50, status="paid")
+        self.assertEqual(run(), base)
+
+    def test_not_ready_prints_fix_hints(self):
+        sub = self.course("one_time", "50")
+        CourseEnrollment.objects.create(user=self.learner, course=sub, status="dropped")
+        text = self.run_cmd()
+        self.assertIn("FIX: no active package grants courses.paid_access", text)
+        self.assertIn("FIX: 1 dropped paid learner(s) have no paid order", text)
+
     def run_cmd(self):
         out = StringIO()
         call_command("check_course_access_readiness", stdout=out)

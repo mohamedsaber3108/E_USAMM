@@ -1633,7 +1633,7 @@
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
     "cardNotRevealed": "Open the card first, then answer it.",
     "needEnroll": "You need to enroll first.",
-    "accessLocked": { "title": "This course is not in your plan", "body": "Your plan does not include this course.", "seePlans": "See plans" },
+    "accessLocked": { "title": "You can't open this course right now", "body": "Your access to this course is not active.", "seePlans": "See plans" },
     "failed": "Failed to load course content.",
     "goToCourse": "Go to Course Page",
     "cards": "cards",

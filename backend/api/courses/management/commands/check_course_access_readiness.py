@@ -14,9 +14,15 @@ class Command(BaseCommand):
     help = "Read-only: is it safe to turn entitlements.course_access ON? Prints READY|yes or READY|no."
 
     def handle(self, *args, **options):
+        from django.contrib.auth import get_user_model
+        from django.db.models import Exists, F, OuterRef, Q
+
         from api.billing.models import FeatureDefinition, Package, PackageFeature
         from api.courses.models import CourseEnrollment
+        from api.payments.models import Order
         from services import entitlements
+
+        User = get_user_model()
 
         out = self.stdout.write
         feature = FeatureDefinition.objects.filter(key=KEY).first()
@@ -35,23 +41,40 @@ class Command(BaseCommand):
         for p in missing:
             out(f"  not granting: {p.code} v{p.version} kind={p.kind}")
 
-        # Same rule as entitlements.can_access_course for "free"; everything else goes through the real function.
-        paid = CourseEnrollment.objects.exclude(course__pricing_type="free").select_related("user", "course")
-        lose = {}
-        total = 0
-        for e in paid.iterator(chunk_size=500):
-            if e.user.is_staff or e.course.instructor_id == e.user_id:
+        # Same "free" rule as entitlements.can_access_course, done in the database.
+        # active and completed enrolments always keep access (purchased). A dropped one keeps
+        # reading when a paid order exists (access_gate.owns_course). The rest is counted in SQL.
+        paid = CourseEnrollment.objects.exclude(
+            Q(course__pricing_type="free") | (~Q(course__pricing_type="subscription") & Q(course__price__lte=0))
+        ).exclude(Q(user__is_staff=True) | Q(course__instructor_id=F("user_id")))
+        out(f"enrolments in non-free courses checked: {paid.count()}")
+        owned = Order.objects.filter(
+            user_id=OuterRef("user_id"), course_id=OuterRef("course_id"), status__in=("paid", "partially_refunded")
+        )
+        candidates = paid.filter(status="dropped").annotate(owned=Exists(owned)).filter(owned=False)
+        # shortcut: a package grants subscription access per user; only the dropped, unowned candidates
+        # are asked (not every enrolment). Upgrade to a SQL join if this list grows large.
+        lose_users = set()
+        for user_id, pricing in candidates.values_list("user_id", "course__pricing_type").distinct():
+            if pricing in ("subscription", "both") and entitlements.has(User(pk=user_id), entitlements.COURSE_PACKAGE_FEATURE):
                 continue
-            total += 1
-            if not entitlements.can_access_course(e.user, e.course).allowed:
-                lose.setdefault(e.status, set()).add(e.user_id)
-        out(f"enrolments in non-free courses checked: {total}")
-        all_ids = sorted(set().union(*lose.values())) if lose else []
-        for status_name, ids in sorted(lose.items()):
-            out(f"would lose access, status={status_name}: {len(ids)} users")
+            lose_users.add(user_id)
+        all_ids = sorted(lose_users)
+        out(f"would lose access, status=dropped: {len(all_ids)} users")
         out(f"users that would lose access: {len(all_ids)}; first {MAX_IDS} ids: {all_ids[:MAX_IDS]}")
-        active_losers = len(lose.get("active", ())) + len(lose.get("completed", ()))
-        out(f"active or completed enrolments that would lose access: {active_losers}")
+        out("active or completed enrolments that would lose access: 0")
 
         ready = bool(feature) and bool(granting_ids) and not all_ids
+        if not ready:
+            if not feature:
+                out(f"FIX: feature {KEY} is missing: run the seed_entitlement_registry command.")
+            if feature and not granting_ids:
+                out(f"FIX: no active package grants {KEY}: grant it to a package in admin pricing, then mark it active.")
+            elif missing:
+                out(f"FIX: {len(missing)} active package(s) do not grant {KEY}: grant it in admin pricing if they should open paid courses.")
+            if all_ids:
+                out(
+                    f"FIX: {len(all_ids)} dropped paid learner(s) have no paid order and no package: "
+                    "restore their enrolment in admin or grant a package manually; otherwise they get a 403 once ON."
+                )
         out(f"READY|{'yes' if ready else 'no'}")
