@@ -106,6 +106,17 @@ class AccessTests(TestCase):
         self.assertTrue(can_grant(self.fresh(self.staff), VIEW, self.plain))
         self.assertFalse(can_grant(self.staff, "nope.nope.nope", self.plain))
 
+    def test_catalogue_has_about_250_matrix_codes_and_seed_roles_hold_them(self):
+        from api.core.permission_catalogue import MATRIX_ACTIONS, MATRIX_RESOURCES
+
+        matrix = {f"{a}.{o}.{x}" for a, o in MATRIX_RESOURCES for x in MATRIX_ACTIONS}
+        self.assertGreaterEqual(len(matrix), 250)
+        self.assertTrue(matrix <= set(CATALOGUE))
+        held = set(RolePermission.objects.filter(role__code="super_admin").values_list("code", flat=True))
+        self.assertEqual(held, set(CATALOGUE))
+        for code in ("content_manager", "analyst", "support_agent", "qa_operator", "simulation_designer"):
+            self.assertFalse(matrix & set(RolePermission.objects.filter(role__code=code).values_list("code", flat=True)))
+
     def test_self_grant_of_critical_refused(self):
         Grant.objects.create(user=self.staff, code=CRITICAL)
         self.assertFalse(can_grant(self.staff, CRITICAL, self.staff))
