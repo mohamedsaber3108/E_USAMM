@@ -34,7 +34,10 @@ class CohortDashboardExportView(DashboardBase):
     """GET /programs/admin/cohorts/<id>/dashboard/export/ : CSV, one row per learner, user ids only."""
 
     def get(self, request, cohort_id):
-        resp = HttpResponse(dashboard.export_csv(self.cohort), content_type="text/csv; charset=utf-8")
+        text, truncated = dashboard.export_csv(self.cohort)
+        resp = HttpResponse(text, content_type="text/csv; charset=utf-8")
+        if truncated:
+            resp["X-Export-Truncated"] = "1"
         resp["Content-Disposition"] = f'attachment; filename="cohort-{self.cohort.pk}-dashboard.csv"'
         resp["Cache-Control"] = "no-store"
         return resp

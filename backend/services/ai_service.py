@@ -1290,7 +1290,7 @@ E-USAM: Card-based gamified learning with XP, streaks, Learning Paths, and Profe
         return "\n".join(lines) if lines else "New learner — no courses started yet."
 
     def tutor_respond(
-        self, card_content: str, user_question: str, context: dict = None
+        self, card_content: str, user_question: str, context: dict = None, program_prompt: str = None
     ) -> str:
         """Generate AI tutor response for learning questions"""
         from services.dialect_policy import get_register_instruction
@@ -1303,6 +1303,8 @@ Respond in the same language the student writes in.
 Be clear, encouraging, and guide them toward understanding.
 
 {register_instruction}"""
+        if program_prompt:  # P22-A2-T2: server built, only from TutorHelpView
+            system_prompt += f"\n\n{program_prompt}"
 
         prompt = f"""The student is studying this content:
 {card_content[:500]}
