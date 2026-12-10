@@ -1468,6 +1468,19 @@ export interface WelcomeMessage {
   display_frequency: number;
 }
 
+export interface LandingSectionRow {
+  key: string;
+  position: number;
+  visible: boolean;
+  title_en: string;
+  title_ar: string;
+  cta_url: string;
+}
+
+export const landingSectionsApi = {
+  fetch: () => client.get<{ sections: LandingSectionRow[] }>('/ops/landing-sections/'),
+};
+
 export const marketingApi = {
   fetchBrandAssets: () =>
     client.get<Record<string, BrandAsset>>('/marketing/brand-assets/'),

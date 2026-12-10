@@ -419,6 +419,7 @@ REST_FRAMEWORK = {
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
         "csp_report": os.getenv("DRF_THROTTLE_CSP_REPORT", "30/min"),  # P09-S2-T18
+        "landing_sections": os.getenv("DRF_THROTTLE_LANDING_SECTIONS", "60/min"),  # P07-S2-T07
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",

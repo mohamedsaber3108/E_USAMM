@@ -8,7 +8,24 @@ from django.utils.translation import gettext_lazy as _
 from django.db.models import Sum, Count
 from unfold.admin import ModelAdmin
 from unfold.decorators import action
-from .models import GmailAccount, PlatformSettings, AIPromptTemplate, AIUsageLog, AdminAuditLog
+from .models import GmailAccount, PlatformSettings, AIPromptTemplate, AIUsageLog, AdminAuditLog, LandingSection, LandingSectionRevision
+
+
+class LandingSectionRevisionInline(admin.TabularInline):
+    model = LandingSectionRevision
+    extra = 0
+    can_delete = False
+    readonly_fields = ("data", "created_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(LandingSection)
+class LandingSectionAdmin(ModelAdmin):
+    list_display = ("key", "position", "enabled", "publish_at", "unpublish_at")
+    list_editable = ("position", "enabled")
+    inlines = [LandingSectionRevisionInline]
 
 
 @admin.register(GmailAccount)
