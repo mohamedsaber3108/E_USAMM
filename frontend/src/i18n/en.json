@@ -155,7 +155,19 @@
     "statusActive": "Active",
     "statusDisabled": "Disabled",
     "statusDeleted": "Deleted",
-    "saved": "Saved"
+    "saved": "Saved",
+    "startsAt": "Starts at",
+    "expiresAt": "Expires at",
+    "never": "No end date",
+    "edit": "Edit",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "editTitle": "Edit {{code}}",
+    "duplicateTitle": "Duplicate {{code}}",
+    "duplicateNote": "The copy starts disabled. Turn it on from the list when it is ready.",
+    "scope_course": "Courses",
+    "scope_bundle": "Bundles",
+    "scope_bundle_v2": "Bundles (v2)"
   },
   "adminNav": {
     "label": "Admin menu",
@@ -2165,6 +2177,9 @@
     "promoChecking": "Checking…",
     "promoRemove": "Remove",
     "promoInvalid": "This promo code cannot be used.",
+    "promoExpired": "This promo code has expired.",
+    "promoUsedUp": "This promo code has no uses left.",
+    "promoNotForItem": "This promo code is not valid for this item.",
     "promoOriginal": "Original price",
     "promoDiscount": "Discount",
     "promoFinal": "Final price"

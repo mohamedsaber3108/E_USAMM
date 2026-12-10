@@ -35,8 +35,36 @@ ALREADY_USED_MESSAGE = GENERIC_MESSAGE
 USED_UP_AT_PAYMENT_MESSAGE = legacy.USED_UP_AT_PAYMENT_MESSAGE
 
 
+# Buyer-facing reasons (RQ-009 fix r1). Each one is about the buyer's own case or the code's
+# own dates and total, never about another user. Unknown, disabled, deleted and not-yet-started
+# codes all stay "invalid" so a guesser learns nothing about them.
+REASON_MESSAGES = {
+    "invalid": GENERIC_MESSAGE,
+    "expired": "This promo code has expired.",
+    "used_up": "This promo code has no uses left.",
+    "not_for_item": "This promo code is not valid for this item.",
+}  # "already used" stays the generic text (ALREADY_USED_MESSAGE): it would confirm the code is real.
+
+
 class PromoRefused(legacy.PromotionRefused):
     """Subclass of the legacy error so Order.mark_paid handles both the same way."""
+
+    def __init__(self, message=None, reason="invalid"):
+        super().__init__(message or REASON_MESSAGES.get(reason, GENERIC_MESSAGE))
+        self.reason = reason
+
+
+def _invalid_reason(promo, now=None):
+    now = now or timezone.now()
+    if not promo.is_active or promo.deleted_at is not None:
+        return "invalid"
+    if promo.starts_at and now < promo.starts_at:
+        return "invalid"
+    if promo.expires_at and now >= promo.expires_at:
+        return "expired"
+    if promo.max_uses is not None and promo.uses_count >= promo.max_uses:
+        return "used_up"
+    return "invalid"
 
 
 @dataclass
@@ -86,10 +114,21 @@ def _in_scope(promo, item_type, item_id):
     return item_type == promo.scope_item_type and item_id in ids
 
 
+def _order_item_id(order):
+    return {
+        "course": order.course_id, "bundle": order.bundle_id, "bundle_v2": order.bundle_v2_id,
+    }.get(order.item_type)
+
+
 def _has_paid_before(user, exclude_order=None):
+    """
+    Any order that took money: paid, partly or fully refunded, or disputed. A refund does NOT
+    re-open a first-purchase code (safe rule: the buyer already bought once).
+    shortcut: zero-amount orders (free grants, 100% codes) do not count; revisit if abused.
+    """
     from .models import Order
     qs = Order.objects.filter(
-        user=user, status__in=("paid", "partially_refunded"), amount__gt=0
+        user=user, status__in=("paid", "partially_refunded", "refunded", "disputed"), amount__gt=0
     )
     if exclude_order is not None:
         qs = qs.exclude(pk=exclude_order.pk)
@@ -115,10 +154,10 @@ def quote(user, code, price, currency, item_type=None, item_id=None):
             {"promotion_id": legacy_promo.pk, "promotion_code": legacy_promo.code},
         )
     price = Decimal(price)
-    if not promo.is_valid() or price < Decimal(promo.min_order_amount):
-        raise PromoRefused(GENERIC_MESSAGE)
-    if not _in_scope(promo, item_type, item_id):
-        raise PromoRefused(GENERIC_MESSAGE)
+    if not promo.is_valid():
+        raise PromoRefused(reason=_invalid_reason(promo))
+    if price < Decimal(promo.min_order_amount) or not _in_scope(promo, item_type, item_id):
+        raise PromoRefused(reason="not_for_item")
     if promo.first_purchase_only and _has_paid_before(user):
         raise PromoRefused(GENERIC_MESSAGE)
     if _user_uses(promo, user) >= promo.per_user_limit:
@@ -175,7 +214,12 @@ def redeem(order):
         return  # already counted for this order
     if _user_uses(promo, order.user, exclude_order=order) >= promo.per_user_limit:
         raise PromoRefused(ALREADY_USED_MESSAGE)
-    # Two pending orders must not both use a first-purchase code.
+    # Scope again, on the order's own item, under the code lock (RQ-009 fix r1): a code made for
+    # item A cannot be redeemed on an order for item B, whatever the metadata says.
+    if not _in_scope(promo, order.item_type, _order_item_id(order)):
+        raise PromoRefused(reason="not_for_item")
+    # First purchase, decided from paid orders of any kind. mark_paid holds the user's row lock,
+    # so a non-promo order paying at the same time cannot slip in between check and count.
     if promo.first_purchase_only and _has_paid_before(order.user, exclude_order=order):
         raise PromoRefused(ALREADY_USED_MESSAGE)
     # Conditional UPDATE as well as the lock: counts only while a use is left.

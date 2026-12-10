@@ -16,6 +16,8 @@ from api.core import audit
 
 from . import promo_batch
 from .admin_views_promo import _dt, _int, _off
+from api.bundles.models import BundlePromotion
+
 from .models import PromoCode, PromoRedemption
 from .permissions import CanEditPricing
 
@@ -127,6 +129,14 @@ def _bad(message):
     return Response({"detail": str(message)}, status=status.HTTP_400_BAD_REQUEST)
 
 
+def _check_code_free(code):
+    """The text may not equal any v2 code or any old BundlePromotion code (case-insensitive)."""
+    if PromoCode.objects.filter(code__iexact=code).exists():
+        raise promo_batch.BatchError("That code already exists.")
+    if BundlePromotion.objects.filter(code__iexact=code).exists():
+        raise promo_batch.BatchError("That code is already used by an older promotion.")
+
+
 def _code_from(d):
     code = d.get("code")
     if not isinstance(code, str):
@@ -172,8 +182,7 @@ class PromoCodeListView(APIView):
                 raise promo_batch.BatchError("discount_type and discount_value are required.")
             values = {**_NEW_BASE, **_clean_fields(d, _NEW_BASE)}
             with transaction.atomic():
-                if PromoCode.objects.filter(code__iexact=code).exists():
-                    raise promo_batch.BatchError("That code already exists.")
+                _check_code_free(code)
                 promo = PromoCode.objects.create(code=code, **values)
                 audit.record(
                     request.user, "promo_code_create", "PromoCode", object_id=str(promo.pk),
@@ -278,9 +287,13 @@ class PromoCodeActionView(APIView):
                 src = PromoCode.objects.filter(pk=pk).first()
                 if src is None:
                     return _off()
-                if PromoCode.objects.filter(code__iexact=code).exists():
-                    raise promo_batch.BatchError("That code already exists.")
-                copy = PromoCode.objects.create(code=code, currency=src.currency, **_base(src))
+                _check_code_free(code)
+                # Settings may be changed in the same call (the edit screen sends them).
+                values = {**_base(src), **_clean_fields(request.data, _base(src))}
+                # A copy starts disabled; staff turn it on after a look.
+                copy = PromoCode.objects.create(
+                    code=code, currency=src.currency, is_active=False, **values
+                )
                 audit.record(
                     request.user, "promo_code_duplicate", "PromoCode", object_id=str(copy.pk),
                     object_repr=copy.code, changes={"from": src.code, "from_id": src.pk}, request=request,

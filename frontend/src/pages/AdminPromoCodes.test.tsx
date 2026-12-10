@@ -9,7 +9,7 @@ type Any = any;
 
 const mocks = vi.hoisted(() => ({
   lang: 'en', create: vi.fn(), impact: vi.fn(), list: vi.fn(), createOne: vi.fn(),
-  action: vi.fn(), remove: vi.fn(),
+  action: vi.fn(), remove: vi.fn(), update: vi.fn(),
 }));
 
 const fakeT = (key: string, opts?: Any) => {
@@ -28,7 +28,7 @@ vi.mock('@/api/admin', () => ({
   default: {
     promoBatch: {
       create: mocks.create, impact: mocks.impact, list: mocks.list, createOne: mocks.createOne,
-      action: mocks.action, remove: mocks.remove,
+      action: mocks.action, remove: mocks.remove, update: mocks.update,
     },
   },
 }));
@@ -44,6 +44,7 @@ describe('AdminPromoCodes', () => {
     mocks.createOne.mockReset();
     mocks.action.mockReset();
     mocks.remove.mockReset();
+    mocks.update.mockReset();
   });
 
   const ROW = {
@@ -80,6 +81,58 @@ describe('AdminPromoCodes', () => {
     await waitFor(() => expect(mocks.createOne).toHaveBeenCalledWith(expect.objectContaining({
       code: 'NEW1', discount_value: '15', scope_item_type: '', scope_item_ids: [],
     })));
+  });
+
+  it('sends start and expiry dates as ISO with the new code', async () => {
+    mocks.createOne.mockResolvedValue({ data: ROW });
+    render(<AdminPromoCodes />);
+    fireEvent.change(screen.getByTestId('one-code'), { target: { value: 'DATED' } });
+    fireEvent.change(screen.getByTestId('one-value'), { target: { value: '5' } });
+    fireEvent.change(screen.getByTestId('one-starts'), { target: { value: '2031-01-01T10:00' } });
+    fireEvent.change(screen.getByTestId('one-expires'), { target: { value: '2031-02-01T10:00' } });
+    fireEvent.click(screen.getByText(en.promoBatch.makeOne));
+    await waitFor(() => expect(mocks.createOne).toHaveBeenCalled());
+    const sent = mocks.createOne.mock.calls[0][0];
+    expect(sent.starts_at).toBe(new Date('2031-01-01T10:00').toISOString());
+    expect(sent.expires_at).toBe(new Date('2031-02-01T10:00').toISOString());
+  });
+
+  it('shows expiry and scope in the list', async () => {
+    mocks.list.mockResolvedValue({ data: { results: [{
+      ...ROW, expires_at: '2031-02-01T10:00:00Z', scope_item_type: 'course', scope_item_ids: [7, 9],
+    }] } });
+    render(<AdminPromoCodes />);
+    await screen.findByText('SAVE10');
+    expect(screen.getByText(/#7,9/).textContent).toContain(`${en.promoBatch.scope_course} #7,9`);
+    expect(screen.getByText(/#7,9/).textContent).toContain(en.promoBatch.expiresAt);
+  });
+
+  it('edits in a form, locks the code, and never uses window.prompt', async () => {
+    const prompt = vi.spyOn(window, 'prompt');
+    mocks.list.mockResolvedValue({ data: { results: [ROW] } });
+    mocks.update.mockResolvedValue({ data: ROW });
+    render(<AdminPromoCodes />);
+    await screen.findByText('SAVE10');
+    fireEvent.click(screen.getByText(en.promoBatch.edit));
+    expect((screen.getByTestId('one-code') as HTMLInputElement).disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('one-expires'), { target: { value: '2031-03-01T08:00' } });
+    fireEvent.click(screen.getByText(en.promoBatch.save));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledWith(5, expect.objectContaining({
+      expires_at: new Date('2031-03-01T08:00').toISOString(),
+    })));
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it('duplicates from a form with a new code, and says the copy starts disabled', async () => {
+    mocks.list.mockResolvedValue({ data: { results: [ROW] } });
+    mocks.action.mockResolvedValue({ data: ROW });
+    render(<AdminPromoCodes />);
+    await screen.findByText('SAVE10');
+    fireEvent.click(screen.getByText(en.promoBatch.duplicate));
+    expect(screen.getByText(en.promoBatch.duplicateNote)).toBeTruthy();
+    fireEvent.change(screen.getByTestId('one-code'), { target: { value: 'COPY1' } });
+    fireEvent.click(screen.getByText(en.promoBatch.save));
+    await waitFor(() => expect(mocks.action).toHaveBeenCalledWith(5, 'duplicate', expect.objectContaining({ code: 'COPY1' })));
   });
 
   it('has Arabic text for every new key', () => {

@@ -155,7 +155,19 @@
     "statusActive": "مفعّل",
     "statusDisabled": "معطّل",
     "statusDeleted": "محذوف",
-    "saved": "تم الحفظ"
+    "saved": "تم الحفظ",
+    "startsAt": "يبدأ في",
+    "expiresAt": "ينتهي في",
+    "never": "بلا تاريخ انتهاء",
+    "edit": "تعديل",
+    "save": "احفظ التعديلات",
+    "cancel": "إلغاء",
+    "editTitle": "تعديل {{code}}",
+    "duplicateTitle": "نسخ {{code}}",
+    "duplicateNote": "تبدأ النسخة معطّلة. فعّلها من القائمة عندما تصبح جاهزة.",
+    "scope_course": "الدورات",
+    "scope_bundle": "الحزم",
+    "scope_bundle_v2": "الحزم (الإصدار 2)"
   },
   "adminNav": {
     "label": "قائمة الإدارة",
@@ -2177,6 +2189,9 @@
     "promoChecking": "جارٍ التحقق…",
     "promoRemove": "إزالة",
     "promoInvalid": "لا يمكن استخدام كود الخصم هذا.",
+    "promoExpired": "انتهت صلاحية كود الخصم هذا.",
+    "promoUsedUp": "استُهلكت كل استخدامات كود الخصم هذا.",
+    "promoNotForItem": "كود الخصم هذا لا ينطبق على هذا العنصر.",
     "promoOriginal": "السعر الأصلي",
     "promoDiscount": "الخصم",
     "promoFinal": "السعر النهائي"

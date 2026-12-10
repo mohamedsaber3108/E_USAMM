@@ -15,6 +15,12 @@ type CheckoutItem = {
   slug?: string; is_free?: boolean; price_quotes?: PriceQuotes;
 };
 
+const PROMO_REFUSALS: Record<string, string> = {
+  promo_expired: 'checkout.promoExpired',
+  promo_used_up: 'checkout.promoUsedUp',
+  promo_not_for_item: 'checkout.promoNotForItem',
+};
+
 /**
  * Honest checkout / payment-preparation.
  *
@@ -41,7 +47,8 @@ export default function Checkout() {
   const [promoEnabled, setPromoEnabled] = useState(false);
   const [promoInput, setPromoInput] = useState('');
   const [promoChecking, setPromoChecking] = useState(false);
-  const [promoError, setPromoError] = useState(false);
+  // false, or the i18n key of the refusal text (the server's `code` picks it).
+  const [promoError, setPromoError] = useState<string | false>(false);
   const [promo, setPromo] = useState<{ code: string; original: string; discount: string; final: string } | null>(null);
   const [result, setResult] = useState<{ kind: 'pending' | 'free' | 'error'; message: string } | null>(null);
 
@@ -93,7 +100,7 @@ export default function Checkout() {
     } catch (err: any) {
       setPromo(null);
       if (err?.response?.status === 404) setPromoEnabled(false); // engine switched off
-      else setPromoError(true); // one message for every failure: no code enumeration
+      else setPromoError(PROMO_REFUSALS[err?.response?.data?.code] || 'checkout.promoInvalid'); // unknown codes stay generic
     } finally {
       setPromoChecking(false);
     }
@@ -231,7 +238,7 @@ export default function Checkout() {
               </div>
               {promoError && (
                 <p role="alert" className="mt-2 text-destructive">
-                  {t('checkout.promoInvalid', 'This promo code cannot be used.')}
+                  {t(promoError, 'This promo code cannot be used.')}
                 </p>
               )}
             </div>

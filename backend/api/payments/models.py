@@ -226,6 +226,11 @@ class Order(TimeStampedModel):
         # both count. If the promo code is used up, nothing is saved as paid.
         try:
             with transaction.atomic():
+                # One payment per buyer at a time (RQ-009 fix r1): first-purchase promo codes read
+                # the buyer's other paid orders, so every payment takes this lock first, promo or not.
+                # Lock order everywhere: user row, then order row, then promo rows.
+                from django.contrib.auth import get_user_model
+                get_user_model()._default_manager.select_for_update().filter(pk=self.user_id).first()
                 Order.objects.select_for_update().get(pk=self.pk)
                 self.status = "paid"
                 self.paid_at = when or timezone.now()
