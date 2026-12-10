@@ -32,6 +32,8 @@ from services.practice_graders import (
     grade_multi_select,
     grade_numeric_calc,
 )
+from services.practice_sql_expr import SqlTemplateError, grade_expression, grade_sql_query
+from services.practice_sql_runner import RunnerBusy, RunnerFault
 from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
@@ -52,7 +54,72 @@ MESSAGES = {
     "incorrect": ("Not correct. Try again.", "الإجابة غير صحيحة. حاول مرة أخرى."),
     "partial": ("Partly right.", "إجابة صحيحة جزئيًا."),
     "unit_wrong": ("The number is right. Check the unit.", "الرقم صحيح. راجع الوحدة."),
+    "sql_error": ("Your query did not run. Check the SQL.", "لم يعمل الاستعلام. راجع جملة SQL."),
+    "sql_timeout": (
+        "Your query took too long and was stopped. Try a simpler query.",
+        "استغرق استعلامك وقتًا طويلًا فتم إيقافه. جرّب استعلامًا أبسط.",
+    ),
+    "sql_too_big": (
+        "Your query gives too much data. Select fewer or smaller columns.",
+        "استعلامك يعيد بيانات أكثر من اللازم. اختر أعمدة أقل أو أصغر.",
+    ),
+    "sql_columns": (
+        "The query runs, but it returns the wrong number of columns.",
+        "الاستعلام يعمل لكنه يعيد عددًا خاطئًا من الأعمدة.",
+    ),
+    "sql_too_many_rows": (
+        "The query runs, but it returns too many rows. Check your conditions.",
+        "الاستعلام يعمل لكنه يعيد صفوفًا أكثر من اللازم. راجع شروطك.",
+    ),
+    "sql_too_few_rows": (
+        "The query runs, but it returns too few rows. Check your conditions.",
+        "الاستعلام يعمل لكنه يعيد صفوفًا أقل من اللازم. راجع شروطك.",
+    ),
+    "sql_values": (
+        "The number of rows is right, but some values are wrong.",
+        "عدد الصفوف صحيح لكن بعض القيم خاطئة.",
+    ),
+    "sql_row": (
+        "The number of rows is right, but row {row} of your result is wrong.",
+        "عدد الصفوف صحيح لكن الصف {row} من نتيجتك خاطئ.",
+    ),
+    "sql_order": (
+        "The rows are right, but they are in the wrong order.",
+        "الصفوف صحيحة لكن ترتيبها خاطئ.",
+    ),
+    "bad_expression": (
+        "We could not read your expression. Use the letters in the question, numbers, + - * / ^ and brackets.",
+        "تعذّرت قراءة تعبيرك. استخدم الحروف الواردة في السؤال والأرقام و + - * / ^ والأقواس.",
+    ),
 }
+
+
+RUNNER_TEXT = {
+    "runner_busy": (
+        "The checker is busy. Try again in a few seconds. Your answer was not counted.",
+        "أداة التصحيح مشغولة. حاول مرة أخرى بعد ثوانٍ. لم تُحتسب إجابتك.",
+    ),
+    "runner_unavailable": (
+        "The checker is not available right now. Try again later. Your answer was not counted.",
+        "أداة التصحيح غير متاحة الآن. حاول لاحقًا. لم تُحتسب إجابتك.",
+    ),
+    "template_query_failed": (
+        "This question's own query failed to run, so it could not be checked. We will fix it. Your answer was not counted.",
+        "تعذّر تشغيل استعلام هذا السؤال فلم يمكن تصحيحه. سنصلحه. لم تُحتسب إجابتك.",
+    ),
+}
+
+
+def _runner_error(request, code, http_status, retry_after=None):
+    """Error body with the code and the text in both languages (``message`` follows the request language)."""
+    en, ar = RUNNER_TEXT[code]
+    res = Response(
+        {"code": code, "message": ar if get_lang({"request": request}) == "ar" else en, "detail_en": en, "detail_ar": ar},
+        status=http_status,
+    )
+    if retry_after:
+        res["Retry-After"] = str(retry_after)
+    return res
 
 
 class PracticeV2Throttle(UserRateThrottle):
@@ -393,11 +460,23 @@ class AttemptView(V2View):
                 res = grade_design_critique(spec, submission)
             elif family == "code_trace":
                 res = grade_code_trace(spec, inst.params, submission)
+            elif family == "sql_query":
+                res = grade_sql_query(spec, submission)
+            elif family == "expression":
+                res = grade_expression(spec, inst.params, submission, inst.seed)
             else:
                 return Response({"code": "unsupported_family"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        except SqlTemplateError:  # the author's own query failed: say so, not "bad spec"; nothing is saved
+            logger.exception("practice v2: instance %s: the template's SQL does not run", inst.pk)
+            return _runner_error(request, "template_query_failed", status.HTTP_422_UNPROCESSABLE_ENTITY)
         except GraderSpecError:
             logger.exception("practice v2: instance %s has a bad answer spec", inst.pk)
             return Response({"code": "template_invalid"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        except RunnerBusy:  # all runner slots are taken: nothing ran, nothing is saved
+            return _runner_error(request, "runner_busy", status.HTTP_503_SERVICE_UNAVAILABLE, retry_after=2)
+        except RunnerFault:  # the SQL child could not start or died before it ran: not the learner's fault, nothing is saved
+            logger.exception("practice v2: SQL runner failed for instance %s", inst.pk)
+            return _runner_error(request, "runner_unavailable", status.HTTP_503_SERVICE_UNAVAILABLE, retry_after=10)
         if res["feedback_key"] in BAD_SUBMISSION_KEYS:
             return Response({"code": res["feedback_key"]}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -409,6 +488,9 @@ class AttemptView(V2View):
                 ).exists()
                 xp = self.award(user, inst, state.hints_used) if first_pass else 0
                 en, ar = MESSAGES.get(res["feedback_key"], ("", ""))
+                row = res["per_part"].get("first_diff_row")
+                if row is not None:  # sql_query with an ordered spec: say which row differs
+                    en, ar = en.replace("{row}", str(row)), ar.replace("{row}", str(row))
                 payload = {
                     "correct": res["correct"],
                     "score": res["score"],
