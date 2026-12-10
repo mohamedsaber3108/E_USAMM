@@ -1,5 +1,4 @@
-# P19-A7-T4..T7. Additive: 3 new fields with defaults, 3 new tables. Depends on 0016 for now.
-# The Lead re-points it to 0017 (PR 393) after that merges.
+# P19-A7-T4..T7. Additive: 3 new fields with defaults, 3 new tables. Depends on 0017 (PR 393, sponsor seat pool).
 
 import django.db.models.deletion
 import django.utils.timezone
