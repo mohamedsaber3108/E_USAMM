@@ -7,12 +7,14 @@ from .views import (
     DryRunView,
     ErrorFileView,
     ImportPreviewView,
+    OptionsView,
     RowFixView,
     UndoView,
 )
 
 urlpatterns = [
     path("preview/", ImportPreviewView.as_view(), name="people-import-preview"),
+    path("options/", OptionsView.as_view(), name="people-import-options"),
     path("batches/", BatchListView.as_view(), name="people-import-batches"),
     path("batches/<int:pk>/", BatchDetailView.as_view(), name="people-import-batch"),
     path("batches/<int:pk>/rows/<int:row_no>/", RowFixView.as_view(), name="people-import-row"),

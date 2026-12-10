@@ -21,7 +21,9 @@ from api.ops import services as approvals
 from api.ops.models import ApprovalRequest
 from services import people_import as pi
 
-from .adapters import ACCOUNT_ACTIONS, UNDO_WINDOW, ParamsRefused, get_adapter
+from . import account_actions
+from .account_actions import ACTIONS as ACCOUNT_ACTIONS
+from .adapters import UNDO_WINDOW, ParamsRefused, get_adapter
 from .matching import classify
 from .models import ImportBatch, ImportRow
 
@@ -32,11 +34,12 @@ APPROVAL_TYPE = "people_import"
 
 
 class ImportRefused(Exception):
-    """A request the staff member can fix. ``status`` is the HTTP code to answer with."""
+    """A request the staff member can fix. ``status`` is the HTTP code to answer with, ``code`` a
+    stable name the screen shows as a message in the staff member's language."""
 
-    def __init__(self, message, status=400):
+    def __init__(self, message, status=400, code=""):
         super().__init__(message)
-        self.status = status
+        self.status, self.code = status, code
 
 
 def approval_threshold():
@@ -87,7 +90,7 @@ def _check_invite_limits(actor, n, now):
         "all_day": _setting("PEOPLE_INVITES_ALL_PER_DAY", 2000),
     }
     if any(load[k] + n > limits[k] for k in limits):
-        raise ImportRefused("Too many invites this hour or day. Try again later.", 429)
+        raise ImportRefused("Too many invites this hour or day. Try again later.", 429, "invite_limit")
 
 
 def _approval_open(batch):
@@ -140,21 +143,21 @@ def fix_row(actor, batch_id, row_no, fields):
     """Edit email, phone or names of one row of a batch still in preview, then re-check every row."""
     allowed = {"email", "phone", "first_name", "last_name"}
     if not isinstance(fields, dict) or not fields or set(fields) - allowed:
-        raise ImportRefused("Send email, phone, first_name or last_name.")
+        raise ImportRefused("Send email, phone, first_name or last_name.", code="bad_fix")
     if any(not isinstance(v, str) or len(v) > pi.CELL_MAX for v in fields.values()):
-        raise ImportRefused("Each value must be text.")
+        raise ImportRefused("Each value must be text.", code="bad_fix")
     with transaction.atomic():
         batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
         if batch is None:
-            raise ImportRefused("Batch not found.", 404)
+            raise ImportRefused("Batch not found.", 404, "not_found")
         if batch.status != ImportBatch.Status.PREVIEW:
-            raise ImportRefused("Only a batch that is not committed can be edited.", 409)
+            raise ImportRefused("Only a batch that is not committed can be edited.", 409, "already_committed")
         if _approval_open(batch):
             raise ImportRefused("This batch is waiting for or has an approval, so it is frozen. "
-                                "Start a new batch to change it.", 409)
+                                "Start a new batch to change it.", 409, "batch_frozen")
         row = batch.rows.filter(row_no=row_no).first()
         if row is None:
-            raise ImportRefused("Row not found.", 404)
+            raise ImportRefused("Row not found.", 404, "not_found")
         n = dict(row.normalized)
         reasons = []
         if "email" in fields:
@@ -198,7 +201,13 @@ def _clean_params(adapter, actor, action, params, reason):
     try:
         return adapter.clean_params(actor, action, params, reason)
     except ParamsRefused as exc:
-        raise ImportRefused(str(exc), exc.status) from exc
+        raise ImportRefused(str(exc), exc.status, exc.code) from exc
+
+
+def _approved_params(params):
+    """The settings an approval covers. The grant reason is not one of them: the reason the
+    approver saw is the approval's own reason, and that is the one a run uses (see request_commit)."""
+    return {k: v for k, v in (params or {}).items() if k != "reason"}
 
 
 def _approval_state(batch, actor, action, n, params=None):
@@ -207,7 +216,7 @@ def _approval_state(batch, actor, action, n, params=None):
     p = (req.payload or {}) if req else {}
     same = bool(req) and p.get("type") == APPROVAL_TYPE and p.get("batch_id") == batch.pk \
         and p.get("action") == action and p.get("rows") == n and req.requested_by_id == actor.pk \
-        and (p.get("params") or {}) == (params or {})  # the approved settings are the ones that run
+        and (p.get("params") or {}) == _approved_params(params)  # the approved settings are the ones that run
     if not same or req.status in ("rejected", "expired", "cancelled", "executed"):
         return None, False
     if req.status == "approved":
@@ -236,18 +245,21 @@ def dry_run(actor, batch_id, *, action, params=None, reason=""):
     """What a commit would do. Same checks as the commit, writes nothing (no row, no audit)."""
     batch = ImportBatch.objects.select_related("actor").filter(pk=batch_id).first()
     if batch is None:
-        raise ImportRefused("Batch not found.", 404)
+        raise ImportRefused("Batch not found.", 404, "not_found")
     if batch.status != ImportBatch.Status.PREVIEW:
-        raise ImportRefused("This batch was already committed.", 409)
+        raise ImportRefused("This batch was already committed.", 409, "already_committed")
     adapter = get_adapter(batch.adapter)
     problems = adapter.validate(batch, action)
     if problems:
-        raise ImportRefused(" ".join(problems))
+        raise ImportRefused(" ".join(problems), code="cannot_commit")
     clean = _clean_params(adapter, actor, action, params, reason)
     batch.actor = actor  # the grant check "not yourself" is about who will commit
     out = adapter.dry_run(batch, action, clean)
     out["action"] = action
-    out["approval_needed"] = _needs_approval(actor, batch, action, out["would_apply"], timezone.now())
+    # The same row count the commit uses (rows of the right status, not people who would change),
+    # so "no approval" here is never followed by an approval request at commit.
+    out["approval_rows"] = _actionable(batch, action)
+    out["approval_needed"] = _needs_approval(actor, batch, action, out["approval_rows"], timezone.now())
     return out
 
 
@@ -274,19 +286,20 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", param
     with transaction.atomic():
         batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
         if batch is None:
-            raise ImportRefused("Batch not found.", 404)
+            raise ImportRefused("Batch not found.", 404, "not_found")
         if batch.status != ImportBatch.Status.PREVIEW:
-            raise ImportRefused("This batch was already committed.", 409)
+            raise ImportRefused("This batch was already committed.", 409, "already_committed")
         adapter = get_adapter(batch.adapter)
         problems = adapter.validate(batch, action)
         if problems:
-            raise ImportRefused(" ".join(problems))
+            raise ImportRefused(" ".join(problems), code="cannot_commit")
         params = _clean_params(adapter, actor, action, params, reason)
         if action in ("invite", "create") and adults_attested is not True:
-            raise ImportRefused("Confirm that everyone on the list is 18 or older (adults_attested).")
+            raise ImportRefused("Confirm that everyone on the list is 18 or older (adults_attested).",
+                                code="adults_required")
         n = _actionable(batch, action)
         if n == 0:
-            raise ImportRefused("No new rows to add.")
+            raise ImportRefused("No new rows to add.", code="nothing_to_do")
         # One commit at a time per staff member, so the counts below cannot race.
         # shortcut: the global invite caps can still be passed by two staff committing at the
         # same instant; add an advisory lock if that ever matters.
@@ -296,19 +309,27 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", param
         req = None
         if _needs_approval(actor, batch, action, n, now):
             req, ok = _approval_state(batch, actor, action, n, params)
+            if ok and "reason" in params:
+                params = {**params, "reason": req.reason[:300]}  # the reason the approver saw
             if not ok:
                 if req is None:
+                    if _approval_open(batch):
+                        # A pending or approved request for other settings stays as it is: it is
+                        # not replaced and not voided by a commit with different settings.
+                        raise ImportRefused(
+                            "This batch already has an approval request for other settings. "
+                            "Start a new batch to change them.", 409, "approval_other_settings")
                     if not (reason or "").strip():
-                        raise ImportRefused("A reason is required: this batch needs approval.")
+                        raise ImportRefused("A reason is required: this batch needs approval.", code="reason_required")
                     try:
                         req = approvals.request(
                             "other",
                             {"type": APPROVAL_TYPE, "batch_id": batch.pk, "action": action, "rows": n,
-                             **({"params": params} if params else {})},
+                             **({"params": _approved_params(params)} if params else {})},
                             actor, reason,
                         )
                     except ValidationError as exc:
-                        raise ImportRefused(" ".join(exc.messages)) from exc
+                        raise ImportRefused(" ".join(exc.messages), code="approval_failed") from exc
                     batch.approval_id = req.pk
                     batch.save(update_fields=["approval_id"])
                 return "approval", req
@@ -344,6 +365,7 @@ def run_commit_batch(batch_id, now=None):
         return None
     adapter = get_adapter(batch.adapter)
     ctx = {"action": batch.action, "now": now or timezone.now()}
+    adapter.prepare(batch, ctx)  # one query for what apply needs, not one per row
     done = 0
     try:
         # Rows are taken one at a time under a row lock that skips rows another worker holds,
@@ -426,17 +448,19 @@ def undo_batch(actor, batch_id, now=None):
     with transaction.atomic():
         batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
         if batch is None:
-            raise ImportRefused("Batch not found.", 404)
+            raise ImportRefused("Batch not found.", 404, "not_found")
         if is_stalled(batch, now):  # a job that died: treat as failed so it can be undone
             batch.status = ImportBatch.Status.FAILED
         if batch.status == ImportBatch.Status.FAILED:
             pass  # a failed or stalled batch has no deadline: staff may undo what it did so far
         elif batch.status != ImportBatch.Status.COMMITTED:
-            raise ImportRefused("Only a committed batch can be undone.", 409)
+            raise ImportRefused("Only a committed batch can be undone.", 409, "undo_not_committed")
         elif batch.undo_deadline is None or now > batch.undo_deadline:
-            raise ImportRefused("The 24 hour undo window has passed.", 409)
-        if batch.action == "grant" and not actor.is_superuser:
-            raise ImportRefused("Only a super admin may undo a grant.", 403)  # same rule as revoke
+            raise ImportRefused("The 24 hour undo window has passed.", 409, "undo_window")
+        # Undoing a grant needs the same right as making it (same rule as revoke).
+        if (batch.action == "grant" and not actor.is_superuser) or (
+                batch.action == "package" and not account_actions.has_package_permission(actor)):
+            raise ImportRefused("You do not have the right to undo this kind of grant.", 403, "forbidden")
         adapter = get_adapter(batch.adapter)
         ctx = {"action": batch.action, "now": now, "actor": actor}
         tally = {}
@@ -482,7 +506,7 @@ def resume_batch(batch_id, actor=None, now=None):
     with transaction.atomic():
         batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
         if batch is None:
-            raise ImportRefused("Batch not found.", 404)
+            raise ImportRefused("Batch not found.", 404, "not_found")
         if not (batch.status == ImportBatch.Status.FAILED or is_stalled(batch, now)):
             raise ImportRefused("Only a failed or stalled batch can be resumed.", 409)
         batch.status, batch.heartbeat_at = ImportBatch.Status.COMMITTING, now

@@ -163,7 +163,15 @@ export interface FeatureFlagModule {
 }
 
 // ── People import (api/people, P24-A1) ──────────────────────────────────────
-export type PeopleImportAction = 'invite' | 'create' | 'contact' | 'enrol' | 'tag' | 'grant';
+// Bundle enrolment is not an action yet: it waits for PR 405 (UserBundle.granted_by).
+export type PeopleImportAction = 'invite' | 'create' | 'contact' | 'enrol' | 'tag' | 'segment' | 'grant' | 'package';
+export interface PeopleImportOptions {
+  courses: { id: number; title: string }[];
+  courses_more: boolean;
+  tags: { id: number; name: string }[];
+  segments: { id: number; name: string }[];
+  packages: { code: string; name: string; name_ar: string }[];
+}
 export interface PeopleImportRow {
   row_no: number;
   status: 'new' | 'existing' | 'duplicate' | 'invalid';
@@ -182,6 +190,8 @@ export interface PeopleImportBatch {
   progress: { done?: number; total?: number };
   undo_deadline: string | null;
   approval_id: number | null;
+  /** The reason on record for a grant run. */
+  reason?: string;
   rows?: PeopleImportRow[];
 }
 export interface PeopleImportDryRun {
@@ -194,16 +204,17 @@ export interface PeopleImportDryRun {
   would_skip_duplicate?: number;
   invalid?: number;
   approval_needed: boolean;
+  approval_rows?: number;
 }
 export interface PeopleImportActionBody {
   action: PeopleImportAction;
-  params?: { course_id?: number; tag_id?: number; key?: string; days?: number };
+  params?: { course_id?: number; tag_id?: number; segment_id?: number; package_code?: string; key?: string; days?: number };
   reason?: string;
   adults_attested?: boolean;
 }
 export type PeopleImportCommitResult =
   | PeopleImportBatch
-  | { approval_required: true; approval_id: number; approval_status: string };
+  | { approval_required: true; approval_id: number; approval_status: string; approval_reason?: string };
 
 export interface ApprovalRow {
   id: number;
@@ -387,6 +398,7 @@ export const adminApi = {
 
   // ── People import (api/people). Staff only; the server also needs PEOPLE_IMPORT_ENABLED. ──
   peopleImport: {
+    options: () => client.get<PeopleImportOptions>('/admin/import/options/'),
     createBatch: (src: { text?: string; file?: File }) => {
       if (src.file) {
         const form = new FormData();

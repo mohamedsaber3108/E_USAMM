@@ -7,51 +7,80 @@ import {
   type PeopleImportActionBody,
   type PeopleImportBatch,
   type PeopleImportDryRun,
+  type PeopleImportOptions,
   type PeopleImportRow,
 } from '@/api/admin';
 
 // Staff import of people (P24-A1-T8): paste or upload, check every row, see a dry run, then commit.
-// Nothing is written until "Run import". Only the invite action sends an email.
-const ACTIONS: PeopleImportAction[] = ['contact', 'create', 'invite', 'enrol', 'tag', 'grant'];
+// Nothing is written until "Run the import". Only the invite action sends an email.
+const ACTIONS: PeopleImportAction[] = ['contact', 'create', 'invite', 'enrol', 'tag', 'segment', 'grant', 'package'];
 const NEEDS_ADULTS: PeopleImportAction[] = ['invite', 'create'];
 const FIELD = 'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm';
 const BTN = 'rounded-md px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:opacity-50';
 const PRIMARY = `${BTN} bg-teal-600 text-white hover:bg-teal-700`;
 const SECONDARY = `${BTN} border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-100`;
+// Stable names the server sends in `code`; each has a message in en.json and ar.json.
+const KNOWN_CODES = [
+  'bad_settings', 'forbidden', 'option_not_found', 'segment_not_a_list', 'reason_required', 'adults_required',
+  'nothing_to_do', 'approval_other_settings', 'approval_failed', 'cannot_commit', 'not_found', 'already_committed',
+  'batch_frozen', 'bad_fix', 'bad_input', 'undo_not_committed', 'undo_window', 'invite_limit',
+];
 
-function problem(err: unknown, t: (k: string) => string): string {
-  const res = (err as { response?: { status?: number; data?: { detail?: string } } })?.response;
+type T = (key: string, options?: Record<string, unknown>) => string;
+
+/** A message in the staff member's language. The server's English sentence is never shown. */
+function problem(err: unknown, t: T, action: PeopleImportAction): string {
+  const res = (err as { response?: { status?: number; data?: { code?: string } } })?.response;
+  const code = res?.data?.code;
+  if (code && KNOWN_CODES.includes(code)) return t(`peopleImport.error.code.${code}`);
+  if (res?.status === 429) return t('peopleImport.error.rateLimit', { action: t(`peopleImport.action.short.${action}`) });
   if (res?.status === 403) return t('peopleImport.error.forbidden');
   if (res?.status === 404) return t('peopleImport.error.notFound');
   if (res?.status === 409) return t('peopleImport.error.conflict');
-  if (res?.status === 429) return t('peopleImport.error.rateLimit');
-  if (res?.status === 400 && res.data?.detail) return res.data.detail; // a plain sentence from the server
+  if (res?.status === 400) return t('peopleImport.error.badRequest');
   return t('peopleImport.error.generic');
 }
 
 interface Props {
-  /** Only a super admin may grant access (same rule as the grants screen). */
+  /** Only a super admin may grant a module (same rule as the grants screen). */
   canGrant: boolean;
   onClose: () => void;
 }
 
 export default function PeopleImport({ canGrant, onClose }: Props) {
   const { t } = useTranslation();
+  const tt = t as unknown as T;
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [single, setSingle] = useState({ first: '', last: '', email: '', phone: '' });
   const [batch, setBatch] = useState<PeopleImportBatch | null>(null);
   const [busy, setBusy] = useState(false);
+  const [options, setOptions] = useState<PeopleImportOptions | null>(null);
   const [action, setAction] = useState<PeopleImportAction>('contact');
   const [courseId, setCourseId] = useState('');
   const [tagId, setTagId] = useState('');
+  const [segmentId, setSegmentId] = useState('');
+  const [packageCode, setPackageCode] = useState('');
   const [grantKey, setGrantKey] = useState('');
   const [grantDays, setGrantDays] = useState('7');
+  const [packageDays, setPackageDays] = useState('30');
   const [reason, setReason] = useState('');
   const [adults, setAdults] = useState(false);
   const [dry, setDry] = useState<PeopleImportDryRun | null>(null);
-  const [approval, setApproval] = useState<number | null>(null);
+  const [approval, setApproval] = useState<{ id: number; reason: string } | null>(null);
   const [edit, setEdit] = useState<{ row: number; email: string; phone: string; first_name: string; last_name: string } | null>(null);
+
+  // What the pickers offer. Empty lists simply hide the action that needs them.
+  useEffect(() => {
+    let alive = true;
+    adminApi.peopleImport
+      .options()
+      .then((res) => alive && setOptions(res.data))
+      .catch(() => alive && setOptions({ courses: [], courses_more: false, tags: [], segments: [], packages: [] }));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const refresh = async (id: number) => {
     const res = await adminApi.peopleImport.batch(id);
@@ -63,17 +92,25 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
   useEffect(() => {
     if (!batch || batch.status !== 'committing') return;
     const timer = window.setTimeout(() => {
-      refresh(batch.id).catch(() => toast.error(t('peopleImport.error.generic')));
+      refresh(batch.id).catch((err) => toast.error(problem(err, tt, action)));
     }, 2000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [batch]);
 
+  // Any change of the settings clears the preview and a waiting approval message: they were for other settings.
+  const changed = () => {
+    setDry(null);
+    setApproval(null);
+  };
+
   const body = (): PeopleImportActionBody => {
     const out: PeopleImportActionBody = { action };
     if (action === 'enrol') out.params = { course_id: Number(courseId) };
     if (action === 'tag') out.params = { tag_id: Number(tagId) };
+    if (action === 'segment') out.params = { segment_id: Number(segmentId) };
     if (action === 'grant') out.params = { key: grantKey.trim(), days: Number(grantDays) };
+    if (action === 'package') out.params = { package_code: packageCode, days: Number(packageDays) };
     if (reason.trim()) out.reason = reason.trim();
     if (NEEDS_ADULTS.includes(action)) out.adults_attested = adults;
     return out;
@@ -84,7 +121,7 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
     try {
       await fn();
     } catch (err) {
-      toast.error(problem(err, t));
+      toast.error(problem(err, tt, action));
     } finally {
       setBusy(false);
     }
@@ -102,8 +139,7 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
     run(async () => {
       const res = await adminApi.peopleImport.createBatch(file ? { file } : { text });
       setBatch(res.data);
-      setDry(null);
-      setApproval(null);
+      changed();
     });
 
   const saveFix = () =>
@@ -113,7 +149,7 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
         email: edit.email, phone: edit.phone, first_name: edit.first_name, last_name: edit.last_name,
       });
       setEdit(null);
-      setDry(null);
+      changed();
       await refresh(batch.id);
     });
 
@@ -129,7 +165,7 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
       if (!batch) return;
       const res = await adminApi.peopleImport.commit(batch.id, body());
       if ('approval_required' in res.data) {
-        setApproval(res.data.approval_id);
+        setApproval({ id: res.data.approval_id, reason: res.data.approval_reason ?? reason.trim() });
         return;
       }
       setBatch((cur) => (cur ? { ...cur, ...res.data, rows: cur.rows } : cur));
@@ -155,14 +191,34 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
       URL.revokeObjectURL(url);
     });
 
+  const reasonNeeded = action === 'grant' || action === 'package';
   const paramsOk =
     (action !== 'enrol' || Number(courseId) > 0) &&
     (action !== 'tag' || Number(tagId) > 0) &&
-    (action !== 'grant' || (grantKey.trim() !== '' && Number(grantDays) > 0 && reason.trim().length >= 3));
+    (action !== 'segment' || Number(segmentId) > 0) &&
+    (action !== 'grant' || (grantKey.trim() !== '' && Number(grantDays) > 0)) &&
+    (action !== 'package' || (packageCode !== '' && Number(packageDays) > 0)) &&
+    (!reasonNeeded || reason.trim().length >= 3);
   const adultsOk = !NEEDS_ADULTS.includes(action) || adults;
   const rows: PeopleImportRow[] = batch?.rows ?? [];
   const inPreview = batch?.status === 'preview';
   const outcomes = batch?.counts.outcomes;
+  const shown = ACTIONS.filter((a) => {
+    if (a === 'grant') return canGrant;
+    if (a === 'package') return (options?.packages.length ?? 0) > 0;
+    if (a === 'segment') return (options?.segments.length ?? 0) > 0;
+    return true;
+  });
+  const num = (k: string) => Number(batch?.counts[k] ?? 0);
+
+  const picker = (label: string, value: string, set: (v: string) => void, items: { value: string; label: string }[]) => (
+    <label className="block text-sm">{label}
+      <select className={FIELD} value={value} onChange={(e) => { set(e.target.value); changed(); }}>
+        <option value="">{t('peopleImport.params.pick')}</option>
+        {items.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
+      </select>
+    </label>
+  );
 
   return (
     <section aria-labelledby="people-import-title" className="mb-8 rounded-lg border border-gray-200 dark:border-gray-700 p-4" data-testid="people-import">
@@ -170,7 +226,8 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
         <h2 id="people-import-title" className="text-lg font-semibold">{t('peopleImport.title')}</h2>
         <button type="button" className={SECONDARY} onClick={onClose}>{t('peopleImport.close')}</button>
       </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{t('peopleImport.intro')}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t('peopleImport.intro')}</p>
+      <p role="note" className="text-sm font-medium mb-4" data-testid="people-import-mail-notice">{t('peopleImport.mailNotice')}</p>
 
       {!batch && (
         <div className="space-y-4">
@@ -203,13 +260,13 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
 
       {batch && (
         <div className="space-y-4">
-          <p className="text-sm" data-testid="people-import-counts">
-            {t('peopleImport.counts', {
-              total: Number(batch.counts.total ?? 0), fresh: Number(batch.counts.new ?? 0),
-              existing: Number(batch.counts.existing ?? 0), duplicate: Number(batch.counts.duplicate ?? 0),
-              invalid: Number(batch.counts.invalid ?? 0),
-            })}
-          </p>
+          <ul className="flex flex-wrap gap-x-4 text-sm" data-testid="people-import-counts">
+            <li>{t('peopleImport.counts.total', { count: num('total') })}</li>
+            <li>{t('peopleImport.counts.fresh', { count: num('new') })}</li>
+            <li>{t('peopleImport.counts.existing', { count: num('existing') })}</li>
+            <li>{t('peopleImport.counts.duplicate', { count: num('duplicate') })}</li>
+            <li>{t('peopleImport.counts.invalid', { count: num('invalid') })}</li>
+          </ul>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <caption className="sr-only">{t('peopleImport.table.caption')}</caption>
@@ -266,41 +323,53 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
             <div className="space-y-3">
               <label className="block text-sm">
                 {t('peopleImport.action.label')}
-                <select className={FIELD} value={action} onChange={(e) => { setAction(e.target.value as PeopleImportAction); setDry(null); setApproval(null); }}>
-                  {ACTIONS.filter((a) => a !== 'grant' || canGrant).map((a) => (
+                <select className={FIELD} value={action} onChange={(e) => { setAction(e.target.value as PeopleImportAction); changed(); }}>
+                  {shown.map((a) => (
                     <option key={a} value={a}>{t(`peopleImport.action.${a}`)}</option>
                   ))}
+                  {/* Bundle enrolment: after PR 405 (UserBundle.granted_by). Hidden and not selectable until then. */}
+                  <option value="bundle" hidden disabled>{t('peopleImport.action.bundle')}</option>
                 </select>
               </label>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 {action === 'invite' ? t('peopleImport.mail.invite') : t('peopleImport.mail.none')}
               </p>
               {action === 'enrol' && (
-                <label className="block text-sm">{t('peopleImport.params.course')}
-                  <input className={FIELD} inputMode="numeric" value={courseId} onChange={(e) => { setCourseId(e.target.value); setDry(null); }} />
-                </label>
+                <>
+                  {picker(t('peopleImport.params.course'), courseId, setCourseId,
+                    (options?.courses ?? []).map((c) => ({ value: String(c.id), label: c.title })))}
+                  {options?.courses_more && <p className="text-xs">{t('peopleImport.params.coursesMore')}</p>}
+                </>
               )}
-              {action === 'tag' && (
-                <label className="block text-sm">{t('peopleImport.params.tag')}
-                  <input className={FIELD} inputMode="numeric" value={tagId} onChange={(e) => { setTagId(e.target.value); setDry(null); }} />
-                </label>
+              {action === 'tag' && picker(t('peopleImport.params.tag'), tagId, setTagId,
+                (options?.tags ?? []).map((x) => ({ value: String(x.id), label: x.name })))}
+              {action === 'segment' && picker(t('peopleImport.params.segment'), segmentId, setSegmentId,
+                (options?.segments ?? []).map((x) => ({ value: String(x.id), label: x.name })))}
+              {action === 'package' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {picker(t('peopleImport.params.package'), packageCode, setPackageCode,
+                    (options?.packages ?? []).map((p) => ({ value: p.code, label: p.name || p.code })))}
+                  <label className="block text-sm">{t('peopleImport.params.packageDays')}
+                    <input className={FIELD} inputMode="numeric" value={packageDays} onChange={(e) => { setPackageDays(e.target.value); changed(); }} />
+                  </label>
+                </div>
               )}
               {action === 'grant' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="block text-sm">{t('peopleImport.params.key')}
-                    <input className={FIELD} value={grantKey} onChange={(e) => { setGrantKey(e.target.value); setDry(null); }} />
+                    <input className={FIELD} value={grantKey} onChange={(e) => { setGrantKey(e.target.value); changed(); }} />
                   </label>
                   <label className="block text-sm">{t('peopleImport.params.days')}
-                    <input className={FIELD} inputMode="numeric" value={grantDays} onChange={(e) => { setGrantDays(e.target.value); setDry(null); }} />
+                    <input className={FIELD} inputMode="numeric" value={grantDays} onChange={(e) => { setGrantDays(e.target.value); changed(); }} />
                   </label>
                 </div>
               )}
               <label className="block text-sm">{t('peopleImport.params.reason')}
-                <input className={FIELD} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+                <input className={FIELD} value={reason} maxLength={255} onChange={(e) => { setReason(e.target.value); changed(); }} />
               </label>
               {NEEDS_ADULTS.includes(action) && (
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={adults} onChange={(e) => setAdults(e.target.checked)} />
+                  <input type="checkbox" checked={adults} onChange={(e) => { setAdults(e.target.checked); changed(); }} />
                   {t('peopleImport.adults')}
                 </label>
               )}
@@ -310,28 +379,33 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
               </div>
               {dry && (
                 <ul className="text-sm list-disc ps-5" data-testid="people-import-dry-run">
-                  <li>{t('peopleImport.dryRun.apply', { n: dry.would_apply })}</li>
-                  {dry.would_reactivate ? <li>{t('peopleImport.dryRun.reactivate', { n: dry.would_reactivate })}</li> : null}
-                  {dry.would_skip_existing ? <li>{t('peopleImport.dryRun.existing', { n: dry.would_skip_existing })}</li> : null}
-                  {dry.would_skip_not_allowed ? <li>{t('peopleImport.dryRun.notAllowed', { n: dry.would_skip_not_allowed })}</li> : null}
-                  {dry.would_skip_no_account ? <li>{t('peopleImport.dryRun.noAccount', { n: dry.would_skip_no_account })}</li> : null}
-                  {dry.would_skip_duplicate ? <li>{t('peopleImport.dryRun.duplicate', { n: dry.would_skip_duplicate })}</li> : null}
-                  {dry.invalid ? <li>{t('peopleImport.dryRun.invalid', { n: dry.invalid })}</li> : null}
+                  <li>{t('peopleImport.dryRun.apply', { count: dry.would_apply })}</li>
+                  {dry.would_reactivate ? <li>{t('peopleImport.dryRun.reactivate', { count: dry.would_reactivate })}</li> : null}
+                  {dry.would_skip_existing ? <li>{t('peopleImport.dryRun.existing', { count: dry.would_skip_existing })}</li> : null}
+                  {dry.would_skip_not_allowed ? <li>{t('peopleImport.dryRun.notAllowed', { count: dry.would_skip_not_allowed })}</li> : null}
+                  {dry.would_skip_no_account ? <li>{t('peopleImport.dryRun.noAccount', { count: dry.would_skip_no_account })}</li> : null}
+                  {dry.would_skip_duplicate ? <li>{t('peopleImport.dryRun.duplicate', { count: dry.would_skip_duplicate })}</li> : null}
+                  {dry.invalid ? <li>{t('peopleImport.dryRun.invalid', { count: dry.invalid })}</li> : null}
                   {dry.approval_needed ? <li>{t('peopleImport.dryRun.approval')}</li> : null}
                 </ul>
               )}
-              {approval !== null && <p role="status" className="text-sm font-medium">{t('peopleImport.approvalSent', { id: approval })}</p>}
+              {approval !== null && (
+                <p role="status" className="text-sm font-medium">
+                  {t('peopleImport.approvalSent', { id: approval.id, reason: approval.reason })}
+                </p>
+              )}
             </div>
           )}
 
           {batch.status === 'committing' && (
             <p role="status" className="text-sm">
-              {t('peopleImport.running', { done: batch.progress.done ?? 0, total: batch.progress.total ?? 0 })}
+              {t('peopleImport.running', { done: batch.progress.done ?? 0, count: batch.progress.total ?? 0 })}
             </p>
           )}
           {(batch.status === 'committed' || batch.status === 'undone' || batch.status === 'failed') && (
             <div className="space-y-2">
               <p role="status" className="text-sm font-medium">{t(`peopleImport.batch.${batch.status}`)}</p>
+              {batch.reason ? <p className="text-sm">{t('peopleImport.reasonOnRecord', { reason: batch.reason })}</p> : null}
               {outcomes && (
                 <ul className="text-sm list-disc ps-5" data-testid="people-import-outcomes">
                   {Object.entries(outcomes).map(([k, n]) => (
@@ -342,12 +416,12 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
               <div className="flex flex-wrap gap-2">
                 {batch.status === 'committed' && <button type="button" className={SECONDARY} onClick={undo} disabled={busy}>{t('peopleImport.undo')}</button>}
                 <button type="button" className={SECONDARY} onClick={downloadErrors} disabled={busy}>{t('peopleImport.errors')}</button>
-                <button type="button" className={SECONDARY} onClick={() => { setBatch(null); setText(''); setFile(null); setDry(null); setApproval(null); }}>{t('peopleImport.again')}</button>
+                <button type="button" className={SECONDARY} onClick={() => { setBatch(null); setText(''); setFile(null); changed(); }}>{t('peopleImport.again')}</button>
               </div>
             </div>
           )}
           {inPreview && (
-            <button type="button" className={SECONDARY} onClick={() => { setBatch(null); setDry(null); setApproval(null); }}>{t('peopleImport.startOver')}</button>
+            <button type="button" className={SECONDARY} onClick={() => { setBatch(null); changed(); }}>{t('peopleImport.startOver')}</button>
           )}
         </div>
       )}

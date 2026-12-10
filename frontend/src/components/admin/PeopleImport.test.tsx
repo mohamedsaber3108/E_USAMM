@@ -18,8 +18,8 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/admin', () => ({
   adminApi: {
     peopleImport: {
-      createBatch: vi.fn(), batch: vi.fn(), fixRow: vi.fn(), dryRun: vi.fn(), commit: vi.fn(), undo: vi.fn(),
-      errorsCsv: vi.fn(),
+      options: vi.fn(), createBatch: vi.fn(), batch: vi.fn(), fixRow: vi.fn(), dryRun: vi.fn(), commit: vi.fn(),
+      undo: vi.fn(), errorsCsv: vi.fn(),
     },
   },
 }));
@@ -47,18 +47,41 @@ async function toPreview(canGrant = false) {
   await screen.findByTestId('people-import-counts');
 }
 
+const OPTIONS = {
+  courses: [{ id: 11, title: 'Course A' }, { id: 12, title: 'Course B' }], courses_more: false,
+  tags: [{ id: 21, name: 'Wave 1' }], segments: [{ id: 31, name: 'Wave list' }],
+  packages: [{ code: 'pro', name: 'Pro', name_ar: 'برو' }],
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
+  api.options.mockResolvedValue({ data: OPTIONS });
 });
 
 describe('PeopleImport (P24-A1-T8)', () => {
   it('has the same keys in English and Arabic, and every key the screen uses', () => {
     const e = flat((en as Record<string, unknown>).peopleImport as Record<string, unknown>);
     const a = flat((ar as Record<string, unknown>).peopleImport as Record<string, unknown>);
-    expect(a.sort()).toEqual([...e].sort());
-    for (const act of ['contact', 'create', 'invite', 'enrol', 'tag', 'grant']) expect(e).toContain(`action.${act}`);
+    // Arabic has the extra plural forms zero, two, few, many; every one of them needs the English _other.
+    const extra = /_(zero|two|few|many)$/;
+    expect(a.filter((k) => !extra.test(k)).sort()).toEqual([...e].sort());
+    for (const k of a.filter((x) => extra.test(x))) expect(e).toContain(k.replace(extra, '_other'));
+    // every plural key has all six Arabic forms
+    for (const base of e.filter((k) => k.endsWith('_other')).map((k) => k.replace(/_other$/, ''))) {
+      for (const f of ['zero', 'one', 'two', 'few', 'many', 'other']) expect(a).toContain(`${base}_${f}`);
+    }
+    for (const act of ['contact', 'create', 'invite', 'enrol', 'tag', 'segment', 'grant', 'package', 'bundle']) {
+      expect(e).toContain(`action.${act}`);
+      expect(e).toContain(`action.short.${act === 'bundle' ? 'enrol' : act}`);
+    }
     for (const s of ['new', 'existing', 'duplicate', 'invalid']) expect(e).toContain(`status.${s}`);
-    for (const k of ['forbidden', 'notFound', 'conflict', 'rateLimit', 'generic']) expect(e).toContain(`error.${k}`);
+    for (const k of ['forbidden', 'notFound', 'conflict', 'rateLimit', 'badRequest', 'generic']) expect(e).toContain(`error.${k}`);
+    // every code the server can send has a message
+    for (const code of [
+      'bad_settings', 'forbidden', 'option_not_found', 'segment_not_a_list', 'reason_required', 'adults_required',
+      'nothing_to_do', 'approval_other_settings', 'approval_failed', 'cannot_commit', 'not_found', 'already_committed',
+      'batch_frozen', 'bad_fix', 'bad_input', 'undo_not_committed', 'undo_window', 'invite_limit',
+    ]) expect(e).toContain(`error.code.${code}`);
   });
 
   it('checks the list, shows every row, writes nothing yet', async () => {
@@ -157,5 +180,141 @@ describe('PeopleImport (P24-A1-T8)', () => {
     fireEvent.click(screen.getByText('peopleImport.commit'));
     fireEvent.click(await screen.findByText('peopleImport.undo'));
     await waitFor(() => expect(api.undo).toHaveBeenCalledWith(5));
+  });
+});
+
+describe('PeopleImport fix r1', () => {
+  const pick = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('says on the page that email is not ready, before anything else is done', async () => {
+    render(<PeopleImport canGrant={false} onClose={() => {}} />);
+    await waitFor(() => expect(api.options).toHaveBeenCalled());
+    expect(screen.getByTestId('people-import-mail-notice').textContent).toBe('peopleImport.mailNotice');
+    expect(en.peopleImport.mailNotice).toMatch(/not ready/);
+    expect(en.peopleImport.mailNotice).toMatch(/not sent again/);
+  });
+
+  it('uses pickers, not number boxes, for course, tag, segment and package', async () => {
+    await toPreview(false);
+    await waitFor(() => expect(api.options).toHaveBeenCalled());
+    const select = screen.getByLabelText('peopleImport.action.label');
+    fireEvent.change(select, { target: { value: 'enrol' } });
+    const course = screen.getByLabelText('peopleImport.params.course') as HTMLSelectElement;
+    expect(course.tagName).toBe('SELECT');
+    expect(screen.getByRole('option', { name: 'Course B' })).toBeTruthy();
+    pick('peopleImport.params.course', '12');
+    api.dryRun.mockResolvedValue({ data: { action: 'enrol', would_apply: 1, approval_needed: false } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await screen.findByTestId('people-import-dry-run');
+    expect(api.dryRun).toHaveBeenCalledWith(5, { action: 'enrol', params: { course_id: 12 } });
+    fireEvent.change(select, { target: { value: 'tag' } });
+    expect((screen.getByLabelText('peopleImport.params.tag') as HTMLElement).tagName).toBe('SELECT');
+    fireEvent.change(select, { target: { value: 'segment' } });
+    expect((screen.getByLabelText('peopleImport.params.segment') as HTMLElement).tagName).toBe('SELECT');
+    pick('peopleImport.params.segment', '31');
+    api.dryRun.mockClear();
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await waitFor(() => expect(api.dryRun).toHaveBeenCalledWith(5, { action: 'segment', params: { segment_id: 31 } }));
+  });
+
+  it('offers package only when the server lists packages, and sends code, days and reason', async () => {
+    api.options.mockResolvedValue({ data: { ...OPTIONS, packages: [] } });
+    const { unmount } = render(<PeopleImport canGrant={false} onClose={() => {}} />);
+    await waitFor(() => expect(api.options).toHaveBeenCalled());
+    unmount();
+    api.createBatch.mockResolvedValue({ data: preview });
+    api.options.mockResolvedValue({ data: OPTIONS });
+    await toPreview(false);
+    await waitFor(() => expect(screen.getByRole('option', { name: 'peopleImport.action.package' })).toBeTruthy());
+    fireEvent.change(screen.getByLabelText('peopleImport.action.label'), { target: { value: 'package' } });
+    pick('peopleImport.params.package', 'pro');
+    const dry = screen.getByText('peopleImport.dryRun.button') as HTMLButtonElement;
+    expect(dry.disabled).toBe(true); // a package grant needs a reason
+    pick('peopleImport.params.reason', 'Pilot');
+    expect(dry.disabled).toBe(false);
+    api.dryRun.mockResolvedValue({ data: { action: 'package', would_apply: 1, approval_needed: false } });
+    fireEvent.click(dry);
+    await screen.findByTestId('people-import-dry-run');
+    expect(api.dryRun).toHaveBeenCalledWith(5, { action: 'package', params: { package_code: 'pro', days: 30 }, reason: 'Pilot' });
+  });
+
+  it('hides package and segment when the server lists none, and never shows the bundle option', async () => {
+    api.options.mockResolvedValue({ data: { ...OPTIONS, packages: [], segments: [] } });
+    await toPreview(false);
+    await waitFor(() => expect(api.options).toHaveBeenCalled());
+    expect(screen.queryByRole('option', { name: 'peopleImport.action.package' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'peopleImport.action.segment' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'peopleImport.action.bundle' })).toBeNull(); // bundle: after PR 405
+  });
+
+  it('turns a server code into a message of the app, never the server sentence', async () => {
+    const { toast } = await import('sonner');
+    await toPreview();
+    api.dryRun.mockRejectedValue({ response: { status: 400, data: { code: 'segment_not_a_list', detail: 'English server text' } } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('peopleImport.error.code.segment_not_a_list'));
+    api.dryRun.mockRejectedValue({ response: { status: 400, data: { detail: 'English server text' } } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('peopleImport.error.badRequest'));
+    expect(JSON.stringify((toast.error as ReturnType<typeof vi.fn>).mock.calls)).not.toContain('English server text');
+  });
+
+  it('names the action in the 429 message', async () => {
+    const { toast } = await import('sonner');
+    await toPreview();
+    fireEvent.change(screen.getByLabelText('peopleImport.action.label'), { target: { value: 'invite' } });
+    fireEvent.click(screen.getByLabelText('peopleImport.adults'));
+    api.dryRun.mockRejectedValue({ response: { status: 429, data: {} } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
+      'peopleImport.error.rateLimit|{"action":"peopleImport.action.short.invite"}'));
+  });
+
+  it('clears the dry-run result when the reason, the 18+ box or the options change', async () => {
+    await toPreview(true);
+    fireEvent.change(screen.getByLabelText('peopleImport.action.label'), { target: { value: 'grant' } });
+    pick('peopleImport.params.key', 'courses');
+    pick('peopleImport.params.reason', 'Pilot access');
+    api.dryRun.mockResolvedValue({ data: { action: 'grant', would_apply: 2, approval_needed: false } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await screen.findByTestId('people-import-dry-run');
+    pick('peopleImport.params.reason', 'Pilot access 2');
+    expect(screen.queryByTestId('people-import-dry-run')).toBeNull();
+    expect((screen.getByText('peopleImport.commit') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await screen.findByTestId('people-import-dry-run');
+    pick('peopleImport.params.days', '9');
+    expect(screen.queryByTestId('people-import-dry-run')).toBeNull();
+  });
+
+  it('shows the approval reason that will be used and the reason on record after the run', async () => {
+    await toPreview(true);
+    fireEvent.change(screen.getByLabelText('peopleImport.action.label'), { target: { value: 'grant' } });
+    pick('peopleImport.params.key', 'courses');
+    pick('peopleImport.params.reason', 'Pilot access');
+    api.dryRun.mockResolvedValue({ data: { action: 'grant', would_apply: 9, approval_needed: true } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await screen.findByTestId('people-import-dry-run');
+    api.commit.mockResolvedValue({ data: { approval_required: true, approval_id: 4, approval_status: 'pending', approval_reason: 'Pilot access' } });
+    fireEvent.click(screen.getByText('peopleImport.commit'));
+    await screen.findByText(/peopleImport.approvalSent\|\{"id":4,"reason":"Pilot access"\}/);
+    api.batch.mockResolvedValue({ data: { ...preview, status: 'committed', reason: 'Pilot access', counts: { outcomes: { granted: 9 } } } });
+    api.commit.mockResolvedValue({ data: { ...preview, status: 'committing', progress: { done: 0, total: 9 } } });
+    pick('peopleImport.params.days', '7'); // changing options clears the notice; run again
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    await screen.findByTestId('people-import-dry-run');
+    fireEvent.click(screen.getByText('peopleImport.commit'));
+    await screen.findByText(/peopleImport.reasonOnRecord\|\{"reason":"Pilot access"\}/);
+  });
+
+  it('uses plural keys with a count, so Arabic gets its own forms', async () => {
+    await toPreview();
+    api.dryRun.mockResolvedValue({ data: { action: 'contact', would_apply: 2, would_skip_existing: 1, approval_needed: false } });
+    fireEvent.click(screen.getByText('peopleImport.dryRun.button'));
+    const list = await screen.findByTestId('people-import-dry-run');
+    expect(list.textContent).toContain('peopleImport.dryRun.apply|{"count":2}');
+    expect(list.textContent).toContain('peopleImport.dryRun.existing|{"count":1}');
+    expect(screen.getByTestId('people-import-counts').textContent).toContain('peopleImport.counts.total|{"count":3}');
   });
 });
