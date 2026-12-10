@@ -34,6 +34,7 @@ interface HealthData {
   queue?: Check;
   ai_probe?: Check;
   model_gaps?: { status?: string; gaps?: Record<string, string[]> };
+  synthetic?: { last_run_at?: string | null; failing?: string[]; detail?: string };
   host?: {
     status?: string;
     cpu?: Check & { load_1m?: number; cores?: number };
@@ -44,6 +45,9 @@ interface HealthData {
     backup_age?: Check & { days_since_ok?: number | null };
   };
 }
+
+// The check timer runs every 5 minutes; six missed runs means it has stopped.
+const SYNTHETIC_STALE_MINUTES = 30;
 
 const GOOD = new Set(['healthy', 'connected', 'ok']);
 const WARN = new Set(['degraded', 'never_run', 'not_checked']);
@@ -85,6 +89,7 @@ export default function AdminSystemHealth() {
     },
     enabled: !!isAdmin,
     refetchInterval: 30000,
+    refetchIntervalInBackground: false, // no polling while the tab is hidden
   });
 
   if (authLoading) return <AdminLoadingSkeleton statCards={3} />;
@@ -118,6 +123,12 @@ export default function AdminSystemHealth() {
     gapStatus === 'gaps' && health?.model_gaps?.gaps && typeof health.model_gaps.gaps === 'object'
       ? Object.entries(health.model_gaps.gaps).filter(([, models]) => Array.isArray(models))
       : [];
+
+  const syn = health?.synthetic;
+  const synFailing = Array.isArray(syn?.failing) ? syn.failing.filter((n) => typeof n === 'string') : [];
+  const synRun = syn?.last_run_at ? new Date(syn.last_run_at) : null;
+  const synRunValid = !!synRun && !Number.isNaN(synRun.getTime());
+  const synStale = synRunValid && Date.now() - synRun.getTime() > SYNTHETIC_STALE_MINUTES * 60000;
 
   const host = health?.host;
   const hostRows: { key: string; label: string; check?: Check; value: string }[] = host
@@ -275,6 +286,11 @@ export default function AdminSystemHealth() {
                       <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.workers)}</p>
                     </div>
                   </div>
+                  {queue?.workers === 0 && (
+                    <p role="alert" data-testid="workers-zero" className="text-xs text-red-600">
+                      {t('adminSystemHealth.workersZero')}
+                    </p>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -294,6 +310,51 @@ export default function AdminSystemHealth() {
               </CardContent>
             </Card>
           </div>
+
+          <Card data-testid="synthetic-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Activity className="w-5 h-5 text-teal-500" />
+                {t('adminSystemHealth.synthetic.title')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              {syn?.detail ? (
+                <p className="text-amber-700">{t('adminSystemHealth.synthetic.unavailable')}</p>
+              ) : !synRunValid ? (
+                <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.synthetic.neverRun')}</p>
+              ) : (
+                <>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    {t('adminSystemHealth.synthetic.lastRun', { time: synRun.toLocaleString(isAr ? 'ar-EG' : 'en-US') })}
+                  </p>
+                  {synStale && (
+                    <p role="alert" data-testid="synthetic-stale" className="text-amber-700">
+                      {t('adminSystemHealth.synthetic.stale', { minutes: SYNTHETIC_STALE_MINUTES })}
+                    </p>
+                  )}
+                  {synFailing.length === 0 ? (
+                    <p className="text-green-700">{t('adminSystemHealth.synthetic.allOk')}</p>
+                  ) : (
+                    <div role="alert" data-testid="synthetic-failing" className="space-y-1">
+                      <p className="font-semibold text-red-700">
+                        {t('adminSystemHealth.synthetic.failing', { count: synFailing.length })}
+                      </p>
+                      <ul className="list-disc ps-5">
+                        {synFailing.map((name) => (
+                          <li key={name} className="text-gray-900 dark:text-white">
+                            <bdi dir="ltr">{name}</bdi>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-gray-700 dark:text-gray-300">{t('adminSystemHealth.synthetic.failingHelp')}</p>
+                    </div>
+                  )}
+                </>
+              )}
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('adminSystemHealth.synthetic.info')}</p>
+            </CardContent>
+          </Card>
 
           {host && (
             <Card data-testid="host-health-card">
