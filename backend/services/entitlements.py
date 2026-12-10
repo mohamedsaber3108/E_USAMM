@@ -46,8 +46,9 @@ UNLIMITED = math.inf
 CAIRO = ZoneInfo("Africa/Cairo")
 
 # Feature key that lets a package unlock subscription courses.
-# shortcut: the key is a constant here, the T2 registry seed must create it, upgrade when T2 lands.
-COURSE_PACKAGE_FEATURE = "courses.subscription_access"
+# RQ-104: the registry seed (seed_registry.py) has courses.paid_access, not the earlier placeholder
+# courses.subscription_access, which no seed created (so no package could ever unlock a course).
+COURSE_PACKAGE_FEATURE = "courses.paid_access"
 
 
 def _clean(value_type, value):
