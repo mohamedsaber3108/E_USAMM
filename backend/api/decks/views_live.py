@@ -153,7 +153,10 @@ class LivePollView(_AudienceView):
         p = self.participant(request, sid)
         raw = request.query_params.get("since")
         since = int(raw) if raw and live.SINCE_RE.match(raw) else None  # ASCII digits, at most 9: never a 500
-        return Response(live.state_for_audience(p, since), headers=NO_STORE)
+        try:
+            return Response(live.state_for_audience(p, since), headers=NO_STORE)
+        except live.LiveError as err:  # no longer entitled: the page shows "class no longer available"
+            return _fail(err)
 
 
 class LiveRespondView(_AudienceView):

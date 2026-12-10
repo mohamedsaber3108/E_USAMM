@@ -29,7 +29,9 @@ MAX_CHOICE = 19
 POLL_MS = 2000
 SEEN_EVERY = timedelta(seconds=30)
 # Control characters, zero-width and bidi override/isolate characters (they can reorder or hide text on the big screen).
-_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u200b\u202a-\u202e\u2060-\u206f\ufeff]")
+# U+200C to U+200F (ZWNJ, ZWJ, LRM, RLM) stay: Arabic and Persian words need them.
+ENTITLED_TTL = 10  # seconds a "still entitled" answer is reused per (session, user)
 SINCE_RE = re.compile(r"^[0-9]{1,9}$")
 SHARED_TTL = 1  # seconds: one card/text read per (session, version) is shared by every phone
 
@@ -143,7 +145,7 @@ def join(user, raw_code):
 
 
 def participant_for(session_id, user):
-    return LiveParticipant.objects.filter(session_id=session_id, user=user).select_related("session").first()
+    return LiveParticipant.objects.filter(session_id=session_id, user=user).select_related("session", "user").first()
 
 
 def _base(s, total):
@@ -157,7 +159,21 @@ def _base(s, total):
     }
 
 
+def ensure_entitled(participant):
+    """Re-check the seat holder on every poll and answer (cached 10 s). Gone means the same 404 as an unknown class."""
+    s = participant.session
+    key = f"live:ent:{s.pk}:{participant.user_id}"
+    if cache.get(key):
+        return
+    from .views import entitled
+
+    if not (s.presenter_id == participant.user_id or entitled(participant.user, s.deck)):
+        raise LiveError("not_found", 404)
+    cache.set(key, True, ENTITLED_TTL)
+
+
 def state_for_audience(participant, since=None):
+    ensure_entitled(participant)
     s = participant.session
     now = timezone.now()
     if not participant.last_seen or now - participant.last_seen > SEEN_EVERY:
@@ -214,6 +230,7 @@ def state_for_presenter(s):
 
 
 def respond(participant, kind, card_pk, choice=None, text=None):
+    ensure_entitled(participant)
     s = participant.session
     s.refresh_from_db()
     if s.status != LiveSession.STATUS_OPEN:

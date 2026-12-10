@@ -259,14 +259,14 @@ class PollTests(LiveBase):
             CourseEnrollment.objects.create(user=u, course=self.course)
             self.join(u, self.s["code"])
         cache.clear()
-        with self.assertNumQueries(6):  # first phone of this version: seat, deck, count, card, texts, own choice
+        with self.assertNumQueries(7):  # first phone: seat, deck, enrolment, count, card, texts, own choice
             self.poll(self.alice, self.s["id"])
         other = User.objects.get(email="u0@t.com")
-        with self.assertNumQueries(2):  # next phone of the same version: seat and own choice, the rest is cached
+        with self.assertNumQueries(4):  # next phone, same version: seat, deck, enrolment, own choice (rest cached)
             r = self.poll(other, self.s["id"])
         self.assertEqual(r.status_code, 200)
         v = r.json()["version"]
-        with self.assertNumQueries(1):  # nothing changed: the seat only, no card count
+        with self.assertNumQueries(1):  # nothing changed and entitlement cached 10 s: the seat only
             self.poll(other, self.s["id"], since=v)
 
     def test_bad_since_never_gives_a_500(self):
@@ -456,6 +456,30 @@ class FixR1Tests(LiveBase):
     def join_and_pk(self, s):
         self.join(self.alice, s["code"])
         return LiveParticipant.objects.get(session_id=s["id"], user=self.alice).pk
+
+    def test_arabic_and_persian_joiners_survive_but_dangerous_characters_do_not(self):
+        s = self.start()
+        p = LiveParticipant.objects.get(pk=self.join_and_pk(s))
+        arabic = "می\u200cخواهم\u200f مرحبا\u200d بالعالم\u200e"  # ZWNJ, RLM, ZWJ, LRM
+        self.assertEqual(live.respond(p, "text", self.c1.pk, text=arabic).text, arabic)
+        mixed = live.respond(p, "text", self.c1.pk, text="a\u200bb\u202ec\u2066d\u2069e می\u200cخواهم").text
+        self.assertEqual(mixed, "abcde می\u200cخواهم")
+
+    def test_poll_rechecks_entitlement_and_says_class_is_gone(self):
+        s = self.start()
+        self.join(self.bob, s["code"])
+        self.assertEqual(self.poll(self.bob, s["id"]).status_code, 200)
+        CourseEnrollment.objects.filter(user=self.bob).update(status="dropped")
+        self.assertEqual(self.poll(self.bob, s["id"]).status_code, 200)  # the answer is reused for 10 s
+        cache.clear()  # the 10 s are over
+        r = self.poll(self.bob, s["id"])
+        self.assertEqual((r.status_code, r.json()["code"]), (404, "not_found"))
+        r = client(self.bob).post(f"/api/v1/decks/live/{s['id']}/respond/", {"card": self.c1.pk, "kind": "text", "text": "x"}, format="json")
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(LiveResponse.objects.filter(participant__user=self.bob).count(), 0)
+        self.assertEqual(self.poll(self.alice, s["id"]).status_code, 404)  # alice never joined: still 404, not 200
+        self.join(self.alice, s["code"])
+        self.assertEqual(self.poll(self.alice, s["id"]).status_code, 200)
 
     def test_double_tap_race_on_the_choice_constraint_is_not_a_500(self):
         s = self.start()
