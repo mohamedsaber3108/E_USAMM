@@ -8,7 +8,9 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
-from api.core.throttles import ProgramEnrollThrottle
+import re
+
+from api.core.throttles import ClientIPScopedThrottle, ProgramEnrollThrottle
 
 from api.simulations.models import SimulationCertificate
 
@@ -251,12 +253,45 @@ class MyCertificatesView(FlagGatedView):
         return Response({"results": results})
 
 
+class CertificateVerifyThrottle(ClientIPScopedThrottle):
+    """P19-A9-T5: the only public certificate route. Per client address, so codes cannot be tried in bulk."""
+
+    scope = "certificate_verify"
+    fallback_rate = "30/min"
+
+
+_CODE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+
+_VERIFY_TEXT = {
+    "valid": ("Certificate is valid", "الشهادة صالحة"),
+    "revoked": ("Certificate has been revoked", "تم إلغاء هذه الشهادة"),
+    "unknown": ("This certificate ID does not exist in our records", "رقم الشهادة غير موجود في سجلاتنا"),
+}
+
+
+def _verify_msg(kind):
+    """message stays English for older clients; message_en and message_ar are the keys to show."""
+    en, ar = _VERIFY_TEXT[kind]
+    return {"message": en, "message_en": en, "message_ar": ar}
+
+
 class CertificateVerifyView(FlagGatedView):
-    """Public check of a program certificate by its code. Shows the name and program only."""
+    """Public check of a certificate by its code (64 random hex characters).
+
+    Shows only: the name as printed, the program, the date, and the status (valid or revoked).
+    A revoked certificate answers 200 with status "revoked". A code that is not in the right
+    shape or not found answers 404 without a database search for the first case.
+    """
 
     permission_classes = [AllowAny]
+    throttle_classes = list(api_settings.DEFAULT_THROTTLE_CLASSES) + [CertificateVerifyThrottle]
 
     def get(self, request, code):
+        if not _CODE_RE.match(code):
+            return Response(
+                {"valid": False, "verified": False, "status": "unknown", **_verify_msg("unknown")},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         cert = (
             ProgramCertificate.objects.filter(verification_code=code)
             .select_related("program", "user")
@@ -274,7 +309,8 @@ class CertificateVerifyView(FlagGatedView):
                     {
                         "valid": valid,
                         "verified": valid,
-                        "message": "Certificate is valid" if valid else "Certificate has been revoked",
+                        "status": "valid" if valid else "revoked",
+                        **_verify_msg("valid" if valid else "revoked"),
                         "certificate": {
                             "kind": "simulation",
                             "program_title": sim.rule.name,
@@ -287,7 +323,7 @@ class CertificateVerifyView(FlagGatedView):
                 )
         if cert is None:
             return Response(
-                {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},
+                {"valid": False, "verified": False, "status": "unknown", **_verify_msg("unknown")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         full_name = f"{cert.user.first_name} {cert.user.last_name}".strip()
@@ -295,7 +331,8 @@ class CertificateVerifyView(FlagGatedView):
             {
                 "valid": cert.is_valid,
                 "verified": cert.is_valid,
-                "message": "Certificate is valid" if cert.is_valid else "Certificate has been revoked",
+                "status": "valid" if cert.is_valid else "revoked",
+                **_verify_msg("valid" if cert.is_valid else "revoked"),
                 "certificate": {
                     "kind": "program",
                     "program_title": cert.program.title_for(_lang(request)),
