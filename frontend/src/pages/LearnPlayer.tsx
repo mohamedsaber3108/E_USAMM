@@ -15,6 +15,8 @@ import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
 import ReviewGrid from '@/features/journey/ReviewGrid';
 import MapSheet from '@/features/journey/MapSheet';
 import { buildExploreTree, flatCards, isOffPath, neighbours } from '@/features/journey/exploreTree';
+import CourseAccessLocked from '@/components/CourseAccessLocked';
+import { courseAccessLocked, type CourseAccessLockedBody } from '@/lib/courseAccess';
 import { failureFromStatus, initialLearnState, learnReducer } from './learn/learnReducer';
 
 function httpStatus(err: unknown): number | undefined {
@@ -33,9 +35,11 @@ export default function LearnPlayer() {
   const [structured, setStructured] = useState<unknown>(null);
   const [review, setReview] = useState(false); // P01-S2-T02: flip-grid of completed lessons
   const [confidence, setConfidence] = useState<number | null>(null);
+  const [accessLock, setAccessLock] = useState<CourseAccessLockedBody | null>(null); // RQ-104 403 screen
 
   const load = useCallback(async () => {
     dispatch({ type: 'load' });
+    setAccessLock(null);
     setQuizAnswer(null);
     setText('');
     setStructured(null);
@@ -60,6 +64,11 @@ export default function LearnPlayer() {
             dispatch({ type: 'loaded', outline: outline.data, card, detail: null, lockedReason: reason });
             return;
           }
+          const lock = courseAccessLocked(err);
+          if (lock) {
+            setAccessLock(lock);
+            return;
+          }
           // 404 or network: show the error state with retry, never a blank quiz
           dispatch({ type: 'failed', failure: 'error' });
           return;
@@ -67,6 +76,11 @@ export default function LearnPlayer() {
       }
       dispatch({ type: 'loaded', outline: outline.data, card, detail });
     } catch (err) {
+      const lock = courseAccessLocked(err);
+      if (lock) {
+        setAccessLock(lock);
+        return;
+      }
       dispatch({ type: 'failed', failure: failureFromStatus(httpStatus(err)) });
     }
   }, [slug, cardParam]);
@@ -96,6 +110,11 @@ export default function LearnPlayer() {
       dispatch({ type: 'submitted', result: res.data });
     } catch (err) {
       const status = httpStatus(err);
+      const lock = courseAccessLocked(err);
+      if (lock) {
+        setAccessLock(lock);
+        return;
+      }
       if (status === 423) {
         const reason = (err as { response?: { data?: { reason?: string | null } } }).response?.data?.reason ?? null;
         dispatch({ type: 'locked', reason });
@@ -108,6 +127,8 @@ export default function LearnPlayer() {
       }
     }
   };
+
+  if (accessLock) return <CourseAccessLocked body={accessLock} slug={slug} />;
 
   if (state.phase === 'loading') {
     return <div className="p-8" role="status">{t('learn.loading')}</div>;

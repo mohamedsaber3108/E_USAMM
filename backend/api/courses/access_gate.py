@@ -62,11 +62,25 @@ def _lang(request):
 def evaluate(request, course):
     """None when the gate does not apply (flag off, staff, instructor). Else the AccessDecision."""
     user = request.user
+    # Per-request memo keyed by (user, course): a page that calls the gate many times asks once.
+    memo = getattr(request, "_course_access_memo", None)
+    if memo is None:
+        memo = {}
+        try:
+            request._course_access_memo = memo
+        except AttributeError:  # shortcut: a request object that refuses attributes just skips the memo
+            pass
+    key = (getattr(user, "pk", None), course.pk)
+    if key in memo:
+        return memo[key]
     if not _on(user) or _exempt(user, course):
-        return None
-    from services import entitlements
+        result = None
+    else:
+        from services import entitlements
 
-    return entitlements.can_access_course(user, course)
+        result = entitlements.can_access_course(user, course)
+    memo[key] = result
+    return result
 
 
 def deny(request):
