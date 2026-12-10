@@ -361,6 +361,19 @@
       "notChecked": "Not checked",
       "info": "For information only. It does not change the overall status."
     },
+    "workersZero": "No workers are running, so background jobs will not run. Ask an engineer to start the job workers.",
+    "synthetic": {
+      "title": "Live site checks",
+      "info": "A robot opens key pages of the live site every 5 minutes. For information only. It does not change the overall status.",
+      "lastRun": "Last run: {{time}}",
+      "neverRun": "No check has run yet. Ask the server owner to start the check timer (run_synthetic_checks).",
+      "stale": "The last run was more than {{minutes}} minutes ago. The checks may have stopped. Ask the server owner to look at the check timer.",
+      "allOk": "All checks passed in the last run.",
+      "failing_one": "{{count}} check failed in the last run:",
+      "failing_other": "{{count}} checks failed in the last run:",
+      "failingHelp": "What to do: open the page named in the check. If it is really broken, tell the engineer on duty and give the check name.",
+      "unavailable": "The check status could not be read. Press Refresh. If it stays like this, tell an engineer."
+    },
     "state": {
       "healthy": "healthy",
       "degraded": "degraded",

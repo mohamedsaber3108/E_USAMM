@@ -13,7 +13,8 @@ const mocks = vi.hoisted(() => ({ health: vi.fn() }));
 
 const fakeT = (key: string, params?: Record<string, unknown>) => {
   let text: Any = en;
-  for (const part of key.split('.')) text = text?.[part];
+  const plural = typeof params?.count === 'number' ? (params.count === 1 ? '_one' : '_other') : '';
+  for (const part of `${key}${plural}`.split('.')) text = text?.[part];
   if (typeof text !== 'string') return key;
   return text.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(params?.[name] ?? ''));
 };
@@ -144,6 +145,76 @@ describe('AdminSystemHealth', () => {
     mocks.health.mockResolvedValue({ data: { host: { status: 'disabled' } } });
     renderPage();
     expect((await screen.findByTestId('host-health-card')).textContent).toContain('switched off');
+  });
+
+  it('has Arabic plural forms and the same synthetic keys', () => {
+    const enS = (en as Any).adminSystemHealth.synthetic;
+    const arS = (ar as Any).adminSystemHealth.synthetic;
+    for (const k of Object.keys(enS)) expect(arS[k]).toBeTruthy();
+    for (const f of ['zero', 'one', 'two', 'few', 'many', 'other']) expect(arS[`failing_${f}`]).toBeTruthy();
+    expect((ar as Any).adminSystemHealth.workersZero).toBeTruthy();
+  });
+
+  it('shows the failing checks with what to do', async () => {
+    mocks.health.mockResolvedValue({
+      data: { synthetic: { last_run_at: new Date().toISOString(), failing: ['course_detail', 'legal_pages'] } },
+    });
+    renderPage();
+    const box = await screen.findByTestId('synthetic-failing');
+    expect(box.textContent).toContain('2 checks failed in the last run:');
+    expect(box.textContent).toContain('course_detail');
+    expect(box.textContent).toContain('legal_pages');
+    expect(box.textContent).toContain('What to do');
+    expect(screen.queryByTestId('synthetic-stale')).toBeNull();
+  });
+
+  it('uses the singular for one failing check', async () => {
+    mocks.health.mockResolvedValue({ data: { synthetic: { last_run_at: new Date().toISOString(), failing: ['health'] } } });
+    renderPage();
+    expect((await screen.findByTestId('synthetic-failing')).textContent).toContain('1 check failed in the last run:');
+  });
+
+  it('shows all passed when nothing fails', async () => {
+    mocks.health.mockResolvedValue({ data: { synthetic: { last_run_at: new Date().toISOString(), failing: [] } } });
+    renderPage();
+    expect((await screen.findByTestId('synthetic-card')).textContent).toContain('All checks passed in the last run.');
+  });
+
+  it('shows the empty state when no run exists, or the field is missing', async () => {
+    mocks.health.mockResolvedValue({ data: { synthetic: { last_run_at: null, failing: [] } } });
+    const first = renderPage();
+    expect((await screen.findByTestId('synthetic-card')).textContent).toContain('No check has run yet.');
+    first.unmount();
+    mocks.health.mockResolvedValue({ data: { status: 'healthy' } });
+    renderPage();
+    expect((await screen.findByTestId('synthetic-card')).textContent).toContain('No check has run yet.');
+  });
+
+  it('warns when the last run is old', async () => {
+    mocks.health.mockResolvedValue({
+      data: { synthetic: { last_run_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString(), failing: [] } },
+    });
+    renderPage();
+    expect((await screen.findByTestId('synthetic-stale')).textContent).toContain('more than 30 minutes ago');
+  });
+
+  it('says the status is unavailable when the server reports a detail', async () => {
+    mocks.health.mockResolvedValue({
+      data: { synthetic: { last_run_at: null, failing: [], detail: 'synthetic status unavailable' } },
+    });
+    renderPage();
+    expect((await screen.findByTestId('synthetic-card')).textContent).toContain('could not be read');
+  });
+
+  it('warns in plain words when the worker count is 0, and not otherwise', async () => {
+    mocks.health.mockResolvedValue({ data: { queue: { status: 'ok', queued_jobs: 4, failed_jobs: 0, workers: 0 } } });
+    const first = renderPage();
+    expect((await screen.findByTestId('workers-zero')).textContent).toContain('No workers are running');
+    first.unmount();
+    mocks.health.mockResolvedValue({ data: { queue: { status: 'ok', queued_jobs: 4, failed_jobs: 0, workers: 2 } } });
+    renderPage();
+    await screen.findByTestId('synthetic-card');
+    expect(screen.queryByTestId('workers-zero')).toBeNull();
   });
 
   it('shows the failure text when there is no body', async () => {
