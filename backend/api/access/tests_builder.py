@@ -412,6 +412,15 @@ class DirectoryTests(Base):
         row = self.as_(self.admin).get(url + "?search=jane").json()["results"][0]
         self.assertEqual((row["email"], row["first_name"], row["pii_masked"]), ("jane.doe@example.com", "Jane", False))
 
+    def test_old_user_list_is_unchanged_while_the_flag_is_off(self):
+        url = "/api/v1/admin/users/"
+        with override_settings(ADMIN_ACCESS_ENABLED=False):
+            r = self.as_(self.limited).get(url + "?search=jane").json()
+            self.assertEqual(r["count"], 1)
+            row = r["results"][0]
+            self.assertEqual((row["email"], row["first_name"]), ("jane.doe@example.com", "Jane"))
+            self.assertNotIn("pii_masked", row)
+
     def test_reveal_is_rate_limited(self):
         url = f"directory/{self.target.pk}/reveal/"
         with mock.patch.object(AdminPiiRevealThrottle, "THROTTLE_RATES", {"admin_pii_reveal": "2/hour"}):

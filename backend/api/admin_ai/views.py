@@ -924,7 +924,10 @@ class AdminUsersView(APIView):
         # search matches only a whole email (a count by prefix would leak the address).
         from api.access.masking import mask_email, mask_name
         from api.core.permission_catalogue import has_catalogue_permission
-        reveal = has_catalogue_permission(request.user, 'users.pii.reveal')
+        # r2: masking ships OFF. Only while ADMIN_ACCESS_ENABLED is on does it apply; off = as on main.
+        from api.access.views import enabled as access_enabled
+        masking_on = access_enabled()
+        reveal = (not masking_on) or has_catalogue_permission(request.user, 'users.pii.reveal')
         if search:
             if reveal:
                 qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
@@ -954,7 +957,7 @@ class AdminUsersView(APIView):
                 'email': u.email if reveal else mask_email(u.email),
                 'first_name': u.first_name if reveal else mask_name(u.first_name, ''),
                 'last_name': u.last_name if reveal else mask_name(u.last_name, ''),
-                'pii_masked': not reveal,
+                **({'pii_masked': not reveal} if masking_on else {}),
                 'is_active': u.is_active, 'is_staff': u.is_staff,
                 'date_joined': u.date_joined.isoformat(),
                 'last_login': u.last_login.isoformat() if u.last_login else None,
