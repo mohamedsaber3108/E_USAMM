@@ -248,6 +248,52 @@ export interface AdminInboxRow {
   acked_at: string | null;
 }
 
+// P06-S2-T02 role builder and P06-S2-T06 masked directory
+export interface AccessRole {
+  id: number;
+  code: string;
+  name: string;
+  name_ar: string;
+  is_system: boolean;
+  permissions: string[];
+  members: number;
+  member_list?: { user_id: number; email: string; expires_at: string | null; reason: string; granted_at: string }[];
+}
+
+export interface AccessPermission {
+  code: string;
+  sensitivity: 'low' | 'medium' | 'high' | 'critical';
+  description: string;
+  can_give: boolean;
+}
+
+export interface AccessCompare {
+  a: string;
+  b: string;
+  only_a: string[];
+  only_b: string[];
+  both: string[];
+}
+
+export interface DirectoryRow {
+  id: number;
+  email: string;
+  name: string;
+  is_active: boolean;
+  is_staff: boolean;
+  date_joined: string | null;
+  last_login: string | null;
+}
+
+export interface DirectoryDetail {
+  overview: DirectoryRow & { is_superuser: boolean };
+  access: {
+    roles: { code: string; name: string; expires_at: string | null; reason: string }[];
+    grants: { code: string; expires_at: string | null; reason: string }[];
+  };
+  learning: { enrollments: Record<string, number>; total: number };
+}
+
 export interface LaunchStateRow {
   name: string;
   state: string;
@@ -374,6 +420,31 @@ export const adminApi = {
     list: (status: 'open' | 'acked') =>
       client.get<{ results: AdminInboxRow[]; open_count: number }>('/admin/inbox/', { params: { status } }),
     ack: (id: number) => client.post<AdminInboxRow>(`/admin/inbox/${id}/ack/`),
+  },
+
+  // ── Role builder and masked directory (P06 S2 T02, T06) ───────────────
+  access: {
+    roles: () => client.get<{ results: AccessRole[] }>('/admin/access/roles/'),
+    role: (id: number) => client.get<AccessRole>(`/admin/access/roles/${id}/`),
+    permissions: () => client.get<{ results: AccessPermission[] }>('/admin/access/permissions/'),
+    compare: (a: number, b: number) => client.get<AccessCompare>('/admin/access/roles/compare/', { params: { a, b } }),
+    create: (data: { code: string; name: string; name_ar?: string; permissions: string[]; reason: string }) =>
+      client.post<AccessRole>('/admin/access/roles/', data),
+    update: (id: number, data: { name?: string; name_ar?: string; permissions?: string[]; reason: string }) =>
+      client.patch<AccessRole>(`/admin/access/roles/${id}/`, data),
+    clone: (id: number, data: { code: string; name?: string; reason: string }) =>
+      client.post<AccessRole>(`/admin/access/roles/${id}/clone/`, data),
+    assign: (id: number, data: { user_id: number; reason: string; expires_at?: string | null }) =>
+      client.post(`/admin/access/roles/${id}/assign/`, data),
+    unassign: (id: number, data: { user_id: number; reason: string }) =>
+      client.post(`/admin/access/roles/${id}/unassign/`, data),
+    directory: (params: { search?: string; page?: number }) =>
+      client.get<{ results: DirectoryRow[]; count: number; page: number; total_pages: number }>(
+        '/admin/access/directory/', { params }),
+    directoryDetail: (id: number) => client.get<DirectoryDetail>(`/admin/access/directory/${id}/`),
+    reveal: (id: number, reason: string) =>
+      client.post<{ id: number; email: string; first_name: string; last_name: string }>(
+        `/admin/access/directory/${id}/reveal/`, { reason }),
   },
 
   // ── Approvals (api/ops) ───────────────────────────────────────────────

@@ -109,6 +109,8 @@ const AdminStaffMFA = lazy(() => import("./pages/AdminStaffMFA"));
 const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
+const AdminRoles = lazy(() => import("./pages/AdminRoles"));
+const AdminDirectory = lazy(() => import("./pages/AdminDirectory"));
 const AdminDiscussions = lazy(() => import("./pages/AdminDiscussions"));
 const AdminXpRules = lazy(() => import("./pages/AdminXpRules"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
@@ -266,6 +268,8 @@ function AnimatedRoutes() {
             <Route path="/admin/ai-control/insights" element={<AdminRoute><AdminAIInsights /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
+            <Route path="/admin/access/roles" element={<AdminRoute><AdminRoles /></AdminRoute>} />
+            <Route path="/admin/access/directory" element={<AdminRoute><AdminDirectory /></AdminRoute>} />
             <Route path="/admin/discussions" element={<AdminRoute><AdminDiscussions /></AdminRoute>} />
             <Route path="/admin/xp-rules" element={<AdminRoute><AdminXpRules /></AdminRoute>} />
             <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />

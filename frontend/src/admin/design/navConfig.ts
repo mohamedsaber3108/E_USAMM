@@ -53,6 +53,9 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'approvals', path: '/admin/approvals', icon: 'approvals' },
       { labelKey: 'inbox', path: '/admin/inbox', icon: 'notifications' },
       { labelKey: 'discussionsModeration', path: '/admin/discussions', icon: 'notifications' },
+      // P06-S2-T02, T06: hidden until the server flag admin_access_enabled is on.
+      { labelKey: 'accessRoles', path: '/admin/access/roles', icon: 'users', flag: 'ADMIN_ACCESS_ENABLED', routeReady: true },
+      { labelKey: 'accessDirectory', path: '/admin/access/directory', icon: 'users', flag: 'ADMIN_ACCESS_ENABLED', routeReady: true },
     ],
   },
   {
