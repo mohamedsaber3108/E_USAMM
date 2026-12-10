@@ -24,6 +24,7 @@ import time
 from typing import Dict, List, Optional
 
 from services.ai_service import get_ai_service, TaskType
+from services.ai_usage_log import feature_tag
 from .models import TranslationJob, TranslationGlossary
 from .validators import contains_scaffolding
 
@@ -114,13 +115,14 @@ Output ({target_name}):"""
 
     for attempt in range(max_retries):
         try:
-            response = ai_service._call_api(
-                prompt=prompt,
-                task_type=TaskType.EVALUATION,  # Low temperature
-                max_tokens=4000,
-                temperature=0.2,
-                system_prompt=system_prompt,
-            )
+            with feature_tag("translation"):  # AI cost control: tell translation apart from grading
+                response = ai_service._call_api(
+                    prompt=prompt,
+                    task_type=TaskType.EVALUATION,  # Low temperature
+                    max_tokens=4000,
+                    temperature=0.2,
+                    system_prompt=system_prompt,
+                )
 
             # Parse response
             if "```json" in response:
@@ -185,13 +187,14 @@ Input:
 Output (Arabic values, English keys):"""
 
     try:
-        response = ai_service._call_api(
-            prompt=prompt,
-            task_type=TaskType.EVALUATION,
-            max_tokens=3000,
-            temperature=0.2,
-            system_prompt="You are a professional translator. Output only valid JSON.",
-        )
+        with feature_tag("translation"):  # AI cost control: tell translation apart from grading
+            response = ai_service._call_api(
+                prompt=prompt,
+                task_type=TaskType.EVALUATION,
+                max_tokens=3000,
+                temperature=0.2,
+                system_prompt="You are a professional translator. Output only valid JSON.",
+            )
 
         if "```json" in response:
             response = response.split("```json")[1].split("```")[0]

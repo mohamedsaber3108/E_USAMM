@@ -16,7 +16,7 @@ from django.db.models import Sum, Count, Q, F
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.generics import ListAPIView
-from rest_framework.permissions import BasePermission, IsAdminUser
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -25,6 +25,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 
 from api.core.decorators import client_ip
 from api.core.models import AdminAuditLog
+from api.core.permission_classes import HasPermission
 
 from .models import BackupRecord
 
@@ -356,11 +357,6 @@ class AdminMonthlyReportView(APIView):
 # 2c. BACKUP STATUS (T-11a): last backup and restore-test date
 # ============================================================================
 
-class _IsSuperuser(BasePermission):
-    def has_permission(self, request, view):
-        return bool(request.user and request.user.is_superuser)
-
-
 class AdminBackupStatusView(APIView):
     """
     GET  /api/v1/admin/backup-status/  staff: last backup and last restore test.
@@ -370,7 +366,7 @@ class AdminBackupStatusView(APIView):
 
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [IsAdminUser(), _IsSuperuser()]
+            return [IsAdminUser(), HasPermission.for_code('ops.backup.record')()]
         return [IsAdminUser()]
 
     @staticmethod
@@ -479,7 +475,7 @@ class AdminFeatureFlagsView(APIView):
 
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [IsAdminUser(), _IsSuperuser()]
+            return [IsAdminUser(), HasPermission.for_code('ops.flag.toggle')()]
         return [IsAdminUser()]
 
     def get(self, request):

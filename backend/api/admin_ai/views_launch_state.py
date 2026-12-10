@@ -4,12 +4,13 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.core.permission_classes import HasPermission
+
 from .launch_state import build_launch_state
-from .views_ops import _IsSuperuser
 
 
 class AdminLaunchStateView(APIView):
-    permission_classes = [IsAdminUser, _IsSuperuser]
+    permission_classes = [IsAdminUser, HasPermission.for_code("ops.launch_state.view")]
 
     def get(self, request):
         return Response(build_launch_state())
