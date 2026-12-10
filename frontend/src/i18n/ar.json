@@ -2941,6 +2941,8 @@
     "userPanelTitle": "حد الذكاء الاصطناعي",
     "userNoOverride": "ليس لهذا المستخدم حد شخصي.",
     "removeOverride": "إزالة",
+    "editOverride": "تعديل",
+    "otherGroup": "أخرى (استدعاءات ذكاء اصطناعي غير مصنفة)",
     "setOverride": "تعيين استثناء",
     "overrideType": "الاستثناء",
     "bulkSelected": "تم اختيار {{count}} مستخدم",

@@ -1,27 +1,31 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BulkOverrideInput, LimitAction, LimitMetric, LimitPeriod } from '@/api/aiCost';
-import { parseThresholds } from './LimitForm';
+import type { BulkOverrideInput, LimitAction, LimitMetric, LimitPeriod, LimitRow } from '@/api/aiCost';
+import { parseThresholds, toIso, toLocal } from './LimitForm';
 import { inputClass, primaryClass } from './useGuarded';
 
 export type OverrideBody = Omit<BulkOverrideInput, 'user_ids' | 'reason'>;
 
 /** raise / lower / block / unlimited for one or many users. Nothing is pre-filled. */
 export default function OverrideForm({
-  idPrefix, allowUnlimited, submitLabel, onSubmit,
+  idPrefix, allowUnlimited, submitLabel, onSubmit, initial,
 }: {
   idPrefix: string;
   allowUnlimited: boolean;
   submitLabel: string;
   onSubmit: (b: OverrideBody) => void;
+  /** Edit mode: start from an existing override row. Without it nothing is pre-filled. */
+  initial?: LimitRow;
 }) {
   const { t } = useTranslation();
-  const [type, setType] = useState<'' | OverrideBody['override_type']>('');
-  const [amount, setAmount] = useState('');
-  const [metric, setMetric] = useState<LimitMetric | ''>('');
-  const [period, setPeriod] = useState<LimitPeriod | ''>('');
-  const [action, setAction] = useState<LimitAction | ''>('');
-  const [thresholds, setThresholds] = useState('');
+  const [type, setType] = useState<'' | OverrideBody['override_type']>(initial?.override_type ?? '');
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+  const [metric, setMetric] = useState<LimitMetric | ''>(initial?.metric ?? '');
+  const [period, setPeriod] = useState<LimitPeriod | ''>(initial?.period ?? '');
+  const [pStart, setPStart] = useState(toLocal(initial?.period_start ?? null));
+  const [pEnd, setPEnd] = useState(toLocal(initial?.period_end ?? null));
+  const [action, setAction] = useState<LimitAction | ''>(initial?.action_at_100 ?? '');
+  const [thresholds, setThresholds] = useState(initial ? initial.thresholds.join(', ') : '');
   const [err, setErr] = useState('');
   const id = (n: string) => `${idPrefix}-${n}`;
   const needsNumbers = type === 'raise' || type === 'lower';
@@ -37,9 +41,11 @@ export default function OverrideForm({
     if (!metric || !period || !action) return setErr(t('aiCost.formIncomplete'));
     if (!/^\d+(\.\d{1,4})?$/.test(amount.trim())) return setErr(t('aiCost.amountInvalid'));
     if (th === null) return setErr(t('aiCost.thresholdsInvalid'));
+    if (period === 'custom' && (!pStart || !pEnd)) return setErr(t('aiCost.customDatesRequired'));
     setErr('');
     onSubmit({
       override_type: type, amount: amount.trim(), metric, period: period as LimitPeriod,
+      ...(period === 'custom' ? { period_start: toIso(pStart), period_end: toIso(pEnd) } : {}),
       action_at_100: action, thresholds: th,
     });
   };
@@ -73,9 +79,21 @@ export default function OverrideForm({
             <label htmlFor={id('period')} className="block text-sm font-medium text-start">{t('aiCost.period')}</label>
             <select id={id('period')} className={inputClass} value={period} onChange={(e) => setPeriod(e.target.value as LimitPeriod | '')}>
               <option value="">{t('aiCost.choose')}</option>
-              {(['day', 'month'] as const).map((p) => <option key={p} value={p}>{t(`aiCost.periods.${p}`)}</option>)}
+              {(['day', 'month', 'custom'] as const).map((p) => <option key={p} value={p}>{t(`aiCost.periods.${p}`)}</option>)}
             </select>
           </div>
+          {period === 'custom' && (
+            <>
+              <div>
+                <label htmlFor={id('pstart')} className="block text-sm font-medium text-start">{t('aiCost.periodStart')}</label>
+                <input id={id('pstart')} type="datetime-local" dir="ltr" className={inputClass} value={pStart} onChange={(e) => setPStart(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor={id('pend')} className="block text-sm font-medium text-start">{t('aiCost.periodEnd')}</label>
+                <input id={id('pend')} type="datetime-local" dir="ltr" className={inputClass} value={pEnd} onChange={(e) => setPEnd(e.target.value)} />
+              </div>
+            </>
+          )}
           <div>
             <label htmlFor={id('thresholds')} className="block text-sm font-medium text-start">{t('aiCost.thresholds')}</label>
             <input id={id('thresholds')} type="text" dir="ltr" className={inputClass} value={thresholds} onChange={(e) => setThresholds(e.target.value)} />

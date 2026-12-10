@@ -25,14 +25,14 @@ export const emptyForm: FormState = {
   thresholds: '', action: '', active_from: '', active_to: '', enabled: true,
 };
 
-const toLocal = (iso: string | null): string => {
+export const toLocal = (iso: string | null): string => {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
-const toIso = (v: string): string | null => (v ? new Date(v).toISOString() : null);
+export const toIso = (v: string): string | null => (v ? new Date(v).toISOString() : null);
 
 export function formFromRow(r: LimitRow): FormState {
   return {
@@ -124,7 +124,7 @@ export default function LimitForm({ idPrefix, initial, groups, fixedGlobal, subm
         <select id={id('target')} className={inputClass} value={f.target} onChange={(e) => set('target', e.target.value)}>
           <option value="">{t('aiCost.choose')}</option>
           {groups.map((g) => <option key={g.key} value={g.key}>{isAr && g.name_ar ? g.name_ar : g.name_en}</option>)}
-          <option value="other">other</option>
+          <option value="other">{t('aiCost.otherGroup')}</option>
         </select>)}
       {!fixedGlobal && f.level !== '' && f.level !== 'global' && f.level !== 'feature' && field('target',
         t(`aiCost.targetFor.${f.level}`),

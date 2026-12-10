@@ -86,6 +86,8 @@ export interface BulkOverrideInput {
   amount?: string;
   metric?: LimitMetric;
   period?: LimitPeriod;
+  period_start?: string | null;
+  period_end?: string | null;
   action_at_100?: LimitAction;
   thresholds?: number[];
   reason: string;

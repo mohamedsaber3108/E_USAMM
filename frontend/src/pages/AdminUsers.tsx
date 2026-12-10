@@ -539,7 +539,7 @@ export default function AdminUsers() {
         </div>
       </motion.div>
 
-      <BulkOverrideBar userIds={selectedIds} onClear={() => setSelectedIds([])} />
+      <BulkOverrideBar userIds={selectedIds} staffIds={(usersData?.results ?? []).filter((u) => u.is_staff).map((u) => u.id)} onClear={() => setSelectedIds([])} />
 
       {/* Users Table */}
       <motion.div

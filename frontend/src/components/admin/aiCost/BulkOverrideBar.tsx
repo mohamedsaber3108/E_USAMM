@@ -9,7 +9,13 @@ import { btnClass, primaryClass, useGuarded } from './useGuarded';
 export const BULK_MAX = 200; // the API takes at most 200 users per call
 
 /** Users list: with rows ticked, set one AI limit override for all of them. Super Admin only. */
-export default function BulkOverrideBar({ userIds, onClear, onDone }: { userIds: number[]; onClear: () => void; onDone?: () => void }) {
+export default function BulkOverrideBar({ userIds, staffIds = [], onClear, onDone }: {
+  userIds: number[];
+  /** Ids known to be staff. A selected id missing here counts as not staff. */
+  staffIds?: number[];
+  onClear: () => void;
+  onDone?: () => void;
+}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { ask, dialog } = useGuarded();
@@ -33,7 +39,7 @@ export default function BulkOverrideBar({ userIds, onClear, onDone }: { userIds:
           </DialogHeader>
           <OverrideForm
             idPrefix="aic-bulk"
-            allowUnlimited
+            allowUnlimited={userIds.every((id) => staffIds.includes(id))}
             submitLabel={t('aiCost.setOverride')}
             onSubmit={(b) =>
               ask({

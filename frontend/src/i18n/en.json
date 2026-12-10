@@ -2929,6 +2929,8 @@
     "userPanelTitle": "AI limit",
     "userNoOverride": "This user has no personal AI limit.",
     "removeOverride": "Remove",
+    "editOverride": "Edit",
+    "otherGroup": "Other (uncategorized AI calls)",
     "setOverride": "Set override",
     "overrideType": "Override",
     "bulkSelected": "{{count}} users selected",

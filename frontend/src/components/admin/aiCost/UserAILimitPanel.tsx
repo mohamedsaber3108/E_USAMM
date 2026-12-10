@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { aiCostApi, apiErrorText } from '@/api/aiCost';
+import type { LimitRow } from '@/api/aiCost';
 import { Badge } from '@/components/ui/badge';
 import OverrideForm from './OverrideForm';
 import { btnClass, useGuarded } from './useGuarded';
@@ -13,6 +15,7 @@ export default function UserAILimitPanel({ userId, isStaff }: { userId: number; 
   const qc = useQueryClient();
   const { ask, dialog } = useGuarded();
   const allowed = !!user?.is_superuser;
+  const [editing, setEditing] = useState<LimitRow | null>(null);
 
   const q = useQuery({
     queryKey: ['aic-limits'],
@@ -42,6 +45,7 @@ export default function UserAILimitPanel({ userId, isStaff }: { userId: number; 
             <li key={r.id} className="flex flex-wrap items-center gap-2">
               <Badge>{r.override_type ? t(`aiCost.overrides.${r.override_type}`) : t('aiCost.levels.user')}</Badge>
               <bdi dir="ltr">{r.amount} {t(`aiCost.metrics.${r.metric}`)} / {t(`aiCost.periods.${r.period}`)}</bdi>
+              <button type="button" className={btnClass} onClick={() => setEditing(r)}>{t('aiCost.editOverride')}</button>
               <button
                 type="button"
                 className={btnClass}
@@ -63,15 +67,17 @@ export default function UserAILimitPanel({ userId, isStaff }: { userId: number; 
         </ul>
       )}
       <OverrideForm
+        key={editing?.id ?? 'new'}
         idPrefix={`aic-user-${userId}`}
         allowUnlimited={isStaff}
+        initial={editing ?? undefined}
         submitLabel={t('aiCost.setOverride')}
         onSubmit={(b) =>
           ask({
             title: t('aiCost.setOverride'),
             confirmLabel: t('aiCost.save'),
             run: (reason) => aiCostApi.userOverrides({ ...b, user_ids: [userId], reason }),
-            after: refresh,
+            after: () => { setEditing(null); refresh(); },
           })
         }
       />

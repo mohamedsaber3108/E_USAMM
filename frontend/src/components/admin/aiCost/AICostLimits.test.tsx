@@ -8,6 +8,7 @@ import client from '@/api/client';
 import AdminAIControl from '@/pages/AdminAIControl';
 import LimitsTab from './LimitsTab';
 import UserAILimitPanel from './UserAILimitPanel';
+import BulkOverrideBar from './BulkOverrideBar';
 
 let mockUser: { is_staff: boolean; is_superuser: boolean } | null = null;
 let mfaFresh = true;
@@ -253,7 +254,79 @@ describe('AI cost: user panel', () => {
   });
 });
 
+describe('AI cost: bulk bar', () => {
+  it('hides Unlimited when the selection has a non-staff user or an unknown one', async () => {
+    wrap(<BulkOverrideBar userIds={[1, 2]} staffIds={[1]} onClear={() => {}} />);
+    fireEvent.click(screen.getByText('aiCost.bulkSet'));
+    await screen.findByTestId('aic-bulk-form');
+    expect(screen.queryByText('aiCost.overrides.unlimited')).toBeNull();
+    expect(screen.getByText('aiCost.overrides.block')).toBeDefined();
+  });
+
+  it('shows Unlimited when every selected user is staff', async () => {
+    wrap(<BulkOverrideBar userIds={[1, 2]} staffIds={[1, 2, 3]} onClear={() => {}} />);
+    fireEvent.click(screen.getByText('aiCost.bulkSet'));
+    await screen.findByTestId('aic-bulk-form');
+    expect(screen.getByText('aiCost.overrides.unlimited')).toBeDefined();
+  });
+
+  it('sends a custom period with its dates', async () => {
+    vi.mocked(client.post).mockResolvedValue({ data: {} } as never);
+    wrap(<BulkOverrideBar userIds={[1, 2]} staffIds={[]} onClear={() => {}} />);
+    fireEvent.click(screen.getByText('aiCost.bulkSet'));
+    await screen.findByTestId('aic-bulk-form');
+    fireEvent.change(screen.getByLabelText('aiCost.overrideType'), { target: { value: 'raise' } });
+    fireEvent.change(screen.getByLabelText('aiCost.metric'), { target: { value: 'messages' } });
+    fireEvent.change(screen.getByLabelText('aiCost.amount'), { target: { value: '9' } });
+    fireEvent.change(screen.getByLabelText('aiCost.period'), { target: { value: 'custom' } });
+    fireEvent.change(screen.getByLabelText('aiCost.periodStart'), { target: { value: '2026-12-01T00:00' } });
+    fireEvent.change(screen.getByLabelText('aiCost.periodEnd'), { target: { value: '2026-12-31T00:00' } });
+    fireEvent.change(screen.getByLabelText('aiCost.actionAt100'), { target: { value: 'hard_stop' } });
+    fireEvent.click(screen.getByText('aiCost.setOverride'));
+    await screen.findByTestId('aic-guard');
+    fireEvent.change(screen.getByLabelText('aiCost.reasonLabel'), { target: { value: 'event' } });
+    const confirm = screen.getByTestId('aic-guard-confirm') as HTMLButtonElement;
+    await waitFor(() => expect(confirm.disabled).toBe(false));
+    fireEvent.click(confirm);
+    await waitFor(() => expect(client.post).toHaveBeenCalled());
+    const [url, body] = vi.mocked(client.post).mock.calls[0] as [string, Record<string, unknown>];
+    expect(url).toBe('/admin/ai-control/limits/user-overrides/');
+    expect(body).toMatchObject({ user_ids: [1, 2], period: 'custom', reason: 'event' });
+    expect(typeof body.period_start).toBe('string');
+    expect(typeof body.period_end).toBe('string');
+  });
+});
+
+describe('AI cost: edit an existing user override', () => {
+  it('starts from the saved values and saves through the guarded dialog', async () => {
+    const userRow = { ...limitRow, id: 8, level: 'user', target: '9', override_type: 'raise', amount: '5', period: 'month', thresholds: [80] };
+    limitsData = { ...limitsOk, results: [userRow] };
+    vi.mocked(client.post).mockResolvedValue({ data: {} } as never);
+    wrap(<UserAILimitPanel userId={9} isStaff={false} />);
+    fireEvent.click(await screen.findByText('aiCost.editOverride'));
+    const amount = screen.getByLabelText('aiCost.amount') as HTMLInputElement;
+    expect(amount.value).toBe('5');
+    fireEvent.change(amount, { target: { value: '7' } });
+    fireEvent.click(screen.getByText('aiCost.setOverride'));
+    await screen.findByTestId('aic-guard');
+    expect(client.post).not.toHaveBeenCalled(); // nothing is sent before the reason
+    fireEvent.change(screen.getByLabelText('aiCost.reasonLabel'), { target: { value: 'more room' } });
+    const confirm = screen.getByTestId('aic-guard-confirm') as HTMLButtonElement;
+    await waitFor(() => expect(confirm.disabled).toBe(false));
+    fireEvent.click(confirm);
+    await waitFor(() => expect(client.post).toHaveBeenCalled());
+    const [url, body] = vi.mocked(client.post).mock.calls[0] as [string, Record<string, unknown>];
+    expect(url).toBe('/admin/ai-control/limits/user-overrides/');
+    expect(body).toMatchObject({ user_ids: [9], override_type: 'raise', amount: '7', metric: 'cost_usd', period: 'month', thresholds: [80], reason: 'more room' });
+  });
+});
+
 describe('AI cost: strings', () => {
+  it('has a translated label for the other group', () => {
+    expect(en.aiCost.otherGroup).toBeTruthy();
+    expect((ar as { aiCost: { otherGroup: string } }).aiCost.otherGroup).toBeTruthy();
+  });
+
   it('en and ar have the same aiCost keys', () => {
     const e = keysDeep((en as Record<string, Record<string, unknown>>).aiCost).sort();
     const a = keysDeep((ar as Record<string, Record<string, unknown>>).aiCost).sort();
