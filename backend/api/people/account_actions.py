@@ -146,7 +146,8 @@ def apply(batch, row, ctx):
         return "error", (row.reasons or ["invalid"])[0][:40]
     action = ctx["action"]
     bulk_action, outcome = ACTION_MAP[action]
-    actor, params = batch.actor, (batch.target or {}).get("params") or {}
+    # The person who pressed commit, not the creator of the list: their rights, their own account, their audit.
+    actor, params = batch.committer or batch.actor, (batch.target or {}).get("params") or {}
     # The staff member may have lost the right between the preview and the job.
     if (action == "grant" and not actor.is_superuser) or (action == "package" and not has_package_permission(actor)):
         return "error", "not_allowed"
@@ -159,6 +160,10 @@ def apply(batch, row, ctx):
     if action == "package":
         return _apply_package(batch, row, user, actor, params, ctx["now"])
     skipped = {}
+    if action == "grant":
+        from api.admin_ai.models import FeatureGrant
+
+        grants_before = set(FeatureGrant.objects.filter(user=user, key=params["key"]).values_list("pk", flat=True))
     try:
         affected, extra = getattr(bulk, "_do_" + bulk_action)(actor, {user.pk: user}, skipped, params, ctx["now"])
     except bulk.BulkRefused:
@@ -167,11 +172,10 @@ def apply(batch, row, ctx):
         return ("skipped_not_allowed" if skipped.get("not_allowed") or skipped.get("inactive")
                 else "skipped_existing"), ""
     if action == "grant":
-        from api.admin_ai.models import FeatureGrant
-
-        grant = FeatureGrant.objects.filter(
-            user=user, key=params["key"], granted_by=actor, revoked_at__isnull=True).order_by("-pk").first()
-        row.result = {"grant_id": grant.pk} if grant else {}
+        # The grant this row made is the one that was not there before (a grant made by hand, before
+        # or after, is never recorded here, so undo never touches it).
+        made = set(FeatureGrant.objects.filter(user=user, key=params["key"]).values_list("pk", flat=True)) - grants_before
+        row.result = {"grant_id": made.pop()} if len(made) == 1 else {}
     if action == "segment":
         extra = {**extra, "segment_id": params["segment_id"]}
     bulk._audit_each(actor, bulk_action, affected, params.get("reason"), None, None,
@@ -283,7 +287,7 @@ def dry_run(batch, action, params):
                    .values_list("user_id", flat=True))
     else:
         have = set(_held_package(active, params["package_code"], now).values_list("user_id", flat=True))
-    me = getattr(batch.actor, "pk", None)
+    me = getattr(batch.committer or batch.actor, "pk", None)
     own = {me} if action == "grant" and me in active else set()  # grant never goes to yourself
     todo = active - have - own
     return {

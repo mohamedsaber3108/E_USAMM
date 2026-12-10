@@ -216,9 +216,9 @@ class GrantTests(ActionBase):
         self.assertEqual((g.key, g.reason, g.granted_by), ("courses", "Pilot access", self.boss))
         self.assertIn("bulk_grant", self.audit_actions())
         self.assertEqual(mail.outbox, [])
-        # a plain staff member cannot undo a grant
+        # a plain staff member cannot undo a grant, and cannot even see a super admin's batch
         self.client.force_authenticate(self.staff)
-        self.assertEqual(self.client.post(f"{BASE}batches/{bid}/undo/").status_code, 403)
+        self.assertEqual(self.client.post(f"{BASE}batches/{bid}/undo/").status_code, 404)
         self.client.force_authenticate(self.boss)
         self.assertEqual(self.client.post(f"{BASE}batches/{bid}/undo/").status_code, 200)
         g.refresh_from_db()
@@ -474,6 +474,161 @@ class UndoByStoredIdTests(ActionBase):
         batch = ImportBatch.objects.get(pk=bid)
         self.assertEqual((batch.status, batch.counts["undo"]), ("committed", {"undo_failed": 1}))
         self.assertIsNone(FeatureGrant.objects.get(user=a).revoked_at)
+
+
+class ScopeTests(ActionBase):
+    """S1: a batch holds names, emails and phones. Only its creator or a super admin can reach it."""
+
+    def setUp(self):
+        super().setUp()
+        self.other = User.objects.create_user(email="s2@t.com", password=PW, is_staff=True)
+        self.theirs = APIClient()
+        self.theirs.force_authenticate(self.other)
+        self.people(2)
+        self.bid = self.make(self.sheet(2))  # made by self.staff
+
+    def calls(self, client):
+        b = f"{BASE}batches/{self.bid}/"
+        return {
+            "detail": client.get(b + "?rows=1"),
+            "errors": client.get(b + "errors.csv"),
+            "fix": client.patch(b + "rows/1/", {"first_name": "Z"}, format="json"),
+            "dry": client.post(b + "dry-run/", {"action": "tag", "params": {"tag_id": self.tag.pk}}, format="json"),
+            "commit": client.post(b + "commit/", {"action": "tag", "params": {"tag_id": self.tag.pk}}, format="json"),
+            "undo": client.post(b + "undo/"),
+        }
+
+    def test_another_staff_member_gets_404_on_every_route_and_changes_nothing(self):
+        for name, r in self.calls(self.theirs).items():
+            self.assertEqual(r.status_code, 404, (name, r.content))
+        batch = ImportBatch.objects.get(pk=self.bid)
+        self.assertEqual((batch.status, batch.committer), ("preview", None))
+        self.assertEqual(UserTagLink.objects.count(), 0)
+        self.assertNotEqual(batch.rows.get(row_no=1).normalized.get("first_name"), "Z")
+
+    def test_another_staff_member_cannot_undo_a_committed_batch(self):
+        self.commit(self.bid, action="tag", params={"tag_id": self.tag.pk})
+        self.run_job(self.bid)
+        self.assertEqual(self.theirs.post(f"{BASE}batches/{self.bid}/undo/").status_code, 404)
+        self.assertEqual(UserTagLink.objects.count(), 2)
+
+    def test_the_creator_and_a_super_admin_can_reach_it(self):
+        for who, client in (("creator", self.client), ("super admin", None)):
+            if client is None:
+                client = APIClient()
+                client.force_authenticate(self.boss)
+                self.bid = self.make(self.sheet(2))  # a fresh batch, made by the staff member (self.client)
+            r = self.calls(client)
+            self.assertEqual([r["detail"].status_code, r["errors"].status_code, r["fix"].status_code,
+                              r["dry"].status_code, r["commit"].status_code], [200, 200, 200, 200, 202], who)
+
+    def test_a_missing_batch_and_another_persons_batch_look_the_same(self):
+        theirs = self.theirs.get(f"{BASE}batches/{self.bid}/")
+        gone = self.theirs.get(f"{BASE}batches/99999/")
+        self.assertEqual((theirs.status_code, theirs.content), (gone.status_code, gone.content))
+
+
+class CommitterTests(ActionBase):
+    """S2: rights, "not yourself" and the audit follow who commits, not who made the list."""
+
+    PARAMS = {"key": "courses", "days": 7}
+
+    def test_a_super_admin_commits_a_staff_batch_as_the_committer(self):
+        staff_row, = self.people(1)
+        text = f"name,email\nS,{self.staff.email}\nB,{self.boss.email}\nP,a0@example.test"
+        bid = self.make(text)  # made by plain staff
+        boss = APIClient()
+        boss.force_authenticate(self.boss)
+        # the creator is not a super admin: refused. The committer is: allowed.
+        self.assertEqual(self.client.post(f"{BASE}batches/{bid}/commit/", {"action": "grant", "params": self.PARAMS,
+                                                                           "reason": "Pilot access"}, format="json").status_code, 403)
+        r = boss.post(f"{BASE}batches/{bid}/commit/", {"action": "grant", "params": self.PARAMS, "reason": "Pilot access"},
+                      format="json")
+        self.assertEqual(r.status_code, 202, r.content)
+        self.run_job(bid)
+        batch = ImportBatch.objects.get(pk=bid)
+        self.assertEqual((batch.actor, batch.committer), (self.staff, self.boss))
+        # not yourself = the committer: the boss's own row is skipped, the creator's row is granted
+        self.assertEqual(batch.counts["outcomes"], {"granted": 2, "skipped_not_allowed": 1})
+        self.assertFalse(FeatureGrant.objects.filter(user=self.boss).exists())
+        self.assertEqual(set(FeatureGrant.objects.values_list("granted_by", flat=True)), {self.boss.pk})
+        self.assertTrue(FeatureGrant.objects.filter(user=self.staff).exists())
+        # the audit shows the committer on both the start and the end of the run
+        for action in ("import_commit_started", "import_commit_done", "bulk_grant"):
+            self.assertTrue(AdminAuditLog.objects.filter(action=action, user=self.boss).exists(), action)
+            self.assertFalse(AdminAuditLog.objects.filter(action=action, user=self.staff).exists(), action)
+
+    def test_the_creator_without_the_right_cannot_undo_a_grant_the_super_admin_committed(self):
+        self.people(1)
+        bid = self.make(self.sheet(1))  # the staff member's list
+        boss = APIClient()
+        boss.force_authenticate(self.boss)
+        boss.post(f"{BASE}batches/{bid}/commit/", {"action": "grant", "params": self.PARAMS, "reason": "Pilot access"},
+                  format="json")
+        self.run_job(bid)
+        r = self.client.post(f"{BASE}batches/{bid}/undo/")
+        self.assertEqual((r.status_code, r.json()["code"]), (403, "forbidden"))
+        self.assertIsNone(FeatureGrant.objects.get().revoked_at)
+
+    def test_dry_run_uses_the_committer_for_not_yourself(self):
+        text = f"name,email\nS,{self.staff.email}\nB,{self.boss.email}"
+        bid = self.make(text)
+        boss = APIClient()
+        boss.force_authenticate(self.boss)
+        d = boss.post(f"{BASE}batches/{bid}/dry-run/", {"action": "grant", "params": self.PARAMS, "reason": "Pilot access"},
+                      format="json").json()
+        self.assertEqual((d["would_apply"], d["would_skip_not_allowed"]), (1, 1))
+
+    def test_an_undo_is_audited_to_the_person_who_undoes_it(self):
+        self.people(1)
+        bid = self.make(self.sheet(1))
+        boss = APIClient()
+        boss.force_authenticate(self.boss)
+        boss.post(f"{BASE}batches/{bid}/commit/", {"action": "grant", "params": self.PARAMS, "reason": "Pilot access"},
+                  format="json")
+        self.run_job(bid)
+        self.assertEqual(boss.post(f"{BASE}batches/{bid}/undo/").status_code, 200)
+        self.assertTrue(AdminAuditLog.objects.filter(action="import_grant_revoked", user=self.boss).exists())
+        self.assertEqual(FeatureGrant.objects.get().revoked_by, self.boss)
+
+
+class ManualGrantNeverRevokedTests(ActionBase):
+    """S3: undo ends only the grant ids the import stored."""
+
+    PARAMS = {"key": "courses", "days": 7}
+
+    def test_a_manual_grant_made_after_the_preview_is_skipped_and_never_revoked(self):
+        a, = self.people(1)
+        self.client.force_authenticate(self.boss)
+        bid = self.make(self.sheet(1))
+        manual = FeatureGrant.objects.create(
+            user=a, key="courses", reason="by hand", granted_by=self.boss,
+            expires_at=timezone.now() + timedelta(days=30))
+        self.commit(bid, action="grant", params=self.PARAMS, reason="Pilot access")
+        self.run_job(bid)
+        row = ImportBatch.objects.get(pk=bid).rows.get()
+        self.assertEqual((row.outcome, row.result), ("skipped_existing", {}))  # nothing stored, nothing to undo
+        self.assertEqual(self.client.post(f"{BASE}batches/{bid}/undo/").status_code, 200)
+        manual.refresh_from_db()
+        self.assertIsNone(manual.revoked_at)
+
+    def test_a_manual_grant_of_the_same_key_after_the_commit_is_never_revoked(self):
+        a, b = self.people(2)
+        self.client.force_authenticate(self.boss)
+        bid = self.make(self.sheet(2))
+        self.commit(bid, action="grant", params=self.PARAMS, reason="Pilot access")
+        self.run_job(bid)
+        mine = {g.user_id: g for g in FeatureGrant.objects.all()}
+        # person b: the import grant is ended by hand, then a new manual grant of the same key is made
+        FeatureGrant.objects.filter(pk=mine[b.pk].pk).update(revoked_at=timezone.now())
+        later = FeatureGrant.objects.create(
+            user=b, key="courses", reason="by hand later", granted_by=self.boss,
+            expires_at=timezone.now() + timedelta(days=30))
+        self.assertEqual(self.client.post(f"{BASE}batches/{bid}/undo/").status_code, 200)
+        later.refresh_from_db()
+        self.assertIsNone(later.revoked_at)
+        mine[a.pk].refresh_from_db()
+        self.assertIsNotNone(mine[a.pk].revoked_at)  # the import's own grant for a is ended
 
 
 class BatchedLookupTests(ActionBase):

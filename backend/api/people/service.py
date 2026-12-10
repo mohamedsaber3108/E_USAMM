@@ -62,6 +62,12 @@ def stall_after():
     return timedelta(minutes=_setting("PEOPLE_IMPORT_STALL_MINUTES", 30))
 
 
+def _by(actor):
+    """Rows of batches this person committed (a batch committed before the committer column
+    existed counts for its creator)."""
+    return models.Q(batch__committer=actor) | models.Q(batch__committer__isnull=True, batch__actor=actor)
+
+
 def _invite_load(actor, now):
     """Invites sent plus invites already queued by committing batches: (actor, global) x (hour, day)."""
     queued = ImportRow.objects.filter(
@@ -72,10 +78,10 @@ def _invite_load(actor, now):
         batch__action="invite", outcome__in=("invited", "undone", "kept_in_use"), acted_at__isnull=False
     )
     hour, day = now - timedelta(hours=1), now - timedelta(hours=24)
-    mine = {"batch__actor": actor}
+    mine = _by(actor)
     return {
-        "actor_hour": queued.filter(**mine).count() + sent.filter(acted_at__gte=hour, **mine).count(),
-        "actor_day": queued.filter(**mine).count() + sent.filter(acted_at__gte=day, **mine).count(),
+        "actor_hour": queued.filter(mine).count() + sent.filter(mine, acted_at__gte=hour).count(),
+        "actor_day": queued.filter(mine).count() + sent.filter(mine, acted_at__gte=day).count(),
         "all_hour": queued.count() + sent.filter(acted_at__gte=hour).count(),
         "all_day": queued.count() + sent.filter(acted_at__gte=day).count(),
     }
@@ -91,6 +97,16 @@ def _check_invite_limits(actor, n, now):
     }
     if any(load[k] + n > limits[k] for k in limits):
         raise ImportRefused("Too many invites this hour or day. Try again later.", 429, "invite_limit")
+
+
+def scoped(user):
+    """The batches this staff member may touch: their own, or every batch for a super admin.
+
+    Every route looks a batch up through this, so another staff member's batch is a plain 404
+    (it holds names, emails and phones).
+    """
+    batches = ImportBatch.objects.all()
+    return batches if getattr(user, "is_superuser", False) else batches.filter(actor=user)
 
 
 def _approval_open(batch):
@@ -147,7 +163,7 @@ def fix_row(actor, batch_id, row_no, fields):
     if any(not isinstance(v, str) or len(v) > pi.CELL_MAX for v in fields.values()):
         raise ImportRefused("Each value must be text.", code="bad_fix")
     with transaction.atomic():
-        batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
+        batch = scoped(actor).select_for_update().filter(pk=batch_id).first()
         if batch is None:
             raise ImportRefused("Batch not found.", 404, "not_found")
         if batch.status != ImportBatch.Status.PREVIEW:
@@ -226,15 +242,21 @@ def _approval_state(batch, actor, action, n, params=None):
     return req, False
 
 
-def _approval_limit(action):
+def _is_account_action(batch, action):
+    """The account actions belong to the people adapter. Another adapter (the cohort roster also
+    has an "enrol") keeps its own rule."""
+    return batch.adapter == "people" and action in ACCOUNT_ACTIONS
+
+
+def _approval_limit(batch, action):
     """Rows a staff member may run in 24 hours without approval; None = never needs approval.
 
-    Enrol and grant use the same limit as the bulk actions (USERS_BULK_APPROVAL_ROWS); tags
-    need none, as in bulk.
+    Enrol, grant and package use the same limit as the bulk actions (USERS_BULK_APPROVAL_ROWS);
+    tag and segment need none, as in bulk.
     """
-    if action == "tag":
+    if _is_account_action(batch, action) and action in ("tag", "segment"):
         return None
-    if action in ACCOUNT_ACTIONS:
+    if _is_account_action(batch, action):
         from api.users import bulk
 
         return bulk.approval_threshold()
@@ -243,7 +265,7 @@ def _approval_limit(action):
 
 def dry_run(actor, batch_id, *, action, params=None, reason=""):
     """What a commit would do. Same checks as the commit, writes nothing (no row, no audit)."""
-    batch = ImportBatch.objects.select_related("actor").filter(pk=batch_id).first()
+    batch = scoped(actor).select_related("actor").filter(pk=batch_id).first()
     if batch is None:
         raise ImportRefused("Batch not found.", 404, "not_found")
     if batch.status != ImportBatch.Status.PREVIEW:
@@ -253,7 +275,7 @@ def dry_run(actor, batch_id, *, action, params=None, reason=""):
     if problems:
         raise ImportRefused(" ".join(problems), code="cannot_commit")
     clean = _clean_params(adapter, actor, action, params, reason)
-    batch.actor = actor  # the grant check "not yourself" is about who will commit
+    batch.committer = actor  # the "not yourself" check is about who will commit (not saved)
     out = adapter.dry_run(batch, action, clean)
     out["action"] = action
     # The same row count the commit uses (rows of the right status, not people who would change),
@@ -264,19 +286,19 @@ def dry_run(actor, batch_id, *, action, params=None, reason=""):
 
 
 def _needs_approval(actor, batch, action, n, now):
-    limit = _approval_limit(action)
+    limit = _approval_limit(batch, action)
     if limit is None:
         return False
     since = now - timedelta(hours=24)
-    if action in ACCOUNT_ACTIONS:
+    if _is_account_action(batch, action):
         recent = ImportRow.objects.filter(
-            batch__actor=actor, batch__commit_started_at__gte=since, batch__action__in=list(ACCOUNT_ACTIONS),
-            status="existing").exclude(batch=batch).count()
+            _by(actor), batch__commit_started_at__gte=since, batch__adapter="people",
+            batch__action__in=list(ACCOUNT_ACTIONS), status="existing").exclude(batch=batch).count()
     else:
         # Splitting a big list into small batches must not skip approval: count what this staff
         # member started in the last 24 hours (undone and failed batches count too).
         recent = ImportRow.objects.filter(
-            batch__actor=actor, batch__commit_started_at__gte=since, status="new").exclude(batch=batch).count()
+            _by(actor), batch__commit_started_at__gte=since, status="new").exclude(batch=batch).count()
     return n > limit or n + recent > limit
 
 
@@ -284,7 +306,7 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", param
     """Start a commit. Returns ("started", batch) or ("approval", request)."""
     now = now or timezone.now()
     with transaction.atomic():
-        batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
+        batch = scoped(actor).select_for_update().filter(pk=batch_id).first()
         if batch is None:
             raise ImportRefused("Batch not found.", 404, "not_found")
         if batch.status != ImportBatch.Status.PREVIEW:
@@ -334,12 +356,13 @@ def request_commit(actor, batch_id, *, action, adults_attested, reason="", param
                     batch.save(update_fields=["approval_id"])
                 return "approval", req
         batch.action, batch.adults_attested = action, action in ("invite", "create")
+        batch.committer = actor  # rights, "not yourself" and the audit follow whoever commits
         if params:  # ids, a module key and days only; kept so the job, the undo and the audit read the same
             batch.target = {**(batch.target or {}), "params": params}
         batch.status = ImportBatch.Status.COMMITTING
         batch.progress = {"done": 0, "total": batch.rows.count()}
         batch.commit_started_at = batch.heartbeat_at = now
-        batch.save(update_fields=["action", "adults_attested", "target", "status", "progress",
+        batch.save(update_fields=["action", "adults_attested", "committer", "target", "status", "progress",
                                   "commit_started_at", "heartbeat_at"])
         if req is not None:
             approvals.mark_executed(req, actor)
@@ -360,7 +383,7 @@ def enqueue_commit(batch_id):
 
 def run_commit_batch(batch_id, now=None):
     """The work of the background job. Safe to run twice: rows that have an outcome are skipped."""
-    batch = ImportBatch.objects.select_related("actor").filter(pk=batch_id).first()
+    batch = ImportBatch.objects.select_related("actor", "committer").filter(pk=batch_id).first()
     if batch is None or batch.status != ImportBatch.Status.COMMITTING:
         return None
     adapter = get_adapter(batch.adapter)
@@ -435,7 +458,7 @@ def _finish(batch, now):
         batch.progress = {"done": rows.count(), "total": rows.count()}
         batch.counts = {**batch.counts, "outcomes": tally}
         batch.save()
-        record(batch.actor, "import_commit_done", "ImportBatch", object_id=batch.pk,
+        record(batch.committer or batch.actor, "import_commit_done", "ImportBatch", object_id=batch.pk,
                changes={"action": batch.action, "outcomes": tally},
                approval_id=str(batch.approval_id) if batch.approval_id else None)
     return batch
@@ -446,7 +469,7 @@ def _finish(batch, now):
 def undo_batch(actor, batch_id, now=None):
     now = now or timezone.now()
     with transaction.atomic():
-        batch = ImportBatch.objects.select_for_update().filter(pk=batch_id).first()
+        batch = scoped(actor).select_for_update().filter(pk=batch_id).first()
         if batch is None:
             raise ImportRefused("Batch not found.", 404, "not_found")
         if is_stalled(batch, now):  # a job that died: treat as failed so it can be undone

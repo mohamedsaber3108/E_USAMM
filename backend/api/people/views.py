@@ -27,7 +27,6 @@ from services import people_import
 
 from . import service
 from .matching import classify
-from .models import ImportBatch
 
 
 def enabled():
@@ -155,7 +154,7 @@ class BatchListView(StaffImportView):
 
 class BatchDetailView(StaffImportView):
     def get(self, request, pk):
-        batch = ImportBatch.objects.filter(pk=pk).first()
+        batch = service.scoped(request.user).filter(pk=pk).first()
         if batch is None:
             raise Http404
         return Response(batch_data(batch, rows=request.query_params.get("rows") == "1"))
@@ -214,7 +213,7 @@ class UndoView(StaffImportView):
 
 class ErrorFileView(StaffImportView):
     def get(self, request, pk):
-        batch = ImportBatch.objects.filter(pk=pk).first()
+        batch = service.scoped(request.user).filter(pk=pk).first()
         if batch is None:
             raise Http404
         resp = HttpResponse(service.errors_csv(batch), content_type="text/csv; charset=utf-8")
