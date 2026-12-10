@@ -78,7 +78,25 @@ def _user_uses(promo, user, exclude_order=None):
     return qs.count()
 
 
-def quote(user, code, price, currency):
+def _in_scope(promo, item_type, item_id):
+    """Empty scope = any item. A scoped code needs the caller to name the item."""
+    ids = promo.scope_item_ids or []
+    if not promo.scope_item_type or not ids:
+        return True
+    return item_type == promo.scope_item_type and item_id in ids
+
+
+def _has_paid_before(user, exclude_order=None):
+    from .models import Order
+    qs = Order.objects.filter(
+        user=user, status__in=("paid", "partially_refunded"), amount__gt=0
+    )
+    if exclude_order is not None:
+        qs = qs.exclude(pk=exclude_order.pk)
+    return qs.exists()
+
+
+def quote(user, code, price, currency, item_type=None, item_id=None):
     """Return a PromoQuote or raise PromoRefused / PromotionRefused (same message rules)."""
     code = (code or "").strip()
     promo = (
@@ -98,6 +116,10 @@ def quote(user, code, price, currency):
         )
     price = Decimal(price)
     if not promo.is_valid() or price < Decimal(promo.min_order_amount):
+        raise PromoRefused(GENERIC_MESSAGE)
+    if not _in_scope(promo, item_type, item_id):
+        raise PromoRefused(GENERIC_MESSAGE)
+    if promo.first_purchase_only and _has_paid_before(user):
         raise PromoRefused(GENERIC_MESSAGE)
     if _user_uses(promo, user) >= promo.per_user_limit:
         raise PromoRefused(ALREADY_USED_MESSAGE)
@@ -153,8 +175,11 @@ def redeem(order):
         return  # already counted for this order
     if _user_uses(promo, order.user, exclude_order=order) >= promo.per_user_limit:
         raise PromoRefused(ALREADY_USED_MESSAGE)
+    # Two pending orders must not both use a first-purchase code.
+    if promo.first_purchase_only and _has_paid_before(order.user, exclude_order=order):
+        raise PromoRefused(ALREADY_USED_MESSAGE)
     # Conditional UPDATE as well as the lock: counts only while a use is left.
-    counted = PromoCode.objects.filter(pk=promo.pk, is_active=True).filter(
+    counted = PromoCode.objects.filter(pk=promo.pk, is_active=True, deleted_at__isnull=True).filter(
         Q(max_uses__isnull=True) | Q(uses_count__lt=F("max_uses"))
     ).update(uses_count=F("uses_count") + 1)
     if not counted:

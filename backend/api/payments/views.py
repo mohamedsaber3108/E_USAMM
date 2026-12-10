@@ -100,7 +100,7 @@ class PromoPreviewView(APIView):
         from api.bundles.redemption import PromotionRefused
         from .promo import quote as promo_quote
         try:
-            result = promo_quote(request.user, code, price, currency)
+            result = promo_quote(request.user, code, price, currency, item_type, item_id)
         except PromotionRefused:
             return _promo_generic_refusal()
         return Response({
@@ -277,7 +277,9 @@ class CheckoutView(APIView):
             from api.bundles.redemption import PromotionRefused
             from .promo import quote as promo_quote
             try:
-                promo_result = promo_quote(request.user, promo_code, price, item_currency)
+                promo_result = promo_quote(
+                    request.user, promo_code, price, item_currency, item_type, item_id
+                )
             except PromotionRefused as e:
                 return _promo_generic_refusal()
             price = promo_result.price

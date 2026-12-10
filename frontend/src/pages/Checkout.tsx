@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, AlertTriangle, Loader2 } from 'lucide-react';
 import SEO from '@/components/SEO';
@@ -29,6 +29,7 @@ export default function Checkout() {
   const { slug } = useParams<{ slug?: string }>();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isAuthenticated } = useAuth();
   const { isDisplayOnly, displayCurrency } = useCurrency();
 
@@ -81,8 +82,8 @@ export default function Checkout() {
   // A provider is "real/usable" only if something beyond manual offline settlement exists.
   const hasRealProvider = providers.some((p) => p !== 'manual');
 
-  const applyPromo = async () => {
-    const code = promoInput.trim();
+  const applyPromo = async (fromLink?: string) => {
+    const code = (fromLink ?? promoInput).trim();
     if (!code || !item) return;
     setPromoChecking(true);
     setPromoError(false);
@@ -97,6 +98,18 @@ export default function Checkout() {
       setPromoChecking(false);
     }
   };
+
+  // Auto-apply link /checkout/<slug>?promo=CODE (P24-A4-T4). It only fills the field and asks the
+  // server to price it, once. The server still validates the code again when the order is made.
+  const [linkTried, setLinkTried] = useState(false);
+  useEffect(() => {
+    const fromLink = (searchParams.get('promo') || '').trim().slice(0, 50);
+    if (linkTried || !fromLink || !item || !promoEnabled) return;
+    setLinkTried(true);
+    setPromoInput(fromLink);
+    void applyPromo(fromLink);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item, promoEnabled, linkTried]);
 
   const removePromo = () => {
     setPromo(null);
@@ -211,7 +224,7 @@ export default function Checkout() {
                 {promo ? (
                   <Button type="button" variant="outline" onClick={removePromo}>{t('checkout.promoRemove', 'Remove')}</Button>
                 ) : (
-                  <Button type="button" variant="outline" disabled={!promoInput.trim() || promoChecking} onClick={applyPromo}>
+                  <Button type="button" variant="outline" disabled={!promoInput.trim() || promoChecking} onClick={() => applyPromo()}>
                     {promoChecking ? t('checkout.promoChecking', 'Checking…') : t('checkout.promoApply', 'Apply')}
                   </Button>
                 )}

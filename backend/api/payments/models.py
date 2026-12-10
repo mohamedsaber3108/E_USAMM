@@ -793,6 +793,15 @@ class PromoCode(TimeStampedModel):
     starts_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    # P24-A4-T2: hidden codes still work when typed; they are only left out of the default admin list.
+    hidden = models.BooleanField(default=False)
+    # Soft delete: a deleted code never validates, and its row and redemptions stay for audit.
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    # P24-A4-T3: scope. Empty scope_item_ids = any item. Otherwise only these items of scope_item_type.
+    SCOPE_TYPES = [("course", "Course"), ("bundle", "Bundle"), ("bundle_v2", "Bundle v2")]
+    scope_item_type = models.CharField(max_length=16, blank=True, default="", choices=SCOPE_TYPES)
+    scope_item_ids = models.JSONField(default=list, blank=True)
+    first_purchase_only = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Promo code"
@@ -833,7 +842,7 @@ class PromoCode(TimeStampedModel):
 
     def is_valid(self, now=None):
         now = now or timezone.now()
-        if not self.is_active:
+        if not self.is_active or self.deleted_at is not None:
             return False
         if self.starts_at and now < self.starts_at:
             return False

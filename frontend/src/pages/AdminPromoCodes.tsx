@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
-import adminApi, { type PromoImpact } from '@/api/admin';
+import adminApi, { type PromoCodeRow, type PromoImpact } from '@/api/admin';
 
 /**
  * Promo batch tools (P07-S2-T11). The server decides everything: it answers 404
@@ -58,6 +58,61 @@ export default function AdminPromoCodes() {
       });
       setCodes(res.data.codes);
       toast.success(t('promoBatch.created', { count: res.data.count }));
+    } catch (err) { handleError(err); } finally { setBusy(false); }
+  };
+
+  // ── Single codes (P24-A4-T2/T3). The server validates; amounts are typed by staff. ──
+  const [one, setOne] = useState({
+    code: '', discount_type: 'percent', discount_value: '', min_order_amount: '0',
+    max_uses: '1', per_user_limit: '1', scope_item_type: '', scope_item_ids: '',
+    first_purchase_only: false, hidden: false,
+  });
+  const [rows, setRows] = useState<PromoCodeRow[]>([]);
+  const [showHidden, setShowHidden] = useState(false);
+  const [showDeleted, setShowDeleted] = useState(false);
+
+  const setOneField = (key: keyof typeof one) => (e: { target: { value: string } }) =>
+    setOne((f) => ({ ...f, [key]: e.target.value }));
+
+  const load = useCallback(async () => {
+    try {
+      const res = await adminApi.promoBatch.list({
+        include_hidden: showHidden ? '1' : '0', include_deleted: showDeleted ? '1' : '0',
+      });
+      setRows(res.data.results);
+    } catch (err) { handleError(err); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showHidden, showDeleted]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const makeOne = async () => {
+    setBusy(true);
+    try {
+      const ids = one.scope_item_ids.split(',').map((s) => s.trim()).filter(Boolean).map(Number);
+      await adminApi.promoBatch.createOne({
+        code: one.code, discount_type: one.discount_type, discount_value: one.discount_value,
+        min_order_amount: one.min_order_amount,
+        max_uses: one.max_uses === '' ? null : Number(one.max_uses),
+        per_user_limit: Number(one.per_user_limit),
+        scope_item_type: one.scope_item_type, scope_item_ids: one.scope_item_type ? ids : [],
+        first_purchase_only: one.first_purchase_only, hidden: one.hidden,
+      });
+      toast.success(t('promoBatch.saved'));
+      await load();
+    } catch (err) { handleError(err); } finally { setBusy(false); }
+  };
+
+  const act = async (row: PromoCodeRow, what: 'disable' | 'enable' | 'restore' | 'delete' | 'duplicate') => {
+    setBusy(true);
+    try {
+      if (what === 'delete') await adminApi.promoBatch.remove(row.id);
+      else if (what === 'duplicate') {
+        const code = window.prompt(t('promoBatch.duplicatePrompt'), `${row.code}-2`);
+        if (!code) return;
+        await adminApi.promoBatch.action(row.id, 'duplicate', { code });
+      } else await adminApi.promoBatch.action(row.id, what);
+      await load();
     } catch (err) { handleError(err); } finally { setBusy(false); }
   };
 
@@ -122,6 +177,110 @@ export default function AdminPromoCodes() {
               <dd className="col-span-2 text-muted-foreground">{t('promoBatch.estimate')}</dd>
             </dl>
           )}
+
+          <section className="space-y-4" aria-label={t('promoBatch.oneTitle')}>
+            <h2 className="text-lg font-semibold">{t('promoBatch.oneTitle')}</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.code')}</span>
+                <input className={FIELD} value={one.code} onChange={setOneField('code')} dir="ltr" data-testid="one-code" />
+              </label>
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.type')}</span>
+                <select className={FIELD} value={one.discount_type} onChange={setOneField('discount_type')}>
+                  <option value="percent">{t('promoBatch.percent')}</option>
+                  <option value="fixed">{t('promoBatch.fixed')}</option>
+                </select>
+              </label>
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.value')}</span>
+                <input className={FIELD} type="number" value={one.discount_value} onChange={setOneField('discount_value')} dir="ltr" data-testid="one-value" />
+              </label>
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.minOrder')}</span>
+                <input className={FIELD} type="number" value={one.min_order_amount} onChange={setOneField('min_order_amount')} dir="ltr" />
+              </label>
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.maxUses')}</span>
+                <input className={FIELD} type="number" value={one.max_uses} onChange={setOneField('max_uses')} dir="ltr" />
+              </label>
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.perUser')}</span>
+                <input className={FIELD} type="number" value={one.per_user_limit} onChange={setOneField('per_user_limit')} dir="ltr" />
+              </label>
+              <label className="block space-y-1 text-sm">
+                <span className="text-muted-foreground">{t('promoBatch.scopeType')}</span>
+                <select className={FIELD} value={one.scope_item_type} onChange={setOneField('scope_item_type')}>
+                  <option value="">{t('promoBatch.scopeAny')}</option>
+                  <option value="course">{t('promoBatch.scopeCourse')}</option>
+                  <option value="bundle">{t('promoBatch.scopeBundle')}</option>
+                  <option value="bundle_v2">{t('promoBatch.scopeBundleV2')}</option>
+                </select>
+              </label>
+              {one.scope_item_type && (
+                <label className="block space-y-1 text-sm">
+                  <span className="text-muted-foreground">{t('promoBatch.scopeIds')}</span>
+                  <input className={FIELD} value={one.scope_item_ids} onChange={setOneField('scope_item_ids')} dir="ltr" />
+                </label>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={one.first_purchase_only}
+                  onChange={(e) => setOne((f) => ({ ...f, first_purchase_only: e.target.checked }))} />
+                {t('promoBatch.firstOnly')}
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={one.hidden}
+                  onChange={(e) => setOne((f) => ({ ...f, hidden: e.target.checked }))} />
+                {t('promoBatch.hidden')}
+              </label>
+            </div>
+            <Button onClick={makeOne} disabled={busy}>{t('promoBatch.makeOne')}</Button>
+          </section>
+
+          <section className="space-y-3" aria-label={t('promoBatch.listTitle')}>
+            <h2 className="text-lg font-semibold">{t('promoBatch.listTitle')}</h2>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
+                {t('promoBatch.showHidden')}
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
+                {t('promoBatch.showDeleted')}
+              </label>
+            </div>
+            {rows.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('promoBatch.empty')}</p>
+            ) : (
+              <ul className="divide-y divide-border rounded-md border border-border" data-testid="code-rows">
+                {rows.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                    <span>
+                      <span className="font-mono" dir="ltr">{r.code}</span>{' '}
+                      <span dir="ltr">{r.discount_type === 'percent' ? `${r.discount_value}%` : r.discount_value}</span>{' · '}
+                      {r.uses_count}{r.max_uses != null ? `/${r.max_uses}` : ''} {t('promoBatch.used')}{' · '}
+                      {r.deleted_at ? t('promoBatch.statusDeleted') : r.is_active ? t('promoBatch.statusActive') : t('promoBatch.statusDisabled')}
+                    </span>
+                    <span className="flex gap-2">
+                      {r.deleted_at ? (
+                        <Button size="sm" variant="outline" disabled={busy} onClick={() => act(r, 'restore')}>{t('promoBatch.restore')}</Button>
+                      ) : (
+                        <>
+                          <Button size="sm" variant="outline" disabled={busy} onClick={() => act(r, r.is_active ? 'disable' : 'enable')}>
+                            {r.is_active ? t('promoBatch.disable') : t('promoBatch.enable')}
+                          </Button>
+                          <Button size="sm" variant="outline" disabled={busy} onClick={() => act(r, 'duplicate')}>{t('promoBatch.duplicate')}</Button>
+                          <Button size="sm" variant="outline" disabled={busy} onClick={() => act(r, 'delete')}>{t('promoBatch.delete')}</Button>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           {codes.length > 0 && (
             <section className="space-y-2">
