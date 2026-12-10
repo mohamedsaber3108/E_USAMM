@@ -90,6 +90,10 @@ def _tier(path, method):
         return "ADMIN"
     if re.match(r"^decks/\d+/(present|build|rehearsal|run-of-show|tools/[^/]+)/$", path):
         return "ADMIN"  # presenter and instructor tools: deck owner or staff; a learner gets 403
+    if re.match(r"^decks/\d+/live/$", path) or re.match(r"^decks/live/\d+/(presenter|control|moderate/\d+)/$", path):
+        return "ADMIN"  # live session start, state, control, moderation: presenter or staff (RQ-065); a learner gets 403
+    if re.match(r"^decks/live/(join|\d+/(poll|respond))/$", path):
+        return "AUTH"  # audience: signed in; join needs the code, poll and respond need a joined seat (RQ-065)
     if re.match(r"^programs/sessions/[^/]+/(checkin|survey|ics)/$", path):
         return "AUTH"  # learner check-in and survey (views_sessions.py LearnerSessionBase, IsAuthenticated)
     if re.match(r"^decks/\d+/$", path):

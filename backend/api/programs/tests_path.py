@@ -57,6 +57,14 @@ class LearnerPathTests(PathBase):
         self.assertEqual([s["title"] for s in body["sessions"]], ["S1"])
         self.assertNotIn("join_url", body["sessions"][0])
 
+    def test_live_flag_in_payload_follows_both_live_switches(self):
+        # RQ-065: the page shows "Join a live class" only when this is true.
+        self.assertIs(self.api(self.learner).get(self.path_url()).json()["live_enabled"], False)
+        with override_settings(LIVE_REALTIME_ENABLED=True):
+            self.assertIs(self.api(self.learner).get(self.path_url()).json()["live_enabled"], True)
+            with override_settings(DECKS_ENABLED=False):
+                self.assertIs(self.api(self.learner).get(self.path_url()).json()["live_enabled"], False)
+
     def test_permissions_and_flag(self):
         self.assertEqual(self.api().get(self.path_url()).status_code, 401)
         self.assertEqual(self.api(self.outsider).get(self.path_url()).status_code, 403)  # other cohort

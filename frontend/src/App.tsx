@@ -43,6 +43,7 @@ const DeckPresenter = lazy(() => import("./pages/DeckPresenter"));
 const ProgramPath = lazy(() => import("./pages/ProgramPath"));
 const ProgramTeach = lazy(() => import("./pages/ProgramTeach"));
 const DeckStudy = lazy(() => import("./pages/DeckStudy"));
+const DeckJoin = lazy(() => import("./pages/DeckJoin"));
 const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
 const MyLearning = lazy(() => import("./pages/MyLearning"));
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -199,6 +200,8 @@ function AnimatedRoutes() {
             <Route path="/programs/:slug/cohorts/:cohortId/path" element={<ProtectedRoute><ProgramPath /></ProtectedRoute>} />
             <Route path="/teach/cohorts/:cohortId" element={<ProtectedRoute><ProgramTeach /></ProtectedRoute>} />
             <Route path="/decks/:deckId" element={<ProtectedRoute><DeckStudy /></ProtectedRoute>} />
+            <Route path="/join" element={<ProtectedRoute><DeckJoin /></ProtectedRoute>} />
+            <Route path="/join/:code" element={<ProtectedRoute><DeckJoin /></ProtectedRoute>} />
             <Route path="/course/:slug/assessment" element={<CourseAssessment />} />
             <Route path="/my-learning" element={<ProtectedRoute><MyLearning /></ProtectedRoute>} />
             <Route path="/pricing" element={<Pricing />} />
