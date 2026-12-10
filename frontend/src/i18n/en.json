@@ -1568,6 +1568,8 @@
       "code": { "label": "Code" },
       "plot": { "label": "Plot" },
       "story": { "label": "Data story" },
+      "whatIf": { "bars": "Results", "label": "What if? Move the slider", "value": "{{value}} percent" },
+      "compare": { "a": "Before", "b": "After", "divider": "Move the divider between before and after", "value": "Before takes {{value}} percent" },
       "el": {
         "tip": "Expert tip",
         "mistake": "Common mistake",

@@ -15,6 +15,8 @@ const interactive = (name: 'ToggleCompare' | 'LayeredZoom' | 'TimelineScrub' | '
   lazy(() => import('./InteractiveBlocks').then(m => ({ default: m[name] })));
 const second = (name: 'ScaleStepper' | 'FailureInjector' | 'DecisionTree' | 'FrameworkBuilder' | 'SelfExplanation' | 'ConfidenceSlider' | 'CodeTraceStepper'): BlockComponent =>
   lazy(() => import('./SecondBatchBlocks').then(m => ({ default: m[name] })));
+const whatIfCompare = (name: 'WhatIfSlider' | 'CompareSplit'): BlockComponent =>
+  lazy(() => import('./WhatIfCompareBlocks').then(m => ({ default: m[name] })));
 // Live blocks (RQ-063). The registry mounts them with no live state, so they read as a plain prompt until the live layer passes props.
 const live = (name: 'LivePoll' | 'LiveQuiz' | 'LiveWordCloud' | 'LiveQa'): BlockComponent =>
   lazy(() => import('./LiveBlocks').then(m => ({ default: m[name] })));
@@ -31,6 +33,8 @@ const blocks: Record<string, BlockComponent> = {
   code_walkthrough: lazy(() => import('./CodeWalkthroughBlock')),
   math_plot: lazy(() => import('./MathPlotBlock')),
   data_story: lazy(() => import('./DataStoryBlock')),
+  what_if_slider: whatIfCompare('WhatIfSlider'),
+  compare_split: whatIfCompare('CompareSplit'),
   metric_panel: dataEl('MetricPanel'),
   annotated_chart: dataEl('AnnotatedChart'),
   tradeoff_matrix: dataEl('TradeoffMatrix'),

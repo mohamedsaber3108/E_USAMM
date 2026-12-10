@@ -5,6 +5,7 @@
     "code_trace_stepper",
     "code_walkthrough",
     "common_mistake",
+    "compare_split",
     "confidence_slider",
     "conversation_sim",
     "data_story",
@@ -30,6 +31,7 @@
     "step_diagram",
     "timeline_scrub",
     "toggle_compare",
-    "tradeoff_matrix"
+    "tradeoff_matrix",
+    "what_if_slider"
   ]
 }
