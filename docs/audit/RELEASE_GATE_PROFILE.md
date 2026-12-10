@@ -27,7 +27,7 @@ python3 scripts/bundle_budget.py --help
 
 ## Exit codes
 
-`release_gate.py` and `audit_gate.py`: 0 pass, 1 findings, 2 bad input. A tool with no report prints NOT-TESTED and is never counted as a pass.
+`release_gate.py` and `audit_gate.py`: 0 pass, 1 findings, 2 bad input. `release_gate.py` fails closed: a tool with no report prints NOT-TESTED and the exit code is 1. `--allow-missing` accepts a missing tool (it is still printed as NOT-TESTED).
 
 ## Exceptions
 
@@ -48,7 +48,7 @@ Not committed. Change for `.github/workflows/ci.yml` (a new job), to be applied 
           format: json
           output: trivy.json
       - run: pip install semgrep && semgrep --config=auto --json -o semgrep.json .
-      - run: python3 scripts/release_gate.py --trivy trivy.json --semgrep semgrep.json
+      - run: python3 scripts/release_gate.py --trivy trivy.json --semgrep semgrep.json --allow-missing   # owner: drop --allow-missing once a Gitleaks report is produced here
 ```
 
 The job fails the build on a HIGH or CRITICAL finding that is not on the allow-list.

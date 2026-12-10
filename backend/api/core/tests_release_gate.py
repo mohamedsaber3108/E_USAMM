@@ -25,9 +25,11 @@ GITLEAKS = [{"RuleID": "aws-key", "File": "x.env", "StartLine": 2, "Secret": "do
 
 
 class ReleaseGateTests(SimpleTestCase):
-    def _run(self, allow=None, **reports):
+    def _run(self, allow=None, allow_missing=True, **reports):
         with tempfile.TemporaryDirectory() as d:
             args = ["--allowlist", str(Path(d) / "none.json")]
+            if allow_missing:
+                args.append("--allow-missing")
             for flag, data in reports.items():
                 path = Path(d) / f"{flag}.json"
                 path.write_text(json.dumps(data))
@@ -68,8 +70,17 @@ class ReleaseGateTests(SimpleTestCase):
         allow = {"allow": [{"id": "CVE-2026-1", "reason": "ADR-P09-010", "expires": "2026-12-01"}]}
         self.assertEqual(self._run(allow=allow, trivy=TRIVY)[0], 1)
 
-    def test_missing_tool_is_not_tested_not_pass(self):
-        code, out = self._run(trivy={"Results": []})
-        self.assertEqual(code, 0)
+    def test_missing_tool_fails_closed_by_default(self):
+        code, out = self._run(allow_missing=False, trivy={"Results": []})
+        self.assertEqual(code, 1)
         self.assertIn("semgrep: NOT-TESTED", out)
         self.assertIn("gitleaks: NOT-TESTED", out)
+
+    def test_allow_missing_opts_out_but_still_prints_not_tested(self):
+        code, out = self._run(allow_missing=True, trivy={"Results": []})
+        self.assertEqual(code, 0)
+        self.assertIn("semgrep: NOT-TESTED", out)
+
+    def test_all_three_clean_passes_by_default(self):
+        code, _ = self._run(allow_missing=False, trivy={"Results": []}, semgrep={"results": []}, gitleaks=[])
+        self.assertEqual(code, 0)

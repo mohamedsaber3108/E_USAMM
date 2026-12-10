@@ -13,10 +13,11 @@ Rules (docs/kiro-pack/AUDIT.md Appendix B, release gate):
 - Gitleaks: any finding fails.
 - A finding passes only if its id is on the allow-list (same file and format as
   scripts/audit_gate.py). Put the ADR number in the entry's reason.
-- A tool whose report is not given is printed as NOT-TESTED. It is never a pass,
-  and the exit code is 2 when no report is given at all.
+- Fails closed: a tool whose report is not given is printed as NOT-TESTED and the
+  exit code is 1. Pass --allow-missing to accept a missing tool (it stays printed
+  as NOT-TESTED). With no report at all the exit code is 2.
 
-Exit codes: 0 pass, 1 findings, 2 bad input.
+Exit codes: 0 pass, 1 findings or a tool not tested, 2 bad input.
 """
 import argparse
 import importlib.util
@@ -75,6 +76,7 @@ def main(argv=None, today=None):
     p.add_argument("--trivy", help="trivy fs --format json report")
     p.add_argument("--semgrep", help="semgrep --json report")
     p.add_argument("--gitleaks", help="gitleaks --report-format json report")
+    p.add_argument("--allow-missing", action="store_true", help="do not fail when a tool has no report")
     p.add_argument("--allowlist", default=str(HERE / "audit-allowlist.json"))
     args = p.parse_args(argv)
     sources = (("trivy", args.trivy, trivy_findings), ("semgrep", args.semgrep, semgrep_findings),
@@ -93,7 +95,8 @@ def main(argv=None, today=None):
     failed = False
     for name, found in results.items():
         if found is None:
-            print(f"{name}: NOT-TESTED (no report given)")
+            print(f"{name}: NOT-TESTED (no report given)" + ("" if args.allow_missing else " -> FAIL"))
+            failed = failed or not args.allow_missing
             continue
         bad = evaluate(found, allowed)
         failed = failed or bool(bad)
