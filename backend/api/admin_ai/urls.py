@@ -28,6 +28,9 @@ from .views_ai_budgets import (
     AIBudgetsView, FeatureGroupDetailView, FeatureGroupsView, FxView, LimitDetailView, LimitsView, PauseView,
     UserOverridesView,
 )
+from .views_ai_cost_report import (
+    AICostAlertsView, AICostBreakdownCsvView, AICostBreakdownView, AICostProjectionView, AICostSummaryView,
+)
 from .views_launch_state import AdminLaunchStateView
 from .views_errors import AdminServerErrorListView
 from .views_insights import CourseHealthView, SearchQueriesView
@@ -101,6 +104,11 @@ urlpatterns = [
     path('ai-control/feature-groups/<int:pk>/', FeatureGroupDetailView.as_view(), name='ai-feature-group-detail'),
     path('ai-control/pause/', PauseView.as_view(), name='ai-pause'),
     path('ai-control/fx/', FxView.as_view(), name='ai-fx'),
+    path('ai-control/reports/summary/', AICostSummaryView.as_view(), name='ai-cost-summary'),
+    path('ai-control/reports/breakdown/', AICostBreakdownView.as_view(), name='ai-cost-breakdown'),
+    path('ai-control/reports/breakdown.csv', AICostBreakdownCsvView.as_view(), name='ai-cost-breakdown-csv'),
+    path('ai-control/reports/projection/', AICostProjectionView.as_view(), name='ai-cost-projection'),
+    path('ai-control/reports/alerts/', AICostAlertsView.as_view(), name='ai-cost-alerts'),
     path('mailboxes/', MailboxListView.as_view(), name='mailboxes'),
     path('mailboxes/<int:pk>/credential/', MailboxCredentialView.as_view(), name='mailbox-credential'),
     path('mailboxes/<int:pk>/send-test/', MailboxSendTestView.as_view(), name='mailbox-send-test'),
