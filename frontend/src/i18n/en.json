@@ -131,6 +131,28 @@
     "copied": "Copied",
     "failed": "Something went wrong. Check the numbers and try again."
   },
+  "adminPresence": {
+    "title": "Live now",
+    "subtitle": "Learners seen in the last few minutes. Refreshes every 30 seconds while this tab is open.",
+    "onlineCount_one": "{{count}} learner online",
+    "onlineCount_other": "{{count}} learners online",
+    "capped": "Showing the most recent {{limit}}.",
+    "search": "Search by email",
+    "learner": "Learner #{{id}}",
+    "colLearner": "Learner",
+    "colLastSeen": "Last seen",
+    "colMinutes": "Minutes today",
+    "colSessions": "Sessions today",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "loading": "Loading...",
+    "empty": "Nobody is online right now.",
+    "off": "Live tracking is not turned on yet.",
+    "forbidden": "This page is for staff only.",
+    "error": "Could not load who is online. Try again soon."
+  },
   "adminNav": {
     "label": "Admin menu",
     "menu": "Menu",
