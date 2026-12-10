@@ -52,6 +52,8 @@ def validate_definition(definition):
         return {"kind": kind, "course_id": _int(definition, "course_id", 1, 2**31 - 1)}
     if kind == "by_package":
         return {"kind": kind, "package_id": _int(definition, "package_id", 1, 2**31 - 1)}
+    if kind == "tag":  # a list people are added to (the people import adds the tag)
+        return {"kind": kind, "tag_id": _int(definition, "tag_id", 1, 2**31 - 1)}
     if kind == "by_language":
         lang = definition.get("language")
         if lang not in LANGUAGES:
@@ -86,6 +88,7 @@ def build_queryset(definition, now=None):
     """Users matching `definition`, newest account first. One SQL statement."""
     from api.billing.models import UserPackage
     from api.courses.models import Certificate, CourseEnrollment
+    from api.users.models import UserTagLink
 
     d = validate_definition(definition)
     now = now or timezone.now()
@@ -127,6 +130,8 @@ def build_queryset(definition, now=None):
             user=OuterRef("pk"), package_id=d["package_id"], status__in=("active", "grace")
         ).filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
         users = users.filter(Exists(held))
+    elif kind == "tag":
+        users = users.filter(Exists(UserTagLink.objects.filter(user=OuterRef("pk"), tag_id=d["tag_id"])))
     elif kind == "by_language":
         users = users.filter(profile__language=d["language"])
     return users.order_by("-date_joined", "-pk")

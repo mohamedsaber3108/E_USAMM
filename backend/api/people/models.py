@@ -37,6 +37,11 @@ class ImportBatch(models.Model):
     commit_started_at = models.DateTimeField(null=True, blank=True, db_index=True)
     heartbeat_at = models.DateTimeField(null=True, blank=True)
     purged_at = models.DateTimeField(null=True, blank=True)
+    # Who pressed "commit" (the creator `actor` may differ when a super admin runs another person's
+    # batch). Grant rights, the "not yourself" rule and the audit actor use this one. Empty before commit.
+    committer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     # Where an adapter puts people, ids only (cohort roster: {"cohort_id": n}). Empty for "people".
     target = models.JSONField(default=dict, blank=True)
 
@@ -90,6 +95,8 @@ class ImportRow(models.Model):
     outcome = models.CharField(max_length=24, blank=True)
     error = models.CharField(max_length=40, blank=True)
     acted_at = models.DateTimeField(null=True, blank=True)
+    # Ids of what this row created (grant_id, user_package_id), so undo ends exactly those. No personal data.
+    result = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ("batch_id", "row_no")

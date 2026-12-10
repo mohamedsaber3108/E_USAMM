@@ -563,6 +563,39 @@ class AdminUserEntitlementsView(UserAccessView):
         })
 
 
+def create_package_grant(actor, user, pkg, *, starts_at, ends_at, reason, source_id=None, request=None, extra=None):
+    """Give one user one package and write the audit row. The one place a staff package grant is made.
+
+    Used by the grant screen and by the people import. Call inside a transaction. The caller has
+    already checked the permission pricing.override.grant.
+    """
+    grant = UserPackage.objects.create(
+        user=user, package=pkg, package_version=pkg.version, status="active", source="manual",
+        source_id=source_id or f"admin:{uuid.uuid4().hex[:16]}",
+        starts_at=starts_at or timezone.now(), ends_at=ends_at,
+    )
+    audit.record(
+        actor, "create", "UserPackage", object_id=grant.pk, object_repr=str(grant)[:200],
+        changes={"before": None, "after": _grant_snapshot(grant), "user": user.pk, **(extra or {})},
+        request=request, reason=reason,
+    )
+    return grant
+
+
+def cancel_package_grant(actor, grant, *, reason, request=None, extra=None):
+    """End a package grant now (the row stays) and write the audit row. Call inside a transaction."""
+    before = _grant_snapshot(grant)
+    grant.status = "cancelled"
+    grant.ends_at = timezone.now()
+    grant.save(update_fields=["status", "ends_at", "updated_at"])
+    audit.record(
+        actor, "update", "UserPackage", object_id=grant.pk, object_repr=str(grant)[:200],
+        changes={"before": before, "after": _grant_snapshot(grant), "user": grant.user_id, **(extra or {})},
+        request=request, reason=reason,
+    )
+    return grant
+
+
 class AdminUserGrantView(UserAccessView):
     """POST: give the user the newest active version of a package for a window."""
 
@@ -576,15 +609,9 @@ class AdminUserGrantView(UserAccessView):
         if pkg is None:
             raise ValidationError({"package_code": "No active package with this code."})
         with transaction.atomic():
-            grant = UserPackage.objects.create(
-                user=user, package=pkg, package_version=pkg.version, status="active", source="manual",
-                source_id=f"admin:{uuid.uuid4().hex[:16]}",
-                starts_at=data.get("starts_at") or timezone.now(), ends_at=data.get("ends_at"),
-            )
-            audit.record(
-                request.user, "create", "UserPackage", object_id=grant.pk, object_repr=str(grant)[:200],
-                changes={"before": None, "after": _grant_snapshot(grant), "user": user.pk},
-                request=request, reason=reason,
+            grant = create_package_grant(
+                request.user, user, pkg, starts_at=data.get("starts_at"), ends_at=data.get("ends_at"),
+                reason=reason, request=request,
             )
         return Response(_grant_snapshot(grant), status=status.HTTP_201_CREATED)
 
@@ -601,15 +628,7 @@ class AdminUserGrantCancelView(UserAccessView):
                 raise NotFound("Package grant not found.")
             if grant.status in ("cancelled", "expired"):
                 raise Conflict({"detail": f"This grant is already {grant.status}."})
-            before = _grant_snapshot(grant)
-            grant.status = "cancelled"
-            grant.ends_at = timezone.now()
-            grant.save(update_fields=["status", "ends_at", "updated_at"])
-            audit.record(
-                request.user, "update", "UserPackage", object_id=grant.pk, object_repr=str(grant)[:200],
-                changes={"before": before, "after": _grant_snapshot(grant), "user": user.pk},
-                request=request, reason=reason,
-            )
+            cancel_package_grant(request.user, grant, reason=reason, request=request)
         return Response(_grant_snapshot(grant))
 
 

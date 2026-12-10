@@ -1,10 +1,12 @@
 """People import routes under /api/v1/admin/import/ (P24-A1).
 
 preview/                          POST  parse and check, writes nothing (PR1, T4 statuses)
+options/                          GET   courses, tags, tag segments, packages for the action pickers
 batches/                          POST  save the preview as a batch
 batches/<id>/                     GET   status, counts, progress (?rows=1 adds the rows)
 batches/<id>/rows/<row_no>/       PATCH fix one row inline
 batches/<id>/commit/              POST  invite / create / contact; may ask for approval
+batches/<id>/dry-run/             POST  what a commit would do; writes nothing
 batches/<id>/undo/                POST  within 24 hours
 batches/<id>/errors.csv           GET   rows that failed or were invalid
 
@@ -25,7 +27,6 @@ from services import people_import
 
 from . import service
 from .matching import classify
-from .models import ImportBatch
 
 
 def enabled():
@@ -42,7 +43,8 @@ class StaffImportView(APIView):
 
     def handle_exception(self, exc):
         if isinstance(exc, service.ImportRefused):
-            return Response({"detail": str(exc)}, status=exc.status)
+            # "code" is a stable name: the screen shows its own EN or AR text for it.
+            return Response({"detail": str(exc), "code": exc.code}, status=exc.status)
         return super().handle_exception(exc)
 
 
@@ -69,7 +71,7 @@ def read_input(request):
 
 
 def bad_request(exc):
-    return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+    return Response({"detail": str(exc), "code": "bad_input"}, status=status.HTTP_400_BAD_REQUEST)
 
 
 def row_data(r):
@@ -84,6 +86,8 @@ def batch_data(batch, rows=False):
         "id": batch.pk, "status": batch.status, "kind": batch.source_kind, "counts": batch.counts,
         "action": batch.action, "progress": batch.progress, "undo_deadline": batch.undo_deadline,
         "approval_id": batch.approval_id,
+        # The reason on record for a grant (staff text, no personal data), so the screen can show it.
+        "reason": ((batch.target or {}).get("params") or {}).get("reason", ""),
     }
     if rows:
         out["rows"] = [row_data(r) for r in batch.rows.order_by("row_no")]
@@ -103,6 +107,39 @@ class ImportPreviewView(StaffImportView):
         return Response(result)
 
 
+OPTION_CAP = 500
+
+
+class OptionsView(StaffImportView):
+    """What the action pickers offer: published courses, tags, tag segments, and the packages
+    this staff member may grant (none without the grant permission)."""
+
+    def get(self, request):
+        from api.analytics.models import Segment
+        from api.billing.models import Package
+        from api.courses.models import Course
+        from api.users.models import UserTag
+
+        from .account_actions import has_package_permission
+
+        courses = list(Course.objects.filter(status="published").order_by("title")
+                       .values("id", "title")[:OPTION_CAP + 1])
+        packages = []
+        if has_package_permission(request.user):
+            seen = set()
+            for p in Package.objects.filter(status="active").order_by("code", "-version"):
+                if p.code not in seen:  # newest version of each code
+                    seen.add(p.code)
+                    packages.append({"code": p.code, "name": p.name, "name_ar": p.name_ar})
+        return Response({
+            "courses": courses[:OPTION_CAP], "courses_more": len(courses) > OPTION_CAP,
+            "tags": list(UserTag.objects.order_by("name_key").values("id", "name")[:OPTION_CAP]),
+            "segments": [{"id": s.pk, "name": s.name} for s in Segment.objects.order_by("name")
+                         if (s.definition or {}).get("kind") == "tag"][:OPTION_CAP],
+            "packages": packages[:OPTION_CAP],
+        })
+
+
 class BatchListView(StaffImportView):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
@@ -117,7 +154,7 @@ class BatchListView(StaffImportView):
 
 class BatchDetailView(StaffImportView):
     def get(self, request, pk):
-        batch = ImportBatch.objects.filter(pk=pk).first()
+        batch = service.scoped(request.user).filter(pk=pk).first()
         if batch is None:
             raise Http404
         return Response(batch_data(batch, rows=request.query_params.get("rows") == "1"))
@@ -141,14 +178,31 @@ class CommitView(StaffImportView):
         state, obj = service.request_commit(
             request.user, pk, action=body.get("action"), adults_attested=body.get("adults_attested"),
             reason=body.get("reason") if isinstance(body.get("reason"), str) else "",
+            params=body.get("params") if isinstance(body.get("params"), Mapping) else {},
         )
         if state == "approval":
             return Response(
-                {"approval_required": True, "approval_id": obj.pk, "approval_status": obj.status},
+                {"approval_required": True, "approval_id": obj.pk, "approval_status": obj.status,
+                 "approval_reason": obj.reason},
                 status=status.HTTP_202_ACCEPTED,
             )
         transaction.on_commit(lambda: service.enqueue_commit(obj.pk))
         return Response(batch_data(obj), status=status.HTTP_202_ACCEPTED)
+
+
+class DryRunView(StaffImportView):
+    """What a commit would do (counts only). Writes nothing."""
+
+    parser_classes = [JSONParser]
+
+    def post(self, request, pk):
+        body = request.data if isinstance(request.data, Mapping) else {}
+        out = service.dry_run(
+            request.user, pk, action=body.get("action"),
+            params=body.get("params") if isinstance(body.get("params"), Mapping) else {},
+            reason=body.get("reason") if isinstance(body.get("reason"), str) else "",
+        )
+        return Response(out)
 
 
 class UndoView(StaffImportView):
@@ -159,7 +213,7 @@ class UndoView(StaffImportView):
 
 class ErrorFileView(StaffImportView):
     def get(self, request, pk):
-        batch = ImportBatch.objects.filter(pk=pk).first()
+        batch = service.scoped(request.user).filter(pk=pk).first()
         if batch is None:
             raise Http404
         resp = HttpResponse(service.errors_csv(batch), content_type="text/csv; charset=utf-8")
