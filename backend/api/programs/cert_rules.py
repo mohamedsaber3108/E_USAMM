@@ -79,13 +79,13 @@ def check(enrollment, rule):
     """(ok, reasons). Reasons are codes: attendance, assignments, exam, not_completed."""
     from . import assessment  # lazy: the assessment module pulls in the AI services
 
-    from .certificates import sim_verified_ok  # lazy: certificates imports this module
+    from .certificates import sim_verified_blocks  # lazy: certificates imports this module
 
     reasons = []
     if enrollment.status != ProgramEnrollment.STATUS_COMPLETED:
         reasons.append("not_completed")
     # Same program rule issue_if_earned enforces, so approval never issues what the automatic path refuses.
-    if (enrollment.program.completion_rules or {}).get("requires_sim_verified") and not sim_verified_ok(enrollment):
+    if sim_verified_blocks(enrollment):
         reasons.append("sim_verified")
     cohort_id = enrollment.cohort_id
     if rule.min_attendance_percent and attendance_percent(enrollment.user, cohort_id) < rule.min_attendance_percent:

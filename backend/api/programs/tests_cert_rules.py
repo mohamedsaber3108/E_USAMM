@@ -248,6 +248,16 @@ class SimVerifiedTests(CertBase):
         self.assertTrue(label["en"] and label["ar"])
         self.assertEqual(ProgramCertificate.objects.count(), 0)
 
+    def test_shared_helper_directly(self):
+        enrol = ProgramEnrollment.objects.select_related("user", "program").get(pk=self.enrols[0].pk)
+        self.assertTrue(certificates.sim_verified_blocks(enrol))
+        with mock.patch("api.programs.certificates.sim_verified_ok", return_value=True):
+            self.assertFalse(certificates.sim_verified_blocks(enrol))
+        self.program.completion_rules = {}
+        self.program.save(update_fields=["completion_rules"])
+        enrol = ProgramEnrollment.objects.select_related("user", "program").get(pk=self.enrols[0].pk)
+        self.assertFalse(certificates.sim_verified_blocks(enrol))
+
     def test_approval_issues_once_the_check_passes(self):
         self.rule()
         with mock.patch("api.programs.certificates.sim_verified_ok", return_value=True):

@@ -24,6 +24,15 @@ def sim_verified_ok(enrollment):
     return False
 
 
+def sim_verified_blocks(enrollment):
+    """True when the program requires a verified simulation and this learner has none.
+
+    The one place this condition lives: issue_if_earned, cert_rules.check (preview) and
+    cert_rules.approve all call it, so the automatic and approval paths cannot drift.
+    """
+    return bool((enrollment.program.completion_rules or {}).get("requires_sim_verified")) and not sim_verified_ok(enrollment)
+
+
 def _existing(enrollment):
     return ProgramCertificate.objects.filter(
         user=enrollment.user, program=enrollment.program, cohort_id=enrollment.cohort_id
@@ -56,7 +65,7 @@ def issue_if_earned(enrollment):
         return existing
     if enrollment.status != ProgramEnrollment.STATUS_COMPLETED:
         return None
-    if (enrollment.program.completion_rules or {}).get("requires_sim_verified") and not sim_verified_ok(enrollment):
+    if sim_verified_blocks(enrollment):
         return None
     rule = cert_rules.active_rule(enrollment.cohort_id)
     if rule is not None:
