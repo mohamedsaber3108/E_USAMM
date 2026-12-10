@@ -201,7 +201,7 @@ def build(user, now=None, program_id=None, role=None, lang=None, meta=None):
         for s in rows:
             when = _fmt_time(s.starts_at) if s.starts_at else "time not set"
             where = f" | {_clean(s.location)}" if _clean(s.location) else ""
-            lines.append(f"Session ({label}): {_pick(s.title_en, s.title_ar, lang)} | {when} | {s.mode}{where} [session:{s.pk}]")
+            lines.append(f"Session ({label}): {_pick(s.title_en, s.title_ar, lang)} | {when} | {_clean(s.mode)}{where} [session:{s.pk}]")
 
     # Release rules are applied in the query, so the slice cannot be filled by hidden rows.
     materials = (
@@ -255,6 +255,20 @@ class HintRefused(Exception):
         self.detail_en, self.detail_ar = HINT_REFUSAL
 
 
+def parse_item_id(value):
+    """A positive int from the request, or None. Rejects bool, float, decimal strings, negatives and zero."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        value = value.strip()
+        if not (value.isascii() and value.isdigit()):
+            return None
+        value = int(value)
+    if not isinstance(value, int) or value < 1:
+        return None
+    return value
+
+
 def assignment_state(user, assignment):
     """not_submitted, submitted (graded but unreleased counts here) or graded (a released grade of the learner's own)."""
     from .models_assignment import Grade, Submission
@@ -274,11 +288,8 @@ def tutor_hint_prompt(user, assignment_id, now=None, lang=None):
     """
     from .models_assignment import Assignment
 
-    if isinstance(assignment_id, bool):
-        raise HintRefused()
-    try:
-        assignment_id = int(assignment_id)
-    except (TypeError, ValueError):
+    assignment_id = parse_item_id(assignment_id)
+    if assignment_id is None:
         raise HintRefused()
     if not getattr(user, "is_authenticated", False) or route_role(user) != ROLE_LEARNER:
         raise HintRefused()
@@ -300,12 +311,15 @@ def tutor_hint_prompt(user, assignment_id, now=None, lang=None):
     from . import masar_settings
 
     level = masar_settings.max_hint_level(user, 3)
+    if level < 1:
+        raise HintRefused()  # level 0 means hints are off: same kind refusal as an unreleased item
+    level = min(level, max(HINT_LEVELS))  # clamp a too-high value to the strongest valid level
     lines = [
         f"Assignment: {_pick(assignment.title_en, assignment.title_ar, lang)}",
         f"Instructions: {_pick(assignment.instructions_en, assignment.instructions_ar, lang, 1500)}",
         f"Due: {_fmt_time(assignment.due_at) if assignment.due_at else 'no due date set'}",
         f"Now: {_fmt_time(now)}",
-        f"Learner status: {assignment_state(user, assignment)}",
+        f"Learner status: {_clean(assignment_state(user, assignment))}",
     ]
     body = "\n".join(lines)
     return f"{TUTOR_RULES}\n{HINT_LEVELS[level]}\n\n{DATA_NOTE}\n<data name=\"assignment\">\n{body}\n</data>"
