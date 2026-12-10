@@ -56,8 +56,22 @@ describe('learner path', () => {
     open('/programs/diploma/cohorts/3/path');
     await screen.findByText('Read me');
     const links = screen.getAllByRole('link');
-    expect(links.map(a => a.getAttribute('href'))).toEqual(['https://example.com/r', '/decks/9', '/join']);
+    expect(links.map(a => a.getAttribute('href'))).toEqual(['https://example.com/r', '/decks/9']);
     expect(screen.getByText('Kick-off')).toBeTruthy();
+  });
+
+  it('hides the live-class link when the live flag is off or missing', async () => {
+    api.programPathApi.path.mockResolvedValue({ data: { ...pathData, live_enabled: false } });
+    open('/programs/diploma/cohorts/3/path');
+    await screen.findByText('Read me');
+    expect(screen.queryByText(en.liveJoin.link)).toBeNull();
+  });
+
+  it('shows the live-class link to /join when the live flag is on', async () => {
+    api.programPathApi.path.mockResolvedValue({ data: { ...pathData, live_enabled: true } });
+    open('/programs/diploma/cohorts/3/path');
+    const link = await screen.findByText(en.liveJoin.link);
+    expect(link.getAttribute('href')).toBe('/join');
   });
 
   it('shows the unavailable message on 403 and 404', async () => {

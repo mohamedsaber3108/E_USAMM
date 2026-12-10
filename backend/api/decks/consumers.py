@@ -52,6 +52,9 @@ class LiveSessionConsumer(AsyncWebsocketConsumer):
         if not ok:
             await self.close(code=CLOSE_DISABLED)  # same close for "no such session" and "not yours"
             return
+        if self.channel_layer is None:  # no CHANNEL_LAYERS configured: clients fall back to the poll endpoint
+            await self.close(code=CLOSE_DISABLED)
+            return
         self.group = live.group_name(self.session_id)
         await self.channel_layer.group_add(self.group, self.channel_name)
         await self.accept()

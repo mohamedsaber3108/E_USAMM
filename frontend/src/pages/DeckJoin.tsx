@@ -31,6 +31,10 @@ export default function DeckJoin() {
   const [text, setText] = useState('');
   const version = useRef<number | undefined>(undefined);
 
+  // A new card starts clean: no old notice, no half-typed answer.
+  const cardId = view?.card?.id;
+  useEffect(() => { setNotice(n => (n === 'stale' ? n : null)); setText(''); }, [cardId]); // keep the "presenter moved on" notice
+
   const join = useCallback(async (raw: string) => {
     const value = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     if (value.length !== CODE_LENGTH) { setError('notFound'); return; }
@@ -70,7 +74,7 @@ export default function DeckJoin() {
         if (res.data.status === 'ended') return; // stop polling
       } catch (e) {
         if (!alive) return;
-        if (statusOf(e) === 404) { setSid(null); setError('notFound'); return; }
+        if (statusOf(e) === 404) { setSid(null); setView(null); setError('gone'); return; }
         setLost(true);
         wait = statusOf(e) === 429 ? 10000 : 4000;
       }
@@ -124,7 +128,13 @@ export default function DeckJoin() {
   const card = view.card;
   const title = lang === 'ar' && view.title_ar ? view.title_ar : view.title;
   const detail = (card?.details ?? {}) as Record<string, unknown>;
-  const options = Array.isArray(detail.options) ? (detail.options as unknown[]) : [];
+  const detailAr = (card?.details_ar ?? {}) as Record<string, unknown>;
+  const rawOptions = lang === 'ar' && Array.isArray(detailAr.options) && detailAr.options.length ? detailAr.options : detail.options;
+  const options = Array.isArray(rawOptions) ? (rawOptions as unknown[]) : [];
+  const optionLabel = (o: unknown, n: number) => {
+    const v = typeof o === 'string' ? o : (o as { text?: unknown; label?: unknown } | null)?.text ?? (o as { label?: unknown } | null)?.label;
+    return typeof v === 'string' && v.trim() ? v : t('liveJoin.option', { n: n + 1 });
+  };
   const open = view.status === 'open';
 
   return (
@@ -142,12 +152,12 @@ export default function DeckJoin() {
           {options.length > 0 && (
             <fieldset className="space-y-2" disabled={!open}>
               <legend className="font-medium">{t('liveJoin.choiceTitle')}</legend>
-              {options.map((_, n) => (
+              {options.map((o, n) => (
                 <button
                   key={n} type="button" className={btn} aria-pressed={view.my_choice === n}
                   onClick={() => void send({ card: card.id, kind: 'choice', choice: n })}
                 >
-                  {t('liveJoin.option', { n: n + 1 })}
+                  {optionLabel(o, n)}
                 </button>
               ))}
             </fieldset>

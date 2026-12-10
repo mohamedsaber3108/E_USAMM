@@ -69,7 +69,7 @@ export default function ProgramPath() {
       </section>
       <section aria-labelledby="path-sessions" className="space-y-3">
         <h2 id="path-sessions" className="text-lg font-semibold">{t('programPath.sessions')}</h2>
-        <Link className="inline-block min-h-11 text-primary underline" to="/join">{t('liveJoin.link')}</Link>
+        {data.live_enabled && <Link className="inline-block min-h-11 text-primary underline" to="/join">{t('liveJoin.link')}</Link>}
         {data.sessions.length === 0 ? (
           <p>{t('programPath.noSessions')}</p>
         ) : (

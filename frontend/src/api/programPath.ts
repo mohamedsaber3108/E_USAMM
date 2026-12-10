@@ -22,6 +22,8 @@ export interface LearnerPath {
   cohort: { id: number; name: string };
   items: PathItem[];
   sessions: PathSession[];
+  /** True when live classes are switched on (RQ-065). */
+  live_enabled?: boolean;
 }
 
 export interface TeachMaterial {

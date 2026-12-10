@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
@@ -80,16 +80,23 @@ describe('audience view', () => {
   });
 
   it('keeps the screen and says so when the connection drops, then recovers', async () => {
-    api.liveApi.poll
-      .mockResolvedValueOnce({ data: state() })
-      .mockRejectedValueOnce(httpError(500))
-      .mockResolvedValue({ data: state({ changed: false }) });
-    open();
-    expect(await screen.findByText('One')).toBeTruthy();
-    expect(await screen.findByText('Connection lost. Trying again...', undefined, { timeout: 6000 })).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText('Connection lost. Trying again...')).toBeNull(), { timeout: 6000 });
-    expect(screen.getByText('One')).toBeTruthy();
-  }, 15000);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      api.liveApi.poll
+        .mockResolvedValueOnce({ data: state() })
+        .mockRejectedValueOnce(httpError(500))
+        .mockResolvedValue({ data: state({ changed: false }) });
+      open();
+      expect(await screen.findByText('One')).toBeTruthy();
+      await act(async () => { await vi.advanceTimersByTimeAsync(100); }); // second poll fails
+      expect(await screen.findByText('Connection lost. Trying again...')).toBeTruthy();
+      await act(async () => { await vi.advanceTimersByTimeAsync(4100); }); // retry after the 4 s back-off works
+      await waitFor(() => expect(screen.queryByText('Connection lost. Trying again...')).toBeNull());
+      expect(screen.getByText('One')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('shows a clear message for a wrong code and does not poll', async () => {
     api.liveApi.join.mockRejectedValue(httpError(404, 'not_found'));
@@ -133,10 +140,44 @@ describe('audience view', () => {
       .mockResolvedValueOnce({ data: state({ card: card(1, 'Quiz', { type: 'quiz', details: { options: ['a', 'b'] } }) }) })
       .mockResolvedValue({ data: state({ changed: false }) }); // the server sends no body change at the same version
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Option 2' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'b' })); // the button shows the option text
     await waitFor(() => expect(api.liveApi.respond).toHaveBeenCalledWith(5, { card: 1, kind: 'choice', choice: 1 }));
     expect(await screen.findByText(en.liveJoin.choiceSaved)).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Option 2' }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'b' }).getAttribute('aria-pressed')).toBe('true'));
+    expect(screen.queryByText('Option 2')).toBeNull();
+  });
+
+  it('falls back to "Option N" when an option has no text', async () => {
+    api.liveApi.poll.mockResolvedValue({ data: state({ card: card(1, 'Quiz', { type: 'quiz', details: { options: [{ text: 'Yes' }, {}] } }) }) });
+    open();
+    expect(await screen.findByRole('button', { name: 'Yes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Option 2' })).toBeTruthy();
+  });
+
+  it('clears the typed answer and the notice when the card changes', async () => {
+    api.liveApi.poll
+      .mockResolvedValueOnce({ data: state() })
+      .mockResolvedValueOnce({ data: state({ changed: false }) })
+      .mockResolvedValue({ data: state({ version: 3, index: 1, card: card(2, 'Two') }) });
+    open();
+    const box = (await screen.findByLabelText('Share a thought')) as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: 'half typed' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText(en.liveJoin.textSent)).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'next thought' } });
+    await screen.findByText('Two');
+    await waitFor(() => expect((screen.getByLabelText('Share a thought') as HTMLTextAreaElement).value).toBe(''));
+    expect(screen.queryByText(en.liveJoin.textSent)).toBeNull();
+  });
+
+  it('says the class is no longer available when the server answers 404 mid-session', async () => {
+    api.liveApi.poll.mockResolvedValueOnce({ data: state() }).mockRejectedValue(httpError(404));
+    open();
+    await screen.findByText('One');
+    expect((await screen.findByRole('alert')).textContent).toBe(en.liveJoin.gone);
+    const calls = api.liveApi.poll.mock.calls.length;
+    await new Promise(r => setTimeout(r, 120));
+    expect(api.liveApi.poll.mock.calls.length).toBe(calls); // it stopped polling
   });
 
   it('sends open text and tells the learner it waits for the presenter', async () => {

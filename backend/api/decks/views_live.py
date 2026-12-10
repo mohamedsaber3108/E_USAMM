@@ -5,6 +5,7 @@ Presenter routes: deck owner, program instructor or staff. Audience routes: sign
 """
 from django.http import Http404
 from rest_framework import status as http
+from rest_framework.exceptions import ParseError
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -24,6 +25,14 @@ from .throttles import (
 from .views import IsDeckPresenter
 
 NO_STORE = {"Cache-Control": "no-store"}
+
+
+def _data(request):
+    """The JSON body as a mapping. A list, a string or a number is a 400, never a 500."""
+    d = request.data
+    if not hasattr(d, "get"):
+        raise ParseError("The body must be a JSON object.")
+    return d
 
 
 def _fail(err):
@@ -83,9 +92,10 @@ class LiveControlView(LiveGatedView):
     throttle_classes = [LiveControlThrottle]
 
     def post(self, request, sid):
-        action = request.data.get("action")
+        data = _data(request)
+        action = data.get("action")
         try:
-            s = live.control(sid, action, request.data.get("index"))
+            s = live.control(sid, action, data.get("index"))
         except LiveSession.DoesNotExist:
             raise Http404
         except live.LiveError as err:
@@ -100,13 +110,14 @@ class LiveModerateView(LiveGatedView):
     throttle_classes = [LiveControlThrottle]
 
     def post(self, request, sid, rid):
+        action = _data(request).get("action")
         try:
-            r = live.moderate(sid, rid, request.data.get("action"), request.user)
+            r = live.moderate(sid, rid, action, request.user)
         except LiveSession.DoesNotExist:
             raise Http404
         except live.LiveError as err:
             return _fail(err)
-        record(request.user, f"deck.live.{request.data.get('action')}", "LiveResponse", str(r.pk), str(r),
+        record(request.user, f"deck.live.{action}", "LiveResponse", str(r.pk), str(r),
                changes={"session": sid}, request=request)
         return Response({"id": r.pk, "status": r.status}, headers=NO_STORE)
 
@@ -117,7 +128,7 @@ class LiveJoinView(LiveGatedView):
 
     def post(self, request):
         try:
-            s, p = live.join(request.user, request.data.get("code"))
+            s, p = live.join(request.user, _data(request).get("code"))
         except live.LiveError as err:
             return _fail(err)
         return Response({"session": s.pk, "number": p.number}, headers=NO_STORE)
@@ -141,7 +152,7 @@ class LivePollView(_AudienceView):
     def get(self, request, sid):
         p = self.participant(request, sid)
         raw = request.query_params.get("since")
-        since = int(raw) if raw and raw.isdigit() else None
+        since = int(raw) if raw and live.SINCE_RE.match(raw) else None  # ASCII digits, at most 9: never a 500
         return Response(live.state_for_audience(p, since), headers=NO_STORE)
 
 
@@ -150,7 +161,7 @@ class LiveRespondView(_AudienceView):
 
     def post(self, request, sid):
         p = self.participant(request, sid)
-        d = request.data
+        d = _data(request)
         card_pk = d.get("card")
         if not isinstance(card_pk, int) or isinstance(card_pk, bool):
             return Response({"code": "bad_card", "detail": "bad_card"}, status=http.HTTP_400_BAD_REQUEST)

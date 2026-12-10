@@ -9,13 +9,14 @@ import re
 import secrets
 from datetime import timedelta
 
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.utils import timezone
 
 from services.card_public import public_card
 
-from .models import LiveParticipant, LiveResponse, LiveSession
+from .models import Deck, LiveParticipant, LiveResponse, LiveSession
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,10 @@ MAX_TEXT_PER_CARD = 3
 MAX_CHOICE = 19
 POLL_MS = 2000
 SEEN_EVERY = timedelta(seconds=30)
-_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+# Control characters, zero-width and bidi override/isolate characters (they can reorder or hide text on the big screen).
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+SINCE_RE = re.compile(r"^[0-9]{1,9}$")
+SHARED_TTL = 1  # seconds: one card/text read per (session, version) is shared by every phone
 
 ACTIONS = ("advance", "back", "goto", "pause", "resume", "end", "rotate_code")
 
@@ -61,6 +65,11 @@ def current_card(session):
 
 
 def start(deck, presenter):
+    # Same publish rule as the learner read: a draft, or an AI deck nobody approved, never goes in front of learners.
+    if deck.status != Deck.STATUS_PUBLISHED:
+        raise LiveError("not_published", 409, "Publish the deck before going live.")
+    if deck.ai_generated and not deck.approved_by_id:
+        raise LiveError("needs_approval", 409, "An AI deck must be approved before going live.")
     if not deck.deck_cards.exists():
         raise LiveError("empty_deck", 400, "Add cards before going live.")
     for _ in range(5):
@@ -119,6 +128,12 @@ def join(user, raw_code):
             raise LiveError("not_found", 404)  # same answer for a wrong, rotated or ended code
         p = LiveParticipant.objects.filter(session=s, user=user).first()
         if p is None:
+            # The code is not enough: the learner must be entitled to the deck (course, program and cohort) or be staff.
+            # Same 404 as a wrong code, so a code holder learns nothing. A deck with no course or program is staff-only.
+            from .views import entitled
+
+            if not (s.presenter_id == user.pk or entitled(user, s.deck)):
+                raise LiveError("not_found", 404)
             count = s.participants.count()
             if count >= MAX_PARTICIPANTS:
                 raise LiveError("full", 409, "This session is full.")
@@ -147,24 +162,37 @@ def state_for_audience(participant, since=None):
     now = timezone.now()
     if not participant.last_seen or now - participant.last_seen > SEEN_EVERY:
         LiveParticipant.objects.filter(pk=participant.pk).update(last_seen=now)
-    total = total_cards(s)
-    base = _base(s, total)
     if since is not None and since == s.version:
-        return {**base, "changed": False}
-    out = {**base, "changed": True, "number": participant.number, "title": s.deck.title, "title_ar": s.deck.title_ar,
-           "card": None, "my_choice": None, "approved_texts": []}
-    if s.status == LiveSession.STATUS_ENDED:
-        return out
-    card = current_card(s)
-    if card is not None:
-        out["card"] = public_card(card)  # learner payload: no speaker notes, no answer key
-        mine = LiveResponse.objects.filter(participant=participant, card_pk=card.pk, kind="choice").first()
+        # Nothing changed: no card count, no deck read. One query (the seat) for the whole poll.
+        return {"id": s.pk, "status": s.status, "index": s.current_index, "version": s.version,
+                "poll_ms": POLL_MS, "changed": False}
+    shared = _shared_audience(s)
+    out = {**_base(s, shared["total"]), "changed": True, "number": participant.number, "title": shared["title"],
+           "title_ar": shared["title_ar"], "card": shared["card"], "my_choice": None,
+           "approved_texts": shared["approved_texts"]}
+    if shared["card"] is not None:
+        mine = LiveResponse.objects.filter(participant=participant, card_pk=shared["card"]["id"], kind="choice").first()
         out["my_choice"] = mine.choice if mine else None
-        out["approved_texts"] = [
-            {"id": r.pk, "text": r.text}  # text only: no author
-            for r in LiveResponse.objects.filter(session=s, card_pk=card.pk, kind="text", status="approved")[:50]
-        ]
     return out
+
+
+def _shared_audience(s):
+    """The part of the audience state that is the same for every phone. Cached about 1 s per (session, version)."""
+    key = f"live:aud:{s.pk}:{s.version}"
+    hit = cache.get(key)
+    if hit is not None:
+        return hit
+    shared = {"total": total_cards(s), "title": s.deck.title, "title_ar": s.deck.title_ar, "card": None, "approved_texts": []}
+    if s.status != LiveSession.STATUS_ENDED:
+        card = current_card(s)
+        if card is not None:
+            shared["card"] = public_card(card)  # learner payload: no speaker notes, no answer key
+            shared["approved_texts"] = [
+                {"id": r.pk, "text": r.text}  # text only: no author
+                for r in LiveResponse.objects.filter(session=s, card_pk=card.pk, kind="text", status="approved")[:50]
+            ]
+    cache.set(key, shared, SHARED_TTL)
+    return shared
 
 
 def state_for_presenter(s):
@@ -196,11 +224,16 @@ def respond(participant, kind, card_pk, choice=None, text=None):
     if kind == LiveResponse.KIND_CHOICE:
         if not isinstance(choice, int) or isinstance(choice, bool) or not 0 <= choice <= MAX_CHOICE:
             raise LiveError("bad_choice")
-        obj, _ = LiveResponse.objects.update_or_create(
-            participant=participant, card_pk=card.pk, kind="choice",
-            defaults={"session": s, "choice": choice, "status": "approved"},
-        )
-        return obj
+        defaults = {"session": s, "choice": choice, "status": "approved"}
+        for attempt in (1, 2):
+            try:
+                with transaction.atomic():
+                    obj, _ = LiveResponse.objects.update_or_create(
+                        participant=participant, card_pk=card.pk, kind="choice", defaults=defaults)
+                return obj
+            except IntegrityError:  # a double tap raced on the one-choice constraint: the second try updates the row
+                if attempt == 2:
+                    raise LiveError("busy", 409, "Please try again.")
     if kind == LiveResponse.KIND_TEXT:
         clean = _CONTROL.sub("", text if isinstance(text, str) else "").strip()
         if not clean or len(clean) > MAX_TEXT:
@@ -228,7 +261,8 @@ def moderate(session_id, response_id, action, user):
         r.status = "approved" if action == "approve" else "hidden"
         r.moderated_by, r.moderated_at = user, timezone.now()
         r.save(update_fields=["status", "moderated_by", "moderated_at"])
-        _bump(s)
+        if s.status != LiveSession.STATUS_ENDED:  # an ended room has no audience to refresh
+            _bump(s)
     return r
 
 

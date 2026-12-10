@@ -11,7 +11,9 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
-from api.courses.models import Card, Course, CourseCategory, Domain
+from django.db import IntegrityError
+
+from api.courses.models import Card, Course, CourseCategory, CourseEnrollment, Domain
 from api.decks import live
 from api.decks.models import Deck, DeckCard, LiveParticipant, LiveResponse, LiveSession
 from api.users.models import User
@@ -54,10 +56,13 @@ class LiveBase(TestCase):
                                       details={"correctAnswer": 1, "options": ["a", "b"], "explanation": SECRET_KEY_TEXT})
         self.c2 = Card.objects.create(course=course, card_id="a2", order=2, title="B", content="y", card_type="knowledge")
         self.c3 = Card.objects.create(course=course, card_id="a3", order=3, title="C", content="z", card_type="knowledge")
-        self.deck = Deck.objects.create(title="L1", course=course, owner=self.owner)
+        self.course = course
+        for u in (self.alice, self.bob):
+            CourseEnrollment.objects.create(user=u, course=course)
+        self.deck = Deck.objects.create(title="L1", course=course, owner=self.owner, status=Deck.STATUS_PUBLISHED)
         for n, c in enumerate((self.c1, self.c2, self.c3)):
             DeckCard.objects.create(deck=self.deck, card=c, order=n, speaker_notes="PRIVATE NOTE")
-        self.empty = Deck.objects.create(title="E", owner=self.owner)
+        self.empty = Deck.objects.create(title="E", owner=self.owner, status=Deck.STATUS_PUBLISHED)
 
     def start(self, user=None):
         r = client(user or self.owner).post(f"/api/v1/decks/{self.deck.pk}/live/")
@@ -251,9 +256,30 @@ class PollTests(LiveBase):
     def test_poll_does_not_grow_queries_with_responses(self):
         for i in range(5):
             u = User.objects.create_user(email=f"u{i}@t.com", password=PW)
+            CourseEnrollment.objects.create(user=u, course=self.course)
             self.join(u, self.s["code"])
-        with self.assertNumQueries(6):
+        cache.clear()
+        with self.assertNumQueries(6):  # first phone of this version: seat, deck, count, card, texts, own choice
             self.poll(self.alice, self.s["id"])
+        other = User.objects.get(email="u0@t.com")
+        with self.assertNumQueries(2):  # next phone of the same version: seat and own choice, the rest is cached
+            r = self.poll(other, self.s["id"])
+        self.assertEqual(r.status_code, 200)
+        v = r.json()["version"]
+        with self.assertNumQueries(1):  # nothing changed: the seat only, no card count
+            self.poll(other, self.s["id"], since=v)
+
+    def test_bad_since_never_gives_a_500(self):
+        for since in ("9" * 5000, "١٢٣", "-1", "1.5", " 1", "1e3", "٣" * 10):
+            r = client(self.alice).get(f"/api/v1/decks/live/{self.s['id']}/poll/", {"since": since})
+            self.assertEqual(r.status_code, 200, since)
+            self.assertTrue(r.json()["changed"], since)
+
+    def test_cached_state_is_replaced_when_the_version_changes(self):
+        sid = self.s["id"]
+        self.assertEqual(self.poll(self.alice, sid).json()["card"]["id"], self.c1.pk)
+        self.go(sid, "advance")
+        self.assertEqual(self.poll(self.alice, sid).json()["card"]["id"], self.c2.pk)
 
 
 class RespondTests(LiveBase):
@@ -346,6 +372,109 @@ class RespondTests(LiveBase):
         r = client(self.other_owner).post(f"/api/v1/decks/live/{s2.pk}/moderate/{rid}/", {"action": "approve"}, format="json")
         self.assertEqual(r.status_code, 404)
         self.assertEqual(LiveResponse.objects.get(pk=rid).status, "pending")
+
+
+class FixR1Tests(LiveBase):
+    """Judge fixes, round 1."""
+
+    def start_status(self, deck):
+        return client(self.owner).post(f"/api/v1/decks/{deck.pk}/live/")
+
+    def test_draft_deck_cannot_go_live(self):
+        Deck.objects.filter(pk=self.deck.pk).update(status=Deck.STATUS_DRAFT)
+        r = self.start_status(self.deck)
+        self.assertEqual((r.status_code, r.json()["code"]), (409, "not_published"))
+        self.assertEqual(LiveSession.objects.count(), 0)
+
+    def test_unapproved_ai_deck_cannot_go_live_until_approved(self):
+        Deck.objects.filter(pk=self.deck.pk).update(ai_generated=True)
+        r = self.start_status(self.deck)
+        self.assertEqual((r.status_code, r.json()["code"]), (409, "needs_approval"))
+        Deck.objects.filter(pk=self.deck.pk).update(approved_by=self.staff)
+        self.assertEqual(self.start_status(self.deck).status_code, 201)
+
+    def test_staff_cannot_bypass_the_publish_rule_either(self):
+        Deck.objects.filter(pk=self.deck.pk).update(status=Deck.STATUS_DRAFT)
+        self.assertEqual(client(self.staff).post(f"/api/v1/decks/{self.deck.pk}/live/").status_code, 409)
+
+    def test_learner_who_is_not_entitled_cannot_join_even_with_the_code(self):
+        s = self.start()
+        carol = User.objects.create_user(email="carol@t.com", password=PW)
+        r = client(carol).post("/api/v1/decks/live/join/", {"code": s["code"]}, format="json")
+        self.assertEqual((r.status_code, r.json()["code"]), (404, "not_found"))  # same answer as a wrong code
+        self.assertFalse(LiveParticipant.objects.filter(user=carol).exists())
+        CourseEnrollment.objects.filter(user=self.bob).update(status="dropped")
+        self.assertEqual(client(self.bob).post("/api/v1/decks/live/join/", {"code": s["code"]}, format="json").status_code, 404)
+        CourseEnrollment.objects.create(user=carol, course=self.course)
+        self.assertEqual(client(carol).post("/api/v1/decks/live/join/", {"code": s["code"]}, format="json").status_code, 200)
+
+    def test_staff_can_join_and_a_deck_without_course_or_program_is_staff_only(self):
+        s = self.start()
+        self.join(self.staff, s["code"])
+        Deck.objects.filter(pk=self.deck.pk).update(course=None)
+        s2 = self.start()
+        self.assertEqual(client(self.alice).post("/api/v1/decks/live/join/", {"code": s2["code"]}, format="json").status_code, 404)
+        self.join(self.staff, s2["code"])
+
+    def test_json_list_or_scalar_body_is_400_not_500(self):
+        s = self.start()
+        sid = s["id"]
+        self.join(self.alice, s["code"])
+        urls = ["/api/v1/decks/live/join/", f"/api/v1/decks/live/{sid}/respond/",
+                f"/api/v1/decks/live/{sid}/control/", f"/api/v1/decks/live/{sid}/moderate/1/"]
+        for body in ([1, 2], "text", 5, [{"action": "end"}]):
+            for url in urls:
+                user = self.alice if "respond" in url or "join" in url else self.owner
+                r = client(user).post(url, body, format="json")
+                self.assertEqual(r.status_code, 400, (url, body))
+        self.assertEqual(LiveSession.objects.get(pk=sid).status, "open")
+
+    def test_join_ip_limit_fits_a_full_room_behind_one_network(self):
+        from api.decks.throttles import LiveJoinIPThrottle, LiveJoinThrottle
+
+        self.assertGreaterEqual(int(LiveJoinIPThrottle.fallback_rate.split("/")[0]), 600)
+        self.assertEqual(LiveJoinThrottle.fallback_rate, "10/min")
+
+    def test_moderating_an_ended_session_does_not_bump_the_version(self):
+        s = self.start()
+        self.join(self.alice, s["code"])
+        rid = client(self.alice).post(f"/api/v1/decks/live/{s['id']}/respond/", {"card": self.c1.pk, "kind": "text", "text": "hi"}, format="json").json()["id"]
+        self.go(s["id"], "end")
+        v = LiveSession.objects.get(pk=s["id"]).version
+        r = client(self.owner).post(f"/api/v1/decks/live/{s['id']}/moderate/{rid}/", {"action": "hide"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(LiveSession.objects.get(pk=s["id"]).version, v)
+
+    def test_text_loses_bidi_and_zero_width_characters(self):
+        s = self.start()
+        p = LiveParticipant.objects.get(pk=self.join_and_pk(s))
+        r = live.respond(p, "text", self.c1.pk, text="a\u202eb\u200bc\u2066d\ufeffe\u00adf  g")
+        self.assertEqual(r.text, "abcdef  g")
+        with self.assertRaises(live.LiveError):
+            live.respond(p, "text", self.c1.pk, text="\u200b\u202e  ")
+
+    def join_and_pk(self, s):
+        self.join(self.alice, s["code"])
+        return LiveParticipant.objects.get(session_id=s["id"], user=self.alice).pk
+
+    def test_double_tap_race_on_the_choice_constraint_is_not_a_500(self):
+        s = self.start()
+        p = LiveParticipant.objects.get(pk=self.join_and_pk(s))
+        real = LiveResponse.objects.update_or_create
+        calls = {"n": 0}
+
+        def flaky(*a, **kw):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise IntegrityError("duplicate")
+            return real(*a, **kw)
+
+        with mock.patch.object(type(LiveResponse.objects), "update_or_create", side_effect=flaky):
+            self.assertEqual(live.respond(p, "choice", self.c1.pk, choice=1).choice, 1)
+        with mock.patch.object(type(LiveResponse.objects), "update_or_create", side_effect=IntegrityError("dup")):
+            with self.assertRaises(live.LiveError) as ctx:
+                live.respond(p, "choice", self.c1.pk, choice=1)
+        self.assertEqual((ctx.exception.status, ctx.exception.code), (409, "busy"))
 
 
 @unittest.skipUnless(HAS_CHANNELS, "channels is not installed: skipping the websocket consumer test")

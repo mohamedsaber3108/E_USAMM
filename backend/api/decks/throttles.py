@@ -27,7 +27,7 @@ class LiveJoinThrottle(_UserScoped):
 
 class LiveJoinIPThrottle(ClientIPScopedThrottle):
     scope = "live_join_ip"
-    fallback_rate = "60/min"
+    fallback_rate = "600/min"  # a full 300-seat room can sit behind one network; the per-user limit stays at 10/min
 
 
 class LivePollThrottle(_UserScoped):
