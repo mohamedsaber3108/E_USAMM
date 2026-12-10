@@ -149,6 +149,28 @@ export interface AdminIntegration {
   vars: { name: string; set: boolean }[];
 }
 
+export type RotationState = 'ok' | 'stale' | 'unknown' | 'not_set';
+
+/** Present only while the integrations_rotation switch is on. Dates and counts, never values. */
+export interface IntegrationRotation {
+  stale_after_days: number;
+  master_key: { set: boolean; key_count: number };
+  mailboxes: { id: number; name: string; provider: string; has_secret: boolean; rotated_at: string | null; age_days: number | null; state: RotationState }[];
+  ai_vault: { id: number; provider: string; label: string; version: number; is_active: boolean; has_secret: boolean; rotated_at: string | null; age_days: number | null; state: RotationState }[];
+}
+
+export interface StaffSessionRow {
+  id: number;
+  user_id: number;
+  email: string;
+  is_superuser: boolean;
+  created_at: string;
+  last_seen_at: string;
+  ip_address: string | null;
+  user_agent: string;
+  current: boolean;
+}
+
 export interface FeatureFlagModule {
   key: string;
   group: string;
@@ -354,7 +376,11 @@ export const adminApi = {
       client.post<BackupStatus>('/admin/backup-status/', data),
   },
 
-  integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
+  integrations: () => client.get<{ integrations: AdminIntegration[]; rotation?: IntegrationRotation }>('/admin/integrations/'),
+  staffSessions: {
+    list: () => client.get<{ results: StaffSessionRow[] }>('/admin/security/sessions/'),
+    end: (id: number, reason: string) => client.post<{ id: number; ended: boolean }>(`/admin/security/sessions/${id}/end/`, { reason }),
+  },
   launchState: {
     get: () => client.get<LaunchStateResponse>('/admin/launch-state/'),
   },

@@ -88,6 +88,40 @@ describe('AdminIntegrations', () => {
     expect(screen.getByRole('note').textContent).toContain('adminIntegrations.notice');
   });
 
+  it('hides the rotation section when the server sends none (switch off)', async () => {
+    vi.mocked(adminApi.integrations).mockResolvedValue(payload as never);
+    renderPage();
+    await screen.findByTestId('integration-stripe');
+    expect(screen.queryByTestId('rotation-section')).toBeNull();
+  });
+
+  it('shows rotation status with dates and states, never a value', async () => {
+    vi.mocked(adminApi.integrations).mockResolvedValue({
+      data: {
+        ...payload.data,
+        rotation: {
+          stale_after_days: 180,
+          master_key: { set: true, key_count: 2 },
+          mailboxes: [
+            { id: 1, name: 'Ops mailbox', provider: 'smtp', has_secret: true, rotated_at: '2026-01-01T00:00:00Z', age_days: 300, state: 'stale' },
+            { id: 2, name: 'Empty mailbox', provider: 'smtp', has_secret: false, rotated_at: null, age_days: null, state: 'not_set' },
+          ],
+          ai_vault: [
+            { id: 3, provider: 'openai', label: 'main', version: 2, is_active: true, has_secret: true, rotated_at: '2026-12-01T00:00:00Z', age_days: 9, state: 'ok' },
+          ],
+        },
+      },
+    } as never);
+    renderPage();
+    expect(await screen.findByTestId('rotation-section')).toBeDefined();
+    expect(screen.getAllByTestId('rotation-row').length).toBe(3);
+    expect(screen.getByText('Ops mailbox')).toBeDefined();
+    expect(screen.getByText('openai / main')).toBeDefined();
+    expect(screen.getByText('adminIntegrations.rotation.state.stale')).toBeDefined();
+    expect(screen.getByText('adminIntegrations.rotation.state.ok')).toBeDefined();
+    expect(screen.getByText('adminIntegrations.rotation.masterKeyRotating')).toBeDefined();
+  });
+
   it('shows an error message when the call fails', async () => {
     vi.mocked(adminApi.integrations).mockRejectedValue(new Error('boom'));
     renderPage();

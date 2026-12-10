@@ -184,6 +184,7 @@
       "aiControl": "AI control",
       "aiInsights": "Search & course health",
       "staffMfa": "Two-step sign-in",
+      "adminSessions": "Staff sessions",
       "approvals": "Approvals",
       "xpRules": "XP rules",
       "backup": "Backup",
@@ -318,6 +319,26 @@
     "settings": "Settings",
     "set": "Set",
     "missing": "Missing",
+    "rotation": {
+      "title": "Secret rotation",
+      "note": "Dates only. A secret is stale after {{days}} days without a change.",
+      "masterKey": "Encryption key",
+      "masterKeySet": "Set ({{count}} loaded)",
+      "masterKeyNotSet": "Not set",
+      "masterKeyRotating": "More than one key is loaded: a key rotation is in progress.",
+      "mailboxes": "Mailbox credentials",
+      "vault": "AI provider credentials",
+      "none": "Nothing stored yet.",
+      "lastChange": "Last change",
+      "neverRecorded": "No change recorded",
+      "ageDays": "{{count}} days ago",
+      "state": {
+        "ok": "Up to date",
+        "stale": "Stale",
+        "unknown": "Unknown",
+        "not_set": "No secret"
+      }
+    },
     "groups": {
       "payments": "Payments",
       "sign_in": "Sign-in",
@@ -338,6 +359,33 @@
       "github_oauth": "GitHub sign-in",
       "career_api": "Career course API"
     }
+  },
+  "adminSessions": {
+    "title": "Staff sessions",
+    "subtitle": "See who is signed in as staff and end a session",
+    "loadFailed": "Could not load the sessions.",
+    "loading": "Loading the sessions",
+    "empty": "No active staff sessions.",
+    "person": "Person",
+    "started": "Signed in",
+    "lastSeen": "Last active",
+    "address": "Address",
+    "device": "Device",
+    "yours": "This session",
+    "end": "End session",
+    "confirmTitle": "End the session of {{email}}?",
+    "reasonLabel": "Reason (kept in the audit log)",
+    "confirm": "End now",
+    "cancel": "Cancel",
+    "ended": "The session was ended.",
+    "stepUpNeeded": "Verify your second step above, then try again.",
+    "ownSession": "This is your own session. Sign out instead.",
+    "endFailed": "Could not end the session.",
+    "noPermission": "You do not have the right to do this.",
+    "featureOff": "This feature is switched off.",
+    "superuserOnly": "Only a super admin can end a super admin's session.",
+    "notFound": "This session no longer exists. Refresh the list.",
+    "signOutNow": "{{email}} will be signed out right away and must sign in again."
   },
   "adminSystemHealth": {
     "title": "System health",
