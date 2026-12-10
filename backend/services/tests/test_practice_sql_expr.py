@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase
 
-import services.practice_sql_expr as m
+import services.practice_sql_child as m  # the child's SQL rules, called in-process only by these tests
 from services.practice_graders import GraderSpecError
-from services.practice_sql_expr import _connect, grade_expression, grade_sql_query
+from services.practice_sql_expr import grade_expression, grade_sql_query
 from services.practice_validator import validate_template
 
 SQL = {
@@ -73,11 +73,11 @@ class SqlQueryTests(SimpleTestCase):
         self.stops_fast((cte % 1000000) + "SELECT n FROM r ORDER BY n DESC", "sql_timeout")  # big sort
 
     def test_wall_clock_limit_stops_a_query_that_is_inside_the_step_budget(self):
-        conn = _connect(SQL["schema_sql"])
+        conn = m.connect(SQL["schema_sql"])
         try:
             with patch.object(m, "TIME_LIMIT_S", 0.0), patch.object(m, "MAX_STEPS", 10 ** 9):
-                with self.assertRaises(m._SqlFault) as cm:
-                    m._run(conn, "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r WHERE n<100000) SELECT COUNT(*) FROM r")
+                with self.assertRaises(m.SqlFault) as cm:
+                    m.run(conn, "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r WHERE n<100000) SELECT COUNT(*) FROM r")
         finally:
             conn.close()
         self.assertEqual(cm.exception.kind, "timeout")

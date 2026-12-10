@@ -25,10 +25,10 @@ random ones seeded by the item, using the same whitelist evaluator as the
 generator (no eval, no sympy). Comparisons, ``and``/``or``/``not`` and strings
 are refused for the learner text.
 
-shortcut: ``sql_query`` runs in the web process on an in-memory database. Python's
-sqlite3 has no hard heap limit, so memory is bounded by the limits above, not
-capped. BEFORE PRACTICE_V2_ENABLED goes ON, move the SQL runner out of the web
-process (code runner P14-S2-T01). ``expression`` is numeric equality at 8 fixed
+P14-S2-T01: the SQL does not run in the web process. ``services.practice_sql_runner``
+starts ``services.practice_sql_child`` (memory, CPU and wall-clock limits, killed on
+time-out); this module never imports sqlite3. The limits above are enforced in the
+child. ``expression`` is numeric equality at 8 fixed
 and 6 random points, not a symbolic proof. SymPy (ADR-P14-002) needs its own
 review and is not added here.
 """
@@ -39,132 +39,34 @@ import ast
 import math
 import random
 import re
-import sqlite3
-import time
 
 from services.practice_generator import ExpressionError, evaluate_expression
 from services.practice_graders import GraderSpecError, _bad, _result
+from services.practice_sql_runner import RunnerFault, run_queries
 
-MAX_SQL_CHARS = 1000
+MAX_SQL_CHARS = 1000  # same value as practice_sql_child (a test checks)
 MAX_SCHEMA_CHARS = 20000
-MAX_ROWS = 200
-MAX_COLUMNS = 20
-MAX_RESULT_BYTES = 200_000
-TIME_LIMIT_S = 1.0
-STEP_EVERY = 1000  # VM instructions between progress checks
-MAX_STEPS = 400  # checks allowed: about 400k instructions per query
-PAGE_CAP = 2000  # pages (about 8 MB) for the main and temp databases
-FETCH_CHUNK = 20
 MAX_EXPR_CHARS = 300
-
-# Everything else is denied, including zeroblob, randomblob, printf, random and fts3_tokenizer.
-ALLOWED_FUNCS = frozenset({
-    "abs", "avg", "cast", "ceil", "ceiling", "coalesce", "count", "date", "datetime", "dense_rank", "first_value",
-    "floor", "glob", "group_concat", "hex", "ifnull", "iif", "instr", "julianday", "lag", "last_value", "lead",
-    "length", "like", "lower", "ltrim", "max", "min", "nullif", "ntile", "rank", "replace", "round", "row_number",
-    "rtrim", "sign", "strftime", "substr", "substring", "sum", "time", "total", "trim", "typeof", "upper",
-})
-_START_RE = re.compile(r"^\s*(select|with)\b", re.IGNORECASE)
 
 
 # ---------------------------------------------------------------- sql_query
+# The SQL itself runs in a child process (services.practice_sql_runner), not here.
 
 
-class _SqlFault(Exception):
-    """The query did not run. ``kind``: error, timeout or too_big."""
+def _execute(schema_sql, queries):
+    """Results of ``queries`` on the schema, from the child. Raises GraderSpecError if the schema does not build.
 
-    def __init__(self, kind="error"):
-        super().__init__(kind)
-        self.kind = kind
-
-
-def _authorizer(action, arg1, arg2, dbname, source):
-    if action == sqlite3.SQLITE_READ:
-        return sqlite3.SQLITE_DENY if str(arg1).lower().startswith("sqlite_") else sqlite3.SQLITE_OK
-    if action == sqlite3.SQLITE_FUNCTION:
-        return sqlite3.SQLITE_OK if str(arg2).lower() in ALLOWED_FUNCS else sqlite3.SQLITE_DENY
-    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE):
-        return sqlite3.SQLITE_OK
-    return sqlite3.SQLITE_DENY
+    A child that cannot start or died before the schema was built is an
+    infrastructure fault, not the learner's: it surfaces as RunnerFault.
+    """
+    ok, results = run_queries(schema_sql, queries)
+    if not ok:
+        raise GraderSpecError("schema_sql does not build")
+    return results
 
 
-def _connect(schema_sql):
-    """In-memory database from the author's schema. Raises GraderSpecError if it fails."""
-    conn = sqlite3.connect(":memory:")
-    try:
-        conn.executescript(schema_sql)
-        conn.execute("PRAGMA temp_store = MEMORY")
-        conn.execute("PRAGMA max_page_count = %d" % PAGE_CAP)
-        conn.execute("PRAGMA temp.max_page_count = %d" % PAGE_CAP)
-        conn.execute("PRAGMA query_only = ON")
-        conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 100_000)
-        conn.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, MAX_SQL_CHARS * 2)
-        conn.setlimit(sqlite3.SQLITE_LIMIT_EXPR_DEPTH, 40)
-        conn.setlimit(sqlite3.SQLITE_LIMIT_COMPOUND_SELECT, 8)
-        conn.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, MAX_COLUMNS)
-        conn.setlimit(sqlite3.SQLITE_LIMIT_FUNCTION_ARG, 8)
-        conn.set_authorizer(_authorizer)
-    except (sqlite3.Error, OverflowError):
-        conn.close()
-        raise GraderSpecError("schema_sql does not build") from None
-    return conn
-
-
-def _norm(v):
-    if isinstance(v, bool) or isinstance(v, (int, float)):
-        f = float(v)
-        return ("n", round(f, 9)) if math.isfinite(f) else ("s", str(f))
-    if v is None:
-        return ("z", "")
-    if isinstance(v, bytes):
-        return ("b", v.hex())
-    return ("s", str(v))
-
-
-def _size(v) -> int:
-    return len(v) if isinstance(v, (str, bytes)) else 8
-
-
-def _run(conn, sql):
-    """(column count, rows). Raises _SqlFault. ``rows`` is None when there are more than MAX_ROWS."""
-    if not _START_RE.match(sql):
-        raise _SqlFault("error")
-    steps = [0]
-    deadline = time.monotonic() + TIME_LIMIT_S
-    why = []
-
-    def budget():
-        steps[0] += 1
-        if steps[0] > MAX_STEPS or time.monotonic() > deadline:
-            why.append("timeout")
-            return 1
-        return 0
-
-    conn.set_progress_handler(budget, STEP_EVERY)
-    try:
-        cur = conn.execute(sql)
-        cols = len(cur.description or ())
-        got, total = [], 0
-        while len(got) <= MAX_ROWS:
-            chunk = cur.fetchmany(FETCH_CHUNK)
-            if not chunk:
-                break
-            for row in chunk:
-                total += sum(_size(v) for v in row) + 8
-            if total > MAX_RESULT_BYTES:
-                raise _SqlFault("too_big")
-            got.extend(chunk)
-    except (sqlite3.Error, sqlite3.Warning, OverflowError, ValueError, RecursionError):
-        raise _SqlFault("timeout" if why else "error") from None
-    finally:
-        conn.set_progress_handler(None, 0)
-    if len(got) > MAX_ROWS:
-        return cols, None
-    return cols, [tuple(_norm(v) for v in row) for row in got]
-
-
-def reference_result(spec):
-    """(columns, rows) of the author's query. Raises GraderSpecError on a bad spec."""
+def _checked_spec(spec):
+    """(schema_sql, expected_sql) after the shape checks. Raises GraderSpecError on a bad spec."""
     if not isinstance(spec, dict):
         raise GraderSpecError("spec must be an object")
     schema, expected = spec.get("schema_sql"), spec.get("expected_sql")
@@ -177,28 +79,28 @@ def reference_result(spec):
     for name in ("schema_text", "schema_text_ar"):
         if not isinstance(spec.get(name, ""), str) or len(spec.get(name, "")) > 2000:
             raise GraderSpecError("%s must be short text" % name)
-    conn = _connect(schema)
-    try:
-        try:
-            cols, rows = _run(conn, expected)
-        except _SqlFault:
-            raise GraderSpecError("expected_sql does not run") from None
-    finally:
-        conn.close()
-    if rows is None:
+    return schema, expected
+
+
+def _reference(res):
+    """(columns, rows) from the child's answer for the author's query."""
+    if isinstance(res, RunnerFault):
+        raise GraderSpecError("expected_sql does not run")
+    if res[1] is None:
         raise GraderSpecError("expected_sql gives too many rows")
-    return cols, rows
+    return res
+
+
+def reference_result(spec):
+    """(columns, rows) of the author's query. Raises GraderSpecError on a bad spec."""
+    schema, expected = _checked_spec(spec)
+    return _reference(_execute(schema, [expected])[0])
 
 
 def sql_rows(spec, sql):
     """(columns, rows) of any query on the template database, or None if it fails. For the validator."""
-    conn = _connect(spec["schema_sql"])
-    try:
-        return _run(conn, sql)
-    except _SqlFault:
-        return None
-    finally:
-        conn.close()
+    res = _execute(spec["schema_sql"], [sql])[0]
+    return None if isinstance(res, RunnerFault) else res
 
 
 def same_result(spec, a, b) -> bool:
@@ -230,7 +132,7 @@ def _why_wrong(spec, want, got):
 
 def grade_sql_query(spec, submission) -> dict:
     """``submission``: ``{"sql": text}``. A query that fails gets ``sql_error``, ``sql_timeout`` or ``sql_too_big``, not a 400."""
-    want = reference_result(spec)
+    schema, expected = _checked_spec(spec)
     if not isinstance(submission, dict):
         return _bad()
     text = submission.get("sql")
@@ -240,14 +142,11 @@ def grade_sql_query(spec, submission) -> dict:
         return _bad("too_large")
     if not text.strip():
         return _bad("empty")
-    conn = _connect(spec["schema_sql"])
-    try:
-        try:
-            got = _run(conn, text.strip().rstrip(";"))
-        except _SqlFault as fault:
-            return _result(False, 0, {}, {"timeout": "sql_timeout", "too_big": "sql_too_big"}.get(fault.kind, "sql_error"))
-    finally:
-        conn.close()
+    # One child answers both queries (the author's first, so a bad spec is told apart from a bad answer).
+    ref, got = _execute(schema, [expected, text.strip().rstrip(";")])
+    want = _reference(ref)
+    if isinstance(got, RunnerFault):
+        return _result(False, 0, {}, {"timeout": "sql_timeout", "too_big": "sql_too_big"}.get(got.kind, "sql_error"))
     if same_result(spec, want, got):
         return _result(True, 100, {"sql": True}, "correct")
     key, per_part = _why_wrong(spec, want, got)

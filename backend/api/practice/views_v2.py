@@ -33,6 +33,7 @@ from services.practice_graders import (
     grade_numeric_calc,
 )
 from services.practice_sql_expr import grade_expression, grade_sql_query
+from services.practice_sql_runner import RunnerFault
 from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
@@ -440,6 +441,9 @@ class AttemptView(V2View):
         except GraderSpecError:
             logger.exception("practice v2: instance %s has a bad answer spec", inst.pk)
             return Response({"code": "template_invalid"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        except RunnerFault:  # the SQL child could not start or died before it ran: not the learner's fault, nothing is saved
+            logger.exception("practice v2: SQL runner failed for instance %s", inst.pk)
+            return Response({"code": "runner_unavailable"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         if res["feedback_key"] in BAD_SUBMISSION_KEYS:
             return Response({"code": res["feedback_key"]}, status=status.HTTP_400_BAD_REQUEST)
 
