@@ -32,6 +32,7 @@ from services.practice_graders import (
     grade_multi_select,
     grade_numeric_calc,
 )
+from services.practice_sql_expr import grade_expression, grade_sql_query
 from services.practice_visuals import grade_design_critique
 
 from .flags import practice_v2_enabled
@@ -52,6 +53,11 @@ MESSAGES = {
     "incorrect": ("Not correct. Try again.", "الإجابة غير صحيحة. حاول مرة أخرى."),
     "partial": ("Partly right.", "إجابة صحيحة جزئيًا."),
     "unit_wrong": ("The number is right. Check the unit.", "الرقم صحيح. راجع الوحدة."),
+    "sql_error": ("Your query did not run. Check the SQL.", "لم يعمل الاستعلام. راجع جملة SQL."),
+    "bad_expression": (
+        "We could not read your expression. Use the letters in the question, numbers, + - * / ^ and brackets.",
+        "تعذّرت قراءة تعبيرك. استخدم الحروف الواردة في السؤال والأرقام و + - * / ^ والأقواس.",
+    ),
 }
 
 
@@ -393,6 +399,10 @@ class AttemptView(V2View):
                 res = grade_design_critique(spec, submission)
             elif family == "code_trace":
                 res = grade_code_trace(spec, inst.params, submission)
+            elif family == "sql_query":
+                res = grade_sql_query(spec, submission)
+            elif family == "expression":
+                res = grade_expression(spec, inst.params, submission)
             else:
                 return Response({"code": "unsupported_family"}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
         except GraderSpecError:

@@ -30,7 +30,7 @@ from .models import ItemTemplate
 
 FAMILIES = (
     "mcq_param", "numeric_calc", "multi_select", "code_trace",
-    "chart_read", "diagnosis_logs", "design_critique",
+    "chart_read", "diagnosis_logs", "design_critique", "sql_query", "expression",
 )
 CODE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 TEXT_FIELDS = ("title", "title_ar", "stem", "stem_ar", "worked_solution", "worked_solution_ar", "bloom")
@@ -193,6 +193,10 @@ class TemplatePreviewView(StaffView):
                     key = {"flawed": spec.get("flawed")}
                 elif t.family in ("numeric_calc", "chart_read"):
                     key = {"value": str(evaluate_expression(spec.get("expression"), g["params"])), "unit": spec.get("unit")}
+                elif t.family == "sql_query":
+                    key = {"expected_sql": spec.get("expected_sql")}
+                elif t.family == "expression":
+                    key = {"expression": spec.get("expression")}
                 elif t.family == "code_trace":
                     key = {"expected": render_stem(spec.get("expected"), {k: str(v) for k, v in g["params"].items()}, "expected")}
                 elif t.family in ("mcq_param", "diagnosis_logs"):

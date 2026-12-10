@@ -8,6 +8,8 @@ import HotspotInput from './HotspotInput';
 import McqInput from './McqInput';
 import MultiSelectInput from './MultiSelectInput';
 import NumericInput from './NumericInput';
+import ExpressionInput from './ExpressionInput';
+import SqlInput from './SqlInput';
 import TextOutputInput from './TextOutputInput';
 
 function newKey(): string {
@@ -28,6 +30,8 @@ export default function ItemView({ instance, onNext }: Props) {
   const [num, setNum] = useState('');
   const [unit, setUnit] = useState('');
   const [output, setOutput] = useState('');
+  const [sql, setSql] = useState('');
+  const [expr, setExpr] = useState('');
   const [hints, setHints] = useState<string[]>([]);
   const [hintsLeft, setHintsLeft] = useState(instance.hints_total);
   const [worked, setWorked] = useState<string | null>(null);
@@ -50,6 +54,8 @@ export default function ItemView({ instance, onNext }: Props) {
       return inputs.has_unit ? { value: num, unit } : { value: num };
     }
     if (inputs.type === 'text_output') return output.trim() ? { output } : null;
+    if (inputs.type === 'sql_query') return sql.trim() ? { sql } : null;
+    if (inputs.type === 'expression') return expr.trim() ? { expression: expr } : null;
     return null;
   };
   const sub = submission();
@@ -142,6 +148,12 @@ export default function ItemView({ instance, onNext }: Props) {
         />
       )}
       {inputs.type === 'text_output' && <TextOutputInput value={output} onChange={setOutput} disabled={locked} />}
+      {inputs.type === 'sql_query' && (
+        <SqlInput schema={inputs.schema} value={sql} onChange={setSql} disabled={locked} />
+      )}
+      {inputs.type === 'expression' && (
+        <ExpressionInput variables={inputs.variables} value={expr} onChange={setExpr} disabled={locked} />
+      )}
       {inputs.type === 'unsupported' && <p className="text-sm text-warning">{t('practice.drill.unsupported')}</p>}
 
       {hints.length > 0 && (
