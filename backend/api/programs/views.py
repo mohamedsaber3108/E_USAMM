@@ -262,6 +262,18 @@ class CertificateVerifyThrottle(ClientIPScopedThrottle):
 
 _CODE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
+_VERIFY_TEXT = {
+    "valid": ("Certificate is valid", "الشهادة صالحة"),
+    "revoked": ("Certificate has been revoked", "تم إلغاء هذه الشهادة"),
+    "unknown": ("This certificate ID does not exist in our records", "رقم الشهادة غير موجود في سجلاتنا"),
+}
+
+
+def _verify_msg(kind):
+    """message stays English for older clients; message_en and message_ar are the keys to show."""
+    en, ar = _VERIFY_TEXT[kind]
+    return {"message": en, "message_en": en, "message_ar": ar}
+
 
 class CertificateVerifyView(FlagGatedView):
     """Public check of a certificate by its code (64 random hex characters).
@@ -277,7 +289,7 @@ class CertificateVerifyView(FlagGatedView):
     def get(self, request, code):
         if not _CODE_RE.match(code):
             return Response(
-                {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},
+                {"valid": False, "verified": False, "status": "unknown", **_verify_msg("unknown")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         cert = (
@@ -298,7 +310,7 @@ class CertificateVerifyView(FlagGatedView):
                         "valid": valid,
                         "verified": valid,
                         "status": "valid" if valid else "revoked",
-                        "message": "Certificate is valid" if valid else "Certificate has been revoked",
+                        **_verify_msg("valid" if valid else "revoked"),
                         "certificate": {
                             "kind": "simulation",
                             "program_title": sim.rule.name,
@@ -311,7 +323,7 @@ class CertificateVerifyView(FlagGatedView):
                 )
         if cert is None:
             return Response(
-                {"valid": False, "verified": False, "message": "This certificate ID does not exist in our records"},
+                {"valid": False, "verified": False, "status": "unknown", **_verify_msg("unknown")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         full_name = f"{cert.user.first_name} {cert.user.last_name}".strip()
@@ -320,7 +332,7 @@ class CertificateVerifyView(FlagGatedView):
                 "valid": cert.is_valid,
                 "verified": cert.is_valid,
                 "status": "valid" if cert.is_valid else "revoked",
-                "message": "Certificate is valid" if cert.is_valid else "Certificate has been revoked",
+                **_verify_msg("valid" if cert.is_valid else "revoked"),
                 "certificate": {
                     "kind": "program",
                     "program_title": cert.program.title_for(_lang(request)),

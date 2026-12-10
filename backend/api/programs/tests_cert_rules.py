@@ -1,12 +1,18 @@
 """P19-A9-T3/T5 and A6-T5: certificate issue rules, batch approval, revoke, public verify, overview."""
+from datetime import timedelta
+from unittest import mock
+
 from django.core.cache import cache
+from django.db import connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.core.models import AdminAuditLog
-from api.programs import certificates
+from api.programs import cert_rules, certificates
 from api.programs.models import (
-    Cohort, ProgramCertificate, ProgramEnrollment, ProgramSession, SeatAssignment, SeatPool, SessionAttendance, Sponsor,
+    Assignment, Cohort, Grade, Submission, ProgramCertificate, ProgramEnrollment, ProgramSession, SeatAssignment, SeatPool, SessionAttendance, Sponsor,
 )
 from api.programs.models_certrules import CertificateRule
 from api.programs.tests import Base, User
@@ -179,6 +185,110 @@ class StaffApiTests(CertBase):
         self.assertNotIn("learners", data["sponsors"][0])
 
 
+@override_settings(**ON, PROGRAMS_ASSIGNMENTS_ENABLED=True, PROGRAMS_ASSESSMENT_GATE_ENABLED=True)
+class ExamGateTests(CertBase):
+    def setUp(self):
+        super().setUp()
+        self.exam = Assignment.objects.create(
+            program=self.program, cohort=self.cohort, title_en="Exam", kind="exam", pass_percent=60,
+            submission_types=["text"], visibility="published", max_points=100,
+            due_at=timezone.now() + timedelta(days=1),
+        )
+        self.rule(require_exam=True)
+
+    def _grade(self, user, points):
+        sub = Submission.objects.create(assignment=self.exam, user=user, attempt=1, text="x")
+        Grade.objects.create(submission=sub, points=points, final_points=points, status="released", released_at=timezone.now())
+
+    def test_passing_the_exam_gets_issued_and_failing_does_not(self):
+        self._grade(self.learners[0], 80)
+        self._grade(self.learners[1], 30)
+        url = f"{API}cohorts/{self.cohort.pk}/certificates/approve/"
+        preview = self.client.get(f"{API}cohorts/{self.cohort.pk}/certificates/preview/").json()
+        by_user = {r["user"]: r for r in preview["rows"]}
+        self.assertTrue(by_user[self.learners[0].pk]["eligible"])
+        self.assertEqual(by_user[self.learners[1].pk]["reasons"], ["exam"])
+        r = self.client.post(url, {"user_ids": [u.pk for u in self.learners]}, format="json").json()
+        self.assertEqual(r["issued"], [self.learners[0].pk])
+        self.assertEqual(r["skipped"][0]["reason"], "exam")
+        self.assertTrue(ProgramCertificate.objects.filter(user=self.learners[0]).exists())
+        self.assertFalse(ProgramCertificate.objects.filter(user=self.learners[1]).exists())
+
+    def test_auto_path_issues_after_pass_when_no_approval_needed(self):
+        CertificateRule.objects.filter(cohort=self.cohort).update(require_approval=False)
+        self.assertIsNone(self.issue(self.enrols[0]))
+        self._grade(self.learners[0], 80)
+        self.assertIsNotNone(self.issue(self.enrols[0]))
+
+
+@override_settings(**ON)
+class SimVerifiedTests(CertBase):
+    """requires_sim_verified is refused by approval exactly as the automatic path refuses it."""
+
+    def setUp(self):
+        super().setUp()
+        self.program.completion_rules = {"requires_sim_verified": True}
+        self.program.save(update_fields=["completion_rules"])
+
+    def test_automatic_path_refuses(self):
+        self.assertIsNone(self.issue(self.enrols[0]))
+        self.rule(require_approval=False)
+        self.assertIsNone(self.issue(self.enrols[0]))
+
+    def test_approval_refuses_with_reason_in_both_languages(self):
+        self.rule()
+        preview = self.client.get(f"{API}cohorts/{self.cohort.pk}/certificates/preview/").json()
+        self.assertEqual(preview["eligible"], 0)
+        r = self.client.post(
+            f"{API}cohorts/{self.cohort.pk}/certificates/approve/", {"user_ids": [self.learners[0].pk]}, format="json"
+        ).json()
+        self.assertEqual(r["issued"], [])
+        self.assertEqual(r["skipped"][0]["reason"], "sim_verified")
+        label = r["skipped"][0]["reason_labels"][0]
+        self.assertTrue(label["en"] and label["ar"])
+        self.assertEqual(ProgramCertificate.objects.count(), 0)
+
+    def test_approval_issues_once_the_check_passes(self):
+        self.rule()
+        with mock.patch("api.programs.certificates.sim_verified_ok", return_value=True):
+            r = self.client.post(
+                f"{API}cohorts/{self.cohort.pk}/certificates/approve/", {"user_ids": [self.learners[0].pk]}, format="json"
+            ).json()
+        self.assertEqual(r["issued"], [self.learners[0].pk])
+
+
+@override_settings(**ON)
+class OverviewQueryTests(CertBase):
+    def _sponsors(self, n):
+        for i in range(n):
+            sponsor = Sponsor.objects.create(name=f"S{self.id()}-{i}-{Sponsor.objects.count()}")
+            cohort = Cohort.objects.create(program=self.program, name=f"C{i}-{Cohort.objects.count()}", status="running")
+            pool = SeatPool.objects.create(sponsor=sponsor, cohort=cohort, seats=10)
+            for u in self.learners:
+                SeatAssignment.objects.create(pool=pool, user=u)
+
+    def _count(self):
+        with CaptureQueriesContext(connection) as ctx:
+            cert_rules.sponsor_aggregate()
+        return len(ctx)
+
+    def test_query_count_does_not_grow_with_sponsors(self):
+        self._sponsors(2)
+        few = self._count()
+        self._sponsors(8)
+        self.assertEqual(self._count(), few)
+
+    def test_numbers_shown_from_five_learners(self):
+        extra = [User.objects.create_user(email=f"x{i}@t.com", password=PW) for i in range(3)]
+        sponsor = Sponsor.objects.create(name="Big")
+        pool = SeatPool.objects.create(sponsor=sponsor, cohort=self.cohort, seats=10)
+        for u in self.learners + extra:
+            SeatAssignment.objects.create(pool=pool, user=u)
+        self.issue(self.enrols[0])
+        row = [s for s in cert_rules.sponsor_aggregate() if s["name"] == "Big"][0]
+        self.assertEqual((row["suppressed"], row["learners"], row["completed"], row["certificates"]), (False, 5, 2, 1))
+
+
 @override_settings(**ON)
 class PublicVerifyTests(CertBase):
     def test_valid_and_revoked_show_only_allowed_fields(self):
@@ -193,6 +303,10 @@ class PublicVerifyTests(CertBase):
         body = anon.get(f"{VERIFY}{cert.verification_code}/").json()
         self.assertEqual(body["status"], "revoked")
         self.assertFalse(body["valid"])
+        self.assertTrue(body["message_en"] and body["message_ar"])
+        self.assertNotEqual(body["message_en"], body["message_ar"])
+        unknown = anon.get(f"{VERIFY}{'c' * 64}/").json()
+        self.assertTrue(unknown["message_en"] and unknown["message_ar"])
 
     def test_bad_shape_and_unknown_codes_are_404(self):
         anon = APIClient()

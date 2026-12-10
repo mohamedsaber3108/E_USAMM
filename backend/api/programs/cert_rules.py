@@ -21,6 +21,22 @@ MIN_GROUP_SIZE = 5
 MAX_BATCH = 200
 
 
+# Reason code -> (English, Arabic). Every reason the API returns has both.
+REASON_TEXT = {
+    "not_completed": ("The learner has not completed the program.", "لم يُكمل المتعلم البرنامج."),
+    "sim_verified": ("The program needs a verified simulation first.", "يتطلب البرنامج محاكاة موثّقة أولاً."),
+    "attendance": ("Attendance is below the required percent.", "نسبة الحضور أقل من المطلوب."),
+    "assignments": ("Not every assignment is submitted.", "لم تُسلَّم كل الواجبات."),
+    "exam": ("The final exam is not passed.", "لم يُجتز الاختبار النهائي."),
+    "not_enrolled": ("The learner is not in this cohort.", "المتعلم ليس في هذه الدفعة."),
+    "already_issued": ("A certificate already exists.", "الشهادة موجودة بالفعل."),
+}
+
+
+def reason_labels(codes):
+    return [{"code": c, "en": REASON_TEXT[c][0], "ar": REASON_TEXT[c][1]} for c in codes if c in REASON_TEXT]
+
+
 class CertError(Exception):
     def __init__(self, code, detail, detail_ar, status=400):
         super().__init__(detail)
@@ -63,9 +79,14 @@ def check(enrollment, rule):
     """(ok, reasons). Reasons are codes: attendance, assignments, exam, not_completed."""
     from . import assessment  # lazy: the assessment module pulls in the AI services
 
+    from .certificates import sim_verified_ok  # lazy: certificates imports this module
+
     reasons = []
     if enrollment.status != ProgramEnrollment.STATUS_COMPLETED:
         reasons.append("not_completed")
+    # Same program rule issue_if_earned enforces, so approval never issues what the automatic path refuses.
+    if (enrollment.program.completion_rules or {}).get("requires_sim_verified") and not sim_verified_ok(enrollment):
+        reasons.append("sim_verified")
     cohort_id = enrollment.cohort_id
     if rule.min_attendance_percent and attendance_percent(enrollment.user, cohort_id) < rule.min_attendance_percent:
         reasons.append("attendance")
@@ -88,7 +109,10 @@ def preview(cohort):
         if e.user_id in have:
             continue
         ok, reasons = check(e, rule)
-        rows.append({"user": e.user_id, "email": e.user.email, "eligible": ok, "reasons": reasons})
+        rows.append({
+            "user": e.user_id, "email": e.user.email, "eligible": ok, "reasons": reasons,
+            "reason_labels": reason_labels(reasons),
+        })
     return {"rule": rule_data(rule), "rows": rows, "eligible": sum(1 for r in rows if r["eligible"])}
 
 
@@ -123,14 +147,14 @@ def approve(cohort, user_ids, approver):
                 .select_related("user", "program").first()
             )
             if e is None:
-                skipped.append({"user": uid, "reason": "not_enrolled"})
+                skipped.append({"user": uid, "reason": "not_enrolled", "reason_labels": reason_labels(["not_enrolled"])})
                 continue
             if ProgramCertificate.objects.filter(user_id=uid, program=e.program, cohort=cohort).exists():
-                skipped.append({"user": uid, "reason": "already_issued"})
+                skipped.append({"user": uid, "reason": "already_issued", "reason_labels": reason_labels(["already_issued"])})
                 continue
             ok, reasons = check(e, rule)
             if not ok:
-                skipped.append({"user": uid, "reason": ",".join(reasons)})
+                skipped.append({"user": uid, "reason": ",".join(reasons), "reason_labels": reason_labels(reasons)})
                 continue
             _create(e, approved_by=approver)
             issued.append(uid)
@@ -168,22 +192,30 @@ def overview():
 
 def sponsor_aggregate():
     """Per sponsor: seats and completions. A group under MIN_GROUP_SIZE learners shows no numbers."""
+    # Fixed number of queries (4), whatever the number of sponsors. A learner counts for a
+    # sponsor in the cohort where the sponsor's seat was assigned.
+    pairs = {}  # sponsor id -> set of (user id, cohort id)
+    for sid, uid, cid in SeatAssignment.objects.filter(status=SeatAssignment.STATUS_ACTIVE).values_list(
+        "pool__sponsor_id", "user_id", "pool__cohort_id"
+    ):
+        pairs.setdefault(sid, set()).add((uid, cid))
+    all_users = {uid for s in pairs.values() for uid, _ in s}
+    done = set(
+        ProgramEnrollment.objects.filter(user_id__in=all_users, status=ProgramEnrollment.STATUS_COMPLETED)
+        .values_list("user_id", "cohort_id")
+    )
+    certs = set(
+        ProgramCertificate.objects.filter(user_id__in=all_users, is_revoked=False).values_list("user_id", "cohort_id")
+    )
     out = []
     for s in Sponsor.objects.all()[:500]:
-        pools = SeatPool.objects.filter(sponsor=s)
-        users = set(
-            SeatAssignment.objects.filter(pool__in=pools, status=SeatAssignment.STATUS_ACTIVE).values_list("user_id", flat=True)
-        )
-        if len(users) < MIN_GROUP_SIZE:
+        mine = pairs.get(s.pk, set())
+        learners = len({uid for uid, _ in mine})
+        if learners < MIN_GROUP_SIZE:
             out.append({"sponsor": s.pk, "name": s.name, "suppressed": True, "min_group_size": MIN_GROUP_SIZE})
             continue
-        cohort_ids = list(pools.values_list("cohort_id", flat=True))
-        completed = ProgramEnrollment.objects.filter(
-            user_id__in=users, cohort_id__in=cohort_ids, status=ProgramEnrollment.STATUS_COMPLETED
-        ).count()
-        certs = ProgramCertificate.objects.filter(user_id__in=users, cohort_id__in=cohort_ids, is_revoked=False).count()
         out.append({
-            "sponsor": s.pk, "name": s.name, "suppressed": False, "learners": len(users),
-            "completed": completed, "certificates": certs,
+            "sponsor": s.pk, "name": s.name, "suppressed": False, "learners": learners,
+            "completed": len(mine & done), "certificates": len(mine & certs),
         })
     return out
