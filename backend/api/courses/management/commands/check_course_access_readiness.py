@@ -17,7 +17,10 @@ class Command(BaseCommand):
         from django.contrib.auth import get_user_model
         from django.db.models import Exists, F, OuterRef, Q
 
+        from django.utils import timezone
+
         from api.billing.models import FeatureDefinition, Package, PackageFeature
+        from api.bundles.models import UserBundle
         from api.courses.models import CourseEnrollment
         from api.payments.models import Order
         from services import entitlements
@@ -51,11 +54,33 @@ class Command(BaseCommand):
         owned = Order.objects.filter(
             user_id=OuterRef("user_id"), course_id=OuterRef("course_id"), status__in=("paid", "partially_refunded")
         )
-        candidates = paid.filter(status="dropped").annotate(owned=Exists(owned)).filter(owned=False)
+        # RQ-104c: bundle buyers keep access too (same rules as entitlements.owns_course_via_bundle).
+        paid_statuses = entitlements.BUNDLE_PAID_STATUSES
+        bundle_order = Order.objects.filter(
+            user_id=OuterRef("user_id"), item_type="bundle", status__in=paid_statuses, bundle__courses=OuterRef("course_id")
+        )
+        user_bundle = UserBundle.objects.filter(
+            Q(expiry_date__isnull=True) | Q(expiry_date__gt=timezone.now()),
+            user_id=OuterRef("user_id"), status__in=entitlements.BUNDLE_ACTIVE_STATUSES,
+            bundle__courses=OuterRef("course_id"),
+        )
+        candidates = (
+            paid.filter(status="dropped")
+            .annotate(owned=Exists(owned), via_bundle=Exists(bundle_order), via_user_bundle=Exists(user_bundle))
+            .filter(owned=False, via_bundle=False, via_user_bundle=False)
+        )
+        # v2 bundle orders keep the course ids saved at checkout in metadata: one query for all candidates.
+        v2_ids = {}
+        for uid, meta in Order.objects.filter(
+            item_type="bundle_v2", status__in=paid_statuses, user_id__in=candidates.values("user_id")
+        ).values_list("user_id", "metadata"):
+            v2_ids.setdefault(uid, set()).update(str(i) for i in ((meta or {}).get("bundle_v2_course_ids") or []))
         # shortcut: a package grants subscription access per user; only the dropped, unowned candidates
         # are asked (not every enrolment). Upgrade to a SQL join if this list grows large.
         lose_users = set()
-        for user_id, pricing in candidates.values_list("user_id", "course__pricing_type").distinct():
+        for user_id, course_id, pricing in candidates.values_list("user_id", "course_id", "course__pricing_type").distinct():
+            if str(course_id) in v2_ids.get(user_id, ()):
+                continue
             if pricing in ("subscription", "both") and entitlements.has(User(pk=user_id), entitlements.COURSE_PACKAGE_FEATURE):
                 continue
             lose_users.add(user_id)
