@@ -10,6 +10,8 @@ examples each); they come with the generator work in a later PR.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Iterable, Tuple
 
@@ -106,8 +108,9 @@ OBJECTIVE_PATTERNS = {
 }
 assert all(p in PATTERNS for ps in OBJECTIVE_PATTERNS.values() for p in ps), "table names an unknown pattern"
 
-# Rule-based classifier. Checked in this order; the first class with a match wins.
-# Lower-case English stems and Arabic stems. No AI call (an AI judge is a later row).
+# Rule-based classifier. The class with the longest matching keyword wins (ties: rule order).
+# Keywords and input are both normalised (see _norm), so marks and alef forms do not matter.
+# English stems and Arabic stems. No AI call (an AI judge is a later row).
 # shortcut: keyword rules, not language understanding; an AI judge (RQ-030) can refine later.
 _CLASSIFIER_RULES = (
     ("procedure", ("how to", "steps", "step by step", "calculate", "compute", "install", "configure",
@@ -118,12 +121,40 @@ _CLASSIFIER_RULES = (
                "identify errors", "find the error", "شخّص", "تدرّب", "طبّق مهارة", "حلّل", "تفاوض")),
     ("attitude", ("appreciate", "value ", "attitude", "mindset", "habit", "empathy", "ethic", "motivation",
                   "يقدّر", "اتجاه", "عقلية", "عادة", "تعاطف", "أخلاق")),
-    ("principle", ("principle", "law of", "why ", "cause", "effect of", "relationship between", "feedback",
+    ("principle", ("principle", "law of", "why ", "cause ", "causes ", "effect of", "relationship between", "feedback",
                    "explain how", "مبدأ", "قانون", "لماذا", "سبب", "علاقة", "أثر")),
     ("fact", ("list ", "name the", "recall", "define the date", "history of", "identify the parts",
               "label", "when did", "state the", "اذكر", "سمِّ", "تاريخ", "عدّد", "تذكّر")),
     ("concept", ("define", "what is", "understand", "describe", "meaning of", "concept", "عرّف", "ما هو", "ما هي", "افهم", "صف", "مفهوم")),
 )
+
+
+_ALEF_FORMS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه"})
+
+
+def _norm(text: str) -> str:
+    """Compare form: NFKC, no tatweel, no combining marks (tashkeel, shadda), alef/ya/ta-marbuta unified,
+    lower-case, single spaces."""
+    s = unicodedata.normalize("NFKC", text).replace("\u0640", "")
+    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
+    return " ".join(s.translate(_ALEF_FORMS).lower().split())
+
+
+def _compile_rules():
+    out = []
+    for kind, words in _CLASSIFIER_RULES:
+        for raw in words:
+            kw = _norm(raw)
+            # short keywords and keywords written with a trailing space match whole words only
+            if raw.endswith(" ") or len(kw) <= 4:
+                rx = re.compile(r"(?<!\w)" + re.escape(kw) + r"(?!\w)")
+            else:
+                rx = re.compile(re.escape(kw))
+            out.append((kind, rx, len(kw)))
+    return tuple(out)
+
+
+_COMPILED_RULES = _compile_rules()
 
 
 def classify_objective(text) -> str:
@@ -133,11 +164,13 @@ def classify_objective(text) -> str:
     """
     if not isinstance(text, str) or not text.strip():
         return DEFAULT_OBJECTIVE_TYPE
-    low = " " + " ".join(text.lower().split()) + " "
-    for kind, words in _CLASSIFIER_RULES:
-        if any(w in low for w in words):
-            return kind
-    return DEFAULT_OBJECTIVE_TYPE
+    low = _norm(text)
+    best_kind, best_len = DEFAULT_OBJECTIVE_TYPE, 0
+    for kind, pattern, length in _COMPILED_RULES:
+        # the longest (most specific) keyword wins; a tie keeps the earlier rule
+        if length > best_len and pattern.search(low):
+            best_kind, best_len = kind, length
+    return best_kind
 
 
 def select_pattern(objective_type, domain=None, history: Iterable = ()) -> str:

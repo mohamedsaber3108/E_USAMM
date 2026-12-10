@@ -21,6 +21,39 @@ class ClassifierTests(SimpleTestCase):
             for t in texts:
                 self.assertEqual(pat.classify_objective(t), kind, t)
 
+    # Plain Arabic with no tashkeel or shadda (M1). Keywords are written with marks in the rules.
+    PLAIN_AR = {
+        "procedure": ["نفذ المشروع", "ثبت البرنامج", "طبق الخطوات"],
+        "decision": ["اختر الاسلوب الانسب", "قارن بين الخيارين"],
+        "skill": ["تدرب على التفاوض", "حلل البيانات", "شخص العطل"],
+        "attitude": ["يقدر العمل الجماعي", "عقليه النمو", "عقلية النمو", "تعاطف مع العميل"],
+        "principle": ["مبدا العرض والطلب", "مبدأ العرض والطلب", "قانون الجذب", "لماذا ترتفع الاسعار"],
+        "fact": ["سم الاجزاء", "عدد الاعضاء", "تذكر التواريخ", "اذكر التاريخ"],
+        "concept": ["عرف الكاش", "افهم مفهوم الكاش", "ما هو الكاش"],
+    }
+
+    def test_plain_unmarked_arabic_for_each_class(self):
+        for kind, texts in self.PLAIN_AR.items():
+            for t in texts:
+                self.assertEqual(pat.classify_objective(t), kind, t)
+
+    def test_marked_and_plain_arabic_agree(self):
+        self.assertEqual(pat.classify_objective("نفّذ المشروع"), pat.classify_objective("نفذ المشروع"))
+        self.assertEqual(pat.classify_objective("مبدأ"), pat.classify_objective("مبدا"))
+        self.assertEqual(pat.classify_objective("عقـلـية النمو"), "attitude")  # tatweel
+
+    def test_specific_phrase_beats_shorter_keyword(self):
+        # M2: the skill phrase must not be shadowed by the procedure word
+        self.assertEqual(pat.classify_objective("طبّق مهارة التفاوض"), "skill")
+        self.assertEqual(pat.classify_objective("طبق مهاره التفاوض"), "skill")
+        self.assertEqual(pat.classify_objective("طبّق الخطوات"), "procedure")
+
+    def test_short_keywords_match_whole_words(self):
+        self.assertEqual(pat.classify_objective("Because of the market"), pat.DEFAULT_OBJECTIVE_TYPE)
+        self.assertEqual(pat.classify_objective("What causes inflation"), "principle")
+        self.assertEqual(pat.classify_objective("وصف المنتج"), pat.DEFAULT_OBJECTIVE_TYPE)
+        self.assertEqual(pat.classify_objective("صف المنتج"), "concept")
+
     def test_all_seven_classes_covered(self):
         self.assertEqual(set(self.CASES), set(pat.OBJECTIVE_TYPES))
 
