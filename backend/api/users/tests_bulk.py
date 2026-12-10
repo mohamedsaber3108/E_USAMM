@@ -11,6 +11,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from api.access.models import Role, RolePermission, UserRole
 from api.admin_ai.models import FeatureGrant
 from api.core.models import AdminAuditLog
 from api.courses.models import Course, CourseCategory, CourseEnrollment
@@ -353,6 +354,13 @@ class ExportTests(Base):
         evil.save()
         tag = UserTag.objects.create(name="VIP")
         UserTagLink.objects.create(user=evil, tag=tag)
+        # P06-S2-T05: an export needs users.user.export and a fresh second factor.
+        role = Role.objects.create(code="exporter", name="Exporter")
+        RolePermission.objects.create(role=role, code="users.user.export")
+        UserRole.objects.create(user=self.staff, role=role)
+        p = mock.patch("api.users.staff_mfa._last_verified", return_value=timezone.now())
+        p.start()
+        self.addCleanup(p.stop)
 
     def request_file(self, fmt="csv", **extra):
         body = {"user_ids": self.ids, "format": fmt, "reason": "monthly report", **extra}
@@ -381,7 +389,8 @@ class ExportTests(Base):
         rows = list(csv.reader(io.StringIO(resp.content.decode("utf-8-sig"))))
         self.assertEqual(rows[0], ["id", "email", "first_name", "last_name", "is_active", "date_joined",
                                    "last_login", "tags"])
-        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(rows), 5)  # header, 3 users, and the watermark row
+        self.assertRegex(rows[-1][0], rf"^exported by user {self.staff.pk} under approval {aid} at ")
         evil = next(r for r in rows if r[0] == str(self.ids[0]))
         self.assertEqual((evil[2], evil[3], evil[7]), ("'=HYPERLINK(1)", "'@x", "VIP"))
         self.assertEqual(self.client.get(url).status_code, 409)  # executed: no second file

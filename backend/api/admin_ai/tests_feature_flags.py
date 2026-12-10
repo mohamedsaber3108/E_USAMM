@@ -43,7 +43,8 @@ class FeatureFlagTests(TestCase):
                "masar.programs", "masar.staff_assistant")
         ops = {"ops_live_tracking_enabled", "ops_learner_360_enabled", "ops_segments_enabled",
                "ops_mailboxes_enabled", "ops_automations_enabled", "ops_inbox_enabled",
-               "ops_approvals_enabled", "people_import_enabled", "users_bulk_enabled"}
+               "ops_approvals_enabled", "people_import_enabled", "users_bulk_enabled",
+               "admin_access_enabled"}
         # Every Learner Ops nav flag is listed, so it can be switched, and starts off.
         self.assertEqual({m["key"] for m in mods if m["group"] == "ops"}, ops)
         self.assertFalse(any(m["enabled"] for m in mods if m["key"] in ops))

@@ -446,12 +446,19 @@ def _rows(users):
                u.last_login.isoformat() if u.last_login else "", ";".join(sorted(tags.get(u.pk, [])))]
 
 
-def build_csv(users):
+def watermark_text(actor, req, when):
+    """Last row of an export file: who pulled it, under which approval, when. User id only, no email."""
+    return f"exported by user {actor.pk} under approval {req.pk} at {when.isoformat()}"
+
+
+def build_csv(users, watermark=None):
     out = io.StringIO()
     w = csv.writer(out)
     w.writerow(EXPORT_COLUMNS)
     for row in _rows(users):
         w.writerow([safe_cell(v) for v in row])
+    if watermark:
+        w.writerow([safe_cell(watermark)])
     return out.getvalue().encode("utf-8-sig")
 
 
@@ -459,7 +466,7 @@ def _xml_text(value):
     return xml_escape(_XML_BAD.sub("", value))
 
 
-def build_xlsx(users):
+def build_xlsx(users, watermark=None):
     """A minimal workbook with zipfile only. Text is stored as inline strings, never as formulas."""
     def cell(ref, v):
         if isinstance(v, bool):
@@ -468,7 +475,7 @@ def build_xlsx(users):
             return f'<c r="{ref}"><v>{v}</v></c>'
         return f'<c r="{ref}" t="inlineStr"><is><t xml:space="preserve">{_xml_text(safe_cell(v))}</t></is></c>'
 
-    rows = [list(EXPORT_COLUMNS)] + list(_rows(users))
+    rows = [list(EXPORT_COLUMNS)] + list(_rows(users)) + ([[watermark]] if watermark else [])
     body = "".join(
         f'<row r="{i}">' + "".join(cell(f"{chr(65 + j)}{i}", v) for j, v in enumerate(r)) + "</row>"
         for i, r in enumerate(rows, 1))
@@ -522,7 +529,8 @@ def download_export(actor, approval_id, request=None):
         if len(users) != p.get("count") or _ids_hash([u.pk for u in users]) != p.get("ids_sha256"):
             raise BulkRefused("The list changed after it was approved. Ask again.", 409)
         fmt = p["format"]
-        data = build_csv(users) if fmt == "csv" else build_xlsx(users)
+        mark = watermark_text(actor, req, timezone.now())
+        data = build_csv(users, mark) if fmt == "csv" else build_xlsx(users, mark)
         record(actor, "bulk_export", "User", object_id="bulk", object_repr=f"{len(users)} users",
                changes={"rows": len(users), "format": fmt, "columns": list(EXPORT_COLUMNS)},
                reason=req.reason, request=request, approval_id=str(req.pk))

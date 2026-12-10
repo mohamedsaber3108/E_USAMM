@@ -49,6 +49,8 @@ class UserRole(_Expiring):
     granted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    # P06-S2-T02: why the role was given (role builder assignment). Empty for rows made before.
+    reason = models.CharField(max_length=300, blank=True, default="")
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "role"], name="access_userrole_unique")]

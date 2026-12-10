@@ -145,6 +145,8 @@ REST_FRAMEWORK.update(
             "leaderboard_nearby": "30/min",
             "practice_v2": "60/min",
             "discussion_write": "20/min",
+            "admin_pii_export": os.getenv("DRF_THROTTLE_ADMIN_PII_EXPORT", "10/hour"),  # P06-S2-T05
+            "admin_pii_reveal": os.getenv("DRF_THROTTLE_ADMIN_PII_REVEAL", "60/hour"),  # P06-S2-T06
         },
     }
 )

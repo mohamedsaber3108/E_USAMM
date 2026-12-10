@@ -64,6 +64,7 @@ urlpatterns = [
     path("api/v1/knowledge/", include("api.knowledge.urls")),
     path("api/v1/admin/approvals/", include("api.ops.urls")),
     path("api/v1/admin/import/", include("api.people.urls")),
+    path("api/v1/admin/access/", include("api.access.urls")),
     path("api/v1/admin/users/", include("api.users.urls_bulk")),
     path("api/v1/admin/xp-rules/", include("api.gamification.urls_admin")),
      # Admin AI Chat

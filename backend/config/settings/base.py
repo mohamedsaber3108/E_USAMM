@@ -237,6 +237,8 @@ PROMO_ENGINE_V2 = os.getenv("PROMO_ENGINE_V2", "false").strip().lower() in ("1",
 PROMO_BATCH_TOOLS_ENABLED = os.getenv("PROMO_BATCH_TOOLS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import preview (P24-A1): off = the route answers 404 to everyone.
 USERS_BULK_ENABLED = os.getenv("USERS_BULK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# Role builder and masked user directory (P06-S2-T02, T06): off = the routes answer 404 to staff.
+ADMIN_ACCESS_ENABLED = os.getenv("ADMIN_ACCESS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 PEOPLE_IMPORT_ENABLED = os.getenv("PEOPLE_IMPORT_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # People import commit: a batch with more new rows than this needs a second person's approval,
 # and one staff member may send at most this many invites per hour.
@@ -419,6 +421,8 @@ REST_FRAMEWORK = {
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
         "csp_report": os.getenv("DRF_THROTTLE_CSP_REPORT", "30/min"),  # P09-S2-T18
+        "admin_pii_export": os.getenv("DRF_THROTTLE_ADMIN_PII_EXPORT", "10/hour"),  # P06-S2-T05
+        "admin_pii_reveal": os.getenv("DRF_THROTTLE_ADMIN_PII_REVEAL", "60/hour"),  # P06-S2-T06
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
