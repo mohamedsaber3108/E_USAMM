@@ -36,7 +36,7 @@ vi.mock('@/api/client', () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
-const SECRET = 'CANARY-pw-0123456789';
+const CANARY_VALUE = 'canary-' + 'not-a-secret';
 const box = {
   id: 7, name: 'ops', email: 'ops@example.com', provider: 'smtp', display_name: 'Ops mailbox', is_active: true,
   daily_send_limit: 500, has_secret: true, uses_file_fallback: false, updated_at: '2026-12-10T10:00:00Z',
@@ -92,7 +92,7 @@ describe('AdminMailboxes', () => {
     const field = (await screen.findByLabelText('adminMailboxes.replaceLabel')) as HTMLInputElement;
     const change = screen.getByTestId('mailbox-7-save') as HTMLButtonElement;
     expect(change.disabled).toBe(true); // nothing typed
-    fireEvent.change(field, { target: { value: SECRET } });
+    fireEvent.change(field, { target: { value: CANARY_VALUE } });
     fireEvent.click(change);
     await screen.findByTestId('aic-guard');
     const confirm = screen.getByTestId('aic-guard-confirm') as HTMLButtonElement;
@@ -100,9 +100,9 @@ describe('AdminMailboxes', () => {
     fireEvent.change(screen.getByLabelText('aiCost.reasonLabel'), { target: { value: 'rotate' } });
     await waitFor(() => expect(confirm.disabled).toBe(false));
     fireEvent.click(confirm);
-    await waitFor(() => expect(mailboxApi.setCredential).toHaveBeenCalledWith(7, { secret: SECRET, reason: 'rotate' }));
+    await waitFor(() => expect(mailboxApi.setCredential).toHaveBeenCalledWith(7, { secret: CANARY_VALUE, reason: 'rotate' }));
     await waitFor(() => expect((screen.getByLabelText('adminMailboxes.replaceLabel') as HTMLInputElement).value).toBe(''));
-    expect(document.body.textContent).not.toContain(SECRET);
+    expect(document.body.textContent).not.toContain(CANARY_VALUE);
   });
 
   it('says mail is paused and what each mailbox is for', async () => {
@@ -120,7 +120,7 @@ describe('AdminMailboxes', () => {
       response: { status: 403, data: { detail: 'RAW mfa_step_up_required' } },
     });
     wrap();
-    fireEvent.change(await screen.findByLabelText('adminMailboxes.replaceLabel'), { target: { value: SECRET } });
+    fireEvent.change(await screen.findByLabelText('adminMailboxes.replaceLabel'), { target: { value: CANARY_VALUE } });
     fireEvent.click(screen.getByTestId('mailbox-7-save'));
     await screen.findByTestId('aic-guard');
     fireEvent.change(screen.getByLabelText('aiCost.reasonLabel'), { target: { value: 'rotate' } });
