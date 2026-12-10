@@ -7,6 +7,8 @@ directory/<id>/reveal/       POST show the real email and name once: reason, fre
 
 Same order of answers as the role builder. The existing /admin/users/ list is not changed.
 """
+import hashlib
+
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Count, Q
@@ -14,13 +16,14 @@ from django.http import Http404
 from rest_framework.response import Response
 
 from api.core.audit import record
+from api.core.permission_catalogue import has_catalogue_permission
 from api.courses.models import CourseEnrollment
 
 from . import roles
 from .masking import mask_email, mask_name
 from .models import Grant, UserRole, active
 from .views import AccessBase, body
-from api.users.throttles import AdminPiiRevealThrottle
+from api.users.throttles import AdminDirectorySearchThrottle, AdminPiiRevealThrottle
 
 PAGE_MAX = 50
 MIN_SEARCH = 3
@@ -42,8 +45,17 @@ def _user(pk):
     return user
 
 
+REVEAL_CODE = "users.pii.reveal"
+
+
 class DirectoryListView(AccessBase):
     read_code = "users.user.list"
+
+    def get_throttles(self):
+        # Only searches are throttled; browsing the masked list is not.
+        if self.request.query_params.get("search", "").strip():
+            return [AdminDirectorySearchThrottle()]
+        return []
 
     def get(self, request):
         q = request.query_params
@@ -54,14 +66,25 @@ class DirectoryListView(AccessBase):
             raise roles.RoleRefused("page and page_size must be numbers.")
         search = q.get("search", "").strip()
         qs = get_user_model().objects.order_by("-date_joined", "-pk")
+        can_reveal = has_catalogue_permission(request.user, REVEAL_CODE)
         if search:
             if len(search) < MIN_SEARCH:
                 raise roles.RoleRefused(f"search needs at least {MIN_SEARCH} characters.", field="search")
-            qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
+            if can_reveal:
+                qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
+            else:
+                # Without the reveal code only a whole email matches, so counts cannot leak an email by prefix.
+                qs = qs.filter(email__iexact=search)
         total = qs.count()
         rows = list(qs[(page - 1) * size: page * size])
+        if search:
+            # Never the term itself (it can be an email): its length, a short hash and the result count.
+            record(request.user, "directory_search", "User", object_id="search", object_repr="directory search",
+                   changes={"term_len": len(search), "term_sha256": hashlib.sha256(search.lower().encode()).hexdigest()[:12],
+                            "mode": "partial" if can_reveal else "exact_email", "results": total},
+                   request=request)
         return Response({"results": [_row(u) for u in rows], "count": total, "page": page, "page_size": size,
-                         "total_pages": (total + size - 1) // size})
+                         "total_pages": (total + size - 1) // size, "can_reveal": can_reveal})
 
 
 class DirectoryDetailView(AccessBase):
@@ -81,12 +104,13 @@ class DirectoryDetailView(AccessBase):
                             "reason": g.reason} for g in grant_rows],
             },
             "learning": {"enrollments": by_status, "total": sum(by_status.values())},
+            "can_reveal": has_catalogue_permission(request.user, REVEAL_CODE),
         })
 
 
 class DirectoryRevealView(AccessBase):
-    read_code = "users.user.view"
-    write_code = "users.user.view"
+    read_code = REVEAL_CODE
+    write_code = REVEAL_CODE
     throttle_classes = [AdminPiiRevealThrottle]
 
     def post(self, request, pk):

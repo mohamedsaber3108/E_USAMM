@@ -69,7 +69,7 @@ def _member(row):
 
 class RoleListView(AccessBase):
     def get(self, request):
-        return Response({"results": [roles.role_json(r) for r in Role.objects.order_by("-is_system", "code")]})
+        return Response({"results": roles.roles_json(list(Role.objects.order_by("-is_system", "code")))})
 
     def post(self, request):
         role = roles.create_role(request.user, body(request), request)
@@ -139,9 +139,10 @@ class PermissionListView(AccessBase):
     """Codes a role may hold. Marks the ones the signed-in person cannot give (they do not hold them)."""
 
     def get(self, request):
+        held = roles.held_codes(request.user)  # once, not one query set per code
         rows = [
             {"code": p.code, "sensitivity": p.sensitivity, "description": p.description,
-             "can_give": has_catalogue_permission(request.user, p.code)}
+             "can_give": p.code in held, "risk": roles.risk_of(p.code)}
             for p in sorted(CATALOGUE.values(), key=lambda p: p.code) if roles.assignable(p.code)
         ]
         return Response({"results": rows})

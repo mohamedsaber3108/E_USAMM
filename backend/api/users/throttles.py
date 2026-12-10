@@ -12,6 +12,11 @@ class AdminPiiExportThrottle(UserRateThrottle):
     scope = "admin_pii_export"
 
 
+class AdminDirectorySearchThrottle(UserRateThrottle):
+    """P06-S2-T06 fix r1: directory searches, per staff user."""
+    scope = "admin_directory_search"
+
+
 class AdminPiiRevealThrottle(UserRateThrottle):
     """P06-S2-T06: showing one learner's unmasked contact data, per staff user."""
     scope = "admin_pii_reveal"

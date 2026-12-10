@@ -23,7 +23,12 @@ vi.mock('@/components/admin/aiCost/useGuarded', () => ({
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
+  // Only users_pii_reveal has a written sentence here; the other codes fall back to the default value.
+  useTranslation: () => ({
+    t: (k: string, o?: { defaultValue?: string }) =>
+      k.startsWith('adminRoles.perm.explicit.') && !k.endsWith('users_pii_reveal') ? (o?.defaultValue ?? k) : k,
+    i18n: { language: 'en' },
+  }),
 }));
 
 import AdminRoles from './AdminRoles';
@@ -31,8 +36,8 @@ import AdminRoles from './AdminRoles';
 const roleA = { id: 1, code: 'helpdesk', name: 'Help desk', name_ar: '', is_system: false, permissions: ['pricing.view'], members: 0, member_list: [] };
 const roleB = { id: 2, code: 'super_admin', name: 'Super Admin', name_ar: '', is_system: true, permissions: ['pricing.view'], members: 1 };
 const perms = [
-  { code: 'pricing.view', sensitivity: 'medium', description: '', can_give: true },
-  { code: 'pricing.package.publish', sensitivity: 'critical', description: '', can_give: false },
+  { code: 'pricing.view', sensitivity: 'medium', description: '', can_give: true, risk: null },
+  { code: 'pricing.package.publish', sensitivity: 'critical', description: '', can_give: false, risk: 'money' },
 ];
 
 function renderPage() {
@@ -54,6 +59,35 @@ describe('AdminRoles', () => {
     fireEvent.change(screen.getByLabelText('adminRoles.userId'), { target: { value: '12x' } });
     fireEvent.click(screen.getByRole('button', { name: 'adminRoles.assign' }));
     await waitFor(() => expect(api.assign).toHaveBeenCalledWith(1, { user_id: 12, reason: 'test reason', expires_at: null }));
+  });
+
+  it('shows a plain-words meaning, groups by area and warns about a risky code', async () => {
+    api.roles.mockResolvedValue({ data: { results: [roleA] } });
+    api.permissions.mockResolvedValue({ data: { results: [
+      { code: 'users.pii.reveal', sensitivity: 'critical', description: '', can_give: true, risk: 'pii' },
+      { code: 'courses.course.view', sensitivity: 'low', description: '', can_give: true, risk: null },
+    ] } });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'adminRoles.newRole' }));
+    expect(await screen.findByText('adminRoles.perm.explicit.users_pii_reveal')).toBeTruthy(); // written sentence
+    expect(screen.getByText('adminRoles.perm.compose')).toBeTruthy(); // action: object for a matrix code
+    expect(screen.getByText('adminRoles.area.users')).toBeTruthy();
+    expect(screen.getByText('adminRoles.area.courses')).toBeTruthy();
+    expect(screen.queryByTestId('risk-banner')).toBeNull();
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    expect(screen.getByTestId('risk-banner').textContent).toContain('adminRoles.risk.pii');
+  });
+
+  it('says so when a comparison fails', async () => {
+    api.roles.mockResolvedValue({ data: { results: [roleA, roleB] } });
+    api.permissions.mockResolvedValue({ data: { results: perms } });
+    api.role.mockResolvedValue({ data: roleA });
+    api.compare.mockRejectedValue(new Error('boom'));
+    renderPage();
+    fireEvent.click(await screen.findByTestId('role-helpdesk'));
+    fireEvent.change(await screen.findByLabelText('adminRoles.compareTitle'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'adminRoles.compare' }));
+    expect(await screen.findByText('adminRoles.compareFailed')).toBeTruthy();
   });
 
   it('does not offer edit on a built-in role', async () => {

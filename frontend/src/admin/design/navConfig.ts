@@ -56,6 +56,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       // P06-S2-T02, T06: hidden until the server flag admin_access_enabled is on.
       { labelKey: 'accessRoles', path: '/admin/access/roles', icon: 'users', flag: 'ADMIN_ACCESS_ENABLED', routeReady: true },
       { labelKey: 'accessDirectory', path: '/admin/access/directory', icon: 'users', flag: 'ADMIN_ACCESS_ENABLED', routeReady: true },
+      { labelKey: 'accessExport', path: '/admin/access/export', icon: 'users', flag: 'USERS_BULK_ENABLED', routeReady: true },
     ],
   },
   {

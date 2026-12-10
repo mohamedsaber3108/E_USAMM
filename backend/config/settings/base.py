@@ -422,7 +422,8 @@ REST_FRAMEWORK = {
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
         "csp_report": os.getenv("DRF_THROTTLE_CSP_REPORT", "30/min"),  # P09-S2-T18
         "admin_pii_export": os.getenv("DRF_THROTTLE_ADMIN_PII_EXPORT", "10/hour"),  # P06-S2-T05
-        "admin_pii_reveal": os.getenv("DRF_THROTTLE_ADMIN_PII_REVEAL", "60/hour"),  # P06-S2-T06
+        "admin_pii_reveal": os.getenv("DRF_THROTTLE_ADMIN_PII_REVEAL", "10/hour"),  # P06-S2-T06
+        "admin_directory_search": os.getenv("DRF_THROTTLE_ADMIN_DIRECTORY_SEARCH", "120/hour"),
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",

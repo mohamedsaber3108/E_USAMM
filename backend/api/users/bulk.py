@@ -462,6 +462,24 @@ def build_csv(users, watermark=None):
     return out.getvalue().encode("utf-8-sig")
 
 
+STREAM_CHUNK = 500
+
+
+def csv_stream(users, watermark=None):
+    """Same bytes as build_csv, produced in chunks of STREAM_CHUNK users (one tag query per chunk)."""
+    def line(cells):
+        out = io.StringIO()
+        csv.writer(out).writerow([safe_cell(v) for v in cells])
+        return out.getvalue().encode("utf-8")
+
+    yield b"\xef\xbb\xbf" + line(EXPORT_COLUMNS)
+    for i in range(0, len(users), STREAM_CHUNK):
+        for row in _rows(users[i:i + STREAM_CHUNK]):
+            yield line(row)
+    if watermark:
+        yield line([watermark])
+
+
 def _xml_text(value):
     return xml_escape(_XML_BAD.sub("", value))
 
@@ -511,18 +529,54 @@ def build_xlsx(users, watermark=None):
     return buf.getvalue()
 
 
-def download_export(actor, approval_id, request=None):
-    """Build the file for an approved export. Returns (bytes, content_type, filename). Runs once."""
+LINK_SALT = "users-export-link"
+
+
+def link_ttl_seconds():
+    return int(getattr(settings, "USERS_EXPORT_LINK_SECONDS", 300))
+
+
+def _check_ready(req, actor):
+    p = (req.payload or {}) if req else {}
+    if req is None or p.get("type") != EXPORT_TYPE or req.requested_by_id != actor.pk:
+        raise BulkRefused("No matching export request.", 404)
+    if req.status != "approved":
+        raise BulkRefused(f"This request is {req.status}.", 409)
+    if req.decided_by_id is None or req.decided_by_id == actor.pk:
+        raise BulkRefused("A different person must approve this.", 409)
+    _check_fresh(req, timezone.now())
+    return p
+
+
+def export_link(actor, approval_id):
+    """A signed token for one approved export: bound to the approval and the requester, valid a few minutes.
+    Nothing is read or marked here; the file is built, audited and marked executed when the link is used."""
+    from django.core import signing
+
+    req = ApprovalRequest.objects.filter(pk=approval_id, kind="export").first()
+    _check_ready(req, actor)
+    token = signing.dumps({"a": req.pk, "u": actor.pk}, salt=LINK_SALT)
+    return token, link_ttl_seconds()
+
+
+def _check_token(actor, approval_id, token):
+    from django.core import signing
+
+    try:
+        data = signing.loads(token or "", salt=LINK_SALT, max_age=link_ttl_seconds())
+    except signing.BadSignature:  # includes SignatureExpired
+        raise BulkRefused("This download link is missing, wrong or expired. Ask for a new link.", 403)
+    if data.get("a") != approval_id or data.get("u") != actor.pk:
+        raise BulkRefused("This download link is not for you or not for this export.", 403)
+
+
+def download_export(actor, approval_id, token=None, request=None):
+    """Build the file for an approved export behind a valid signed link.
+    Returns (bytes or an iterator of bytes, content_type, filename). Runs once."""
+    _check_token(actor, approval_id, token)
     with transaction.atomic():
         req = ApprovalRequest.objects.select_for_update().filter(pk=approval_id, kind="export").first()
-        p = (req.payload or {}) if req else {}
-        if req is None or p.get("type") != EXPORT_TYPE or req.requested_by_id != actor.pk:
-            raise BulkRefused("No matching export request.", 404)
-        if req.status != "approved":
-            raise BulkRefused(f"This request is {req.status}.", 409)
-        if req.decided_by_id is None or req.decided_by_id == actor.pk:
-            raise BulkRefused("A different person must approve this.", 409)
-        _check_fresh(req, timezone.now())
+        p = _check_ready(req, actor)
         if p.get("count", 0) > export_max_rows():
             raise BulkRefused(f"An export may hold at most {export_max_rows()} rows.")
         users = list(_export_users(p))
@@ -530,7 +584,7 @@ def download_export(actor, approval_id, request=None):
             raise BulkRefused("The list changed after it was approved. Ask again.", 409)
         fmt = p["format"]
         mark = watermark_text(actor, req, timezone.now())
-        data = build_csv(users, mark) if fmt == "csv" else build_xlsx(users, mark)
+        data = csv_stream(users, mark) if fmt == "csv" else build_xlsx(users, mark)
         record(actor, "bulk_export", "User", object_id="bulk", object_repr=f"{len(users)} users",
                changes={"rows": len(users), "format": fmt, "columns": list(EXPORT_COLUMNS)},
                reason=req.reason, request=request, approval_id=str(req.pk))

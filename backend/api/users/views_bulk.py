@@ -10,10 +10,12 @@ Order of answers: anonymous 401, non-staff 403, staff with USERS_BULK_ENABLED of
 """
 import re
 from collections.abc import Mapping
+from urllib.parse import urlencode
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, StreamingHttpResponse
+from django.urls import reverse
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
@@ -158,11 +160,26 @@ class ExportRequestView(PiiExportView):
                         status=status.HTTP_202_ACCEPTED)
 
 
-class ExportDownloadView(PiiExportView):
+class ExportLinkView(PiiExportView):
+    """GET the short-lived signed link for an approved export. Reads and marks nothing."""
+
     def get(self, request, approval_id):
-        content, ctype, name = bulk.download_export(request.user, approval_id, request=request)
+        token, ttl = bulk.export_link(request.user, approval_id)
+        url = reverse("users-bulk-export-file", args=[approval_id]) + "?" + urlencode({"t": token})
+        return Response({"url": url, "expires_in": ttl})
+
+
+class ExportDownloadView(PiiExportView):
+    """GET the file. Needs the signed link from ExportLinkView (?t=...). CSV is streamed."""
+
+    def get(self, request, approval_id):
+        content, ctype, name = bulk.download_export(request.user, approval_id, request.query_params.get("t"),
+                                                    request=request)
         notify_in_app(f"Learner export downloaded: approval {approval_id}", f"By user {request.user.pk}.")
-        resp = HttpResponse(content, content_type=ctype)
+        if isinstance(content, bytes):
+            resp = HttpResponse(content, content_type=ctype)
+        else:
+            resp = StreamingHttpResponse(content, content_type=ctype)
         resp["Content-Disposition"] = f'attachment; filename="{name}"'
         resp["Cache-Control"] = "no-store"
         return resp

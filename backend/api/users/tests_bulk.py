@@ -362,6 +362,12 @@ class ExportTests(Base):
         p.start()
         self.addCleanup(p.stop)
 
+    def fetch(self, aid, client=None):
+        """Ask for the signed link, then use it. A refused link is returned as is (same codes as before)."""
+        c = client or self.client
+        link = c.get(f"{BASE}bulk/export/{aid}/link/")
+        return link if link.status_code != 200 else c.get(link.json()["url"])
+
     def request_file(self, fmt="csv", **extra):
         body = {"user_ids": self.ids, "format": fmt, "reason": "monthly report", **extra}
         return self.client.post(BASE + "bulk/export/", body, format="json")
@@ -374,7 +380,7 @@ class ExportTests(Base):
         self.assertEqual(req.kind, "export")
         self.assertTrue(req.payload["contains_pii"])
         url = f"{BASE}bulk/export/{aid}/"
-        self.assertEqual(self.client.get(url).status_code, 409)  # nothing before approval
+        self.assertEqual(self.fetch(aid).status_code, 409)  # nothing before approval
         with self.assertRaises(PermissionDenied):
             approvals.decide(req, self.staff, True)
         with self.assertRaises(PermissionDenied):
@@ -382,18 +388,19 @@ class ExportTests(Base):
         self.approve(aid)
         other = APIClient()
         other.force_authenticate(self.boss2)
-        self.assertEqual(other.get(url).status_code, 404)  # only the requester downloads
-        resp = self.client.get(url)
+        self.assertEqual(self.fetch(aid, other).status_code, 404)  # only the requester downloads
+        resp = self.fetch(aid)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp["Cache-Control"], "no-store")
-        rows = list(csv.reader(io.StringIO(resp.content.decode("utf-8-sig"))))
+        self.assertTrue(resp.streaming)  # E2: a CSV is sent in chunks
+        rows = list(csv.reader(io.StringIO(b"".join(resp.streaming_content).decode("utf-8-sig"))))
         self.assertEqual(rows[0], ["id", "email", "first_name", "last_name", "is_active", "date_joined",
                                    "last_login", "tags"])
         self.assertEqual(len(rows), 5)  # header, 3 users, and the watermark row
         self.assertRegex(rows[-1][0], rf"^exported by user {self.staff.pk} under approval {aid} at ")
         evil = next(r for r in rows if r[0] == str(self.ids[0]))
         self.assertEqual((evil[2], evil[3], evil[7]), ("'=HYPERLINK(1)", "'@x", "VIP"))
-        self.assertEqual(self.client.get(url).status_code, 409)  # executed: no second file
+        self.assertEqual(self.fetch(aid).status_code, 409)  # executed: no second file
         log = AdminAuditLog.objects.get(action="bulk_export")
         self.assertEqual((log.changes["rows"], log.approval_id), (3, str(aid)))
         self.assertNotIn("example.test", str(log.changes))
@@ -401,7 +408,7 @@ class ExportTests(Base):
     def test_xlsx_has_no_formula_cells(self):
         aid = self.request_file("xlsx").json()["approval_id"]
         self.approve(aid)
-        resp = self.client.get(f"{BASE}bulk/export/{aid}/")
+        resp = self.fetch(aid)
         self.assertEqual(resp.status_code, 200)
         sheet = zipfile.ZipFile(io.BytesIO(resp.content)).read("xl/worksheets/sheet1.xml").decode()
         self.assertNotIn("<f>", sheet)
@@ -429,7 +436,7 @@ class ExportTests(Base):
         aid = r.json()["approval_id"]
         self.approve(aid)
         self.people(1, start=50)
-        self.assertEqual(self.client.get(f"{BASE}bulk/export/{aid}/").status_code, 409)
+        self.assertEqual(self.fetch(aid).status_code, 409)
 
     def test_same_size_but_different_users_after_approval_is_refused(self):
         r = self.client.post(BASE + "bulk/export/", {"filter": {"search": "example.test"}, "format": "csv",
@@ -439,7 +446,7 @@ class ExportTests(Base):
         self.approve(aid)
         User.objects.filter(pk=self.ids[0]).delete()
         self.people(1, start=60)
-        self.assertEqual(self.client.get(f"{BASE}bulk/export/{aid}/").status_code, 409)
+        self.assertEqual(self.fetch(aid).status_code, 409)
 
     @override_settings(USERS_EXPORT_MAX_ROWS=2)
     def test_row_cap_refuses_above_the_limit(self):
@@ -455,13 +462,28 @@ class ExportTests(Base):
         aid = self.request_file().json()["approval_id"]
         self.approve(aid)
         ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=25))
-        url = f"{BASE}bulk/export/{aid}/"
-        self.assertEqual(self.client.get(url).status_code, 410)
+        self.assertEqual(self.fetch(aid).status_code, 410)
         self.assertFalse(AdminAuditLog.objects.filter(action="bulk_export").exists())
         # inside the TTL it still works, then only once
         ApprovalRequest.objects.filter(pk=aid).update(decided_at=timezone.now() - timedelta(hours=23))
-        self.assertEqual(self.client.get(url).status_code, 200)
-        self.assertEqual(self.client.get(url).status_code, 409)
+        self.assertEqual(self.fetch(aid).status_code, 200)
+        self.assertEqual(self.fetch(aid).status_code, 409)
+
+    def test_the_file_needs_a_valid_signed_link(self):
+        aid = self.request_file().json()["approval_id"]
+        self.approve(aid)
+        url = f"{BASE}bulk/export/{aid}/"
+        self.assertEqual(self.client.get(url).status_code, 403)  # no link
+        self.assertEqual(self.client.get(url + "?t=garbage").status_code, 403)
+        link = self.client.get(url + "link/").json()["url"]
+        self.assertEqual(self.client.get(url + "?t=" + link.split("t=")[1][:-2]).status_code, 403)  # cut token
+        other = self.as_boss()  # a link is bound to the requester
+        self.assertEqual(other.get(link).status_code, 403)
+        self.assertFalse(AdminAuditLog.objects.filter(action="bulk_export").exists())
+        with mock.patch("api.users.bulk.link_ttl_seconds", return_value=-1):
+            self.assertEqual(self.client.get(link).status_code, 403)  # expired
+        self.assertEqual(self.client.get(link).status_code, 200)
+        self.assertEqual(self.client.get(link).status_code, 409)  # the approval is used up
 
     def test_safe_cell(self):
         from api.users.bulk import safe_cell

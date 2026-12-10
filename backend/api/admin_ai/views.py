@@ -920,8 +920,16 @@ class AdminUsersView(APIView):
         search = request.query_params.get('search', '').strip()
 
         qs = User.objects.select_related('profile').all().order_by('-date_joined')
+        # P06-S2-T06 fix r1: without users.pii.reveal the email and names are masked here too, and a
+        # search matches only a whole email (a count by prefix would leak the address).
+        from api.access.masking import mask_email, mask_name
+        from api.core.permission_catalogue import has_catalogue_permission
+        reveal = has_catalogue_permission(request.user, 'users.pii.reveal')
         if search:
-            qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
+            if reveal:
+                qs = qs.filter(Q(email__icontains=search) | Q(first_name__icontains=search) | Q(last_name__icontains=search))
+            else:
+                qs = qs.filter(email__iexact=search)
 
         # P24-A2: tag filter and tag names, only while USERS_BULK_ENABLED is on (default off).
         from api.users import bulk as users_bulk
@@ -942,7 +950,11 @@ class AdminUsersView(APIView):
             profile = getattr(u, 'profile', None)
             completed = CourseEnrollment.objects.filter(user=u, status='completed').count()
             results.append({
-                'id': u.id, 'email': u.email, 'first_name': u.first_name, 'last_name': u.last_name,
+                'id': u.id,
+                'email': u.email if reveal else mask_email(u.email),
+                'first_name': u.first_name if reveal else mask_name(u.first_name, ''),
+                'last_name': u.last_name if reveal else mask_name(u.last_name, ''),
+                'pii_masked': not reveal,
                 'is_active': u.is_active, 'is_staff': u.is_staff,
                 'date_joined': u.date_joined.isoformat(),
                 'last_login': u.last_login.isoformat() if u.last_login else None,

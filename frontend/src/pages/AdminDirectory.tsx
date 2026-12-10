@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { useGuarded, inputClass, btnClass } from '@/components/admin/aiCost/useG
 
 type Tab = 'overview' | 'access' | 'learning';
 const MIN_SEARCH = 3;
+const REVEAL_MS = 60_000;
 
 export default function AdminDirectory() {
   const { t, i18n } = useTranslation();
@@ -22,6 +23,21 @@ export default function AdminDirectory() {
   const [selected, setSelected] = useState<number | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
   const [revealed, setRevealed] = useState<{ id: number; email: string; name: string } | null>(null);
+
+  // Revealed personal data lives in React state only, for REVEAL_MS. It is dropped when another person
+  // is picked, when the tab is hidden, when the page is left, and when the time is up.
+  useEffect(() => {
+    if (!revealed) return undefined;
+    const timer = window.setTimeout(() => setRevealed(null), REVEAL_MS);
+    const onHide = () => { if (document.hidden) setRevealed(null); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [revealed]);
+  useEffect(() => { setRevealed(null); }, [selected]);
+  useEffect(() => () => setRevealed(null), []);
 
   const list = useQuery({
     queryKey: ['access-directory', applied, page],
@@ -54,6 +70,7 @@ export default function AdminDirectory() {
         <button type="submit" className={btnClass} disabled={tooShort}>{t('adminDirectory.searchButton')}</button>
       </form>
       {tooShort && <p className="mb-2 text-xs text-gray-500 text-start">{t('adminDirectory.minSearch', { count: MIN_SEARCH })}</p>}
+      {list.data && !list.data.can_reveal && <p className="mb-2 text-xs text-gray-500 text-start">{t('adminDirectory.exactOnly')}</p>}
 
       <div className="grid gap-6 md:grid-cols-2">
         <section aria-label={t('adminDirectory.listLabel')}>
@@ -98,7 +115,8 @@ export default function AdminDirectory() {
                   <p><bdi dir="ltr">{shown ? shown.email : d.overview.email}</bdi></p>
                   <p>{shown ? shown.name : d.overview.name}</p>
                   <p className="text-xs text-gray-500">{t('adminDirectory.joined')}: {fmt(d.overview.date_joined)} · {t('adminDirectory.lastLogin')}: {fmt(d.overview.last_login)}</p>
-                  {!shown && (
+                  {shown && <p className="text-xs text-amber-700">{t('adminDirectory.revealTimeout')}</p>}
+                  {!shown && d.can_reveal && (
                     <button type="button" className={btnClass}
                       onClick={() => ask({ title: t('adminDirectory.revealTitle'), description: t('adminDirectory.revealNote'),
                         confirmLabel: t('adminDirectory.reveal'),

@@ -198,7 +198,8 @@
       "opsApprovals": "Approvals",
       "opsPeopleImport": "People import",
       "accessRoles": "Roles",
-      "accessDirectory": "People directory"
+      "accessDirectory": "People directory",
+      "accessExport": "Learner export"
     }
   },
   "discussions": {
@@ -3085,7 +3086,58 @@
     "unassignTitle": "Take this role away",
     "unassign": "Take away",
     "unassigned": "Role taken away.",
-    "assignNote": "Leave the date empty for no end. Each change needs a reason and a fresh second-step code, and is written to the audit log."
+    "assignNote": "Leave the date empty for no end. Each change needs a reason and a fresh second-step code, and is written to the audit log.",
+    "compareFailed": "Could not compare these roles.",
+    "riskBanner": "This role includes {{count}} right(s) that need care:",
+    "risk": {
+      "export": "lets the person download lists of learners",
+      "pii": "shows real emails and names of learners",
+      "access": "can change who may do what, or end sessions",
+      "money": "touches payments, prices or legal text",
+      "ai": "controls the AI and what it costs"
+    },
+    "riskTag": { "export": "exports data", "pii": "personal data", "access": "manages access", "money": "money", "ai": "AI spend" },
+    "area": {
+      "users": "People and access", "audit": "Audit log", "ops": "Operations", "analytics": "Analytics",
+      "courses": "Courses", "careers": "Careers", "gamification": "Gamification", "notifications": "Notifications",
+      "simulations": "Simulations", "programs": "Programs", "cards": "Cards", "finance": "Finance",
+      "pricing": "Pricing", "legal": "Legal", "ai_agent": "Admin AI agent"
+    },
+    "perm": {
+      "compose": "{{action}}: {{object}}",
+      "action": {
+        "view": "See one", "list": "See the list of", "create": "Create", "edit": "Change", "unpublish": "Unpublish",
+        "archive": "Archive", "restore": "Restore", "assign": "Assign", "import": "Import", "run": "Run",
+        "publish": "Publish", "delete": "Delete", "approve": "Approve", "export": "Export", "refund": "Refund",
+        "configure": "Change the settings of"
+      },
+      "object": {
+        "user": "people", "grant": "roles and direct rights", "session": "sign-in sessions", "log": "audit log entries",
+        "flag": "feature switches", "backup": "backups", "report": "reports", "course": "courses", "bundle": "bundles",
+        "certificate": "certificates", "roadmap": "roadmaps", "challenge": "challenges", "message": "notifications",
+        "simulation": "simulations", "program": "programs", "card": "cards"
+      },
+      "explicit": {
+        "finance_payment_view": "See payments and money reports",
+        "finance_payment_refund": "Ask for a refund",
+        "finance_refund_approve": "Approve or reject refunds",
+        "pricing_price_edit": "Change prices",
+        "finance_currency_configure": "Manage currencies",
+        "finance_subscription_configure": "Manage subscriptions",
+        "finance_report_export": "Download finance data",
+        "finance_reconciliation_run": "Run payment reconciliation",
+        "legal_policy_publish": "Publish legal policies",
+        "legal_privacy_approve": "Handle privacy requests",
+        "ai_agent_use": "Chat with the admin AI agent",
+        "ai_agent_plan": "Let the AI agent prepare plans",
+        "ai_agent_approve": "Approve and run AI agent plans",
+        "pricing_view": "See packages, features and prices",
+        "pricing_package_edit": "Edit draft packages and prices",
+        "pricing_package_publish": "Ask to publish a package version",
+        "pricing_override_grant": "Give a person special access to features",
+        "users_pii_reveal": "Show a person's real email and name, and search by part of an email"
+      }
+    }
   },
   "adminDirectory": {
     "title": "People directory",
@@ -3113,7 +3165,24 @@
     "grants": "Direct rights",
     "none": "None",
     "until": "until",
-    "enrollments": "{{count}} course enrolments"
+    "enrollments": "{{count}} course enrolments",
+    "revealTimeout": "Shown for one minute, then hidden again.",
+    "exactOnly": "You can find a person by their whole email address only."
+  },
+  "adminExport": {
+    "title": "Learner export",
+    "subtitle": "Lists of learners are personal data. A second person must approve each export.",
+    "requestTitle": "Ask for an export",
+    "search": "People whose email or name contains",
+    "format": "File type",
+    "rules": "Needs a reason, a fresh second-step code and a different approver. At most 10 requests an hour.",
+    "request": "Ask for export",
+    "requested": "Request {{id}} sent. Another super admin must approve it in Approvals.",
+    "downloadTitle": "Download an approved export",
+    "approvalId": "Request number",
+    "linkNote": "The download link lasts a few minutes and works once. The file ends with a line naming who downloaded it.",
+    "download": "Get the file",
+    "linkFailed": "Could not get a download link."
   },
   "adminLaunchState": {
     "title": "Launch state",

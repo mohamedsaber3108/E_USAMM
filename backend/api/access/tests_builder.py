@@ -12,7 +12,7 @@ from api.access.models import Role, RolePermission, UserRole
 from api.admin_ai.models import AdminNotification
 from api.core.models import AdminAuditLog
 from api.core.permission_catalogue import has_catalogue_permission
-from api.users.throttles import AdminPiiRevealThrottle
+from api.users.throttles import AdminDirectorySearchThrottle, AdminPiiRevealThrottle
 
 User = get_user_model()
 PW = "pw-12345-x"
@@ -34,7 +34,9 @@ class Base(TestCase):
         cache.clear()
         self.root = User.objects.create_user(email="root@t.com", password=PW, is_staff=True, is_superuser=True)
         self.admin = User.objects.create_user(email="adm@t.com", password=PW, is_staff=True)
-        give(self.admin, *BUILDER, "pricing.view", "users.user.list", "users.user.view")
+        give(self.admin, *BUILDER, "pricing.view", "users.user.list", "users.user.view", "users.pii.reveal")
+        self.limited = User.objects.create_user(email="lim@t.com", password=PW, is_staff=True)
+        give(self.limited, "users.user.list", "users.user.view")  # no users.pii.reveal
         self.plain = User.objects.create_user(email="plain@t.com", password=PW, is_staff=True)
         self.learner = User.objects.create_user(email="l@t.com", password=PW)
         self.target = User.objects.create_user(email="jane.doe@example.com", password=PW, is_staff=True,
@@ -253,6 +255,75 @@ class AssignTests(Base):
         self.assertEqual(self.post(self.admin, url, {"user_id": self.admin.pk, "reason": "me"}).status_code, 409)
 
 
+class LastHolderTests(Base):
+    def test_cannot_unassign_the_last_holder_of_a_role_that_manages_roles(self):
+        mgr = Role.objects.get(pk=self.post(self.admin, "roles/", {
+            "code": "mgr", "name": "Mgr", "reason": "r", "permissions": ["users.grant.assign"]}).json()["id"])
+        other = User.objects.create_user(email="o@t.com", password=PW, is_staff=True)
+        for u in (self.target, other):
+            self.assertEqual(self.post(self.admin, f"roles/{mgr.pk}/assign/", {"user_id": u.pk, "reason": "r"}).status_code, 200)
+        url = f"roles/{mgr.pk}/unassign/"
+        self.assertEqual(self.post(self.admin, url, {"user_id": self.target.pk, "reason": "r"}).status_code, 204)
+        r = self.post(self.admin, url, {"user_id": other.pk, "reason": "r"})
+        self.assertEqual(r.status_code, 409)
+        self.assertTrue(UserRole.objects.filter(user=other, role=mgr).exists())
+        self.assertEqual(self.audit("role_unassigned").count(), 1)
+
+    def test_a_role_without_role_management_can_lose_its_last_holder(self):
+        plain = Role.objects.get(pk=self.post(self.admin, "roles/", {
+            "code": "pv", "name": "P", "reason": "r", "permissions": ["pricing.view"]}).json()["id"])
+        self.post(self.admin, f"roles/{plain.pk}/assign/", {"user_id": self.target.pk, "reason": "r"})
+        self.assertEqual(self.post(self.admin, f"roles/{plain.pk}/unassign/", {"user_id": self.target.pk, "reason": "r"}).status_code, 204)
+
+
+class PermissionListTests(Base):
+    def _queries(self, user):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as ctx:
+            r = self.as_(user).get(BASE + "permissions/")
+        self.assertEqual(r.status_code, 200)
+        return len(ctx), r.json()["results"]
+
+    def test_query_count_does_not_grow_with_roles_or_grants(self):
+        self._queries(self.admin)  # warm the per-process caches (content types)
+        n1, rows = self._queries(self.admin)
+        for i in range(6):
+            give(self.admin, "pricing.view", code=f"extra{i}")
+        n2, _ = self._queries(self.admin)
+        self.assertEqual(n1, n2)
+        self.assertLessEqual(n2, 10)  # session/auth, role ids, grants, role codes: not one set per code
+        self.assertGreater(len(rows), 250)
+
+    def test_role_list_query_count_is_flat(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as a:
+            self.as_(self.admin).get(BASE + "roles/")
+        for i in range(8):
+            Role.objects.create(code=f"more{i}", name="m")
+        with CaptureQueriesContext(connection) as b:
+            self.as_(self.admin).get(BASE + "roles/")
+        self.assertEqual(len(a), len(b))
+
+    def test_held_codes_agree_with_the_per_code_check(self):
+        from api.access.roles import assignable, held_codes
+        from api.core.permission_catalogue import CATALOGUE
+        for user in (self.admin, self.limited, self.plain, self.root, self.learner):
+            held = held_codes(user)
+            for code in CATALOGUE:
+                if assignable(code):
+                    self.assertEqual(code in held, has_catalogue_permission(user, code), (user.email, code))
+
+    def test_risk_marks(self):
+        _, rows = self._queries(self.admin)
+        risk = {r["code"]: r["risk"] for r in rows}
+        self.assertEqual((risk["users.user.export"], risk["users.pii.reveal"], risk["users.grant.assign"],
+                          risk["finance.refund.approve"], risk["ai_agent.approve"]),
+                         ("export", "pii", "access", "money", "ai"))
+        self.assertIsNone(risk["courses.course.view"])
+
+
 class DirectoryTests(Base):
     def test_list_is_masked_and_search_needs_three_letters(self):
         r = self.as_(self.admin).get(BASE + "directory/?search=jane").json()
@@ -291,6 +362,55 @@ class DirectoryTests(Base):
         log = self.audit("user_pii_revealed").get()
         self.assertEqual((log.reason, log.object_id), ("ticket 5", str(self.target.pk)))
         self.assertNotIn("jane", str(log.changes))
+
+    def test_reveal_needs_its_own_code_not_view(self):
+        url = f"directory/{self.target.pk}/reveal/"
+        self.assertEqual(self.post(self.limited, url, {"reason": "r"}).status_code, 403)
+        self.assertFalse(self.audit("user_pii_revealed").exists())
+        d = self.as_(self.limited).get(f"{BASE}directory/{self.target.pk}/").json()
+        self.assertFalse(d["can_reveal"])
+        self.assertTrue(self.as_(self.admin).get(f"{BASE}directory/{self.target.pk}/").json()["can_reveal"])
+
+    def test_reveal_code_is_seeded_only_to_super_admin(self):
+        from api.access.seed import seed_roles
+        seed_roles()
+        holders = set(RolePermission.objects.filter(code="users.pii.reveal").values_list("role__code", flat=True))
+        self.assertIn("super_admin", holders)
+        self.assertEqual(holders - {"super_admin"} - {r.code for r in Role.objects.filter(is_system=False)}, set())
+
+    def test_search_without_the_reveal_code_matches_a_whole_email_only(self):
+        c = self.as_(self.limited)
+        self.assertEqual(c.get(BASE + "directory/?search=jane").json()["count"], 0)  # a prefix leaks nothing
+        self.assertEqual(c.get(BASE + "directory/?search=example.com").json()["count"], 0)
+        hit = c.get(BASE + "directory/?search=JANE.DOE@example.com").json()
+        self.assertEqual((hit["count"], hit["results"][0]["email"], hit["can_reveal"]), (1, "j***@example.com", False))
+        # with the code a partial search still works
+        self.assertEqual(self.as_(self.admin).get(BASE + "directory/?search=jane").json()["count"], 1)
+
+    def test_searches_are_audited_without_the_term_and_throttled(self):
+        c = self.as_(self.limited)
+        c.get(BASE + "directory/?search=jane.doe@example.com")
+        log = self.audit("directory_search").get()
+        self.assertEqual((log.changes["mode"], log.changes["results"], log.changes["term_len"]), ("exact_email", 1, 20))
+        self.assertNotIn("jane", str(log.changes))
+        self.assertEqual(len(log.changes["term_sha256"]), 12)
+        c.get(BASE + "directory/")  # browsing is not a search: no new row
+        self.assertEqual(self.audit("directory_search").count(), 1)
+        cache.clear()
+        with mock.patch.object(AdminDirectorySearchThrottle, "THROTTLE_RATES", {"admin_directory_search": "2/hour"}):
+            codes = [c.get(BASE + "directory/?search=abcdef").status_code for _ in range(3)]
+            self.assertEqual(c.get(BASE + "directory/").status_code, 200)
+        self.assertEqual(codes, [200, 200, 429])
+
+    def test_old_user_list_masks_without_the_reveal_code(self):
+        url = "/api/v1/admin/users/"
+        r = self.as_(self.limited).get(url + "?search=jane").json()
+        self.assertEqual(r["count"], 0)
+        r = self.as_(self.limited).get(url + "?search=jane.doe@example.com").json()
+        row = r["results"][0]
+        self.assertEqual((row["email"], row["first_name"], row["pii_masked"]), ("j***@example.com", "J***", True))
+        row = self.as_(self.admin).get(url + "?search=jane").json()["results"][0]
+        self.assertEqual((row["email"], row["first_name"], row["pii_masked"]), ("jane.doe@example.com", "Jane", False))
 
     def test_reveal_is_rate_limited(self):
         url = f"directory/{self.target.pk}/reveal/"

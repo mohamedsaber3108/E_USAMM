@@ -4,7 +4,7 @@ import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { KeyRound } from 'lucide-react';
 import SEO from '@/components/SEO';
-import { adminApi, type AccessCompare, type AccessRole } from '@/api/admin';
+import { adminApi, type AccessCompare, type AccessPermission, type AccessRole } from '@/api/admin';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import { useGuarded, inputClass, btnClass, primaryClass } from '@/components/admin/aiCost/useGuarded';
@@ -31,6 +31,7 @@ export default function AdminRoles() {
   const [compareWith, setCompareWith] = useState('');
   const [compare, setCompare] = useState<AccessCompare | null>(null);
   const [note, setNote] = useState('');
+  const [compareError, setCompareError] = useState(false);
 
   const roles = useQuery({
     queryKey: ['access-roles'],
@@ -56,6 +57,18 @@ export default function AdminRoles() {
 
   if (authLoading) return <AdminLoadingSkeleton statCards={1} />;
   if (!isAdmin) return <Navigate to="/" replace />;
+
+  // Plain words for a code: a written sentence where one exists, else "<action> <object>" from the code parts.
+  const meaning = (p: AccessPermission) => {
+    const explicit = t(`adminRoles.perm.explicit.${p.code.replace(/\./g, '_')}`, { defaultValue: '' });
+    if (explicit) return explicit;
+    const [, obj, action] = p.code.split('.');
+    return t('adminRoles.perm.compose', {
+      action: t(`adminRoles.perm.action.${action}`, { defaultValue: action }),
+      object: t(`adminRoles.perm.object.${obj}`, { defaultValue: obj }),
+    });
+  };
+  const risky = (perms.data ?? []).filter((p) => p.risk && form?.perms.includes(p.code));
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['access-roles'] });
@@ -126,16 +139,32 @@ export default function AdminRoles() {
                 <input className={inputClass} dir="rtl" value={form.nameAr} maxLength={120} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} />
               </label>
               <p className="text-xs text-gray-500">{t('adminRoles.cannotGive')}</p>
+              {risky.length > 0 && (
+                <div role="alert" data-testid="risk-banner" className="rounded-md border border-amber-400 bg-amber-50 dark:bg-amber-900/20 p-2 text-xs">
+                  <p className="font-medium">{t('adminRoles.riskBanner', { count: risky.length })}</p>
+                  <ul className="list-disc ps-5">
+                    {risky.map((p) => <li key={p.code}>{meaning(p)}: {t(`adminRoles.risk.${p.risk}`)}</li>)}
+                  </ul>
+                </div>
+              )}
               {Object.entries(groups).map(([area, list]) => (
                 <fieldset key={area} className="border border-gray-200 dark:border-gray-700 rounded-md p-2">
-                  <legend className="px-1 text-sm font-medium">{area}</legend>
-                  <div className="grid sm:grid-cols-2 gap-1">
+                  <legend className="px-1 text-sm font-medium">{t(`adminRoles.area.${area}`, { defaultValue: area })}</legend>
+                  <div className="grid gap-1">
                     {list.map((p) => (
-                      <label key={p.code} className={`flex items-center gap-2 text-xs ${p.can_give ? '' : 'opacity-50'}`}>
-                        <input type="checkbox" checked={form.perms.includes(p.code)} disabled={!p.can_give && !form.perms.includes(p.code)}
-                          onChange={() => toggle(p.code)} />
-                        <bdi dir="ltr" className="font-mono">{p.code}</bdi>
-                        <span className="text-gray-500">{t(`adminRoles.sensitivity.${p.sensitivity}`)}</span>
+                      <label key={p.code} className={`flex items-start gap-2 text-xs ${p.can_give ? '' : 'opacity-50'}`}>
+                        <input type="checkbox" className="mt-0.5" checked={form.perms.includes(p.code)}
+                          disabled={!p.can_give && !form.perms.includes(p.code)} onChange={() => toggle(p.code)} />
+                        <span>
+                          <span className="block">{meaning(p)}</span>
+                          <bdi dir="ltr" className="font-mono text-gray-500">{p.code}</bdi>{' '}
+                          <span className="text-gray-500">{t(`adminRoles.sensitivity.${p.sensitivity}`)}</span>
+                          {p.risk && (
+                            <span className="ms-1 rounded bg-amber-100 dark:bg-amber-900/40 px-1 text-amber-900 dark:text-amber-200">
+                              {t(`adminRoles.riskTag.${p.risk}`)}
+                            </span>
+                          )}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -161,7 +190,15 @@ export default function AdminRoles() {
               </div>
               {role.is_system && <p className="text-xs text-gray-500">{t('adminRoles.systemNote')}</p>}
               <ul className="flex flex-wrap gap-1">
-                {role.permissions.map((c) => <li key={c}><bdi dir="ltr" className="font-mono text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800">{c}</bdi></li>)}
+                {role.permissions.map((c) => {
+                  const p = (perms.data ?? []).find((x) => x.code === c);
+                  return (
+                    <li key={c} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800">
+                      {p ? meaning(p) : ''} <bdi dir="ltr" className="font-mono text-gray-500">{c}</bdi>
+                      {p?.risk && <span className="ms-1 text-amber-800 dark:text-amber-300">({t(`adminRoles.riskTag.${p.risk}`)})</span>}
+                    </li>
+                  );
+                })}
               </ul>
 
               <div className="space-y-2">
@@ -185,10 +222,19 @@ export default function AdminRoles() {
                     {(roles.data ?? []).filter((r) => r.id !== role.id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                   </select>
                   <button type="button" className={btnClass} disabled={!compareWith}
-                    onClick={async () => setCompare((await adminApi.access.compare(role.id, Number(compareWith))).data)}>
+                    onClick={async () => {
+                      setCompareError(false);
+                      try {
+                        setCompare((await adminApi.access.compare(role.id, Number(compareWith))).data);
+                      } catch {
+                        setCompare(null);
+                        setCompareError(true);
+                      }
+                    }}>
                     {t('adminRoles.compare')}
                   </button>
                 </div>
+                {compareError && <p role="alert" className="text-xs text-red-600">{t('adminRoles.compareFailed')}</p>}
                 {compare && (
                   <dl className="text-xs space-y-1" data-testid="role-compare">
                     <dt className="font-medium">{t('adminRoles.onlyIn', { role: compare.a })}</dt><dd dir="ltr">{compare.only_a.join(', ') || '-'}</dd>

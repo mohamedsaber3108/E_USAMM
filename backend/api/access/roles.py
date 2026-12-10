@@ -9,13 +9,14 @@ import logging
 import re
 
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from api.core.audit import record
-from api.core.permission_catalogue import CATALOGUE, has_catalogue_permission
+from api.core.permission_catalogue import CATALOGUE
 
-from .models import Role, RolePermission, UserRole, active
+from .models import Grant, Role, RolePermission, UserRole, active
 
 logger = logging.getLogger(__name__)
 
@@ -72,9 +73,46 @@ def clean_permissions(actor, raw):
     return codes
 
 
+def held_codes(user):
+    """Every assignable catalogue code the user holds, in three queries at most.
+
+    Same rule as has_catalogue_permission (staff and active; superuser holds all assignable codes;
+    otherwise a Django perm, an active role or an active grant), computed once instead of per code.
+    """
+    if not (user and user.is_authenticated and user.is_active and user.is_staff):
+        return set()
+    if user.is_superuser:
+        return {c for c in CATALOGUE if assignable(c)}
+    perms = user.get_all_permissions()
+    via_access = set(active(Grant.objects.filter(user=user)).values_list("code", flat=True))
+    role_ids = active(UserRole.objects.filter(user=user)).values("role_id")
+    via_access |= set(RolePermission.objects.filter(role_id__in=role_ids).values_list("code", flat=True))
+    return {c for c, p in CATALOGUE.items()
+            if assignable(c) and ((p.django_perm and p.django_perm in perms) or c in via_access)}
+
+
+def risk_of(code):
+    """Why a code needs care: export, pii, access, money, ai, or None. Shown as a warning in the builder."""
+    if code == "users.pii.reveal":
+        return "pii"
+    if code.endswith(".export"):
+        return "export"
+    if code.startswith(("users.grant.", "users.session.")) or code == "users.user.set_status":
+        return "access"
+    if (code.startswith(("finance.", "pricing.", "legal.")) and code != "pricing.view") or code.endswith(".refund"):
+        return "money"
+    if code.startswith(("ai_control.", "ai_agent.")):
+        return "ai"
+    return None
+
+
+ROLE_MANAGEMENT = ("users.grant.configure", "users.grant.assign")
+
+
 def require_holds(actor, codes, field=None):
     """403 unless the actor holds every assignable code in ``codes`` (no escalation)."""
-    lacking = [c for c in codes if assignable(c) and not has_catalogue_permission(actor, c)]
+    held = held_codes(actor)
+    lacking = [c for c in codes if assignable(c) and c not in held]
     if lacking:
         raise RoleRefused("You cannot give rights you do not hold: " + ", ".join(lacking[:10]), 403, field)
 
@@ -83,13 +121,19 @@ def role_codes(role):
     return sorted(RolePermission.objects.filter(role=role).values_list("code", flat=True))
 
 
-def role_json(role, with_members=False):
-    out = {
-        "id": role.pk, "code": role.code, "name": role.name, "name_ar": role.name_ar,
-        "is_system": role.is_system, "permissions": role_codes(role),
-        "members": active(UserRole.objects.filter(role=role)).count(),
-    }
-    return out
+def role_json(role):
+    return roles_json([role])[0]
+
+
+def roles_json(role_list):
+    """Role rows with permissions and active member counts in two queries, however many roles."""
+    ids = [r.pk for r in role_list]
+    codes = {}
+    for rid, code in RolePermission.objects.filter(role_id__in=ids).order_by("code").values_list("role_id", "code"):
+        codes.setdefault(rid, []).append(code)
+    counts = dict(active(UserRole.objects.filter(role_id__in=ids)).values_list("role_id").annotate(n=Count("pk")))
+    return [{"id": r.pk, "code": r.code, "name": r.name, "name_ar": r.name_ar, "is_system": r.is_system,
+             "permissions": codes.get(r.pk, []), "members": counts.get(r.pk, 0)} for r in role_list]
 
 
 def notify_in_app(title, body=""):
@@ -257,6 +301,10 @@ def unassign_role(actor, pk, data, request=None):
         row = UserRole.objects.select_for_update().filter(user=target, role=role).first()
         if row is None:
             raise RoleRefused("This person does not have this role.", 404, "user_id")
+        if set(ROLE_MANAGEMENT) & set(role_codes(role)) and \
+                not active(UserRole.objects.filter(role=role)).exclude(pk=row.pk).exists():
+            raise RoleRefused("This is the last holder of a role that manages roles. Give the role to someone else first.",
+                              409, "user_id")
         row.delete()
         record(actor, "role_unassigned", "User", object_id=target.pk, object_repr=f"user {target.pk}",
                changes={"role": role.code}, request=request, reason=reason)

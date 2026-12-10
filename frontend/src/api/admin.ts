@@ -260,11 +260,14 @@ export interface AccessRole {
   member_list?: { user_id: number; email: string; expires_at: string | null; reason: string; granted_at: string }[];
 }
 
+export type AccessRisk = 'export' | 'pii' | 'access' | 'money' | 'ai';
+
 export interface AccessPermission {
   code: string;
   sensitivity: 'low' | 'medium' | 'high' | 'critical';
   description: string;
   can_give: boolean;
+  risk: AccessRisk | null;
 }
 
 export interface AccessCompare {
@@ -292,6 +295,7 @@ export interface DirectoryDetail {
     grants: { code: string; expires_at: string | null; reason: string }[];
   };
   learning: { enrollments: Record<string, number>; total: number };
+  can_reveal: boolean;
 }
 
 export interface LaunchStateRow {
@@ -438,8 +442,14 @@ export const adminApi = {
       client.post(`/admin/access/roles/${id}/assign/`, data),
     unassign: (id: number, data: { user_id: number; reason: string }) =>
       client.post(`/admin/access/roles/${id}/unassign/`, data),
+    exportRequest: (data: { search: string; format: 'csv' | 'xlsx'; reason: string }) =>
+      client.post<{ approval_required: boolean; approval_id: number; approval_status: string }>(
+        '/admin/users/bulk/export/',
+        { filter: { search: data.search }, format: data.format, reason: data.reason }),
+    exportLink: (approvalId: number) =>
+      client.get<{ url: string; expires_in: number }>(`/admin/users/bulk/export/${approvalId}/link/`),
     directory: (params: { search?: string; page?: number }) =>
-      client.get<{ results: DirectoryRow[]; count: number; page: number; total_pages: number }>(
+      client.get<{ results: DirectoryRow[]; count: number; page: number; total_pages: number; can_reveal: boolean }>(
         '/admin/access/directory/', { params }),
     directoryDetail: (id: number) => client.get<DirectoryDetail>(`/admin/access/directory/${id}/`),
     reveal: (id: number, reason: string) =>

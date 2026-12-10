@@ -42,6 +42,7 @@ class ExportGateTests(TestCase):
     def test_staff_without_the_export_code_is_refused(self):
         self.assertEqual(self.client.post(URL, self.body(), format="json").status_code, 403)
         self.assertEqual(self.client.get(URL + "1/").status_code, 403)
+        self.assertEqual(self.client.get(URL + "1/link/").status_code, 403)
         self.assertFalse(ApprovalRequest.objects.filter(kind="export").exists())
 
     def test_flag_off_still_answers_404_to_staff(self):
@@ -61,9 +62,13 @@ class ExportGateTests(TestCase):
         aid = self.client.post(URL, self.body(), format="json").json()["approval_id"]
         approvals.decide(ApprovalRequest.objects.get(pk=aid), self.boss, True)
         self.stepup.return_value = None
-        self.assertEqual(self.client.get(f"{URL}{aid}/").status_code, 403)
+        self.assertEqual(self.client.get(f"{URL}{aid}/link/").status_code, 403)
         self.stepup.return_value = timezone.now()
-        r = self.client.get(f"{URL}{aid}/")
+        link = self.client.get(f"{URL}{aid}/link/").json()["url"]
+        self.stepup.return_value = None
+        self.assertEqual(self.client.get(link).status_code, 403)  # the file needs the second factor too
+        self.stepup.return_value = timezone.now()
+        r = self.client.get(link)
         self.assertEqual(r.status_code, 200)
         note = AdminNotification.objects.get(category="access")
         self.assertIn(f"approval {aid}", note.title)
