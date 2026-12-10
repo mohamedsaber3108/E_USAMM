@@ -29,6 +29,10 @@ MODULES = (
     ("certificates", "progress", True),
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
+    # P15 T9 and P15-S2-T01: staff-run jobs only, nothing learner-visible. Off: the embedding job
+    # makes no model call and the URL job makes no network call.
+    ("kb.embeddings", "ai", False),
+    ("kb.url_fetch", "ai", False),
     ("entitlements.enforce", "billing", False),
     # P08 T3: kill switch for the admin AI agent chat. On with no row (the owner rule: on after
     # verification, so no row is seeded). A row with enabled off, or kill_switch on, turns it off.
@@ -65,6 +69,8 @@ WIRED = frozenset({
     "achievement_rules",  # services/achievement_rules.py
     "learner_insights",  # api/analytics/views_insights.py
     "masar.programs",  # api/programs/masar_settings.py
+    "kb.embeddings",  # services/kb_embed.py
+    "kb.url_fetch",  # services/kb_fetch.py
 })
 
 

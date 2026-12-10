@@ -722,6 +722,68 @@ class BedrockClient:
             record_call(feature, model_id, None, (_time.monotonic() - started) * 1000, False, e)
             return ""
 
+    def embed(self, text: str, feature: str = "embedding", model_key: str = "titan_embed"):
+        """P15 T9: one embedding vector for text, or None when no call was made or it failed.
+
+        Model comes from EMBEDDING_MODELS (never a literal id). Goes through the same gates as
+        invoke_model (switches, budgets, limits, daily cap) and writes one AIUsageLog row, so the
+        AI Cost Control Center counts it under `feature` (callers add a feature_tag).
+        The model id used is embedding_model_id(model_key).
+        """
+        from services import ai_budget as _budget
+        from services import ai_limits as _limits
+        from services import ai_switches
+
+        if not isinstance(text, str) or not text.strip():
+            return None
+        if ai_switches.is_off(feature or None):
+            return None
+        if _budget.legacy_breach(feature or None):
+            logger.warning("AI budget used up; no embedding call made")
+            return None
+        if _limits.check(feature or None).blocks:
+            logger.warning("AI limit gate refused an embedding call")
+            return None
+        if not self.client:
+            logger.warning("Bedrock client not available")
+            return None
+
+        from services.ai_budget import reserve_call
+
+        if reserve_call() is not True:
+            logger.warning("AI daily cap reached or count unknown; no embedding call made")
+            return None
+
+        import time as _time
+        from services.ai_usage_log import record_call
+
+        model_id = embedding_model_id(model_key)
+        body = json.dumps({"inputText": mask_pii(text)[:20000], "normalize": True})
+        started = _time.monotonic()
+        try:
+            raw = self.client.invoke_model(
+                modelId=model_id, body=body,
+                contentType="application/json", accept="application/json",
+            )
+            data = json.loads(raw["body"].read())
+            vector = data["embedding"]
+            if not isinstance(vector, list) or not vector or not all(
+                isinstance(v, (int, float)) and not isinstance(v, bool) for v in vector
+            ):
+                raise ValueError("bad embedding shape")
+            usage = {"usage": {"inputTokens": int(data.get("inputTextTokenCount") or 0)}}
+            record_call(feature, model_id, usage, (_time.monotonic() - started) * 1000, True)
+            return [float(v) for v in vector]
+        except Exception as e:
+            logger.error(f"Bedrock embedding call failed for {model_id}: {mask_pii(str(e))}")
+            record_call(feature, model_id, None, (_time.monotonic() - started) * 1000, False, e)
+            return None
+
+
+def embedding_model_id(model_key: str = "titan_embed") -> str:
+    """The embedding model id from the EMBEDDING_MODELS registry."""
+    return EMBEDDING_MODELS[model_key].model_id
+
 
 def _log_shadow_result(result: ShadowResult):
     """Persist shadow comparison result for later analysis."""
