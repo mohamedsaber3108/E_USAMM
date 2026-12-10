@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import (
     views,
+    views_assessment,
     views_assignments,
     views_admin,
     views_automations,
@@ -52,6 +53,14 @@ urlpatterns = [
     path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/claim/", views_assignments.SubmissionClaimView.as_view(), name="cohort-submission-claim"),
     path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/grade/", views_assignments.SubmissionGradeView.as_view(), name="cohort-submission-grade"),
     path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/file/", views_assignments.SubmissionFileView.as_view(), name="cohort-submission-file"),
+    # P19-A7-T4..T7: AI suggestion, gate summary, disputes, integrity (own flags, each off by default).
+    path("admin/cohorts/<int:cohort_id>/submissions/<int:pk>/ai-suggestion/", views_assessment.AiSuggestionView.as_view(), name="cohort-ai-suggestion"),
+    path("admin/cohorts/<int:cohort_id>/assessment-gate/", views_assessment.GateSummaryView.as_view(), name="cohort-assessment-gate"),
+    path("admin/cohorts/<int:cohort_id>/disputes/", views_assessment.DisputeListView.as_view(), name="cohort-disputes"),
+    path("admin/cohorts/<int:cohort_id>/disputes/<int:pk>/resolve/", views_assessment.DisputeResolveView.as_view(), name="cohort-dispute-resolve"),
+    path("admin/cohorts/<int:cohort_id>/integrity/scan/", views_assessment.IntegrityScanView.as_view(), name="cohort-integrity-scan"),
+    path("admin/cohorts/<int:cohort_id>/integrity/flags/", views_assessment.IntegrityFlagsView.as_view(), name="cohort-integrity-flags"),
+    path("admin/cohorts/<int:cohort_id>/integrity/flags/<int:pk>/", views_assessment.IntegrityFlagDetailView.as_view(), name="cohort-integrity-flag"),
     path("admin/cohorts/<int:cohort_id>/automations/", views_automations.CohortAutomationsView.as_view(), name="cohort-automations"),
     path("sessions/<int:pk>/ics/", views_ics.SessionIcsView.as_view(), name="session-ics"),
     # P19-A6: learner states, at-risk tasks (cohort staff), join-click redirect (learners).
@@ -85,5 +94,7 @@ urlpatterns = [
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/", views_assignments.LearnerAssignmentDetailView.as_view(), name="assignment-learner"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submit/", views_assignments.LearnerSubmitView.as_view(), name="assignment-submit"),
     path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submissions/<int:sid>/file/", views_assignments.LearnerSubmissionFileView.as_view(), name="assignment-submission-file"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/gate/", views_assessment.LearnerGateView.as_view(), name="assignment-gate"),
+    path("<slug:slug>/cohorts/<int:cohort_id>/assignments/<int:pk>/submissions/<int:sid>/dispute/", views_assessment.LearnerDisputeView.as_view(), name="assignment-dispute"),
     path("<slug:slug>/cohorts/<int:cohort_id>/signup/", views_signup.CohortSignupView.as_view(), name="cohort-signup"),
 ]
