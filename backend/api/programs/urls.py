@@ -12,6 +12,7 @@ from . import (
     views_sessions,
     views_signup,
     views_dashboard,
+    views_sponsors,
     views_state,
     views_versions,
 )
@@ -72,6 +73,13 @@ urlpatterns = [
     path("admin/cohorts/<int:pk>/version/", views_versions.CohortVersionView.as_view(), name="admin-cohort-version"),
     path("admin/version-offers/<int:pk>/approve/", views_versions.OfferApproveView.as_view(), name="admin-offer-approve"),
     path("admin/version-offers/<int:pk>/decline/", views_versions.OfferDeclineView.as_view(), name="admin-offer-decline"),
+    # P19-A9-T2 / A4-T6: sponsors and seat pools (staff, flag PROGRAMS_SPONSORS_ENABLED).
+    path("admin/sponsors/", views_sponsors.SponsorListView.as_view(), name="admin-sponsors"),
+    path("admin/sponsors/<int:pk>/", views_sponsors.SponsorDetailView.as_view(), name="admin-sponsor"),
+    path("admin/cohorts/<int:cohort_id>/seat-pools/", views_sponsors.CohortSeatPoolsView.as_view(), name="admin-seat-pools"),
+    path("admin/seat-pools/<int:pk>/assign/", views_sponsors.SeatAssignView.as_view(), name="admin-seat-assign"),
+    path("admin/seat-pools/<int:pk>/release/", views_sponsors.SeatReleaseView.as_view(), name="admin-seat-release"),
+    path("admin/seat-pools/<int:pk>/transfer/", views_sponsors.SeatPoolTransferView.as_view(), name="admin-seat-transfer"),
     # "me/" is declared before the slug route so it is never read as a slug.
     path("me/", views.MyProgramsView.as_view(), name="mine"),
     path("me/certificates/", views.MyCertificatesView.as_view(), name="my-certificates"),
