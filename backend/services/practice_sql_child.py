@@ -11,8 +11,9 @@ query: ``{"kind": "ok", "cols": n, "rows": [[["n", 1.0], ...], ...] | null}`` or
 ``{"kind": "error" | "timeout" | "too_big"}``. A line is written before the next
 query starts, so a kill still leaves the earlier answers.
 
-Limits set here, before any learner text is read: RLIMIT_AS (memory), RLIMIT_CPU,
-RLIMIT_FSIZE 0, RLIMIT_NOFILE, RLIMIT_CORE 0. The working directory is an empty
+Limits set here, before any learner text is read: RLIMIT_AS and RLIMIT_DATA (memory),
+RLIMIT_STACK, RLIMIT_CPU, RLIMIT_NPROC 0 (no new process or thread), RLIMIT_FSIZE 0,
+RLIMIT_NOFILE, RLIMIT_CORE 0. stdin is UTF-8 JSON, at most MAX_STDIN_BYTES. The working directory is an empty
 temp dir made by the parent. The ``socket`` module is blocked, and a new empty
 network namespace is tried (best effort; it needs unprivileged user namespaces).
 
@@ -37,6 +38,8 @@ STEP_EVERY = 1000  # VM instructions between progress checks
 MAX_STEPS = 400  # checks allowed: about 400k instructions per query
 PAGE_CAP = 2000  # pages (about 8 MB) for the main and temp databases
 FETCH_CHUNK = 20
+STACK_BYTES = 8 * 1024 * 1024
+MAX_STDIN_BYTES = 200_000  # 20000 schema chars at up to 4 UTF-8 bytes, plus the queries
 
 # Everything else is denied, including zeroblob, randomblob, printf, random and fts3_tokenizer.
 ALLOWED_FUNCS = frozenset({
@@ -149,11 +152,14 @@ def _limits(mem_mb, cpu_s):
     import resource
 
     mem = int(mem_mb) * 1024 * 1024
-    resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
+    resource.setrlimit(resource.RLIMIT_AS, (mem, mem))  # all address space
+    resource.setrlimit(resource.RLIMIT_DATA, (mem, mem))  # heap and private writable maps
+    resource.setrlimit(resource.RLIMIT_STACK, (STACK_BYTES, STACK_BYTES))
     resource.setrlimit(resource.RLIMIT_CPU, (int(cpu_s), int(cpu_s) + 1))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
+    resource.setrlimit(resource.RLIMIT_NPROC, (0, 0))  # no fork, no threads (not enforced for root)
 
 
 def _no_network():
@@ -175,11 +181,15 @@ def main(argv):
     _limits(argv[1], argv[2])
     _no_network()
     try:
-        payload = json.loads(sys.stdin.read(60_000))
+        raw = sys.stdin.buffer.read(MAX_STDIN_BYTES + 1)
+        if len(raw) > MAX_STDIN_BYTES:
+            raise ValueError
+        payload = json.loads(raw.decode("utf-8"))
         schema, queries = payload["schema_sql"], payload["queries"]
         if not isinstance(schema, str) or len(schema) > MAX_SCHEMA_CHARS or not isinstance(queries, list):
             raise ValueError
-        if not all(isinstance(q, str) and len(q) <= MAX_SQL_CHARS for q in queries):
+        # A long query is not refused here: SQLite's own length limit (2 x MAX_SQL_CHARS) answers it with an error.
+        if not all(isinstance(q, str) for q in queries):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         return 2

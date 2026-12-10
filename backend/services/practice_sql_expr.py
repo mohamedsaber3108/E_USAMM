@@ -53,15 +53,19 @@ MAX_EXPR_CHARS = 300
 # The SQL itself runs in a child process (services.practice_sql_runner), not here.
 
 
+class SqlTemplateError(GraderSpecError):
+    """The author's schema or reference query does not run. Views say "the question's query failed", not "bad spec"."""
+
+
 def _execute(schema_sql, queries):
     """Results of ``queries`` on the schema, from the child. Raises GraderSpecError if the schema does not build.
 
-    A child that cannot start or died before the schema was built is an
-    infrastructure fault, not the learner's: it surfaces as RunnerFault.
+    A child that cannot start, is busy (RunnerBusy) or died before the schema was
+    built is an infrastructure fault, not the learner's: it surfaces as RunnerFault.
     """
     ok, results = run_queries(schema_sql, queries)
     if not ok:
-        raise GraderSpecError("schema_sql does not build")
+        raise SqlTemplateError("schema_sql does not build")
     return results
 
 
@@ -85,9 +89,9 @@ def _checked_spec(spec):
 def _reference(res):
     """(columns, rows) from the child's answer for the author's query."""
     if isinstance(res, RunnerFault):
-        raise GraderSpecError("expected_sql does not run")
+        raise SqlTemplateError("expected_sql does not run")
     if res[1] is None:
-        raise GraderSpecError("expected_sql gives too many rows")
+        raise SqlTemplateError("expected_sql gives too many rows")
     return res
 
 
