@@ -1569,6 +1569,11 @@
       "plot": { "label": "Plot" },
       "story": { "label": "Data story" },
       "whatIf": { "bars": "Results", "label": "What if? Move the slider", "value": "{{value}} percent" },
+      "timeline": { "label": "Timeline" },
+      "hotspot": { "label": "Pick a spot to learn more", "hint": "Pick a spot to read about it." },
+      "analogy": { "everyday": "Everyday idea", "concept": "The concept", "links": "Matches", "matches": "matches" },
+      "character": { "label": "A friendly character is talking" },
+      "sketchnote": { "label": "Your sketchnote so far" },
       "compare": { "a": "Before", "b": "After", "divider": "Move the divider between before and after", "value": "Before takes {{value}} percent" },
       "el": {
         "tip": "Expert tip",

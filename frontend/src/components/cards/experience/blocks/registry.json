@@ -1,7 +1,9 @@
 {
   "note": "Block names with a renderer. Keep equal to BLOCKS in backend/services/scene_spec.py. Tests on both sides compare against this file.",
   "blocks": [
+    "analogy_bridge",
     "annotated_chart",
+    "character_moment",
     "code_trace_stepper",
     "code_walkthrough",
     "common_mistake",
@@ -15,6 +17,7 @@
     "explainer_canvas",
     "failure_injector",
     "framework_builder",
+    "hotspot_image",
     "layered_zoom",
     "live_poll",
     "live_qa",
@@ -27,8 +30,10 @@
     "predict_reveal",
     "scale_stepper",
     "self_explanation",
+    "sketchnote_summary",
     "source_note",
     "step_diagram",
+    "timeline",
     "timeline_scrub",
     "toggle_compare",
     "tradeoff_matrix",
