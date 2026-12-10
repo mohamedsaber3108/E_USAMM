@@ -420,10 +420,28 @@ def owns_course_via_bundle(user, course):
         ids = (meta or {}).get("bundle_v2_course_ids") or []
         if course.pk in ids or str(course.pk) in ids:
             return True
-    return UserBundle.objects.filter(
+    return only_granted_user_bundles(UserBundle.objects.filter(
         Q(expiry_date__isnull=True) | Q(expiry_date__gt=timezone.now()),
         user=user, status__in=BUNDLE_ACTIVE_STATUSES, bundle__courses=course,
-    ).exists()
+    )).exists()
+
+
+def only_granted_user_bundles(qs):
+    """RQ-104c r2: keep only UserBundle rows that were really granted.
+
+    A row counts when staff granted it (granted_by is set) or the same user has a paid
+    bundle_v2 order for the same bundle. A row a learner made through the API (old data) has
+    neither, so it grants nothing.
+    """
+    from django.db.models import Exists, OuterRef, Q
+
+    from api.payments.models import Order
+
+    paid = Order.objects.filter(
+        user_id=OuterRef("user_id"), item_type="bundle_v2", bundle_v2_id=OuterRef("bundle_id"),
+        status__in=BUNDLE_PAID_STATUSES,
+    )
+    return qs.annotate(_has_paid_order=Exists(paid)).filter(Q(granted_by__isnull=False) | Q(_has_paid_order=True))
 
 
 def can_access_course(user, course):

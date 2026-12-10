@@ -59,11 +59,11 @@ class Command(BaseCommand):
         bundle_order = Order.objects.filter(
             user_id=OuterRef("user_id"), item_type="bundle", status__in=paid_statuses, bundle__courses=OuterRef("course_id")
         )
-        user_bundle = UserBundle.objects.filter(
+        user_bundle = entitlements.only_granted_user_bundles(UserBundle.objects.filter(
             Q(expiry_date__isnull=True) | Q(expiry_date__gt=timezone.now()),
             user_id=OuterRef("user_id"), status__in=entitlements.BUNDLE_ACTIVE_STATUSES,
             bundle__courses=OuterRef("course_id"),
-        )
+        ))
         candidates = (
             paid.filter(status="dropped")
             .annotate(owned=Exists(owned), via_bundle=Exists(bundle_order), via_user_bundle=Exists(user_bundle))

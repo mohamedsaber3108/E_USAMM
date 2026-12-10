@@ -90,11 +90,57 @@ class BundleAccessTests(GateBase):
         self.assertEqual(self.content(self.paid).status_code, 403)
 
     def test_user_bundle_active_reads_cancelled_does_not(self):
-        ub = UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active")
+        ub = UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active", granted_by=self.staff)
         self.assertEqual(self.content(self.paid).status_code, 200)
         ub.status = "cancelled"
         ub.save()
         self.assertEqual(self.content(self.paid).status_code, 403)
+
+    # RQ-104c r2: no free self-grant through UserBundle.
+    def test_learner_made_user_bundle_row_grants_nothing(self):
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active")  # old data: no granted_by, no order
+        self.assertEqual(self.content(self.paid).status_code, 403)
+        self.assertFalse(self.decide(self.paid).allowed)
+
+    def test_user_bundle_with_paid_order_grants(self):
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active")
+        self.v2_order(ids=[])  # paid order for the same bundle, snapshot list empty so only the row can grant
+        self.assertTrue(self.decide(self.paid).allowed)
+
+    def test_user_bundle_with_refunded_order_only_grants_nothing(self):
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active")
+        self.v2_order("refunded", ids=[])
+        self.assertFalse(self.decide(self.paid).allowed)
+
+    def test_staff_granted_user_bundle_grants(self):
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active", granted_by=self.staff)
+        self.assertTrue(self.decide(self.paid).allowed)
+
+    def test_learner_cannot_write_user_bundle_api(self):
+        url = "/api/v1/bundles/user-bundles/"
+        self.client.force_authenticate(self.learner)
+        r = self.client.post(url, {"bundle_id": self.v2.pk, "payment_reference": "x"}, format="json")
+        self.assertIn(r.status_code, (403, 405))
+        for method in ("put", "patch", "delete"):
+            r = getattr(self.client, method)(url + "b/", {"status": "active"}, format="json")
+            self.assertIn(r.status_code, (403, 405), method)
+        self.assertFalse(UserBundle.objects.filter(user=self.learner).exists())
+        self.assertEqual(self.content(self.paid).status_code, 403)
+
+    def test_learner_can_list_own_user_bundles(self):
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active", granted_by=self.staff)
+        UserBundle.objects.create(user=self.teacher, bundle=self.v2, status="active", granted_by=self.staff)
+        self.client.force_authenticate(self.learner)
+        r = self.client.get("/api/v1/bundles/user-bundles/")
+        self.assertEqual(r.status_code, 200)
+        rows = r.data["results"] if isinstance(r.data, dict) else r.data
+        self.assertEqual(len(rows), 1)
+
+    def test_staff_create_sets_granted_by_and_grants(self):
+        self.client.force_authenticate(self.staff)
+        r = self.client.post("/api/v1/bundles/user-bundles/", {"bundle_id": self.v2.pk}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(UserBundle.objects.get(user=self.staff).granted_by_id, self.staff.pk)
 
     def test_bundle_buyer_writes_allowed(self):
         self.v2_order()
@@ -123,6 +169,10 @@ class BundleReadinessTests(GateBase):
                              metadata={"bundle_v2_course_ids": [self.paid.pk]})
         self.assertIn("would lose access, status=dropped: 0 users", self.run_cmd())
 
+    def test_learner_made_user_bundle_is_counted_as_losing_access(self):
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active")
+        self.assertIn("would lose access, status=dropped: 1 users", self.run_cmd())
+
     def test_old_bundle_buyer_and_user_bundle_not_counted(self):
         old = CourseBundle.objects.create(title="Old", is_official=True)
         old.courses.add(self.paid)
@@ -130,7 +180,7 @@ class BundleReadinessTests(GateBase):
         self.assertIn("would lose access, status=dropped: 0 users", self.run_cmd())
 
     def test_user_bundle_not_counted(self):
-        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active")
+        UserBundle.objects.create(user=self.learner, bundle=self.v2, status="active", granted_by=self.teacher)
         self.assertIn("would lose access, status=dropped: 0 users", self.run_cmd())
 
     def test_refunded_bundle_order_is_counted_and_not_ready(self):
