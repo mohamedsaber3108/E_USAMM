@@ -21,6 +21,12 @@ Rules of this file:
 | OA-07 | AI master key and AI vault on live (key DONE 2026-12-09) | P1 | done | AI vault, P18 |
 | OA-08 | Admin MFA: enrol 3 accounts, then `ADMIN_MFA_REQUIRED` on | P1 | 30 min | P26, vault writes |
 | OA-33 | Rotate secrets shown in chat 2026-12-09 (AWS key ending JKLB, `SECRET_KEY`, Postgres password) | P1 | 40 min | safety |
+| OA-34 | AI safety floor: raise `AI_DAILY_CALL_MAX` / `AI_USER_DAILY_CALL_MAX` (1500 / 50) | P2 | 5 min | AI use above the floor |
+| OA-35 | AI feature flags stay OFF until Budgets & Limits is live (release 15) | P2 | 5 min on first visit | decks AI builder, Masar AI, AI grading |
+| OA-36 | Live classroom (RQ-064, PR 396): approve Django Channels + ASGI server | P2 | 10 min | live classroom |
+| OA-37 | Before release 15: every superuser needs `is_staff=True` (PR 395) | P1 | 5 min | release 15 deploy |
+| OA-38 | Assignments before flag ON: private `MEDIA_ROOT`, nginx, upload limit | P2 | 15 min | assignments flag |
+| OA-39 | Cohort automations before flag ON: SES production access, batch guard fix | P2 | after OA-01/02 | cohort automations flag |
 | OA-09 | `START_DEFAULT_WORKER=yes` (AI credits for 2 translate_course jobs) | P2 | 2 min | queued translate jobs |
 | OA-10 | Consent and unsubscribe wording EN/AR | P2 | 30 min | marketing mail |
 | OA-11 | `SES_PRODUCTION_READY=yes` | P2 | 5 min | email worker |
@@ -46,7 +52,7 @@ Rules of this file:
 | OA-31 | Optional: AI providers, Polly voice, runner host, other spend | P3 | per item | P18-S2-T33 to T35, P17-S2-T12, P14-S2-T01 |
 | OA-32 | After each release: browser login check | P3 | 5 min | none |
 
-Count: 33 rows (OA-33 added 2026-12-09). Rows that block live work today: OA-01 to OA-06, OA-08 and OA-33 (OA-07 is done). Everything else has a default or a free part built first.
+Count: 39 rows (OA-33 added 2026-12-09; OA-34 to OA-39 added 2026-12-10). Rows that block live work today: OA-01 to OA-06, OA-08 and OA-33 (OA-07 is done). OA-37 blocks release 15. Everything else has a default or a free part built first.
 
 ---
 
@@ -320,3 +326,64 @@ Steps for the Postgres password (Lead sends the exact commands in one deploy blo
 
 After each rotation the Lead greps the tree for the variable names (names only), confirms health 200, and records the date here. OA-03 stays open for the key ending `7LON` and the other old secrets.
 Time: about 40 min.
+
+ORDER (2026-12-10): run this after release 14 is live. Follow `OWNER-OPS-20261210.md`, sections in this order:
+- A. Start the default worker (OA-09). Status: done / approved.
+- B. Verify the new AWS key works (one AI call, one test mail). Only then deactivate and delete the old keys ending `7LON` and `JKLB`.
+- C1. Postgres password.
+- C2. `SECRET_KEY`, with `SECRET_KEY_FALLBACKS` from PR 391 set to the old value. Every user signs in again. Staff make new recovery codes. Remove the fallback after about 14 days.
+- D. `ADMIN_MFA_REQUIRED` on (OA-08), after the 3 admins enrolled and made new recovery codes.
+
+## OA-34 AI safety floor: raise the daily caps (P2)
+
+Names: `AI_DAILY_CALL_MAX` (all users, default 1500 calls a day) and `AI_USER_DAILY_CALL_MAX` (one user, default 50 a day). `0` blocks all AI calls. Code: `backend/services/ai_budget.py`.
+Where the live server reads them: `backend/config/settings/base.py` calls `load_dotenv()` with no path. It finds `backend/.env` by walking up from the settings folder, so the lines go in `backend/.env` in the live app folder. A variable already set in the service environment (for example an `EnvironmentFile` of the unit) wins over `.env`. OWNER: check the unit files do not set these names.
+Steps (owner):
+1. Edit the two lines in `backend/.env` (add them if missing). Numbers only.
+2. Restart the services that are installed: `sudo systemctl restart eusam-backend eusam-rq-worker eusam-rq-email-worker`. Leave out any unit that does not exist (`systemctl list-unit-files` shows which).
+3. Open the Budgets & Limits page (release 15). It shows the floor and alerts at 80% of it.
+Undo: put the old numbers back and restart.
+Time: 5 min.
+
+## OA-35 AI feature flags stay OFF until Budgets & Limits is live (P2)
+
+Flags: decks AI builder (RQ-043), Masar program context (RQ-068), Masar staff assistant (RQ-070), Masar tutor hints (RQ-069), AI grading. All stay OFF. They spend AI credits.
+Steps (owner): after release 15 is live, open the Budgets & Limits page. On the first visit set the global safety cap (EGP). Then tell the Lead. The Lead switches the flags ON one at a time and checks each.
+Undo: set the flag back to false and restart.
+Time: 5 min.
+
+## OA-36 Live classroom: approve a new dependency (P2)
+
+Blocked: RQ-064 (PR 396) needs Django Channels and an ASGI server (the code uses a new Python package). Rule: new dependencies need the owner's approval in `DEPENDENCIES.md`, and the version must be older than 7 days.
+Steps (owner): read the entry the Lead adds to `DEPENDENCIES.md` (names, versions, publish dates). Write "approved" or "no". Until then the code ships guarded and off.
+Time: 10 min.
+
+## OA-37 Every superuser needs `is_staff` before release 15 (P1)
+
+Blocked: PR 395 (RQ-110 permissions). A superuser without `is_staff` could lose admin access.
+Check (on the live server, in the app folder, prints emails only):
+
+```
+python manage.py shell -c "from django.contrib.auth import get_user_model as g; print([u.email for u in g().objects.filter(is_superuser=True, is_staff=False)])"
+```
+
+Expected: `[]`. If it lists emails: Admin, Users, open the user, tick Staff status, Save. Run the check again.
+Undo: untick Staff status.
+Time: 5 min.
+
+## OA-38 Assignments before the flag goes ON (P2)
+
+Blocked: assignments (RQ-060, PR 386). Three things on the server:
+1. `MEDIA_ROOT` must be a private folder outside the web root. It is not set in `base.py` today.
+2. nginx must not serve the media folder. Files go only through the permission-checked view.
+3. nginx upload body size limit (`client_max_body_size`) must be set to the assignment limit.
+Steps: the Lead sends the exact lines in a deploy block. Owner pastes it.
+Time: 15 min.
+
+## OA-39 Cohort automations before the flag goes ON (P2)
+
+Blocked: cohort automations (RQ-051, PR 384) send mail.
+1. SES production access is granted (OA-01, OA-02).
+2. The release-batch guard fix is deployed (the Lead names the PR).
+Until both are true the flag stays OFF.
+Time: after OA-01 and OA-02.
