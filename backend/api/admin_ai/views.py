@@ -10,7 +10,7 @@ Features:
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import BasePermission, IsAdminUser
+from rest_framework.permissions import IsAdminUser
 from rest_framework import status
 from django.db import transaction
 from django.utils import timezone
@@ -36,14 +36,6 @@ from .operator_policy import (
 )
 
 logger = logging.getLogger(__name__)
-
-
-class IsSuperuser(BasePermission):
-    message = "Only a superuser can do this."
-
-    def has_permission(self, request, view):
-        u = request.user
-        return bool(u and u.is_authenticated and u.is_active and u.is_superuser)
 
 
 def _audit_log(user, action: str, model_name: str, object_id: str = "",
@@ -973,7 +965,7 @@ class AdminUserDetailView(APIView):
     def get_permissions(self):
         # Changing is_staff / is_active is superuser-only.
         if self.request.method == 'PATCH':
-            return [IsSuperuser()]
+            return [HasPermission.for_code("users.user.set_status")()]
         return super().get_permissions()
 
     def patch(self, request, user_id):

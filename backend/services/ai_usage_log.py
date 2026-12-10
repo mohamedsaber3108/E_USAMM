@@ -31,6 +31,31 @@ def program_scope(program_id, cohort_id=None, role=None):
         _scope.reset(token)
 
 
+_tag = contextvars.ContextVar("ai_usage_feature_tag", default="")
+
+
+@contextlib.contextmanager
+def feature_tag(tag):
+    """AI cost control: add ":tag" to the feature name of every call inside the block (e.g. evaluation:translation).
+
+    Lets two callers that share one TaskType be told apart in the usage log and in feature groups.
+    """
+    token = _tag.set(tag)
+    try:
+        yield
+    finally:
+        _tag.reset(token)
+
+
+def full_feature(feature):
+    """The feature text as it is stored: task, then the tag, then the program role (learning_coach:staff)."""
+    out = str(feature or "unknown")
+    for part in (_tag.get(), _scope.get()[2]):
+        if part:
+            out = f"{out}:{part}"
+    return out[:50]
+
+
 def _cost_usd(model_id, tokens_in, tokens_out):
     """USD from the price tables in ai_service. None when the model has no price."""
     from services.ai_budget import _prices
@@ -77,15 +102,15 @@ def record_call(feature, model_id, response=None, latency_ms=0, success=True, er
 
         # Savepoint: a DB error rolls back only this insert, so the caller's
         # outer transaction stays usable.
-        program_id, cohort_id, role = _scope.get()
-        if role:
-            feature = f"{feature or 'unknown'}:{role}"
+        program_id, cohort_id, _role = _scope.get()
+        feature = full_feature(feature)
         with transaction.atomic():
             return AIUsageLog.objects.create(
                 program_id=program_id,
                 cohort_id=cohort_id,
-                cost_usd=_cost_usd(str(model_id or "")[:100], tokens_in, tokens_out) if program_id else None,
-                feature=str(feature or "unknown")[:50],
+                # AI cost control: always written (None only when the model has no listed price).
+                cost_usd=_cost_usd(str(model_id or "")[:100], tokens_in, tokens_out),
+                feature=feature,
                 model_id=str(model_id or "")[:100],
                 input_tokens=tokens_in or 0,
                 output_tokens=tokens_out or 0,
