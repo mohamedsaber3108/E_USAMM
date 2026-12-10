@@ -23,6 +23,10 @@ def session_is_allowed(user, validated_token):
         max_age = getattr(settings, "STAFF_SESSION_MAX_AGE", DEFAULT_STAFF_SESSION_MAX_AGE)
         if timezone.now().timestamp() - started > max_age.total_seconds():
             return False
+        from api.users.staff_sessions import is_ended
+
+        if is_ended(user, validated_token):  # an admin ended this session (P06-S2-T13)
+            return False
     return True
 
 
@@ -39,4 +43,13 @@ class SafeJWTCookieAuthentication(JWTCookieAuthentication):
         user, validated_token = result
         if not session_is_allowed(user, validated_token):
             return None
+        if user.is_staff or user.is_superuser:
+            from api.users import staff_sessions
+
+            try:
+                on = staff_sessions.flag_on(user)
+            except Exception:  # noqa: BLE001 - flag lookup failure: do not record, do not block
+                on = False
+            if on:
+                staff_sessions.touch(user, validated_token, request)
         return result

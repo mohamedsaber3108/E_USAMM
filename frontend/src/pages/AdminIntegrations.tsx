@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
-import { adminApi, type AdminIntegration, type IntegrationState } from '@/api/admin';
+import { adminApi, type AdminIntegration, type IntegrationRotation, type IntegrationState, type RotationState } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plug, AlertTriangle, CheckCircle2, CircleDashed, CircleAlert, Info } from 'lucide-react';
@@ -22,6 +22,79 @@ const STATE_ICON = {
   partial: CircleAlert,
   not_set: CircleDashed,
 };
+
+const ROTATION_BADGE: Record<RotationState, string> = {
+  ok: STATE_BADGE.set,
+  stale: STATE_BADGE.partial,
+  unknown: STATE_BADGE.not_set,
+  not_set: STATE_BADGE.not_set,
+};
+
+function RotationRow({ label, state, ageDays, hasDate }: { label: string; state: RotationState; ageDays: number | null; hasDate: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <li className="flex items-center justify-between gap-2 text-sm" data-testid="rotation-row">
+      <span className="text-start">{label}</span>
+      <span className="flex shrink-0 items-center gap-2">
+        <span className="text-xs text-gray-500 dark:text-gray-400">
+          {hasDate && ageDays !== null ? t('adminIntegrations.rotation.ageDays', { count: ageDays }) : t('adminIntegrations.rotation.neverRecorded')}
+        </span>
+        <Badge className={ROTATION_BADGE[state] ?? ROTATION_BADGE.unknown}>{t(`adminIntegrations.rotation.state.${state}`)}</Badge>
+      </span>
+    </li>
+  );
+}
+
+/** P06-S2-T12: when each stored secret last changed. Never shows a value. */
+function RotationSection({ rotation }: { rotation: IntegrationRotation }) {
+  const { t } = useTranslation();
+  const mk = rotation.master_key;
+  return (
+    <section aria-labelledby="int-rotation" className="mt-8" data-testid="rotation-section">
+      <h2 id="int-rotation" className="mb-1 text-xl font-semibold text-gray-900 dark:text-white text-start">
+        {t('adminIntegrations.rotation.title')}
+      </h2>
+      <p className="mb-3 text-sm text-gray-500 dark:text-gray-400 text-start">
+        {t('adminIntegrations.rotation.note', { days: rotation.stale_after_days })}
+      </p>
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="text-start">{t('adminIntegrations.rotation.masterKey')}</span>
+            <span data-testid="rotation-master" className="text-xs font-medium">
+              {mk.set ? t('adminIntegrations.rotation.masterKeySet', { count: mk.key_count }) : t('adminIntegrations.rotation.masterKeyNotSet')}
+            </span>
+          </div>
+          {mk.key_count > 1 && <p className="text-xs text-amber-700 dark:text-amber-300 text-start">{t('adminIntegrations.rotation.masterKeyRotating')}</p>}
+          <div>
+            <h3 className="mb-2 text-sm font-semibold text-start">{t('adminIntegrations.rotation.mailboxes')}</h3>
+            {rotation.mailboxes.length === 0 ? (
+              <p className="text-xs text-gray-500 text-start">{t('adminIntegrations.rotation.none')}</p>
+            ) : (
+              <ul className="space-y-1">
+                {rotation.mailboxes.map((m) => (
+                  <RotationRow key={m.id} label={m.name} state={m.state} ageDays={m.age_days} hasDate={m.rotated_at !== null} />
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-semibold text-start">{t('adminIntegrations.rotation.vault')}</h3>
+            {rotation.ai_vault.length === 0 ? (
+              <p className="text-xs text-gray-500 text-start">{t('adminIntegrations.rotation.none')}</p>
+            ) : (
+              <ul className="space-y-1">
+                {rotation.ai_vault.map((c) => (
+                  <RotationRow key={c.id} label={`${c.provider} / ${c.label}`} state={c.state} ageDays={c.age_days} hasDate={c.rotated_at !== null} />
+                ))}
+              </ul>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
 
 export default function AdminIntegrations() {
   const { t } = useTranslation();
@@ -136,6 +209,7 @@ export default function AdminIntegrations() {
               </section>
             );
           })}
+          {data?.rotation && <RotationSection rotation={data.rotation} />}
         </div>
       )}
     </div>

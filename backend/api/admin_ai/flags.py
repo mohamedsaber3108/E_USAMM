@@ -49,6 +49,10 @@ MODULES = (
     ("ops_approvals_enabled", "ops", False),
     ("people_import_enabled", "ops", False),
     ("users_bulk_enabled", "ops", False),
+    # P06-S2-T12/T13: admin security pages. Off. Read by api/users/staff_sessions.py and
+    # api/admin_ai/integrations.py. The sidebar entry needs the flag (compared without case).
+    ("admin_session_list", "security", False),
+    ("integrations_rotation", "security", False),
     # P22-A4: per-cohort Masar settings. Off: Masar answers as today. A kill switch turns enforcement off.
     ("masar.programs", "ai", False),
     # Staff assistant for cohorts (P22-A2-T4, not built). Off. Read by masar_settings.staff_assistant_allowed.
@@ -65,6 +69,8 @@ WIRED = frozenset({
     "achievement_rules",  # services/achievement_rules.py
     "learner_insights",  # api/analytics/views_insights.py
     "masar.programs",  # api/programs/masar_settings.py
+    "admin_session_list",  # api/users/staff_sessions.py
+    "integrations_rotation",  # api/admin_ai/integrations.py
 })
 
 
