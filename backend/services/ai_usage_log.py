@@ -18,12 +18,13 @@ logger = logging.getLogger(__name__)
 
 # P19-A3-T6: set by a program generation job so each call it makes is logged
 # against the program (and cohort). Outside the block both stay None.
-_scope = contextvars.ContextVar("ai_usage_program_scope", default=(None, None))
+_scope = contextvars.ContextVar("ai_usage_program_scope", default=(None, None, None))
 
 
 @contextlib.contextmanager
-def program_scope(program_id, cohort_id=None):
-    token = _scope.set((program_id, cohort_id))
+def program_scope(program_id, cohort_id=None, role=None):
+    """role (P22-A3-T3): learner, instructor or staff. It is added to the feature name, e.g. learning_coach:staff."""
+    token = _scope.set((program_id, cohort_id, role))
     try:
         yield
     finally:
@@ -76,7 +77,9 @@ def record_call(feature, model_id, response=None, latency_ms=0, success=True, er
 
         # Savepoint: a DB error rolls back only this insert, so the caller's
         # outer transaction stays usable.
-        program_id, cohort_id = _scope.get()
+        program_id, cohort_id, role = _scope.get()
+        if role:
+            feature = f"{feature or 'unknown'}:{role}"
         with transaction.atomic():
             return AIUsageLog.objects.create(
                 program_id=program_id,
