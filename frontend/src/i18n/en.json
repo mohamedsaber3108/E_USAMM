@@ -1076,6 +1076,122 @@
       "pricingPermissionNeeded": "You need the pricing permission to change prices."
     }
   },
+  "peopleImport": {
+    "open": "Import people",
+    "title": "Import people",
+    "close": "Close",
+    "intro": "Paste a list or upload a file. Every row is checked first. Nothing is saved until you run the import. You can undo within 24 hours.",
+    "single": {
+      "title": "Add one person",
+      "first": "First name",
+      "last": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "add": "Add to the list"
+    },
+    "paste": "Paste the list (one person per line)",
+    "pastePlaceholder": "name,email,phone",
+    "file": "Or upload a .csv or .xlsx file",
+    "check": "Check the list",
+    "counts": "{{total}} rows: {{fresh}} new, {{existing}} already have an account or contact, {{duplicate}} repeated, {{invalid}} with a problem.",
+    "table": {
+      "caption": "Rows of the import",
+      "row": "Row",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "fix": "Fix",
+      "outcome": "Result",
+      "edit": "Edit",
+      "editRow": "Edit row {{row}}",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "fields": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "status": {
+      "new": "New",
+      "existing": "Already here",
+      "duplicate": "Repeated",
+      "invalid": "Problem"
+    },
+    "reason": {
+      "invalid_email": "email is not valid",
+      "invalid_phone": "phone is not valid",
+      "no_contact": "no email or phone"
+    },
+    "action": {
+      "label": "What should happen to these people?",
+      "contact": "Save as contacts (no account)",
+      "create": "Create accounts without an invite",
+      "invite": "Create accounts and send an invite email",
+      "enrol": "Enrol people who have an account in a course",
+      "tag": "Add a tag to people who have an account",
+      "grant": "Give people who have an account a module for some days"
+    },
+    "mail": {
+      "invite": "This action sends one invite email to each new person.",
+      "none": "No email is sent by this action."
+    },
+    "params": {
+      "course": "Course number",
+      "tag": "Tag number",
+      "key": "Module key",
+      "days": "Days (1 to 90)",
+      "reason": "Reason (needed for a grant or a big list)"
+    },
+    "adults": "Everyone on this list is 18 or older.",
+    "dryRun": {
+      "button": "Preview what will happen",
+      "apply": "{{n}} people will be changed.",
+      "reactivate": "{{n}} of them were enrolled before and will be enrolled again.",
+      "existing": "{{n}} already have it and are skipped.",
+      "notAllowed": "{{n}} cannot be changed (inactive account or your own account) and are skipped.",
+      "noAccount": "{{n}} have no account and are skipped.",
+      "duplicate": "{{n}} are repeated rows and are skipped.",
+      "invalid": "{{n}} rows have a problem and are skipped.",
+      "approval": "This size needs a second person to approve it first."
+    },
+    "commit": "Run the import",
+    "approvalSent": "Sent for approval (request {{id}}). Run the import again after it is approved.",
+    "running": "Running: {{done}} of {{total}} rows.",
+    "batch": {
+      "committed": "The import is done. You can undo it for 24 hours.",
+      "undone": "The import was undone.",
+      "failed": "The import stopped. Rows that were done are kept."
+    },
+    "outcome": {
+      "created_user": "Account created",
+      "invited": "Account created and invited",
+      "created_contact": "Contact saved",
+      "enrolled": "Enrolled",
+      "tagged": "Tagged",
+      "granted": "Access given",
+      "skipped_existing": "Skipped, already done",
+      "skipped_duplicate": "Skipped, repeated row",
+      "skipped_no_account": "Skipped, no account",
+      "skipped_not_allowed": "Skipped, not allowed",
+      "undone": "Undone",
+      "kept_in_use": "Kept, the person already uses it",
+      "error": "Failed"
+    },
+    "undo": "Undo this import",
+    "errors": "Download the rows with problems",
+    "again": "Import another list",
+    "startOver": "Start over",
+    "error": {
+      "forbidden": "You do not have the right to do this.",
+      "notFound": "This was not found.",
+      "conflict": "This batch cannot be changed any more.",
+      "rateLimit": "Too many invites. Try again later.",
+      "generic": "Something went wrong. Nothing was changed."
+    }
+  },
   "adminPricing": {
     "switchesTitle": "Price rules and promo field",
     "enforceLabel": "Only allow the approved price ladder",

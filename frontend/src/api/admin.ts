@@ -162,6 +162,49 @@ export interface FeatureFlagModule {
   kill_switch?: boolean;
 }
 
+// ── People import (api/people, P24-A1) ──────────────────────────────────────
+export type PeopleImportAction = 'invite' | 'create' | 'contact' | 'enrol' | 'tag' | 'grant';
+export interface PeopleImportRow {
+  row_no: number;
+  status: 'new' | 'existing' | 'duplicate' | 'invalid';
+  reasons: string[];
+  existing: { kind?: string; id?: number; by?: string };
+  normalized: { email?: string; phone?: string; first_name?: string; last_name?: string };
+  outcome: string;
+  error: string;
+}
+export interface PeopleImportBatch {
+  id: number;
+  status: 'preview' | 'committing' | 'committed' | 'undone' | 'failed' | 'expired';
+  kind: string;
+  counts: Record<string, unknown> & { outcomes?: Record<string, number>; undo?: Record<string, number> };
+  action: string;
+  progress: { done?: number; total?: number };
+  undo_deadline: string | null;
+  approval_id: number | null;
+  rows?: PeopleImportRow[];
+}
+export interface PeopleImportDryRun {
+  action: string;
+  would_apply: number;
+  would_reactivate?: number;
+  would_skip_existing?: number;
+  would_skip_not_allowed?: number;
+  would_skip_no_account?: number;
+  would_skip_duplicate?: number;
+  invalid?: number;
+  approval_needed: boolean;
+}
+export interface PeopleImportActionBody {
+  action: PeopleImportAction;
+  params?: { course_id?: number; tag_id?: number; key?: string; days?: number };
+  reason?: string;
+  adults_attested?: boolean;
+}
+export type PeopleImportCommitResult =
+  | PeopleImportBatch
+  | { approval_required: true; approval_id: number; approval_status: string };
+
 export interface ApprovalRow {
   id: number;
   kind: string;
@@ -340,6 +383,29 @@ export const adminApi = {
       client.post<UserGrant>(`/admin/users/${userId}/grants/`, data),
     revokeGrant: (userId: number, grantId: number) =>
       client.post<UserGrant>(`/admin/users/${userId}/grants/${grantId}/revoke/`, {}),
+  },
+
+  // ── People import (api/people). Staff only; the server also needs PEOPLE_IMPORT_ENABLED. ──
+  peopleImport: {
+    createBatch: (src: { text?: string; file?: File }) => {
+      if (src.file) {
+        const form = new FormData();
+        form.append('file', src.file);
+        return client.post<PeopleImportBatch>('/admin/import/batches/', form);
+      }
+      return client.post<PeopleImportBatch>('/admin/import/batches/', { text: src.text ?? '' });
+    },
+    batch: (id: number) =>
+      client.get<PeopleImportBatch>(`/admin/import/batches/${id}/`, { params: { rows: 1 } }),
+    fixRow: (id: number, rowNo: number, fields: Record<string, string>) =>
+      client.patch<{ batch: PeopleImportBatch; row: PeopleImportRow }>(`/admin/import/batches/${id}/rows/${rowNo}/`, fields),
+    dryRun: (id: number, body: PeopleImportActionBody) =>
+      client.post<PeopleImportDryRun>(`/admin/import/batches/${id}/dry-run/`, body),
+    commit: (id: number, body: PeopleImportActionBody) =>
+      client.post<PeopleImportCommitResult>(`/admin/import/batches/${id}/commit/`, body),
+    undo: (id: number) => client.post<PeopleImportBatch>(`/admin/import/batches/${id}/undo/`),
+    errorsCsv: (id: number) =>
+      client.get<Blob>(`/admin/import/batches/${id}/errors.csv`, { responseType: 'blob' }),
   },
 
   // ── System health / audit / analytics (api/admin_ai) ──────────────────
