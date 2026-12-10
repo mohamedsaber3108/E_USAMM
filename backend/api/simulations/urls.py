@@ -20,7 +20,7 @@ from .views_risk_mitigation import (
     create_recommendation,
 )
 from .views_admin import generate_simulation, confirm_simulation
-from . import views_admin_scenarios
+from . import views_admin_scenarios, views_admin_daily
 
 router = DefaultRouter()
 router.register(r'templates', SimulationTemplateViewSet, basename='simulation-templates')
@@ -43,6 +43,7 @@ urlpatterns = [
     # Admin simulation generation endpoint
     path('admin/scenarios/', views_admin_scenarios.ScenarioListView.as_view(), name='admin-scenarios'),
     path('admin/scenarios/publish/', views_admin_scenarios.ScenarioPublishView.as_view(), name='admin-scenarios-publish'),
+    path('admin/daily/', views_admin_daily.AdminDailyView.as_view(), name='admin-simulation-daily'),
     path('admin/generate/', generate_simulation, name='admin-simulation-generate'),
     path('admin/generate/confirm/', confirm_simulation, name='admin-simulation-confirm'),
 

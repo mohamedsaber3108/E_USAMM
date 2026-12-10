@@ -100,6 +100,7 @@ const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
 const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
+const AdminSimulationDaily = lazy(() => import("./pages/AdminSimulationDaily"));
 const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminBackup = lazy(() => import("./pages/AdminBackup"));
 const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
@@ -257,6 +258,7 @@ function AnimatedRoutes() {
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
             <Route path="/admin/programs/cohorts" element={<ProtectedRoute><AdminCohortDashboard /></ProtectedRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
+            <Route path="/admin/simulations/daily" element={<AdminRoute><AdminSimulationDaily /></AdminRoute>} />
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />
             <Route path="/admin/integrations" element={<AdminRoute><AdminIntegrations /></AdminRoute>} />
