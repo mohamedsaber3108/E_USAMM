@@ -56,7 +56,7 @@ describe('learner path', () => {
     open('/programs/diploma/cohorts/3/path');
     await screen.findByText('Read me');
     const links = screen.getAllByRole('link');
-    expect(links.map(a => a.getAttribute('href'))).toEqual(['https://example.com/r', '/decks/9']);
+    expect(links.map(a => a.getAttribute('href'))).toEqual(['https://example.com/r', '/decks/9', '/join']);
     expect(screen.getByText('Kick-off')).toBeTruthy();
   });
 
