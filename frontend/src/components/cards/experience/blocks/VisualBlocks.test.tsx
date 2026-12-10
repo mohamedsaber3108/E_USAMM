@@ -74,6 +74,16 @@ describe('HotspotImage', () => {
     expect(screen.getByTestId('spot-e2').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('a pick is cleared when the beat changes', () => {
+    env.lang = 'en';
+    const { rerender } = render(<HotspotImage {...P('en', 2)} />);
+    fireEvent.click(screen.getByTestId('spot-e1'));
+    expect(screen.getByTestId('spot-e1').getAttribute('aria-pressed')).toBe('true');
+    rerender(<HotspotImage {...P('en', 1)} />);
+    expect(screen.getByTestId('spot-e1').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('spot-e2').getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('shows the hint before a pick and Arabic text after', () => {
     env.lang = 'ar';
     render(<HotspotImage {...P('ar', 0)} />);
@@ -120,9 +130,12 @@ describe('CharacterMoment', () => {
   it('bounce only without reduced motion', () => {
     env.lang = 'en';
     const { rerender } = render(<CharacterMoment {...P('en', 0)} />);
-    expect(screen.getByRole('img').getAttribute('class')).toContain('animate-bounce');
+    const cls = screen.getByRole('img').getAttribute('class') ?? '';
+    expect(cls).toContain('animate-[bounce_1s_ease-in-out_1]');
+    expect(cls).toContain('motion-reduce:animate-none');
+    expect(cls).not.toContain('animate-bounce');
     rerender(<CharacterMoment {...P('en', 0, true)} />);
-    expect(screen.getByRole('img').getAttribute('class')).not.toContain('animate-bounce');
+    expect(screen.getByRole('img').getAttribute('class')).not.toContain('animate-[');
   });
 
   it('Arabic text', () => {

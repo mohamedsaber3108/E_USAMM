@@ -70,9 +70,11 @@ export function Timeline({ spec, beatIndex, lang, reducedMotion }: BlockProps) {
  */
 export function HotspotImage({ spec, beatIndex, lang, reducedMotion }: BlockProps) {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<string | null>(null);
+  // A pick belongs to the beat it was made in, so a new beat starts from that beat's own highlight.
+  const [pick, setPick] = useState<{ beatId: string; id: string } | null>(null);
   const beat = spec.beats[beatIndex];
   if (!beat) return null;
+  const picked = pick && pick.beatId === beat.id ? pick.id : null;
   const focus = focusIds(beat);
   const shown = visible(spec, beatIndex);
   const spots = shown.filter(e => e.kind !== 'text').sort(byPosition);
@@ -94,7 +96,7 @@ export function HotspotImage({ spec, beatIndex, lang, reducedMotion }: BlockProp
               data-testid={`spot-${s.id}`}
               data-focus={on ? 'true' : 'false'}
               aria-pressed={on}
-              onClick={() => setPicked(s.id)}
+              onClick={() => setPick({ beatId: beat.id, id: s.id })}
               style={{ insetInlineStart: `${(s.x / GRID_W) * 100}%`, top: `${(s.y / GRID_H) * 100}%` }}
               className={`absolute min-h-[2.75rem] min-w-[2.75rem] px-2 rounded-full border-2 border-primary bg-background text-xs focus-visible:outline focus-visible:outline-2 ${on ? 'bg-primary text-primary-foreground' : ''} ${anim}`}
             >
@@ -183,7 +185,7 @@ export function CharacterMoment({ spec, beatIndex, lang, reducedMotion }: BlockP
         viewBox="0 0 40 40"
         role="img"
         aria-label={t('learn.experience.character.label')}
-        className={`h-16 w-16 shrink-0 text-primary ${reducedMotion ? '' : 'animate-bounce'}`}
+        className={`h-16 w-16 shrink-0 text-primary ${reducedMotion ? '' : 'animate-[bounce_1s_ease-in-out_1] motion-reduce:animate-none'}`}
       >
         <circle cx="20" cy="20" r="18" fill="currentColor" fillOpacity={0.15} stroke="currentColor" strokeWidth={2} />
         <circle cx="14" cy="16" r="2" fill="currentColor" />
