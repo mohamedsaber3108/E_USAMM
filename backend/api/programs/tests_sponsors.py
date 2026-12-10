@@ -26,6 +26,8 @@ class SponsorBase(Base):
     def setUp(self):
         super().setUp()
         self.staff = User.objects.create_user(email="staff@t.com", password=PW, is_staff=True)
+        self.program.status = "published"
+        self.program.save(update_fields=["status"])
         self.cohort = Cohort.objects.create(program=self.program, name="A", status="open", capacity=5)
         self.cohort2 = Cohort.objects.create(program=self.program, name="B", status="open")
         self.sponsor = Sponsor.objects.create(
@@ -33,6 +35,9 @@ class SponsorBase(Base):
             agreement_status=Sponsor.AGREEMENT_SIGNED, logo_url="https://acme.test/logo.png",
         )
         self.users = [User.objects.create_user(email=f"s{i}@acme.com", password=PW) for i in range(4)]
+        for u in self.users:
+            u.profile.age_confirmed_at = timezone.now()
+            u.profile.save(update_fields=["age_confirmed_at"])
         self.client = APIClient()
         self.client.force_authenticate(self.staff)
 
@@ -95,6 +100,51 @@ class SeatPoolTests(SponsorBase):
             self.pool(2)
         self.assertEqual(ctx.exception.code, "capacity_exceeded")
 
+    def refused(self, pool, user):
+        with self.assertRaises(sponsors.SeatError) as ctx:
+            sponsors.assign(pool.pk, user.pk)
+        pool.refresh_from_db()
+        self.assertEqual(pool.seats_used, 0)
+        self.assertFalse(ProgramEnrollment.objects.filter(user=user, cohort=self.cohort).exists())
+        return ctx.exception
+
+    def test_fix1_closed_cohort_refused_with_arabic_text(self):
+        pool = self.pool(1)
+        Cohort.objects.filter(pk=self.cohort.pk).update(status="archived")
+        err = self.refused(pool, self.users[0])
+        self.assertEqual((err.code, err.status), ("cohort_closed", 409))
+        self.assertTrue(err.detail_ar)
+        r = self.client.post(f"{API}seat-pools/{pool.pk}/assign/", {"user_id": self.users[0].pk}, format="json")
+        self.assertEqual((r.status_code, r.json()["code"]), (409, "cohort_closed"))
+        self.assertTrue(r.json()["detail_ar"])
+
+    def test_fix1_ended_sponsor_refused(self):
+        pool = self.pool(1)
+        Sponsor.objects.filter(pk=self.sponsor.pk).update(agreement_status="ended")
+        self.assertEqual(self.refused(pool, self.users[0]).code, "sponsor_inactive")
+
+    def test_fix1_full_cohort_refused(self):
+        pool = self.pool(1)
+        Cohort.objects.filter(pk=self.cohort.pk).update(capacity=1)
+        ProgramEnrollment.objects.create(user=self.staff, program=self.program, cohort=self.cohort)
+        self.assertEqual(self.refused(pool, self.users[0]).code, "cohort_full")
+
+    def test_fix1_user_without_age_confirmation_refused(self):
+        pool = self.pool(1)
+        self.users[0].profile.age_confirmed_at = None
+        self.users[0].profile.save(update_fields=["age_confirmed_at"])
+        self.assertEqual(self.refused(pool, self.users[0]).code, "age_confirmation_required")
+
+    def test_fix2_two_pools_cannot_overfill_one_cohort(self):
+        Cohort.objects.filter(pk=self.cohort.pk).update(capacity=2)
+        a, b = self.pool(1), self.pool(1)
+        ProgramEnrollment.objects.create(user=self.staff, program=self.program, cohort=self.cohort)
+        sponsors.assign(a.pk, self.users[0].pk)
+        with self.assertRaises(sponsors.SeatError) as ctx:
+            sponsors.assign(b.pk, self.users[1].pk)
+        self.assertEqual(ctx.exception.code, "cohort_full")
+        self.assertEqual(self.cohort.enrollments.exclude(status="dropped").count(), 2)
+
     def test_transfer_keeps_seats_and_checks_program(self):
         pool = self.pool(2)
         sponsors.assign(pool.pk, self.users[0].pk)
@@ -110,7 +160,10 @@ class SeatPoolTests(SponsorBase):
         pool = self.pool(1)
         sponsors.assign(pool.pk, self.users[0].pk)
         self.assertEqual(Order.objects.count(), 0)
-        self.assertFalse(ProgramEnrollment.objects.filter(user=self.users[0]).exists())
+        # The seat is tied to a cohort enrolment, made by the signup service.
+        self.assertTrue(
+            ProgramEnrollment.objects.filter(user=self.users[0], cohort=self.cohort, status="active").exists()
+        )
 
     def test_api_assign_release_and_audit(self):
         pool = self.pool(1)
@@ -144,6 +197,18 @@ class SponsorPiiTests(SponsorBase):
         self.sponsor.agreement_status = Sponsor.AGREEMENT_PENDING
         self.assertEqual(self.sponsor.public_data()["logo_url"], "")
         self.assertNotIn("contact", " ".join(self.sponsor.public_data()))
+
+    def test_fix3_logo_must_be_https(self):
+        for bad in ("http://a.test/l.png", "ftp://a.test/l.png", "javascript:alert(1)", "data:image/png;base64,AA"):
+            r = self.client.post(f"{API}sponsors/", {"name": "N" + bad[:4], "logo_url": bad}, format="json")
+            self.assertEqual(r.status_code, 400, bad)
+        ok = self.client.post(f"{API}sponsors/", {"name": "Good", "logo_url": "https://a.test/l.png"}, format="json")
+        self.assertEqual(ok.status_code, 201, ok.content)
+
+    def test_fix4_check_constraint_uses_condition(self):
+        c = SeatPool._meta.constraints[0]
+        self.assertIsNotNone(c.condition)
+        self.assertEqual(c.name, "programs_seatpool_used_le_seats")
 
     def test_update_audit_row_has_no_contact_values(self):
         r = self.client.patch(f"{API}sponsors/{self.sponsor.pk}/", {"contact_email": "new@acme.test"}, format="json")

@@ -33,7 +33,10 @@ class StaffView(APIView):
 
     def handle_exception(self, exc):
         if isinstance(exc, sponsors.SeatError):
-            return Response({"code": exc.code, "detail": exc.detail}, status=exc.status)
+            return Response(
+                {"code": exc.code, "detail": exc.detail, "detail_en": exc.detail, "detail_ar": exc.detail_ar},
+                status=exc.status,
+            )
         return super().handle_exception(exc)
 
 

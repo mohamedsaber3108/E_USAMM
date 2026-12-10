@@ -9,13 +9,34 @@ from django.db import transaction
 from django.db.models import F, Sum
 from django.utils import timezone
 
-from .models import Cohort, SeatAssignment, SeatPool, Sponsor
+from . import signup as signup_service
+from .models import Cohort, CohortSignup, Program, ProgramEnrollment, SeatAssignment, SeatPool, Sponsor
+
+
+AR = {
+    "invalid_field": "قيمة غير صالحة.",
+    "not_found": "غير موجود.",
+    "cohort_closed": "الدفعة مغلقة.",
+    "cohort_unavailable": "هذه الدفعة غير متاحة للانضمام.",
+    "cohort_full": "الدفعة ممتلئة.",
+    "sponsor_inactive": "انتهت اتفاقية الراعي.",
+    "capacity_exceeded": "ستحجز المجموعات مقاعد أكثر من سعة الدفعة.",
+    "no_active_user": "لا يوجد مستخدم نشط بهذا الرقم.",
+    "domain_not_allowed": "لا يمكن لهذا النطاق البريدي أخذ مقعد في هذه المجموعة.",
+    "already_seated": "المستخدم يحجز مقعدا بالفعل.",
+    "pool_full": "لا يوجد مقعد شاغر في هذه المجموعة.",
+    "invalid_target": "اختر دفعة أخرى من البرنامج نفسه.",
+    "signup_rejected": "تم رفض طلب انضمام هذا المستخدم.",
+    "age_confirmation_required": "يجب تأكيد أن المستخدم عمره 18 عاما أو أكثر.",
+    "seat_conflict": "تغيرت المجموعة أثناء الطلب. حاول مرة أخرى.",
+}
 
 
 class SeatError(Exception):
     def __init__(self, code, detail="", status=400):
         super().__init__(code)
         self.code, self.detail, self.status = code, detail, status
+        self.detail_ar = AR.get(code, "")
 
 
 def _check_capacity(cohort, seats, exclude_pool_id=None):
@@ -57,13 +78,26 @@ def _lock_pool(pool_id):
 def assign(pool_id, user_id):
     """Give one user a seat. Returns (assignment, created). A user who already holds one gets it back (idempotent)."""
     with transaction.atomic():
+        # Lock order: Cohort first (so two pools cannot over-fill one cohort), then the pool.
+        cohort_id = SeatPool.objects.values_list("cohort_id", flat=True).filter(pk=pool_id).first()
+        if cohort_id is None:
+            raise SeatError("not_found", status=404)
+        cohort = Cohort.objects.select_for_update().get(pk=cohort_id)
         pool = _lock_pool(pool_id)
+        if pool.cohort_id != cohort.pk:  # the pool was transferred while we waited
+            raise SeatError("seat_conflict", "The pool changed. Try again.", 409)
         user = get_user_model().objects.filter(pk=user_id, is_active=True).first()
         if user is None:
             raise SeatError("no_active_user", status=404)
         existing = SeatAssignment.objects.filter(pool=pool, user=user, status=SeatAssignment.STATUS_ACTIVE).first()
         if existing:
             return existing, False
+        if Sponsor.objects.filter(pk=pool.sponsor_id).values_list("agreement_status", flat=True).first() == Sponsor.AGREEMENT_ENDED:
+            raise SeatError("sponsor_inactive", "The sponsor agreement has ended.", 409)
+        if cohort.status in (Cohort.STATUS_COMPLETED, Cohort.STATUS_ARCHIVED):
+            raise SeatError("cohort_closed", "The cohort is closed.", 409)
+        if cohort.program.status != Program.STATUS_PUBLISHED or cohort.status not in Cohort.JOINABLE:
+            raise SeatError("cohort_unavailable", "This cohort is not open for signup.", 409)
         if pool.allowed_email_domain and (user.email or "").lower().rpartition("@")[2] != pool.allowed_email_domain:
             raise SeatError("domain_not_allowed", "This email domain cannot take a seat in this pool.", 403)
         if SeatAssignment.objects.filter(
@@ -73,7 +107,27 @@ def assign(pool_id, user_id):
         took = SeatPool.objects.filter(pk=pool.pk, seats_used__lt=F("seats")).update(seats_used=F("seats_used") + 1)
         if not took:
             raise SeatError("pool_full", "No free seat in this pool.", 409)
+        _enroll_learner(cohort, user)
         return SeatAssignment.objects.create(pool=pool, user=user), True
+
+
+def _enroll_learner(cohort, user):
+    """Tie the seat to a cohort enrolment with the signup service (same rules and same rows as signup)."""
+    signup = CohortSignup.objects.filter(cohort=cohort, user=user).first()
+    if signup is not None and signup.status == CohortSignup.STATUS_REJECTED:
+        raise SeatError("signup_rejected", "This user's signup was rejected.", 403)
+    try:
+        signup_service.check_adult(user, None)
+    except signup_service.SignupError as exc:
+        raise SeatError(exc.code, exc.detail, exc.http)
+    already = ProgramEnrollment.objects.filter(user=user, cohort=cohort).exclude(
+        status=ProgramEnrollment.STATUS_DROPPED
+    ).exists()
+    if not already and not signup_service._has_seat(cohort):
+        raise SeatError("cohort_full", "The cohort has no free seat.", 409)
+    if signup is None:
+        signup = CohortSignup.objects.create(cohort=cohort, user=user, status=CohortSignup.STATUS_PENDING)
+    signup_service._enroll(signup, cohort)
 
 
 def release(pool_id, user_id):

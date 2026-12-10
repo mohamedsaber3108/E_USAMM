@@ -7,7 +7,16 @@ seats_used is changed only with a conditional update (see sponsors.py).
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
+from django.core.exceptions import ValidationError
 from django.utils import timezone
+from urllib.parse import urlparse
+
+
+def validate_https_logo(value):
+    """A logo is shown on certificates and verify pages: https only (no http, ftp, data or javascript)."""
+    parsed = urlparse(value or "")
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        raise ValidationError("Enter an https URL.", code="https_only")
 
 
 class Sponsor(models.Model):
@@ -24,7 +33,7 @@ class Sponsor(models.Model):
 
     name = models.CharField(max_length=200, unique=True)
     name_ar = models.CharField(max_length=200, blank=True, default="")
-    logo_url = models.URLField(max_length=500, blank=True, default="")
+    logo_url = models.URLField(max_length=500, blank=True, default="", validators=[validate_https_logo])
     # PII: staff only.
     contact_name = models.CharField(max_length=200, blank=True, default="")
     contact_email = models.EmailField(blank=True, default="")
@@ -60,7 +69,7 @@ class SeatPool(models.Model):
     class Meta:
         ordering = ["cohort_id", "id"]
         constraints = [
-            models.CheckConstraint(name="programs_seatpool_used_le_seats", check=Q(seats_used__lte=F("seats"))),
+            models.CheckConstraint(name="programs_seatpool_used_le_seats", condition=Q(seats_used__lte=F("seats"))),
         ]
 
     def __str__(self):
