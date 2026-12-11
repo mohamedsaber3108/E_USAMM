@@ -433,6 +433,26 @@ export const staffMfaApi = {
     client.post<{ verified: boolean; low_recovery_codes?: boolean }>('/auth/staff-mfa/verify/', d),
 };
 
+/** P20-A2 admin mailboxes. Write-only secret: the API never returns it, only has_secret. */
+export interface MailboxRow {
+  id: number;
+  name: string;
+  email: string;
+  provider: string;
+  display_name: string;
+  is_active: boolean;
+  daily_send_limit: number;
+  has_secret: boolean;
+  uses_file_fallback: boolean;
+  updated_at: string | null;
+}
+
+export const mailboxApi = {
+  list: () => client.get<{ results: MailboxRow[]; max_mailboxes: number | null }>('/admin/mailboxes/'),
+  setCredential: (id: number, d: { secret: string; reason: string }) =>
+    client.post<MailboxRow>(`/admin/mailboxes/${id}/credential/`, d),
+};
+
 export const aiControlApi = {
   budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
   saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
