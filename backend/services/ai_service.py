@@ -375,7 +375,13 @@ class ModelRouter:
         region = region or os.environ.get("AWS_BEDROCK_REGION", "us-east-2")
         try:
             import boto3
-            client = boto3.client("bedrock", region_name=region)
+            from services import ai_credentials
+
+            kwargs = {"region_name": region}
+            keys = ai_credentials.resolve("bedrock", region).keys()  # T11: same keys as the runtime client
+            if keys:
+                kwargs["aws_access_key_id"], kwargs["aws_secret_access_key"] = keys
+            client = boto3.client("bedrock", **kwargs)
             resp = client.list_foundation_models()
             ids = set()
             for m in resp.get("modelSummaries", []):
@@ -465,7 +471,7 @@ class ModelRouter:
         try:
             from api.admin_ai.models import AITaskRoute
 
-            row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, provider="bedrock").first()
+            row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, paused=False, provider="bedrock").first()
             if row is None:
                 configs = []
             else:

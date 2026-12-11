@@ -11,7 +11,6 @@ skipped) is stored apart, and never overwrites the last real result.
 """
 
 import logging
-import os
 import time
 
 from django.conf import settings
@@ -31,15 +30,13 @@ _LAST_SECONDS = 7 * 24 * 3600
 def ai_configured():
     """True when the AI service can really call a model.
 
-    True when both explicit AWS env keys are set, or when boto3 can resolve credentials from
-    its default chain (for example an instance role). Nothing from the credentials is read out.
+    T11: asks the same resolver the AI client uses, so a vault-only key counts (vault flag on),
+    as do env keys and the boto3 default chain. Nothing from the credentials is read out.
     """
-    if os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY"):
-        return True
     try:
-        import boto3
+        from services import ai_credentials
 
-        return boto3.Session().get_credentials() is not None
+        return ai_credentials.resolve("bedrock").source != "none"
     except Exception:
         return False
 
