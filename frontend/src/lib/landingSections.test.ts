@@ -22,4 +22,19 @@ describe('resolveLandingLayout', () => {
     expect([...l.hidden]).toEqual(['stats']);
     expect('bogus' in l.order).toBe(false);
   });
+
+  it('puts sections with no slot after the slotted ones, never above the hero', () => {
+    const l = resolveLandingLayout([row('hero', 100), row('stats', 110)]);
+    expect(l.order.hero).toBe(100);
+    const rest = LANDING_SECTION_KEYS.filter((k) => k !== 'hero' && k !== 'stats');
+    for (const k of rest) expect(l.order[k]).toBeGreaterThan(l.order.stats);
+    const sorted = [...LANDING_SECTION_KEYS].sort((a, b) => l.order[a] - l.order[b]);
+    expect(sorted[0]).toBe('hero');
+  });
+
+  it('keeps the hero first when the hero row has no slot', () => {
+    const l = resolveLandingLayout([{ key: 'hero', visible: false } as never, row('stats', 5)]);
+    const sorted = [...LANDING_SECTION_KEYS].sort((a, b) => l.order[a] - l.order[b]);
+    expect(sorted[0]).toBe('hero');
+  });
 });

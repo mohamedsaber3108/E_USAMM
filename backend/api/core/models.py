@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 import secrets
 import string
@@ -577,7 +578,10 @@ class LandingSection(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean(exclude=["updated_at"], validate_unique=False)  # the link rules apply on every write path
         super().save(*args, **kwargs)
-        LandingSectionRevision.objects.create(section=self, data=self.snapshot())
+        actor = self.__dict__.pop("_actor", None)  # one save only; set by the admin (save_model); None for code or seed writes
+        LandingSectionRevision.objects.create(
+            section=self, data=self.snapshot(), changed_by=actor if getattr(actor, "pk", None) else None
+        )
 
 
 class LandingSectionRevision(models.Model):
@@ -585,6 +589,9 @@ class LandingSectionRevision(models.Model):
 
     section = models.ForeignKey(LandingSection, on_delete=models.CASCADE, related_name="revisions")
     data = models.JSONField()
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

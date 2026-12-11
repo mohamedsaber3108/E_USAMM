@@ -15,7 +15,7 @@ class LandingSectionRevisionInline(admin.TabularInline):
     model = LandingSectionRevision
     extra = 0
     can_delete = False
-    readonly_fields = ("data", "created_at")
+    readonly_fields = ("data", "changed_by", "created_at")
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -26,6 +26,10 @@ class LandingSectionAdmin(ModelAdmin):
     list_display = ("key", "position", "enabled", "publish_at", "unpublish_at")
     list_editable = ("position", "enabled")
     inlines = [LandingSectionRevisionInline]
+
+    def save_model(self, request, obj, form, change):
+        obj._actor = request.user  # recorded on the history row
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(GmailAccount)

@@ -1,9 +1,9 @@
 """Public read of the landing page section registry (P07-S2-T07).
 
 Anonymous by design: the landing page is public. Read only, no cookies used
-(no authentication classes), throttled per client IP, returns only whether a section
-shows, where, and its public titles and link. Drafts are not secret, but nothing
-else is exposed (no ids, no history, no timestamps).
+(no authentication classes), throttled per client IP. Sections that are live (enabled,
+inside the schedule window) return position, titles and link. Any other section
+returns only its key and visible=false. No ids, history or timestamps.
 """
 
 from django.utils import timezone
@@ -21,11 +21,14 @@ from .throttles import LandingSectionsThrottle
 @throttle_classes([LandingSectionsThrottle])
 def landing_sections(request):
     now = timezone.now()
-    rows = [
-        {
-            "key": s.key, "position": s.position, "visible": s.is_visible(now),
-            "title_en": s.title_en, "title_ar": s.title_ar, "cta_url": s.cta_url,
-        }
-        for s in LandingSection.objects.all()
-    ]
+    rows = []
+    for s in LandingSection.objects.all():
+        if s.is_visible(now):
+            rows.append({
+                "key": s.key, "position": s.position, "visible": True,
+                "title_en": s.title_en, "title_ar": s.title_ar, "cta_url": s.cta_url,
+            })
+        else:
+            # The page must know to leave the block out, but disabled or not yet live copy and links stay private.
+            rows.append({"key": s.key, "visible": False})
     return Response({"sections": rows})

@@ -79,6 +79,34 @@ class LandingSectionTests(TestCase):
         self.assertEqual([r["key"] for r in rows], ["features", "bundles", "stats"])
         self.assertEqual([r["visible"] for r in rows], [True, False, True])
         self.assertEqual(set(rows[0]), {"key", "position", "visible", "title_en", "title_ar", "cta_url"})
+        self.assertEqual(rows[1], {"key": "bundles", "visible": False})
+
+    def test_public_read_hides_copy_of_disabled_and_unscheduled(self):
+        LandingSection.objects.create(key="bundles", enabled=False, title_en="SECRET-A", cta_url="/secret-a")
+        LandingSection.objects.create(
+            key="stats", title_en="SECRET-B", cta_url="/secret-b", publish_at=self.now + timedelta(days=1)
+        )
+        LandingSection.objects.create(
+            key="features", title_en="SECRET-C", unpublish_at=self.now - timedelta(days=1),
+            publish_at=self.now - timedelta(days=2),
+        )
+        res = APIClient().get(URL)
+        body = res.content.decode()
+        for word in ("SECRET-A", "SECRET-B", "SECRET-C", "secret-a", "secret-b"):
+            self.assertNotIn(word, body)
+        self.assertEqual({r["key"]: r["visible"] for r in res.json()["sections"]},
+                         {"bundles": False, "stats": False, "features": False})
+
+    def test_history_records_acting_user(self):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_user(email="staff-lp@example.com", password="x")
+        s = LandingSection(key="stats", position=1)
+        s._actor = user
+        s.save()
+        s.position = 2
+        s.save()  # no actor on the second write
+        self.assertEqual([r.changed_by_id for r in s.revisions.all()], [None, user.pk])
 
     def test_public_read_empty(self):
         res = APIClient().get(URL)

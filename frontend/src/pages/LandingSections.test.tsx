@@ -63,13 +63,14 @@ describe('Landing sections registry', () => {
     fetchSections.mockResolvedValue({
       data: {
         sections: [
-          { key: 'stats', position: 20, visible: false, title_en: '', title_ar: '', cta_url: '' },
+          { key: 'stats', visible: false },
           { key: 'final_cta', position: 5, visible: true, title_en: '', title_ar: '', cta_url: '' },
         ],
       },
     });
     renderLanding();
     await waitFor(() => expect(orders()).toHaveLength(7));
-    expect(orders()).toEqual(['10', '30', '40', '50', '60', '70', '5']);
+    // final_cta is the only slotted section: the hero stays first, the others follow in default order
+    expect(orders()).toEqual(['4', '6', '7', '8', '9', '10', '5']);
   });
 });
