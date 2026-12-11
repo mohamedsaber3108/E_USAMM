@@ -46,8 +46,15 @@ class LandingSectionTests(TestCase):
 
     def test_save_refuses_bad_link_and_writes_history(self):
         with self.assertRaises(ValidationError):
-            LandingSection.objects.create(key="stats", cta_url="javascript:alert(1)")
-        s = LandingSection.objects.create(key="stats", position=20, cta_url="/courses")
+            LandingSection.objects.create(
+                key="stats",
+                cta_url="javascript:alert(1)",
+            )
+        s = LandingSection.objects.create(
+            key="stats",
+            position=20,
+            cta_url="/courses",
+        )
         s.position = 5
         s.save()
         self.assertEqual([r.data["position"] for r in s.revisions.all()], [5, 20])
@@ -71,7 +78,12 @@ class LandingSectionTests(TestCase):
 
     def test_public_read_orders_and_hides(self):
         LandingSection.objects.create(key="stats", position=30)
-        LandingSection.objects.create(key="features", position=10, title_en="F", title_ar="ف")
+        LandingSection.objects.create(
+            key="features",
+            position=10,
+            title_en="F",
+            title_ar="ف",
+        )
         LandingSection.objects.create(key="bundles", position=20, enabled=False)
         res = APIClient().get(URL)
         self.assertEqual(res.status_code, 200)
@@ -82,12 +94,22 @@ class LandingSectionTests(TestCase):
         self.assertEqual(rows[1], {"key": "bundles", "visible": False})
 
     def test_public_read_hides_copy_of_disabled_and_unscheduled(self):
-        LandingSection.objects.create(key="bundles", enabled=False, title_en="HIDDEN-COPY-A", cta_url="/secret-a")
         LandingSection.objects.create(
-            key="stats", title_en="HIDDEN-COPY-B", cta_url="/secret-b", publish_at=self.now + timedelta(days=1)
+            key="bundles",
+            enabled=False,
+            title_en="HIDDEN-COPY-A",
+            cta_url="/secret-a",
         )
         LandingSection.objects.create(
-            key="features", title_en="HIDDEN-COPY-C", unpublish_at=self.now - timedelta(days=1),
+            key="stats",
+            title_en="HIDDEN-COPY-B",
+            cta_url="/secret-b",
+            publish_at=self.now + timedelta(days=1),
+        )
+        LandingSection.objects.create(
+            key="features",
+            title_en="HIDDEN-COPY-C",
+            unpublish_at=self.now - timedelta(days=1),
             publish_at=self.now - timedelta(days=2),
         )
         res = APIClient().get(URL)
