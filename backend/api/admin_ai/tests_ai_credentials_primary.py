@@ -92,6 +92,8 @@ class ResolverOrderTests(_Base):
         self.assertEqual(self._picked(), primary.pk)
 
     def test_without_primary_most_recently_rotated_wins_and_null_is_last(self):
+        # NOTE: SQLite already sorts NULL first on ascending and last on descending, so this
+        # does not prove nulls-last ordering on PostgreSQL. It only checks the resolver result here.
         never = self._cred("n", "n")
         rotated = self._cred("r", "r1")
         rotated.set_secret(_secret("r2"))
@@ -182,6 +184,46 @@ class PrimaryEndpointTests(_Base):
         a.refresh_from_db()
         self.assertEqual(a.rotation_due_at.year, 2027)
         self.assertEqual(a.version, 2)
+
+    def _rotate(self, pk, **extra):
+        body = {"reason": "rotate", "secret": json.loads(_secret("a3")), **extra}
+        return self.c.post(f"{URL}{pk}/rotate/", body, format="json")
+
+    def test_rotate_naive_datetime_becomes_aware_utc_not_500(self):
+        a = self._cred("a", "a")
+        resp = self._rotate(a.pk, rotation_due_at="2027-03-01T10:00:00")
+        self.assertEqual(resp.status_code, 200)
+        a.refresh_from_db()
+        self.assertIsNotNone(a.rotation_due_at.tzinfo)
+        self.assertEqual(a.rotation_due_at.utcoffset().total_seconds(), 0)
+
+    def test_rotate_impossible_datetime_is_400_not_500(self):
+        a = self._cred("a", "a")
+        for bad in ("2027-13-45T99:00:00Z", 12345):
+            resp = self._rotate(a.pk, rotation_due_at=bad)
+            self.assertEqual(resp.status_code, 400)
+            self.assertIn("rotation_due_at", resp.json()["detail"])
+        a.refresh_from_db()
+        self.assertEqual(a.version, 1)
+
+    def test_rotate_keeps_due_date_when_omitted_and_clears_on_null(self):
+        a = self._cred("a", "a")
+        self.assertEqual(self._rotate(a.pk, rotation_due_at="2027-03-01T00:00:00Z").status_code, 200)
+        self.assertEqual(self._rotate(a.pk).status_code, 200)
+        a.refresh_from_db()
+        self.assertEqual(a.rotation_due_at.year, 2027)
+        self.assertEqual(self._rotate(a.pk, rotation_due_at=None).status_code, 200)
+        a.refresh_from_db()
+        self.assertIsNone(a.rotation_due_at)
+
+    def test_set_primary_integrity_error_is_409_not_500(self):
+        self._cred("a", "a", is_primary=True)
+        b = self._cred("b", "b")
+        with mock.patch.object(AIProviderCredential, "save", side_effect=IntegrityError("one primary")):
+            resp = self._post(b.pk)
+        self.assertEqual(resp.status_code, 409)
+        b.refresh_from_db()
+        self.assertFalse(b.is_primary)
 
 
 class ProbeUsesResolverTests(_Base):

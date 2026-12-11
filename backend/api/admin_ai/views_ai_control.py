@@ -9,6 +9,7 @@
 """
 
 import logging
+from datetime import timezone as dt_timezone
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -203,21 +204,27 @@ class CredentialRotateView(_Base):
         bad, reason = self._guard(request)
         if bad:
             return bad
-        due = request.data.get("rotation_due_at")  # optional ISO date-time; null or empty clears it
+        # Optional ISO date-time. Omitted keeps the stored value; null or empty clears it.
+        supplied = "rotation_due_at" in request.data
+        due = request.data.get("rotation_due_at")
         due_at = None
-        if due:
-            due_at = parse_datetime(due) if isinstance(due, str) else None
+        if supplied and due:
+            try:
+                due_at = parse_datetime(due) if isinstance(due, str) else None
+            except ValueError:  # well-formed but impossible, e.g. month 13
+                due_at = None
             if due_at is None:
-                return _err("rotation_due_at must be an ISO date-time.")
+                return _err("rotation_due_at must be an ISO date-time. / يجب أن يكون rotation_due_at تاريخًا ووقتًا بصيغة ISO.")
             if timezone.is_naive(due_at):
-                due_at = timezone.make_aware(due_at, timezone.utc)
+                due_at = timezone.make_aware(due_at, dt_timezone.utc)
         with transaction.atomic():
             cred = get_object_or_404(AIProviderCredential.objects.select_for_update(), pk=pk)
             try:
                 cred.set_secret(request.data.get("secret"))
             except (ValidationError, secret_box.SecretBoxUnavailable) as exc:
                 return self._secret_error(exc)
-            cred.rotation_due_at = due_at
+            if supplied:
+                cred.rotation_due_at = due_at
             cred.save()
             _audit(request, cred, "rotate", reason)
         return Response(_present(cred))
@@ -230,17 +237,20 @@ class CredentialPrimaryView(_Base):
         bad, reason = self._guard(request)
         if bad:
             return bad
-        with transaction.atomic():
-            cred = get_object_or_404(AIProviderCredential.objects.select_for_update(), pk=pk)
-            if not cred.is_active:
-                return _err("Only an active credential can be primary.", status.HTTP_409_CONFLICT)
-            if cred.is_primary:
-                return _err("Credential is already primary.", status.HTTP_409_CONFLICT)
-            # Clear the old primary first: the one-primary constraint is checked per statement.
-            AIProviderCredential.objects.filter(provider=cred.provider, is_primary=True).update(is_primary=False)
-            cred.is_primary = True
-            cred.save(update_fields=["is_primary"])
-            _audit(request, cred, "set_primary", reason)
+        try:
+            with transaction.atomic():
+                cred = get_object_or_404(AIProviderCredential.objects.select_for_update(), pk=pk)
+                if not cred.is_active:
+                    return _err("Only an active credential can be primary.", status.HTTP_409_CONFLICT)
+                if cred.is_primary:
+                    return _err("Credential is already primary.", status.HTTP_409_CONFLICT)
+                # Clear the old primary first: the one-primary constraint is checked per statement.
+                AIProviderCredential.objects.filter(provider=cred.provider, is_primary=True).update(is_primary=False)
+                cred.is_primary = True
+                cred.save(update_fields=["is_primary"])
+                _audit(request, cred, "set_primary", reason)
+        except IntegrityError:  # a concurrent request won the one-primary constraint
+            return _err("Another credential became primary first. Try again.", status.HTTP_409_CONFLICT)
         return Response(_present(cred))
 
 
