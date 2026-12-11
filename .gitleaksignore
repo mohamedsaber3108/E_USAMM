@@ -1,2 +1,5 @@
 # AdminMailboxes.test.tsx test canary, not a secret (RQ-013)
 bbf3fb24b4190d0c801dfcdef9be0ee563193fa0:frontend/src/pages/AdminMailboxes.test.tsx:generic-api-key:39
+# tests_landing_sections.py test canaries, not secrets (RQ-143)
+72836ca5aa52a4988cdfeb7e3e72410c75e4bd49:backend/api/core/tests_landing_sections.py:generic-api-key:87
+72836ca5aa52a4988cdfeb7e3e72410c75e4bd49:backend/api/core/tests_landing_sections.py:generic-api-key:90

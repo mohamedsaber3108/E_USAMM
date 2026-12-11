@@ -82,17 +82,17 @@ class LandingSectionTests(TestCase):
         self.assertEqual(rows[1], {"key": "bundles", "visible": False})
 
     def test_public_read_hides_copy_of_disabled_and_unscheduled(self):
-        LandingSection.objects.create(key="bundles", enabled=False, title_en="SECRET-A", cta_url="/secret-a")
+        LandingSection.objects.create(key="bundles", enabled=False, title_en="HIDDEN-COPY-A", cta_url="/secret-a")
         LandingSection.objects.create(
-            key="stats", title_en="SECRET-B", cta_url="/secret-b", publish_at=self.now + timedelta(days=1)
+            key="stats", title_en="HIDDEN-COPY-B", cta_url="/secret-b", publish_at=self.now + timedelta(days=1)
         )
         LandingSection.objects.create(
-            key="features", title_en="SECRET-C", unpublish_at=self.now - timedelta(days=1),
+            key="features", title_en="HIDDEN-COPY-C", unpublish_at=self.now - timedelta(days=1),
             publish_at=self.now - timedelta(days=2),
         )
         res = APIClient().get(URL)
         body = res.content.decode()
-        for word in ("SECRET-A", "SECRET-B", "SECRET-C", "secret-a", "secret-b"):
+        for word in ("HIDDEN-COPY-A", "HIDDEN-COPY-B", "HIDDEN-COPY-C", "secret-a", "secret-b"):
             self.assertNotIn(word, body)
         self.assertEqual({r["key"]: r["visible"] for r in res.json()["sections"]},
                          {"bundles": False, "stats": False, "features": False})
