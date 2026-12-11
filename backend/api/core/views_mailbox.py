@@ -37,7 +37,19 @@ def present(box):
         "has_secret": box.has_secret,
         "fingerprint": box.secret_fingerprint,
         "uses_file_fallback": (not box.has_secret) and bool(box.credentials_file),
+        "updated_at": box.updated_at.isoformat() if box.updated_at else None,
     }
+
+
+MAX_KEY = "ops.mailboxes_max"
+
+
+def mailboxes_max():
+    """Limit from the P13B registry row, or None when the row is not seeded. No default in code."""
+    from api.billing.models import FeatureDefinition
+    row = FeatureDefinition.objects.filter(key=MAX_KEY).first()
+    value = row.default_value if row else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
 class _Base(APIView):
@@ -51,7 +63,10 @@ class _Base(APIView):
 
 class MailboxListView(_Base):
     def get(self, request):
-        return Response({"results": [present(b) for b in GmailAccount.objects.all()]})
+        return Response({
+            "results": [present(b) for b in GmailAccount.objects.all()],
+            "max_mailboxes": mailboxes_max(),  # -1 means unlimited, null means not configured
+        })
 
 
 class MailboxSendTestView(_Base):
