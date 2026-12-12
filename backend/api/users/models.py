@@ -268,6 +268,31 @@ class StaffStepUp(models.Model):
             fields=["user", "session_key"], name="uniq_staff_stepup_user_session")]
 
 
+class StaffSession(models.Model):
+    """P06-S2-T13: one staff sign-in session, for the admin session list.
+
+    Written by the JWT authentication class while ADMIN_SESSION_LIST is on. No token or
+    secret is stored: session_key is the token's random `sid` claim (see core/tokens.py).
+    Setting revoked_at ends the session at once (core/authentication.py checks it).
+    """
+
+    user = models.ForeignKey(
+        "users.User", on_delete=models.CASCADE, related_name="staff_sessions")
+    session_key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField()
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=300, blank=True, default="")
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(
+        "users.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["user", "session_key"], name="uniq_staff_session_user_key")]
+        indexes = [models.Index(fields=["-last_seen_at"], name="staffsession_last_seen")]
+
+
 class StaffRecoveryCode(models.Model):
     """One-time recovery code. Only an HMAC of the code is stored."""
 
