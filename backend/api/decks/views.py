@@ -270,6 +270,12 @@ class DeckReadView(FlagGatedView):
             raise Http404
         if not entitled(request.user, deck):
             raise Http404
+        if deck.course_id and not deck.program_id:
+            # RQ-104b: a deck tied to a course follows the course access rule (flag off: no-op).
+            # A deck that also belongs to a program keeps the program rule, so cohorts are not locked out.
+            from api.courses import access_gate
+
+            access_gate.require_course_access(request, deck.course)
         cards = [dc.card for dc in deck.deck_cards.select_related("card", "card__experience")]
         settings_row = getattr(deck, "settings", None)
         return Response({

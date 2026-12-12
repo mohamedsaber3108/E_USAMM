@@ -27,7 +27,13 @@ class UserBundleAdmin(admin.ModelAdmin):
     list_display = ['user', 'bundle', 'status', 'progress_percentage', 'total_xp_earned', 'purchase_date']
     list_filter = ['status', 'purchase_date', 'completed_at']
     search_fields = ['user__email', 'user__username', 'bundle__name']
-    readonly_fields = ['purchase_date', 'started_at', 'last_activity_at', 'completed_at']
+    readonly_fields = ['purchase_date', 'started_at', 'last_activity_at', 'completed_at', 'granted_by']
+
+    def save_model(self, request, obj, form, change):
+        # RQ-104c r2: a row made in admin is a staff grant.
+        if not change and obj.granted_by_id is None:
+            obj.granted_by = request.user
+        super().save_model(request, obj, form, change)
     
     def user_email(self, obj):
         return obj.user.email

@@ -53,6 +53,8 @@ class TaskType(Enum):
     # Course enhancement / assessment generation
     COURSE_ENHANCEMENT = "course_enhancement"
     ASSESSMENT_GENERATION = "assessment_generation"
+    # P20-A3-T7: staff "AI draft this email template". Its own feature name, so it has its own budget and switch.
+    EMAIL_TEMPLATE_DRAFT = "email_template_draft"
 
 
 @dataclass
@@ -302,6 +304,10 @@ class ModelRouter:
             STANDARD_MODELS["nova_lite"],
         ],
         TaskType.TEMPLATE_GENERATION: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.EMAIL_TEMPLATE_DRAFT: [
             STANDARD_MODELS["nova_lite"],
             CHEAP_MODELS["nova_micro"],
         ],
@@ -2211,6 +2217,17 @@ Return your analysis as JSON."""
             "closest_matches": detection_result.get("closest_matches", []),
         }
 
+
+    def generate_email_template_draft(self, prompt: str, system_prompt: Optional[str] = None) -> str:
+        """P20-A3-T7: raw model text for an email template draft. Goes through the same gate as every
+        call (staff switch, budget, daily cap). A refusal comes back as the EN/AR refusal text or ''."""
+        return self._call_api(
+            prompt=prompt,
+            task_type=TaskType.EMAIL_TEMPLATE_DRAFT,
+            max_tokens=1200,
+            temperature=0.5,
+            system_prompt=system_prompt,
+        )
 
     def generate_text(
         self,

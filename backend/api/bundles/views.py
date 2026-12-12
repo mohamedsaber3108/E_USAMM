@@ -107,29 +107,34 @@ class BundleViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class UserBundleViewSet(viewsets.ModelViewSet):
-    """Manage user's bundle purchases and progress."""
-    
-    permission_classes = [IsAuthenticated]
+    """A learner reads their own bundles and records progress. Only staff create, change or delete rows.
+
+    RQ-104c r2: an active UserBundle grants course access, so a learner must not write one.
+    Purchases do not use this API (the frontend never calls it); staff grants set granted_by.
+    """
+
     serializer_class = UserBundleSerializer
     lookup_field = 'bundle_slug'
-    
+    # Learner actions: read and progress on their own rows. Everything else needs staff.
+    LEARNER_ACTIONS = (
+        'list', 'retrieve', 'my_bundles', 'progress',
+        'complete_course', 'complete_simulation', 'complete_journey',
+    )
+
+    def get_permissions(self):
+        if self.action in self.LEARNER_ACTIONS:
+            return [IsAuthenticated()]
+        return [IsAdminUser()]
+
     def get_queryset(self):
+        if self.action in ('update', 'partial_update', 'destroy') and self.request.user.is_staff:
+            return UserBundle.objects.all()
         return UserBundle.objects.filter(user=self.request.user)
-    
-    def create(self, request, *args, **kwargs):
-        """Purchase a bundle."""
-        serializer = UserBundleCreateSerializer(
-            data=request.data,
-            context={'request': request}
-        )
-        serializer.is_valid(raise_exception=True)
-        
-        user_bundle = serializer.save()
-        
-        return Response(
-            UserBundleSerializer(user_bundle).data,
-            status=status.HTTP_201_CREATED
-        )
+
+    def perform_create(self, serializer):
+        # Staff grant: the row belongs to the staff user unless they use the admin site.
+        serializer.save(user=self.request.user, granted_by=self.request.user)
+
     
     @action(detail=True, methods=['post'])
     def complete_course(self, request, bundle_slug=None):

@@ -64,13 +64,17 @@ class PreviewOnTests(Base):
                                      amount=Decimal("270"), currency="EGP", provider="manual",
                                      status="paid")
         PromoRedemption.objects.create(promo=used, user=self.user, order=other, status="redeemed")
+        # RQ-009 fix r1: expired and used-up now have their own text (about the code, not about
+        # other users). Unknown, disabled and the buyer's own earlier use stay one generic body.
         bodies = set()
-        for c in ("WRONG", "EXPIRED", "USEDUP", "INACTIVE", "MINE", "save", ""):
+        for c in ("WRONG", "INACTIVE", "MINE", "save", ""):
             r = self.preview(c)
             self.assertEqual(r.status_code, 400, c)
             bodies.add(r.content)
         self.assertEqual(len(bodies), 1)
         self.assertEqual(r.json()["detail"], promo.GENERIC_MESSAGE)
+        self.assertEqual(self.preview("EXPIRED").json()["code"], "promo_expired")
+        self.assertEqual(self.preview("USEDUP").json()["code"], "promo_used_up")
 
     def test_throttle_scope_is_set_and_blocks_after_the_rate(self):
         from api.payments.views import PromoPreviewView
@@ -115,7 +119,7 @@ class PreviewOnTests(Base):
         r = self.api.post(CHECKOUT, {"item_type": "course", "item_id": self.course.pk,
                                      "provider": "manual", "promo_code": "SAVE"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.json()["detail"], promo.GENERIC_MESSAGE)
+        self.assertEqual(r.json()["code"], "promo_used_up")  # fix r1: told apart from "invalid"
         self.assertEqual(Order.objects.count(), 0)
 
     def test_checkout_already_used_code_gives_generic_message(self):
