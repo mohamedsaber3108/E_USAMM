@@ -30,6 +30,8 @@ MODULES = (
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
     ("entitlements.enforce", "billing", False),
+    # P13B T5-T7, S2-T07/T08: enrol and course reads ask can_access_course. Off = today's rules.
+    ("entitlements.course_access", "billing", False),
     # P08 T3: kill switch for the admin AI agent chat. On with no row (the owner rule: on after
     # verification, so no row is seeded). A row with enabled off, or kill_switch on, turns it off.
     ("ai.agent", "ai", True),
@@ -49,6 +51,10 @@ MODULES = (
     ("ops_approvals_enabled", "ops", False),
     ("people_import_enabled", "ops", False),
     ("users_bulk_enabled", "ops", False),
+    # P06-S2-T12/T13: admin security pages. Off. Read by api/users/staff_sessions.py and
+    # api/admin_ai/integrations.py. The sidebar entry needs the flag (compared without case).
+    ("admin_session_list", "security", False),
+    ("integrations_rotation", "security", False),
     # P22-A4: per-cohort Masar settings. Off: Masar answers as today. A kill switch turns enforcement off.
     ("masar.programs", "ai", False),
     # Staff assistant for cohorts (P22-A2-T4, not built). Off. Read by masar_settings.staff_assistant_allowed.
@@ -65,6 +71,9 @@ WIRED = frozenset({
     "achievement_rules",  # services/achievement_rules.py
     "learner_insights",  # api/analytics/views_insights.py
     "masar.programs",  # api/programs/masar_settings.py
+    "admin_session_list",  # api/users/staff_sessions.py
+    "integrations_rotation",  # api/admin_ai/integrations.py
+    "entitlements.course_access",  # api/courses/access_gate.py
 })
 
 

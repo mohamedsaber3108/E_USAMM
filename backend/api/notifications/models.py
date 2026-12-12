@@ -175,6 +175,15 @@ class EmailTemplate(models.Model):
     body_ar = models.TextField()
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # P20-A3-T7: an AI draft is stored inactive (latest() never returns it) until staff approve it.
+    is_ai_draft = models.BooleanField(default=False)
+    drafted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["key", "-version"]

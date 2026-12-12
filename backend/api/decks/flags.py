@@ -10,10 +10,19 @@ from django.conf import settings
 _TRUE = ("1", "true", "yes", "on")
 
 
-def decks_enabled() -> bool:
-    value = getattr(settings, "DECKS_ENABLED", None)
+def _flag(name: str) -> bool:
+    value = getattr(settings, name, None)
     if value is None:
-        value = os.getenv("DECKS_ENABLED", "")
+        value = os.getenv(name, "")
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in _TRUE
+
+
+def decks_enabled() -> bool:
+    return _flag("DECKS_ENABLED")
+
+
+def live_realtime_enabled() -> bool:
+    """Live classroom websocket route (ADR-P21-002). Off unless turned on."""
+    return _flag("LIVE_REALTIME_ENABLED")

@@ -131,7 +131,8 @@ describe('AdminCommandPalette', () => {
     setup();
     pressCtrlK();
     await screen.findAllByText('adminNav.items.opsApprovals'); // flag-gated entries appear once the flags load
-    expect(screen.queryByText('adminNav.items.opsLive')).toBeNull(); // flag on, but no route yet
+    expect(screen.getByText('adminNav.items.opsLive')).toBeTruthy(); // flag on and the page exists (RQ-001)
+    expect(screen.queryByText('adminNav.items.opsSegments')).toBeNull(); // flag on, but no route yet
     for (const g of ADMIN_NAV_GROUPS) {
       for (const i of g.items.filter((x) => isNavItemVisible(x, () => true))) {
         expect(screen.getByText(`adminNav.items.${i.labelKey}`)).toBeTruthy();

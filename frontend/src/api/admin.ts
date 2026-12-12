@@ -22,6 +22,13 @@ export interface PromoImpact {
   revenue: MoneyDto; discount: MoneyDto; revenue_after: MoneyDto;
 }
 
+export interface PromoCodeRow {
+  id: number; code: string; discount_type: 'percent' | 'fixed'; discount_value: string; currency: string;
+  min_order_amount: string; max_uses: number | null; uses_count: number; per_user_limit: number;
+  starts_at: string | null; expires_at: string | null; is_active: boolean; hidden: boolean;
+  deleted_at: string | null; scope_item_type: string; scope_item_ids: number[]; first_purchase_only: boolean;
+}
+
 // ── Pricing dashboard types ─────────────────────────────────────────────────
 export interface AdminPricingCourse {
   id: number;
@@ -147,6 +154,28 @@ export interface AdminIntegration {
   group: string;
   state: IntegrationState;
   vars: { name: string; set: boolean }[];
+}
+
+export type RotationState = 'ok' | 'stale' | 'unknown' | 'not_set';
+
+/** Present only while the integrations_rotation switch is on. Dates and counts, never values. */
+export interface IntegrationRotation {
+  stale_after_days: number;
+  master_key: { set: boolean; key_count: number };
+  mailboxes: { id: number; name: string; provider: string; has_secret: boolean; rotated_at: string | null; age_days: number | null; state: RotationState }[];
+  ai_vault: { id: number; provider: string; label: string; version: number; is_active: boolean; has_secret: boolean; rotated_at: string | null; age_days: number | null; state: RotationState }[];
+}
+
+export interface StaffSessionRow {
+  id: number;
+  user_id: number;
+  email: string;
+  is_superuser: boolean;
+  created_at: string;
+  last_seen_at: string;
+  ip_address: string | null;
+  user_agent: string;
+  current: boolean;
 }
 
 export interface FeatureFlagModule {
@@ -432,7 +461,11 @@ export const adminApi = {
       client.post<BackupStatus>('/admin/backup-status/', data),
   },
 
-  integrations: () => client.get<{ integrations: AdminIntegration[] }>('/admin/integrations/'),
+  integrations: () => client.get<{ integrations: AdminIntegration[]; rotation?: IntegrationRotation }>('/admin/integrations/'),
+  staffSessions: {
+    list: () => client.get<{ results: StaffSessionRow[] }>('/admin/security/sessions/'),
+    end: (id: number, reason: string) => client.post<{ id: number; ended: boolean }>(`/admin/security/sessions/${id}/end/`, { reason }),
+  },
   launchState: {
     get: () => client.get<LaunchStateResponse>('/admin/launch-state/'),
   },
@@ -574,6 +607,17 @@ export const adminApi = {
       client.post<{ count: number; codes: string[] }>('/payments/admin/promo/batch/', data),
     impact: (params: Params) =>
       client.get<PromoImpact>('/payments/admin/promo/impact/', { params }),
+    // Single codes (P24-A4-T2/T3). Same flag; the server does all the checks.
+    list: (params?: Params) =>
+      client.get<{ results: PromoCodeRow[] }>('/payments/admin/promo/codes/', { params }),
+    createOne: (data: Record<string, unknown>) =>
+      client.post<PromoCodeRow>('/payments/admin/promo/codes/', data),
+    update: (id: number, data: Record<string, unknown>) =>
+      client.patch<PromoCodeRow>(`/payments/admin/promo/codes/${id}/`, data),
+    action: (id: number, action: 'disable' | 'enable' | 'restore' | 'duplicate', data?: Record<string, unknown>) =>
+      client.post<PromoCodeRow>(`/payments/admin/promo/codes/${id}/${action}/`, data ?? {}),
+    remove: (id: number) =>
+      client.delete<PromoCodeRow>(`/payments/admin/promo/codes/${id}/`),
   },
 };
 

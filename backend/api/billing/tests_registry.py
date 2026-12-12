@@ -44,7 +44,13 @@ class RegistrySeedTests(TestCase):
     def test_key_list_matches_pack_table(self):
         if not PACK.exists():
             self.skipTest("pack doc not present")
-        self.assertEqual({r[0] for r in REGISTRY}, pack_keys())
+        # ops.mailboxes_max comes from the P20 pack (02_P20 A2/A7), not the P13B tables.
+        self.assertEqual({r[0] for r in REGISTRY} - {"ops.mailboxes_max"}, pack_keys())
+
+    def test_mailboxes_max_is_seeded_int(self):
+        seed()
+        row = FeatureDefinition.objects.get(key="ops.mailboxes_max")
+        self.assertEqual((row.value_type, row.default_value), ("int", 5))
 
     def test_run_twice_gives_same_counts(self):
         seed()

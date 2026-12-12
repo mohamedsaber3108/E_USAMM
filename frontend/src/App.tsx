@@ -99,6 +99,7 @@ const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates
 const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
+const AdminLiveNow = lazy(() => import("./pages/AdminLiveNow"));
 const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
 const AdminSystemHealth = lazy(() => import("./pages/AdminSystemHealth"));
 const AdminBackup = lazy(() => import("./pages/AdminBackup"));
@@ -106,8 +107,10 @@ const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
 const AdminFeatureFlags = lazy(() => import("./pages/AdminFeatureFlags"));
 const AdminAIControl = lazy(() => import("./pages/AdminAIControl"));
 const AdminStaffMFA = lazy(() => import("./pages/AdminStaffMFA"));
+const AdminSessions = lazy(() => import("./pages/AdminSessions"));
 const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
+const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminDiscussions = lazy(() => import("./pages/AdminDiscussions"));
 const AdminXpRules = lazy(() => import("./pages/AdminXpRules"));
@@ -256,6 +259,7 @@ function AnimatedRoutes() {
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
             <Route path="/admin/programs/cohorts" element={<ProtectedRoute><AdminCohortDashboard /></ProtectedRoute>} />
+            <Route path="/admin/ops/live" element={<AdminRoute><AdminLiveNow /></AdminRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />
@@ -263,8 +267,10 @@ function AnimatedRoutes() {
             <Route path="/admin/feature-flags" element={<AdminRoute><AdminFeatureFlags /></AdminRoute>} />
             <Route path="/admin/ai-control" element={<AdminRoute><AdminAIControl /></AdminRoute>} />
             <Route path="/admin/staff-mfa" element={<AdminRoute><AdminStaffMFA /></AdminRoute>} />
+            <Route path="/admin/security/sessions" element={<AdminRoute><AdminSessions /></AdminRoute>} />
             <Route path="/admin/ai-control/insights" element={<AdminRoute><AdminAIInsights /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+            <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminMailboxes /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
             <Route path="/admin/discussions" element={<AdminRoute><AdminDiscussions /></AdminRoute>} />
             <Route path="/admin/xp-rules" element={<AdminRoute><AdminXpRules /></AdminRoute>} />
