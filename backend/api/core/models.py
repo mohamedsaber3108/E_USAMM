@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 import secrets
 import string
@@ -520,3 +521,78 @@ class CspReport(models.Model):
 
     def __str__(self):
         return f"{self.directive} | {self.blocked} | {self.document_path}"
+
+
+# P07-S2-T07: the landing page sections. The keys are the blocks that Landing.tsx already draws.
+# DEFAULT_ORDER is also the fallback order the page uses when this table is empty or the API is down.
+LANDING_SECTION_KEYS = ["hero", "stats", "how_it_works", "features", "bundles", "card_types", "testimonials", "final_cta"]
+
+
+class LandingSection(models.Model):
+    """One landing page section: where it sits, whether it shows, and when. Titles are bilingual.
+    A section shows when enabled and now is inside [publish_at, unpublish_at)."""
+
+    key = models.CharField(max_length=30, unique=True, choices=[(k, k) for k in LANDING_SECTION_KEYS])
+    position = models.PositiveIntegerField(default=0, help_text="Lower comes first.")
+    enabled = models.BooleanField(default=True)
+    publish_at = models.DateTimeField(null=True, blank=True)
+    unpublish_at = models.DateTimeField(null=True, blank=True)
+    title_en = models.CharField(max_length=200, blank=True, default="")
+    title_ar = models.CharField(max_length=200, blank=True, default="")
+    cta_url = models.CharField(max_length=500, blank=True, default="")  # checked by link_governance
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["position", "key"]
+
+    def __str__(self):
+        return self.key
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from .link_governance import validate_public_link
+
+        try:
+            validate_public_link(self.cta_url)
+        except ValidationError as exc:
+            raise ValidationError({"cta_url": exc.messages})
+        if self.publish_at and self.unpublish_at and self.unpublish_at <= self.publish_at:
+            raise ValidationError({"unpublish_at": "Must be after publish_at."})
+
+    def is_visible(self, now):
+        if not self.enabled:
+            return False
+        if self.publish_at and now < self.publish_at:
+            return False
+        return not (self.unpublish_at and now >= self.unpublish_at)
+
+    def snapshot(self):
+        return {
+            "key": self.key, "position": self.position, "enabled": self.enabled,
+            "publish_at": self.publish_at.isoformat() if self.publish_at else None,
+            "unpublish_at": self.unpublish_at.isoformat() if self.unpublish_at else None,
+            "title_en": self.title_en, "title_ar": self.title_ar, "cta_url": self.cta_url,
+        }
+
+    def save(self, *args, **kwargs):
+        self.full_clean(exclude=["updated_at"], validate_unique=False)  # the link rules apply on every write path
+        super().save(*args, **kwargs)
+        actor = self.__dict__.pop("_actor", None)  # one save only; set by the admin (save_model); None for code or seed writes
+        LandingSectionRevision.objects.create(
+            section=self, data=self.snapshot(), changed_by=actor if getattr(actor, "pk", None) else None
+        )
+
+
+class LandingSectionRevision(models.Model):
+    """History: one row per save of a LandingSection, newest first."""
+
+    section = models.ForeignKey(LandingSection, on_delete=models.CASCADE, related_name="revisions")
+    data = models.JSONField()
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]

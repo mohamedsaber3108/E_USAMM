@@ -259,6 +259,7 @@ OTHER_TIERS = [
     (r"^django-admin/", "ADMIN_SITE"),
     (r"^silk/", "ADMIN_SITE"),  # only mounted when the profiler is on (see OPTIONAL_RULES)
     (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
+    (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
     (r"^(api/schema/|swagger/)", "ADMIN_SITE"),  # config/urls.py wraps both in staff_member_required
