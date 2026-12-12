@@ -13,4 +13,9 @@ from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-application = get_asgi_application()
+django_asgi_app = get_asgi_application()
+
+# With LIVE_REALTIME_ENABLED off (default) this is the plain Django app: no websocket route.
+from api.decks.realtime import build_application  # noqa: E402
+
+application = build_application(django_asgi_app)
