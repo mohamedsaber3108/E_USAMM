@@ -30,6 +30,8 @@ MODULES = (
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
     ("entitlements.enforce", "billing", False),
+    # P13B T5-T7, S2-T07/T08: enrol and course reads ask can_access_course. Off = today's rules.
+    ("entitlements.course_access", "billing", False),
     # P08 T3: kill switch for the admin AI agent chat. On with no row (the owner rule: on after
     # verification, so no row is seeded). A row with enabled off, or kill_switch on, turns it off.
     ("ai.agent", "ai", True),
@@ -65,6 +67,7 @@ WIRED = frozenset({
     "achievement_rules",  # services/achievement_rules.py
     "learner_insights",  # api/analytics/views_insights.py
     "masar.programs",  # api/programs/masar_settings.py
+    "entitlements.course_access",  # api/courses/access_gate.py
 })
 
 

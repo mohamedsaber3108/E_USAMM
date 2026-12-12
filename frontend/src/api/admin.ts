@@ -22,6 +22,13 @@ export interface PromoImpact {
   revenue: MoneyDto; discount: MoneyDto; revenue_after: MoneyDto;
 }
 
+export interface PromoCodeRow {
+  id: number; code: string; discount_type: 'percent' | 'fixed'; discount_value: string; currency: string;
+  min_order_amount: string; max_uses: number | null; uses_count: number; per_user_limit: number;
+  starts_at: string | null; expires_at: string | null; is_active: boolean; hidden: boolean;
+  deleted_at: string | null; scope_item_type: string; scope_item_ids: number[]; first_purchase_only: boolean;
+}
+
 // ── Pricing dashboard types ─────────────────────────────────────────────────
 export interface AdminPricingCourse {
   id: number;
@@ -496,6 +503,17 @@ export const adminApi = {
       client.post<{ count: number; codes: string[] }>('/payments/admin/promo/batch/', data),
     impact: (params: Params) =>
       client.get<PromoImpact>('/payments/admin/promo/impact/', { params }),
+    // Single codes (P24-A4-T2/T3). Same flag; the server does all the checks.
+    list: (params?: Params) =>
+      client.get<{ results: PromoCodeRow[] }>('/payments/admin/promo/codes/', { params }),
+    createOne: (data: Record<string, unknown>) =>
+      client.post<PromoCodeRow>('/payments/admin/promo/codes/', data),
+    update: (id: number, data: Record<string, unknown>) =>
+      client.patch<PromoCodeRow>(`/payments/admin/promo/codes/${id}/`, data),
+    action: (id: number, action: 'disable' | 'enable' | 'restore' | 'duplicate', data?: Record<string, unknown>) =>
+      client.post<PromoCodeRow>(`/payments/admin/promo/codes/${id}/${action}/`, data ?? {}),
+    remove: (id: number) =>
+      client.delete<PromoCodeRow>(`/payments/admin/promo/codes/${id}/`),
   },
 };
 

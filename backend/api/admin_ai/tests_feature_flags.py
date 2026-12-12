@@ -38,7 +38,7 @@ class FeatureFlagTests(TestCase):
         self.client.force_authenticate(self.staff)
         mods = self.client.get(URL).json()["modules"]
         # entitlements.enforce (P13B) and learning_events (P03) start off.
-        off = ("entitlements.enforce", "learning_events", "pricing.packages_public",
+        off = ("entitlements.enforce", "entitlements.course_access", "learning_events", "pricing.packages_public",
                "reminder_policy", "achievement_rules", "learner_insights",
                "masar.programs", "masar.staff_assistant")
         ops = {"ops_live_tracking_enabled", "ops_learner_360_enabled", "ops_segments_enabled",
@@ -62,7 +62,8 @@ class FeatureFlagTests(TestCase):
         self.assertTrue(all(isinstance(m["wired"], bool) for m in mods))
         self.assertEqual(
             [m["key"] for m in mods if m["wired"]],
-            ["learning_events", "reminder_policy", "achievement_rules", "learner_insights", "masar.programs"],
+            ["entitlements.course_access", "learning_events", "reminder_policy", "achievement_rules",
+             "learner_insights", "masar.programs"],
         )
         self.assertIn("courses", [m["key"] for m in mods if not m["wired"]])
 

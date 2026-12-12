@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, AlertTriangle, Loader2 } from 'lucide-react';
 import SEO from '@/components/SEO';
@@ -13,6 +13,12 @@ import { formatQuote, isFreeCourse, usableQuote, type PriceQuotes } from '@/lib/
 type CheckoutItem = {
   id: number; title: string; price: string; currency?: string; pricing_type: string;
   slug?: string; is_free?: boolean; price_quotes?: PriceQuotes;
+};
+
+const PROMO_REFUSALS: Record<string, string> = {
+  promo_expired: 'checkout.promoExpired',
+  promo_used_up: 'checkout.promoUsedUp',
+  promo_not_for_item: 'checkout.promoNotForItem',
 };
 
 /**
@@ -29,6 +35,7 @@ export default function Checkout() {
   const { slug } = useParams<{ slug?: string }>();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isAuthenticated } = useAuth();
   const { isDisplayOnly, displayCurrency } = useCurrency();
 
@@ -40,7 +47,8 @@ export default function Checkout() {
   const [promoEnabled, setPromoEnabled] = useState(false);
   const [promoInput, setPromoInput] = useState('');
   const [promoChecking, setPromoChecking] = useState(false);
-  const [promoError, setPromoError] = useState(false);
+  // false, or the i18n key of the refusal text (the server's `code` picks it).
+  const [promoError, setPromoError] = useState<string | false>(false);
   const [promo, setPromo] = useState<{ code: string; original: string; discount: string; final: string } | null>(null);
   const [result, setResult] = useState<{ kind: 'pending' | 'free' | 'error'; message: string } | null>(null);
 
@@ -81,8 +89,8 @@ export default function Checkout() {
   // A provider is "real/usable" only if something beyond manual offline settlement exists.
   const hasRealProvider = providers.some((p) => p !== 'manual');
 
-  const applyPromo = async () => {
-    const code = promoInput.trim();
+  const applyPromo = async (fromLink?: string) => {
+    const code = (fromLink ?? promoInput).trim();
     if (!code || !item) return;
     setPromoChecking(true);
     setPromoError(false);
@@ -92,11 +100,23 @@ export default function Checkout() {
     } catch (err: any) {
       setPromo(null);
       if (err?.response?.status === 404) setPromoEnabled(false); // engine switched off
-      else setPromoError(true); // one message for every failure: no code enumeration
+      else setPromoError(PROMO_REFUSALS[err?.response?.data?.code] || 'checkout.promoInvalid'); // unknown codes stay generic
     } finally {
       setPromoChecking(false);
     }
   };
+
+  // Auto-apply link /checkout/<slug>?promo=CODE (P24-A4-T4). It only fills the field and asks the
+  // server to price it, once. The server still validates the code again when the order is made.
+  const [linkTried, setLinkTried] = useState(false);
+  useEffect(() => {
+    const fromLink = (searchParams.get('promo') || '').trim().slice(0, 50);
+    if (linkTried || !fromLink || !item || !promoEnabled) return;
+    setLinkTried(true);
+    setPromoInput(fromLink);
+    void applyPromo(fromLink);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item, promoEnabled, linkTried]);
 
   const removePromo = () => {
     setPromo(null);
@@ -211,14 +231,14 @@ export default function Checkout() {
                 {promo ? (
                   <Button type="button" variant="outline" onClick={removePromo}>{t('checkout.promoRemove', 'Remove')}</Button>
                 ) : (
-                  <Button type="button" variant="outline" disabled={!promoInput.trim() || promoChecking} onClick={applyPromo}>
+                  <Button type="button" variant="outline" disabled={!promoInput.trim() || promoChecking} onClick={() => applyPromo()}>
                     {promoChecking ? t('checkout.promoChecking', 'Checking…') : t('checkout.promoApply', 'Apply')}
                   </Button>
                 )}
               </div>
               {promoError && (
                 <p role="alert" className="mt-2 text-destructive">
-                  {t('checkout.promoInvalid', 'This promo code cannot be used.')}
+                  {t(promoError, 'This promo code cannot be used.')}
                 </p>
               )}
             </div>
