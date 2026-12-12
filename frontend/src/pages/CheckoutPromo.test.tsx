@@ -149,6 +149,30 @@ describe('Checkout promo field', () => {
   it('has the same promo keys in en.json and ar.json', () => {
     const keys = (o: Record<string, unknown>) => Object.keys(o).filter((k) => k.startsWith('promo')).sort();
     expect(keys(ar.checkout)).toEqual(keys(en.checkout));
-    expect(keys(en.checkout).length).toBe(8);
+    expect(keys(en.checkout).length).toBe(11);
+  });
+
+  // Real Arabic: each refusal code shows its own Arabic sentence, not the English one or the generic one.
+  it.each([
+    ['promo_expired', 'promoExpired'],
+    ['promo_used_up', 'promoUsedUp'],
+    ['promo_not_for_item', 'promoNotForItem'],
+  ])('shows the separate Arabic and English text for %s', async (serverCode, key) => {
+    for (const lang of ['ar', 'en'] as const) {
+      mocks.lang = lang;
+      providers(true);
+      mocks.previewPromo.mockRejectedValue({ response: { status: 400, data: { code: serverCode } } });
+      const view = renderPage();
+      const pack = lang === 'ar' ? ar : en;
+      fireEvent.change(await screen.findByLabelText(pack.checkout.promoLabel), { target: { value: 'X' } });
+      fireEvent.click(screen.getByRole('button', { name: pack.checkout.promoApply }));
+      const shown = (await screen.findByRole('alert')).textContent;
+      expect(shown).toBe((pack.checkout as Any)[key]);
+      expect(shown).not.toBe(pack.checkout.promoInvalid);
+      if (lang === 'ar') expect(shown).toMatch(/[\u0600-\u06FF]/);
+      view.unmount();
+    }
+    const arTexts = ['promoExpired', 'promoUsedUp', 'promoNotForItem', 'promoInvalid'].map((k) => (ar.checkout as Any)[k]);
+    expect(new Set(arTexts).size).toBe(4);
   });
 });
