@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('admin_ai', '0015_seed_ai_feature_groups'),
+        ('admin_ai', '0016_seed_email_drafts_group'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
