@@ -11,6 +11,8 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Lock } from 'lucide-react';
 import { modeChangeNotice, readAndRememberMode } from '@/lib/modeChange';
+import { courseAccessLocked } from '@/lib/courseAccess';
+import CourseAccessLocked from '@/components/CourseAccessLocked';
 
 const Confetti = lazy(() => import('react-confetti'));
 const CodeSandbox = lazy(() => import('@/components/CodeSandbox'));
@@ -146,6 +148,9 @@ export default function CoursePlayer() {
       </div>
     </div>
   );
+
+  const locked = courseAccessLocked(error);
+  if (locked) return <CourseAccessLocked body={locked} slug={slug} />;
 
   if (error || !content) return (
     <div className="container mx-auto px-4 py-16 text-center">
