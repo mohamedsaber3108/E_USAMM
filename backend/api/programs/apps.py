@@ -22,3 +22,8 @@ class ProgramsConfig(AppConfig):
         )
 
         register_adapter()  # the cohort roster kind of the P24 import registry
+
+        from . import assessment, rules
+
+        # P19-A7-T5: the final exam gates completion (and so the certificate). False while its flag is off.
+        rules.EXTERNAL_CHECKS.setdefault("require_final_assessment", assessment.final_assessment_check)

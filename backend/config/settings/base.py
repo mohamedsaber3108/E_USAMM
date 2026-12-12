@@ -130,6 +130,8 @@ SIM_DEBRIEF_CHAT_AI_ENABLED = os.getenv("SIM_DEBRIEF_CHAT_AI_ENABLED", "").lower
 SIM_DAILY_ENABLED = os.getenv("SIM_DAILY_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_DB_SPECS_ENABLED = os.getenv("SIM_DB_SPECS_ENABLED", "").lower() in ("1", "true", "yes")
 SIM_V3_KINDS_ENABLED = os.getenv("SIM_V3_KINDS_ENABLED", "").lower() in ("1", "true", "yes")
+# P25-A5-T3: refuse to publish a ScenarioSpec whose bot playtest has issues. Default off.
+SIM_PUBLISH_GATE_ENABLED = os.getenv("SIM_PUBLISH_GATE_ENABLED", "").lower() in ("1", "true", "yes")
 # P25-A2-T4: AI wording of stakeholder replies (numbers never come from it). Off by default.
 SIM_STAKEHOLDER_AI_ENABLED = os.getenv("SIM_STAKEHOLDER_AI_ENABLED", "").lower() in ("1", "true", "yes")
 # P01 Learning Journey (structure_version=2 courses). Off by default.
@@ -980,6 +982,19 @@ RQ_QUEUES = {
 }
 
 RQ_SHOW_ADMIN_LINK = True
+
+# Live classroom channel layer (ADR-P21-002). Same Redis, its own database number (2).
+# Only used when LIVE_REALTIME_ENABLED is on and the channels packages are installed.
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [os.getenv("CHANNEL_REDIS_URL", "redis://127.0.0.1:6379/2")],
+            "capacity": 500,
+            "expiry": 10,
+        },
+    }
+}
 
 # Rate Limiting Configuration
 # RATELIMIT_ENABLE=0 turns every django-ratelimit limit off (fast rollback).
