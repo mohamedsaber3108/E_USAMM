@@ -214,6 +214,16 @@ class UserBundle(models.Model):
         help_text='Payment reference ID'
     )
     
+    # RQ-104c r2: set only when staff grant the bundle (admin or staff API). Learner-made rows keep it empty.
+    granted_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='+',
+        help_text='Staff member who granted this bundle by hand'
+    )
+
     # Progress
     status = models.CharField(
         max_length=20,

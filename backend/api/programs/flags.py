@@ -90,6 +90,35 @@ def assignments_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def _on_with_assignments(name: str) -> bool:
+    value = getattr(settings, name, None)
+    if value is None:
+        value = os.getenv(name, "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and assignments_enabled()
+
+
+def ai_grading_enabled() -> bool:
+    """P19-A7-T4: AI grading suggestion (draft for the grader). Off unless PROGRAMS_AI_GRADING_ENABLED is set. Needs assignments on."""
+    return _on_with_assignments("PROGRAMS_AI_GRADING_ENABLED")
+
+
+def assessment_gate_enabled() -> bool:
+    """P19-A7-T5: pre/post and exam gate. Off unless PROGRAMS_ASSESSMENT_GATE_ENABLED is set. Needs assignments on."""
+    return _on_with_assignments("PROGRAMS_ASSESSMENT_GATE_ENABLED")
+
+
+def disputes_enabled() -> bool:
+    """P19-A7-T6: grade disputes. Off unless PROGRAMS_DISPUTES_ENABLED is set. Needs assignments on."""
+    return _on_with_assignments("PROGRAMS_DISPUTES_ENABLED")
+
+
+def integrity_enabled() -> bool:
+    """P19-A7-T7: integrity flags (staff only, advisory). Off unless PROGRAMS_INTEGRITY_ENABLED is set. Needs assignments on."""
+    return _on_with_assignments("PROGRAMS_INTEGRITY_ENABLED")
+
+
 def masar_context_enabled() -> bool:
     """P22-A1: Masar reads the learner's own program context. Off unless PROGRAMS_MASAR_CONTEXT_ENABLED is set. Needs cohorts on."""
     value = getattr(settings, "PROGRAMS_MASAR_CONTEXT_ENABLED", None)
