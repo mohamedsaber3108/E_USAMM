@@ -272,6 +272,10 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
                 {"detail": _("Course not found.")}, status=status.HTTP_404_NOT_FOUND
             )
 
+        from api.courses import access_gate
+
+        access_gate.require_course_access(request, course)  # RQ-104b; flag off: no-op
+
         session = TutorSession.objects.create(user=request.user, course=course)
 
         from api.courses.guided import tutor_card
@@ -286,6 +290,10 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
     def send_message(self, request, pk=None):
         """Send a message in the tutor session"""
         session = self.get_object()
+        from api.courses import access_gate
+
+        # RQ-104b: answers about a gated course's content need access. Flag off: no-op.
+        access_gate.require_course_access(request, session.course)
 
         serializer = TutorMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -735,8 +743,13 @@ class TutorHelpView(APIView):
         # The release check is server side and runs first, so a refused hint counts nothing.
         hint_prompt = None
         if program_flags.masar_context_enabled() and request.data.get("assignment_id") is not None:
+            assignment_id = program_context.parse_item_id(request.data.get("assignment_id"))
+            if assignment_id is None:
+                return Response(
+                    {"error": "assignment_id must be a positive integer"}, status=status.HTTP_400_BAD_REQUEST
+                )
             try:
-                hint_prompt = program_context.tutor_hint_prompt(request.user, request.data.get("assignment_id"))
+                hint_prompt = program_context.tutor_hint_prompt(request.user, assignment_id)
             except program_context.HintRefused as refusal:
                 return Response(
                     {"code": refusal.code, "detail": refusal.detail_en, "detail_en": refusal.detail_en,
