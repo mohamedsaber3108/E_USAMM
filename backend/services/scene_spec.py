@@ -29,7 +29,7 @@ LANGS = ("en", "ar")
 
 ELEMENT_KINDS = frozenset({"box", "circle", "icon", "text", "arrow", "token", "group"})
 STYLE_TOKENS = frozenset({"default", "primary", "accent", "success", "warning", "danger", "muted"})
-BLOCKS = frozenset({"explainer_canvas", "step_diagram", "predict_reveal", "micro_check", "code_walkthrough", "math_plot", "data_story"})
+BLOCKS = frozenset({"explainer_canvas", "step_diagram", "predict_reveal", "micro_check", "code_walkthrough", "math_plot", "data_story", "what_if_slider", "compare_split", "timeline", "hotspot_image", "analogy_bridge", "character_moment", "sketchnote_summary"})
 # Element Kit v2 blocks with a renderer (RQ-028). Same names as card_elements.FIRST_BATCH (a test checks it).
 # Their beat carries its params in beat["data"]. Kept as a literal here: card_elements imports this module.
 DATA_BLOCKS = frozenset({
