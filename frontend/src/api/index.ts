@@ -1151,7 +1151,10 @@ export interface ProgramCertificateRow extends ProgramCertificateRef {
 
 export interface ProgramCertificateVerification {
   valid: boolean;
+  status?: 'valid' | 'revoked' | 'unknown';
   message?: string;
+  message_en?: string;
+  message_ar?: string;
   certificate?: {
     kind: 'program' | 'simulation';
     program_title: string;
@@ -1168,6 +1171,8 @@ export interface ProgramEnrollmentState {
   enrolled_at: string;
   completed_at: string | null;
   certificate?: ProgramCertificateRef | null;
+  /** Present only while a cohort rule holds the certificate back (PROGRAMS_CERT_RULES_ENABLED). */
+  certificate_hold?: { reasons: { code: string; en: string; ar: string }[] };
 }
 
 export interface ProgramDetail extends ProgramSummary {
