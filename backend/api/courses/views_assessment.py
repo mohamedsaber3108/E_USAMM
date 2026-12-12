@@ -256,6 +256,7 @@ class AssessmentSubmitView(APIView):
 
     def post(self, request, slug):
         course = get_object_or_404(Course, slug=slug, status="published")  # was is_published=True: not a field, so every call was a 500
+        access_gate.require_course_access(request, course)  # flag off: no-op
         attempt_id = request.data.get("attempt_id")
         answers = request.data.get("answers", {})
 
@@ -428,6 +429,7 @@ class AssessmentResultsView(APIView):
 
     def get(self, request, slug):
         course = get_object_or_404(Course, slug=slug, status="published")  # was is_published=True: not a field, so every call was a 500
+        access_gate.require_course_access(request, course)  # flag off: no-op
         assessment = getattr(course, 'assessment', None)
 
         if not assessment:
