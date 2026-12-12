@@ -85,6 +85,8 @@ REGISTRY = [
     ("cards.narration", "Card narration", "bool", "none", "or", True, "TTS audio per beat"),
     ("cards.explore_mode", "Card explore mode", "enum", "none", "override", "full", "course map access (guided_only, module, full)"),
     ("cards.bilingual_side_by_side", "Side-by-side EN/AR", "bool", "none", "or", True, "side-by-side EN/AR view"),
+    # P20-A2-T7: how many mailboxes the owner may connect (default taken, owner may change)
+    ("ops.mailboxes_max", "Mailboxes allowed", "int", "none", "max", 5, "admin mailboxes page (api/v1/admin/mailboxes/ list shows the limit)"),
 ]
 
 ALIASES = {"practice.problems_per_day": "practice.items_per_day"}

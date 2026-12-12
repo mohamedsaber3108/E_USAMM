@@ -743,8 +743,13 @@ class TutorHelpView(APIView):
         # The release check is server side and runs first, so a refused hint counts nothing.
         hint_prompt = None
         if program_flags.masar_context_enabled() and request.data.get("assignment_id") is not None:
+            assignment_id = program_context.parse_item_id(request.data.get("assignment_id"))
+            if assignment_id is None:
+                return Response(
+                    {"error": "assignment_id must be a positive integer"}, status=status.HTTP_400_BAD_REQUEST
+                )
             try:
-                hint_prompt = program_context.tutor_hint_prompt(request.user, request.data.get("assignment_id"))
+                hint_prompt = program_context.tutor_hint_prompt(request.user, assignment_id)
             except program_context.HintRefused as refusal:
                 return Response(
                     {"code": refusal.code, "detail": refusal.detail_en, "detail_en": refusal.detail_en,
