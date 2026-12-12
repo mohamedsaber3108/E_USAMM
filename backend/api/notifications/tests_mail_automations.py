@@ -35,20 +35,20 @@ def make_user(email, **kw):
 
 
 class SeedTests(TestCase):
-    def test_six_seeds_exist_and_are_all_off(self):
+    def test_ten_seeds_exist_and_are_all_off(self):  # 6 from P20-A3-T4 and 4 from P20-A3-T5
         rows = EmailAutomation.objects.all()
-        self.assertEqual(rows.count(), 6)
+        self.assertEqual(rows.count(), 10)
         self.assertFalse(rows.filter(enabled=True).exists())
         self.assertFalse(rows.exclude(send_mode="draft").exists())
 
     def test_seed_is_idempotent_and_keeps_owner_changes(self):
         EmailAutomation.objects.filter(key="inactive_7d").update(enabled=True)
         mail_templates.seed(EmailTemplate, EmailAutomation)
-        self.assertEqual(EmailAutomation.objects.count(), 6)
+        self.assertEqual(EmailAutomation.objects.count(), 10)
         self.assertTrue(EmailAutomation.objects.get(key="inactive_7d").enabled)
 
     def test_every_template_has_en_and_ar_and_valid_slots(self):
-        self.assertEqual(EmailTemplate.objects.count(), 6)
+        self.assertEqual(EmailTemplate.objects.count(), 10)
         for tpl in EmailTemplate.objects.all():
             mail_templates.validate_template(tpl)
             self.assertTrue(any("\u0600" <= c <= "\u06ff" for c in tpl.body_ar), tpl.key)

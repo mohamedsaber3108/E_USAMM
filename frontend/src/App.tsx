@@ -109,6 +109,7 @@ const AdminAIControl = lazy(() => import("./pages/AdminAIControl"));
 const AdminStaffMFA = lazy(() => import("./pages/AdminStaffMFA"));
 const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
+const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminDiscussions = lazy(() => import("./pages/AdminDiscussions"));
 const AdminXpRules = lazy(() => import("./pages/AdminXpRules"));
@@ -267,6 +268,7 @@ function AnimatedRoutes() {
             <Route path="/admin/staff-mfa" element={<AdminRoute><AdminStaffMFA /></AdminRoute>} />
             <Route path="/admin/ai-control/insights" element={<AdminRoute><AdminAIInsights /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+            <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminMailboxes /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
             <Route path="/admin/discussions" element={<AdminRoute><AdminDiscussions /></AdminRoute>} />
             <Route path="/admin/xp-rules" element={<AdminRoute><AdminXpRules /></AdminRoute>} />

@@ -172,6 +172,23 @@ class Segment(models.Model):
         return self.name
 
 
+class AtRiskSettings(models.Model):
+    """P20-A1 T10: the one row (pk=1) holding the at-risk factors, weights and bands.
+
+    `config` is validated and merged over the defaults in services.at_risk. Staff edit it
+    through the API (super admin only, audited). No threshold lives in code except the defaults.
+    """
+
+    config = models.JSONField(default=dict)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "at-risk settings"
+
+
 class CourseAnalytics(models.Model):
     """Aggregated analytics for a course"""
 

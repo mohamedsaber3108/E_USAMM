@@ -10,6 +10,8 @@ examples each); they come with the generator work in a later PR.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Iterable, Tuple
 
@@ -89,6 +91,109 @@ PATTERNS = {p.id: p for p in _PATTERN_LIST}
 
 assert len(PATTERNS) == len(_PATTERN_LIST) == 24, "the library must hold 24 distinct patterns"
 assert all(is_known(e) for p in _PATTERN_LIST for e in p.required + p.optional), "pattern uses an unknown element"
+
+
+OBJECTIVE_TYPES = ("concept", "principle", "procedure", "decision", "fact", "skill", "attitude")
+DEFAULT_OBJECTIVE_TYPE = "concept"
+
+# A5 objective -> pattern table, best first (pack 05 section A5).
+OBJECTIVE_PATTERNS = {
+    "concept": ("contrasting_cases", "analogy_bridge", "zoom_levels"),
+    "principle": ("predict_observe_explain", "systems_loop", "explorable_parameter"),
+    "procedure": ("worked_faded", "flow_with_tokens", "scale_up_story"),
+    "decision": ("decision_tree_tradeoff", "mini_case", "compare_three"),
+    "fact": ("timeline_evolution", "anatomy_hotspot", "data_story"),
+    "skill": ("find_the_error", "micro_simulation", "socratic_chain"),
+    "attitude": ("persona_journey", "mini_case", "misconception_confrontation"),
+}
+assert all(p in PATTERNS for ps in OBJECTIVE_PATTERNS.values() for p in ps), "table names an unknown pattern"
+
+# Rule-based classifier. The class with the longest matching keyword wins (ties: rule order).
+# Keywords and input are both normalised (see _norm), so marks and alef forms do not matter.
+# English stems and Arabic stems. No AI call (an AI judge is a later row).
+# shortcut: keyword rules, not language understanding; an AI judge (RQ-030) can refine later.
+_CLASSIFIER_RULES = (
+    ("procedure", ("how to", "steps", "step by step", "calculate", "compute", "install", "configure",
+                   "set up", "build a ", "implement", "write a ", "خطوات", "كيفية", "احسب", "طبّق", "نفّذ", "ثبّت")),
+    ("decision", ("choose", "decide", "select", "compare", "trade-off", "tradeoff", "which to", "when to",
+                  "evaluate options", "اختر", "قرر", "قارن", "المفاضلة", "متى")),
+    ("skill", ("debug", "diagnose", "critique", "negotiate", "practice", "apply", "analyze", "analyse",
+               "identify errors", "find the error", "شخّص", "تدرّب", "طبّق مهارة", "حلّل", "تفاوض")),
+    ("attitude", ("appreciate", "value ", "attitude", "mindset", "habit", "empathy", "ethic", "motivation",
+                  "يقدّر", "اتجاه", "عقلية", "عادة", "تعاطف", "أخلاق")),
+    ("principle", ("principle", "law of", "why ", "cause ", "causes ", "effect of", "relationship between", "feedback",
+                   "explain how", "مبدأ", "قانون", "لماذا", "سبب", "علاقة", "أثر")),
+    ("fact", ("list ", "name the", "recall", "define the date", "history of", "identify the parts",
+              "label", "when did", "state the", "اذكر", "سمِّ", "تاريخ", "عدّد", "تذكّر")),
+    ("concept", ("define", "what is", "understand", "describe", "meaning of", "concept", "عرّف", "ما هو", "ما هي", "افهم", "صف", "مفهوم")),
+)
+
+
+_ALEF_FORMS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه"})
+
+
+def _norm(text: str) -> str:
+    """Compare form: NFKC, no tatweel, no combining marks (tashkeel, shadda), alef/ya/ta-marbuta unified,
+    lower-case, single spaces."""
+    s = unicodedata.normalize("NFKC", text).replace("\u0640", "")
+    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
+    return " ".join(s.translate(_ALEF_FORMS).lower().split())
+
+
+def _compile_rules():
+    out = []
+    for kind, words in _CLASSIFIER_RULES:
+        for raw in words:
+            kw = _norm(raw)
+            # short keywords and keywords written with a trailing space match whole words only
+            if raw.endswith(" ") or len(kw) <= 4:
+                rx = re.compile(r"(?<!\w)" + re.escape(kw) + r"(?!\w)")
+            else:
+                rx = re.compile(re.escape(kw))
+            out.append((kind, rx, len(kw)))
+    return tuple(out)
+
+
+_COMPILED_RULES = _compile_rules()
+
+
+def classify_objective(text) -> str:
+    """Map a learning objective (EN or AR) to one of OBJECTIVE_TYPES. Pure, deterministic.
+
+    Unknown or empty text returns the default, ``concept``.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return DEFAULT_OBJECTIVE_TYPE
+    low = _norm(text)
+    best_kind, best_len = DEFAULT_OBJECTIVE_TYPE, 0
+    for kind, pattern, length in _COMPILED_RULES:
+        # the longest (most specific) keyword wins; a tie keeps the earlier rule
+        if length > best_len and pattern.search(low):
+            best_kind, best_len = kind, length
+    return best_kind
+
+
+def select_pattern(objective_type, domain=None, history: Iterable = ()) -> str:
+    """Pick a pattern id for an objective type, keeping the lesson variety rule.
+
+    history: pattern ids already used in the lesson, in card order (None allowed).
+    Takes the first table pattern that does not make a run of three; prefers one not
+    yet used in the lesson. Falls back to any pattern that keeps the run rule.
+    shortcut: ``domain`` is accepted but ignored until domain packs (A3) exist.
+    """
+    kind = objective_type if objective_type in OBJECTIVE_PATTERNS else DEFAULT_OBJECTIVE_TYPE
+    past = [p for p in history if p]
+    seq = list(history)
+    tail = seq[-MAX_RUN:]
+    blocked = tail[-1] if len(tail) == MAX_RUN and tail[0] == tail[1] else None
+    options = [p for p in OBJECTIVE_PATTERNS[kind] if p != blocked]
+    for p in options:
+        if p not in past:
+            return p
+    if options:
+        return options[0]
+    # every table entry is blocked (cannot happen with 3 per type); keep the rule anyway
+    return next(p for p in PATTERNS if p != blocked)
 
 
 def validate_pattern_use(pattern_id, element_ids: Iterable[str]) -> list:
