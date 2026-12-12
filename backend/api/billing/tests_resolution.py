@@ -623,6 +623,7 @@ class NoRewriteTests(Base):
         "api/practice/views.py",  # P13B-S2-T04: practice submit (practice.items_per_day)
         "api/practice/views_v2.py",  # P13B-S2-T04: practice v2 attempt (practice.items_per_day)
         "services/certificate_service.py",  # P13B-S2-T06: certificate issue (cert.completion)
+        "api/courses/access_gate.py",  # P13B T5-T7, S2-T07/T08: enrol and course reads (can_access_course)
         "api/sandbox/views.py",  # P13B-S2-T05: sandbox execute (labs.code)
         "api/simulations/experience/sim_access.py",  # sim advisor/forecast consult limit (P05)
     )

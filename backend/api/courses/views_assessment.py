@@ -28,6 +28,8 @@ from .models import (
     AssessmentAttempt,
 )
 
+from . import access_gate
+
 logger = logging.getLogger(__name__)
 
 
@@ -49,6 +51,7 @@ class AssessmentDetailView(APIView):
                 {"error": "You must be enrolled in this course."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        access_gate.require_course_access(request, course)  # flag off: no-op
 
         assessment = getattr(course, 'assessment', None)
         if not assessment or not assessment.is_active:
@@ -133,6 +136,7 @@ class AssessmentStartView(APIView):
                 {"error": "You must be enrolled."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        access_gate.require_course_access(request, course)  # flag off: no-op
 
         # O19-3.2b: in guided mode every card must be COMPLETED (progress_percentage counts a
         # revealed knowledge card as done, so it is not enough). Submit needs an attempt from here.
