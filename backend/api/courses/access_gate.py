@@ -59,7 +59,7 @@ def _is_read(request):
 
 def owns_course(user, course):
     """True when a paid (or part-refunded) order for this course exists. A full refund does not count.
-    shortcut: bundle orders are not looked at; add them if bundle buyers report lock-outs."""
+    Bundle buyers are handled in entitlements.can_access_course (owns_course_via_bundle)."""
     from api.payments.models import Order
 
     return Order.objects.filter(

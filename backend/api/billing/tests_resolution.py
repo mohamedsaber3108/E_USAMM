@@ -587,10 +587,10 @@ class CourseAccessTests(Base):
 
     def test_locked_query_count_is_fixed(self):
         c = self.course("both", "300")
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(8):  # RQ-104c: +3 bundle ownership queries
             self.assertEqual(self.reason(c), "locked")
         self.grant(self.package("p", {self.f: True}))
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(8):  # RQ-104c: +3 bundle ownership queries
             self.assertEqual(self.reason(c), "package")
 
     def test_decision_has_empty_upsell(self):
