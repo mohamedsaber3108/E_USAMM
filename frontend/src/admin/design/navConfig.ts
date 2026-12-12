@@ -85,6 +85,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' },
       { labelKey: 'simulationScenarios', path: '/admin/simulations/scenarios', icon: 'generator' },
+      { labelKey: 'simulationDaily', path: '/admin/simulations/daily', icon: 'generator' },
     ],
   },
   {
