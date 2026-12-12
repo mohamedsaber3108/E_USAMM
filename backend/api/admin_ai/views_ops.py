@@ -454,9 +454,12 @@ class AdminIntegrationsView(APIView):
     http_method_names = ['get', 'head', 'options']
 
     def get(self, request):
-        from .integrations import build_status
+        from .integrations import build_rotation, build_status, rotation_enabled
 
-        return Response({'integrations': build_status()})
+        body = {'integrations': build_status()}
+        if rotation_enabled(request.user):  # P06-S2-T12, flag off by default: body is unchanged
+            body['rotation'] = build_rotation()
+        return Response(body)
 
 
 # ============================================================================
