@@ -57,7 +57,29 @@ def _t_weekly(now):
     return _users().filter(last_login__gte=now - timedelta(days=90))
 
 
+def _t_segment(definition):
+    """Learners of a services.segments definition, as engine users (profile loaded)."""
+    def f(now):
+        from services import segments
+
+        return _users().filter(pk__in=segments.build_queryset(definition, now).values("pk"))
+    return f
+
+
+def _t_at_risk_high(now):
+    """Learners in the high band of the staff-set at-risk score. Nobody while OPS_AT_RISK_ENABLED is off."""
+    from services import at_risk
+
+    if not at_risk.enabled():
+        return _users().none()
+    return _users().filter(pk__in=at_risk.high_risk_user_ids(now))
+
+
 TRIGGERS = {
+    "inactive_3d": _t_inactive(3, 7),
+    "near_completion": _t_segment({"kind": "near_completion", "min_progress": 80}),
+    "completed_no_certificate": _t_segment({"kind": "completed_no_certificate"}),
+    "at_risk_high": _t_at_risk_high,
     "not_activated_2d": _t_not_activated(2, 5),
     "not_activated_5d": _t_not_activated(5, 14),
     "inactive_7d": _t_inactive(7, 14),

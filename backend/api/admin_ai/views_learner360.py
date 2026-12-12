@@ -54,7 +54,11 @@ class AdminLearner360View(APIView):
         notes = UserNote.objects.filter(user=target).select_related("author")[:LIST_LIMIT]
         grants = FeatureGrant.objects.filter(user=target).select_related("granted_by")[:LIST_LIMIT]
 
+        from services import at_risk
+
+        extra = {"at_risk": at_risk.score(target, now)} if at_risk.enabled() else {}  # P20-A1 T10, flag off: no key
         return Response({
+            **extra,
             "user_id": target.pk,
             "profile": {
                 "email": target.email,
