@@ -77,6 +77,8 @@ def _tier(path, method):
         return "AUTH"
     if path == "admin/users/1/" and method == "patch":
         return "SUPERUSER"  # changes is_staff / is_active
+    if path.startswith("admin/security/"):
+        return "SUPERUSER"  # staff session list and end: role codes users.session.list/delete, plain staff gets 403 (RQ-111)
     if path.startswith("admin/"):
         return "ADMIN"
     if path.startswith("bundles/admin/"):
