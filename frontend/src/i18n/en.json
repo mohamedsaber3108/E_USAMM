@@ -1201,7 +1201,7 @@
     "pastePlaceholder": "name,email,phone",
     "file": "Or upload a .csv or .xlsx file",
     "check": "Check the list",
-    "mailNotice": "Email: an invite is put on the email queue when its account is made. Production mail is not ready yet, so an invite may not arrive, and it is not sent again. Every other action sends no email.",
+    "mailNotice": "Email: an invite is put on the email queue when its account is made. Delivery depends on the mail settings, and an invite is not sent again. Every other action sends no email.",
     "counts": {
       "total_one": "{{count}} row",
       "total_other": "{{count}} rows",

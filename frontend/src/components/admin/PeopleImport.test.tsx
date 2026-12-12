@@ -187,11 +187,11 @@ describe('PeopleImport fix r1', () => {
   const pick = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-  it('says on the page that email is not ready, before anything else is done', async () => {
+  it('says on the page that delivery depends on the mail settings, before anything else is done', async () => {
     render(<PeopleImport canGrant={false} onClose={() => {}} />);
     await waitFor(() => expect(api.options).toHaveBeenCalled());
     expect(screen.getByTestId('people-import-mail-notice').textContent).toBe('peopleImport.mailNotice');
-    expect(en.peopleImport.mailNotice).toMatch(/not ready/);
+    expect(en.peopleImport.mailNotice).toMatch(/mail settings/);
     expect(en.peopleImport.mailNotice).toMatch(/not sent again/);
   });
 
