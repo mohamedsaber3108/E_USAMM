@@ -51,7 +51,8 @@ describe('AdminNav', () => {
     renderNav();
     expect(superItems).toHaveLength(0);
     await screen.findByRole('link', { name: 'adminNav.items.opsApprovals' }); // flag-gated entries appear once flags load
-    expect(screen.queryByRole('link', { name: 'adminNav.items.opsLive' })).toBeNull(); // flag on, but no route yet
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsLive' })).toBeTruthy(); // flag on and the page exists (RQ-001)
+    expect(screen.queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull(); // flag on, but no route yet
     for (const i of allItems.filter((x) => isNavItemVisible(x, () => true))) {
       expect(screen.getByRole('link', { name: `adminNav.items.${i.labelKey}` })).toBeTruthy();
     }
