@@ -10,19 +10,25 @@ Order of answers: anonymous 401, non-staff 403, staff with USERS_BULK_ENABLED of
 """
 import re
 from collections.abc import Mapping
+from urllib.parse import urlencode
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, StreamingHttpResponse
+from django.urls import reverse
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.access.roles import notify_in_app
 from api.core.audit import record
+from api.core.permission_catalogue import has_catalogue_permission
 
 from . import bulk
 from .models import UserTag
+from .staff_mfa import require_recent_mfa
+from .throttles import AdminPiiExportThrottle
 
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -130,7 +136,23 @@ class BulkRunView(StaffBulkView):
         return Response(obj)
 
 
-class ExportRequestView(StaffBulkView):
+class PiiExportView(StaffBulkView):
+    """P06-S2-T05: a learner-PII export needs the users.user.export code, a fresh second factor
+    and the per-user rate limit. Order: 401, 403 (not staff), 404 (flag off), 403 (no code), 403 (step-up)."""
+
+    throttle_classes = [AdminPiiExportThrottle]
+
+    def check_permissions(self, request):
+        super().check_permissions(request)
+        if not has_catalogue_permission(request.user, "users.user.export"):
+            self.permission_denied(request, message="You do not have permission to export users.")
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        require_recent_mfa(request, force=True)  # raises 403 mfa_step_up_required
+
+
+class ExportRequestView(PiiExportView):
     def post(self, request):
         data = body(request)
         req = bulk.request_export(request.user, data, data.get("format"), data.get("reason"), request=request)
@@ -138,10 +160,26 @@ class ExportRequestView(StaffBulkView):
                         status=status.HTTP_202_ACCEPTED)
 
 
-class ExportDownloadView(StaffBulkView):
+class ExportLinkView(PiiExportView):
+    """GET the short-lived signed link for an approved export. Reads and marks nothing."""
+
     def get(self, request, approval_id):
-        content, ctype, name = bulk.download_export(request.user, approval_id, request=request)
-        resp = HttpResponse(content, content_type=ctype)
+        token, ttl = bulk.export_link(request.user, approval_id)
+        url = reverse("users-bulk-export-file", args=[approval_id]) + "?" + urlencode({"t": token})
+        return Response({"url": url, "expires_in": ttl})
+
+
+class ExportDownloadView(PiiExportView):
+    """GET the file. Needs the signed link from ExportLinkView (?t=...). CSV is streamed."""
+
+    def get(self, request, approval_id):
+        content, ctype, name = bulk.download_export(request.user, approval_id, request.query_params.get("t"),
+                                                    request=request)
+        notify_in_app(f"Learner export downloaded: approval {approval_id}", f"By user {request.user.pk}.")
+        if isinstance(content, bytes):
+            resp = HttpResponse(content, content_type=ctype)
+        else:
+            resp = StreamingHttpResponse(content, content_type=ctype)
         resp["Content-Disposition"] = f'attachment; filename="{name}"'
         resp["Cache-Control"] = "no-store"
         return resp

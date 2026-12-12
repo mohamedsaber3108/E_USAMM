@@ -49,6 +49,8 @@ MODULES = (
     ("ops_approvals_enabled", "ops", False),
     ("people_import_enabled", "ops", False),
     ("users_bulk_enabled", "ops", False),
+    # P06-S2-T02, T06: role builder and masked user directory. Off. Read from settings.ADMIN_ACCESS_ENABLED.
+    ("admin_access_enabled", "ops", False),
     # P22-A4: per-cohort Masar settings. Off: Masar answers as today. A kill switch turns enforcement off.
     ("masar.programs", "ai", False),
     # Staff assistant for cohorts (P22-A2-T4, not built). Off. Read by masar_settings.staff_assistant_allowed.
