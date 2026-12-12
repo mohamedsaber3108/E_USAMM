@@ -311,6 +311,10 @@ class AIProviderCredential(models.Model):
     fingerprint = models.CharField(max_length=40, blank=True)
     version = models.PositiveIntegerField(default=1)
     is_active = models.BooleanField(default=False)
+    # P18-S2-T08: the resolver tries the primary first. At most one per provider.
+    is_primary = models.BooleanField(default=False)
+    # P18-S2-T08: when staff plan to rotate this key. A reminder only; nothing acts on it.
+    rotation_due_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -330,6 +334,11 @@ class AIProviderCredential(models.Model):
     class Meta:
         app_label = "admin_ai"
         ordering = ["provider", "label"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["provider"], condition=models.Q(is_primary=True), name="aicred_one_primary_per_provider"
+            )
+        ]
 
     def set_secret(self, plain):
         """Encrypt and store `plain` (JSON text or dict, per the provider registry).
@@ -378,6 +387,8 @@ class AITaskRoute(models.Model):
     model_id = models.CharField(max_length=200)
     fallback = models.JSONField(default=list, blank=True)
     enabled = models.BooleanField(default=True)
+    # P18-S2-T08: paused = the route is skipped and the code chain answers. Stored for the router.
+    paused = models.BooleanField(default=False)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

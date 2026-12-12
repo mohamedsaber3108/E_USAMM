@@ -69,6 +69,8 @@ def _fallback_text():
 
 def _vault_pick(provider, region):
     """Return (id, version, region) of the active vault credential that decrypts, else None."""
+    from django.db.models import F
+
     from api.admin_ai.models import AIProviderCredential
     from services import ai_providers
     from services.secret_box import SecretBoxUnavailable
@@ -76,7 +78,9 @@ def _vault_pick(provider, region):
     cred = (
         AIProviderCredential.objects.filter(provider=provider, is_active=True)
         .exclude(encrypted_secret="")
-        .order_by("-rotated_at", "-pk")
+        # T09: the primary first, then the most recently rotated. A never-rotated row (null) sorts last
+        # on every database (Postgres would put nulls first on a plain descending sort).
+        .order_by("-is_primary", F("rotated_at").desc(nulls_last=True), "-pk")
         .first()
     )
     if cred is None:

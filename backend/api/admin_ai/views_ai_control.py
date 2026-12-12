@@ -9,11 +9,13 @@
 """
 
 import logging
+from datetime import timezone as dt_timezone
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
@@ -82,6 +84,8 @@ def _present(cred):
         "fingerprint": cred.fingerprint,
         "version": cred.version,
         "is_active": cred.is_active,
+        "is_primary": cred.is_primary,
+        "rotation_due_at": cred.rotation_due_at,
         "last_tested_at": cred.last_tested_at,
         "last_test_ok": cred.last_test_ok,
         "status": _status(cred),
@@ -118,6 +122,7 @@ def _audit(request, cred, op, reason, **extra):
             "version": cred.version,
             "fingerprint": cred.fingerprint,
             "is_active": cred.is_active,
+            "is_primary": cred.is_primary,
             **extra,
         },
         request=request,
@@ -199,14 +204,53 @@ class CredentialRotateView(_Base):
         bad, reason = self._guard(request)
         if bad:
             return bad
+        # Optional ISO date-time. Omitted keeps the stored value; null or empty clears it.
+        supplied = "rotation_due_at" in request.data
+        due = request.data.get("rotation_due_at")
+        due_at = None
+        if supplied and due:
+            try:
+                due_at = parse_datetime(due) if isinstance(due, str) else None
+            except ValueError:  # well-formed but impossible, e.g. month 13
+                due_at = None
+            if due_at is None:
+                return _err("rotation_due_at must be an ISO date-time. / يجب أن يكون rotation_due_at تاريخًا ووقتًا بصيغة ISO.")
+            if timezone.is_naive(due_at):
+                due_at = timezone.make_aware(due_at, dt_timezone.utc)
         with transaction.atomic():
             cred = get_object_or_404(AIProviderCredential.objects.select_for_update(), pk=pk)
             try:
                 cred.set_secret(request.data.get("secret"))
             except (ValidationError, secret_box.SecretBoxUnavailable) as exc:
                 return self._secret_error(exc)
+            if supplied:
+                cred.rotation_due_at = due_at
             cred.save()
             _audit(request, cred, "rotate", reason)
+        return Response(_present(cred))
+
+
+class CredentialPrimaryView(_Base):
+    """P18-S2-T09: make one active credential the primary for its provider (clears the old one)."""
+
+    def post(self, request, pk):
+        bad, reason = self._guard(request)
+        if bad:
+            return bad
+        try:
+            with transaction.atomic():
+                cred = get_object_or_404(AIProviderCredential.objects.select_for_update(), pk=pk)
+                if not cred.is_active:
+                    return _err("Only an active credential can be primary.", status.HTTP_409_CONFLICT)
+                if cred.is_primary:
+                    return _err("Credential is already primary.", status.HTTP_409_CONFLICT)
+                # Clear the old primary first: the one-primary constraint is checked per statement.
+                AIProviderCredential.objects.filter(provider=cred.provider, is_primary=True).update(is_primary=False)
+                cred.is_primary = True
+                cred.save(update_fields=["is_primary"])
+                _audit(request, cred, "set_primary", reason)
+        except IntegrityError:  # a concurrent request won the one-primary constraint
+            return _err("Another credential became primary first. Try again.", status.HTTP_409_CONFLICT)
         return Response(_present(cred))
 
 
@@ -220,7 +264,8 @@ class CredentialDeactivateView(_Base):
             if not cred.is_active:
                 return _err("Credential is already inactive.", status.HTTP_409_CONFLICT)
             cred.is_active = False
-            cred.save(update_fields=["is_active"])
+            cred.is_primary = False  # an inactive key is never primary
+            cred.save(update_fields=["is_active", "is_primary"])
             _audit(request, cred, "deactivate", reason)
         return Response(_present(cred))
 

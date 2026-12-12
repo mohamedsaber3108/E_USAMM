@@ -13,6 +13,7 @@ from .views import (
 )
 from .views_ai_control import (
     CredentialDeactivateView,
+    CredentialPrimaryView,
     CredentialListCreateView,
     CredentialRotateView,
     CredentialTestView,
@@ -88,6 +89,8 @@ urlpatterns = [
     path('ai-control/credentials/<int:pk>/rotate/', CredentialRotateView.as_view(), name='ai-credentials-rotate'),
     path('ai-control/credentials/<int:pk>/deactivate/', CredentialDeactivateView.as_view(),
          name='ai-credentials-deactivate'),
+    path('ai-control/credentials/<int:pk>/primary/', CredentialPrimaryView.as_view(),
+         name='ai-credentials-primary'),
     path('ai-control/credentials/<int:pk>/test/', CredentialTestView.as_view(), name='ai-credentials-test'),
     path('ai-control/credentials/<int:pk>/discover/', CredentialDiscoverView.as_view(),
          name='ai-credentials-discover'),
