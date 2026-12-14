@@ -150,11 +150,14 @@ class LearnerPathView(APIView):
             raise PermissionDenied()
         if cohort is None or not learner_path_enabled():
             raise Http404
+        from api.decks.flags import live_sessions_enabled
+
         lang = request.query_params.get("lang") or request.headers.get("Accept-Language", "")
         ar = lang.lower().startswith("ar")
         rows = ProgramSession.objects.filter(cohort=cohort, is_published=True, is_cancelled=False).order_by("order", "id")[:200]
         return Response({
             "cohort": {"id": cohort.pk, "name": cohort.name},
+            "live_enabled": live_sessions_enabled(),  # RQ-065: the page shows "Join a live class" only when true
             "items": [materials.learner_payload(m, lang) for m in materials.learner_materials(cohort)],
             "sessions": [
                 {"id": s.pk, "order": s.order, "title": (s.title_ar if ar and s.title_ar else s.title_en),
