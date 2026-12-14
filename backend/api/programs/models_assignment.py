@@ -49,6 +49,12 @@ class Assignment(models.Model):
     late_penalty_percent = models.PositiveSmallIntegerField(default=0)  # 0..100, applied when a grade is saved
     max_attempts = models.PositiveSmallIntegerField(default=1)
     max_points = models.PositiveIntegerField(default=100)
+    # P19-A7-T5: kind drives the server-side gate (pre -> post -> exam). pass_percent is used by the exam.
+    KIND_ASSIGNMENT, KIND_PRE, KIND_POST, KIND_EXAM = "assignment", "pre", "post", "exam"
+    KIND_CHOICES = [(KIND_ASSIGNMENT, "Assignment"), (KIND_PRE, "Pre-assessment"), (KIND_POST, "Post-assessment"),
+                    (KIND_EXAM, "Final exam")]
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=KIND_ASSIGNMENT, db_index=True)
+    pass_percent = models.PositiveSmallIntegerField(default=60)  # 0..100
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -64,6 +70,8 @@ class Assignment(models.Model):
             raise ValidationError({"cohort": "The cohort belongs to another program."})
         if not (1 <= self.max_attempts <= 10):
             raise ValidationError({"max_attempts": "Between 1 and 10."})
+        if self.pass_percent > 100:
+            raise ValidationError({"pass_percent": "Between 0 and 100."})
         if self.late_penalty_percent > 100:
             raise ValidationError({"late_penalty_percent": "Between 0 and 100."})
         types = self.submission_types
@@ -109,6 +117,7 @@ class Submission(models.Model):
     original_name = models.CharField(max_length=120, blank=True, default="")  # sanitized, display only
     file_size = models.PositiveIntegerField(default=0)
     is_late = models.BooleanField(default=False)
+    ai_use_declaration = models.CharField(max_length=300, blank=True, default="")  # P19-A7-T7, learner's own words
     submitted_at = models.DateTimeField(default=timezone.now, db_index=True)
     # Grader queue claim. A claim older than CLAIM_TTL is free again.
     claimed_by = models.ForeignKey(

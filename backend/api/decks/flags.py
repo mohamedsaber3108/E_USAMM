@@ -23,6 +23,11 @@ def decks_enabled() -> bool:
     return _flag("DECKS_ENABLED")
 
 
+def live_sessions_enabled() -> bool:
+    """Live session HTTP routes and poll fallback (RQ-065): decks on AND the live flag on. Needs no websocket package."""
+    return decks_enabled() and live_realtime_enabled()
+
+
 def live_realtime_enabled() -> bool:
     """Live classroom websocket route (ADR-P21-002). Off unless turned on."""
     return _flag("LIVE_REALTIME_ENABLED")

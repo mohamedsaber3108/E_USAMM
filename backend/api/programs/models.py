@@ -338,5 +338,6 @@ from .models_state import AtRiskTask, LearnerCohortState, LearnerStateChange, Se
 from .models_masar import MasarDailyUsage, MasarProgramSettings  # noqa: E402,F401
 from .models_material import ProgramMaterial  # noqa: E402,F401
 from .models_assignment import Assignment, Grade, Rubric, Submission  # noqa: E402,F401
+from .models_assessment import GradeDispute, GradeSuggestion, IntegrityFlag  # noqa: E402,F401
 from .models_automation import CohortAutomation  # noqa: E402,F401
 from .models_sponsor import SeatAssignment, SeatPool, Sponsor  # noqa: E402,F401

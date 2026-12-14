@@ -69,6 +69,10 @@ class JourneyBaseView(APIView):
         if not journey_service.is_v2(course):
             raise Http404
         enrollment = CourseEnrollment.objects.filter(user=request.user, course=course).first()
+        if enrollment is not None:
+            from . import access_gate
+
+            access_gate.require_course_access(request, course)  # flag off: no-op
         return course, enrollment
 
     @staticmethod
