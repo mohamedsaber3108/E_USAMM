@@ -3,8 +3,28 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './en.json';
 import ar from './ar.json';
+import { logger } from '@/lib/logger';
 
 const RTL_LANGUAGES = ['ar'];
+
+const reportedMissing = new Set<string>();
+
+/**
+ * A key missing in every language never shows as raw text. Show the default text if the call
+ * gave one, else the last part of the key as words. Logs one event per key.
+ */
+export function parseMissingKeyHandler(key: string, defaultValue?: string): string {
+  if (!reportedMissing.has(key)) {
+    reportedMissing.add(key);
+    logger.warn(`[i18n] missing key: ${key}`);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('i18n:missing-key', { detail: { key } }));
+    }
+  }
+  if (typeof defaultValue === 'string' && defaultValue) return defaultValue;
+  const last = key.split('.').pop() ?? key;
+  return last.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
+}
 
 function applyDirection(lng: string) {
   const dir = RTL_LANGUAGES.includes(lng) ? 'rtl' : 'ltr';
@@ -21,6 +41,7 @@ i18n
       ar: { translation: ar },
     },
     fallbackLng: 'en',
+    parseMissingKeyHandler,
     interpolation: {
       escapeValue: false,
     },
