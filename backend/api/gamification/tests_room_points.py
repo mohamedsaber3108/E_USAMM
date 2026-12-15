@@ -127,6 +127,80 @@ class PointsTests(Base):
 
 
 @override_settings(**RP_ON)
+class FixRoundOneTests(Base):
+    def test_a_host_earns_nothing_in_their_own_room(self):
+        data = self.start()
+        sid = data["id"]
+        self.join(self.owner, data["code"])  # the presenter joins their own room
+        with EVENTS_ON:
+            self.assertEqual(self.answer(self.owner, sid, self.c1).status_code, 201)
+        self.assertEqual(room_points.award(self.owner, sid, self.c1.pk, "choice"), 0)
+        self.assertEqual(RoomPoint.objects.count(), 0)
+        self.assertEqual(XPTransaction.objects.filter(source="room_points").count(), 0)
+        self.assertEqual(LearningEvent.objects.filter(actor=self.owner).count(), 0)
+
+    def test_a_host_gets_nothing_when_their_own_text_is_approved(self):
+        data = self.start()
+        sid = data["id"]
+        self.join(self.owner, data["code"])
+        r = client(self.owner).post(f"/api/v1/decks/live/{sid}/respond/",
+                                    {"kind": "text", "card": self.c1.pk, "text": "mine"}, format="json")
+        client(self.owner).post(f"/api/v1/decks/live/{sid}/moderate/{r.json()['id']}/", {"action": "approve"}, format="json")
+        self.assertEqual(RoomPoint.objects.count(), 0)
+
+    def test_the_award_takes_a_row_lock_before_reading_the_cap(self):
+        from django.db.models.query import QuerySet
+
+        sid = self.room()
+        real = QuerySet.select_for_update
+        seen = []
+
+        def spy(qs, *a, **k):
+            seen.append(qs.model)
+            return real(qs, *a, **k)
+
+        with mock.patch.object(QuerySet, "select_for_update", autospec=True, side_effect=spy):
+            self.assertEqual(room_points.award(self.alice, sid, self.c1.pk, "choice"), 10)
+        self.assertIn(User, seen)  # the learner's row is locked, so two awards at once run one after the other
+
+    def test_the_cap_holds_when_awards_come_one_after_the_other_at_the_edge(self):
+        XPRule.objects.filter(verb="room.choice").update(xp=150)
+        sid = self.room()
+        got = [room_points.award(self.alice, sid, pk, "choice") for pk in (self.c1.pk, self.c2.pk, self.c3.pk)]
+        self.assertEqual(got, [150, 50, 0])
+        self.assertEqual(sum(RoomPoint.objects.values_list("points", flat=True)), room_points.ROOM_SESSION_CAP)
+
+    def test_points_text_has_english_and_arabic(self):
+        sid = self.room()
+        self.answer(self.alice, sid, self.c1)
+        text = XPTransaction.objects.get(source="room_points").description
+        self.assertIn("Live class points", text)
+        self.assertIn("نقاط الحصة المباشرة", text)
+        for label in room_points.FEED_LABELS.values():
+            self.assertTrue(label["en"] and label["ar"])
+
+    def test_approval_never_breaks_when_the_user_lookup_fails(self):
+        from api.decks.models import LiveParticipant
+
+        sid = self.room()
+        r = client(self.alice).post(f"/api/v1/decks/live/{sid}/respond/",
+                                    {"kind": "text", "card": self.c1.pk, "text": "idea"}, format="json")
+        url = f"/api/v1/decks/live/{sid}/moderate/{r.json()['id']}/"
+        with mock.patch.object(LiveParticipant, "user", new_callable=mock.PropertyMock, side_effect=RuntimeError("x")):
+            resp = client(self.owner).post(url, {"action": "approve"}, format="json")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(LiveResponse.objects.get(pk=r.json()["id"]).status, "approved")
+        self.assertEqual(RoomPoint.objects.count(), 0)
+
+    def test_the_feed_needs_decks_and_the_live_flag_too(self):
+        self.assertEqual(client(self.alice).get(FEED).status_code, 200)
+        with override_settings(LIVE_REALTIME_ENABLED=False):
+            self.assertEqual(client(self.alice).get(FEED).status_code, 404)
+        with override_settings(DECKS_ENABLED=False):
+            self.assertEqual(client(self.alice).get(FEED).status_code, 404)
+
+
+@override_settings(**RP_ON)
 class TrackingTests(Base):
     def test_join_and_answer_become_events(self):
         with EVENTS_ON:

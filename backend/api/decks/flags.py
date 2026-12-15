@@ -37,8 +37,8 @@ def room_points_enabled() -> bool:
 
 
 def room_feed_enabled() -> bool:
-    """The learner's own feed route. It only reads rows already written, so the switch alone is enough."""
-    return _flag("ROOM_POINTS_ENABLED")
+    """The feed route: same rule as the writes, so decks, the live flag and ROOM_POINTS_ENABLED must all be on."""
+    return room_points_enabled()
 
 
 def live_realtime_enabled() -> bool:

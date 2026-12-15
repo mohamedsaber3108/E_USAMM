@@ -27,6 +27,8 @@ FEED_LABELS = {
     "live_room": {"en": "Joined a live class", "ar": "انضممت إلى حصة مباشرة"},
     "live_card": {"en": "Answered a live question", "ar": "أجبت عن سؤال مباشر"},
 }
+# Exit tickets are not in the feed: no exit-ticket model exists yet. When one is built, add its object type
+# here (with EN and AR labels) and write its LearningEvent row where the ticket is submitted.
 FEED_OBJECT_TYPES = tuple(FEED_LABELS)
 POINTS_DESCRIPTION = {"en": "Live class points", "ar": "نقاط الحصة المباشرة"}
 
@@ -37,17 +39,35 @@ def _on():
     return room_points_enabled()
 
 
+def is_host(user, session_id):
+    """True when this user is the presenter of the live session. Never raises (False on any error)."""
+    try:
+        from api.decks.models import LiveSession
+
+        return LiveSession.objects.filter(pk=session_id, presenter_id=user.pk).exists()
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def award(user, session_id, card_pk, kind):
     """Give room points for one real action. Returns the points given (0 when none)."""
     try:
         if not _on() or kind not in VERBS:
             return 0
+        from django.contrib.auth import get_user_model
+
         from .models import RoomPoint, XPRule
 
+        if is_host(user, session_id):
+            return 0  # a host earns nothing in a room they host
         rule = XPRule.lookup(VERBS[kind])
         if rule is None or rule.xp <= 0:
             return 0
         with transaction.atomic():
+            # Lock this learner's row first: two awards at once for the same user then run one after the
+            # other, so the cap sum below cannot be read twice before either row is written (Postgres row
+            # lock; SQLite has no row locks and serialises writes anyway).
+            get_user_model().objects.select_for_update().filter(pk=user.pk).first()
             used = (
                 RoomPoint.objects.filter(user=user, session_id=session_id)
                 .aggregate(total=Sum("points"))["total"]
@@ -70,7 +90,7 @@ def award(user, session_id, card_pk, kind):
 
             get_gamification_service().award_xp(
                 user, SOURCE, amount=points, source_id=row.pk, source_type=SOURCE_TYPE,
-                description=POINTS_DESCRIPTION["en"],
+                description=f'{POINTS_DESCRIPTION["en"]} / {POINTS_DESCRIPTION["ar"]}',  # one text field: both languages
             )
             return points
     except Exception as exc:  # noqa: BLE001 - a points problem must not break the class
@@ -79,7 +99,12 @@ def award(user, session_id, card_pk, kind):
 
 
 def track_join(user, session_id):
-    """Attendance row in the learning events (verb attempted, object live_room). Deduplicated per session."""
+    """Attendance row for a join that succeeded. Deduplicated per session.
+
+    The learning-event verb list has no "joined" and adding one needs a model migration, so the row uses the
+    closest verb ("attempted") with object type live_room. Readers must use the object type (live_room = attended),
+    not the verb. The feed shows it as "Joined a live class" (FEED_LABELS).
+    """
     _track(user, "attempted", "live_room", session_id, f"room-join:{user.pk}:{session_id}")
 
 

@@ -143,7 +143,9 @@ def join(user, raw_code):
             p = LiveParticipant.objects.create(session=s, user=user, number=last + 1, last_seen=timezone.now())
     from api.gamification import room_points
 
-    room_points.track_join(user, s.pk)  # attendance: no-op while ROOM_POINTS_ENABLED is off
+    # attendance row: no-op while ROOM_POINTS_ENABLED is off. The host gets none (they run the room).
+    if s.presenter_id != user.pk:
+        room_points.track_join(user, s.pk)
     return s, p
 
 
@@ -276,6 +278,8 @@ def _room_credit(user, session_pk, card_pk, kind, points):
     """E4: one tracking row for a real answer, and room points when this kind pays at once. Both no-ops while off."""
     from api.gamification import room_points
 
+    if room_points.is_host(user, session_pk):
+        return  # a host earns nothing in a room they host
     room_points.track_answer(user, session_pk, card_pk, kind)
     if points:
         room_points.award(user, session_pk, card_pk, kind)
@@ -296,9 +300,14 @@ def moderate(session_id, response_id, action, user):
         if s.status != LiveSession.STATUS_ENDED:  # an ended room has no audience to refresh
             _bump(s)
     if r.status == "approved":
-        from api.gamification import room_points
+        try:  # a points problem must never break the live room, so the user lookup is inside the guard too
+            from api.gamification import room_points
 
-        room_points.award(r.participant.user, s.pk, r.card_pk, "text")
+            winner = r.participant.user
+            if not room_points.is_host(winner, s.pk):
+                room_points.award(winner, s.pk, r.card_pk, "text")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("room points not given on approval: reason=%s", type(exc).__name__)
     return r
 
 
