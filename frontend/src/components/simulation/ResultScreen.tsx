@@ -1,4 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
+import { withSimA11y } from './SimA11y';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -259,4 +260,4 @@ const ResultScreen = ({
   );
 };
 
-export default ResultScreen;
+export default withSimA11y(ResultScreen);

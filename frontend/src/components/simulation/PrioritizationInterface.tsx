@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -76,6 +77,7 @@ function SortableItem({ item }: { item: PrioritizationItem & { rank: number } })
         <div
           {...attributes}
           {...listeners}
+          aria-label={item.title}
           className="cursor-grab active:cursor-grabbing mt-1"
         >
           <GripVertical className="w-5 h-5 text-gray-500" />
@@ -315,4 +317,4 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
   );
 };
 
-export default PrioritizationInterface;
+export default withSimA11y(PrioritizationInterface);

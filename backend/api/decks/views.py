@@ -11,12 +11,19 @@ from rest_framework.views import APIView
 
 from api.core.audit import record
 from api.courses.models import Card, CourseEnrollment
-from api.programs.models import ProgramEnrollment
+from api.core.permission_classes import HasPermission
+from api.programs.models import Program, ProgramEnrollment
 from services.card_public import public_card
 
 from .flags import decks_enabled
-from .models import Deck, DeckCard, DeckSettings
-from .serializers import DeckCardsSerializer, DeckNotesSerializer, DeckSerializer, DeckSettingsSerializer
+from .models import Deck, DeckCard, DeckSettings, ProgramDeckSettings
+from .serializers import (
+    DeckCardsSerializer,
+    DeckNotesSerializer,
+    DeckSerializer,
+    DeckSettingsSerializer,
+    ProgramDeckSettingsSerializer,
+)
 
 
 class FlagGatedView(APIView):
@@ -150,6 +157,43 @@ class AdminDeckSettingsView(StaffView):
             ser.save()
             _audit(request, "deck.settings", deck, {"fields": sorted(ser.validated_data)})
         return Response(DeckSettingsSerializer(s).data)
+
+
+PROGRAM_SETTINGS_CODE = "programs.program.configure"  # already in permission_catalogue (role-only)
+
+
+class AdminProgramDeckSettingsView(FlagGatedView):
+    """GET or PUT the deck defaults of one program. Needs the catalogue code; 401 anon, 403 without it, 404 flag off."""
+
+    permission_classes = [IsAuthenticated, HasPermission.for_code(PROGRAM_SETTINGS_CODE)]
+
+    def _program(self, pk):
+        try:
+            return Program.objects.get(pk=pk)
+        except Program.DoesNotExist:
+            raise Http404
+
+    def get(self, request, pk):
+        program = self._program(pk)
+        row = ProgramDeckSettings.objects.filter(program=program).first()
+        # No row yet: show the defaults, write nothing.
+        row = row or ProgramDeckSettings(program=program, languages=["en", "ar"])
+        return Response(ProgramDeckSettingsSerializer(row).data)
+
+    def put(self, request, pk):
+        program = self._program(pk)
+        with transaction.atomic():
+            row, _ = ProgramDeckSettings.objects.select_for_update().get_or_create(
+                program=program, defaults={"languages": ["en", "ar"]}
+            )
+            ser = ProgramDeckSettingsSerializer(row, data=request.data, partial=True)
+            ser.is_valid(raise_exception=True)
+            ser.save(updated_by=request.user)
+            record(
+                request.user, "program_deck_settings.update", "ProgramDeckSettings", str(program.pk),
+                str(row), changes={"fields": sorted(ser.validated_data)}, request=request,
+            )
+        return Response(ProgramDeckSettingsSerializer(row).data)
 
 
 NOTE_MAX = 5000
