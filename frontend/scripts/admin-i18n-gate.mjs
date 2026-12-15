@@ -30,6 +30,44 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const en = readJson(path.join(src, 'i18n', 'en.json'));
 const ar = readJson(path.join(src, 'i18n', 'ar.json'));
 
+// Side files (AR2): src/i18n/modules/<item>.en.json and .ar.json, one level, no subfolders.
+// They are merged into the trees so G1 sees their keys. G7 (side files only) counts every English
+// leaf with no Arabic leaf, and every Arabic leaf equal to English or without Arabic letters.
+const modulesDir = path.join(src, 'i18n', 'modules');
+const sideNames = fs.existsSync(modulesDir)
+  ? fs.readdirSync(modulesDir).filter((n) => /\.(en|ar)\.json$/.test(n)).sort()
+  : [];
+const sideIssues = [];
+const sideEn = {};
+const sideAr = {};
+for (const n of sideNames) {
+  const item = n.replace(/\.(en|ar)\.json$/, '');
+  const lang = n.endsWith('.en.json') ? 'en' : 'ar';
+  const tree = readJson(path.join(modulesDir, n));
+  (lang === 'en' ? sideEn : sideAr)[item] = tree;
+  Object.assign(lang === 'en' ? en : ar, tree);
+}
+function sideLeaves(tree, prefix = '', out = {}) {
+  for (const [k, v] of Object.entries(tree)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object') sideLeaves(v, key, out);
+    else if (typeof v === 'string') out[key] = v;
+  }
+  return out;
+}
+for (const item of new Set([...Object.keys(sideEn), ...Object.keys(sideAr)])) {
+  if (!sideEn[item] || !sideAr[item]) {
+    sideIssues.push(`${item}: missing ${sideEn[item] ? 'ar' : 'en'} side file`);
+    continue;
+  }
+  const e = sideLeaves(sideEn[item]);
+  const a = sideLeaves(sideAr[item]);
+  for (const [k, v] of Object.entries(e)) {
+    if (!(k in a)) sideIssues.push(`${item}: ${k} has no Arabic`);
+    else if (a[k] === v || !/[\u0600-\u06FF]/.test(a[k])) sideIssues.push(`${item}: ${k} Arabic is not Arabic text`);
+  }
+}
+
 function has(tree, key) {
   let node = tree;
   for (const part of key.split('.')) {
@@ -106,8 +144,9 @@ const totals = { G1: 0, G2: 0, G3: 0, G4: 0 };
 for (const c of Object.values(files)) for (const k of CHECKS) totals[k] += c[k];
 totals.G5 = g5;
 totals.G6 = null;
+totals.G7 = sideIssues.length;
 
-const report = { mode, fileCount: adminFiles.length, totals, files };
+const report = { mode, fileCount: adminFiles.length, totals, files, sideFileIssues: sideIssues };
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n');
 
@@ -126,8 +165,14 @@ for (const [f, c] of Object.entries(files)) {
 console.log(`admin i18n gate (${mode}) - ${adminFiles.length} files`);
 console.log('file | G1 | G2 | G3 | G4');
 for (const [f, c] of Object.entries(files)) console.log(`${f} | ${c.G1} | ${c.G2} | ${c.G3} | ${c.G4}`);
-console.log(`TOTAL | ${totals.G1} | ${totals.G2} | ${totals.G3} | ${totals.G4} | G5=${g5} | G6=not measured`);
+console.log(`TOTAL | ${totals.G1} | ${totals.G2} | ${totals.G3} | ${totals.G4} | G5=${g5} | G6=not measured | G7=${sideIssues.length}`);
 
+if (sideIssues.length) {
+  // Side files are new, so there is no baseline: any issue fails, even in report mode.
+  console.error('SIDE FILE ISSUES (G7):');
+  for (const i of sideIssues) console.error(`  ${i}`);
+  process.exit(1);
+}
 if (increases.length) {
   console.error('NEW DEBT (count went up against the baseline):');
   for (const i of increases) console.error(`  ${i}`);

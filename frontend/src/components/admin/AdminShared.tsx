@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
-import { helpKeyForRoute } from '@/i18n/adminHelp';
+import { helpKeyForRoute, helpText } from '@/i18n/adminHelp';
 
 // ── Auth Guard Hook ──────────────────────────────────────────────
 export function useAdminGuard() {
@@ -60,22 +60,23 @@ export function AdminPageHeader({
 
 // ── Help text (reads side-file keys; renders nothing when the key is missing) ──
 export function AdminHelp({ route, helpKey }: { route?: string; helpKey?: string }) {
-  const { t, i18n } = useTranslation();
-  const key = helpKey ?? (route ? helpKeyForRoute(route) : undefined);
-  if (!key || !i18n.exists(key)) return null;
+  const { i18n } = useTranslation();
+  const text = helpText(i18n, helpKey ?? (route ? helpKeyForRoute(route) : undefined));
+  if (!text) return null;
   return (
     <p data-testid="admin-help" className="text-sm text-gray-500 dark:text-gray-400 mb-4 max-w-3xl">
-      {t(key)}
+      {text}
     </p>
   );
 }
 
 export function FieldHelp({ helpKey, id }: { helpKey: string; id?: string }) {
-  const { t, i18n } = useTranslation();
-  if (!helpKey || !i18n.exists(helpKey)) return null;
+  const { i18n } = useTranslation();
+  const text = helpText(i18n, helpKey);
+  if (!text) return null;
   return (
     <p id={id} data-testid="field-help" className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-      {t(helpKey)}
+      {text}
     </p>
   );
 }
