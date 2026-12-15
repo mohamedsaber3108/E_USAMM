@@ -57,6 +57,7 @@ from .views_journey import (
     JourneyOutlineView, JourneyNextView, JourneyAttemptView, JourneyCardView, JourneyBeatCompleteView,
     JourneyMapView,
 )
+from .views_hints import JourneyHintView
 from .views_mastery_check import MasteryCheckView, MasteryCheckStartView, MasteryCheckSubmitView
 from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
 
@@ -153,6 +154,7 @@ urlpatterns += [
     path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/start/", MasteryCheckStartView.as_view(), name="mastery-check-start"),
     path("courses/<slug:slug>/journey/modules/<int:module_id>/mastery-check/<int:check_id>/submit/", MasteryCheckSubmitView.as_view(), name="mastery-check-submit"),
     path("courses/<slug:slug>/journey/card/<int:card_id>/attempt/", JourneyAttemptView.as_view(), name="journey-attempt"),
+    path("courses/<slug:slug>/journey/card/<int:card_id>/hint/", JourneyHintView.as_view(), name="journey-hint"),
     path(
         "courses/<slug:slug>/journey/card/<int:card_id>/beats/<int:beat_index>/complete/",
         JourneyBeatCompleteView.as_view(),
