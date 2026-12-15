@@ -83,15 +83,16 @@ REGISTRY = [
     Feature("admin_scenarios", "SIM_ENGINE_V2_ENABLED", None, None, "/admin/scenarios", None, optional=True),  # PR open; path not verified
     # P27: open source and learning science. All flags default off; API, nav and admin parts land with the P27 items,
     # so every row is optional until its item merges. Drop optional and fill the paths when each item lands.
-    Feature("p27_review_queue", "REVIEW_QUEUE_ENABLED", None, None, None, "review.items_per_day", optional=True),  # P27-02, P27-11
-    Feature("p27_bkt_shadow", "BKT_SHADOW_ENABLED", None, None, None, None, optional=True),  # P27-12
-    Feature("p27_bkt_gating", "BKT_GATING_ENABLED", None, None, None, None, optional=True),  # P27-12
-    Feature("p27_hint_ladders", "HINT_LADDERS_ENABLED", None, None, None, None, optional=True),  # P27-04a, P27-04b
-    Feature("p27_doer_kpi", "DOER_KPI_ENABLED", None, None, None, None, optional=True),  # P27-05
-    Feature("p27_masar_pedagogy", "MASAR_TUTOR_PEDAGOGY_ENABLED", None, None, None, "ai.masar.messages_per_day", optional=True),  # P27-06
-    Feature("p27_h5p_embed", "H5P_EMBED_ENABLED", None, None, None, "cards.h5p", optional=True),  # P27-08a to 08c
-    Feature("p27_ink_story", "INK_STORY_ENABLED", None, None, None, "cards.ink_story", optional=True),  # P27-09
-    Feature("p27_lia_import", "LIA_IMPORT_ENABLED", None, None, None, None, optional=True),  # P27-13a, P27-13b
-    Feature("p27_learning_gain", "LEARNING_GAIN_ENABLED", None, None, None, None, optional=True),  # P27-14
-    Feature("p27_experiments", "EXPERIMENTS_ENABLED", None, None, None, None, optional=True),  # P27-15
+    # Same pattern as card_experience: not optional, no API path (the API lands with each item), flag and package key only.
+    Feature("p27_review_queue", "REVIEW_QUEUE_ENABLED", None, None, None, "review.items_per_day"),  # P27-02, P27-11
+    Feature("p27_bkt_shadow", "BKT_SHADOW_ENABLED"),  # P27-12
+    Feature("p27_bkt_gating", "BKT_GATING_ENABLED"),  # P27-12
+    Feature("p27_hint_ladders", "HINT_LADDERS_ENABLED"),  # P27-04a, P27-04b
+    Feature("p27_doer_kpi", "DOER_KPI_ENABLED"),  # P27-05
+    Feature("p27_masar_pedagogy", "MASAR_TUTOR_PEDAGOGY_ENABLED", None, None, None, "ai.masar.messages_per_day"),  # P27-06
+    Feature("p27_h5p_embed", "H5P_EMBED_ENABLED", None, None, None, "cards.h5p"),  # P27-08a to 08c
+    Feature("p27_ink_story", "INK_STORY_ENABLED", None, None, None, "cards.ink_story"),  # P27-09
+    Feature("p27_lia_import", "LIA_IMPORT_ENABLED"),  # P27-13a, P27-13b
+    Feature("p27_learning_gain", "LEARNING_GAIN_ENABLED"),  # P27-14
+    Feature("p27_experiments", "EXPERIMENTS_ENABLED"),  # P27-15
 ]

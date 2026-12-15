@@ -226,8 +226,9 @@ class LearnerDataRegistryTests(TestCase):
 
 
 class FeatureRegistryRowsTests(SimpleTestCase):
-    def test_every_p27_flag_has_an_optional_feature_row(self):
+    def test_every_p27_flag_has_a_feature_row_that_does_not_warn(self):
         by_flag = {f.flag: f for f in FEATURES if f.flag in P27_FLAGS}
         self.assertEqual(set(by_flag), set(P27_FLAGS))
         for flag, feature in by_flag.items():
-            self.assertTrue(feature.optional, flag)
+            # Not optional: an optional row with no URL gives WARN, and --strict exits 1 on WARN.
+            self.assertFalse(feature.optional, flag)
