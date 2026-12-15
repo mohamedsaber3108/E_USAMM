@@ -11,6 +11,8 @@ from unittest import mock
 
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.signals import request_finished
+from django.db import close_old_connections
 from django.test import Client, override_settings
 from rest_framework.test import APIClient
 
@@ -90,7 +92,7 @@ class H5PBase(JourneyModelsBase):
         return pkg
 
     def mint(self, pkg, client=None, course=None):
-        with mock.patch("services.entitlements.has", return_value=True):
+        with mock.patch("api.courses.access_gate.feature_on", return_value=True):
             return (client or self.learner_api).get(f"/api/v1/courses/{(course or self.course).slug}/h5p/{pkg.pk}/url/")
 
 
@@ -356,6 +358,13 @@ class ApproveTests(H5PBase):
 
 
 class ServeTests(H5PBase):
+    def setUp(self):
+        super().setUp()
+        # Closing a streamed FileResponse sends request_finished. Outside the client's own call that runs
+        # close_old_connections, which on PostgreSQL closes the test's open transaction connection.
+        request_finished.disconnect(close_old_connections)
+        self.addCleanup(request_finished.connect, close_old_connections)
+
     def fetch(self, url, client=None):
         return (client or Client()).get(url)
 
@@ -450,7 +459,7 @@ class ServeTests(H5PBase):
 class MintTests(H5PBase):
     def test_no_entitlement_gives_402_and_no_url(self):
         pkg = self.approved()
-        with mock.patch("services.entitlements.has", return_value=False):
+        with mock.patch("api.courses.access_gate.feature_on", return_value=False):
             resp = self.learner_api.get(f"/api/v1/courses/{self.course.slug}/h5p/{pkg.pk}/url/")
         self.assertEqual(resp.status_code, 402)
         self.assertIsNone(resp.json()["url"])
@@ -464,7 +473,7 @@ class MintTests(H5PBase):
 
     def test_entitlement_lookup_uses_the_cards_h5p_key(self):
         pkg = self.approved()
-        with mock.patch("services.entitlements.has", return_value=True) as has:
+        with mock.patch("api.courses.access_gate.feature_on", return_value=True) as has:
             self.learner_api.get(f"/api/v1/courses/{self.course.slug}/h5p/{pkg.pk}/url/")
         self.assertEqual(has.call_args.args[1], "cards.h5p")
 
