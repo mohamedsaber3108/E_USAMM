@@ -4,7 +4,7 @@ Each template tells the generator what a block is for, how to fill its ``beat.da
 example that passes ``card_elements.validate_element`` (a test checks this). The AI writes data only,
 never code or markup. EN and AR text, ``alt`` and ``fallback`` are always required.
 
-shortcut: only the six G1a blocks have a template; the other blocks join as their G1 family lands.
+shortcut: only the G1a and G1j blocks have a template; the other blocks join as their G1 family lands.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ def _p(en: str, ar: str) -> Dict[str, str]:
 
 
 G1A_BLOCKS = ("metric_panel", "toggle_compare", "scale_stepper", "tradeoff_matrix", "layered_zoom", "timeline_scrub")
+
+G1J_BLOCKS = ("document_annotate", "conversation_sim", "persona_card")
 
 _ALT = {"alt": _p("Alt text for the figure", "نص بديل للشكل"), "fallback": _p("Static caption of the figure", "وصف ثابت للشكل")}
 
@@ -54,5 +56,23 @@ BLOCK_TEMPLATES: Dict[str, Dict[str, object]] = {
         "use_when": "Events in time order that the learner moves along with a slider.",
         "rules": "1 to 24 events in time order. 'when' is short plain text (up to 32 characters, a year or a date); title is a pair.",
         "example": {"events": [{"when": "1990", "title": _p("Start", "البداية")}, {"when": "2000", "title": _p("Growth", "النمو")}], **_ALT},
+    },
+    "document_annotate": {
+        "use_when": "A short document (a clause, an email, a policy line) where phrases need a note each. The learner opens a note and sees its phrase marked.",
+        "rules": "document is a text pair. 1 to 24 notes. Each mark must be a phrase copied exactly from the document, in EN and in AR. Plain text only.",
+        "example": {"document": _p("Pay within 30 days of the invoice.", "ادفع خلال 30 يوما من تاريخ الفاتورة."),
+                    "notes": [{"mark": _p("30 days", "30 يوما"), "text": _p("A short deadline. Late fees start after it.", "موعد قصير. تبدأ الغرامات بعده.")}], **_ALT},
+    },
+    "conversation_sim": {
+        "use_when": "A scripted talk (customer call, interview). The learner reveals one message at a time. Fixed script: no AI runs while the learner reads.",
+        "rules": "1 to 24 turns in order. who is 'you' or 'them'. text is a pair, up to 160 characters.",
+        "example": {"turns": [{"who": "them", "text": _p("Your delivery is late.", "تسليمكم متأخر.")},
+                              {"who": "you", "text": _p("I am sorry. Let me check it now.", "أعتذر. دعني أتحقق الآن.")}], **_ALT},
+    },
+    "persona_card": {
+        "use_when": "Who the learner serves: one person with goals and pains. Shows no motion.",
+        "rules": "persona is a text pair (name and role). 1 to 24 goals and 1 to 24 pains, each a text pair.",
+        "example": {"persona": _p("Salma, online buyer", "سلمى، مشترية عبر الإنترنت"),
+                    "goals": [_p("Pay in one tap", "الدفع بلمسة واحدة")], "pains": [_p("Slow checkout", "دفع بطيء")], **_ALT},
     },
 }
