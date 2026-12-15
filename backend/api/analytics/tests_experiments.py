@@ -1,9 +1,14 @@
 """P27-15: A/B experiments backend."""
 
+from datetime import timedelta
+from unittest.mock import patch
+
 from django.apps import apps
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.access.models import Grant
@@ -15,6 +20,7 @@ from services import experiments, hint_strategy, learner_data_registry
 
 BASE = "/api/v1/analytics/admin/experiments/"
 ON = override_settings(EXPERIMENTS_ENABLED=True)
+SIGNIFICANT = {"enough_data": True, "significant": True, "arms": {}}
 
 
 def _user(email, **kw):
@@ -55,6 +61,31 @@ class AssignmentTests(TestCase):
             self.assertEqual(experiments.variant_for(u, "hint_strategy"), first)
         self.assertEqual(ExperimentAssignment.objects.filter(user=u).count(), 1)
         self.assertEqual(experiments.pick_variant(exp, u), first)
+
+    def test_arms_are_salted_per_experiment(self):
+        users = [_user(f"s{i}@example.com") for i in range(40)]
+        e1 = _exp("e1", "hint_strategy")
+        e2 = _exp("e2", "card_variant")
+        a1 = [experiments.pick_variant(e1, u) for u in users]
+        a2 = [experiments.pick_variant(e2, u) for u in users]
+        self.assertNotEqual(a1, a2)  # not the same split in both experiments
+        self.assertEqual(a1, [experiments.pick_variant(e1, u) for u in users])  # still stable
+        with override_settings(SECRET_KEY="another-secret-for-this-test"):
+            self.assertNotEqual(a1, [experiments.pick_variant(e1, u) for u in users])
+
+    def test_parallel_assignment_race_keeps_the_first_row(self):
+        exp = _exp(status="running")
+        u = _user("race@example.com")
+
+        def rival(experiment, user):  # another request wins between our read and our insert
+            ExperimentAssignment.objects.create(experiment=experiment, user=user, variant="wording_b")
+            return "default"
+
+        with patch.object(experiments, "pick_variant", side_effect=rival):
+            got = experiments.variant_for(u, "hint_strategy")  # our insert hits the unique key
+        self.assertEqual(got, "wording_b")
+        self.assertEqual(ExperimentAssignment.objects.filter(experiment=exp, user=u).count(), 1)
+        self.assertEqual(experiments.variant_for(u, "hint_strategy"), "wording_b")
 
     def test_both_arms_get_learners(self):
         exp = _exp(status="running")
@@ -133,8 +164,51 @@ class ApiTests(TestCase):
                 self.assertEqual(method(f"{BASE}{exp.pk}/{tail}").status_code, 403, tail)
         self.assertEqual(Experiment.objects.count(), 1)
 
-    def test_anonymous_is_refused(self):
-        self.assertIn(self.c.get(BASE).status_code, (401, 403))
+    def test_anonymous_gets_401(self):
+        self.assertEqual(self.c.get(BASE).status_code, 401)
+        self.assertEqual(self.c.post(BASE, {}, format="json").status_code, 401)
+        self.assertEqual(self.c.get(f"{BASE}1/").status_code, 401)
+
+    def test_non_string_kind_and_list_body_are_400_not_500(self):
+        self.login(self.admin)
+        for body in (
+            {"key": "k", "kind": ["hint_strategy"], "variants": ["a", "b"]},
+            {"key": "k", "kind": {"a": 1}, "variants": ["a", "b"]},
+            {"key": "k", "kind": 5, "variants": ["a", "b"]},
+            {"key": ["k"], "kind": "hint_strategy", "variants": ["a", "b"]},
+            {"key": "k", "kind": "hint_strategy", "variants": "ab"},
+            {"key": "k", "kind": "hint_strategy", "variants": [["a"], ["b"]]},
+            ["hint_strategy"],
+            "text",
+        ):
+            r = self.c.post(BASE, body, format="json")
+            self.assertEqual(r.status_code, 400, body)
+            self.assertTrue(r.json()["detail"] and r.json()["detail_ar"], body)
+        exp = _exp(status="stopped")
+        r = self.c.post(f"{BASE}{exp.pk}/winner/", ["wording_b"], format="json")
+        self.assertEqual(r.status_code, 400)
+        r = self.c.post(f"{BASE}{exp.pk}/winner/", {"variant": ["wording_b"]}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(Experiment.objects.count(), 1)
+
+    def test_admin_errors_have_english_and_arabic(self):
+        self.login(self.admin)
+        exp = _exp(status="draft")
+        for r in (
+            self.c.post(f"{BASE}{exp.pk}/stop/"),
+            self.c.post(f"{BASE}{exp.pk}/winner/", {"variant": "default"}, format="json"),
+            self.c.post(BASE, {"key": "k", "kind": "bogus", "variants": ["a", "b"]}, format="json"),
+            self.c.post(BASE, {"key": "Bad Key", "kind": "hint_strategy", "variants": ["a", "b"]}, format="json"),
+            self.c.post(BASE, {"key": "k", "kind": "hint_strategy", "variants": ["a"]}, format="json"),
+        ):
+            body = r.json()
+            self.assertEqual(r.status_code, 400)
+            self.assertTrue(body["detail"].isascii(), body)
+            self.assertFalse(body["detail_ar"].isascii(), body)
+        _exp("e2", status="running")
+        r = self.c.post(f"{BASE}{exp.pk}/start/")
+        self.assertEqual(r.status_code, 409)
+        self.assertFalse(r.json()["detail_ar"].isascii())
 
     @override_settings(EXPERIMENTS_ENABLED=False)
     def test_flag_off_is_404_for_the_admin_but_403_still_first(self):
@@ -155,7 +229,8 @@ class ApiTests(TestCase):
         self.assertEqual(self.c.post(f"{BASE}{pk}/start/").status_code, 400)
         self.assertEqual(self.c.post(f"{BASE}{pk}/stop/").json()["status"], "stopped")
         self.assertEqual(self.c.post(f"{BASE}{pk}/winner/", {"variant": "nope"}, format="json").status_code, 400)
-        r = self.c.post(f"{BASE}{pk}/winner/", {"variant": "wording_b", "reason": "better"}, format="json")
+        with patch.object(experiments, "results", return_value=SIGNIFICANT):
+            r = self.c.post(f"{BASE}{pk}/winner/", {"variant": "wording_b", "reason": "better"}, format="json")
         self.assertEqual(r.json()["winner"], "wording_b")
         rows = AdminAuditLog.objects.filter(model_name="Experiment").order_by("id")
         self.assertEqual(
@@ -167,7 +242,8 @@ class ApiTests(TestCase):
     def test_winner_changes_nothing_else(self):
         exp = _exp(status="stopped")
         self.login(self.admin)
-        self.c.post(f"{BASE}{exp.pk}/winner/", {"variant": "wording_b"}, format="json")
+        with patch.object(experiments, "results", return_value=SIGNIFICANT):
+            self.c.post(f"{BASE}{exp.pk}/winner/", {"variant": "wording_b"}, format="json")
         exp.refresh_from_db()
         self.assertEqual((exp.status, exp.variants), ("stopped", ["default", "wording_b"]))
         self.assertEqual(experiments.variant_for(_user("n@example.com"), "hint_strategy"), "default")
@@ -203,6 +279,75 @@ class ApiTests(TestCase):
             r = self.c.get(path)
             self.assertEqual(r.status_code, 403)
             self.assertNotIn("wording_b", r.content.decode())
+
+
+@ON
+class WinnerGateTests(JourneyModelsBase):
+    """Picking a winner needs n >= 100 in every arm and a significant gap."""
+
+    def setUp(self):
+        super().setUp()
+        self.exp = _exp(status="stopped")
+        Experiment.objects.filter(pk=self.exp.pk).update(started_at=self.exp.created_at)
+        self.exp.refresh_from_db()
+        Card.objects.bulk_create([
+            Card(course=self.course, card_id=f"k{i}", card_type="knowledge", title=f"C{i}", content="c", order=i)
+            for i in range(1, 101)
+        ])
+        self.cards = list(Card.objects.filter(course=self.course).order_by("order"))
+        self.admin = _user("adm@example.com", is_staff=True)
+        Grant.objects.create(user=self.admin, code="experiments.manage")
+        self.c = APIClient()
+        self.c.force_authenticate(get_user_model().objects.get(pk=self.admin.pk))
+
+    def _arm(self, n, variant, correct):
+        u = _user(f"w{variant}{n}@example.com")
+        ExperimentAssignment.objects.create(user=u, experiment=self.exp, variant=variant)
+        en = CourseEnrollment.objects.create(user=u, course=self.course)
+        CardAttempt.objects.bulk_create([
+            CardAttempt(enrollment=en, card=card, is_correct=i < correct, time_spent_sec=5)
+            for i, card in enumerate(self.cards[:n])
+        ])
+
+    def _winner(self, variant="wording_b"):
+        return self.c.post(f"{BASE}{self.exp.pk}/winner/", {"variant": variant}, format="json")
+
+    def test_99_in_one_arm_is_refused_100_is_allowed(self):
+        self._arm(100, "default", 50)
+        self._arm(99, "wording_b", 90)
+        res = experiments.results(self.exp)
+        self.assertEqual((res["arms"]["default"]["n"], res["arms"]["wording_b"]["n"]), (100, 99))
+        self.assertFalse(res["enough_data"])
+        r = self._winner()
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("not enough data", r.json()["detail"])
+        self.assertIn("n=99", r.json()["detail"])
+        self.assertFalse(r.json()["detail_ar"].isascii())
+        self.exp.refresh_from_db()
+        self.assertFalse(self.exp.winner)
+        self._arm(1, "wording_b", 1)  # a second learner with one more first attempt makes n=100
+        ok = self._winner()
+        self.assertEqual(ok.status_code, 200, ok.content)
+        self.assertEqual(ok.json()["winner"], "wording_b")
+
+    def test_enough_data_but_not_significant_is_refused(self):
+        self._arm(100, "default", 50)
+        self._arm(100, "wording_b", 51)
+        res = experiments.results(self.exp)
+        self.assertTrue(res["enough_data"])
+        self.assertFalse(res["significant"])
+        r = self._winner()
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("not significant", r.json()["detail"])
+        self.assertFalse(r.json()["detail_ar"].isascii())
+        self.exp.refresh_from_db()
+        self.assertFalse(self.exp.winner)
+
+    def test_enough_and_significant_is_accepted(self):
+        self._arm(100, "default", 50)
+        self._arm(100, "wording_b", 80)
+        self.assertTrue(experiments.results(self.exp)["significant"])
+        self.assertEqual(self._winner().status_code, 200)
 
 
 @ON
@@ -261,6 +406,37 @@ class ResultsTests(JourneyModelsBase):
         Experiment.objects.filter(pk=self.exp.pk).update(started_at=self.exp.created_at + timedelta(days=1))
         self.exp.refresh_from_db()
         self.assertEqual(experiments.results(self.exp)["arms"]["default"]["n"], 0)
+
+    def test_only_attempts_after_the_learners_assignment_count(self):
+        self._learner(1, "default", [True, True, True])
+        ExperimentAssignment.objects.update(created_at=timezone.now() + timedelta(days=1))
+        self.assertEqual(experiments.results(self.exp)["arms"]["default"]["n"], 0)
+        ExperimentAssignment.objects.update(created_at=timezone.now() - timedelta(days=1))
+        self.assertEqual(experiments.results(self.exp)["arms"]["default"]["n"], 3)
+
+    def test_attempts_after_the_experiment_stopped_are_not_counted(self):
+        self._learner(1, "default", [True, True, True])
+        Experiment.objects.filter(pk=self.exp.pk).update(
+            status="stopped", stopped_at=timezone.now() - timedelta(days=1))
+        self.exp.refresh_from_db()
+        self.assertEqual(experiments.results(self.exp)["arms"]["default"]["n"], 0)
+
+    def test_results_use_a_constant_number_of_queries_without_an_in_list(self):
+        for i in range(5):
+            self._learner(i, "default" if i % 2 else "wording_b", [True, False, True])
+        with CaptureQueriesContext(connection) as ctx:
+            experiments.results(self.exp)
+        self.assertLessEqual(len(ctx), 3)
+        for q in ctx.captured_queries:
+            self.assertNotRegex(q["sql"], r'"user_id" IN \(')
+
+    def test_results_carry_a_plain_explanation_in_both_languages(self):
+        res = experiments.results(self.exp)
+        self.assertIn("p is", res["explain"]["en"])
+        self.assertIn("n is", res["explain"]["en"])
+        self.assertFalse(res["explain"]["ar"].isascii())
+        self.assertFalse(res["message_ar"].isascii())
+        self.assertFalse(res["significant"])
 
     def test_detail_endpoint_for_admin(self):
         self._learner(1, "default", [True, False, False])

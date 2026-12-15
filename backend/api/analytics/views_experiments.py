@@ -23,7 +23,19 @@ def _row(e):
 
 
 def _bad(exc):
-    return Response({"code": "invalid", "detail": str(exc)}, status=409 if "another" in str(exc) else 400)
+    en = getattr(exc, "en", str(exc))
+    ar = getattr(exc, "ar", en)
+    return Response({"code": "invalid", "detail": en, "detail_ar": ar},
+                    status=409 if getattr(exc, "conflict", False) else 400)
+
+
+def _body(request):
+    """The JSON body as a dict, or None when it is a list, a string or a number."""
+    return request.data if isinstance(request.data, dict) else None
+
+
+_NOT_OBJECT = {"code": "invalid", "detail": "the body must be a JSON object",
+               "detail_ar": "يجب أن يكون المحتوى كائن JSON"}
 
 
 class _Gated(APIView):
@@ -47,10 +59,12 @@ class ExperimentListView(_Gated):
         return Response({"results": [_row(e) for e in Experiment.objects.order_by("-created_at")[:200]]})
 
     def post(self, request):
+        body = _body(request)
+        if body is None:
+            return Response(_NOT_OBJECT, status=400)
         try:
             exp = experiments.create(
-                request.data.get("key"), request.data.get("kind"), request.data.get("variants"),
-                request.user, request)
+                body.get("key"), body.get("kind"), body.get("variants"), request.user, request)
         except ValueError as e:
             return _bad(e)
         return Response(_row(exp), status=201)
@@ -84,5 +98,8 @@ class ExperimentStopView(_Action):
 
 class ExperimentWinnerView(_Action):
     def act(self, exp, request):
-        reason = str(request.data.get("reason") or "").strip()[:300]
-        return experiments.pick_winner(exp, request.data.get("variant"), request.user, request, reason=reason)
+        body = _body(request)
+        if body is None:
+            raise experiments.ExperimentError(_NOT_OBJECT["detail"], _NOT_OBJECT["detail_ar"])
+        reason = str(body.get("reason") or "").strip()[:300]
+        return experiments.pick_winner(exp, body.get("variant"), request.user, request, reason=reason)

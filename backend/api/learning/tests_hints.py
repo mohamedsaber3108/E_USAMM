@@ -66,12 +66,12 @@ class HintEndpointTests(HintBase):
         body = self.hint().json()
         self.assertEqual(
             set(body),
-            {"card_id", "level", "of", "kind", "text", "text_ar", "text_ar_is_fallback", "last", "variant"},
+            {"card_id", "level", "of", "kind", "text", "text_ar", "text_ar_is_fallback", "last"},
         )
         flat = str(body).lower()
         for word in ("correctanswer", "explanation", "hint 2", "hint 3", "hint 4"):
             self.assertNotIn(word, flat)
-        self.assertEqual(body["variant"], "default")
+        self.assertNotIn("variant", body)
 
     def test_check_order_and_flags(self):
         anon = APIClient()
@@ -188,9 +188,11 @@ class HintEndpointTests(HintBase):
     def test_provider_failure_falls_back_to_default(self):
         hint_strategy.register_provider("hint_strategy", lambda user: 1 / 0)
         try:
-            self.assertEqual(self.hint().json()["variant"], "default")
+            self.assertEqual(self.hint().status_code, 200)  # a failing provider never breaks the hint
             hint_strategy.register_provider("hint_strategy", lambda user: "wording_b")
-            self.assertEqual(self.hint().json()["variant"], "wording_b")
+            body = self.hint().json()
+            self.assertNotIn("variant", body)  # the arm is never shown to the learner
+            self.assertNotIn("wording_b", str(body))
         finally:
             hint_strategy._PROVIDERS.pop("hint_strategy", None)
 
