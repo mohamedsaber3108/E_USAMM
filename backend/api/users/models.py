@@ -125,7 +125,7 @@ class UserProfile(models.Model):
     )
     # True once the user (or an owner command) chose a language. Until then `language`
     # is only the default "en" and must not override the browser's choice.
-    language_set = models.BooleanField(default=False)
+    language_set = models.BooleanField(default=False, db_default=False)
     timezone = models.CharField(max_length=50, default="UTC")
 
     # Notifications
