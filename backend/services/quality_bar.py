@@ -270,6 +270,50 @@ REQUIRED_GATES = (1, 4, 5, 7)
 VALID_STATUSES = (PASS, WARN, FAIL, NOT_RUN)
 
 
+DECK_GRAMMAR_GATE = 13
+DECK_GRAMMAR_NAME = "deck_grammar"
+
+
+def deck_grammar_enabled() -> bool:
+    """Off unless the setting DECK_GRAMMAR_ENABLED is true (name only; REG-1 owns the flag)."""
+    from django.conf import settings
+
+    return bool(getattr(settings, "DECK_GRAMMAR_ENABLED", False))
+
+
+def gate_deck_grammar(course) -> Dict[str, Any]:
+    """P21 A2-T2: grammar of every deck of the course. Any error fails, any warning warns."""
+    from services import deck_grammar
+
+    number, name = DECK_GRAMMAR_GATE, DECK_GRAMMAR_NAME
+    if getattr(course, "pk", None) is None:
+        return _not_run(number, name, "course is not saved")
+    decks = list(course.decks.all().order_by("id"))
+    if not decks:
+        return _not_run(number, name, "course has no decks")
+    found = []
+    for deck in decks:
+        for issue in deck_grammar.check_deck_model(deck):
+            found.append({**issue.as_dict(), "deck_id": deck.pk})
+    details = {"decks": len(decks), "issues": found}
+    if any(i["severity"] == deck_grammar.ERROR for i in found):
+        return _gate(number, name, FAIL, "deck grammar errors found", details)
+    if found:
+        return _gate(number, name, WARN, "deck grammar warnings found", details)
+    return _gate(number, name, PASS, "", details)
+
+
+def _run_deck_grammar(course, broken: str) -> Dict[str, Any]:
+    try:
+        gate = gate_deck_grammar(course)
+        if isinstance(gate, dict) and gate.get("status") in VALID_STATUSES:
+            return gate
+        return _gate(DECK_GRAMMAR_GATE, DECK_GRAMMAR_NAME, broken, "gate returned an unknown status")
+    except Exception:
+        logger.exception("Quality bar deck grammar gate failed for course id=%s", getattr(course, "id", None))
+        return _gate(DECK_GRAMMAR_GATE, DECK_GRAMMAR_NAME, broken, "gate could not run (error)")
+
+
 def overall_status(statuses: List[str]) -> str:
     """fail beats warn beats pass. not_run alone is never a pass."""
     if FAIL in statuses:
@@ -320,6 +364,9 @@ def run_quality_bar(course) -> Dict[str, Any]:
         except Exception:
             logger.exception("Quality bar gate %s failed for course id=%s", number, getattr(course, "id", None))
             gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate could not run (error)"))
+    if deck_grammar_enabled():
+        # E2: runs after the numbered gates and sits outside GATE_NUMBERS. J05 owns the final gate list.
+        gates.append(_run_deck_grammar(course, broken))
     overall = overall_status([g["status"] for g in gates])
     if enforce and overall != FAIL:
         by_no = {g["gate"]: g["status"] for g in gates}
