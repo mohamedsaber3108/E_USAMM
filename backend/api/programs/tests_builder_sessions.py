@@ -16,7 +16,7 @@ from api.programs.models import Cohort, ProgramVersion, ProgramVersionOffer
 from api.programs.models_builder import BuilderJob, BuilderOutline, BuilderSessionJob
 from api.programs.tests import Base, User
 from api.programs.throttles import BuilderSessionsThrottle
-from services import ai_budget
+from services import ai_budget, ai_switches
 
 PW = "Str0ng-Test-Pass!42"
 ON = dict(PROGRAMS_ENABLED=True, PROGRAM_BUILDER_ENABLED=True)
@@ -56,7 +56,7 @@ class SessionBase(Base):
             title="Data", program=self.program, created_by=self.staff,
             brief={"audience": "x", "goal": "y", "level": "beginner", "session_count": 2, "language": "en"},
         )
-        self.outline = BuilderOutline.objects.create(job=self.bjob, number=1, status="draft", sessions=SESSIONS)
+        self.outline = BuilderOutline.objects.create(job=self.bjob, number=1, status="approved", sessions=SESSIONS)
 
     def url(self):
         return f"{API}outlines/{self.outline.pk}/sessions/"
@@ -114,6 +114,15 @@ class StartTests(SessionBase):
             BuilderOutline.objects.filter(pk=self.outline.pk).update(status=status)
             r, _ = self.start()
             self.assertEqual((r.status_code, r.json()["code"]), (409, "outline_not_ready"))
+
+    def test_draft_outline_is_409_in_en_and_ar_and_spends_nothing(self):
+        BuilderOutline.objects.filter(pk=self.outline.pk).update(status="draft")
+        r, q = self.start()
+        body = r.json()
+        self.assertEqual((r.status_code, body["code"]), (409, "outline_not_approved"))
+        self.assertTrue(body["detail"] and body["detail_ar"])
+        self.assertEqual(BuilderSessionJob.objects.count(), 0)
+        q.return_value.enqueue.assert_not_called()
 
     def test_throttle(self):
         cache.clear()
@@ -261,6 +270,92 @@ class RunTests(SessionBase):
             bs.run_session_job(sj.pk, self.staff.pk)
         self.assertEqual(service._call_api.call_args.kwargs["prompt"].count("</data>"), 1)
 
+    def _refused_at_run(self, code, patch_ctx=None, user=None):
+        from api.programs.jobs_builder import run_session
+
+        sj = self.one()
+        patcher, service = fake_ai(GOOD)
+        with patcher:
+            if patch_ctx:
+                with patch_ctx:
+                    self.assertEqual(run_session(sj.pk, (user or self.staff).pk), "failed")
+            else:
+                self.assertEqual(run_session(sj.pk, (user or self.staff).pk), "failed")
+        service._call_api.assert_not_called()  # nothing spent
+        sj.refresh_from_db()
+        self.assertEqual(sj.issues[0]["code"], code)
+        self.assertTrue(sj.issues[0]["message"] and sj.issues[0]["message_ar"])
+        self.assertEqual(sj.result["attempts"], 0)
+        self.assertNotIn("running_at", sj.result)  # reservation released
+        audit = AdminAuditLog.objects.filter(model_name="BuilderSessionJob", action="update").first()
+        self.assertEqual(audit.changes["released"], code)  # the why is recorded
+        return sj
+
+    def test_job_with_builder_flag_off_spends_nothing(self):
+        with override_settings(PROGRAM_BUILDER_ENABLED=False):
+            self._refused_at_run("builder_off")
+
+    def test_job_with_ai_switch_off_spends_nothing(self):
+        self._refused_at_run("ai_switched_off", mock.patch.object(ai_switches, "is_off", return_value=True))
+
+    def test_job_without_permission_spends_nothing(self):
+        plain = User.objects.create_user(email="plain3@t.com", password=PW, is_staff=True)
+        self._refused_at_run("not_allowed", user=plain)
+
+    def test_job_on_an_outline_no_longer_approved_spends_nothing(self):
+        BuilderOutline.objects.filter(pk=self.outline.pk).update(status="rejected")
+        self._refused_at_run("outline_not_approved")
+
+    def test_release_on_failure_writes_an_audit_row(self):
+        sj = self.one()
+        service = mock.Mock()
+        service._call_api.side_effect = RuntimeError("down")
+        with mock.patch("api.programs.builder_sessions.get_ai_service", return_value=service):
+            bs.run_session_job(sj.pk, self.staff.pk)
+        row = AdminAuditLog.objects.get(model_name="BuilderSessionJob", action="update")
+        self.assertEqual((row.changes["released"], row.changes["spent"]), ("ai_unavailable", True))
+
+    def test_attempts_exhausted_is_failed_with_en_and_ar_and_no_call(self):
+        sj = self.one()
+        BuilderSessionJob.objects.filter(pk=sj.pk).update(result={"attempts": bs.MAX_ATTEMPTS})
+        patcher, service = fake_ai(GOOD)
+        with patcher:
+            self.assertIsNone(bs.run_session_job(sj.pk, self.staff.pk))
+        service._call_api.assert_not_called()
+        sj.refresh_from_db()
+        self.assertEqual((sj.status, sj.issues[0]["code"]), ("failed", "attempts_exhausted"))
+        self.assertTrue(sj.issues[0]["message"] and sj.issues[0]["message_ar"])
+
+    def test_unknown_grammar_code_gets_the_arabic_fallback(self):
+        sj = self.one()
+        patcher, _ = fake_ai(GOOD)
+        fake = mock.Mock(severity="warning", code="brand_new_rule")
+        fake.as_dict.return_value = {"code": "brand_new_rule", "severity": "warning", "message": "x", "card_id": ""}
+        with patcher, mock.patch.object(bs.deck_grammar, "check_deck", return_value=[fake]):
+            bs.run_session_job(sj.pk, self.staff.pk)
+        sj.refresh_from_db()
+        self.assertEqual(sj.issues[0]["message_ar"], bs.ISSUE_AR_FALLBACK)
+
+    def test_fix_queue_has_failed_sessions_oldest_first_per_program(self):
+        other = type(self.program).objects.create(slug="p9", title_en="Nine", title_ar="تسعة")
+        job2 = BuilderJob.objects.create(title="B", program=other, created_by=self.staff, brief=self.bjob.brief)
+        out2 = BuilderOutline.objects.create(job=job2, number=1, status="approved", sessions=SESSIONS)
+        a = BuilderSessionJob.objects.create(outline=out2, session_order=0, status="needs_fix")
+        b = BuilderSessionJob.objects.create(outline=self.outline, session_order=0, status="failed",
+                                             issues=[{"code": "ai_unavailable", "message": "e", "message_ar": "ع"}])
+        c = BuilderSessionJob.objects.create(outline=self.outline, session_order=1, status="needs_fix")
+        BuilderSessionJob.objects.create(outline=out2, session_order=1, status="draft")  # not in the queue
+        BuilderSessionJob.objects.filter(pk=c.pk).update(created_at=timezone.now() - timedelta(days=2))
+        rows = self.client.get(f"{API}fix-queue/").json()["results"]
+        first_program = [r["id"] for r in rows if r["program_id"] == self.program.pk]
+        self.assertEqual(first_program, [c.pk, b.pk])  # oldest first
+        ids = [r["id"] for r in rows]
+        self.assertEqual(len(ids), 3)
+        programs = [r["program_id"] for r in rows]
+        self.assertEqual(programs, sorted(programs))  # grouped per program
+        self.assertEqual(next(r for r in rows if r["id"] == b.pk)["error"]["code"], "ai_unavailable")
+        self.assertIn(a.pk, ids)
+
     def test_rq_job_runs_the_same_guarded_function(self):
         from api.programs.jobs_builder import run_session
 
@@ -285,6 +380,7 @@ class PinTests(SessionBase):
     def test_draft_cohort_without_version_is_pinned_with_audit(self):
         r = self.pin(self.cohort, self.v1)
         self.assertEqual((r.status_code, r.json()["result"], r.json()["policy"]), (200, "pinned", bs.UPDATE_POLICY))
+        self.assertTrue(r.json()["message"] and r.json()["message_ar"])
         self.cohort.refresh_from_db()
         self.assertEqual(self.cohort.version_id, self.v1.pk)
         self.assertTrue(AdminAuditLog.objects.filter(model_name="Cohort", action="update").exists())

@@ -21,6 +21,13 @@ from .views_builder import BuilderStaffView
 from .views_versions import AR as VERSION_AR
 
 
+PIN_TEXT = {
+    "pinned": ("The cohort is pinned to the version.", "تم تثبيت الدفعة على النسخة."),
+    "offered": ("The cohort already has a version or is running. A super admin must approve the offer.",
+                "للدفعة نسخة بالفعل أو هي جارية. يجب أن يوافق المشرف الأعلى على العرض."),
+}
+
+
 class SessionStaffView(BuilderStaffView):
     def handle_exception(self, exc):
         if isinstance(exc, builder.BuilderRefused) and exc.code in builder_sessions.MESSAGES:
@@ -35,6 +42,7 @@ class SessionStaffView(BuilderStaffView):
 def _session(s):
     return {
         "id": s.pk, "outline_id": s.outline_id, "session_order": s.session_order, "status": s.status,
+        "error": s.issues[0] if s.status == BuilderSessionJob.STATUS_FAILED and s.issues else None,
         "issues": s.issues, "cards": s.result.get("cards", []), "attempts": s.result.get("attempts", 0),
         "updated_at": s.updated_at.isoformat(),
     }
@@ -59,8 +67,11 @@ class OutlineSessionsView(SessionStaffView):
 
 class FixQueueView(SessionStaffView):
     def get(self, request):
-        rows = BuilderSessionJob.objects.filter(status=BuilderSessionJob.STATUS_NEEDS_FIX)[:100]
-        return Response({"results": [_session(s) for s in rows]})
+        rows = (BuilderSessionJob.objects
+                .filter(status__in=[BuilderSessionJob.STATUS_NEEDS_FIX, BuilderSessionJob.STATUS_FAILED])
+                .select_related("outline__job")
+                .order_by("outline__job__program_id", "created_at", "pk")[:100])  # per program, oldest first
+        return Response({"results": [{**_session(s), "program_id": s.outline.job.program_id} for s in rows]})
 
 
 class CohortPinView(SessionStaffView):
@@ -70,7 +81,8 @@ class CohortPinView(SessionStaffView):
         if isinstance(vid, bool) or not isinstance(vid, int):
             raise VersionRefused("invalid_field", "version_id")
         result, row = builder_sessions.pin_cohort(pk, vid, request.user, request)
-        body = {"result": result, "policy": builder_sessions.UPDATE_POLICY}
+        en, ar = PIN_TEXT[result]
+        body = {"result": result, "policy": builder_sessions.UPDATE_POLICY, "message": en, "message_ar": ar}
         if isinstance(row, ProgramVersionOffer):
             body["offer_id"] = row.pk
         elif isinstance(row, Cohort):

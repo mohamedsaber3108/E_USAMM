@@ -48,7 +48,14 @@ DEFAULTS = {"lecture_minutes": 60, "cards_per_lecture": 25, "density": "standard
             "interaction_level": "medium", "languages": ["en", "ar"]}
 
 MESSAGES = {
-    "outline_not_ready": ("The outline must be a draft or approved.", "يجب أن يكون المخطط مسودة أو معتمدا."),
+    "outline_not_ready": ("The outline cannot start sessions in this state.", "لا يمكن بدء الجلسات والمخطط في هذه الحالة."),
+    "outline_not_approved": (
+        "A person must approve the outline before the AI makes sessions.",
+        "يجب أن يعتمد شخص المخطط قبل أن ينشئ الذكاء الاصطناعي الجلسات.",
+    ),
+    "builder_off": ("The program builder is switched off.", "منشئ البرامج متوقف."),
+    "not_allowed": ("This user may not run the program builder.", "لا يملك هذا المستخدم إذن تشغيل منشئ البرامج."),
+    "attempts_exhausted": ("The AI was tried too many times.", "تمت محاولة الذكاء الاصطناعي مرات كثيرة."),
     "sessions_exist": (
         "Every session already has a job, so nothing was started.", "لكل جلسة مهمة بالفعل، لذلك لم يبدأ شيء.",
     ),
@@ -70,6 +77,7 @@ ISSUE_AR = {
     "parity_missing": "نص عربي أو إنجليزي ناقص.",
     "parity_options": "عدد الخيارات يختلف بين اللغتين.",
 }
+ISSUE_AR_FALLBACK = "مشكلة في جودة المحاضرة. راجع النص الإنجليزي."  # a code the table does not know yet
 
 SYSTEM = (
     "You design one lecture deck. Reply with one JSON object only: "
@@ -109,8 +117,9 @@ def start_sessions(outline_id, user, request=None):
         outline = BuilderOutline.objects.select_for_update().filter(pk=outline_id).first()
         if outline is None:
             raise Http404
-        if outline.status not in (BuilderOutline.STATUS_DRAFT, BuilderOutline.STATUS_APPROVED):
-            raise BuilderRefused("outline_not_ready", 409)
+        if outline.status != BuilderOutline.STATUS_APPROVED:  # no AI spend on sessions of an unapproved outline
+            raise BuilderRefused(
+                "outline_not_approved" if outline.status == BuilderOutline.STATUS_DRAFT else "outline_not_ready", 409)
         rows = {r.session_order: r for r in BuilderSessionJob.objects.select_for_update().filter(outline=outline)}
         send = []
         for n, _ in enumerate(outline.sessions):
@@ -157,7 +166,7 @@ def _reserve(job_id):
         attempts = sj.result.get("attempts", 0)
         if attempts >= MAX_ATTEMPTS:
             sj.status = BuilderSessionJob.STATUS_FAILED
-            sj.issues = [_refusal("attempts_exhausted", "The AI was tried too many times.", "تمت محاولة الذكاء الاصطناعي مرات كثيرة.")]
+            sj.issues = [_refusal("attempts_exhausted", *MESSAGES["attempts_exhausted"])]
             sj.save(update_fields=["status", "issues", "updated_at"])
             return None
         sj.result = {**sj.result, "running_at": now.isoformat(), "attempts": attempts + 1}
@@ -169,7 +178,7 @@ def _refusal(code, en, ar):
     return {"code": code, "severity": "error", "message": en, "message_ar": ar, "card_id": ""}
 
 
-def _release(job_id, code, spent):
+def _release(job_id, code, spent, user=None):
     with transaction.atomic():
         sj = BuilderSessionJob.objects.select_for_update().get(pk=job_id)
         result = {k: v for k, v in sj.result.items() if k != "running_at"}
@@ -178,6 +187,27 @@ def _release(job_id, code, spent):
         en, ar = MESSAGES.get(code) or _builder_messages(code)
         sj.status, sj.result, sj.issues = BuilderSessionJob.STATUS_FAILED, result, [_refusal(code, en, ar)]
         sj.save(update_fields=["status", "result", "issues", "updated_at"])
+    try:  # the audit row says why; a broken audit must not leave the reservation stuck
+        record(user, "update", "BuilderSessionJob", object_id=job_id, object_repr=f"session job {job_id}",
+               changes={"released": code, "spent": spent, "status": "failed"})
+    except Exception:
+        logger.warning("builder session %s: release audit failed", job_id, exc_info=False)
+
+
+def _recheck(sj, user):
+    """Run-time gate: the state may have changed since the job was queued. Raises before any spend."""
+    from api.core.permission_catalogue import has_catalogue_permission
+
+    from .flags import builder_enabled
+
+    if not builder_enabled():
+        raise BuilderRefused("builder_off", 503)
+    if ai_switches.is_off(TaskType.COURSE_GENERATION.value):
+        raise BuilderRefused("ai_switched_off", 503)
+    if not (user.is_active and user.is_staff and has_catalogue_permission(user, "programs.builder.run")):
+        raise BuilderRefused("not_allowed", 403)
+    if sj.outline.status != BuilderOutline.STATUS_APPROVED:
+        raise BuilderRefused("outline_not_approved", 409)
 
 
 def _builder_messages(code):
@@ -193,12 +223,14 @@ def run_session_job(job_id, user_id):
     sj = _reserve(job_id)
     if sj is None:
         return None
-    spent = True
+    spent = False  # nothing is spent until the model call starts
+    user = None
     try:
         user = get_user_model().objects.filter(pk=user_id).first()
         if user is None:
-            spent = False
             raise BuilderRefused("ai_unavailable", 503)
+        _recheck(sj, user)
+        spent = True
         outline = sj.outline
         job = outline.job
         cfg = settings_for(job.program_id)
@@ -208,10 +240,11 @@ def run_session_job(job_id, user_id):
         except BuilderRefused as exc:
             spent = exc.code not in NO_SPEND
             raise
-        issues = [{**i.as_dict(), "message_ar": ISSUE_AR.get(i.code, "")}
+        issues = [{**i.as_dict(), "message_ar": ISSUE_AR.get(i.code, ISSUE_AR_FALLBACK)}
                   for i in deck_grammar.check_deck(cards, cfg["lecture_minutes"])]
         status = (BuilderSessionJob.STATUS_NEEDS_FIX if any(i["severity"] == deck_grammar.ERROR for i in issues)
                   else BuilderSessionJob.STATUS_DRAFT)
+        # shortcut: AI text is saved as sent; the renderer (B2) must escape it.
         with transaction.atomic():  # state change and audit row together
             locked = BuilderSessionJob.objects.select_for_update().get(pk=sj.pk)
             attempts = locked.result.get("attempts", 1)
@@ -223,10 +256,10 @@ def run_session_job(job_id, user_id):
                    changes={"status": status, "cards": len(cards), "issues": len(issues)})
         return status
     except BuilderRefused as exc:
-        _release(sj.pk, exc.code, spent)
+        _release(sj.pk, exc.code, spent, user)
         return BuilderSessionJob.STATUS_FAILED
     except BaseException:
-        _release(sj.pk, "ai_unavailable", spent)
+        _release(sj.pk, "ai_unavailable", spent, user)
         raise
 
 
