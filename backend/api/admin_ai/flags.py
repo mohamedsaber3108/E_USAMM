@@ -99,6 +99,10 @@ def _bucket(key, user):
     return int.from_bytes(digest[:4], "big") % 100
 
 
+def bucket(key, user):  # P27-15: public name for the stable bucket (experiments reuse it)
+    return _bucket(key, user)
+
+
 def _current_environment():
     return getattr(settings, "ENVIRONMENT", "") or os.environ.get("ENVIRONMENT", "")
 

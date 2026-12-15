@@ -19,6 +19,7 @@ LEARNER_DATA = [
     ("learning.HintUse", "user"),  # P27-04a
     ("learning.ConceptMasteryShadow", "user"),  # P27-04a
     ("courses.H5PXapiEvent", "user"),  # P27-08a
+    ("analytics.ExperimentAssignment", "user"),  # P27-15
 ]
 
 
