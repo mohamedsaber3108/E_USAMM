@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from .models import FeatureDefinition, Package, PackageFeature
-from .seed_registry import ALIASES, FREE_PACKAGE_CODE, REGISTRY
+from .seed_registry import ALIASES, FREE_PACKAGE_CODE, P27_KEYS, REGISTRY
 
 PACK = Path(__file__).resolve().parents[3] / "docs" / "kiro-pack" / "P13B_ENTITLEMENT_ENGINE.md"
 KEY = re.compile(r"`([a-z_]+(?:\.[a-z_]+)+)`")
@@ -45,7 +45,17 @@ class RegistrySeedTests(TestCase):
         if not PACK.exists():
             self.skipTest("pack doc not present")
         # ops.mailboxes_max comes from the P20 pack (02_P20 A2/A7), not the P13B tables.
-        self.assertEqual({r[0] for r in REGISTRY} - {"ops.mailboxes_max"}, pack_keys())
+        # P27 keys come from plan P27-PLAN section 4, not the P13B tables.
+        self.assertEqual({r[0] for r in REGISTRY} - {"ops.mailboxes_max"} - set(P27_KEYS), pack_keys())
+
+    def test_p27_keys_seeded_with_safe_defaults(self):
+        seed()
+        rows = {k: FeatureDefinition.objects.get(key=k) for k in P27_KEYS}
+        self.assertEqual((rows["review.items_per_day"].value_type, rows["review.items_per_day"].default_value), ("int", 10))
+        self.assertIs(rows["cards.h5p"].default_value, False)
+        self.assertIs(rows["cards.ink_story"].default_value, False)
+        seed()  # idempotent
+        self.assertEqual(FeatureDefinition.objects.filter(key__in=P27_KEYS).count(), 3)
 
     def test_mailboxes_max_is_seeded_int(self):
         seed()
