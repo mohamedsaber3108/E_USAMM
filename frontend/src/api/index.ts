@@ -1687,7 +1687,9 @@ export type DrillFamily =
   | 'code_trace'
   | 'chart_read'
   | 'diagnosis_logs'
-  | 'design_critique';
+  | 'design_critique'
+  | 'sql_query'
+  | 'expression';
 
 export interface DrillChart {
   kind: 'bar' | 'line';
@@ -1718,6 +1720,8 @@ export type DrillInputs =
   | { type: 'hotspots'; regions: DrillRegion[] }
   | { type: 'number'; has_unit: boolean; chart?: DrillChart }
   | { type: 'text_output' }
+  | { type: 'sql_query'; schema: string }
+  | { type: 'expression'; variables: string[] }
   | { type: 'unsupported' };
 
 export interface DrillInstance {
@@ -1735,7 +1739,9 @@ export type DrillSubmission =
   | { choice: string }
   | { selected: string[] }
   | { value: string; unit?: string }
-  | { output: string };
+  | { output: string }
+  | { sql: string }
+  | { expression: string };
 
 export type DailyReason = 'new' | 'in_band' | 'needs_practice' | 'stretch';
 
