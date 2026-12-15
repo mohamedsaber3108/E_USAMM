@@ -65,6 +65,14 @@ CATALOGUE = {
         # prompt risk), experiments.manage changes what learners see. "high" for both (default taken, Lead may change).
         _role_only("lia_import.manage", "high", "Import LiaScript files into draft courses"),
         _role_only("experiments.manage", "high", "Create and stop A/B experiments"),
+        # REG-1 (pack wave W1): role-only, nothing enforces them until the item lands. Sensitivity is a default
+        # (Lead may change): AI spend and mail to many people are high, sending is critical.
+        _role_only("programs.builder.run", "high", "Run the program builder (spends AI credits)"),
+        _role_only("programs.deck.edit", "medium", "Edit program deck settings"),
+        _role_only("ops.segment.view", "medium", "View learner segments, funnels and heatmaps"),
+        _role_only("ops.campaign.manage", "high", "Create and edit email campaigns"),
+        _role_only("ops.campaign.send", "critical", "Approve and send an email campaign"),
+        _role_only("promo.partner.manage", "high", "Manage partner attribution on promo codes"),
         # P06 T3: the four admin_ai checks that were local "is superuser" classes. Superuser-only
         # (empty django_perm, not role_only): no role or grant can give them, same as before.
         CataloguePermission("users.user.set_status", "", "critical", "Change is_staff or is_active of a user"),

@@ -354,6 +354,24 @@ INK_MAX_STORY_KB = _p27_int("INK_MAX_STORY_KB", 256)
 INK_MAX_STEPS = _p27_int("INK_MAX_STEPS", 200)
 BKT_FIT_MAX_CONCEPTS = _p27_int("BKT_FIT_MAX_CONCEPTS", 200)
 BKT_FIT_MAX_OBS = _p27_int("BKT_FIT_MAX_OBS", 5000)
+
+# REG-1 (pack wave W1): flags and limits for the items that follow. Same rule as P27-01: off unless the env
+# value is an explicit on value, code reads them with `is True` (services/pack_flags.py). Merging never turns
+# one on. Defaults taken, owner may change. Each flag has an admin module switch in admin_ai/flags.py.
+PROGRAMS_BUILDER_ENABLED = practice_v2_flag(os.getenv("PROGRAMS_BUILDER_ENABLED"))  # B1a program builder: brief and outline (AI spend, drafts only)
+LIVE_DECKS_ENABLED = practice_v2_flag(os.getenv("LIVE_DECKS_ENABLED"))  # E1 program deck settings
+DECK_GRAMMAR_ENABLED = practice_v2_flag(os.getenv("DECK_GRAMMAR_ENABLED"))  # E2 deck grammar validator and Quality Bar hook
+CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
+CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
+PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
+ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
+# C4b engine limits. Hours are Africa/Cairo local hours (0 to 23). A bad value falls back to the default.
+CAMPAIGN_MAILBOX_PER_HOUR = _p27_int("CAMPAIGN_MAILBOX_PER_HOUR", 30)  # per-mailbox send throttle
+CAMPAIGN_QUIET_START_HOUR = _p27_int("CAMPAIGN_QUIET_START_HOUR", 21, minimum=0)
+CAMPAIGN_QUIET_END_HOUR = _p27_int("CAMPAIGN_QUIET_END_HOUR", 8, minimum=0)
+if CAMPAIGN_QUIET_START_HOUR > 23 or CAMPAIGN_QUIET_END_HOUR > 23:  # not a clock hour: use both defaults
+    CAMPAIGN_QUIET_START_HOUR, CAMPAIGN_QUIET_END_HOUR = 21, 8
+CAMPAIGN_MAX_RETRIES = _p27_int("CAMPAIGN_MAX_RETRIES", 3)
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
