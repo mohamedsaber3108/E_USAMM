@@ -2181,3 +2181,55 @@ class AssessmentAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - Attempt {self.attempt_number} ({self.status})"
+
+
+class H5PPackage(models.Model):
+    """P27-08a: an uploaded H5P package. Draft until a human approves. Never served unless approved.
+
+    Files live in a private folder (see services/h5p_package.py), never under MEDIA_ROOT.
+    """
+
+    STATUS_DRAFT = "draft"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_APPROVED, "Approved"), (STATUS_REJECTED, "Rejected")]
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="h5p_packages")
+    title = models.CharField(max_length=200, blank=True)
+    sha256 = models.CharField(max_length=64, db_index=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    main_library = models.CharField(max_length=100, blank=True)
+    library_list = models.JSONField(default=list, blank=True)
+    licence = models.CharField(max_length=200, blank=True)
+    source_url = models.CharField(max_length=500, blank=True)
+    reject_reasons = models.JSONField(default=list, blank=True)
+    attested_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    approved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [models.UniqueConstraint(fields=["course", "sha256"], name="uniq_h5p_course_sha256")]
+
+    def __str__(self):
+        return f"H5P {self.pk} ({self.status})"
+
+
+class H5PXapiEvent(models.Model):
+    """P27-08a: one xAPI statement a learner's player sent (written by P27-08c). Private learner data.
+
+    Always self-reported. It never feeds mastery, BKT, FSRS, XP, certificates or gating.
+    Listed in services/learner_data_registry.py.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="h5p_xapi_events")
+    package = models.ForeignKey(H5PPackage, on_delete=models.CASCADE, related_name="xapi_events")
+    verb_id = models.CharField(max_length=40)
+    score_scaled = models.FloatField(null=True, blank=True)  # null = the statement had no score
+    self_reported = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user", "package"], name="h5p_xapi_user_pkg_idx")]
