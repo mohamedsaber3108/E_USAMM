@@ -3,6 +3,8 @@ D5 staff API for partner attribution. 404 while PARTNER_ATTRIBUTION_ENABLED is o
 Reads need payments.payment_view; writes need payments.pricing_edit (same as promo admin).
 Every write is audited in the same transaction. Payments are never called from here.
 """
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_slug
 from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.response import Response
@@ -45,12 +47,18 @@ class PartnerListView(_Base):
         if not pa.enabled():
             return _off()
         d = request.data
+        if not isinstance(d, dict):
+            return _bad("Send a JSON object.")
         name, slug = d.get("name"), d.get("slug")
         notes = d.get("notes") or ""
         if not isinstance(name, str) or not name.strip() or len(name) > 120:
             return _bad("name is required (at most 120 characters).")
         if not isinstance(slug, str) or not slug.strip() or len(slug) > 60:
             return _bad("slug is required (at most 60 characters).")
+        try:
+            validate_slug(slug.strip())
+        except ValidationError:
+            return _bad("slug may only have letters, numbers, hyphens and underscores.")
         if not isinstance(notes, str) or len(notes) > 255:
             return _bad("notes must be text of at most 255 characters.")
         try:
@@ -71,6 +79,8 @@ class PartnerLinkView(_Base):
     def post(self, request, pk):
         if not pa.enabled():
             return _off()
+        if not isinstance(request.data, dict):
+            return _bad("Send a JSON object.")
         promo_id = request.data.get("promo_id")
         if isinstance(promo_id, bool) or not isinstance(promo_id, int):
             return _bad("promo_id must be a whole number.")
@@ -78,14 +88,17 @@ class PartnerLinkView(_Base):
         promo = PromoCode.objects.filter(pk=promo_id).first()
         if partner is None or promo is None:
             return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
-        with transaction.atomic():
-            if PartnerPromoLink.objects.filter(promo=promo).exists():
-                return _bad("That code already has a partner.")
-            PartnerPromoLink.objects.create(partner=partner, promo=promo)
-            audit.record(
-                request.user, "promo_partner_link", "PromoPartner", object_id=str(partner.pk),
-                object_repr=partner.name, changes={"promo_id": promo.pk, "code": promo.code}, request=request,
-            )
+        try:
+            with transaction.atomic():
+                if PartnerPromoLink.objects.filter(promo=promo).exists():
+                    return _bad("That code already has a partner.")
+                PartnerPromoLink.objects.create(partner=partner, promo=promo)
+                audit.record(
+                    request.user, "promo_partner_link", "PromoPartner", object_id=str(partner.pk),
+                    object_repr=partner.name, changes={"promo_id": promo.pk, "code": promo.code}, request=request,
+                )
+        except IntegrityError:  # two requests linked the same code at once
+            return Response({"detail": "That code already has a partner."}, status=status.HTTP_409_CONFLICT)
         return Response({"partner_id": partner.pk, "promo_id": promo.pk}, status=status.HTTP_201_CREATED)
 
 

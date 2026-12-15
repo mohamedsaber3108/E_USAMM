@@ -1,9 +1,12 @@
 """D5 (P24-A4-T5): partner attribution. Flag PARTNER_ATTRIBUTION_ENABLED, default off."""
 import os
 from decimal import Decimal
+from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -144,6 +147,19 @@ class AdminApiTests(TestCase):
         self.assertEqual(self.api.post(BASE, {"name": "B", "slug": "a"}, format="json").status_code, 400)
         self.assertEqual(self.api.get(BASE + "report/?partner=abc").status_code, 400)
 
+    def test_bad_slug_and_non_object_body_give_400(self):
+        self.assertEqual(self.api.post(BASE, {"name": "A", "slug": "a b/!"}, format="json").status_code, 400)
+        self.assertEqual(self.api.post(BASE, [1, 2], format="json").status_code, 400)
+        p = PromoPartner.objects.create(name="Acme", slug="acme")
+        self.assertEqual(self.api.post(f"{BASE}{p.pk}/link/", [1], format="json").status_code, 400)
+
+    def test_link_race_gives_409(self):
+        p = PromoPartner.objects.create(name="Acme", slug="acme")
+        promo = PromoCode.objects.create(code="R1", discount_type="percent", discount_value=10)
+        with mock.patch.object(PartnerPromoLink.objects, "create", side_effect=IntegrityError):
+            r = self.api.post(f"{BASE}{p.pk}/link/", {"promo_id": promo.pk}, format="json")
+        self.assertEqual(r.status_code, 409)
+
     def test_report_endpoint_returns_rows(self):
         p = PromoPartner.objects.create(name="Acme", slug="acme")
         user = User.objects.create_user(email="u@t.com", password="pw12345!")
@@ -153,6 +169,17 @@ class AdminApiTests(TestCase):
         r = self.api.get(BASE + "report/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["results"][0]["revenue_minor"], 10000)
+
+
+class FlagSettingTests(TestCase):
+    def test_defined_and_default_off(self):
+        self.assertTrue(hasattr(settings, "PARTNER_ATTRIBUTION_ENABLED"))
+        self.assertFalse(settings.PARTNER_ATTRIBUTION_ENABLED)
+        self.assertFalse(pa.enabled())
+
+    @override_settings(PARTNER_ATTRIBUTION_ENABLED=True)
+    def test_override_turns_on(self):
+        self.assertTrue(pa.enabled())
 
 
 class MigrationAdditiveTests(TestCase):
