@@ -33,6 +33,8 @@ class ScenarioSpec(models.Model):
 
     def save(self, *args, **kwargs):
         self.checksum = spec_checksum(self.spec)
+        from .publish_gate import enforce_on_save  # P25-A5-T3; lazy: avoids an import cycle
+        enforce_on_save(self)
         super().save(*args, **kwargs)
 
     def __str__(self):
