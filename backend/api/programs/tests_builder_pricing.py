@@ -7,6 +7,7 @@ from decimal import Decimal
 from unittest import mock
 
 from django.core.cache import cache
+from django.db.models import QuerySet
 from django.test import override_settings
 from rest_framework.test import APIClient
 
@@ -15,7 +16,7 @@ from api.core.models import AIUsageLog, AdminAuditLog
 from api.programs import builder, builder_pricing
 from api.programs.models_builder import BuilderCostLog, BuilderJob, BuilderPriceBand
 from api.programs.tests import Base, User
-from api.programs.throttles import BuilderPricingThrottle
+from api.programs.throttles import BuilderPriceDecideThrottle, BuilderPricingThrottle
 from services import ai_usage_log
 
 PW = "Str0ng-Test-Pass!42"
@@ -173,9 +174,22 @@ class SuggestTests(PricingBase):
         self.assertEqual(BuilderCostLog.objects.count(), 1)  # the call was made, so it is logged
 
     def test_arabic_digits_are_checked_too(self):
-        allowed = {"8000", "12000"}
+        allowed = {Decimal("8000"), Decimal("12000")}
         self.assertTrue(builder_pricing._numbers_ok("من ٨٠٠٠ إلى ١٢٠٠٠", allowed))
         self.assertFalse(builder_pricing._numbers_ok("من ٩٠٠٠", allowed))
+
+    def test_decimals_thousands_marks_and_percentages_are_read_as_one_number(self):
+        ok = builder_pricing._numbers_ok
+        allowed = {Decimal("250.5"), Decimal("8000"), Decimal("12000"), Decimal("20"), Decimal("40")}
+        self.assertTrue(ok("About 250.5 EGP per hour.", allowed))  # not 250 and 5
+        self.assertTrue(ok("From 8,000 to 12,000 EGP.", allowed))  # not 8 and 000
+        self.assertTrue(ok("A spread of 20% around the middle.", allowed))
+        self.assertTrue(ok("من ٨٬٠٠٠ إلى ١٢٬٠٠٠ بمعدل ٢٥٠٫٥", allowed))  # Arabic digits and marks
+        self.assertTrue(ok("The band is 8000 to 12000.", allowed))  # a full stop after a number
+        self.assertFalse(ok("About 250 EGP per hour.", allowed))  # 250 is not 250.5
+        self.assertFalse(ok("A spread of 25%.", allowed))  # an invented percentage
+        self.assertFalse(ok("From 8,001 to 12,000.", allowed))
+        self.assertFalse(ok("From 1,8000 to 12,000.", allowed))
 
     def test_ai_error_releases_the_row_and_still_logs_the_cost(self):
         r, _ = self.suggest(error=RuntimeError("boom"))
@@ -242,8 +256,71 @@ class DecideTests(PricingBase):
         self.assertEqual(self.client.post(self.band_url() + "decide/", [1], format="json").status_code, 400)
         self.assertEqual(BuilderPriceBand.objects.count(), 0)
 
+    def test_decide_throttle(self):
+        with mock.patch.object(BuilderPriceDecideThrottle, "THROTTLE_RATES", {"program_builder_price_decide": "1/min"}):
+            self.assertEqual(self.decide({"low": 100, "high": 200}).status_code, 201)
+            self.assertEqual(self.decide({"low": 100, "high": 300}).status_code, 429)
+
+    def test_the_job_lock_skips_the_nullable_program_join(self):  # Postgres refuses FOR UPDATE on an outer join
+        seen = []
+        original = QuerySet.select_for_update
+
+        def spy(qs, *a, **k):
+            seen.append(k.get("of"))
+            return original(qs, *a, **k)
+
+        with mock.patch.object(QuerySet, "select_for_update", spy):
+            builder_pricing._reserve(self.bjob.pk, self.staff)
+        self.assertEqual(seen, [("self",)])
+
     def test_unknown_job_is_404(self):
         self.assertEqual(self.client.post(f"{API}jobs/99999/price-band/decide/", {"low": 1, "high": 2}, format="json").status_code, 404)
+
+
+class CostViewTests(PricingBase):
+    def test_unknown_model_price_is_null_with_a_reason_not_zero(self):
+        with mock.patch("services.ai_budget._prices", return_value={}):  # no list price for m1
+            self.suggest()
+        self.assertIsNone(AIUsageLog.objects.get().cost_usd)
+        r = self.client.get(f"{API}jobs/{self.bjob.pk}/costs/").json()
+        self.assertIsNone(r["usd"])
+        self.assertEqual((r["tokens_in"], r["tokens_out"]), (1000, 500))  # tokens are still real
+        self.assertEqual(r["usd_reason"], "price unknown for model")
+        self.assertTrue(r["usd_reason_ar"])
+        self.assertEqual((r["rows"][0]["step"], r["rows"][0]["usd"]), ("price_band", None))
+        self.assertEqual(r["rows"][0]["usd_reason"], "price unknown for model")
+
+    def test_known_price_has_a_number_and_no_reason(self):
+        self.suggest()
+        r = self.client.get(f"{API}jobs/{self.bjob.pk}/costs/").json()
+        self.assertEqual((r["usd"], r["usd_reason"], r["rows"][0]["usd"]), ("0.0105", "", "0.0105"))
+
+    def test_program_sum_covers_all_jobs_of_the_program_only(self):
+        self.suggest()  # job 1: 1000 + 500, 0.0105 USD
+        other = BuilderJob.objects.create(title="More", program=self.program, created_by=self.staff, brief={})
+        patcher, _ = fake_ai("builder_pricing", tokens=(2000, 0))
+        with patcher:
+            self.assertEqual(self.client.post(self.band_url(other)).status_code, 201)  # job 2: 0.006 USD
+        with ai_usage_log.program_scope(self.program.pk + 1000, None, "staff"), ai_usage_log.feature_tag("program_builder"):
+            ai_usage_log.record_call("course_generation", "m1", {"usage": {"inputTokens": 9, "outputTokens": 9}})
+        with ai_usage_log.program_scope(self.program.pk, None, "staff"):  # same program, not a builder call
+            ai_usage_log.record_call("course_generation", "m1", {"usage": {"inputTokens": 7, "outputTokens": 7}})
+        r = self.client.get(f"{API}programs/{self.program.pk}/costs/").json()
+        self.assertEqual((r["calls"], r["tokens_in"], r["tokens_out"]), (2, 3000, 500))
+        self.assertEqual((r["usd"], r["unpriced_calls"], r["usd_reason"]), ("0.0165", 0, ""))
+        self.assertEqual(self.client.get(f"{API}programs/999999/costs/").status_code, 404)
+        self.assertEqual(APIClient().get(f"{API}programs/{self.program.pk}/costs/").status_code, 401)
+
+    def test_program_sum_is_unknown_when_a_call_has_no_price(self):
+        self.suggest()
+        with mock.patch("services.ai_budget._prices", return_value={}):
+            other = BuilderJob.objects.create(title="More", program=self.program, created_by=self.staff, brief={})
+            patcher, _ = fake_ai("builder_pricing")
+            with patcher:
+                self.client.post(self.band_url(other))
+        r = self.client.get(f"{API}programs/{self.program.pk}/costs/").json()
+        self.assertEqual((r["usd"], r["unpriced_calls"], r["usd_known_part"]), (None, 1, "0.0105"))
+        self.assertEqual(r["usd_reason"], "price unknown for model")
 
 
 class OutlineCostTests(PricingBase):

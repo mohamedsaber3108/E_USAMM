@@ -1,6 +1,7 @@
 """B1b: per-session decks, quality fix queue, version pinning. The AI gateway is mocked: no real call, no spend."""
 import json
 from datetime import timedelta
+from decimal import Decimal
 from unittest import mock
 
 from django.core.cache import cache
@@ -9,14 +10,14 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.access.models import Grant
-from api.core.models import AdminAuditLog
+from api.core.models import AdminAuditLog, AIUsageLog
 from api.decks.models import Deck, ProgramDeckSettings
 from api.programs import builder_sessions as bs
 from api.programs.models import Cohort, ProgramVersion, ProgramVersionOffer
-from api.programs.models_builder import BuilderJob, BuilderOutline, BuilderSessionJob
+from api.programs.models_builder import BuilderCostLog, BuilderJob, BuilderOutline, BuilderSessionJob
 from api.programs.tests import Base, User
 from api.programs.throttles import BuilderSessionsThrottle
-from services import ai_budget, ai_switches
+from services import ai_budget, ai_switches, ai_usage_log
 
 PW = "Str0ng-Test-Pass!42"
 ON = dict(PROGRAMS_ENABLED=True, PROGRAM_BUILDER_ENABLED=True)
@@ -155,6 +156,23 @@ class RunTests(SessionBase):
         prompt = service._call_api.call_args.kwargs["prompt"]
         self.assertIn("20 minutes", prompt)  # E1 settings are used
         self.assertTrue(AdminAuditLog.objects.filter(model_name="BuilderSessionJob", action="update").exists())
+
+    def test_session_call_is_logged_to_the_cost_log(self):  # B1c: real token counts, one row per session
+        sj = BuilderSessionJob.objects.create(outline=self.outline, session_order=1)
+        service = mock.Mock()
+
+        def call(**kwargs):
+            ai_usage_log.record_call("course_generation", "m1", {"usage": {"inputTokens": 2000, "outputTokens": 1000}})
+            return GOOD
+
+        service._call_api.side_effect = call
+        with mock.patch("api.programs.builder_sessions.get_ai_service", return_value=service), \
+                mock.patch("services.ai_budget._prices", return_value={"m1": (0.003, 0.015)}):
+            self.assertEqual(bs.run_session_job(sj.pk, self.staff.pk), "draft")
+        log = BuilderCostLog.objects.get()
+        self.assertEqual((log.job_id, log.step, log.tokens_in, log.tokens_out), (self.bjob.pk, "session_1", 2000, 1000))
+        self.assertEqual(log.usd, Decimal("0.0210"))  # 2 x 0.003 + 1 x 0.015
+        self.assertEqual(AIUsageLog.objects.get().program_id, self.program.pk)
 
     def test_defaults_when_the_program_has_no_settings_row(self):
         ProgramDeckSettings.objects.all().delete()

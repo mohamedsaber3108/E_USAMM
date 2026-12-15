@@ -38,7 +38,6 @@ from .program_context import neutralise
 logger = logging.getLogger(__name__)
 
 STALE_AFTER = timedelta(minutes=10)  # a row with no rationale older than this is a crashed run
-MAX_PER_DAY = 3  # suggestions per job in 24 hours (released ones are deleted, so they are not counted)
 MAX_RATIONALE = 1200
 CURRENCIES = ("EGP", "USD")
 MAX_PRICE = Decimal("99999999.99")
@@ -59,7 +58,6 @@ MESSAGES = {
     ),
     "band_running": ("A price band is already being made for this job.", "يجري إعداد نطاق سعر لهذه المهمة الآن."),
     "band_exists": ("This job already has a price band suggestion.", "لهذه المهمة اقتراح نطاق سعر بالفعل."),
-    "band_cap": ("The daily limit of price band requests is reached.", "تم الوصول إلى الحد اليومي لطلبات نطاق السعر."),
     "invalid_price": (
         "Low and high must be positive amounts with at most two decimals, and low must not be above high.",
         "يجب أن يكون الحدان الأدنى والأعلى مبلغين موجبين بحد أقصى خانتين عشريتين، وألا يزيد الأدنى على الأعلى.",
@@ -104,15 +102,25 @@ def _facts(data, program):
 def _allowed_numbers(data, program):
     nums = {data["low"], data["mid"], data["high"], program.duration_hours, *data["ladder"]}
     nums.update(v for v in data["basis"].values() if v is not None)
-    return {str(int(n)) for n in nums if n is not None}
+    return {Decimal(str(n)).normalize() for n in nums if n is not None}
 
 
-_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+# Arabic-Indic digits, the Arabic decimal mark (U+066B) and the Arabic thousands mark (U+066C) become plain ones.
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
+# 8,000 / 12,000.50 / 250.5 / 20 (a trailing % is not part of the number: the value 20 is what is checked)
+_NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 
 
 def _numbers_ok(text, allowed):
-    """True when every number in the AI text is one the rules gave. Digits are Latin or Arabic-Indic."""
-    return all(str(int(n)) in allowed for n in re.findall(r"\d+", text.translate(_DIGITS)))
+    """True when every number in the AI text is one the rules gave. Digits are Latin or Arabic-Indic.
+
+    Reads decimals (250.5), thousands marks (8,000) and percentages (20%) as one number each. A percentage is
+    checked by its value like any other number, so an invented percentage is refused.
+    """
+    for raw in _NUMBER.findall(text.translate(_DIGITS)):
+        if Decimal(raw.replace(",", "")).normalize() not in allowed:
+            return False
+    return True
 
 
 def _reserve(job_id, user):
@@ -122,7 +130,8 @@ def _reserve(job_id, user):
     """
     now = timezone.now()
     with transaction.atomic():
-        job = BuilderJob.objects.select_for_update().select_related("program").filter(pk=job_id).first()
+        # of=("self",): the program FK is nullable, and Postgres cannot lock the nullable side of an outer join.
+        job = BuilderJob.objects.select_for_update(of=("self",)).select_related("program").filter(pk=job_id).first()
         if job is None:
             raise Http404
         if job.program is None:
@@ -133,8 +142,6 @@ def _reserve(job_id, user):
             raise BuilderRefused("band_running", 409)
         if rows.exclude(rationale="").exists():
             raise BuilderRefused("band_exists", 409)
-        if rows.filter(created_at__gte=now - timedelta(days=1)).count() >= MAX_PER_DAY:
-            raise BuilderRefused("band_cap", 429)
         data = price_band.suggest(job.program)
         if data["low"] is None:
             raise BuilderRefused("no_price_data", 409)  # no AI call, no spend

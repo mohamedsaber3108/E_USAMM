@@ -3,7 +3,8 @@
 POST admin/program-builder/jobs/<id>/price-band/          ask the AI to explain a rule-based band (a SUGGESTION)
 GET  admin/program-builder/jobs/<id>/price-band/          suggestions and decisions
 POST admin/program-builder/jobs/<id>/price-band/decide/   {"low", "high", "currency"} the admin sets the band
-GET  admin/program-builder/jobs/<id>/costs/               tokens and USD per generation step
+GET  admin/program-builder/jobs/<id>/costs/               tokens and USD per generation step (usd null when a model has no price)
+GET  admin/program-builder/programs/<id>/costs/           the same, summed over every job of one program
 
 Same access order as B1a: anonymous 401, non-staff 403, no programs.builder.run 403, flag off 404.
 No price is applied to a program from here. Errors carry code, detail and detail_ar.
@@ -16,8 +17,9 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 
 from . import builder, builder_costs, builder_pricing
+from .models import Program
 from .models_builder import BuilderJob, BuilderPriceBand
-from .throttles import BuilderPricingThrottle
+from .throttles import BuilderPriceDecideThrottle, BuilderPricingThrottle
 from .views_builder import BuilderStaffView
 
 CENT = Decimal("0.01")
@@ -64,6 +66,8 @@ class JobPriceBandView(PricingStaffView):
 
 
 class JobPriceBandDecideView(PricingStaffView):
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, BuilderPriceDecideThrottle]
+
     def post(self, request, pk):
         row, created = builder_pricing.decide(pk, request.data, request.user, request)
         return Response(_band(row), status=http.HTTP_201_CREATED if created else http.HTTP_200_OK)
@@ -72,3 +76,12 @@ class JobPriceBandDecideView(PricingStaffView):
 class JobCostsView(PricingStaffView):
     def get(self, request, pk):
         return Response(builder_costs.summary(_job(pk)))
+
+
+class ProgramCostsView(PricingStaffView):
+    """Builder AI cost summed over every job of one program."""
+
+    def get(self, request, pk):
+        if not Program.objects.filter(pk=pk).exists():
+            raise Http404
+        return Response(builder_costs.program_summary(pk))
