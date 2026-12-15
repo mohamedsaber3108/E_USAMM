@@ -79,7 +79,15 @@ export default function CertificateVerify() {
             </Badge>
           </div>
           <Card className="overflow-hidden shadow-xl">
-            <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8 text-center">
+            <div
+              className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8 text-center"
+              data-testid="program-verify-header"
+              style={
+                programCert.kind === 'simulation' && /^#[0-9A-Fa-f]{6}$/.test(programCert.accent_color ?? '')
+                  ? { background: programCert.accent_color as string }
+                  : undefined
+              }
+            >
               <Award className="h-8 w-8 mx-auto mb-3" />
               <h1 className="text-3xl font-bold">
                 {t(programCert.kind === 'simulation' ? 'certificates.simulationVerifyTitle' : 'certificates.programVerifyTitle')}

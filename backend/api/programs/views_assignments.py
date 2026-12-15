@@ -22,7 +22,9 @@ from rest_framework.views import APIView
 
 from api.core.audit import record
 
+from . import assessment
 from . import assignments as logic
+from . import flags
 from .flags import assignments_enabled
 from .materials import is_learner_member
 from .models import Cohort, Grade, ProgramEnrollment, Rubric, Submission
@@ -33,6 +35,12 @@ from .views_sessions import CohortSessionBase
 
 def _bad(code, detail="", status=http.HTTP_400_BAD_REQUEST):
     return Response({"code": code, "detail": detail or code}, status=status)
+
+
+def _coded(code, status, text=None, **extra):
+    """Error with EN and AR text, same shape as the other programs errors (code, detail, detail_en, detail_ar)."""
+    en, ar = assessment.MESSAGES[text or code]
+    return Response({"code": code, "detail": en, "detail_en": en, "detail_ar": ar, **extra}, status=status)
 
 
 def _lang_ar(request):
@@ -49,12 +57,13 @@ class AssignmentSerializer(serializers.ModelSerializer):
         fields = [
             "id", "session", "title_en", "title_ar", "instructions_en", "instructions_ar", "submission_types",
             "visibility", "release_at", "due_at", "late_policy", "late_penalty_percent", "max_attempts",
-            "max_points", "cohort", "program", "created_at", "updated_at", "rubric",
+            "max_points", "cohort", "program", "created_at", "updated_at", "rubric", "kind", "pass_percent",
         ]
         read_only_fields = ["id", "cohort", "program", "created_at", "updated_at"]
         extra_kwargs = {
             "max_points": {"max_value": 1000},
             "late_penalty_percent": {"max_value": 100},
+            "pass_percent": {"max_value": 100},
             "max_attempts": {"min_value": 1, "max_value": 10},
         }
 
@@ -62,7 +71,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
         cohort = self.context["cohort"]
         probe = Assignment(program=cohort.program, cohort=cohort)
         for name in ("session", "visibility", "release_at", "late_policy", "late_penalty_percent",
-                     "max_attempts", "submission_types"):
+                     "max_attempts", "submission_types", "pass_percent"):
             default = getattr(self.instance, name) if self.instance else getattr(probe, name)
             setattr(probe, name, attrs.get(name, default))
         if probe.session_id and (probe.session.cohort_id != cohort.pk):
@@ -149,7 +158,7 @@ def staff_submission(s, grade=None):
         "attempt": s.attempt, "text": s.text, "link_url": safe_http_url(s.link_url),
         "has_file": bool(s.file), "original_name": s.original_name, "file_size": s.file_size,
         "is_late": s.is_late, "submitted_at": s.submitted_at,
-        "claimed_by": s.claimed_by_id, "claimed_at": s.claimed_at,
+        "claimed_by": s.claimed_by_id, "claimed_at": s.claimed_at, "ai_use_declaration": s.ai_use_declaration,
         "grade": None if g is None else {
             "points": g.points, "final_points": g.final_points, "rubric_scores": g.rubric_scores,
             "feedback": g.feedback, "status": g.status, "released_at": g.released_at,
@@ -235,6 +244,8 @@ class SubmissionGradeView(SubmissionBase):
             g, _ = Grade.objects.update_or_create(submission=s, defaults=fields)
             record(request.user, "update", "Grade", object_id=g.pk, object_repr=str(g),
                    changes={"submission": s.pk, "status": g.status}, request=request)
+            if release:
+                assessment.after_grade_change(s)
         s = self.sub(pk)
         return Response(staff_submission(s, g))
 
@@ -288,8 +299,11 @@ class LearnerAssignmentBase(APIView):
 def learner_grade(g):
     if g is None or g.status != Grade.STATUS_RELEASED:
         return None
-    return {"points": g.points, "final_points": g.final_points, "rubric_scores": g.rubric_scores,
-            "feedback": g.feedback, "released_at": g.released_at}
+    out = {"points": g.points, "final_points": g.final_points, "rubric_scores": g.rubric_scores,
+           "feedback": g.feedback, "released_at": g.released_at}
+    if flags.disputes_enabled():
+        out["dispute_window_ends_at"] = assessment.dispute_window_end(g)
+    return out
 
 
 def learner_submission(s):
@@ -307,7 +321,7 @@ def learner_assignment(a, ar, mine=None):
         "instructions": a.instructions_ar if ar and a.instructions_ar else a.instructions_en,
         "submission_types": a.submission_types, "due_at": a.due_at, "late_policy": a.late_policy,
         "late_penalty_percent": a.late_penalty_percent, "max_attempts": a.max_attempts, "max_points": a.max_points,
-        "rubric": rubric.criteria if rubric else None,
+        "kind": a.kind, "rubric": rubric.criteria if rubric else None,
     }
     if mine is not None:
         out["submissions"] = [learner_submission(s) for s in mine]
@@ -339,7 +353,14 @@ class LearnerSubmitView(LearnerAssignmentBase):
             raise PermissionDenied()
         if self.cohort.status in (Cohort.STATUS_DRAFT, Cohort.STATUS_ARCHIVED):
             return _bad("cohort_closed", "", http.HTTP_409_CONFLICT)
+        # P19-A7-T5: the gate reads database state only, never a request value.
+        open_, reason = assessment.gate_open(request.user, a)
+        if not open_:
+            return _coded("assessment_locked", http.HTTP_403_FORBIDDEN, text=reason, reason=reason)
         data = request.data
+        declaration = data.get("ai_use_declaration") or ""
+        if not isinstance(declaration, str) or len(declaration.strip()) > 300:
+            return _bad("invalid_input")
         text = data.get("text") or ""
         link = data.get("link_url") or ""
         upload = request.FILES.get("file")
@@ -379,7 +400,7 @@ class LearnerSubmitView(LearnerAssignmentBase):
                 if used >= locked.max_attempts:
                     return _bad("max_attempts", "", http.HTTP_409_CONFLICT)
                 s = Submission(assignment=locked, user=request.user, attempt=used + 1, text=text, link_url=link,
-                               is_late=late, submitted_at=now)
+                               is_late=late, submitted_at=now, ai_use_declaration=declaration.strip())
                 if upload:
                     s.original_name = logic.safe_name(upload.name)
                     s.file_size = upload.size

@@ -53,6 +53,8 @@ class TaskType(Enum):
     # Course enhancement / assessment generation
     COURSE_ENHANCEMENT = "course_enhancement"
     ASSESSMENT_GENERATION = "assessment_generation"
+    # P20-A3-T7: staff "AI draft this email template". Its own feature name, so it has its own budget and switch.
+    EMAIL_TEMPLATE_DRAFT = "email_template_draft"
 
 
 @dataclass
@@ -305,6 +307,10 @@ class ModelRouter:
             STANDARD_MODELS["nova_lite"],
             CHEAP_MODELS["nova_micro"],
         ],
+        TaskType.EMAIL_TEMPLATE_DRAFT: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
         TaskType.DIAGNOSTIC_QUESTIONS: [
             STANDARD_MODELS["nova_lite"],
             CHEAP_MODELS["nova_micro"],
@@ -375,7 +381,13 @@ class ModelRouter:
         region = region or os.environ.get("AWS_BEDROCK_REGION", "us-east-2")
         try:
             import boto3
-            client = boto3.client("bedrock", region_name=region)
+            from services import ai_credentials
+
+            kwargs = {"region_name": region}
+            keys = ai_credentials.resolve("bedrock", region).keys()  # T11: same keys as the runtime client
+            if keys:
+                kwargs["aws_access_key_id"], kwargs["aws_secret_access_key"] = keys
+            client = boto3.client("bedrock", **kwargs)
             resp = client.list_foundation_models()
             ids = set()
             for m in resp.get("modelSummaries", []):
@@ -465,7 +477,7 @@ class ModelRouter:
         try:
             from api.admin_ai.models import AITaskRoute
 
-            row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, provider="bedrock").first()
+            row = AITaskRoute.objects.filter(task=task_type.value, enabled=True, paused=False, provider="bedrock").first()
             if row is None:
                 configs = []
             else:
@@ -2267,6 +2279,17 @@ Return your analysis as JSON."""
             "closest_matches": detection_result.get("closest_matches", []),
         }
 
+
+    def generate_email_template_draft(self, prompt: str, system_prompt: Optional[str] = None) -> str:
+        """P20-A3-T7: raw model text for an email template draft. Goes through the same gate as every
+        call (staff switch, budget, daily cap). A refusal comes back as the EN/AR refusal text or ''."""
+        return self._call_api(
+            prompt=prompt,
+            task_type=TaskType.EMAIL_TEMPLATE_DRAFT,
+            max_tokens=1200,
+            temperature=0.5,
+            system_prompt=system_prompt,
+        )
 
     def generate_text(
         self,

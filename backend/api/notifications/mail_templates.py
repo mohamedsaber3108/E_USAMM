@@ -83,10 +83,31 @@ SEED_TEMPLATES = {
         "Your week on USAM", "أسبوعك على يوسام",
         "<p>Hi {{ first_name }}, here is your weekly summary. Open <a href=\"{{ app_url }}\">USAM</a> to see your progress.</p>",
         "<p>مرحباً {{ first_name }}، هذا ملخصك الأسبوعي. افتح <a href=\"{{ app_url }}\">يوسام</a> لترى تقدمك.</p>"),
+    # P20-A3-T5: remaining automations. Same rules: OFF, draft mode, owner approves the wording.
+    "inactive_3d": ("reengagement",
+        "Your next card is ready, {{ first_name }}", "بطاقتك التالية جاهزة يا {{ first_name }}",
+        "<p>Hi {{ first_name }}, it has been a few days. A short card keeps you moving: <a href=\"{{ next_card_url }}\">continue</a>.</p>",
+        "<p>مرحباً {{ first_name }}، مرّت بضعة أيام. بطاقة قصيرة تبقيك في الطريق: <a href=\"{{ next_card_url }}\">تابع</a>.</p>"),
+    "near_completion": ("reminder",
+        "You are almost there, {{ first_name }}", "اقتربت من النهاية يا {{ first_name }}",
+        "<p>Hi {{ first_name }}, you are close to finishing your course. Finish it here: <a href=\"{{ next_card_url }}\">open</a>.</p>",
+        "<p>مرحباً {{ first_name }}، اقتربت من إنهاء دورتك. أكملها من هنا: <a href=\"{{ next_card_url }}\">افتح</a>.</p>"),
+    "course_completed_certificate": ("reminder",
+        "Your course is complete, {{ first_name }}", "أنهيت دورتك يا {{ first_name }}",
+        "<p>Hi {{ first_name }}, well done on finishing. Your certificate is not issued yet. Check it on your dashboard: <a href=\"{{ next_card_url }}\">open</a>.</p>",
+        "<p>مرحباً {{ first_name }}، أحسنت على الإنهاء. لم تصدر شهادتك بعد. تابعها من لوحتك: <a href=\"{{ next_card_url }}\">افتح</a>.</p>"),
+    "at_risk_high": ("reengagement",
+        "We are here to help, {{ first_name }}", "نحن هنا لمساعدتك يا {{ first_name }}",
+        "<p>Hi {{ first_name }}, we noticed you may be stuck. Pick up where you stopped, or reply to this mail: <a href=\"{{ next_card_url }}\">continue</a>.</p>",
+        "<p>مرحباً {{ first_name }}، لاحظنا أنك قد تكون متعثراً. أكمل من حيث توقفت أو رد على هذه الرسالة: <a href=\"{{ next_card_url }}\">تابع</a>.</p>"),
 }
 
 # key -> (name, trigger, frequency cap in days). Template key = automation key.
 SEED_AUTOMATIONS = {
+    "inactive_3d": ("Inactive 3 d", "inactive_3d", 14),
+    "near_completion": ("Near completion", "near_completion", 14),
+    "course_completed_certificate": ("Course completed, certificate", "completed_no_certificate", 30),
+    "at_risk_high": ("At risk (high score)", "at_risk_high", 14),
     "not_activated_48h": ("Not activated 48 h", "not_activated_2d", 30),
     "not_activated_5d": ("Not activated 5 d", "not_activated_5d", 30),
     "inactive_7d": ("Inactive 7 d", "inactive_7d", 14),

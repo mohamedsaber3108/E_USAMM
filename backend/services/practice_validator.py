@@ -49,11 +49,19 @@ from services.practice_graders import (
     normalize_trace,
     parse_number,
 )
+from services.practice_sql_expr import (
+    grade_expression,
+    grade_sql_query,
+    reference_result,
+    same_result,
+    sql_rows,
+)
+from services.practice_sql_runner import RunnerFault
 from services.practice_visuals import build_chart, build_log, build_regions, grade_design_critique
 
 FAMILIES = (
     "mcq_param", "numeric_calc", "multi_select", "code_trace",
-    "chart_read", "diagnosis_logs", "design_critique",
+    "chart_read", "diagnosis_logs", "design_critique", "sql_query", "expression",
 )
 
 SEEDS = 50
@@ -236,6 +244,58 @@ def _check_trace(run, spec, inst):
         run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
 
 
+def _check_sql(run, spec, inst):
+    """Reference query grades correct; fixed wrong queries (no rows, one row short, doubled, a constant) do not."""
+    seed = inst["seed"]
+    run.check(
+        "arabic_present", bool(_ARABIC_RE.search(str(spec.get("schema_text_ar") or ""))),
+        "schema_text_ar is empty or has no Arabic letters",
+    )
+    try:
+        _, rows = reference_result(spec)
+        ref = spec["expected_sql"].strip().rstrip(";")
+        run.check("reference_correct", grade_sql_query(spec, {"sql": ref})["correct"] is True,
+                  "seed %s: reference query grades wrong" % seed)
+        mutants = {
+            "no_rows": "SELECT * FROM (%s) LIMIT 0" % ref,
+            "doubled": "SELECT * FROM (%s) UNION ALL SELECT * FROM (%s)" % (ref, ref),
+            "constant": "SELECT 1",
+        }
+        if rows:
+            mutants["one_short"] = "SELECT * FROM (%s) LIMIT %d" % (ref, len(rows) - 1)
+        want = sql_rows(spec, ref)
+        for name, text in mutants.items():
+            got = sql_rows(spec, text)
+            if got is None or same_result(spec, want, got):
+                continue  # same result as the reference, or not runnable: not a wrong answer
+            run.check("mutant_" + name, not grade_sql_query(spec, {"sql": text})["correct"],
+                      "seed %s: wrong query (%s) grades correct" % (seed, name))
+    except RunnerFault as exc:  # busy or no child: the report fails with a clear line and validation is run again later
+        run.check("sql_runner", False, "SQL runner not available (%s). Validate again in a minute." % exc.kind)
+    except GraderSpecError as exc:
+        run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
+
+
+def _check_expression(run, spec, inst):
+    """Reference text grades correct; reference plus one, negated, doubled and halved do not."""
+    params, seed = inst["params"], inst["seed"]
+    ref = spec.get("expression")
+    try:
+        if not isinstance(ref, str):
+            raise GraderSpecError("expression must be text")
+
+        def grade(text):
+            return grade_expression(spec, params, {"expression": text}, seed)["correct"]
+
+        run.check("reference_correct", grade(ref) is True, "seed %s: reference expression grades wrong" % seed)
+        mutants = {"plus_one": "(%s)+1" % ref, "negated": "-(%s)" % ref, "doubled": "2*(%s)" % ref,
+                   "halved": "(%s)/2" % ref}
+        for name, text in mutants.items():
+            run.check("mutant_" + name, not grade(text), "seed %s: wrong expression (%s) grades correct" % (seed, name))
+    except GraderSpecError as exc:
+        run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
+
+
 def validate_template(tpl, seeds: int = SEEDS) -> dict:
     """Run every check. Never raises for a bad template: failures go in the report."""
     run = _Run()
@@ -274,6 +334,10 @@ def validate_template(tpl, seeds: int = SEEDS) -> dict:
                 _check_numeric(run, spec, inst)
             elif family == "code_trace":
                 _check_trace(run, spec, inst)
+            elif family == "sql_query":
+                _check_sql(run, spec, inst)
+            elif family == "expression":
+                _check_expression(run, spec, inst)
             elif family == "multi_select":
                 try:
                     _check_multi(
