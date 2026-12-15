@@ -11,8 +11,6 @@ from unittest import mock
 
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.signals import request_finished
-from django.db import close_old_connections
 from django.test import Client, override_settings
 from rest_framework.test import APIClient
 
@@ -358,15 +356,14 @@ class ApproveTests(H5PBase):
 
 
 class ServeTests(H5PBase):
-    def setUp(self):
-        super().setUp()
-        # Closing a streamed FileResponse sends request_finished. Outside the client's own call that runs
-        # close_old_connections, which on PostgreSQL closes the test's open transaction connection.
-        request_finished.disconnect(close_old_connections)
-        self.addCleanup(request_finished.connect, close_old_connections)
-
     def fetch(self, url, client=None):
-        return (client or Client()).get(url)
+        resp = (client or Client()).get(url)
+        if resp.streaming:
+            # The test client wraps a streamed body so that reading it to the end closes the file and
+            # fires request_finished with close_old_connections disconnected. Calling resp.close()
+            # ourselves would fire it with that handler connected and close the Postgres test connection.
+            resp.body = b"".join(resp.streaming_content)
+        return resp
 
     def test_approved_package_is_served_with_headers_and_relative_assets_work(self):
         pkg = self.approved()
@@ -383,10 +380,8 @@ class ServeTests(H5PBase):
             self.assertEqual(got["X-Content-Type-Options"], "nosniff")
             self.assertEqual(got["X-Frame-Options"], "SAMEORIGIN")
             self.assertNotIn("Content-Disposition", got)
-            got.close()
         vtt = self.fetch(base + "captions/en.vtt")
         self.assertEqual(vtt["Content-Disposition"], "attachment")
-        vtt.close()
 
     def test_draft_and_rejected_never_served(self):
         pkg = self.approved()
