@@ -29,6 +29,10 @@ MODULES = (
     ("certificates", "progress", True),
     ("analytics", "progress", True),
     ("knowledge_library", "discover", True),
+    # P15 T9 and P15-S2-T01: staff-run jobs only, nothing learner-visible. Off: the embedding job
+    # makes no model call and the URL job makes no network call.
+    ("kb.embeddings", "ai", False),
+    ("kb.url_fetch", "ai", False),
     ("entitlements.enforce", "billing", False),
     # P13B T5-T7, S2-T07/T08: enrol and course reads ask can_access_course. Off = today's rules.
     ("entitlements.course_access", "billing", False),
@@ -71,6 +75,8 @@ WIRED = frozenset({
     "achievement_rules",  # services/achievement_rules.py
     "learner_insights",  # api/analytics/views_insights.py
     "masar.programs",  # api/programs/masar_settings.py
+    "kb.embeddings",  # services/kb_embed.py
+    "kb.url_fetch",  # services/kb_fetch.py
     "admin_session_list",  # api/users/staff_sessions.py
     "integrations_rotation",  # api/admin_ai/integrations.py
     "entitlements.course_access",  # api/courses/access_gate.py
