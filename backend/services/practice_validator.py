@@ -56,6 +56,7 @@ from services.practice_sql_expr import (
     same_result,
     sql_rows,
 )
+from services.practice_sql_runner import RunnerFault
 from services.practice_visuals import build_chart, build_log, build_regions, grade_design_critique
 
 FAMILIES = (
@@ -269,6 +270,8 @@ def _check_sql(run, spec, inst):
                 continue  # same result as the reference, or not runnable: not a wrong answer
             run.check("mutant_" + name, not grade_sql_query(spec, {"sql": text})["correct"],
                       "seed %s: wrong query (%s) grades correct" % (seed, name))
+    except RunnerFault as exc:  # busy or no child: the report fails with a clear line and validation is run again later
+        run.check("sql_runner", False, "SQL runner not available (%s). Validate again in a minute." % exc.kind)
     except GraderSpecError as exc:
         run.check("answer_spec", False, "seed %s: %s" % (seed, exc))
 
