@@ -51,8 +51,11 @@ Header values (`title`, `author`, `version`) and the snippets inside `warnings` 
 file. The renderer must escape them too. Reasons and warnings are English only. P27-13 maps them to
 the learner's language.
 
-Text is cleaned until it stops changing, then any leftover `<` or `>` is removed. A forbidden tag
-that appears after cleaning rejects the file. Header values go through the same rule.
+Text is cleaned until it stops changing. After that no tag-like `<...>` is left. A lone `<` or `>`
+is maths text (`x > 5`, `a < b`) and stays. The renderer escapes it. Every stripped tag adds the
+warning "HTML tags removed". A forbidden tag that appears after cleaning rejects the file.
+Header values go through the same rule. A line may be at most 5000 characters: exactly 5000 is
+accepted, 5001 is rejected. The reject patterns run in linear time on long runs of spaces.
 The `javascript:` rule applies to link targets (`](javascript:...)`, `href=`, `src=`), not to prose.
 The indent-depth limit applies to list lines only. Quote marks (`>`) count on every line.
 

@@ -34,12 +34,13 @@ MAX_OPTIONS = 20
 MAX_REASONS = 20
 MAX_WARNINGS = 200
 
-_REJECT_TAG = re.compile(r"<\s*/?\s*(script|iframe|object|embed|style)\b", re.I)
+# linear: one class loop, no optional group between two whitespace loops
+_REJECT_TAG = re.compile(r"<[\s/]*(script|iframe|object|embed|style)\b", re.I)
 _REJECT_IMPORT = re.compile(r"^\s*@import\b", re.I)
 _REJECT_MACRO_DEF = re.compile(r"^\s*@(onload|input)\b", re.I)
 # only a link target: ](javascript:...) or href/src/action=javascript:...
 _REJECT_JS_URL = re.compile(
-    r"(?:\]\(\s*|\b(?:href|src|action)\s*=\s*[\"']?\s*)javascript\s*:", re.I)
+    r"(?:\]\(|\b(?:href|src|action)\s*=)\s*(?:[\"']\s*)?javascript\s*:", re.I)
 _REJECT_HEADER_KEYS = {"script", "link", "import", "onload", "macro"}
 _HEADER_KEEP = {"title", "language", "author", "version"}
 # bounded so a long line of "<a" or "@a(" cannot go quadratic
@@ -103,8 +104,10 @@ class _Parser:
                 break
         if _REJECT_TAG.search(text):
             self.reject(0, "forbidden HTML tag (script, iframe, object, embed or style)")
-        # no angle bracket survives in output text
-        return text.replace("<", "").replace(">", "").strip()
+        # No tag-like <...> is left. A lone < or > is maths text ("x > 5")
+        # and stays; the renderer escapes it. Stripped tags are warned about
+        # at the end of the run ("HTML tags removed").
+        return text.strip()
 
     # -- structure helpers ----------------------------------------------
     def _lesson(self, n):

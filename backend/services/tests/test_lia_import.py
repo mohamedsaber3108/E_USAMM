@@ -128,12 +128,35 @@ class SafetyFixTests(SimpleTestCase):
         self.assertEqual(r["status"], "rejected")
         self.assertTrue(any("forbidden HTML tag" in x for x in r["reasons"]))
 
-    def test_no_angle_brackets_in_clean_text(self):
-        r = parse_lia(_wrap("a <<b>b> c <\n"))
+    def test_maths_angle_brackets_survive(self):
+        r = parse_lia(_wrap("x > 5 and a < b\n"))
         self.assertEqual(r["status"], "ok")
-        text = _blocks(r)[0]["text"]
-        self.assertNotIn("<", text)
-        self.assertNotIn(">", text)
+        self.assertEqual(_blocks(r)[0]["text"], "x > 5 and a < b")
+        self.assertEqual(r["warnings"], [])
+
+    def test_nested_tag_strip_warns_and_leaves_no_tag(self):
+        r = parse_lia(_wrap("a <<b>i>b</i> c\n"))
+        self.assertEqual(r["status"], "ok")
+        self.assertEqual(_blocks(r)[0]["text"], "a b c")
+        self.assertTrue(any("HTML tags removed" in w for w in r["warnings"]))
+
+    def test_nested_script_is_rejected(self):
+        r = parse_lia(_wrap("<<b>script>x\n"))
+        self.assertEqual(r["status"], "rejected")
+
+    def test_reject_regexes_are_linear_on_spaces(self):
+        import time
+        pad = " " * 4990
+        for src in ("href=" + pad + "x", "](" + pad + "x", "<" + pad + "x",
+                    "href=\"" + pad + "x", "href=" * 900):
+            t = time.monotonic()
+            lia_import._REJECT_JS_URL.search(src)
+            lia_import._REJECT_TAG.search(src)
+            self.assertLess(time.monotonic() - t, 0.5, src[:12])
+            t = time.monotonic()
+            r = parse_lia(_wrap(src + "\n"))
+            self.assertLess(time.monotonic() - t, 2.0, src[:12])
+            self.assertIn(r["status"], ("ok", "rejected"))
 
     def test_header_title_with_script_is_rejected(self):
         r = parse_lia("<!--\nlanguage: en\ntitle: <script>\n-->\n# M\n")
@@ -191,8 +214,13 @@ class HostileInputTests(SimpleTestCase):
         self.assertEqual(parse_lia(_wrap(" " * 80 + "- [(X)] deep\n"))["status"], "rejected")
 
     def test_long_line(self):
-        r = parse_lia(_wrap("x" * (lia_import.MAX_LINE_CHARS + 1) + "\n"))
+        n = lia_import.MAX_LINE_CHARS
+        ok = parse_lia(_wrap("x" * n + "\n"))
+        self.assertEqual(ok["status"], "ok")
+        self.assertEqual(len(_blocks(ok)[0]["text"]), n)
+        r = parse_lia(_wrap("x" * (n + 1) + "\n"))
         self.assertEqual(r["status"], "rejected")
+        self.assertTrue(any("longer than" in x for x in r["reasons"]))
 
     def test_counts_are_capped(self):
         many_mod = "".join("# M%d\n" % i for i in range(lia_import.MAX_MODULES + 1))
