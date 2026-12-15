@@ -37,10 +37,13 @@ class BuilderJob(models.Model):
 class BuilderOutline(models.Model):
     """AI outline for a job. Always starts as draft; a person approves or rejects it later."""
 
+    # "generating" is the reservation row held while the AI call runs (released on failure).
+    STATUS_GENERATING = "generating"
     STATUS_DRAFT = "draft"
     STATUS_APPROVED = "approved"
     STATUS_REJECTED = "rejected"
     STATUS_CHOICES = [
+        (STATUS_GENERATING, "Generating"),
         (STATUS_DRAFT, "Draft"),
         (STATUS_APPROVED, "Approved"),
         (STATUS_REJECTED, "Rejected"),

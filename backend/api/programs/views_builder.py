@@ -10,19 +10,29 @@ AI output is always a draft. Errors carry code, detail and detail_ar.
 from django.db import transaction
 from django.http import Http404
 from rest_framework import status as http
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework.response import Response
+from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
 from api.core.audit import record
+from api.core.permission_catalogue import has_catalogue_permission
 
 from . import builder
 from .flags import builder_enabled
 from .models_builder import BuilderJob
+from .throttles import BuilderOutlineThrottle
+
+
+class HasBuilderRun(BasePermission):
+    """Catalogue code programs.builder.run (role or grant; superuser passes; plain staff does not)."""
+
+    def has_permission(self, request, view):
+        return has_catalogue_permission(request.user, "programs.builder.run")
 
 
 class BuilderStaffView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [IsAdminUser, HasBuilderRun]
 
     def check_permissions(self, request):
         super().check_permissions(request)
@@ -76,11 +86,9 @@ class JobDetailView(BuilderStaffView):
 
 
 class JobOutlineView(BuilderStaffView):
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, BuilderOutlineThrottle]
+
     def post(self, request, pk):
-        job = BuilderJob.objects.filter(pk=pk).first()
-        if job is None:
-            raise Http404
-        outline = builder.generate_outline(job, request.user)
-        record(request.user, "create", "BuilderOutline", object_id=outline.pk, object_repr=f"job {job.pk} #{outline.number}",
-               changes={"status": outline.status, "sessions": len(outline.sessions)}, request=request)
+        # Lock, guards, AI call and audit record are all in builder.generate_outline.
+        outline = builder.generate_outline(pk, request.user, request)
         return Response(_outline(outline), status=http.HTTP_201_CREATED)
