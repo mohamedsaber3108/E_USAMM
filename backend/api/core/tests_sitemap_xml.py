@@ -1,6 +1,7 @@
 """WT-01: /sitemap.xml is real XML from Django and lists only public pages."""
 from pathlib import Path
 from urllib.parse import urlparse
+from unittest import expectedFailure
 from xml.etree import ElementTree
 
 from django.test import TestCase
@@ -58,6 +59,18 @@ class SitemapXmlTests(TestCase):
         paths = {urlparse(u).path for u in self._locs()}
         for path in ("/", "/courses", "/categories", "/careers"):
             self.assertIn(path, paths)
+
+    # Finding: SECURE_PROXY_SSL_HEADER is set only in config/settings/production.py, so under
+    # the default test settings the proxy header is ignored and <loc> is http://. Remove the
+    # decorator once a settings fix or a Sitemap protocol="https" lands.
+    @expectedFailure
+    def test_locs_use_https_behind_proxy_header(self):
+        r = self.client.get("/sitemap.xml", HTTP_X_FORWARDED_PROTO="https")
+        root = ElementTree.fromstring(r.content)
+        locs = [e.text for e in root.findall("s:url/s:loc", NS)]
+        self.assertTrue(locs)
+        for loc in locs:
+            self.assertTrue(loc.startswith("https://"), loc)
 
     def test_nginx_proxies_sitemap_to_django(self):
         conf = NGINX.read_text()
