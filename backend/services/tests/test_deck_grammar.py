@@ -211,6 +211,15 @@ class RunQualityBarHookTest(SimpleTestCase):
     def test_flag_unset_is_off(self):
         self.assertFalse(qb.deck_grammar_enabled())
 
+    def test_only_exact_true_turns_flag_on(self):
+        for value in ("false", "0", "", None, False, "true", 1):
+            with self.subTest(value=value), override_settings(DECK_GRAMMAR_ENABLED=value):
+                self.assertFalse(qb.deck_grammar_enabled())
+                result = self._run()
+                self.assertEqual([g["gate"] for g in result["gates"]], list(qb.GATE_NUMBERS))
+        with override_settings(DECK_GRAMMAR_ENABLED=True):
+            self.assertTrue(qb.deck_grammar_enabled())
+
     @override_settings(DECK_GRAMMAR_ENABLED=True)
     def test_flag_on_adds_gate_and_other_gates_unchanged(self):
         result = self._run()

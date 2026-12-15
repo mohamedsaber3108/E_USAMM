@@ -278,7 +278,7 @@ def deck_grammar_enabled() -> bool:
     """Off unless the setting DECK_GRAMMAR_ENABLED is true (name only; REG-1 owns the flag)."""
     from django.conf import settings
 
-    return bool(getattr(settings, "DECK_GRAMMAR_ENABLED", False))
+    return getattr(settings, "DECK_GRAMMAR_ENABLED", False) is True
 
 
 def gate_deck_grammar(course) -> Dict[str, Any]:
