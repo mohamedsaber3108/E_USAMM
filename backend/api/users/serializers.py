@@ -45,6 +45,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "last_activity_date",
             # Preferences (writable)
             "language",
+            "language_set",
             "learning_pace",
             "timezone",
             "learning_style",
@@ -81,6 +82,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "current_streak",
             "longest_streak",
             "last_activity_date",
+            "language_set",
             "assessment_completed",
             "assessment_date",
             "skill_level",
@@ -119,6 +121,8 @@ class UserSerializer(serializers.ModelSerializer):
         if profile_data and hasattr(instance, "profile"):
             for attr, value in profile_data.items():
                 setattr(instance.profile, attr, value)
+            if "language" in profile_data:
+                instance.profile.language_set = True
             instance.profile.save()
 
         return instance
