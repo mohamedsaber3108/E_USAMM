@@ -158,6 +158,8 @@ LEARNER_360_ENABLED = os.getenv("LEARNER_360_ENABLED", "false").strip().lower() 
 OPS_SEGMENTS_ENABLED = os.getenv("OPS_SEGMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T10: staff at-risk score (admin/learner-risk/...) and its use in the at_risk_high automation. Off: 404 for staff.
 OPS_AT_RISK_ENABLED = os.getenv("OPS_AT_RISK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# B1a: AI program builder (brief and outline, staff API). Off: 404 for staff. Needs PROGRAMS_ENABLED too.
+PROGRAM_BUILDER_ENABLED = os.getenv("PROGRAM_BUILDER_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A3 T7: staff "AI draft this email template" (notifications/admin/templates/ai-draft/). Off: 404 for staff.
 EMAIL_AI_TEMPLATE_DRAFTS_ENABLED = os.getenv("EMAIL_AI_TEMPLATE_DRAFTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
