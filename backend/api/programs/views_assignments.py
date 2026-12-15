@@ -8,6 +8,7 @@ Staff API: /programs/admin/cohorts/<id>/assignments/..., .../grading-queue/, ...
 Learner API: /programs/<slug>/cohorts/<id>/assignments/...  A learner sees only their own
 submissions, and a grade only after staff released it.
 """
+import logging
 from decimal import Decimal, InvalidOperation
 
 from django.db import IntegrityError, transaction
@@ -31,6 +32,8 @@ from .models import Cohort, Grade, ProgramEnrollment, Rubric, Submission
 from .models_assignment import SUBMISSION_TYPES, Assignment
 from .sessions import safe_http_url, validate_http_url
 from .views_sessions import CohortSessionBase
+
+logger = logging.getLogger(__name__)
 
 
 def _bad(code, detail="", status=http.HTTP_400_BAD_REQUEST):
@@ -246,6 +249,12 @@ class SubmissionGradeView(SubmissionBase):
                    changes={"submission": s.pk, "status": g.status}, request=request)
             if release:
                 assessment.after_grade_change(s)
+        if release:
+            try:
+                with transaction.atomic():
+                    assessment.queue_feedback_mail(g, request.user)
+            except Exception:  # mail trouble never undoes a released grade
+                logger.warning("feedback mail not stored (grade_id=%s)", g.pk, exc_info=False)
         s = self.sub(pk)
         return Response(staff_submission(s, g))
 
