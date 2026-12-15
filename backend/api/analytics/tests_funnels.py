@@ -68,6 +68,21 @@ class FlagTests(Base):
             self.assertIn(self.get(url).status_code, (401, 403))
 
 
+    def test_flag_is_defined_in_settings_and_defaults_off(self):
+        from django.conf import settings
+        self.assertTrue(hasattr(settings, "OPS_SEGMENTS_ENABLED"))
+        self.assertIs(settings.OPS_SEGMENTS_ENABLED, False)
+
+    def test_settings_override_turns_it_on(self):
+        with override_settings(**ON):
+            for url in (FUNNEL, HEAT):
+                self.assertEqual(self.get(url, self.root).status_code, 200)
+
+    def test_anonymous_gets_exactly_401(self):
+        for url in (FUNNEL, HEAT):
+            self.assertEqual(self.get(url).status_code, 401)
+
+
 @override_settings(**ON)
 class RangeTests(Base):
     def test_bad_and_too_long_ranges_are_400(self):
