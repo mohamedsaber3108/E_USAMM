@@ -61,6 +61,10 @@ CATALOGUE = {
         # P06-S2-T06 fix r1: showing a learner's real email and name, and searching the full directory.
         # Role-only; seeded to Super Admin only (access 0004). Not users.user.view on purpose.
         _role_only("users.pii.reveal", "critical", "Show a person's real email and name, and search by part of an email"),
+        # P27-01: role-only codes. lia_import.manage starts AI-assisted imports of untrusted files (spend and
+        # prompt risk), experiments.manage changes what learners see. "high" for both (default taken, Lead may change).
+        _role_only("lia_import.manage", "high", "Import LiaScript files into draft courses"),
+        _role_only("experiments.manage", "high", "Create and stop A/B experiments"),
         # P06 T3: the four admin_ai checks that were local "is superuser" classes. Superuser-only
         # (empty django_perm, not role_only): no role or grant can give them, same as before.
         CataloguePermission("users.user.set_status", "", "critical", "Change is_staff or is_active of a user"),
