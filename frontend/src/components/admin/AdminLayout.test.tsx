@@ -9,6 +9,7 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuth,
 }));
 
+vi.mock('@/api/client', () => ({ default: { patch: () => Promise.resolve({}) } }));
 vi.mock('@/api/admin', () => ({ adminApi: { modules: () => Promise.resolve({ data: { modules: [] } }) } }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
@@ -56,6 +57,11 @@ describe('AdminLayout', () => {
     expect(screen.getByRole('region', { name: 'adminNav.environment' })).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'adminNav.label' })).toBeTruthy();
     expect(screen.getByText('dashboard page')).toBeTruthy();
+  });
+
+  it('shows the language switch in the admin frame', () => {
+    renderAt('/admin');
+    expect(screen.getByRole('button', { name: 'ar3.switchToAr' })).toBeTruthy();
   });
 
   it('menu button toggles aria-expanded and Escape closes it', () => {
