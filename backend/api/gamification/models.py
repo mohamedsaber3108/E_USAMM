@@ -537,6 +537,41 @@ class XPRule(models.Model):
         ).first()
 
 
+class RoomPoint(models.Model):
+    """One room point award for one real live-session action (E4, P21-A6-T1).
+
+    Written only by gamification/room_points.py after a real answer or an approved text. The amount comes
+    from an active XPRule (verbs room.choice, room.text_approved); no rule means no row. One row per
+    (user, session, card, kind): a repeat tap never pays twice. Rows go with the user (CASCADE).
+    session_id and card_pk are plain ids so this app does not depend on decks or courses.
+    """
+
+    KIND_CHOICE = "choice"
+    KIND_TEXT = "text"
+    KIND_CHOICES = [(KIND_CHOICE, "choice"), (KIND_TEXT, "text")]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="room_points"
+    )
+    session_id = models.PositiveIntegerField()
+    card_pk = models.PositiveIntegerField()
+    kind = models.CharField(max_length=8, choices=KIND_CHOICES)
+    points = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "session_id", "card_pk", "kind"], name="roompoint_unique_action"
+            )
+        ]
+        indexes = [models.Index(fields=["user", "created_at"], name="roompoint_user_ts_idx")]
+
+    def __str__(self):
+        return f"room point {self.pk} user={self.user_id} session={self.session_id}"
+
+
 class AchievementRule(models.Model):
     """Awards one badge when a learner has enough matching LearningEvents (P03-S2-T03).
 

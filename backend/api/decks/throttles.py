@@ -40,6 +40,11 @@ class LiveRespondThrottle(_UserScoped):
     fallback_rate = "20/min"
 
 
+class RoomFeedThrottle(_UserScoped):
+    scope = "room_feed"
+    fallback_rate = "30/min"
+
+
 class LiveControlThrottle(_UserScoped):
     scope = "live_control"
     fallback_rate = "120/min"
