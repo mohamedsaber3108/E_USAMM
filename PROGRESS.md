@@ -426,6 +426,8 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 ## 7. Local branches with commits not on origin/main
 
+Push state below is from local `origin/*` refs only and is **for chat-3 to confirm**. The separate read-only helper's branch report was not available when this was written (none found in the reports folder), so it is not linked here. The only PR numbers claimed (431 merged, 432, 434) come from the earlier reports, not from GitHub.
+
 Read with `git for-each-ref` and `git rev-list --count origin/main..<branch>` on `/home/ec2-user/projects/E_USAMM`. "On GitHub" uses the local `origin/*` refs (not fetched). A PR number is listed only where a report and the head sha agree (432, 434); for every other branch no PR is known (not checked on GitHub).
 
 | Branch | Full head sha | Commits ahead of origin/main | On GitHub? (local ref) | PR |
