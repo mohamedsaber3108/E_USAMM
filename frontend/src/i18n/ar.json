@@ -624,6 +624,9 @@
     "loadError": "تعذر تحميل حالة النسخ الاحتياطي."
   },
   "nav": {
+    "challenges": "التحديات",
+    "knowledge": "مكتبة المعرفة",
+    "learningPaths": "مسارات التعلم",
     "home": "الرئيسية",
     "courses": "الدورات",
     "categories": "التصنيفات",
@@ -864,6 +867,52 @@
     "enrollFailed": "فشل التسجيل."
   },
   "auth": {
+    "backToLogin": "العودة إلى تسجيل الدخول",
+    "cancelLogin": "إلغاء وتسجيل الدخول من جديد",
+    "checkEmail": "تحقق من بريدك الإلكتروني",
+    "clickLinkToReset": "اضغط على الرابط في البريد لإعادة تعيين كلمة المرور. ينتهي الرابط خلال 24 ساعة.",
+    "codeResent": "تم إرسال رمز التحقق مرة أخرى. تحقق من بريدك الإلكتروني.",
+    "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+    "connecting": "جارٍ الاتصال...",
+    "continueWithGitHub": "المتابعة عبر GitHub",
+    "emailVerified": "تم التحقق من البريد الإلكتروني بنجاح! يمكنك الآن تسجيل الدخول.",
+    "forgotPasswordFailed": "تعذر إرسال رابط إعادة التعيين.",
+    "forgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.",
+    "invalidResetLink": "رابط إعادة التعيين غير صالح",
+    "invalidResetLinkMsg": "رابط إعادة تعيين كلمة المرور غير صالح أو منتهي. يرجى طلب رابط جديد.",
+    "mfaAppSubtitle": "أدخل الرمز من تطبيق المصادقة.",
+    "mfaCode": "رمز المصادقة",
+    "mfaFailed": "الرمز غير صحيح. حاول مرة أخرى.",
+    "mfaSmsSubtitle": "أدخل الرمز المرسل إلى هاتفك برسالة نصية.",
+    "mfaTitle": "المصادقة الثنائية",
+    "newPassword": "كلمة المرور الجديدة",
+    "noMfaSession": "لا توجد جلسة مصادقة نشطة. سجّل الدخول أولًا.",
+    "orContinueWith": "أو تابع عبر",
+    "passwordResetSuccess": "تمت إعادة تعيين كلمة المرور!",
+    "passwordResetSuccessMsg": "تم تغيير كلمة المرور. جارٍ التحويل إلى تسجيل الدخول...",
+    "passwordTooShort": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+    "rememberPassword": "هل تتذكر كلمة المرور؟",
+    "requestNewLink": "طلب رابط جديد",
+    "resendCode": "لم يصلك الرمز؟ أعد الإرسال",
+    "resendFailed": "تعذر إعادة إرسال الرمز.",
+    "resendIn": "إعادة إرسال الرمز بعد",
+    "resending": "جارٍ إعادة الإرسال...",
+    "resetFailed": "فشلت إعادة تعيين كلمة المرور. ربما انتهى الرابط.",
+    "resetLinkSent": "أرسلنا رابط إعادة تعيين كلمة المرور إلى",
+    "resetPasswordBtn": "إعادة تعيين كلمة المرور",
+    "resetPasswordSubtitle": "اختر كلمة مرور جديدة لحسابك.",
+    "resetPasswordTitle": "إعادة تعيين كلمة المرور",
+    "resetting": "جارٍ إعادة التعيين...",
+    "sendResetLink": "إرسال رابط إعادة التعيين",
+    "sending": "جارٍ الإرسال...",
+    "socialLoginFailed": "فشل تسجيل الدخول عبر الحساب الاجتماعي.",
+    "tryDifferentEmail": "جرّب بريدًا إلكترونيًا آخر",
+    "verificationCode": "رمز التحقق",
+    "verificationFailed": "فشل التحقق. حاول مرة أخرى.",
+    "verifyBtn": "تحقق",
+    "verifyEmail": "تحقق من بريدك الإلكتروني",
+    "verifyEmailSubtitle": "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى بريدك.",
+    "verifying": "جارٍ التحقق...",
     "welcomeBack": "مرحباً بعودتك",
     "signInSubtitle": "سجّل الدخول لمواصلة التعلم",
     "brandTagline": "تعلّم بالممارسة، بطاقة تلو الأخرى.",
@@ -1026,6 +1075,8 @@
     "seoDescription": "تتبع إنجازاتك واحصل على شارات جديدة مع تقدمك في رحلة التعلم."
   },
   "myLearning": {
+    "pageTitle": "تعلّمي | E-USAM",
+    "pageDescription": "تابع دوراتك المسجلة وتقدمك وشهاداتك.",
     "title": "تعلّمي",
     "welcome": "مرحباً بعودتك",
     "trackProgress": "تتبع تقدمك التعليمي",
@@ -1273,6 +1324,7 @@
     }
   },
   "player": {
+    "playingCourse": "تشغيل الدورة: {{title}}",
     "guided": { "badge": "تعلّم موجَّه", "next": "البطاقة التالية", "open": "افتح البطاقة التالية", "locked": "أكمل البطاقات السابقة أولاً", "lockedLabel": "بطاقة مقفلة: {{title}}. أكمل البطاقات السابقة أولاً.", "allDone": "اكتملت كل البطاقات", "nowGuided": "أصبحت هذه الدورة تفتح البطاقات بالترتيب. تبقى البطاقات التي أنهيتها مفتوحة.", "nowBrowse": "أصبحت هذه الدورة تتيح لك فتح أي بطاقة.", "dismiss": "إغلاق" },
     "cardNotRevealed": "افتح البطاقة أولاً ثم أجب عنها.",
     "needEnroll": "يجب عليك التسجيل أولاً.",
@@ -1341,6 +1393,7 @@
     "generationFailed": "فشل إنشاء المسار"
   },
   "common": {
+    "close": "إغلاق",
     "accessDenied": "الوصول مرفوض",
     "accessDeniedBody": "ليس لديك إذن لعرض هذه الصفحة. هذا القسم للمشرفين فقط.",
     "backToDashboard": "العودة إلى لوحة التحكم",
@@ -1675,9 +1728,51 @@
     }
   },
   "admin": {
+    "accessDenied": "الوصول مرفوض",
+    "accessDeniedDesc": "تحتاج إلى صلاحيات المسؤول لعرض هذه الصفحة.",
     "users": {
       "superuserOnly": "يمكن للمشرف العام فقط تغيير هذا.",
-      "changeFailed": "تعذر تحديث المستخدم."
+      "changeFailed": "تعذر تحديث المستخدم.",
+      "actions": "الإجراءات",
+      "activate": "تفعيل",
+      "activateDesc": "سيسمح هذا للمستخدم {{email}} بتسجيل الدخول مرة أخرى.",
+      "active": "نشط",
+      "activeToday": "نشطون اليوم",
+      "confirmActivate": "تفعيل المستخدم؟",
+      "confirmDeactivate": "تعطيل المستخدم؟",
+      "confirmMakeStaff": "منح دور الموظف؟",
+      "confirmRemoveStaff": "إزالة دور الموظف؟",
+      "courses": "الدورات",
+      "deactivate": "تعطيل",
+      "deactivateDesc": "سيمنع هذا المستخدم {{email}} من تسجيل الدخول.",
+      "inactive": "غير نشط",
+      "joined": "تاريخ الانضمام",
+      "lastLogin": "آخر دخول",
+      "level": "المستوى",
+      "makeStaff": "تعيين كموظف",
+      "makeStaffDesc": "سيمنح هذا المستخدم {{email}} صلاحيات المسؤول.",
+      "member": "عضو",
+      "never": "أبدًا",
+      "newThisWeek": "جدد هذا الأسبوع",
+      "noResults": "لا يوجد مستخدمون مطابقون للبحث",
+      "noUsers": "لا يوجد مستخدمون",
+      "of": "من",
+      "removeStaff": "إزالة دور الموظف",
+      "removeStaffDesc": "سيزيل هذا صلاحيات المسؤول عن المستخدم {{email}}.",
+      "role": "الدور",
+      "searchPlaceholder": "ابحث بالبريد الإلكتروني أو الاسم...",
+      "showing": "عرض",
+      "staff": "موظف",
+      "staffMembers": "الموظفون",
+      "status": "الحالة",
+      "subtitle": "إدارة مستخدمي المنصة وأدوارهم وصلاحياتهم",
+      "title": "إدارة المستخدمين",
+      "total": "إجمالي",
+      "totalUsers": "إجمالي المستخدمين",
+      "user": "المستخدم",
+      "userDetails": "تفاصيل المستخدم",
+      "usersList": "المستخدمون",
+      "xp": "نقاط الخبرة"
     },
     "bundles": {
       "pricingPermissionNeeded": "تحتاج صلاحية الأسعار لتغيير الأسعار."
@@ -2319,6 +2414,10 @@
     "browseCourses": "تصفح الدورات"
   },
   "bundles": {
+    "completed": "مكتمل",
+    "completedBadge": "مكتمل",
+    "simulations": "المحاكاة",
+    "startSimulation": "ابدأ المحاكاة",
     "title": "حزم التعلم",
     "seo": {
       "title": "حزم التعلم | E-USAM",
@@ -2341,6 +2440,7 @@
       "dataAnalysis": "تحليل البيانات"
     },
     "card": {
+      "simulations": "{{count}} محاكاة",
       "courses": "{{count}} دورات",
       "hours": "{{count}} ساعات",
       "enrolled": "{{count}} مسجل",
@@ -2532,6 +2632,7 @@
     "startTourDesc": "خذ جولة موجهة لتتعلم كيفية استخدام E-USAM"
   },
   "sim": {
+    "continue": "متابعة",
     "viewHistory": "عرض سجلي",
     "title": "المحاكاة الرقمية",
     "subtitle": "تدرب على اتخاذ القرارات الواقعية في سيناريوهات غامرة. تعلم بالممارسة، ليس فقط بالمشاهدة",
@@ -3059,6 +3160,7 @@
     }
   },
   "simDetail": {
+    "starting": "جارٍ البدء...",
     "notFound": "المحاكاة غير موجودة",
     "backToList": "العودة للمحاكاات",
     "backToSimulations": "العودة للمحاكاات",
@@ -3077,6 +3179,9 @@
     "viewLeaderboard": "عرض لوحة المتصدرين"
   },
   "simHistory": {
+    "decisions": "{{count}} قرارات",
+    "hints": "{{count}} تلميحات",
+    "emptyDescription": "ابدأ أول محاكاة لك لتتدرب على مواقف واقعية وتبني مهاراتك.",
     "title": "سجل المحاكاات",
     "subtitle": "راجع جلسات المحاكاة السابقة وتتبع تقدمك",
     "fetchError": "فشل تحميل سجل المحاكاة",
