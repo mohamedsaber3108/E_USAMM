@@ -26,7 +26,7 @@ ALLOWED_EXT = {
 # Listed for the reason text only. The allowlist already refuses them (allowlist wins).
 BLOCKED_EXT = {".html", ".htm", ".svg", ".php", ".py", ".sh", ".exe", ".dll", ".so", ".bat", ".jar"}
 ALLOWED_MAIN = (
-    # P27-08a says "six allowed types" but names five. Only the five named are listed. TODO Lead/owner: the sixth.
+    # Five allowed types. (The plan text for P27-08a said "six" but named five: the plan wording is wrong, fix it there.)
     "H5P.InteractiveVideo", "H5P.BranchingScenario", "H5P.DragAndDrop", "H5P.MultiChoice", "H5P.Blanks",
 )
 INLINE_EXT = {".js", ".css", ".json", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp3", ".mp4", ".webm", ".ogg",
@@ -50,6 +50,9 @@ REASON_TEXT = {
     "dependency_invalid": ("A library entry is not valid.", "إدخال مكتبة غير صالح."),
     "library_not_allowed": ("A library is not on the allowed list.", "مكتبة ليست في القائمة المسموحة."),
     "licence_not_allowed": ("Only CC BY or CC0 content is accepted.", "يُقبل فقط محتوى CC BY أو CC0."),
+    "package_licence_missing": ("The package does not state a licence.", "الحزمة لا تذكر ترخيصا."),
+    "package_licence_not_allowed": (
+        "The package licence is not CC BY or CC0.", "ترخيص الحزمة ليس CC BY أو CC0."),
     "unpack_failed": ("The package could not be unpacked.", "تعذر فك ضغط الحزمة."),
     "rejected_by_reviewer": ("A reviewer rejected this package.", "رفض المراجع هذه الحزمة."),
 }
@@ -60,8 +63,27 @@ def reason_text(code):
     return {"code": code, "en": en, "ar": ar}
 
 
+# Non-reason error codes of the H5P views (400/402/403/409): code -> (English, Arabic).
+ERROR_TEXT = {
+    "file_required": ("A file is required.", "الملف مطلوب."),
+    "duplicate": ("This package was already uploaded.", "تم رفع هذه الحزمة من قبل."),
+    "not_draft": ("Only a draft can be approved.", "يمكن اعتماد المسودة فقط."),
+    "files_missing": ("The package files are missing. Upload the package again.",
+                      "ملفات الحزمة مفقودة. ارفع الحزمة مرة أخرى."),
+    "not_enrolled": ("You are not enrolled in this course.", "أنت غير مسجل في هذه الدورة."),
+    "entitlement_required": ("This content is not included in your plan.", "هذا المحتوى غير مشمول في خطتك."),
+}
+
+
+def error_text(code):
+    en, ar = ERROR_TEXT.get(code) or REASON_TEXT.get(code) or (code, code)
+    return {"code": code, "en": en, "ar": ar}
+
+
 # The licence the admin attests for the package: CC BY (any version, no SA/NC/ND) or CC0.
 ALLOWED_LICENCE = re.compile(r"^(CC[ -]BY([ -][1-4]\.\d)?|CC0([ -]1\.0)?)$", re.IGNORECASE)
+DEP_FIELDS = ("preloadedDependencies", "editorDependencies", "dynamicDependencies")
+UNDISCLOSED = {"u", ""}  # H5P's "undisclosed" marker in per-content metadata
 
 TOKEN_TTL_SECONDS = 3600
 UNPACK_FACTOR = 4
@@ -100,7 +122,8 @@ def inspect(upload, licence, source_url):
     info: {"sha256", "title", "main_library", "library_list"}. Nothing is written to disk here.
     """
     reasons = []
-    info = {"sha256": "", "title": "", "main_library": "", "library_list": []}
+    info = {"sha256": "", "title": "", "main_library": "", "library_list": [],
+            "package_licence": "", "author": "", "attribution_source": "", "licence_url": ""}
     max_zip = int(settings.H5P_MAX_ZIP_MB) * 1024 * 1024
     max_files = int(settings.H5P_MAX_FILES)
     if not (licence or "").strip():
@@ -161,21 +184,14 @@ def inspect(upload, licence, source_url):
         if main not in ALLOWED_MAIN:
             reasons.append("main_library_not_allowed")
         allow = {str(x) for x in getattr(settings, "H5P_LIBRARY_ALLOWLIST", [])}
-        deps = meta.get("preloadedDependencies")
-        if not isinstance(deps, list) or not deps:
+        pre = meta.get("preloadedDependencies")
+        if not isinstance(pre, list) or not pre:
             reasons.append("dependencies_missing")
-            deps = []
-        for dep in deps:
-            if not isinstance(dep, dict):
-                reasons.append("dependency_invalid")
-                continue
-            label = _lib_label(dep)
-            info["library_list"].append(label)
-            if label not in allow:
-                reasons.append(f"library_not_allowed:{label[:80]}")
-        if _licence_bad(meta.get("license")):
-            reasons.append("licence_gpl")
-        for name in names:
+        # Every dependency field is checked, not only the preloaded one (editor and dynamic libraries too).
+        _check_deps(meta, allow, reasons, info["library_list"])
+        _check_package_licence(meta, reasons)
+        content_meta = {}
+        for name in sorted(names):
             if name.endswith("library.json") or name == "content/content.json":
                 try:
                     obj = json.loads(zf.read(name).decode("utf-8"))
@@ -183,12 +199,87 @@ def inspect(upload, licence, source_url):
                     continue
                 if not isinstance(obj, dict):
                     continue
-                lic = obj.get("license")
                 if name == "content/content.json":
-                    lic = (obj.get("metadata") or {}).get("license") if isinstance(obj.get("metadata"), dict) else None
-                if _licence_bad(lic):
-                    reasons.append("licence_gpl")
+                    content_meta = obj.get("metadata") if isinstance(obj.get("metadata"), dict) else {}
+                    _check_content_licence(content_meta, reasons)
+                else:
+                    if _licence_bad(obj.get("license")):
+                        reasons.append("licence_gpl")
+                    _check_deps(obj, allow, reasons, None)
+        info.update(_attribution(meta, content_meta))
     return list(dict.fromkeys(reasons)), info
+
+
+def _check_deps(obj, allow, reasons, label_list):
+    for field in DEP_FIELDS:
+        deps = obj.get(field)
+        if deps is None:
+            continue
+        if not isinstance(deps, list):
+            reasons.append("dependency_invalid")
+            continue
+        for dep in deps:
+            if not isinstance(dep, dict):
+                reasons.append("dependency_invalid")
+                continue
+            label = _lib_label(dep)
+            if label_list is not None and label not in label_list:
+                label_list.append(label)
+            if label not in allow:
+                reasons.append(f"library_not_allowed:{label[:80]}")
+
+
+def _licence_text(obj):
+    """The licence a package states about itself, for example "CC BY 4.0". Empty when it states none."""
+    lic = obj.get("license")
+    if not isinstance(lic, str) or not lic.strip():
+        return ""
+    lic = lic.strip()
+    if lic.lower() in UNDISCLOSED:
+        return ""  # "U" means undisclosed, whatever version sits next to it
+    ver = obj.get("licenseVersion")
+    if isinstance(ver, str) and ver.strip() and ver.strip() not in lic:
+        lic = f"{lic} {ver.strip()}"
+    return lic
+
+
+def _check_package_licence(meta, reasons):
+    """Owner default Q9: the package's own h5p.json licence must be CC BY or CC0, whatever the form says."""
+    lic = _licence_text(meta)
+    if _licence_bad(lic):
+        reasons.append("licence_gpl")
+    if not lic or lic.lower() in UNDISCLOSED:
+        reasons.append("package_licence_missing")
+    elif not ALLOWED_LICENCE.match(lic):
+        reasons.append("package_licence_not_allowed")
+
+
+def _check_content_licence(content_meta, reasons):
+    """Per-content metadata: when it names a licence (not "undisclosed"), it must be CC BY or CC0 too."""
+    lic = _licence_text(content_meta)
+    if _licence_bad(lic):
+        reasons.append("licence_gpl")
+    elif lic.lower() not in UNDISCLOSED and not ALLOWED_LICENCE.match(lic):
+        reasons.append("package_licence_not_allowed")
+
+
+def _http_url(value):
+    value = value.strip()[:500] if isinstance(value, str) else ""
+    return value if re.match(r"^https?://", value, re.IGNORECASE) else ""
+
+
+def _attribution(meta, content_meta):
+    """The package's own attribution data. Nothing is invented: a missing field stays empty."""
+    authors = meta.get("authors") or content_meta.get("authors")
+    names = []
+    if isinstance(authors, list):
+        names = [str(a["name"]).strip() for a in authors if isinstance(a, dict) and str(a.get("name") or "").strip()]
+    return {
+        "package_licence": _licence_text(meta)[:100],
+        "author": ", ".join(names)[:300],
+        "attribution_source": _http_url(meta.get("source") or content_meta.get("source")),
+        "licence_url": _http_url(meta.get("licenseUrl") or meta.get("licenceUrl")),
+    }
 
 
 def unpack(upload, package_id):

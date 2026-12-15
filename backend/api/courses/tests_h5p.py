@@ -9,6 +9,7 @@ import tempfile
 import zipfile
 from unittest import mock
 
+from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, override_settings
 from rest_framework.test import APIClient
@@ -22,12 +23,17 @@ PW = "Str0ng-Test-Pass!42"
 LIBS = ["H5P.MultiChoice 1.16"]
 
 
-def make_zip(overrides=None, drop=(), extra=None, h5p=None):
-    """A small valid package as bytes. `overrides` replaces files, `drop` removes them, `extra` adds names."""
-    meta = {
-        "title": "Quiz", "mainLibrary": "H5P.MultiChoice", "license": "U",
+def base_meta():
+    return {
+        "title": "Quiz", "mainLibrary": "H5P.MultiChoice", "license": "CC BY", "licenseVersion": "4.0",
+        "authors": [{"name": "Ada Author", "role": "Author"}], "source": "https://example.com/original",
         "preloadedDependencies": [{"machineName": "H5P.MultiChoice", "majorVersion": 1, "minorVersion": 16}],
     }
+
+
+def make_zip(overrides=None, drop=(), extra=None, h5p=None):
+    """A small valid package as bytes. `overrides` replaces files, `drop` removes them, `extra` adds names."""
+    meta = base_meta()
     meta.update(h5p or {})
     files = {
         "h5p.json": json.dumps(meta).encode(),
@@ -151,6 +157,93 @@ class UploadValidationTests(H5PBase):
         content = {"content/content.json": json.dumps({"metadata": {"license": "GPL"}}).encode()}
         self.assertIn("licence_gpl", self.reasons(self.post_pkg(make_zip(overrides=content))))
 
+    def test_package_licence_is_read_from_h5p_json_even_if_the_form_says_cc_by(self):
+        # Owner default Q9: the typed value is not trusted. SA, NC, ND, other and missing licences are refused.
+        for lic, ver in (("CC BY-SA", "4.0"), ("CC BY-NC", "4.0"), ("CC BY-ND", "4.0"), ("CC BY-NC-SA", "4.0"),
+                         ("CC BY-NC-ND", "3.0"), ("PD", ""), ("C", ""), ("ODC PDDL", "")):
+            data = make_zip(h5p={"license": lic, "licenseVersion": ver, "title": lic + ver})
+            self.assertIn("package_licence_not_allowed", self.reasons(self.post_pkg(data, licence="CC BY")), lic)
+        for missing in ("", "U", "   ", None):
+            data = make_zip(h5p={"license": missing, "title": f"m{missing}"})
+            self.assertIn("package_licence_missing", self.reasons(self.post_pkg(data, licence="CC BY")), repr(missing))
+        no_key = base_meta()
+        del no_key["license"]
+        self.assertIn("package_licence_missing", self.reasons(self.post_pkg(make_zip(overrides={"h5p.json": json.dumps(no_key).encode()}))))
+        self.assertEqual(H5PPackage.objects.filter(status="draft").count(), 0)
+        self.assertFalse(os.listdir(self.tmp))  # nothing unpacked for a refused package
+
+    def test_cc_by_and_cc0_in_the_package_are_accepted_with_versions(self):
+        for lic, ver in (("CC BY", ""), ("CC BY", "4.0"), ("CC BY", "3.0"), ("CC0 1.0", ""), ("CC0", "1.0")):
+            data = make_zip(h5p={"license": lic, "licenseVersion": ver, "title": lic + ver})
+            self.assertEqual(self.post_pkg(data).status_code, 201, (lic, ver))
+
+    def test_per_content_metadata_licence_is_checked_too(self):
+        for lic in ("CC BY-SA", "CC BY-NC", "CC BY-ND"):
+            content = {"content/content.json": json.dumps({"metadata": {"license": lic, "licenseVersion": "4.0"}}).encode()}
+            self.assertIn("package_licence_not_allowed", self.reasons(self.post_pkg(make_zip(overrides=content))), lic)
+        undisclosed = {"content/content.json": json.dumps({"metadata": {"license": "U"}}).encode()}
+        self.assertEqual(self.post_pkg(make_zip(overrides=undisclosed)).status_code, 201)
+
+    def test_every_dependency_field_is_checked_against_the_allowlist(self):
+        evil = [{"machineName": "H5P.Evil", "majorVersion": 1, "minorVersion": 0}]
+        for field in ("editorDependencies", "dynamicDependencies"):
+            resp = self.post_pkg(make_zip(h5p={field: evil, "title": field}))
+            self.assertIn("library_not_allowed:H5P.Evil 1.0", self.reasons(resp), field)
+        bad_shape = self.post_pkg(make_zip(h5p={"editorDependencies": "nope", "title": "shape"}))
+        self.assertIn("dependency_invalid", self.reasons(bad_shape))
+        lib = {"H5P.MultiChoice-1.16/library.json": json.dumps({"license": "MIT", "preloadedDependencies": evil}).encode()}
+        self.assertIn("library_not_allowed:H5P.Evil 1.0", self.reasons(self.post_pkg(make_zip(overrides=lib))))
+        ok = [{"machineName": "H5P.MultiChoice", "majorVersion": 1, "minorVersion": 16}]
+        fine = self.post_pkg(make_zip(h5p={"editorDependencies": ok, "dynamicDependencies": ok, "title": "fine"}))
+        self.assertEqual(fine.status_code, 201, fine.content)
+
+    def test_attribution_is_carried_from_the_package(self):
+        resp = self.post_pkg()
+        body = resp.json()
+        self.assertEqual(body["attribution"], {"title": "Quiz", "author": "Ada Author", "source": "https://example.com/original",
+                                               "licence": "CC BY 4.0", "licence_url": ""})
+        row = H5PPackage.objects.get(pk=body["id"])
+        self.assertEqual((row.author, row.attribution_source, row.package_licence), ("Ada Author", "https://example.com/original", "CC BY 4.0"))
+
+    def test_attribution_stays_empty_when_the_package_has_none_and_unsafe_urls_are_dropped(self):
+        meta = base_meta()
+        for key in ("authors", "source"):
+            del meta[key]
+        meta["licenseUrl"] = "javascript:alert(1)"
+        resp = self.post_pkg(make_zip(overrides={"h5p.json": json.dumps(meta).encode()}))
+        self.assertEqual(resp.status_code, 201)
+        att = resp.json()["attribution"]
+        self.assertEqual((att["author"], att["source"], att["licence_url"]), ("", "", ""))
+        meta["licenseUrl"] = "https://creativecommons.org/licenses/by/4.0/"
+        meta["title"] = "again"
+        again = self.post_pkg(make_zip(overrides={"h5p.json": json.dumps(meta).encode()}))
+        self.assertEqual(again.json()["attribution"]["licence_url"], "https://creativecommons.org/licenses/by/4.0/")
+
+    def test_licence_refusals_have_english_and_arabic_text(self):
+        resp = self.post_pkg(make_zip(h5p={"license": "CC BY-NC"}))
+        texts = {t["code"]: t for t in resp.json()["reject_reasons_text"]}
+        self.assertEqual(texts["package_licence_not_allowed"]["en"], "The package licence is not CC BY or CC0.")
+        self.assertEqual(texts["package_licence_not_allowed"]["ar"], "ترخيص الحزمة ليس CC BY أو CC0.")
+        for code in h5p_package.REASON_TEXT:
+            self.assertNotEqual(h5p_package.reason_text(code)["ar"], code)
+        for code in h5p_package.ERROR_TEXT:
+            self.assertNotEqual(h5p_package.error_text(code)["ar"], code)
+
+    def test_unpack_cap_stops_a_package_that_lies_about_its_size(self):
+        # inspect() is skipped here, so only the byte count while writing can stop the package.
+        info = {"sha256": "a" * 64, "title": "Big", "main_library": "H5P.MultiChoice", "library_list": LIBS,
+                "package_licence": "CC BY 4.0", "author": "", "attribution_source": "", "licence_url": ""}
+        data = make_zip(extra={"big.json": b"0" * (5 * 1024 * 1024)})
+        with mock.patch("services.h5p_package.inspect", return_value=([], info)):
+            resp = self.post_pkg(data)
+        self.assertEqual(resp.status_code, 400, resp.content)
+        self.assertEqual(resp.json()["reject_reasons"], ["unpack_failed"])
+        row = H5PPackage.objects.get()
+        self.assertEqual(row.status, "rejected")
+        self.assertFalse(h5p_package.package_dir(row.pk).exists())  # the half-written folder is removed
+        with self.assertRaises(ValueError):
+            h5p_package.unpack(upload(data), 999)
+
     def test_only_cc_by_or_cc0_is_accepted(self):
         for ok in ("CC BY", "CC BY 4.0", "cc-by-3.0", "CC0", "CC0 1.0"):
             self.assertEqual(self.post_pkg(make_zip(h5p={"title": ok}), licence=ok).status_code, 201, ok)
@@ -200,6 +293,66 @@ class ApproveTests(H5PBase):
         client = APIClient()
         client.force_authenticate(staff)
         self.assertEqual(self.post_pkg(client=client).status_code, 403)
+        self.assertEqual(client.get(self.list_url).status_code, 403)
+
+    def test_staff_with_change_course_permission_can_upload_approve_and_reject(self):
+        staff = User.objects.create_user(email="s2@t.com", password=PW, is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename="change_course", content_type__app_label="courses"))
+        client = APIClient()
+        client.force_authenticate(User.objects.get(pk=staff.pk))  # fresh object: no cached permissions
+        resp = self.post_pkg(client=client)
+        self.assertEqual(resp.status_code, 201, resp.content)
+        pid = resp.json()["id"]
+        self.assertEqual(client.get(self.list_url).status_code, 200)
+        self.assertEqual(client.post(f"/api/v1/admin/h5p/{pid}/approve/").status_code, 200)
+        self.assertEqual(H5PPackage.objects.get(pk=pid).reviewed_by_id, staff.pk)
+        self.assertEqual(client.post(f"/api/v1/admin/h5p/{pid}/reject/").status_code, 200)
+
+    def test_errors_carry_english_and_arabic_text(self):
+        ok = self.post_pkg()
+        dup = self.post_pkg()
+        self.assertEqual(dup.status_code, 409)
+        self.assertEqual(dup.json()["message"]["ar"], "تم رفع هذه الحزمة من قبل.")
+        self.assertEqual(dup.json()["message"]["en"], "This package was already uploaded.")
+        nofile = self.api.post(self.list_url, {}, format="multipart")
+        self.assertEqual((nofile.status_code, nofile.json()["message"]["code"]), (400, "file_required"))
+        url = f"/api/v1/admin/h5p/{ok.json()['id']}/approve/"
+        self.api.post(url)
+        again = self.api.post(url)
+        self.assertEqual((again.status_code, again.json()["message"]["ar"]), (409, "يمكن اعتماد المسودة فقط."))
+        shutil.rmtree(h5p_package.package_dir(ok.json()["id"]))
+        other = self.post_pkg(make_zip(h5p={"title": "Second"}))
+        shutil.rmtree(h5p_package.package_dir(other.json()["id"]))
+        gone = self.api.post(f"/api/v1/admin/h5p/{other.json()['id']}/approve/")
+        self.assertEqual((gone.status_code, gone.json()["message"]["code"]), (409, "files_missing"))
+
+    def test_upload_failure_leaves_no_files_behind(self):
+        with mock.patch("api.courses.views_h5p.record", side_effect=RuntimeError("audit down")):
+            client = APIClient(raise_request_exception=False)
+            client.force_authenticate(self.admin)
+            resp = self.post_pkg(client=client)
+        self.assertEqual(resp.status_code, 500)
+        self.assertFalse(H5PPackage.objects.exists())
+        self.assertEqual(os.listdir(self.tmp), [])
+
+    def test_deleting_a_package_or_its_course_removes_the_files(self):
+        pkg = self.approved()
+        folder = h5p_package.package_dir(pkg.pk)
+        self.assertTrue(folder.is_dir())
+        with self.captureOnCommitCallbacks(execute=True):
+            pkg.delete()
+        self.assertFalse(folder.exists())
+        second = self.approved(make_zip(h5p={"title": "Second"}))
+        folder2 = h5p_package.package_dir(second.pk)
+        with self.captureOnCommitCallbacks(execute=True):
+            H5PPackage.objects.filter(pk=second.pk).delete()
+        self.assertFalse(folder2.exists())
+
+    def test_reject_removes_the_files(self):
+        pkg = self.approved()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.api.post(f"/api/v1/admin/h5p/{pkg.pk}/reject/")
+        self.assertFalse(h5p_package.package_dir(pkg.pk).exists())
 
 
 class ServeTests(H5PBase):
@@ -301,6 +454,13 @@ class MintTests(H5PBase):
             resp = self.learner_api.get(f"/api/v1/courses/{self.course.slug}/h5p/{pkg.pk}/url/")
         self.assertEqual(resp.status_code, 402)
         self.assertIsNone(resp.json()["url"])
+        self.assertEqual(resp.json()["message"]["ar"], "هذا المحتوى غير مشمول في خطتك.")
+
+    def test_mint_reply_carries_attribution(self):
+        pkg = self.approved()
+        body = self.mint(pkg).json()
+        self.assertEqual(body["attribution"], {"title": "Quiz", "author": "Ada Author", "source": "https://example.com/original",
+                                               "licence": "CC BY 4.0", "licence_url": ""})
 
     def test_entitlement_lookup_uses_the_cards_h5p_key(self):
         pkg = self.approved()
@@ -313,8 +473,11 @@ class MintTests(H5PBase):
         stranger = User.objects.create_user(email="x@t.com", password=PW)
         client = APIClient()
         client.force_authenticate(stranger)
-        self.assertEqual(self.mint(pkg, client=client).status_code, 403)
+        denied = self.mint(pkg, client=client)
+        self.assertEqual(denied.status_code, 403)
+        self.assertEqual(denied.json()["message"]["ar"], "أنت غير مسجل في هذه الدورة.")
         self.assertEqual(self.mint(pkg, client=self.api).status_code, 200)
+        self.assertEqual(APIClient().get(f"/api/v1/courses/{self.course.slug}/h5p/{pkg.pk}/url/").status_code, 401)
 
     def test_other_course_package_and_unapproved_package_refused(self):
         pkg = self.approved()

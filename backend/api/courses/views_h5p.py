@@ -38,11 +38,22 @@ def _row(p):
     return {
         "id": p.pk, "course": p.course_id, "title": p.title, "sha256": p.sha256, "status": p.status,
         "main_library": p.main_library, "library_list": p.library_list, "licence": p.licence,
-        "source_url": p.source_url, "reject_reasons": p.reject_reasons,
+        "source_url": p.source_url, "attribution": _attribution(p), "reject_reasons": p.reject_reasons,
         "reject_reasons_text": [h5p_package.reason_text(c) for c in p.reject_reasons],
         "attested_by": p.attested_by_id, "reviewed_by": p.reviewed_by_id,
         "approved_at": p.approved_at, "created_at": p.created_at,
     }
+
+
+def _attribution(p):
+    """The package's own attribution data, for the 08b host to show. Empty strings when the package has none."""
+    return {"title": p.title, "author": p.author, "source": p.attribution_source,
+            "licence": p.package_licence or p.licence, "licence_url": p.licence_url}
+
+
+def _fail(error, code, status, **extra):
+    """An error body: English `error` (kept for old clients), stable `code`, and `message` with English and Arabic."""
+    return Response({"error": error, "code": code, "message": h5p_package.error_text(code), **extra}, status=status)
 
 
 class _FlagAfterAuth(APIView):
@@ -63,7 +74,7 @@ class AdminH5PListUploadView(_FlagAfterAuth):
         course = get_object_or_404(Course, pk=pk)
         upload = request.FILES.get("file")
         if upload is None:
-            return Response({"error": "file is required", "code": "file_required"}, status=400)
+            return _fail("file is required", "file_required", 400)
         licence = str(request.data.get("licence") or "").strip()[:200]
         source_url = str(request.data.get("source_url") or "").strip()[:500]
         reasons, info = h5p_package.inspect(upload, licence, source_url)
@@ -71,27 +82,37 @@ class AdminH5PListUploadView(_FlagAfterAuth):
             # Too large or not a zip: nothing to key a row on and nothing to keep.
             return Response({"status": H5PPackage.STATUS_REJECTED, "reject_reasons": reasons,
                              "reject_reasons_text": [h5p_package.reason_text(c) for c in reasons]}, status=400)
-        with transaction.atomic():
-            existing = H5PPackage.objects.select_for_update().filter(course=course, sha256=info["sha256"]).first()
-            if existing is not None and existing.status != H5PPackage.STATUS_REJECTED:
-                return Response({"error": "already uploaded", "code": "duplicate", "id": existing.pk}, status=409)
-            pkg = existing or H5PPackage(course=course, sha256=info["sha256"])
-            pkg.title, pkg.main_library, pkg.library_list = info["title"], info["main_library"], info["library_list"]
-            pkg.licence, pkg.source_url, pkg.attested_by = licence, source_url, request.user
-            pkg.reject_reasons = reasons
-            pkg.reviewed_by, pkg.approved_at = None, None
-            pkg.status = H5PPackage.STATUS_REJECTED if reasons else H5PPackage.STATUS_DRAFT
-            pkg.save()
-            if not reasons:
-                try:
-                    h5p_package.unpack(upload, pkg.pk)
-                except Exception:  # noqa: BLE001
-                    shutil.rmtree(h5p_package.package_dir(pkg.pk), ignore_errors=True)
-                    pkg.status, pkg.reject_reasons = H5PPackage.STATUS_REJECTED, ["unpack_failed"]
-                    pkg.save(update_fields=["status", "reject_reasons"])
-            record(request.user, "create", "H5PPackage", object_id=pkg.pk, object_repr=pkg.title or "",
-                   changes={"status": pkg.status, "sha256": pkg.sha256, "reasons": pkg.reject_reasons},
-                   request=request)
+        pkg = None
+        try:
+            with transaction.atomic():
+                existing = H5PPackage.objects.select_for_update().filter(course=course, sha256=info["sha256"]).first()
+                if existing is not None and existing.status != H5PPackage.STATUS_REJECTED:
+                    return _fail("already uploaded", "duplicate", 409, id=existing.pk)
+                pkg = existing or H5PPackage(course=course, sha256=info["sha256"])
+                pkg.title, pkg.main_library, pkg.library_list = info["title"], info["main_library"], info["library_list"]
+                pkg.package_licence, pkg.author = info["package_licence"], info["author"]
+                pkg.attribution_source, pkg.licence_url = info["attribution_source"], info["licence_url"]
+                pkg.licence, pkg.source_url, pkg.attested_by = licence, source_url, request.user
+                pkg.reject_reasons = reasons
+                pkg.reviewed_by, pkg.approved_at = None, None
+                pkg.status = H5PPackage.STATUS_REJECTED if reasons else H5PPackage.STATUS_DRAFT
+                pkg.save()
+                shutil.rmtree(h5p_package.package_dir(pkg.pk), ignore_errors=True)  # stale files of an earlier try
+                if not reasons:
+                    try:
+                        h5p_package.unpack(upload, pkg.pk)
+                    except Exception:  # noqa: BLE001
+                        shutil.rmtree(h5p_package.package_dir(pkg.pk), ignore_errors=True)
+                        pkg.status, pkg.reject_reasons = H5PPackage.STATUS_REJECTED, ["unpack_failed"]
+                        pkg.save(update_fields=["status", "reject_reasons"])
+                record(request.user, "create", "H5PPackage", object_id=pkg.pk, object_repr=pkg.title or "",
+                       changes={"status": pkg.status, "sha256": pkg.sha256, "reasons": pkg.reject_reasons},
+                       request=request)
+        except Exception:
+            # The row change is rolled back, so no file may stay behind without a row.
+            if pkg is not None and pkg.pk:
+                shutil.rmtree(h5p_package.package_dir(pkg.pk), ignore_errors=True)
+            raise
         return Response(_row(pkg), status=201 if pkg.status == H5PPackage.STATUS_DRAFT else 400)
 
 
@@ -105,9 +126,9 @@ class AdminH5PReviewView(_FlagAfterAuth):
             old = pkg.status
             if self.action == "approve":
                 if old != H5PPackage.STATUS_DRAFT:
-                    return Response({"error": "only a draft can be approved", "code": "not_draft"}, status=409)
+                    return _fail("only a draft can be approved", "not_draft", 409)
                 if not h5p_package.package_dir(pkg.pk).is_dir():
-                    return Response({"error": "package files are missing", "code": "files_missing"}, status=409)
+                    return _fail("package files are missing", "files_missing", 409)
                 pkg.status, pkg.reviewed_by, pkg.approved_at = H5PPackage.STATUS_APPROVED, request.user, timezone.now()
                 fields = ["status", "reviewed_by", "approved_at"]
             else:
@@ -116,6 +137,8 @@ class AdminH5PReviewView(_FlagAfterAuth):
                 pkg.status, pkg.reviewed_by, pkg.approved_at = H5PPackage.STATUS_REJECTED, request.user, None
                 pkg.reject_reasons = list(pkg.reject_reasons) + ["rejected_by_reviewer"]
                 fields = ["status", "reviewed_by", "approved_at", "reject_reasons"]
+                # A rejected package is never served or approved again (upload the file again), so drop its files.
+                transaction.on_commit(lambda: shutil.rmtree(h5p_package.package_dir(pkg.pk), ignore_errors=True))
             pkg.save(update_fields=fields)
             record(request.user, "update", "H5PPackage", object_id=pkg.pk, object_repr=pkg.title or "",
                    changes={"status": {"from": old, "to": pkg.status}}, request=request)
@@ -130,12 +153,13 @@ class H5PSignedUrlView(_FlagAfterAuth):
         pkg = get_object_or_404(H5PPackage, pk=pk, course=course, status=H5PPackage.STATUS_APPROVED)
         user = request.user
         if not (user.is_staff or CourseEnrollment.objects.filter(user=user, course=course).exists()):
-            return Response({"error": "not enrolled", "code": "not_enrolled"}, status=403)
+            return _fail("not enrolled", "not_enrolled", 403)
         if not entitlements.has(user, "cards.h5p"):
             # Fallback, no URL. 402 so the front end shows the plain fallback or an upsell.
-            return Response({"code": "entitlement_required", "feature": "cards.h5p", "url": None}, status=402)
+            return _fail("entitlement required", "entitlement_required", 402, feature="cards.h5p", url=None)
         token, expires = h5p_package.make_token(pkg)
-        response = Response({"url": f"/h5p-content/{pkg.sha256}/{token}/", "expires_at": expires})
+        response = Response({"url": f"/h5p-content/{pkg.sha256}/{token}/", "expires_at": expires,
+                             "attribution": _attribution(pkg)})
         response["Cache-Control"] = "no-store"
         return response
 

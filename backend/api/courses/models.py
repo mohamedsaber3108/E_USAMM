@@ -5,7 +5,11 @@ Course Management Models - USAM Platform
 Supports card-based gamified learning with video, documents, and interactive content
 """
 
-from django.db import models
+import shutil
+
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.translation import gettext_lazy as _
 from api.core.models import TimeStampedModel
@@ -2202,6 +2206,11 @@ class H5PPackage(models.Model):
     library_list = models.JSONField(default=list, blank=True)
     licence = models.CharField(max_length=200, blank=True)
     source_url = models.CharField(max_length=500, blank=True)
+    # Attribution carried from the package's own h5p.json (CC BY needs it). Empty when the package has none.
+    package_licence = models.CharField(max_length=100, blank=True)
+    author = models.CharField(max_length=300, blank=True)
+    attribution_source = models.CharField(max_length=500, blank=True)
+    licence_url = models.CharField(max_length=500, blank=True)
     reject_reasons = models.JSONField(default=list, blank=True)
     attested_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
@@ -2214,6 +2223,15 @@ class H5PPackage(models.Model):
 
     def __str__(self):
         return f"H5P {self.pk} ({self.status})"
+
+
+@receiver(post_delete, sender=H5PPackage)
+def _remove_h5p_files(sender, instance, **kwargs):
+    """Delete the unpacked files with the row (also when a course delete cascades). Runs after commit."""
+    from services import h5p_package
+
+    pid = instance.pk
+    transaction.on_commit(lambda: shutil.rmtree(h5p_package.package_dir(pid), ignore_errors=True))
 
 
 class H5PXapiEvent(models.Model):
