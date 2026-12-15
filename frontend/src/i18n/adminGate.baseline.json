@@ -2,13 +2,13 @@
   "files": {
     "components/admin/AdminCommandPalette.tsx": {
       "G1": 0,
-      "G2": 2,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "components/admin/AdminEnvBar.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
@@ -20,7 +20,7 @@
     },
     "components/admin/AdminNav.tsx": {
       "G1": 0,
-      "G2": 2,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },

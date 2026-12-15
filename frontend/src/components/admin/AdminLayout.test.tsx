@@ -12,7 +12,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('@/api/client', () => ({ default: { patch: () => Promise.resolve({}) } }));
 vi.mock('@/api/admin', () => ({ adminApi: { modules: () => Promise.resolve({ data: { modules: [] } }) } }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en', dir: () => 'ltr' } }),
 }));
 
 function Boom(): JSX.Element {
