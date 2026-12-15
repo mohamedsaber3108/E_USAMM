@@ -434,6 +434,7 @@ REST_FRAMEWORK = {
         "admin_pii_export": os.getenv("DRF_THROTTLE_ADMIN_PII_EXPORT", "10/hour"),  # P06-S2-T05
         "admin_pii_reveal": os.getenv("DRF_THROTTLE_ADMIN_PII_REVEAL", "10/hour"),  # P06-S2-T06
         "admin_directory_search": os.getenv("DRF_THROTTLE_ADMIN_DIRECTORY_SEARCH", "120/hour"),
+        "landing_sections": os.getenv("DRF_THROTTLE_LANDING_SECTIONS", "60/min"),  # P07-S2-T07
     },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
