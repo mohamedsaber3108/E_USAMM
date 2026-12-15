@@ -150,6 +150,8 @@ MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lowe
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
 # P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
 OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# D5 / P24-A4-T5: partner attribution of orders and its staff API. Off: nothing is attributed, API is 404.
+PARTNER_ATTRIBUTION_ENABLED = os.getenv("PARTNER_ATTRIBUTION_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T5: staff Learner 360 read API (admin/users/<id>/360/). 404 for staff unless on.
 LEARNER_360_ENABLED = os.getenv("LEARNER_360_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T7/T8: staff funnel and heatmap endpoints and the extra segment kinds. 404 for staff unless on.
