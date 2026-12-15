@@ -139,6 +139,16 @@ def sponsors_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def cert_rules_enabled() -> bool:
+    """P19-A9-T3: certificate issue rules, batch approval, revoke and overview (staff API). Off unless PROGRAMS_CERT_RULES_ENABLED is set. Needs cohorts on."""
+    value = getattr(settings, "PROGRAMS_CERT_RULES_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAMS_CERT_RULES_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and cohorts_enabled()
+
+
 def programs_enabled() -> bool:
     value = getattr(settings, "PROGRAMS_ENABLED", None)
     if value is None:

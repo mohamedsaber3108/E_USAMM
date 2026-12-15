@@ -298,6 +298,11 @@ class ProgramCertificate(models.Model):
     template = models.ForeignKey(
         "courses.CertificateTemplate", null=True, blank=True, on_delete=models.SET_NULL, related_name="program_certificates"
     )
+    # P19-A9-T3: who approved the batch that issued it. NULL = issued automatically (no rule) or legacy.
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-issued_at"]
@@ -340,4 +345,5 @@ from .models_material import ProgramMaterial  # noqa: E402,F401
 from .models_assignment import Assignment, Grade, Rubric, Submission  # noqa: E402,F401
 from .models_assessment import GradeDispute, GradeSuggestion, IntegrityFlag  # noqa: E402,F401
 from .models_automation import CohortAutomation  # noqa: E402,F401
+from .models_certrules import CertificateRule  # noqa: E402,F401
 from .models_sponsor import SeatAssignment, SeatPool, Sponsor  # noqa: E402,F401
