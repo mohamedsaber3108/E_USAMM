@@ -567,7 +567,10 @@ class PromoSameMessageTests(Base, TestCase):
         r = self._post("ONCE")
         self.assertEqual(r.status_code, 400)
         bodies["per_user"] = r.content
-        self.assertEqual(len(set(bodies.values())), 1, bodies)
+        # RQ-009 fix r1: expired and used-up are told apart (own text and code). Unknown and the
+        # buyer's own earlier use stay identical, so another user's use is never shown.
+        self.assertEqual(bodies["unknown"], bodies["per_user"])
+        self.assertEqual(len({bodies["unknown"], bodies["expired"], bodies["total"]}), 3, bodies)
 
     def test_old_engine_code_already_used_gives_the_same_text(self):
         now = timezone.now()

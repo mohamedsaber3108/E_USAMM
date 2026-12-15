@@ -30,6 +30,33 @@ export interface DeckPresent {
   cards: PresenterCard[];
 }
 
+/** What a phone gets from the 2 s poll (RQ-065). No notes, no answer key, no names. */
+export interface LiveState {
+  id: number;
+  status: 'open' | 'paused' | 'ended';
+  index: number;
+  total: number;
+  version: number;
+  poll_ms: number;
+  changed: boolean;
+  // Only when changed is true:
+  number?: number;
+  title?: string;
+  title_ar?: string;
+  card?: JourneyCardPublic | null;
+  my_choice?: number | null;
+  approved_texts?: { id: number; text: string }[];
+}
+
+export type LiveAnswer = { card: number; kind: 'choice'; choice: number } | { card: number; kind: 'text'; text: string };
+
+export const liveApi = {
+  join: (code: string) => client.post<{ session: number; number: number }>('/decks/live/join/', { code }),
+  poll: (sid: number, since?: number) =>
+    client.get<LiveState>(`/decks/live/${sid}/poll/`, { params: since === undefined ? {} : { since } }),
+  respond: (sid: number, body: LiveAnswer) => client.post<{ id: number; status: string }>(`/decks/live/${sid}/respond/`, body),
+};
+
 export const decksApi = {
   study: (id: number) => client.get<DeckStudy>(`/decks/${id}/`),
   present: (id: number) => client.get<DeckPresent>(`/decks/${id}/present/`),

@@ -49,6 +49,7 @@ from services.gamification_service import GamificationService
 from services.notification_service import NotificationService
 from services.certificate_service import get_certificate_service
 from api.billing.errors import EntitlementDenied
+from . import access_gate
 from api.billing.pending_certificates import pending_payload
 
 
@@ -197,6 +198,8 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
                 {"detail": "You must be enrolled to access course content."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if enrollment:
+            access_gate.require_course_access(request, course)  # flag off: no-op
         # Update last accessed
         if enrollment:
             enrollment.last_accessed_at = timezone.now()
@@ -223,7 +226,19 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_409_CONFLICT,
             )
 
-        if course.pricing_type != "free" and course.price > 0:
+        # P13B T5: flag entitlements.course_access off (default) = today's rules below.
+        # On: free and package access skip the price rule; a priced course still answers 402
+        # (purchase); a subscription-only course without a package answers 403 with upsell.
+        decision = access_gate.evaluate(request, course)
+        package_ok = decision is not None and decision.allowed
+        if (
+            decision is not None
+            and not decision.allowed
+            and not (course.pricing_type != "subscription" and course.price > 0)
+        ):
+            raise access_gate.deny(request)
+
+        if not package_ok and course.pricing_type != "free" and course.price > 0:
             return Response(
                 {"detail": "This course requires purchase."},
                 status=status.HTTP_402_PAYMENT_REQUIRED,
@@ -265,6 +280,7 @@ class CardActionView(generics.GenericAPIView):
 
     def post(self, request, card_id, action_type):
         enrollment, card = self._get_enrollment_and_card(request, card_id)
+        access_gate.require_course_access(request, card.course)  # flag off: no-op
         from .guided import is_locked
         if is_locked(card, enrollment, request.user):
             return Response(

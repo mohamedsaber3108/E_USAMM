@@ -1,4 +1,6 @@
 """Learner API for programs. Everything answers 404 while the flag is off."""
+import re
+
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.http import Http404
@@ -12,6 +14,7 @@ import re
 
 from api.core.throttles import ClientIPScopedThrottle, ProgramEnrollThrottle
 
+from api.courses.models import CertificateTemplate
 from api.simulations.models import SimulationCertificate
 
 from . import services
@@ -305,6 +308,17 @@ class CertificateVerifyView(FlagGatedView):
             )
             if sim is not None:
                 valid = sim.revoked_at is None
+                # P05 T17: look from the newest approved template with layout_kind "simulation".
+                tpl = (
+                    CertificateTemplate.objects.filter(
+                        layout_kind=CertificateTemplate.LAYOUT_SIMULATION,
+                        is_active=True,
+                        status=CertificateTemplate.STATUS_APPROVED,
+                    )
+                    .order_by("-is_default", "-pk")
+                    .first()
+                )
+                accent = tpl.primary_color if tpl and re.fullmatch(r"#[0-9A-Fa-f]{6}", tpl.primary_color or "") else None
                 return Response(
                     {
                         "valid": valid,
@@ -318,6 +332,7 @@ class CertificateVerifyView(FlagGatedView):
                             "recipient_name": f"{sim.user.first_name} {sim.user.last_name}".strip(),
                             "issued_at": sim.issued_at,
                             "verification_code": sim.verification_code,
+                            "accent_color": accent,
                         },
                     }
                 )

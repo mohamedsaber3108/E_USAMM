@@ -53,11 +53,16 @@ def _provider_blocked(provider_id):
     return provider_id != "manual" and not settings.PAYMENTS_ENABLED
 
 
-def _promo_generic_refusal():
-    """ONE message for every refused code (wrong, expired, used up, already used): no enumeration."""
-    from .promo import GENERIC_MESSAGE
+def _promo_generic_refusal(reason="invalid"):
+    """
+    Wrong, disabled, not-started and already-used codes share ONE message (no enumeration).
+    Only three reasons are told apart, each about the code itself or this item: expired,
+    used up, not valid for this item. The `code` field lets the page show EN or AR text.
+    """
+    from .promo import GENERIC_MESSAGE, REASON_MESSAGES
+    reason = reason if reason in REASON_MESSAGES else "invalid"
     return Response(
-        {"detail": GENERIC_MESSAGE, "code": "promo_invalid"},
+        {"detail": REASON_MESSAGES.get(reason, GENERIC_MESSAGE), "code": f"promo_{reason}"},
         status=status.HTTP_400_BAD_REQUEST,
     )
 
@@ -100,9 +105,9 @@ class PromoPreviewView(APIView):
         from api.bundles.redemption import PromotionRefused
         from .promo import quote as promo_quote
         try:
-            result = promo_quote(request.user, code, price, currency)
-        except PromotionRefused:
-            return _promo_generic_refusal()
+            result = promo_quote(request.user, code, price, currency, item_type, item_id)
+        except PromotionRefused as exc:
+            return _promo_generic_refusal(getattr(exc, "reason", "invalid"))
         return Response({
             "currency": currency,
             "original": f"{price:.2f}",
@@ -277,9 +282,11 @@ class CheckoutView(APIView):
             from api.bundles.redemption import PromotionRefused
             from .promo import quote as promo_quote
             try:
-                promo_result = promo_quote(request.user, promo_code, price, item_currency)
+                promo_result = promo_quote(
+                    request.user, promo_code, price, item_currency, item_type, item_id
+                )
             except PromotionRefused as e:
-                return _promo_generic_refusal()
+                return _promo_generic_refusal(getattr(e, "reason", "invalid"))
             price = promo_result.price
             # Snapshot last: a promo key can never overwrite bundle_v2_course_ids.
             order_metadata = {**promo_result.metadata, **snapshot}

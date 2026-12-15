@@ -25,10 +25,14 @@ from django.utils.encoding import force_bytes
 from django.utils.html import escape
 from django.utils.http import urlsafe_base64_encode
 
+from . import account_actions
 from .models import Contact
 
 REGISTRY = {}
 UNDO_WINDOW = timedelta(hours=24)
+
+
+ParamsRefused = account_actions.ParamsRefused  # re-exported: the service catches it from here
 
 
 class ImportAdapter:
@@ -36,11 +40,27 @@ class ImportAdapter:
     actions = ()
     actionable = ("new",)  # row statuses the commit counts as work (the people kind adds new people)
 
+    def actionable_for(self, action):
+        return self.actionable
+
+    def clean_params(self, actor, action, params, reason):
+        """Check the settings of an action (course, tag, grant) and return only what is kept."""
+        return {}
+
+    def prepare(self, batch, ctx):
+        """Once per job run, before the rows: load what apply needs in one query (ctx is shared)."""
+        return None
+
     def validate(self, batch, action):
         return []
 
     def preview(self, batch):
         return {}
+
+    def dry_run(self, batch, action, params):
+        """What a commit would do, read-only. Writes nothing."""
+        n = batch.rows.filter(status__in=self.actionable_for(action)).count()
+        return {"would_apply": n, "counts": batch.counts}
 
     def apply(self, batch, row, ctx):
         raise NotImplementedError
@@ -136,7 +156,21 @@ def user_in_use(user):
 
 class PeopleAdapter(ImportAdapter):
     name = "people"
-    actions = ("invite", "create", "contact")
+    actions = ("invite", "create", "contact") + account_actions.ACTIONS
+
+    def actionable_for(self, action):
+        return ("existing",) if action in account_actions.ACTIONS else self.actionable
+
+    def clean_params(self, actor, action, params, reason):
+        return account_actions.clean_params(actor, action, params, reason)
+
+    def prepare(self, batch, ctx):
+        account_actions.prepare(batch, ctx)
+
+    def dry_run(self, batch, action, params):
+        if action not in account_actions.ACTIONS:
+            return super().dry_run(batch, action, params)
+        return account_actions.dry_run(batch, action, params)
 
     def validate(self, batch, action):
         problems = []
@@ -150,6 +184,8 @@ class PeopleAdapter(ImportAdapter):
         return {"counts": batch.counts, "actions": list(self.actions)}
 
     def apply(self, batch, row, ctx):
+        if ctx["action"] in account_actions.ACTIONS:
+            return account_actions.apply(batch, row, ctx)
         if row.status == "existing":
             return "skipped_existing", ""
         if row.status == "duplicate":
@@ -180,6 +216,8 @@ class PeopleAdapter(ImportAdapter):
         return None
 
     def undo(self, batch, row, ctx):
+        if row.outcome in account_actions.OUTCOMES:
+            return account_actions.undo(batch, row, ctx)
         if row.outcome in ("invited", "created_user"):
             User = get_user_model()
             user = User.objects.select_for_update().filter(pk=row.user_id).first()

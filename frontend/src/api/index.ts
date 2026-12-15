@@ -433,6 +433,26 @@ export const staffMfaApi = {
     client.post<{ verified: boolean; low_recovery_codes?: boolean }>('/auth/staff-mfa/verify/', d),
 };
 
+/** P20-A2 admin mailboxes. Write-only secret: the API never returns it, only has_secret. */
+export interface MailboxRow {
+  id: number;
+  name: string;
+  email: string;
+  provider: string;
+  display_name: string;
+  is_active: boolean;
+  daily_send_limit: number;
+  has_secret: boolean;
+  uses_file_fallback: boolean;
+  updated_at: string | null;
+}
+
+export const mailboxApi = {
+  list: () => client.get<{ results: MailboxRow[]; max_mailboxes: number | null }>('/admin/mailboxes/'),
+  setCredential: (id: number, d: { secret: string; reason: string }) =>
+    client.post<MailboxRow>(`/admin/mailboxes/${id}/credential/`, d),
+};
+
 export const aiControlApi = {
   budgets: () => client.get<AIBudgets>('/admin/ai-control/budgets/'),
   saveBudget: (d: AIBudgetInput) => client.post<AIBudgetRow>('/admin/ai-control/budgets/', d),
@@ -1139,6 +1159,7 @@ export interface ProgramCertificateVerification {
     recipient_name: string;
     issued_at: string;
     verification_code: string;
+    accent_color?: string | null;
   };
 }
 
@@ -1666,7 +1687,9 @@ export type DrillFamily =
   | 'code_trace'
   | 'chart_read'
   | 'diagnosis_logs'
-  | 'design_critique';
+  | 'design_critique'
+  | 'sql_query'
+  | 'expression';
 
 export interface DrillChart {
   kind: 'bar' | 'line';
@@ -1697,6 +1720,8 @@ export type DrillInputs =
   | { type: 'hotspots'; regions: DrillRegion[] }
   | { type: 'number'; has_unit: boolean; chart?: DrillChart }
   | { type: 'text_output' }
+  | { type: 'sql_query'; schema: string }
+  | { type: 'expression'; variables: string[] }
   | { type: 'unsupported' };
 
 export interface DrillInstance {
@@ -1714,7 +1739,9 @@ export type DrillSubmission =
   | { choice: string }
   | { selected: string[] }
   | { value: string; unit?: string }
-  | { output: string };
+  | { output: string }
+  | { sql: string }
+  | { expression: string };
 
 export type DailyReason = 'new' | 'in_band' | 'needs_practice' | 'stretch';
 
