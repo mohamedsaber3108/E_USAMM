@@ -64,6 +64,8 @@ Expected lines:
 
 ### PART 01 (sheet r16 fix-3)
 
+**Paste this part ONCE. Wait for the prompt.**
+
 First part. Open a new SSH session on ubuntu@ip-172-31-34-239. Values are filled in. Paste as is.
 
 ```bash
@@ -90,6 +92,8 @@ fi
 ```
 
 ### PART 02 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 01. Starts the checks.
 
@@ -122,6 +126,8 @@ echo "SHEET r16 fix-3 PART 02 LOADED"
 ```
 
 ### PART 03 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 02. Defines the flag helper and the step check function.
 
@@ -156,6 +162,8 @@ echo "SHEET r16 fix-3 PART 03 LOADED"
 ```
 
 ### PART 04 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 03. Finds the live commit.
 
@@ -192,6 +200,8 @@ if [ -z "$S" ]; then P04RAN=yes; fi
 
 ### PART 05 (sheet r16 fix-3)
 
+**Paste this part ONCE. Wait for the prompt.**
+
 Paste in the SAME SSH session after part 04. Local edits, key check, disk, dump.
 
 ```bash
@@ -226,6 +236,8 @@ if [ -z "$S" ]; then P05RAN=yes; fi
 ```
 
 ### PART 06 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 05. Dump check, counts, tags, migration scan. It writes the record that part R reads.
 
@@ -265,7 +277,7 @@ if [ -z "$S" ]; then P06RAN=yes; fi
 
 ### PART R (sheet r16 fix-3)
 
-RESUME, step 1 of 2 (then paste R2). Use it when live code is r15 `29d17ac2` and all 19 r16 migrations are already in the database. Paste 01, 02, 03, 04, 05, 06 first, then R, R2, then 09 to 16. **Paste each part ONCE; wait for the prompt; never paste a part twice.** R changes nothing. If it says the record is missing, paste 04, 05, 06 and then R.
+RESUME, step 1 of 2 (then paste R2). Use it when live code is r15 `29d17ac2` and all 19 r16 migrations are already in the database. Paste 01, 02, 03, 04, 05, 06 first, then R, R2, then 09 to 16. **Paste this part ONCE. Wait for the prompt.** R changes nothing. If it says the record is missing, paste 04, 05, 06 and then R.
 
 ```bash
 S=""; P10RAN=; P11RAN=; P12RAN=; P13RAN=; ALREADY=; WEBSAVED=; RR1=; MISS=0; HARDF=0; F0=""; DUPS=""; NREC=0
@@ -309,7 +321,7 @@ if [ -z "$S" ]; then RR1=yes; echo "PART R OK. Next: paste R2."; else rm -f "$BK
 
 ### PART R2 (sheet r16 fix-3)
 
-RESUME, step 2 of 2. Paste right after R printed `PART R OK`, in the SAME session. It takes a fresh backup now and writes the records that part 09 needs. **Paste each part ONCE; wait for the prompt; never paste a part twice.** Send back the `SUMMARY|part=R` line. Next: paste 09.
+RESUME, step 2 of 2. Paste right after R printed `PART R OK`, in the SAME session. It takes a fresh backup now and writes the records that part 09 needs. **Paste this part ONCE. Wait for the prompt.** Send back the `SUMMARY|part=R` line. Next: paste 09.
 
 ```bash
 if [ "$RR1" = yes ] && type stop >/dev/null 2>&1 && [ -n "$BK" ] && [ -n "$CUR" ]; then S=""; else S="part R did not pass in this session"; echo "STOP: paste 01, 02, 03, then R first."; fi
@@ -340,6 +352,8 @@ fi
 ```
 
 ### PART 09 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Start of the deploy. Paste in the SAME SSH session after R2 (only if it printed `PART R PASS`).
 
@@ -377,6 +391,8 @@ fi
 ```
 
 ### PART 10 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 09. Defines the health wait and the automatic rollback.
 
@@ -422,6 +438,8 @@ if type health_wait >/dev/null 2>&1 && type rollback >/dev/null 2>&1 && [ -z "$S
 ```
 
 ### PART 11 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 10. Defines the per-release migrate step. It continues when all new migrations are already applied (resume).
 
@@ -473,6 +491,8 @@ if type run_stage >/dev/null 2>&1 && type livechk >/dev/null 2>&1 && [ -z "$S" ]
 
 ### PART 12 (sheet r16 fix-3)
 
+**Paste this part ONCE. Wait for the prompt.**
+
 Paste in the SAME SSH session after part 11. Pre-checks and saving copies. Nothing live changes yet.
 
 ```bash
@@ -509,7 +529,7 @@ if [ -z "$S" ] && [ "$WEBSAVED" = yes ]; then P12RAN=yes; fi
 
 ### PART 13 (sheet r16 fix-3)
 
-**Paste each part ONCE; wait for the prompt; never paste a part twice.** Paste in the SAME SSH session after part 12. This changes the server: migrate, build, publish, restart. A second paste stops by itself.
+**Paste this part ONCE. Wait for the prompt.** Paste in the SAME SSH session after part 12. This changes the server: migrate, build, publish, restart. A second paste stops by itself.
 
 ```bash
 if type stop >/dev/null 2>&1 && type chk_stage >/dev/null 2>&1 && type fstate >/dev/null 2>&1 && [ -n "$R" ] && [ -n "$BK" ] && [ -n "$CFG" ]; then :; else S="parts 02/03 missing"; echo "STOP: parts 02 and 03 were not pasted in this session. Paste 01, 02, 03 first."; fi
@@ -548,7 +568,7 @@ if [ -n "$ALREADY" ]; then S=""; ALREADY=; fi
 
 ### PART 14 (sheet r16 fix-3)
 
-**Paste each part ONCE; wait for the prompt; never paste a part twice.** Paste in the SAME SSH session after part 13. Restarts workers, checks health and the live pages.
+**Paste this part ONCE. Wait for the prompt.** Paste in the SAME SSH session after part 13. Restarts workers, checks health and the live pages.
 
 ```bash
 if type stop >/dev/null 2>&1 && type chk_stage >/dev/null 2>&1 && type fstate >/dev/null 2>&1 && [ -n "$R" ] && [ -n "$BK" ] && [ -n "$CFG" ]; then :; else S="parts 02/03 missing"; echo "STOP: parts 02 and 03 were not pasted in this session. Paste 01, 02, 03 first."; fi
@@ -578,6 +598,8 @@ fi
 ```
 
 ### PART 15 (sheet r16 fix-3)
+
+**Paste this part ONCE. Wait for the prompt.**
 
 Paste in the SAME SSH session after part 14. Verify script and before/after counts.
 
@@ -609,7 +631,7 @@ fi
 
 ### PART 16 (sheet r16 fix-3)
 
-**Paste each part ONCE; wait for the prompt; never paste a part twice.** Paste in the SAME SSH session after part 15. Final result. On a fail it rolls back by itself. Send back the `SUMMARY|final` line.
+**Paste this part ONCE. Wait for the prompt.** Paste in the SAME SSH session after part 15. Final result. On a fail it rolls back by itself. Send back the `SUMMARY|final` line.
 
 ```bash
 if type stop >/dev/null 2>&1 && type chk_stage >/dev/null 2>&1 && type fstate >/dev/null 2>&1 && [ -n "$R" ] && [ -n "$BK" ] && [ -n "$CFG" ]; then :; else S="parts 02/03 missing"; echo "STOP: parts 02 and 03 were not pasted in this session. Paste 01, 02, 03 first."; fi
@@ -1014,6 +1036,8 @@ Names only. Never paste or print values.
 | AI budget cap and the All-AI 20 USD/day limit | `/admin/ai-control`, "Budgets & Limits" | Check it is shown before Group 4 |
 | Disk space (5000 MB free) | host | Free it by hand if part 05 stops |
 | Decision on `CARD_QUALITY_BLOCKING` | owner | Keep OFF |
+| `PROGRAMS_CERT_RULES_ENABLED` | env, owner | Not switched in this run. Goes ON only after the owner tests with one cohort. Needs `PROGRAMS_ENABLED` and `PROGRAMS_COHORTS_ENABLED` ON first. ON: `flag_on PROGRAMS_CERT_RULES_ENABLED PROGRAMS_COHORTS_ENABLED`. Undo: `flag_set PROGRAMS_CERT_RULES_ENABLED false` |
+| READY check before `entitlements.course_access` (the code-switch part) | owner, host | Run the read-only check first: `manage.py check_course_access_readiness`. Switch `entitlements.course_access` ON only if the last line is `READY\|yes`. If it prints `READY\|no`, do not switch; it lists who would get a 403 and the fix. If it says the feature is MISSING, run `manage.py seed_entitlement_registry` first. Undo: `dbflag_set entitlements.course_access False` |
 | Decision to restore the database | owner | Rollback B only |
 
 ---
