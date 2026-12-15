@@ -382,6 +382,13 @@ WT_ERROR_BOUNDARY_ENABLED = practice_v2_flag(os.getenv("WT_ERROR_BOUNDARY_ENABLE
 WT_QUERY_RETRY_ENABLED = practice_v2_flag(os.getenv("WT_QUERY_RETRY_ENABLED"))  # WT-16 no retry on 4xx, one toast
 WT_LAZY_WIDGETS_ENABLED = practice_v2_flag(os.getenv("WT_LAZY_WIDGETS_ENABLED"))  # WT-18a lazy widgets
 WT_FAST_TRANSITIONS_ENABLED = practice_v2_flag(os.getenv("WT_FAST_TRANSITIONS_ENABLED"))  # WT-18c fast admin transitions
+
+# REG-1b (pack wave W1, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
+WT_SEO_SHELL_ENABLED = practice_v2_flag(os.getenv("WT_SEO_SHELL_ENABLED"))  # WT-02a shell route (404 when off); WT-02b nginx switch is a deploy file
+WT_TYPE_SCALE_ENABLED = practice_v2_flag(os.getenv("WT_TYPE_SCALE_ENABLED"))  # WT-05a text-xs 12px and Arabic line height
+WT_FONT_PRELOAD_ENABLED = practice_v2_flag(os.getenv("WT_FONT_PRELOAD_ENABLED"))  # WT-05b name only; the real switch is build variable VITE_WT_FONT_PRELOAD
+WT_SHARE_ASSETS_ENABLED = practice_v2_flag(os.getenv("WT_SHARE_ASSETS_ENABLED"))  # WT-08 share image and install files
+WT_BUTTON_CURSOR_ENABLED = practice_v2_flag(os.getenv("WT_BUTTON_CURSOR_ENABLED"))  # WT-17 pointer cursor on buttons
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.

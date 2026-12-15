@@ -80,6 +80,12 @@ MODULES = (
     ("wt_query_retry_enabled", "ui", False),  # WT-16
     ("wt_lazy_widgets_enabled", "ui", False),  # WT-18a
     ("wt_fast_transitions_enabled", "ui", False),  # WT-18c
+    # REG-1b (W1 website-transformation flags), appended after REG-2 so merges stay clean.
+    ("wt_seo_shell_enabled", "ui", False),  # WT-02a, WT-02b
+    ("wt_type_scale_enabled", "ui", False),  # WT-05a
+    ("wt_font_preload_enabled", "ui", False),  # WT-05b (real switch: build variable VITE_WT_FONT_PRELOAD)
+    ("wt_share_assets_enabled", "ui", False),  # WT-08
+    ("wt_button_cursor_enabled", "ui", False),  # WT-17
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}

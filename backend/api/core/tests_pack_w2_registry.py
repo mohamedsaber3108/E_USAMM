@@ -24,8 +24,7 @@ class W2FlagTests(SimpleTestCase):
             self.assertTrue(hasattr(settings, name), name)
             self.assertIn(getattr(settings, name), (True, False), name)
         for name in W2_FLAGS:
-            if getattr(settings, name) is True:
-                self.skipTest(f"{name} is on in this environment")
+            self.assertIsNot(getattr(settings, name), True, f"{name} is on by default")
 
     def test_flag_on_fails_closed_for_anything_but_true(self):
         for name in W2_FLAGS:
