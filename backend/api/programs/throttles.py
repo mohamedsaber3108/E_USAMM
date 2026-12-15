@@ -17,6 +17,13 @@ class BuilderOutlineThrottle(SimpleRateThrottle):
         return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
 
 
+class BuilderSessionsThrottle(BuilderOutlineThrottle):
+    """Per-user limit on starting session decks (each start can queue many AI calls)."""
+
+    scope = "program_builder_sessions"
+    fallback_rate = "6/hour"
+
+
 class CheckinThrottle(SimpleRateThrottle):
     """Per-user limit on QR check-in and survey submits, so a code cannot be guessed by a script."""
 
