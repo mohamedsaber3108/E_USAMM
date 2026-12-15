@@ -7,13 +7,18 @@ Sources: `full-status-20261215.md` (256 rows, read-only audit at main `925afb88`
 
 **Live now:** release 15 (`29d17ac2`). Release 16 is merged to main (`925afb88`, tag `release-20261215-16`) but NOT live: the owner run rolled back to r15; the fixed sheet (fix-3) waits for your retry.
 
-**Done:** 0 of 256 items are Done (nothing is merged and CI-green by the pack rule). Overall: **0.0% Done**, 12.1% in progress (31 items built, local or in PR 432), 4.3% blocked on you (11), 83.6% not started (214).
+**Done:** 0 of 256 items are Done (nothing is merged and CI-green by the pack rule). Overall: **0.0% Done**, 14.1% in progress (36 items built, judged, in a PR or in a batch), 4.3% blocked on you (11), 81.6% not started (209).
 
-**Built since the audit:**
-- J07a, REG-2 and REG-1b are judged.
-- B1b is judged. Its fix is under delta review.
-- RG1 part 2 batch `9edf07df` is in tests.
-- PR 432 (RG1 part 1) has a new head, `2966be85`, after a CI fix.
+**Built since the audit (🟡 only, none merged):**
+- RG1 part 2: branch `eusam/release-rg1b-batch`, head `9f0a9507`. It has 9 W1 heads, CLOSE-1 (`554f2e5d`) and a flags fix. Delta judge: APPROVE. Sheet "sheet rg1b fix-1" is approved. chat-3 is opening it as a PR (no merge yet).
+- PR 432 (RG1 part 1) is at head `2966be85` after a CI nav-test fix.
+- W2, local and judged:
+  - REG-2 `f7fcb63d` and REG-1b `671a3b0c`: each approved.
+  - B1a `b9cca130`, B1b `6f05da24`, B1c `2f646d2e`: each had 3 judges plus a delta.
+  - E5 `3e005641`: approved. Needs the DejaVu font on the server.
+  - C9 `536481df`: 3 judges.
+  - E4: in progress.
+- J07a `05f49e98` is in RG1 part 2.
 - `RELEASE-GROUPS.md` holds the release order.
 
 **Blocked and why:**
@@ -40,11 +45,11 @@ Nothing is ✅ until merged.
 | State | Count | Share |
 |---|---|---|
 | ✅ Done | 0 | 0.0% |
-| 🟡 In progress | 31 | 12.1% |
+| 🟡 In progress | 36 | 14.1% |
 | ⛔ Blocked | 11 | 4.3% |
-| ❌ Not started | 214 | 83.6% |
+| ❌ Not started | 209 | 81.6% |
 
-- Change since the audit (30 / 11 / 215): B1b moved from ❌ to 🟡.
+- Change since the audit (30 / 11 / 215): B1b, B1c, C9, E4, E5 and CLOSE-1 moved from ❌ to 🟡 (J07a, REG-2 were already 🟡). Net 36 / 11 / 209.
 - Extra row outside the 256: REG-1b (WT flags registry) 🟡, judged and approved.
 - Merged 0%, deployed 0%.
 - Older 306-task sync (main `9fbc25f8`): 159 merged by code presence (52.0%), 138 deployed, 6 live. UNVERIFIED: it counted code, not tests.
@@ -54,11 +59,11 @@ Nothing is ✅ until merged.
 | Id | Task | State | Note |
 |---|---|---|---|
 | REG-1 | W1 registry | 🟡 | PR 432 |
-| REG-2 | W2 registry | 🟡 | judged; local `eusam/chore-reg2-w2-registry` |
+| REG-2 | W2 registry | 🟡 | judged, approved; `f7fcb63d`; local `eusam/chore-reg2-w2-registry` |
 | REG-3 | W3 registry | ❌ | |
 | REG-4 | W4 registry | ❌ | |
 | REG-5 | W5 registry | ❌ | |
-| CLOSE-1 | Wave 1 close | ❌ | |
+| CLOSE-1 | Wave 1 close | 🟡 | batch; `554f2e5d`; RG1 part 2 |
 | CLOSE-2 | Wave 2 close | ❌ | |
 | CLOSE-3 | Wave 3 close | ❌ | |
 | CLOSE-4 | Wave 4 close | ❌ | |
@@ -68,9 +73,9 @@ Nothing is ✅ until merged.
 
 | Id | Task | State | Note |
 |---|---|---|---|
-| B1a | Builder brief and outline | 🟡 | judged, fixed; RG1 part 2 |
-| B1b | Builder per-session job | 🟡 | judged; fix under delta review |
-| B1c | Builder price band, cost log | ❌ | |
+| B1a | Builder brief and outline | 🟡 | `b9cca130`; 3 judges plus delta; local (W2) |
+| B1b | Builder per-session job | 🟡 | `6f05da24`; 3 judges plus delta; local (W2) |
+| B1c | Builder price band, cost log | 🟡 | `2f646d2e`; 3 judges plus delta; local (W2) |
 | B2 | Builder wizard UI | ❌ | |
 | B3 | Cohort admin page | 🟡 | PR 432 |
 | B4 | Register button, roster | ❌ | |
@@ -96,7 +101,7 @@ Nothing is ✅ until merged.
 | C6 | Inbox page | ❌ | |
 | C7 | Approval Center UI | ❌ | |
 | C8 | Pause and daily digest | ❌ | S0 check first |
-| C9 | Feedback via outbox | ❌ | S0 check first |
+| C9 | Feedback via outbox | 🟡 | `536481df`; 3 judges; local (W2) |
 | C10 | Assessments page | ❌ | |
 
 ### 2.5 Admin commerce, D (7)
@@ -118,8 +123,8 @@ Nothing is ✅ until merged.
 | E1 | Program deck settings | 🟡 | PR 432 |
 | E2 | Deck grammar validator | 🟡 | PR 432 |
 | E3 | Offline bundle | ❌ | |
-| E4 | Room points feed | ❌ | |
-| E5 | PDF handout | ❌ | |
+| E4 | Room points feed | 🟡 | being built |
+| E5 | PDF handout | 🟡 | `3e005641`; approved; needs DejaVu font on server |
 | E6 | Admin deck list | ❌ | |
 | E7 | Live monitor | ⛔ | OA-36 |
 | E8 | Load test | ⛔ | OA-36 |
@@ -228,7 +233,7 @@ Nothing is ✅ until merged.
 | J04b | Hints frontend | ❌ | |
 | J05 | Doer KPI | ❌ | |
 | J06 | Masar tutor pedagogy | 🟡 | RG1 part 2 |
-| J07a | A11y kit (axe) | 🟡 | judged; RG1 part 2 |
+| J07a | A11y kit (axe) | 🟡 | judged; `05f49e98`; RG1 part 2 |
 | J07b | A11y for simulation visuals | ❌ | |
 | J08a | H5P model, upload, approve | 🟡 | judged, fixed; RG1 part 2 |
 | J08b | H5P player, sandbox | ❌ | |
@@ -372,8 +377,9 @@ Nothing is ✅ until merged.
 | r16 (PR 431) | batch merged to main `925afb88` | merged, not live, not a pack item |
 | RG1 part 1 (PR 432, head `2966be85`) | J01, REG-1, WIRE-AUDIT, AR1-AR5, B3, E1, E2, AR12a, J03 (13) | open PR, CI fixed at this head |
 | RG0 | WT-01, WT-03 | judged, not pushed |
-| RG1 part 2 (batch `9edf07df`) | C4a-c, C2, D5, B1a, J04a, J08a, J06, J10, AR6a, AR6b, J07a | in tests |
-| RG2 (local) | REG-2, REG-1b, B1b | judged; B1b fix in delta review |
+| RG1 part 2 (`eusam/release-rg1b-batch`, head `9f0a9507`) | C4a-c, C2, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, CLOSE-1 (9 W1 heads plus CLOSE-1 plus flags fix) | delta judge APPROVE; sheet "sheet rg1b fix-1" approved; chat-3 opening a PR (not merged) |
+| W2 (local, judged) | REG-2, REG-1b, B1a, B1b, B1c, E5, C9 | judged; not pushed |
+| W2 (in progress) | E4 | being built |
 
 ## 3. Needs from me
 
@@ -392,6 +398,8 @@ No secret values in this list. Never paste values in chat.
 | OA-WT10 | Staging environment for the route-guard work | WT-52a, WT-52b, login parts of WT-VAL-1 to 6 | Same decision as OA-06. |
 | OA-AR10 | Read the AI-written Arabic admin help (marked `draft_ai`) | AR10a-d, CLOSE-1..5 keys; AR13 gate flip | Read the review sheet. Mark each string approve or change. Say "approved". |
 | OA-02 (SES production) | See OA-02 above | SES production for r16 mail flags | Same as OA-02. |
+| DejaVu font (E5) | PDF handout (E5) needs the DejaVu font on the server | E5 Arabic PDF | Install the DejaVu font package on the host (or tell the Lead the font path). Say "done". |
+| SES production (OA-02) before mail flags | No mail flag may go ON before SES production access | campaigns, feedback mail (C9), all mail flags | Finish OA-01 and OA-02 first. Then the Lead switches mail flags ON one at a time. |
 | r16 retry paste | Paste the fixed sheet again on the host | r16 deploy | Section 5, group 1. |
 
 Also open, from the audit: OA-36 (Channels and ASGI approval; E7, E8, H6), OA-WT9 (licence read for 3 packages), OA-WT3 (VAPID key names), OA-WT6 (sound assets), OA-08 (enrol 3 staff in MFA before `ADMIN_MFA_REQUIRED`), OA-15 (payments to live), P27 questions 3, 5, 9, 10, 11 (defaults taken, see section 4).
@@ -409,6 +417,9 @@ Also open, from the audit: OA-36 (Channels and ASGI approval; E7, E8, H6), OA-WT
 | Lone `<` and `>` kept in the LiaScript (J10) parser | Plain text must not be lost; judged OK. |
 | Session AI (B1b) runs only on a human-approved outline | A draft outline returns 409 with EN and AR text. Lead decision. |
 | RG1 shipped in two parts | PR 432 first (small, safe); the C, D, B1a, J batch second. |
+| An unknown model price shows as "unknown", not 0 (B1c cost log) | A zero would hide real spend. |
+| E5 uses its own Arabic shaping (no new dependency) | Avoids a new package and licence read; needs the DejaVu font on the server. |
+| Order: r16 -> RG1 p1 -> RG0 -> RG1 p2 | Same as the next row; RG1 ships in two parts. |
 | Release order r16, RG1 part 1, RG0, RG1 part 2 | Agreed with the supervisor; RG0 changes nginx, so it goes after the DB-light RG1 part 1. |
 | `WT_DARK_404_ENABLED` OFF in RG0 | Turn ON in a later tag after EN and AR screenshots. |
 | No new flag turned ON for RG1 part 1 | The 18 RG1 flags have no reader (grep). Only `DECKS_ENABLED` has one. |
@@ -542,8 +553,8 @@ Set manually: the flags above (after PASS); the SES items (OA-01, OA-02) before 
 
 ### 5.4 Group 4: RG1 part 2
 
-- Contents: C4a-c, C2, D5, B1a, J04a, J08a, J06, J10, AR6a, AR6b, J07a. Branch `eusam/release-rg1b-batch`, batch `9edf07df`, in tests.
-- Sheet: **none yet**. No deploy sheet or flags file exists for this group. Tag and sha: **PENDING**. The Lead writes and reviews it after the batch passes and RG0 lands. Do not run anything for this group yet.
+- Contents: C4a-c, C2, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, CLOSE-1 (9 W1 heads plus CLOSE-1 plus a flags fix). Branch `eusam/release-rg1b-batch`, head `9f0a9507`. Delta judge APPROVE.
+- Sheet: "sheet rg1b fix-1" is approved. chat-3 is opening the PR (no merge yet). Tag and sha: **PENDING** until merge. The sheet refuses to run while PENDING. Do not run anything for this group yet; it goes after RG0.
 - Migrations expected: notifications 0008, payments 0018, programs 0020, learning 0002, courses 0129.
 - Flags (all OFF): `EMAIL_CAMPAIGNS_ENABLED`, `OPS_SEGMENTS_ENABLED`, `PARTNER_ATTRIBUTION_ENABLED`, `PROGRAMS_BUILDER_ENABLED` (AI spend), `HINT_WEIGHTS_MODE` shadow only, `H5P_EMBED_ENABLED`, `MASAR_TUTOR_PEDAGOGY_ENABLED`, `LIA_IMPORT_ENABLED`. Names come from build reports, not code. Campaign sending stays OFF until SES production (OA-02).
 - Verify URL: https://edu.usamif.com/api/v1/health/ with the new sha (PENDING).
