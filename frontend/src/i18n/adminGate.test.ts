@@ -61,6 +61,35 @@ describe('admin i18n gate script', () => {
     expect(r.stderr).toContain('NEW DEBT');
   });
 
+  function side(name: string, enJson: object, arJson?: object) {
+    const env = fixture(name, "export const A = () => t('admin.ok');");
+    const dir = path.join(path.dirname(env.ADMIN_GATE_BASELINE), 'src', 'i18n', 'modules');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'demo.en.json'), JSON.stringify(enJson));
+    if (arJson) fs.writeFileSync(path.join(dir, 'demo.ar.json'), JSON.stringify(arJson));
+    return env;
+  }
+
+  it('side files: a key with Arabic passes', () => {
+    const env = side('side-ok', { demoHelp: { a: 'A' } }, { demoHelp: { a: 'ألف' } });
+    const r = run({ ...env, ADMIN_I18N_GATE: 'report' });
+    expect(r.status).toBe(0);
+    expect(JSON.parse(fs.readFileSync(env.ADMIN_GATE_OUT, 'utf8')).totals.G7).toBe(0);
+  });
+
+  it('side files: a key missing Arabic is counted and fails', () => {
+    const env = side('side-missing', { demoHelp: { a: 'A', b: 'B' } }, { demoHelp: { a: 'ألف' } });
+    const r = run({ ...env, ADMIN_I18N_GATE: 'report' });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('demo: demoHelp.b has no Arabic');
+    expect(JSON.parse(fs.readFileSync(env.ADMIN_GATE_OUT, 'utf8')).totals.G7).toBe(1);
+  });
+
+  it('side files: an English copy in the Arabic file, or no ar file, is counted', () => {
+    expect(run({ ...side('side-copy', { k: { a: 'Same' } }, { k: { a: 'Same' } }), ADMIN_I18N_GATE: 'report' }).status).toBe(1);
+    expect(run({ ...side('side-noar', { k: { a: 'A' } }), ADMIN_I18N_GATE: 'report' }).stderr).toContain('missing ar side file');
+  });
+
   it('the repo itself passes against the committed baseline in report mode', () => {
     const out = path.join(tmp, 'repo.report.json');
     const r = run({ ADMIN_GATE_OUT: out, ADMIN_I18N_GATE: 'report' });

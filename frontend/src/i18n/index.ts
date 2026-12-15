@@ -4,6 +4,9 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './en.json';
 import ar from './ar.json';
 import { logger } from '@/lib/logger';
+import { loadModules } from './modules';
+
+const merged = loadModules(en as Record<string, unknown>, ar as Record<string, unknown>);
 
 const RTL_LANGUAGES = ['ar'];
 
@@ -37,8 +40,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: en },
-      ar: { translation: ar },
+      en: { translation: merged.en },
+      ar: { translation: merged.ar },
     },
     fallbackLng: 'en',
     parseMissingKeyHandler,
