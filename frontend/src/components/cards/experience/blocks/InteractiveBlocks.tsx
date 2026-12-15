@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BlockProps } from '../types';
+import { groupKeyHandler } from '../a11y';
 import { beatData, clamp, pair, recs, txt } from './elementData';
 import { ElementFrame } from './ElementFrame';
 
@@ -15,7 +16,10 @@ export function ToggleCompare(props: BlockProps) {
   const cur = variants[clamp(on, 0, variants.length - 1)];
   return (
     <ElementFrame {...props} ready={variants.length >= 2 && variants.every(v => v.label && v.text)}>
-      <div role="group" aria-label={t('learn.experience.el.compare')} className="flex gap-2">
+      <div
+        role="group" aria-label={t('learn.experience.el.compare')} className="flex gap-2"
+        onKeyDown={groupKeyHandler({ current: on, count: variants.length, rtl: lang === 'ar', pick: setOn })}
+      >
         {variants.map((v, i) => (
           <button key={i} type="button" aria-pressed={i === on} data-testid={`variant-${i}`} onClick={() => setOn(i)}
             className={`px-3 py-1 rounded-md border text-sm ${i === on ? 'bg-primary text-primary-foreground' : ''}`}>

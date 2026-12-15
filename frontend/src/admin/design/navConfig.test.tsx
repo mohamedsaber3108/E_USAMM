@@ -26,7 +26,8 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
-const APP_ADMIN_ROUTES = [...appSource.matchAll(/path="(\/admin[^"]*)"/g)].map((m) => m[1]);
+// Param routes (with ':') are detail pages reached from their parent page, not nav entries.
+const APP_ADMIN_ROUTES = [...appSource.matchAll(/path="(\/admin[^"]*)"/g)].map((m) => m[1]).filter((p) => !p.includes(':'));
 // Items that can be rendered (not flag-gated, or flag-gated with a route). The rest wait for a later PR.
 const paths = ADMIN_NAV_GROUPS.flatMap((g) => g.items.filter((i) => isNavItemVisible(i, () => true)).map((i) => i.path));
 
