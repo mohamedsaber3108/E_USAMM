@@ -163,4 +163,4 @@ const SimulationHUD = ({
   );
 };
 
-export default withSimA11y(SimulationHUD, { toggle: false });
+export default withSimA11y(SimulationHUD, { toggle: false, closable: false });

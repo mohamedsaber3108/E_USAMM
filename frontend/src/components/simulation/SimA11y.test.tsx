@@ -6,6 +6,8 @@ import { expectNoAxeViolations } from '@/test/axe';
 import { withSimA11y, pickDescription } from './SimA11y';
 import ConsequenceReveal from './ConsequenceReveal';
 import PrioritizationInterface from './PrioritizationInterface';
+import DashboardInterface from './DashboardInterface';
+import CareerMapPanel from './CareerMapPanel';
 
 const env = vi.hoisted(() => ({ lang: 'en' }));
 vi.mock('react-i18next', () => ({
@@ -39,6 +41,21 @@ const Stub = (_p: { a11y?: { description?: string; description_ar?: string } }) 
   </div>
 );
 const Wrapped = withSimA11y(Stub);
+const FixedWrapped = withSimA11y(Stub, { toggle: false, closable: false });
+// dnd-kit marks the dragged handle with aria-roledescription and aria-pressed="true".
+const DragWrapped = withSimA11y(() => (
+  <div>
+    <button aria-roledescription="draggable" aria-pressed="true">Drag me</button>
+  </div>
+));
+const KeyOwners = withSimA11y(() => (
+  <div>
+    <button data-testid="handle" aria-roledescription="draggable">H</button>
+    <div role="tablist"><button data-testid="tab" role="tab">T</button></div>
+    <div role="radiogroup"><button data-testid="radio" role="radio" aria-checked="true">R</button></div>
+    <button>Plain</button>
+  </div>
+));
 
 const task = (a11y?: unknown) => ({
   id: 1,
@@ -52,6 +69,9 @@ const task = (a11y?: unknown) => ({
   constraints: {},
   context: a11y ? { a11y } : {},
 });
+
+// jsdom has no ResizeObserver; recharts' ResponsiveContainer needs one.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 beforeEach(() => {
   env.lang = 'en';
@@ -106,6 +126,48 @@ describe.each(['en', 'ar'] as const)('simulation a11y wrapper (%s)', lang => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('Esc does not leave while a drag is in progress', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    render(<DragWrapped />);
+    const handle = screen.getByText('Drag me');
+    fireEvent.focus(handle, { relatedTarget: outside });
+    handle.focus();
+    fireEvent.keyDown(handle, { key: 'Escape' });
+    expect(document.activeElement).toBe(handle);
+    outside.remove();
+  });
+
+  it('Esc does nothing on a panel that cannot be closed, and with no opener', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    const { unmount } = render(<FixedWrapped />);
+    const one = screen.getByText('One');
+    fireEvent.focus(one, { relatedTarget: outside });
+    one.focus();
+    fireEvent.keyDown(one, { key: 'Escape' });
+    expect(document.activeElement).toBe(one);
+    unmount();
+    render(<Wrapped />);
+    const two = screen.getByText('Two');
+    two.focus();
+    fireEvent.keyDown(two, { key: 'Escape' });
+    expect(document.activeElement).toBe(two);
+    outside.remove();
+  });
+
+  it('leaves arrows, Home and End to drag handles and to buttons inside widgets that own them', () => {
+    render(<KeyOwners />);
+    for (const id of ['handle', 'tab', 'radio']) {
+      const el = screen.getByTestId(id);
+      el.focus();
+      for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+        expect(fireEvent.keyDown(el, { key })).toBe(true);
+        expect(document.activeElement).toBe(el);
+      }
+    }
+  });
+
   it('reduced motion: follows the system setting and the switch', () => {
     setMotionQuery(true);
     const { container } = render(<Wrapped />);
@@ -131,6 +193,44 @@ describe.each(['en', 'ar'] as const)('simulation a11y wrapper (%s)', lang => {
       />,
     );
     expect(container.querySelector('[data-reduced-motion="true"]')).not.toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it('PrioritizationInterface is axe clean', async () => {
+    const { container } = render(
+      <PrioritizationInterface {...({ sessionId: 1, tasks: [task({ description: 'Ranking list', description_ar: 'قائمة الترتيب' })], onSubmitTask: () => {} } as never)} />,
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('DashboardInterface is axe clean', async () => {
+    const props = {
+      sessionId: 1,
+      kpis: { rev: 10 },
+      kpiDefinitions: [{ id: 'rev', name: 'Revenue', value: 10, unit: '%', good: 8, previous: 9 }],
+      tasks: [{ ...task(), input_type: 'dashboard', options: undefined }],
+      companyName: 'Acme',
+      week: 1,
+      day: 1,
+      score: 5,
+      onSubmitTask: () => {},
+    };
+    const { container } = render(<DashboardInterface {...(props as never)} />);
+    await expectNoAxeViolations(container);
+  });
+
+  it('CareerMapPanel is axe clean', async () => {
+    const props = {
+      currentWeek: 2,
+      totalWeeks: 8,
+      score: 40,
+      seniority: 'junior',
+      milestones: [{ week: 1, title: 'Start', achieved: true, icon: 'star' }],
+      projects: [{ id: 'p', name: 'Launch', status: 'active', progress: 30, priority: 'high' }],
+      stakeholders: [{ id: 's', name: 'Sam', role: 'Lead', trust_level: 50, mood: 'happy' }],
+      onClose: () => {},
+    };
+    const { container } = render(<CareerMapPanel {...(props as never)} />);
     await expectNoAxeViolations(container);
   });
 

@@ -77,6 +77,7 @@ function SortableItem({ item }: { item: PrioritizationItem & { rank: number } })
         <div
           {...attributes}
           {...listeners}
+          aria-label={item.title}
           className="cursor-grab active:cursor-grabbing mt-1"
         >
           <GripVertical className="w-5 h-5 text-gray-500" />

@@ -49,14 +49,19 @@ function systemWantsReducedMotion(): boolean {
 }
 
 const FOCUSABLE = 'button:not([disabled])';
+// Roles whose widgets handle arrows, Home and End themselves.
+const OWNS_KEYS = /^(tab|menuitem|menuitemradio|menuitemcheckbox|radio|option|slider|spinbutton|combobox|treeitem|gridcell|switch)$/;
+const OWNS_KEYS_PARENT = '[role="tablist"],[role="menu"],[role="menubar"],[role="radiogroup"],[role="listbox"],[role="slider"],[role="toolbar"],[role="tree"],[role="grid"]';
 
 interface Opts {
+  /** Esc gives focus back to the opener. Off for panels that cannot be closed (HUD). */
+  closable?: boolean;
   /** Show the reduced-motion switch. Off for fixed overlays (HUD, side panel). */
   toggle?: boolean;
 }
 
 export function withSimA11y<P extends object>(Inner: ComponentType<P>, opts: Opts = {}): ComponentType<P> {
-  const { toggle = true } = opts;
+  const { toggle = true, closable = true } = opts;
   const Wrapped = (props: P) => {
     const { t, i18n } = useTranslation();
     const lang: 'en' | 'ar' = (i18n?.language ?? 'en').startsWith('ar') ? 'ar' : 'en';
@@ -83,13 +88,18 @@ export function withSimA11y<P extends object>(Inner: ComponentType<P>, opts: Opt
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
       if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
+        // Esc cancels a drag (dnd-kit sets aria-pressed on the dragged handle); never leave then.
+        if (!closable || root.current?.querySelector('[aria-roledescription][aria-pressed="true"]')) return;
         const back = cameFrom.current;
         if (back && back.isConnected) back.focus();
-        else root.current?.focus();
         return;
       }
+      // Arrows, Home and End: only a plain button (or the wrapper itself) is handled. Inputs,
+      // selects, textareas, drag handles and widgets that own these keys keep them.
       const target = e.target as HTMLElement;
-      if (target.tagName !== 'BUTTON' || target.hasAttribute('aria-roledescription')) return;
+      if (target !== e.currentTarget && (target.tagName !== 'BUTTON' || OWNS_KEYS.test(target.getAttribute('role') ?? '')
+        || target.hasAttribute('aria-roledescription') || target.closest(OWNS_KEYS_PARENT))) return;
+
       const buttons = Array.from(root.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
       const at = buttons.indexOf(target);
       const next = nextIndex(e.key, at, buttons.length, lang === 'ar');

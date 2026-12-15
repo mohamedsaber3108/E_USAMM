@@ -3914,6 +3914,7 @@
   "p27A11y": {
     "simRegionLabel": "Simulation",
     "simGenericLabel": "Interactive simulation. Use Tab to reach the controls, arrow keys to move between buttons, Enter to choose, Escape to leave.",
-    "reduceMotion": "Reduce motion"
+    "reduceMotion": "Reduce motion",
+    "closePanel": "Close panel"
   }
 }

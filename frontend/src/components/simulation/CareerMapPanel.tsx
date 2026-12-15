@@ -74,6 +74,7 @@ export const CareerMapPanel: React.FC<CareerMapPanelProps> = ({
         </div>
         <button
           onClick={onClose}
+          aria-label={t('p27A11y.closePanel')}
           className="p-2 hover:bg-gray-800 rounded-lg transition"
         >
           <X className="w-5 h-5" />
