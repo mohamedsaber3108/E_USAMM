@@ -6,7 +6,10 @@ import json
 import re
 from unittest import mock
 
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -17,6 +20,9 @@ from api.core.models import AdminAuditLog
 from api.courses.models import Card, Course, CourseCategory
 from api.knowledge.models import LiaImportJob
 from services import ai_switches
+from api.core.throttles import LiaImportUploadThrottle
+from api.knowledge.views_lia_import import BODY_OVERHEAD
+from services import lia_import as lia_parser
 from services.lia_import import MAX_BYTES
 from tasks import lia_import_tasks
 from tasks.lia_import_tasks import run_lia_import_job
@@ -55,6 +61,9 @@ class Base(TestCase):
         cls.staff = User.objects.create_user(email="lia_s@example.com", password="x-Pass-12345", is_staff=True)
         cls.admin = User.objects.create_superuser(email="lia_a@example.com", password="x-Pass-12345")
         CourseCategory.objects.create(name="Lia cat", slug="lia-cat")
+
+    def setUp(self):
+        cache.clear()  # the upload throttle keeps its counters in the cache
 
     def client_for(self, user=None):
         c = APIClient()
@@ -264,3 +273,145 @@ class JobTests(Base):
         job = make_job(self.admin)
         self.run_job(job)
         self.assertEqual(run_lia_import_job(job.pk), {"ok": False, "error": "not_queued"})
+
+
+TWO = GOOD + "\n## Lesson B\n\nA second lesson about the same loop.\n"
+
+
+class FixOneTests(Base):
+    """J13a fix-1: the nine findings of the judges."""
+
+    def test_1_claim_is_atomic_a_second_caller_during_the_run_does_nothing(self):
+        job = make_job(self.admin)
+        inner = []
+        real = lia_parser.parse_lia
+
+        def parse_and_race(text):
+            inner.append(run_lia_import_job(job.pk))  # a retry that starts while the first run is working
+            return real(text)
+
+        with mock.patch.object(lia_parser, "parse_lia", side_effect=parse_and_race), mock.patch(
+                CALL, return_value=cards_reply()) as call:
+            result = run_lia_import_job(job.pk)
+        self.assertEqual(inner, [{"ok": False, "error": "not_queued"}])
+        self.assertTrue(result["ok"])
+        self.assertEqual(call.call_count, 1)  # one lesson, one call: never run twice
+        self.assertEqual(Course.objects.count(), 1)
+
+    def test_2_error_after_the_draft_is_made_leaves_no_orphan(self):
+        job = make_job(self.admin)
+        real = lia_import_tasks._finish
+        seen = []
+
+        def finish(j, status, error="", **fields):
+            if not seen:
+                seen.append(1)
+                raise RuntimeError("boom")  # the first (done) write fails after the course was made
+            return real(j, status, error, **fields)
+
+        with mock.patch.object(lia_import_tasks, "_finish", side_effect=finish), mock.patch(
+                CALL, return_value=cards_reply()):
+            run_lia_import_job(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.error, job.result_course_id), ("failed", "RuntimeError", None))
+        self.assertEqual((Course.objects.count(), Card.objects.count()), (0, 0))
+
+    def test_3_calls_and_cost_are_saved_when_the_ai_fails(self):
+        job = make_job(self.admin, text=TWO)
+        with mock.patch(CALL, side_effect=[cards_reply(), "not json"]), mock.patch.object(
+                lia_import_tasks, "_cost", return_value=Decimal("0.123456")):
+            run_lia_import_job(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.error), ("failed", "bad_ai_output"))
+        self.assertEqual(job.ai_calls, 2)  # both model calls were made; the second reply was unreadable
+        self.assertEqual(job.ai_cost_usd, Decimal("0.123456"))
+        self.assertEqual(Course.objects.count(), 0)
+
+    def test_4_a_job_whose_user_is_gone_fails_cleanly(self):
+        job = make_job(None, attested_by=self.admin)
+        with mock.patch(CALL) as call:
+            result = run_lia_import_job(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((result["ok"], job.status, job.error), (False, "failed", "user_gone"))
+        call.assert_not_called()
+        self.assertEqual(Course.objects.count(), 0)
+
+    def test_5_permission_is_checked_again_when_the_job_runs(self):
+        grant = Grant.objects.create(user=self.staff, code="lia_import.manage")
+        job = make_job(self.staff)
+        grant.delete()  # revoked after the upload
+        with mock.patch(CALL) as call:
+            run_lia_import_job(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.error), ("failed", "permission_lost"))
+        call.assert_not_called()
+        self.assertEqual(Course.objects.count(), 0)
+
+    def test_6_declared_size_over_the_cap_is_refused_before_parsing(self):
+        body = {"file": SimpleUploadedFile("a.md", b"# T"), "rights_attested": "true", "licence_text": "x"}
+        with mock.patch.object(lia_import_tasks, "enqueue_lia_import_job") as enq:
+            r = self.client_for(self.admin).post(
+                URL, body, format="multipart", CONTENT_LENGTH=str(MAX_BYTES + BODY_OVERHEAD + 1))
+        self.assertEqual((r.status_code, r.json()["code"]), (413, "file_too_large"))
+        self.assertTrue(r.json()["detail_ar"])
+        enq.assert_not_called()
+        self.assertEqual(LiaImportJob.objects.count(), 0)
+
+    def test_7_upload_is_rate_limited_per_user(self):
+        rates = {"lia_import_upload": "2/min"}
+        with mock.patch.dict(LiaImportUploadThrottle.THROTTLE_RATES, rates), mock.patch.object(
+                lia_import_tasks, "enqueue_lia_import_job"):
+            codes = [self.upload().status_code for _ in range(3)]
+            other = self.upload(self.staff).status_code  # staff has no grant: 403, not counted against admin
+        self.assertEqual(codes, [202, 202, 429])
+        self.assertEqual(other, 403)
+        self.assertEqual(LiaImportJob.objects.count(), 2)
+
+    def test_8_queue_down_writes_an_audit_row_for_the_failure(self):
+        with mock.patch.object(lia_import_tasks, "enqueue_lia_import_job", side_effect=RuntimeError("redis")):
+            self.upload()
+        job = LiaImportJob.objects.get()
+        row = AdminAuditLog.objects.get(action="lia_import.finish")
+        self.assertEqual((row.object_id, row.changes["status"], row.changes["error"]),
+                         (str(job.pk), "failed", "queue_unavailable"))
+        self.assertTrue(AdminAuditLog.objects.filter(action="lia_import.upload").exists())
+
+    def test_9_texts_have_english_and_arabic_and_keep_the_codes(self):
+        job = make_job(self.admin, text=GOOD + "\nSome <b>bold</b> text.\n")
+        self.client_for(self.admin)
+        with mock.patch(CALL, return_value="not json"):
+            run_lia_import_job(job.pk)
+        d = self.client_for(self.admin).get("%s%d/" % (URL, job.pk)).json()
+        self.assertEqual(d["error"], "bad_ai_output")
+        self.assertTrue(d["error_text"]["en"] and d["error_text"]["ar"])
+        self.assertEqual(d["status_text"]["ar"], "فشل")
+        self.assertTrue(d["warning_texts"])
+        self.assertTrue(all(w["en"] and w["ar"] for w in d["warning_texts"]))
+        bad = self.upload(rights_attested="false").json()
+        self.assertTrue(bad["detail"] and bad["detail_ar"] and bad["code"])
+
+    def test_9_description_ar_is_empty_with_a_warning_unless_the_parser_gives_it(self):
+        job = make_job(self.admin)
+        self.assertTrue(run_lia_import_job_ok(job))
+        self.assertEqual(Course.objects.get(pk=job.result_course_id).description_ar, "")
+        self.assertIn("description_ar left empty", " ".join(job.warnings))
+        job2 = make_job(self.admin)
+        real = lia_parser.parse_lia
+        with mock.patch.object(lia_parser, "parse_lia", side_effect=lambda t: dict(
+                real(t), description_ar="وصف عربي")):
+            self.assertTrue(run_lia_import_job_ok(job2))
+        self.assertEqual(Course.objects.get(pk=job2.result_course_id).description_ar, "وصف عربي")
+        self.assertNotIn("description_ar left empty", " ".join(job2.warnings))
+
+    def test_anonymous_gets_401(self):
+        c = self.client_for()
+        self.assertEqual(c.post(URL, {}).status_code, 401)
+        self.assertEqual(c.get(URL).status_code, 401)
+        self.assertEqual(LiaImportJob.objects.count(), 0)
+
+
+def run_lia_import_job_ok(job):
+    with mock.patch(CALL, return_value=cards_reply()):
+        result = run_lia_import_job(job.pk)
+    job.refresh_from_db()
+    return result["ok"]

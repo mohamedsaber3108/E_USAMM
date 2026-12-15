@@ -80,11 +80,13 @@ def build_prompt(module_title, lesson, text, pattern_id, language):
     )
 
 
-def convert(parsed, user):
+def convert(parsed, user, stats=None):
     """Run the model once per lesson. Returns {"cards": [...], "calls", "dropped", "patterns", "warnings"}.
 
     Raises api.decks.ai_builder.DeckAIError when the kill switch, a budget or a cap refuses a call, or the
     model reply cannot be read. The caller keeps nothing in that case.
+    stats: an optional dict; stats["calls"] is kept up to date after every model call, so the caller still
+    knows how many calls were made when this function raises.
     """
     from api.decks.ai_builder import call_model, normalise_card, parse_json, DeckAIError
     from services import ai_usage_log
@@ -106,6 +108,8 @@ def convert(parsed, user):
         with ai_usage_log.feature_tag("lia_import"):
             reply = call_model(prompt, user, system_prompt=SYSTEM)
         calls += 1
+        if stats is not None:
+            stats["calls"] = calls
         data = parse_json(reply)
         raw = data.get("cards") if isinstance(data, dict) else data
         if not isinstance(raw, list):
