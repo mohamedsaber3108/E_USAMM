@@ -5,6 +5,10 @@ case-insensitively. Quiz-family cards also use an allow-list on details.
 """
 
 from services.card_variants import VARIANTS
+from services.p27_flags import flag_on
+
+# Top-level details keys that hold a hint ladder. Hidden from the learner view while the flag is on.
+HINT_LADDER_KEYS = frozenset({"hints", "worked_step", "misconceptions"})
 
 # Legacy and spelling variants kept on top of the registry. Compared lower case.
 _EXTRA_SERVER_ONLY = (
@@ -64,6 +68,8 @@ def public_details(card_type, details):
     details = details if isinstance(details, dict) else {}
     if card_type == "quiz":
         details = {k: v for k, v in details.items() if str(k).lower() in QUIZ_ALLOWED_KEYS}
+    if flag_on("HINT_LADDERS_ENABLED"):  # P27-04a: ladder steps come only from the hint endpoint, in order
+        details = {k: v for k, v in details.items() if str(k).lower() not in HINT_LADDER_KEYS}
     return strip_server_only(details)
 
 
