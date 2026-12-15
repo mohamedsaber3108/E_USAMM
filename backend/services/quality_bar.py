@@ -378,15 +378,17 @@ def run_quality_bar(course) -> Dict[str, Any]:
             name, reason = _NOT_BUILT[number]
             gates.append(_not_run(number, name, reason))
             continue
+        # Gate 12 is advisory: a crash or bad result is WARN with a reason, never FAIL, in any mode.
+        broken_here = WARN if number == 12 else broken
         try:
             gate = _LIVE[number](course)
             if not isinstance(gate, dict) or gate.get("status") not in VALID_STATUSES:
-                gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate returned an unknown status"))
+                gates.append(_gate(number, _LIVE_NAMES[number], broken_here, "gate returned an unknown status"))
             else:
                 gates.append(gate)
         except Exception:
             logger.exception("Quality bar gate %s failed for course id=%s", number, getattr(course, "id", None))
-            gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate could not run (error)"))
+            gates.append(_gate(number, _LIVE_NAMES[number], broken_here, "gate could not run (error)"))
     if deck_grammar_enabled():
         # E2: runs after the numbered gates and sits outside GATE_NUMBERS. J05 owns the final gate list.
         gates.append(_run_deck_grammar(course, broken))

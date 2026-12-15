@@ -116,6 +116,34 @@ class CourseKpiTest(Base):
         self.assertEqual(with_events["self_reported"], 1)
         self.assertEqual((with_events["doing"], with_events["reading"], with_events["ratio"]), (1, 1, 0.5))
 
+    def test_graded_attempt_on_practice_phase_card_counts(self):
+        self.do(self.card("knowledge", phase="practice"))
+        self.do(self.card("knowledge", phase="explain"))  # not a doing card: ignored
+        self.read(self.card("knowledge"))
+        kpi = doer_kpi.course_kpi(self.course)
+        self.assertEqual((kpi["doing"], kpi["reading"], kpi["ratio"]), (1, 1, 0.5))
+
+    def test_attempt_and_beat_on_same_card_count_once(self):
+        scene = self.card("action")
+        self.do(scene)
+        CardBeatProgress.objects.create(enrollment=self.enr, card=scene, beat_index=0)
+        CardBeatProgress.objects.create(enrollment=self.enr, card=scene, beat_index=1)
+        other = self.card("action")  # beats only, no attempt: each beat counts
+        CardBeatProgress.objects.create(enrollment=self.enr, card=other, beat_index=0)
+        self.assertEqual(doer_kpi.course_kpi(self.course)["doing"], 2)
+
+    def test_threshold_is_read_from_settings(self):
+        self.do(self.card("quiz"))
+        for _ in range(2):
+            self.read(self.card("knowledge"))  # ratio 0.3333
+        self.assertEqual(doer_kpi.threshold(), 0.5)
+        self.assertTrue(doer_kpi.course_kpi(self.course)["low"])
+        with override_settings(DOER_RATIO_THRESHOLD=0.2):
+            self.assertEqual(doer_kpi.threshold(), 0.2)
+            self.assertFalse(doer_kpi.course_kpi(self.course)["low"])
+        with override_settings(DOER_RATIO_THRESHOLD=0.9):
+            self.assertTrue(doer_kpi.course_kpi(self.course)["low"])
+
     def test_lesson_kpi_reads_only_that_lesson(self):
         from api.courses.models import CourseModule, Lesson
 
@@ -149,13 +177,32 @@ class Gate12Test(Base):
     def test_no_activity_is_not_run(self):
         self.assertEqual(qb.gate_12_doer_ratio(self.course)["status"], "not_run")
 
-    def test_error_in_gate_never_fails_the_bar_in_warn_mode(self):
+    def test_error_in_gate_12_is_warn_in_warn_mode_too(self):
         from unittest.mock import patch
 
         with patch("services.doer_kpi.course_kpi", side_effect=RuntimeError("boom")):
             result = qb.run_quality_bar(self.course)
         gate = [g for g in result["gates"] if g["gate"] == 12][0]
-        self.assertEqual(gate["status"], "not_run")
+        self.assertEqual(gate["status"], "warn")
+
+    @override_settings(QUALITY_BAR_MODE="enforce")
+    def test_error_in_gate_12_is_warn_with_reason_in_enforce_mode(self):
+        from unittest.mock import patch
+
+        with patch("services.doer_kpi.course_kpi", side_effect=RuntimeError("boom")):
+            result = qb.run_quality_bar(self.course)
+        gate = [g for g in result["gates"] if g["gate"] == 12][0]
+        self.assertEqual(gate["status"], "warn")
+        self.assertTrue(gate["reason"])
+
+    @override_settings(QUALITY_BAR_MODE="enforce")
+    def test_other_gates_still_fail_on_crash_in_enforce_mode(self):
+        from unittest.mock import patch
+
+        with patch.dict(qb._LIVE, {3: lambda course: 1 / 0}):
+            result = qb.run_quality_bar(self.course)
+        gate = [g for g in result["gates"] if g["gate"] == 3][0]
+        self.assertEqual(gate["status"], "fail")
 
 
 class GateRegistryTest(Base):

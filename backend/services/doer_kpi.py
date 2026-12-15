@@ -2,8 +2,12 @@
 
     ratio = doing / (doing + reading)       always between 0 and 1, None when both are 0
 
-doing   = distinct (learner, card) pairs with a graded attempt on a quiz or action card,
-          plus finished interactive beats, plus self-reported outside activity (H5P).
+doing   = distinct (learner, card) pairs with a graded attempt on a quiz card, an action card
+          or a practice card (phase "practice"), plus finished interactive beats, plus
+          self-reported outside activity (H5P).
+          No double count: a learner's beats on a card where that learner already has a
+          counted graded attempt are dropped (same activity). Retries count once. On a
+          card without a graded attempt, each finished beat counts once.
 reading = completed knowledge cards.
 
 Self-reported events are counted as doing and also returned on their own
@@ -25,6 +29,7 @@ from django.db.models import Q
 from services.p27_flags import flag_on
 
 DOING_CARD_TYPES = ("quiz", "action")
+PRACTICE_PHASE = "practice"  # Card.phase value; a practice card of any card_type counts as a doing card
 DEFAULT_THRESHOLD = 0.5
 
 
@@ -56,13 +61,17 @@ def _measure(cards, course_id=None) -> Dict[str, Any]:
     from api.courses.models import CardAttempt, CardBeatProgress, CardProgress
 
     graded = Q(is_correct__isnull=False) | Q(score__isnull=False)
-    attempted = (
-        CardAttempt.objects.filter(graded, card__in=cards.filter(card_type__in=DOING_CARD_TYPES))
-        .values("enrollment_id", "card_id")
-        .distinct()
-        .count()
+    doing_cards = cards.filter(Q(card_type__in=DOING_CARD_TYPES) | Q(phase=PRACTICE_PHASE))
+    attempted_pairs = set(
+        CardAttempt.objects.filter(graded, card__in=doing_cards).values_list("enrollment_id", "card_id").distinct()
     )
-    beats = CardBeatProgress.objects.filter(card__in=cards).count()
+    attempted = len(attempted_pairs)
+    # No double count: a beat on a (learner, card) that already has a graded attempt is the same activity.
+    beats = sum(
+        1
+        for pair in CardBeatProgress.objects.filter(card__in=cards).values_list("enrollment_id", "card_id")
+        if pair not in attempted_pairs
+    )
     self_reported = 0
     if course_id is not None:
         self_reported = LearningEvent.objects.filter(verb="self_reported", context__course=course_id).count()
