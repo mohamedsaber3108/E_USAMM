@@ -228,6 +228,27 @@ def gate_11_richness(course) -> Dict[str, Any]:
     return _gate(11, name, FAIL if rich.blocking_enabled() else WARN, reason, details)
 
 
+def gate_12_doer_ratio(course) -> Dict[str, Any]:
+    """P27-05: share of learner activity that is doing. WARN or PASS only, never FAIL.
+
+    not_run when DOER_KPI_ENABLED is off or no learner activity exists yet.
+    """
+    from services import doer_kpi
+
+    name = "doer_ratio"
+    if not doer_kpi.enabled():
+        return _not_run(12, name, "gate 12 is switched off (DOER_KPI_ENABLED)")
+    if getattr(course, "pk", None) is None:
+        return _not_run(12, name, "course is not saved")
+    kpi = doer_kpi.course_kpi(course)
+    if kpi["ratio"] is None:
+        return _not_run(12, name, "no learner activity yet")
+    details = {**kpi, "threshold": doer_kpi.threshold()}
+    if kpi["low"]:
+        return _gate(12, name, WARN, f"doing share {kpi['ratio']} is below {details['threshold']}", details)
+    return _gate(12, name, PASS, "", details)
+
+
 # --- Gates with no data source yet ----------------------------------------
 
 _NOT_BUILT = {
@@ -245,6 +266,7 @@ _LIVE: Dict[int, Callable[[Any], Dict[str, Any]]] = {
     7: gate_7_arabic_parity,
     9: gate_9_human_review,
     11: gate_11_richness,
+    12: gate_12_doer_ratio,
 }
 
 _LIVE_NAMES = {
@@ -255,9 +277,10 @@ _LIVE_NAMES = {
     7: "arabic_parity",
     9: "human_review",
     11: "card_richness",
+    12: "doer_ratio",
 }
 
-GATE_NUMBERS = tuple(range(1, 12))
+GATE_NUMBERS = tuple(range(1, 13))
 
 # Fails at import if a gate is in both tables, in neither, or unknown.
 assert not (set(_LIVE) & set(_NOT_BUILT)), "gate in both _LIVE and _NOT_BUILT"
@@ -333,7 +356,7 @@ def get_mode() -> str:
 
 
 def run_quality_bar(course) -> Dict[str, Any]:
-    """Run gates 1 to 11 in order. Returns ``{mode, overall, would_block, gates}``.
+    """Run gates 1 to 12 in order. Returns ``{mode, overall, would_block, gates}``.
 
     WRITES: gate 4 calls ``validate_source_authority``, which saves
     SourceScoreModifier rows. Never call this from a GET handler or any

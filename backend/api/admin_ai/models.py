@@ -611,6 +611,10 @@ class CourseHealthReport(models.Model):
     enrolled = models.PositiveIntegerField(default=0)
     completed = models.PositiveIntegerField(default=0)
     bad_card_ids = models.JSONField(default=list, blank=True)  # at most 20 Card ids
+    # P27-05 doer KPI. Null ratio = not measured (flag off, or no learner activity yet).
+    doer_ratio = models.FloatField(null=True, blank=True)
+    doer_low = models.BooleanField(default=False)
+    doer_self_reported_n = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
