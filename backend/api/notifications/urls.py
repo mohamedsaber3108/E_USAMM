@@ -11,8 +11,8 @@ from .unsubscribe_views import UnsubscribeView
 from .views_ai_drafts import AIDraftApproveView, AIDraftView
 from .views_campaigns import (
     CampaignApproveView, CampaignCancelView, CampaignDetailView, CampaignListView,
-    CampaignPreviewView, CampaignReportView, CampaignSendView, CampaignSubmitView,
-    CampaignTestSendView,
+    CampaignPreviewView, CampaignReportView, CampaignSendNextBatchView, CampaignSendView,
+    CampaignSubmitView, CampaignTestSendView,
 )
 
 router = DefaultRouter()
@@ -34,6 +34,7 @@ urlpatterns = [
     path("admin/campaigns/<int:pk>/submit/", CampaignSubmitView.as_view(), name="admin-campaign-submit"),
     path("admin/campaigns/<int:pk>/approve/", CampaignApproveView.as_view(), name="admin-campaign-approve"),
     path("admin/campaigns/<int:pk>/send/", CampaignSendView.as_view(), name="admin-campaign-send"),
+    path("admin/campaigns/<int:pk>/send-next-batch/", CampaignSendNextBatchView.as_view(), name="admin-campaign-send-next-batch"),
     path("admin/campaigns/<int:pk>/cancel/", CampaignCancelView.as_view(), name="admin-campaign-cancel"),
     path("admin/campaigns/<int:pk>/report/", CampaignReportView.as_view(), name="admin-campaign-report"),
     path("", include(router.urls)),

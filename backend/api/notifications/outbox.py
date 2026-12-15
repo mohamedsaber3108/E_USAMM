@@ -174,14 +174,14 @@ def _close_approval(row):
 
 
 def requeue(row_id):
-    """Put one failed row back so release can try again (campaign retry, C4b).
+    """Put one failed or blocked row back so release can try again (campaign retry, C4b).
 
     Only an auto row (back to queued) or a row whose approval is still approved (back to
     pending_approval) can go again. Returns True when the row is ready to release.
     """
     with transaction.atomic():
         row = OutboxEmail.objects.select_for_update(of=("self",)).select_related("approval").get(pk=row_id)
-        if row.status != "failed":
+        if row.status not in ("failed", "blocked"):
             return False
         if row.mode == "auto":
             row.status = "queued"

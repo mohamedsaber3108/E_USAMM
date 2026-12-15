@@ -183,7 +183,7 @@ class SendTests(Base):
         pk = self.approved()
         with mock.patch(SEND, return_value=True), mock.patch.object(eng, "in_quiet_hours", return_value=False):
             r = self.call(self.maker, "post", f"{BASE}{pk}/send/")
-        self.assertEqual((r.status_code, r.json()["status"], r.json()["dispatch"]["sent"]), (200, "sending", 2))
+        self.assertEqual((r.status_code, r.json()["status"], r.json()["dispatch"]["sent"]), (200, "completed", 2))  # C4 fix: all sent -> completed
         rep = self.call(self.maker, "get", f"{BASE}{pk}/report/").json()
         self.assertEqual((rep["sent"], rep["failed"], rep["bounced"]), (2, 0, 0))
         self.assertEqual(rep["total"], rep["sent"] + rep["unsubscribed"])  # opted-out staff in the segment

@@ -34,7 +34,8 @@ BATCH_LIMIT = 500
 
 
 def enabled():
-    return bool(getattr(settings, "EMAIL_CAMPAIGNS_ENABLED", False))
+    # Same test as the views: exactly True. "1", 1 or "true" do not turn it on.
+    return getattr(settings, "EMAIL_CAMPAIGNS_ENABLED", False) is True
 
 
 def mail_category(campaign):
@@ -159,7 +160,7 @@ def _skip_reason(user, campaign):
 
 def enqueue_campaign(campaign, now=None):
     """Create recipients and outbox rows. Returns {'enabled', 'stored', 'skipped': {reason: n}}."""
-    result = {"enabled": enabled(), "stored": 0, "skipped": {}}
+    result = {"enabled": enabled(), "stored": 0, "skipped": {}, "more": False}
 
     def skip(reason):
         result["skipped"][reason] = result["skipped"].get(reason, 0) + 1
@@ -198,6 +199,10 @@ def enqueue_campaign(campaign, now=None):
             "next_card_url": f"{base}/dashboard",
             "streak_days": getattr(user.profile, "current_streak", 0),
         })
+        # The link in the body is the one whose hash is stored. add_footer reuses the existing
+        # approved footer wording and does not add a second footer at release time.
+        link, _raw = issue_unsubscribe_link(rec)
+        html, text = unsubscribe.add_footer(user, cat, html, text, link=link)
         row = outbox.enqueue(
             user, cat, subject, html, text, mode=campaign.send_mode, idempotency_key=key
         )
@@ -210,11 +215,30 @@ def enqueue_campaign(campaign, now=None):
         rec.outbox = row
         rec.status = "queued"
         rec.save(update_fields=["outbox", "status", "updated_at"])
-        issue_unsubscribe_link(rec)
         result["stored"] += 1
         if result["stored"] >= BATCH_LIMIT:
+            result["more"] = True  # call again (send-next-batch) for the rest
             break
     return result
+
+
+def finish_if_done(campaign):
+    """sending -> completed when every candidate has a recipient row and none is pending or queued.
+
+    A recipient held as "blocked" stays queued, so a blocked campaign never completes.
+    Returns True when the campaign was completed now. No cron: callers do this.
+    """
+    if campaign.status != "sending" or not enabled():
+        return False
+    open_rows = CampaignRecipient.objects.filter(campaign=campaign, status__in=("pending", "queued"))
+    if open_rows.exists():
+        return False
+    if _candidates(campaign, timezone.now()).exclude(campaign_recipients__campaign=campaign).exists():
+        return False
+    campaign.transition_to("completed")
+    campaign.finished_at = timezone.now()
+    campaign.save(update_fields=["status", "finished_at", "updated_at"])
+    return True
 
 
 # ---- step 2: throttled release with bounded retry ---------------------------------------
@@ -242,7 +266,8 @@ def _retry_due(rec, now):
 
 def dispatch(campaign, now=None):
     """Release stored mail within limits. Returns {'sent', 'failed', 'retry', 'deferred', ...}."""
-    result = {"enabled": enabled(), "sent": 0, "failed": 0, "retry": 0, "deferred": None}
+    result = {"enabled": enabled(), "sent": 0, "failed": 0, "retry": 0, "blocked": 0,
+              "completed": False, "deferred": None}
     if not result["enabled"]:
         return result
     now = now or timezone.now()
@@ -269,7 +294,7 @@ def dispatch(campaign, now=None):
             break
         if not _retry_due(rec, now):
             continue
-        if rec.outbox.status == "failed":
+        if rec.outbox.status in ("failed", "blocked"):
             if not outbox.requeue(rec.outbox_id):
                 continue
         elif rec.outbox.status not in ("queued", "pending_approval"):
@@ -290,7 +315,13 @@ def dispatch(campaign, now=None):
             room -= 1
         elif status == "suppressed":
             rec.status, rec.error_message = "suppressed", "suppressed"
-        elif status in ("blocked", "cancelled"):
+        elif status == "blocked":
+            # Not terminal: the mail block is a switch. The row stays queued, is reported as
+            # blocked, and goes again on the next dispatch once the block is lifted.
+            rec.error_message = "blocked"
+            result["blocked"] += 1
+        elif status == "cancelled":
             rec.status, rec.error_message = "skipped", status
         rec.save(update_fields=["status", "sent_at", "error_message", "updated_at"])
+    result["completed"] = finish_if_done(campaign)
     return result

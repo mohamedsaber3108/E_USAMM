@@ -7,6 +7,7 @@
   POST      notifications/admin/campaigns/<id>/submit/      draft -> pending_approval
   POST      notifications/admin/campaigns/<id>/approve/     a DIFFERENT staff user approves
   POST      notifications/admin/campaigns/<id>/send/        now, or at send_at (scheduled)
+  POST      notifications/admin/campaigns/<id>/send-next-batch/  next 500, completes when all done (no cron)
   POST      notifications/admin/campaigns/<id>/cancel/      stop, cancel unsent mail
   GET       notifications/admin/campaigns/<id>/report/      counts only
 
@@ -15,9 +16,8 @@ then EMAIL_CAMPAIGNS_ENABLED (exactly True, otherwise 404 for staff). Every writ
 in the same transaction as the change. Sending still goes through campaign_engine and
 outbox.release, so the mail settings decide whether anything leaves.
 
-Permission codes (not yet in the catalogue, listed for REG): ops.campaigns.manage,
-ops.campaigns.approve, ops.campaigns.send. Until REG registers them, a superuser or an
-access Grant/Role with the code passes. Once registered, the catalogue rules apply.
+Permission codes (role-only, in api.core.permission_catalogue): ops.campaigns.manage,
+ops.campaigns.approve, ops.campaigns.send. A superuser or an access Grant/Role passes.
 """
 
 import zoneinfo
@@ -31,8 +31,11 @@ from django.db.models.functions import Lower
 from django.http import Http404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from rest_framework.exceptions import ParseError
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
+from rest_framework.settings import api_settings
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from api.core.audit import record
@@ -86,14 +89,34 @@ def _json(c):
     }
 
 
+class TestSendThrottle(UserRateThrottle):
+    scope = "campaign_test_send"
+    fallback_rate = "20/hour"
+
+    def get_rate(self):
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
+
+
+class SendThrottle(UserRateThrottle):
+    """Send and send-next-batch share this limit per staff user."""
+
+    scope = "campaign_send"
+    fallback_rate = "60/hour"
+
+    def get_rate(self):
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
+
+
 class _Base(APIView):
     permission_classes = [CodePermission]
     code = MANAGE
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)  # permission check first
-        if getattr(settings, "EMAIL_CAMPAIGNS_ENABLED", False) is not True:
+        if not campaign_engine.enabled():  # one flag test for engine and views: exactly True
             raise Http404
+        if request.method in ("POST", "PATCH", "PUT") and not isinstance(request.data, dict):
+            raise ParseError("The body must be a JSON object.")
 
     @staticmethod
     def campaign(pk):
@@ -219,6 +242,8 @@ class CampaignPreviewView(_Base):
 class CampaignTestSendView(_Base):
     """One mail to the signed-in staff user. There is no address parameter."""
 
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, TestSendThrottle]
+
     def post(self, request, pk):
         c = self.campaign(pk)
         if c.status in ("completed", "cancelled", "failed"):
@@ -268,7 +293,8 @@ class CampaignApproveView(_Base):
             c = Campaign.objects.select_for_update().filter(pk=pk).first()
             if c is None:
                 raise Http404
-            if c.created_by_id is not None and c.created_by_id == request.user.pk:
+            # A null creator (user deleted) must not skip the check: nobody can prove who made it.
+            if c.created_by_id is None or c.created_by_id == request.user.pk:
                 return _err("self_approval", "You cannot approve your own campaign.",
                             "لا يمكنك اعتماد حملتك بنفسك.", 403)
             if c.status != "pending_approval":  # the model also allows draft -> approved; the API does not
@@ -282,28 +308,91 @@ class CampaignApproveView(_Base):
         return Response(_json(self.campaign(pk)))
 
 
-def _gate_rows(c):
-    """One approved request (decided by the campaign approver) for rows still waiting."""
-    rows = OutboxEmail.objects.filter(
-        idempotency_key__startswith=f"camp:{c.pk}:", status="pending_approval", approval__isnull=True
-    )
-    n = rows.count()
-    if n == 0 or c.approved_by_id is None:
-        return 0
-    req = approvals.request(
-        "other", {"campaign_id": c.pk, "mode": c.send_mode, "emails": n},
-        c.created_by or c.approved_by, f"Campaign #{c.pk}: {n} email(s), mode {c.send_mode}",
-        ttl=timedelta(days=7),
-    )
+def _approved_request(c, payload, summary):
+    req = approvals.request("other", payload, c.created_by, summary, ttl=timedelta(days=7))
     req.status, req.decided_by, req.decided_at = "approved", c.approved_by, timezone.now()
     req.decision_note = "campaign approval"
     req.save(update_fields=["status", "decided_by", "decided_at", "decision_note"])
-    rows.update(approval=req)
-    return n
+    return req
+
+
+def _gate_rows(c):
+    """Approve the rows still waiting, by the campaign approver (never the creator).
+
+    approve_each: one approved request per recipient row.
+    approve_batch: one approved request for the rows of this call.
+    Returns the number of rows approved.
+    """
+    if c.approved_by_id is None or c.created_by_id is None or c.approved_by_id == c.created_by_id:
+        return 0
+    rows = list(OutboxEmail.objects.filter(
+        idempotency_key__startswith=f"camp:{c.pk}:", status="pending_approval", approval__isnull=True
+    ).order_by("pk"))
+    if not rows:
+        return 0
+    if c.send_mode == "approve_each":
+        for r in rows:
+            req = _approved_request(c, {"campaign_id": c.pk, "mode": c.send_mode, "outbox_ids": [r.pk]},
+                                    f"Campaign #{c.pk}: 1 email, mode approve_each")
+            OutboxEmail.objects.filter(pk=r.pk).update(approval=req)
+    else:
+        req = _approved_request(c, {"campaign_id": c.pk, "mode": c.send_mode, "emails": len(rows)},
+                                f"Campaign #{c.pk}: {len(rows)} email(s), mode {c.send_mode}")
+        OutboxEmail.objects.filter(pk__in=[r.pk for r in rows]).update(approval=req)
+    return len(rows)
+
+
+def _run_batch(c, now, scheduled):
+    """Store the next batch, approve it, release what the limits allow, close if all is done."""
+    enq = campaign_engine.enqueue_campaign(c, now)
+    with transaction.atomic():
+        gated = _gate_rows(c)
+    result = {"stored": enq["stored"], "skipped": enq["skipped"], "approved_rows": gated,
+              "more": enq["more"]}
+    if not scheduled:
+        result["dispatch"] = campaign_engine.dispatch(c, now)
+    c.refresh_from_db()
+    if not scheduled:
+        campaign_engine.finish_if_done(c)  # covers the case where dispatch waited (quiet hours)
+        c.refresh_from_db()
+    result["status"] = c.status
+    result["completed"] = c.status == "completed"
+    return result
+
+
+class CampaignSendNextBatchView(_Base):
+    """Explicit step for a segment larger than one batch. No cron does this."""
+
+    code = SEND
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, SendThrottle]
+
+    def post(self, request, pk):
+        now = timezone.now()
+        with transaction.atomic():
+            c = Campaign.objects.select_for_update().select_related("schedule").filter(pk=pk).first()
+            if c is None:
+                raise Http404
+            sched = getattr(c, "schedule", None)
+            if c.status == "scheduled":
+                if sched is not None and sched.send_at and sched.send_at > now:
+                    return _err("not_yet", "The send time has not come yet.", "لم يحن وقت الإرسال بعد.", 409)
+                c.transition_to("sending")
+                c.save(update_fields=["status", "updated_at"])
+            if c.status != "sending":
+                return _err("bad_state", f"Cannot send a batch from {c.status}.",
+                            "لا يمكن إرسال دفعة في هذه الحالة.", 409)
+            if c.approved_by_id is None or c.created_by_id is None or c.approved_by_id == c.created_by_id:
+                return _err("not_approved", "A different staff user must approve this campaign first.",
+                            "يجب أن يعتمد الحملة مستخدم آخر من الفريق أولاً.", 409)
+            record(request.user, "campaign_next_batch", "Campaign", object_id=c.pk, object_repr=c.name,
+                   request=request)
+        c = self.campaign(pk)
+        return Response(_run_batch(c, now, scheduled=False))
 
 
 class CampaignSendView(_Base):
     code = SEND
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, SendThrottle]
 
     def post(self, request, pk):
         data = request.data
@@ -314,7 +403,8 @@ class CampaignSendView(_Base):
             c = Campaign.objects.select_for_update().select_related("schedule").filter(pk=pk).first()
             if c is None:
                 raise Http404
-            if c.status != "approved" or c.approved_by_id is None or c.approved_by_id == c.created_by_id:
+            if (c.status != "approved" or c.approved_by_id is None or c.created_by_id is None
+                    or c.approved_by_id == c.created_by_id):
                 return _err("not_approved", "A different staff user must approve this campaign first.",
                             "يجب أن يعتمد الحملة مستخدم آخر من الفريق أولاً.", 409)
             if c.send_mode == "draft":
@@ -332,14 +422,7 @@ class CampaignSendView(_Base):
             record(request.user, "campaign_send_started", "Campaign", object_id=c.pk, object_repr=c.name,
                    changes={"mode": c.send_mode, "scheduled": scheduled,
                             "send_at": sched.send_at.isoformat() if sched.send_at else None}, request=request)
-        c = self.campaign(pk)
-        enq = campaign_engine.enqueue_campaign(c, now)
-        with transaction.atomic():
-            gated = _gate_rows(c)
-        result = {"status": c.status, "stored": enq["stored"], "skipped": enq["skipped"], "approved_rows": gated}
-        if not scheduled:
-            result["dispatch"] = campaign_engine.dispatch(c, now)
-        return Response(result)
+        return Response(_run_batch(self.campaign(pk), now, scheduled))
 
 
 class CampaignCancelView(_Base):
@@ -380,4 +463,7 @@ class CampaignReportView(_Base):
             "unsubscribed": counts.get("unsubscribed", 0), "queued": counts.get("queued", 0),
             "pending": counts.get("pending", 0), "suppressed": counts.get("suppressed", 0),
             "skipped": counts.get("skipped", 0),
+            # held by the mail block, still queued (not skipped); they go again on the next batch
+            "blocked": CampaignRecipient.objects.filter(
+                campaign=c, status="queued", error_message="blocked").count(),
         })
